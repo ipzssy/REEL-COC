@@ -140,3 +140,10 @@ button.pri{box-shadow:0 0 0 1px #ffd60090,0 6px 22px -8px #ffd600}
 .tv input::placeholder{color:var(--mut)}
 .coach-tip{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .coach-tip div{line-height:1.5}
+
+.sleepbtn{background:none;border:0;border-bottom:1px dashed var(--line);border-radius:0;padding:0 0 2px;font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer}
+.sleepbtn:hover{border-color:var(--acc)}
+.sleep-ed{margin-top:12px;padding:12px;border:1px solid var(--acc);border-radius:12px;background:#12171b}
+.sleep-ed .row input{width:76px;text-align:center}
+.sleep-ed .row input[type=time]{width:auto;flex:1;min-width:100px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two input{width:100%;margin-top:4px}

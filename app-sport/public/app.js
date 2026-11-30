@@ -232,7 +232,7 @@ function finishSession() {
 }
 
 // ---------- Vues ----------
-let openDay = DAYS[todayIdx()], aiBusy = false, aiMsg = "", chat = [], tipBusy = false, tipMsg = "";
+let openDay = DAYS[todayIdx()], aiBusy = false, aiMsg = "", chat = [], tipBusy = false, tipMsg = "", sleepOpen = false;
 const ico = (p) => `<svg viewBox="0 0 24 24">${p}</svg>`;
 const fmtH = (h) => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`; };
 const ci = () => checkin[dayKey()] || {};
@@ -264,12 +264,20 @@ const views = {
       <div class="tiles">
         <div class="tile">${ico('<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>')}<span class="tl">Séances cette semaine</span><div class="tv">${doneDays} / ${planned}</div><small class="mut">${kcal} kcal</small></div>
         <div class="tile">${ico('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')}<span class="tl">Dernière nuit</span>
-          <div class="tv"><input data-sleep type="number" inputmode="decimal" step="0.25" min="0" max="14" placeholder="—" value="${c.sleep ?? ""}"><small>h</small></div></div>
+          <div class="tv"><button class="sleepbtn" data-sleep-open>${c.sleep ? fmtH(c.sleep) : "Saisir"}</button></div></div>
         <div class="tile">${ico('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>')}<span class="tl">Prochaine séance</span>
           <div class="tv txt">${nx ? esc(DAYTITLE[nx.day] || nx.day) : "—"}</div><small class="mut">${nx ? nx.when + (nx.when !== nx.day ? " · " + nx.day : "") : ""}</small></div>
         <div class="tile">${ico('<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>')}<span class="tl">Ressenti personnel</span>
           <div class="tv txt"><select data-mood><option value="">Choisir…</option>${MOODS.map((m) => `<option ${c.mood === m ? "selected" : ""}>${m}</option>`).join("")}</select></div></div>
       </div>
+      ${sleepOpen ? (() => { const tot = Math.round((c.sleep || 0) * 60);
+        return `<div class="sleep-ed"><h2>Dernière nuit</h2>
+        <label>J'ai dormi (direct)</label>
+        <div class="row"><input data-sh type="number" inputmode="numeric" min="0" max="14" placeholder="0" value="${c.sleep ? Math.floor(tot / 60) : ""}"><span>h</span><input data-sm type="number" inputmode="numeric" min="0" max="59" step="5" placeholder="00" value="${c.sleep ? tot % 60 : ""}"><span>min</span></div>
+        <label>ou calcule avec tes heures</label>
+        <div class="two"><div><span class="mut">Couché</span><input type="time" data-bed value="${c.bed || ""}"></div><div><span class="mut">Réveil</span><input type="time" data-wake value="${c.wake || ""}"></div></div>
+        <div class="mut" style="margin-top:6px">${c.bed && c.wake ? "Calculé : " + fmtH(c.sleep) + " (sans compter le temps pour t'endormir)" : ""}</div>
+        <button class="pri" data-sleep-close style="margin-top:10px">OK</button></div>`; })() : ""}
       <div class="coach-tip"><h2>Conseil du coach${tipAI ? " IA" : ""}</h2><div>${esc(tipText)}</div>
         <div class="row" style="margin-top:10px"><button class="pri" data-tip-ai ${tipBusy ? "disabled" : ""}>${tipBusy ? "Réflexion…" : tipAI ? "Actualiser" : "Demander au coach IA"}</button><span class="mut">${esc(tipMsg)}</span></div></div>
     </div>
@@ -377,6 +385,8 @@ document.addEventListener("click", async (e) => {
   const d = e.target.dataset;
   if (d.start) startSession(d.start);
   else if (d.skiprest != null) endRest();
+  else if (d.sleepOpen != null) { sleepOpen = true; render(); }
+  else if (d.sleepClose != null) { sleepOpen = false; render(); }
   else if (d.tipAi != null) {
     tipBusy = true; tipMsg = ""; render();
     try {
@@ -458,6 +468,15 @@ document.addEventListener("change", async (e) => {
     const u = t.value.trim();
     if (!/^https?:\/\//i.test(u)) { if (u) alert("Le lien doit commencer par http:// ou https://"); return; }
     plan[openDay][+t.dataset.vurl].video = { type: "url", url: u }; save(); render(); return;
+  }
+  if (t.dataset.sh != null || t.dataset.sm != null) {
+    const h = Math.min(14, Math.max(0, parseInt($("[data-sh]").value) || 0)), m = Math.min(59, Math.max(0, parseInt($("[data-sm]").value) || 0));
+    checkin[dayKey()] = { ...ci(), sleep: h + m > 0 ? h + m / 60 : undefined, bed: undefined, wake: undefined }; tip = null; save(); render(); return;
+  }
+  if (t.dataset.bed != null || t.dataset.wake != null) {
+    const bed = $("[data-bed]").value, wake = $("[data-wake]").value, o = { ...ci(), bed: bed || undefined, wake: wake || undefined };
+    if (bed && wake) { const mins = (Number(wake.slice(0, 2)) * 60 + Number(wake.slice(3)) - Number(bed.slice(0, 2)) * 60 - Number(bed.slice(3)) + 1440) % 1440; o.sleep = mins / 60; }
+    checkin[dayKey()] = o; tip = null; save(); render(); return;
   }
   if (t.dataset.sleep != null) { const v = parseFloat(String(t.value).replace(",", ".")); checkin[dayKey()] = { ...ci(), sleep: v > 0 && v <= 14 ? v : undefined }; tip = null; save(); render(); return; }
   if (t.dataset.mood != null) { checkin[dayKey()] = { ...ci(), mood: t.value || undefined }; tip = null; save(); render(); return; }
