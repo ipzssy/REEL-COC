@@ -9,7 +9,7 @@ const MODEL = process.env.MODEL || "claude-haiku-5-5";
 const KEY = process.env.ANTHROPIC_API_KEY;
 const PUB = path.join(__dirname, "public");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
-  ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".wav": "audio/wav", ".png": "image/png", ".svg": "image/svg+xml" };
+  ".mp4": "video/mp4", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".wav": "audio/wav", ".png": "image/png", ".svg": "image/svg+xml" };
 
 async function claude(system, messages, maxTokens = 800) {
   if (!KEY) throw Object.assign(new Error("ANTHROPIC_API_KEY manquante côté serveur"), { status: 503 });
@@ -94,5 +94,15 @@ http.createServer(async (req, res) => {
   }
   let p = path.normalize(path.join(PUB, url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname)));
   if (!p.startsWith(PUB)) return send(403, "Interdit", "text/plain");
-  fs.readFile(p, (err, data) => err ? send(404, "Introuvable", "text/plain") : send(200, data, TYPES[path.extname(p)] || "application/octet-stream"));
+  fs.stat(p, (err, st) => {
+    if (err || !st.isFile()) return send(404, "Introuvable", "text/plain");
+    const type = TYPES[path.extname(p)] || "application/octet-stream", m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+    if (!m) { res.writeHead(200, { "content-type": type, "content-length": st.size, "accept-ranges": "bytes" }); return fs.createReadStream(p).pipe(res); }
+    // Requêtes Range : indispensables pour lire les vidéos sur iPhone (Safari).
+    let start = m[1] ? +m[1] : st.size - +m[2], end = m[1] && m[2] ? +m[2] : st.size - 1;
+    end = Math.min(end, st.size - 1);
+    if (!(start >= 0) || start > end) { res.writeHead(416, { "content-range": `bytes */${st.size}` }); return res.end(); }
+    res.writeHead(206, { "content-type": type, "content-range": `bytes ${start}-${end}/${st.size}`, "content-length": end - start + 1, "accept-ranges": "bytes" });
+    fs.createReadStream(p, { start, end }).pipe(res);
+  });
 }).listen(PORT, process.env.HOST || "127.0.0.1", () => console.log(`http://localhost:${PORT}  (IA ${KEY ? "active, modèle " + MODEL : "désactivée : ANTHROPIC_API_KEY absente"})`));

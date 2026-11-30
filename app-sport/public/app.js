@@ -1,6 +1,16 @@
 "use strict";
 // ---------- Données ----------
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+// Programme de départ (modifiable dans l'appli). Séries/reps : ceux de l'utilisateur ; temps de repos : estimation.
+const V = (n, name) => ({ type: "asset", url: `demos/lundi-${n}.mp4`, name });
+const SEED = { Lundi: [
+  { name: "Développé incliné Smith", sets: 2, reps: "6-8", restSec: 120, note: "", video: V(1, "Démo Smith incliné") },
+  { name: "Pec fly (pec deck / poulie)", sets: 2, reps: "10", restSec: 90, note: "", video: V(2, "Démo pec fly") },
+  { name: "Développé couché", sets: 2, reps: "6-8", restSec: 120, note: "", video: V(3, "Démo développé couché") },
+  { name: "Curl pupitre", sets: 3, reps: "10", restSec: 75, note: "", video: V(4, "Démo curl pupitre") },
+  { name: "Curl marteau (superset)", sets: 3, reps: "10", restSec: 60, note: "2 à 3 séries, enchaîné avec flexion poignet", video: V(5, "Démo superset") },
+  { name: "Flexion poignet (avant-bras)", sets: 3, reps: "15", restSec: 60, note: "superset avec curl marteau", video: V(5, "Démo superset") },
+] };
 const MET = 5.0; // musculation intensité modérée (Compendium of Physical Activities) : kcal = MET × kg × heures
 const ACT = { sedentaire: 1.2, leger: 1.375, modere: 1.55, intense: 1.725 };
 const GOAL = { perte: -400, maintien: 0, prise: 300 };
@@ -15,6 +25,7 @@ const store = {
 let profile = { weight: 70, height: 175, age: 30, sex: "m", activity: "modere", goal: "maintien", level: "debutant", equip: "salle complète", ...store.get("profile", {}) };
 let plan = store.get("plan", Object.fromEntries(DAYS.map((d) => [d, []])));      // { Lundi: [{name,sets,reps,restSec,note}] }
 let log = store.get("log", { sessions: [], meals: [] });
+if (!store.get("seeded", false)) { for (const d in SEED) if (!plan[d]?.length) plan[d] = SEED[d]; store.set("seeded", true); store.set("plan", plan); }
 let advice = store.get("advice", {});                                           // { Lundi: {restDays, bodyNote} }
 const save = () => { store.set("profile", profile); store.set("plan", plan); store.set("log", log); store.set("advice", advice); };
 
@@ -264,6 +275,8 @@ document.addEventListener("click", async (e) => {
       if (!blob) { box.textContent = "Vidéo introuvable sur cet appareil."; return; }
       const el = document.createElement("video"); el.src = URL.createObjectURL(blob); el.controls = true; el.playsInline = true; el.loop = true;
       el.style.cssText = "width:100%;border-radius:10px;margin-top:8px"; box.append(el); el.play().catch(() => {});
+    } else if (v.type === "asset") {
+      box.innerHTML = `<video src="${esc(v.url)}" controls playsinline loop autoplay muted style="width:100%;border-radius:10px;margin-top:8px"></video>`;
     } else {
       const em = ytEmbed(v.url);
       if (em) box.innerHTML = `<iframe src="${em}" style="width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin-top:8px" allowfullscreen></iframe>`;
