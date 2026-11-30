@@ -114,6 +114,10 @@ function startSession(day) {
   timer = setInterval(() => { elapsed++; paintTimer(); }, 1000);
   startBeat(120); render("session");
 }
+function paintProgress() {
+  if (!active) return; const tot = active.exos.reduce((t, e) => t + e.sets, 0), d = active.exos.reduce((t, e) => t + e.done.filter(Boolean).length, 0);
+  const p = $("#prog"); if (p) { p.style.width = (tot ? (d / tot) * 100 : 0) + "%"; $("#progTxt").textContent = `${d}/${tot} séries`; }
+}
 function paintTimer() {
   const el = $("#clock"); if (!el) return;
   el.textContent = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
@@ -142,14 +146,18 @@ const views = {
   week() {
     const ws = weekStart(), done = log.sessions.filter((s) => s.date >= ws);
     return `<h1>Ma semaine</h1>
-    <div class="card"><b>${done.length} séance(s)</b> · <b>${done.reduce((t, s) => t + s.kcal, 0)} kcal</b> brûlées cette semaine</div>
+    <div class="stats">
+      <div class="stat"><span>Séances</span><b>${done.length}</b></div>
+      <div class="stat"><span>Calories</span><b>${done.reduce((t, s) => t + s.kcal, 0)}</b><small>kcal</small></div>
+      <div class="stat"><span>Durée</span><b>${done.reduce((t, s) => t + s.min, 0)}</b><small>min</small></div></div>
     ${DAYS.map((d, i) => {
       const n = plan[d].length, isDone = done.some((s) => s.day === d);
       return `<div class="card day ${i === todayIdx() ? "today" : ""} ${isDone ? "done" : ""}">
-        <div class="grow"><h2>${d}</h2><div class="mut">${n ? plan[d].map((e) => esc(e.name)).join(" · ") : "Aucun exercice"}</div></div>
+        <span class="dtag">${d.slice(0, 3).toUpperCase()}</span>
+        <div class="grow"><h2>${d}${n ? `<span class="badge">${n} exo${n > 1 ? "s" : ""}</span>` : ""}</h2><div class="mut">${n ? plan[d].map((e) => esc(e.name)).join(" · ") : "Repos ou à planifier"}</div></div>
         <div class="row">${n ? `<button class="pri" data-start="${d}">Go</button>` : ""}<button data-day="${d}">Éditer</button></div></div>`;
     }).join("")}
-    <h2>Historique</h2>
+    <h2 style="margin-top:18px">Historique</h2>
     ${log.sessions.slice(-8).reverse().map((s) => `<div class="card"><b>${esc(s.day)}</b> ${s.date} · ${s.min} min · ${s.kcal} kcal
       <div class="mut">${s.exos.map((e) => `${esc(e.name)} ${e.setsDone}/${e.target}`).join(" · ")}</div></div>`).join("") || '<div class="mut">Aucune séance enregistrée.</div>'}`;
   },
@@ -175,11 +183,12 @@ const views = {
   },
   session() {
     return `<h1>${esc(active.day)}</h1>
-    <div class="card" style="text-align:center"><div class="big" id="clock">00:00</div>
-    <div><b id="kcal">0</b> kcal brûlées</div><div class="mut" id="rest">Coche une série pour lancer le repos</div></div>
-    ${active.exos.map((e, i) => `<div class="card"><h2>${esc(e.name)}</h2>
+    <div class="card clock"><div class="big" id="clock">00:00</div>
+    <div class="chips"><span class="chip"><b id="kcal">0</b> kcal</span><span class="chip" id="progTxt"></span><span class="chip live" id="rest">Coche une série pour lancer le repos</span></div>
+    <div class="bar"><i id="prog" style="width:0"></i></div></div>
+    ${active.exos.map((e, i) => `<div class="card"><b>${esc(e.name)}</b>
       <div class="mut">Objectif : ${e.sets} × ${esc(e.reps)} · repos ${e.restSec} s${e.note ? " · " + esc(e.note) : ""}</div>
-      <div class="row" style="margin-top:6px">${e.done.map((d, j) => `<button class="${d ? "pri" : ""}" data-set="${i}:${j}">${j + 1}${d ? " ✓" : ""}</button>`).join("")}</div>
+      <div class="sets">${e.done.map((d, j) => `<button class="${d ? "pri" : ""}" data-set="${i}:${j}">${j + 1}${d ? " ✓" : ""}</button>`).join("")}</div>
       ${e.video ? `<button data-demo="${i}" style="margin-top:8px">▶ Voir la démo</button><div id="demo${i}"></div>` : ""}
       <label>Reps réalisées</label><input data-reps="${i}" value="${esc(e.reps)}"></div>`).join("")}
     <button class="pri" id="finish" style="width:100%">Terminer et enregistrer</button>`;
@@ -228,7 +237,7 @@ let tab = "week";
 function render(t = tab) {
   tab = t; $("#view").innerHTML = views[t]();
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === (t === "session" || t === "day" ? "week" : t)));
-  if (t === "session") paintTimer();
+  if (t === "session") { paintTimer(); paintProgress(); }
 }
 
 // ---------- Événements ----------
@@ -236,7 +245,7 @@ async function api(path, body) {
   const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Erreur " + r.status); return j;
 }
-document.querySelector("nav").onclick = (e) => { const t = e.target.dataset.tab; if (t) render(t); };
+document.querySelector("nav").onclick = (e) => { const t = e.target.closest("[data-tab]")?.dataset.tab; if (t) render(t); };
 document.addEventListener("click", async (e) => {
   const d = e.target.dataset;
   if (d.start) startSession(d.start);
@@ -275,7 +284,7 @@ document.addEventListener("click", async (e) => {
     const [i, j] = d.set.split(":").map(Number), ex = active.exos[i];
     ex.done[j] = !ex.done[j];
     e.target.classList.toggle("pri", ex.done[j]); e.target.textContent = `${j + 1}${ex.done[j] ? " ✓" : ""}`;
-    if (ex.done[j]) startRest(ex.restSec);
+    paintProgress(); if (ex.done[j]) startRest(ex.restSec);
   } else if (e.target.id === "finish") finishSession();
   else if (d.beat) startBeat(+d.beat);
   else if (d.track != null) playTrack(+d.track);
@@ -319,4 +328,5 @@ document.addEventListener("change", async (e) => {
   profile[k] = t.type === "number" ? Math.max(1, +t.value || 1) : t.value; save(); render();
 });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+$("#today").textContent = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 render("week");
