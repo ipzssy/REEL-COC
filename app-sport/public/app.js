@@ -48,6 +48,8 @@ Samedi: [
   { name: "Oiseau", sets: 3, reps: "6", restSec: 60, note: "", video: S(7, "Démo oiseau") },
 ] };
 const REST = ["Mercredi", "Dimanche"]; // jours de repos choisis par l'utilisateur
+const restFor = (d) => (d === "Jeudi" ? 105 : 150); // repos imposé : 1 min 45 le jeudi (jambes), 2 min 30 les autres jours
+for (const d in SEED) for (const e of SEED[d]) e.restSec = restFor(d);
 const MET = 5.0; // musculation intensité modérée (Compendium of Physical Activities) : kcal = MET × kg × heures
 const ACT = { sedentaire: 1.2, leger: 1.375, modere: 1.55, intense: 1.725 };
 const GOAL = { perte: -400, maintien: 0, prise: 300 };
@@ -70,6 +72,10 @@ let log = store.get("log", { sessions: [], meals: [] });
 if (store.get("planV", 1) < 2) { // v2 : 3 séries × 6 reps sur tous les exercices (demande de l'utilisateur)
   for (const d of DAYS) for (const e of plan[d] || []) { e.sets = 3; e.reps = "6"; if (/échec|séries|préciser|défaut/.test(e.note || "")) e.note = ""; }
   store.set("plan", plan); store.set("planV", 2);
+}
+if (store.get("planV", 1) < 3) { // v3 : repos automatique 1:45 (jambes) / 2:30 (autres jours)
+  for (const d of DAYS) for (const e of plan[d] || []) e.restSec = restFor(d);
+  store.set("plan", plan); store.set("planV", 3);
 }
 let advice = store.get("advice", {});                                           // { Lundi: {restDays, bodyNote} }
 const save = () => { store.set("profile", profile); store.set("plan", plan); store.set("log", log); store.set("advice", advice); };
@@ -166,9 +172,9 @@ let timer = null, elapsed = 0, active = null, restLeft = 0, restTimer = null;
 function startSession(day) {
   const exos = plan[day]; if (!exos.length) return;
   active = { day, exos: exos.map((e) => ({ ...e, done: Array(e.sets).fill(false), reps: e.reps })) };
-  elapsed = 0; clearInterval(timer);
-  timer = setInterval(() => { elapsed++; paintTimer(); }, 1000);
-  startBeat(120); render("session");
+  startTs = Date.now(); elapsed = 0; clearInterval(timer);
+  timer = setInterval(() => { elapsed = Math.floor((Date.now() - startTs) / 1000); paintTimer(); }, 1000);
+  startBeat(120); render("session"); lockScreen();
 }
 function paintProgress() {
   if (!active) return; const tot = active.exos.reduce((t, e) => t + e.sets, 0), d = active.exos.reduce((t, e) => t + e.done.filter(Boolean).length, 0);
@@ -180,17 +186,41 @@ function paintTimer() {
   el.textContent = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
   $("#kcal").textContent = burn(elapsed / 60);
 }
-function startRest(sec) {
-  clearInterval(restTimer); restLeft = sec;
-  const paint = () => { const el = $("#rest"); if (el) el.textContent = restLeft > 0 ? `Repos : ${restLeft} s` : "Repos terminé, c'est reparti"; };
-  paint();
-  restTimer = setInterval(() => {
-    restLeft--; paint();
-    if (restLeft <= 0) { clearInterval(restTimer); try { navigator.vibrate?.([200, 100, 200]); } catch {} }
-  }, 1000);
+const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+let restEnd = 0, restTotal = 0, startTs = 0, wake = null;
+function beep() {
+  try {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
+    [0, 0.22, 0.44].forEach((t, k) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime + t;
+      o.frequency.value = k === 2 ? 1175 : 880; g.gain.setValueAtTime(0.35, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18);
+      o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + 0.2);
+    });
+  } catch {}
 }
+function endRest() { clearInterval(restTimer); restLeft = 0; const bar = $("#restbar"); if (bar) bar.hidden = true; }
+// Repos automatique : lancé à chaque série cochée, calé sur l'horloge (reste juste si l'écran se verrouille un instant).
+function startRest(sec) {
+  clearInterval(restTimer); restTotal = sec; restEnd = Date.now() + sec * 1000;
+  const bar = $("#restbar"); if (bar) { bar.hidden = false; bar.classList.remove("done"); $("#rbLabel").textContent = "REPOS"; }
+  const tick = () => {
+    restLeft = Math.max(0, Math.ceil((restEnd - Date.now()) / 1000));
+    const t = $("#rbTime"), b = $("#rbBar"), c = $("#rest");
+    if (t) t.textContent = fmt(restLeft);
+    if (b) b.style.width = (restTotal ? (restLeft / restTotal) * 100 : 0) + "%";
+    if (c) c.textContent = restLeft > 0 ? `Repos ${fmt(restLeft)}` : "Repos terminé";
+    if (restLeft <= 0) {
+      clearInterval(restTimer); beep(); try { navigator.vibrate?.([300, 120, 300]); } catch {}
+      const bb = $("#restbar"); if (bb) { bb.classList.add("done"); $("#rbLabel").textContent = "C'EST REPARTI"; setTimeout(() => { if (restLeft <= 0) bb.hidden = true; }, 3500); }
+    }
+  };
+  tick(); restTimer = setInterval(tick, 250);
+}
+async function lockScreen() { try { wake = await navigator.wakeLock?.request("screen"); } catch {} }
+function unlockScreen() { try { wake?.release(); } catch {} wake = null; }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && active) lockScreen(); });
 function finishSession() {
-  clearInterval(timer); clearInterval(restTimer); stopBeat(); audio.pause(); $("#player").hidden = true;
+  clearInterval(timer); endRest(); unlockScreen(); stopBeat(); audio.pause(); $("#player").hidden = true;
   const min = Math.max(1, Math.round(elapsed / 60));
   log.sessions.push({ date: dayKey(), day: active.day, min, kcal: burn(min),
     exos: active.exos.map((e) => ({ name: e.name, target: `${e.sets}×${e.reps}`, setsDone: e.done.filter(Boolean).length, reps: e.reps })) });
@@ -223,7 +253,7 @@ const views = {
     return `<h1>${openDay}</h1><button data-back>← Semaine</button>
     <div class="card" style="margin-top:12px">
       ${exos.map((e, i) => `<div class="row" style="padding:6px 0"><div class="grow"><b>${esc(e.name)}</b>
-        <div class="mut">${e.sets ? `${e.sets} × ${esc(e.reps)} · repos ${e.restSec} s` : "à calculer par l'IA"}${e.note ? " · " + esc(e.note) : ""}</div></div>
+        <div class="mut">${e.sets ? `${e.sets} × ${esc(e.reps)} · repos ${fmt(e.restSec)}` : "à calculer par l'IA"}${e.note ? " · " + esc(e.note) : ""}</div></div>
         <button data-delex="${i}">✕</button></div>
         <div class="row" style="padding-bottom:6px">${e.video
           ? `<span class="mut grow">🎬 ${esc(e.video.name || e.video.url)}</span><button data-vdel="${i}">Retirer la vidéo</button>`
@@ -240,11 +270,12 @@ const views = {
   },
   session() {
     return `<h1>${esc(active.day)}</h1>
+    <div id="restbar" class="restbar" hidden><div class="rb-top"><span id="rbLabel">REPOS</span><b id="rbTime">0:00</b><button data-skiprest>Passer</button></div><div class="bar"><i id="rbBar"></i></div></div>
     <div class="card clock"><div class="ring" id="ring"><div class="big" id="clock">00:00</div><small>durée</small></div>
     <div class="chips" style="margin-top:14px"><span class="chip"><b id="kcal">0</b> kcal</span><span class="chip" id="progTxt"></span><span class="chip live" id="rest">Coche une série pour lancer le repos</span></div>
     <div class="bar"><i id="prog" style="width:0"></i></div></div>
     ${active.exos.map((e, i) => `<div class="card"><b>${esc(e.name)}</b>
-      <div class="mut">Objectif : ${e.sets} × ${esc(e.reps)} · repos ${e.restSec} s${e.note ? " · " + esc(e.note) : ""}</div>
+      <div class="mut">Objectif : ${e.sets} × ${esc(e.reps)} · repos ${fmt(e.restSec)}${e.note ? " · " + esc(e.note) : ""}</div>
       <div class="sets">${e.done.map((d, j) => `<button class="${d ? "pri" : ""}" data-set="${i}:${j}">${j + 1}${d ? " ✓" : ""}</button>`).join("")}</div>
       ${e.video ? `<button data-demo="${i}" style="margin-top:8px">▶ Voir la démo</button><div id="demo${i}"></div>` : ""}
       <label>Reps réalisées</label><input data-reps="${i}" value="${esc(e.reps)}"></div>`).join("")}
@@ -308,11 +339,12 @@ document.querySelector("nav").onclick = (e) => { const t = e.target.closest("[da
 document.addEventListener("click", async (e) => {
   const d = e.target.dataset;
   if (d.start) startSession(d.start);
+  else if (d.skiprest != null) endRest();
   else if (d.day) { openDay = d.day; aiMsg = ""; render("day"); }
   else if (d.back != null) render("week");
   else if (d.addex != null) {
     const v = $("#newEx").value.trim(); if (!v) return;
-    plan[openDay].push({ name: v.slice(0, 80), sets: 3, reps: "10", restSec: 90, note: "valeurs par défaut" }); save(); render();
+    plan[openDay].push({ name: v.slice(0, 80), sets: 3, reps: "10", restSec: restFor(openDay), note: "valeurs par défaut" }); save(); render();
   } else if (d.delex != null) { const x = plan[openDay].splice(+d.delex, 1)[0]; if (x?.video?.type === "file") vidDel(x.video.id).catch(() => {}); save(); render(); }
   else if (d.vdel != null) { const x = plan[openDay][+d.vdel]; if (x.video?.type === "file") vidDel(x.video.id).catch(() => {}); delete x.video; save(); render(); }
   else if (d.demo != null) {
@@ -337,7 +369,7 @@ document.addEventListener("click", async (e) => {
       const r = await api("/api/plan", { day: openDay, exercises: plan[openDay].map((x) => x.name),
         profile: { poids: profile.weight, taille: profile.height, age: profile.age, sexe: profile.sex, niveau: profile.level, objectif: profile.goal, materiel: profile.equip },
         photo: usePhoto ? store.get("photo", null) : null });
-      const old = plan[openDay]; plan[openDay] = r.exercises.map((x, i) => old[i]?.video ? { ...x, video: old[i].video } : x); advice[openDay] = { restDays: r.restDays, bodyNote: r.bodyNote }; save();
+      const old = plan[openDay]; plan[openDay] = r.exercises.map((x, i) => ({ ...x, restSec: restFor(openDay), ...(old[i]?.video ? { video: old[i].video } : {}) })); advice[openDay] = { restDays: r.restDays, bodyNote: r.bodyNote }; save();
       aiMsg = "Confiance de l'estimation : " + (r.confidence || "?");
     } catch (err) { aiMsg = err.message; }
     aiBusy = false; render();
@@ -345,7 +377,7 @@ document.addEventListener("click", async (e) => {
     const [i, j] = d.set.split(":").map(Number), ex = active.exos[i];
     ex.done[j] = !ex.done[j];
     e.target.classList.toggle("pri", ex.done[j]); e.target.textContent = `${j + 1}${ex.done[j] ? " ✓" : ""}`;
-    paintProgress(); if (ex.done[j]) startRest(ex.restSec);
+    paintProgress(); const all = active.exos.every((x) => x.done.every(Boolean)); if (ex.done[j] && !all) startRest(ex.restSec); else if (all) endRest();
   } else if (e.target.id === "finish") finishSession();
   else if (d.beat) startBeat(+d.beat);
   else if (d.track != null) playTrack(+d.track);

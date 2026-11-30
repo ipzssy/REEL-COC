@@ -109,3 +109,15 @@ button.pri{box-shadow:0 0 0 1px #ffd60090,0 6px 22px -8px #ffd600}
 @media (prefers-reduced-motion:reduce){.chip.live::before{animation:none}.ring,.bar i{transition:none}}
 
 .logo img{border-radius:7px;display:block}
+
+/* minuteur de repos automatique */
+.restbar{position:sticky;top:8px;z-index:20;background:#12171bf2;border:2px solid var(--acc);border-radius:14px;padding:10px 14px;margin-bottom:12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px -10px #000}
+.restbar[hidden]{display:none}
+.rb-top{display:flex;align-items:center;gap:12px}
+.rb-top span{font-family:var(--head);font-style:italic;font-weight:700;letter-spacing:.08em;color:var(--acc)}
+.rb-top b{flex:1;text-align:center;font-family:var(--mono);font-size:2.6rem;font-weight:600;letter-spacing:-.04em;line-height:1}
+.rb-top button{padding:8px 14px}
+.restbar .bar{margin-top:8px}
+.restbar.done{background:var(--acc);border-color:var(--acc)}
+.restbar.done .rb-top span,.restbar.done .rb-top b{color:var(--ink)}
+.restbar.done .bar{display:none}
