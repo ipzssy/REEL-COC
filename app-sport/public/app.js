@@ -2,7 +2,8 @@
 // ---------- Données ----------
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 // Programme de départ (modifiable dans l'appli). Séries/reps : ceux de l'utilisateur ; temps de repos : estimation.
-const V = (n, name) => ({ type: "asset", url: `demos/lundi-${n}.mp4`, name });
+const V = (n, name, day = "lundi") => ({ type: "asset", url: `demos/${day}-${n}.mp4`, name });
+const M = (n, name) => V(n, name, "mardi");
 const SEED = { Lundi: [
   { name: "Développé incliné Smith", sets: 2, reps: "6-8", restSec: 120, note: "", video: V(1, "Démo Smith incliné") },
   { name: "Pec fly (pec deck / poulie)", sets: 2, reps: "10", restSec: 90, note: "", video: V(2, "Démo pec fly") },
@@ -10,6 +11,15 @@ const SEED = { Lundi: [
   { name: "Curl pupitre", sets: 3, reps: "10", restSec: 75, note: "", video: V(4, "Démo curl pupitre") },
   { name: "Curl marteau (superset)", sets: 3, reps: "10", restSec: 60, note: "2 à 3 séries, enchaîné avec flexion poignet", video: V(5, "Démo superset") },
   { name: "Flexion poignet (avant-bras)", sets: 3, reps: "15", restSec: 60, note: "superset avec curl marteau", video: V(5, "Démo superset") },
+],
+Mardi: [
+  { name: "Tractions", sets: 2, reps: "8-10", restSec: 120, note: "", video: M(1, "Démo tractions") },
+  { name: "Tirage vertical", sets: 2, reps: "6-8", restSec: 120, note: "", video: M(2, "Démo tirage vertical") },
+  { name: "Tirage horizontal (barre)", sets: 2, reps: "6-8", restSec: 120, note: "", video: M(3, "Démo tirage horizontal") },
+  { name: "Tirage horizontal (unilatéral)", sets: 2, reps: "8-10", restSec: 90, note: "", video: M(4, "Démo tirage unilatéral") },
+  { name: "Triceps (superset)", sets: 2, reps: "10", restSec: 60, note: "superset avec trapèzes", video: M(5, "Démo superset") },
+  { name: "Trapèzes (superset)", sets: 2, reps: "10", restSec: 60, note: "superset avec triceps", video: M(5, "Démo superset") },
+  { name: "Extension triceps", sets: 3, reps: "10", restSec: 75, note: "", video: M(6, "Démo extension triceps") },
 ] };
 const MET = 5.0; // musculation intensité modérée (Compendium of Physical Activities) : kcal = MET × kg × heures
 const ACT = { sedentaire: 1.2, leger: 1.375, modere: 1.55, intense: 1.725 };
@@ -25,7 +35,11 @@ const store = {
 let profile = { weight: 70, height: 175, age: 30, sex: "m", activity: "modere", goal: "maintien", level: "debutant", equip: "salle complète", ...store.get("profile", {}) };
 let plan = store.get("plan", Object.fromEntries(DAYS.map((d) => [d, []])));      // { Lundi: [{name,sets,reps,restSec,note}] }
 let log = store.get("log", { sessions: [], meals: [] });
-if (!store.get("seeded", false)) { for (const d in SEED) if (!plan[d]?.length) plan[d] = SEED[d]; store.set("seeded", true); store.set("plan", plan); }
+{ // un jour du programme de départ n'est injecté qu'une fois, et seulement s'il est vide
+  const seeded = store.get("seededDays", store.get("seeded", false) ? ["Lundi"] : []); let changed = false;
+  for (const d in SEED) if (!seeded.includes(d)) { if (!plan[d]?.length) plan[d] = SEED[d]; seeded.push(d); changed = true; }
+  if (changed) { store.set("seededDays", seeded); store.set("plan", plan); }
+}
 let advice = store.get("advice", {});                                           // { Lundi: {restDays, bodyNote} }
 const save = () => { store.set("profile", profile); store.set("plan", plan); store.set("log", log); store.set("advice", advice); };
 
