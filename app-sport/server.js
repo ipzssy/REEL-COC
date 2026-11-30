@@ -8,6 +8,8 @@ const path = require("path");
 const PORT = process.env.PORT || 3000;
 const MODEL = process.env.MODEL || "claude-haiku-5-5";
 const KEY = process.env.ANTHROPIC_API_KEY;
+// Garde-fou « jamais rien payer » : l'IA payante (Anthropic) n'est utilisée que si ALLOW_PAID=1 est écrit explicitement dans /etc/fitbeat.env.
+const PAID = process.env.ALLOW_PAID === "1" && !!KEY;
 const TOKEN = process.env.APP_TOKEN; // code d'accès aux routes IA (l'appli elle-même reste ouverte)
 const PUB = path.join(__dirname, "public");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
@@ -20,10 +22,10 @@ const GMODEL = process.env.GEMINI_MODEL || "gemini-flash-latest"; // à ajuster 
 // sinon Gemini gratuit s'il est configuré, sinon Anthropic. LLM_PROVIDER=anthropic|gemini force le choix.
 const hasImages = (msgs) => msgs.some((m) => Array.isArray(m.content) && m.content.some((c) => c.type === "image"));
 function provider(msgs = []) {
-  if (hasImages(msgs) && KEY) return "anthropic";
-  if (process.env.LLM_PROVIDER === "anthropic" && KEY) return "anthropic";
+  if (hasImages(msgs) && PAID) return "anthropic";
+  if (process.env.LLM_PROVIDER === "anthropic" && PAID) return "anthropic";
   if (GKEY) return "gemini";
-  return KEY ? "anthropic" : null;
+  return PAID ? "anthropic" : null;
 }
 
 async function anthropic(system, messages, maxTokens) {
@@ -78,7 +80,7 @@ async function gemini(system, messages, maxTokens) {
 
 async function claude(system, messages, maxTokens = 800) {
   const p = provider(messages);
-  if (!p) throw Object.assign(new Error("Aucune IA configurée côté serveur (GEMINI_API_KEY ou ANTHROPIC_API_KEY)"), { status: 503 });
+  if (!p) throw Object.assign(new Error("Aucune IA gratuite configurée sur le serveur : ajoute une clé Gemini (script set-gemini-key.sh)."), { status: 503 });
   return p === "gemini" ? gemini(system, messages, maxTokens) : anthropic(system, messages, maxTokens);
 }
 
@@ -109,7 +111,7 @@ const route = {
   "/api/plan": async ({ day, exercises, profile, photo }) => {
     if (!Array.isArray(exercises) || !exercises.length || exercises.length > 20) throw Object.assign(new Error("Liste d'exercices invalide"), { status: 400 });
     let photoIgnored = false;
-    if (photo && !KEY) { photo = null; photoIgnored = true; } // IA gratuite seule : la photo n'est pas envoyée
+    if (photo && !PAID) { photo = null; photoIgnored = true; } // IA gratuite seule : la photo n'est pas envoyée
     const names = exercises.map((e) => String(e).slice(0, 80));
     const content = [];
     if (photo) {
@@ -160,13 +162,13 @@ http.createServer(async (req, res) => {
       const body = JSON.parse(raw || "{}");
       // Le code d'accès ne protège que ce qui coûte de l'argent : l'offre Gemini gratuite n'a pas de facture (le risque se limite au quota),
       // donc aucun code à saisir. Il reste exigé dès que la requête partirait vers Anthropic (payant), photo comprise.
-      const paid = provider() === "anthropic" || (url.pathname === "/api/plan" && body.photo && KEY);
+      const paid = provider() === "anthropic" || (url.pathname === "/api/plan" && body.photo && PAID);
       if (paid && !authorized(req)) return send(401, { error: "Code d'accès IA manquant ou incorrect (onglet Profil)" });
       send(200, await route[url.pathname](body));
     } catch (e) { send(e.status || 500, { error: e.message }); }
     return;
   }
-  if (req.method === "GET" && url.pathname === "/api/status") { const p = provider(); return send(200, { provider: p, free: p === "gemini", needsCode: p !== "gemini" && !!TOKEN, model: p === "gemini" ? GMODEL : p === "anthropic" ? MODEL : null, photo: !!KEY }); }
+  if (req.method === "GET" && url.pathname === "/api/status") { const p = provider(); return send(200, { provider: p, free: p === "gemini", needsCode: p !== "gemini" && !!TOKEN, model: p === "gemini" ? GMODEL : p === "anthropic" ? MODEL : null, photo: PAID, paidEnabled: PAID }); }
   let p = path.normalize(path.join(PUB, url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname)));
   if (!p.startsWith(PUB)) return send(403, "Interdit", "text/plain");
   fs.stat(p, (err, st) => {
@@ -180,4 +182,4 @@ http.createServer(async (req, res) => {
     res.writeHead(206, { "content-type": type, "content-range": `bytes ${start}-${end}/${st.size}`, "content-length": end - start + 1, "accept-ranges": "bytes" });
     fs.createReadStream(p, { start, end }).pipe(res);
   });
-}).listen(PORT, process.env.HOST || "127.0.0.1", () => console.log(`http://localhost:${PORT}  (IA ${provider() === "gemini" ? "Gemini gratuit, modèle " + GMODEL : provider() === "anthropic" ? "Anthropic, modèle " + MODEL : "désactivée : GEMINI_API_KEY ou ANTHROPIC_API_KEY absente"}, ${TOKEN ? "code d'accès requis" : "SANS code d'accès"})`));
+}).listen(PORT, process.env.HOST || "127.0.0.1", () => console.log(`http://localhost:${PORT}  (IA ${KEY && !PAID ? "[clé Anthropic IGNORÉE : ALLOW_PAID non activé] " : ""}${provider() === "gemini" ? "Gemini gratuit, modèle " + GMODEL : provider() === "anthropic" ? "Anthropic, modèle " + MODEL : "désactivée : GEMINI_API_KEY ou ANTHROPIC_API_KEY absente"}, ${TOKEN ? "code d'accès requis" : "SANS code d'accès"})`));

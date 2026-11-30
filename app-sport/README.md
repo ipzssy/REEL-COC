@@ -53,3 +53,5 @@ sudo bash /opt/fitbeat/deploy/set-gemini-key.sh      # enregistre la clé et red
 ```
 
 Variables : `GEMINI_API_KEY`, `GEMINI_MODEL` (défaut `gemini-flash-latest`, à remplacer par un nom listé dans AI Studio si Google le renomme), `LLM_PROVIDER=anthropic` pour forcer Claude. L'état est visible dans l'onglet Profil et sur `/api/status`.
+
+Garde-fou « jamais rien payer » : l'IA payante (Anthropic) est **désactivée par défaut**, même si une clé `ANTHROPIC_API_KEY` traîne dans `/etc/fitbeat.env`. Elle ne s'active que si `ALLOW_PAID=1` y est ajouté explicitement. Pour qu'aucune facture ne soit possible côté Google non plus, ne jamais activer la facturation sur le projet de la clé Gemini.
