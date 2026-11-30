@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Met à jour FitBeat depuis le clone GitHub, retire le mot de passe nginx et active le code d'accès IA.
+# Usage (sur le serveur) :  cd /tmp/fitbeat-src && git pull && sudo bash app-sport/deploy/update.sh
+set -euo pipefail
+if [ "$(id -u)" != 0 ]; then exec sudo bash "$0" "$@"; fi
+SRC=/tmp/fitbeat-src; APP=/opt/fitbeat; CONF=/etc/nginx/sites-available/fitbeat
+[ -d "$SRC/.git" ] || { echo "Clone introuvable ($SRC). Refais le git clone."; exit 1; }
+git -c safe.directory="$SRC" -C "$SRC" pull --ff-only
+cp -a "$SRC/app-sport/." "$APP/"
+chmod +x "$APP"/deploy/*.sh
+
+# nginx : l'appli s'ouvre sans identifiant ni mot de passe
+if grep -q auth_basic "$CONF"; then
+  cp "$CONF" "$CONF.bak"
+  sed -i '/auth_basic/d' "$CONF"
+  if ! nginx -t; then cp "$CONF.bak" "$CONF"; echo "Config nginx invalide : ancienne version restaurée."; exit 1; fi
+  systemctl reload nginx
+fi
+rm -f /etc/nginx/.fitbeat.htpasswd
+
+# Code d'accès IA : protège la clé API (les routes /api/* le réclament, la page reste ouverte)
+grep -q '^APP_TOKEN=' /etc/fitbeat.env || echo "APP_TOKEN=$(openssl rand -hex 12)" >> /etc/fitbeat.env
+systemctl restart fitbeat
+sleep 2
+curl -fsS http://127.0.0.1:3187/ >/dev/null && echo "Appli : OK"
+echo "Code d'accès IA (à saisir une fois dans Profil sur chaque appareil) : $(grep '^APP_TOKEN=' /etc/fitbeat.env | cut -d= -f2)"

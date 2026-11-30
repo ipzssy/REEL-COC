@@ -282,6 +282,8 @@ const views = {
       ${photo ? `<img src="${photo}" style="max-width:100%;border-radius:10px">` : '<div class="mut">Aucune photo.</div>'}
       <div class="row" style="margin-top:8px"><input type="file" id="photoIn" accept="image/*" class="grow">${photo ? '<button data-photo-del>Supprimer</button>' : ""}</div>
       <div class="mut">Gardée uniquement sur cet appareil. Envoyée à l'IA (Anthropic) seulement quand tu coches « Inclure ma photo ».</div></div>
+    <div class="card"><h2>Code d'accès IA</h2><input type="password" data-token placeholder="Code donné à l'installation du serveur" value="${esc(store.get("aiToken", ""))}">
+      <div class="mut">À saisir une fois par appareil. Sans lui, le calcul IA, l'analyse de repas et le coach sont refusés.</div></div>
     <div class="card">Métabolisme de base : <b>${bmr(profile)} kcal</b><br>Cible journalière : <b>${target(profile)} kcal</b></div>`;
   },
 };
@@ -295,7 +297,7 @@ function render(t = tab) {
 
 // ---------- Événements ----------
 async function api(path, body) {
-  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json", "x-app-token": store.get("aiToken", "") }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Erreur " + r.status); return j;
 }
 document.querySelector("nav").onclick = (e) => { const t = e.target.closest("[data-tab]")?.dataset.tab; if (t) render(t); };
@@ -374,6 +376,7 @@ document.addEventListener("change", async (e) => {
     if (!/^https?:\/\//i.test(u)) { if (u) alert("Le lien doit commencer par http:// ou https://"); return; }
     plan[openDay][+t.dataset.vurl].video = { type: "url", url: u }; save(); render(); return;
   }
+  if (t.dataset.token != null) { store.set("aiToken", t.value.trim()); return; }
   if (t.dataset.reps != null) { active.exos[+t.dataset.reps].reps = t.value; return; }
   if (t.id === "photoIn" && t.files[0]) {
     try { store.set("photo", await loadPhoto(t.files[0])); render(); } catch (err) { alert(err.message); }

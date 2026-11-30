@@ -26,13 +26,8 @@ if ! grep -q '^ANTHROPIC_API_KEY=sk-' /etc/fitbeat.env 2>/dev/null; then
   printf 'ANTHROPIC_API_KEY=%s\nPORT=%s\nHOST=127.0.0.1\n' "$KEY" "$PORT" > /etc/fitbeat.env
 fi
 
-# Mot de passe d'accès (les routes IA dépensent la clé API)
-if [ ! -s /etc/nginx/.fitbeat.htpasswd ]; then
-  read -rsp "Mot de passe d'accès à FitBeat (identifiant : moi) : " PW; echo
-  [ -n "$PW" ] || { echo "Mot de passe vide refusé."; exit 1; }
-  printf 'moi:%s\n' "$(openssl passwd -apr1 "$PW")" > /etc/nginx/.fitbeat.htpasswd
-  chgrp www-data /etc/nginx/.fitbeat.htpasswd; chmod 640 /etc/nginx/.fitbeat.htpasswd
-fi
+# Code d'accès aux routes IA (elles dépensent la clé API) : généré, à saisir une fois par appareil dans Profil
+grep -q '^APP_TOKEN=' /etc/fitbeat.env || echo "APP_TOKEN=$(openssl rand -hex 12)" >> /etc/fitbeat.env
 
 cp "$APP/deploy/fitbeat.service" /etc/systemd/system/fitbeat.service
 systemctl daemon-reload
@@ -49,8 +44,6 @@ server {
     server_name $DOMAIN;
     client_max_body_size 4m;
     location / {
-        auth_basic "FitBeat";
-        auth_basic_user_file /etc/nginx/.fitbeat.htpasswd;
         proxy_pass http://127.0.0.1:$PORT;
         proxy_http_version 1.1;
         proxy_set_header Host \$host;
@@ -67,4 +60,5 @@ systemctl reload nginx
 EXTRA=""; ls /etc/letsencrypt/accounts/*/directory/* >/dev/null 2>&1 || EXTRA="--register-unsafely-without-email"
 certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos $EXTRA --redirect
 nginx -t && systemctl reload nginx
-echo "Termine. Ouvre https://$DOMAIN (identifiant : moi)."
+echo "Termine. Ouvre https://$DOMAIN"
+echo "Code d'accès IA (à saisir une fois dans Profil sur chaque appareil) : $(grep '^APP_TOKEN=' /etc/fitbeat.env | cut -d= -f2)"

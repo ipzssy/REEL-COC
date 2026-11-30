@@ -1,12 +1,14 @@
 // Serveur sans dépendance : fichiers statiques + proxy IA (la clé API reste côté serveur).
 // Lancement : ANTHROPIC_API_KEY=sk-... node server.js
 const http = require("http");
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 
 const PORT = process.env.PORT || 3000;
 const MODEL = process.env.MODEL || "claude-haiku-5-5";
 const KEY = process.env.ANTHROPIC_API_KEY;
+const TOKEN = process.env.APP_TOKEN; // code d'accès aux routes IA (l'appli elle-même reste ouverte)
 const PUB = path.join(__dirname, "public");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".mp4": "video/mp4", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".wav": "audio/wav", ".png": "image/png", ".svg": "image/svg+xml" };
@@ -82,11 +84,18 @@ function limited(req) {
   return arr.length > 40;
 }
 
+function authorized(req) {
+  if (!TOKEN) return true;
+  const a = Buffer.from(String(req.headers["x-app-token"] || "")), b = Buffer.from(TOKEN);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 http.createServer(async (req, res) => {
   const send = (code, body, type = "application/json") => { res.writeHead(code, { "content-type": type }); res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
   const url = new URL(req.url, "http://x");
   if (req.method === "POST" && route[url.pathname]) {
     if (limited(req)) return send(429, { error: "Trop de requêtes, réessaie plus tard" });
+    if (!authorized(req)) return send(401, { error: "Code d'accès IA manquant ou incorrect (onglet Profil)" });
     let raw = ""; for await (const c of req) { raw += c; if (raw.length > 3000000) return send(413, { error: "Trop gros" }); }
     try { send(200, await route[url.pathname](JSON.parse(raw || "{}"))); }
     catch (e) { send(e.status || 500, { error: e.message }); }
@@ -105,4 +114,4 @@ http.createServer(async (req, res) => {
     res.writeHead(206, { "content-type": type, "content-range": `bytes ${start}-${end}/${st.size}`, "content-length": end - start + 1, "accept-ranges": "bytes" });
     fs.createReadStream(p, { start, end }).pipe(res);
   });
-}).listen(PORT, process.env.HOST || "127.0.0.1", () => console.log(`http://localhost:${PORT}  (IA ${KEY ? "active, modèle " + MODEL : "désactivée : ANTHROPIC_API_KEY absente"})`));
+}).listen(PORT, process.env.HOST || "127.0.0.1", () => console.log(`http://localhost:${PORT}  (IA ${KEY ? "active, modèle " + MODEL : "désactivée : ANTHROPIC_API_KEY absente"}, ${TOKEN ? "code d'accès requis" : "SANS code d'accès"})`));
