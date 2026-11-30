@@ -34,9 +34,9 @@ async function sendPush(sub, payload, v) { webpush.setVapidDetails(v.subject, v.
 
 async function handle(req, res, url, send) {
   const p = url.pathname;
-  if (!p.startsWith("/api/sync/") && !p.startsWith("/api/push/")) return false;
+  if (!p.startsWith("/api/sync/") && !p.startsWith("/api/push/") && p !== "/api/health/ingest") return false;
   try {
-    const code = String(req.headers["x-sync-code"] || ""), body = req.method === "POST" ? await readJson(req) : {};
+    const body = req.method === "POST" ? await readJson(req) : {}, code = String(req.headers["x-sync-code"] || body.code || "");
     if (p === "/api/sync/create" && req.method === "POST") {
       if (limited(req, "create", 10)) return send(429, { error: "Trop de créations, réessaie plus tard" }), true;
       const c = newCode(); writeFile(fileOf(c), { rev: 1, createdAt: Date.now(), data: {} }); return send(200, { code: c }), true;
@@ -48,6 +48,11 @@ async function handle(req, res, url, send) {
     if (limited(req, "sync", 600)) return send(429, { error: "Trop de requêtes, réessaie dans un instant" }), true;
     const rec = okCode(code) ? readFile(fileOf(code)) : null;
     if (!rec) return send(404, { error: "Code de synchronisation inconnu" }), true;
+    if (p === "/api/health/ingest" && req.method === "POST") {
+      if (body.test) return send(200, { ok: true, test: true, message: "Réception OK : rien n'a été enregistré (test)." }), true;
+      const r = applyHealth(rec, body); if (r.applied.length) { rec.updatedAt = Date.now(); writeFile(fileOf(code), rec); }
+      return send(200, { ok: true, date: r.date, applied: r.applied, ignored: r.ignored }), true;
+    }
     if (p === "/api/sync/get" && req.method === "GET") return send(200, { rev: rec.rev, data: rec.data || {} }), true;
     if (p === "/api/sync/put" && req.method === "POST") {
       if (!body.data || typeof body.data !== "object") return send(400, { error: "Données invalides" }), true;
@@ -72,6 +77,32 @@ async function handle(req, res, url, send) {
     }
     return send(404, { error: "Route inconnue" }), true;
   } catch (e) { return send(e.status || 500, { error: e.message }), true; }
+}
+
+// ---- Apple Santé : un raccourci iPhone envoie ses valeurs ici (une appli web ne peut pas lire HealthKit)
+const numOf = (v) => { if (typeof v === "number") return Number.isFinite(v) ? v : null; const m = String(v ?? "").replace(/(\d)[\s\u00a0\u202f](?=\d{3}\b)/g, "$1").replace(",", ".").match(/-?\d+(?:\.\d+)?/); return m ? parseFloat(m[0]) : null; };
+function hoursOf(v) { // 7.5 | "7,5" | "7:12" | "7 h 12 min" | "7h12" | "7 heures 12 minutes"
+  if (typeof v === "number") return v; const t = String(v).trim();
+  let m = t.match(/^(\d+):(\d{2})(?::\d{2})?$/); if (m) return +m[1] + +m[2] / 60;
+  m = t.match(/(\d+(?:[.,]\d+)?)\s*(?:h|hr|hrs|heures?)\s*(\d+)?/i); if (m) return parseFloat(m[1].replace(",", ".")) + (m[2] ? +m[2] / 60 : 0);
+  m = t.match(/^(\d+(?:[.,]\d+)?)\s*(?:min|minutes?)$/i); if (m) return parseFloat(m[1].replace(",", ".")) / 60;
+  return numOf(t);
+}
+function applyHealth(rec, b) {
+  const tz = String(b.tz || (rec.push && rec.push.tz) || "Europe/Paris"), today = localNow(tz).date, date = /^\d{4}-\d{2}-\d{2}$/.test(String(b.date || "")) ? b.date : today;
+  const pick = (...ks) => { for (const k of ks) if (b[k] !== undefined && b[k] !== null && String(b[k]).trim() !== "") return b[k]; };
+  const vals = {}, ignored = [], put = (name, v, lo, hi, dec) => { if (v === null || v === undefined) return; if (!Number.isFinite(v) || v < lo || v > hi) ignored.push(name); else vals[name] = dec ? Math.round(v * dec) / dec : Math.round(v); };
+  const sh = pick("sommeil", "sleep", "sleepHours", "sommeilHeures"), sm = pick("sommeilMinutes", "sleepMinutes"), ss = pick("sommeilSecondes", "sleepSeconds");
+  put("sommeil", sh !== undefined ? hoursOf(sh) : sm !== undefined ? numOf(sm) / 60 : ss !== undefined ? numOf(ss) / 3600 : null, 0.5, 16, 100);
+  const st = pick("pas", "steps"), w = pick("poids", "weight", "weightKg"), hr = pick("fcRepos", "restingHeartRate", "restingHR"), kc = pick("kcalActives", "activeEnergy", "activeKcal");
+  put("pas", st !== undefined ? numOf(st) : null, 0, 100000); put("poids", w !== undefined ? numOf(w) : null, 25, 300, 10); put("fcRepos", hr !== undefined ? numOf(hr) : null, 25, 220); put("kcalActives", kc !== undefined ? numOf(kc) : null, 0, 10000);
+  const applied = Object.keys(vals); if (!applied.length) return { date, applied, ignored };
+  const d = (rec.data = rec.data || {}); d._t = d._t || {}; d.checkin = d.checkin || {}; const now = Date.now(), e = { ...(d.checkin[date] || {}) };
+  if (vals.sommeil !== undefined) { e.sleep = vals.sommeil; e.src = "sante"; delete e.bed; delete e.wake; }
+  if (vals.pas !== undefined) e.steps = vals.pas; if (vals.fcRepos !== undefined) e.restHr = vals.fcRepos; if (vals.kcalActives !== undefined) e.activeKcal = vals.kcalActives;
+  if (vals.poids !== undefined) { e.weight = vals.poids; if (d.profile && date === today && Math.abs((d.profile.weight || 0) - vals.poids) > 0.05) { d.profile = { ...d.profile, weight: vals.poids }; d._t.profile = now; } } // le poids alimente les calculs de calories
+  e._t = now; d.checkin[date] = e; d.health = { ts: now, date, fields: applied }; d._t.health = now; rec.rev++;
+  return { date, applied, ignored };
 }
 
 // ---- Rappels automatiques : lus dans les données synchronisées (programme, séances, disponibilités)

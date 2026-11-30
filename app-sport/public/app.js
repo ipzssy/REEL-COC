@@ -95,11 +95,12 @@ let checkin = store.get("checkin", {}); // { "2026-11-30": { sleep: 8.5, mood: "
 let tip = store.get("tip", null);       // conseil du coach IA du jour { date, text }
 let prefs = { days: ["Lundi", "Mardi", "Jeudi", "Vendredi", "Samedi"], maxMin: 90, limits: "", auto: true, ...store.get("prefs", {}) }; // disponibilités et limites
 const DEEZER_DEFAULT = { id: "12963535083", title: "MUSCU RAP FRANÇAIS ÉNERVÉ BAGARRE", nb: 97, creator: "timotheicloud", picture: "https://cdn-images.dzcdn.net/images/playlist/8bb61f333be745ea13dd98551abd141d/200x200-000000-80-0-0.jpg", link: "https://www.deezer.com/playlist/12963535083" };
+let health = store.get("health", null), healthMsg = ""; // dernière réception depuis Apple Santé (via un raccourci iPhone)
 let deezer = store.get("deezer", DEEZER_DEFAULT), dzMsg = "", beatOn = store.get("beat", true); // beatOn : rythme intégré (propre à chaque appareil)
 let autoLog = store.get("autoLog", {}), autoWeek = store.get("autoWeek", ""); // adaptations automatiques du programme, par semaine
 let syncMeta = { code: "", t: {}, rev: 0, last: 0, err: "", ...store.get("syncMeta", {}) };
 let reportAI = store.get("reportAI", {}), applied = store.get("applied", {}), seenReport = store.get("seenReport", "");
-const persist = () => { store.set("profile", profile); store.set("plan", plan); store.set("log", log); store.set("advice", advice); store.set("checkin", checkin); store.set("tip", tip); store.set("prefs", prefs); store.set("reportAI", reportAI); store.set("applied", applied); store.set("seenReport", seenReport); store.set("autoLog", autoLog); store.set("autoWeek", autoWeek); store.set("deezer", deezer); store.set("syncMeta", syncMeta); };
+const persist = () => { store.set("profile", profile); store.set("plan", plan); store.set("log", log); store.set("advice", advice); store.set("checkin", checkin); store.set("tip", tip); store.set("prefs", prefs); store.set("reportAI", reportAI); store.set("applied", applied); store.set("seenReport", seenReport); store.set("autoLog", autoLog); store.set("autoWeek", autoWeek); store.set("deezer", deezer); store.set("health", health); store.set("syncMeta", syncMeta); };
 const save = () => { persist(); touch(); scheduleSync(); };
 
 // ---------- Calculs ----------
@@ -193,7 +194,7 @@ function loadPhoto(file) {
 let syncBusy = false, syncTimer = null, syncMsg = "", showCode = false, pushMsg = "", voiceMsg = "", lastSer = {};
 const LWW = { profile: [() => profile, (v) => (profile = v)], plan: [() => plan, (v) => (plan = v)], advice: [() => advice, (v) => (advice = v)], prefs: [() => prefs, (v) => (prefs = v)],
   tip: [() => tip, (v) => (tip = v)], reportAI: [() => reportAI, (v) => (reportAI = v)], applied: [() => applied, (v) => (applied = v)], seenReport: [() => seenReport, (v) => (seenReport = v)],
-  autoLog: [() => autoLog, (v) => (autoLog = v)], autoWeek: [() => autoWeek, (v) => (autoWeek = v)], deezer: [() => deezer, (v) => (deezer = v)] };
+  autoLog: [() => autoLog, (v) => (autoLog = v)], autoWeek: [() => autoWeek, (v) => (autoWeek = v)], deezer: [() => deezer, (v) => (deezer = v)], health: [() => health, (v) => (health = v)] };
 const ser = (k) => JSON.stringify(LWW[k][0]());
 function initTracking() { for (const k in LWW) lastSer[k] = ser(k); }
 function touch() { for (const k in LWW) { const s = ser(k); if (s !== lastSer[k]) { lastSer[k] = s; syncMeta.t[k] = Date.now(); } } store.set("syncMeta", syncMeta); } // horodate ce qui a changé
@@ -504,6 +505,19 @@ function syncCard() {
       <label>J'ai déjà un code</label><div class="row"><input id="joinCode" class="grow" placeholder="xxxx xxxx xxxx xxxx xxxx xxxx" autocapitalize="off" autocomplete="off"><button data-sync-join>Rejoindre</button></div>`)
     + `<div class="mut" style="margin-top:6px">${esc(syncMsg)}</div><div class="mut">La photo du corps et les vidéos ne sont pas synchronisées.</div></div>`;
 }
+function healthCard() {
+  const c = syncMeta.code, url = location.origin + "/api/health/ingest", t = ci();
+  const last = health && health.ts ? new Date(health.ts).toLocaleString("fr-FR", { weekday: "long", hour: "2-digit", minute: "2-digit" }) : null;
+  return `<div class="card"><h2>Apple Santé</h2>
+    <div class="mut">Une appli web ne peut pas lire Santé directement. Un raccourci iPhone (appli Raccourcis, gratuite) lit tes données chaque matin et les envoie à ton serveur : sommeil, pas, poids, fréquence cardiaque au repos. Aucun compte, aucun coût.</div>` + (!c
+    ? '<div class="row" style="margin-top:8px"><button class="pri" data-sync-create>Activer la synchronisation (nécessaire)</button></div>'
+    : `<div class="row" style="margin-top:10px">${last ? `<span class="pill go">Dernière réception : ${esc(last)}</span>` : '<span class="pill rest">Rien reçu pour l\'instant</span>'}</div>
+      ${t.sleep || t.steps || t.weight || t.restHr ? `<div class="chips" style="justify-content:flex-start;margin-top:8px">${t.sleep ? `<span class="chip">Sommeil ${fmtH(t.sleep)}</span>` : ""}${t.steps ? `<span class="chip">${t.steps} pas</span>` : ""}${t.weight ? `<span class="chip">${fmtKg(t.weight)} kg</span>` : ""}${t.restHr ? `<span class="chip">FC repos ${t.restHr}</span>` : ""}</div>` : ""}
+      <label>Adresse à utiliser dans le raccourci (méthode POST)</label><div class="codebox" style="font-size:.78rem;text-align:left">${esc(url)}</div>
+      <div class="row" style="margin-top:6px"><button data-copy="url">Copier l'adresse</button><button data-copy="code">Copier mon code</button><button data-health-test>Tester la réception</button></div>
+      <div class="mut" style="margin-top:8px">Corps JSON du raccourci : <code>code</code> (ton code de synchronisation), puis, tous facultatifs : <code>sommeil</code>, <code>pas</code>, <code>poids</code>, <code>fcRepos</code>.</div>`)
+    + `<div class="mut" style="margin-top:6px">${esc(healthMsg)}</div></div>`;
+}
 function pushCard() {
   return `<div class="card"><h2>Rappels sur le téléphone</h2>` + (!pushSupported
     ? '<div class="mut">Non disponible ici. Sur iPhone : ajoute d\'abord l\'appli à l\'écran d\'accueil (Safari, Partager), puis ouvre-la depuis son icône.</div>'
@@ -579,6 +593,10 @@ function plannedSets() {
   return pl;
 }
 const r1 = (x) => String(Math.round(x * 10) / 10).replace(".", ",");
+function santeContext() { // pas, fréquence cardiaque au repos, poids des 7 derniers jours renseignés par Apple Santé
+  const days = Object.keys(checkin).sort().slice(-7).map((d) => ({ jour: d, pas: checkin[d].steps ?? null, fcRepos: checkin[d].restHr ?? null, poidsKg: checkin[d].weight ?? null, kcalActives: checkin[d].activeKcal ?? null })).filter((x) => x.pas || x.fcRepos || x.poidsKg || x.kcalActives);
+  return days.length ? days : null;
+}
 function muscleContext() {
   const st = muscleStats(), now = Date.now(), pl = plannedSets();
   return { cetteSemaine: Object.keys(MUSCLES).map((k) => ({ muscle: MUSCLES[k], series: r1(st[k].sets), prevuesDansLeProgramme: r1(pl[k]) })), objectifParMuscle: WEEK_TARGET,
@@ -757,7 +775,7 @@ const views = {
       <div class="tiles">
         <div class="tile">${ico('<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>')}<span class="tl">Séances cette semaine</span><div class="tv">${doneDays} / ${planned}</div><small class="mut">${kcal} kcal</small></div>
         <div class="tile">${ico('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')}<span class="tl">Dernière nuit</span>
-          <div class="tv"><button class="sleepbtn" data-sleep-open>${c.sleep ? fmtH(c.sleep) : "Saisir"}</button></div></div>
+          <div class="tv"><button class="sleepbtn" data-sleep-open>${c.sleep ? fmtH(c.sleep) : "Saisir"}</button></div>${c.src === "sante" ? '<small class="mut">Apple Santé</small>' : ""}</div>
         <div class="tile">${ico('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>')}<span class="tl">Prochaine séance</span>
           <div class="tv txt">${nx ? esc(DAYTITLE[nx.day] || nx.day) : "—"}</div><small class="mut">${nx ? nx.when + (nx.when !== nx.day ? " · " + nx.day : "") : ""}</small></div>
         <div class="tile">${ico('<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>')}<span class="tl">Ressenti personnel</span>
@@ -901,7 +919,7 @@ const views = {
       <label>Douleurs, exercices à éviter</label><textarea data-plimits rows="2" placeholder="ex : épaule gauche sensible, pas de squat lourd">${esc(prefs.limits)}</textarea>
       <label class="chipcheck ${prefs.auto ? "on" : ""}" style="margin-top:10px"><input type="checkbox" data-pauto ${prefs.auto ? "checked" : ""} hidden>Adaptation automatique du programme chaque semaine</label>
       <div class="mut">Le coach s'en sert pour ses propositions, ses conseils et ses adaptations (toujours annulables).</div></div>
-    ${syncCard()}${pushCard()}${voiceCard()}
+    ${syncCard()}${healthCard()}${pushCard()}${voiceCard()}
     <div class="card"><h2>IA connectée</h2><div>${!aiStatus ? "Vérification…" : aiStatus.provider === "gemini" ? `Gemini <b>gratuit</b> (modèle ${esc(aiStatus.model)})` : aiStatus.provider === "anthropic" ? `Claude (payant à l'usage, modèle ${esc(aiStatus.model)})` : "Aucune IA configurée sur le serveur"}</div>
       <div class="mut">${aiStatus?.provider === "gemini" ? "Offre gratuite : quotas par minute et par jour, aucun appel payant n'est possible sur ce serveur. Ta photo n'est jamais envoyée à cette IA." : "Les calculs de charges et l'analyse du sommeil de base marchent sans IA."}</div></div>
     <div class="card" ${aiStatus && !aiStatus.needsCode ? 'style="opacity:.55"' : ""}><h2>Code d'accès IA${aiStatus && !aiStatus.needsCode ? " (inutile ici)" : ""}</h2><input type="password" data-token placeholder="Code donné à l'installation du serveur" value="${esc(store.get("aiToken", ""))}">
@@ -946,7 +964,7 @@ document.addEventListener("click", async (e) => {
     try {
       const ws = bilanWeek === "cur" ? weekStart() : addDays(weekStart(), -7), r = weeklyReport(ws);
       const res = await api("/api/coach", { messages: [{ role: "user", content: "Rédige mon bilan de la semaine : ce qui s'est bien passé, ce qui doit changer, et ce que je dois faire la semaine prochaine (charges, muscles à renforcer, récupération). 8 phrases maximum, en français." }],
-        context: { profile, memoire: coachMemory(), bilan: { seances: r.sessions, prevues: r.planned, volumeKg: r.vol, variationVolumePourcent: r.delta, records: r.prs, sommeilMoyenH: r.sleepAvg, pointsForts: r.strengths, pointsAAmeliorer: r.weaknesses }, muscles: muscleContext(), progression: progressionContext(), propositions: proposals().map((p) => p.text) } });
+        context: { profile, memoire: coachMemory(), sante: santeContext(), bilan: { seances: r.sessions, prevues: r.planned, volumeKg: r.vol, variationVolumePourcent: r.delta, records: r.prs, sommeilMoyenH: r.sleepAvg, pointsForts: r.strengths, pointsAAmeliorer: r.weaknesses }, muscles: muscleContext(), progression: progressionContext(), propositions: proposals().map((p) => p.text) } });
       reportAI[ws] = res.reply; save(); speak(res.reply);
     } catch (err) { bilanMsg = err.message; }
     bilanBusy = false; render();
@@ -963,6 +981,11 @@ document.addEventListener("click", async (e) => {
   else if (d.voiceTest != null) { const was = voiceOn; voiceOn = true; speak("Bonjour, je suis ton coach. Prêt à t'entraîner ?"); voiceOn = was; }
   else if (d.micChat != null) { listen((txt) => { const i = $("#chatIn"); if (i) { i.value = txt; $("#send")?.click(); } }); }
   else if (d.micCmd != null) { listen((txt) => { const m = voiceCommand(txt); toast(m); speak(m); }); }
+  else if (d.copy) {
+    const v = d.copy === "url" ? location.origin + "/api/health/ingest" : syncMeta.code;
+    try { await navigator.clipboard.writeText(v); toast(d.copy === "url" ? "Adresse copiée." : "Code copié : ne le partage pas."); } catch { toast("Copie impossible : sélectionne le texte à la main."); }
+  }
+  else if (d.healthTest != null) { healthMsg = "Test…"; render(); try { const r = await (await fetch("/api/health/ingest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: syncMeta.code, test: true }) })).json(); healthMsg = r.message || r.error || "Réponse inattendue."; } catch { healthMsg = "Serveur injoignable."; } render(); }
   else if (d.dzOpen != null) { dzDock(true); }
   else if (d.dzApp != null) { window.open(deezer?.link || `https://www.deezer.com/playlist/${deezer?.id}`, "_blank", "noopener"); }
   else if (d.dzRemove != null) { deezer = false; save(); dzSync(); dzMsg = "Playlist retirée."; render(); }
@@ -987,7 +1010,7 @@ document.addEventListener("click", async (e) => {
     try {
       const ws = weekStart(), t = DAYS[todayIdx()], c = ci();
       const r = await api("/api/coach", { messages: [{ role: "user", content: "Dis-moi si j'ai bien dormi et ce que je dois changer, puis donne-moi un conseil pour mon entraînement d'aujourd'hui, en 5 phrases maximum." }],
-        context: { profile, aujourdhui: { jour: t, programme: plan[t].map((e) => e.name), reposImposeSec: restFor(t), seanceDejaFaite: doneToday() }, memoire: coachMemory(), muscles: muscleContext(), progression: progressionContext(), derniereNuitH: c.sleep ?? "non renseigné", sommeil7derniersJours: Object.keys(checkin).sort().slice(-7).map((d) => ({ jour: d, heures: checkin[d].sleep ?? null, coucher: checkin[d].bed ?? null, reveil: checkin[d].wake ?? null })), ressenti: c.mood ?? "non renseigné", seancesSemaine: log.sessions.filter((s) => s.date >= ws).length } });
+        context: { profile, aujourdhui: { jour: t, programme: plan[t].map((e) => e.name), reposImposeSec: restFor(t), seanceDejaFaite: doneToday() }, memoire: coachMemory(), sante: santeContext(), muscles: muscleContext(), progression: progressionContext(), derniereNuitH: c.sleep ?? "non renseigné", sommeil7derniersJours: Object.keys(checkin).sort().slice(-7).map((d) => ({ jour: d, heures: checkin[d].sleep ?? null, coucher: checkin[d].bed ?? null, reveil: checkin[d].wake ?? null })), ressenti: c.mood ?? "non renseigné", seancesSemaine: log.sessions.filter((s) => s.date >= ws).length } });
       tip = { date: dayKey(), text: r.reply }; save(); speak(r.reply);
     } catch (err) { tipMsg = err.message; }
     tipBusy = false; render();
@@ -1046,7 +1069,7 @@ document.addEventListener("click", async (e) => {
     chat.push({ role: "user", content: text }); chatBusy = true; render();
     try {
       const ws = weekStart();
-      const r = await api("/api/coach", { messages: chat, context: { profile, memoire: coachMemory(), joursDeRepos: REST, muscles: muscleContext(), progression: progressionContext(), plan, seancesSemaine: log.sessions.filter((s) => s.date >= ws) } });
+      const r = await api("/api/coach", { messages: chat, context: { profile, memoire: coachMemory(), sante: santeContext(), joursDeRepos: REST, muscles: muscleContext(), progression: progressionContext(), plan, seancesSemaine: log.sessions.filter((s) => s.date >= ws) } });
       chat.push({ role: "assistant", content: r.reply }); speak(r.reply);
     } catch (err) { chat.push({ role: "assistant", content: "Erreur : " + err.message }); }
     chatBusy = false; render();
@@ -1067,11 +1090,11 @@ document.addEventListener("change", async (e) => {
   }
   if (t.dataset.sh != null || t.dataset.sm != null) {
     const h = Math.min(14, Math.max(0, parseInt($("[data-sh]").value) || 0)), m = Math.min(59, Math.max(0, parseInt($("[data-sm]").value) || 0));
-    checkin[dayKey()] = { ...ci(), _t: Date.now(), sleep: h + m > 0 ? h + m / 60 : undefined, bed: undefined, wake: undefined }; tip = null; save(); render(); return;
+    checkin[dayKey()] = { ...ci(), _t: Date.now(), sleep: h + m > 0 ? h + m / 60 : undefined, bed: undefined, wake: undefined, src: undefined }; tip = null; save(); render(); return;
   }
   if (t.dataset.bed != null || t.dataset.wake != null) {
     const bed = $("[data-bed]").value, wake = $("[data-wake]").value, o = { ...ci(), _t: Date.now(), bed: bed || undefined, wake: wake || undefined };
-    if (bed && wake) { const mins = (Number(wake.slice(0, 2)) * 60 + Number(wake.slice(3)) - Number(bed.slice(0, 2)) * 60 - Number(bed.slice(3)) + 1440) % 1440; o.sleep = mins / 60; }
+    if (bed && wake) { const mins = (Number(wake.slice(0, 2)) * 60 + Number(wake.slice(3)) - Number(bed.slice(0, 2)) * 60 - Number(bed.slice(3)) + 1440) % 1440; o.sleep = mins / 60; o.src = undefined; }
     checkin[dayKey()] = o; tip = null; save(); render(); return;
   }
   if (t.dataset.sleep != null) { const v = parseFloat(String(t.value).replace(",", ".")); checkin[dayKey()] = { ...ci(), _t: Date.now(), sleep: v > 0 && v <= 14 ? v : undefined }; tip = null; save(); render(); return; }

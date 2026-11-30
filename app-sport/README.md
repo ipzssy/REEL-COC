@@ -66,3 +66,7 @@ Garde-fou « jamais rien payer » : l'IA payante (Anthropic) est **désactivée 
 ## Playlist Deezer
 
 Profil, section Musique : la playlist se relie avec son lien de partage (`link.deezer.com/…` ou `deezer.com/…/playlist/…`) ; le serveur résout le lien et vérifie la playlist via l'API publique de Deezer (sans clé, playlists publiques uniquement, liste blanche de domaines). Le lecteur est le widget officiel Deezer, chargé au premier usage et conservé pour que la musique continue en changeant d'onglet. Sans session Deezer dans le navigateur, il ne joue que des extraits de 30 secondes ; « Ouvrir dans Deezer » lance la playlist complète dans l'appli Deezer. `DEEZER_API_BASE` permet de changer l'adresse de l'API (tests).
+
+## Apple Santé (via un raccourci iPhone)
+
+Une appli web ne peut pas lire HealthKit. Un raccourci de l'appli Raccourcis (gratuite) lit Santé et envoie ses valeurs par `POST /api/health/ingest`, avec un corps JSON : `code` (code de synchronisation, seule authentification), puis facultativement `sommeil` (7.5, "7,5", "7:30", "7 h 12 min"), `pas`, `poids`, `fcRepos`, `kcalActives`, `date` (AAAA-MM-JJ, par défaut aujourd'hui), `test` (si présent : vérifie le code sans rien enregistrer). Les valeurs aberrantes sont ignorées et signalées. Le sommeil renseigne la tuile « Dernière nuit », le poids met à jour le profil (calculs de calories), pas et fréquence cardiaque au repos sont transmis au coach.
