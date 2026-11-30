@@ -107,3 +107,5 @@ button.pri{box-shadow:0 0 0 1px #ffd60090,0 6px 22px -8px #ffd600}
 .bar i{box-shadow:0 0 10px var(--acc)}
 .sets button.pri{font-family:var(--mono);font-style:normal}
 @media (prefers-reduced-motion:reduce){.chip.live::before{animation:none}.ring,.bar i{transition:none}}
+
+.logo img{border-radius:7px;display:block}
