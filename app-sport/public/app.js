@@ -198,18 +198,68 @@ function exoStats(sets) {
     e1rm: Math.round(Math.max(0, ...sets.map((s) => epley(num(s.kg), num(s.reps)))) * 10) / 10 };
 }
 // Double progression : toutes les séries à l'objectif de reps -> on monte la charge.
-function suggest(R, planned, sets) {
+function suggest(R, planned, sets, diff) {
   const done = sets.filter((s) => num(s.reps) > 0); if (!done.length) return "";
-  const kg = Math.max(...done.map((s) => num(s.kg))), target = R || 6;
+  const kg = Math.max(...done.map((s) => num(s.kg))), target = R || 6, inc = kg >= 20 ? 2.5 : 1;
   const hit = done.length >= planned && done.every((s) => num(s.reps) >= target), low = done.some((s) => num(s.reps) < target - 1);
   if (kg === 0) return hit ? "Au poids du corps : ajoute des répétitions ou une charge." : `Vise ${target} répétitions sur chaque série.`;
-  if (hit) return `Objectif atteint partout : passe à ${fmtKg(kg + (kg >= 20 ? 2.5 : 1))} kg la prochaine fois.`;
-  if (low) return `Séries sous ${target - 1} répétitions : reste à ${fmtKg(kg)} kg, ou redescends à ${fmtKg(Math.max(0, kg - 2.5))} kg, jusqu'à ${target} répétitions partout.`;
+  if (hit) {
+    if (diff === "Limite") return `Objectif atteint mais à la limite : reste à ${fmtKg(kg)} kg encore une séance.`;
+    if (diff === "Dur") return `Objectif atteint, mais c'était dur : garde ${fmtKg(kg)} kg une séance de plus avant de monter.`;
+    return `Objectif atteint partout${diff === "Facile" ? " et facile" : ""} : passe à ${fmtKg(kg + inc)} kg la prochaine fois.`;
+  }
+  if (low) return diff === "Limite" ? `Séries sous ${target - 1} répétitions et à la limite : redescends à ${fmtKg(Math.max(0, kg - 2.5))} kg la prochaine fois.` : `Séries sous ${target - 1} répétitions : reste à ${fmtKg(kg)} kg, ou redescends à ${fmtKg(Math.max(0, kg - 2.5))} kg, jusqu'à ${target} répétitions partout.`;
   return `Reste à ${fmtKg(kg)} kg et vise ${target} répétitions sur chaque série.`;
 }
 function prefillRows(e) {
   const last = lastPerf(e.name), R = parseInt(e.reps) || "";
   return Array.from({ length: e.sets }, (_, j) => ({ kg: last ? String(last.sets[j]?.kg ?? last.sets.at(-1)?.kg ?? "") : "", reps: R ? String(R) : "", done: false }));
+}
+
+// ---------- Progression par exercice : courbe, records ----------
+let progEx = null, progMetric = "kg";
+function historyOf(name) {
+  return log.sessions.filter((s) => (s.exos || []).some((e) => e.name === name && e.sets?.length)).map((s) => {
+    const e = s.exos.find((x) => x.name === name && x.sets?.length), st = exoStats(e.sets);
+    return { date: s.date, kg: Math.max(0, ...e.sets.map((x) => num(x.kg))), e1rm: st.e1rm, volume: st.volume, reps: st.reps, sets: e.sets, diff: e.diff };
+  });
+}
+const namesWithHistory = () => [...new Set(log.sessions.flatMap((s) => (s.exos || []).filter((e) => e.sets?.length).map((e) => e.name)))];
+function records(name) { const h = historyOf(name); return { reps: Math.max(0, ...h.map((x) => x.reps)), kg: Math.max(0, ...h.map((x) => x.kg)), e1rm: Math.max(0, ...h.map((x) => x.e1rm)), volume: Math.max(0, ...h.map((x) => x.volume)), n: h.length }; }
+function progressionContext() { return namesWithHistory().slice(0, 8).map((n) => ({ exercice: n, chargesMax5DernieresSeances: historyOf(n).slice(-5).map((x) => x.kg) })); }
+function smoothPath(p) { // courbe de Bézier passant par les points, sans dépassement
+  let d = `M${p[0][0]},${p[0][1]}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2, lo = Math.min(p1[1], p2[1]), hi = Math.max(p1[1], p2[1]);
+    const c1y = Math.min(hi, Math.max(lo, p1[1] + (p2[1] - p0[1]) / 6)), c2y = Math.min(hi, Math.max(lo, p2[1] - (p3[1] - p1[1]) / 6));
+    d += ` C${p1[0] + (p2[0] - p0[0]) / 6},${c1y} ${p2[0] - (p3[0] - p1[0]) / 6},${c2y} ${p2[0]},${p2[1]}`;
+  }
+  return d;
+}
+function chartSVG(vals, dates) {
+  const W = 320, H = 190, L = 44, R = 14, T = 14, B = 28;
+  let lo = Math.min(...vals), hi = Math.max(...vals); if (lo === hi) { lo -= 1; hi += 1; } const pad = (hi - lo) * 0.15; lo -= pad; hi += pad;
+  const X = (i) => (vals.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (vals.length - 1)), Y = (v) => T + ((hi - v) / (hi - lo)) * (H - T - B);
+  const pts = vals.map((v, i) => [Math.round(X(i) * 10) / 10, Math.round(Y(v) * 10) / 10]);
+  const grid = [0, 1, 2, 3].map((k) => { const v = hi - ((hi - lo) * k) / 3, y = T + (k * (H - T - B)) / 3; return `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" class="gl"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${fmtKg(Math.round(v * 10) / 10)}</text>`; }).join("");
+  const dm = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
+  const path = pts.length > 1 ? `<path d="${smoothPath(pts)}" class="cl"/>` : "";
+  const dots = pts.map((q, i) => `<circle cx="${q[0]}" cy="${q[1]}" r="${i === pts.length - 1 ? 5 : 3}" class="${i === pts.length - 1 ? "cd last" : "cd"}"><title>${dm(dates[i])} : ${fmtKg(vals[i])}</title></circle>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Courbe de progression">${grid}${path}${dots}<text x="${L}" y="${H - 6}">${dm(dates[0])}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${dm(dates.at(-1))}</text></svg>`;
+}
+function progressCard() {
+  const names = namesWithHistory();
+  if (!names.length) return '<div class="mut">Valide des séries pendant une séance : tes charges, ta courbe de progression et tes records apparaîtront ici.</div>';
+  if (!names.includes(progEx)) progEx = names[0];
+  const h = historyOf(progEx), bw = h.every((x) => x.kg === 0), metric = bw ? "reps" : progMetric === "reps" ? "kg" : progMetric; // poids du corps : on suit les répétitions
+  const vals = h.map((x) => x[metric]), rec = records(progEx), unit = bw ? "rép." : "kg", gain = vals.at(-1) - vals[0];
+  const lab = bw ? { reps: "Répétitions totales" } : { kg: "Charge max", e1rm: "Max estimé", volume: "Volume" };
+  return `<select data-progex>${names.map((n) => `<option ${n === progEx ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
+    <div class="seg">${Object.keys(lab).map((k) => `<button data-pm="${k}" class="${metric === k ? "on" : ""}">${lab[k]}</button>`).join("")}</div>
+    <div class="chips" style="justify-content:flex-start;margin:10px 0"><span class="chip">${lab[metric]} : <b>${fmtKg(vals.at(-1))} ${unit}</b></span>
+      <span class="chip live">Record : ${fmtKg(rec[metric])} ${unit}</span>${h.length > 1 ? `<span class="chip">${gain >= 0 ? "+" : ""}${fmtKg(Math.round(gain * 10) / 10)} ${unit} depuis la 1re séance</span>` : ""}</div>
+    ${chartSVG(vals, h.map((x) => x.date))}
+    <div class="mut" style="margin-top:6px">${h.length} séance${h.length > 1 ? "s" : ""} enregistrée${h.length > 1 ? "s" : ""}. Dernière : ${h.at(-1).sets.map((s) => `${fmtKg(num(s.kg))} × ${s.reps}`).join(" · ")}${h.at(-1).diff ? " · difficulté : " + h.at(-1).diff.toLowerCase() : ""}</div>`;
 }
 
 // ---------- Muscles : ce qui est travaillé, récupéré, et ce qui manque cette semaine ----------
@@ -350,7 +400,9 @@ function finishSession() {
   const min = Math.max(1, Math.round(elapsed / 60));
   const exos = active.exos.map((e) => {
     const sets = e.rows.filter((r) => r.done).map((r) => ({ kg: num(r.kg), reps: num(r.reps) }));
-    return { name: e.name, target: `${e.sets}×${e.reps}`, planned: e.sets, plannedReps: parseInt(e.reps) || null, setsDone: sets.length, sets };
+    const st = exoStats(sets), prev = records(e.name), top = Math.max(0, ...sets.map((x) => x.kg));
+    return { name: e.name, target: `${e.sets}×${e.reps}`, planned: e.sets, plannedReps: parseInt(e.reps) || null, setsDone: sets.length, sets, diff: e.diff || "", restSec: e.restSec,
+      pr: prev.n && sets.length ? { kg: top > prev.kg, e1rm: st.e1rm > prev.e1rm } : null }; // records battus par rapport à l'historique
   });
   const s = { date: dayKey(), ts: Date.now(), day: active.day, min, kcal: burn(min), exos, volume: exos.reduce((t, e) => t + exoStats(e.sets).volume, 0) };
   log.sessions.push(s); save(); lastSession = s; sumTip = ""; sumMsg = ""; active = null; render("summary");
@@ -426,6 +478,7 @@ const views = {
       <div class="coach-tip"><h2>Conseil du coach${tipAI ? " IA" : ""}</h2><div>${esc(tipText)}</div>
         <div class="row" style="margin-top:10px"><button class="pri" data-tip-ai ${tipBusy ? "disabled" : ""}>${tipBusy ? "Réflexion…" : tipAI ? "Actualiser" : "Demander au coach IA"}</button><span class="mut">${esc(tipMsg)}</span></div></div>
     </div>
+    <div class="card"><h2>Progression</h2>${progressCard()}</div>
     <div class="card"><h2>Muscles</h2>${musclesCard()}</div>
     <h2 style="margin:18px 0 8px">Programme</h2>
     ${DAYS.map((d, i) => {
@@ -473,6 +526,7 @@ const views = {
         <input data-kg="${i}:${j}" inputmode="decimal" placeholder="kg" value="${esc(r.kg)}"><span class="x">kg ×</span>
         <input data-rp="${i}:${j}" inputmode="numeric" placeholder="rép." value="${esc(r.reps)}">
         <button data-set="${i}:${j}" class="${r.done ? "pri" : ""}">${r.done ? "✓" : "OK"}</button></div>`).join("")}</div>
+      <div class="diffrow"><span class="mut">Difficulté :</span>${["Facile", "Correct", "Dur", "Limite"].map((d) => `<button class="chipbtn ${e.diff === d ? "on" : ""}" data-diff="${i}:${d}">${d}</button>`).join("")}</div>
       ${e.video ? `<button data-demo="${i}" style="margin-top:10px">▶ Voir la démo</button><div id="demo${i}"></div>` : ""}</div>`; }).join("")}
     <div class="card"><h2>Muscles de la semaine</h2><div id="mm">${musclesCard()}</div></div>
     <button class="pri" id="finish" style="width:100%">Terminer et enregistrer</button>`;
@@ -486,8 +540,9 @@ const views = {
       return `<div class="card"><b>${esc(e.name)}</b>
         <div class="mut">${e.sets.map((x) => `${fmtKg(x.kg)} × ${x.reps}`).join(" · ")}</div>
         <div class="chips" style="justify-content:flex-start;margin-top:8px"><span class="chip">Volume ${st.volume} kg</span>${st.e1rm ? `<span class="chip">Max estimé ${fmtKg(st.e1rm)} kg</span>` : ""}
+          ${e.pr?.kg ? '<span class="chip live">★ Record de charge</span>' : e.pr?.e1rm ? '<span class="chip live">★ Record de force estimée</span>' : ""}${e.diff ? `<span class="chip">Difficulté : ${esc(e.diff.toLowerCase())}</span>` : ""}
           ${delta !== null ? `<span class="chip ${delta >= 0 ? "live" : ""}">${delta >= 0 ? "+" : ""}${delta} % depuis la dernière fois</span>` : '<span class="chip">1re fois</span>'}</div>
-        <div style="margin-top:8px">${esc(suggest(e.plannedReps, e.planned, e.sets))}</div></div>`;
+        <div style="margin-top:8px">${esc(suggest(e.plannedReps, e.planned, e.sets, e.diff))}</div></div>`;
     }).join("");
     return `<h1>Bilan</h1>
     <div class="tiles" style="margin-bottom:12px">
@@ -569,7 +624,7 @@ document.addEventListener("click", async (e) => {
     try {
       const s = lastSession, c = ci();
       const r = await api("/api/coach", { messages: [{ role: "user", content: "Analyse ma séance : points forts, ce qui stagne, ce que je dois changer la prochaine fois (charges, répétitions, repos), et quels muscles me manquent encore cette semaine. 6 phrases maximum, en français." }],
-        context: { profile, seance: { jour: s.day, dureeMin: s.min, volumeTotalKg: s.volume, exercices: s.exos.map((e) => ({ nom: e.name, objectif: e.target, series: e.sets, ...exoStats(e.sets), derniereFois: lastPerf(e.name, s)?.sets ?? null })) }, derniereNuitH: c.sleep ?? "non renseigné", muscles: muscleContext() } });
+        context: { profile, seance: { jour: s.day, dureeMin: s.min, volumeTotalKg: s.volume, exercices: s.exos.map((e) => ({ nom: e.name, objectif: e.target, series: e.sets, ...exoStats(e.sets), difficulte: e.diff || null, derniereFois: lastPerf(e.name, s)?.sets ?? null })) }, derniereNuitH: c.sleep ?? "non renseigné", muscles: muscleContext() } });
       sumTip = r.reply;
     } catch (err) { sumMsg = err.message; }
     sumBusy = false; render();
@@ -581,7 +636,7 @@ document.addEventListener("click", async (e) => {
     try {
       const ws = weekStart(), t = DAYS[todayIdx()], c = ci();
       const r = await api("/api/coach", { messages: [{ role: "user", content: "Dis-moi si j'ai bien dormi et ce que je dois changer, puis donne-moi un conseil pour mon entraînement d'aujourd'hui, en 5 phrases maximum." }],
-        context: { profile, aujourdhui: { jour: t, programme: plan[t].map((e) => e.name), reposImposeSec: restFor(t), seanceDejaFaite: doneToday() }, muscles: muscleContext(), derniereNuitH: c.sleep ?? "non renseigné", sommeil7derniersJours: Object.keys(checkin).sort().slice(-7).map((d) => ({ jour: d, heures: checkin[d].sleep ?? null, coucher: checkin[d].bed ?? null, reveil: checkin[d].wake ?? null })), ressenti: c.mood ?? "non renseigné", seancesSemaine: log.sessions.filter((s) => s.date >= ws).length } });
+        context: { profile, aujourdhui: { jour: t, programme: plan[t].map((e) => e.name), reposImposeSec: restFor(t), seanceDejaFaite: doneToday() }, muscles: muscleContext(), progression: progressionContext(), derniereNuitH: c.sleep ?? "non renseigné", sommeil7derniersJours: Object.keys(checkin).sort().slice(-7).map((d) => ({ jour: d, heures: checkin[d].sleep ?? null, coucher: checkin[d].bed ?? null, reveil: checkin[d].wake ?? null })), ressenti: c.mood ?? "non renseigné", seancesSemaine: log.sessions.filter((s) => s.date >= ws).length } });
       tip = { date: dayKey(), text: r.reply }; save();
     } catch (err) { tipMsg = err.message; }
     tipBusy = false; render();
@@ -627,7 +682,11 @@ document.addEventListener("click", async (e) => {
     e.target.closest(".setrow")?.classList.toggle("done", r.done); e.target.classList.toggle("pri", r.done); e.target.textContent = r.done ? "✓" : "OK";
     if (r.done && r.kg) ex.rows.slice(j + 1).forEach((n, k) => { if (!n.done && !n.kg) { n.kg = r.kg; const inp = $(`[data-kg="${i}:${j + 1 + k}"]`); if (inp) inp.value = r.kg; } }); // même charge proposée aux séries suivantes
     paintProgress(); paintMuscles(); const all = active.exos.every((x) => x.rows.every((y) => y.done)); if (r.done && !all) startRest(ex.restSec); else if (all) endRest();
-  } else if (e.target.id === "finish") finishSession();
+  } else if (d.diff) {
+    const [i, dv] = d.diff.split(":"), ex = active.exos[+i]; ex.diff = ex.diff === dv ? "" : dv;
+    e.target.parentElement.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.diff === `${i}:${ex.diff}`));
+  } else if (d.pm) { progMetric = d.pm; render(); }
+  else if (e.target.id === "finish") finishSession();
   else if (d.beat) startBeat(+d.beat);
   else if (d.track != null) playTrack(+d.track);
   else if (d.photoDel != null) { store.del("photo"); render(); }
@@ -642,7 +701,7 @@ document.addEventListener("click", async (e) => {
     chat.push({ role: "user", content: text }); chatBusy = true; render();
     try {
       const ws = weekStart();
-      const r = await api("/api/coach", { messages: chat, context: { profile, plan, joursDeRepos: REST, muscles: muscleContext(), seancesSemaine: log.sessions.filter((s) => s.date >= ws) } });
+      const r = await api("/api/coach", { messages: chat, context: { profile, joursDeRepos: REST, muscles: muscleContext(), progression: progressionContext(), plan, seancesSemaine: log.sessions.filter((s) => s.date >= ws) } });
       chat.push({ role: "assistant", content: r.reply });
     } catch (err) { chat.push({ role: "assistant", content: "Erreur : " + err.message }); }
     chatBusy = false; render();
@@ -673,6 +732,7 @@ document.addEventListener("change", async (e) => {
   if (t.dataset.sleep != null) { const v = parseFloat(String(t.value).replace(",", ".")); checkin[dayKey()] = { ...ci(), sleep: v > 0 && v <= 14 ? v : undefined }; tip = null; save(); render(); return; }
   if (t.dataset.mood != null) { checkin[dayKey()] = { ...ci(), mood: t.value || undefined }; tip = null; save(); render(); return; }
   if (t.dataset.token != null) { store.set("aiToken", t.value.trim()); return; }
+  if (t.dataset.progex != null) { progEx = t.value; render(); return; }
   if (t.dataset.kg != null || t.dataset.rp != null) { // correction d'une saisie après coup
     const [i, j] = (t.dataset.kg ?? t.dataset.rp).split(":").map(Number); if (active?.exos[i]) active.exos[i].rows[j][t.dataset.kg != null ? "kg" : "reps"] = t.value; return;
   }

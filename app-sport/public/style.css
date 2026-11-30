@@ -184,3 +184,14 @@ button.pri{box-shadow:0 0 0 1px #ffd60090,0 6px 22px -8px #ffd600}
 .mrow .bar{margin:0}.mrow b{font-family:var(--mono);font-size:.82rem;text-align:right}
 .mline{color:var(--mut);font-size:.85rem;margin-top:4px}.mline .chk{opacity:.25}
 .mline.ok{color:var(--ok)}.mline.ok .chk{opacity:1}
+
+/* progression : courbe, segments, difficulté */
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--mut);font-family:var(--mono);font-size:10px}
+.chart .gl{stroke:var(--line);stroke-dasharray:3 4;stroke-width:1}
+.chart .cl{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round;filter:drop-shadow(0 0 4px #ffd60060)}
+.chart .cd{fill:var(--bg);stroke:var(--acc);stroke-width:2}.chart .cd.last{fill:var(--acc)}
+.seg{display:flex;gap:6px;margin-top:8px}.seg button{flex:1;padding:8px 4px;font-size:.8rem}
+.seg button.on,.chipbtn.on{background:var(--acc);color:var(--ink);border-color:var(--acc);font-weight:700}
+.diffrow{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.chipbtn{padding:6px 12px;border-radius:99px;font-size:.82rem}
