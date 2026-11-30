@@ -20,6 +20,9 @@ rm -f /etc/nginx/.fitbeat.htpasswd
 
 # Code d'accès IA : protège la clé API (les routes /api/* le réclament, la page reste ouverte)
 grep -q '^APP_TOKEN=' /etc/fitbeat.env || echo "APP_TOKEN=$(openssl rand -hex 12)" >> /etc/fitbeat.env
+# dépendances (web-push, pour les rappels) et service systemd (dossier de données /var/lib/fitbeat pour la synchro)
+if command -v npm >/dev/null; then (cd "$APP" && npm install --omit=dev --no-audit --no-fund >/tmp/fitbeat-npm.log 2>&1) && echo "Dépendances : OK" || echo "ATTENTION : npm install a échoué (voir /tmp/fitbeat-npm.log) : les rappels seront indisponibles."; else echo "ATTENTION : npm absent : les rappels seront indisponibles (apt-get install -y npm)."; fi
+cp "$APP/deploy/fitbeat.service" /etc/systemd/system/fitbeat.service && systemctl daemon-reload
 systemctl restart fitbeat
 sleep 2
 curl -fsS http://127.0.0.1:3187/ >/dev/null && echo "Appli : OK"

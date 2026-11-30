@@ -220,3 +220,9 @@ button.small{padding:8px 12px;font-size:.8rem}
 .bars7 i,.mrow .bar i,.bar i{transition:width .5s ease,height .5s ease}
 button{transition:transform .08s,background .15s,border-color .15s,box-shadow .2s}
 @media (prefers-reduced-motion:reduce){#view.enter>*,.chart .cl,.setrow button.pri{animation:none}.chart .cl{stroke-dasharray:none;stroke-dashoffset:0}}
+
+/* synchro, voix, rappels */
+.codebox{font-family:var(--mono);font-size:1.05rem;letter-spacing:.06em;word-break:break-all;background:#12171b;border:1px dashed var(--acc);border-radius:10px;padding:12px;margin-top:10px;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,12px);max-width:86vw;background:#12171bf2;border:1px solid var(--acc);color:var(--fg);padding:10px 16px;border-radius:99px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+[data-mic-chat],[data-mic-cmd]{font-size:1rem}

@@ -29,6 +29,7 @@ fi
 # Code d'accès aux routes IA (elles dépensent la clé API) : généré, à saisir une fois par appareil dans Profil
 grep -q '^APP_TOKEN=' /etc/fitbeat.env || echo "APP_TOKEN=$(openssl rand -hex 12)" >> /etc/fitbeat.env
 
+(cd "$APP" && npm install --omit=dev --no-audit --no-fund >/dev/null 2>&1) || echo "npm install a échoué : rappels indisponibles"
 cp "$APP/deploy/fitbeat.service" /etc/systemd/system/fitbeat.service
 systemctl daemon-reload
 systemctl enable fitbeat >/dev/null

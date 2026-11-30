@@ -55,3 +55,10 @@ sudo bash /opt/fitbeat/deploy/set-gemini-key.sh      # enregistre la clé et red
 Variables : `GEMINI_API_KEY`, `GEMINI_MODEL` (défaut `gemini-flash-latest`, à remplacer par un nom listé dans AI Studio si Google le renomme), `LLM_PROVIDER=anthropic` pour forcer Claude. L'état est visible dans l'onglet Profil et sur `/api/status`.
 
 Garde-fou « jamais rien payer » : l'IA payante (Anthropic) est **désactivée par défaut**, même si une clé `ANTHROPIC_API_KEY` traîne dans `/etc/fitbeat.env`. Elle ne s'active que si `ALLOW_PAID=1` y est ajouté explicitement. Pour qu'aucune facture ne soit possible côté Google non plus, ne jamais activer la facturation sur le projet de la clé Gemini.
+
+## Synchronisation, rappels, voix
+
+- **Synchronisation** : Profil, « Créer ma synchronisation » donne un code de 24 caractères à saisir sur les autres appareils (« Rejoindre »). Les données sont stockées sur ce serveur (`/var/lib/fitbeat`, un fichier par code). Séances et repas sont fusionnés, le reste suit la modification la plus récente. Le code tient lieu de mot de passe. La photo et les vidéos ne sont pas synchronisées.
+- **Rappels** : notifications Web Push (module `web-push`, clés VAPID générées au premier démarrage dans `/var/lib/fitbeat/vapid.json`). Le serveur lit les données synchronisées : rappel les jours de séance non faite à l'heure choisie, et message quand le bilan du lundi est prêt. Sur iPhone, l'appli doit être ajoutée à l'écran d'accueil.
+- **Voix** : synthèse et reconnaissance vocales du navigateur, sans service externe ni coût. Pas de mot d'activation (« Jarvis ») : le micro s'active au toucher.
+- **Adaptation automatique** : en début de semaine, charges ajustées selon les séances, et au plus un exercice ajouté si la durée maximale le permet ; tout est annulable depuis Suivi, Bilan. Option désactivable dans Profil.

@@ -93,9 +93,12 @@ if (store.get("planV", 1) < 4) { // v4 : application entièrement en français
 let advice = store.get("advice", {});
 let checkin = store.get("checkin", {}); // { "2026-11-30": { sleep: 8.5, mood: "Bonne énergie" } } : saisi à la main
 let tip = store.get("tip", null);       // conseil du coach IA du jour { date, text }
-let prefs = { days: ["Lundi", "Mardi", "Jeudi", "Vendredi", "Samedi"], maxMin: 90, limits: "", ...store.get("prefs", {}) }; // disponibilités et limites
+let prefs = { days: ["Lundi", "Mardi", "Jeudi", "Vendredi", "Samedi"], maxMin: 90, limits: "", auto: true, ...store.get("prefs", {}) }; // disponibilités et limites
+let autoLog = store.get("autoLog", {}), autoWeek = store.get("autoWeek", ""); // adaptations automatiques du programme, par semaine
+let syncMeta = { code: "", t: {}, rev: 0, last: 0, err: "", ...store.get("syncMeta", {}) };
 let reportAI = store.get("reportAI", {}), applied = store.get("applied", {}), seenReport = store.get("seenReport", "");
-const save = () => { store.set("profile", profile); store.set("plan", plan); store.set("log", log); store.set("advice", advice); store.set("checkin", checkin); store.set("tip", tip); store.set("prefs", prefs); store.set("reportAI", reportAI); store.set("applied", applied); store.set("seenReport", seenReport); };
+const persist = () => { store.set("profile", profile); store.set("plan", plan); store.set("log", log); store.set("advice", advice); store.set("checkin", checkin); store.set("tip", tip); store.set("prefs", prefs); store.set("reportAI", reportAI); store.set("applied", applied); store.set("seenReport", seenReport); store.set("autoLog", autoLog); store.set("autoWeek", autoWeek); store.set("syncMeta", syncMeta); };
+const save = () => { persist(); touch(); scheduleSync(); };
 
 // ---------- Calculs ----------
 const dayKey = (d = new Date()) => { const o = new Date(d - d.getTimezoneOffset() * 60000); return o.toISOString().slice(0, 10); };
@@ -182,6 +185,148 @@ function loadPhoto(file) {
     };
     img.onerror = () => ko(new Error("Image illisible")); img.src = url;
   });
+}
+
+// ---------- Synchronisation entre appareils (données stockées sur TON serveur) ----------
+let syncBusy = false, syncTimer = null, syncMsg = "", showCode = false, pushMsg = "", voiceMsg = "", lastSer = {};
+const LWW = { profile: [() => profile, (v) => (profile = v)], plan: [() => plan, (v) => (plan = v)], advice: [() => advice, (v) => (advice = v)], prefs: [() => prefs, (v) => (prefs = v)],
+  tip: [() => tip, (v) => (tip = v)], reportAI: [() => reportAI, (v) => (reportAI = v)], applied: [() => applied, (v) => (applied = v)], seenReport: [() => seenReport, (v) => (seenReport = v)],
+  autoLog: [() => autoLog, (v) => (autoLog = v)], autoWeek: [() => autoWeek, (v) => (autoWeek = v)] };
+const ser = (k) => JSON.stringify(LWW[k][0]());
+function initTracking() { for (const k in LWW) lastSer[k] = ser(k); }
+function touch() { for (const k in LWW) { const s = ser(k); if (s !== lastSer[k]) { lastSer[k] = s; syncMeta.t[k] = Date.now(); } } store.set("syncMeta", syncMeta); } // horodate ce qui a changé
+function snapshot() { const o = { log, checkin, dayTitles: DAYTITLE, _t: syncMeta.t }; for (const k in LWW) o[k] = LWW[k][0](); return o; }
+function mergeRemote(rm) {
+  let changed = false; const rt = rm._t || {};
+  for (const k in LWW) if (rm[k] !== undefined && (rt[k] || 0) > (syncMeta.t[k] || 0)) { LWW[k][1](rm[k]); syncMeta.t[k] = rt[k]; lastSer[k] = ser(k); changed = true; } // le plus récent gagne
+  const ts = (s) => s.ts || new Date(s.date + "T12:00:00").getTime(), sk = (s) => (s.ts ? "t" + s.ts : `${s.date}|${s.day}|${s.min}`), mk = (m) => (m.id ? "i" + m.id : `${m.date}|${m.text}|${m.kcal}`);
+  const rlog = rm.log || {}, del = new Set([...(rlog.delMeals || []), ...(log.delMeals || [])]);
+  const sess = new Map([...(rlog.sessions || []), ...log.sessions].map((s) => [sk(s), s])), meals = new Map([...(rlog.meals || []), ...log.meals].filter((m) => !m.id || !del.has(m.id)).map((m) => [mk(m), m]));
+  const ns = [...sess.values()].sort((x, y) => ts(x) - ts(y)), nm = [...meals.values()].sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0));
+  if (ns.length !== log.sessions.length || nm.length !== log.meals.length || del.size !== (log.delMeals || []).length) { log = { sessions: ns, meals: nm, delMeals: [...del] }; changed = true; }
+  for (const [d, v] of Object.entries(rm.checkin || {})) if (!checkin[d] || (v._t || 0) > (checkin[d]._t || 0)) { if (JSON.stringify(checkin[d]) !== JSON.stringify(v)) { checkin[d] = v; changed = true; } }
+  return changed;
+}
+const syncApi = (path, o = {}) => fetch(path, { ...o, headers: { "content-type": "application/json", "x-sync-code": syncMeta.code, ...(o.headers || {}) } });
+function scheduleSync() { if (!syncMeta.code) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 1500); }
+async function syncNow() {
+  if (!syncMeta.code || syncBusy) return; syncBusy = true;
+  try {
+    for (let n = 0; n < 3; n++) {
+      const g = await syncApi("/api/sync/get");
+      if (g.status === 404) throw new Error("Code de synchronisation inconnu sur le serveur.");
+      if (!g.ok) throw new Error("Serveur injoignable (" + g.status + ").");
+      const rem = await g.json();
+      if (mergeRemote(rem.data || {})) { persist(); if (!active && tab !== "summary") render(); }
+      const p = await syncApi("/api/sync/put", { method: "POST", body: JSON.stringify({ baseRev: rem.rev, data: snapshot() }) });
+      if (p.status === 409) continue; if (!p.ok) throw new Error("Échec de l'envoi (" + p.status + ").");
+      syncMeta.rev = (await p.json()).rev; syncMeta.last = Date.now(); syncMeta.err = ""; break;
+    }
+  } catch (e) { syncMeta.err = e instanceof TypeError ? "Hors connexion : la synchronisation reprendra plus tard." : e.message; }
+  finally { syncBusy = false; store.set("syncMeta", syncMeta); if (tab === "profile" && !active) render(); }
+}
+async function syncCreate() {
+  const r = await fetch("/api/sync/create", { method: "POST", body: "{}" }), j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Création impossible."); syncMeta.code = j.code; showCode = true; persist(); await syncNow();
+}
+async function syncJoin(raw) {
+  const code = String(raw).toLowerCase().replace(/[^a-z2-7]/g, ""); if (code.length !== 24) throw new Error("Le code fait 24 caractères (lettres et chiffres de 2 à 7).");
+  const r = await fetch("/api/sync/get", { headers: { "x-sync-code": code } }); if (r.status === 404) throw new Error("Code inconnu : vérifie-le."); if (!r.ok) throw new Error("Serveur injoignable.");
+  syncMeta.code = code; syncMeta.t = {}; persist(); await syncNow();
+}
+
+// ---------- Rappels (notifications) ----------
+const pushSupported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+let pushOn = store.get("pushOn", false);
+const b64ToU8 = (s) => { const b = atob((s + "=".repeat((4 - (s.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
+async function enablePush() {
+  const perm = await Notification.requestPermission(); // d'abord : l'autorisation doit suivre directement le toucher
+  if (perm !== "granted") throw new Error("Autorisation refusée : active les notifications de FitBeat dans les réglages du téléphone.");
+  if (!syncMeta.code) await syncCreate();
+  const k = await (await fetch("/api/push/key")).json(); if (!k.publicKey) throw new Error(k.error || "Rappels indisponibles sur le serveur.");
+  const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(k.publicKey) });
+  const r = await syncApi("/api/push/subscribe", { method: "POST", body: JSON.stringify({ subscription: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, time: store.get("pushTime", "18:00") }) });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Activation impossible."); pushOn = true; store.set("pushOn", true);
+}
+async function disablePush() {
+  try { const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (sub) { await syncApi("/api/push/unsubscribe", { method: "POST", body: JSON.stringify({ endpoint: sub.endpoint }) }); await sub.unsubscribe(); } } catch {}
+  pushOn = false; store.set("pushOn", false);
+}
+
+// ---------- Voix : le coach parle, et t'écoute ----------
+let voiceOn = store.get("voiceOn", false);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function speak(text) {
+  if (!voiceOn || !text || !("speechSynthesis" in window)) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text), v = speechSynthesis.getVoices().find((x) => /^fr/i.test(x.lang)); u.lang = "fr-FR"; if (v) u.voice = v; u.rate = 1.03; speechSynthesis.speak(u); } catch {}
+}
+function toast(msg) {
+  let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.append(t); }
+  t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 3500);
+}
+function listen(onText) {
+  if (!SR) return toast("La reconnaissance vocale n'est pas disponible ici.");
+  const r = new SR(); r.lang = "fr-FR"; r.interimResults = false; r.maxAlternatives = 1;
+  r.onresult = (e) => onText(e.results[0][0].transcript);
+  r.onerror = (e) => toast(e.error === "not-allowed" ? "Micro refusé : autorise-le dans les réglages." : e.error === "no-speech" ? "Je n'ai rien entendu." : "Reconnaissance vocale indisponible (" + e.error + ").");
+  try { r.start(); toast("Je t'écoute…"); } catch { toast("Micro déjà en cours d'utilisation."); }
+}
+const NUMW = { zéro: 0, zero: 0, un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16, vingt: 20, vingts: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60, quatrevingt: 80, cent: 100 };
+function wordsToDigits(s) { // « soixante deux kilos six fois » -> « 62 kilos 6 fois »
+  const out = []; let acc = null;
+  for (const t of s.toLowerCase().replace(/quatre[- ]vingts?/g, "quatrevingt").replace(/-/g, " ").split(/\s+/)) {
+    if (t === "et" && acc !== null) continue;
+    if (t in NUMW) acc = (acc ?? 0) + NUMW[t]; else { if (acc !== null) { out.push(String(acc)); acc = null; } out.push(t); }
+  }
+  if (acc !== null) out.push(String(acc)); return out.join(" ");
+}
+function voiceCommand(txt) {
+  const t = wordsToDigits(txt).replace(",", ".");
+  if (!active) return "Aucune séance en cours.";
+  if (/repos.*(pass|term|fini|stop)|(pass|saut|stop).*repos|\b(suivant|c'est parti)\b/.test(t)) { endRest(); return "Repos passé."; }
+  const m = t.match(/(\d+(?:\.\d+)?)\s*(?:kilos?|kg)\D{0,12}?(\d+)/);
+  if (m) return logNextSet(parseFloat(m[1]), parseInt(m[2]));
+  const m2 = t.match(/(\d+)\s*(?:répétitions?|reps?|fois)/); if (m2) return logNextSet(null, parseInt(m2[1]));
+  if (/(série|serie).*(faite|validée|terminée|ok)|j'ai (fini|fait)|c'est fait/.test(t)) return logNextSet(null, null);
+  return "Je n'ai pas compris. Dis par exemple « soixante kilos six fois » ou « série faite ».";
+}
+function logNextSet(kg, reps) {
+  for (let i = 0; i < active.exos.length; i++) {
+    const j = active.exos[i].rows.findIndex((r) => !r.done);
+    if (j >= 0) { setDone(i, j, true, { kg, reps }); return `${active.exos[i].name}, série ${j + 1} validée${kg ? ", " + fmtKg(kg) + " kilos" : ""}${reps ? ", " + reps + " répétitions" : ""}.`; }
+  }
+  return "Toutes les séries sont déjà validées.";
+}
+const restSpoken = (s) => { const m = Math.floor(s / 60), r = s % 60; return `${m ? m + " minute" + (m > 1 ? "s" : "") : ""}${m && r ? " " : ""}${r ? r + " secondes" : ""}`; };
+function nextSetText() { if (!active) return ""; for (const e of active.exos) { const j = e.rows.findIndex((r) => !r.done); if (j >= 0) return `Série ${j + 1} de ${e.name}.`; } return ""; }
+
+// ---------- Adaptation automatique du programme (annulable) ----------
+const estMin = (d) => Math.round(5 + plan[d].reduce((t, e) => t + (e.sets * (40 + e.restSec)) / 60, 0)); // durée estimée d'une séance
+function autoAdapt() {
+  const cur = weekStart(); if (!prefs.auto || autoWeek === cur) return;
+  const pws = addDays(cur, -7); if (!log.sessions.some((s) => s.date >= pws && s.date < cur)) return; // rien à adapter sans séances
+  const changes = []; let adds = 0;
+  for (const p of proposals()) {
+    if (p.kind === "up" || p.kind === "down") {
+      const prev = DAYS.flatMap((d) => plan[d].filter((e) => e.name === p.name).map((e) => [d, e.nextKg ?? null])); applyProposal(p);
+      changes.push({ id: p.id, text: p.text, undo: { type: "kg", name: p.name, prev } });
+    } else if (p.kind === "add" && adds < 1 && estMin(p.day) + Math.round((3 * (40 + restFor(p.day))) / 60) <= prefs.maxMin) { // jamais au-delà de ta durée maximale
+      applyProposal(p); adds++; changes.push({ id: p.id, text: p.text, undo: { type: "remove", day: p.day, name: p.exercise } });
+    }
+  }
+  autoWeek = cur; autoLog[cur] = changes; save();
+}
+function undoAuto(i) {
+  const cur = weekStart(), c = (autoLog[cur] || [])[i]; if (!c) return;
+  if (c.undo.type === "kg") c.undo.prev.forEach(([d, v]) => plan[d].forEach((e) => { if (e.name === c.undo.name) { if (v == null) delete e.nextKg; else e.nextKg = v; } }));
+  else plan[c.undo.day] = plan[c.undo.day].filter((e) => !(e.name === c.undo.name && e.note === "ajouté par le coach"));
+  autoLog[cur] = autoLog[cur].filter((_, k) => k !== i); save();
+}
+const autoBanner = () => { const cur = weekStart(), n = (autoLog[cur] || []).length; return n && !autoLog[cur + "s"] ? `<button class="banner" data-open-auto><b>Le coach a adapté ton programme</b><span>${n} modification${n > 1 ? "s" : ""} cette semaine · voir ou annuler →</span></button>` : ""; };
+function autoCard() {
+  const cur = weekStart(), list = autoLog[cur] || []; if (!list.length && !prefs.auto) return "";
+  return `<div class="card"><h2>Modifications automatiques du coach</h2>${list.length ? list.map((c, i) => `<div class="prop"><div class="grow">${esc(c.text)}</div><button class="small" data-undo="${i}">Annuler</button></div>`).join("") : '<div class="mut">Aucune modification cette semaine.</div>'}
+    <div class="mut" style="margin-top:8px">Faites en début de semaine à partir de tes séances, sans dépasser ta durée maximale. Tu peux tout annuler ; désactive-les dans Profil.</div></div>`;
 }
 
 // ---------- Charges, volume, progression (calculs locaux, gratuits) ----------
@@ -320,11 +465,36 @@ function applyProposal(p) {
   if (p.kind === "up" || p.kind === "down") DAYS.forEach((d) => plan[d].forEach((e) => { if (e.name === p.name) e.nextKg = p.kg; }));
   else if (p.kind === "add") plan[p.day].push({ name: p.exercise, sets: 3, reps: "6", restSec: restFor(p.day), note: "ajouté par le coach" });
 }
+function syncCard() {
+  const c = syncMeta.code, t = syncMeta.last ? new Date(syncMeta.last).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "—";
+  return `<div class="card"><h2>Synchronisation entre appareils</h2>` + (c
+    ? `<div>Activée · dernière synchro : <b>${t}</b></div>${syncMeta.err ? `<div class="mut" style="color:#ff8a80">${esc(syncMeta.err)}</div>` : ""}
+      <div class="row" style="margin-top:8px"><button data-sync-now>Synchroniser</button><button data-sync-show>${showCode ? "Masquer le code" : "Afficher mon code"}</button><button data-sync-leave>Quitter</button></div>
+      ${showCode ? `<div class="codebox">${c.match(/.{4}/g).join(" ")}</div><div class="mut">Saisis ce code sur tes autres appareils (« Rejoindre »). Garde-le secret : il donne accès à toutes tes données.</div>` : ""}`
+    : `<div class="mut">Retrouve tes séances sur ton téléphone, dans Safari et sur l'écran d'accueil. Les données sont stockées sur ton serveur, pas chez un tiers.</div>
+      <div class="row" style="margin-top:8px"><button class="pri" data-sync-create>Créer ma synchronisation</button></div>
+      <label>J'ai déjà un code</label><div class="row"><input id="joinCode" class="grow" placeholder="xxxx xxxx xxxx xxxx xxxx xxxx" autocapitalize="off" autocomplete="off"><button data-sync-join>Rejoindre</button></div>`)
+    + `<div class="mut" style="margin-top:6px">${esc(syncMsg)}</div><div class="mut">La photo du corps et les vidéos ne sont pas synchronisées.</div></div>`;
+}
+function pushCard() {
+  return `<div class="card"><h2>Rappels sur le téléphone</h2>` + (!pushSupported
+    ? '<div class="mut">Non disponible ici. Sur iPhone : ajoute d\'abord l\'appli à l\'écran d\'accueil (Safari, Partager), puis ouvre-la depuis son icône.</div>'
+    : pushOn ? `<div>Activés. Un rappel les jours de séance non faite, et un message quand ton bilan est prêt.</div>
+      <label>Heure du rappel</label><input type="time" data-ptime value="${store.get("pushTime", "18:00")}">
+      <div class="row" style="margin-top:8px"><button data-push-test>Envoyer un test</button><button data-push-off>Désactiver</button></div>`
+    : '<div class="mut">Un rappel les jours de séance non faite, et un message quand ton bilan est prêt. Demande l\'autorisation du téléphone et active la synchronisation si besoin.</div><div class="row" style="margin-top:8px"><button class="pri" data-push-on>Activer les rappels</button></div>')
+    + `<div class="mut" style="margin-top:6px">${esc(pushMsg)}</div></div>`;
+}
+function voiceCard() {
+  return `<div class="card"><h2>Voix du coach</h2><div class="mut">Le coach annonce la séance, le repos, les séries suivantes, et lit ses réponses.</div>
+    <div class="row" style="margin-top:8px"><button data-voice class="${voiceOn ? "pri" : ""}">${voiceOn ? "Voix activée" : "Voix désactivée"}</button><button data-voice-test>Tester</button></div>
+    <div class="mut" style="margin-top:6px">${SR ? "Micro disponible : bouton 🎤 dans Coach et pendant les séances (« soixante kilos six fois », « série faite », « passe le repos »)." : "Micro non disponible sur cet appareil ou ce navigateur."} La voix demande un premier toucher pour se déclencher.</div></div>`;
+}
 function bilanPage() {
   const cur = weekStart(), ws = bilanWeek === "cur" ? cur : addDays(cur, -7), r = weeklyReport(ws), props = proposals(), done = applied[ws] || [], mem = coachMemory();
   const sw = `<div class="seg" style="margin:0 0 12px"><button data-bw="last" class="${bilanWeek === "last" ? "on" : ""}">Semaine dernière</button><button data-bw="cur" class="${bilanWeek === "cur" ? "on" : ""}">Cette semaine</button></div>`;
   const list = (t, items, cls) => `<div class="card"><h2>${t}</h2>${items.length ? `<ul class="tips ${cls}">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : '<div class="mut">Rien à signaler.</div>'}</div>`;
-  if (!r.sessions) return sw + '<div class="card"><h2>Bilan</h2><div class="mut">Aucune séance enregistrée sur cette période. Le bilan se remplit dès ta première séance.</div></div>';
+  if (!r.sessions) return sw + autoCard() + '<div class="card"><h2>Bilan</h2><div class="mut">Aucune séance enregistrée sur cette période. Le bilan se remplit dès ta première séance.</div></div>';
   const ai = reportAI[ws];
   return sw + `<div class="tiles" style="margin-bottom:12px">
       <div class="tile"><span class="tl">Séances</span><div class="tv">${r.sessions} / ${r.planned}</div><small class="mut">${r.min} min</small></div>
@@ -337,6 +507,7 @@ function bilanPage() {
       <li><b>Disponibilités :</b> ${prefs.days.map((d) => d.slice(0, 3).toLowerCase()).join(", ")} · ${prefs.maxMin} min max</li>${prefs.limits ? `<li><b>À éviter :</b> ${esc(prefs.limits)}</li>` : ""}
       ${mem.assiduiteSur4Semaines ? `<li><b>Assiduité (4 semaines) :</b> ${mem.assiduiteSur4Semaines}</li>` : ""}</ul>
       <div class="mut">Tout est calculé à partir de ton historique ; modifie tes disponibilités dans Profil.</div></div>
+    ${autoCard()}
     <div class="card"><h2>Propositions pour la semaine prochaine</h2>${props.length ? props.map((p) => `<div class="prop"><div class="grow">${esc(p.text)}</div>${p.kind === "info" ? "" : done.includes(p.id) ? '<span class="pill go">✓ Appliqué</span>' : `<button class="pri small" data-apply="${esc(p.id)}">Appliquer</button>`}</div>`).join("") : '<div class="mut">Aucune modification conseillée pour l\'instant.</div>'}
       <div class="mut" style="margin-top:8px">Rien n'est modifié sans ton accord. Une charge conseillée est préremplie à la prochaine séance.</div></div>
     <div class="card"><h2>Bilan rédigé par le coach IA</h2>${ai ? `<div>${esc(ai)}</div>` : '<div class="mut">Le bilan ci-dessus est calculé sur ton téléphone. L\'IA peut le commenter et t\'expliquer quoi changer.</div>'}
@@ -431,7 +602,17 @@ function startSession(day) {
   active = { day, exos: exos.map((e) => ({ ...e, rows: prefillRows(e) })) };
   startTs = Date.now(); elapsed = 0; clearInterval(timer);
   timer = setInterval(() => { elapsed = Math.floor((Date.now() - startTs) / 1000); paintTimer(); }, 1000);
-  startBeat(120); render("session"); lockScreen();
+  startBeat(120); render("session"); lockScreen(); speak(`Séance ${DAYTITLE[day] || day}. ${exos.length} exercices. On commence par ${exos[0].name}, ${exos[0].sets} séries de ${exos[0].reps}.`);
+}
+function setDone(i, j, on, vals) { // valide (ou annule) une série : au toucher ou à la voix
+  const ex = active.exos[i], r = ex.rows[j], kgI = $(`[data-kg="${i}:${j}"]`), rpI = $(`[data-rp="${i}:${j}"]`);
+  r.kg = vals && vals.kg != null ? String(vals.kg) : kgI ? kgI.value : r.kg; r.reps = vals && vals.reps != null ? String(vals.reps) : rpI ? rpI.value : r.reps; // lit la saisie avant de valider
+  if (kgI) kgI.value = r.kg; if (rpI) rpI.value = r.reps; r.done = on;
+  const btn = $(`[data-set="${i}:${j}"]`); if (btn) { btn.closest(".setrow")?.classList.toggle("done", on); btn.classList.toggle("pri", on); btn.textContent = on ? "✓" : "OK"; }
+  if (on && r.kg) ex.rows.slice(j + 1).forEach((n, k) => { if (!n.done && !n.kg) { n.kg = r.kg; const inp = $(`[data-kg="${i}:${j + 1 + k}"]`); if (inp) inp.value = r.kg; } }); // même charge proposée aux séries suivantes
+  paintProgress(); paintMuscles();
+  const all = active.exos.every((x) => x.rows.every((y) => y.done)), exDone = ex.rows.every((y) => y.done);
+  if (on && !all) startRest(ex.restSec, exDone ? `${ex.name} terminé.` : ""); else if (all) { endRest(); speak("Toutes les séries sont faites. Termine la séance quand tu veux."); }
 }
 function paintProgress() {
   if (!active) return; const tot = active.exos.reduce((t, e) => t + e.sets, 0), d = active.exos.reduce((t, e) => t + e.rows.filter((r) => r.done).length, 0);
@@ -457,8 +638,8 @@ function beep() {
 }
 function endRest() { clearInterval(restTimer); restLeft = 0; const bar = $("#restbar"); if (bar) bar.hidden = true; }
 // Repos automatique : lancé à chaque série cochée, calé sur l'horloge (reste juste si l'écran se verrouille un instant).
-function startRest(sec) {
-  clearInterval(restTimer); restTotal = sec; restEnd = Date.now() + sec * 1000;
+function startRest(sec, prefix = "") {
+  clearInterval(restTimer); restTotal = sec; restEnd = Date.now() + sec * 1000; speak(`${prefix} Repos ${restSpoken(sec)}.`.trim());
   const bar = $("#restbar"); if (bar) { bar.hidden = false; bar.classList.remove("done"); $("#rbLabel").textContent = "REPOS"; }
   const tick = () => {
     restLeft = Math.max(0, Math.ceil((restEnd - Date.now()) / 1000));
@@ -467,7 +648,7 @@ function startRest(sec) {
     if (b) b.style.width = (restTotal ? (restLeft / restTotal) * 100 : 0) + "%";
     if (c) c.textContent = restLeft > 0 ? `Repos ${fmt(restLeft)}` : "Repos terminé";
     if (restLeft <= 0) {
-      clearInterval(restTimer); beep(); try { navigator.vibrate?.([300, 120, 300]); } catch {}
+      clearInterval(restTimer); beep(); try { navigator.vibrate?.([300, 120, 300]); } catch {} setTimeout(() => speak("Repos terminé. " + nextSetText()), 700);
       const bb = $("#restbar"); if (bb) { bb.classList.add("done"); $("#rbLabel").textContent = "C'EST REPARTI"; setTimeout(() => { if (restLeft <= 0) bb.hidden = true; }, 3500); }
     }
   };
@@ -488,7 +669,7 @@ function finishSession() {
   });
   const s = { date: dayKey(), ts: Date.now(), day: active.day, min, kcal: burn(min), exos, volume: exos.reduce((t, e) => t + exoStats(e.sets).volume, 0) };
   active.exos.forEach((e) => plan[active.day].forEach((x) => { if (x.name === e.name) delete x.nextKg; })); // la charge conseillée a servi
-  log.sessions.push(s); save(); lastSession = s; sumTip = ""; sumMsg = ""; active = null; render("summary");
+  log.sessions.push(s); save(); lastSession = s; sumTip = ""; sumMsg = ""; active = null; render("summary"); speak(`Séance terminée. Volume total : ${s.volume} kilos.${exos.some((x) => x.pr && (x.pr.kg || x.pr.e1rm)) ? " Nouveau record !" : ""} Bravo.`);
 }
 
 // ---------- Vues ----------
@@ -566,6 +747,7 @@ const views = {
         <div class="row" style="margin-top:10px"><button class="pri" data-tip-ai ${tipBusy ? "disabled" : ""}>${tipBusy ? "Réflexion…" : tipAI ? "Actualiser" : "Demander au coach IA"}</button><span class="mut">${esc(tipMsg)}</span></div></div>
     </div>
     ${(() => { const pws = addDays(weekStart(), -7); return log.sessions.some((s) => s.date >= pws && s.date < weekStart()) && seenReport !== pws ? '<button class="banner" data-open-bilan><b>Ton bilan de la semaine dernière est prêt</b><span>Voir le bilan et les propositions →</span></button>' : ""; })()}
+    ${autoBanner()}
     ${nx && nx.when === "Aujourd'hui" && !doneToday() ? `<button class="pri bigbtn" data-start="${nx.day}">Lancer la séance du jour · ${esc(DAYTITLE[nx.day] || nx.day)}</button>` : ""}`;
   },
   week() {
@@ -612,7 +794,7 @@ const views = {
     <div id="restbar" class="restbar" hidden><div class="rb-top"><span id="rbLabel">REPOS</span><b id="rbTime">0:00</b><button data-skiprest>Passer</button></div><div class="bar"><i id="rbBar"></i></div></div>
     <div class="card clock"><div class="ring" id="ring"><div class="big" id="clock">00:00</div><small>durée</small></div>
     <div class="chips" style="margin-top:14px"><span class="chip"><b id="kcal">0</b> kcal</span><span class="chip" id="progTxt"></span><span class="chip live" id="rest">Coche une série pour lancer le repos</span></div>
-    <div class="bar"><i id="prog" style="width:0"></i></div></div>
+    <div class="bar"><i id="prog" style="width:0"></i></div>${SR ? '<button class="small" data-mic-cmd style="margin-top:12px">🎤 Commande vocale</button>' : ""}</div>
     ${active.exos.map((e, i) => { const last = lastPerf(e.name); return `<div class="card"><b>${esc(e.name)}</b>
       <div class="mut">Objectif : ${e.sets} × ${esc(e.reps)} · repos ${fmt(e.restSec)}${e.note ? " · " + esc(e.note) : ""}</div>
       <div class="mline" id="ml${i}"><span class="chk">✓</span> Muscles : ${(() => { const [p, s] = musclesOf(e.name); return p.length ? p.map((m) => MUSCLES[m]).join(", ") + (s.length ? ` <span class="mut">(+ ${s.map((m) => MUSCLES[m]).join(", ")})</span>` : "") : "non reconnus"; })()}</div>
@@ -672,7 +854,7 @@ const views = {
   },
   coach() {
     return `<h1>Coach IA</h1><div id="chat">${chat.map((m) => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join("") || '<div class="mut">Pose une question sur tes exercices, ta récupération, ta progression.</div>'}${chatBusy ? '<div class="msg assistant mut">Le coach réfléchit… (jusqu\'à 45 secondes)</div>' : ""}</div>
-    <div class="row" style="margin-top:8px"><input id="chatIn" class="grow" placeholder="Ton message"><button class="pri" id="send" ${chatBusy ? "disabled" : ""}>Envoyer</button></div>`;
+    <div class="row" style="margin-top:8px"><input id="chatIn" class="grow" placeholder="Ton message">${SR ? '<button data-mic-chat aria-label="Dicter ta question">🎤</button>' : ""}<button class="pri" id="send" ${chatBusy ? "disabled" : ""}>Envoyer</button></div>`;
   },
   profile() {
     const f = (k, l, t = "number") => `<label>${l}</label><input data-p="${k}" type="${t}" value="${esc(profile[k])}">`;
@@ -689,7 +871,9 @@ const views = {
       <div class="daychips">${DAYS.map((d) => `<label class="chipcheck ${prefs.days.includes(d) ? "on" : ""}"><input type="checkbox" data-pday="${d}" ${prefs.days.includes(d) ? "checked" : ""} hidden>${d.slice(0, 3)}</label>`).join("")}</div>
       <label>Durée maximale d'une séance (minutes)</label><input type="number" inputmode="numeric" min="20" max="240" data-pmax value="${prefs.maxMin}">
       <label>Douleurs, exercices à éviter</label><textarea data-plimits rows="2" placeholder="ex : épaule gauche sensible, pas de squat lourd">${esc(prefs.limits)}</textarea>
-      <div class="mut">Le coach s'en sert pour ses propositions et ses conseils.</div></div>
+      <label class="chipcheck ${prefs.auto ? "on" : ""}" style="margin-top:10px"><input type="checkbox" data-pauto ${prefs.auto ? "checked" : ""} hidden>Adaptation automatique du programme chaque semaine</label>
+      <div class="mut">Le coach s'en sert pour ses propositions, ses conseils et ses adaptations (toujours annulables).</div></div>
+    ${syncCard()}${pushCard()}${voiceCard()}
     <div class="card"><h2>IA connectée</h2><div>${!aiStatus ? "Vérification…" : aiStatus.provider === "gemini" ? `Gemini <b>gratuit</b> (modèle ${esc(aiStatus.model)})` : aiStatus.provider === "anthropic" ? `Claude (payant à l'usage, modèle ${esc(aiStatus.model)})` : "Aucune IA configurée sur le serveur"}</div>
       <div class="mut">${aiStatus?.provider === "gemini" ? "Offre gratuite : quotas par minute et par jour, aucun appel payant n'est possible sur ce serveur. Ta photo n'est jamais envoyée à cette IA." : "Les calculs de charges et l'analyse du sommeil de base marchent sans IA."}</div></div>
     <div class="card" ${aiStatus && !aiStatus.needsCode ? 'style="opacity:.55"' : ""}><h2>Code d'accès IA${aiStatus && !aiStatus.needsCode ? " (inutile ici)" : ""}</h2><input type="password" data-token placeholder="Code donné à l'installation du serveur" value="${esc(store.get("aiToken", ""))}">
@@ -717,7 +901,7 @@ async function api(path, body) {
 }
 document.querySelector("nav").onclick = (e) => { const t = e.target.closest("[data-tab]")?.dataset.tab; if (t) render(t); };
 document.addEventListener("click", async (e) => {
-  const d = e.target.dataset;
+  const tgt = e.target.closest("button, [data-start], [data-day]") || e.target, d = tgt.dataset; // un toucher sur le texte d'un bouton compte comme un toucher sur le bouton
   if (d.start) startSession(d.start);
   else if (d.skiprest != null) endRest();
   else if (d.sumDone != null) { lastSession = null; render("home"); }
@@ -734,10 +918,24 @@ document.addEventListener("click", async (e) => {
       const ws = bilanWeek === "cur" ? weekStart() : addDays(weekStart(), -7), r = weeklyReport(ws);
       const res = await api("/api/coach", { messages: [{ role: "user", content: "Rédige mon bilan de la semaine : ce qui s'est bien passé, ce qui doit changer, et ce que je dois faire la semaine prochaine (charges, muscles à renforcer, récupération). 8 phrases maximum, en français." }],
         context: { profile, memoire: coachMemory(), bilan: { seances: r.sessions, prevues: r.planned, volumeKg: r.vol, variationVolumePourcent: r.delta, records: r.prs, sommeilMoyenH: r.sleepAvg, pointsForts: r.strengths, pointsAAmeliorer: r.weaknesses }, muscles: muscleContext(), progression: progressionContext(), propositions: proposals().map((p) => p.text) } });
-      reportAI[ws] = res.reply; save();
+      reportAI[ws] = res.reply; save(); speak(res.reply);
     } catch (err) { bilanMsg = err.message; }
     bilanBusy = false; render();
   }
+  else if (d.syncCreate != null) { syncMsg = "Création…"; render(); try { await syncCreate(); syncMsg = "Synchronisation activée. Note ton code ci-dessous."; } catch (err) { syncMsg = err.message; } render(); }
+  else if (d.syncJoin != null) { const typed = $("#joinCode")?.value || ""; try { syncMsg = "Connexion…"; render(); await syncJoin(typed); syncMsg = "Appareil relié : tes données sont fusionnées."; } catch (err) { syncMsg = err.message; } render(); } // le code est lu AVANT le rafraîchissement de la page
+  else if (d.syncNow != null) { await syncNow(); }
+  else if (d.syncShow != null) { showCode = !showCode; render(); }
+  else if (d.syncLeave != null) { if (confirm("Quitter la synchronisation sur cet appareil ? Tes données restent ici et sur le serveur.")) { syncMeta.code = ""; syncMeta.t = {}; showCode = false; persist(); render(); } }
+  else if (d.pushOn != null) { pushMsg = "Activation…"; render(); try { await enablePush(); pushMsg = "Rappels activés."; } catch (err) { pushMsg = err.message; } render(); }
+  else if (d.pushOff != null) { await disablePush(); pushMsg = "Rappels désactivés."; render(); }
+  else if (d.pushTest != null) { pushMsg = "Envoi…"; render(); try { const r = await (await syncApi("/api/push/test", { method: "POST", body: "{}" })).json(); pushMsg = r.sent ? "Test envoyé : regarde tes notifications." : (r.error || "Aucun appareil n'a reçu le test (réactive les rappels)."); } catch { pushMsg = "Serveur injoignable."; } render(); }
+  else if (d.voice != null) { voiceOn = !voiceOn; store.set("voiceOn", voiceOn); render(); speak("Voix activée."); }
+  else if (d.voiceTest != null) { const was = voiceOn; voiceOn = true; speak("Bonjour, je suis ton coach. Prêt à t'entraîner ?"); voiceOn = was; }
+  else if (d.micChat != null) { listen((txt) => { const i = $("#chatIn"); if (i) { i.value = txt; $("#send")?.click(); } }); }
+  else if (d.micCmd != null) { listen((txt) => { const m = voiceCommand(txt); toast(m); speak(m); }); }
+  else if (d.undo != null) { undoAuto(+d.undo); render(); }
+  else if (d.openAuto != null) { const cur = weekStart(); autoLog[cur + "s"] = true; suivi = "bilan"; bilanWeek = "last"; save(); render("track"); }
   else if (d.goSleep != null) { sleepOpen = true; render("home"); }
   else if (d.sumAi != null) {
     sumBusy = true; sumMsg = ""; render();
@@ -745,7 +943,7 @@ document.addEventListener("click", async (e) => {
       const s = lastSession, c = ci();
       const r = await api("/api/coach", { messages: [{ role: "user", content: "Analyse ma séance : points forts, ce qui stagne, ce que je dois changer la prochaine fois (charges, répétitions, repos), et quels muscles me manquent encore cette semaine. 6 phrases maximum, en français." }],
         context: { profile, seance: { jour: s.day, dureeMin: s.min, volumeTotalKg: s.volume, exercices: s.exos.map((e) => ({ nom: e.name, objectif: e.target, series: e.sets, ...exoStats(e.sets), difficulte: e.diff || null, derniereFois: lastPerf(e.name, s)?.sets ?? null })) }, derniereNuitH: c.sleep ?? "non renseigné", muscles: muscleContext() } });
-      sumTip = r.reply;
+      sumTip = r.reply; speak(r.reply);
     } catch (err) { sumMsg = err.message; }
     sumBusy = false; render();
   }
@@ -757,7 +955,7 @@ document.addEventListener("click", async (e) => {
       const ws = weekStart(), t = DAYS[todayIdx()], c = ci();
       const r = await api("/api/coach", { messages: [{ role: "user", content: "Dis-moi si j'ai bien dormi et ce que je dois changer, puis donne-moi un conseil pour mon entraînement d'aujourd'hui, en 5 phrases maximum." }],
         context: { profile, aujourdhui: { jour: t, programme: plan[t].map((e) => e.name), reposImposeSec: restFor(t), seanceDejaFaite: doneToday() }, memoire: coachMemory(), muscles: muscleContext(), progression: progressionContext(), derniereNuitH: c.sleep ?? "non renseigné", sommeil7derniersJours: Object.keys(checkin).sort().slice(-7).map((d) => ({ jour: d, heures: checkin[d].sleep ?? null, coucher: checkin[d].bed ?? null, reveil: checkin[d].wake ?? null })), ressenti: c.mood ?? "non renseigné", seancesSemaine: log.sessions.filter((s) => s.date >= ws).length } });
-      tip = { date: dayKey(), text: r.reply }; save();
+      tip = { date: dayKey(), text: r.reply }; save(); speak(r.reply);
     } catch (err) { tipMsg = err.message; }
     tipBusy = false; render();
   }
@@ -795,34 +993,28 @@ document.addEventListener("click", async (e) => {
     } catch (err) { aiMsg = err.message; }
     aiBusy = false; render();
   } else if (d.set) {
-    const [i, j] = d.set.split(":").map(Number), ex = active.exos[i], r = ex.rows[j];
-    const kgI = $(`[data-kg="${i}:${j}"]`), rpI = $(`[data-rp="${i}:${j}"]`);
-    if (kgI) r.kg = kgI.value; if (rpI) r.reps = rpI.value; // lit la saisie avant de valider
-    r.done = !r.done;
-    e.target.closest(".setrow")?.classList.toggle("done", r.done); e.target.classList.toggle("pri", r.done); e.target.textContent = r.done ? "✓" : "OK";
-    if (r.done && r.kg) ex.rows.slice(j + 1).forEach((n, k) => { if (!n.done && !n.kg) { n.kg = r.kg; const inp = $(`[data-kg="${i}:${j + 1 + k}"]`); if (inp) inp.value = r.kg; } }); // même charge proposée aux séries suivantes
-    paintProgress(); paintMuscles(); const all = active.exos.every((x) => x.rows.every((y) => y.done)); if (r.done && !all) startRest(ex.restSec); else if (all) endRest();
+    const [i, j] = d.set.split(":").map(Number); setDone(i, j, !active.exos[i].rows[j].done);
   } else if (d.diff) {
     const [i, dv] = d.diff.split(":"), ex = active.exos[+i]; ex.diff = ex.diff === dv ? "" : dv;
-    e.target.parentElement.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.diff === `${i}:${ex.diff}`));
+    tgt.parentElement.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.diff === `${i}:${ex.diff}`));
   } else if (d.pm) { progMetric = d.pm; render(); }
-  else if (e.target.id === "finish") finishSession();
+  else if (tgt.id === "finish") finishSession();
   else if (d.beat) startBeat(+d.beat);
   else if (d.track != null) playTrack(+d.track);
   else if (d.photoDel != null) { store.del("photo"); render(); }
-  else if (d.del != null) { const t = log.meals.filter((m) => m.date === dayKey()); log.meals.splice(log.meals.indexOf(t[+d.del]), 1); save(); render(); }
-  else if (e.target.id === "analyze") {
+  else if (d.del != null) { const t = log.meals.filter((m) => m.date === dayKey()), m = t[+d.del]; log.meals.splice(log.meals.indexOf(m), 1); if (m?.id) log.delMeals = [...(log.delMeals || []), m.id]; save(); render(); }
+  else if (tgt.id === "analyze") {
     const text = $("#mealText").value.trim(); if (!text) return;
-    e.target.disabled = true; $("#mealOut").textContent = "Analyse…";
-    try { const r = await api("/api/meal", { text }); log.meals.push({ date: dayKey(), text, ...r.total }); save(); render(); }
-    catch (err) { $("#mealOut").textContent = err.message; e.target.disabled = false; }
-  } else if (e.target.id === "send") {
+    tgt.disabled = true; $("#mealOut").textContent = "Analyse…";
+    try { const r = await api("/api/meal", { text }); log.meals.push({ id: Date.now(), date: dayKey(), text, ...r.total }); save(); render(); }
+    catch (err) { $("#mealOut").textContent = err.message; tgt.disabled = false; }
+  } else if (tgt.id === "send") {
     const inp = $("#chatIn"), text = inp.value.trim(); if (!text || chatBusy) return;
     chat.push({ role: "user", content: text }); chatBusy = true; render();
     try {
       const ws = weekStart();
       const r = await api("/api/coach", { messages: chat, context: { profile, memoire: coachMemory(), joursDeRepos: REST, muscles: muscleContext(), progression: progressionContext(), plan, seancesSemaine: log.sessions.filter((s) => s.date >= ws) } });
-      chat.push({ role: "assistant", content: r.reply });
+      chat.push({ role: "assistant", content: r.reply }); speak(r.reply);
     } catch (err) { chat.push({ role: "assistant", content: "Erreur : " + err.message }); }
     chatBusy = false; render();
   }
@@ -842,16 +1034,18 @@ document.addEventListener("change", async (e) => {
   }
   if (t.dataset.sh != null || t.dataset.sm != null) {
     const h = Math.min(14, Math.max(0, parseInt($("[data-sh]").value) || 0)), m = Math.min(59, Math.max(0, parseInt($("[data-sm]").value) || 0));
-    checkin[dayKey()] = { ...ci(), sleep: h + m > 0 ? h + m / 60 : undefined, bed: undefined, wake: undefined }; tip = null; save(); render(); return;
+    checkin[dayKey()] = { ...ci(), _t: Date.now(), sleep: h + m > 0 ? h + m / 60 : undefined, bed: undefined, wake: undefined }; tip = null; save(); render(); return;
   }
   if (t.dataset.bed != null || t.dataset.wake != null) {
-    const bed = $("[data-bed]").value, wake = $("[data-wake]").value, o = { ...ci(), bed: bed || undefined, wake: wake || undefined };
+    const bed = $("[data-bed]").value, wake = $("[data-wake]").value, o = { ...ci(), _t: Date.now(), bed: bed || undefined, wake: wake || undefined };
     if (bed && wake) { const mins = (Number(wake.slice(0, 2)) * 60 + Number(wake.slice(3)) - Number(bed.slice(0, 2)) * 60 - Number(bed.slice(3)) + 1440) % 1440; o.sleep = mins / 60; }
     checkin[dayKey()] = o; tip = null; save(); render(); return;
   }
-  if (t.dataset.sleep != null) { const v = parseFloat(String(t.value).replace(",", ".")); checkin[dayKey()] = { ...ci(), sleep: v > 0 && v <= 14 ? v : undefined }; tip = null; save(); render(); return; }
-  if (t.dataset.mood != null) { checkin[dayKey()] = { ...ci(), mood: t.value || undefined }; tip = null; save(); render(); return; }
+  if (t.dataset.sleep != null) { const v = parseFloat(String(t.value).replace(",", ".")); checkin[dayKey()] = { ...ci(), _t: Date.now(), sleep: v > 0 && v <= 14 ? v : undefined }; tip = null; save(); render(); return; }
+  if (t.dataset.mood != null) { checkin[dayKey()] = { ...ci(), _t: Date.now(), mood: t.value || undefined }; tip = null; save(); render(); return; }
   if (t.dataset.token != null) { store.set("aiToken", t.value.trim()); return; }
+  if (t.dataset.pauto != null) { prefs.auto = t.checked; save(); render(); return; }
+  if (t.dataset.ptime != null) { store.set("pushTime", t.value); if (pushOn) syncApi("/api/push/settings", { method: "POST", body: JSON.stringify({ time: t.value, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }) }).catch(() => {}); return; }
   if (t.dataset.pday != null) { prefs.days = t.checked ? [...new Set([...prefs.days, t.dataset.pday])] : prefs.days.filter((x) => x !== t.dataset.pday); save(); render(); return; }
   if (t.dataset.pmax != null) { prefs.maxMin = Math.min(240, Math.max(20, parseInt(t.value) || 90)); save(); render(); return; }
   if (t.dataset.plimits != null) { prefs.limits = t.value.trim().slice(0, 300); save(); return; }
@@ -868,4 +1062,7 @@ document.addEventListener("change", async (e) => {
 });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 $("#today").textContent = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-render("home");
+render("home"); initTracking();
+(async () => { if (syncMeta.code) await syncNow(); autoAdapt(); if (tab === "home" && !active) render(); })();
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && syncMeta.code && !active) syncNow(); });
+setInterval(() => { if (document.visibilityState === "visible" && syncMeta.code && !active) syncNow(); }, 120000);

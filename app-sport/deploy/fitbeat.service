@@ -6,6 +6,8 @@ After=network.target
 User=fitbeat
 WorkingDirectory=/opt/fitbeat
 EnvironmentFile=/etc/fitbeat.env
+Environment=DATA_DIR=/var/lib/fitbeat
+StateDirectory=fitbeat
 ExecStart=/usr/bin/node server.js
 Restart=on-failure
 NoNewPrivileges=true
