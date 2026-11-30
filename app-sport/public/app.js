@@ -212,6 +212,86 @@ function prefillRows(e) {
   return Array.from({ length: e.sets }, (_, j) => ({ kg: last ? String(last.sets[j]?.kg ?? last.sets.at(-1)?.kg ?? "") : "", reps: R ? String(R) : "", done: false }));
 }
 
+// ---------- Muscles : ce qui est travaillé, récupéré, et ce qui manque cette semaine ----------
+const MUSCLES = { pec: "Pectoraux", delt: "Épaules", bi: "Biceps", tri: "Triceps", fore: "Avant-bras", abs: "Abdominaux", trap: "Trapèzes", lat: "Dorsaux", low: "Lombaires", glute: "Fessiers", quad: "Quadriceps", ham: "Ischio-jambiers", calf: "Mollets" };
+const WEEK_TARGET = 10; // repère courant : ~10 séries par muscle et par semaine ; une série « secondaire » compte pour une demi-série
+const RECOVERY_MS = 48 * 3600e3;
+const EXO_MUSCLES = { // nom exact -> [principaux, secondaires]
+  "Développé incliné Smith": [["pec"], ["delt", "tri"]], "Écartés pectoraux (machine / poulie)": [["pec"], []], "Développé couché": [["pec"], ["tri", "delt"]],
+  "Curl pupitre": [["bi"], ["fore"]], "Curl marteau (enchaîné)": [["bi", "fore"], []], "Flexion poignet (avant-bras)": [["fore"], []],
+  "Tractions": [["lat"], ["bi", "trap", "fore"]], "Tirage vertical": [["lat"], ["bi"]], "Tirage horizontal (barre)": [["lat", "trap"], ["bi", "delt"]], "Tirage horizontal (unilatéral)": [["lat"], ["bi", "trap"]],
+  "Triceps (enchaîné avec trapèzes)": [["tri"], []], "Trapèzes (enchaîné avec triceps)": [["trap"], []], "Extension triceps": [["tri"], []],
+  "Flexion de jambes (ischio-jambiers)": [["ham"], ["calf"]], "Extension quadriceps": [["quad"], []], "Presse": [["quad", "glute"], ["ham"]], "Fente bulgare": [["quad", "glute"], ["ham"]], "Mollets (machine)": [["calf"], []], "Abdos": [["abs"], []],
+  "Tirage prise neutre": [["lat"], ["bi", "trap"]], "Tirage unilatéral": [["lat"], ["bi"]], "Écartée à la poulie": [["pec"], []],
+  "Curl incliné": [["bi"], ["fore"]], "Curl marteau": [["bi", "fore"], []], "Extension poulie basse": [["tri"], []], "Développé militaire Smith": [["delt"], ["tri", "trap"]], "Élévation latérale": [["delt"], []], "Oiseau": [["delt"], ["trap"]],
+};
+const KEYWORDS = [ // exercices ajoutés à la main : reconnaissance par mots-clés
+  [/pompe|dips/i, [["pec", "tri"], ["delt"]]], [/d[ée]velopp[ée].*(militaire|[ée]paule)|[ée]l[ée]vation|oiseau/i, [["delt"], []]], [/d[ée]velopp[ée]|pec|[ée]cart/i, [["pec"], ["tri", "delt"]]],
+  [/traction|tirage|rowing/i, [["lat"], ["bi", "trap"]]], [/trap[èe]ze|shrug/i, [["trap"], []]], [/curl.*(jambe|ischio)|leg curl|flexion.*jambe/i, [["ham"], []]], [/curl|biceps/i, [["bi"], ["fore"]]],
+  [/triceps|barre au front|extension.*poulie/i, [["tri"], []]], [/poignet|avant-bras/i, [["fore"], []]], [/squat|presse|fente|extension.*(jambe|quadriceps)/i, [["quad", "glute"], ["ham"]]],
+  [/soulev[ée]|good morning|romanian/i, [["ham", "glute", "low"], []]], [/pont|hip thrust|fessier/i, [["glute"], ["ham"]]], [/mollet/i, [["calf"], []]], [/abdo|crunch|gainage|planche|relev[ée].*jambe/i, [["abs"], []]], [/lombaire|hyperextension/i, [["low"], ["glute"]]],
+];
+function musclesOf(name) {
+  if (EXO_MUSCLES[name]) return EXO_MUSCLES[name];
+  const k = KEYWORDS.find(([re]) => re.test(name)); return k ? k[1] : [[], []];
+}
+function muscleStats() {
+  const st = Object.fromEntries(Object.keys(MUSCLES).map((k) => [k, { sets: 0, last: 0 }])), ws = weekStart();
+  const add = (name, n, ts, inWeek) => { const [p, s] = musclesOf(name); for (const [list, w] of [[p, 1], [s, 0.5]]) for (const m of list) { if (inWeek) st[m].sets += n * w; st[m].last = Math.max(st[m].last, ts); } };
+  for (const s of log.sessions) { const ts = s.ts || new Date(s.date + "T12:00:00").getTime(); for (const e of s.exos || []) { const n = e.sets?.length ?? e.setsDone ?? 0; if (n) add(e.name, n, ts, s.date >= ws); } }
+  if (active) for (const e of active.exos) { const n = e.rows.filter((r) => r.done).length; if (n) add(e.name, n, Date.now(), true); } // mis à jour en direct pendant la séance
+  return st;
+}
+function plannedSets() {
+  const pl = Object.fromEntries(Object.keys(MUSCLES).map((k) => [k, 0]));
+  for (const d of DAYS) for (const e of plan[d]) { const [p, s] = musclesOf(e.name); for (const m of p) pl[m] += e.sets; for (const m of s) pl[m] += e.sets * 0.5; }
+  return pl;
+}
+const r1 = (x) => String(Math.round(x * 10) / 10).replace(".", ",");
+function muscleContext() {
+  const st = muscleStats(), now = Date.now(), pl = plannedSets();
+  return { cetteSemaine: Object.keys(MUSCLES).map((k) => ({ muscle: MUSCLES[k], series: r1(st[k].sets), prevuesDansLeProgramme: r1(pl[k]) })), objectifParMuscle: WEEK_TARGET,
+    sollicitesMoinsDe48h: Object.keys(MUSCLES).filter((k) => st[k].last && now - st[k].last < RECOVERY_MS).map((k) => MUSCLES[k]),
+    manquantsCetteSemaine: Object.keys(MUSCLES).filter((k) => st[k].sets < WEEK_TARGET).map((k) => MUSCLES[k]) };
+}
+// silhouette stylisée ; chaque zone est dessinée à gauche puis reflétée à droite
+const BODY = {
+  sil: [[[56, 78], [74, 76], [72, 150], [62, 208], [44, 208], [46, 150]], [[68, 196], [100, 196], [98, 300], [94, 398], [76, 398], [74, 300]]],
+  torso: [[60, 74], [140, 74], [134, 122], [132, 198], [68, 198], [66, 122]],
+  front: { delt: [[58, 80], [72, 72], [84, 76], [86, 96], [76, 106], [62, 100]], pec: [[88, 80], [100, 82], [100, 114], [88, 117], [80, 106], [82, 92]],
+    bi: [[60, 106], [74, 108], [72, 148], [58, 150], [55, 128]], fore: [[56, 154], [70, 152], [62, 206], [48, 208], [46, 182]], abs: [[90, 120], [100, 120], [100, 190], [92, 188]],
+    quad: [[70, 202], [98, 202], [96, 292], [80, 294], [72, 252]], calf: [[76, 302], [94, 302], [92, 392], [80, 394], [76, 350]] },
+  back: { delt: [[58, 80], [72, 74], [80, 78], [80, 98], [70, 104], [60, 98]], lat: [[80, 102], [98, 114], [98, 162], [84, 158], [77, 130]],
+    tri: [[60, 106], [74, 108], [72, 148], [58, 150], [55, 128]], fore: [[56, 154], [70, 152], [62, 206], [48, 208], [46, 182]],
+    glute: [[72, 198], [98, 198], [98, 234], [76, 232], [70, 216]], ham: [[72, 238], [98, 238], [96, 298], [80, 300], [72, 270]], calf: [[76, 304], [94, 304], [92, 392], [80, 394], [76, 350]] },
+  backCenter: { trap: [[100, 66], [86, 74], [78, 84], [90, 98], [100, 112], [110, 98], [122, 84], [114, 74]], low: [[88, 166], [112, 166], [112, 192], [88, 192]] },
+};
+function bodySVG(status, side) {
+  const pts = (p) => p.map((q) => q.join(",")).join(" "), mir = (p) => p.map(([x, y]) => [200 - x, y]);
+  const zone = (k, p) => { const c = "m-" + (status[k] || "n"), t = `<title>${MUSCLES[k]}</title>`; return `<polygon class="${c}" points="${pts(p)}">${t}</polygon><polygon class="${c}" points="${pts(mir(p))}">${t}</polygon>`; };
+  const sil = BODY.sil.map((p) => `<polygon class="m-s" points="${pts(p)}"/><polygon class="m-s" points="${pts(mir(p))}"/>`).join("");
+  const zones = Object.entries(BODY[side]).map(([k, p]) => zone(k, p)).join("");
+  const centers = side === "back" ? Object.entries(BODY.backCenter).map(([k, p]) => `<polygon class="m-${status[k] || "n"}" points="${pts(p)}"><title>${MUSCLES[k]}</title></polygon>`).join("") : "";
+  return `<figure><svg viewBox="0 0 200 410" role="img" aria-label="${side === "front" ? "Vue de face" : "Vue de dos"}"><circle class="m-s" cx="100" cy="32" r="22"/><rect class="m-s" x="92" y="52" width="16" height="22"/><polygon class="m-s" points="${pts(BODY.torso)}"/>${sil}${zones}${centers}</svg><figcaption>${side === "front" ? "Avant" : "Arrière"}</figcaption></figure>`;
+}
+function musclesCard() {
+  const st = muscleStats(), now = Date.now(), pl = plannedSets(), status = {};
+  for (const k in MUSCLES) status[k] = !st[k].last ? "n" : now - st[k].last < RECOVERY_MS ? "y" : "g";
+  const rows = Object.keys(MUSCLES).map((k) => ({ k, done: st[k].sets, planned: pl[k] })).sort((x, y) => x.done - y.done);
+  const missing = rows.filter((r) => r.done < WEEK_TARGET), short = rows.filter((r) => r.planned < WEEK_TARGET);
+  return `<div class="mm-figs">${bodySVG(status, "front")}${bodySVG(status, "back")}</div>
+    <div class="legend"><span><i class="dot g"></i>Récupérés</span><span><i class="dot y"></i>Sollicités (moins de 48 h)</span><span><i class="dot n"></i>Pas encore renseignés</span></div>
+    <h2 style="margin-top:14px">Cette semaine</h2>
+    ${rows.map((r) => `<div class="mrow"><span>${MUSCLES[r.k]}</span><div class="bar"><i style="width:${Math.min(100, (r.done / WEEK_TARGET) * 100)}%"></i></div><b>${r1(r.done)}/${WEEK_TARGET}</b></div>`).join("")}
+    <div style="margin-top:10px"><b>Il manque :</b> ${missing.length ? missing.map((r) => MUSCLES[r.k]).join(", ") : "rien, tous les muscles ont atteint " + WEEK_TARGET + " séries."}</div>
+    ${short.length ? `<div class="mut" style="margin-top:6px">Ton programme actuel prévoit moins de ${WEEK_TARGET} séries pour : ${short.map((r) => `${MUSCLES[r.k]} (${r1(r.planned)})`).join(", ")}. Il faudrait y ajouter un exercice pour les atteindre.</div>` : ""}
+    <div class="mut" style="margin-top:8px">Repère indicatif : environ ${WEEK_TARGET} séries par muscle et par semaine pour progresser ; un exercice secondaire compte pour une demi-série. Les couleurs montrent ton dernier travail enregistré, pas l'état réel de tes muscles.</div>`;
+}
+function paintMuscles() {
+  const box = $("#mm"); if (box) box.innerHTML = musclesCard();
+  if (active) active.exos.forEach((e, i) => { const el = $(`#ml${i}`); if (el) el.classList.toggle("ok", e.rows.every((r) => r.done)); });
+}
+
 // ---------- Séance ----------
 let timer = null, elapsed = 0, active = null, restLeft = 0, restTimer = null;
 function startSession(day) {
@@ -272,7 +352,7 @@ function finishSession() {
     const sets = e.rows.filter((r) => r.done).map((r) => ({ kg: num(r.kg), reps: num(r.reps) }));
     return { name: e.name, target: `${e.sets}×${e.reps}`, planned: e.sets, plannedReps: parseInt(e.reps) || null, setsDone: sets.length, sets };
   });
-  const s = { date: dayKey(), day: active.day, min, kcal: burn(min), exos, volume: exos.reduce((t, e) => t + exoStats(e.sets).volume, 0) };
+  const s = { date: dayKey(), ts: Date.now(), day: active.day, min, kcal: burn(min), exos, volume: exos.reduce((t, e) => t + exoStats(e.sets).volume, 0) };
   log.sessions.push(s); save(); lastSession = s; sumTip = ""; sumMsg = ""; active = null; render("summary");
 }
 
@@ -346,6 +426,7 @@ const views = {
       <div class="coach-tip"><h2>Conseil du coach${tipAI ? " IA" : ""}</h2><div>${esc(tipText)}</div>
         <div class="row" style="margin-top:10px"><button class="pri" data-tip-ai ${tipBusy ? "disabled" : ""}>${tipBusy ? "Réflexion…" : tipAI ? "Actualiser" : "Demander au coach IA"}</button><span class="mut">${esc(tipMsg)}</span></div></div>
     </div>
+    <div class="card"><h2>Muscles</h2>${musclesCard()}</div>
     <h2 style="margin:18px 0 8px">Programme</h2>
     ${DAYS.map((d, i) => {
       const n = plan[d].length, isDone = done.some((s) => s.day === d);
@@ -386,12 +467,14 @@ const views = {
     <div class="bar"><i id="prog" style="width:0"></i></div></div>
     ${active.exos.map((e, i) => { const last = lastPerf(e.name); return `<div class="card"><b>${esc(e.name)}</b>
       <div class="mut">Objectif : ${e.sets} × ${esc(e.reps)} · repos ${fmt(e.restSec)}${e.note ? " · " + esc(e.note) : ""}</div>
+      <div class="mline" id="ml${i}"><span class="chk">✓</span> Muscles : ${(() => { const [p, s] = musclesOf(e.name); return p.length ? p.map((m) => MUSCLES[m]).join(", ") + (s.length ? ` <span class="mut">(+ ${s.map((m) => MUSCLES[m]).join(", ")})</span>` : "") : "non reconnus"; })()}</div>
       ${last ? `<div class="mut">Dernière fois (${last.date}) : ${last.sets.map((s) => `${fmtKg(num(s.kg))} × ${s.reps}`).join(" · ")}</div>` : ""}
       <div class="setlist">${e.rows.map((r, j) => `<div class="setrow ${r.done ? "done" : ""}"><span class="sn">${j + 1}</span>
         <input data-kg="${i}:${j}" inputmode="decimal" placeholder="kg" value="${esc(r.kg)}"><span class="x">kg ×</span>
         <input data-rp="${i}:${j}" inputmode="numeric" placeholder="rép." value="${esc(r.reps)}">
         <button data-set="${i}:${j}" class="${r.done ? "pri" : ""}">${r.done ? "✓" : "OK"}</button></div>`).join("")}</div>
       ${e.video ? `<button data-demo="${i}" style="margin-top:10px">▶ Voir la démo</button><div id="demo${i}"></div>` : ""}</div>`; }).join("")}
+    <div class="card"><h2>Muscles de la semaine</h2><div id="mm">${musclesCard()}</div></div>
     <button class="pri" id="finish" style="width:100%">Terminer et enregistrer</button>`;
   },
   summary() {
@@ -411,6 +494,7 @@ const views = {
       <div class="tile"><span class="tl">Volume total</span><div class="tv">${s.volume}<small>kg</small></div></div>
       <div class="tile"><span class="tl">Durée · calories</span><div class="tv">${s.min}<small>min</small></div><small class="mut">${s.kcal} kcal</small></div></div>
     ${cards || '<div class="card mut">Aucune série validée pendant cette séance.</div>'}
+    <div class="card"><h2>Muscles de la semaine</h2>${musclesCard()}</div>
     <div class="card"><h2>Analyse du coach</h2>${sumTip ? `<div>${esc(sumTip)}</div>` : '<div class="mut">Les calculs ci-dessus sont locaux et gratuits. L\'IA peut commenter ta séance en plus.</div>'}
       <div class="row" style="margin-top:10px"><button class="pri" data-sum-ai ${sumBusy ? "disabled" : ""}>${sumBusy ? "Analyse…" : sumTip ? "Relancer" : "Analyser avec l'IA"}</button><span class="mut">${esc(sumMsg)}</span></div></div>
     <button class="pri" data-sum-done style="width:100%">Terminer</button>`;
@@ -484,8 +568,8 @@ document.addEventListener("click", async (e) => {
     sumBusy = true; sumMsg = ""; render();
     try {
       const s = lastSession, c = ci();
-      const r = await api("/api/coach", { messages: [{ role: "user", content: "Analyse ma séance : points forts, ce qui stagne, et ce que je dois changer la prochaine fois (charges, répétitions, repos). 5 phrases maximum, en français." }],
-        context: { profile, seance: { jour: s.day, dureeMin: s.min, volumeTotalKg: s.volume, exercices: s.exos.map((e) => ({ nom: e.name, objectif: e.target, series: e.sets, ...exoStats(e.sets), derniereFois: lastPerf(e.name, s)?.sets ?? null })) }, derniereNuitH: c.sleep ?? "non renseigné" } });
+      const r = await api("/api/coach", { messages: [{ role: "user", content: "Analyse ma séance : points forts, ce qui stagne, ce que je dois changer la prochaine fois (charges, répétitions, repos), et quels muscles me manquent encore cette semaine. 6 phrases maximum, en français." }],
+        context: { profile, seance: { jour: s.day, dureeMin: s.min, volumeTotalKg: s.volume, exercices: s.exos.map((e) => ({ nom: e.name, objectif: e.target, series: e.sets, ...exoStats(e.sets), derniereFois: lastPerf(e.name, s)?.sets ?? null })) }, derniereNuitH: c.sleep ?? "non renseigné", muscles: muscleContext() } });
       sumTip = r.reply;
     } catch (err) { sumMsg = err.message; }
     sumBusy = false; render();
@@ -497,7 +581,7 @@ document.addEventListener("click", async (e) => {
     try {
       const ws = weekStart(), t = DAYS[todayIdx()], c = ci();
       const r = await api("/api/coach", { messages: [{ role: "user", content: "Dis-moi si j'ai bien dormi et ce que je dois changer, puis donne-moi un conseil pour mon entraînement d'aujourd'hui, en 5 phrases maximum." }],
-        context: { profile, aujourdhui: { jour: t, programme: plan[t].map((e) => e.name), reposImposeSec: restFor(t), seanceDejaFaite: doneToday() }, derniereNuitH: c.sleep ?? "non renseigné", sommeil7derniersJours: Object.keys(checkin).sort().slice(-7).map((d) => ({ jour: d, heures: checkin[d].sleep ?? null, coucher: checkin[d].bed ?? null, reveil: checkin[d].wake ?? null })), ressenti: c.mood ?? "non renseigné", seancesSemaine: log.sessions.filter((s) => s.date >= ws).length } });
+        context: { profile, aujourdhui: { jour: t, programme: plan[t].map((e) => e.name), reposImposeSec: restFor(t), seanceDejaFaite: doneToday() }, muscles: muscleContext(), derniereNuitH: c.sleep ?? "non renseigné", sommeil7derniersJours: Object.keys(checkin).sort().slice(-7).map((d) => ({ jour: d, heures: checkin[d].sleep ?? null, coucher: checkin[d].bed ?? null, reveil: checkin[d].wake ?? null })), ressenti: c.mood ?? "non renseigné", seancesSemaine: log.sessions.filter((s) => s.date >= ws).length } });
       tip = { date: dayKey(), text: r.reply }; save();
     } catch (err) { tipMsg = err.message; }
     tipBusy = false; render();
@@ -542,7 +626,7 @@ document.addEventListener("click", async (e) => {
     r.done = !r.done;
     e.target.closest(".setrow")?.classList.toggle("done", r.done); e.target.classList.toggle("pri", r.done); e.target.textContent = r.done ? "✓" : "OK";
     if (r.done && r.kg) ex.rows.slice(j + 1).forEach((n, k) => { if (!n.done && !n.kg) { n.kg = r.kg; const inp = $(`[data-kg="${i}:${j + 1 + k}"]`); if (inp) inp.value = r.kg; } }); // même charge proposée aux séries suivantes
-    paintProgress(); const all = active.exos.every((x) => x.rows.every((y) => y.done)); if (r.done && !all) startRest(ex.restSec); else if (all) endRest();
+    paintProgress(); paintMuscles(); const all = active.exos.every((x) => x.rows.every((y) => y.done)); if (r.done && !all) startRest(ex.restSec); else if (all) endRest();
   } else if (e.target.id === "finish") finishSession();
   else if (d.beat) startBeat(+d.beat);
   else if (d.track != null) playTrack(+d.track);
@@ -558,7 +642,7 @@ document.addEventListener("click", async (e) => {
     chat.push({ role: "user", content: text }); chatBusy = true; render();
     try {
       const ws = weekStart();
-      const r = await api("/api/coach", { messages: chat, context: { profile, plan, joursDeRepos: REST, seancesSemaine: log.sessions.filter((s) => s.date >= ws) } });
+      const r = await api("/api/coach", { messages: chat, context: { profile, plan, joursDeRepos: REST, muscles: muscleContext(), seancesSemaine: log.sessions.filter((s) => s.date >= ws) } });
       chat.push({ role: "assistant", content: r.reply });
     } catch (err) { chat.push({ role: "assistant", content: "Erreur : " + err.message }); }
     chatBusy = false; render();

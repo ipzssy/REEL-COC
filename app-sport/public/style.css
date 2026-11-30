@@ -168,3 +168,19 @@ button.pri{box-shadow:0 0 0 1px #ffd60090,0 6px 22px -8px #ffd600}
 
 .filebtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:550;font-size:.9rem;text-align:center}
 .filebtn:hover{border-color:var(--acc)}
+
+/* carte des muscles */
+.mm-figs{display:flex;gap:8px;justify-content:center}
+.mm-figs figure{margin:0;flex:1;max-width:190px;text-align:center}
+.mm-figs svg{width:100%;height:auto}
+.mm-figs figcaption{font-family:var(--mono);font-size:.74rem;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+.m-s{fill:#4d5964;stroke:#2d3841;stroke-width:1}
+.m-n{fill:#7b8794;stroke:#2d3841;stroke-width:1}
+.m-g{fill:var(--ok);stroke:#1c6b49;stroke-width:1}
+.m-y{fill:var(--acc);stroke:#a38a00;stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:8px;font-size:.8rem;color:var(--mut)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.dot.g{background:var(--ok)}.dot.y{background:var(--acc)}.dot.n{background:#7b8794}
+.mrow{display:grid;grid-template-columns:110px 1fr 48px;gap:8px;align-items:center;margin-top:6px;font-size:.88rem}
+.mrow .bar{margin:0}.mrow b{font-family:var(--mono);font-size:.82rem;text-align:right}
+.mline{color:var(--mut);font-size:.85rem;margin-top:4px}.mline .chk{opacity:.25}
+.mline.ok{color:var(--ok)}.mline.ok .chk{opacity:1}
