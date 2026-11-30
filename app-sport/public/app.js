@@ -171,17 +171,47 @@ function loadPhoto(file) {
   });
 }
 
+// ---------- Charges, volume, progression (calculs locaux, gratuits) ----------
+const num = (v) => { const x = parseFloat(String(v ?? "").replace(",", ".")); return Number.isFinite(x) ? x : 0; };
+const fmtKg = (x) => String(Math.round(x * 100) / 100).replace(".", ",");
+const epley = (kg, reps) => (kg > 0 && reps > 0 ? kg * (1 + reps / 30) : 0); // 1RM estimé (formule d'Epley)
+function lastPerf(name, exclude) {
+  for (let k = log.sessions.length - 1; k >= 0; k--) {
+    const s = log.sessions[k]; if (s === exclude) continue;
+    const e = (s.exos || []).find((x) => x.name === name && x.sets?.length); if (e) return { date: s.date, sets: e.sets };
+  }
+  return null;
+}
+function exoStats(sets) {
+  return { volume: Math.round(sets.reduce((t, s) => t + num(s.kg) * num(s.reps), 0)), reps: sets.reduce((t, s) => t + num(s.reps), 0),
+    e1rm: Math.round(Math.max(0, ...sets.map((s) => epley(num(s.kg), num(s.reps)))) * 10) / 10 };
+}
+// Double progression : toutes les séries à l'objectif de reps -> on monte la charge.
+function suggest(R, planned, sets) {
+  const done = sets.filter((s) => num(s.reps) > 0); if (!done.length) return "";
+  const kg = Math.max(...done.map((s) => num(s.kg))), target = R || 6;
+  const hit = done.length >= planned && done.every((s) => num(s.reps) >= target), low = done.some((s) => num(s.reps) < target - 1);
+  if (kg === 0) return hit ? "Au poids du corps : ajoute des reps ou une charge." : `Vise ${target} reps sur chaque série.`;
+  if (hit) return `Objectif atteint partout : passe à ${fmtKg(kg + (kg >= 20 ? 2.5 : 1))} kg la prochaine fois.`;
+  if (low) return `Séries sous ${target - 1} reps : reste à ${fmtKg(kg)} kg, ou redescends à ${fmtKg(Math.max(0, kg - 2.5))} kg, jusqu'à ${target} reps partout.`;
+  return `Reste à ${fmtKg(kg)} kg et vise ${target} reps sur chaque série.`;
+}
+function prefillRows(e) {
+  const last = lastPerf(e.name), R = parseInt(e.reps) || "";
+  return Array.from({ length: e.sets }, (_, j) => ({ kg: last ? String(last.sets[j]?.kg ?? last.sets.at(-1)?.kg ?? "") : "", reps: R ? String(R) : "", done: false }));
+}
+
 // ---------- Séance ----------
 let timer = null, elapsed = 0, active = null, restLeft = 0, restTimer = null;
 function startSession(day) {
   const exos = plan[day]; if (!exos.length) return;
-  active = { day, exos: exos.map((e) => ({ ...e, done: Array(e.sets).fill(false), reps: e.reps })) };
+  active = { day, exos: exos.map((e) => ({ ...e, rows: prefillRows(e) })) };
   startTs = Date.now(); elapsed = 0; clearInterval(timer);
   timer = setInterval(() => { elapsed = Math.floor((Date.now() - startTs) / 1000); paintTimer(); }, 1000);
   startBeat(120); render("session"); lockScreen();
 }
 function paintProgress() {
-  if (!active) return; const tot = active.exos.reduce((t, e) => t + e.sets, 0), d = active.exos.reduce((t, e) => t + e.done.filter(Boolean).length, 0);
+  if (!active) return; const tot = active.exos.reduce((t, e) => t + e.sets, 0), d = active.exos.reduce((t, e) => t + e.rows.filter((r) => r.done).length, 0);
   const rg = $("#ring"); if (rg) rg.style.setProperty("--p", tot ? (d / tot) * 100 : 0);
   const p = $("#prog"); if (p) { p.style.width = (tot ? (d / tot) * 100 : 0) + "%"; $("#progTxt").textContent = `${d}/${tot} séries`; }
 }
@@ -223,12 +253,16 @@ function startRest(sec) {
 async function lockScreen() { try { wake = await navigator.wakeLock?.request("screen"); } catch {} }
 function unlockScreen() { try { wake?.release(); } catch {} wake = null; }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && active) lockScreen(); });
+let lastSession = null, sumBusy = false, sumTip = "", sumMsg = "";
 function finishSession() {
   clearInterval(timer); endRest(); unlockScreen(); stopBeat(); audio.pause(); $("#player").hidden = true;
   const min = Math.max(1, Math.round(elapsed / 60));
-  log.sessions.push({ date: dayKey(), day: active.day, min, kcal: burn(min),
-    exos: active.exos.map((e) => ({ name: e.name, target: `${e.sets}×${e.reps}`, setsDone: e.done.filter(Boolean).length, reps: e.reps })) });
-  save(); active = null; render("week");
+  const exos = active.exos.map((e) => {
+    const sets = e.rows.filter((r) => r.done).map((r) => ({ kg: num(r.kg), reps: num(r.reps) }));
+    return { name: e.name, target: `${e.sets}×${e.reps}`, planned: e.sets, plannedReps: parseInt(e.reps) || null, setsDone: sets.length, sets };
+  });
+  const s = { date: dayKey(), day: active.day, min, kcal: burn(min), exos, volume: exos.reduce((t, e) => t + exoStats(e.sets).volume, 0) };
+  log.sessions.push(s); save(); lastSession = s; sumTip = ""; sumMsg = ""; active = null; render("summary");
 }
 
 // ---------- Vues ----------
@@ -241,6 +275,22 @@ function nextSession() {
   const t = todayIdx();
   for (let k = doneToday() ? 1 : 0; k < 7; k++) { const d = DAYS[(t + k) % 7]; if (plan[d].length) return { day: d, when: k === 0 ? "Aujourd'hui" : k === 1 ? "Demain" : d }; }
   return null;
+}
+function sleepReport() {
+  const days = Object.keys(checkin).sort().slice(-7).map((d) => ({ d, ...checkin[d] })).filter((x) => x.sleep);
+  if (!days.length) return null;
+  const cur = Number(ci().sleep) || days.at(-1).sleep, avg = days.reduce((t, x) => t + x.sleep, 0) / days.length;
+  const [label, cls] = cur < 6 ? ["Insuffisant", "bad"] : cur < 7 ? ["Un peu court", "mid"] : cur <= 9 ? ["Bien dormi", "ok"] : ["Très long", "mid"];
+  const tips = [];
+  if (cur < 7) tips.push(`Il te manque environ ${fmtH(7.5 - cur)} par rapport à 7h30 : couche-toi ~${Math.min(90, Math.ceil(((7.5 - cur) * 60) / 15) * 15)} min plus tôt ce soir, sans changer l'heure du réveil.`);
+  if (days.length >= 3 && avg < 7) tips.push(`Moyenne sur ${days.length} nuits : ${fmtH(avg)}. Le manque s'accumule : vise au moins 7 h chaque nuit, week-end compris.`);
+  const beds = days.filter((x) => x.bed).map((x) => (Number(x.bed.slice(0, 2)) * 60 + Number(x.bed.slice(3)) - 1080 + 1440) % 1440);
+  if (beds.length >= 3) { const m = beds.reduce((t, x) => t + x, 0) / beds.length, sd = Math.sqrt(beds.reduce((t, x) => t + (x - m) ** 2, 0) / beds.length); if (sd > 45) tips.push(`Tes heures de coucher varient d'environ ± ${Math.round(sd)} min. Un horaire régulier (± 30 min) améliore la qualité du sommeil.`); }
+  if (cur < 6 && plan[DAYS[todayIdx()]].length) tips.push("Séance prévue après une nuit courte : garde-la, mais retire une série sur les gros exercices et ne pousse pas jusqu'à l'épuisement.");
+  if (cur < 7) tips.push("Ce soir : pas d'écran ni de caféine dans les heures qui précèdent le coucher.");
+  if (cur > 9) tips.push("Nuit très longue : si c'est fréquent malgré la fatigue, ça peut signaler un manque de récupération ; en cas de doute, parles-en à un médecin.");
+  if (!tips.length) tips.push("Durée dans la bonne fourchette (7 à 9 h). Garde ces horaires réguliers.");
+  return { cur, avg, n: days.length, label, cls, tips: tips.slice(0, 3), days };
 }
 function localTip() {
   const c = ci(), t = DAYS[todayIdx()], sleep = Number(c.sleep) || 0;
@@ -270,6 +320,10 @@ const views = {
         <div class="tile">${ico('<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>')}<span class="tl">Ressenti personnel</span>
           <div class="tv txt"><select data-mood><option value="">Choisir…</option>${MOODS.map((m) => `<option ${c.mood === m ? "selected" : ""}>${m}</option>`).join("")}</select></div></div>
       </div>
+      ${(() => { const r = sleepReport(); if (!r) return ""; const dl = "DLMMJVS";
+        return `<div class="sleep-rep"><div class="dash-top"><h2>Analyse du sommeil</h2><span class="pill ${r.cls === "ok" ? "go" : r.cls === "bad" ? "bad" : "rest"}">${r.label}</span></div>
+        <div class="bars7">${r.days.map((x) => `<div title="${fmtH(x.sleep)}"><i style="height:${Math.min(100, (x.sleep / 10) * 100)}%" class="${x.sleep < 6 ? "lo" : x.sleep < 7 ? "mid" : ""}"></i><span>${dl[new Date(x.d + "T12:00:00").getDay()]}</span></div>`).join("")}</div>
+        <ul class="tips">${r.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>`; })()}
       ${sleepOpen ? (() => { const tot = Math.round((c.sleep || 0) * 60);
         return `<div class="sleep-ed"><h2>Dernière nuit</h2>
         <label>J'ai dormi (direct)</label>
@@ -291,7 +345,7 @@ const views = {
     }).join("")}
     <h2 style="margin-top:18px">Historique</h2>
     ${log.sessions.slice(-8).reverse().map((s) => `<div class="card"><b>${esc(s.day)}</b> ${s.date} · ${s.min} min · ${s.kcal} kcal
-      <div class="mut">${s.exos.map((e) => `${esc(e.name)} ${e.setsDone}/${e.target}`).join(" · ")}</div></div>`).join("") || '<div class="mut">Aucune séance enregistrée.</div>'}`;
+      <div class="mut">${s.exos.map((e) => e.sets?.length ? `${esc(e.name)} ${e.sets.map((x) => fmtKg(x.kg) + "×" + x.reps).join(" ")}` : `${esc(e.name)} ${e.setsDone}/${e.target}`).join(" · ")}</div></div>`).join("") || '<div class="mut">Aucune séance enregistrée.</div>'}`;
   },
   day() {
     const exos = plan[openDay], adv = advice[openDay];
@@ -319,12 +373,36 @@ const views = {
     <div class="card clock"><div class="ring" id="ring"><div class="big" id="clock">00:00</div><small>durée</small></div>
     <div class="chips" style="margin-top:14px"><span class="chip"><b id="kcal">0</b> kcal</span><span class="chip" id="progTxt"></span><span class="chip live" id="rest">Coche une série pour lancer le repos</span></div>
     <div class="bar"><i id="prog" style="width:0"></i></div></div>
-    ${active.exos.map((e, i) => `<div class="card"><b>${esc(e.name)}</b>
+    ${active.exos.map((e, i) => { const last = lastPerf(e.name); return `<div class="card"><b>${esc(e.name)}</b>
       <div class="mut">Objectif : ${e.sets} × ${esc(e.reps)} · repos ${fmt(e.restSec)}${e.note ? " · " + esc(e.note) : ""}</div>
-      <div class="sets">${e.done.map((d, j) => `<button class="${d ? "pri" : ""}" data-set="${i}:${j}">${j + 1}${d ? " ✓" : ""}</button>`).join("")}</div>
-      ${e.video ? `<button data-demo="${i}" style="margin-top:8px">▶ Voir la démo</button><div id="demo${i}"></div>` : ""}
-      <label>Reps réalisées</label><input data-reps="${i}" value="${esc(e.reps)}"></div>`).join("")}
+      ${last ? `<div class="mut">Dernière fois (${last.date}) : ${last.sets.map((s) => `${fmtKg(num(s.kg))} × ${s.reps}`).join(" · ")}</div>` : ""}
+      <div class="setlist">${e.rows.map((r, j) => `<div class="setrow ${r.done ? "done" : ""}"><span class="sn">${j + 1}</span>
+        <input data-kg="${i}:${j}" inputmode="decimal" placeholder="kg" value="${esc(r.kg)}"><span class="x">kg ×</span>
+        <input data-rp="${i}:${j}" inputmode="numeric" placeholder="reps" value="${esc(r.reps)}">
+        <button data-set="${i}:${j}" class="${r.done ? "pri" : ""}">${r.done ? "✓" : "OK"}</button></div>`).join("")}</div>
+      ${e.video ? `<button data-demo="${i}" style="margin-top:10px">▶ Voir la démo</button><div id="demo${i}"></div>` : ""}</div>`; }).join("")}
     <button class="pri" id="finish" style="width:100%">Terminer et enregistrer</button>`;
+  },
+  summary() {
+    const s = lastSession, totDelta = [];
+    const cards = s.exos.filter((e) => e.sets.length).map((e) => {
+      const st = exoStats(e.sets), pv = lastPerf(e.name, s), pst = pv && exoStats(pv.sets);
+      const delta = pst && pst.volume ? Math.round(((st.volume - pst.volume) / pst.volume) * 100) : null;
+      if (delta !== null) totDelta.push(delta);
+      return `<div class="card"><b>${esc(e.name)}</b>
+        <div class="mut">${e.sets.map((x) => `${fmtKg(x.kg)} × ${x.reps}`).join(" · ")}</div>
+        <div class="chips" style="justify-content:flex-start;margin-top:8px"><span class="chip">Volume ${st.volume} kg</span>${st.e1rm ? `<span class="chip">1RM est. ${fmtKg(st.e1rm)} kg</span>` : ""}
+          ${delta !== null ? `<span class="chip ${delta >= 0 ? "live" : ""}">${delta >= 0 ? "+" : ""}${delta} % vs dernière fois</span>` : '<span class="chip">1re fois</span>'}</div>
+        <div style="margin-top:8px">${esc(suggest(e.plannedReps, e.planned, e.sets))}</div></div>`;
+    }).join("");
+    return `<h1>Bilan</h1>
+    <div class="tiles" style="margin-bottom:12px">
+      <div class="tile"><span class="tl">Volume total</span><div class="tv">${s.volume}<small>kg</small></div></div>
+      <div class="tile"><span class="tl">Durée · calories</span><div class="tv">${s.min}<small>min</small></div><small class="mut">${s.kcal} kcal</small></div></div>
+    ${cards || '<div class="card mut">Aucune série validée pendant cette séance.</div>'}
+    <div class="card"><h2>Analyse du coach</h2>${sumTip ? `<div>${esc(sumTip)}</div>` : '<div class="mut">Les calculs ci-dessus sont locaux et gratuits. L\'IA peut commenter ta séance en plus.</div>'}
+      <div class="row" style="margin-top:10px"><button class="pri" data-sum-ai ${sumBusy ? "disabled" : ""}>${sumBusy ? "Analyse…" : sumTip ? "Relancer" : "Analyser avec l'IA"}</button><span class="mut">${esc(sumMsg)}</span></div></div>
+    <button class="pri" data-sum-done style="width:100%">Terminer</button>`;
   },
   meals() {
     const today = log.meals.filter((m) => m.date === dayKey());
@@ -362,16 +440,19 @@ const views = {
       ${photo ? `<img src="${photo}" style="max-width:100%;border-radius:10px">` : '<div class="mut">Aucune photo.</div>'}
       <div class="row" style="margin-top:8px"><input type="file" id="photoIn" accept="image/*" class="grow">${photo ? '<button data-photo-del>Supprimer</button>' : ""}</div>
       <div class="mut">Gardée uniquement sur cet appareil. Envoyée à l'IA (Anthropic) seulement quand tu coches « Inclure ma photo ».</div></div>
+    <div class="card"><h2>IA connectée</h2><div>${!aiStatus ? "Vérification…" : aiStatus.provider === "gemini" ? `Gemini <b>gratuit</b> (modèle ${esc(aiStatus.model)})` : aiStatus.provider === "anthropic" ? `Claude (payant à l'usage, modèle ${esc(aiStatus.model)})` : "Aucune IA configurée sur le serveur"}</div>
+      <div class="mut">${aiStatus?.provider === "gemini" ? "Offre gratuite : quotas par minute et par jour. Ta photo n'est jamais envoyée à cette IA." : "Les calculs de charges et l'analyse du sommeil de base marchent sans IA."}</div></div>
     <div class="card"><h2>Code d'accès IA</h2><input type="password" data-token placeholder="Code donné à l'installation du serveur" value="${esc(store.get("aiToken", ""))}">
       <div class="mut">À saisir une fois par appareil. Sans lui, le calcul IA, l'analyse de repas et le coach sont refusés.</div></div>
     <div class="card">Métabolisme de base : <b>${bmr(profile)} kcal</b><br>Cible journalière : <b>${target(profile)} kcal</b></div>`;
   },
 };
 
-let tab = "week";
+let tab = "week", aiStatus = null;
+fetch("/api/status").then((r) => r.json()).then((j) => { aiStatus = j; if (tab === "profile") render(); }).catch(() => {});
 function render(t = tab) {
   tab = t; $("#view").innerHTML = views[t]();
-  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === (t === "session" || t === "day" ? "week" : t)));
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === (t === "session" || t === "day" || t === "summary" ? "week" : t)));
   if (t === "session") { paintTimer(); paintProgress(); }
 }
 
@@ -385,14 +466,25 @@ document.addEventListener("click", async (e) => {
   const d = e.target.dataset;
   if (d.start) startSession(d.start);
   else if (d.skiprest != null) endRest();
+  else if (d.sumDone != null) { lastSession = null; render("week"); }
+  else if (d.sumAi != null) {
+    sumBusy = true; sumMsg = ""; render();
+    try {
+      const s = lastSession, c = ci();
+      const r = await api("/api/coach", { messages: [{ role: "user", content: "Analyse ma séance : points forts, ce qui stagne, et ce que je dois changer la prochaine fois (charges, reps, repos). 5 phrases maximum." }],
+        context: { profile, seance: { jour: s.day, dureeMin: s.min, volumeTotalKg: s.volume, exercices: s.exos.map((e) => ({ nom: e.name, objectif: e.target, series: e.sets, ...exoStats(e.sets), derniereFois: lastPerf(e.name, s)?.sets ?? null })) }, derniereNuitH: c.sleep ?? "non renseigné" } });
+      sumTip = r.reply;
+    } catch (err) { sumMsg = err.message; }
+    sumBusy = false; render();
+  }
   else if (d.sleepOpen != null) { sleepOpen = true; render(); }
   else if (d.sleepClose != null) { sleepOpen = false; render(); }
   else if (d.tipAi != null) {
     tipBusy = true; tipMsg = ""; render();
     try {
       const ws = weekStart(), t = DAYS[todayIdx()], c = ci();
-      const r = await api("/api/coach", { messages: [{ role: "user", content: "Donne-moi un conseil pour ma journée d'aujourd'hui en 3 phrases maximum, en tenant compte de mon sommeil, de mon ressenti et de mon programme du jour." }],
-        context: { profile, aujourdhui: { jour: t, programme: plan[t].map((e) => e.name), reposImposeSec: restFor(t), seanceDejaFaite: doneToday() }, derniereNuitH: c.sleep ?? "non renseigné", ressenti: c.mood ?? "non renseigné", seancesSemaine: log.sessions.filter((s) => s.date >= ws).length } });
+      const r = await api("/api/coach", { messages: [{ role: "user", content: "Dis-moi si j'ai bien dormi et ce que je dois changer, puis donne-moi un conseil pour mon entraînement d'aujourd'hui, en 5 phrases maximum." }],
+        context: { profile, aujourdhui: { jour: t, programme: plan[t].map((e) => e.name), reposImposeSec: restFor(t), seanceDejaFaite: doneToday() }, derniereNuitH: c.sleep ?? "non renseigné", sommeil7derniersJours: Object.keys(checkin).sort().slice(-7).map((d) => ({ jour: d, heures: checkin[d].sleep ?? null, coucher: checkin[d].bed ?? null, reveil: checkin[d].wake ?? null })), ressenti: c.mood ?? "non renseigné", seancesSemaine: log.sessions.filter((s) => s.date >= ws).length } });
       tip = { date: dayKey(), text: r.reply }; save();
     } catch (err) { tipMsg = err.message; }
     tipBusy = false; render();
@@ -427,14 +519,17 @@ document.addEventListener("click", async (e) => {
         profile: { poids: profile.weight, taille: profile.height, age: profile.age, sexe: profile.sex, niveau: profile.level, objectif: profile.goal, materiel: profile.equip },
         photo: usePhoto ? store.get("photo", null) : null });
       const old = plan[openDay]; plan[openDay] = r.exercises.map((x, i) => ({ ...x, restSec: restFor(openDay), ...(old[i]?.video ? { video: old[i].video } : {}) })); advice[openDay] = { restDays: r.restDays, bodyNote: r.bodyNote }; save();
-      aiMsg = "Confiance de l'estimation : " + (r.confidence || "?");
+      aiMsg = "Confiance de l'estimation : " + (r.confidence || "?") + (r.photoIgnored ? " · photo non envoyée (IA gratuite)" : "");
     } catch (err) { aiMsg = err.message; }
     aiBusy = false; render();
   } else if (d.set) {
-    const [i, j] = d.set.split(":").map(Number), ex = active.exos[i];
-    ex.done[j] = !ex.done[j];
-    e.target.classList.toggle("pri", ex.done[j]); e.target.textContent = `${j + 1}${ex.done[j] ? " ✓" : ""}`;
-    paintProgress(); const all = active.exos.every((x) => x.done.every(Boolean)); if (ex.done[j] && !all) startRest(ex.restSec); else if (all) endRest();
+    const [i, j] = d.set.split(":").map(Number), ex = active.exos[i], r = ex.rows[j];
+    const kgI = $(`[data-kg="${i}:${j}"]`), rpI = $(`[data-rp="${i}:${j}"]`);
+    if (kgI) r.kg = kgI.value; if (rpI) r.reps = rpI.value; // lit la saisie avant de valider
+    r.done = !r.done;
+    e.target.closest(".setrow")?.classList.toggle("done", r.done); e.target.classList.toggle("pri", r.done); e.target.textContent = r.done ? "✓" : "OK";
+    if (r.done && r.kg) ex.rows.slice(j + 1).forEach((n, k) => { if (!n.done && !n.kg) { n.kg = r.kg; const inp = $(`[data-kg="${i}:${j + 1 + k}"]`); if (inp) inp.value = r.kg; } }); // même charge proposée aux séries suivantes
+    paintProgress(); const all = active.exos.every((x) => x.rows.every((y) => y.done)); if (r.done && !all) startRest(ex.restSec); else if (all) endRest();
   } else if (e.target.id === "finish") finishSession();
   else if (d.beat) startBeat(+d.beat);
   else if (d.track != null) playTrack(+d.track);
@@ -481,7 +576,9 @@ document.addEventListener("change", async (e) => {
   if (t.dataset.sleep != null) { const v = parseFloat(String(t.value).replace(",", ".")); checkin[dayKey()] = { ...ci(), sleep: v > 0 && v <= 14 ? v : undefined }; tip = null; save(); render(); return; }
   if (t.dataset.mood != null) { checkin[dayKey()] = { ...ci(), mood: t.value || undefined }; tip = null; save(); render(); return; }
   if (t.dataset.token != null) { store.set("aiToken", t.value.trim()); return; }
-  if (t.dataset.reps != null) { active.exos[+t.dataset.reps].reps = t.value; return; }
+  if (t.dataset.kg != null || t.dataset.rp != null) { // correction d'une saisie après coup
+    const [i, j] = (t.dataset.kg ?? t.dataset.rp).split(":").map(Number); if (active?.exos[i]) active.exos[i].rows[j][t.dataset.kg != null ? "kg" : "reps"] = t.value; return;
+  }
   if (t.id === "photoIn" && t.files[0]) {
     try { store.set("photo", await loadPhoto(t.files[0])); render(); } catch (err) { alert(err.message); }
     return;

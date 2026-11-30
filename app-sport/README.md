@@ -43,3 +43,13 @@ cd /opt/fitbeat/deploy && ./install-nginx.sh fit.IP-AVEC-DES-TIRETS.sslip.io
 Le script demande la clé API (stockée dans `/etc/fitbeat.env`, droits 600) et un mot de passe d'accès (identifiant `moi`). Les données (séances, repas, photo) vivent sur le téléphone.
 
 Mise à jour : renvoyer l'archive, l'extraire dans `/opt/fitbeat`, puis `sudo systemctl restart fitbeat`.
+
+## IA gratuite (Gemini)
+
+Sans coût à l'usage : une clé gratuite Google AI Studio (aistudio.google.com, « Get API key »). Elle a des quotas par minute et par jour, et les données envoyées sur l'offre gratuite peuvent être réutilisées par Google : la photo du corps n'est donc jamais envoyée à cette IA.
+
+```bash
+sudo bash /opt/fitbeat/deploy/set-gemini-key.sh      # enregistre la clé et redémarre
+```
+
+Variables : `GEMINI_API_KEY`, `GEMINI_MODEL` (défaut `gemini-flash-latest`, à remplacer par un nom listé dans AI Studio si Google le renomme), `LLM_PROVIDER=anthropic` pour forcer Claude. L'état est visible dans l'onglet Profil et sur `/api/status`.

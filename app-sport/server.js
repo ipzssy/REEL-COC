@@ -1,5 +1,5 @@
 // Serveur sans dépendance : fichiers statiques + proxy IA (la clé API reste côté serveur).
-// Lancement : ANTHROPIC_API_KEY=sk-... node server.js
+// Lancement : GEMINI_API_KEY=... (gratuit) et/ou ANTHROPIC_API_KEY=sk-... node server.js
 const http = require("http");
 const crypto = require("crypto");
 const fs = require("fs");
@@ -13,8 +13,20 @@ const PUB = path.join(__dirname, "public");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".mp4": "video/mp4", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".wav": "audio/wav", ".png": "image/png", ".svg": "image/svg+xml" };
 
-async function claude(system, messages, maxTokens = 800) {
-  if (!KEY) throw Object.assign(new Error("ANTHROPIC_API_KEY manquante côté serveur"), { status: 503 });
+const GKEY = process.env.GEMINI_API_KEY;                       // clé gratuite Google AI Studio (optionnelle)
+const GMODEL = process.env.GEMINI_MODEL || "gemini-flash-latest"; // à ajuster si Google renomme le modèle
+
+// Choix du fournisseur : une photo ne part JAMAIS vers l'offre gratuite (Google peut réutiliser ces données) ;
+// sinon Gemini gratuit s'il est configuré, sinon Anthropic. LLM_PROVIDER=anthropic|gemini force le choix.
+const hasImages = (msgs) => msgs.some((m) => Array.isArray(m.content) && m.content.some((c) => c.type === "image"));
+function provider(msgs = []) {
+  if (hasImages(msgs) && KEY) return "anthropic";
+  if (process.env.LLM_PROVIDER === "anthropic" && KEY) return "anthropic";
+  if (GKEY) return "gemini";
+  return KEY ? "anthropic" : null;
+}
+
+async function anthropic(system, messages, maxTokens) {
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "content-type": "application/json", "x-api-key": KEY, "anthropic-version": "2023-06-01" },
@@ -23,6 +35,32 @@ async function claude(system, messages, maxTokens = 800) {
   const j = await r.json();
   if (!r.ok) throw Object.assign(new Error(j.error?.message || "Erreur API"), { status: 502 });
   return j.content.map((b) => b.text || "").join("");
+}
+
+async function gemini(system, messages, maxTokens) {
+  const contents = messages.map((m) => ({
+    role: m.role === "assistant" ? "model" : "user",
+    parts: (Array.isArray(m.content) ? m.content.filter((c) => c.type === "text").map((c) => ({ text: c.text })) : [{ text: String(m.content) }]),
+  }));
+  const r = await fetch(`${process.env.GEMINI_BASE || "https://generativelanguage.googleapis.com/v1beta"}/models/${encodeURIComponent(GMODEL)}:generateContent`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-goog-api-key": GKEY },
+    // marge large : certains modèles dépensent une partie du budget en réflexion interne
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { maxOutputTokens: Math.max(maxTokens, 700) * 3, temperature: 0.6 } }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 429) throw Object.assign(new Error("Quota gratuit de l'IA atteint : réessaie dans quelques minutes (ou demain)."), { status: 429 });
+  if (r.status === 400 || r.status === 403) throw Object.assign(new Error("Clé ou modèle Gemini refusé : " + (j.error?.message || r.status)), { status: 502 });
+  if (!r.ok) throw Object.assign(new Error(j.error?.message || "Erreur Gemini " + r.status), { status: 502 });
+  const text = (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
+  if (!text) throw Object.assign(new Error("Réponse IA vide (réessaie)."), { status: 502 });
+  return text;
+}
+
+async function claude(system, messages, maxTokens = 800) {
+  const p = provider(messages);
+  if (!p) throw Object.assign(new Error("Aucune IA configurée côté serveur (GEMINI_API_KEY ou ANTHROPIC_API_KEY)"), { status: 503 });
+  return p === "gemini" ? gemini(system, messages, maxTokens) : anthropic(system, messages, maxTokens);
 }
 
 const MEAL_SYS = `Tu es un nutritionniste. L'utilisateur décrit un repas (français). Estime les quantités raisonnables si absentes.
@@ -51,6 +89,8 @@ const route = {
   },
   "/api/plan": async ({ day, exercises, profile, photo }) => {
     if (!Array.isArray(exercises) || !exercises.length || exercises.length > 20) throw Object.assign(new Error("Liste d'exercices invalide"), { status: 400 });
+    let photoIgnored = false;
+    if (photo && !KEY) { photo = null; photoIgnored = true; } // IA gratuite seule : la photo n'est pas envoyée
     const names = exercises.map((e) => String(e).slice(0, 80));
     const content = [];
     if (photo) {
@@ -64,13 +104,14 @@ const route = {
     if (!m) throw Object.assign(new Error("Réponse IA illisible"), { status: 502 });
     const d = JSON.parse(m[0]);
     d.exercises = names.map((n, i) => { const e = (d.exercises || [])[i] || {}; return { name: n, sets: Math.min(10, Math.max(1, e.sets | 0 || 3)), reps: String(e.reps || "10"), restSec: Math.min(600, Math.max(15, e.restSec | 0 || 90)), note: String(e.note || "") }; });
+    d.photoIgnored = photoIgnored;
     return d;
   },
   "/api/coach": async ({ messages, context }) => {
     if (!Array.isArray(messages) || !messages.length || messages.length > 30) throw Object.assign(new Error("Messages invalides"), { status: 400 });
-    const clean = messages.slice(-12).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content).slice(0, 1500) }));
+    const clean = messages.slice(-12).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content).slice(0, 2500) }));
     const sys = `Tu es un coach sportif concis et factuel. Réponds en français, en 6 phrases maximum. Pas de conseil médical : en cas de douleur ou pathologie, renvoie vers un médecin.
-Contexte utilisateur (JSON) : ${JSON.stringify(context || {}).slice(0, 1500)}`;
+Contexte utilisateur (JSON) : ${JSON.stringify(context || {}).slice(0, 6000)}`;
     return { reply: await claude(sys, clean, 500) };
   },
 };
@@ -101,6 +142,7 @@ http.createServer(async (req, res) => {
     catch (e) { send(e.status || 500, { error: e.message }); }
     return;
   }
+  if (req.method === "GET" && url.pathname === "/api/status") { const p = provider(); return send(200, { provider: p, free: p === "gemini", model: p === "gemini" ? GMODEL : p === "anthropic" ? MODEL : null, photo: !!KEY }); }
   let p = path.normalize(path.join(PUB, url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname)));
   if (!p.startsWith(PUB)) return send(403, "Interdit", "text/plain");
   fs.stat(p, (err, st) => {
@@ -114,4 +156,4 @@ http.createServer(async (req, res) => {
     res.writeHead(206, { "content-type": type, "content-range": `bytes ${start}-${end}/${st.size}`, "content-length": end - start + 1, "accept-ranges": "bytes" });
     fs.createReadStream(p, { start, end }).pipe(res);
   });
-}).listen(PORT, process.env.HOST || "127.0.0.1", () => console.log(`http://localhost:${PORT}  (IA ${KEY ? "active, modèle " + MODEL : "désactivée : ANTHROPIC_API_KEY absente"}, ${TOKEN ? "code d'accès requis" : "SANS code d'accès"})`));
+}).listen(PORT, process.env.HOST || "127.0.0.1", () => console.log(`http://localhost:${PORT}  (IA ${provider() === "gemini" ? "Gemini gratuit, modèle " + GMODEL : provider() === "anthropic" ? "Anthropic, modèle " + MODEL : "désactivée : GEMINI_API_KEY ou ANTHROPIC_API_KEY absente"}, ${TOKEN ? "code d'accès requis" : "SANS code d'accès"})`));
