@@ -435,6 +435,14 @@ function sleepReport() {
   if (!tips.length) tips.push("Durée dans la bonne fourchette (7 à 9 h). Garde ces horaires réguliers.");
   return { cur, avg, n: days.length, label, cls, tips: tips.slice(0, 3), days };
 }
+function sleepCard() {
+  const r = sleepReport(), dl = "DLMMJVS";
+  const head = `<div class="dash-top"><h2>Sommeil</h2><button data-go-sleep>Noter ma nuit</button></div>`;
+  if (!r) return `<div class="card">${head}<div class="mut">Note ta durée de sommeil (bouton ci-dessus ou tuile « Dernière nuit » de l'accueil) : l'analyse et les conseils apparaîtront ici.</div></div>`;
+  return `<div class="card">${head}<div class="dash-top" style="margin-top:8px"><span class="mut">Sur ${r.n} nuit${r.n > 1 ? "s" : ""} · moyenne ${fmtH(r.avg)}</span><span class="pill ${r.cls === "ok" ? "go" : r.cls === "bad" ? "bad" : "rest"}">${r.label}</span></div>
+    <div class="bars7">${r.days.map((x) => `<div title="${fmtH(x.sleep)}"><i style="height:${Math.min(100, (x.sleep / 10) * 100)}%" class="${x.sleep < 6 ? "lo" : x.sleep < 7 ? "mid" : ""}"></i><span>${dl[new Date(x.d + "T12:00:00").getDay()]}</span></div>`).join("")}</div>
+    <ul class="tips">${r.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>`;
+}
 function localTip() {
   const c = ci(), t = DAYS[todayIdx()], sleep = Number(c.sleep) || 0;
   if (doneToday()) return "Séance faite. Mange des protéines, hydrate-toi et dors bien : la progression se joue pendant la récupération.";
@@ -445,7 +453,7 @@ function localTip() {
   return `Aujourd'hui : ${DAYTITLE[t] || t}. Garde 3 × 6 et tes repos de ${fmt(restFor(t))}, et note tes charges pour progresser.`;
 }
 const views = {
-  week() {
+  home() {
     const ws = weekStart(), done = log.sessions.filter((s) => s.date >= ws);
     const c = ci(), t = DAYS[todayIdx()], nx = nextSession(), kcal = done.reduce((s, x) => s + x.kcal, 0);
     const planned = DAYS.filter((d) => plan[d].length).length, doneDays = new Set(done.map((s) => s.day)).size;
@@ -463,10 +471,6 @@ const views = {
         <div class="tile">${ico('<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>')}<span class="tl">Ressenti personnel</span>
           <div class="tv txt"><select data-mood><option value="">Choisir…</option>${MOODS.map((m) => `<option ${c.mood === m ? "selected" : ""}>${m}</option>`).join("")}</select></div></div>
       </div>
-      ${(() => { const r = sleepReport(); if (!r) return ""; const dl = "DLMMJVS";
-        return `<div class="sleep-rep"><div class="dash-top"><h2>Analyse du sommeil</h2><span class="pill ${r.cls === "ok" ? "go" : r.cls === "bad" ? "bad" : "rest"}">${r.label}</span></div>
-        <div class="bars7">${r.days.map((x) => `<div title="${fmtH(x.sleep)}"><i style="height:${Math.min(100, (x.sleep / 10) * 100)}%" class="${x.sleep < 6 ? "lo" : x.sleep < 7 ? "mid" : ""}"></i><span>${dl[new Date(x.d + "T12:00:00").getDay()]}</span></div>`).join("")}</div>
-        <ul class="tips">${r.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>`; })()}
       ${sleepOpen ? (() => { const tot = Math.round((c.sleep || 0) * 60);
         return `<div class="sleep-ed"><h2>Dernière nuit</h2>
         <label>J'ai dormi (direct)</label>
@@ -478,9 +482,12 @@ const views = {
       <div class="coach-tip"><h2>Conseil du coach${tipAI ? " IA" : ""}</h2><div>${esc(tipText)}</div>
         <div class="row" style="margin-top:10px"><button class="pri" data-tip-ai ${tipBusy ? "disabled" : ""}>${tipBusy ? "Réflexion…" : tipAI ? "Actualiser" : "Demander au coach IA"}</button><span class="mut">${esc(tipMsg)}</span></div></div>
     </div>
-    <div class="card"><h2>Progression</h2>${progressCard()}</div>
-    <div class="card"><h2>Muscles</h2>${musclesCard()}</div>
-    <h2 style="margin:18px 0 8px">Programme</h2>
+    ${nx && nx.when === "Aujourd'hui" && !doneToday() ? `<button class="pri bigbtn" data-start="${nx.day}">Lancer la séance du jour · ${esc(DAYTITLE[nx.day] || nx.day)}</button>` : ""}`;
+  },
+  week() {
+    const ws = weekStart(), done = log.sessions.filter((s) => s.date >= ws);
+    return `<h1>Programme</h1>
+    <div class="mut" style="margin:-4px 0 12px">Cette semaine : ${done.length} séance${done.length > 1 ? "s" : ""} · ${done.reduce((t, x) => t + x.kcal, 0)} kcal · ${done.reduce((t, x) => t + x.min, 0)} min</div>
     ${DAYS.map((d, i) => {
       const n = plan[d].length, isDone = done.some((s) => s.day === d);
       return `<div class="card day ${i === todayIdx() ? "today" : ""} ${isDone ? "done" : ""}">
@@ -492,9 +499,13 @@ const views = {
     ${log.sessions.slice(-8).reverse().map((s) => `<div class="card"><b>${esc(s.day)}</b> ${s.date} · ${s.min} min · ${s.kcal} kcal
       <div class="mut">${s.exos.map((e) => e.sets?.length ? `${esc(e.name)} ${e.sets.map((x) => fmtKg(x.kg) + "×" + x.reps).join(" ")}` : `${esc(e.name)} ${e.setsDone}/${e.target}`).join(" · ")}</div></div>`).join("") || '<div class="mut">Aucune séance enregistrée.</div>'}`;
   },
+  track() {
+    const seg = `<div class="seg" style="margin:0 0 12px">${[["prog", "Progression"], ["muscles", "Muscles"], ["sleep", "Sommeil"]].map(([k, l]) => `<button data-suivi="${k}" class="${suivi === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
+    return `<h1>Suivi</h1>${seg}` + (suivi === "muscles" ? `<div class="card"><h2>Muscles</h2>${musclesCard()}</div>` : suivi === "sleep" ? sleepCard() : `<div class="card"><h2>Progression</h2>${progressCard()}</div>`);
+  },
   day() {
     const exos = plan[openDay], adv = advice[openDay];
-    return `<h1>${openDay}</h1><button data-back>← Semaine</button>
+    return `<h1>${openDay}</h1><button data-back>← Programme</button>
     <div class="card" style="margin-top:12px">
       ${exos.map((e, i) => `<div class="row" style="padding:6px 0"><div class="grow"><b>${esc(e.name)}</b>
         <div class="mut">${e.sets ? `${e.sets} × ${esc(e.reps)} · repos ${fmt(e.restSec)}` : "à calculer par l'IA"}${e.note ? " · " + esc(e.note) : ""}</div></div>
@@ -568,8 +579,8 @@ const views = {
     <div class="row" style="margin-top:8px"><button class="pri grow" id="analyze">Analyser avec l'IA</button></div><div id="mealOut" class="mut"></div></div>
     ${today.map((m, i) => `<div class="card row"><div class="grow">${esc(m.text)}<div class="mut">P ${m.protein} · G ${m.carbs} · L ${m.fat}</div></div><b>${m.kcal}</b><button data-del="${i}">✕</button></div>`).join("")}`;
   },
-  music() {
-    return `<h1>Musique</h1>
+  musicCards() {
+    return `
     <div class="card"><h2>Rythme intégré (sans fichier)</h2><div class="row">
       ${[100, 120, 140, 160].map((b) => `<button data-beat="${b}">${b} BPM</button>`).join("")}</div></div>
     <div class="card"><h2>Tes morceaux</h2><div class="mut">Dépose tes mp3 libres de droits dans <code>public/music/</code> puis liste-les dans <code>playlist.json</code>.</div>
@@ -594,11 +605,12 @@ const views = {
       <div class="mut">${aiStatus?.provider === "gemini" ? "Offre gratuite : quotas par minute et par jour, aucun appel payant n'est possible sur ce serveur. Ta photo n'est jamais envoyée à cette IA." : "Les calculs de charges et l'analyse du sommeil de base marchent sans IA."}</div></div>
     <div class="card" ${aiStatus && !aiStatus.needsCode ? 'style="opacity:.55"' : ""}><h2>Code d'accès IA${aiStatus && !aiStatus.needsCode ? " (inutile ici)" : ""}</h2><input type="password" data-token placeholder="Code donné à l'installation du serveur" value="${esc(store.get("aiToken", ""))}">
       <div class="mut">${aiStatus && !aiStatus.needsCode ? "Avec l'IA gratuite, aucun code n'est demandé." : "À saisir une fois par appareil. Sans lui, les fonctions IA payantes sont refusées."}</div></div>
-    <div class="card">Métabolisme de base : <b>${bmr(profile)} kcal</b><br>Cible journalière : <b>${target(profile)} kcal</b></div>`;
+    <div class="card">Métabolisme de base : <b>${bmr(profile)} kcal</b><br>Cible journalière : <b>${target(profile)} kcal</b></div>
+    <h2 style="margin:18px 0 8px">Musique</h2>${views.musicCards()}`;
   },
 };
 
-let tab = "week", aiStatus = null;
+let tab = "home", aiStatus = null, suivi = "prog";
 fetch("/api/status").then((r) => r.json()).then((j) => { aiStatus = j; if (tab === "profile") render(); }).catch(() => {});
 function render(t = tab) {
   tab = t; $("#view").innerHTML = views[t]();
@@ -618,7 +630,9 @@ document.addEventListener("click", async (e) => {
   const d = e.target.dataset;
   if (d.start) startSession(d.start);
   else if (d.skiprest != null) endRest();
-  else if (d.sumDone != null) { lastSession = null; render("week"); }
+  else if (d.sumDone != null) { lastSession = null; render("home"); }
+  else if (d.suivi) { suivi = d.suivi; render(); }
+  else if (d.goSleep != null) { sleepOpen = true; render("home"); }
   else if (d.sumAi != null) {
     sumBusy = true; sumMsg = ""; render();
     try {
@@ -745,4 +759,4 @@ document.addEventListener("change", async (e) => {
 });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 $("#today").textContent = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-render("week");
+render("home");

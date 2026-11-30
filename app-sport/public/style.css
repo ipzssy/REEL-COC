@@ -195,3 +195,6 @@ button.pri{box-shadow:0 0 0 1px #ffd60090,0 6px 22px -8px #ffd600}
 .seg button.on,.chipbtn.on{background:var(--acc);color:var(--ink);border-color:var(--acc);font-weight:700}
 .diffrow{display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap}
 .chipbtn{padding:6px 12px;border-radius:99px;font-size:.82rem}
+
+.bigbtn{width:100%;margin-top:4px;padding:16px;font-size:1.1rem}
+nav button{font-size:.64rem}
