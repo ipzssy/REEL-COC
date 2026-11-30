@@ -92,8 +92,10 @@ if (store.get("planV", 1) < 4) { // v4 : application entièrement en français
 }
 let advice = store.get("advice", {});
 let checkin = store.get("checkin", {}); // { "2026-11-30": { sleep: 8.5, mood: "Bonne énergie" } } : saisi à la main
-let tip = store.get("tip", null);       // conseil du coach IA du jour { date, text }                                           // { Lundi: {restDays, bodyNote} }
-const save = () => { store.set("profile", profile); store.set("plan", plan); store.set("log", log); store.set("advice", advice); store.set("checkin", checkin); store.set("tip", tip); };
+let tip = store.get("tip", null);       // conseil du coach IA du jour { date, text }
+let prefs = { days: ["Lundi", "Mardi", "Jeudi", "Vendredi", "Samedi"], maxMin: 90, limits: "", ...store.get("prefs", {}) }; // disponibilités et limites
+let reportAI = store.get("reportAI", {}), applied = store.get("applied", {}), seenReport = store.get("seenReport", "");
+const save = () => { store.set("profile", profile); store.set("plan", plan); store.set("log", log); store.set("advice", advice); store.set("checkin", checkin); store.set("tip", tip); store.set("prefs", prefs); store.set("reportAI", reportAI); store.set("applied", applied); store.set("seenReport", seenReport); };
 
 // ---------- Calculs ----------
 const dayKey = (d = new Date()) => { const o = new Date(d - d.getTimezoneOffset() * 60000); return o.toISOString().slice(0, 10); };
@@ -213,7 +215,7 @@ function suggest(R, planned, sets, diff) {
 }
 function prefillRows(e) {
   const last = lastPerf(e.name), R = parseInt(e.reps) || "";
-  return Array.from({ length: e.sets }, (_, j) => ({ kg: last ? String(last.sets[j]?.kg ?? last.sets.at(-1)?.kg ?? "") : "", reps: R ? String(R) : "", done: false }));
+  return Array.from({ length: e.sets }, (_, j) => ({ kg: e.nextKg != null ? String(e.nextKg) : last ? String(last.sets[j]?.kg ?? last.sets.at(-1)?.kg ?? "") : "", reps: R ? String(R) : "", done: false }));
 }
 
 // ---------- Progression par exercice : courbe, records ----------
@@ -221,7 +223,7 @@ let progEx = null, progMetric = "kg";
 function historyOf(name) {
   return log.sessions.filter((s) => (s.exos || []).some((e) => e.name === name && e.sets?.length)).map((s) => {
     const e = s.exos.find((x) => x.name === name && x.sets?.length), st = exoStats(e.sets);
-    return { date: s.date, kg: Math.max(0, ...e.sets.map((x) => num(x.kg))), e1rm: st.e1rm, volume: st.volume, reps: st.reps, sets: e.sets, diff: e.diff };
+    return { date: s.date, kg: Math.max(0, ...e.sets.map((x) => num(x.kg))), e1rm: st.e1rm, volume: st.volume, reps: st.reps, sets: e.sets, diff: e.diff, R: e.plannedReps, planned: e.planned };
   });
 }
 const namesWithHistory = () => [...new Set(log.sessions.flatMap((s) => (s.exos || []).filter((e) => e.sets?.length).map((e) => e.name)))];
@@ -243,7 +245,7 @@ function chartSVG(vals, dates) {
   const pts = vals.map((v, i) => [Math.round(X(i) * 10) / 10, Math.round(Y(v) * 10) / 10]);
   const grid = [0, 1, 2, 3].map((k) => { const v = hi - ((hi - lo) * k) / 3, y = T + (k * (H - T - B)) / 3; return `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" class="gl"/><text x="${L - 6}" y="${y + 4}" text-anchor="end">${fmtKg(Math.round(v * 10) / 10)}</text>`; }).join("");
   const dm = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
-  const path = pts.length > 1 ? `<path d="${smoothPath(pts)}" class="cl"/>` : "";
+  const path = pts.length > 1 ? `<path d="${smoothPath(pts)}" class="cl" pathLength="1"/>` : "";
   const dots = pts.map((q, i) => `<circle cx="${q[0]}" cy="${q[1]}" r="${i === pts.length - 1 ? 5 : 3}" class="${i === pts.length - 1 ? "cd last" : "cd"}"><title>${dm(dates[i])} : ${fmtKg(vals[i])}</title></circle>`).join("");
   return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Courbe de progression">${grid}${path}${dots}<text x="${L}" y="${H - 6}">${dm(dates[0])}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${dm(dates.at(-1))}</text></svg>`;
 }
@@ -262,6 +264,85 @@ function progressCard() {
     <div class="mut" style="margin-top:6px">${h.length} séance${h.length > 1 ? "s" : ""} enregistrée${h.length > 1 ? "s" : ""}. Dernière : ${h.at(-1).sets.map((s) => `${fmtKg(num(s.kg))} × ${s.reps}`).join(" · ")}${h.at(-1).diff ? " · difficulté : " + h.at(-1).diff.toLowerCase() : ""}</div>`;
 }
 
+// ---------- Un coach qui apprend à te connaître : mémoire, bilan hebdomadaire, propositions ----------
+function addDays(str, n) { const d = new Date(str + "T12:00:00"); d.setDate(d.getDate() + n); return dayKey(d); }
+let bilanWeek = "last", bilanBusy = false, bilanMsg = "";
+function exoStatus(name) {
+  const h = historyOf(name); if (!h.length) return null;
+  const last = h.at(-1), prev = h.at(-2), R = (x) => x.R || 0;
+  const hit = (x) => R(x) && x.sets.length >= (x.planned || x.sets.length) && x.sets.every((s) => num(s.reps) >= R(x));
+  const fail = (x) => R(x) && x.sets.some((s) => num(s.reps) < R(x) - 1);
+  let status = "progresse";
+  if (h.length >= 2 && hit(last) && hit(prev) && last.diff !== "Limite") status = "mastered";
+  else if (fail(last) || h.slice(-3).filter((x) => x.diff === "Limite").length >= 2) status = "difficulty";
+  else if (h.length >= 4 && last.kg > 0 && h.slice(-3).every((x) => x.kg === last.kg)) status = "stagne";
+  return { name, n: h.length, kg: last.kg, status };
+}
+function coachMemory() {
+  const st = namesWithHistory().map(exoStatus).filter(Boolean), by = (s) => st.filter((x) => x.status === s).map((x) => x.name);
+  const from = addDays(dayKey(), -28), done = log.sessions.filter((s) => s.date >= from).length, planned = DAYS.filter((d) => plan[d].length).length * 4;
+  const sl = Object.keys(checkin).sort().slice(-7).map((d) => checkin[d].sleep).filter(Boolean);
+  return { disponibilites: { jours: prefs.days, dureeMaxSeanceMin: prefs.maxMin }, douleursOuExercicesAEviter: prefs.limits || null, exercicesMaitrises: by("mastered"), exercicesEnDifficulte: by("difficulty"), exercicesQuiStagnent: by("stagne"),
+    assiduiteSur4Semaines: planned ? Math.round((done / planned) * 100) + " %" : null, sommeilMoyen7jours: sl.length ? r1(sl.reduce((t, x) => t + x, 0) / sl.length) + " h" : null };
+}
+function weeklyReport(ws) {
+  const we = addDays(ws, 7), pws = addDays(ws, -7), ss = log.sessions.filter((s) => s.date >= ws && s.date < we), prev = log.sessions.filter((s) => s.date >= pws && s.date < ws);
+  const vol = ss.reduce((t, s) => t + (s.volume || 0), 0), pvol = prev.reduce((t, s) => t + (s.volume || 0), 0), planned = DAYS.filter((d) => plan[d].length).length;
+  const prs = ss.reduce((t, s) => t + (s.exos || []).filter((e) => e.pr && (e.pr.kg || e.pr.e1rm)).length, 0);
+  const sl = Object.keys(checkin).filter((d) => d >= ws && d < we && checkin[d].sleep).map((d) => checkin[d].sleep), sleepAvg = sl.length ? sl.reduce((t, x) => t + x, 0) / sl.length : null;
+  const st = muscleStats(ws), lowMuscles = Object.keys(MUSCLES).filter((k) => st[k].sets < WEEK_TARGET), min = ss.reduce((t, s) => t + s.min, 0), avgMin = ss.length ? Math.round(min / ss.length) : 0;
+  const delta = pvol ? Math.round(((vol - pvol) / pvol) * 100) : null, strengths = [], weaknesses = [];
+  if (ss.length >= planned && planned) strengths.push(`Assiduité parfaite : ${ss.length} séances sur ${planned} prévues.`); else if (ss.length) weaknesses.push(`${ss.length} séance${ss.length > 1 ? "s" : ""} sur ${planned} prévues : ${planned - ss.length} manquante${planned - ss.length > 1 ? "s" : ""}.`);
+  if (prs) strengths.push(`${prs} record${prs > 1 ? "s" : ""} battu${prs > 1 ? "s" : ""} (charge ou force estimée).`);
+  if (delta !== null && delta > 0) strengths.push(`Volume en hausse de ${delta} % par rapport à la semaine précédente.`); else if (delta !== null && delta < -10) weaknesses.push(`Volume en baisse de ${Math.abs(delta)} % par rapport à la semaine précédente.`);
+  if (sleepAvg && sleepAvg >= 7) strengths.push(`Sommeil moyen de ${fmtH(sleepAvg)} : dans la bonne fourchette.`); else if (sleepAvg) weaknesses.push(`Sommeil moyen de ${fmtH(sleepAvg)} : sous les 7 h conseillées.`);
+  if (lowMuscles.length) weaknesses.push(`Muscles sous ${WEEK_TARGET} séries : ${lowMuscles.map((k) => MUSCLES[k]).join(", ")}.`);
+  if (avgMin && avgMin > prefs.maxMin) weaknesses.push(`Séances de ${avgMin} min en moyenne, au-dessus de ta limite de ${prefs.maxMin} min.`);
+  return { ws, sessions: ss.length, planned, vol, delta, prs, sleepAvg, strengths, weaknesses, min };
+}
+const CATALOG = { pec: "Développé couché haltères", delt: "Élévation latérale", bi: "Curl haltères", tri: "Extension triceps à la poulie", fore: "Flexion poignet inversée", abs: "Crunch à la poulie", trap: "Haussements d'épaules",
+  lat: "Tirage vertical prise serrée", low: "Extension lombaires (banc à 45°)", glute: "Pont fessier (hip thrust)", quad: "Squat Smith", ham: "Soulevé de terre roumain", calf: "Mollets debout (machine)" };
+function proposals() {
+  const out = [], pl = plannedSets();
+  for (const name of namesWithHistory()) {
+    const s = exoStatus(name); if (!s) continue;
+    if (s.status === "mastered" && s.kg > 0) out.push({ id: "up:" + name, kind: "up", name, kg: s.kg + (s.kg >= 20 ? 2.5 : 1), text: `${name} : tu maîtrises ${fmtKg(s.kg)} kg, passe à ${fmtKg(s.kg + (s.kg >= 20 ? 2.5 : 1))} kg.` });
+    else if (s.status === "difficulty" && s.kg > 0) out.push({ id: "down:" + name, kind: "down", name, kg: Math.max(0, s.kg - 2.5), text: `${name} : tu es en difficulté à ${fmtKg(s.kg)} kg, redescends à ${fmtKg(Math.max(0, s.kg - 2.5))} kg.` });
+    else if (s.status === "stagne") out.push({ id: "stag:" + name, kind: "info", text: `${name} stagne à ${fmtKg(s.kg)} kg depuis 3 séances : change d'angle, ajoute du repos ou une série.` });
+  }
+  const days = prefs.days.filter((d) => plan[d].length).sort((x, y) => plan[x].length - plan[y].length), existing = new Set(DAYS.flatMap((d) => plan[d].map((e) => e.name)));
+  const load = Object.fromEntries(days.map((d) => [d, plan[d].length])); // répartit les ajouts sur les jours les moins chargés
+  Object.keys(MUSCLES).filter((k) => pl[k] < WEEK_TARGET && days.length && !existing.has(CATALOG[k])).sort((x, y) => pl[x] - pl[y]).slice(0, 3)
+    .forEach((k) => { const day = days.reduce((m, d) => (load[d] < load[m] ? d : m), days[0]); load[day]++; out.push({ id: "add:" + k, kind: "add", muscle: k, day, exercise: CATALOG[k], text: `Ajouter « ${CATALOG[k]} » le ${day.toLowerCase()} : ${MUSCLES[k]} n'a que ${r1(pl[k])} série${pl[k] >= 2 ? "s" : ""} prévue${pl[k] >= 2 ? "s" : ""} (objectif ${WEEK_TARGET}).` }); });
+  return out;
+}
+function applyProposal(p) {
+  if (p.kind === "up" || p.kind === "down") DAYS.forEach((d) => plan[d].forEach((e) => { if (e.name === p.name) e.nextKg = p.kg; }));
+  else if (p.kind === "add") plan[p.day].push({ name: p.exercise, sets: 3, reps: "6", restSec: restFor(p.day), note: "ajouté par le coach" });
+}
+function bilanPage() {
+  const cur = weekStart(), ws = bilanWeek === "cur" ? cur : addDays(cur, -7), r = weeklyReport(ws), props = proposals(), done = applied[ws] || [], mem = coachMemory();
+  const sw = `<div class="seg" style="margin:0 0 12px"><button data-bw="last" class="${bilanWeek === "last" ? "on" : ""}">Semaine dernière</button><button data-bw="cur" class="${bilanWeek === "cur" ? "on" : ""}">Cette semaine</button></div>`;
+  const list = (t, items, cls) => `<div class="card"><h2>${t}</h2>${items.length ? `<ul class="tips ${cls}">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : '<div class="mut">Rien à signaler.</div>'}</div>`;
+  if (!r.sessions) return sw + '<div class="card"><h2>Bilan</h2><div class="mut">Aucune séance enregistrée sur cette période. Le bilan se remplit dès ta première séance.</div></div>';
+  const ai = reportAI[ws];
+  return sw + `<div class="tiles" style="margin-bottom:12px">
+      <div class="tile"><span class="tl">Séances</span><div class="tv">${r.sessions} / ${r.planned}</div><small class="mut">${r.min} min</small></div>
+      <div class="tile"><span class="tl">Volume total</span><div class="tv">${r.vol}<small>kg</small></div><small class="mut">${r.delta === null ? "1re semaine" : (r.delta >= 0 ? "+" : "") + r.delta + " % vs semaine précédente".replace("vs ", "par rapport à la ")}</small></div>
+      <div class="tile"><span class="tl">Records</span><div class="tv">${r.prs}</div></div>
+      <div class="tile"><span class="tl">Sommeil moyen</span><div class="tv">${r.sleepAvg ? fmtH(r.sleepAvg) : "—"}</div></div></div>
+    ${list("Points forts", r.strengths, "good")}${list("À améliorer", r.weaknesses, "warn")}
+    <div class="card"><h2>Ce que le coach a retenu de toi</h2><ul class="tips">
+      <li><b>Maîtrisés :</b> ${mem.exercicesMaitrises.join(", ") || "aucun pour l'instant"}</li><li><b>En difficulté :</b> ${mem.exercicesEnDifficulte.join(", ") || "aucun"}</li><li><b>Qui stagnent :</b> ${mem.exercicesQuiStagnent.join(", ") || "aucun"}</li>
+      <li><b>Disponibilités :</b> ${prefs.days.map((d) => d.slice(0, 3).toLowerCase()).join(", ")} · ${prefs.maxMin} min max</li>${prefs.limits ? `<li><b>À éviter :</b> ${esc(prefs.limits)}</li>` : ""}
+      ${mem.assiduiteSur4Semaines ? `<li><b>Assiduité (4 semaines) :</b> ${mem.assiduiteSur4Semaines}</li>` : ""}</ul>
+      <div class="mut">Tout est calculé à partir de ton historique ; modifie tes disponibilités dans Profil.</div></div>
+    <div class="card"><h2>Propositions pour la semaine prochaine</h2>${props.length ? props.map((p) => `<div class="prop"><div class="grow">${esc(p.text)}</div>${p.kind === "info" ? "" : done.includes(p.id) ? '<span class="pill go">✓ Appliqué</span>' : `<button class="pri small" data-apply="${esc(p.id)}">Appliquer</button>`}</div>`).join("") : '<div class="mut">Aucune modification conseillée pour l\'instant.</div>'}
+      <div class="mut" style="margin-top:8px">Rien n'est modifié sans ton accord. Une charge conseillée est préremplie à la prochaine séance.</div></div>
+    <div class="card"><h2>Bilan rédigé par le coach IA</h2>${ai ? `<div>${esc(ai)}</div>` : '<div class="mut">Le bilan ci-dessus est calculé sur ton téléphone. L\'IA peut le commenter et t\'expliquer quoi changer.</div>'}
+      <div class="row" style="margin-top:10px"><button class="pri" data-bilan-ai ${bilanBusy ? "disabled" : ""}>${bilanBusy ? "Rédaction…" : ai ? "Relancer" : "Rédiger mon bilan"}</button><span class="mut">${esc(bilanMsg)}</span></div></div>`;
+}
+
 // ---------- Muscles : ce qui est travaillé, récupéré, et ce qui manque cette semaine ----------
 const MUSCLES = { pec: "Pectoraux", delt: "Épaules", bi: "Biceps", tri: "Triceps", fore: "Avant-bras", abs: "Abdominaux", trap: "Trapèzes", lat: "Dorsaux", low: "Lombaires", glute: "Fessiers", quad: "Quadriceps", ham: "Ischio-jambiers", calf: "Mollets" };
 const WEEK_TARGET = 10; // repère courant : ~10 séries par muscle et par semaine ; une série « secondaire » compte pour une demi-série
@@ -275,7 +356,8 @@ const EXO_MUSCLES = { // nom exact -> [principaux, secondaires]
   "Tirage prise neutre": [["lat"], ["bi", "trap"]], "Tirage unilatéral": [["lat"], ["bi"]], "Écartée à la poulie": [["pec"], []],
   "Curl incliné": [["bi"], ["fore"]], "Curl marteau": [["bi", "fore"], []], "Extension poulie basse": [["tri"], []], "Développé militaire Smith": [["delt"], ["tri", "trap"]], "Élévation latérale": [["delt"], []], "Oiseau": [["delt"], ["trap"]],
 };
-const KEYWORDS = [ // exercices ajoutés à la main : reconnaissance par mots-clés
+const KEYWORDS = [
+  [/haussement|shrug/i, [["trap"], []]], // exercices ajoutés à la main : reconnaissance par mots-clés
   [/pompe|dips/i, [["pec", "tri"], ["delt"]]], [/d[ée]velopp[ée].*(militaire|[ée]paule)|[ée]l[ée]vation|oiseau/i, [["delt"], []]], [/d[ée]velopp[ée]|pec|[ée]cart/i, [["pec"], ["tri", "delt"]]],
   [/traction|tirage|rowing/i, [["lat"], ["bi", "trap"]]], [/trap[èe]ze|shrug/i, [["trap"], []]], [/curl.*(jambe|ischio)|leg curl|flexion.*jambe/i, [["ham"], []]], [/curl|biceps/i, [["bi"], ["fore"]]],
   [/triceps|barre au front|extension.*poulie/i, [["tri"], []]], [/poignet|avant-bras/i, [["fore"], []]], [/squat|presse|fente|extension.*(jambe|quadriceps)/i, [["quad", "glute"], ["ham"]]],
@@ -285,11 +367,11 @@ function musclesOf(name) {
   if (EXO_MUSCLES[name]) return EXO_MUSCLES[name];
   const k = KEYWORDS.find(([re]) => re.test(name)); return k ? k[1] : [[], []];
 }
-function muscleStats() {
-  const st = Object.fromEntries(Object.keys(MUSCLES).map((k) => [k, { sets: 0, last: 0 }])), ws = weekStart();
+function muscleStats(wsArg) {
+  const st = Object.fromEntries(Object.keys(MUSCLES).map((k) => [k, { sets: 0, last: 0 }])), ws = wsArg || weekStart(), we = addDays(ws, 7);
   const add = (name, n, ts, inWeek) => { const [p, s] = musclesOf(name); for (const [list, w] of [[p, 1], [s, 0.5]]) for (const m of list) { if (inWeek) st[m].sets += n * w; st[m].last = Math.max(st[m].last, ts); } };
-  for (const s of log.sessions) { const ts = s.ts || new Date(s.date + "T12:00:00").getTime(); for (const e of s.exos || []) { const n = e.sets?.length ?? e.setsDone ?? 0; if (n) add(e.name, n, ts, s.date >= ws); } }
-  if (active) for (const e of active.exos) { const n = e.rows.filter((r) => r.done).length; if (n) add(e.name, n, Date.now(), true); } // mis à jour en direct pendant la séance
+  for (const s of log.sessions) { const ts = s.ts || new Date(s.date + "T12:00:00").getTime(); for (const e of s.exos || []) { const n = e.sets?.length ?? e.setsDone ?? 0; if (n) add(e.name, n, ts, s.date >= ws && s.date < we); } }
+  if (active && ws === weekStart()) for (const e of active.exos) { const n = e.rows.filter((r) => r.done).length; if (n) add(e.name, n, Date.now(), true); } // mis à jour en direct pendant la séance
   return st;
 }
 function plannedSets() {
@@ -405,6 +487,7 @@ function finishSession() {
       pr: prev.n && sets.length ? { kg: top > prev.kg, e1rm: st.e1rm > prev.e1rm } : null }; // records battus par rapport à l'historique
   });
   const s = { date: dayKey(), ts: Date.now(), day: active.day, min, kcal: burn(min), exos, volume: exos.reduce((t, e) => t + exoStats(e.sets).volume, 0) };
+  active.exos.forEach((e) => plan[active.day].forEach((x) => { if (x.name === e.name) delete x.nextKg; })); // la charge conseillée a servi
   log.sessions.push(s); save(); lastSession = s; sumTip = ""; sumMsg = ""; active = null; render("summary");
 }
 
@@ -482,6 +565,7 @@ const views = {
       <div class="coach-tip"><h2>Conseil du coach${tipAI ? " IA" : ""}</h2><div>${esc(tipText)}</div>
         <div class="row" style="margin-top:10px"><button class="pri" data-tip-ai ${tipBusy ? "disabled" : ""}>${tipBusy ? "Réflexion…" : tipAI ? "Actualiser" : "Demander au coach IA"}</button><span class="mut">${esc(tipMsg)}</span></div></div>
     </div>
+    ${(() => { const pws = addDays(weekStart(), -7); return log.sessions.some((s) => s.date >= pws && s.date < weekStart()) && seenReport !== pws ? '<button class="banner" data-open-bilan><b>Ton bilan de la semaine dernière est prêt</b><span>Voir le bilan et les propositions →</span></button>' : ""; })()}
     ${nx && nx.when === "Aujourd'hui" && !doneToday() ? `<button class="pri bigbtn" data-start="${nx.day}">Lancer la séance du jour · ${esc(DAYTITLE[nx.day] || nx.day)}</button>` : ""}`;
   },
   week() {
@@ -500,8 +584,8 @@ const views = {
       <div class="mut">${s.exos.map((e) => e.sets?.length ? `${esc(e.name)} ${e.sets.map((x) => fmtKg(x.kg) + "×" + x.reps).join(" ")}` : `${esc(e.name)} ${e.setsDone}/${e.target}`).join(" · ")}</div></div>`).join("") || '<div class="mut">Aucune séance enregistrée.</div>'}`;
   },
   track() {
-    const seg = `<div class="seg" style="margin:0 0 12px">${[["prog", "Progression"], ["muscles", "Muscles"], ["sleep", "Sommeil"]].map(([k, l]) => `<button data-suivi="${k}" class="${suivi === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
-    return `<h1>Suivi</h1>${seg}` + (suivi === "muscles" ? `<div class="card"><h2>Muscles</h2>${musclesCard()}</div>` : suivi === "sleep" ? sleepCard() : `<div class="card"><h2>Progression</h2>${progressCard()}</div>`);
+    const seg = `<div class="seg" style="margin:0 0 12px">${[["bilan", "Bilan"], ["prog", "Progression"], ["muscles", "Muscles"], ["sleep", "Sommeil"]].map(([k, l]) => `<button data-suivi="${k}" class="${suivi === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
+    return `<h1>Suivi</h1>${seg}` + (suivi === "muscles" ? `<div class="card"><h2>Muscles</h2>${musclesCard()}</div>` : suivi === "sleep" ? sleepCard() : suivi === "bilan" ? bilanPage() : `<div class="card"><h2>Progression</h2>${progressCard()}</div>`);
   },
   day() {
     const exos = plan[openDay], adv = advice[openDay];
@@ -601,6 +685,11 @@ const views = {
       ${photo ? `<img src="${photo}" style="max-width:100%;border-radius:10px">` : '<div class="mut">Aucune photo.</div>'}
       <div class="row" style="margin-top:8px"><label class="filebtn grow">📷 Choisir une photo<input type="file" id="photoIn" accept="image/*" hidden></label>${photo ? '<button data-photo-del>Supprimer</button>' : ""}</div>
       <div class="mut">Gardée uniquement sur cet appareil. Envoyée à l'IA (Anthropic) seulement quand tu coches « Inclure ma photo ».</div></div>
+    <div class="card"><h2>Mes disponibilités et limites</h2>
+      <div class="daychips">${DAYS.map((d) => `<label class="chipcheck ${prefs.days.includes(d) ? "on" : ""}"><input type="checkbox" data-pday="${d}" ${prefs.days.includes(d) ? "checked" : ""} hidden>${d.slice(0, 3)}</label>`).join("")}</div>
+      <label>Durée maximale d'une séance (minutes)</label><input type="number" inputmode="numeric" min="20" max="240" data-pmax value="${prefs.maxMin}">
+      <label>Douleurs, exercices à éviter</label><textarea data-plimits rows="2" placeholder="ex : épaule gauche sensible, pas de squat lourd">${esc(prefs.limits)}</textarea>
+      <div class="mut">Le coach s'en sert pour ses propositions et ses conseils.</div></div>
     <div class="card"><h2>IA connectée</h2><div>${!aiStatus ? "Vérification…" : aiStatus.provider === "gemini" ? `Gemini <b>gratuit</b> (modèle ${esc(aiStatus.model)})` : aiStatus.provider === "anthropic" ? `Claude (payant à l'usage, modèle ${esc(aiStatus.model)})` : "Aucune IA configurée sur le serveur"}</div>
       <div class="mut">${aiStatus?.provider === "gemini" ? "Offre gratuite : quotas par minute et par jour, aucun appel payant n'est possible sur ce serveur. Ta photo n'est jamais envoyée à cette IA." : "Les calculs de charges et l'analyse du sommeil de base marchent sans IA."}</div></div>
     <div class="card" ${aiStatus && !aiStatus.needsCode ? 'style="opacity:.55"' : ""}><h2>Code d'accès IA${aiStatus && !aiStatus.needsCode ? " (inutile ici)" : ""}</h2><input type="password" data-token placeholder="Code donné à l'installation du serveur" value="${esc(store.get("aiToken", ""))}">
@@ -612,8 +701,9 @@ const views = {
 
 let tab = "home", aiStatus = null, suivi = "prog";
 fetch("/api/status").then((r) => r.json()).then((j) => { aiStatus = j; if (tab === "profile") render(); }).catch(() => {});
+let lastRendered = null;
 function render(t = tab) {
-  tab = t; $("#view").innerHTML = views[t]();
+  tab = t; $("#view").innerHTML = views[t](); $("#view").className = t !== lastRendered ? "enter" : ""; lastRendered = t;
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === (t === "session" || t === "day" || t === "summary" ? "week" : t)));
   if (t === "session") { paintTimer(); paintProgress(); }
 }
@@ -631,7 +721,23 @@ document.addEventListener("click", async (e) => {
   if (d.start) startSession(d.start);
   else if (d.skiprest != null) endRest();
   else if (d.sumDone != null) { lastSession = null; render("home"); }
-  else if (d.suivi) { suivi = d.suivi; render(); }
+  else if (d.suivi) { suivi = d.suivi; if (suivi === "bilan" && bilanWeek === "last") { seenReport = addDays(weekStart(), -7); save(); } render(); }
+  else if (d.openBilan != null) { suivi = "bilan"; bilanWeek = "last"; seenReport = addDays(weekStart(), -7); save(); render("track"); }
+  else if (d.bw) { bilanWeek = d.bw; render(); }
+  else if (d.apply) {
+    const p = proposals().find((x) => x.id === d.apply), ws = bilanWeek === "cur" ? weekStart() : addDays(weekStart(), -7);
+    if (p) { applyProposal(p); applied[ws] = [...(applied[ws] || []), p.id]; save(); render(); }
+  }
+  else if (d.bilanAi != null) {
+    bilanBusy = true; bilanMsg = ""; render();
+    try {
+      const ws = bilanWeek === "cur" ? weekStart() : addDays(weekStart(), -7), r = weeklyReport(ws);
+      const res = await api("/api/coach", { messages: [{ role: "user", content: "Rédige mon bilan de la semaine : ce qui s'est bien passé, ce qui doit changer, et ce que je dois faire la semaine prochaine (charges, muscles à renforcer, récupération). 8 phrases maximum, en français." }],
+        context: { profile, memoire: coachMemory(), bilan: { seances: r.sessions, prevues: r.planned, volumeKg: r.vol, variationVolumePourcent: r.delta, records: r.prs, sommeilMoyenH: r.sleepAvg, pointsForts: r.strengths, pointsAAmeliorer: r.weaknesses }, muscles: muscleContext(), progression: progressionContext(), propositions: proposals().map((p) => p.text) } });
+      reportAI[ws] = res.reply; save();
+    } catch (err) { bilanMsg = err.message; }
+    bilanBusy = false; render();
+  }
   else if (d.goSleep != null) { sleepOpen = true; render("home"); }
   else if (d.sumAi != null) {
     sumBusy = true; sumMsg = ""; render();
@@ -650,7 +756,7 @@ document.addEventListener("click", async (e) => {
     try {
       const ws = weekStart(), t = DAYS[todayIdx()], c = ci();
       const r = await api("/api/coach", { messages: [{ role: "user", content: "Dis-moi si j'ai bien dormi et ce que je dois changer, puis donne-moi un conseil pour mon entraînement d'aujourd'hui, en 5 phrases maximum." }],
-        context: { profile, aujourdhui: { jour: t, programme: plan[t].map((e) => e.name), reposImposeSec: restFor(t), seanceDejaFaite: doneToday() }, muscles: muscleContext(), progression: progressionContext(), derniereNuitH: c.sleep ?? "non renseigné", sommeil7derniersJours: Object.keys(checkin).sort().slice(-7).map((d) => ({ jour: d, heures: checkin[d].sleep ?? null, coucher: checkin[d].bed ?? null, reveil: checkin[d].wake ?? null })), ressenti: c.mood ?? "non renseigné", seancesSemaine: log.sessions.filter((s) => s.date >= ws).length } });
+        context: { profile, aujourdhui: { jour: t, programme: plan[t].map((e) => e.name), reposImposeSec: restFor(t), seanceDejaFaite: doneToday() }, memoire: coachMemory(), muscles: muscleContext(), progression: progressionContext(), derniereNuitH: c.sleep ?? "non renseigné", sommeil7derniersJours: Object.keys(checkin).sort().slice(-7).map((d) => ({ jour: d, heures: checkin[d].sleep ?? null, coucher: checkin[d].bed ?? null, reveil: checkin[d].wake ?? null })), ressenti: c.mood ?? "non renseigné", seancesSemaine: log.sessions.filter((s) => s.date >= ws).length } });
       tip = { date: dayKey(), text: r.reply }; save();
     } catch (err) { tipMsg = err.message; }
     tipBusy = false; render();
@@ -715,7 +821,7 @@ document.addEventListener("click", async (e) => {
     chat.push({ role: "user", content: text }); chatBusy = true; render();
     try {
       const ws = weekStart();
-      const r = await api("/api/coach", { messages: chat, context: { profile, joursDeRepos: REST, muscles: muscleContext(), progression: progressionContext(), plan, seancesSemaine: log.sessions.filter((s) => s.date >= ws) } });
+      const r = await api("/api/coach", { messages: chat, context: { profile, memoire: coachMemory(), joursDeRepos: REST, muscles: muscleContext(), progression: progressionContext(), plan, seancesSemaine: log.sessions.filter((s) => s.date >= ws) } });
       chat.push({ role: "assistant", content: r.reply });
     } catch (err) { chat.push({ role: "assistant", content: "Erreur : " + err.message }); }
     chatBusy = false; render();
@@ -746,6 +852,9 @@ document.addEventListener("change", async (e) => {
   if (t.dataset.sleep != null) { const v = parseFloat(String(t.value).replace(",", ".")); checkin[dayKey()] = { ...ci(), sleep: v > 0 && v <= 14 ? v : undefined }; tip = null; save(); render(); return; }
   if (t.dataset.mood != null) { checkin[dayKey()] = { ...ci(), mood: t.value || undefined }; tip = null; save(); render(); return; }
   if (t.dataset.token != null) { store.set("aiToken", t.value.trim()); return; }
+  if (t.dataset.pday != null) { prefs.days = t.checked ? [...new Set([...prefs.days, t.dataset.pday])] : prefs.days.filter((x) => x !== t.dataset.pday); save(); render(); return; }
+  if (t.dataset.pmax != null) { prefs.maxMin = Math.min(240, Math.max(20, parseInt(t.value) || 90)); save(); render(); return; }
+  if (t.dataset.plimits != null) { prefs.limits = t.value.trim().slice(0, 300); save(); return; }
   if (t.dataset.progex != null) { progEx = t.value; render(); return; }
   if (t.dataset.kg != null || t.dataset.rp != null) { // correction d'une saisie après coup
     const [i, j] = (t.dataset.kg ?? t.dataset.rp).split(":").map(Number); if (active?.exos[i]) active.exos[i].rows[j][t.dataset.kg != null ? "kg" : "reps"] = t.value; return;
