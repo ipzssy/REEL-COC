@@ -5,6 +5,7 @@ const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dima
 const V = (n, name, day = "lundi") => ({ type: "asset", url: `demos/${day}-${n}.mp4`, name });
 const M = (n, name) => V(n, name, "mardi");
 const J = (n, name) => V(n, name, "jeudi");
+const F = (n, name) => V(n, name, "vendredi");
 const SEED = { Lundi: [
   { name: "Développé incliné Smith", sets: 2, reps: "6-8", restSec: 120, note: "", video: V(1, "Démo Smith incliné") },
   { name: "Pec fly (pec deck / poulie)", sets: 2, reps: "10", restSec: 90, note: "", video: V(2, "Démo pec fly") },
@@ -29,6 +30,12 @@ Jeudi: [
   { name: "Fente bulgare", sets: 2, reps: "8-10", restSec: 120, note: "par jambe", video: J(4, "Démo fente bulgare") },
   { name: "Mollets (machine)", sets: 2, reps: "forte charge", restSec: 75, note: "à ne pas oublier", video: J(5, "Démo mollets") },
   { name: "Abdos", sets: 3, reps: "max", restSec: 60, note: "séries et reps à préciser", video: J(6, "Démo abdos") },
+],
+Vendredi: [
+  { name: "Tirage prise neutre", sets: 3, reps: "8-10", restSec: 90, note: "", video: F(1, "Démo tirage prise neutre") },
+  { name: "Développé incliné Smith", sets: 3, reps: "8-10", restSec: 120, note: "", video: F(2, "Démo incliné Smith") },
+  { name: "Tirage unilatéral", sets: 3, reps: "10-12", restSec: 75, note: "", video: F(3, "Démo tirage unilatéral") },
+  { name: "Écartée à la poulie", sets: 3, reps: "10-12", restSec: 75, note: "", video: F(4, "Démo écartée poulie") },
 ] };
 const MET = 5.0; // musculation intensité modérée (Compendium of Physical Activities) : kcal = MET × kg × heures
 const ACT = { sedentaire: 1.2, leger: 1.375, modere: 1.55, intense: 1.725 };
