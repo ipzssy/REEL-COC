@@ -28,6 +28,25 @@ const weekStart = () => { const d = new Date(); d.setDate(d.getDate() - todayIdx
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const $ = (s) => document.querySelector(s);
 
+// ---------- Vidéos (fichiers gardés sur l'appareil dans IndexedDB, ou simple lien) ----------
+const idb = () => new Promise((ok, ko) => {
+  const r = indexedDB.open("fitbeat", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("videos");
+  r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error);
+});
+async function vidOp(mode, fn) {
+  const db = await idb();
+  return new Promise((ok, ko) => { const t = db.transaction("videos", mode), req = fn(t.objectStore("videos")); t.oncomplete = () => ok(req?.result); t.onerror = () => ko(t.error); });
+}
+const vidPut = (id, blob) => vidOp("readwrite", (o) => o.put(blob, id));
+const vidGet = (id) => vidOp("readonly", (o) => o.get(id));
+const vidDel = (id) => vidOp("readwrite", (o) => o.delete(id));
+function ytEmbed(u) {
+  try { const x = new URL(u), h = x.hostname.replace("www.", "");
+    const id = h === "youtu.be" ? x.pathname.slice(1) : h.endsWith("youtube.com") ? (x.searchParams.get("v") || x.pathname.split("/").pop()) : null;
+    return id && /^[\w-]{6,20}$/.test(id) ? "https://www.youtube.com/embed/" + id : null; } catch { return null; }
+}
+
 // ---------- Musique ----------
 const audio = new Audio();
 let tracks = [], current = -1, ctx = null, beat = null;
@@ -140,7 +159,10 @@ const views = {
     <div class="card" style="margin-top:12px">
       ${exos.map((e, i) => `<div class="row" style="padding:6px 0"><div class="grow"><b>${esc(e.name)}</b>
         <div class="mut">${e.sets ? `${e.sets} × ${esc(e.reps)} · repos ${e.restSec} s` : "à calculer par l'IA"}${e.note ? " · " + esc(e.note) : ""}</div></div>
-        <button data-delex="${i}">✕</button></div>`).join("") || '<div class="mut">Ajoute tes exercices du jour.</div>'}
+        <button data-delex="${i}">✕</button></div>
+        <div class="row" style="padding-bottom:6px">${e.video
+          ? `<span class="mut grow">🎬 ${esc(e.video.name || e.video.url)}</span><button data-vdel="${i}">Retirer la vidéo</button>`
+          : `<input type="file" accept="video/*" data-vfile="${i}" class="grow"><input data-vurl="${i}" placeholder="ou colle un lien (YouTube, TikTok…)" class="grow">`}</div>`).join("") || '<div class="mut">Ajoute tes exercices du jour.</div>'}
       <div class="row" style="margin-top:8px"><input id="newEx" class="grow" placeholder="ex : Développé couché"><button class="pri" data-addex>Ajouter</button></div>
     </div>
     <div class="card"><h2>Calcul par l'IA</h2>
@@ -158,6 +180,7 @@ const views = {
     ${active.exos.map((e, i) => `<div class="card"><h2>${esc(e.name)}</h2>
       <div class="mut">Objectif : ${e.sets} × ${esc(e.reps)} · repos ${e.restSec} s${e.note ? " · " + esc(e.note) : ""}</div>
       <div class="row" style="margin-top:6px">${e.done.map((d, j) => `<button class="${d ? "pri" : ""}" data-set="${i}:${j}">${j + 1}${d ? " ✓" : ""}</button>`).join("")}</div>
+      ${e.video ? `<button data-demo="${i}" style="margin-top:8px">▶ Voir la démo</button><div id="demo${i}"></div>` : ""}
       <label>Reps réalisées</label><input data-reps="${i}" value="${esc(e.reps)}"></div>`).join("")}
     <button class="pri" id="finish" style="width:100%">Terminer et enregistrer</button>`;
   },
@@ -221,22 +244,38 @@ document.addEventListener("click", async (e) => {
   else if (d.back != null) render("week");
   else if (d.addex != null) {
     const v = $("#newEx").value.trim(); if (!v) return;
-    plan[openDay].push({ name: v.slice(0, 80), sets: 0, reps: "", restSec: 90, note: "" }); save(); render();
-  } else if (d.delex != null) { plan[openDay].splice(+d.delex, 1); save(); render(); }
+    plan[openDay].push({ name: v.slice(0, 80), sets: 3, reps: "10", restSec: 90, note: "valeurs par défaut" }); save(); render();
+  } else if (d.delex != null) { const x = plan[openDay].splice(+d.delex, 1)[0]; if (x?.video?.type === "file") vidDel(x.video.id).catch(() => {}); save(); render(); }
+  else if (d.vdel != null) { const x = plan[openDay][+d.vdel]; if (x.video?.type === "file") vidDel(x.video.id).catch(() => {}); delete x.video; save(); render(); }
+  else if (d.demo != null) {
+    const box = $("#demo" + d.demo), v = active.exos[+d.demo].video;
+    if (box.innerHTML) { box.innerHTML = ""; return; }
+    if (v.type === "file") {
+      const blob = await vidGet(v.id).catch(() => null);
+      if (!blob) { box.textContent = "Vidéo introuvable sur cet appareil."; return; }
+      const el = document.createElement("video"); el.src = URL.createObjectURL(blob); el.controls = true; el.playsInline = true; el.loop = true;
+      el.style.cssText = "width:100%;border-radius:10px;margin-top:8px"; box.append(el); el.play().catch(() => {});
+    } else {
+      const em = ytEmbed(v.url);
+      if (em) box.innerHTML = `<iframe src="${em}" style="width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin-top:8px" allowfullscreen></iframe>`;
+      else window.open(v.url, "_blank", "noopener");
+    }
+  }
   else if (d.ai != null) {
     aiBusy = true; aiMsg = ""; const usePhoto = $("#usePhoto")?.checked; render();
     try {
       const r = await api("/api/plan", { day: openDay, exercises: plan[openDay].map((x) => x.name),
         profile: { poids: profile.weight, taille: profile.height, age: profile.age, sexe: profile.sex, niveau: profile.level, objectif: profile.goal, materiel: profile.equip },
         photo: usePhoto ? store.get("photo", null) : null });
-      plan[openDay] = r.exercises; advice[openDay] = { restDays: r.restDays, bodyNote: r.bodyNote }; save();
+      const old = plan[openDay]; plan[openDay] = r.exercises.map((x, i) => old[i]?.video ? { ...x, video: old[i].video } : x); advice[openDay] = { restDays: r.restDays, bodyNote: r.bodyNote }; save();
       aiMsg = "Confiance de l'estimation : " + (r.confidence || "?");
     } catch (err) { aiMsg = err.message; }
     aiBusy = false; render();
   } else if (d.set) {
     const [i, j] = d.set.split(":").map(Number), ex = active.exos[i];
-    ex.done[j] = !ex.done[j]; const rs = ex.restSec; render();
-    if (ex.done[j]) startRest(rs);
+    ex.done[j] = !ex.done[j];
+    e.target.classList.toggle("pri", ex.done[j]); e.target.textContent = `${j + 1}${ex.done[j] ? " ✓" : ""}`;
+    if (ex.done[j]) startRest(ex.restSec);
   } else if (e.target.id === "finish") finishSession();
   else if (d.beat) startBeat(+d.beat);
   else if (d.track != null) playTrack(+d.track);
@@ -260,6 +299,17 @@ document.addEventListener("click", async (e) => {
 });
 document.addEventListener("change", async (e) => {
   const t = e.target;
+  if (t.dataset.vfile != null && t.files[0]) {
+    const f = t.files[0], id = (crypto.randomUUID?.() || String(Date.now()));
+    try { await vidPut(id, f); plan[openDay][+t.dataset.vfile].video = { type: "file", id, name: f.name }; save(); render(); }
+    catch { alert("Impossible d'enregistrer la vidéo (stockage plein ?)."); }
+    return;
+  }
+  if (t.dataset.vurl != null) {
+    const u = t.value.trim();
+    if (!/^https?:\/\//i.test(u)) { if (u) alert("Le lien doit commencer par http:// ou https://"); return; }
+    plan[openDay][+t.dataset.vurl].video = { type: "url", url: u }; save(); render(); return;
+  }
   if (t.dataset.reps != null) { active.exos[+t.dataset.reps].reps = t.value; return; }
   if (t.id === "photoIn" && t.files[0]) {
     try { store.set("photo", await loadPhoto(t.files[0])); render(); } catch (err) { alert(err.message); }
