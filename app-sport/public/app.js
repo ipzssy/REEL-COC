@@ -50,6 +50,8 @@ Samedi: [
 const REST = ["Mercredi", "Dimanche"]; // jours de repos choisis par l'utilisateur
 const restFor = (d) => (d === "Jeudi" ? 105 : 150); // repos imposé : 1 min 45 le jeudi (jambes), 2 min 30 les autres jours
 for (const d in SEED) for (const e of SEED[d]) e.restSec = restFor(d);
+const DAYTITLE = { Lundi: "Pecs · Biceps", Mardi: "Dos · Triceps", Jeudi: "Jambes · Abdos", Vendredi: "Pecs · Dos", Samedi: "Épaules · Bras" };
+const MOODS = ["Fatigué", "Correct", "Bonne énergie", "À bloc"];
 const MET = 5.0; // musculation intensité modérée (Compendium of Physical Activities) : kcal = MET × kg × heures
 const ACT = { sedentaire: 1.2, leger: 1.375, modere: 1.55, intense: 1.725 };
 const GOAL = { perte: -400, maintien: 0, prise: 300 };
@@ -77,8 +79,10 @@ if (store.get("planV", 1) < 3) { // v3 : repos automatique 1:45 (jambes) / 2:30 
   for (const d of DAYS) for (const e of plan[d] || []) e.restSec = restFor(d);
   store.set("plan", plan); store.set("planV", 3);
 }
-let advice = store.get("advice", {});                                           // { Lundi: {restDays, bodyNote} }
-const save = () => { store.set("profile", profile); store.set("plan", plan); store.set("log", log); store.set("advice", advice); };
+let advice = store.get("advice", {});
+let checkin = store.get("checkin", {}); // { "2026-11-30": { sleep: 8.5, mood: "Bonne énergie" } } : saisi à la main
+let tip = store.get("tip", null);       // conseil du coach IA du jour { date, text }                                           // { Lundi: {restDays, bodyNote} }
+const save = () => { store.set("profile", profile); store.set("plan", plan); store.set("log", log); store.set("advice", advice); store.set("checkin", checkin); store.set("tip", tip); };
 
 // ---------- Calculs ----------
 const dayKey = (d = new Date()) => { const o = new Date(d - d.getTimezoneOffset() * 60000); return o.toISOString().slice(0, 10); };
@@ -228,15 +232,48 @@ function finishSession() {
 }
 
 // ---------- Vues ----------
-let openDay = DAYS[todayIdx()], aiBusy = false, aiMsg = "", chat = [];
+let openDay = DAYS[todayIdx()], aiBusy = false, aiMsg = "", chat = [], tipBusy = false, tipMsg = "";
+const ico = (p) => `<svg viewBox="0 0 24 24">${p}</svg>`;
+const fmtH = (h) => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`; };
+const ci = () => checkin[dayKey()] || {};
+function doneToday() { return log.sessions.some((s) => s.date === dayKey()); }
+function nextSession() {
+  const t = todayIdx();
+  for (let k = doneToday() ? 1 : 0; k < 7; k++) { const d = DAYS[(t + k) % 7]; if (plan[d].length) return { day: d, when: k === 0 ? "Aujourd'hui" : k === 1 ? "Demain" : d }; }
+  return null;
+}
+function localTip() {
+  const c = ci(), t = DAYS[todayIdx()], sleep = Number(c.sleep) || 0;
+  if (doneToday()) return "Séance faite. Mange des protéines, hydrate-toi et dors bien : la progression se joue pendant la récupération.";
+  if (!plan[t].length) return "Jour de repos. Marche légère si tu en as envie, repas complets et sommeil régulier : les muscles récupèrent maintenant.";
+  if (sleep && sleep < 6) return `Nuit courte (${fmtH(sleep)}). Fais la séance mais échauffe-toi plus longtemps, retire une série sur les gros exercices et respecte tes repos de ${fmt(restFor(t))}.`;
+  if (c.mood === "Fatigué") return "Tu te sens fatigué : échauffe-toi bien, commence plus léger et décide après le premier exercice si tu fais le programme complet.";
+  if (c.mood === "Bonne énergie" || c.mood === "À bloc") return `Bonne forme : respecte ton programme (${DAYTITLE[t] || t}, 3 × 6) et vise la progression sur les exercices où la dernière série paraît facile.`;
+  return `Aujourd'hui : ${DAYTITLE[t] || t}. Garde 3 × 6 et tes repos de ${fmt(restFor(t))}, et note tes charges pour progresser.`;
+}
 const views = {
   week() {
     const ws = weekStart(), done = log.sessions.filter((s) => s.date >= ws);
-    return `<h1>Ma semaine</h1>
-    <div class="stats">
-      <div class="stat"><span>Séances</span><b>${done.length}</b></div>
-      <div class="stat"><span>Calories</span><b>${done.reduce((t, s) => t + s.kcal, 0)}</b><small>kcal</small></div>
-      <div class="stat"><span>Durée</span><b>${done.reduce((t, s) => t + s.min, 0)}</b><small>min</small></div></div>
+    const c = ci(), t = DAYS[todayIdx()], nx = nextSession(), kcal = done.reduce((s, x) => s + x.kcal, 0);
+    const planned = DAYS.filter((d) => plan[d].length).length, doneDays = new Set(done.map((s) => s.day)).size;
+    const status = doneToday() ? ["Séance faite", "ok"] : plan[t].length ? ["Jour d'entraînement", "go"] : ["Jour de repos", "rest"];
+    const tipText = tip && tip.date === dayKey() ? tip.text : localTip(), tipAI = tip && tip.date === dayKey();
+    return `<h1>Mon espace</h1>
+    <div class="card dash">
+      <div class="dash-top"><h2>Aujourd'hui · ${t}</h2><span class="pill ${status[1]}">${status[0]}</span></div>
+      <div class="tiles">
+        <div class="tile">${ico('<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>')}<span class="tl">Séances cette semaine</span><div class="tv">${doneDays} / ${planned}</div><small class="mut">${kcal} kcal</small></div>
+        <div class="tile">${ico('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')}<span class="tl">Dernière nuit</span>
+          <div class="tv"><input data-sleep type="number" inputmode="decimal" step="0.25" min="0" max="14" placeholder="—" value="${c.sleep ?? ""}"><small>h</small></div></div>
+        <div class="tile">${ico('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>')}<span class="tl">Prochaine séance</span>
+          <div class="tv txt">${nx ? esc(DAYTITLE[nx.day] || nx.day) : "—"}</div><small class="mut">${nx ? nx.when + (nx.when !== nx.day ? " · " + nx.day : "") : ""}</small></div>
+        <div class="tile">${ico('<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>')}<span class="tl">Ressenti personnel</span>
+          <div class="tv txt"><select data-mood><option value="">Choisir…</option>${MOODS.map((m) => `<option ${c.mood === m ? "selected" : ""}>${m}</option>`).join("")}</select></div></div>
+      </div>
+      <div class="coach-tip"><h2>Conseil du coach${tipAI ? " IA" : ""}</h2><div>${esc(tipText)}</div>
+        <div class="row" style="margin-top:10px"><button class="pri" data-tip-ai ${tipBusy ? "disabled" : ""}>${tipBusy ? "Réflexion…" : tipAI ? "Actualiser" : "Demander au coach IA"}</button><span class="mut">${esc(tipMsg)}</span></div></div>
+    </div>
+    <h2 style="margin:18px 0 8px">Programme</h2>
     ${DAYS.map((d, i) => {
       const n = plan[d].length, isDone = done.some((s) => s.day === d);
       return `<div class="card day ${i === todayIdx() ? "today" : ""} ${isDone ? "done" : ""}">
@@ -340,6 +377,16 @@ document.addEventListener("click", async (e) => {
   const d = e.target.dataset;
   if (d.start) startSession(d.start);
   else if (d.skiprest != null) endRest();
+  else if (d.tipAi != null) {
+    tipBusy = true; tipMsg = ""; render();
+    try {
+      const ws = weekStart(), t = DAYS[todayIdx()], c = ci();
+      const r = await api("/api/coach", { messages: [{ role: "user", content: "Donne-moi un conseil pour ma journée d'aujourd'hui en 3 phrases maximum, en tenant compte de mon sommeil, de mon ressenti et de mon programme du jour." }],
+        context: { profile, aujourdhui: { jour: t, programme: plan[t].map((e) => e.name), reposImposeSec: restFor(t), seanceDejaFaite: doneToday() }, derniereNuitH: c.sleep ?? "non renseigné", ressenti: c.mood ?? "non renseigné", seancesSemaine: log.sessions.filter((s) => s.date >= ws).length } });
+      tip = { date: dayKey(), text: r.reply }; save();
+    } catch (err) { tipMsg = err.message; }
+    tipBusy = false; render();
+  }
   else if (d.day) { openDay = d.day; aiMsg = ""; render("day"); }
   else if (d.back != null) render("week");
   else if (d.addex != null) {
@@ -412,6 +459,8 @@ document.addEventListener("change", async (e) => {
     if (!/^https?:\/\//i.test(u)) { if (u) alert("Le lien doit commencer par http:// ou https://"); return; }
     plan[openDay][+t.dataset.vurl].video = { type: "url", url: u }; save(); render(); return;
   }
+  if (t.dataset.sleep != null) { const v = parseFloat(String(t.value).replace(",", ".")); checkin[dayKey()] = { ...ci(), sleep: v > 0 && v <= 14 ? v : undefined }; tip = null; save(); render(); return; }
+  if (t.dataset.mood != null) { checkin[dayKey()] = { ...ci(), mood: t.value || undefined }; tip = null; save(); render(); return; }
   if (t.dataset.token != null) { store.set("aiToken", t.value.trim()); return; }
   if (t.dataset.reps != null) { active.exos[+t.dataset.reps].reps = t.value; return; }
   if (t.id === "photoIn" && t.files[0]) {
