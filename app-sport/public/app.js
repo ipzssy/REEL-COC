@@ -4,6 +4,7 @@ const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dima
 // Programme de départ (modifiable dans l'appli). Séries/reps : ceux de l'utilisateur ; temps de repos : estimation.
 const V = (n, name, day = "lundi") => ({ type: "asset", url: `demos/${day}-${n}.mp4`, name });
 const M = (n, name) => V(n, name, "mardi");
+const J = (n, name) => V(n, name, "jeudi");
 const SEED = { Lundi: [
   { name: "Développé incliné Smith", sets: 2, reps: "6-8", restSec: 120, note: "", video: V(1, "Démo Smith incliné") },
   { name: "Pec fly (pec deck / poulie)", sets: 2, reps: "10", restSec: 90, note: "", video: V(2, "Démo pec fly") },
@@ -20,6 +21,14 @@ Mardi: [
   { name: "Triceps (superset)", sets: 2, reps: "10", restSec: 60, note: "superset avec trapèzes", video: M(5, "Démo superset") },
   { name: "Trapèzes (superset)", sets: 2, reps: "10", restSec: 60, note: "superset avec triceps", video: M(5, "Démo superset") },
   { name: "Extension triceps", sets: 3, reps: "10", restSec: 75, note: "", video: M(6, "Démo extension triceps") },
+],
+Jeudi: [
+  { name: "Leg curl", sets: 2, reps: "6-8", restSec: 90, note: "", video: J(1, "Démo leg curl") },
+  { name: "Extension quadriceps", sets: 2, reps: "jusqu'à l'échec", restSec: 90, note: "jusqu'à impossible", video: J(2, "Démo extension quadriceps") },
+  { name: "Presse", sets: 2, reps: "8-10", restSec: 120, note: "", video: J(3, "Démo presse") },
+  { name: "Fente bulgare", sets: 2, reps: "8-10", restSec: 120, note: "par jambe", video: J(4, "Démo fente bulgare") },
+  { name: "Mollets (machine)", sets: 2, reps: "forte charge", restSec: 75, note: "à ne pas oublier", video: J(5, "Démo mollets") },
+  { name: "Abdos", sets: 3, reps: "max", restSec: 60, note: "séries et reps à préciser", video: J(6, "Démo abdos") },
 ] };
 const MET = 5.0; // musculation intensité modérée (Compendium of Physical Activities) : kcal = MET × kg × heures
 const ACT = { sedentaire: 1.2, leger: 1.375, modere: 1.55, intense: 1.725 };
