@@ -165,3 +165,6 @@ button.pri{box-shadow:0 0 0 1px #ffd60090,0 6px 22px -8px #ffd600}
 .bars7 i.mid{background:#c9a400}.bars7 i.lo{background:#ff8a80}
 .bars7 span{font-family:var(--mono);font-size:.68rem;color:var(--mut)}
 .tips{margin:0;padding-left:18px}.tips li{margin:4px 0;line-height:1.45}
+
+.filebtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:550;font-size:.9rem;text-align:center}
+.filebtn:hover{border-color:var(--acc)}

@@ -9,23 +9,23 @@ const F = (n, name) => V(n, name, "vendredi");
 const S = (n, name) => V(n, name, "samedi");
 const SEED = { Lundi: [
   { name: "Développé incliné Smith", sets: 3, reps: "6", restSec: 120, note: "", video: V(1, "Démo Smith incliné") },
-  { name: "Pec fly (pec deck / poulie)", sets: 3, reps: "6", restSec: 90, note: "", video: V(2, "Démo pec fly") },
+  { name: "Écartés pectoraux (machine / poulie)", sets: 3, reps: "6", restSec: 90, note: "", video: V(2, "Démo écartés pectoraux") },
   { name: "Développé couché", sets: 3, reps: "6", restSec: 120, note: "", video: V(3, "Démo développé couché") },
   { name: "Curl pupitre", sets: 3, reps: "6", restSec: 75, note: "", video: V(4, "Démo curl pupitre") },
-  { name: "Curl marteau (superset)", sets: 3, reps: "6", restSec: 60, note: "enchaîné avec flexion poignet", video: V(5, "Démo superset") },
-  { name: "Flexion poignet (avant-bras)", sets: 3, reps: "6", restSec: 60, note: "superset avec curl marteau", video: V(5, "Démo superset") },
+  { name: "Curl marteau (enchaîné)", sets: 3, reps: "6", restSec: 60, note: "enchaîné avec flexion poignet", video: V(5, "Démo enchaînement") },
+  { name: "Flexion poignet (avant-bras)", sets: 3, reps: "6", restSec: 60, note: "enchaîné avec le curl marteau", video: V(5, "Démo enchaînement") },
 ],
 Mardi: [
   { name: "Tractions", sets: 3, reps: "6", restSec: 120, note: "", video: M(1, "Démo tractions") },
   { name: "Tirage vertical", sets: 3, reps: "6", restSec: 120, note: "", video: M(2, "Démo tirage vertical") },
   { name: "Tirage horizontal (barre)", sets: 3, reps: "6", restSec: 120, note: "", video: M(3, "Démo tirage horizontal") },
   { name: "Tirage horizontal (unilatéral)", sets: 3, reps: "6", restSec: 90, note: "", video: M(4, "Démo tirage unilatéral") },
-  { name: "Triceps (superset)", sets: 3, reps: "6", restSec: 60, note: "superset avec trapèzes", video: M(5, "Démo superset") },
-  { name: "Trapèzes (superset)", sets: 3, reps: "6", restSec: 60, note: "superset avec triceps", video: M(5, "Démo superset") },
+  { name: "Triceps (enchaîné avec trapèzes)", sets: 3, reps: "6", restSec: 60, note: "enchaîné avec les trapèzes", video: M(5, "Démo enchaînement") },
+  { name: "Trapèzes (enchaîné avec triceps)", sets: 3, reps: "6", restSec: 60, note: "enchaîné avec les triceps", video: M(5, "Démo enchaînement") },
   { name: "Extension triceps", sets: 3, reps: "6", restSec: 75, note: "", video: M(6, "Démo extension triceps") },
 ],
 Jeudi: [
-  { name: "Leg curl", sets: 3, reps: "6", restSec: 90, note: "", video: J(1, "Démo leg curl") },
+  { name: "Flexion de jambes (ischio-jambiers)", sets: 3, reps: "6", restSec: 90, note: "", video: J(1, "Démo flexion de jambes") },
   { name: "Extension quadriceps", sets: 3, reps: "6", restSec: 90, note: "jusqu'à impossible", video: J(2, "Démo extension quadriceps") },
   { name: "Presse", sets: 3, reps: "6", restSec: 120, note: "", video: J(3, "Démo presse") },
   { name: "Fente bulgare", sets: 3, reps: "6", restSec: 120, note: "par jambe", video: J(4, "Démo fente bulgare") },
@@ -79,6 +79,17 @@ if (store.get("planV", 1) < 3) { // v3 : repos automatique 1:45 (jambes) / 2:30 
   for (const d of DAYS) for (const e of plan[d] || []) e.restSec = restFor(d);
   store.set("plan", plan); store.set("planV", 3);
 }
+const RENAME = { "Pec fly (pec deck / poulie)": "Écartés pectoraux (machine / poulie)", "Leg curl": "Flexion de jambes (ischio-jambiers)", "Curl marteau (superset)": "Curl marteau (enchaîné)",
+  "Triceps (superset)": "Triceps (enchaîné avec trapèzes)", "Trapèzes (superset)": "Trapèzes (enchaîné avec triceps)" };
+const RENAME_VIDEO = { "Démo pec fly": "Démo écartés pectoraux", "Démo leg curl": "Démo flexion de jambes", "Démo superset": "Démo enchaînement" };
+if (store.get("planV", 1) < 4) { // v4 : application entièrement en français
+  for (const d of DAYS) for (const e of plan[d] || []) {
+    e.name = RENAME[e.name] || e.name; if (e.note) e.note = e.note.replace(/superset/g, "enchaîné");
+    if (e.video?.name) e.video.name = RENAME_VIDEO[e.video.name] || e.video.name;
+  }
+  for (const s of log.sessions) for (const e of s.exos || []) e.name = RENAME[e.name] || e.name;
+  store.set("plan", plan); store.set("log", log); store.set("planV", 4);
+}
 let advice = store.get("advice", {});
 let checkin = store.get("checkin", {}); // { "2026-11-30": { sleep: 8.5, mood: "Bonne énergie" } } : saisi à la main
 let tip = store.get("tip", null);       // conseil du coach IA du jour { date, text }                                           // { Lundi: {restDays, bodyNote} }
@@ -128,7 +139,7 @@ audio.addEventListener("ended", () => playTrack(current + 1));
 $("#next").onclick = () => playTrack(current + 1);
 $("#prev").onclick = () => playTrack(current - 1);
 $("#play").onclick = () => {
-  if (beat) { stopBeat(); showPlayer("Beat arrêté", false); return; }
+  if (beat) { stopBeat(); showPlayer("Rythme arrêté", false); return; }
   if (audio.src && audio.paused) { audio.play(); showPlayer(tracks[current]?.title || "", true); }
   else { audio.pause(); showPlayer(tracks[current]?.title || "", false); }
 };
@@ -153,7 +164,7 @@ function startBeat(bpm) {
     }
   };
   beat = setInterval(tick, 50); tick();
-  showPlayer(`Beat ${bpm} BPM`, true);
+  showPlayer(`Rythme ${bpm} BPM`, true);
 }
 function stopBeat() { if (beat) { clearInterval(beat); beat = null; } }
 
@@ -191,10 +202,10 @@ function suggest(R, planned, sets) {
   const done = sets.filter((s) => num(s.reps) > 0); if (!done.length) return "";
   const kg = Math.max(...done.map((s) => num(s.kg))), target = R || 6;
   const hit = done.length >= planned && done.every((s) => num(s.reps) >= target), low = done.some((s) => num(s.reps) < target - 1);
-  if (kg === 0) return hit ? "Au poids du corps : ajoute des reps ou une charge." : `Vise ${target} reps sur chaque série.`;
+  if (kg === 0) return hit ? "Au poids du corps : ajoute des répétitions ou une charge." : `Vise ${target} répétitions sur chaque série.`;
   if (hit) return `Objectif atteint partout : passe à ${fmtKg(kg + (kg >= 20 ? 2.5 : 1))} kg la prochaine fois.`;
-  if (low) return `Séries sous ${target - 1} reps : reste à ${fmtKg(kg)} kg, ou redescends à ${fmtKg(Math.max(0, kg - 2.5))} kg, jusqu'à ${target} reps partout.`;
-  return `Reste à ${fmtKg(kg)} kg et vise ${target} reps sur chaque série.`;
+  if (low) return `Séries sous ${target - 1} répétitions : reste à ${fmtKg(kg)} kg, ou redescends à ${fmtKg(Math.max(0, kg - 2.5))} kg, jusqu'à ${target} répétitions partout.`;
+  return `Reste à ${fmtKg(kg)} kg et vise ${target} répétitions sur chaque série.`;
 }
 function prefillRows(e) {
   const last = lastPerf(e.name), R = parseInt(e.reps) || "";
@@ -341,7 +352,7 @@ const views = {
       return `<div class="card day ${i === todayIdx() ? "today" : ""} ${isDone ? "done" : ""}">
         <span class="dtag">${d.slice(0, 3).toUpperCase()}</span>
         <div class="grow"><h2>${d}${n ? `<span class="badge">${n} exo${n > 1 ? "s" : ""}</span>` : REST.includes(d) ? '<span class="badge">repos</span>' : ""}</h2><div class="mut">${n ? plan[d].map((e) => esc(e.name)).join(" · ") : (REST.includes(d) ? "Jour de repos" : "Repos ou à planifier")}</div></div>
-        <div class="row">${n ? `<button class="pri" data-start="${d}">Go</button>` : ""}<button data-day="${d}">Éditer</button></div></div>`;
+        <div class="row">${n ? `<button class="pri" data-start="${d}">Lancer</button>` : ""}<button data-day="${d}">Éditer</button></div></div>`;
     }).join("")}
     <h2 style="margin-top:18px">Historique</h2>
     ${log.sessions.slice(-8).reverse().map((s) => `<div class="card"><b>${esc(s.day)}</b> ${s.date} · ${s.min} min · ${s.kcal} kcal
@@ -356,13 +367,13 @@ const views = {
         <button data-delex="${i}">✕</button></div>
         <div class="row" style="padding-bottom:6px">${e.video
           ? `<span class="mut grow">🎬 ${esc(e.video.name || e.video.url)}</span><button data-vdel="${i}">Retirer la vidéo</button>`
-          : `<input type="file" accept="video/*" data-vfile="${i}" class="grow"><input data-vurl="${i}" placeholder="ou colle un lien (YouTube, TikTok…)" class="grow">`}</div>`).join("") || '<div class="mut">Ajoute tes exercices du jour.</div>'}
+          : `<label class="filebtn grow">📎 Joindre une vidéo<input type="file" accept="video/*" data-vfile="${i}" hidden></label><input data-vurl="${i}" placeholder="ou colle un lien (YouTube, TikTok…)" class="grow">`}</div>`).join("") || '<div class="mut">Ajoute tes exercices du jour.</div>'}
       <div class="row" style="margin-top:8px"><input id="newEx" class="grow" placeholder="ex : Développé couché"><button class="pri" data-addex>Ajouter</button></div>
     </div>
     <div class="card"><h2>Calcul par l'IA</h2>
       <div class="mut">Séries, répétitions et repos selon ton poids (${profile.weight} kg), ton niveau (${profile.level}) et ton objectif (${profile.goal}).</div>
       ${store.get("photo", null) ? `<label class="row"><input type="checkbox" id="usePhoto" style="width:auto" checked> Inclure ma photo (envoyée à l'IA pour ce calcul, non conservée sur le serveur)</label>` : '<div class="mut">Ajoute une photo dans Profil pour affiner.</div>'}
-      <button class="pri" data-ai style="width:100%;margin-top:8px" ${aiBusy || !exos.length ? "disabled" : ""}>${aiBusy ? "Calcul…" : "Calculer séries, reps et repos"}</button>
+      <button class="pri" data-ai style="width:100%;margin-top:8px" ${aiBusy || !exos.length ? "disabled" : ""}>${aiBusy ? "Calcul…" : "Calculer séries, répétitions et repos"}</button>
       <div class="mut">${esc(aiMsg)}</div>
       ${adv ? `<div style="margin-top:8px">${adv.bodyNote ? `<div class="mut">Photo : ${esc(adv.bodyNote)}</div>` : ""}<div class="mut">Récupération : ${esc(adv.restDays || "")}</div></div>` : ""}
     </div>`;
@@ -378,7 +389,7 @@ const views = {
       ${last ? `<div class="mut">Dernière fois (${last.date}) : ${last.sets.map((s) => `${fmtKg(num(s.kg))} × ${s.reps}`).join(" · ")}</div>` : ""}
       <div class="setlist">${e.rows.map((r, j) => `<div class="setrow ${r.done ? "done" : ""}"><span class="sn">${j + 1}</span>
         <input data-kg="${i}:${j}" inputmode="decimal" placeholder="kg" value="${esc(r.kg)}"><span class="x">kg ×</span>
-        <input data-rp="${i}:${j}" inputmode="numeric" placeholder="reps" value="${esc(r.reps)}">
+        <input data-rp="${i}:${j}" inputmode="numeric" placeholder="rép." value="${esc(r.reps)}">
         <button data-set="${i}:${j}" class="${r.done ? "pri" : ""}">${r.done ? "✓" : "OK"}</button></div>`).join("")}</div>
       ${e.video ? `<button data-demo="${i}" style="margin-top:10px">▶ Voir la démo</button><div id="demo${i}"></div>` : ""}</div>`; }).join("")}
     <button class="pri" id="finish" style="width:100%">Terminer et enregistrer</button>`;
@@ -391,7 +402,7 @@ const views = {
       if (delta !== null) totDelta.push(delta);
       return `<div class="card"><b>${esc(e.name)}</b>
         <div class="mut">${e.sets.map((x) => `${fmtKg(x.kg)} × ${x.reps}`).join(" · ")}</div>
-        <div class="chips" style="justify-content:flex-start;margin-top:8px"><span class="chip">Volume ${st.volume} kg</span>${st.e1rm ? `<span class="chip">1RM est. ${fmtKg(st.e1rm)} kg</span>` : ""}
+        <div class="chips" style="justify-content:flex-start;margin-top:8px"><span class="chip">Volume ${st.volume} kg</span>${st.e1rm ? `<span class="chip">Max estimé ${fmtKg(st.e1rm)} kg</span>` : ""}
           ${delta !== null ? `<span class="chip ${delta >= 0 ? "live" : ""}">${delta >= 0 ? "+" : ""}${delta} % vs dernière fois</span>` : '<span class="chip">1re fois</span>'}</div>
         <div style="margin-top:8px">${esc(suggest(e.plannedReps, e.planned, e.sets))}</div></div>`;
     }).join("");
@@ -420,7 +431,7 @@ const views = {
   },
   music() {
     return `<h1>Musique</h1>
-    <div class="card"><h2>Beat intégré (sans fichier)</h2><div class="row">
+    <div class="card"><h2>Rythme intégré (sans fichier)</h2><div class="row">
       ${[100, 120, 140, 160].map((b) => `<button data-beat="${b}">${b} BPM</button>`).join("")}</div></div>
     <div class="card"><h2>Tes morceaux</h2><div class="mut">Dépose tes mp3 libres de droits dans <code>public/music/</code> puis liste-les dans <code>playlist.json</code>.</div>
       ${tracks.map((t, i) => `<div class="row" style="margin-top:6px"><button data-track="${i}">▶</button><span class="grow">${esc(t.title)}</span><span class="mut">${esc(t.playlist || "")}</span></div>`).join("")}</div>`;
@@ -438,7 +449,7 @@ const views = {
     ${sel("level", "Niveau", LEVEL)}${sel("activity", "Activité quotidienne", ACT)}${sel("goal", "Objectif", GOAL)}${f("equip", "Matériel", "text")}</div>
     <div class="card"><h2>Photo de mon corps</h2>
       ${photo ? `<img src="${photo}" style="max-width:100%;border-radius:10px">` : '<div class="mut">Aucune photo.</div>'}
-      <div class="row" style="margin-top:8px"><input type="file" id="photoIn" accept="image/*" class="grow">${photo ? '<button data-photo-del>Supprimer</button>' : ""}</div>
+      <div class="row" style="margin-top:8px"><label class="filebtn grow">📷 Choisir une photo<input type="file" id="photoIn" accept="image/*" hidden></label>${photo ? '<button data-photo-del>Supprimer</button>' : ""}</div>
       <div class="mut">Gardée uniquement sur cet appareil. Envoyée à l'IA (Anthropic) seulement quand tu coches « Inclure ma photo ».</div></div>
     <div class="card"><h2>IA connectée</h2><div>${!aiStatus ? "Vérification…" : aiStatus.provider === "gemini" ? `Gemini <b>gratuit</b> (modèle ${esc(aiStatus.model)})` : aiStatus.provider === "anthropic" ? `Claude (payant à l'usage, modèle ${esc(aiStatus.model)})` : "Aucune IA configurée sur le serveur"}</div>
       <div class="mut">${aiStatus?.provider === "gemini" ? "Offre gratuite : quotas par minute et par jour. Ta photo n'est jamais envoyée à cette IA." : "Les calculs de charges et l'analyse du sommeil de base marchent sans IA."}</div></div>
@@ -458,8 +469,10 @@ function render(t = tab) {
 
 // ---------- Événements ----------
 async function api(path, body) {
-  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json", "x-app-token": store.get("aiToken", "") }, body: JSON.stringify(body) });
-  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Erreur " + r.status); return j;
+  let r;
+  try { r = await fetch(path, { method: "POST", headers: { "content-type": "application/json", "x-app-token": store.get("aiToken", "") }, body: JSON.stringify(body) }); }
+  catch { throw new Error("Connexion impossible : vérifie ton réseau et réessaie."); }
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Erreur du serveur (" + r.status + "), réessaie."); return j;
 }
 document.querySelector("nav").onclick = (e) => { const t = e.target.closest("[data-tab]")?.dataset.tab; if (t) render(t); };
 document.addEventListener("click", async (e) => {
@@ -471,7 +484,7 @@ document.addEventListener("click", async (e) => {
     sumBusy = true; sumMsg = ""; render();
     try {
       const s = lastSession, c = ci();
-      const r = await api("/api/coach", { messages: [{ role: "user", content: "Analyse ma séance : points forts, ce qui stagne, et ce que je dois changer la prochaine fois (charges, reps, repos). 5 phrases maximum." }],
+      const r = await api("/api/coach", { messages: [{ role: "user", content: "Analyse ma séance : points forts, ce qui stagne, et ce que je dois changer la prochaine fois (charges, répétitions, repos). 5 phrases maximum, en français." }],
         context: { profile, seance: { jour: s.day, dureeMin: s.min, volumeTotalKg: s.volume, exercices: s.exos.map((e) => ({ nom: e.name, objectif: e.target, series: e.sets, ...exoStats(e.sets), derniereFois: lastPerf(e.name, s)?.sets ?? null })) }, derniereNuitH: c.sleep ?? "non renseigné" } });
       sumTip = r.reply;
     } catch (err) { sumMsg = err.message; }

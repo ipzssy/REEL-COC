@@ -32,29 +32,48 @@ async function anthropic(system, messages, maxTokens) {
     headers: { "content-type": "application/json", "x-api-key": KEY, "anthropic-version": "2023-06-01" },
     body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, system, messages }),
   });
-  const j = await r.json();
-  if (!r.ok) throw Object.assign(new Error(j.error?.message || "Erreur API"), { status: 502 });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    console.error("Anthropic", r.status, j.error?.message);
+    const msg = r.status === 401 || r.status === 403 ? "Clé Anthropic refusée." : r.status === 429 ? "Limite de requêtes atteinte, réessaie dans un instant." : r.status === 529 || r.status >= 500 ? "L'IA est surchargée, réessaie dans une minute." : "Erreur de l'IA, réessaie.";
+    throw Object.assign(new Error(msg), { status: r.status === 429 ? 429 : 502 });
+  }
   return j.content.map((b) => b.text || "").join("");
 }
 
-async function gemini(system, messages, maxTokens) {
+const GMODELS = [GMODEL, ...(process.env.GEMINI_FALLBACKS || "gemini-flash-lite-latest").split(",").map((m) => m.trim()).filter(Boolean)].filter((m, k, arr) => arr.indexOf(m) === k);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function geminiOnce(model, system, messages, maxTokens) {
   const contents = messages.map((m) => ({
     role: m.role === "assistant" ? "model" : "user",
     parts: (Array.isArray(m.content) ? m.content.filter((c) => c.type === "text").map((c) => ({ text: c.text })) : [{ text: String(m.content) }]),
   }));
-  const r = await fetch(`${process.env.GEMINI_BASE || "https://generativelanguage.googleapis.com/v1beta"}/models/${encodeURIComponent(GMODEL)}:generateContent`, {
+  const r = await fetch(`${process.env.GEMINI_BASE || "https://generativelanguage.googleapis.com/v1beta"}/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": GKEY },
     // marge large : certains modèles dépensent une partie du budget en réflexion interne
     body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { maxOutputTokens: Math.max(maxTokens, 700) * 3, temperature: 0.6 } }),
   });
   const j = await r.json().catch(() => ({}));
-  if (r.status === 429) throw Object.assign(new Error("Quota gratuit de l'IA atteint : réessaie dans quelques minutes (ou demain)."), { status: 429 });
-  if (r.status === 400 || r.status === 403) throw Object.assign(new Error("Clé ou modèle Gemini refusé : " + (j.error?.message || r.status)), { status: 502 });
-  if (!r.ok) throw Object.assign(new Error(j.error?.message || "Erreur Gemini " + r.status), { status: 502 });
+  if (!r.ok) {
+    console.error("Gemini", model, r.status, j.error?.message);
+    const kind = r.status === 429 ? "quota" : r.status === 400 || r.status === 403 || r.status === 404 ? "auth" : "busy";
+    throw Object.assign(new Error(kind), { kind });
+  }
   const text = (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
-  if (!text) throw Object.assign(new Error("Réponse IA vide (réessaie)."), { status: 502 });
+  if (!text) throw Object.assign(new Error("vide"), { kind: "busy" });
   return text;
+}
+// Surcharge ou quota sur un modèle : une 2e tentative, puis le modèle de secours ; les messages d'erreur sont en français.
+async function gemini(system, messages, maxTokens) {
+  let last = "busy";
+  for (const [k, model] of GMODELS.entries()) {
+    for (let t = 0; t < (k === 0 ? 2 : 1); t++) {
+      try { return await geminiOnce(model, system, messages, maxTokens); }
+      catch (e) { last = e.kind || "busy"; if (last === "auth" && k === 0) throw Object.assign(new Error("Clé ou modèle Gemini refusé : vérifie la clé et la variable GEMINI_MODEL du serveur."), { status: 502 }); if (last === "busy" && t === 0 && k === 0) await wait(1200); }
+    }
+  }
+  throw Object.assign(new Error(last === "quota" ? "Quota gratuit de l'IA atteint : réessaie dans quelques minutes (ou demain)." : "L'IA gratuite est surchargée en ce moment : réessaie dans une minute."), { status: last === "quota" ? 429 : 503 });
 }
 
 async function claude(system, messages, maxTokens = 800) {
@@ -63,12 +82,12 @@ async function claude(system, messages, maxTokens = 800) {
   return p === "gemini" ? gemini(system, messages, maxTokens) : anthropic(system, messages, maxTokens);
 }
 
-const MEAL_SYS = `Tu es un nutritionniste. L'utilisateur décrit un repas (français). Estime les quantités raisonnables si absentes.
+const MEAL_SYS = `Tu es un nutritionniste. Réponds toujours en français. L'utilisateur décrit un repas (français). Estime les quantités raisonnables si absentes.
 Réponds UNIQUEMENT par un JSON valide, sans texte autour :
 {"items":[{"name":string,"qty":string,"kcal":number,"protein":number,"carbs":number,"fat":number}],"confidence":"haute"|"moyenne"|"faible","note":string}
 kcal en kcal, macros en grammes, nombres entiers.`;
 
-const PLAN_SYS = `Tu es un coach de musculation. Tu reçois les exercices choisis par l'utilisateur pour une séance, son profil (poids, taille, âge, sexe, niveau, objectif, matériel) et parfois une photo de son corps.
+const PLAN_SYS = `Tu es un coach de musculation. Réponds toujours en français. Tu reçois les exercices choisis par l'utilisateur pour une séance, son profil (poids, taille, âge, sexe, niveau, objectif, matériel) et parfois une photo de son corps.
 Pour CHAQUE exercice, dans le même ordre, donne séries, répétitions (nombre, fourchette "8-10" ou durée "45s") et temps de repos entre séries en secondes. Adapte au niveau, à l'objectif et au volume total de la séance (ne dépasse pas ~20 séries au total).
 La photo sert uniquement à estimer grossièrement la corpulence et le niveau apparent. Ne donne aucun chiffre de masse grasse, aucun diagnostic. Si la photo est inutilisable, ignore-la. Sois prudent : en cas de doute, charge plus légère.
 Réponds UNIQUEMENT par un JSON valide :
@@ -110,7 +129,7 @@ const route = {
   "/api/coach": async ({ messages, context }) => {
     if (!Array.isArray(messages) || !messages.length || messages.length > 30) throw Object.assign(new Error("Messages invalides"), { status: 400 });
     const clean = messages.slice(-12).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content).slice(0, 2500) }));
-    const sys = `Tu es un coach sportif concis et factuel. Réponds en français, en 6 phrases maximum. Pas de conseil médical : en cas de douleur ou pathologie, renvoie vers un médecin.
+    const sys = `Tu es un coach sportif concis et factuel. Réponds toujours en français (aucun mot anglais), en 6 phrases maximum. Pas de conseil médical : en cas de douleur ou pathologie, renvoie vers un médecin.
 Contexte utilisateur (JSON) : ${JSON.stringify(context || {}).slice(0, 6000)}`;
     return { reply: await claude(sys, clean, 500) };
   },
