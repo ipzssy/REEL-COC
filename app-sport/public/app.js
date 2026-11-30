@@ -47,6 +47,7 @@ Samedi: [
   { name: "Élévation latérale", sets: 2, reps: "jusqu'à l'échec", restSec: 60, note: "jusqu'à l'échec", video: S(6, "Démo élévation latérale") },
   { name: "Oiseau", sets: 2, reps: "jusqu'à l'échec", restSec: 60, note: "jusqu'à l'échec", video: S(7, "Démo oiseau") },
 ] };
+const REST = ["Mercredi", "Dimanche"]; // jours de repos choisis par l'utilisateur
 const MET = 5.0; // musculation intensité modérée (Compendium of Physical Activities) : kcal = MET × kg × heures
 const ACT = { sedentaire: 1.2, leger: 1.375, modere: 1.55, intense: 1.725 };
 const GOAL = { perte: -400, maintien: 0, prise: 300 };
@@ -206,7 +207,7 @@ const views = {
       const n = plan[d].length, isDone = done.some((s) => s.day === d);
       return `<div class="card day ${i === todayIdx() ? "today" : ""} ${isDone ? "done" : ""}">
         <span class="dtag">${d.slice(0, 3).toUpperCase()}</span>
-        <div class="grow"><h2>${d}${n ? `<span class="badge">${n} exo${n > 1 ? "s" : ""}</span>` : ""}</h2><div class="mut">${n ? plan[d].map((e) => esc(e.name)).join(" · ") : "Repos ou à planifier"}</div></div>
+        <div class="grow"><h2>${d}${n ? `<span class="badge">${n} exo${n > 1 ? "s" : ""}</span>` : REST.includes(d) ? '<span class="badge">repos</span>' : ""}</h2><div class="mut">${n ? plan[d].map((e) => esc(e.name)).join(" · ") : (REST.includes(d) ? "Jour de repos" : "Repos ou à planifier")}</div></div>
         <div class="row">${n ? `<button class="pri" data-start="${d}">Go</button>` : ""}<button data-day="${d}">Éditer</button></div></div>`;
     }).join("")}
     <h2 style="margin-top:18px">Historique</h2>
@@ -354,7 +355,7 @@ document.addEventListener("click", async (e) => {
     chat.push({ role: "user", content: text }); render();
     try {
       const ws = weekStart();
-      const r = await api("/api/coach", { messages: chat, context: { profile, plan, seancesSemaine: log.sessions.filter((s) => s.date >= ws) } });
+      const r = await api("/api/coach", { messages: chat, context: { profile, plan, joursDeRepos: REST, seancesSemaine: log.sessions.filter((s) => s.date >= ws) } });
       chat.push({ role: "assistant", content: r.reply });
     } catch (err) { chat.push({ role: "assistant", content: "Erreur : " + err.message }); }
     render();
