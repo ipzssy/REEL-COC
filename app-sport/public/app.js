@@ -127,6 +127,7 @@ function startSession(day) {
 }
 function paintProgress() {
   if (!active) return; const tot = active.exos.reduce((t, e) => t + e.sets, 0), d = active.exos.reduce((t, e) => t + e.done.filter(Boolean).length, 0);
+  const rg = $("#ring"); if (rg) rg.style.setProperty("--p", tot ? (d / tot) * 100 : 0);
   const p = $("#prog"); if (p) { p.style.width = (tot ? (d / tot) * 100 : 0) + "%"; $("#progTxt").textContent = `${d}/${tot} séries`; }
 }
 function paintTimer() {
@@ -194,8 +195,8 @@ const views = {
   },
   session() {
     return `<h1>${esc(active.day)}</h1>
-    <div class="card clock"><div class="big" id="clock">00:00</div>
-    <div class="chips"><span class="chip"><b id="kcal">0</b> kcal</span><span class="chip" id="progTxt"></span><span class="chip live" id="rest">Coche une série pour lancer le repos</span></div>
+    <div class="card clock"><div class="ring" id="ring"><div class="big" id="clock">00:00</div><small>durée</small></div>
+    <div class="chips" style="margin-top:14px"><span class="chip"><b id="kcal">0</b> kcal</span><span class="chip" id="progTxt"></span><span class="chip live" id="rest">Coche une série pour lancer le repos</span></div>
     <div class="bar"><i id="prog" style="width:0"></i></div></div>
     ${active.exos.map((e, i) => `<div class="card"><b>${esc(e.name)}</b>
       <div class="mut">Objectif : ${e.sets} × ${esc(e.reps)} · repos ${e.restSec} s${e.note ? " · " + esc(e.note) : ""}</div>
