@@ -29,11 +29,14 @@ function provider(msgs = []) {
 }
 
 async function anthropic(system, messages, maxTokens) {
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-api-key": KEY, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, system, messages }),
-  });
+  let r;
+  try {
+    r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST", signal: AbortSignal.timeout(40000),
+      headers: { "content-type": "application/json", "x-api-key": KEY, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, system, messages }),
+    });
+  } catch { throw Object.assign(new Error("L'IA ne répond pas (délai dépassé), réessaie dans un instant."), { status: 504 }); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
     console.error("Anthropic", r.status, j.error?.message);
@@ -45,17 +48,20 @@ async function anthropic(system, messages, maxTokens) {
 
 const GMODELS = [GMODEL, ...(process.env.GEMINI_FALLBACKS || "gemini-flash-lite-latest").split(",").map((m) => m.trim()).filter(Boolean)].filter((m, k, arr) => arr.indexOf(m) === k);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-async function geminiOnce(model, system, messages, maxTokens) {
+async function geminiOnce(model, system, messages, maxTokens, timeoutMs) {
   const contents = messages.map((m) => ({
     role: m.role === "assistant" ? "model" : "user",
     parts: (Array.isArray(m.content) ? m.content.filter((c) => c.type === "text").map((c) => ({ text: c.text })) : [{ text: String(m.content) }]),
   }));
-  const r = await fetch(`${process.env.GEMINI_BASE || "https://generativelanguage.googleapis.com/v1beta"}/models/${encodeURIComponent(model)}:generateContent`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-goog-api-key": GKEY },
-    // marge large : certains modèles dépensent une partie du budget en réflexion interne
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { maxOutputTokens: Math.max(maxTokens, 700) * 3, temperature: 0.6 } }),
-  });
+  let r;
+  try {
+    r = await fetch(`${process.env.GEMINI_BASE || "https://generativelanguage.googleapis.com/v1beta"}/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST", signal: AbortSignal.timeout(timeoutMs),
+      headers: { "content-type": "application/json", "x-goog-api-key": GKEY },
+      // marge large : certains modèles dépensent une partie du budget en réflexion interne
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { maxOutputTokens: Math.max(maxTokens, 700) * 3, temperature: 0.6 } }),
+    });
+  } catch (e) { console.error("Gemini", model, "sans réponse :", e.name, e.cause?.code || e.message); throw Object.assign(new Error("délai"), { kind: "busy" }); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
     console.error("Gemini", model, r.status, j.error?.message);
@@ -67,15 +73,21 @@ async function geminiOnce(model, system, messages, maxTokens) {
   return text;
 }
 // Surcharge ou quota sur un modèle : une 2e tentative, puis le modèle de secours ; les messages d'erreur sont en français.
+const DEADLINE = Number(process.env.GEMINI_DEADLINE_MS) || 45000, CALL = Number(process.env.GEMINI_CALL_MS) || 20000; // total < 60 s (limite de nginx)
 async function gemini(system, messages, maxTokens) {
-  let last = "busy";
+  const end = Date.now() + DEADLINE; let last = "busy";
   for (const [k, model] of GMODELS.entries()) {
     for (let t = 0; t < (k === 0 ? 2 : 1); t++) {
-      try { return await geminiOnce(model, system, messages, maxTokens); }
-      catch (e) { last = e.kind || "busy"; if (last === "auth" && k === 0) throw Object.assign(new Error("Clé ou modèle Gemini refusé : vérifie la clé et la variable GEMINI_MODEL du serveur."), { status: 502 }); if (last === "busy" && t === 0 && k === 0) await wait(1200); }
+      const left = end - Date.now(); if (left < 3000) break;
+      try { return await geminiOnce(model, system, messages, maxTokens, Math.min(CALL, left)); }
+      catch (e) {
+        last = e.kind || "busy";
+        if (last === "auth" && k === 0) throw Object.assign(new Error("Clé ou modèle Gemini refusé : vérifie la clé et la variable GEMINI_MODEL du serveur."), { status: 502 });
+        if (last === "busy" && t === 0 && k === 0 && end - Date.now() > 5000) await wait(1200);
+      }
     }
   }
-  throw Object.assign(new Error(last === "quota" ? "Quota gratuit de l'IA atteint : réessaie dans quelques minutes (ou demain)." : "L'IA gratuite est surchargée en ce moment : réessaie dans une minute."), { status: last === "quota" ? 429 : 503 });
+  throw Object.assign(new Error(last === "quota" ? "Quota gratuit de l'IA atteint : réessaie dans quelques minutes (ou demain)." : "L'IA gratuite est surchargée ou injoignable en ce moment : réessaie dans une minute."), { status: last === "quota" ? 429 : 503 });
 }
 
 async function claude(system, messages, maxTokens = 800) {

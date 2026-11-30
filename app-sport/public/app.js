@@ -277,7 +277,7 @@ function finishSession() {
 }
 
 // ---------- Vues ----------
-let openDay = DAYS[todayIdx()], aiBusy = false, aiMsg = "", chat = [], tipBusy = false, tipMsg = "", sleepOpen = false;
+let openDay = DAYS[todayIdx()], aiBusy = false, aiMsg = "", chat = [], tipBusy = false, tipMsg = "", sleepOpen = false, chatBusy = false;
 const ico = (p) => `<svg viewBox="0 0 24 24">${p}</svg>`;
 const fmtH = (h) => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")}`; };
 const ci = () => checkin[dayKey()] || {};
@@ -437,8 +437,8 @@ const views = {
       ${tracks.map((t, i) => `<div class="row" style="margin-top:6px"><button data-track="${i}">▶</button><span class="grow">${esc(t.title)}</span><span class="mut">${esc(t.playlist || "")}</span></div>`).join("")}</div>`;
   },
   coach() {
-    return `<h1>Coach IA</h1><div id="chat">${chat.map((m) => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join("") || '<div class="mut">Pose une question sur tes exercices, ta récupération, ta progression.</div>'}</div>
-    <div class="row" style="margin-top:8px"><input id="chatIn" class="grow" placeholder="Ton message"><button class="pri" id="send">Envoyer</button></div>`;
+    return `<h1>Coach IA</h1><div id="chat">${chat.map((m) => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join("") || '<div class="mut">Pose une question sur tes exercices, ta récupération, ta progression.</div>'}${chatBusy ? '<div class="msg assistant mut">Le coach réfléchit… (jusqu\'à 45 secondes)</div>' : ""}</div>
+    <div class="row" style="margin-top:8px"><input id="chatIn" class="grow" placeholder="Ton message"><button class="pri" id="send" ${chatBusy ? "disabled" : ""}>Envoyer</button></div>`;
   },
   profile() {
     const f = (k, l, t = "number") => `<label>${l}</label><input data-p="${k}" type="${t}" value="${esc(profile[k])}">`;
@@ -472,7 +472,7 @@ async function api(path, body) {
   let r;
   try { r = await fetch(path, { method: "POST", headers: { "content-type": "application/json", "x-app-token": store.get("aiToken", "") }, body: JSON.stringify(body) }); }
   catch { throw new Error("Connexion impossible : vérifie ton réseau et réessaie."); }
-  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Erreur du serveur (" + r.status + "), réessaie."); return j;
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || (r.status === 504 || r.status === 502 ? "Le serveur met trop de temps à répondre, réessaie dans un instant." : "Erreur du serveur (" + r.status + "), réessaie.")); return j;
 }
 document.querySelector("nav").onclick = (e) => { const t = e.target.closest("[data-tab]")?.dataset.tab; if (t) render(t); };
 document.addEventListener("click", async (e) => {
@@ -554,14 +554,14 @@ document.addEventListener("click", async (e) => {
     try { const r = await api("/api/meal", { text }); log.meals.push({ date: dayKey(), text, ...r.total }); save(); render(); }
     catch (err) { $("#mealOut").textContent = err.message; e.target.disabled = false; }
   } else if (e.target.id === "send") {
-    const inp = $("#chatIn"), text = inp.value.trim(); if (!text) return;
-    chat.push({ role: "user", content: text }); render();
+    const inp = $("#chatIn"), text = inp.value.trim(); if (!text || chatBusy) return;
+    chat.push({ role: "user", content: text }); chatBusy = true; render();
     try {
       const ws = weekStart();
       const r = await api("/api/coach", { messages: chat, context: { profile, plan, joursDeRepos: REST, seancesSemaine: log.sessions.filter((s) => s.date >= ws) } });
       chat.push({ role: "assistant", content: r.reply });
     } catch (err) { chat.push({ role: "assistant", content: "Erreur : " + err.message }); }
-    render();
+    chatBusy = false; render();
   }
 });
 document.addEventListener("change", async (e) => {
