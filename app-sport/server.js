@@ -136,13 +136,18 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   if (req.method === "POST" && route[url.pathname]) {
     if (limited(req)) return send(429, { error: "Trop de requêtes, réessaie plus tard" });
-    if (!authorized(req)) return send(401, { error: "Code d'accès IA manquant ou incorrect (onglet Profil)" });
     let raw = ""; for await (const c of req) { raw += c; if (raw.length > 3000000) return send(413, { error: "Trop gros" }); }
-    try { send(200, await route[url.pathname](JSON.parse(raw || "{}"))); }
-    catch (e) { send(e.status || 500, { error: e.message }); }
+    try {
+      const body = JSON.parse(raw || "{}");
+      // Le code d'accès ne protège que ce qui coûte de l'argent : l'offre Gemini gratuite n'a pas de facture (le risque se limite au quota),
+      // donc aucun code à saisir. Il reste exigé dès que la requête partirait vers Anthropic (payant), photo comprise.
+      const paid = provider() === "anthropic" || (url.pathname === "/api/plan" && body.photo && KEY);
+      if (paid && !authorized(req)) return send(401, { error: "Code d'accès IA manquant ou incorrect (onglet Profil)" });
+      send(200, await route[url.pathname](body));
+    } catch (e) { send(e.status || 500, { error: e.message }); }
     return;
   }
-  if (req.method === "GET" && url.pathname === "/api/status") { const p = provider(); return send(200, { provider: p, free: p === "gemini", model: p === "gemini" ? GMODEL : p === "anthropic" ? MODEL : null, photo: !!KEY }); }
+  if (req.method === "GET" && url.pathname === "/api/status") { const p = provider(); return send(200, { provider: p, free: p === "gemini", needsCode: p !== "gemini" && !!TOKEN, model: p === "gemini" ? GMODEL : p === "anthropic" ? MODEL : null, photo: !!KEY }); }
   let p = path.normalize(path.join(PUB, url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname)));
   if (!p.startsWith(PUB)) return send(403, "Interdit", "text/plain");
   fs.stat(p, (err, st) => {
