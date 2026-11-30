@@ -21,22 +21,25 @@ Ouvrir http://localhost:3000. Sans clé, tout fonctionne sauf l'analyse de repas
 
 Le beat WebAudio fonctionne sans fichier. Pour de vrais morceaux, ajouter des mp3 libres de droits dans `public/music/` et les déclarer dans `public/music/playlist.json`.
 
-## Déploiement sur serveur OVH (Debian/Ubuntu)
+## Déploiement sur un VPS OVH Ubuntu
 
-Prérequis : un domaine ou sous-domaine dont l'enregistrement DNS A pointe vers l'IP du serveur (HTTPS obligatoire pour le service worker et l'installation sur l'écran d'accueil), des ports 80/443 libres et ouverts (pare-feu OVH compris).
+Deux scripts selon le serveur :
+
+- **VPS vide** (rien sur les ports 80/443) : `deploy/install.sh <domaine>` installe Node et Caddy (HTTPS automatique).
+- **VPS qui héberge déjà nginx + certbot** : `deploy/install-nginx.sh <domaine>` ajoute un seul site nginx, validé par `nginx -t`, sans toucher aux autres. FitBeat écoute sur 127.0.0.1:3187.
+
+Sans nom de domaine, un sous-domaine `fit.<IP-avec-des-tirets>.sslip.io` pointe automatiquement vers le serveur (ex. `fit.159-173-138-176.sslip.io`) et accepte un certificat Let's Encrypt.
 
 ```bash
-# depuis ta machine
-tar czf fitbeat.tar.gz server.js README.md public deploy          # dans app-sport/
-scp fitbeat.tar.gz root@IP_DU_SERVEUR:/tmp/
+# sur ton ordinateur (dans app-sport/)
+tar czf fitbeat.tar.gz server.js README.md public deploy
+scp fitbeat.tar.gz ubuntu@IP_DU_SERVEUR:/tmp/
 
 # sur le serveur
-mkdir -p /opt/fitbeat && tar xzf /tmp/fitbeat.tar.gz -C /opt/fitbeat
-cd /opt/fitbeat/deploy && ./install.sh fit.mondomaine.fr
+sudo mkdir -p /opt/fitbeat && sudo tar xzf /tmp/fitbeat.tar.gz -C /opt/fitbeat
+cd /opt/fitbeat/deploy && ./install-nginx.sh fit.IP-AVEC-DES-TIRETS.sslip.io
 ```
 
-Le script installe Node et Caddy, crée l'utilisateur système `fitbeat`, demande la clé API (stockée dans `/etc/fitbeat.env`, droits 600) et un mot de passe d'accès (identifiant `moi`), puis active le service systemd. Node n'écoute que sur 127.0.0.1 ; Caddy est le seul point d'entrée public.
+Le script demande la clé API (stockée dans `/etc/fitbeat.env`, droits 600) et un mot de passe d'accès (identifiant `moi`). Les données (séances, repas, photo) vivent sur le téléphone.
 
-Mise à jour : renvoyer l'archive, l'extraire dans `/opt/fitbeat`, puis `systemctl restart fitbeat`. Les données (séances, repas, photo) vivent sur le téléphone, rien à migrer.
-
-Si nginx ou Apache occupe déjà 80/443 : ne pas lancer `install.sh` ; faire un `proxy_pass http://127.0.0.1:3000` vers le service (installer `fitbeat.service` et `/etc/fitbeat.env` à la main) et protéger l'accès (auth basique) puisque les routes IA consomment la clé API.
+Mise à jour : renvoyer l'archive, l'extraire dans `/opt/fitbeat`, puis `sudo systemctl restart fitbeat`.
