@@ -4,13 +4,14 @@ After=network.target
 
 [Service]
 User=fitbeat
-WorkingDirectory=/opt/fitbeat/app-sport
+WorkingDirectory=/opt/fitbeat
 EnvironmentFile=/etc/fitbeat.env
 ExecStart=/usr/bin/node server.js
 Restart=on-failure
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
+PrivateTmp=true
 
 [Install]
 WantedBy=multi-user.target
