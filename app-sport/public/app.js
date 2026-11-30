@@ -403,7 +403,7 @@ const views = {
       return `<div class="card"><b>${esc(e.name)}</b>
         <div class="mut">${e.sets.map((x) => `${fmtKg(x.kg)} × ${x.reps}`).join(" · ")}</div>
         <div class="chips" style="justify-content:flex-start;margin-top:8px"><span class="chip">Volume ${st.volume} kg</span>${st.e1rm ? `<span class="chip">Max estimé ${fmtKg(st.e1rm)} kg</span>` : ""}
-          ${delta !== null ? `<span class="chip ${delta >= 0 ? "live" : ""}">${delta >= 0 ? "+" : ""}${delta} % vs dernière fois</span>` : '<span class="chip">1re fois</span>'}</div>
+          ${delta !== null ? `<span class="chip ${delta >= 0 ? "live" : ""}">${delta >= 0 ? "+" : ""}${delta} % depuis la dernière fois</span>` : '<span class="chip">1re fois</span>'}</div>
         <div style="margin-top:8px">${esc(suggest(e.plannedReps, e.planned, e.sets))}</div></div>`;
     }).join("");
     return `<h1>Bilan</h1>
