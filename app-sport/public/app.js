@@ -94,10 +94,12 @@ let advice = store.get("advice", {});
 let checkin = store.get("checkin", {}); // { "2026-11-30": { sleep: 8.5, mood: "Bonne énergie" } } : saisi à la main
 let tip = store.get("tip", null);       // conseil du coach IA du jour { date, text }
 let prefs = { days: ["Lundi", "Mardi", "Jeudi", "Vendredi", "Samedi"], maxMin: 90, limits: "", auto: true, ...store.get("prefs", {}) }; // disponibilités et limites
+const DEEZER_DEFAULT = { id: "12963535083", title: "MUSCU RAP FRANÇAIS ÉNERVÉ BAGARRE", nb: 97, creator: "timotheicloud", picture: "https://cdn-images.dzcdn.net/images/playlist/8bb61f333be745ea13dd98551abd141d/200x200-000000-80-0-0.jpg", link: "https://www.deezer.com/playlist/12963535083" };
+let deezer = store.get("deezer", DEEZER_DEFAULT), dzMsg = "", beatOn = store.get("beat", true); // beatOn : rythme intégré (propre à chaque appareil)
 let autoLog = store.get("autoLog", {}), autoWeek = store.get("autoWeek", ""); // adaptations automatiques du programme, par semaine
 let syncMeta = { code: "", t: {}, rev: 0, last: 0, err: "", ...store.get("syncMeta", {}) };
 let reportAI = store.get("reportAI", {}), applied = store.get("applied", {}), seenReport = store.get("seenReport", "");
-const persist = () => { store.set("profile", profile); store.set("plan", plan); store.set("log", log); store.set("advice", advice); store.set("checkin", checkin); store.set("tip", tip); store.set("prefs", prefs); store.set("reportAI", reportAI); store.set("applied", applied); store.set("seenReport", seenReport); store.set("autoLog", autoLog); store.set("autoWeek", autoWeek); store.set("syncMeta", syncMeta); };
+const persist = () => { store.set("profile", profile); store.set("plan", plan); store.set("log", log); store.set("advice", advice); store.set("checkin", checkin); store.set("tip", tip); store.set("prefs", prefs); store.set("reportAI", reportAI); store.set("applied", applied); store.set("seenReport", seenReport); store.set("autoLog", autoLog); store.set("autoWeek", autoWeek); store.set("deezer", deezer); store.set("syncMeta", syncMeta); };
 const save = () => { persist(); touch(); scheduleSync(); };
 
 // ---------- Calculs ----------
@@ -191,7 +193,7 @@ function loadPhoto(file) {
 let syncBusy = false, syncTimer = null, syncMsg = "", showCode = false, pushMsg = "", voiceMsg = "", lastSer = {};
 const LWW = { profile: [() => profile, (v) => (profile = v)], plan: [() => plan, (v) => (plan = v)], advice: [() => advice, (v) => (advice = v)], prefs: [() => prefs, (v) => (prefs = v)],
   tip: [() => tip, (v) => (tip = v)], reportAI: [() => reportAI, (v) => (reportAI = v)], applied: [() => applied, (v) => (applied = v)], seenReport: [() => seenReport, (v) => (seenReport = v)],
-  autoLog: [() => autoLog, (v) => (autoLog = v)], autoWeek: [() => autoWeek, (v) => (autoWeek = v)] };
+  autoLog: [() => autoLog, (v) => (autoLog = v)], autoWeek: [() => autoWeek, (v) => (autoWeek = v)], deezer: [() => deezer, (v) => (deezer = v)] };
 const ser = (k) => JSON.stringify(LWW[k][0]());
 function initTracking() { for (const k in LWW) lastSer[k] = ser(k); }
 function touch() { for (const k in LWW) { const s = ser(k); if (s !== lastSer[k]) { lastSer[k] = s; syncMeta.t[k] = Date.now(); } } store.set("syncMeta", syncMeta); } // horodate ce qui a changé
@@ -327,6 +329,32 @@ function autoCard() {
   const cur = weekStart(), list = autoLog[cur] || []; if (!list.length && !prefs.auto) return "";
   return `<div class="card"><h2>Modifications automatiques du coach</h2>${list.length ? list.map((c, i) => `<div class="prop"><div class="grow">${esc(c.text)}</div><button class="small" data-undo="${i}">Annuler</button></div>`).join("") : '<div class="mut">Aucune modification cette semaine.</div>'}
     <div class="mut" style="margin-top:8px">Faites en début de semaine à partir de tes séances, sans dépasser ta durée maximale. Tu peux tout annuler ; désactive-les dans Profil.</div></div>`;
+}
+
+// ---------- Playlist Deezer : lecteur intégré (widget officiel) et ouverture dans l'appli Deezer ----------
+const dzUrl = (id) => `https://widget.deezer.com/widget/dark/playlist/${encodeURIComponent(id)}?tracklist=true&radius=true&autoplay=false`;
+function dzDock(show) {
+  const dock = $("#dz"); if (!dock || !deezer) return;
+  const f = $("#dzFrame"); if (!f.src || !f.src.includes("/playlist/" + deezer.id)) f.src = dzUrl(deezer.id); // le lecteur ne se charge qu'au premier usage
+  $("#dzTitle").textContent = deezer.title; dock.hidden = !show; $("#dzOpen").hidden = !!show;
+}
+function dzSync() {
+  const open = $("#dzOpen"), dock = $("#dz"); if (!open || !dock) return;
+  if (!deezer) { dock.hidden = true; open.hidden = true; $("#dzFrame").removeAttribute("src"); } else open.hidden = !dock.hidden;
+}
+async function linkDeezer(input) {
+  const r = await fetch("/api/deezer/playlist?url=" + encodeURIComponent(input)), j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Playlist introuvable."); deezer = { id: j.id, title: j.title, nb: j.nb_tracks, creator: j.creator, picture: j.picture, link: j.link }; save(); dzSync();
+}
+function deezerCard() {
+  return `<div class="card"><h2>Ma playlist Deezer</h2>` + (deezer
+    ? `<div class="row">${deezer.picture ? `<img src="${esc(deezer.picture)}" alt="" width="56" height="56" style="border-radius:10px">` : ""}<div class="grow"><b>${esc(deezer.title)}</b><div class="mut">${deezer.nb ?? "?"} titres${deezer.creator ? " · " + esc(deezer.creator) : ""}</div></div></div>
+      <div class="row" style="margin-top:10px"><button class="pri" data-dz-open>Ouvrir le lecteur</button><button data-dz-app>Ouvrir dans Deezer</button><button data-dz-remove>Retirer</button></div>
+      <label>Changer de playlist</label><div class="row"><input id="dzLink" class="grow" placeholder="Lien Deezer de la playlist" autocapitalize="off"><button data-dz-link>Relier</button></div>`
+    : `<div class="mut">Colle le lien de ta playlist (Deezer, Partager, Copier le lien). Elle doit être publique.</div><div class="row" style="margin-top:8px"><input id="dzLink" class="grow" placeholder="https://link.deezer.com/…" autocapitalize="off"><button class="pri" data-dz-link>Relier</button></div>`)
+    + `<div class="mut" style="margin-top:6px">${esc(dzMsg)}</div>
+    <label class="chipcheck ${beatOn ? "on" : ""}" style="margin-top:8px"><input type="checkbox" data-beat-toggle ${beatOn ? "checked" : ""} hidden>Rythme intégré au début des séances</label>
+    <div class="mut">Le lecteur intégré joue des extraits de 30 secondes si tu n'es pas connecté à Deezer dans ce navigateur. « Ouvrir dans Deezer » lance la playlist complète dans l'appli Deezer. Pour écouter ta playlist pendant la séance, décoche le rythme intégré.</div></div>`;
 }
 
 // ---------- Charges, volume, progression (calculs locaux, gratuits) ----------
@@ -602,7 +630,7 @@ function startSession(day) {
   active = { day, exos: exos.map((e) => ({ ...e, rows: prefillRows(e) })) };
   startTs = Date.now(); elapsed = 0; clearInterval(timer);
   timer = setInterval(() => { elapsed = Math.floor((Date.now() - startTs) / 1000); paintTimer(); }, 1000);
-  startBeat(120); render("session"); lockScreen(); speak(`Séance ${DAYTITLE[day] || day}. ${exos.length} exercices. On commence par ${exos[0].name}, ${exos[0].sets} séries de ${exos[0].reps}.`);
+  if (beatOn) startBeat(120); render("session"); lockScreen(); speak(`Séance ${DAYTITLE[day] || day}. ${exos.length} exercices. On commence par ${exos[0].name}, ${exos[0].sets} séries de ${exos[0].reps}.`);
 }
 function setDone(i, j, on, vals) { // valide (ou annule) une série : au toucher ou à la voix
   const ex = active.exos[i], r = ex.rows[j], kgI = $(`[data-kg="${i}:${j}"]`), rpI = $(`[data-rp="${i}:${j}"]`);
@@ -794,7 +822,7 @@ const views = {
     <div id="restbar" class="restbar" hidden><div class="rb-top"><span id="rbLabel">REPOS</span><b id="rbTime">0:00</b><button data-skiprest>Passer</button></div><div class="bar"><i id="rbBar"></i></div></div>
     <div class="card clock"><div class="ring" id="ring"><div class="big" id="clock">00:00</div><small>durée</small></div>
     <div class="chips" style="margin-top:14px"><span class="chip"><b id="kcal">0</b> kcal</span><span class="chip" id="progTxt"></span><span class="chip live" id="rest">Coche une série pour lancer le repos</span></div>
-    <div class="bar"><i id="prog" style="width:0"></i></div>${SR ? '<button class="small" data-mic-cmd style="margin-top:12px">🎤 Commande vocale</button>' : ""}</div>
+    <div class="bar"><i id="prog" style="width:0"></i></div>${SR ? '<button class="small" data-mic-cmd style="margin-top:12px">🎤 Commande vocale</button>' : ""}${deezer ? '<button class="small" data-dz-open style="margin:12px 0 0 8px">🎧 Musique</button>' : ""}</div>
     ${active.exos.map((e, i) => { const last = lastPerf(e.name); return `<div class="card"><b>${esc(e.name)}</b>
       <div class="mut">Objectif : ${e.sets} × ${esc(e.reps)} · repos ${fmt(e.restSec)}${e.note ? " · " + esc(e.note) : ""}</div>
       <div class="mline" id="ml${i}"><span class="chk">✓</span> Muscles : ${(() => { const [p, s] = musclesOf(e.name); return p.length ? p.map((m) => MUSCLES[m]).join(", ") + (s.length ? ` <span class="mut">(+ ${s.map((m) => MUSCLES[m]).join(", ")})</span>` : "") : "non reconnus"; })()}</div>
@@ -846,7 +874,7 @@ const views = {
     ${today.map((m, i) => `<div class="card row"><div class="grow">${esc(m.text)}<div class="mut">P ${m.protein} · G ${m.carbs} · L ${m.fat}</div></div><b>${m.kcal}</b><button data-del="${i}">✕</button></div>`).join("")}`;
   },
   musicCards() {
-    return `
+    return `${deezerCard()}
     <div class="card"><h2>Rythme intégré (sans fichier)</h2><div class="row">
       ${[100, 120, 140, 160].map((b) => `<button data-beat="${b}">${b} BPM</button>`).join("")}</div></div>
     <div class="card"><h2>Tes morceaux</h2><div class="mut">Dépose tes mp3 libres de droits dans <code>public/music/</code> puis liste-les dans <code>playlist.json</code>.</div>
@@ -890,6 +918,7 @@ function render(t = tab) {
   tab = t; $("#view").innerHTML = views[t](); $("#view").className = t !== lastRendered ? "enter" : ""; lastRendered = t;
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === (t === "session" || t === "day" || t === "summary" ? "week" : t)));
   if (t === "session") { paintTimer(); paintProgress(); }
+  dzSync();
 }
 
 // ---------- Événements ----------
@@ -934,6 +963,10 @@ document.addEventListener("click", async (e) => {
   else if (d.voiceTest != null) { const was = voiceOn; voiceOn = true; speak("Bonjour, je suis ton coach. Prêt à t'entraîner ?"); voiceOn = was; }
   else if (d.micChat != null) { listen((txt) => { const i = $("#chatIn"); if (i) { i.value = txt; $("#send")?.click(); } }); }
   else if (d.micCmd != null) { listen((txt) => { const m = voiceCommand(txt); toast(m); speak(m); }); }
+  else if (d.dzOpen != null) { dzDock(true); }
+  else if (d.dzApp != null) { window.open(deezer?.link || `https://www.deezer.com/playlist/${deezer?.id}`, "_blank", "noopener"); }
+  else if (d.dzRemove != null) { deezer = false; save(); dzSync(); dzMsg = "Playlist retirée."; render(); }
+  else if (d.dzLink != null) { const typed = $("#dzLink")?.value || ""; try { dzMsg = "Vérification…"; render(); await linkDeezer(typed); dzMsg = "Playlist reliée."; } catch (err) { dzMsg = err.message; } render(); }
   else if (d.undo != null) { undoAuto(+d.undo); render(); }
   else if (d.openAuto != null) { const cur = weekStart(); autoLog[cur + "s"] = true; suivi = "bilan"; bilanWeek = "last"; save(); render("track"); }
   else if (d.goSleep != null) { sleepOpen = true; render("home"); }
@@ -1044,6 +1077,7 @@ document.addEventListener("change", async (e) => {
   if (t.dataset.sleep != null) { const v = parseFloat(String(t.value).replace(",", ".")); checkin[dayKey()] = { ...ci(), _t: Date.now(), sleep: v > 0 && v <= 14 ? v : undefined }; tip = null; save(); render(); return; }
   if (t.dataset.mood != null) { checkin[dayKey()] = { ...ci(), _t: Date.now(), mood: t.value || undefined }; tip = null; save(); render(); return; }
   if (t.dataset.token != null) { store.set("aiToken", t.value.trim()); return; }
+  if (t.dataset.beatToggle != null) { beatOn = t.checked; store.set("beat", beatOn); render(); return; }
   if (t.dataset.pauto != null) { prefs.auto = t.checked; save(); render(); return; }
   if (t.dataset.ptime != null) { store.set("pushTime", t.value); if (pushOn) syncApi("/api/push/settings", { method: "POST", body: JSON.stringify({ time: t.value, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }) }).catch(() => {}); return; }
   if (t.dataset.pday != null) { prefs.days = t.checked ? [...new Set([...prefs.days, t.dataset.pday])] : prefs.days.filter((x) => x !== t.dataset.pday); save(); render(); return; }
@@ -1062,7 +1096,8 @@ document.addEventListener("change", async (e) => {
 });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 $("#today").textContent = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-render("home"); initTracking();
+render("home"); initTracking(); dzSync();
+$("#dzOpen").onclick = () => dzDock(true); $("#dzClose").onclick = () => { $("#dz").hidden = true; dzSync(); }; // fermer masque le lecteur sans couper la musique
 (async () => { if (syncMeta.code) await syncNow(); autoAdapt(); if (tab === "home" && !active) render(); })();
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && syncMeta.code && !active) syncNow(); });
 setInterval(() => { if (document.visibilityState === "visible" && syncMeta.code && !active) syncNow(); }, 120000);

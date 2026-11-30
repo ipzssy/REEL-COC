@@ -5,6 +5,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const sync = require("./sync");
+const deezer = require("./deezer");
 
 const PORT = process.env.PORT || 3000;
 const MODEL = process.env.MODEL || "claude-haiku-5-5";
@@ -169,6 +170,7 @@ http.createServer(async (req, res) => {
   const send = (code, body, type = "application/json") => { res.writeHead(code, { "content-type": type }); res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
   const url = new URL(req.url, "http://x");
   if (await sync.handle(req, res, url, send)) return;
+  if (await deezer.handle(req, res, url, send)) return;
   if (req.method === "POST" && route[url.pathname]) {
     if (limited(req)) return send(429, { error: "Trop de requêtes, réessaie plus tard" });
     let raw = ""; for await (const c of req) { raw += c; if (raw.length > 3000000) return send(413, { error: "Trop gros" }); }

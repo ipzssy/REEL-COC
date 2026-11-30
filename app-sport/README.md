@@ -62,3 +62,7 @@ Garde-fou « jamais rien payer » : l'IA payante (Anthropic) est **désactivée 
 - **Rappels** : notifications Web Push (module `web-push`, clés VAPID générées au premier démarrage dans `/var/lib/fitbeat/vapid.json`). Le serveur lit les données synchronisées : rappel les jours de séance non faite à l'heure choisie, et message quand le bilan du lundi est prêt. Sur iPhone, l'appli doit être ajoutée à l'écran d'accueil.
 - **Voix** : synthèse et reconnaissance vocales du navigateur, sans service externe ni coût. Pas de mot d'activation (« Jarvis ») : le micro s'active au toucher.
 - **Adaptation automatique** : en début de semaine, charges ajustées selon les séances, et au plus un exercice ajouté si la durée maximale le permet ; tout est annulable depuis Suivi, Bilan. Option désactivable dans Profil.
+
+## Playlist Deezer
+
+Profil, section Musique : la playlist se relie avec son lien de partage (`link.deezer.com/…` ou `deezer.com/…/playlist/…`) ; le serveur résout le lien et vérifie la playlist via l'API publique de Deezer (sans clé, playlists publiques uniquement, liste blanche de domaines). Le lecteur est le widget officiel Deezer, chargé au premier usage et conservé pour que la musique continue en changeant d'onglet. Sans session Deezer dans le navigateur, il ne joue que des extraits de 30 secondes ; « Ouvrir dans Deezer » lance la playlist complète dans l'appli Deezer. `DEEZER_API_BASE` permet de changer l'adresse de l'API (tests).
