@@ -8,44 +8,44 @@ const J = (n, name) => V(n, name, "jeudi");
 const F = (n, name) => V(n, name, "vendredi");
 const S = (n, name) => V(n, name, "samedi");
 const SEED = { Lundi: [
-  { name: "Développé incliné Smith", sets: 2, reps: "6-8", restSec: 120, note: "", video: V(1, "Démo Smith incliné") },
-  { name: "Pec fly (pec deck / poulie)", sets: 2, reps: "10", restSec: 90, note: "", video: V(2, "Démo pec fly") },
-  { name: "Développé couché", sets: 2, reps: "6-8", restSec: 120, note: "", video: V(3, "Démo développé couché") },
-  { name: "Curl pupitre", sets: 3, reps: "10", restSec: 75, note: "", video: V(4, "Démo curl pupitre") },
-  { name: "Curl marteau (superset)", sets: 3, reps: "10", restSec: 60, note: "2 à 3 séries, enchaîné avec flexion poignet", video: V(5, "Démo superset") },
-  { name: "Flexion poignet (avant-bras)", sets: 3, reps: "15", restSec: 60, note: "superset avec curl marteau", video: V(5, "Démo superset") },
+  { name: "Développé incliné Smith", sets: 3, reps: "6", restSec: 120, note: "", video: V(1, "Démo Smith incliné") },
+  { name: "Pec fly (pec deck / poulie)", sets: 3, reps: "6", restSec: 90, note: "", video: V(2, "Démo pec fly") },
+  { name: "Développé couché", sets: 3, reps: "6", restSec: 120, note: "", video: V(3, "Démo développé couché") },
+  { name: "Curl pupitre", sets: 3, reps: "6", restSec: 75, note: "", video: V(4, "Démo curl pupitre") },
+  { name: "Curl marteau (superset)", sets: 3, reps: "6", restSec: 60, note: "enchaîné avec flexion poignet", video: V(5, "Démo superset") },
+  { name: "Flexion poignet (avant-bras)", sets: 3, reps: "6", restSec: 60, note: "superset avec curl marteau", video: V(5, "Démo superset") },
 ],
 Mardi: [
-  { name: "Tractions", sets: 2, reps: "8-10", restSec: 120, note: "", video: M(1, "Démo tractions") },
-  { name: "Tirage vertical", sets: 2, reps: "6-8", restSec: 120, note: "", video: M(2, "Démo tirage vertical") },
-  { name: "Tirage horizontal (barre)", sets: 2, reps: "6-8", restSec: 120, note: "", video: M(3, "Démo tirage horizontal") },
-  { name: "Tirage horizontal (unilatéral)", sets: 2, reps: "8-10", restSec: 90, note: "", video: M(4, "Démo tirage unilatéral") },
-  { name: "Triceps (superset)", sets: 2, reps: "10", restSec: 60, note: "superset avec trapèzes", video: M(5, "Démo superset") },
-  { name: "Trapèzes (superset)", sets: 2, reps: "10", restSec: 60, note: "superset avec triceps", video: M(5, "Démo superset") },
-  { name: "Extension triceps", sets: 3, reps: "10", restSec: 75, note: "", video: M(6, "Démo extension triceps") },
+  { name: "Tractions", sets: 3, reps: "6", restSec: 120, note: "", video: M(1, "Démo tractions") },
+  { name: "Tirage vertical", sets: 3, reps: "6", restSec: 120, note: "", video: M(2, "Démo tirage vertical") },
+  { name: "Tirage horizontal (barre)", sets: 3, reps: "6", restSec: 120, note: "", video: M(3, "Démo tirage horizontal") },
+  { name: "Tirage horizontal (unilatéral)", sets: 3, reps: "6", restSec: 90, note: "", video: M(4, "Démo tirage unilatéral") },
+  { name: "Triceps (superset)", sets: 3, reps: "6", restSec: 60, note: "superset avec trapèzes", video: M(5, "Démo superset") },
+  { name: "Trapèzes (superset)", sets: 3, reps: "6", restSec: 60, note: "superset avec triceps", video: M(5, "Démo superset") },
+  { name: "Extension triceps", sets: 3, reps: "6", restSec: 75, note: "", video: M(6, "Démo extension triceps") },
 ],
 Jeudi: [
-  { name: "Leg curl", sets: 2, reps: "6-8", restSec: 90, note: "", video: J(1, "Démo leg curl") },
-  { name: "Extension quadriceps", sets: 2, reps: "jusqu'à l'échec", restSec: 90, note: "jusqu'à impossible", video: J(2, "Démo extension quadriceps") },
-  { name: "Presse", sets: 2, reps: "8-10", restSec: 120, note: "", video: J(3, "Démo presse") },
-  { name: "Fente bulgare", sets: 2, reps: "8-10", restSec: 120, note: "par jambe", video: J(4, "Démo fente bulgare") },
-  { name: "Mollets (machine)", sets: 2, reps: "forte charge", restSec: 75, note: "à ne pas oublier", video: J(5, "Démo mollets") },
-  { name: "Abdos", sets: 3, reps: "max", restSec: 60, note: "séries et reps à préciser", video: J(6, "Démo abdos") },
+  { name: "Leg curl", sets: 3, reps: "6", restSec: 90, note: "", video: J(1, "Démo leg curl") },
+  { name: "Extension quadriceps", sets: 3, reps: "6", restSec: 90, note: "jusqu'à impossible", video: J(2, "Démo extension quadriceps") },
+  { name: "Presse", sets: 3, reps: "6", restSec: 120, note: "", video: J(3, "Démo presse") },
+  { name: "Fente bulgare", sets: 3, reps: "6", restSec: 120, note: "par jambe", video: J(4, "Démo fente bulgare") },
+  { name: "Mollets (machine)", sets: 3, reps: "6", restSec: 75, note: "à ne pas oublier", video: J(5, "Démo mollets") },
+  { name: "Abdos", sets: 3, reps: "6", restSec: 60, note: "", video: J(6, "Démo abdos") },
 ],
 Vendredi: [
-  { name: "Tirage prise neutre", sets: 3, reps: "8-10", restSec: 90, note: "", video: F(1, "Démo tirage prise neutre") },
-  { name: "Développé incliné Smith", sets: 3, reps: "8-10", restSec: 120, note: "", video: F(2, "Démo incliné Smith") },
-  { name: "Tirage unilatéral", sets: 3, reps: "10-12", restSec: 75, note: "", video: F(3, "Démo tirage unilatéral") },
-  { name: "Écartée à la poulie", sets: 3, reps: "10-12", restSec: 75, note: "", video: F(4, "Démo écartée poulie") },
+  { name: "Tirage prise neutre", sets: 3, reps: "6", restSec: 90, note: "", video: F(1, "Démo tirage prise neutre") },
+  { name: "Développé incliné Smith", sets: 3, reps: "6", restSec: 120, note: "", video: F(2, "Démo incliné Smith") },
+  { name: "Tirage unilatéral", sets: 3, reps: "6", restSec: 75, note: "", video: F(3, "Démo tirage unilatéral") },
+  { name: "Écartée à la poulie", sets: 3, reps: "6", restSec: 75, note: "", video: F(4, "Démo écartée poulie") },
 ],
 Samedi: [
-  { name: "Curl incliné", sets: 3, reps: "8-10", restSec: 75, note: "", video: S(1, "Démo curl incliné") },
-  { name: "Extension triceps", sets: 3, reps: "10-12", restSec: 75, note: "", video: S(2, "Démo extension triceps") },
-  { name: "Curl marteau", sets: 3, reps: "8-10", restSec: 75, note: "", video: S(3, "Démo curl marteau") },
-  { name: "Extension poulie basse", sets: 3, reps: "8-10", restSec: 75, note: "", video: S(4, "Démo extension poulie basse") },
-  { name: "Développé militaire Smith", sets: 2, reps: "jusqu'à l'échec", restSec: 120, note: "jusqu'à l'échec", video: S(5, "Démo développé militaire") },
-  { name: "Élévation latérale", sets: 2, reps: "jusqu'à l'échec", restSec: 60, note: "jusqu'à l'échec", video: S(6, "Démo élévation latérale") },
-  { name: "Oiseau", sets: 2, reps: "jusqu'à l'échec", restSec: 60, note: "jusqu'à l'échec", video: S(7, "Démo oiseau") },
+  { name: "Curl incliné", sets: 3, reps: "6", restSec: 75, note: "", video: S(1, "Démo curl incliné") },
+  { name: "Extension triceps", sets: 3, reps: "6", restSec: 75, note: "", video: S(2, "Démo extension triceps") },
+  { name: "Curl marteau", sets: 3, reps: "6", restSec: 75, note: "", video: S(3, "Démo curl marteau") },
+  { name: "Extension poulie basse", sets: 3, reps: "6", restSec: 75, note: "", video: S(4, "Démo extension poulie basse") },
+  { name: "Développé militaire Smith", sets: 3, reps: "6", restSec: 120, note: "", video: S(5, "Démo développé militaire") },
+  { name: "Élévation latérale", sets: 3, reps: "6", restSec: 60, note: "", video: S(6, "Démo élévation latérale") },
+  { name: "Oiseau", sets: 3, reps: "6", restSec: 60, note: "", video: S(7, "Démo oiseau") },
 ] };
 const REST = ["Mercredi", "Dimanche"]; // jours de repos choisis par l'utilisateur
 const MET = 5.0; // musculation intensité modérée (Compendium of Physical Activities) : kcal = MET × kg × heures
@@ -66,6 +66,10 @@ let log = store.get("log", { sessions: [], meals: [] });
   const seeded = store.get("seededDays", store.get("seeded", false) ? ["Lundi"] : []); let changed = false;
   for (const d in SEED) if (!seeded.includes(d)) { if (!plan[d]?.length) plan[d] = SEED[d]; seeded.push(d); changed = true; }
   if (changed) { store.set("seededDays", seeded); store.set("plan", plan); }
+}
+if (store.get("planV", 1) < 2) { // v2 : 3 séries × 6 reps sur tous les exercices (demande de l'utilisateur)
+  for (const d of DAYS) for (const e of plan[d] || []) { e.sets = 3; e.reps = "6"; if (/échec|séries|préciser|défaut/.test(e.note || "")) e.note = ""; }
+  store.set("plan", plan); store.set("planV", 2);
 }
 let advice = store.get("advice", {});                                           // { Lundi: {restDays, bodyNote} }
 const save = () => { store.set("profile", profile); store.set("plan", plan); store.set("log", log); store.set("advice", advice); };
