@@ -278,3 +278,9 @@ ol.tips{padding-left:22px}
 .trk .grow{min-width:0}.trk .mut{font-size:.75rem}.trk img,.trk .tcov{width:40px;height:40px;border-radius:8px;flex:none;background:var(--line)}
 .trk .tn{width:22px;text-align:right;font-size:.72rem;color:var(--mut);flex:none}
 .tfull{flex:none;font-size:.72rem;padding:6px 9px;border-radius:10px;border:1px solid var(--acc);color:var(--acctext);text-decoration:none;white-space:nowrap}
+.crowd{display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:6px}
+.crowd .cb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;border-radius:6px}
+.crowd .cb i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--line)}
+.crowd .cb i.lo{background:#45d48a}.crowd .cb i.mid{background:#f2c14e}.crowd .cb i.hi{background:#ef5a5a}
+.crowd .cb span{font-size:.62rem;color:var(--mut);height:12px}
+.crowd .cb.now{outline:1px solid var(--acc);outline-offset:1px}

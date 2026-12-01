@@ -635,6 +635,34 @@ function pushCard() {
     : '<div class="mut">Un rappel les jours de séance non faite, et un message quand ton bilan est prêt. Demande l\'autorisation du téléphone et active la synchronisation si besoin.</div><div class="row" style="margin-top:8px"><button class="pri" data-push-on>Activer les rappels</button></div>')
     + `<div class="mut" style="margin-top:6px">${esc(pushMsg)}</div></div>`;
 }
+// ---------- Affluence de la salle ----------
+const GYM = { name: "Fitness Park Amiens Centre-Ville", open: 6, close: 23, maps: "https://www.google.com/maps/search/?api=1&query=Fitness+Park+Amiens+Centre-Ville+56+rue+des+Trois+Cailloux" };
+// Profil type d'une salle française (estimation générale, pas une mesure de ta salle) : 6 h → 22 h
+const CROWD_BASE = { sem: [15, 35, 35, 25, 20, 25, 45, 45, 30, 25, 35, 65, 90, 95, 80, 50, 25], we: [10, 15, 20, 35, 55, 60, 55, 45, 40, 40, 40, 40, 35, 30, 25, 20, 10] };
+const CROWD_LVL = { 1: 20, 2: 55, 3: 90 };
+let crowdSel = "auto";
+function crowdCurve(kind) {
+  const pers = Array.from({ length: 17 }, () => []);
+  for (const x of log.sessions) { if (!x.crowd || !x.ts) continue; const st = new Date(x.ts - (x.min || 0) * 60000), we = [0, 6].includes(st.getDay()), h = st.getHours() - 6; if ((kind === "we") === we && h >= 0 && h < 17) pers[h].push(CROWD_LVL[x.crowd]); }
+  return CROWD_BASE[kind].map((b, i) => { const n = pers[i].length, w = Math.min(1, n / 3), p = n ? pers[i].reduce((a, c) => a + c, 0) / n : 0; return { h: i + 6, v: Math.round(b * (1 - w) + p * w), n }; });
+}
+function calmWindows(cur) {
+  const out = []; let st = null;
+  cur.forEach((c, i) => { const calm = c.v <= 35; if (calm && st === null) st = c.h; if ((!calm || i === cur.length - 1) && st !== null) { const end = calm ? c.h + 1 : c.h; if (end - st >= 2) out.push([st, end]); st = null; } });
+  return out;
+}
+function crowdCard() {
+  const nowD = new Date(), todayWe = [0, 6].includes(nowD.getDay()), kind = crowdSel === "auto" ? (todayWe ? "we" : "sem") : crowdSel, cur = crowdCurve(kind);
+  const nPers = log.sessions.filter((x) => x.crowd).length, calm = calmWindows(cur), nowH = nowD.getHours(), isToday = (kind === "we") === todayWe;
+  const lab = (v) => (v <= 35 ? "calme" : v <= 65 ? "moyen" : "chargé"), here = cur.find((c) => c.h === nowH);
+  return `<div class="card"><h2>Affluence de ta salle</h2><div class="mut">${GYM.name} · ouverte ${GYM.open} h – ${GYM.close} h, 7 j / 7</div>
+    <div class="seg" style="margin:10px 0"><button data-crowd="auto" class="${crowdSel === "auto" ? "on" : ""}">Aujourd'hui</button><button data-crowd="sem" class="${crowdSel === "sem" ? "on" : ""}">Semaine</button><button data-crowd="we" class="${crowdSel === "we" ? "on" : ""}">Week-end</button></div>
+    <div class="crowd">${cur.map((c) => `<div class="cb ${isToday && c.h === nowH ? "now" : ""}" title="${c.h} h : ${lab(c.v)}"><i class="${c.v <= 35 ? "lo" : c.v <= 65 ? "mid" : "hi"}" style="height:${Math.max(6, c.v)}%"></i><span>${c.h % 3 === 0 ? c.h : ""}</span></div>`).join("")}</div>
+    <div style="margin-top:8px">${calm.length ? "Créneaux calmes : <b>" + calm.map(([a, b]) => `${a} h – ${b} h`).join(", ") + "</b>" : "Pas de créneau vraiment calme."}${isToday && here && nowH >= GYM.open && nowH < GYM.close ? ` · maintenant : <b>${lab(here.v)}</b>` : ""}</div>
+    <div class="mut" style="margin-top:6px">${nPers ? `Basé sur un profil type de salle, corrigé par ${nPers} de tes séances notées.` : "Estimation d'après un profil type de salle : Fitness Park ne publie pas ses chiffres. Après chaque séance, note l'affluence : l'appli apprend les vraies heures de ta salle."}</div>
+    <a class="btnlink" style="margin-top:8px" href="${GYM.maps}" target="_blank" rel="noopener">Affluence en direct (Google Maps)</a></div>`;
+}
+function crowdAsk(s) { return `<div class="card"><h2>Comment était la salle ?</h2><div class="row" style="margin-top:6px">${[[1, "Calme"], [2, "Normal"], [3, "Bondée"]].map(([v, l]) => `<button data-crowd-rate="${v}" class="${s.crowd === v ? "pri" : ""}">${l}</button>`).join("")}</div><div class="mut" style="margin-top:6px">${s.crowd ? "Merci, c'est noté pour tes prochains créneaux." : "Une touche, pour affiner les heures calmes."}</div></div>`; }
 // ---------- Arrivée à la salle ----------
 let arrived = false, gymMsg = "";
 const gymDist = (a, b) => { const R = 6371000, r = Math.PI / 180, dp = (b.lat - a.lat) * r, dl = (b.lon - a.lon) * r, x = Math.sin(dp / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dl / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
@@ -1017,7 +1045,7 @@ const views = {
         <div class="row" style="margin-top:12px"><button class="pri small" data-tip-ai ${tipBusy ? "disabled" : ""}>${tipBusy ? "Réflexion…" : tipAI ? "Actualiser" : "Demander au coach IA"}</button><span class="mut">${esc(tipMsg)}</span></div></div></div>
     ${(() => { const pws = addDays(weekStart(), -7); return log.sessions.some((s) => s.date >= pws && s.date < weekStart()) && seenReport !== pws ? '<button class="banner" data-open-bilan><b>Ton bilan de la semaine dernière est prêt</b><span>Voir le bilan et les propositions →</span></button>' : ""; })()}
     ${autoBanner()}
-    ${arrivedCard()}${nx && nx.when === "Aujourd'hui" && !doneToday() ? `<button class="pri bigbtn" data-start="${nx.day}">Lancer la séance du jour · ${esc(DAYTITLE[nx.day] || nx.day)}</button>` : ""}`;
+    ${arrivedCard()}${crowdCard()}${nx && nx.when === "Aujourd'hui" && !doneToday() ? `<button class="pri bigbtn" data-start="${nx.day}">Lancer la séance du jour · ${esc(DAYTITLE[nx.day] || nx.day)}</button>` : ""}`;
   },
   week() {
     const ws = weekStart(), done = log.sessions.filter((s) => s.date >= ws);
@@ -1090,7 +1118,7 @@ const views = {
           ${delta !== null ? `<span class="chip ${delta >= 0 ? "live" : ""}">${delta >= 0 ? "+" : ""}${delta} % depuis la dernière fois</span>` : '<span class="chip">1re fois</span>'}</div>
         <div style="margin-top:8px">${esc(suggest(e.plannedReps, e.planned, e.sets, e.diff))}</div></div>`;
     }).join("");
-    return `<h1>Bilan</h1>
+    return `<h1>Bilan</h1>${crowdAsk(s)}
     <div class="tiles" style="margin-bottom:12px">
       <div class="tile"><span class="tl">Volume total</span><div class="tv">${s.volume}<small>kg</small></div></div>
       <div class="tile"><span class="tl">Durée · calories</span><div class="tv">${s.min}<small>min</small></div><small class="mut">${s.kcal} kcal</small></div></div>
@@ -1216,6 +1244,8 @@ document.addEventListener("click", async (e) => {
   else if (d.syncShow != null) { showCode = !showCode; render(); }
   else if (d.syncLeave != null) { if (confirm("Quitter la synchronisation sur cet appareil ? Tes données restent ici et sur le serveur.")) { syncMeta.code = ""; syncMeta.t = {}; showCode = false; persist(); render(); } }
   else if (d.pushOn != null) { pushMsg = "Activation…"; render(); try { await enablePush(); pushMsg = "Rappels activés."; } catch (err) { pushMsg = err.message; } render(); }
+  else if (d.crowd != null) { crowdSel = d.crowd; render(); }
+  else if (d.crowdRate != null) { if (lastSession) { lastSession.crowd = Number(d.crowdRate); const x = log.sessions.find((q) => q.ts === lastSession.ts); if (x) x.crowd = lastSession.crowd; save(); } render(); }
   else if (d.gymSet != null) { gymMsg = "Localisation…"; render(); try { const p = await getPos(); prefs = { ...prefs, gym: { lat: +p.lat.toFixed(5), lon: +p.lon.toFixed(5) } }; save(); gymMsg = "Salle enregistrée ici. Autorise la position pour FitBeat si iOS le demande."; } catch { gymMsg = "Position refusée : Réglages iPhone, Confidentialité, Service de localisation, Safari/FitBeat."; } render(); }
   else if (d.gymClear != null) { const { gym, ...r } = prefs; prefs = r; save(); gymMsg = "Salle oubliée."; arrived = false; render(); }
   else if (d.awake != null) { prefs = { ...prefs, awake: prefs.awake === false }; save(); if (prefs.awake === false) unlockScreen(); else if (active) lockScreen(); render(); }
