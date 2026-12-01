@@ -662,13 +662,12 @@ function setDone(i, j, on, vals) { // valide (ou annule) une série : au toucher
 }
 function paintProgress() {
   if (!active) return; const tot = active.exos.reduce((t, e) => t + e.sets, 0), d = active.exos.reduce((t, e) => t + e.rows.filter((r) => r.done).length, 0);
-  const rg = $("#ring"); if (rg) rg.style.setProperty("--p", tot ? (d / tot) * 100 : 0);
-  const p = $("#prog"); if (p) { p.style.width = (tot ? (d / tot) * 100 : 0) + "%"; $("#progTxt").textContent = `${d}/${tot} séries`; }
+  const rg = $("#ringS"); if (rg) { rg.style.setProperty("--p", tot ? (d / tot) * 100 : 0); $("#progTxt").textContent = `${d}/${tot}`; }
 }
 function paintTimer() {
   const el = $("#clock"); if (!el) return;
   el.textContent = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
-  $("#kcal").textContent = burn(elapsed / 60);
+  const kc = burn(elapsed / 60), goal = Math.max(1, burn(estMin(active.day))); $("#kcal").textContent = kc; $("#ringK")?.style.setProperty("--p", Math.min(100, (kc / goal) * 100));
 }
 const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 let restEnd = 0, restTotal = 0, startTs = 0, wake = null;
@@ -682,7 +681,7 @@ function beep() {
     });
   } catch {}
 }
-function endRest() { clearInterval(restTimer); restLeft = 0; const bar = $("#restbar"); if (bar) bar.hidden = true; }
+function endRest() { clearInterval(restTimer); restLeft = 0; const bar = $("#restbar"); if (bar) bar.hidden = true; const c = $("#rest"); if (c) c.textContent = "—"; const rr = $("#ringR"); if (rr) { rr.classList.remove("live"); rr.style.setProperty("--p", 0); } }
 // Repos automatique : lancé à chaque série cochée, calé sur l'horloge (reste juste si l'écran se verrouille un instant).
 function startRest(sec, prefix = "") {
   clearInterval(restTimer); restTotal = sec; restEnd = Date.now() + sec * 1000; speak(`${prefix} Repos ${restSpoken(sec)}.`.trim());
@@ -692,7 +691,8 @@ function startRest(sec, prefix = "") {
     const t = $("#rbTime"), b = $("#rbBar"), c = $("#rest");
     if (t) t.textContent = fmt(restLeft);
     if (b) b.style.width = (restTotal ? (restLeft / restTotal) * 100 : 0) + "%";
-    if (c) c.textContent = restLeft > 0 ? `Repos ${fmt(restLeft)}` : "Repos terminé";
+    if (c) c.textContent = restLeft > 0 ? fmt(restLeft) : "OK";
+    const rr = $("#ringR"); if (rr) { rr.classList.toggle("live", restLeft > 0); rr.style.setProperty("--p", restTotal ? (restLeft / restTotal) * 100 : 0); }
     if (restLeft <= 0) {
       clearInterval(restTimer); beep(); try { navigator.vibrate?.([300, 120, 300]); } catch {} setTimeout(() => speak("Repos terminé. " + nextSetText()), 700);
       const bb = $("#restbar"); if (bb) { bb.classList.add("done"); $("#rbLabel").textContent = "C'EST REPARTI"; setTimeout(() => { if (restLeft <= 0) bb.hidden = true; }, 3500); }
@@ -745,6 +745,24 @@ function sleepReport() {
   if (!tips.length) tips.push("Durée dans la bonne fourchette (7 à 9 h). Garde ces horaires réguliers.");
   return { cur, avg, n: days.length, label, cls, tips: tips.slice(0, 3), days };
 }
+const DUMB = '<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>';
+function thumbOf(e, cls = "thumb") { // miniature tirée de la vidéo de démo
+  const v = e.video;
+  return v && v.type === "asset" && /\.mp4$/.test(v.url) ? `<img class="${cls}" src="${esc(v.url.replace(/\.mp4$/, ".jpg"))}" alt="" loading="lazy">` : `<span class="${cls} ph">${ico(DUMB)}</span>`;
+}
+const THEMES = { violet: ["Violet", "linear-gradient(135deg,#a78bfa,#7c3aed)", "#0a0713"], lime: ["Vert néon", "linear-gradient(135deg,#d6ff4a,#a3e600)", "#07090a"], jaune: ["Jaune", "linear-gradient(135deg,#ffe24d,#ffd600)", "#1b2227"] };
+function applyTheme(t) { if (!THEMES[t]) t = "violet"; document.documentElement.dataset.theme = t; const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = THEMES[t][2]; }
+function themeCard() { const t = store.get("theme", "violet"); return `<div class="card"><h2>Apparence</h2><div class="themes">${Object.entries(THEMES).map(([k, v]) => `<button data-theme-set="${k}" class="${t === k ? "on" : ""}"><i style="background:${v[1]}"></i>${v[0]}</button>`).join("")}</div></div>`; }
+function weekChart() { // calories brûlées par jour, courbe douce comme sur la maquette
+  const ws = weekStart(), vals = DAYS.map((d, i) => log.sessions.filter((s) => s.date === addDays(ws, i)).reduce((t, s) => t + s.kcal, 0));
+  const W = 320, H = 150, L = 10, R = 10, T = 30, B = 26, max = Math.max(100, ...vals) * 1.15, X = (i) => L + (i * (W - L - R)) / 6, Y = (v) => T + (1 - v / max) * (H - T - B);
+  const pts = vals.map((v, i) => [Math.round(X(i) * 10) / 10, Math.round(Y(v) * 10) / 10]), line = smoothPath(pts), top = vals.indexOf(Math.max(...vals)), mx = vals[top];
+  const grid = [0, 1, 2].map((k) => `<line class="gl" x1="${L}" x2="${W - R}" y1="${T + (k * (H - T - B)) / 2}" y2="${T + (k * (H - T - B)) / 2}"/>`).join("");
+  const bx = Math.min(W - 40, Math.max(40, pts[top][0])), bub = mx > 0 ? `<rect class="bub" x="${bx - 30}" y="${pts[top][1] - 30}" width="60" height="20" rx="10"/><text class="bt" x="${bx}" y="${pts[top][1] - 16}" text-anchor="middle">${mx} kcal</text>` : "";
+  return `<svg viewBox="0 0 ${W} ${H}" class="wk" role="img" aria-label="Calories brûlées cette semaine"><defs><linearGradient id="wkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc);stop-opacity:.4"/><stop offset="1" style="stop-color:var(--acc);stop-opacity:0"/></linearGradient></defs>${grid}
+    <path class="area" d="${line} L${pts[6][0]},${H - B} L${pts[0][0]},${H - B} Z"/><path class="ln" d="${line}" pathLength="1"/>${pts.map((q, i) => `<circle class="pt${i === top && mx > 0 ? " top" : ""}" cx="${q[0]}" cy="${q[1]}" r="${i === top && mx > 0 ? 5 : 3.5}"/>`).join("")}${bub}
+    ${"LMMJVSD".split("").map((l, i) => `<text class="wl" x="${pts[i][0]}" y="${H - 6}" text-anchor="middle">${l}</text>`).join("")}</svg>`;
+}
 function sleepCard() {
   const r = sleepReport(), dl = "DLMMJVS";
   const head = `<div class="dash-top"><h2>Sommeil</h2><button data-go-sleep>Noter ma nuit</button></div>`;
@@ -765,22 +783,32 @@ function localTip() {
 const views = {
   home() {
     const ws = weekStart(), done = log.sessions.filter((s) => s.date >= ws);
-    const c = ci(), t = DAYS[todayIdx()], nx = nextSession(), kcal = done.reduce((s, x) => s + x.kcal, 0);
-    const planned = DAYS.filter((d) => plan[d].length).length, doneDays = new Set(done.map((s) => s.day)).size;
+    const c = ci(), t = DAYS[todayIdx()], nx = nextSession();
+    const planned = DAYS.filter((d) => plan[d].length).length, doneDays = new Set(done.map((s) => s.day)).size, pct = planned ? Math.round((doneDays / planned) * 100) : 0;
+    const today = log.sessions.filter((s) => s.date === dayKey()), kcalT = today.reduce((s, x) => s + x.kcal, 0), minT = today.reduce((s, x) => s + x.min, 0);
+    const estT = plan[t].length ? estMin(t) : 0, kcalGoal = estT ? burn(estT) : 0, nf = (n) => new Intl.NumberFormat("fr-FR").format(n);
     const status = doneToday() ? ["Séance faite", "ok"] : plan[t].length ? ["Jour d'entraînement", "go"] : ["Jour de repos", "rest"];
     const tipText = tip && tip.date === dayKey() ? tip.text : localTip(), tipAI = tip && tip.date === dayKey();
-    return `<h1>Mon espace</h1>
-    <div class="card dash">
-      <div class="dash-top"><h2>Aujourd'hui · ${t}</h2><span class="pill ${status[1]}">${status[0]}</span></div>
-      <div class="tiles">
-        <div class="tile">${ico('<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>')}<span class="tl">Séances cette semaine</span><div class="tv">${doneDays} / ${planned}</div><small class="mut">${kcal} kcal</small></div>
-        <div class="tile">${ico('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')}<span class="tl">Dernière nuit</span>
-          <div class="tv"><button class="sleepbtn" data-sleep-open>${c.sleep ? fmtH(c.sleep) : "Saisir"}</button></div>${c.src === "sante" ? '<small class="mut">Apple Santé</small>' : ""}</div>
-        <div class="tile">${ico('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>')}<span class="tl">Prochaine séance</span>
-          <div class="tv txt">${nx ? esc(DAYTITLE[nx.day] || nx.day) : "—"}</div><small class="mut">${nx ? nx.when + (nx.when !== nx.day ? " · " + nx.day : "") : ""}</small></div>
-        <div class="tile">${ico('<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>')}<span class="tl">Ressenti personnel</span>
-          <div class="tv txt"><select data-mood><option value="">Choisir…</option>${MOODS.map((m) => `<option ${c.mood === m ? "selected" : ""}>${m}</option>`).join("")}</select></div></div>
+    return `<div class="card hero">
+      <div class="dash-top"><h2>Ta semaine</h2><span class="pill ${status[1]}">${status[0]}</span></div>
+      <div class="hero-body">
+        <div class="bigring" style="--p:${pct}"><b>${pct}%</b><small>${doneDays} / ${planned} séances</small></div>
+        <div class="hero-rows">
+          <div class="hrow">${ico('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>')}<span>Calories brûlées</span><b>${kcalT}${kcalGoal ? " / " + kcalGoal : ""} kcal</b></div>
+          <div class="hrow">${ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}<span>Entraînement du jour</span><b>${minT}${estT ? " / " + estT : ""} min</b></div>
+          <div class="hrow">${ico('<ellipse cx="8" cy="8" rx="2.6" ry="4"/><ellipse cx="16" cy="15" rx="2.6" ry="4"/>')}<span>Pas</span><b>${c.steps ? nf(c.steps) + " / 10 000" : "—"}</b></div>
+        </div>
       </div>
+    </div>
+    <div class="tiles">
+      <div class="tile">${ico('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')}<span class="tl">Dernière nuit</span>
+        <div class="tv"><button class="sleepbtn" data-sleep-open>${c.sleep ? fmtH(c.sleep) : "Saisir"}</button></div>${c.src === "sante" ? '<small class="mut">Apple Santé</small>' : ""}</div>
+      <div class="tile">${ico('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>')}<span class="tl">Prochaine séance</span>
+        <div class="tv txt">${nx ? esc(DAYTITLE[nx.day] || nx.day) : "—"}</div><small class="mut">${nx ? nx.when + (nx.when !== nx.day ? " · " + nx.day : "") : ""}</small></div>
+      <div class="tile">${ico('<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>')}<span class="tl">Ressenti</span>
+        <div class="tv txt"><select data-mood><option value="">Choisir…</option>${MOODS.map((m) => `<option ${c.mood === m ? "selected" : ""}>${m}</option>`).join("")}</select></div></div>
+      <div class="tile">${ico(DUMB)}<span class="tl">Cette semaine</span><div class="tv">${doneDays}<small>/ ${planned}</small></div><small class="mut">${done.reduce((s, x) => s + x.kcal, 0)} kcal · ${done.reduce((s, x) => s + x.min, 0)} min</small></div>
+    </div>
       ${sleepOpen ? (() => { const tot = Math.round((c.sleep || 0) * 60);
         return `<div class="sleep-ed"><h2>Dernière nuit</h2>
         <label>J'ai dormi (direct)</label>
@@ -789,9 +817,11 @@ const views = {
         <div class="two"><div><span class="mut">Couché</span><input type="time" data-bed value="${c.bed || ""}"></div><div><span class="mut">Réveil</span><input type="time" data-wake value="${c.wake || ""}"></div></div>
         <div class="mut" style="margin-top:6px">${c.bed && c.wake ? "Calculé : " + fmtH(c.sleep) + " (sans compter le temps pour t'endormir)" : ""}</div>
         <button class="pri" data-sleep-close style="margin-top:10px">OK</button></div>`; })() : ""}
-      <div class="coach-tip"><h2>Conseil du coach${tipAI ? " IA" : ""}</h2><div>${esc(tipText)}</div>
-        <div class="row" style="margin-top:10px"><button class="pri" data-tip-ai ${tipBusy ? "disabled" : ""}>${tipBusy ? "Réflexion…" : tipAI ? "Actualiser" : "Demander au coach IA"}</button><span class="mut">${esc(tipMsg)}</span></div></div>
-    </div>
+
+    <div class="card"><div class="dash-top"><h2>Aperçu hebdomadaire</h2><span class="mut">calories brûlées</span></div>${weekChart()}</div>
+    <div class="card reco"><div class="ico">${ico('<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.7 1.8L21.5 17.5l-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/>')}</div>
+      <div class="grow"><h2>Conseil du coach${tipAI ? " IA" : ""}</h2><div>${esc(tipText)}</div>
+        <div class="row" style="margin-top:12px"><button class="pri small" data-tip-ai ${tipBusy ? "disabled" : ""}>${tipBusy ? "Réflexion…" : tipAI ? "Actualiser" : "Demander au coach IA"}</button><span class="mut">${esc(tipMsg)}</span></div></div></div>
     ${(() => { const pws = addDays(weekStart(), -7); return log.sessions.some((s) => s.date >= pws && s.date < weekStart()) && seenReport !== pws ? '<button class="banner" data-open-bilan><b>Ton bilan de la semaine dernière est prêt</b><span>Voir le bilan et les propositions →</span></button>' : ""; })()}
     ${autoBanner()}
     ${nx && nx.when === "Aujourd'hui" && !doneToday() ? `<button class="pri bigbtn" data-start="${nx.day}">Lancer la séance du jour · ${esc(DAYTITLE[nx.day] || nx.day)}</button>` : ""}`;
@@ -804,7 +834,7 @@ const views = {
       const n = plan[d].length, isDone = done.some((s) => s.day === d);
       return `<div class="card day ${i === todayIdx() ? "today" : ""} ${isDone ? "done" : ""}">
         <span class="dtag">${d.slice(0, 3).toUpperCase()}</span>
-        <div class="grow"><h2>${d}${n ? `<span class="badge">${n} exo${n > 1 ? "s" : ""}</span>` : REST.includes(d) ? '<span class="badge">repos</span>' : ""}</h2><div class="mut">${n ? plan[d].map((e) => esc(e.name)).join(" · ") : (REST.includes(d) ? "Jour de repos" : "Repos ou à planifier")}</div></div>
+        <div class="grow"><h2>${d}${n ? `<span class="badge">${n} exo${n > 1 ? "s" : ""}</span>` : REST.includes(d) ? '<span class="badge">repos</span>' : ""}</h2><div class="mut">${n ? plan[d].map((e) => esc(e.name)).join(" · ") : (REST.includes(d) ? "Jour de repos" : "Repos ou à planifier")}</div>${n ? `<div class="thumbs">${plan[d].filter((e) => e.video?.type === "asset").slice(0, 5).map((e) => thumbOf(e, "tmb")).join("")}</div>` : ""}</div>
         <div class="row">${n ? `<button class="pri" data-start="${d}">Lancer</button>` : ""}<button data-day="${d}">Éditer</button></div></div>`;
     }).join("")}
     <h2 style="margin-top:18px">Historique</h2>
@@ -819,7 +849,7 @@ const views = {
     const exos = plan[openDay], adv = advice[openDay];
     return `<h1>${openDay}</h1><button data-back>← Programme</button>
     <div class="card" style="margin-top:12px">
-      ${exos.map((e, i) => `<div class="row" style="padding:6px 0"><div class="grow"><b>${esc(e.name)}</b>
+      ${exos.map((e, i) => `<div class="exo">${thumbOf(e)}<div class="grow"><b>${esc(e.name)}</b>
         <div class="mut">${e.sets ? `${e.sets} × ${esc(e.reps)} · repos ${fmt(e.restSec)}` : "à calculer par l'IA"}${e.note ? " · " + esc(e.note) : ""}</div></div>
         <button data-delex="${i}">✕</button></div>
         <div class="row" style="padding-bottom:6px">${e.video
@@ -836,14 +866,14 @@ const views = {
     </div>`;
   },
   session() {
-    return `<h1>${esc(active.day)}</h1>
+    return `<h1>${esc(DAYTITLE[active.day] || active.day)}</h1>
     <div id="restbar" class="restbar" hidden><div class="rb-top"><span id="rbLabel">REPOS</span><b id="rbTime">0:00</b><button data-skiprest>Passer</button></div><div class="bar"><i id="rbBar"></i></div></div>
-    <div class="card clock"><div class="ring" id="ring"><div class="big" id="clock">00:00</div><small>durée</small></div>
-    <div class="chips" style="margin-top:14px"><span class="chip"><b id="kcal">0</b> kcal</span><span class="chip" id="progTxt"></span><span class="chip live" id="rest">Coche une série pour lancer le repos</span></div>
-    <div class="bar"><i id="prog" style="width:0"></i></div>${SR ? '<button class="small" data-mic-cmd style="margin-top:12px">🎤 Commande vocale</button>' : ""}${deezer ? '<button class="small" data-dz-open style="margin:12px 0 0 8px">🎧 Musique</button>' : ""}</div>
-    ${active.exos.map((e, i) => { const last = lastPerf(e.name); return `<div class="card"><b>${esc(e.name)}</b>
+    <div class="card clock"><div class="big" id="clock">00:00</div><div class="sub">Durée de la séance</div>
+      <div class="mini3"><div class="mring" id="ringS"><b id="progTxt">0/0</b><small>Séries</small></div><div class="mring" id="ringK"><b id="kcal">0</b><small>kcal</small></div><div class="mring" id="ringR"><b id="rest">—</b><small>Repos</small></div></div>
+      <div class="row" style="justify-content:center;margin-top:14px">${SR ? '<button class="small" data-mic-cmd>🎤 Commande vocale</button>' : ""}${deezer ? '<button class="small" data-dz-open>🎧 Musique</button>' : ""}</div></div>
+    ${active.exos.map((e, i) => { const last = lastPerf(e.name); return `<div class="card"><div class="exo">${thumbOf(e)}<div class="grow"><b>${esc(e.name)}</b>
       <div class="mut">Objectif : ${e.sets} × ${esc(e.reps)} · repos ${fmt(e.restSec)}${e.note ? " · " + esc(e.note) : ""}</div>
-      <div class="mline" id="ml${i}"><span class="chk">✓</span> Muscles : ${(() => { const [p, s] = musclesOf(e.name); return p.length ? p.map((m) => MUSCLES[m]).join(", ") + (s.length ? ` <span class="mut">(+ ${s.map((m) => MUSCLES[m]).join(", ")})</span>` : "") : "non reconnus"; })()}</div>
+      <div class="mline" id="ml${i}"><span class="chk">✓</span> Muscles : ${(() => { const [p, s] = musclesOf(e.name); return p.length ? p.map((m) => MUSCLES[m]).join(", ") + (s.length ? ` <span class="mut">(+ ${s.map((m) => MUSCLES[m]).join(", ")})</span>` : "") : "non reconnus"; })()}</div></div></div>
       ${last ? `<div class="mut">Dernière fois (${last.date}) : ${last.sets.map((s) => `${fmtKg(num(s.kg))} × ${s.reps}`).join(" · ")}</div>` : ""}
       <div class="setlist">${e.rows.map((r, j) => `<div class="setrow ${r.done ? "done" : ""}"><span class="sn">${j + 1}</span>
         <input data-kg="${i}:${j}" inputmode="decimal" placeholder="kg" value="${esc(r.kg)}"><span class="x">kg ×</span>
@@ -899,14 +929,18 @@ const views = {
       ${tracks.map((t, i) => `<div class="row" style="margin-top:6px"><button data-track="${i}">▶</button><span class="grow">${esc(t.title)}</span><span class="mut">${esc(t.playlist || "")}</span></div>`).join("")}</div>`;
   },
   coach() {
-    return `<h1>Coach IA</h1><div id="chat">${chat.map((m) => `<div class="msg ${m.role}">${esc(m.content)}</div>`).join("") || '<div class="mut">Pose une question sur tes exercices, ta récupération, ta progression.</div>'}${chatBusy ? '<div class="msg assistant mut">Le coach réfléchit… (jusqu\'à 45 secondes)</div>' : ""}</div>
-    <div class="row" style="margin-top:8px"><input id="chatIn" class="grow" placeholder="Ton message">${SR ? '<button data-mic-chat aria-label="Dicter ta question">🎤</button>' : ""}<button class="pri" id="send" ${chatBusy ? "disabled" : ""}>Envoyer</button></div>`;
+    const qs = [["Ma semaine", "Fais le point sur ma semaine d'entraînement et dis-moi quoi améliorer."], ["Mon sommeil", "Ai-je bien dormi et que dois-je changer ?"], ["Que travailler ?", "Quels muscles me manquent cette semaine et que dois-je ajouter ?"], ["Conseil du jour", "Donne-moi un conseil pour mon entraînement d'aujourd'hui."]];
+    const spark = '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>';
+    return `<div class="chathero"><div class="ico">${ico(spark)}</div><div><b>Coach IA</b><span>Ton assistant d'entraînement personnel</span></div></div>
+    <div class="qchips">${qs.map(([l, q]) => `<button data-q="${esc(q)}">${l}</button>`).join("")}</div>
+    <div id="chat">${chat.map((m) => m.role === "assistant" ? `<div class="msgrow"><span class="av">${ico(spark)}</span><div class="msg assistant">${esc(m.content)}</div></div>` : `<div class="msgrow user"><div class="msg user">${esc(m.content)}</div></div>`).join("") || '<div class="mut">Pose une question sur tes exercices, ta récupération, ta progression.</div>'}${chatBusy ? `<div class="msgrow"><span class="av">${ico(spark)}</span><div class="msg assistant mut">Le coach réfléchit… (jusqu'à 45 secondes)</div></div>` : ""}</div>
+    <div class="chatbar"><input id="chatIn" placeholder="Pose ta question au coach…" autocomplete="off">${SR ? '<button data-mic-chat aria-label="Dicter ta question">🎤</button>' : ""}<button class="pri" id="send" aria-label="Envoyer" ${chatBusy ? "disabled" : ""}>${ico('<path d="M5 12h14M13 6l6 6-6 6"/>')}</button></div>`;
   },
   profile() {
     const f = (k, l, t = "number") => `<label>${l}</label><input data-p="${k}" type="${t}" value="${esc(profile[k])}">`;
     const sel = (k, l, o) => `<label>${l}</label><select data-p="${k}">${Object.keys(o).map((x) => `<option ${profile[k] === x ? "selected" : ""}>${x}</option>`).join("")}</select>`;
     const photo = store.get("photo", null);
-    return `<h1>Profil</h1><div class="card">${f("weight", "Poids (kg)")}${f("height", "Taille (cm)")}${f("age", "Âge")}
+    return `<h1>Profil</h1>${themeCard()}<div class="card">${f("weight", "Poids (kg)")}${f("height", "Taille (cm)")}${f("age", "Âge")}
     <label>Sexe</label><select data-p="sex"><option value="m" ${profile.sex === "m" ? "selected" : ""}>Homme</option><option value="f" ${profile.sex === "f" ? "selected" : ""}>Femme</option></select>
     ${sel("level", "Niveau", LEVEL)}${sel("activity", "Activité quotidienne", ACT)}${sel("goal", "Objectif", GOAL)}${f("equip", "Matériel", "text")}</div>
     <div class="card"><h2>Photo de mon corps</h2>
@@ -986,6 +1020,9 @@ document.addEventListener("click", async (e) => {
     try { await navigator.clipboard.writeText(v); toast(d.copy === "url" ? "Adresse copiée." : "Code copié : ne le partage pas."); } catch { toast("Copie impossible : sélectionne le texte à la main."); }
   }
   else if (d.healthTest != null) { healthMsg = "Test…"; render(); try { const r = await (await fetch("/api/health/ingest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: syncMeta.code, test: true }) })).json(); healthMsg = r.message || r.error || "Réponse inattendue."; } catch { healthMsg = "Serveur injoignable."; } render(); }
+  else if (d.themeSet) { store.set("theme", d.themeSet); applyTheme(d.themeSet); render(); }
+  else if (d.go) { render(d.go); }
+  else if (d.q) { const i = $("#chatIn"); if (i) { i.value = d.q; $("#send")?.click(); } }
   else if (d.dzOpen != null) { dzDock(true); }
   else if (d.dzApp != null) { window.open(deezer?.link || `https://www.deezer.com/playlist/${deezer?.id}`, "_blank", "noopener"); }
   else if (d.dzRemove != null) { deezer = false; save(); dzSync(); dzMsg = "Playlist retirée."; render(); }
@@ -1119,7 +1156,8 @@ document.addEventListener("change", async (e) => {
 });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 $("#today").textContent = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-render("home"); initTracking(); dzSync();
+render("home"); initTracking(); dzSync(); applyTheme(store.get("theme", "violet"));
+$("#navPlus").onclick = () => { const nx = nextSession(); if (nx && nx.when === "Aujourd'hui" && !doneToday()) startSession(nx.day); else render("week"); }; // le + lance la séance du jour
 $("#dzOpen").onclick = () => dzDock(true); $("#dzClose").onclick = () => { $("#dz").hidden = true; dzSync(); }; // fermer masque le lecteur sans couper la musique
 (async () => { if (syncMeta.code) await syncNow(); autoAdapt(); if (tab === "home" && !active) render(); })();
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && syncMeta.code && !active) syncNow(); });
