@@ -8,7 +8,6 @@ SRC=/tmp/fitbeat-src; APP=/opt/fitbeat; CONF=/etc/nginx/sites-available/fitbeat
 git -c safe.directory="$SRC" -C "$SRC" pull --ff-only
 cp -a "$SRC/app-sport/." "$APP/"
 chmod +x "$APP"/deploy/*.sh
-bash "$APP/deploy/fetch-music.sh" "$APP/public/music" || true # musique libre de droits (CC BY)
 
 # nginx : l'appli s'ouvre sans identifiant ni mot de passe
 if grep -q auth_basic "$CONF"; then
