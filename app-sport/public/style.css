@@ -240,3 +240,9 @@ nav #navPlus svg{width:26px;height:26px;stroke-width:2.6}
 button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .day .row{flex-direction:column;gap:6px;align-items:stretch;flex:none}.day .row button{padding:9px 16px;font-size:.84rem}
 .day h2{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.day h2 .badge{margin-left:0}
+
+/* pas de zoom intempestif sur iPhone : champs à 16 px minimum, pas de zoom au double-toucher, pas de débordement horizontal */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}
+body{overflow-x:hidden;touch-action:manipulation;overscroll-behavior-x:none}
+input,select,textarea,input[type=file]{font-size:16px}
+button,a,label,summary{touch-action:manipulation}
