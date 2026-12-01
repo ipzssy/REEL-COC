@@ -34,7 +34,7 @@ async function sendPush(sub, payload, v) { webpush.setVapidDetails(v.subject, v.
 
 async function handle(req, res, url, send) {
   const p = url.pathname;
-  if (!p.startsWith("/api/sync/") && !p.startsWith("/api/push/") && p !== "/api/health/ingest" && p !== "/api/arrive") return false;
+  if (!p.startsWith("/api/sync/") && !p.startsWith("/api/push/") && p !== "/api/health/ingest" && p !== "/api/health/workouts" && p !== "/api/arrive") return false;
   try {
     const body = req.method === "POST" ? await readJson(req) : {}, code = String(req.headers["x-sync-code"] || body.code || url.searchParams.get("code") || "");
     if (p === "/api/sync/create" && req.method === "POST") {
@@ -52,6 +52,13 @@ async function handle(req, res, url, send) {
       if (body.test) return send(200, { ok: true, test: true, message: "Réception OK : rien n'a été enregistré (test)." }), true;
       const r = applyHealth(rec, body); if (r.applied.length) { rec.updatedAt = Date.now(); writeFile(fileOf(code), rec); }
       return send(200, { ok: true, date: r.date, applied: r.applied, ignored: r.ignored }), true;
+    }
+    if (p === "/api/health/workouts" && req.method === "GET") { // séances FitBeat à enregistrer dans Santé / Fitness par un raccourci (chaque séance n'est livrée qu'une fois)
+      const sess = ((rec.data && rec.data.log && rec.data.log.sessions) || []).filter((x) => x.ts && Date.now() - x.ts < 3 * 864e5), done = new Set(rec.exported || []);
+      const fresh = sess.filter((x) => !done.has(x.ts)), tz = (rec.push && rec.push.tz) || "Europe/Paris";
+      const list = fresh.map((x) => ({ debut: new Date(x.ts - (x.min || 0) * 60000).toISOString(), fin: new Date(x.ts).toISOString(), minutes: Math.max(1, Math.round(x.min || 0)), kcal: Math.round(x.kcal || 0), titre: String(((rec.data.dayTitles || {})[x.day]) || x.day || "Musculation").slice(0, 60), type: "Musculation" }));
+      if (fresh.length && url.searchParams.get("marquer") !== "non") { rec.exported = [...(rec.exported || []), ...fresh.map((x) => x.ts)].slice(-300); writeFile(fileOf(code), rec); }
+      return send(200, { ok: true, nombre: list.length, tz, seances: list }), true;
     }
     if (p === "/api/arrive") { // appelé par l'automatisation « Arriver » du Raccourci iPhone
       const v = vapid(req.headers.host); if (!rec.push?.subs?.length || !v) return send(200, { ok: false, message: "Rappels non activés : active-les dans Profil." }), true;
@@ -114,11 +121,14 @@ function applyHealth(rec, b) {
   const sh = pick("sommeil", "sleep", "sleepHours", "sommeilHeures"), sm = pick("sommeilMinutes", "sleepMinutes"), ss = pick("sommeilSecondes", "sleepSeconds");
   put("sommeil", sh !== undefined ? hoursOf(sh) : sm !== undefined ? numOf(sm) / 60 : ss !== undefined ? numOf(ss) / 3600 : null, 0.5, 16, 100);
   const st = pick("pas", "steps"), w = pick("poids", "weight", "weightKg"), hr = pick("fcRepos", "restingHeartRate", "restingHR"), kc = pick("kcalActives", "activeEnergy", "activeKcal");
+  const xm = pick("minExercice", "exerciseMinutes", "exercice"), sd = pick("heuresDebout", "standHours", "debout"), km = pick("distanceKm", "distance");
+  put("minExercice", xm !== undefined ? numOf(xm) : null, 0, 1440); put("heuresDebout", sd !== undefined ? numOf(sd) : null, 0, 24); put("distanceKm", km !== undefined ? numOf(km) : null, 0, 300, 10);
   put("pas", st !== undefined ? numOf(st) : null, 0, 100000); put("poids", w !== undefined ? numOf(w) : null, 25, 300, 10); put("fcRepos", hr !== undefined ? numOf(hr) : null, 25, 220); put("kcalActives", kc !== undefined ? numOf(kc) : null, 0, 10000);
   const applied = Object.keys(vals); if (!applied.length) return { date, applied, ignored };
   const d = (rec.data = rec.data || {}); d._t = d._t || {}; d.checkin = d.checkin || {}; const now = Date.now(), e = { ...(d.checkin[date] || {}) };
   if (vals.sommeil !== undefined) { e.sleep = vals.sommeil; e.src = "sante"; delete e.bed; delete e.wake; }
   if (vals.pas !== undefined) e.steps = vals.pas; if (vals.fcRepos !== undefined) e.restHr = vals.fcRepos; if (vals.kcalActives !== undefined) e.activeKcal = vals.kcalActives;
+  if (vals.minExercice !== undefined) e.exMin = vals.minExercice; if (vals.heuresDebout !== undefined) e.stand = vals.heuresDebout; if (vals.distanceKm !== undefined) e.km = vals.distanceKm;
   if (vals.poids !== undefined) { e.weight = vals.poids; if (d.profile && date === today && Math.abs((d.profile.weight || 0) - vals.poids) > 0.05) { d.profile = { ...d.profile, weight: vals.poids }; d._t.profile = now; } } // le poids alimente les calculs de calories
   e._t = now; d.checkin[date] = e; d.health = { ts: now, date, fields: applied }; d._t.health = now; rec.rev++;
   return { date, applied, ignored };

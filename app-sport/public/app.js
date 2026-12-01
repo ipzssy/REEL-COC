@@ -620,10 +620,11 @@ function healthCard() {
     <div class="mut">Une appli web ne peut pas lire Santé directement. Un raccourci iPhone (appli Raccourcis, gratuite) lit tes données chaque matin et les envoie à ton serveur : sommeil, pas, poids, fréquence cardiaque au repos. Aucun compte, aucun coût.</div>` + (!c
     ? '<div class="row" style="margin-top:8px"><button class="pri" data-sync-create>Activer la synchronisation (nécessaire)</button></div>'
     : `<div class="row" style="margin-top:10px">${last ? `<span class="pill go">Dernière réception : ${esc(last)}</span>` : '<span class="pill rest">Rien reçu pour l\'instant</span>'}</div>
-      ${t.sleep || t.steps || t.weight || t.restHr ? `<div class="chips" style="justify-content:flex-start;margin-top:8px">${t.sleep ? `<span class="chip">Sommeil ${fmtH(t.sleep)}</span>` : ""}${t.steps ? `<span class="chip">${t.steps} pas</span>` : ""}${t.weight ? `<span class="chip">${fmtKg(t.weight)} kg</span>` : ""}${t.restHr ? `<span class="chip">FC repos ${t.restHr}</span>` : ""}</div>` : ""}
+      ${t.sleep || t.steps || t.weight || t.restHr || t.exMin || t.stand || t.km ? `<div class="chips" style="justify-content:flex-start;margin-top:8px">${t.sleep ? `<span class="chip">Sommeil ${fmtH(t.sleep)}</span>` : ""}${t.steps ? `<span class="chip">${t.steps} pas</span>` : ""}${t.weight ? `<span class="chip">${fmtKg(t.weight)} kg</span>` : ""}${t.restHr ? `<span class="chip">FC repos ${t.restHr}</span>` : ""}${t.activeKcal ? `<span class="chip">${t.activeKcal} kcal actives</span>` : ""}${t.exMin ? `<span class="chip">${t.exMin} min d'exercice</span>` : ""}${t.stand ? `<span class="chip">${t.stand} h debout</span>` : ""}${t.km ? `<span class="chip">${String(t.km).replace(".", ",")} km</span>` : ""}</div>` : ""}
       <label>Adresse à utiliser dans le raccourci (méthode POST)</label><div class="codebox" style="font-size:.78rem;text-align:left">${esc(url)}</div>
       <div class="row" style="margin-top:6px"><button data-copy="url">Copier l'adresse</button><button data-copy="code">Copier mon code</button><button data-health-test>Tester la réception</button></div>
-      <div class="mut" style="margin-top:8px">Corps JSON du raccourci : <code>code</code> (ton code de synchronisation), puis, tous facultatifs : <code>sommeil</code>, <code>pas</code>, <code>poids</code>, <code>fcRepos</code>.</div>`)
+      <div class="mut" style="margin-top:8px">Corps JSON du raccourci : <code>code</code> (ton code de synchronisation), puis, tous facultatifs : <code>sommeil</code>, <code>pas</code>, <code>poids</code>, <code>fcRepos</code>, <code>kcalActives</code>, <code>minExercice</code>, <code>heuresDebout</code>, <code>distanceKm</code> (anneaux Fitness).</div>
+      <label>Séances FitBeat vers Santé et Fitness (méthode GET)</label><div class="codebox" style="font-size:.78rem;text-align:left;word-break:break-all">${esc(location.origin + "/api/health/workouts?code=" + c)}</div><div class="mut" style="margin-top:6px">Renvoie tes séances récentes (début, minutes, kcal) une seule fois chacune : le raccourci les enregistre avec l\'action « Enregistrer un entraînement », et elles comptent dans tes anneaux Fitness.</div>`)
     + `<div class="mut" style="margin-top:6px">${esc(healthMsg)}</div></div>`;
 }
 function pushCard() {
@@ -767,7 +768,7 @@ function plannedSets() {
 }
 const r1 = (x) => String(Math.round(x * 10) / 10).replace(".", ",");
 function santeContext() { // pas, fréquence cardiaque au repos, poids des 7 derniers jours renseignés par Apple Santé
-  const days = Object.keys(checkin).sort().slice(-7).map((d) => ({ jour: d, pas: checkin[d].steps ?? null, fcRepos: checkin[d].restHr ?? null, poidsKg: checkin[d].weight ?? null, kcalActives: checkin[d].activeKcal ?? null })).filter((x) => x.pas || x.fcRepos || x.poidsKg || x.kcalActives);
+  const days = Object.keys(checkin).sort().slice(-7).map((d) => ({ jour: d, pas: checkin[d].steps ?? null, minExercice: checkin[d].exMin ?? null, fcRepos: checkin[d].restHr ?? null, poidsKg: checkin[d].weight ?? null, kcalActives: checkin[d].activeKcal ?? null })).filter((x) => x.pas || x.fcRepos || x.poidsKg || x.kcalActives);
   return days.length ? days : null;
 }
 function muscleContext() {
