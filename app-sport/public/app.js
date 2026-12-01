@@ -13,11 +13,12 @@ const ABS = () => [ // 2 exercices d'abdos, un jour sur deux : mardi, jeudi, sam
   { name: "Crunch machine", sets: 3, reps: "6", restSec: 90, note: "assis, amplitude complète", video: A(2, "Démo crunch machine") },
 ];
 const NECK = () => ({ name: "Cou (avec disque)", sets: 3, reps: "6", restSec: 90, note: "charge légère, mouvement lent et contrôlé", video: V(1, "Démo cou avec disque", "cou") }); // 2 fois par semaine : lundi et vendredi
+const CURL = () => ({ name: "Curl concentré (poulie basse)", sets: 3, reps: "6", restSec: 75, note: "assis, penché en avant, coude contre la cuisse, un bras après l'autre", video: V(1, "Démo curl concentré poulie basse", "curl") }); // remplace le curl pupitre (lundi) et le curl incliné (samedi)
 const SEED = { Lundi: [
   { name: "Développé incliné Smith", sets: 3, reps: "6", restSec: 120, note: "", video: V(1, "Démo Smith incliné") },
   { name: "Écartés pectoraux (machine / poulie)", sets: 3, reps: "6", restSec: 90, note: "", video: V(2, "Démo écartés pectoraux") },
   { name: "Développé couché", sets: 3, reps: "6", restSec: 120, note: "", video: V(3, "Démo développé couché") },
-  { name: "Curl pupitre", sets: 3, reps: "6", restSec: 75, note: "", video: V(4, "Démo curl pupitre") },
+  CURL(),
   { name: "Curl marteau (enchaîné)", sets: 3, reps: "6", restSec: 60, note: "enchaîné avec flexion poignet", video: V(5, "Démo enchaînement") },
   { name: "Flexion poignet (avant-bras)", sets: 3, reps: "6", restSec: 60, note: "enchaîné avec le curl marteau", video: V(5, "Démo enchaînement") },
   NECK(),
@@ -48,7 +49,7 @@ Vendredi: [
   NECK(),
 ],
 Samedi: [
-  { name: "Curl incliné", sets: 3, reps: "6", restSec: 75, note: "", video: S(1, "Démo curl incliné") },
+  CURL(),
   { name: "Extension triceps", sets: 3, reps: "6", restSec: 75, note: "", video: S(2, "Démo extension triceps") },
   { name: "Curl marteau", sets: 3, reps: "6", restSec: 75, note: "", video: S(3, "Démo curl marteau") },
   { name: "Extension poulie basse", sets: 3, reps: "6", restSec: 75, note: "", video: S(4, "Démo extension poulie basse") },
@@ -108,6 +109,10 @@ if (store.get("planV", 1) < 5) { // v5 : l'ancien « Abdos » du jeudi est rempl
 if (store.get("planV", 1) < 6) { // v6 : exercice du cou ajouté le lundi et le vendredi
   for (const d of ["Lundi", "Vendredi"]) if ((plan[d] || []).length && !plan[d].some((x) => x.name === "Cou (avec disque)")) plan[d].push({ ...NECK(), restSec: restFor(d) });
   store.set("plan", plan); store.set("planV", 6);
+}
+if (store.get("planV", 1) < 7) { // v7 : curl pupitre (lundi) et curl incliné (samedi) remplacés par le curl concentré à la poulie basse
+  for (const [d, old] of [["Lundi", "Curl pupitre"], ["Samedi", "Curl incliné"]]) { const i = (plan[d] || []).findIndex((e) => e.name === old); if (i >= 0 && !plan[d].some((x) => x.name === "Curl concentré (poulie basse)")) plan[d][i] = { ...CURL(), restSec: restFor(d) }; }
+  store.set("plan", plan); store.set("planV", 7);
 }
 let advice = store.get("advice", {});
 let checkin = store.get("checkin", {}); // { "2026-11-30": { sleep: 8.5, mood: "Bonne énergie" } } : saisi à la main
@@ -758,7 +763,7 @@ const EXO_MUSCLES = { // nom exact -> [principaux, secondaires]
   "Curl pupitre": [["bi"], ["fore"]], "Curl marteau (enchaîné)": [["bi", "fore"], []], "Flexion poignet (avant-bras)": [["fore"], []],
   "Tractions": [["lat"], ["bi", "trap", "fore"]], "Tirage vertical": [["lat"], ["bi"]], "Tirage horizontal (barre)": [["lat", "trap"], ["bi", "delt"]], "Tirage horizontal (unilatéral)": [["lat"], ["bi", "trap"]],
   "Triceps (enchaîné avec trapèzes)": [["tri"], []], "Trapèzes (enchaîné avec triceps)": [["trap"], []], "Extension triceps": [["tri"], []],
-  "Flexion de jambes (ischio-jambiers)": [["ham"], ["calf"]], "Extension quadriceps": [["quad"], []], "Presse": [["quad", "glute"], ["ham"]], "Fente bulgare": [["quad", "glute"], ["ham"]], "Mollets (machine)": [["calf"], []], "Abdos": [["abs"], []], "Crunch poulie haute": [["abs"], []], "Crunch machine": [["abs"], []],
+  "Flexion de jambes (ischio-jambiers)": [["ham"], ["calf"]], "Extension quadriceps": [["quad"], []], "Presse": [["quad", "glute"], ["ham"]], "Fente bulgare": [["quad", "glute"], ["ham"]], "Mollets (machine)": [["calf"], []], "Abdos": [["abs"], []], "Curl concentré (poulie basse)": [["bi"], ["fore"]], "Crunch poulie haute": [["abs"], []], "Crunch machine": [["abs"], []],
   "Tirage prise neutre": [["lat"], ["bi", "trap"]], "Tirage unilatéral": [["lat"], ["bi"]], "Écartée à la poulie": [["pec"], []],
   "Curl incliné": [["bi"], ["fore"]], "Curl marteau": [["bi", "fore"], []], "Extension poulie basse": [["tri"], []], "Développé militaire Smith": [["delt"], ["tri", "trap"]], "Élévation latérale": [["delt"], []], "Oiseau": [["delt"], ["trap"]],
 };
