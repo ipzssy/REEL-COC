@@ -7,6 +7,11 @@ const M = (n, name) => V(n, name, "mardi");
 const J = (n, name) => V(n, name, "jeudi");
 const F = (n, name) => V(n, name, "vendredi");
 const S = (n, name) => V(n, name, "samedi");
+const A = (n, name) => V(n, name, "abdos");
+const ABS = () => [ // 2 exercices d'abdos, un jour sur deux : mardi, jeudi, samedi
+  { name: "Crunch poulie haute", sets: 3, reps: "6", restSec: 90, note: "debout, dos arrondi, expire en bas", video: A(1, "Démo crunch poulie haute") },
+  { name: "Crunch machine", sets: 3, reps: "6", restSec: 90, note: "assis, amplitude complète", video: A(2, "Démo crunch machine") },
+];
 const SEED = { Lundi: [
   { name: "Développé incliné Smith", sets: 3, reps: "6", restSec: 120, note: "", video: V(1, "Démo Smith incliné") },
   { name: "Écartés pectoraux (machine / poulie)", sets: 3, reps: "6", restSec: 90, note: "", video: V(2, "Démo écartés pectoraux") },
@@ -23,6 +28,7 @@ Mardi: [
   { name: "Triceps (enchaîné avec trapèzes)", sets: 3, reps: "6", restSec: 60, note: "enchaîné avec les trapèzes", video: M(5, "Démo enchaînement") },
   { name: "Trapèzes (enchaîné avec triceps)", sets: 3, reps: "6", restSec: 60, note: "enchaîné avec les triceps", video: M(5, "Démo enchaînement") },
   { name: "Extension triceps", sets: 3, reps: "6", restSec: 75, note: "", video: M(6, "Démo extension triceps") },
+  ...ABS(),
 ],
 Jeudi: [
   { name: "Flexion de jambes (ischio-jambiers)", sets: 3, reps: "6", restSec: 90, note: "", video: J(1, "Démo flexion de jambes") },
@@ -30,7 +36,7 @@ Jeudi: [
   { name: "Presse", sets: 3, reps: "6", restSec: 120, note: "", video: J(3, "Démo presse") },
   { name: "Fente bulgare", sets: 3, reps: "6", restSec: 120, note: "par jambe", video: J(4, "Démo fente bulgare") },
   { name: "Mollets (machine)", sets: 3, reps: "6", restSec: 75, note: "à ne pas oublier", video: J(5, "Démo mollets") },
-  { name: "Abdos", sets: 3, reps: "6", restSec: 60, note: "", video: J(6, "Démo abdos") },
+  ...ABS(),
 ],
 Vendredi: [
   { name: "Tirage prise neutre", sets: 3, reps: "6", restSec: 90, note: "", video: F(1, "Démo tirage prise neutre") },
@@ -46,11 +52,12 @@ Samedi: [
   { name: "Développé militaire Smith", sets: 3, reps: "6", restSec: 120, note: "", video: S(5, "Démo développé militaire") },
   { name: "Élévation latérale", sets: 3, reps: "6", restSec: 60, note: "", video: S(6, "Démo élévation latérale") },
   { name: "Oiseau", sets: 3, reps: "6", restSec: 60, note: "", video: S(7, "Démo oiseau") },
+  ...ABS(),
 ] };
 const REST = ["Mercredi", "Dimanche"]; // jours de repos choisis par l'utilisateur
 const restFor = (d) => (d === "Jeudi" ? 105 : 150); // repos imposé : 1 min 45 le jeudi (jambes), 2 min 30 les autres jours
 for (const d in SEED) for (const e of SEED[d]) e.restSec = restFor(d);
-const DAYTITLE = { Lundi: "Pecs · Biceps", Mardi: "Dos · Triceps", Jeudi: "Jambes · Abdos", Vendredi: "Pecs · Dos", Samedi: "Épaules · Bras" };
+const DAYTITLE = { Lundi: "Pecs · Biceps", Mardi: "Dos · Triceps · Abdos", Jeudi: "Jambes · Abdos", Vendredi: "Pecs · Dos", Samedi: "Épaules · Bras · Abdos" };
 const MOODS = ["Fatigué", "Correct", "Bonne énergie", "À bloc"];
 const MET = 5.0; // musculation intensité modérée (Compendium of Physical Activities) : kcal = MET × kg × heures
 const ACT = { sedentaire: 1.2, leger: 1.375, modere: 1.55, intense: 1.725 };
@@ -89,6 +96,11 @@ if (store.get("planV", 1) < 4) { // v4 : application entièrement en français
   }
   for (const s of log.sessions) for (const e of s.exos || []) e.name = RENAME[e.name] || e.name;
   store.set("plan", plan); store.set("log", log); store.set("planV", 4);
+}
+if (store.get("planV", 1) < 5) { // v5 : l'ancien « Abdos » du jeudi est remplacé par deux exercices d'abdos, un jour sur deux (mardi, jeudi, samedi)
+  plan.Jeudi = (plan.Jeudi || []).filter((e) => e.name !== "Abdos");
+  for (const d of ["Mardi", "Jeudi", "Samedi"]) { plan[d] = plan[d] || []; if (plan[d].length) for (const e of ABS()) if (!plan[d].some((x) => x.name === e.name)) plan[d].push({ ...e, restSec: restFor(d) }); }
+  store.set("plan", plan); store.set("planV", 5);
 }
 let advice = store.get("advice", {});
 let checkin = store.get("checkin", {}); // { "2026-11-30": { sleep: 8.5, mood: "Bonne énergie" } } : saisi à la main
@@ -739,7 +751,7 @@ const EXO_MUSCLES = { // nom exact -> [principaux, secondaires]
   "Curl pupitre": [["bi"], ["fore"]], "Curl marteau (enchaîné)": [["bi", "fore"], []], "Flexion poignet (avant-bras)": [["fore"], []],
   "Tractions": [["lat"], ["bi", "trap", "fore"]], "Tirage vertical": [["lat"], ["bi"]], "Tirage horizontal (barre)": [["lat", "trap"], ["bi", "delt"]], "Tirage horizontal (unilatéral)": [["lat"], ["bi", "trap"]],
   "Triceps (enchaîné avec trapèzes)": [["tri"], []], "Trapèzes (enchaîné avec triceps)": [["trap"], []], "Extension triceps": [["tri"], []],
-  "Flexion de jambes (ischio-jambiers)": [["ham"], ["calf"]], "Extension quadriceps": [["quad"], []], "Presse": [["quad", "glute"], ["ham"]], "Fente bulgare": [["quad", "glute"], ["ham"]], "Mollets (machine)": [["calf"], []], "Abdos": [["abs"], []],
+  "Flexion de jambes (ischio-jambiers)": [["ham"], ["calf"]], "Extension quadriceps": [["quad"], []], "Presse": [["quad", "glute"], ["ham"]], "Fente bulgare": [["quad", "glute"], ["ham"]], "Mollets (machine)": [["calf"], []], "Abdos": [["abs"], []], "Crunch poulie haute": [["abs"], []], "Crunch machine": [["abs"], []],
   "Tirage prise neutre": [["lat"], ["bi", "trap"]], "Tirage unilatéral": [["lat"], ["bi"]], "Écartée à la poulie": [["pec"], []],
   "Curl incliné": [["bi"], ["fore"]], "Curl marteau": [["bi", "fore"], []], "Extension poulie basse": [["tri"], []], "Développé militaire Smith": [["delt"], ["tri", "trap"]], "Élévation latérale": [["delt"], []], "Oiseau": [["delt"], ["trap"]],
 };
