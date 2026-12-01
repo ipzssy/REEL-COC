@@ -348,6 +348,39 @@ async function linkDeezer(input) {
   const r = await fetch("/api/deezer/playlist?url=" + encodeURIComponent(input)), j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || "Playlist introuvable."); deezer = { id: j.id, title: j.title, nb: j.nb_tracks, creator: j.creator, picture: j.picture, link: j.link }; save(); dzSync();
 }
+// ---------- Onglet Musique : tous les morceaux de la playlist ----------
+let dzTracks = store.get("dzTracks", null), dzLoading = false, dzErr = "", dzFilter = "", dzPlaying = null, dzAud = null;
+const fmtDur = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+async function loadTracks(force) {
+  if (!deezer || dzLoading) return; if (!force && dzTracks && dzTracks.id === deezer.id) return;
+  dzLoading = true; dzErr = ""; if (tab === "music") render();
+  try {
+    const r = await fetch("/api/deezer/tracks?id=" + encodeURIComponent(deezer.id)), j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "Impossible de charger les morceaux.");
+    dzTracks = { id: deezer.id, ts: Date.now(), list: j.tracks }; store.set("dzTracks", dzTracks);
+  } catch (e) { dzErr = e.message; }
+  dzLoading = false; if (tab === "music") render();
+}
+function dzPlay(id) {
+  const t = dzTracks?.list.find((x) => x.id === id); if (!t?.preview) return;
+  try { audio.pause(); } catch {}
+  if (!dzAud) { dzAud = new Audio(); dzAud.onended = () => { const l = dzTracks.list.filter((x) => x.preview), i = l.findIndex((x) => x.id === dzPlaying); const n = l[i + 1]; if (n) dzPlay(n.id); else { dzPlaying = null; if (tab === "music") render(); } }; }
+  if (dzPlaying === id && !dzAud.paused) { dzAud.pause(); dzPlaying = null; } else { dzAud.src = t.preview; dzAud.play().catch(() => {}); dzPlaying = id; }
+  if (tab === "music") render();
+}
+function musicPage() {
+  if (!deezer) return `<h1>Musique</h1><div class="card"><div class="mut">Aucune playlist reliée. Colle le lien de ta playlist Deezer dans Profil, section Musique.</div><button class="pri" data-go="profile" style="margin-top:8px">Aller au profil</button></div>`;
+  const q = dzFilter.trim().toLowerCase(), all = dzTracks && dzTracks.id === deezer.id ? dzTracks.list : [], list = q ? all.filter((t) => (t.title + " " + t.artist).toLowerCase().includes(q)) : all;
+  const total = all.reduce((s, t) => s + t.dur, 0);
+  return `<h1>Musique</h1>
+    <div class="card"><div class="row">${deezer.picture ? `<img src="${esc(deezer.picture)}" alt="" width="56" height="56" style="border-radius:10px">` : ""}<div class="grow"><b>${esc(deezer.title)}</b><div class="mut">${all.length ? `${all.length} morceaux · ${Math.floor(total / 3600)} h ${String(Math.floor((total % 3600) / 60)).padStart(2, "0")}` : esc(deezer.creator || "")}</div></div></div>
+      <div class="row" style="margin-top:10px"><button class="pri" data-dz-open>Lecteur complet</button><button data-dz-app>Ouvrir dans Deezer</button><button data-dz-reload>↻</button></div>
+      <div class="mut" style="margin-top:6px">Toucher un morceau lance un extrait de 30 s ici (limite de Deezer). La lecture complète passe par le lecteur Deezer ou l'appli Deezer.</div></div>
+    <input id="dzSearch" placeholder="Rechercher un titre ou un artiste" value="${esc(dzFilter)}" autocapitalize="off" style="margin:4px 0 10px">
+    ${dzLoading ? '<div class="mut">Chargement des morceaux…</div>' : ""}${dzErr ? `<div class="mut">${esc(dzErr)}</div>` : ""}
+    <div class="tracks">${list.map((t, i) => `<div class="trk ${dzPlaying === t.id ? "on" : ""}" ${t.preview ? `data-dz-track="${esc(t.id)}"` : ""}><span class="tn">${all.indexOf(t) + 1}</span>${t.cover ? `<img src="${esc(t.cover)}" alt="" width="40" height="40" loading="lazy">` : '<i class="tcov"></i>'}<div class="grow"><b>${esc(t.title)}</b><div class="mut">${esc(t.artist)}</div></div><span class="mut">${dzPlaying === t.id ? "⏸" : fmtDur(t.dur)}</span></div>`).join("")}</div>
+    ${!dzLoading && !dzErr && !list.length ? `<div class="mut">${q ? "Aucun résultat." : "Aucun morceau."}</div>` : ""}`;
+}
 function deezerCard() {
   return `<div class="card"><h2>Ma playlist Deezer</h2>` + (deezer
     ? `<div class="row">${deezer.picture ? `<img src="${esc(deezer.picture)}" alt="" width="56" height="56" style="border-radius:10px">` : ""}<div class="grow"><b>${esc(deezer.title)}</b><div class="mut">${deezer.nb ?? "?"} titres${deezer.creator ? " · " + esc(deezer.creator) : ""}</div></div></div>
@@ -1097,6 +1130,7 @@ const views = {
     <div id="chat">${chat.map((m) => m.role === "memo" ? `<div class="memo-note">🧠 Retenu : ${esc(m.content)}</div>` : m.role === "assistant" ? `<div class="msgrow"><span class="av">${ico(spark)}</span><div class="msg assistant">${esc(m.content)}</div></div>` : `<div class="msgrow user"><div class="msg user">${esc(m.content)}</div></div>`).join("") || '<div class="mut">Pose une question sur tes exercices, ta récupération, ta progression.</div>'}${chatBusy ? `<div class="msgrow"><span class="av">${ico(spark)}</span><div class="msg assistant mut">Le coach réfléchit… (jusqu'à 45 secondes)</div></div>` : ""}</div>
     <div class="chatbar"><input id="chatIn" placeholder="Pose ta question au coach…" autocomplete="off">${SR ? '<button data-mic-chat aria-label="Dicter ta question">🎤</button>' : ""}<button class="pri" id="send" aria-label="Envoyer" ${chatBusy ? "disabled" : ""}>${ico('<path d="M5 12h14M13 6l6 6-6 6"/>')}</button></div>`;
   },
+  music() { return musicPage(); },
   scan() {
     return `<h1>Scanner une machine</h1>
     <div class="card"><div class="mut">Prends la machine en photo, de face et en entier : l'IA essaie de l'identifier et te donne les réglages et l'exécution. <b>La photo est envoyée à Google (offre gratuite)</b> : évite de cadrer des personnes.</div>
@@ -1142,6 +1176,7 @@ let lastRendered = null;
 function render(t = tab) {
   tab = t; $("#view").innerHTML = views[t](); $("#view").className = t !== lastRendered ? "enter" : ""; lastRendered = t;
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === (t === "session" || t === "day" || t === "summary" || t === "scan" ? "week" : t)));
+  if (t === "music") loadTracks();
   if (t === "session") { paintTimer(); paintProgress(); }
   dzSync();
 }
@@ -1153,9 +1188,10 @@ async function api(path, body) {
   catch { throw new Error("Connexion impossible : vérifie ton réseau et réessaie."); }
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || (r.status === 504 || r.status === 502 ? "Le serveur met trop de temps à répondre, réessaie dans un instant." : "Erreur du serveur (" + r.status + "), réessaie.")); return j;
 }
+document.addEventListener("input", (e) => { if (e.target.id !== "dzSearch") return; dzFilter = e.target.value; const pos = e.target.selectionStart; render(); const i = $("#dzSearch"); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch {} } });
 document.querySelector("nav").onclick = (e) => { const t = e.target.closest("[data-tab]")?.dataset.tab; if (t) render(t); };
 document.addEventListener("click", async (e) => {
-  const tgt = e.target.closest("button, [data-start], [data-day]") || e.target, d = tgt.dataset; // un toucher sur le texte d'un bouton compte comme un toucher sur le bouton
+  const tgt = e.target.closest("button, [data-start], [data-day], [data-dz-track]") || e.target, d = tgt.dataset; // un toucher sur le texte d'un bouton compte comme un toucher sur le bouton
   if (d.start) startSession(d.start);
   else if (d.skiprest != null) endRest();
   else if (d.sumDone != null) { lastSession = null; render("home"); }
@@ -1215,6 +1251,8 @@ document.addEventListener("click", async (e) => {
   else if (d.sp != null) { statsPeriod = +d.sp; render(); }
   else if (d.statEx) { progEx = d.statEx; suivi = "prog"; render(); }
   else if (d.dzOpen != null) { dzDock(true); }
+  else if (d.dzTrack != null) { dzPlay(d.dzTrack); }
+  else if (d.dzReload != null) { loadTracks(true); }
   else if (d.dzApp != null) { window.open(deezer?.link || `https://www.deezer.com/playlist/${deezer?.id}`, "_blank", "noopener"); }
   else if (d.dzRemove != null) { deezer = false; save(); dzSync(); dzMsg = "Playlist retirée."; render(); }
   else if (d.dzLink != null) { const typed = $("#dzLink")?.value || ""; try { dzMsg = "Vérification…"; render(); await linkDeezer(typed); dzMsg = "Playlist reliée."; } catch (err) { dzMsg = err.message; } render(); }

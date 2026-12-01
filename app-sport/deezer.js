@@ -17,7 +17,24 @@ async function resolveId(input) {
   return null;
 }
 
+const cache = new Map(); // id -> { t, list } : évite de redemander 100 morceaux à chaque ouverture
+async function tracks(req, url, send) {
+  try {
+    if (limited(req, 60)) return send(429, { error: "Trop de requêtes, réessaie plus tard." }), true;
+    const id = String(url.searchParams.get("id") || ""); if (!/^\d{3,20}$/.test(id)) return send(400, { error: "Identifiant de playlist invalide." }), true;
+    const hit = cache.get(id); if (hit && Date.now() - hit.t < 10 * 60e3) return send(200, { tracks: hit.list }), true;
+    const list = [];
+    for (let index = 0; index < 600; index += 100) { // jusqu'à 600 morceaux, 100 par appel
+      const r = await fetch(`${BASE}/playlist/${id}/tracks?limit=100&index=${index}`, { signal: AbortSignal.timeout(10000) }), j = await r.json().catch(() => ({}));
+      if (!r.ok || j.error) { if (!index) return send(404, { error: "Playlist introuvable ou privée : rends-la publique dans Deezer." }), true; break; }
+      for (const t of j.data || []) list.push({ id: String(t.id), title: String(t.title || "").slice(0, 160), artist: String(t.artist?.name || "").slice(0, 100), album: String(t.album?.title || "").slice(0, 120), cover: typeof t.album?.cover_small === "string" && t.album.cover_small.startsWith("https://") ? t.album.cover_small : null, dur: Number(t.duration) || 0, preview: typeof t.preview === "string" && t.preview.startsWith("https://") ? t.preview : null });
+      if (!j.next || (j.data || []).length < 100) break;
+    }
+    cache.set(id, { t: Date.now(), list }); return send(200, { tracks: list }), true;
+  } catch (e) { return send(502, { error: e.name === "TimeoutError" ? "Deezer ne répond pas, réessaie dans un instant." : "Impossible de joindre Deezer depuis le serveur." }), true; }
+}
 async function handle(req, res, url, send) {
+  if (req.method === "GET" && url.pathname === "/api/deezer/tracks") return tracks(req, url, send);
   if (req.method !== "GET" || url.pathname !== "/api/deezer/playlist") return false;
   try {
     if (limited(req, 30)) return send(429, { error: "Trop de requêtes, réessaie plus tard." }), true;
