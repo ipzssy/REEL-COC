@@ -602,6 +602,26 @@ function pushCard() {
     : '<div class="mut">Un rappel les jours de séance non faite, et un message quand ton bilan est prêt. Demande l\'autorisation du téléphone et active la synchronisation si besoin.</div><div class="row" style="margin-top:8px"><button class="pri" data-push-on>Activer les rappels</button></div>')
     + `<div class="mut" style="margin-top:6px">${esc(pushMsg)}</div></div>`;
 }
+// ---------- Arrivée à la salle ----------
+let arrived = false, gymMsg = "";
+const gymDist = (a, b) => { const R = 6371000, r = Math.PI / 180, dp = (b.lat - a.lat) * r, dl = (b.lon - a.lon) * r, x = Math.sin(dp / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dl / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+const getPos = () => new Promise((ok, ko) => navigator.geolocation ? navigator.geolocation.getCurrentPosition((p) => ok({ lat: p.coords.latitude, lon: p.coords.longitude }), ko, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }) : ko(new Error("Position indisponible")));
+async function checkArrival() {
+  if (!prefs.gym || active || arrived || doneToday() || !plan[DAYS[todayIdx()]].length || store.get("arrivedNo", "") === dayKey()) return;
+  try { const p = await getPos(); if (gymDist(p, prefs.gym) <= 250) { arrived = true; if (tab === "home" && !active) render(); } } catch {}
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkArrival(); });
+function arrivedCard() { const t = DAYS[todayIdx()]; return arrived && !active && !doneToday() ? `<div class="card"><h2>Tu es à la salle</h2><div class="mut">${esc(DAYTITLE[t] || t)} au programme. On y va ?</div><div class="row" style="margin-top:8px"><button class="pri" data-start="${t}">Lancer la séance</button><button data-arrive-no>Pas maintenant</button></div></div>` : ""; }
+function gymCard() {
+  const url = syncMeta.code ? `${location.origin}/api/arrive?code=${syncMeta.code}` : "";
+  return `<div class="card"><h2>Salle et écran</h2>
+    <div class="mut">Enregistre la position de ta salle : à l'ouverture de l'appli sur place, elle te propose de lancer la séance.</div>
+    <div class="row" style="margin-top:8px"><button data-gym-set class="${prefs.gym ? "" : "pri"}">${prefs.gym ? "Mettre à jour ma salle (ici)" : "Je suis à la salle : enregistrer"}</button>${prefs.gym ? "<button data-gym-clear>Oublier</button>" : ""}</div>
+    <div class="mut" style="margin-top:6px">${esc(gymMsg)}</div>
+    <div class="row" style="margin-top:10px"><button data-awake class="${prefs.awake === false ? "" : "pri"}">${prefs.awake === false ? "Écran : mise en veille normale" : "Écran toujours allumé pendant la séance"}</button></div>
+    <details style="margin-top:10px"><summary>Détection automatique + Ne pas déranger (iPhone)</summary>
+      <div class="mut" style="margin-top:6px">Appli ouverte, la détection ci-dessus suffit. Pour être prévenu sans ouvrir l'appli et activer « Ne pas déranger » en arrivant :<br>1. App Raccourcis, onglet Automatisation, + , « Arriver », choisis ta salle, « Exécuter immédiatement ».<br>2. Ajoute l'action « Définir un Focus » : Ne pas déranger, Activer.<br>3. Ajoute l'action « Obtenir le contenu de l'URL » avec : <b style="word-break:break-all">${url ? esc(url) : "(active d'abord la synchronisation et les rappels)"}</b><br>Tu recevras « Tu es à la salle » (une fois par jour de séance). Prévoie une 2e automatisation « Quitter » → Focus désactivé.</div></details></div>`;
+}
 function voiceCard() {
   return `<div class="card"><h2>Voix du coach</h2><div class="mut">Le coach annonce la séance, le repos, les séries suivantes, et lit ses réponses.</div>
     <div class="row" style="margin-top:8px"><button data-voice class="${voiceOn ? "pri" : ""}">${voiceOn ? "Voix activée" : "Voix désactivée"}</button><button data-voice-test>Tester</button></div>
@@ -769,10 +789,11 @@ function beep() {
     });
   } catch {}
 }
-function endRest() { clearInterval(restTimer); restLeft = 0; const bar = $("#restbar"); if (bar) bar.hidden = true; const c = $("#rest"); if (c) c.textContent = "—"; const rr = $("#ringR"); if (rr) { rr.classList.remove("live"); rr.style.setProperty("--p", 0); } }
+function restRemote(sec) { if (!pushOn || !syncMeta.code) return; syncApi("/api/push/rest", { method: "POST", body: JSON.stringify(sec ? { sec } : { cancel: true }) }).catch(() => {}); }
+function endRest() { restRemote(0); clearInterval(restTimer); restLeft = 0; const bar = $("#restbar"); if (bar) bar.hidden = true; const c = $("#rest"); if (c) c.textContent = "—"; const rr = $("#ringR"); if (rr) { rr.classList.remove("live"); rr.style.setProperty("--p", 0); } }
 // Repos automatique : lancé à chaque série cochée, calé sur l'horloge (reste juste si l'écran se verrouille un instant).
 function startRest(sec, prefix = "") {
-  clearInterval(restTimer); restTotal = sec; restEnd = Date.now() + sec * 1000; speak(`${prefix} Repos ${restSpoken(sec)}.`.trim());
+  clearInterval(restTimer); restTotal = sec; restEnd = Date.now() + sec * 1000; speak(`${prefix} Repos ${restSpoken(sec)}.`.trim()); restRemote(sec);
   const bar = $("#restbar"); if (bar) { bar.hidden = false; bar.classList.remove("done"); $("#rbLabel").textContent = "REPOS"; }
   const tick = () => {
     restLeft = Math.max(0, Math.ceil((restEnd - Date.now()) / 1000));
@@ -782,13 +803,13 @@ function startRest(sec, prefix = "") {
     if (c) c.textContent = restLeft > 0 ? fmt(restLeft) : "OK";
     const rr = $("#ringR"); if (rr) { rr.classList.toggle("live", restLeft > 0); rr.style.setProperty("--p", restTotal ? (restLeft / restTotal) * 100 : 0); }
     if (restLeft <= 0) {
-      clearInterval(restTimer); beep(); try { navigator.vibrate?.([300, 120, 300]); } catch {} setTimeout(() => speak("Repos terminé. " + nextSetText()), 700);
+      clearInterval(restTimer); restRemote(0); beep(); try { navigator.vibrate?.([300, 120, 300]); } catch {} setTimeout(() => speak("Repos terminé. " + nextSetText()), 700);
       const bb = $("#restbar"); if (bb) { bb.classList.add("done"); $("#rbLabel").textContent = "C'EST REPARTI"; setTimeout(() => { if (restLeft <= 0) bb.hidden = true; }, 3500); }
     }
   };
   tick(); restTimer = setInterval(tick, 250);
 }
-async function lockScreen() { try { wake = await navigator.wakeLock?.request("screen"); } catch {} }
+async function lockScreen() { if (prefs.awake === false) return; try { wake = await navigator.wakeLock?.request("screen"); } catch {} }
 function unlockScreen() { try { wake?.release(); } catch {} wake = null; }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && active) lockScreen(); });
 let lastSession = null, sumBusy = false, sumTip = "", sumMsg = "";
@@ -963,7 +984,7 @@ const views = {
         <div class="row" style="margin-top:12px"><button class="pri small" data-tip-ai ${tipBusy ? "disabled" : ""}>${tipBusy ? "Réflexion…" : tipAI ? "Actualiser" : "Demander au coach IA"}</button><span class="mut">${esc(tipMsg)}</span></div></div></div>
     ${(() => { const pws = addDays(weekStart(), -7); return log.sessions.some((s) => s.date >= pws && s.date < weekStart()) && seenReport !== pws ? '<button class="banner" data-open-bilan><b>Ton bilan de la semaine dernière est prêt</b><span>Voir le bilan et les propositions →</span></button>' : ""; })()}
     ${autoBanner()}
-    ${nx && nx.when === "Aujourd'hui" && !doneToday() ? `<button class="pri bigbtn" data-start="${nx.day}">Lancer la séance du jour · ${esc(DAYTITLE[nx.day] || nx.day)}</button>` : ""}`;
+    ${arrivedCard()}${nx && nx.when === "Aujourd'hui" && !doneToday() ? `<button class="pri bigbtn" data-start="${nx.day}">Lancer la séance du jour · ${esc(DAYTITLE[nx.day] || nx.day)}</button>` : ""}`;
   },
   week() {
     const ws = weekStart(), done = log.sessions.filter((s) => s.date >= ws);
@@ -1105,7 +1126,7 @@ const views = {
       <label>Douleurs, exercices à éviter</label><textarea data-plimits rows="2" placeholder="ex : épaule gauche sensible, pas de squat lourd">${esc(prefs.limits)}</textarea>
       <label class="chipcheck ${prefs.auto ? "on" : ""}" style="margin-top:10px"><input type="checkbox" data-pauto ${prefs.auto ? "checked" : ""} hidden>Adaptation automatique du programme chaque semaine</label>
       <div class="mut">Le coach s'en sert pour ses propositions, ses conseils et ses adaptations (toujours annulables).</div></div>
-    ${syncCard()}${healthCard()}${pushCard()}${voiceCard()}
+    ${syncCard()}${healthCard()}${pushCard()}${gymCard()}${voiceCard()}
     <div class="card"><h2>IA connectée</h2><div>${!aiStatus ? "Vérification…" : aiStatus.provider === "gemini" ? `Gemini <b>gratuit</b> (modèle ${esc(aiStatus.model)})` : aiStatus.provider === "anthropic" ? `Claude (payant à l'usage, modèle ${esc(aiStatus.model)})` : "Aucune IA configurée sur le serveur"}</div>
       <div class="mut">${aiStatus?.provider === "gemini" ? "Offre gratuite : quotas par minute et par jour, aucun appel payant n'est possible sur ce serveur. Ta photo n'est jamais envoyée à cette IA." : "Les calculs de charges et l'analyse du sommeil de base marchent sans IA."}</div></div>
     <div class="card" ${aiStatus && !aiStatus.needsCode ? 'style="opacity:.55"' : ""}><h2>Code d'accès IA${aiStatus && !aiStatus.needsCode ? " (inutile ici)" : ""}</h2><input type="password" data-token placeholder="Code donné à l'installation du serveur" value="${esc(store.get("aiToken", ""))}">
@@ -1159,6 +1180,10 @@ document.addEventListener("click", async (e) => {
   else if (d.syncShow != null) { showCode = !showCode; render(); }
   else if (d.syncLeave != null) { if (confirm("Quitter la synchronisation sur cet appareil ? Tes données restent ici et sur le serveur.")) { syncMeta.code = ""; syncMeta.t = {}; showCode = false; persist(); render(); } }
   else if (d.pushOn != null) { pushMsg = "Activation…"; render(); try { await enablePush(); pushMsg = "Rappels activés."; } catch (err) { pushMsg = err.message; } render(); }
+  else if (d.gymSet != null) { gymMsg = "Localisation…"; render(); try { const p = await getPos(); prefs = { ...prefs, gym: { lat: +p.lat.toFixed(5), lon: +p.lon.toFixed(5) } }; save(); gymMsg = "Salle enregistrée ici. Autorise la position pour FitBeat si iOS le demande."; } catch { gymMsg = "Position refusée : Réglages iPhone, Confidentialité, Service de localisation, Safari/FitBeat."; } render(); }
+  else if (d.gymClear != null) { const { gym, ...r } = prefs; prefs = r; save(); gymMsg = "Salle oubliée."; arrived = false; render(); }
+  else if (d.awake != null) { prefs = { ...prefs, awake: prefs.awake === false }; save(); if (prefs.awake === false) unlockScreen(); else if (active) lockScreen(); render(); }
+  else if (d.arriveNo != null) { store.set("arrivedNo", dayKey()); arrived = false; render(); }
   else if (d.pushOff != null) { await disablePush(); pushMsg = "Rappels désactivés."; render(); }
   else if (d.pushTest != null) { pushMsg = "Envoi…"; render(); try { const r = await (await syncApi("/api/push/test", { method: "POST", body: "{}" })).json(); pushMsg = r.sent ? "Test envoyé : regarde tes notifications." : (r.error || "Aucun appareil n'a reçu le test (réactive les rappels)."); } catch { pushMsg = "Serveur injoignable."; } render(); }
   else if (d.voice != null) { voiceOn = !voiceOn; store.set("voiceOn", voiceOn); render(); speak("Voix activée."); }
@@ -1330,6 +1355,6 @@ $("#today").textContent = new Date().toLocaleDateString("fr-FR", { weekday: "lon
 render("home"); initTracking(); dzSync(); applyTheme(store.get("theme", "violet"));
 $("#navPlus").onclick = () => { const nx = nextSession(); if (nx && nx.when === "Aujourd'hui" && !doneToday()) startSession(nx.day); else render("week"); }; // le + lance la séance du jour
 $("#dzOpen").onclick = () => dzDock(true); $("#dzClose").onclick = () => { $("#dz").hidden = true; dzSync(); }; // fermer masque le lecteur sans couper la musique
-(async () => { if (syncMeta.code) await syncNow(); autoAdapt(); if (tab === "home" && !active) render(); autoBilanAI(); })();
+(async () => { if (syncMeta.code) await syncNow(); autoAdapt(); if (new URLSearchParams(location.search).get("start")) arrived = true; if (tab === "home" && !active) render(); autoBilanAI(); checkArrival(); })();
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && syncMeta.code && !active) syncNow(); });
 setInterval(() => { if (document.visibilityState === "visible" && syncMeta.code && !active) syncNow(); }, 120000);
