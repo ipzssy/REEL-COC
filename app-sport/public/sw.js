@@ -1,4 +1,4 @@
-const C = "fitbeat-v14", FILES = ["./", "index.html", "app.js", "style.css", "fonts/sora-latin-600-normal.woff2", "fonts/sora-latin-700-normal.woff2", "fonts/sora-latin-800-normal.woff2", "fig.png", "manifest.json", "icon-192.png", "apple-touch-icon.png", "music/playlist.json"];
+const C = "fitbeat-v15", FILES = ["./", "index.html", "app.js", "style.css", "fonts/sora-latin-600-normal.woff2", "fonts/sora-latin-700-normal.woff2", "fonts/sora-latin-800-normal.woff2", "fig.png", "manifest.json", "icon-192.png", "apple-touch-icon.png", "music/playlist.json"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(C).then((c) => c.addAll(FILES))));
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;

@@ -374,11 +374,11 @@ function musicPage() {
   const total = all.reduce((s, t) => s + t.dur, 0);
   return `<h1>Musique</h1>
     <div class="card"><div class="row">${deezer.picture ? `<img src="${esc(deezer.picture)}" alt="" width="56" height="56" style="border-radius:10px">` : ""}<div class="grow"><b>${esc(deezer.title)}</b><div class="mut">${all.length ? `${all.length} morceaux · ${Math.floor(total / 3600)} h ${String(Math.floor((total % 3600) / 60)).padStart(2, "0")}` : esc(deezer.creator || "")}</div></div></div>
-      <div class="row" style="margin-top:10px"><button class="pri" data-dz-open>Lecteur complet</button><button data-dz-app>Ouvrir dans Deezer</button><button data-dz-reload>↻</button></div>
-      <div class="mut" style="margin-top:6px">Toucher un morceau lance un extrait de 30 s ici (limite de Deezer). La lecture complète passe par le lecteur Deezer ou l'appli Deezer.</div></div>
+      <div class="row" style="margin-top:10px"><button class="pri" data-dz-app>▶ Playlist entière dans Deezer</button><button data-dz-open>Lecteur intégré</button><button data-dz-reload>↻</button></div>
+      <div class="mut" style="margin-top:6px">Toucher un morceau : extrait de 30 s ici (limite imposée par Deezer). « ▶ Entier » ouvre le morceau complet dans l'appli Deezer (compte Deezer requis), la musique continue quand tu reviens sur FitBeat.</div></div>
     <input id="dzSearch" placeholder="Rechercher un titre ou un artiste" value="${esc(dzFilter)}" autocapitalize="off" style="margin:4px 0 10px">
     ${dzLoading ? '<div class="mut">Chargement des morceaux…</div>' : ""}${dzErr ? `<div class="mut">${esc(dzErr)}</div>` : ""}
-    <div class="tracks">${list.map((t, i) => `<div class="trk ${dzPlaying === t.id ? "on" : ""}" ${t.preview ? `data-dz-track="${esc(t.id)}"` : ""}><span class="tn">${all.indexOf(t) + 1}</span>${t.cover ? `<img src="${esc(t.cover)}" alt="" width="40" height="40" loading="lazy">` : '<i class="tcov"></i>'}<div class="grow"><b>${esc(t.title)}</b><div class="mut">${esc(t.artist)}</div></div><span class="mut">${dzPlaying === t.id ? "⏸" : fmtDur(t.dur)}</span></div>`).join("")}</div>
+    <div class="tracks">${list.map((t, i) => `<div class="trk ${dzPlaying === t.id ? "on" : ""}" ${t.preview ? `data-dz-track="${esc(t.id)}"` : ""}><span class="tn">${all.indexOf(t) + 1}</span>${t.cover ? `<img src="${esc(t.cover)}" alt="" width="40" height="40" loading="lazy">` : '<i class="tcov"></i>'}<div class="grow"><b>${esc(t.title)}</b><div class="mut">${esc(t.artist)}</div></div><span class="mut">${dzPlaying === t.id ? "⏸" : fmtDur(t.dur)}</span><a class="btnlink tfull" href="https://www.deezer.com/track/${esc(t.id)}" target="_blank" rel="noopener" aria-label="Écouter en entier dans Deezer">▶ Entier</a></div>`).join("")}</div>
     ${!dzLoading && !dzErr && !list.length ? `<div class="mut">${q ? "Aucun résultat." : "Aucun morceau."}</div>` : ""}`;
 }
 function deezerCard() {
@@ -1251,7 +1251,7 @@ document.addEventListener("click", async (e) => {
   else if (d.sp != null) { statsPeriod = +d.sp; render(); }
   else if (d.statEx) { progEx = d.statEx; suivi = "prog"; render(); }
   else if (d.dzOpen != null) { dzDock(true); }
-  else if (d.dzTrack != null) { dzPlay(d.dzTrack); }
+  else if (d.dzTrack != null) { if (!e.target.closest("a")) dzPlay(d.dzTrack); }
   else if (d.dzReload != null) { loadTracks(true); }
   else if (d.dzApp != null) { window.open(deezer?.link || `https://www.deezer.com/playlist/${deezer?.id}`, "_blank", "noopener"); }
   else if (d.dzRemove != null) { deezer = false; save(); dzSync(); dzMsg = "Playlist retirée."; render(); }
