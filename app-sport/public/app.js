@@ -1475,7 +1475,6 @@ document.addEventListener("change", async (e) => {
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 $("#today").textContent = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
 render("home"); initTracking(); dzSync(); applyTheme(store.get("theme", "violet"));
-$("#navPlus").onclick = () => { const nx = nextSession(); if (nx && nx.when === "Aujourd'hui" && !doneToday()) startSession(nx.day); else render("week"); }; // le + lance la séance du jour
 $("#dzOpen").onclick = () => dzDock(true); $("#dzClose").onclick = () => { $("#dz").hidden = true; dzSync(); }; // fermer masque le lecteur sans couper la musique
 (async () => { if (syncMeta.code) await syncNow(); autoAdapt(); if (new URLSearchParams(location.search).get("start")) arrived = true; if (tab === "home" && !active) render(); autoBilanAI(); checkArrival(); })();
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && syncMeta.code && !active) syncNow(); });
