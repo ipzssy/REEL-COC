@@ -93,14 +93,15 @@ if (store.get("planV", 1) < 4) { // v4 : application entièrement en français
 let advice = store.get("advice", {});
 let checkin = store.get("checkin", {}); // { "2026-11-30": { sleep: 8.5, mood: "Bonne énergie" } } : saisi à la main
 let tip = store.get("tip", null);       // conseil du coach IA du jour { date, text }
-let prefs = { days: ["Lundi", "Mardi", "Jeudi", "Vendredi", "Samedi"], maxMin: 90, limits: "", auto: true, ...store.get("prefs", {}) }; // disponibilités et limites
+let prefs = { days: ["Lundi", "Mardi", "Jeudi", "Vendredi", "Samedi"], maxMin: 90, limits: "", auto: true, equip: [], ...store.get("prefs", {}) }; // disponibilités et limites
 const DEEZER_DEFAULT = { id: "12963535083", title: "MUSCU RAP FRANÇAIS ÉNERVÉ BAGARRE", nb: 97, creator: "timotheicloud", picture: "https://cdn-images.dzcdn.net/images/playlist/8bb61f333be745ea13dd98551abd141d/200x200-000000-80-0-0.jpg", link: "https://www.deezer.com/playlist/12963535083" };
+let notes = store.get("notes", []), scans = store.get("scans", []), memOpen = false; // mémoire permanente du coach, machines scannées
 let health = store.get("health", null), healthMsg = ""; // dernière réception depuis Apple Santé (via un raccourci iPhone)
 let deezer = store.get("deezer", DEEZER_DEFAULT), dzMsg = "", beatOn = store.get("beat", true); // beatOn : rythme intégré (propre à chaque appareil)
 let autoLog = store.get("autoLog", {}), autoWeek = store.get("autoWeek", ""); // adaptations automatiques du programme, par semaine
 let syncMeta = { code: "", t: {}, rev: 0, last: 0, err: "", ...store.get("syncMeta", {}) };
 let reportAI = store.get("reportAI", {}), applied = store.get("applied", {}), seenReport = store.get("seenReport", "");
-const persist = () => { store.set("profile", profile); store.set("plan", plan); store.set("log", log); store.set("advice", advice); store.set("checkin", checkin); store.set("tip", tip); store.set("prefs", prefs); store.set("reportAI", reportAI); store.set("applied", applied); store.set("seenReport", seenReport); store.set("autoLog", autoLog); store.set("autoWeek", autoWeek); store.set("deezer", deezer); store.set("health", health); store.set("syncMeta", syncMeta); };
+const persist = () => { store.set("profile", profile); store.set("plan", plan); store.set("log", log); store.set("advice", advice); store.set("checkin", checkin); store.set("tip", tip); store.set("prefs", prefs); store.set("reportAI", reportAI); store.set("applied", applied); store.set("seenReport", seenReport); store.set("autoLog", autoLog); store.set("autoWeek", autoWeek); store.set("deezer", deezer); store.set("health", health); store.set("notes", notes); store.set("scans", scans); store.set("syncMeta", syncMeta); };
 const save = () => { persist(); touch(); scheduleSync(); };
 
 // ---------- Calculs ----------
@@ -194,7 +195,7 @@ function loadPhoto(file) {
 let syncBusy = false, syncTimer = null, syncMsg = "", showCode = false, pushMsg = "", voiceMsg = "", lastSer = {};
 const LWW = { profile: [() => profile, (v) => (profile = v)], plan: [() => plan, (v) => (plan = v)], advice: [() => advice, (v) => (advice = v)], prefs: [() => prefs, (v) => (prefs = v)],
   tip: [() => tip, (v) => (tip = v)], reportAI: [() => reportAI, (v) => (reportAI = v)], applied: [() => applied, (v) => (applied = v)], seenReport: [() => seenReport, (v) => (seenReport = v)],
-  autoLog: [() => autoLog, (v) => (autoLog = v)], autoWeek: [() => autoWeek, (v) => (autoWeek = v)], deezer: [() => deezer, (v) => (deezer = v)], health: [() => health, (v) => (health = v)] };
+  autoLog: [() => autoLog, (v) => (autoLog = v)], autoWeek: [() => autoWeek, (v) => (autoWeek = v)], deezer: [() => deezer, (v) => (deezer = v)], health: [() => health, (v) => (health = v)], notes: [() => notes, (v) => (notes = v)], scans: [() => scans, (v) => (scans = v)] };
 const ser = (k) => JSON.stringify(LWW[k][0]());
 function initTracking() { for (const k in LWW) lastSer[k] = ser(k); }
 function touch() { for (const k in LWW) { const s = ser(k); if (s !== lastSer[k]) { lastSer[k] = s; syncMeta.t[k] = Date.now(); } } store.set("syncMeta", syncMeta); } // horodate ce qui a changé
@@ -452,6 +453,66 @@ function exoStatus(name) {
   else if (h.length >= 4 && last.kg > 0 && h.slice(-3).every((x) => x.kg === last.kg)) status = "stagne";
   return { name, n: h.length, kg: last.kg, status };
 }
+const EQUIP = ["Barres et disques", "Haltères", "Machines guidées", "Poulies", "Banc", "Kettlebells", "Élastiques", "Barre de traction", "Poids du corps"];
+const NOTE_KIND = { limite: "Limite", materiel: "Matériel", dispo: "Disponibilité", preference: "Préférence", objectif: "Objectif", autre: "Note" };
+function noteKind(t) {
+  const s = t.toLowerCase();
+  if (/mal |douleur|blessure|bless[ée]|tendin|op[ée]r[ée]|genou|[ée]paule|dos |poignet|sensible|[ée]viter/.test(s)) return "limite";
+  if (/halt[èe]re|barre|machine|poulie|banc|[ée]lastique|kettlebell|mat[ée]riel|salle|maison|home gym|disques?/.test(s)) return "materiel";
+  if (/lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|matin|soir|disponible|minutes|heures?|temps/.test(s)) return "dispo";
+  if (/aime|pr[ée]f[èe]re|d[ée]teste|adore|hais|n'aime pas/.test(s)) return "preference";
+  if (/objectif|veux|souhaite|perdre|prendre|masse|force|s[ée]cher/.test(s)) return "objectif";
+  return "autre";
+}
+function addNote(text, auto) {
+  text = String(text).trim().replace(/\s+/g, " ").slice(0, 200); if (text.length < 3) return false;
+  const norm = (s) => s.toLowerCase().replace(/[^a-zà-ÿ0-9 ]/g, "");
+  if (notes.some((n) => norm(n.text) === norm(text))) return false;
+  notes = [{ id: Date.now() + Math.random().toString(36).slice(2, 5), t: Date.now(), text, kind: noteKind(text), auto: !!auto }, ...notes].slice(0, 60); save(); return true;
+}
+function extractMemos(reply) { // le coach glisse [[MEMO: …]] quand tu lui apprends quelque chose de durable
+  const memos = [], clean = String(reply).replace(/\[\[MEMO:\s*([^\]]{3,200})\]\]/gi, (_, m) => { memos.push(m.trim()); return ""; }).replace(/\n{3,}/g, "\n\n").trim();
+  return { clean: clean || String(reply).trim(), memos };
+}
+const stripMemo = (t) => extractMemos(t).clean;
+function coachBrief() { // tout ce que le coach sait de toi, transmis à chaque question
+  const recent = log.sessions.slice(-6).map((s) => ({ date: s.date, jour: s.day, min: s.min, exos: (s.exos || []).slice(0, 8).map((e) => `${e.name} ${(e.sets || []).map((x) => fmtKg(num(x.kg)) + "×" + x.reps).join("/")}${e.diff ? " (" + e.diff.toLowerCase() + ")" : ""}`) }));
+  return { profil: { poidsKg: profile.weight, tailleCm: profile.height, age: profile.age, sexe: profile.sex === "m" ? "homme" : "femme", niveau: profile.level, objectif: profile.goal, materielLibre: profile.equip },
+    materiel: prefs.equip, machinesDeMaSalle: scans.slice(0, 12).map((s) => s.nom), notesRetenues: notes.slice(0, 30).map((n) => n.text), ...coachMemory(), dernieresSeances: recent };
+}
+function memCard() {
+  return `<div class="card memcard"><button class="memhead" data-mem-toggle><span>🧠 Mémoire du coach</span><small>${notes.length} note${notes.length > 1 ? "s" : ""} · ${log.sessions.length} séance${log.sessions.length > 1 ? "s" : ""}</small></button>` + (memOpen ? `
+    <div class="mut" style="margin-top:8px">Le coach s'en souvient d'une conversation à l'autre : tu n'as pas à tout lui réexpliquer. Il ajoute lui-même ce que tu lui apprends, tu corriges tout ici.</div>
+    <label>Ton matériel</label><div class="daychips">${EQUIP.map((q) => `<label class="chipcheck ${prefs.equip.includes(q) ? "on" : ""}"><input type="checkbox" data-eq="${esc(q)}" ${prefs.equip.includes(q) ? "checked" : ""} hidden>${q}</label>`).join("")}</div>
+    ${scans.length ? `<label>Machines scannées</label><div class="mut">${scans.slice(0, 12).map((s) => esc(s.nom)).join(" · ")}</div>` : ""}
+    <label>Notes retenues</label>${notes.length ? notes.map((n) => `<div class="prop"><div class="grow"><span class="badge" style="margin:0 6px 0 0">${NOTE_KIND[n.kind] || "Note"}</span>${esc(n.text)}${n.auto ? ' <span class="mut">(ajoutée par le coach)</span>' : ""}</div><button class="small" data-note-del="${esc(n.id)}" aria-label="Supprimer">✕</button></div>`).join("") : '<div class="mut">Aucune note pour l\'instant. Dis-lui par exemple « Retiens que je m\'entraîne à la maison avec des haltères ».</div>'}
+    <div class="row" style="margin-top:10px"><input id="noteIn" class="grow" placeholder="Ajouter une note (douleur, préférence…)" autocomplete="off"><button data-note-add>Ajouter</button></div>
+    <div class="mut" style="margin-top:8px">Il connaît aussi tes séances précédentes, tes charges, tes disponibilités et limites (Profil), tes exercices maîtrisés ou difficiles.</div>` : "") + `</div>`;
+}
+
+// ---------- Scanner de machines ----------
+let scanBusy = false, scanMsg = "", scanPic = null, scanRes = null, scanHint = "";
+function shrinkImage(file, max = 1024, q = 0.72) { // photo réduite en mémoire (jamais enregistrée)
+  return new Promise((ok, ko) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", q)); };
+    img.onerror = () => ko(new Error("Image illisible")); img.src = url;
+  });
+}
+function scanResultCard(r) {
+  const list = (t, items, ord) => (items && items.length ? `<h2 style="margin-top:14px">${t}</h2><${ord ? "ol" : "ul"} class="tips">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</${ord ? "ol" : "ul"}>` : "");
+  if (!r.identifie) return `<div class="card"><h2>Machine non reconnue</h2><div>${esc(r.resume || "Je n'ai pas pu identifier cette machine. Reprends la photo de face, en entier et avec plus de lumière.")}</div>${r.alternatives && r.alternatives.length ? `<div class="mut" style="margin-top:8px">Hypothèses : ${r.alternatives.map(esc).join(", ")}</div>` : ""}</div>`;
+  const conf = { haute: ["go", "Confiance haute"], moyenne: ["rest", "Confiance moyenne"], faible: ["bad", "Confiance faible"] }[r.confiance] || ["rest", ""];
+  return `<div class="card"><div class="dash-top"><h2 style="margin:0">${esc(r.nom)}</h2><span class="pill ${conf[0]}">${conf[1]}</span></div>
+    ${r.resume ? `<div class="mut">${esc(r.resume)}</div>` : ""}
+    ${r.muscles && r.muscles.length ? `<div class="chips" style="margin-top:10px">${r.muscles.map((m) => `<span class="chip">${esc(m)}</span>`).join("")}</div>` : ""}
+    ${list("Réglages avant de commencer", r.reglages)}${list("Exécution", r.execution, true)}${list("Erreurs fréquentes", r.erreurs)}${list("Sécurité", r.securite)}
+    ${r.confiance !== "haute" && r.alternatives && r.alternatives.length ? `<div class="mut" style="margin-top:10px">Cela peut aussi être : ${r.alternatives.map(esc).join(", ")}</div>` : ""}
+    <div class="row" style="margin-top:14px"><a class="btnlink" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent((r.exercice || r.nom) + " exécution technique")}">▶ Voir une démo vidéo</a></div>
+    <label>Ajouter « ${esc(r.exercice || r.nom)} » à mon programme</label><div class="row"><select id="scanDay" class="grow">${DAYS.filter((d) => !REST.includes(d)).map((d) => `<option>${d}</option>`).join("")}</select><button class="pri small" data-scan-add>Ajouter</button></div>
+    <div class="mut" style="margin-top:10px">Identification faite par une IA : à vérifier avec l'étiquette de la machine ou un coach de la salle.</div></div>`;
+}
+
 function coachMemory() {
   const st = namesWithHistory().map(exoStatus).filter(Boolean), by = (s) => st.filter((x) => x.status === s).map((x) => x.name);
   const from = addDays(dayKey(), -28), done = log.sessions.filter((s) => s.date >= from).length, planned = DAYS.filter((d) => plan[d].length).length * 4;
@@ -472,7 +533,21 @@ function weeklyReport(ws) {
   if (sleepAvg && sleepAvg >= 7) strengths.push(`Sommeil moyen de ${fmtH(sleepAvg)} : dans la bonne fourchette.`); else if (sleepAvg) weaknesses.push(`Sommeil moyen de ${fmtH(sleepAvg)} : sous les 7 h conseillées.`);
   if (lowMuscles.length) weaknesses.push(`Muscles sous ${WEEK_TARGET} séries : ${lowMuscles.map((k) => MUSCLES[k]).join(", ")}.`);
   if (avgMin && avgMin > prefs.maxMin) weaknesses.push(`Séances de ${avgMin} min en moyenne, au-dessus de ta limite de ${prefs.maxMin} min.`);
-  return { ws, sessions: ss.length, planned, vol, delta, prs, sleepAvg, strengths, weaknesses, min };
+  const progres = [], techniques = [], byName = {}, before = log.sessions.filter((s) => s.date < ws);
+  for (const s of ss) for (const e of s.exos || []) if (e.sets?.length) (byName[e.name] ||= []).push(e);
+  for (const [name, arr] of Object.entries(byName)) {
+    const sts = arr.map((e) => ({ e, st: exoStats(e.sets), top: Math.max(...e.sets.map((x) => num(x.kg))) })), best = sts.reduce((m, x) => (x.st.e1rm > m.st.e1rm ? x : m), sts[0]);
+    let prev = null; for (let k = before.length - 1; k >= 0 && !prev; k--) { const pe = (before[k].exos || []).find((x) => x.name === name && x.sets?.length); if (pe) prev = { st: exoStats(pe.sets), top: Math.max(...pe.sets.map((x) => num(x.kg))) }; }
+    if (prev) {
+      const dl = prev.st.e1rm ? Math.round(((best.st.e1rm - prev.st.e1rm) / prev.st.e1rm) * 100) : best.top > prev.top ? 100 : 0;
+      progres.push({ name, de: fmtKg(prev.top) + " kg", vers: fmtKg(best.top) + " kg", delta: dl });
+      if (best.top < prev.top) techniques.push(`${name} : charge en baisse (${fmtKg(prev.top)} → ${fmtKg(best.top)} kg).`);
+    } else progres.push({ name, nouveau: true, vers: fmtKg(best.top) + " kg", delta: null });
+    for (const { e } of sts) { const reps = e.sets.map((x) => num(x.reps)); if (reps.length >= 3 && reps[0] - reps.at(-1) >= 2 && new Set(e.sets.map((x) => num(x.kg))).size === 1) { techniques.push(`${name} : chute de ${reps[0]} à ${reps.at(-1)} répétitions entre la 1re et la dernière série (charge un peu lourde ou repos trop court).`); break; } }
+    if (arr.some((e) => e.diff === "Limite")) techniques.push(`${name} : ressenti « limite » cette semaine : soigne la technique avant d'ajouter de la charge.`);
+  }
+  progres.sort((x, y) => (y.delta ?? -999) - (x.delta ?? -999));
+  return { ws, sessions: ss.length, planned, vol, delta, prs, sleepAvg, strengths, weaknesses, min, progres: progres.slice(0, 8), techniques: [...new Set(techniques)].slice(0, 6) };
 }
 const CATALOG = { pec: "Développé couché haltères", delt: "Élévation latérale", bi: "Curl haltères", tri: "Extension triceps à la poulie", fore: "Flexion poignet inversée", abs: "Crunch à la poulie", trap: "Haussements d'épaules",
   lat: "Tirage vertical prise serrée", low: "Extension lombaires (banc à 45°)", glute: "Pont fessier (hip thrust)", quad: "Squat Smith", ham: "Soulevé de terre roumain", calf: "Mollets debout (machine)" };
@@ -532,6 +607,17 @@ function voiceCard() {
     <div class="row" style="margin-top:8px"><button data-voice class="${voiceOn ? "pri" : ""}">${voiceOn ? "Voix activée" : "Voix désactivée"}</button><button data-voice-test>Tester</button></div>
     <div class="mut" style="margin-top:6px">${SR ? "Micro disponible : bouton 🎤 dans Coach et pendant les séances (« soixante kilos six fois », « série faite », « passe le repos »)." : "Micro non disponible sur cet appareil ou ce navigateur."} La voix demande un premier toucher pour se déclencher.</div></div>`;
 }
+async function generateBilan(ws) {
+  const r = weeklyReport(ws);
+  const res = await api("/api/coach", { messages: [{ role: "user", content: "Rédige mon bilan de la semaine : résume mes entraînements, mes progrès techniques, les points à améliorer et ce que je dois faire la semaine prochaine (charges, muscles à renforcer, récupération). 8 phrases maximum, en français." }],
+    context: { profile, memoire: coachBrief(), sante: santeContext(), bilan: { seances: r.sessions, prevues: r.planned, volumeKg: r.vol, variationVolumePourcent: r.delta, records: r.prs, sommeilMoyenH: r.sleepAvg, pointsForts: r.strengths, pointsAAmeliorer: r.weaknesses, progresTechniques: r.progres, pointsTechniques: r.techniques }, muscles: muscleContext(), progression: progressionContext(), propositions: proposals().map((p) => p.text) } });
+  reportAI[ws] = stripMemo(res.reply); save(); return reportAI[ws];
+}
+const autoTried = {};
+async function autoBilanAI() { // chaque semaine, le bilan rédigé se prépare tout seul à la première ouverture
+  const ws = addDays(weekStart(), -7); if (reportAI[ws] || autoTried[ws] || !weeklyReport(ws).sessions) return; autoTried[ws] = true;
+  try { await generateBilan(ws); if ((tab === "track" || tab === "home") && !active) render(); } catch { /* silencieux : le bouton manuel reste disponible */ }
+}
 function bilanPage() {
   const cur = weekStart(), ws = bilanWeek === "cur" ? cur : addDays(cur, -7), r = weeklyReport(ws), props = proposals(), done = applied[ws] || [], mem = coachMemory();
   const sw = `<div class="seg" style="margin:0 0 12px"><button data-bw="last" class="${bilanWeek === "last" ? "on" : ""}">Semaine dernière</button><button data-bw="cur" class="${bilanWeek === "cur" ? "on" : ""}">Cette semaine</button></div>`;
@@ -544,6 +630,8 @@ function bilanPage() {
       <div class="tile"><span class="tl">Records</span><div class="tv">${r.prs}</div></div>
       <div class="tile"><span class="tl">Sommeil moyen</span><div class="tv">${r.sleepAvg ? fmtH(r.sleepAvg) : "—"}</div></div></div>
     ${list("Points forts", r.strengths, "good")}${list("À améliorer", r.weaknesses, "warn")}
+    ${r.progres.length ? `<div class="card"><h2>Progrès techniques</h2>${r.progres.map((p) => `<div class="prog-row"><span class="grow">${esc(p.name)}</span>${p.nouveau ? `<span class="mut">nouveau · ${p.vers}</span>` : `<span class="mut">${p.de} → ${p.vers}</span><b class="${p.delta > 0 ? "up" : p.delta < 0 ? "down" : ""}">${p.delta > 0 ? "▲ +" : p.delta < 0 ? "▼ " : "= "}${p.delta ?? 0} %</b>`}</div>`).join("")}<div class="mut" style="margin-top:8px">Évolution de la force estimée (1RM) par rapport à ta séance précédente sur le même exercice.</div></div>` : ""}
+    ${r.techniques.length ? list("Points techniques à surveiller", r.techniques, "warn") : ""}
     <div class="card"><h2>Ce que le coach a retenu de toi</h2><ul class="tips">
       <li><b>Maîtrisés :</b> ${mem.exercicesMaitrises.join(", ") || "aucun pour l'instant"}</li><li><b>En difficulté :</b> ${mem.exercicesEnDifficulte.join(", ") || "aucun"}</li><li><b>Qui stagnent :</b> ${mem.exercicesQuiStagnent.join(", ") || "aucun"}</li>
       <li><b>Disponibilités :</b> ${prefs.days.map((d) => d.slice(0, 3).toLowerCase()).join(", ")} · ${prefs.maxMin} min max</li>${prefs.limits ? `<li><b>À éviter :</b> ${esc(prefs.limits)}</li>` : ""}
@@ -763,6 +851,57 @@ function weekChart() { // calories brûlées par jour, courbe douce comme sur la
     <path class="area" d="${line} L${pts[6][0]},${H - B} L${pts[0][0]},${H - B} Z"/><path class="ln" d="${line}" pathLength="1"/>${pts.map((q, i) => `<circle class="pt${i === top && mx > 0 ? " top" : ""}" cx="${q[0]}" cy="${q[1]}" r="${i === top && mx > 0 ? 5 : 3.5}"/>`).join("")}${bub}
     ${"LMMJVSD".split("").map((l, i) => `<text class="wl" x="${pts[i][0]}" y="${H - 6}" text-anchor="middle">${l}</text>`).join("")}</svg>`;
 }
+let statsPeriod = 12;
+const weekStarts = (n) => Array.from({ length: n }, (_, i) => addDays(weekStart(), -7 * (n - 1 - i)));
+function barsSVG(vals, labels, unit) {
+  const W = 320, H = 140, L = 6, R = 6, T = 22, B = 22, max = Math.max(1, ...vals), n = vals.length, slot = (W - L - R) / n, bw = Math.max(5, slot - 6);
+  const X = (i) => L + slot * i + (slot - bw) / 2, Y = (v) => T + (1 - v / max) * (H - T - B);
+  return `<svg viewBox="0 0 ${W} ${H}" class="bars" role="img"><line class="gl" x1="${L}" x2="${W - R}" y1="${T}" y2="${T}"/><line class="gl" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>
+    ${vals.map((v, i) => `<rect class="bx${i === n - 1 ? " cur" : ""}" x="${X(i)}" y="${Y(v)}" width="${bw}" height="${Math.max(2, H - B - Y(v))}" rx="4"><title>${labels[i]} : ${v} ${unit}</title></rect>`).join("")}
+    ${labels.map((l, i) => (n <= 8 || (n - 1 - i) % 2 === 0 ? `<text x="${X(i) + bw / 2}" y="${H - 6}" text-anchor="middle">${l}</text>` : "")).join("")}<text x="${W - R}" y="12" text-anchor="end">max ${max} ${unit}</text></svg>`;
+}
+function statsPage() {
+  const first = log.sessions[0]?.date, spanW = first ? Math.ceil((new Date(dayKey() + "T12:00:00") - new Date(first + "T12:00:00")) / (7 * 864e5)) + 1 : 4;
+  const nW = statsPeriod || Math.min(26, Math.max(4, spanW)), starts = weekStarts(nW), from = starts[0], ss = log.sessions.filter((s) => s.date >= from);
+  const sel = `<div class="seg scroll" style="margin:0 0 12px">${[[4, "4 semaines"], [12, "12 semaines"], [0, "Tout"]].map(([v, l]) => `<button data-sp="${v}" class="${statsPeriod === v ? "on" : ""}">${l}</button>`).join("")}</div>`;
+  if (!ss.length) return sel + '<div class="card"><h2>Statistiques détaillées</h2><div class="mut">Aucune séance sur cette période. Dès que tu en enregistres, tu retrouves ici tes volumes, ta régularité, tes records et tes exercices.</div></div>';
+  const tot = (f) => ss.reduce((t, s) => t + f(s), 0), setsOf = (s) => (s.exos || []).reduce((t, e) => t + (e.sets?.length ?? e.setsDone ?? 0), 0), repsOf = (s) => (s.exos || []).reduce((t, e) => t + (e.sets || []).reduce((u, x) => u + num(x.reps), 0), 0);
+  const n = ss.length, planned = DAYS.filter((d) => plan[d].length).length, nf = (x) => new Intl.NumberFormat("fr-FR").format(Math.round(x));
+  const kpis = [["Séances", n], ["Durée totale", fmtH(tot((s) => s.min) / 60)], ["Volume soulevé", nf(tot((s) => s.volume || 0)) + " kg"], ["Séries", nf(tot(setsOf))], ["Répétitions", nf(tot(repsOf))], ["Calories brûlées", nf(tot((s) => s.kcal)) + " kcal"], ["Séances / semaine", r1(n / nW)], ["Assiduité", planned ? Math.round((n / (planned * nW)) * 100) + " %" : "—"]];
+  const inWeek = (ws, s) => s.date >= ws && s.date < addDays(ws, 7), dm = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
+  const volW = starts.map((ws) => Math.round(ss.filter((s) => inWeek(ws, s)).reduce((t, s) => t + (s.volume || 0), 0))), cntW = starts.map((ws) => ss.filter((s) => inWeek(ws, s)).length), lab = starts.map(dm);
+  // régularité : une colonne par semaine, lundi en haut
+  const hs = starts.slice(-12), avgVol = tot((s) => s.volume || 0) / n || 1;
+  const cells = hs.flatMap((ws) => Array.from({ length: 7 }, (_, i) => { const d = addDays(ws, i), day = ss.filter((s) => s.date === d); if (!day.length) return `<i title="${d}"></i>`; const v = day.reduce((t, s) => t + (s.volume || 0), 0); return `<i class="${v < avgVol * 0.7 ? "h1" : v > avgVol * 1.3 ? "h3" : "h2"}" title="${d} · ${Math.round(v)} kg"></i>`; })).join("");
+  // muscles
+  const ms = Object.fromEntries(Object.keys(MUSCLES).map((k) => [k, 0]));
+  for (const s of ss) for (const e of s.exos || []) { const c = e.sets?.length ?? e.setsDone ?? 0, [p, q] = musclesOf(e.name); p.forEach((m) => (ms[m] += c)); q.forEach((m) => (ms[m] += c * 0.5)); }
+  const mmax = Math.max(1, ...Object.values(ms));
+  // exercices
+  const ex = {};
+  for (const s of ss) for (const e of s.exos || []) if (e.sets?.length) { const st = exoStats(e.sets), top = Math.max(...e.sets.map((x) => num(x.kg))), o = (ex[e.name] ||= { n: 0, kg: 0, vol: 0, first: top, last: top }); o.n++; o.kg = Math.max(o.kg, top); o.vol += st.volume; o.last = top; }
+  const exRows = Object.entries(ex).sort((x, y) => y[1].n - x[1].n || x[0].localeCompare(y[0]));
+  // records sur tout l'historique
+  const rec = {};
+  for (const s of log.sessions) for (const e of s.exos || []) for (const x of e.sets || []) { const e1 = epley(num(x.kg), num(x.reps)); if (e1 > (rec[e.name]?.e1 ?? 0)) rec[e.name] = { e1, kg: num(x.kg), reps: num(x.reps), date: s.date }; }
+  const recRows = Object.entries(rec).sort((x, y) => y[1].e1 - x[1].e1).slice(0, 8);
+  // difficulté ressentie
+  const df = { Facile: 0, Correct: 0, Dur: 0, Limite: 0 }; for (const s of ss) for (const e of s.exos || []) if (df[e.diff] !== undefined) df[e.diff]++;
+  const dmax = Math.max(1, ...Object.values(df));
+  // corps et récupération
+  const wpts = Object.keys(checkin).sort().filter((d) => checkin[d].weight).slice(-10), sl = Object.keys(checkin).filter((d) => d >= from && checkin[d].sleep).map((d) => checkin[d].sleep), st2 = Object.keys(checkin).filter((d) => d >= from && checkin[d].steps).map((d) => checkin[d].steps);
+  const mealDays = {}; for (const m of log.meals) if (m.date >= from) mealDays[m.date] = (mealDays[m.date] || 0) + m.kcal; const md = Object.values(mealDays), avg = (a2) => (a2.length ? a2.reduce((t, x) => t + x, 0) / a2.length : null);
+  return sel + `<div class="kpis">${kpis.map(([l, v]) => `<div class="kpi"><span>${l}</span><b>${v}</b></div>`).join("")}</div>
+    <div class="card"><h2>Volume par semaine</h2>${barsSVG(volW, lab, "kg")}</div>
+    <div class="card"><h2>Séances par semaine</h2>${barsSVG(cntW, lab, "séances")}</div>
+    <div class="card"><h2>Régularité</h2><div class="heat" style="--cols:${hs.length}">${cells}</div><div class="mut" style="margin-top:8px">Une colonne par semaine (lundi en haut). Plus la case est vive, plus la séance était chargée.</div></div>
+    <div class="card"><h2>Muscles travaillés</h2>${Object.keys(MUSCLES).sort((x, y) => ms[y] - ms[x]).map((k) => `<div class="mrow"><span>${MUSCLES[k]}</span><div class="bar"><i style="width:${(ms[k] / mmax) * 100}%"></i></div><b>${r1(ms[k])}</b></div>`).join("")}<div class="mut" style="margin-top:8px">Séries cumulées sur la période (un exercice secondaire compte pour une demi-série).</div></div>
+    <div class="card"><h2>Exercices</h2>${exRows.map(([name, o]) => { const dk = o.first > 0 && o.last > 0 ? Math.round((o.last - o.first) * 10) / 10 : null; return `<button class="exrow" data-stat-ex="${esc(name)}"><span class="grow">${esc(name)}</span><span class="mut">${o.n}×</span><span>${o.kg ? "max " + fmtKg(o.kg) + " kg" : "poids du corps"}</span>${dk !== null && dk !== 0 ? `<b class="delta ${dk > 0 ? "up" : "down"}">${dk > 0 ? "+" : ""}${fmtKg(dk)}</b>` : ""}</button>`; }).join("")}<div class="mut" style="margin-top:8px">Touche un exercice pour voir sa courbe de progression.</div></div>
+    <div class="card"><h2>Records personnels</h2>${recRows.length ? recRows.map(([name, o]) => `<div class="prog-row"><span class="grow">${esc(name)}</span><span>${o.kg ? fmtKg(o.kg) + " kg × " + o.reps : o.reps + " rép."}</span><span class="mut">${new Date(o.date + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</span></div>`).join("") : '<div class="mut">Pas encore de record.</div>'}</div>
+    <div class="card"><h2>Difficulté ressentie</h2>${Object.entries(df).map(([k, v]) => `<div class="mrow"><span>${k}</span><div class="bar"><i style="width:${(v / dmax) * 100}%"></i></div><b>${v}</b></div>`).join("")}</div>
+    <div class="card"><h2>Corps et récupération</h2><div class="chips" style="margin-bottom:10px">${avg(sl) ? `<span class="chip">Sommeil moyen ${fmtH(avg(sl))}</span>` : ""}${avg(st2) ? `<span class="chip">${nf(avg(st2))} pas / jour</span>` : ""}${avg(md) ? `<span class="chip">${nf(avg(md))} kcal mangées / jour</span>` : ""}<span class="chip">Cible ${target(profile)} kcal</span></div>
+      ${wpts.length >= 2 ? `<h2 style="margin-top:6px">Poids du corps</h2>${chartSVG(wpts.map((d) => checkin[d].weight), wpts)}` : '<div class="mut">Le poids s\'affiche ici dès que deux mesures sont enregistrées (Apple Santé ou Profil).</div>'}</div>`;
+}
 function sleepCard() {
   const r = sleepReport(), dl = "DLMMJVS";
   const head = `<div class="dash-top"><h2>Sommeil</h2><button data-go-sleep>Noter ma nuit</button></div>`;
@@ -828,7 +967,7 @@ const views = {
   },
   week() {
     const ws = weekStart(), done = log.sessions.filter((s) => s.date >= ws);
-    return `<h1>Programme</h1>
+    return `<h1>Programme</h1><button class="small" data-go="scan" style="margin:-6px 0 12px">📷 Scanner une machine</button>
     <div class="mut" style="margin:-4px 0 12px">Cette semaine : ${done.length} séance${done.length > 1 ? "s" : ""} · ${done.reduce((t, x) => t + x.kcal, 0)} kcal · ${done.reduce((t, x) => t + x.min, 0)} min</div>
     ${DAYS.map((d, i) => {
       const n = plan[d].length, isDone = done.some((s) => s.day === d);
@@ -842,8 +981,8 @@ const views = {
       <div class="mut">${s.exos.map((e) => e.sets?.length ? `${esc(e.name)} ${e.sets.map((x) => fmtKg(x.kg) + "×" + x.reps).join(" ")}` : `${esc(e.name)} ${e.setsDone}/${e.target}`).join(" · ")}</div></div>`).join("") || '<div class="mut">Aucune séance enregistrée.</div>'}`;
   },
   track() {
-    const seg = `<div class="seg" style="margin:0 0 12px">${[["bilan", "Bilan"], ["prog", "Progression"], ["muscles", "Muscles"], ["sleep", "Sommeil"]].map(([k, l]) => `<button data-suivi="${k}" class="${suivi === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
-    return `<h1>Suivi</h1>${seg}` + (suivi === "muscles" ? `<div class="card"><h2>Muscles</h2>${musclesCard()}</div>` : suivi === "sleep" ? sleepCard() : suivi === "bilan" ? bilanPage() : `<div class="card"><h2>Progression</h2>${progressCard()}</div>`);
+    const seg = `<div class="seg scroll" style="margin:0 0 12px">${[["bilan", "Bilan"], ["stats", "Stats"], ["prog", "Progression"], ["muscles", "Muscles"], ["sleep", "Sommeil"]].map(([k, l]) => `<button data-suivi="${k}" class="${suivi === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
+    return `<h1>Suivi</h1>${seg}` + (suivi === "muscles" ? `<div class="card"><h2>Muscles</h2>${musclesCard()}</div>` : suivi === "sleep" ? sleepCard() : suivi === "stats" ? statsPage() : suivi === "bilan" ? bilanPage() : `<div class="card"><h2>Progression</h2>${progressCard()}</div>`);
   },
   day() {
     const exos = plan[openDay], adv = advice[openDay];
@@ -932,9 +1071,22 @@ const views = {
     const qs = [["Ma semaine", "Fais le point sur ma semaine d'entraînement et dis-moi quoi améliorer."], ["Mon sommeil", "Ai-je bien dormi et que dois-je changer ?"], ["Que travailler ?", "Quels muscles me manquent cette semaine et que dois-je ajouter ?"], ["Conseil du jour", "Donne-moi un conseil pour mon entraînement d'aujourd'hui."]];
     const spark = '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>';
     return `<div class="chathero"><div class="ico">${ico(spark)}</div><div><b>Coach IA</b><span>Ton assistant d'entraînement personnel</span></div></div>
-    <div class="qchips">${qs.map(([l, q]) => `<button data-q="${esc(q)}">${l}</button>`).join("")}</div>
-    <div id="chat">${chat.map((m) => m.role === "assistant" ? `<div class="msgrow"><span class="av">${ico(spark)}</span><div class="msg assistant">${esc(m.content)}</div></div>` : `<div class="msgrow user"><div class="msg user">${esc(m.content)}</div></div>`).join("") || '<div class="mut">Pose une question sur tes exercices, ta récupération, ta progression.</div>'}${chatBusy ? `<div class="msgrow"><span class="av">${ico(spark)}</span><div class="msg assistant mut">Le coach réfléchit… (jusqu'à 45 secondes)</div></div>` : ""}</div>
+    ${memCard()}
+    <div class="qchips">${qs.map(([l, q]) => `<button data-q="${esc(q)}">${l}</button>`).join("")}<button data-go="scan">📷 Scanner une machine</button></div>
+    <div id="chat">${chat.map((m) => m.role === "memo" ? `<div class="memo-note">🧠 Retenu : ${esc(m.content)}</div>` : m.role === "assistant" ? `<div class="msgrow"><span class="av">${ico(spark)}</span><div class="msg assistant">${esc(m.content)}</div></div>` : `<div class="msgrow user"><div class="msg user">${esc(m.content)}</div></div>`).join("") || '<div class="mut">Pose une question sur tes exercices, ta récupération, ta progression.</div>'}${chatBusy ? `<div class="msgrow"><span class="av">${ico(spark)}</span><div class="msg assistant mut">Le coach réfléchit… (jusqu'à 45 secondes)</div></div>` : ""}</div>
     <div class="chatbar"><input id="chatIn" placeholder="Pose ta question au coach…" autocomplete="off">${SR ? '<button data-mic-chat aria-label="Dicter ta question">🎤</button>' : ""}<button class="pri" id="send" aria-label="Envoyer" ${chatBusy ? "disabled" : ""}>${ico('<path d="M5 12h14M13 6l6 6-6 6"/>')}</button></div>`;
+  },
+  scan() {
+    return `<h1>Scanner une machine</h1>
+    <div class="card"><div class="mut">Prends la machine en photo, de face et en entier : l'IA essaie de l'identifier et te donne les réglages et l'exécution. <b>La photo est envoyée à Google (offre gratuite)</b> : évite de cadrer des personnes.</div>
+      <label class="filebtn bigfile" style="margin-top:12px">📷 ${scanPic ? "Reprendre une photo" : "Prendre une photo"}<input type="file" accept="image/*" capture="environment" id="scanIn" hidden></label>
+      ${scanPic ? `<img class="scanpic" src="${scanPic}" alt="Photo de la machine">` : ""}
+      <label>Précision (facultatif)</label><input id="scanHint" placeholder="ex : marque ou nom écrit sur la machine" value="${esc(scanHint)}" autocomplete="off">
+      <button class="pri" data-scan-go style="width:100%;margin-top:12px" ${scanBusy || !scanPic ? "disabled" : ""}>${scanBusy ? "Analyse… (jusqu'à 45 secondes)" : "Identifier la machine"}</button>
+      <div class="mut" style="margin-top:8px">${esc(scanMsg)}</div></div>
+    ${scanRes ? scanResultCard(scanRes) : ""}
+    <h2 style="margin:18px 0 8px">Mes machines</h2>
+    ${scans.length ? scans.map((s) => `<div class="card prop2"><div class="grow"><b>${esc(s.nom)}</b><div class="mut">${new Date(s.t).toLocaleDateString("fr-FR")} · ${esc((s.result.muscles || []).join(", "))}</div></div><button class="small" data-scan-open="${esc(s.id)}">Voir</button><button class="small" data-scan-del="${esc(s.id)}" aria-label="Supprimer">✕</button></div>`).join("") : '<div class="mut">Aucune machine scannée pour l\'instant. Ce que tu scannes est mémorisé et connu du coach.</div>'}`;
   },
   profile() {
     const f = (k, l, t = "number") => `<label>${l}</label><input data-p="${k}" type="${t}" value="${esc(profile[k])}">`;
@@ -968,7 +1120,7 @@ fetch("/api/status").then((r) => r.json()).then((j) => { aiStatus = j; if (tab =
 let lastRendered = null;
 function render(t = tab) {
   tab = t; $("#view").innerHTML = views[t](); $("#view").className = t !== lastRendered ? "enter" : ""; lastRendered = t;
-  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === (t === "session" || t === "day" || t === "summary" ? "week" : t)));
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === (t === "session" || t === "day" || t === "summary" || t === "scan" ? "week" : t)));
   if (t === "session") { paintTimer(); paintProgress(); }
   dzSync();
 }
@@ -996,10 +1148,8 @@ document.addEventListener("click", async (e) => {
   else if (d.bilanAi != null) {
     bilanBusy = true; bilanMsg = ""; render();
     try {
-      const ws = bilanWeek === "cur" ? weekStart() : addDays(weekStart(), -7), r = weeklyReport(ws);
-      const res = await api("/api/coach", { messages: [{ role: "user", content: "Rédige mon bilan de la semaine : ce qui s'est bien passé, ce qui doit changer, et ce que je dois faire la semaine prochaine (charges, muscles à renforcer, récupération). 8 phrases maximum, en français." }],
-        context: { profile, memoire: coachMemory(), sante: santeContext(), bilan: { seances: r.sessions, prevues: r.planned, volumeKg: r.vol, variationVolumePourcent: r.delta, records: r.prs, sommeilMoyenH: r.sleepAvg, pointsForts: r.strengths, pointsAAmeliorer: r.weaknesses }, muscles: muscleContext(), progression: progressionContext(), propositions: proposals().map((p) => p.text) } });
-      reportAI[ws] = res.reply; save(); speak(res.reply);
+      const ws = bilanWeek === "cur" ? weekStart() : addDays(weekStart(), -7);
+      speak(await generateBilan(ws));
     } catch (err) { bilanMsg = err.message; }
     bilanBusy = false; render();
   }
@@ -1023,6 +1173,22 @@ document.addEventListener("click", async (e) => {
   else if (d.themeSet) { store.set("theme", d.themeSet); applyTheme(d.themeSet); render(); }
   else if (d.go) { render(d.go); }
   else if (d.q) { const i = $("#chatIn"); if (i) { i.value = d.q; $("#send")?.click(); } }
+  else if (d.memToggle != null) { memOpen = !memOpen; render(); }
+  else if (d.noteDel) { notes = notes.filter((n) => n.id !== d.noteDel); save(); render(); }
+  else if (d.noteAdd != null) { const v = $("#noteIn")?.value || ""; addNote(v, false); render(); }
+  else if (d.scanGo != null) {
+    scanHint = $("#scanHint")?.value || ""; scanBusy = true; scanMsg = ""; render();
+    try {
+      const r = await api("/api/machine", { image: scanPic, hint: scanHint }); scanRes = r;
+      if (r.identifie) { const old = scans.find((s) => s.nom.toLowerCase() === r.nom.toLowerCase()); scans = [{ id: old ? old.id : String(Date.now()), t: Date.now(), nom: r.nom, result: r }, ...scans.filter((s) => s !== old)].slice(0, 40); save(); }
+    } catch (err) { scanMsg = err.message; }
+    scanBusy = false; render();
+  }
+  else if (d.scanAdd != null) { const day = $("#scanDay")?.value || "Lundi", name = scanRes.exercice || scanRes.nom; plan[day].push({ name, sets: 3, reps: "6", restSec: restFor(day), note: "ajouté depuis le scanner" }); save(); toast(`« ${name} » ajouté le ${day.toLowerCase()}.`); }
+  else if (d.scanOpen) { const s = scans.find((x) => x.id === d.scanOpen); if (s) { scanRes = s.result; render(); scrollTo({ top: 0, behavior: "smooth" }); } }
+  else if (d.scanDel) { scans = scans.filter((x) => x.id !== d.scanDel); save(); render(); }
+  else if (d.sp != null) { statsPeriod = +d.sp; render(); }
+  else if (d.statEx) { progEx = d.statEx; suivi = "prog"; render(); }
   else if (d.dzOpen != null) { dzDock(true); }
   else if (d.dzApp != null) { window.open(deezer?.link || `https://www.deezer.com/playlist/${deezer?.id}`, "_blank", "noopener"); }
   else if (d.dzRemove != null) { deezer = false; save(); dzSync(); dzMsg = "Playlist retirée."; render(); }
@@ -1036,7 +1202,7 @@ document.addEventListener("click", async (e) => {
       const s = lastSession, c = ci();
       const r = await api("/api/coach", { messages: [{ role: "user", content: "Analyse ma séance : points forts, ce qui stagne, ce que je dois changer la prochaine fois (charges, répétitions, repos), et quels muscles me manquent encore cette semaine. 6 phrases maximum, en français." }],
         context: { profile, seance: { jour: s.day, dureeMin: s.min, volumeTotalKg: s.volume, exercices: s.exos.map((e) => ({ nom: e.name, objectif: e.target, series: e.sets, ...exoStats(e.sets), difficulte: e.diff || null, derniereFois: lastPerf(e.name, s)?.sets ?? null })) }, derniereNuitH: c.sleep ?? "non renseigné", muscles: muscleContext() } });
-      sumTip = r.reply; speak(r.reply);
+      sumTip = stripMemo(r.reply); speak(sumTip);
     } catch (err) { sumMsg = err.message; }
     sumBusy = false; render();
   }
@@ -1047,8 +1213,8 @@ document.addEventListener("click", async (e) => {
     try {
       const ws = weekStart(), t = DAYS[todayIdx()], c = ci();
       const r = await api("/api/coach", { messages: [{ role: "user", content: "Dis-moi si j'ai bien dormi et ce que je dois changer, puis donne-moi un conseil pour mon entraînement d'aujourd'hui, en 5 phrases maximum." }],
-        context: { profile, aujourdhui: { jour: t, programme: plan[t].map((e) => e.name), reposImposeSec: restFor(t), seanceDejaFaite: doneToday() }, memoire: coachMemory(), sante: santeContext(), muscles: muscleContext(), progression: progressionContext(), derniereNuitH: c.sleep ?? "non renseigné", sommeil7derniersJours: Object.keys(checkin).sort().slice(-7).map((d) => ({ jour: d, heures: checkin[d].sleep ?? null, coucher: checkin[d].bed ?? null, reveil: checkin[d].wake ?? null })), ressenti: c.mood ?? "non renseigné", seancesSemaine: log.sessions.filter((s) => s.date >= ws).length } });
-      tip = { date: dayKey(), text: r.reply }; save(); speak(r.reply);
+        context: { profile, aujourdhui: { jour: t, programme: plan[t].map((e) => e.name), reposImposeSec: restFor(t), seanceDejaFaite: doneToday() }, memoire: coachBrief(), sante: santeContext(), muscles: muscleContext(), progression: progressionContext(), derniereNuitH: c.sleep ?? "non renseigné", sommeil7derniersJours: Object.keys(checkin).sort().slice(-7).map((d) => ({ jour: d, heures: checkin[d].sleep ?? null, coucher: checkin[d].bed ?? null, reveil: checkin[d].wake ?? null })), ressenti: c.mood ?? "non renseigné", seancesSemaine: log.sessions.filter((s) => s.date >= ws).length } });
+      tip = { date: dayKey(), text: stripMemo(r.reply) }; save(); speak(tip.text);
     } catch (err) { tipMsg = err.message; }
     tipBusy = false; render();
   }
@@ -1103,11 +1269,14 @@ document.addEventListener("click", async (e) => {
     catch (err) { $("#mealOut").textContent = err.message; tgt.disabled = false; }
   } else if (tgt.id === "send") {
     const inp = $("#chatIn"), text = inp.value.trim(); if (!text || chatBusy) return;
+    const mm = text.match(/^\s*(?:retiens|retiens[- ]le|souviens[- ]toi|m[ée]morise|note)\s*(?:que|:)?\s*(.{3,})$/i);
+    if (mm) { chat.push({ role: "user", content: text }); const ok = addNote(mm[1], false); chat.push({ role: "assistant", content: ok ? `C'est noté : « ${mm[1].trim()} ». Je m'en souviendrai pour toutes nos prochaines séances.` : "Je le savais déjà, c'est dans ma mémoire." }); render(); return; }
     chat.push({ role: "user", content: text }); chatBusy = true; render();
     try {
       const ws = weekStart();
-      const r = await api("/api/coach", { messages: chat, context: { profile, memoire: coachMemory(), sante: santeContext(), joursDeRepos: REST, muscles: muscleContext(), progression: progressionContext(), plan, seancesSemaine: log.sessions.filter((s) => s.date >= ws) } });
-      chat.push({ role: "assistant", content: r.reply }); speak(r.reply);
+      const r = await api("/api/coach", { messages: chat.filter((m) => m.role === "user" || m.role === "assistant"), context: { profile, memoire: coachBrief(), sante: santeContext(), joursDeRepos: REST, muscles: muscleContext(), progression: progressionContext(), programme: Object.fromEntries(DAYS.map((d) => [d, plan[d].map((e) => e.name)])), seancesSemaine: log.sessions.filter((s) => s.date >= ws) } });
+      const { clean, memos } = extractMemos(r.reply); chat.push({ role: "assistant", content: clean }); speak(clean);
+      const added = memos.filter((m) => addNote(m, true)); if (added.length) chat.push({ role: "memo", content: added.join(" · ") });
     } catch (err) { chat.push({ role: "assistant", content: "Erreur : " + err.message }); }
     chatBusy = false; render();
   }
@@ -1137,6 +1306,8 @@ document.addEventListener("change", async (e) => {
   if (t.dataset.sleep != null) { const v = parseFloat(String(t.value).replace(",", ".")); checkin[dayKey()] = { ...ci(), _t: Date.now(), sleep: v > 0 && v <= 14 ? v : undefined }; tip = null; save(); render(); return; }
   if (t.dataset.mood != null) { checkin[dayKey()] = { ...ci(), _t: Date.now(), mood: t.value || undefined }; tip = null; save(); render(); return; }
   if (t.dataset.token != null) { store.set("aiToken", t.value.trim()); return; }
+  if (t.id === "scanIn" && t.files[0]) { try { scanPic = await shrinkImage(t.files[0]); scanRes = null; scanMsg = ""; } catch (err) { scanMsg = err.message; } render(); return; }
+  if (t.dataset.eq != null) { prefs.equip = t.checked ? [...new Set([...prefs.equip, t.dataset.eq])] : prefs.equip.filter((x) => x !== t.dataset.eq); save(); render(); return; }
   if (t.dataset.beatToggle != null) { beatOn = t.checked; store.set("beat", beatOn); render(); return; }
   if (t.dataset.pauto != null) { prefs.auto = t.checked; save(); render(); return; }
   if (t.dataset.ptime != null) { store.set("pushTime", t.value); if (pushOn) syncApi("/api/push/settings", { method: "POST", body: JSON.stringify({ time: t.value, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }) }).catch(() => {}); return; }
@@ -1159,6 +1330,6 @@ $("#today").textContent = new Date().toLocaleDateString("fr-FR", { weekday: "lon
 render("home"); initTracking(); dzSync(); applyTheme(store.get("theme", "violet"));
 $("#navPlus").onclick = () => { const nx = nextSession(); if (nx && nx.when === "Aujourd'hui" && !doneToday()) startSession(nx.day); else render("week"); }; // le + lance la séance du jour
 $("#dzOpen").onclick = () => dzDock(true); $("#dzClose").onclick = () => { $("#dz").hidden = true; dzSync(); }; // fermer masque le lecteur sans couper la musique
-(async () => { if (syncMeta.code) await syncNow(); autoAdapt(); if (tab === "home" && !active) render(); })();
+(async () => { if (syncMeta.code) await syncNow(); autoAdapt(); if (tab === "home" && !active) render(); autoBilanAI(); })();
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && syncMeta.code && !active) syncNow(); });
 setInterval(() => { if (document.visibilityState === "visible" && syncMeta.code && !active) syncNow(); }, 120000);

@@ -50,10 +50,11 @@ async function anthropic(system, messages, maxTokens) {
 
 const GMODELS = [GMODEL, ...(process.env.GEMINI_FALLBACKS || "gemini-flash-lite-latest").split(",").map((m) => m.trim()).filter(Boolean)].filter((m, k, arr) => arr.indexOf(m) === k);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-async function geminiOnce(model, system, messages, maxTokens, timeoutMs) {
+async function geminiOnce(model, system, messages, maxTokens, timeoutMs, allowImages) {
   const contents = messages.map((m) => ({
     role: m.role === "assistant" ? "model" : "user",
-    parts: (Array.isArray(m.content) ? m.content.filter((c) => c.type === "text").map((c) => ({ text: c.text })) : [{ text: String(m.content) }]),
+    // une image n'est transmise à Gemini (offre gratuite) que si la route le demande explicitement (scanner de machines) : jamais la photo du corps
+    parts: Array.isArray(m.content) ? m.content.map((c) => (c.type === "image" ? (allowImages ? { inlineData: { mimeType: c.source.media_type, data: c.source.data } } : null) : { text: c.text })).filter(Boolean) : [{ text: String(m.content) }],
   }));
   let r;
   try {
@@ -76,12 +77,12 @@ async function geminiOnce(model, system, messages, maxTokens, timeoutMs) {
 }
 // Surcharge ou quota sur un modèle : une 2e tentative, puis le modèle de secours ; les messages d'erreur sont en français.
 const DEADLINE = Number(process.env.GEMINI_DEADLINE_MS) || 45000, CALL = Number(process.env.GEMINI_CALL_MS) || 20000; // total < 60 s (limite de nginx)
-async function gemini(system, messages, maxTokens) {
+async function gemini(system, messages, maxTokens, allowImages) {
   const end = Date.now() + DEADLINE; let last = "busy";
   for (const [k, model] of GMODELS.entries()) {
     for (let t = 0; t < (k === 0 ? 2 : 1); t++) {
       const left = end - Date.now(); if (left < 3000) break;
-      try { return await geminiOnce(model, system, messages, maxTokens, Math.min(CALL, left)); }
+      try { return await geminiOnce(model, system, messages, maxTokens, Math.min(CALL, left), allowImages); }
       catch (e) {
         last = e.kind || "busy";
         if (last === "auth" && k === 0) throw Object.assign(new Error("Clé ou modèle Gemini refusé : vérifie la clé et la variable GEMINI_MODEL du serveur."), { status: 502 });
@@ -92,10 +93,10 @@ async function gemini(system, messages, maxTokens) {
   throw Object.assign(new Error(last === "quota" ? "Quota gratuit de l'IA atteint : réessaie dans quelques minutes (ou demain)." : "L'IA gratuite est surchargée ou injoignable en ce moment : réessaie dans une minute."), { status: last === "quota" ? 429 : 503 });
 }
 
-async function claude(system, messages, maxTokens = 800) {
+async function claude(system, messages, maxTokens = 800, opts = {}) {
   const p = provider(messages);
   if (!p) throw Object.assign(new Error("Aucune IA gratuite configurée sur le serveur : ajoute une clé Gemini (script set-gemini-key.sh)."), { status: 503 });
-  return p === "gemini" ? gemini(system, messages, maxTokens) : anthropic(system, messages, maxTokens);
+  return p === "gemini" ? gemini(system, messages, maxTokens, !!opts.freeImages) : anthropic(system, messages, maxTokens);
 }
 
 const MEAL_SYS = `Tu es un nutritionniste. Réponds toujours en français. L'utilisateur décrit un repas (français). Estime les quantités raisonnables si absentes.
@@ -110,6 +111,10 @@ Réponds UNIQUEMENT par un JSON valide :
 {"exercises":[{"name":string,"sets":number,"reps":string,"restSec":number,"note":string}],"restDays":string,"bodyNote":string,"confidence":"haute"|"moyenne"|"faible"}
 "restDays" : conseil sur le nombre de jours de repos par semaine et la récupération (2 phrases max). "bodyNote" : une phrase sur ce que tu as retenu de la photo, vide s'il n'y en a pas. "note" : conseil technique court.`;
 
+const MACHINE_SYS = `Tu es un coach de salle de sport. Réponds toujours en français. On te montre la photo d'une machine ou d'un appareil de musculation. Essaie de l'identifier ; si tu n'es pas sûr, dis-le et propose les 2 ou 3 hypothèses les plus probables. N'invente ni marque ni modèle que tu ne vois pas. Ignore les personnes présentes sur la photo et ne les décris pas.
+Réponds UNIQUEMENT par un JSON valide :
+{"identifie":true|false,"nom":string,"exercice":string,"confiance":"haute"|"moyenne"|"faible","alternatives":[string],"muscles":[string],"reglages":[string],"execution":[string],"erreurs":[string],"securite":[string],"resume":string}
+"nom" : nom de la machine (ex. « Presse à cuisses inclinée »). "exercice" : nom de l'exercice principal à ajouter à un programme (ex. « Presse à cuisses »). "reglages" : réglages à faire avant de commencer (siège, dossier, butées, charge). "execution" : étapes courtes dans l'ordre. "erreurs" : erreurs fréquentes. "securite" : 2 conseils au maximum. Si la photo n'est pas une machine de sport ou est inutilisable, mets "identifie" à false et explique dans "resume".`;
 const route = {
   "/api/meal": async ({ text }) => {
     if (!text || text.length > 500) throw Object.assign(new Error("Description invalide"), { status: 400 });
@@ -142,12 +147,24 @@ const route = {
     d.photoIgnored = photoIgnored;
     return d;
   },
+  "/api/machine": async ({ image, hint }) => {
+    const m = /^data:image\/(jpeg|png);base64,([A-Za-z0-9+/=]+)$/.exec(String(image || ""));
+    if (!m || m[2].length > 2500000) throw Object.assign(new Error("Photo invalide ou trop lourde"), { status: 400 });
+    const content = [{ type: "image", source: { type: "base64", media_type: "image/" + m[1], data: m[2] } }, { type: "text", text: hint ? `Précision de l'utilisateur : ${String(hint).slice(0, 200)}` : "Identifie cette machine." }];
+    const out = await claude(MACHINE_SYS, [{ role: "user", content }], 1400, { freeImages: true }), j = out.match(/\{[\s\S]*\}/);
+    if (!j) throw Object.assign(new Error("Réponse IA illisible : réessaie avec une photo plus nette."), { status: 502 });
+    let d; try { d = JSON.parse(j[0]); } catch { throw Object.assign(new Error("Réponse IA illisible : réessaie."), { status: 502 }); }
+    const str = (x, n) => String(x ?? "").slice(0, n), arr = (x, n = 8) => (Array.isArray(x) ? x.map((v) => str(v, 220)).filter(Boolean).slice(0, n) : []);
+    return { identifie: !!d.identifie, nom: str(d.nom, 120), exercice: str(d.exercice, 120), confiance: ["haute", "moyenne", "faible"].includes(d.confiance) ? d.confiance : "faible", alternatives: arr(d.alternatives, 3), muscles: arr(d.muscles, 6), reglages: arr(d.reglages), execution: arr(d.execution, 10), erreurs: arr(d.erreurs, 5), securite: arr(d.securite, 3), resume: str(d.resume, 400) };
+  },
   "/api/coach": async ({ messages, context }) => {
     if (!Array.isArray(messages) || !messages.length || messages.length > 30) throw Object.assign(new Error("Messages invalides"), { status: 400 });
     const clean = messages.slice(-12).map((m) => ({ role: m.role === "assistant" ? "assistant" : "user", content: String(m.content).slice(0, 2500) }));
-    const sys = `Tu es un coach sportif concis et factuel. Réponds toujours en français (aucun mot anglais), en 6 phrases maximum. Pas de conseil médical : en cas de douleur ou pathologie, renvoie vers un médecin.
-Contexte utilisateur (JSON) : ${JSON.stringify(context || {}).slice(0, 6000)}`;
-    return { reply: await claude(sys, clean, 500) };
+    const sys = `Tu es le coach personnel de l'utilisateur. Réponds toujours en français (aucun mot anglais), en 6 phrases maximum, de façon concrète. Pas de conseil médical : en cas de douleur ou de pathologie, renvoie vers un médecin.
+Tu as une MÉMOIRE PERMANENTE de l'utilisateur dans le contexte JSON ci-dessous (matériel, disponibilités, limites, notes retenues, séances précédentes, exercices maîtrisés ou difficiles). Utilise-la : ne lui redemande jamais ce qui s'y trouve.
+Si l'utilisateur révèle dans son dernier message une information DURABLE le concernant (matériel qu'il a, douleur ou limite, préférence, objectif, disponibilité) qui n'est pas déjà dans la mémoire, ajoute à la toute fin de ta réponse une ligne par information, sous la forme [[MEMO: phrase courte à la 3e personne, ex. Épaule gauche sensible]]. N'en ajoute aucune sinon.
+Contexte utilisateur (JSON) : ${JSON.stringify(context || {}).slice(0, 9000)}`;
+    return { reply: await claude(sys, clean, 600) };
   },
 };
 
