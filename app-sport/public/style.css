@@ -234,7 +234,12 @@ nav button.on svg{filter:none}
 .chart .cl,.wk .ln{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.2s .15s ease-out forwards}
 .setrow button.pri{animation:pop .3s ease}
 .bars7 i,.mrow .bar i{transition:width .5s ease,height .5s ease}
-@media (prefers-reduced-motion:reduce){#view.enter>*,.chart .cl,.wk .ln,.setrow button.pri{animation:none}.chart .cl,.wk .ln{stroke-dasharray:none;stroke-dashoffset:0}.chip.live::before{animation:none}.bigring,.mring,.bar i{transition:none}}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:95}
+button{transition:transform .12s ease,filter .12s ease}button:active{transform:scale(.96)}
+.setrow.done{animation:pop .45s cubic-bezier(.2,.8,.3,1.4)}
+nav button.on{animation:pop .4s cubic-bezier(.2,.8,.3,1.4)}
+.card{transition:transform .2s ease,box-shadow .2s ease}
+@media (prefers-reduced-motion:reduce){.setrow.done,nav button.on{animation:none}#view.enter>*,.chart .cl,.wk .ln,.setrow button.pri{animation:none}.chart .cl,.wk .ln{stroke-dasharray:none;stroke-dashoffset:0}.chip.live::before{animation:none}.bigring,.mring,.bar i{transition:none}}
 
 /* icônes dans les boutons, cartes de jours plus aérées */
 button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}

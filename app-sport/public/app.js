@@ -866,7 +866,43 @@ function startSession(day) {
   active = { day, exos: exos.map((e) => ({ ...e, rows: prefillRows(e) })) };
   startTs = Date.now(); elapsed = 0; clearInterval(timer);
   timer = setInterval(() => { elapsed = Math.floor((Date.now() - startTs) / 1000); paintTimer(); }, 1000);
-  if (beatOn) startBeat(120); render("session"); lockScreen(); speak(`Séance ${DAYTITLE[day] || day}. ${exos.length} exercices. On commence par ${exos[0].name}, ${exos[0].sets} séries de ${exos[0].reps}.`);
+  sfx("start"); if (beatOn) startBeat(120); render("session"); lockScreen(); speak(`Séance ${DAYTITLE[day] || day}. ${exos.length} exercices. On commence par ${exos[0].name}, ${exos[0].sets} séries de ${exos[0].reps}.`);
+}
+// ---------- Sons et animations premium (sons générés sur l'appareil : aucun fichier, aucun droit) ----------
+let sfxOn = store.get("sfx", true), fxOn = store.get("fx", true) && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+function tn(f, t, dur, vol = 0.1, type = "sine", f2) {
+  const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter(), t0 = ctx.currentTime + t;
+  o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  lp.type = "lowpass"; lp.frequency.value = 5200; o.connect(g).connect(lp).connect(ctx.destination); o.start(t0); o.stop(t0 + dur + 0.03);
+}
+const SFX = {
+  tap: () => tn(1200, 0, 0.05, 0.035, "triangle", 800),
+  tab: () => { tn(540, 0, 0.07, 0.06); tn(810, 0.05, 0.09, 0.05); },
+  set: () => { tn(659, 0, 0.14, 0.1, "triangle"); tn(988, 0.08, 0.24, 0.1, "triangle"); tn(1319, 0.08, 0.3, 0.035); },
+  start: () => [392, 523, 659].forEach((f, i) => tn(f, i * 0.09, 0.28, 0.09, "triangle")),
+  rest: () => [880, 880, 1319].forEach((f, i) => tn(f, i * 0.2, 0.22, 0.14)),
+  pr: () => [523, 659, 784, 1047, 1319].forEach((f, i) => { tn(f, i * 0.09, 0.4, 0.09, "triangle"); tn(f * 2, i * 0.09, 0.3, 0.025); }),
+  finish: () => { [392, 494, 587, 784].forEach((f, i) => tn(f, i * 0.12, 0.5, 0.1, "triangle")); tn(196, 0, 0.9, 0.08); tn(1568, 0.5, 0.6, 0.04); },
+  on: () => { tn(520, 0, 0.08, 0.07); tn(780, 0.07, 0.12, 0.07); }, off: () => { tn(780, 0, 0.08, 0.07); tn(520, 0.07, 0.12, 0.07); },
+};
+function sfx(n) { if (!sfxOn || !SFX[n]) return; try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); SFX[n](); } catch {} }
+function confetti(n = 70) {
+  if (!fxOn) return; const c = document.createElement("canvas"), W = (c.width = innerWidth), H = (c.height = innerHeight), g = c.getContext("2d"); c.className = "confetti"; document.body.appendChild(c);
+  const cols = ["#8b6cf6", "#4f8cf0", "#3fc28a", "#ec5fa0", "#f2a23c", "#38c3d6", "#ffffff"], ps = Array.from({ length: n }, () => ({ x: W / 2, y: H * 0.45, vx: (Math.random() - 0.5) * 11, vy: -Math.random() * 12 - 4, s: 4 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: cols[(Math.random() * cols.length) | 0] }));
+  const t0 = performance.now(); (function f(t) { const k = t - t0; g.clearRect(0, 0, W, H); for (const p of ps) { p.vy += 0.32; p.x += p.vx; p.y += p.vy; p.r += p.vr; g.save(); g.globalAlpha = Math.max(0, 1 - k / 1900); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore(); } if (k < 1900) requestAnimationFrame(f); else c.remove(); })(t0);
+}
+function countUp() { // les chiffres clés montent jusqu'à leur valeur à l'ouverture d'une page
+  if (!fxOn) return;
+  document.querySelectorAll("#view.enter .tv, #view.enter .kpi b").forEach((el) => {
+    const n = el.firstChild; if (!n || n.nodeType !== 3) return; const m = n.nodeValue.match(/^\s*(\d+(?:[.,]\d+)?)/); if (!m) return;
+    const end = parseFloat(m[1].replace(",", ".")), dec = (m[1].split(/[.,]/)[1] || "").length, orig = n.nodeValue, rest = orig.slice(m[0].length), t0 = performance.now();
+    if (!(end > 0)) return; (function f(t) { const p = Math.min(1, (t - t0) / 650), v = end * (1 - Math.pow(1 - p, 3)); n.nodeValue = (dec ? v.toFixed(dec).replace(".", ",") : String(Math.round(v))) + rest; if (p < 1) requestAnimationFrame(f); else n.nodeValue = orig; })(t0);
+  });
+}
+function fxCard() {
+  return `<div class="card"><h2>Sons et animations</h2><div class="mut">Petits bruitages (validation d'une série, fin de repos, record, fin de séance) et animations. Les sons sont générés sur le téléphone ; ils suivent le volume de l'iPhone et le mode silencieux.</div>
+    <div class="row" style="margin-top:8px"><button data-sfx class="${sfxOn ? "pri" : ""}">${sfxOn ? "Sons activés" : "Sons coupés"}</button><button data-fx class="${fxOn ? "pri" : ""}">${fxOn ? "Animations activées" : "Animations coupées"}</button><button data-sfx-test>Tester</button></div></div>`;
 }
 function setDone(i, j, on, vals) { // valide (ou annule) une série : au toucher ou à la voix
   const ex = active.exos[i], r = ex.rows[j], kgI = $(`[data-kg="${i}:${j}"]`), rpI = $(`[data-rp="${i}:${j}"]`);
@@ -874,7 +910,7 @@ function setDone(i, j, on, vals) { // valide (ou annule) une série : au toucher
   if (kgI) kgI.value = r.kg; if (rpI) rpI.value = r.reps; r.done = on;
   const btn = $(`[data-set="${i}:${j}"]`); if (btn) { btn.closest(".setrow")?.classList.toggle("done", on); btn.classList.toggle("pri", on); btn.textContent = on ? "✓" : "OK"; }
   if (on && r.kg) ex.rows.slice(j + 1).forEach((n, k) => { if (!n.done && !n.kg) { n.kg = r.kg; const inp = $(`[data-kg="${i}:${j + 1 + k}"]`); if (inp) inp.value = r.kg; } }); // même charge proposée aux séries suivantes
-  paintProgress(); paintMuscles();
+  paintProgress(); paintMuscles(); if (on) sfx("set");
   const all = active.exos.every((x) => x.rows.every((y) => y.done)), exDone = ex.rows.every((y) => y.done);
   if (on && !all) startRest(ex.restSec, exDone ? `${ex.name} terminé.` : ""); else if (all) { endRest(); speak("Toutes les séries sont faites. Termine la séance quand tu veux."); }
 }
@@ -890,6 +926,7 @@ function paintTimer() {
 const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 let restEnd = 0, restTotal = 0, startTs = 0, wake = null;
 function beep() {
+  if (sfxOn) { sfx("rest"); return; }
   try {
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
     [0, 0.22, 0.44].forEach((t, k) => {
@@ -934,7 +971,7 @@ function finishSession() {
   });
   const s = { date: dayKey(), ts: Date.now(), day: active.day, min, kcal: burn(min), exos, volume: exos.reduce((t, e) => t + exoStats(e.sets).volume, 0) };
   active.exos.forEach((e) => plan[active.day].forEach((x) => { if (x.name === e.name) delete x.nextKg; })); // la charge conseillée a servi
-  log.sessions.push(s); save(); lastSession = s; sumTip = ""; sumMsg = ""; active = null; render("summary"); speak(`Séance terminée. Volume total : ${s.volume} kilos.${exos.some((x) => x.pr && (x.pr.kg || x.pr.e1rm)) ? " Nouveau record !" : ""} Bravo.`);
+  log.sessions.push(s); save(); lastSession = s; sumTip = ""; sumMsg = ""; active = null; render("summary"); { const anyPR = exos.some((x) => x.pr && (x.pr.kg || x.pr.e1rm)); sfx(anyPR ? "pr" : "finish"); confetti(anyPR ? 120 : 60); } speak(`Séance terminée. Volume total : ${s.volume} kilos.${exos.some((x) => x.pr && (x.pr.kg || x.pr.e1rm)) ? " Nouveau record !" : ""} Bravo.`);
 }
 
 // ---------- Vues ----------
@@ -1237,7 +1274,7 @@ const views = {
       <label>Douleurs, exercices à éviter</label><textarea data-plimits rows="2" placeholder="ex : épaule gauche sensible, pas de squat lourd">${esc(prefs.limits)}</textarea>
       <label class="chipcheck ${prefs.auto ? "on" : ""}" style="margin-top:10px"><input type="checkbox" data-pauto ${prefs.auto ? "checked" : ""} hidden>Adaptation automatique du programme chaque semaine</label>
       <div class="mut">Le coach s'en sert pour ses propositions, ses conseils et ses adaptations (toujours annulables).</div></div>
-    ${syncCard()}${healthCard()}${pushCard()}${gymCard()}${voiceCard()}
+    ${syncCard()}${healthCard()}${pushCard()}${gymCard()}${fxCard()}${voiceCard()}
     <div class="card"><h2>IA connectée</h2><div>${!aiStatus ? "Vérification…" : aiStatus.provider === "gemini" ? `Gemini <b>gratuit</b> (modèle ${esc(aiStatus.model)})` : aiStatus.provider === "anthropic" ? `Claude (payant à l'usage, modèle ${esc(aiStatus.model)})` : "Aucune IA configurée sur le serveur"}</div>
       <div class="mut">${aiStatus?.provider === "gemini" ? "Offre gratuite : quotas par minute et par jour, aucun appel payant n'est possible sur ce serveur. Ta photo n'est jamais envoyée à cette IA." : "Les calculs de charges et l'analyse du sommeil de base marchent sans IA."}</div></div>
     <div class="card" ${aiStatus && !aiStatus.needsCode ? 'style="opacity:.55"' : ""}><h2>Code d'accès IA${aiStatus && !aiStatus.needsCode ? " (inutile ici)" : ""}</h2><input type="password" data-token placeholder="Code donné à l'installation du serveur" value="${esc(store.get("aiToken", ""))}">
@@ -1256,6 +1293,7 @@ function render(t = tab) {
   if (t === "music") loadTracks();
   if (t === "track" && suivi === "anat") mountAnat(); else if (anatApi) anatApi.stop();
   if (t === "session") { paintTimer(); paintProgress(); }
+  countUp();
   dzSync();
 }
 
@@ -1269,7 +1307,8 @@ async function api(path, body) {
 document.addEventListener("input", (e) => { if (e.target.id !== "dzSearch") return; dzFilter = e.target.value; const pos = e.target.selectionStart; render(); const i = $("#dzSearch"); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch {} } });
 document.querySelector("nav").onclick = (e) => { const t = e.target.closest("[data-tab]")?.dataset.tab; if (t) render(t); };
 document.addEventListener("click", async (e) => {
-  const tgt = e.target.closest("button, [data-start], [data-day], [data-dz-track]") || e.target, d = tgt.dataset; // un toucher sur le texte d'un bouton compte comme un toucher sur le bouton
+  const tgt = e.target.closest("button, [data-start], [data-day], [data-dz-track]") || e.target, d = tgt.dataset;
+  if (tgt.closest("nav")) sfx("tab"); else if (tgt.tagName === "BUTTON" && d.set == null && !d.start) sfx("tap"); // un toucher sur le texte d'un bouton compte comme un toucher sur le bouton
   if (d.start) startSession(d.start);
   else if (d.skiprest != null) endRest();
   else if (d.sumDone != null) { lastSession = null; render("home"); }
@@ -1297,6 +1336,9 @@ document.addEventListener("click", async (e) => {
   else if (d.anat != null) { anatSel = d.anat; anatRefresh(); anatApi?.focus(anatSel); }
   else if (d.anatSpin != null) { anatSpin = !anatSpin; anatApi?.spin(anatSpin); render(); }
   else if (d.anatFace != null) { anatSpin = false; anatApi?.spin(false); anatApi?.focus(d.anatFace === "1" ? "trap" : "pec"); render(); }
+  else if (d.sfx != null) { if (sfxOn) { sfx("off"); sfxOn = false; } else { sfxOn = true; sfx("on"); } store.set("sfx", sfxOn); render(); }
+  else if (d.fx != null) { fxOn = !fxOn; store.set("fx", fxOn); render(); }
+  else if (d.sfxTest != null) { const w = sfxOn; sfxOn = true; sfx("finish"); sfxOn = w; confetti(50); }
   else if (d.crowdLive != null) { crowdLive = [...crowdLive.filter((x) => Date.now() - x.ts < 90 * 864e5), { ts: Date.now(), lvl: Number(d.crowdLive) }].slice(-300); save(); render(); }
   else if (d.crowd != null) { crowdSel = d.crowd; render(); }
   else if (d.crowdRate != null) { if (lastSession) { lastSession.crowd = Number(d.crowdRate); const x = log.sessions.find((q) => q.ts === lastSession.ts); if (x) x.crowd = lastSession.crowd; save(); } render(); }
