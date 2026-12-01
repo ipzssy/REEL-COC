@@ -70,3 +70,6 @@ Profil, section Musique : la playlist se relie avec son lien de partage (`link.d
 ## Apple Santé (via un raccourci iPhone)
 
 Une appli web ne peut pas lire HealthKit. Un raccourci de l'appli Raccourcis (gratuite) lit Santé et envoie ses valeurs par `POST /api/health/ingest`, avec un corps JSON : `code` (code de synchronisation, seule authentification), puis facultativement `sommeil` (7.5, "7,5", "7:30", "7 h 12 min"), `pas`, `poids`, `fcRepos`, `kcalActives`, `date` (AAAA-MM-JJ, par défaut aujourd'hui), `test` (si présent : vérifie le code sans rien enregistrer). Les valeurs aberrantes sont ignorées et signalées. Le sommeil renseigne la tuile « Dernière nuit », le poids met à jour le profil (calculs de calories), pas et fréquence cardiaque au repos sont transmis au coach.
+
+## Anatomie 3D
+Suivi, « Anatomie 3D » : corps stylisé construit en three.js (`public/vendor/three.module.min.js`, licence MIT, chargé à la demande) à partir de formes simples, une par muscle (`public/anatomy.js`). Glisser pour tourner à 360°, pincer pour zoomer, toucher un muscle pour son rôle, ses exercices et ton travail de la semaine. Ce n'est pas un modèle médical réaliste.

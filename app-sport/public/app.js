@@ -809,6 +809,50 @@ function musclesCard() {
     ${short.length ? `<div class="mut" style="margin-top:6px">Ton programme actuel prévoit moins de ${WEEK_TARGET} séries pour : ${short.map((r) => `${MUSCLES[r.k]} (${r1(r.planned)})`).join(", ")}. Il faudrait y ajouter un exercice pour les atteindre.</div>` : ""}
     <div class="mut" style="margin-top:8px">Repère indicatif : environ ${WEEK_TARGET} séries par muscle et par semaine pour progresser ; un exercice secondaire compte pour une demi-série. Les couleurs montrent ton dernier travail enregistré, pas l'état réel de tes muscles.</div>`;
 }
+// ---------- Encyclopédie anatomique 3D ----------
+const ANAT = {
+  pec: { nom: "Grand pectoral", fonc: "Rapproche le bras vers l'avant et vers l'intérieur du corps (flexion, adduction, rotation interne de l'épaule). C'est le muscle de la poussée : développé, pompes.", conseil: "Omoplates serrées et basses, descente contrôlée en 2 à 3 secondes, coudes à environ 45° du buste.", exos: ["Développé couché", "Développé incliné", "Écartés à la poulie", "Pompes", "Dips (buste penché)"] },
+  delt: { nom: "Deltoïde", fonc: "Trois faisceaux : l'antérieur lève le bras vers l'avant, le moyen vers le côté (élargit les épaules), le postérieur le ramène vers l'arrière. Il stabilise aussi l'épaule.", conseil: "Le faisceau moyen et le postérieur sont souvent négligés : élévations latérales et oiseau.", exos: ["Développé militaire", "Élévations latérales", "Oiseau", "Face pull"] },
+  bi: { nom: "Biceps brachial", fonc: "Fléchit le coude et tourne l'avant-bras paume vers le haut (supination). Aide aussi à lever le bras vers l'avant.", conseil: "Coudes fixes le long du corps, pas d'élan du dos. Le curl marteau sollicite aussi le brachial et l'avant-bras.", exos: ["Curl barre", "Curl pupitre", "Curl incliné", "Curl marteau", "Tractions en supination"] },
+  tri: { nom: "Triceps brachial", fonc: "Étend le coude. Ses trois chefs forment environ les deux tiers du volume du bras ; le chef long aide aussi à ramener le bras vers le corps.", conseil: "Coudes immobiles, extension complète sans verrouiller brutalement l'articulation.", exos: ["Extension à la poulie", "Barre au front", "Dips", "Développé couché prise serrée"] },
+  fore: { nom: "Avant-bras (fléchisseurs, extenseurs, brachio-radial)", fonc: "Fléchissent et étendent le poignet et les doigts : ils assurent la force de serrage et la prise sur la barre.", conseil: "Travail léger et souvent : ils récupèrent vite. Les tirages et le curl marteau les sollicitent déjà.", exos: ["Flexion de poignet", "Extension de poignet", "Curl marteau", "Marche du fermier", "Suspension à la barre"] },
+  abs: { nom: "Abdominaux (droit de l'abdomen et obliques)", fonc: "Fléchissent et stabilisent le tronc, protègent la colonne. Les « tablettes » sont visibles selon la masse grasse, pas seulement selon le travail.", conseil: "Dos plaqué, expire à l'effort ; le gainage compte autant que les crunchs.", exos: ["Crunch", "Relevé de jambes", "Gainage", "Roue abdominale"] },
+  trap: { nom: "Trapèze", fonc: "Élève les épaules (haut), rapproche les omoplates (milieu), les abaisse (bas) et stabilise le cou. Visible surtout de dos.", conseil: "Haussements sans rouler les épaules ; le tirage horizontal travaille surtout le milieu du trapèze.", exos: ["Haussements d'épaules", "Tirage horizontal", "Face pull", "Soulevé de terre"] },
+  lat: { nom: "Grand dorsal", fonc: "Tire le bras vers le bas et vers l'arrière (adduction, extension, rotation interne). Il donne la largeur du dos.", conseil: "Pars des omoplates plutôt que des mains : imagine tirer les coudes vers les poches.", exos: ["Tractions", "Tirage vertical", "Tirage horizontal", "Rowing unilatéral", "Pull-over à la poulie"] },
+  low: { nom: "Lombaires (érecteurs du rachis)", fonc: "Étendent le tronc et maintiennent la colonne droite. Elles encaissent les charges lourdes de soulevé et de squat.", conseil: "Dos neutre, jamais arrondi sous charge. Mieux vaut peu de charge et une exécution propre.", exos: ["Hyperextension", "Soulevé de terre roumain", "Good morning (léger)", "Gainage"] },
+  glute: { nom: "Grand fessier", fonc: "Étend et tourne la hanche vers l'extérieur : le plus gros muscle du corps, moteur du squat, de la course et du saut.", conseil: "Pousse par les talons et contracte en haut du mouvement (hip thrust : bassin bien verrouillé).", exos: ["Hip thrust", "Squat", "Fente bulgare", "Soulevé de terre roumain", "Presse"] },
+  quad: { nom: "Quadriceps", fonc: "Quatre chefs qui étendent le genou ; le droit fémoral aide aussi à lever la cuisse. Ils dominent le squat, la presse et la montée d'escalier.", conseil: "Genoux dans l'axe des pieds, amplitude complète si les genoux et les hanches le permettent.", exos: ["Squat", "Presse", "Extension de jambes", "Fente bulgare"] },
+  ham: { nom: "Ischio-jambiers", fonc: "Fléchissent le genou et étendent la hanche (biceps fémoral, semi-tendineux, semi-membraneux). Ils protègent le genou et freinent la course.", conseil: "Fais les deux : un exercice flexion de genou (leg curl) et un exercice charnière de hanche (roumain).", exos: ["Leg curl", "Soulevé de terre roumain", "Pont fessier", "Good morning (léger)"] },
+  calf: { nom: "Mollets (gastrocnémien et soléaire)", fonc: "Étendent la cheville (se hisser sur la pointe des pieds) : propulsion de la marche, de la course, du saut. Le soléaire travaille surtout genou fléchi.", conseil: "Amplitude complète : étirement en bas, pause en haut. Debout puis assis pour les deux muscles.", exos: ["Mollets debout", "Mollets assis", "Corde à sauter"] },
+};
+let anatApi = null, anatSel = null, anatErr = "", anatSpin = true;
+function anatStatus() { const st = muscleStats(), now = Date.now(), r = {}; for (const k in MUSCLES) r[k] = st[k].last && now - st[k].last < RECOVERY_MS ? "y" : "g"; return r; }
+function anatInfo() {
+  const k = anatSel; if (!k) return `<div class="card"><div class="mut">Touche un muscle sur le corps (ou dans la liste) pour voir son rôle et les exercices associés. Fais glisser pour tourner à 360°, pince pour zoomer.</div></div>`;
+  const a = ANAT[k], st = muscleStats()[k], mine = [];
+  for (const d of DAYS) for (const e of plan[d] || []) { const [p, sc] = musclesOf(e.name); if (p.includes(k)) mine.push([d, e.name, "principal"]); else if (sc.includes(k)) mine.push([d, e.name, "secondaire"]); }
+  const last = st.last ? new Date(st.last).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) : null;
+  return `<div class="card"><h2>${esc(a.nom)}</h2><div>${esc(a.fonc)}</div>
+    <div class="mut" style="margin-top:8px"><b>Conseil :</b> ${esc(a.conseil)}</div>
+    <div class="chips" style="justify-content:flex-start;margin-top:10px"><span class="chip">Cette semaine : ${r1(st.sets)}/${WEEK_TARGET} séries</span><span class="chip">${last ? "Dernier travail : " + esc(last) : "Pas encore travaillé"}</span></div></div>
+    <div class="card"><h2>Dans ton programme</h2>${mine.length ? mine.map(([d, n, r]) => `<div class="row" style="margin-top:6px"><span class="grow">${esc(n)}<div class="mut">${esc(d)}</div></span><span class="mut">${r}</span></div>`).join("") : '<div class="mut">Aucun exercice de ton programme ne cible ce muscle pour l\'instant.</div>'}</div>
+    <div class="card"><h2>Exercices pour ce muscle</h2><div class="chips" style="justify-content:flex-start">${a.exos.map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div>
+    <div class="mut" style="margin-top:8px">Contenu éducatif, pas un avis médical. En cas de douleur, arrête et demande l'avis d'un professionnel.</div></div>`;
+}
+function anatBelow() { return `<div class="chips anat-chips" style="justify-content:flex-start;margin:10px 0">${Object.keys(MUSCLES).map((k) => `<button class="chip ${anatSel === k ? "live" : ""}" data-anat="${k}">${MUSCLES[k]}</button>`).join("")}</div>${anatInfo()}`; }
+function anatPage() {
+  return `<div class="card anat-card"><h2>Encyclopédie anatomique 3D</h2><div id="anatHost" class="anat-host"><div class="mut" style="padding:20px">Chargement du modèle 3D…</div></div>
+    <div class="row" style="margin-top:8px"><button class="small" data-anat-spin>${anatSpin ? "⏸ Pause" : "⟲ Rotation auto"}</button><button class="small" data-anat-face="0">Face</button><button class="small" data-anat-face="1">Dos</button></div><div class="mut" style="margin-top:6px">Gris : au repos · jaune : sollicité depuis moins de 48 h · violet : sélectionné.</div></div><div id="anatBelow">${anatBelow()}</div>`;
+}
+function anatRefresh() { const b = $("#anatBelow"); if (b) b.innerHTML = anatBelow(); if (anatApi) anatApi.set(anatSel, anatStatus()); }
+async function mountAnat() {
+  const host = $("#anatHost"); if (!host) return;
+  try {
+    if (!anatApi) { const mod = await import("./anatomy.js"); anatApi = mod.createAnatomy({ onPick: (k) => { anatSel = k; anatRefresh(); anatApi.focus(k); } }); }
+    if ($("#anatHost") !== host) return;
+    host.innerHTML = ""; host.appendChild(anatApi.el); anatApi.setColors(getComputedStyle(document.documentElement).getPropertyValue("--acc").trim() || "#a78bfa"); anatApi.spin(anatSpin && !anatSel); anatApi.set(anatSel, anatStatus()); anatApi.start();
+  } catch (e) { host.innerHTML = '<div class="mut" style="padding:20px">Le modèle 3D n\'est pas disponible sur cet appareil (WebGL manquant). La liste des muscles reste utilisable ci-dessous.</div>'; }
+}
 function paintMuscles() {
   const box = $("#mm"); if (box) box.innerHTML = musclesCard();
   if (active) active.exos.forEach((e, i) => { const el = $(`#ml${i}`); if (el) el.classList.toggle("ok", e.rows.every((r) => r.done)); });
@@ -1067,8 +1111,8 @@ const views = {
       <div class="mut">${s.exos.map((e) => e.sets?.length ? `${esc(e.name)} ${e.sets.map((x) => fmtKg(x.kg) + "×" + x.reps).join(" ")}` : `${esc(e.name)} ${e.setsDone}/${e.target}`).join(" · ")}</div></div>`).join("") || '<div class="mut">Aucune séance enregistrée.</div>'}`;
   },
   track() {
-    const seg = `<div class="seg scroll" style="margin:0 0 12px">${[["bilan", "Bilan"], ["stats", "Stats"], ["prog", "Progression"], ["muscles", "Muscles"], ["sleep", "Sommeil"]].map(([k, l]) => `<button data-suivi="${k}" class="${suivi === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
-    return `<h1>Suivi</h1>${seg}` + (suivi === "muscles" ? `<div class="card"><h2>Muscles</h2>${musclesCard()}</div>` : suivi === "sleep" ? sleepCard() : suivi === "stats" ? statsPage() : suivi === "bilan" ? bilanPage() : `<div class="card"><h2>Progression</h2>${progressCard()}</div>`);
+    const seg = `<div class="seg scroll" style="margin:0 0 12px">${[["bilan", "Bilan"], ["stats", "Stats"], ["prog", "Progression"], ["muscles", "Muscles"], ["anat", "Anatomie 3D"], ["sleep", "Sommeil"]].map(([k, l]) => `<button data-suivi="${k}" class="${suivi === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
+    return `<h1>Suivi</h1>${seg}` + (suivi === "muscles" ? `<div class="card"><h2>Muscles</h2>${musclesCard()}</div>` : suivi === "anat" ? anatPage() : suivi === "sleep" ? sleepCard() : suivi === "stats" ? statsPage() : suivi === "bilan" ? bilanPage() : `<div class="card"><h2>Progression</h2>${progressCard()}</div>`);
   },
   day() {
     const exos = plan[openDay], adv = advice[openDay];
@@ -1209,6 +1253,7 @@ function render(t = tab) {
   tab = t; $("#view").innerHTML = views[t](); $("#view").className = t !== lastRendered ? "enter" : ""; lastRendered = t;
   document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === (t === "session" || t === "day" || t === "summary" || t === "scan" ? "week" : t)));
   if (t === "music") loadTracks();
+  if (t === "track" && suivi === "anat") mountAnat(); else if (anatApi) anatApi.stop();
   if (t === "session") { paintTimer(); paintProgress(); }
   dzSync();
 }
@@ -1248,6 +1293,9 @@ document.addEventListener("click", async (e) => {
   else if (d.syncShow != null) { showCode = !showCode; render(); }
   else if (d.syncLeave != null) { if (confirm("Quitter la synchronisation sur cet appareil ? Tes données restent ici et sur le serveur.")) { syncMeta.code = ""; syncMeta.t = {}; showCode = false; persist(); render(); } }
   else if (d.pushOn != null) { pushMsg = "Activation…"; render(); try { await enablePush(); pushMsg = "Rappels activés."; } catch (err) { pushMsg = err.message; } render(); }
+  else if (d.anat != null) { anatSel = d.anat; anatRefresh(); anatApi?.focus(anatSel); }
+  else if (d.anatSpin != null) { anatSpin = !anatSpin; anatApi?.spin(anatSpin); render(); }
+  else if (d.anatFace != null) { anatSpin = false; anatApi?.spin(false); anatApi?.focus(d.anatFace === "1" ? "trap" : "pec"); render(); }
   else if (d.crowdLive != null) { crowdLive = [...crowdLive.filter((x) => Date.now() - x.ts < 90 * 864e5), { ts: Date.now(), lvl: Number(d.crowdLive) }].slice(-300); save(); render(); }
   else if (d.crowd != null) { crowdSel = d.crowd; render(); }
   else if (d.crowdRate != null) { if (lastSession) { lastSession.crowd = Number(d.crowdRate); const x = log.sessions.find((q) => q.ts === lastSession.ts); if (x) x.crowd = lastSession.crowd; save(); } render(); }

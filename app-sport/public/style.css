@@ -284,3 +284,8 @@ ol.tips{padding-left:22px}
 .crowd .cb i.lo{background:#45d48a}.crowd .cb i.mid{background:#f2c14e}.crowd .cb i.hi{background:#ef5a5a}
 .crowd .cb span{font-size:.62rem;color:var(--mut);height:12px}
 .crowd .cb.now{outline:1px solid var(--acc);outline-offset:1px}
+.anat-host{position:relative;margin-top:8px;border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,rgba(255,255,255,.07),transparent 70%),var(--surface2)}
+.anat-wrap{width:100%;height:min(62vh,460px);min-height:340px}
+.anat-wrap canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.anat-chips .chip{border:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-size:.8rem}
+.anat-chips .chip.live{border-color:var(--acc);color:var(--acctext)}
