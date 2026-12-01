@@ -1,3 +1,50 @@
 [
-  { "title": "Exemple (remplacer par vos fichiers)", "file": "music/exemple.mp3", "playlist": "Cardio" }
+  {
+    "title": "Metalmania",
+    "artist": "Kevin MacLeod",
+    "file": "music/Metalmania.mp3",
+    "src": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Metalmania.mp3",
+    "playlist": "Rock énergique",
+    "license": "CC BY 4.0"
+  },
+  {
+    "title": "Noise Attack",
+    "artist": "Kevin MacLeod",
+    "file": "music/Noise-Attack.mp3",
+    "src": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Noise%20Attack.mp3",
+    "playlist": "Rock énergique",
+    "license": "CC BY 4.0"
+  },
+  {
+    "title": "The Complex",
+    "artist": "Kevin MacLeod",
+    "file": "music/The-Complex.mp3",
+    "src": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/The%20Complex.mp3",
+    "playlist": "Rock énergique",
+    "license": "CC BY 4.0"
+  },
+  {
+    "title": "Rocket",
+    "artist": "Kevin MacLeod",
+    "file": "music/Rocket.mp3",
+    "src": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Rocket.mp3",
+    "playlist": "Rock énergique",
+    "license": "CC BY 4.0"
+  },
+  {
+    "title": "Aces High",
+    "artist": "Kevin MacLeod",
+    "file": "music/Aces-High.mp3",
+    "src": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Aces%20High.mp3",
+    "playlist": "Rock énergique",
+    "license": "CC BY 4.0"
+  },
+  {
+    "title": "Big Rock",
+    "artist": "Kevin MacLeod",
+    "file": "music/Big-Rock.mp3",
+    "src": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Big%20Rock.mp3",
+    "playlist": "Rock énergique",
+    "license": "CC BY 4.0"
+  }
 ]

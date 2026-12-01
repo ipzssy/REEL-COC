@@ -136,7 +136,7 @@ function ytEmbed(u) {
 // ---------- Musique ----------
 const audio = new Audio();
 let tracks = [], current = -1, ctx = null, beat = null;
-fetch("music/playlist.json").then((r) => r.json()).then((t) => { tracks = t; }).catch(() => {});
+fetch("music/playlist.json").then((r) => r.json()).then(async (t) => { tracks = (await Promise.all(t.map((x) => fetch(x.file, { method: "HEAD" }).then((r) => r.ok && /audio|mpeg|octet/.test(r.headers.get("content-type") || "") ? x : null).catch(() => null)))).filter(Boolean); if (tab === "music" || tab === "profile") render(); }).catch(() => {});
 function showPlayer(name, playing) { $("#player").hidden = false; $("#trackName").textContent = name; $("#play").textContent = playing ? "⏸" : "▶"; }
 function playTrack(i) {
   stopBeat(); if (!tracks.length) return;
@@ -376,6 +376,7 @@ function musicPage() {
     <div class="card"><div class="row">${deezer.picture ? `<img src="${esc(deezer.picture)}" alt="" width="56" height="56" style="border-radius:10px">` : ""}<div class="grow"><b>${esc(deezer.title)}</b><div class="mut">${all.length ? `${all.length} morceaux · ${Math.floor(total / 3600)} h ${String(Math.floor((total % 3600) / 60)).padStart(2, "0")}` : esc(deezer.creator || "")}</div></div></div>
       <div class="row" style="margin-top:10px"><button class="pri" data-dz-app>▶ Playlist entière dans Deezer</button><button data-dz-open>Lecteur intégré</button><button data-dz-reload>↻</button></div>
       <div class="mut" style="margin-top:6px">Toucher un morceau : extrait de 30 s ici (limite imposée par Deezer). « ▶ Entier » ouvre le morceau complet dans l'appli Deezer (compte Deezer requis), la musique continue quand tu reviens sur FitBeat.</div></div>
+    ${tracks.length ? `<div class="card"><h2>Libre de droits · lecture complète</h2>${tracks.map((t, i) => `<div class="row" style="margin-top:6px"><button data-track="${i}">▶</button><span class="grow">${esc(t.title)}<div class="mut">${esc(t.artist || "")}</div></span><span class="mut">${esc(t.license || "")}</span></div>`).join("")}<div class="mut" style="margin-top:8px">Musique de Kevin MacLeod (incompetech.com), licence Creative Commons Attribution 4.0 (creativecommons.org/licenses/by/4.0/).</div></div>` : ""}
     <input id="dzSearch" placeholder="Rechercher un titre ou un artiste" value="${esc(dzFilter)}" autocapitalize="off" style="margin:4px 0 10px">
     ${dzLoading ? '<div class="mut">Chargement des morceaux…</div>' : ""}${dzErr ? `<div class="mut">${esc(dzErr)}</div>` : ""}
     <div class="tracks">${list.map((t, i) => `<div class="trk ${dzPlaying === t.id ? "on" : ""}" ${t.preview ? `data-dz-track="${esc(t.id)}"` : ""}><span class="tn">${all.indexOf(t) + 1}</span>${t.cover ? `<img src="${esc(t.cover)}" alt="" width="40" height="40" loading="lazy">` : '<i class="tcov"></i>'}<div class="grow"><b>${esc(t.title)}</b><div class="mut">${esc(t.artist)}</div></div><span class="mut">${dzPlaying === t.id ? "⏸" : fmtDur(t.dur)}</span><a class="btnlink tfull" href="https://www.deezer.com/track/${esc(t.id)}" target="_blank" rel="noopener" aria-label="Écouter en entier dans Deezer">▶ Entier</a></div>`).join("")}</div>
