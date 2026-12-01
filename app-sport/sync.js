@@ -34,9 +34,9 @@ async function sendPush(sub, payload, v) { webpush.setVapidDetails(v.subject, v.
 
 async function handle(req, res, url, send) {
   const p = url.pathname;
-  if (!p.startsWith("/api/sync/") && !p.startsWith("/api/push/") && p !== "/api/health/ingest") return false;
+  if (!p.startsWith("/api/sync/") && !p.startsWith("/api/push/") && p !== "/api/health/ingest" && p !== "/api/arrive") return false;
   try {
-    const body = req.method === "POST" ? await readJson(req) : {}, code = String(req.headers["x-sync-code"] || body.code || "");
+    const body = req.method === "POST" ? await readJson(req) : {}, code = String(req.headers["x-sync-code"] || body.code || url.searchParams.get("code") || "");
     if (p === "/api/sync/create" && req.method === "POST") {
       if (limited(req, "create", 10)) return send(429, { error: "Trop de créations, réessaie plus tard" }), true;
       const c = newCode(); writeFile(fileOf(c), { rev: 1, createdAt: Date.now(), data: {} }); return send(200, { code: c }), true;
@@ -52,6 +52,18 @@ async function handle(req, res, url, send) {
       if (body.test) return send(200, { ok: true, test: true, message: "Réception OK : rien n'a été enregistré (test)." }), true;
       const r = applyHealth(rec, body); if (r.applied.length) { rec.updatedAt = Date.now(); writeFile(fileOf(code), rec); }
       return send(200, { ok: true, date: r.date, applied: r.applied, ignored: r.ignored }), true;
+    }
+    if (p === "/api/arrive") { // appelé par l'automatisation « Arriver » du Raccourci iPhone
+      const v = vapid(req.headers.host); if (!rec.push?.subs?.length || !v) return send(200, { ok: false, message: "Rappels non activés : active-les dans Profil." }), true;
+      const d = rec.data || {}, plan = d.plan || {}, t = localNow(rec.push.tz || "Europe/Paris");
+      const exos = plan[t.weekday] || [], sessions = (d.log && d.log.sessions) || [];
+      if (!exos.length) return send(200, { ok: true, sent: false, message: "Jour de repos : rien à proposer." }), true;
+      if (sessions.some((s) => s.date === t.date)) return send(200, { ok: true, sent: false, message: "Séance déjà faite aujourd'hui." }), true;
+      if (rec.push.sent?.arrive === t.date) return send(200, { ok: true, sent: false, message: "Déjà proposé aujourd'hui." }), true;
+      const title = d.dayTitles && d.dayTitles[t.weekday];
+      let n = 0; for (const s of rec.push.subs) { try { await sendPush(s, { title: "Tu es à la salle", body: title ? `${title} : on lance la séance ?` : "On lance la séance ?", url: "/?start=1" }, v); n++; } catch {} }
+      if (n) { rec.push.sent = { ...(rec.push.sent || {}), arrive: t.date }; writeFile(fileOf(code), rec); }
+      return send(200, { ok: true, sent: n > 0 }), true;
     }
     if (p === "/api/sync/get" && req.method === "GET") return send(200, { rev: rec.rev, data: rec.data || {} }), true;
     if (p === "/api/sync/put" && req.method === "POST") {
@@ -69,6 +81,13 @@ async function handle(req, res, url, send) {
       }
       if (p === "/api/push/settings") { if (/^\d\d:\d\d$/.test(body.time || "")) rec.push.time = body.time; if (body.tz) rec.push.tz = String(body.tz).slice(0, 60); if (typeof body.enabled === "boolean") rec.push.enabled = body.enabled; save(); return send(200, { ok: true }), true; }
       if (p === "/api/push/unsubscribe") { rec.push.subs = rec.push.subs.filter((x) => x.endpoint !== body.endpoint); if (!rec.push.subs.length) rec.push.enabled = false; save(); return send(200, { ok: true }), true; }
+      if (p === "/api/push/rest") { // fin de repos : le serveur prévient le téléphone même écran verrouillé (le navigateur est alors endormi)
+        clearTimeout(restTimers.get(code)); restTimers.delete(code);
+        const sec = Math.round(Number(body.sec)); if (body.cancel || !(sec >= 10 && sec <= 900)) return send(200, { ok: true }), true;
+        const v = vapid(req.headers.host); if (!v || !rec.push.subs.length) return send(200, { ok: false }), true;
+        restTimers.set(code, setTimeout(async () => { restTimers.delete(code); const r = readFile(fileOf(code)); for (const s of (r?.push?.subs || [])) { try { await sendPush(s, { title: "Repos terminé", body: "C'est reparti !", url: "/" }, v); } catch {} } }, sec * 1000));
+        return send(200, { ok: true }), true;
+      }
       if (p === "/api/push/test") {
         const v = vapid(req.headers.host); if (!v) return send(503, { error: "Rappels indisponibles sur ce serveur" }), true;
         let ok = 0, ko = 0; for (const s of rec.push.subs) { try { await sendPush(s, { title: "FitBeat", body: "Notification de test : tout fonctionne.", url: "/" }, v); ok++; } catch { ko++; } }
@@ -106,6 +125,7 @@ function applyHealth(rec, b) {
 }
 
 // ---- Rappels automatiques : lus dans les données synchronisées (programme, séances, disponibilités)
+const restTimers = new Map();
 function localNow(tz) {
   let parts; try { parts = new Intl.DateTimeFormat("fr-FR", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false, weekday: "long" }).formatToParts(new Date()); }
   catch { return localNow("Europe/Paris"); }

@@ -1,4 +1,4 @@
-const C = "fitbeat-v12", FILES = ["./", "index.html", "app.js", "style.css", "fonts/sora-latin-600-normal.woff2", "fonts/sora-latin-700-normal.woff2", "fonts/sora-latin-800-normal.woff2", "fig.png", "manifest.json", "icon-192.png", "apple-touch-icon.png", "music/playlist.json"];
+const C = "fitbeat-v13", FILES = ["./", "index.html", "app.js", "style.css", "fonts/sora-latin-600-normal.woff2", "fonts/sora-latin-700-normal.woff2", "fonts/sora-latin-800-normal.woff2", "fig.png", "manifest.json", "icon-192.png", "apple-touch-icon.png", "music/playlist.json"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(C).then((c) => c.addAll(FILES))));
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
@@ -8,7 +8,7 @@ self.addEventListener("fetch", (e) => {
 // Rappels : notification reçue du serveur, puis ouverture de l'appli au toucher
 self.addEventListener("push", (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { title: "FitBeat", body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "FitBeat", { body: d.body || "", icon: "icon-192.png", badge: "icon-192.png", data: { url: d.url || "/" }, tag: "fitbeat" }));
+  e.waitUntil(self.registration.showNotification(d.title || "FitBeat", { body: d.body || "", icon: "icon-192.png", badge: "icon-192.png", data: { url: d.url || "/" }, tag: "fitbeat", vibrate: [300, 120, 300] }));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
