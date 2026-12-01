@@ -95,13 +95,13 @@ let checkin = store.get("checkin", {}); // { "2026-11-30": { sleep: 8.5, mood: "
 let tip = store.get("tip", null);       // conseil du coach IA du jour { date, text }
 let prefs = { days: ["Lundi", "Mardi", "Jeudi", "Vendredi", "Samedi"], maxMin: 90, limits: "", auto: true, equip: [], ...store.get("prefs", {}) }; // disponibilités et limites
 const DEEZER_DEFAULT = { id: "12963535083", title: "MUSCU RAP FRANÇAIS ÉNERVÉ BAGARRE", nb: 97, creator: "timotheicloud", picture: "https://cdn-images.dzcdn.net/images/playlist/8bb61f333be745ea13dd98551abd141d/200x200-000000-80-0-0.jpg", link: "https://www.deezer.com/playlist/12963535083" };
-let notes = store.get("notes", []), scans = store.get("scans", []), memOpen = false; // mémoire permanente du coach, machines scannées
+let crowdLive = store.get("crowdLive", []), notes = store.get("notes", []), scans = store.get("scans", []), memOpen = false; // mémoire permanente du coach, machines scannées
 let health = store.get("health", null), healthMsg = ""; // dernière réception depuis Apple Santé (via un raccourci iPhone)
 let deezer = store.get("deezer", DEEZER_DEFAULT), dzMsg = "", beatOn = store.get("beat", true); // beatOn : rythme intégré (propre à chaque appareil)
 let autoLog = store.get("autoLog", {}), autoWeek = store.get("autoWeek", ""); // adaptations automatiques du programme, par semaine
 let syncMeta = { code: "", t: {}, rev: 0, last: 0, err: "", ...store.get("syncMeta", {}) };
 let reportAI = store.get("reportAI", {}), applied = store.get("applied", {}), seenReport = store.get("seenReport", "");
-const persist = () => { store.set("profile", profile); store.set("plan", plan); store.set("log", log); store.set("advice", advice); store.set("checkin", checkin); store.set("tip", tip); store.set("prefs", prefs); store.set("reportAI", reportAI); store.set("applied", applied); store.set("seenReport", seenReport); store.set("autoLog", autoLog); store.set("autoWeek", autoWeek); store.set("deezer", deezer); store.set("health", health); store.set("notes", notes); store.set("scans", scans); store.set("syncMeta", syncMeta); };
+const persist = () => { store.set("profile", profile); store.set("plan", plan); store.set("log", log); store.set("advice", advice); store.set("checkin", checkin); store.set("tip", tip); store.set("prefs", prefs); store.set("reportAI", reportAI); store.set("applied", applied); store.set("seenReport", seenReport); store.set("autoLog", autoLog); store.set("autoWeek", autoWeek); store.set("deezer", deezer); store.set("health", health); store.set("notes", notes); store.set("scans", scans); store.set("crowdLive", crowdLive); store.set("syncMeta", syncMeta); };
 const save = () => { persist(); touch(); scheduleSync(); };
 
 // ---------- Calculs ----------
@@ -195,7 +195,7 @@ function loadPhoto(file) {
 let syncBusy = false, syncTimer = null, syncMsg = "", showCode = false, pushMsg = "", voiceMsg = "", lastSer = {};
 const LWW = { profile: [() => profile, (v) => (profile = v)], plan: [() => plan, (v) => (plan = v)], advice: [() => advice, (v) => (advice = v)], prefs: [() => prefs, (v) => (prefs = v)],
   tip: [() => tip, (v) => (tip = v)], reportAI: [() => reportAI, (v) => (reportAI = v)], applied: [() => applied, (v) => (applied = v)], seenReport: [() => seenReport, (v) => (seenReport = v)],
-  autoLog: [() => autoLog, (v) => (autoLog = v)], autoWeek: [() => autoWeek, (v) => (autoWeek = v)], deezer: [() => deezer, (v) => (deezer = v)], health: [() => health, (v) => (health = v)], notes: [() => notes, (v) => (notes = v)], scans: [() => scans, (v) => (scans = v)] };
+  autoLog: [() => autoLog, (v) => (autoLog = v)], autoWeek: [() => autoWeek, (v) => (autoWeek = v)], deezer: [() => deezer, (v) => (deezer = v)], health: [() => health, (v) => (health = v)], notes: [() => notes, (v) => (notes = v)], scans: [() => scans, (v) => (scans = v)], crowdLive: [() => crowdLive, (v) => (crowdLive = v)] };
 const ser = (k) => JSON.stringify(LWW[k][0]());
 function initTracking() { for (const k in LWW) lastSer[k] = ser(k); }
 function touch() { for (const k in LWW) { const s = ser(k); if (s !== lastSer[k]) { lastSer[k] = s; syncMeta.t[k] = Date.now(); } } store.set("syncMeta", syncMeta); } // horodate ce qui a changé
@@ -352,7 +352,7 @@ async function linkDeezer(input) {
 let dzTracks = store.get("dzTracks", null), dzLoading = false, dzErr = "", dzFilter = "", dzPlaying = null, dzAud = null;
 const fmtDur = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 async function loadTracks(force) {
-  if (!deezer || dzLoading) return; if (!force && dzTracks && dzTracks.id === deezer.id) return;
+  if (!deezer || dzLoading) return; if (!force && dzTracks && dzTracks.id === deezer.id && Date.now() - (dzTracks.ts || 0) < 3600e3) return; // liste rafraîchie au plus toutes les heures
   dzLoading = true; dzErr = ""; if (tab === "music") render();
   try {
     const r = await fetch("/api/deezer/tracks?id=" + encodeURIComponent(deezer.id)), j = await r.json().catch(() => ({}));
@@ -644,6 +644,7 @@ let crowdSel = "auto";
 function crowdCurve(kind) {
   const pers = Array.from({ length: 17 }, () => []);
   for (const x of log.sessions) { if (!x.crowd || !x.ts) continue; const st = new Date(x.ts - (x.min || 0) * 60000), we = [0, 6].includes(st.getDay()), h = st.getHours() - 6; if ((kind === "we") === we && h >= 0 && h < 17) pers[h].push(CROWD_LVL[x.crowd]); }
+  for (const x of crowdLive) { const st = new Date(x.ts), we = [0, 6].includes(st.getDay()), h = st.getHours() - 6; if ((kind === "we") === we && h >= 0 && h < 17) pers[h].push(CROWD_LVL[x.lvl]); }
   return CROWD_BASE[kind].map((b, i) => { const n = pers[i].length, w = Math.min(1, n / 3), p = n ? pers[i].reduce((a, c) => a + c, 0) / n : 0; return { h: i + 6, v: Math.round(b * (1 - w) + p * w), n }; });
 }
 function calmWindows(cur) {
@@ -655,10 +656,12 @@ function crowdCard() {
   const nowD = new Date(), todayWe = [0, 6].includes(nowD.getDay()), kind = crowdSel === "auto" ? (todayWe ? "we" : "sem") : crowdSel, cur = crowdCurve(kind);
   const nPers = log.sessions.filter((x) => x.crowd).length, calm = calmWindows(cur), nowH = nowD.getHours(), isToday = (kind === "we") === todayWe;
   const lab = (v) => (v <= 35 ? "calme" : v <= 65 ? "moyen" : "chargé"), here = cur.find((c) => c.h === nowH);
+  const last = crowdLive[crowdLive.length - 1], ageMin = last ? Math.round((Date.now() - last.ts) / 60000) : null, fresh = last && ageMin < 60, LL = { 1: "calme", 2: "normal", 3: "bondée" };
   return `<div class="card"><h2>Affluence de ta salle</h2><div class="mut">${GYM.name} · ouverte ${GYM.open} h – ${GYM.close} h, 7 j / 7</div>
     <div class="seg" style="margin:10px 0"><button data-crowd="auto" class="${crowdSel === "auto" ? "on" : ""}">Aujourd'hui</button><button data-crowd="sem" class="${crowdSel === "sem" ? "on" : ""}">Semaine</button><button data-crowd="we" class="${crowdSel === "we" ? "on" : ""}">Week-end</button></div>
     <div class="crowd">${cur.map((c) => `<div class="cb ${isToday && c.h === nowH ? "now" : ""}" title="${c.h} h : ${lab(c.v)}"><i class="${c.v <= 35 ? "lo" : c.v <= 65 ? "mid" : "hi"}" style="height:${Math.max(6, c.v)}%"></i><span>${c.h % 3 === 0 ? c.h : ""}</span></div>`).join("")}</div>
-    <div style="margin-top:8px">${calm.length ? "Créneaux calmes : <b>" + calm.map(([a, b]) => `${a} h – ${b} h`).join(", ") + "</b>" : "Pas de créneau vraiment calme."}${isToday && here && nowH >= GYM.open && nowH < GYM.close ? ` · maintenant : <b>${lab(here.v)}</b>` : ""}</div>
+    <div style="margin-top:8px">${calm.length ? "Créneaux calmes : <b>" + calm.map(([a, b]) => `${a} h – ${b} h`).join(", ") + "</b>" : "Pas de créneau vraiment calme."}${isToday && nowH >= GYM.open && nowH < GYM.close ? (fresh ? ` · maintenant : <b>${LL[last.lvl]}</b> <span class="mut">(signalé il y a ${ageMin} min)</span>` : here ? ` · maintenant : <b>${lab(here.v)}</b> <span class="mut">(estimation)</span>` : "") : ""}</div>
+    <div class="row" style="margin-top:10px"><span class="mut grow">Tu y es ? Signale l'affluence :</span>${[[1, "Calme"], [2, "Normal"], [3, "Bondée"]].map(([v, l]) => `<button class="small" data-crowd-live="${v}">${l}</button>`).join("")}</div>
     <div class="mut" style="margin-top:6px">${nPers ? `Basé sur un profil type de salle, corrigé par ${nPers} de tes séances notées.` : "Estimation d'après un profil type de salle : Fitness Park ne publie pas ses chiffres. Après chaque séance, note l'affluence : l'appli apprend les vraies heures de ta salle."}</div>
     <a class="btnlink" style="margin-top:8px" href="${GYM.maps}" target="_blank" rel="noopener">Affluence en direct (Google Maps)</a></div>`;
 }
@@ -671,7 +674,8 @@ async function checkArrival() {
   if (!prefs.gym || active || arrived || doneToday() || !plan[DAYS[todayIdx()]].length || store.get("arrivedNo", "") === dayKey()) return;
   try { const p = await getPos(); if (gymDist(p, prefs.gym) <= 250) { arrived = true; if (tab === "home" && !active) render(); } } catch {}
 }
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkArrival(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { checkArrival(); if (tab === "home" && !active) render(); } });
+setInterval(() => { if (document.visibilityState === "visible" && tab === "home" && !active && !document.activeElement?.matches("input,textarea,select")) render(); }, 60000); // heure, « maintenant » et signalements à jour sans rien toucher
 function arrivedCard() { const t = DAYS[todayIdx()]; return arrived && !active && !doneToday() ? `<div class="card"><h2>Tu es à la salle</h2><div class="mut">${esc(DAYTITLE[t] || t)} au programme. On y va ?</div><div class="row" style="margin-top:8px"><button class="pri" data-start="${t}">Lancer la séance</button><button data-arrive-no>Pas maintenant</button></div></div>` : ""; }
 function gymCard() {
   const url = syncMeta.code ? `${location.origin}/api/arrive?code=${syncMeta.code}` : "";
@@ -1244,6 +1248,7 @@ document.addEventListener("click", async (e) => {
   else if (d.syncShow != null) { showCode = !showCode; render(); }
   else if (d.syncLeave != null) { if (confirm("Quitter la synchronisation sur cet appareil ? Tes données restent ici et sur le serveur.")) { syncMeta.code = ""; syncMeta.t = {}; showCode = false; persist(); render(); } }
   else if (d.pushOn != null) { pushMsg = "Activation…"; render(); try { await enablePush(); pushMsg = "Rappels activés."; } catch (err) { pushMsg = err.message; } render(); }
+  else if (d.crowdLive != null) { crowdLive = [...crowdLive.filter((x) => Date.now() - x.ts < 90 * 864e5), { ts: Date.now(), lvl: Number(d.crowdLive) }].slice(-300); save(); render(); }
   else if (d.crowd != null) { crowdSel = d.crowd; render(); }
   else if (d.crowdRate != null) { if (lastSession) { lastSession.crowd = Number(d.crowdRate); const x = log.sessions.find((q) => q.ts === lastSession.ts); if (x) x.crowd = lastSession.crowd; save(); } render(); }
   else if (d.gymSet != null) { gymMsg = "Localisation…"; render(); try { const p = await getPos(); prefs = { ...prefs, gym: { lat: +p.lat.toFixed(5), lon: +p.lon.toFixed(5) } }; save(); gymMsg = "Salle enregistrée ici. Autorise la position pour FitBeat si iOS le demande."; } catch { gymMsg = "Position refusée : Réglages iPhone, Confidentialité, Service de localisation, Safari/FitBeat."; } render(); }
