@@ -20,7 +20,7 @@ const SEED = { Lundi: [
   { name: "Développé couché", sets: 3, reps: "6", restSec: 120, note: "", video: V(3, "Démo développé couché") },
   CURL(),
   { name: "Curl marteau (enchaîné)", sets: 3, reps: "6", restSec: 60, note: "enchaîné avec flexion poignet", video: V(5, "Démo enchaînement") },
-  { name: "Flexion poignet (avant-bras)", sets: 3, reps: "6", restSec: 60, note: "enchaîné avec le curl marteau", video: V(5, "Démo enchaînement") },
+  { name: "Flexion poignet (avant-bras)", sets: 3, reps: "6", restSec: 60, note: "", video: V(5, "Démo enchaînement") },
   NECK(),
 ],
 Mardi: [
@@ -62,6 +62,10 @@ const MACHINES = { // machines de la salle (Fitness Park) utilisées pour le dos
   "Tirage vertical": "machine Technogym Vertical Traction", "Tirage horizontal (barre)": "machine Technogym Low Row", "Tirage prise neutre": "machine Technogym Low Row (prises neutres)",
   "Tirage horizontal (unilatéral)": "machine Hammer Strength iso-latérale, un bras après l'autre", "Tirage unilatéral": "machine Hammer Strength iso-latérale, un bras après l'autre" };
 for (const d in SEED) for (const e of SEED[d]) if (MACHINES[e.name] && !e.note) e.note = MACHINES[e.name];
+const DROP = { // allègement : un seul exercice par muscle et par jour, moins de machines (jambes, épaules et trapèzes restent travaillés une fois par semaine, voulu)
+  Lundi: ["Développé incliné Smith", "Écartés pectoraux (machine / poulie)", "Curl marteau (enchaîné)"], Mardi: ["Tirage vertical", "Tirage horizontal (unilatéral)", "Extension triceps"],
+  Jeudi: ["Presse", "Extension quadriceps"], Vendredi: ["Tirage prise neutre", "Écartée à la poulie"], Samedi: ["Curl marteau", "Extension poulie basse", "Élévation latérale", "Oiseau"] };
+for (const d in DROP) SEED[d] = SEED[d].filter((e) => !DROP[d].includes(e.name));
 const REST = ["Mercredi", "Dimanche"]; // jours de repos choisis par l'utilisateur
 const restFor = (d) => (d === "Jeudi" ? 105 : 150); // repos imposé : 1 min 45 le jeudi (jambes), 2 min 30 les autres jours
 for (const d in SEED) for (const e of SEED[d]) e.restSec = restFor(d);
@@ -121,6 +125,11 @@ if (store.get("planV", 1) < 7) { // v7 : curl pupitre (lundi) et curl incliné (
 if (store.get("planV", 1) < 8) { // v8 : machines du dos indiquées dans les notes des exercices (notes vides seulement)
   for (const d of DAYS) for (const e of plan[d] || []) if (MACHINES[e.name] && !e.note) e.note = MACHINES[e.name];
   store.set("plan", plan); store.set("planV", 8);
+}
+if (store.get("planV", 1) < 9) { // v9 : programme allégé (voir DROP)
+  for (const d in DROP) if (plan[d]) plan[d] = plan[d].filter((e) => !DROP[d].includes(e.name));
+  for (const e of plan.Lundi || []) if (e.name === "Flexion poignet (avant-bras)" && /curl marteau/.test(e.note || "")) e.note = "";
+  store.set("plan", plan); store.set("planV", 9);
 }
 let advice = store.get("advice", {});
 let checkin = store.get("checkin", {}); // { "2026-11-30": { sleep: 8.5, mood: "Bonne énergie" } } : saisi à la main
