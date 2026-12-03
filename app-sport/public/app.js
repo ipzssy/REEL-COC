@@ -58,6 +58,10 @@ Samedi: [
   { name: "Oiseau", sets: 3, reps: "6", restSec: 60, note: "", video: S(7, "Démo oiseau") },
   ...ABS(),
 ] };
+const MACHINES = { // machines de la salle (Fitness Park) utilisées pour le dos ; ne remplit que les notes vides
+  "Tirage vertical": "machine Technogym Vertical Traction", "Tirage horizontal (barre)": "machine Technogym Low Row", "Tirage prise neutre": "machine Technogym Low Row (prises neutres)",
+  "Tirage horizontal (unilatéral)": "machine Hammer Strength iso-latérale, un bras après l'autre", "Tirage unilatéral": "machine Hammer Strength iso-latérale, un bras après l'autre" };
+for (const d in SEED) for (const e of SEED[d]) if (MACHINES[e.name] && !e.note) e.note = MACHINES[e.name];
 const REST = ["Mercredi", "Dimanche"]; // jours de repos choisis par l'utilisateur
 const restFor = (d) => (d === "Jeudi" ? 105 : 150); // repos imposé : 1 min 45 le jeudi (jambes), 2 min 30 les autres jours
 for (const d in SEED) for (const e of SEED[d]) e.restSec = restFor(d);
@@ -113,6 +117,10 @@ if (store.get("planV", 1) < 6) { // v6 : exercice du cou ajouté le lundi et le 
 if (store.get("planV", 1) < 7) { // v7 : curl pupitre (lundi) et curl incliné (samedi) remplacés par le curl concentré à la poulie basse
   for (const [d, old] of [["Lundi", "Curl pupitre"], ["Samedi", "Curl incliné"]]) { const i = (plan[d] || []).findIndex((e) => e.name === old); if (i >= 0 && !plan[d].some((x) => x.name === "Curl concentré (poulie basse)")) plan[d][i] = { ...CURL(), restSec: restFor(d) }; }
   store.set("plan", plan); store.set("planV", 7);
+}
+if (store.get("planV", 1) < 8) { // v8 : machines du dos indiquées dans les notes des exercices (notes vides seulement)
+  for (const d of DAYS) for (const e of plan[d] || []) if (MACHINES[e.name] && !e.note) e.note = MACHINES[e.name];
+  store.set("plan", plan); store.set("planV", 8);
 }
 let advice = store.get("advice", {});
 let checkin = store.get("checkin", {}); // { "2026-11-30": { sleep: 8.5, mood: "Bonne énergie" } } : saisi à la main
