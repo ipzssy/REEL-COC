@@ -1,0 +1,884 @@
+{
+ "fps": 30,
+ "dur": 51.995,
+ "shots": [
+  {
+   "i": 0,
+   "start": 0,
+   "vs": 0.15,
+   "vd": 2.217,
+   "text": "Dans ma rue, tout le monde avait peur de monsieur Albert.",
+   "words": [
+    {
+     "w": "dans",
+     "t": 0.15
+    },
+    {
+     "w": "ma",
+     "t": 0.342
+    },
+    {
+     "w": "rue",
+     "t": 0.465
+    },
+    {
+     "w": "tout",
+     "t": 0.622
+    },
+    {
+     "w": "le",
+     "t": 0.814
+    },
+    {
+     "w": "monde",
+     "t": 0.937
+    },
+    {
+     "w": "avait",
+     "t": 1.164
+    },
+    {
+     "w": "peur",
+     "t": 1.391
+    },
+    {
+     "w": "de",
+     "t": 1.583
+    },
+    {
+     "w": "monsieur",
+     "t": 1.706
+    },
+    {
+     "w": "albert",
+     "t": 2.038
+    }
+   ],
+   "end": 2.567
+  },
+  {
+   "i": 1,
+   "start": 2.567,
+   "vs": 2.687,
+   "vd": 3.09,
+   "text": "Chaque fois qu'un ballon tombait dans son jardin, il ne le rendait jamais.",
+   "words": [
+    {
+     "w": "chaque",
+     "t": 2.687
+    },
+    {
+     "w": "fois",
+     "t": 2.973
+    },
+    {
+     "w": "qu'un",
+     "t": 3.183
+    },
+    {
+     "w": "ballon",
+     "t": 3.393
+    },
+    {
+     "w": "tombait",
+     "t": 3.679
+    },
+    {
+     "w": "dans",
+     "t": 4.004
+    },
+    {
+     "w": "son",
+     "t": 4.214
+    },
+    {
+     "w": "jardin",
+     "t": 4.386
+    },
+    {
+     "w": "il",
+     "t": 4.672
+    },
+    {
+     "w": "ne",
+     "t": 4.806
+    },
+    {
+     "w": "le",
+     "t": 4.939
+    },
+    {
+     "w": "rendait",
+     "t": 5.073
+    },
+    {
+     "w": "jamais",
+     "t": 5.398
+    }
+   ],
+   "end": 5.977
+  },
+  {
+   "i": 2,
+   "start": 5.977,
+   "vs": 6.097,
+   "vd": 2.256,
+   "text": "Dans le quartier, on l'appelait le voleur de ballons.",
+   "words": [
+    {
+     "w": "dans",
+     "t": 6.097
+    },
+    {
+     "w": "le",
+     "t": 6.313
+    },
+    {
+     "w": "quartier",
+     "t": 6.452
+    },
+    {
+     "w": "on",
+     "t": 6.826
+    },
+    {
+     "w": "l'appelait",
+     "t": 6.964
+    },
+    {
+     "w": "le",
+     "t": 7.378
+    },
+    {
+     "w": "voleur",
+     "t": 7.516
+    },
+    {
+     "w": "de",
+     "t": 7.812
+    },
+    {
+     "w": "ballons",
+     "t": 7.95
+    }
+   ],
+   "end": 8.553
+  },
+  {
+   "i": 3,
+   "start": 8.553,
+   "vs": 8.673,
+   "vd": 2.966,
+   "text": "Un jour, mon ballon préféré est passé par-dessus sa barrière.",
+   "words": [
+    {
+     "w": "un",
+     "t": 8.673
+    },
+    {
+     "w": "jour",
+     "t": 8.83
+    },
+    {
+     "w": "mon",
+     "t": 9.078
+    },
+    {
+     "w": "ballon",
+     "t": 9.28
+    },
+    {
+     "w": "préféré",
+     "t": 9.617
+    },
+    {
+     "w": "est",
+     "t": 9.999
+    },
+    {
+     "w": "passé",
+     "t": 10.202
+    },
+    {
+     "w": "par-dessus",
+     "t": 10.494
+    },
+    {
+     "w": "sa",
+     "t": 10.966
+    },
+    {
+     "w": "barrière",
+     "t": 11.123
+    }
+   ],
+   "end": 11.839
+  },
+  {
+   "i": 4,
+   "start": 11.839,
+   "vs": 11.959,
+   "vd": 2.72,
+   "text": "Mes amis m'ont dit : laisse tomber, tu ne le reverras jamais.",
+   "words": [
+    {
+     "w": "mes",
+     "t": 11.959
+    },
+    {
+     "w": "amis",
+     "t": 12.149
+    },
+    {
+     "w": "m'ont",
+     "t": 12.381
+    },
+    {
+     "w": "dit",
+     "t": 12.614
+    },
+    {
+     "w": "laisse",
+     "t": 12.803
+    },
+    {
+     "w": "tomber",
+     "t": 13.12
+    },
+    {
+     "w": "tu",
+     "t": 13.437
+    },
+    {
+     "w": "ne",
+     "t": 13.584
+    },
+    {
+     "w": "le",
+     "t": 13.732
+    },
+    {
+     "w": "reverras",
+     "t": 13.88
+    },
+    {
+     "w": "jamais",
+     "t": 14.281
+    }
+   ],
+   "end": 14.879
+  },
+  {
+   "i": 5,
+   "start": 14.879,
+   "vs": 14.999,
+   "vd": 2.398,
+   "text": "Mais ce ballon, c'était le dernier cadeau de mon grand-père.",
+   "words": [
+    {
+     "w": "mais",
+     "t": 14.999
+    },
+    {
+     "w": "ce",
+     "t": 15.205
+    },
+    {
+     "w": "ballon",
+     "t": 15.337
+    },
+    {
+     "w": "c'était",
+     "t": 15.618
+    },
+    {
+     "w": "le",
+     "t": 15.9
+    },
+    {
+     "w": "dernier",
+     "t": 16.031
+    },
+    {
+     "w": "cadeau",
+     "t": 16.35
+    },
+    {
+     "w": "de",
+     "t": 16.631
+    },
+    {
+     "w": "mon",
+     "t": 16.763
+    },
+    {
+     "w": "grand-père",
+     "t": 16.931
+    }
+   ],
+   "end": 17.597
+  },
+  {
+   "i": 6,
+   "start": 17.597,
+   "vs": 17.717,
+   "vd": 2.075,
+   "text": "Alors le soir, j'ai escaladé la barrière.",
+   "words": [
+    {
+     "w": "alors",
+     "t": 17.717
+    },
+    {
+     "w": "le",
+     "t": 18.025
+    },
+    {
+     "w": "soir",
+     "t": 18.191
+    },
+    {
+     "w": "j'ai",
+     "t": 18.452
+    },
+    {
+     "w": "escaladé",
+     "t": 18.665
+    },
+    {
+     "w": "la",
+     "t": 19.115
+    },
+    {
+     "w": "barrière",
+     "t": 19.28
+    }
+   ],
+   "end": 19.993
+  },
+  {
+   "i": 7,
+   "start": 19.993,
+   "vs": 20.113,
+   "vd": 1.589,
+   "text": "La porte de son garage était entrouverte.",
+   "words": [
+    {
+     "w": "la",
+     "t": 20.113
+    },
+    {
+     "w": "porte",
+     "t": 20.234
+    },
+    {
+     "w": "de",
+     "t": 20.459
+    },
+    {
+     "w": "son",
+     "t": 20.58
+    },
+    {
+     "w": "garage",
+     "t": 20.736
+    },
+    {
+     "w": "était",
+     "t": 20.996
+    },
+    {
+     "w": "entrouverte",
+     "t": 21.221
+    }
+   ],
+   "end": 21.902
+  },
+  {
+   "i": 8,
+   "start": 21.902,
+   "vs": 22.022,
+   "vd": 2.316,
+   "text": "Et à l'intérieur, il y avait des dizaines de ballons.",
+   "words": [
+    {
+     "w": "et",
+     "t": 22.022
+    },
+    {
+     "w": "à",
+     "t": 22.162
+    },
+    {
+     "w": "l'intérieur",
+     "t": 22.262
+    },
+    {
+     "w": "il",
+     "t": 22.724
+    },
+    {
+     "w": "y",
+     "t": 22.864
+    },
+    {
+     "w": "avait",
+     "t": 22.964
+    },
+    {
+     "w": "des",
+     "t": 23.225
+    },
+    {
+     "w": "dizaines",
+     "t": 23.406
+    },
+    {
+     "w": "de",
+     "t": 23.787
+    },
+    {
+     "w": "ballons",
+     "t": 23.927
+    }
+   ],
+   "end": 24.538
+  },
+  {
+   "i": 9,
+   "start": 24.538,
+   "vs": 24.658,
+   "vd": 2.898,
+   "text": "Tous réparés, regonflés, avec un prénom écrit dessus.",
+   "words": [
+    {
+     "w": "tous",
+     "t": 24.658
+    },
+    {
+     "w": "réparés",
+     "t": 24.939
+    },
+    {
+     "w": "regonflés",
+     "t": 25.373
+    },
+    {
+     "w": "avec",
+     "t": 25.91
+    },
+    {
+     "w": "un",
+     "t": 26.191
+    },
+    {
+     "w": "prénom",
+     "t": 26.37
+    },
+    {
+     "w": "écrit",
+     "t": 26.753
+    },
+    {
+     "w": "dessus",
+     "t": 27.085
+    }
+   ],
+   "end": 27.755
+  },
+  {
+   "i": 10,
+   "start": 27.755,
+   "vs": 27.875,
+   "vd": 2.263,
+   "text": "Derrière moi, une voix a dit : je t'attendais.",
+   "words": [
+    {
+     "w": "derrière",
+     "t": 27.875
+    },
+    {
+     "w": "moi",
+     "t": 28.329
+    },
+    {
+     "w": "une",
+     "t": 28.543
+    },
+    {
+     "w": "voix",
+     "t": 28.758
+    },
+    {
+     "w": "a",
+     "t": 29.021
+    },
+    {
+     "w": "dit",
+     "t": 29.14
+    },
+    {
+     "w": "je",
+     "t": 29.355
+    },
+    {
+     "w": "t'attendais",
+     "t": 29.522
+    }
+   ],
+   "end": 30.338
+  },
+  {
+   "i": 11,
+   "start": 30.338,
+   "vs": 30.458,
+   "vd": 1.379,
+   "text": "J'étais sûr que j'allais me faire disputer.",
+   "words": [
+    {
+     "w": "j'étais",
+     "t": 30.458
+    },
+    {
+     "w": "sûr",
+     "t": 30.684
+    },
+    {
+     "w": "que",
+     "t": 30.819
+    },
+    {
+     "w": "j'allais",
+     "t": 30.954
+    },
+    {
+     "w": "me",
+     "t": 31.21
+    },
+    {
+     "w": "faire",
+     "t": 31.315
+    },
+    {
+     "w": "disputer",
+     "t": 31.51
+    }
+   ],
+   "end": 32.037
+  },
+  {
+   "i": 12,
+   "start": 32.037,
+   "vs": 32.157,
+   "vd": 1.953,
+   "text": "Mais il m'a tendu mon ballon, tout propre.",
+   "words": [
+    {
+     "w": "mais",
+     "t": 32.157
+    },
+    {
+     "w": "il",
+     "t": 32.394
+    },
+    {
+     "w": "m'a",
+     "t": 32.545
+    },
+    {
+     "w": "tendu",
+     "t": 32.696
+    },
+    {
+     "w": "mon",
+     "t": 32.975
+    },
+    {
+     "w": "ballon",
+     "t": 33.169
+    },
+    {
+     "w": "tout",
+     "t": 33.492
+    },
+    {
+     "w": "propre",
+     "t": 33.729
+    }
+   ],
+   "end": 34.311
+  },
+  {
+   "i": 13,
+   "start": 34.311,
+   "vs": 34.431,
+   "vd": 2.513,
+   "text": "Il m'a raconté qu'avant, son fils jouait dans cette rue.",
+   "words": [
+    {
+     "w": "il",
+     "t": 34.431
+    },
+    {
+     "w": "m'a",
+     "t": 34.578
+    },
+    {
+     "w": "raconté",
+     "t": 34.725
+    },
+    {
+     "w": "qu'avant",
+     "t": 35.082
+    },
+    {
+     "w": "son",
+     "t": 35.439
+    },
+    {
+     "w": "fils",
+     "t": 35.628
+    },
+    {
+     "w": "jouait",
+     "t": 35.86
+    },
+    {
+     "w": "dans",
+     "t": 36.175
+    },
+    {
+     "w": "cette",
+     "t": 36.406
+    },
+    {
+     "w": "rue",
+     "t": 36.679
+    }
+   ],
+   "end": 37.144
+  },
+  {
+   "i": 14,
+   "start": 37.144,
+   "vs": 37.264,
+   "vd": 2.964,
+   "text": "Un jour, il a couru après son ballon, sur la route.",
+   "words": [
+    {
+     "w": "un",
+     "t": 37.264
+    },
+    {
+     "w": "jour",
+     "t": 37.448
+    },
+    {
+     "w": "il",
+     "t": 37.738
+    },
+    {
+     "w": "a",
+     "t": 37.923
+    },
+    {
+     "w": "couru",
+     "t": 38.055
+    },
+    {
+     "w": "après",
+     "t": 38.398
+    },
+    {
+     "w": "son",
+     "t": 38.741
+    },
+    {
+     "w": "ballon",
+     "t": 38.978
+    },
+    {
+     "w": "sur",
+     "t": 39.374
+    },
+    {
+     "w": "la",
+     "t": 39.611
+    },
+    {
+     "w": "route",
+     "t": 39.796
+    }
+   ],
+   "end": 40.428
+  },
+  {
+   "i": 15,
+   "start": 40.428,
+   "vs": 40.548,
+   "vd": 3.026,
+   "text": "Depuis, il garde chaque ballon, pour qu'aucun enfant ne traverse.",
+   "words": [
+    {
+     "w": "depuis",
+     "t": 40.548
+    },
+    {
+     "w": "il",
+     "t": 40.877
+    },
+    {
+     "w": "garde",
+     "t": 41.03
+    },
+    {
+     "w": "chaque",
+     "t": 41.315
+    },
+    {
+     "w": "ballon",
+     "t": 41.643
+    },
+    {
+     "w": "pour",
+     "t": 41.972
+    },
+    {
+     "w": "qu'aucun",
+     "t": 42.213
+    },
+    {
+     "w": "enfant",
+     "t": 42.585
+    },
+    {
+     "w": "ne",
+     "t": 42.914
+    },
+    {
+     "w": "traverse",
+     "t": 43.067
+    }
+   ],
+   "end": 43.774
+  },
+  {
+   "i": 16,
+   "start": 43.774,
+   "vs": 43.894,
+   "vd": 1.992,
+   "text": "Le lendemain, j'ai raconté ça à toute la rue.",
+   "words": [
+    {
+     "w": "le",
+     "t": 43.894
+    },
+    {
+     "w": "lendemain",
+     "t": 44.037
+    },
+    {
+     "w": "j'ai",
+     "t": 44.464
+    },
+    {
+     "w": "raconté",
+     "t": 44.647
+    },
+    {
+     "w": "ça",
+     "t": 44.993
+    },
+    {
+     "w": "à",
+     "t": 45.135
+    },
+    {
+     "w": "toute",
+     "t": 45.237
+    },
+    {
+     "w": "la",
+     "t": 45.502
+    },
+    {
+     "w": "rue",
+     "t": 45.644
+    }
+   ],
+   "end": 46.087
+  },
+  {
+   "i": 17,
+   "start": 46.087,
+   "vs": 46.207,
+   "vd": 1.727,
+   "text": "Maintenant, on joue tous dans son jardin.",
+   "words": [
+    {
+     "w": "maintenant",
+     "t": 46.207
+    },
+    {
+     "w": "on",
+     "t": 46.65
+    },
+    {
+     "w": "joue",
+     "t": 46.784
+    },
+    {
+     "w": "tous",
+     "t": 46.996
+    },
+    {
+     "w": "dans",
+     "t": 47.208
+    },
+    {
+     "w": "son",
+     "t": 47.42
+    },
+    {
+     "w": "jardin",
+     "t": 47.593
+    }
+   ],
+   "end": 48.134
+  },
+  {
+   "i": 18,
+   "start": 48.134,
+   "vs": 48.254,
+   "vd": 1.741,
+   "text": "Et monsieur Albert, c'est lui l'arbitre.",
+   "words": [
+    {
+     "w": "et",
+     "t": 48.254
+    },
+    {
+     "w": "monsieur",
+     "t": 48.402
+    },
+    {
+     "w": "albert",
+     "t": 48.803
+    },
+    {
+     "w": "c'est",
+     "t": 49.12
+    },
+    {
+     "w": "lui",
+     "t": 49.352
+    },
+    {
+     "w": "l'arbitre",
+     "t": 49.542
+    }
+   ],
+   "end": 51.995
+  }
+ ]
+}
