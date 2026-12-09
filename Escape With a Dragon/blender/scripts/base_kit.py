@@ -484,13 +484,21 @@ def creature(blend, action, frame, loc, rot_z, scale):
                 pass
     return arm
 
-for slot, act, fr in ((4, "Repos", 0), (10, "Repos", 20), (3, "Rugissement", 20), (12, "Repos", 36), (17, "Repos", 10)):
+V2 = os.environ.get("DRAGONS_V2") == "1"  # aperçu des dragons de référence v2 dans la base
+D2 = os.path.join(HERE, "..", "dragons_v2")
+B_BRAI = os.path.join(D2, "braisillon", "Braisillon.blend")
+B_ORAG = os.path.join(D2, "orageante", "Orageante.blend")
+B_ASTR = os.path.join(D2, "astreon", "Astreon.blend")
+perch = ((4, "Repos", 0), (10, "Repos", 20), (3, "Rugissement", 20), (12, "Repos", 36), (17, "Repos", 10))
+perch_blend = [B_BRAI, B_ORAG, B_BRAI, B_ASTR, B_ORAG] if V2 else [DRAGON_BLEND] * 5
+for (slot, act, fr), blend in zip(perch, perch_blend):
     row, col = (slot - 1) // 7, (slot - 1) % 7
     px, pz = (col - 3) * 12.5, 30 + row * 12 - abs(col - 3) * 2
     top = 3.85 * (1.0 + row * 0.35)
-    creature(DRAGON_BLEND, act, fr, rb(px, top, pz), math.pi, 1.25)
-for loc, act, fr in ((rb(-16, 30, 6), "Vol", 6), (rb(12, 56, 22), "Plane", 10)):
-    creature(DRAGON_BLEND, act, fr, loc, math.pi * 0.8, 1.25)
+    creature(blend, act, fr, rb(px, top, pz), math.pi, 0.75 if blend == B_ASTR else 1.25)
+fly = [(B_BRAI, "Vol"), (B_ORAG, "Plane")] if V2 else [(DRAGON_BLEND, "Vol"), (DRAGON_BLEND, "Plane")]
+for (loc, fr), (blend, act) in zip(((rb(-16, 30, 6), 6), (rb(12, 56, 22), 10)), fly):
+    creature(blend, act, fr, loc, math.pi * 0.8, 1.25)
 for k, (z0, act, fr) in enumerate(((-18, "Transport", 3), (-30, "Transport", 15), (-40, "Marche", 8))):
     x0 = -1.2 if k % 2 else 1.2
     if creature(LIZARD_BLEND, act, fr, rb(x0, 0.5, z0), math.pi, 2.2) and act == "Transport":
@@ -504,9 +512,10 @@ L.studio(scene, sky=(0.45, 0.65, 1.0), strength=0.9)
 scene.cycles.samples = 16 if FAST else 64
 res = (960, 540) if FAST else (1920, 1080)
 L.camera(scene, tuple(rb(95, 70, -140)), tuple(rb(0, 30, 6)), 24)
-L.render(scene, os.path.join(OUT, "Base_complete_34.png"), res)
+SUF = "_v2" if V2 else ""
+L.render(scene, os.path.join(OUT, f"Base_complete_34{SUF}.png"), res)
 L.camera(scene, tuple(rb(0, 22, -98)), tuple(rb(0, 20, 10)), 24)
-L.render(scene, os.path.join(OUT, "Base_complete_face.png"), res)
+L.render(scene, os.path.join(OUT, f"Base_complete_face{SUF}.png"), res)
 L.camera(scene, tuple(rb(-14, 9, -46)), tuple(rb(0, 10, 4)), 26)
-L.render(scene, os.path.join(OUT, "Base_vue_joueur.png"), res)
+L.render(scene, os.path.join(OUT, f"Base_vue_joueur{SUF}.png"), res)
 print("[kit] terminé")

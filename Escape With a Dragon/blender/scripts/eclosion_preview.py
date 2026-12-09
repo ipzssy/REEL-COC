@@ -178,6 +178,7 @@ os.makedirs(frames_dir, exist_ok=True)
 scene.render.filepath = os.path.join(frames_dir, "f_")
 step = 2 if FAST else 1
 scene.frame_step = step
+scene.render.use_overwrite = False  # reprise après interruption : images déjà rendues conservées
 bpy.ops.render.render(animation=True)
 name = os.path.splitext(os.path.basename(SRC))[0]
 mp4 = os.path.join(OUT, f"Eclosion_{name}.mp4")
