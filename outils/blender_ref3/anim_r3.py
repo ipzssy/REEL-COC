@@ -70,18 +70,18 @@ def r4():
 
 # ================================================================== the Baron
 def r5():
-    booth(); b = baron("baron", 0, 1, 0); b.pose(0, armL=(60, 10), armR=(60, -10))
+    booth(); b = baron("baron", 0, 1, 0, z=1.4); b.pose(0, armL=(60, 10), armR=(60, -10))
     indoor(-0.4, world=.05); face("r5", [5, 6], b, d=16, dz=.4, lens=40, push=1.5, dzt=-2.2)
 
 def r7():
     hall(); b = baron("baron", 0, 10, 0, z=3.0); nf = nfr3([7]); t = nf / FPS
     b.pose(0, armL=(20, 30), armR=(20, -30)); b.pose(t, armL=(80, 60), armR=(80, -60))
     indoor(-0.3, world=.05)
-    shot("r7", [7], (0, -26, 6), (0, 10, 6), (0, -21, 6.5), (0, 10, 6.5), lens=30, fstop=4)
+    shot("r7", [7], (0, -12, 6.5), (0, 10, 7.5), (0, -8, 7), (0, 10, 7.5), lens=32, fstop=4)
 
 def r8():
-    booth(); b = baron("baron", 0, 1, 0); indoor(-0.3, world=.05)
-    face("r8", [8, 9, 10], b, d=3.0, dz=.0, lens=50, push=.8, dzt=-.2)
+    booth(); b = baron("baron", 0, 1, 0, z=1.4); indoor(-0.3, world=.05)
+    face("r8", [8, 9, 10], b, d=5.2, dz=.0, lens=50, push=1.0, dzt=-.45)
 
 def hall(n="hl"):
     """Manor hall: checker floor, red-carpet staircase, chandelier."""
@@ -98,10 +98,9 @@ def hall(n="hl"):
 # ================================================================== Malik
 def r11():
     town(); nf = nfr3([11]); s = scooter("sc", -24, 30, 0); m = malik("malik", -24, 30.4, 0, expr="content", z=1.2)
-    for o in (s,):
-        o.location.y = 40; o.keyframe_insert("location", frame=1); o.location.y = 22; o.keyframe_insert("location", frame=nf)
-    mo.walk(m, 0, 0.01, [(-24, 40.4, 1.2), (-24, 40.4, 1.2)])
-    m.root.location.y = 40.4 if hasattr(m, "root") else 0
+    m.root.parent = s; m.root.location = (0, .4, 1.2)
+    for f in (1, nf): m.root.keyframe_insert("location", frame=f)
+    s.location.y = 40; s.keyframe_insert("location", frame=1); s.location.y = 22; s.keyframe_insert("location", frame=nf)
     env(); shot("r11", [11], (-19, 8, 5), (-24, 30, 4), (-19.5, 4, 5), (-24, 24, 4), lens=30, ease="LINEAR")
 
 def r12():
@@ -115,7 +114,7 @@ def r12():
 def r13():
     ground(); walkway(-200, -8, 200, -8, 6); RH.house("hm", (0, 3, 0), 0, 22, 11, 2, "#f3ddb3", seed=5, door_side=-.4, number=44)
     m = malik("malik", 0, -6.5, 0, expr="worried"); env()
-    face("r13", [13, 14], m, d=5.0, lens=46, push=.9)
+    face("r13", [13, 14], m, d=7.0, lens=46, push=.9, dzt=-.6)
 
 def r15():
     town(); limo("limo", -20, 10, 90, length=26); env()
@@ -123,7 +122,7 @@ def r15():
 
 def r16():
     town(); limo("limo", -15, -4, 90, length=26); env()
-    shot("r16", [16], (-30, -10, 7), (-12, 2, 3), (-29, -7, 7), (-12, 3, 3), lens=30)
+    shot("r16", [16], (-36, -20, 9), (-14, 2, 3), (-35, -17, 9), (-14, 3, 3), lens=30)
 
 def r17():
     town(); limo("limo", -21, 12, 90, length=26)
@@ -136,27 +135,27 @@ def r18():
     box("tbl", (40, 40, 1), (0, 0, -.5), M("#2a2030", .5), 0)
     core.card("jc", 6, 3.7, (0, 0, 2), card_mat("jouecard", tex_card("JOUE.", R3 + "/joue.png"), emit=.6))
     light("k18", "AREA", (2, -8, 6), 900, hexc("#ffe8c0"), 5); indoor(-0.2, world=.3)
-    shot("r18", [18, 19], (1.5, -7.5, 2.6), (0, 0, 2), (.8, -5.8, 2.3), (0, 0, 2), lens=40, fstop=3)
+    shot("r18", [18, 19], (3, -19, 3.8), (0, 0, 2), (1.6, -15, 3.2), (0, 0, 2), lens=40, fstop=4)
 
 # ================================================================== hangar / game 1
 def r20():
     arena(players=34, seed=2); indoor(-0.3, world=.8)
-    shot("r20", [20], (0, -36, 46), (0, 0, 0), (0, -32, 42), (0, 0, 0), lens=30, fstop=8)
+    shot("r20", [20], (0, -40, 34), (0, 0, 0), (0, -36, 32), (0, 0, 0), lens=30, fstop=8)
 
 def back_numbers(name, ids, num_main, num2, focus_main=True):
-    arena(players=0); p1 = player("p1", -2.2, 0, 180, num2, role="bestie"); p2 = malik("malik", 2.2, -.5, 180, outfit="yellow", num=num_main)
+    arena(players=0); p1 = player("p1", -2.2, 0, 0, num2, role="bestie"); p2 = malik("malik", 2.2, -.5, 0, outfit="yellow", num=num_main)
     for p in (p1, p2):
         for f in range(0, 60, 15): p.pose(f / 30, armL=(5, 0), armR=(5, 0))
     indoor(-0.3, world=.8); hp = headpos(p2 if focus_main else p1)
-    shot(name, ids, (hp.x + .4, hp.y + 4.5, hp.z - 1.6), (hp.x, hp.y, hp.z - 1.9), (hp.x + .3, hp.y + 3.8, hp.z - 1.6), (hp.x, hp.y, hp.z - 1.9), lens=40, fstop=2.2)
+    shot(name, ids, (hp.x + .3, hp.y + 8.0, hp.z - .6), (hp.x, hp.y, hp.z - 2.0), (hp.x + .2, hp.y + 6.8, hp.z - .7), (hp.x, hp.y, hp.z - 2.0), lens=40, fstop=2.4)
 def r21(): back_numbers("r21", [21, 22], "044", "023", focus_main=False)
 def r23(): back_numbers("r23", [23], "044", "023", focus_main=True)
 
 def r24():
     arena(players=22, chairs=12, seed=3)
-    core.card("jeu1", 8, 3, (0, -26, 14), card_mat("jeu1m", tex_card("JEU 1", R3 + "/jeu1.png", w=900, h=340, size=200, bg=(250, 240, 210), fg=(30, 20, 10), border=(242, 190, 50)), emit=.4))
+    core.card("jeu1", 8, 3, (0, -20, 24), card_mat("jeu1m", tex_card("JEU 1", R3 + "/jeu1.png", w=900, h=340, size=200, bg=(250, 240, 210), fg=(30, 20, 10), border=(242, 190, 50)), emit=.4))
     indoor(-0.3, world=.8)
-    shot("r24", [24], (0, -44, 30), (0, 0, 2), (0, -40, 26), (0, 0, 2), lens=30, fstop=8)
+    shot("r24", [24], (0, -44, 30), (0, 0, 2), (0, -40, 27), (0, 0, 2), lens=30, fstop=8)
 
 def r25():
     arena(players=0, chairs=10, seed=4); rng = _rnd.Random(5); nf = nfr3([25]); t = nf / FPS
@@ -168,29 +167,28 @@ def r25():
     shot("r25", [25], (-6, -30, 8), (0, 0, 3), (-3, -28, 8), (0, 0, 3), lens=28, fstop=5)
 
 def r26():
-    booth(); b = baron("baron", 0, 1, 0); nf = nfr3([26]); t = nf / FPS
+    booth(); b = baron("baron", 0, 1, 0, z=1.4); nf = nfr3([26]); t = nf / FPS
     b.pose(0, armR=(30, -10)); b.pose(.4, armR=(170, -10)); b.pose(t, armR=(172, -10))
     indoor(-0.4, world=.05); face("r26", [26], b, d=12, dz=-.3, lens=38, push=.8, dzt=-1.0)
 
 def r27():
-    arena(players=0, chairs=10, seed=4); m = malik("malik", -6, -10, 60, outfit="yellow", expr="pop_shock"); nf = nfr3([27]); t = nf / FPS
+    arena(players=0, chairs=0, seed=4); chair("dch", -1.6, -8.4, 90, "#2f7fe0"); m = malik("malik", -6, -10, 60, outfit="yellow", expr="pop_shock"); nf = nfr3([27]); t = nf / FPS
     m.pose(0, armL=(170, 0), armR=(170, 0))
     for f, (x, y, z, rx) in enumerate([(-6, -10, 0, 0), (-4.5, -9.2, 1.6, -40), (-3, -8.5, .6, -80)]):
         pass
     r = m.coll.objects[0] if False else None
     root = next(o for o in bpy.data.objects if o.name.startswith("malik") and o.parent is None and o.type == "EMPTY")
-    for f, (x, y, z, rx) in ((1, (-6, -10, 0, 0)), (nf // 2, (-4.4, -9.2, 1.8, -50)), (nf, (-3, -8.5, .8, -85))):
+    for f, (x, y, z, rx) in ((1, (-8, -10, 0, 0)), (nf // 2, (-8.2, -9.6, 1.8, 50)), (nf, (-7.6, -9.4, 2.6, 80))):
         root.location = (x, y, z); root.rotation_euler.x = math.radians(rx); root.keyframe_insert("location", frame=f); root.keyframe_insert("rotation_euler", frame=f)
     indoor(-0.3, world=.8)
-    shot("r27", [27], (-1, -22, 3), (-4.5, -9, 2.2), (-1.4, -20, 3), (-3.6, -8.8, 1.8), lens=34)
+    shot("r27", [27], (-5.5, -27, 4.6), (-5.5, -9, 2.4), (-5.0, -25.5, 4.4), (-4.6, -8.8, 2.4), lens=30)
 
 def r28():
     arena(players=0, chairs=10, seed=4); o = odette("odette", 0, -8, 0, expr="smug"); indoor(-0.3, world=.8)
-    face("r28", [28], o, d=4.2, lens=46, push=.7)
+    face("r28", [28], o, d=6.2, lens=46, push=.7, dzt=-.6)
 
 def sit(ch, z):
-    root = next(x for x in bpy.data.objects if x.name.startswith(ch.name) and x.parent is None and x.type == "EMPTY")
-    root.location.z = z; return root
+    e = core.empty(ch.name + "_sit", (0, 0, z)); ch.root.parent = e; return e
 
 def r29():
     arena(players=0, chairs=0, seed=4); cols = ["#e43a2a", "#ff7a2a", "#f2b51e", "#3fb24a", "#2f7fe0", "#9a4fd0"]; rng = _rnd.Random(6)
@@ -207,12 +205,12 @@ def r30():
     shot("r30", [30, 31], (5, -11, 5), (0, -.5, 3.6), (4.4, -10, 5), (0, -.5, 3.6), lens=34)
 
 def r32():
-    booth(); b = baron("baron", 0, 1, 0); b.pose(0, armL=(70, 20), armR=(70, -20)); indoor(-0.4, world=.05)
+    booth(); b = baron("baron", 0, 1, 0, z=1.4); b.pose(0, armL=(70, 20), armR=(70, -20)); indoor(-0.4, world=.05)
     face("r32", [32, 33], b, d=13, dz=-.2, lens=38, push=.6, dzt=-1.0)
 
 def r34():
     arena(players=0, seed=4); m = malik("malik", 0, -6, 0, outfit="yellow", expr="smile"); indoor(-0.3, world=.8)
-    face("r34", [34], m, d=6.5, lens=40, push=1.0, dzt=-.7)
+    face("r34", [34], m, d=7.5, lens=40, push=1.0, dzt=-.7)
 
 # ================================================================== game 2: pillow fight over jelly
 def jelly_set():
@@ -239,7 +237,7 @@ def r37():
 
 def r38():
     jelly_set(); o = odette("odette", 0, 0, 0, expr="smug", z=6.6); indoor(-0.3, world=.6)
-    face("r38", [38], o, d=4.2, lens=46, push=.6)
+    face("r38", [38], o, d=6.2, lens=46, push=.6, dzt=-.6)
 
 def r39():
     box("bg", (40, 1, 40), (0, 6, 0), mat("dkbg", hexc("#2a2228"), rough=.6), 0)
@@ -248,8 +246,8 @@ def r39():
     cyl("pin1", .06, 5, (0, 0, 0), G, 12, rot=(0, 90, 0), parent=pv); cyl("pin2", .06, 4.6, (-.2, 0, .45), G, 12, rot=(0, 85, 0), parent=pv)
     sphere("pinh", .35, (2.6, 0, .2), mat("pinhead", hexc("#f2c21e"), rough=.3, metal=.6), parent=pv)
     pv.rotation_euler = (0, 0, math.radians(-25)); pv.keyframe_insert("rotation_euler", frame=1); pv.rotation_euler = (0, 0, math.radians(5)); pv.keyframe_insert("rotation_euler", frame=nf)
-    light("glint", "POINT", (-2.4, -1, .6), 400, hexc("#ffffff"), .2); light("k39", "AREA", (2, -6, 5), 800, hexc("#ffe0c0"), 4)
-    indoor(-0.3, world=.2)
+    light("glint", "POINT", (-2.4, -1, .6), 1500, hexc("#ffffff"), .2); light("k39", "AREA", (2, -6, 5), 4000, hexc("#ffe0c0"), 4); light("k39b", "AREA", (-3, -4, -2), 1500, hexc("#c8d8ff"), 4)
+    indoor(0.2, world=.6)
     shot("r39", [39, 40], (0, -7, 1.5), (0, 0, .2), (0, -6, 1.3), (0, 0, .2), lens=40, fstop=2.2)
 
 def r41():
@@ -276,7 +274,7 @@ def r43():
         p = player(f"tm{k}", 4 + k * 2.6, 0, 90, "%03d" % rng.randint(2, 99), role=rng.choice(["dad", "bestie"]), z=6.6, expr="pop_shock")
         root = sit(p, 6.6)
         for f, (z, ry) in ((1, (6.6, 0)), (int(nf * .3), (6.8, 30)), (nf, (-1.5, 90))):
-            root.location.z = z; root.rotation_euler.y = math.radians(ry * (1 if k % 2 else -1)); root.keyframe_insert("location", frame=f); root.keyframe_insert("rotation_euler", frame=f)
+            root.location.z = z; root.keyframe_insert("location", frame=f)
         p.pose(0, armL=(150, 20), armR=(150, -20))
     indoor(-0.3, world=.6)
     shot("r43", [43], (-2, -16, 8), (6, 0, 5), (-1, -14, 7), (6, 0, 3), lens=30, fstop=4)
@@ -289,7 +287,8 @@ def r44():
         x = -8 + k * 2.6; mo.walk(p, 0, t, [(x, -6, 0), (x + rng.uniform(-6, 6), 8 + rng.uniform(0, 4), 0)])
     core.card("jeu3", 6, 2.2, (0, 35.6, 20), card_mat("jeu3m", tex_card("JEU 3", R3 + "/jeu3.png", w=900, h=340, size=200, bg=(250, 240, 210), fg=(30, 20, 10)), emit=.5))
     indoor(-0.3, world=.05)
-    shot("r44", [44], (0, -26, 8), (0, 10, 8), (0, -22, 8), (0, 10, 8), lens=28, fstop=5)
+    light("k44", "AREA", (0, -10, 14), 6000, hexc("#ffd8a8"), 14)
+    shot("r44", [44], (0, -16, 6.5), (0, 8, 6.5), (0, -13, 6.5), (0, 8, 6.5), lens=28, fstop=5)
 
 def r45():
     hall(); b = baron("baron", 0, 4, 0); b.pose(0, armL=(60, 20)); indoor(-0.3, world=.05)
@@ -339,15 +338,15 @@ def wardrobe(n="wd", open_keys=None):
 def r49():
     box("rm", (40, .4, 30), (0, 4, 15), mat("hwall", hexc("#5a1418"), rough=.6), 0); box("fl", (40, 40, .2), (0, 0, -.1), checker_mat("hck", .15), 0)
     wardrobe(open_keys=[(1, -100), (nfr3([49]), -100)])
-    m = malik("malik", 0, 1.5, 0, outfit="yellow", expr="worried"); indoor(-0.4, world=.05); light("k49", "AREA", (3, -10, 9), 1800, hexc("#ffd8a8"), 6)
-    shot("r49", [49], (2, -14, 7), (0, 1, 6), (1.5, -12, 6.6), (0, 1, 6), lens=32)
+    m = malik("malik", 0, 1.5, 0, outfit="yellow", expr="worried"); indoor(-0.4, world=.05); light("k49", "AREA", (3, -10, 9), 5000, hexc("#ffd8a8"), 6)
+    shot("r49", [49], (2, -11, 6.5), (0, 1, 5.5), (1.5, -9.5, 6.2), (0, 1, 5.5), lens=32)
 
 def r50():
     box("fl", (40, 40, .2), (0, 0, -.1), checker_mat("hck", .15), 0); nf = nfr3([50, 51, 52])
-    door = wardrobe(); door.location.x = 0; door.keyframe_insert("location", frame=1); door.keyframe_insert("location", frame=int(nf * .3))
+    door = wardrobe(open_keys=[(1, -100)]); door.location.x = 0; door.keyframe_insert("location", frame=1); door.keyframe_insert("location", frame=int(nf * .3))
     door.location.x = 2.6; door.keyframe_insert("location", frame=nf)
     L = light("bl", "POINT", (0, 3.6, 5), 0, hexc("#ffb040"), .5); key_light([(1, 0), (int(nf * .3), 0), (nf, 2500)], L)
-    indoor(-0.6, world=.05); light("k50", "AREA", (2, -8, 8), 500, hexc("#ffd8a8"), 5)
+    indoor(-0.6, world=.05); light("k50", "AREA", (2, -8, 8), 2500, hexc("#ffd8a8"), 5)
     shot("r50", [50, 51, 52], (1, -5, 6), (0, 2.5, 5.5), (.5, -2, 5.6), (0, 2.5, 5.2), lens=30)
 
 def office():
@@ -369,7 +368,7 @@ def r54():
 
 def r55():
     office(); indoor(-0.3, world=.05); L = light("red", "POINT", (0, 3, 18), 0, hexc("#ff2020"), 1); nf = nfr3([55, 56, 57]); key_light([(1, 200), (nf, 1500)], L)
-    shot("r55", [55, 56, 57], (0, -1, 18.4), (0, 6, 18.4), (0, .6, 18.2), (0, 6, 18.2), lens=34, fstop=4)
+    shot("r55", [55, 56, 57], (0, -12, 17.0), (0, 6, 17.0), (0, -10, 16.8), (0, 6, 16.8), lens=24, fstop=5)
 
 def r58():
     hall(); b = baron("baron", 0, 4, 0, mask=True); nf = nfr3([58]); t = nf / FPS
@@ -397,7 +396,7 @@ def r64():
 
 def r65():
     hall(); b = baron("baron", 0, 4, 0, mask=True); indoor(-0.3, world=.05)
-    face("r65", [65, 66], b, d=3.2, lens=50, push=.6)
+    face("r65", [65, 66], b, d=5.6, lens=50, push=.6, dzt=-.6)
 
 def r67():
     hall(); nf = nfr3([67, 68]); t = nf / FPS
@@ -405,7 +404,7 @@ def r67():
     m.pose(0, armL=(30, 0)); m.pose(.5, armL=(85, 0)); m.pose(t, armL=(86, 0))
     box("dossier", (1.4, .1, 1.8), (0, -.4, -2.7), mat("doss", hexc("#e8d8a0"), rough=.6), .02, parent=m.piv("armL"))
     indoor(-0.3, world=.05)
-    shot("r67", [67, 68], (-3, -10, 6), (0, 4, 4.6), (-2.6, -8.6, 6), (0, 4, 4.6), lens=32)
+    shot("r67", [67, 68], (-2, -17, 6), (0, 4, 4.4), (-1.6, -15, 6), (0, 4, 4.4), lens=32)
 
 def r69():
     hall(); m = malik("malik", 0, 4, 0, outfit="yellow", expr="smile"); indoor(-0.3, world=.05)
@@ -417,7 +416,7 @@ def r71():
 
 def r72():
     office(); indoor(-0.4, world=.05)
-    shot("r72", [72, 73], (3.6, -3.4, 5.6), (1.6, 0, 5.2), (3.2, -2.8, 5.5), (1.6, 0, 5.2), lens=40, fstop=2.2)
+    shot("r72", [72, 73], (5.2, -7.5, 6.4), (1.6, 0, 4.9), (4.6, -6.5, 6.2), (1.6, 0, 4.9), lens=40, fstop=2.8)
 
 def r74():
     hall(); rng = _rnd.Random(13)
@@ -425,7 +424,7 @@ def r74():
         x = -14 + (k % 8) * 4; y = 16 + (k // 8) * 4; z = .6 * ((y - 14) / 2) + .3
         player(f"lp{k}", x, y, 0, "%03d" % rng.randint(2, 99), role=rng.choice(["dad", "bestie", "mom", "host"]), z=z, expr="pop_shock")
     indoor(-0.3, world=.05)
-    shot("r74", [74, 75], (0, -10, 4), (0, 20, 6), (0, -8, 4.4), (0, 20, 6), lens=26, fstop=5)
+    shot("r74", [74, 75], (0, 3, 6), (0, 22, 8), (0, 5, 6.3), (0, 22, 8), lens=28, fstop=5)
 
 def r76():
     hall(); b = baron("baron", 0, 4, 0, mask=False, expr="pop_shock"); indoor(-0.3, world=.05)
@@ -465,35 +464,35 @@ def r85():
 
 def r86():
     town(); limo("limo", -24, 10, 90, col="#e0b03a", gold=True, length=26); env()
-    shot("r86", [86], (-34, -8, 3), (-24, 12, 3), (-33, -4, 3.2), (-24, 14, 3.2), lens=28)
+    shot("r86", [86], (-44, -16, 5), (-24, 10, 3), (-43, -13, 5), (-24, 12, 3), lens=28)
 
 def r87():
     town(); limo("limo", -18, 4, 90, col="#e0b03a", gold=True, length=26)
-    o = odette("odette", -18, 4, 90 - 180, outfit="red", expr="content", z=2.2); nf = nfr3([87]); t = nf / FPS
+    o = odette("odette", -18, 4, 90 - 180, outfit="red", expr="content", z=3.6); nf = nfr3([87]); t = nf / FPS
     for f in range(0, nf + 1, 5): o.pose(f / 30, armR=(160 + 15 * math.sin(f / 3), 20))
-    env(); shot("r87", [87], (-30, -2, 6), (-18, 4, 6), (-28.6, -1, 6), (-18, 4, 6), lens=34)
+    env(); shot("r87", [87], (-29, 0, 7.5), (-18, 4, 7.5), (-27.6, .5, 7.5), (-18, 4, 7.5), lens=38)
 
 def r88():
-    town(); o = odette("odette", -18, 4, 90 - 180, outfit="red", expr="wink", z=0.0); env()
+    town(); o = odette("odette", -18, 4, 0, outfit="red", expr="wink", z=0.0); env()
     face("r88", [88, 89], o, d=3.8, lens=46, push=.5)
 
 def r90():
     town(); limo("limo", -18, 4, 90, col="#e0b03a", gold=True, length=26)
-    core.card("doorsmile", 2.6, 2.6, (-18, 4 - 3.25, 3.0), core.img_mat("smiley_d", tex_smiley(), emit=.6)); env()
-    shot("r90", [90, 91], (-15.5, -7, 3.2), (-18, 0, 3.0), (-16.5, -5.6, 3.1), (-18, 0, 3.0), lens=40, fstop=3)
+    core.card("doorsmile", 1.6, 1.6, (-21.32, 4, 3.0), core.img_mat("smiley_d", tex_smiley(), emit=.15), facing="-X"); env()
+    shot("r90", [90, 91], (-29, -3, 3.6), (-21.3, 4, 3.0), (-27.6, -1.8, 3.5), (-21.3, 4, 3.0), lens=40, fstop=3.5)
 
 def r92():
     box("seat", (20, 10, 2), (0, 0, -1), mat("seat", hexc("#b01420"), rough=.45, coat=.3), .6)
     for k in range(9):
-        o = box(f"jc{k}", (2.2, 1.4, .03), (k * .05, k * .03, .05 + k * .035), card_mat("jcard", tex_card("JOUE.", R3 + "/joue.png")), .01, rot=(0, 0, 18 + k * 5))
+        o = plane(f"jc{k}", 2.2, 1.37, (k * .06, k * .04, .02 + k * .012), core.img_mat("jcardp", tex_card("JOUE.", R3 + "/joue.png")), rot=(0, 0, 18 + k * 5))
     light("k92", "AREA", (3, -4, 7), 700, hexc("#ffe0b0"), 4); indoor(-0.2, world=.3)
-    shot("r92", [92, 93], (3, -4, 4), (0, 0, .2), (2.2, -3, 3.2), (0, 0, .2), lens=36, fstop=2.6)
+    shot("r92", [92, 93], (1.5, -5, 6), (.2, 0, 0), (1.0, -3.8, 4.6), (.2, 0, 0), lens=36, fstop=3.2)
 
 def r94():
     box("bgw", (40, .4, 30), (0, 3, 10), mat("bgw", hexc("#f3e8d4"), rough=.6), 0)
     core.card("jcb", 8, 5, (0, 0, 5), card_mat("jouecard2", tex_card("JOUE.", R3 + "/joue.png"), emit=.4))
     light("k94", "AREA", (0, -10, 8), 1500, hexc("#ffffff"), 8); env()
-    shot("r94", [94, 95], (0, -12, 5), (0, 0, 5), (0, -10, 5), (0, 0, 5), lens=40, fstop=4)
+    shot("r94", [94, 95], (0, -26, 5), (0, 0, 5), (0, -22, 5), (0, 0, 5), lens=34, fstop=5)
 
 SH3 = {k: v for k, v in globals().items() if k[0] == "r" and k[1:].isdigit() and callable(v)}
 if __name__ == "__main__":

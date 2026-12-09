@@ -114,7 +114,7 @@ def player(n, x, y, rot, num, role="dad", skin=None, expr="worried", hair="#2a1d
 
 def numbers(ch, num):
     m = card_mat("num" + num, tex_number(num))
-    core.card(ch.name + "_nb", .7, .5, (0, .62, -1.55), m, facing="+Y", parent=ch.head)
+    core.card(ch.name + "_nb", 1.0, .72, (0, .64, -1.95), m, facing="+Y", parent=ch.head)
     core.card(ch.name + "_nf", .42, .3, (.28, -.62, -1.25), m, facing="-Y", parent=ch.head)
 
 def odette(n, x, y, rot, outfit="yellow", expr="smug", z=0.0):
