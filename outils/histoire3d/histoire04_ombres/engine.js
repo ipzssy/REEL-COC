@@ -194,7 +194,8 @@ export function pose(c, p = {}) {
 export const talk = T => Math.abs(Math.sin(T * 13)) * (Math.sin(T * 3.1) * .3 + .7);
 export const wp = (c, part, x, y, z) => { c.root.updateWorldMatrix(true, true); return c[part].localToWorld(V(x, y, z)); };
 export const hold = (c, part, prop, x = 0, y = -1.12, z = .1) => { prop.visible = true; prop.position.copy(wp(c, part, x, y, z)); };
-export function camAt(p, t, fov = 42) { cam.position.copy(p); cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(t); }
+export const CAMT = { t: new THREE.Vector3(), fov: 42 };
+export function camAt(p, t, fov = 42) { cam.position.copy(p); cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(t); CAMT.t.copy(t); CAMT.fov = fov; }
 export function sitPose(o) { return { legL: -1.5, legR: -1.5, y: (o.seat ?? .9) - 1.05, ...o }; }
 
 // ---------- modes ----------
@@ -225,6 +226,11 @@ export function install(SH, resetFn) {
     let i = 0; for (let k = 0; k < STARTS.length; k++) if (T >= STARTS[k]) i = k;
     const s0 = STARTS[i], s1 = i + 1 < STARTS.length ? STARTS[i + 1] : SPEC.dur; const u = clamp((T - s0) / (s1 - s0));
     for (let r = 0; r < 2; r++) { Object.values(chars).forEach(c => c.root.visible = false); FX.flash = 0; FX.sepia = 0; resetFn && resetFn(); SH[i](u, T); }
+    // rhythm cuts: split each shot into ~1.5 s segments, alternate framings (zoom only: no clipping)
+    if (!SH[i].noCut) { const n = Math.max(1, Math.round((s1 - s0) / 1.5)); const k = Math.min(n - 1, Math.floor(u * n)); const v = k % 3;
+      if (v) { const z = v === 1 ? .68 : .8, side = v === 1 ? 1 : -1; cam.fov = CAMT.fov * z; cam.updateProjectionMatrix();
+        const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0); const d = cam.position.distanceTo(CAMT.t);
+        cam.lookAt(CAMT.t.clone().addScaledVector(right, side * d * .035).add(new THREE.Vector3(0, d * .02, 0))); } }
     renderer.render(scene, cam);
     octx.filter = FX.sepia ? 'sepia(.7) contrast(1.05)' : 'none'; octx.drawImage(glc, 0, 0); octx.filter = 'none';
     if (FX.flash) { octx.fillStyle = `rgba(255,255,255,${FX.flash})`; octx.fillRect(0, 0, W, H); }

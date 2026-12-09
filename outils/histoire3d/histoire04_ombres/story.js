@@ -210,4 +210,5 @@ SH[19] = (u, T) => { mode('day'); aimSun(V(-4, 0, 6)); camAt(V(-3.7, 2.5, lerp(1
 SH[20] = (u, T) => { mode('day'); const k = ease(clamp(u / .8)); bigMat.map = u > .62 ? photoTexB : photoTexA;
   const px = lerp(0, 5.3, k), py = lerp(0, 1.65, k); camAt(V(px, -60 + py, lerp(11.5, 3.6, k)), V(px, -60 + py, 0), 42); };
 
+SH[12].noCut = SH[20].noCut = SH[10].noCut = 1;
 E.install(SH, reset);
