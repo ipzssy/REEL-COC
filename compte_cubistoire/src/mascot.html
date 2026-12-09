@@ -1,0 +1,98 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body><script type="module">
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const q=new URLSearchParams(location.search);const mode=q.get('mode')||'logo';
+const W=+q.get('w')||1080,H=+q.get('h')||1080;
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const rr=(a,b)=>a+(b-a)*rnd();
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(W,H);renderer.setPixelRatio(1);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;scene.environmentIntensity=0.18;
+// fond : dégradé radial marque
+{const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const cx=mode==='banner'?W*0.62:W/2, cy=mode==='cover'?H*0.55:H*0.45;
+ const g=x.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*0.75);
+ g.addColorStop(0,'#3d6fd6');g.addColorStop(0.45,'#24408f');g.addColorStop(1,'#101a45');x.fillStyle=g;x.fillRect(0,0,W,H);
+ // motif discret de petits cubes
+ for(let i=0;i<(mode==='banner'?90:45);i++){const s=rr(6,22)*(W/1080);x.save();x.translate(rr(0,W),rr(0,H));x.rotate(rr(0,6));x.globalAlpha=rr(.04,.12);x.fillStyle='#bcd2ff';x.fillRect(-s/2,-s/2,s,s);x.restore();}
+ const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;scene.background=t;}
+
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:0,...o});
+const RB=(w,h,d,r=.12,seg=5)=>new RoundedBoxGeometry(w,h,d,seg,r);
+const mesh=(g,m,parent,pos=[0,0,0],rot=[0,0,0])=>{const o=new THREE.Mesh(g,m);o.position.set(...pos);o.rotation.set(...rot);o.castShadow=o.receiveShadow=true;parent.add(o);return o;};
+
+const C={skin:0xeeb085,hair:0x3b2419,shirt:0x14a896,pants:0x2b3550,scarf:0xffbf2e,book:0xe0483b,page:0xfff2d2,shoe:0x1e2233};
+const hero=new THREE.Group();scene.add(hero);
+// jambes / chaussures
+for(const s of [-1,1]){mesh(RB(.82,1.1,.9,.14),M(C.pants),hero,[s*.48,.75,0]);mesh(RB(.9,.36,1.1,.14),M(C.shoe),hero,[s*.48,.18,.08]);}
+// torse
+mesh(RB(2.3,1.9,1.45,.28),M(C.shirt),hero,[0,2.25,0]);
+mesh(RB(2.32,.22,1.47,.08),M(0x1f9e8e),hero,[0,1.45,0]); // ourlet
+// écharpe
+const sc=mesh(new THREE.TorusGeometry(.78,.26,14,32),M(C.scarf,{roughness:.8}),hero,[0,3.18,0],[Math.PI/2,0,0]);sc.scale.set(1.18,1,1);
+mesh(RB(.5,1.0,.2,.08),M(C.scarf,{roughness:.8}),hero,[.55,2.6,.82],[.1,0,-.12]);
+mesh(RB(.52,.12,.22,.04),M(0xe09a10,{roughness:.8}),hero,[.6,2.25,.86],[.1,0,-.12]);
+// tête
+const head=new THREE.Group();head.position.set(0,4.55,0);hero.add(head);
+mesh(RB(2.5,2.3,2.2,.42,6),M(C.skin,{roughness:.6}),head);
+// cheveux (mèches cubiques)
+const hm=M(C.hair,{roughness:.7});
+mesh(RB(2.62,.75,2.34,.22),hm,head,[0,1.05,-.05]);
+mesh(RB(2.62,1.6,.6,.2),hm,head,[0,.35,-.9]);
+[[-.85,.95,.95,.9,.6],[-.15,1.05,1.0,.95,.7],[.6,.98,.98,.9,.62],[1.05,.75,.85,.5,.75]].forEach(([x,y,z,w,h],i)=>mesh(RB(w,h,.55,.18),hm,head,[x,y,z],[0.25,0,(i-1.5)*.12]));
+mesh(RB(.4,.9,1.6,.15),hm,head,[-1.28,.45,-.2]);mesh(RB(.4,.9,1.6,.15),hm,head,[1.28,.45,-.2]);
+// yeux
+for(const s of [-1,1]){const e=new THREE.Group();e.position.set(s*.55,.1,1.1);head.add(e);
+ mesh(RB(.6,.78,.14,.25),M(0xffffff,{roughness:.25}),e);
+ mesh(RB(.36,.52,.08,.17),M(0x1a1630,{roughness:.2}),e,[.04,-.03,.08]);
+ mesh(new THREE.SphereGeometry(.07,12,8),new THREE.MeshBasicMaterial({color:0xffffff}),e,[.1,.11,.14]);
+ mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshBasicMaterial({color:0xffffff}),e,[-.04,-.12,.14]);
+ // sourcil : gauche relevé (curieux)
+ mesh(RB(.62,.15,.12,.06),M(C.hair),head,[s*.55,s<0?.68:.58,1.13],[0,0,s<0?.2:-.06]);}
+// joues
+for(const s of [-1,1])mesh(new THREE.CircleGeometry(.2,24),new THREE.MeshBasicMaterial({color:0xff8f8f,transparent:true,opacity:.45}),head,[s*.95,-.42,1.111]);
+// sourire en coin
+const mouth=mesh(new THREE.TorusGeometry(.26,.06,10,24,Math.PI*.85),M(0x5a2020),head,[.12,-.5,1.1],[0,0,Math.PI+.35]);
+// bras + livre
+const book=new THREE.Group();book.position.set(0,2.35,1.35);book.rotation.x=.42;hero.add(book);
+for(const s of [-1,1]){const cov=mesh(RB(1.15,.1,1.5,.04),M(C.book,{roughness:.5}),book,[s*.58,0,0],[0,0,s*-.22]);
+ const pg=mesh(RB(1.05,.08,1.38,.03),new THREE.MeshStandardMaterial({color:C.page,emissive:0xffd98a,emissiveIntensity:.35,roughness:.9}),book,[s*.55,.1,0],[0,0,s*-.18]);
+ for(let k=0;k<5;k++)mesh(new THREE.BoxGeometry(.75,.005,.05),new THREE.MeshBasicMaterial({color:0xc9b48a}),pg,[0,.042,-.45+k*.22]);}
+mesh(RB(.12,.14,1.5,.04),M(0xa8302a),book,[0,-.02,0]);
+for(const s of [-1,1]){const arm=new THREE.Group();arm.position.set(s*1.3,2.95,0);hero.add(arm);
+ mesh(RB(.62,1.35,.7,.2),M(C.shirt),arm,[0,-.55,.25],[-.75,0,s*.12]);
+ mesh(RB(.56,.56,.56,.2),M(C.skin),arm,[-s*.05,-.95,1.05]);}
+// lumière du livre + étincelles
+const bl=new THREE.PointLight(0xffc66b,3.5,5,2);bl.position.set(0,3.0,2.0);hero.add(bl);
+const sp=new THREE.MeshBasicMaterial({color:new THREE.Color(0xffd77a).multiplyScalar(3.2)});
+const spB=new THREE.MeshBasicMaterial({color:new THREE.Color(0x9fd8ff).multiplyScalar(2.6)});
+for(let i=0;i<26;i++){const t=rnd();const a=rr(-1.2,1.2);const s=mesh(new THREE.OctahedronGeometry(rr(.05,.14)*(1.2-t*.5),0),i%5?sp:spB,hero,
+ [Math.sign(a)*(.9+t*2.2)+a*.2,2.6+t*4.2,1.6+rr(-.4,.4)],[rr(0,3),rr(0,3),0]);s.castShadow=false;}
+hero.rotation.y=mode==='banner'?-.38:-.22;
+
+// sol attrape-ombre
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(40,40).rotateX(-Math.PI/2),new THREE.ShadowMaterial({opacity:.35}));fl.receiveShadow=true;if(mode!=='logo')scene.add(fl);
+// lumières studio
+scene.add(new THREE.HemisphereLight(0xcfe0ff,0x2a2040,.55));
+const key=new THREE.DirectionalLight(0xfff0dc,1.9);key.position.set(-6,9,9);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-6,right:6,top:8,bottom:-2});key.shadow.radius=6;key.shadow.bias=-.0005;key.shadow.normalBias=.02;scene.add(key);
+const rim=new THREE.DirectionalLight(0x7fd8ff,3.2);rim.position.set(6,6,-8);scene.add(rim);
+const rim2=new THREE.DirectionalLight(0xffa86b,1.6);rim2.position.set(-7,4,-6);scene.add(rim2);
+
+const cam=new THREE.PerspectiveCamera(30,W/H,.1,200);
+if(mode==='logo'){cam.fov=30;cam.position.set(0,4.3,13.2);cam.lookAt(0,3.75,0);}
+if(mode==='cover'){cam.fov=34;cam.position.set(0,3.8,17.5);cam.lookAt(0,4.95,0);}
+if(mode==='banner'){cam.fov=22;cam.position.set(-4.3,4.4,23);cam.lookAt(-4.3,4.3,0);}
+cam.updateProjectionMatrix();
+const comp=new EffectComposer(renderer);comp.setSize(W,H);comp.addPass(new RenderPass(scene,cam));
+comp.addPass(new UnrealBloomPass(new THREE.Vector2(W,H),.32,.4,1.0));comp.addPass(new OutputPass());
+comp.render();window.DONE=true;
+</script></body></html>

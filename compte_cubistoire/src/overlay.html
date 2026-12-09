@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Lilita;src:url(LilitaOne-Regular.ttf)}
+html,body{margin:0}
+.wrap{position:relative;overflow:hidden;background-size:cover}
+.word{font-family:Lilita;color:#fff7e6;letter-spacing:.02em;line-height:.9;
+ -webkit-text-stroke:0;paint-order:stroke fill;
+ text-shadow:0 1px 0 #ffcf4d,0 2px 0 #f2b232,0 3px 0 #e6a020,0 4px 0 #d99418,0 5px 0 #cc8812,0 6px 0 #bf7c0c,0 7px 0 #b27006,0 8px 0 #a56400,
+  0 16px 22px rgba(5,10,40,.55),0 0 2px #0b1640}
+.word b{color:#ffd23f;font-weight:normal}
+.tag{font-family:Lilita;color:#cfe0ff;letter-spacing:.04em}
+.pill{display:inline-block;font-family:Lilita;color:#0f1b4d;background:#ffd23f;border-radius:999px;box-shadow:0 8px 0 #c79500,0 14px 28px rgba(0,0,0,.35)}
+</style></head><body><script>
+const q=new URLSearchParams(location.search),m=q.get('mode');
+let h='';
+if(m==='banner') h=`<div class="wrap" style="width:2560px;height:1440px;background-image:url(out_banner.png)">
+ <div style="position:absolute;left:560px;top:520px;width:1150px">
+  <div class="word" style="font-size:168px">CUBI<b>STOIRE</b></div>
+  <div class="tag" style="font-size:42px;margin-top:34px">Drôles, folles, mystérieuses : des histoires en cubes</div>
+  <div class="pill" style="font-size:40px;padding:14px 34px;margin-top:30px">NOUVELLE HISTOIRE CHAQUE JOUR</div>
+ </div></div>`;
+if(m==='cover') h=`<div class="wrap" style="width:1080px;height:1920px;background-image:url(out_cover.png)">
+ <div style="position:absolute;top:250px;width:100%;text-align:center">
+  <div class="pill" style="font-size:44px;padding:12px 36px">ÉPISODE 1</div>
+  <div class="word" style="font-size:132px;margin-top:34px">COMMENCE<br><b>ICI</b></div>
+ </div></div>`;
+if(m==='wordmark') h=`<div style="padding:40px 60px 70px;display:inline-block"><div class="word" style="font-size:220px">CUBI<b>STOIRE</b></div></div>`;
+document.body.innerHTML=h;document.fonts.ready.then(()=>window.DONE=true);
+</script></body></html>
