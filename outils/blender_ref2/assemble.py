@@ -6,7 +6,8 @@ cuts = json.load(open(R + "/ref2/cuts.json"))
 script = json.load(open(R + "/ref2/narr/script.json"))
 N_SHOTS = int(sys.argv[1]) if len(sys.argv) > 1 else 6
 SHOT_IMG = {0: "s0_aerial", 1: "s1_counter", 2: "s2_street", 3: "s3_cafe", 4: "s4_kiosk", 5: "s5_loyer"}
-OVER = {3: "-4 MIN", 4: "-1 H", 5: "-1 MOIS"}
+OVER = {3: "-4 MIN", 4: "-1 H", 5: "-1 MOIS", 21: "HIER"}
+OVCOL = {21: ("0xffffff", "0x000000@0.5", 0.0, "h*0.13")}
 ZOOM = {0: (1.0, 1.10), 1: (1.0, 1.12), 2: (1.0, 1.10), 3: (1.0, 1.10), 4: (1.0, 1.10), 5: (1.0, 1.10)}
 END = cuts[N_SHOTS] / FPS
 def run(c): subprocess.run(c, check=True)
@@ -14,14 +15,15 @@ def run(c): subprocess.run(c, check=True)
 parts = []
 for i in range(N_SHOTS):
     d = cuts[i + 1] - cuts[i]; z0, z1 = ZOOM.get(i, (1.0, 1.1))
-    img = f"{R}/r2bl/out/{SHOT_IMG[i]}.png"; out = f"{O}/v{i:03d}.mp4"
+    img = f"{R}/r2bl/out/{SHOT_IMG.get(i, 's0_aerial')}.png"; out = f"{O}/v{i:03d}.mp4"
     adir = f"{R}/r2bl/out/anim/a{i}"
     anim = os.path.isdir(adir) and len([f for f in os.listdir(adir) if f.endswith(".png")]) >= d
     vf = "null" if anim else (f"scale=1152:2048,zoompan=z='{z0}+({z1}-{z0})*on/{d}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={d}:s=576x1024:fps={FPS}")
     if i in OVER:
-        t0 = round(d / FPS * 0.35, 2)
-        vf += (f",drawtext=fontfile={R}/bl/mont900.ttf:text='{OVER[i]}':fontcolor=0xff3b3b:fontsize=44:x=(w-tw)/2+40:y=h*0.30-12*min(1\\,(t-{t0})*4)"
-               f":alpha='min(1\\,max(0\\,(t-{t0})*6))':borderw=2:bordercolor=0xff8a8a@0.6")
+        fc, bc, frac, yy = OVCOL.get(i, ("0xff3b3b", "0xff8a8a@0.6", 0.35, "h*0.30"))
+        t0 = round(d / FPS * frac, 2)
+        vf += (f",drawtext=fontfile={R}/bl/mont900.ttf:text='{OVER[i]}':fontcolor={fc}:fontsize=44:x=(w-tw)/2+{40 if i != 21 else 0}:y={yy}-12*min(1\\,(t-{t0})*4)"
+               f":alpha='min(1\\,max(0\\,(t-{t0})*6))':borderw=2:bordercolor={bc}")
     inp = ["-framerate", str(FPS), "-start_number", "1", "-i", adir + "/f_%04d.png"] if anim else ["-loop", "1", "-i", img]
     run(["ffmpeg", "-loglevel", "error", "-y"] + inp + ["-vf", vf, "-frames:v", str(d), "-r", str(FPS), "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "16", out])
     parts.append(out)

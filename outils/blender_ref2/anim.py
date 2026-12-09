@@ -22,32 +22,34 @@ HIDE = {"dad": ["apron"], "crush": ["luna_tie", "luna_clip"], "mayor": ["mayor_s
 
 import random as _rnd
 _CTR = {}
-def ctr_tex(txt):
-    if txt in _CTR: return _CTR[txt]
-    p = OUT + "/wctr_" + txt.replace(":", "") + ".png"
+def ctr_tex(txt, col=(60, 230, 255)):
+    key = (txt, col)
+    if key in _CTR: return _CTR[key]
+    p = OUT + "/wctr_" + txt.replace(":", "").replace(" ", "_") + "_%d%d%d.png" % col
     from PIL import Image, ImageDraw, ImageFont, ImageFilter
     import numpy as np
     W, H = 640, 260
     im = Image.new("RGB", (W, H), (4, 30, 38)); g = Image.new("RGB", (W, H), (0, 0, 0)); gd = ImageDraw.Draw(g)
     f = ImageFont.truetype("/tmp/claude-0/s/047975074569/scratchpad/bl/mont800.ttf", 150)
-    gd.text((W / 2, H / 2), txt, font=f, fill=(60, 230, 255), anchor="mm"); g = g.filter(ImageFilter.GaussianBlur(10))
+    f = ImageFont.truetype("/tmp/claude-0/s/047975074569/scratchpad/bl/mont800.ttf", 150 if len(txt) <= 8 else 120)
+    gd.text((W / 2, H / 2), txt, font=f, fill=col, anchor="mm"); g = g.filter(ImageFilter.GaussianBlur(10))
     im = Image.fromarray(np.clip(np.asarray(im, float) + np.asarray(g, float), 0, 255).astype("uint8"))
     ImageDraw.Draw(im).text((W / 2, H / 2), txt, font=f, fill=(220, 255, 255), anchor="mm"); im.save(p)
-    _CTR[txt] = core.img_mat("wc_" + txt, p, emit=3.0); return _CTR[txt]
+    _CTR[key] = core.img_mat("wc_" + txt + str(col), p, emit=3.0); return _CTR[key]
 
-def wrist_counter(ch, txt=None, arm="armL"):
+def wrist_counter(ch, txt=None, arm="armL", col=(60, 230, 255)):
     txt = txt or "%02d:%02d:%02d" % (_rnd.randint(0, 23), _rnd.randint(0, 59), _rnd.randint(0, 59))
     pv = ch.piv(arm); n = ch.name + "_wc"
     BAND = mat("wcband", hexc("#14262c"), rough=.3, metal=.3, emit=hexc("#25d8ff"), estr=0.6)
     box(n + "_b", (1.16, 1.16, .62), (0, 0, -1.18), BAND, .08, parent=pv)
     side = 1 if arm == "armL" else -1
     for k, (loc, fc) in enumerate((((0, -.6, -1.18), "-Y"), ((0, .6, -1.18), "+Y"), ((.6, 0, -1.18), "+X"), ((-.6, 0, -1.18), "-X"))):
-        core.card(n + f"_s{k}", 1.0, .46, loc, ctr_tex(txt), facing=fc, parent=pv)
+        core.card(n + f"_s{k}", 1.0, .46, loc, ctr_tex(txt, col), facing=fc, parent=pv)
     return txt
 
-def actor(n, role, x, y, rot, top=None, bot=None, hair=None, expr=None, counter=True, ctxt=None, carm="armL"):
+def actor(n, role, x, y, rot, top=None, bot=None, hair=None, expr=None, counter=True, ctxt=None, carm="armL", ccol=(60, 230, 255), skin=None, hide=(), z=0.0):
     from rbx import cast
-    kw = dict(loc=(x, y, 0), rot=rot, name=n, prop=False)
+    kw = dict(loc=(x, y, z), rot=rot, name=n, prop=False)
     if expr: kw["expr"] = expr
     ch = cast.make(role, 0, 1, **kw)
     for o in list(ch.coll.all_objects):
@@ -56,11 +58,12 @@ def actor(n, role, x, y, rot, top=None, bot=None, hair=None, expr=None, counter=
             m = sl.material
             if not m: continue
             nm = m.name
-            if any(h in nm for h in HIDE.get(role, [])): o.hide_render = True
+            if any(h in nm for h in list(HIDE.get(role, [])) + list(hide)): o.hide_render = True
+            if skin and ("skin" in nm.lower() or nm.endswith("_head")): sl.material = mat("sk_" + skin, hexc(skin), rough=.5)
             if top and any(k in nm for k in TOP.get(role, ["_shirt"])): sl.material = mat("tp_" + top, hexc(top), rough=.6)
             elif bot and any(k in nm for k in BOT.get(role, ["_pants"])): sl.material = mat("bt_" + bot, hexc(bot), rough=.6)
             elif hair and "cast_hair" in nm: sl.material = mat("hr_" + hair, hexc(hair), rough=.45)
-    if counter: wrist_counter(ch, ctxt, carm)
+    if counter: wrist_counter(ch, ctxt, carm, ccol)
     return ch
 
 def camkeys(c, keys, ease="EASE_IN_OUT"):
@@ -232,5 +235,6 @@ def a5():
     go("a5", nf)
 
 SH = {"bt": bt, "a0": a0, "a1": a1, "a2": a2, "a3": a3, "a4": a4, "a5": a5}
-for k in (SH if SEL == "all" else SEL.split(",")):
-    core.reset(); SH[k]()
+if __name__ == "__main__":
+    for k in (SH if SEL == "all" else SEL.split(",")):
+        core.reset(); _CTR.clear(); SH[k]()
