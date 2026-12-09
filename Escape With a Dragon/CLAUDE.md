@@ -12,7 +12,11 @@ Cahier des charges intégral : GAME_DESIGN.md. Décisions validées/provisoires 
 5. Aucune phase n'est définitivement validée sans l'accord de l'utilisateur. Statut tenu dans PROGRESS.md.
 
 ## Référence graphique permanente
-`REFERENCES/maquettes/` + `REFERENCES/ANALYSE_MAQUETTES.md`. À relire avant tout travail Blender, monde ou interface.
+**PRIORITAIRE depuis le 2026-12-09 : `REFERENCES/DIRECTION_ARTISTIQUE_V2.md` + `REFERENCES/videos_v2/`** (4 vidéos de
+référence de qualité : dragons détaillés, familles anatomiques, révélation d'éclosion, effets). Niveau de qualité visé ;
+modèles originaux uniquement ; mécaniques du cahier des charges inchangées.
+`REFERENCES/maquettes/` + `REFERENCES/ANALYSE_MAQUETTES.md` : disposition du HUD, du village et des bases (toujours valables).
+À relire avant tout travail Blender, monde, effets ou interface.
 Priorité : cahier des charges > `LIRE_AVANT.txt` > images (12 biomes consécutifs sans portails indépendants,
 4 bases, 21 emplacements, sac 15, Roll gratuit, pas de bâtiment pour les menus, pas de classement de dépenses).
 Vérifier la fidélité visuelle à chaque phase (captures comparées aux maquettes).

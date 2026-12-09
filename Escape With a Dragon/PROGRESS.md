@@ -2,7 +2,8 @@
 
 **Validation utilisateur (protocole CLAUDE.md) : aucune phase validée à ce jour.**
 Étape « Intégration des maquettes » : **NON VALIDÉE** (contrôle qualité du 2026-12-09).
-Étape en cours : corrections du contrôle qualité (connexion locale, premier dragon, premier lézard, vortex par Rebirth,
+Nouvelle direction artistique v2 reçue le 2026-12-09 (REFERENCES/DIRECTION_ARTISTIQUE_V2.md) ; vidéos NON reçues.
+Étape précédente : corrections du contrôle qualité (connexion locale, premier dragon, premier lézard, vortex par Rebirth,
 base de qualité représentative, icônes) — présentée le 2026-12-09, en attente de validation. Phase 6 NON commencée.
 
 Légende : ✅ fait et testé · 🟡 écrit + vérifié statiquement, non testé en jeu · ⬜ non commencé

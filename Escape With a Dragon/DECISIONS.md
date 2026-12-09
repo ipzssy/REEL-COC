@@ -35,6 +35,13 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 - [P] Sauvegarde : verrou de session maison via UpdateAsync (pas de dépendance externe).
 - [P] Géométrie du prototype générée par script ; remplacée par les maillages Blender au même nom.
 
+## Direction artistique v2 (2026-12-09, prioritaire)
+- [V] Références vidéo v2 = niveau de qualité visé (REFERENCES/DIRECTION_ARTISTIQUE_V2.md). Mécaniques inchangées.
+- [V] 9 familles anatomiques de dragons ; 3 dragons de référence validés avant le catalogue.
+- [V] Révélation d'éclosion en 11 temps (réf. vidéo 2), effets par rareté, bouton Passer, version mobile.
+- [P] Production des maillages par génération IA + finition Blender scriptée (en attente d'accord : compte, coût, licence).
+- Brindeflamme / lézard v1 : conservés comme prototypes de rig et d'animation, pas comme niveau final.
+
 ## Direction artistique (maquettes du 2026-12-09)
 - [V] Les maquettes de `REFERENCES/maquettes/` fixent la direction artistique ; le cahier des charges reste prioritaire.
 - [V] (demande explicite du 2026-12-09, CONTRÔLE QUALITÉ) Le vortex ÉVOLUE VISUELLEMENT À CHAQUE REBIRTH : couleur,
