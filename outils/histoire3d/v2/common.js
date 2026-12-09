@@ -28,7 +28,20 @@ export const VILL = [ // figurants
 export const villagers = (n) => Array.from({ length: n }, (_, i) => makeChar('v' + i, VILL[i % VILL.length]));
 
 // ---- cadrage: caméra orbitale autour d'une cible (yaw en degrés, 0 = face +z)
-export function at(t, dist, yaw = 0, h = 0, ly = 0) { const a = yaw * Math.PI / 180; return { cam: [t[0] + Math.sin(a) * dist, t[1] + h, t[2] + Math.cos(a) * dist], look: [t[0], t[1] + ly, t[2]] }; }
+// Cadrage calé sur la référence: gros plan = tête ~45-50 % de la largeur, plan moyen = tête ~25 %.
+// Les distances d'origine donnaient des têtes à 70-90 % → on recule la caméra (et on élargit la focale si un mur bloque).
+export function at(t, dist, yaw = 0, h = 0, ly = 0) {
+  const a = yaw * Math.PI / 180, sx = Math.sin(a), sz = Math.cos(a);
+  const want = dist * (dist < 4.5 ? 1.75 : dist < 9 ? 1.4 : 1.0);
+  let D = want;
+  if (Math.abs(t[0] - E.ROOM.x) < 8 && !(sz < -.3 && t[2] <= -6.5)) { // (plans pris depuis la rue à travers la fenêtre: pas de limite) // chambre: rester entre les murs (intérieur ±6.6, mur du fond z=-7 percé)
+    const lim = (p, d, lo, hi) => d > 1e-6 ? (hi - p) / d : d < -1e-6 ? (lo - p) / d : 1e9;
+    D = Math.min(D, lim(t[0] - E.ROOM.x, sx, -6.5, 6.5), lim(t[2], sz, -6.7, 6.5));
+  }
+  const r = { cam: [t[0] + sx * D, t[1] + h, t[2] + sz * D], look: [t[0], t[1] + ly, t[2]] };
+  if (D < want - .05) r.fov = Math.min(70, 2 * Math.atan(Math.tan(20 * Math.PI / 180) * want / D) * 180 / Math.PI);
+  return r;
+}
 // repères utiles
 export const P = {
   avenue: [0, 1.6, 10], plaza: [0, 1.6, -54], steps: [0, 2.2, -66.5],

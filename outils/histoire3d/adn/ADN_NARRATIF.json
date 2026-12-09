@@ -35,5 +35,6 @@
   "chaque phrase = une image concrète montrable",
   "répétition en trois temps",
   "dernière phrase = chute qui relance"
- ]
+ ],
+ "formule_ouverture_obligatoire": "Chaque histoire commence exactement par « Dans cette ville, … » (format de la trend, exigé par l'utilisateur)."
 }

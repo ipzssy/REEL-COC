@@ -49,7 +49,7 @@ Personne ne savait qui volait les ballons du village… jusqu'à ce jour-là �
 ### 1. « Le village où il est interdit de rire » (histoire_v2_1_rire.mp4)
 
 **Description**
-Dans ce village, rire est interdit… sauf 5 minutes le dimanche 🤐 Regarde bien la fin 👀 Toi, tu aurais tenu combien de temps sans rire ?
+Dans cette ville, rire est interdit… sauf 5 minutes le dimanche 🤐 Regarde bien la fin 👀 Toi, tu aurais tenu combien de temps sans rire ?
 
 **Hashtags**
 #pourtoi #fyp #histoire #roblox #robloxfr #animation #mystere #finchoc
@@ -101,7 +101,7 @@ Minuit douze… qui a remonté sa montre ? 👇
 ### 5. « Le garçon en orange » (histoire_v2_5_ami.mp4)
 
 **Description**
-Dans ce village, chaque enfant reçoit un ami imaginaire à 7 ans… sauf Noé 🧡 Reste jusqu'à la fin 👀 Tu avais un ami imaginaire, toi ?
+Dans cette ville, chaque enfant reçoit un ami imaginaire à 7 ans… sauf Noé 🧡 Reste jusqu'à la fin 👀 Tu avais un ami imaginaire, toi ?
 
 **Hashtags**
 #pourtoi #fyp #histoire #roblox #robloxfr #animation #amiimaginaire #storytime

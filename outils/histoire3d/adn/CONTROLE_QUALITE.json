@@ -34,5 +34,10 @@
   "coupe sur début de mot",
   "sous-titre présent pendant toute la voix",
   "pas de scène de nuit sombre (lum >= 90)"
- ]
+ ],
+ "cadrage": {
+  "regle": "gros plan: tête 40–55 % de la largeur; ~1/3 gros plans, 1/3 plans moyens/en pied, 1/3 plans larges (maison entière + toit + ciel, rue, aérien); aucun plan vide, aucune caméra dans un décor",
+  "verification": "planche-contact (sheet.mjs) comparée à la référence avant tout rendu"
+ },
+ "ouverture": "première phrase = « Dans cette ville, … »"
 }
