@@ -194,6 +194,32 @@ function BaseService.start()
 	-- Releasing est déclenché avant la sauvegarde finale : Volatile doit encore exister à ce moment.
 	Players.PlayerRemoving:Connect(onRemoving)
 
+	-- Préférences joueur : liste blanche stricte (clé -> validation de valeur). Aucune donnée personnelle.
+	local SETTINGS: { [string]: (any) -> boolean } = {
+		hideOthers = function(v)
+			return type(v) == "boolean"
+		end,
+		reducedEffects = function(v)
+			return type(v) == "boolean"
+		end,
+		uiScale = function(v)
+			return v == 0.85 or v == 1 or v == 1.15
+		end,
+	}
+	Guard.on(
+		"SetSetting",
+		{ { kind = "string", maxLen = 24 }, { kind = "any" } },
+		function(player, key: string, value: any)
+			local profile = Session.profile(player)
+			local check = SETTINGS[key]
+			if not profile or not check or not check(value) then
+				return
+			end
+			profile.settings[key] = value
+			Session.sync(player)
+		end
+	)
+
 	Guard.on("BuySlot", {}, function(player)
 		local profile = Session.profile(player)
 		if not profile or profile.productionSlots >= GameConfig.Base.MaxProductionSlots then

@@ -1,20 +1,29 @@
 --!strict
--- Kit d'interface : boutons colorés arrondis, contours épais (style cartoon premium), adaptation mobile.
+-- Kit d'interface fidèle aux maquettes (REFERENCES/ANALYSE_MAQUETTES.md) :
+-- panneaux bleu nuit → violet à bord doré, boutons-pilules saturés à dégradé, texte blanc épais à contour sombre,
+-- pastilles rouges de notification. Icônes : émojis PROVISOIRES en attendant les icônes dessinées (upload Roblox requis).
 local Theme = {}
 
 Theme.Font = Enum.Font.FredokaOne
 Theme.Colors = {
-	Panel = Color3.fromRGB(44, 36, 84),
-	PanelLight = Color3.fromRGB(70, 58, 130),
-	Green = Color3.fromRGB(70, 210, 90),
-	Blue = Color3.fromRGB(60, 160, 255),
+	PanelTop = Color3.fromRGB(45, 34, 134), -- #2D2286
+	PanelBottom = Color3.fromRGB(119, 38, 171), -- #7726AB
+	PanelLight = Color3.fromRGB(78, 60, 170),
+	Border = Color3.fromRGB(255, 201, 60), -- liseré doré
+	Outline = Color3.fromRGB(20, 14, 48),
+	BlueTop = Color3.fromRGB(29, 194, 251), -- ACCUEIL
+	BlueBottom = Color3.fromRGB(20, 75, 163),
+	GreenTop = Color3.fromRGB(72, 231, 12), -- SAUVAGE
+	GreenBottom = Color3.fromRGB(24, 110, 20),
 	Orange = Color3.fromRGB(255, 160, 40),
 	Pink = Color3.fromRGB(255, 90, 170),
 	Purple = Color3.fromRGB(150, 90, 255),
-	Red = Color3.fromRGB(240, 70, 70),
+	Red = Color3.fromRGB(240, 60, 70),
 	Gold = Color3.fromRGB(255, 210, 60),
 	White = Color3.new(1, 1, 1),
+	Grey = Color3.fromRGB(110, 110, 130),
 }
+local C = Theme.Colors
 
 function Theme.corner(parent: Instance, r: number?)
 	local c = Instance.new("UICorner")
@@ -25,7 +34,7 @@ end
 function Theme.stroke(parent: Instance, thickness: number?, color: Color3?)
 	local s = Instance.new("UIStroke")
 	s.Thickness = thickness or 3
-	s.Color = color or Color3.fromRGB(20, 14, 40)
+	s.Color = color or C.Outline
 	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	s.Parent = parent
 end
@@ -37,6 +46,11 @@ function Theme.gradient(parent: Instance, top: Color3, bottom: Color3)
 	g.Parent = parent
 end
 
+-- Version plus claire/sombre d'une couleur (dégradé des boutons)
+function Theme.shade(c: Color3, k: number): Color3
+	return if k > 0 then c:Lerp(Color3.new(1, 1, 1), k) else c:Lerp(Color3.new(0, 0, 0), -k)
+end
+
 function Theme.label(parent: Instance, text: string, size: UDim2, pos: UDim2?, color: Color3?): TextLabel
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
@@ -45,46 +59,48 @@ function Theme.label(parent: Instance, text: string, size: UDim2, pos: UDim2?, c
 	l.Font = Theme.Font
 	l.Text = text
 	l.TextScaled = true
-	l.TextColor3 = color or Theme.Colors.White
+	l.TextColor3 = color or C.White
 	local s = Instance.new("UIStroke")
 	s.Thickness = 2
-	s.Color = Color3.fromRGB(20, 14, 40)
+	s.Color = C.Outline
 	s.Parent = l
 	l.Parent = parent
 	return l
 end
 
+-- Pilule colorée à dégradé (couleur unique ou paire haut/bas).
 function Theme.button(
 	parent: Instance,
 	text: string,
 	color: Color3,
 	size: UDim2,
 	pos: UDim2?,
-	onClick: (() -> ())?
+	onClick: (() -> ())?,
+	bottom: Color3?
 ): TextButton
 	local b = Instance.new("TextButton")
 	b.AutoButtonColor = true
 	b.Size = size
 	b.Position = pos or UDim2.new()
-	b.BackgroundColor3 = color
+	b.BackgroundColor3 = Color3.new(1, 1, 1)
 	b.Font = Theme.Font
 	b.Text = text
 	b.TextScaled = true
-	b.TextColor3 = Theme.Colors.White
+	b.TextColor3 = C.White
 	b.Selectable = true -- navigation manette
-	Theme.corner(b, 10)
+	Theme.corner(b, 12)
 	Theme.stroke(b, 3)
-	Theme.gradient(b, Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 190))
+	Theme.gradient(b, Theme.shade(color, 0.15), bottom or Theme.shade(color, -0.35))
 	local pad = Instance.new("UIPadding")
-	pad.PaddingTop = UDim.new(0.12, 0)
-	pad.PaddingBottom = UDim.new(0.12, 0)
-	pad.PaddingLeft = UDim.new(0.05, 0)
-	pad.PaddingRight = UDim.new(0.05, 0)
+	pad.PaddingTop = UDim.new(0.14, 0)
+	pad.PaddingBottom = UDim.new(0.14, 0)
+	pad.PaddingLeft = UDim.new(0.06, 0)
+	pad.PaddingRight = UDim.new(0.06, 0)
 	pad.Parent = b
 	local ts = Instance.new("UIStroke")
 	ts.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
 	ts.Thickness = 2
-	ts.Color = Color3.fromRGB(20, 14, 40)
+	ts.Color = C.Outline
 	ts.Parent = b
 	if onClick then
 		b.Activated:Connect(onClick)
@@ -93,36 +109,94 @@ function Theme.button(
 	return b
 end
 
-function Theme.panel(parent: Instance, title: string, size: UDim2): (Frame, Frame)
+-- Bouton carré icône + libellé (colonnes gauche/droite et barre rapide des maquettes 03/04).
+function Theme.iconButton(parent: Instance, icon: string, text: string, size: UDim2, onClick: () -> ()): TextButton
+	local b = Instance.new("TextButton")
+	b.Size = size
+	b.Text = ""
+	b.AutoButtonColor = true
+	b.Selectable = true
+	b.BackgroundColor3 = Color3.new(1, 1, 1)
+	Theme.corner(b, 14)
+	Theme.stroke(b, 3, C.Outline)
+	Theme.gradient(b, C.PanelLight, C.PanelTop)
+	local ar = Instance.new("UIAspectRatioConstraint")
+	ar.AspectRatio = 1
+	ar.Parent = b
+	Theme.label(b, icon, UDim2.fromScale(0.7, 0.55), UDim2.fromScale(0.15, 0.06))
+	Theme.label(b, text, UDim2.fromScale(0.94, 0.3), UDim2.fromScale(0.03, 0.66))
+	b.Activated:Connect(onClick)
+	b.Parent = parent
+	return b
+end
+
+-- Pastille rouge « ! » (notification), masquée par défaut.
+function Theme.badge(parent: Instance): TextLabel
+	local d = Theme.label(parent, "!", UDim2.fromScale(0.32, 0.32), UDim2.fromScale(0.78, -0.1))
+	d.BackgroundTransparency = 0
+	d.BackgroundColor3 = C.Red
+	d.ZIndex = 5
+	local ar = Instance.new("UIAspectRatioConstraint")
+	ar.Parent = d
+	Theme.corner(d, 100)
+	d.Visible = false
+	return d
+end
+
+-- Pilule d'information (monnaie, jour/nuit, sac).
+function Theme.pill(parent: Instance, text: string, size: UDim2, pos: UDim2?): (Frame, TextLabel)
+	local f = Instance.new("Frame")
+	f.Size = size
+	f.Position = pos or UDim2.new()
+	f.BackgroundColor3 = Color3.new(1, 1, 1)
+	Theme.corner(f, 100)
+	Theme.stroke(f, 3)
+	Theme.gradient(f, C.PanelLight, C.PanelTop)
+	local l = Theme.label(f, text, UDim2.fromScale(0.88, 0.72), UDim2.fromScale(0.06, 0.14))
+	f.Parent = parent
+	return f, l
+end
+
+function Theme.panel(parent: Instance, title: string, size: UDim2): (Frame, ScrollingFrame)
 	local f = Instance.new("Frame")
 	f.Name = title
 	f.AnchorPoint = Vector2.new(0.5, 0.5)
-	f.Position = UDim2.fromScale(0.5, 0.5)
+	f.Position = UDim2.fromScale(0.5, 0.52)
 	f.Size = size
-	f.BackgroundColor3 = Theme.Colors.Panel
+	f.BackgroundColor3 = Color3.new(1, 1, 1)
 	f.Visible = false
-	Theme.corner(f, 18)
-	Theme.stroke(f, 4)
-	Theme.gradient(f, Color3.fromRGB(255, 255, 255), Color3.fromRGB(200, 190, 230))
-	local ar = Instance.new("UIAspectRatioConstraint")
-	ar.AspectRatio = size.X.Scale / math.max(0.01, size.Y.Scale) * 1.6
-	ar.Parent = f
-	Theme.label(f, title, UDim2.new(0.7, 0, 0.1, 0), UDim2.fromScale(0.15, 0.015), Theme.Colors.Gold)
-	Theme.button(f, "X", Theme.Colors.Red, UDim2.fromScale(0.08, 0.1), UDim2.fromScale(0.905, 0.015), function()
+	f.ZIndex = 10
+	Theme.corner(f, 22)
+	Theme.stroke(f, 5, C.Border)
+	Theme.gradient(f, C.PanelTop, C.PanelBottom)
+	local titleBar = Instance.new("Frame")
+	titleBar.Size = UDim2.fromScale(0.6, 0.11)
+	titleBar.Position = UDim2.fromScale(0.2, -0.045)
+	titleBar.BackgroundColor3 = Color3.new(1, 1, 1)
+	Theme.corner(titleBar, 100)
+	Theme.stroke(titleBar, 4, C.Border)
+	Theme.gradient(titleBar, C.Purple, C.PanelBottom)
+	titleBar.Parent = f
+	Theme.label(titleBar, title, UDim2.fromScale(0.9, 0.8), UDim2.fromScale(0.05, 0.1), C.Gold)
+	local close = Theme.button(f, "X", C.Red, UDim2.fromScale(0.07, 0.1), UDim2.fromScale(0.915, 0.02), function()
 		f.Visible = false
 	end)
+	close.Name = "Fermer"
+	local ar = Instance.new("UIAspectRatioConstraint")
+	ar.Parent = close
 	local body = Instance.new("ScrollingFrame")
 	body.Name = "Body"
 	body.BackgroundTransparency = 1
-	body.Position = UDim2.fromScale(0.03, 0.14)
-	body.Size = UDim2.fromScale(0.94, 0.83)
+	body.Position = UDim2.fromScale(0.03, 0.13)
+	body.Size = UDim2.fromScale(0.94, 0.84)
 	body.CanvasSize = UDim2.new()
 	body.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	body.ScrollBarThickness = 8
+	body.ScrollBarImageColor3 = C.Gold
 	body.BorderSizePixel = 0
 	body.Parent = f
 	f.Parent = parent
-	return f, body :: any
+	return f, body
 end
 
 return Theme

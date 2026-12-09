@@ -3,6 +3,20 @@
 Jeu Roblox 4 joueurs : dragons producteurs d'orbes, lézards transporteurs, vol d'œufs dans 12 biomes linéaires.
 Cahier des charges intégral : GAME_DESIGN.md. Décisions validées/provisoires : DECISIONS.md.
 
+## PROTOCOLE DE VALIDATION (obligatoire, demandé par l'utilisateur le 2026-12-09)
+1. À la fin de CHAQUE phase, s'arrêter AVANT de commencer la suivante.
+2. Présenter : fonctionnalités réalisées · modifications effectuées · résultats des tests · problèmes restants ·
+   ce que l'utilisateur doit vérifier dans Roblox Studio · différences avec les maquettes.
+3. Attendre une validation EXPLICITE de l'utilisateur (il filme un contrôle qualité). Sans accord écrit : phase non validée.
+4. Corrections demandées : les appliquer, les tester, présenter à nouveau selon le même format.
+5. Aucune phase n'est définitivement validée sans l'accord de l'utilisateur. Statut tenu dans PROGRESS.md.
+
+## Référence graphique permanente
+`REFERENCES/maquettes/` + `REFERENCES/ANALYSE_MAQUETTES.md`. À relire avant tout travail Blender, monde ou interface.
+Priorité : cahier des charges > `LIRE_AVANT.txt` > images (12 biomes consécutifs sans portails indépendants,
+4 bases, 21 emplacements, sac 15, Roll gratuit, pas de bâtiment pour les menus, pas de classement de dépenses).
+Vérifier la fidélité visuelle à chaque phase (captures comparées aux maquettes).
+
 ## Avant chaque session
 1. Lire PROGRESS.md (état réel), DECISIONS.md, puis le document du domaine touché.
 2. Lancer `tools/check.sh` : doit afficher « TOUT EST VERT » avant toute modification.
@@ -16,7 +30,7 @@ Cahier des charges intégral : GAME_DESIGN.md. Décisions validées/provisoires 
 - Ne jamais marquer une fonctionnalité « terminée » sans test réel. Runtime Studio non testé = « écrit, non testé en jeu ».
 - Ne jamais publier le jeu sans validation explicite de l'utilisateur.
 - Ne supprimer aucune fonctionnalité validée sans justification et accord.
-- Créer des contenus originaux (références = mécaniques uniquement).
+- Créer des contenus originaux : les jeux cités inspirent les mécaniques ; les maquettes du projet fixent la direction artistique.
 
 ## Outils
 - `tools/setup_toolchain.sh` (Linux) ou `rokit install` (Windows/Mac) : rojo, lune, stylua, luau-lsp.

@@ -1,12 +1,16 @@
 --!strict
--- HUD principal et menus du prototype. Disposition validée :
---   haut-centre : ACCUEIL / compte à rebours jour-nuit / SAUVAGE + notifications
---   gauche : Rebirth, Index, Améliorations, Œufs   |   bas : sac, argent, force, vitesse, Rebirth, bonus d'amis
--- Seuls les menus réellement fonctionnels sont affichés (pas de bouton décoratif).
+-- HUD fidèle aux maquettes 03 (mobile), 04 (PC) et 06 (production), contraint par le cahier des charges §27 :
+--   haut : monnaie · ACCUEIL / SAUVAGE · Jour / Nuit · bandeau de notifications
+--   gauche : Rebirth, Index (+ Boutique, Avis, Cadeaux en phase 10)   droite : Dragons, Paramètres (+ Stats sur téléphone)
+--   bas : sac x/15 au centre, barre rapide, statistiques (argent, force, vitesse, Rebirth, amis)
+-- Profils d'appareil : PC, Tablette, Téléphone, Console. Le centre de l'écran, le joystick (bas-gauche)
+-- et le saut (bas-droite) ne sont jamais recouverts. Aucun bouton sans fonction réelle.
 
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local GuiService = game:GetService("GuiService")
+local UserInputService = game:GetService("UserInputService")
+local ContextActionService = game:GetService("ContextActionService")
 local TweenService = game:GetService("TweenService")
 
 local Shared = game.ReplicatedStorage.Shared
@@ -17,27 +21,70 @@ local DayNight = require(Shared.Logic.DayNight)
 local Net = require(Shared.Net)
 local Theme = require(script.Parent.Theme)
 local State = require(script.Parent.Parent.Controllers.State)
+local Visuals = require(script.Parent.Parent.Controllers.Visuals)
 
 local Hud = {}
 local player = Players.LocalPlayer
 local C = Theme.Colors
 local fmt = Economy.format
 
-local gui: ScreenGui
-local panels: { [string]: Frame } = {}
-local bodies: { [string]: Frame } = {}
+export type Profile = "PC" | "Tablet" | "Phone" | "Console"
 
+local gui: ScreenGui
+local uiScale: UIScale
+local profile: Profile = "PC"
+local panels: { [string]: Frame } = {}
+local bodies: { [string]: ScrollingFrame } = {}
+local badges: { [string]: TextLabel } = {}
+local refreshers: { [string]: ({ [string]: any }) -> () } = {}
+local dynamic: { [string]: TextLabel } = {}
+local statsPanel: Frame
+local banner: TextLabel
+local bannerFrame: Frame
+
+function Hud.deviceProfile(): Profile
+	if GuiService:IsTenFootInterface() then
+		return "Console"
+	end
+	if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
+		local cam = Workspace.CurrentCamera
+		local v = if cam then cam.ViewportSize else Vector2.new(800, 400)
+		return if math.min(v.X, v.Y) < 600 then "Phone" else "Tablet"
+	end
+	return "PC"
+end
+
+-- ===== Ouverture des menus =====
 local function open(name: string)
 	for n, p in panels do
 		p.Visible = n == name and not p.Visible
 	end
 	local p = panels[name]
-	if p and p.Visible then
-		local scale = p:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
-		scale.Parent = p;
-		(scale :: UIScale).Scale = 0.85
+	if not p then
+		return
+	end
+	if p.Visible then
+		local existing = p:FindFirstChild("Pop")
+		local scale: UIScale
+		if existing and existing:IsA("UIScale") then
+			scale = existing
+		else
+			scale = Instance.new("UIScale")
+			scale.Name = "Pop"
+			scale.Parent = p
+		end
+		scale.Scale = 0.85
 		TweenService:Create(scale, TweenInfo.new(0.18, Enum.EasingStyle.Back), { Scale = 1 }):Play()
-		Hud.refresh()
+		local s = State.Current
+		if s and refreshers[name] then
+			refreshers[name](s)
+		end
+		if profile == "Console" then
+			local close = p:FindFirstChild("Fermer")
+			GuiService.SelectedObject = if close and close:IsA("GuiObject") then close else nil
+		end
+	elseif profile == "Console" then
+		GuiService.SelectedObject = nil
 	end
 end
 Hud.open = open
@@ -50,157 +97,253 @@ local function clear(f: Instance)
 	end
 end
 
-local function list(body: Instance, padding: number?)
-	local l = Instance.new("UIListLayout")
-	l.Padding = UDim.new(0, padding or 8)
-	l.SortOrder = Enum.SortOrder.LayoutOrder
-	l.Parent = body
-end
-
 local function row(body: Instance, order: number, height: number): Frame
 	local r = Instance.new("Frame")
-	r.Size = UDim2.new(1, -10, 0, height)
-	r.BackgroundColor3 = C.PanelLight
+	r.Size = UDim2.new(1, -12, 0, height)
+	r.BackgroundColor3 = Color3.new(1, 1, 1)
 	r.LayoutOrder = order
-	Theme.corner(r, 10)
+	Theme.corner(r, 12)
 	Theme.stroke(r, 2)
+	Theme.gradient(r, C.PanelLight, C.PanelTop)
 	r.Parent = body
 	return r
 end
 
--- ===== Barre du haut =====
-local timerLabel: TextLabel
-local banner: TextLabel
-local function buildTop()
-	local top = Instance.new("Frame")
-	top.BackgroundTransparency = 1
-	top.AnchorPoint = Vector2.new(0.5, 0)
-	top.Position = UDim2.new(0.5, 0, 0, 6)
-	top.Size = UDim2.fromScale(0.46, 0.08)
-	top.Parent = gui
-	Theme.button(top, "ACCUEIL", C.Green, UDim2.fromScale(0.3, 1), UDim2.fromScale(0, 0), function()
-		Net.event("Teleport"):FireServer("Home")
-	end)
-	local mid = Instance.new("Frame")
-	mid.Size = UDim2.fromScale(0.36, 1)
-	mid.Position = UDim2.fromScale(0.32, 0)
-	mid.BackgroundColor3 = C.Panel
-	Theme.corner(mid, 12)
-	Theme.stroke(mid, 3)
-	mid.Parent = top
-	timerLabel = Theme.label(mid, "JOUR 5:00", UDim2.fromScale(0.92, 0.8), UDim2.fromScale(0.04, 0.1))
-	Theme.button(top, "SAUVAGE", C.Orange, UDim2.fromScale(0.3, 1), UDim2.fromScale(0.7, 0), function()
-		Net.event("Teleport"):FireServer("Wild")
-	end)
-	banner = Theme.label(gui, "", UDim2.fromScale(0.5, 0.045), UDim2.fromScale(0.25, 0.1), C.Gold)
-	banner.TextTransparency = 1
+local function vlist(parent: Instance, padding: number)
+	local l = Instance.new("UIListLayout")
+	l.Padding = UDim.new(0, padding)
+	l.SortOrder = Enum.SortOrder.LayoutOrder
+	l.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	l.Parent = parent
 end
+
+local function hlist(parent: Instance, padding: number)
+	local l = Instance.new("UIListLayout")
+	l.FillDirection = Enum.FillDirection.Horizontal
+	l.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	l.VerticalAlignment = Enum.VerticalAlignment.Center
+	l.Padding = UDim.new(padding, 0)
+	l.SortOrder = Enum.SortOrder.LayoutOrder
+	l.Parent = parent
+end
+
+local function frame(name: string, size: UDim2, pos: UDim2, anchor: Vector2?): Frame
+	local f = Instance.new("Frame")
+	f.Name = name
+	f.BackgroundTransparency = 1
+	f.Size = size
+	f.Position = pos
+	f.AnchorPoint = anchor or Vector2.zero
+	f.Parent = gui
+	return f
+end
+
+local function leftAlign(l: TextLabel): TextLabel
+	l.TextXAlignment = Enum.TextXAlignment.Left
+	return l
+end
+
+-- ===== Barre du haut (maquettes 03/04) =====
+local function buildTop()
+	local phone = profile == "Phone"
+	-- Une seule monnaie de jeu (cahier des charges) : pas de gemmes ni d'orbes-monnaie comme sur la maquette 04.
+	local _, coin =
+		Theme.pill(gui, "🪙 0", UDim2.fromScale(if phone then 0.17 else 0.15, 0.065), UDim2.fromScale(0.01, 0.012))
+	dynamic.Coins = coin
+	-- ACCUEIL (bleu, maison) / SAUVAGE (vert, arbre)
+	local nav = frame(
+		"Navigation",
+		UDim2.fromScale(if phone then 0.4 else 0.34, if phone then 0.08 else 0.085),
+		UDim2.fromScale(0.5, 0.012),
+		Vector2.new(0.5, 0)
+	)
+	hlist(nav, 0.03)
+	local home = Theme.button(nav, "🏠 ACCUEIL", C.BlueTop, UDim2.fromScale(0.48, 1), nil, function()
+		Net.event("Teleport"):FireServer("Home")
+	end, C.BlueBottom)
+	home.LayoutOrder = 1
+	local wild = Theme.button(nav, "🌲 SAUVAGE", C.GreenTop, UDim2.fromScale(0.48, 1), nil, function()
+		Net.event("Teleport"):FireServer("Wild")
+	end, C.GreenBottom)
+	wild.LayoutOrder = 2
+	-- Jour / Nuit : deux pilules sur PC/tablette/console comme la maquette 04, une seule sur téléphone
+	local dn = frame(
+		"JourNuit",
+		UDim2.fromScale(if phone then 0.17 else 0.24, 0.065),
+		UDim2.fromScale(0.99, 0.012),
+		Vector2.new(1, 0)
+	)
+	hlist(dn, 0.03)
+	local _, day = Theme.pill(dn, "☀️ Jour 5:00", UDim2.fromScale(if phone then 1 else 0.48, 1))
+	dynamic.Day = day
+	if not phone then
+		local nf, night = Theme.pill(dn, "🌙 Nuit 1:00", UDim2.fromScale(0.48, 1))
+		nf.LayoutOrder = 2
+		dynamic.Night = night
+	end
+	-- Bandeau « Œufs rares découverts ! » (maquette 04) réutilisé pour toutes les notifications
+	bannerFrame = Instance.new("Frame")
+	bannerFrame.Name = "Bandeau"
+	bannerFrame.AnchorPoint = Vector2.new(0.5, 0)
+	bannerFrame.Position = UDim2.fromScale(0.5, if phone then 0.1 else 0.11)
+	bannerFrame.Size = UDim2.fromScale(if phone then 0.42 else 0.34, 0.055)
+	bannerFrame.BackgroundColor3 = Color3.new(1, 1, 1)
+	bannerFrame.Visible = false
+	Theme.corner(bannerFrame, 100)
+	Theme.stroke(bannerFrame, 3, C.Border)
+	Theme.gradient(bannerFrame, C.Purple, C.PanelTop)
+	bannerFrame.Parent = gui
+	banner = Theme.label(bannerFrame, "", UDim2.fromScale(0.92, 0.76), UDim2.fromScale(0.04, 0.12), C.Gold)
+end
+
+local ICONS: { [string]: string } = {
+	RareEgg = "🥚 ",
+	Error = "⛔ ",
+	Warning = "⚠️ ",
+	Reward = "✨ ",
+	Money = "🪙 ",
+	Night = "🌙 ",
+	Day = "☀️ ",
+	Info = "",
+}
 
 local bannerToken = 0
 function Hud.notify(kind: string, text: string)
 	bannerToken += 1
 	local token = bannerToken
-	banner.Text = text
+	banner.Text = (ICONS[kind] or "") .. text
 	banner.TextColor3 = if kind == "Error"
-		then C.Red
-		elseif kind == "Reward" or kind == "Money" then C.Green
+		then Color3.fromRGB(255, 150, 150)
+		elseif kind == "Money" or kind == "Reward" then C.GreenTop
 		elseif kind == "RareEgg" then C.Pink
 		else C.Gold
-	banner.TextTransparency = 0
-	task.delay(3.5, function()
+	bannerFrame.Visible = true
+	task.delay(if kind == "RareEgg" then 6 else 3.5, function()
 		if token == bannerToken then
-			TweenService:Create(banner, TweenInfo.new(0.5), { TextTransparency = 1 }):Play()
+			bannerFrame.Visible = false
 		end
 	end)
 end
 
--- ===== Barre du bas =====
-local stats: { [string]: TextLabel } = {}
-local function buildBottom()
-	local bar = Instance.new("Frame")
-	bar.AnchorPoint = Vector2.new(0.5, 1)
-	bar.Position = UDim2.new(0.5, 0, 1, -8)
-	bar.Size = UDim2.fromScale(0.6, 0.06)
-	bar.BackgroundTransparency = 1
-	bar.Parent = gui
+-- ===== Colonnes latérales (maquettes 03/04) =====
+local function column(name: string, side: number, buttons: { { any } })
+	local phone = profile == "Phone"
+	local col = frame(
+		name,
+		UDim2.fromScale(0.09, if phone then 0.5 else 0.6),
+		UDim2.new(if side < 0 then 0 else 1, if side < 0 then 8 else -8, if phone then 0.15 else 0.16, 0),
+		Vector2.new(if side < 0 then 0 else 1, 0)
+	)
 	local l = Instance.new("UIListLayout")
-	l.FillDirection = Enum.FillDirection.Horizontal
-	l.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	l.Padding = UDim.new(0.01, 0)
-	l.Parent = bar
-	local defs: { { any } } = {
-		{ "Sac", "Sac 0/15", C.Orange, 0.2 },
-		{ "Argent", "0", C.Green, 0.2 },
-		{ "Force", "Force 5", C.Red, 0.13 },
-		{ "Vitesse", "Vitesse 18", C.Blue, 0.14 },
-		{ "Rebirth", "R 0", C.Purple, 0.1 },
-		{ "Amis", "Amis +0%", C.Pink, 0.17 },
-	}
-	for i, d in defs do
-		local f = Instance.new("Frame")
-		f.LayoutOrder = i
-		f.Size = UDim2.fromScale(d[4] :: number, 1)
-		f.BackgroundColor3 = d[3] :: Color3
-		Theme.corner(f, 10)
-		Theme.stroke(f, 3)
-		f.Parent = bar
-		stats[d[1] :: string] = Theme.label(f, d[2] :: string, UDim2.fromScale(0.9, 0.8), UDim2.fromScale(0.05, 0.1))
+	l.Padding = UDim.new(0.02, 0)
+	l.HorizontalAlignment = if side < 0 then Enum.HorizontalAlignment.Left else Enum.HorizontalAlignment.Right
+	l.SortOrder = Enum.SortOrder.LayoutOrder
+	l.Parent = col
+	for i, def in buttons do
+		local b = Theme.iconButton(col, def[1], def[2], UDim2.fromScale(1, if phone then 0.15 else 0.17), def[3])
+		local ar = Instance.new("UIAspectRatioConstraint")
+		ar.Parent = b
+		b.LayoutOrder = i
+		if def[4] then
+			badges[def[4]] = Theme.badge(b)
+		end
 	end
 end
 
--- ===== Colonne gauche =====
-local function buildLeft()
-	local col = Instance.new("Frame")
-	col.BackgroundTransparency = 1
-	col.AnchorPoint = Vector2.new(0, 0.5)
-	col.Position = UDim2.new(0, 8, 0.5, 0)
-	col.Size = UDim2.fromScale(0.09, 0.42)
-	col.Parent = gui
-	local l = Instance.new("UIListLayout")
-	l.Padding = UDim.new(0.02, 0)
-	l.Parent = col
-	for i, d in
-		{
-			{ "Rebirth", C.Purple, "Rebirth" },
-			{ "Index", C.Blue, "Index" },
-			{ "Améliorer", C.Green, "Ameliorations" },
-			{ "Œufs", C.Orange, "Oeufs" },
-			{ "Roll", C.Pink, "Roll" },
-		} :: { { any } }
-	do
-		local b = Theme.button(col, d[1] :: string, d[2] :: Color3, UDim2.fromScale(1, 0.18), nil, function()
-			open(d[3] :: string)
+-- ===== Bas : sac + barre rapide + statistiques =====
+local function buildBottom()
+	local phone = profile == "Phone"
+	-- Téléphone : la barre reste dans les 44 % centraux, joystick (gauche) et saut (droite) restent libres.
+	local hot = frame(
+		"BarreRapide",
+		UDim2.fromScale(if phone then 0.44 else 0.36, if phone then 0.13 else 0.115),
+		UDim2.new(0.5, 0, 1, -6),
+		Vector2.new(0.5, 1)
+	)
+	hlist(hot, 0.015)
+	local hotDefs: { { any } } = {
+		{ "🥚", "Œufs", "Oeufs", "Oeufs" },
+		{ "🐉", "Dragons", "Dragons", nil },
+		{ "🦎", "Lézards", "Roll", nil },
+		{ "⬆️", "Améliorer", "Ameliorations", nil },
+	}
+	for i, d in hotDefs do
+		local b = Theme.iconButton(hot, d[1], d[2], UDim2.fromScale(0.23, 1), function()
+			open(d[3])
 		end)
 		b.LayoutOrder = i
+		if d[4] then
+			badges["hot" .. d[4]] = Theme.badge(b)
+		end
+	end
+	-- Sac à dos centré juste au-dessus de la barre (maquettes 03/04)
+	local sacFrame, sac = Theme.pill(
+		gui,
+		"🎒 Sac à dos 0/15",
+		UDim2.fromScale(if phone then 0.26 else 0.2, if phone then 0.07 else 0.06)
+	)
+	sacFrame.Name = "Sac"
+	sacFrame.AnchorPoint = Vector2.new(0.5, 1)
+	sacFrame.Position = UDim2.new(0.5, 0, if phone then 0.86 else 0.875, -10)
+	dynamic.Sac = sac
+	-- Statistiques bas-gauche (maquette 04). Téléphone : repliées derrière le bouton « Stats » (joystick libre).
+	statsPanel = Instance.new("Frame")
+	statsPanel.Name = "Statistiques"
+	statsPanel.BackgroundColor3 = Color3.new(1, 1, 1)
+	if phone then
+		statsPanel.AnchorPoint = Vector2.new(1, 0)
+		statsPanel.Position = UDim2.fromScale(0.88, 0.16)
+		statsPanel.Size = UDim2.fromScale(0.3, 0.34)
+		statsPanel.Visible = false
+	else
+		statsPanel.AnchorPoint = Vector2.new(0, 1)
+		statsPanel.Position = UDim2.new(0, 8, 1, -8)
+		statsPanel.Size = UDim2.fromScale(0.2, 0.22)
+	end
+	Theme.corner(statsPanel, 16)
+	Theme.stroke(statsPanel, 3, C.Border)
+	Theme.gradient(statsPanel, C.PanelTop, C.PanelBottom)
+	statsPanel.Parent = gui
+	local l = Instance.new("UIListLayout")
+	l.Padding = UDim.new(0.02, 0)
+	l.SortOrder = Enum.SortOrder.LayoutOrder
+	l.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	l.VerticalAlignment = Enum.VerticalAlignment.Center
+	l.Parent = statsPanel
+	for i, key in { "Argent", "Force", "Vitesse", "Rebirth", "Amis" } do
+		local lab = leftAlign(Theme.label(statsPanel, key, UDim2.fromScale(0.9, 0.17)))
+		lab.LayoutOrder = i
+		dynamic[key] = lab
 	end
 end
 
 -- ===== Menus =====
+local UPGRADE_ORDER = {
+	"OrbSellValue",
+	"LizardHarvestSpeed",
+	"LizardSlots",
+	"ProductionSlots",
+	"Strength",
+	"Speed",
+	"RollLuck",
+	"RollSlots",
+}
+
 local function refreshUpgrades(s: { [string]: any })
 	local body = bodies.Ameliorations
 	clear(body)
-	local order = {
-		"OrbSellValue",
-		"LizardHarvestSpeed",
-		"LizardSlots",
-		"ProductionSlots",
-		"Strength",
-		"Speed",
-		"RollLuck",
-		"RollSlots",
-	}
-	for i, id in order do
+	for i, id in UPGRADE_ORDER do
 		local u = GameConfig.Upgrades[id]
 		local level = if id == "ProductionSlots"
 			then s.productionSlots - GameConfig.Base.StartingProductionSlots
 			else (s.upgrades[id] or 0)
-		local r = row(body, i, 64)
+		local r = row(body, i, 66)
 		local maxed = level >= u.Max
 		local benefit = if u.Unit == "%"
 			then string.format(
 				"+%d%% → +%d%%",
-				math.floor(level * u.PerLevel * 100),
-				math.floor((level + 1) * u.PerLevel * 100)
+				math.floor(level * u.PerLevel * 100 + 0.5),
+				math.floor((level + 1) * u.PerLevel * 100 + 0.5)
 			)
 			else string.format("%s → %s", tostring(level * u.PerLevel), tostring((level + 1) * u.PerLevel))
 		local cost: number
@@ -217,94 +360,271 @@ local function refreshUpgrades(s: { [string]: any })
 		else
 			cost = Economy.upgradeCost(u.Base, u.Growth, level)
 		end
-		Theme.label(
-			r,
-			string.format("%s  (niv. %d/%d)", u.Name, level, u.Max),
-			UDim2.fromScale(0.55, 0.5),
-			UDim2.fromScale(0.02, 0.05)
+		leftAlign(
+			Theme.label(
+				r,
+				string.format("%s  (niv. %d/%d)", u.Name, level, u.Max),
+				UDim2.fromScale(0.62, 0.46),
+				UDim2.fromScale(0.03, 0.06)
+			)
 		)
-		Theme.label(
-			r,
-			if maxed then "MAX" else benefit,
-			UDim2.fromScale(0.55, 0.4),
-			UDim2.fromScale(0.02, 0.55),
-			C.Gold
+		leftAlign(
+			Theme.label(
+				r,
+				if maxed then "MAX" else benefit,
+				UDim2.fromScale(0.62, 0.36),
+				UDim2.fromScale(0.03, 0.56),
+				C.Gold
+			)
 		)
-		local btn = Theme.button(
+		Theme.button(
 			r,
-			if maxed then "MAX" else fmt(cost) .. " $",
-			if maxed then Color3.fromRGB(120, 120, 120) elseif s.money >= cost then C.Green else C.Red,
-			UDim2.fromScale(0.3, 0.8),
-			UDim2.fromScale(0.68, 0.1),
+			if maxed then "MAX" else "🪙 " .. fmt(cost),
+			if maxed then C.Grey elseif s.money >= cost then C.GreenTop else C.Red,
+			UDim2.fromScale(0.3, 0.78),
+			UDim2.fromScale(0.68, 0.11),
 			function()
-				Net.event("BuyUpgrade"):FireServer(id)
+				if maxed then
+					return
+				end
+				if id == "ProductionSlots" then
+					Net.event("BuySlot"):FireServer()
+				else
+					Net.event("BuyUpgrade"):FireServer(id)
+				end
 			end
 		)
-		btn.Active = not maxed
 	end
 end
 
 local oddsCache: { [string]: number }? = nil
+local oddsLuck = -1
 local function refreshRoll(s: { [string]: any })
 	local body = bodies.Roll
 	clear(body)
-	local slots =
-		math.min(GameConfig.Roll.MaxRollSlots, GameConfig.Roll.StartingRollSlots + (s.upgrades.RollSlots or 0))
-	if not oddsCache then
+	-- Les chances dépendent du niveau de Chance de Roll : recalculées par le serveur quand il change.
+	local luck = s.upgrades.RollLuck or 0
+	if luck ~= oddsLuck then
+		oddsLuck = luck
+		oddsCache = nil
 		task.spawn(function()
-			oddsCache = Net.func("GetCatalogOdds"):InvokeServer("Lizards")
-			if panels.Roll.Visible then
-				refreshRoll(s)
+			local ok, odds = pcall(function()
+				return Net.func("GetCatalogOdds"):InvokeServer("Lizards")
+			end)
+			if ok and type(odds) == "table" then
+				oddsCache = odds
+				if panels.Roll.Visible and State.Current then
+					refreshRoll(State.Current)
+				end
 			end
 		end)
 	end
+	-- Table des chances par rareté (maquette 05), couleurs de rareté
+	local byRarity: { [string]: number } = {}
+	local odds = oddsCache
+	if odds then
+		for id, p in odds do
+			local l = Catalog.Lizards[id]
+			if l then
+				byRarity[l.rarity] = (byRarity[l.rarity] or 0) + p
+			end
+		end
+	end
+	local shown: { any } = {}
+	for _, r in Catalog.RarityList do
+		if byRarity[r.id] then
+			table.insert(shown, r)
+		end
+	end
+	local oddsRow = row(body, 0, 40 + 32 * math.max(1, #shown))
+	Theme.label(
+		oddsRow,
+		if odds then "Chances par rareté (ta chance incluse)" else "Chargement des chances…",
+		UDim2.new(0.96, 0, 0, 30),
+		UDim2.new(0.02, 0, 0, 4),
+		C.Gold
+	)
+	for n, r in shown do
+		local bar = Instance.new("Frame")
+		bar.Size = UDim2.new(0.96, 0, 0, 26)
+		bar.Position = UDim2.new(0.02, 0, 0, 38 + (n - 1) * 32)
+		bar.BackgroundColor3 = Catalog.rarityColor(r.id)
+		Theme.corner(bar, 8)
+		Theme.stroke(bar, 2)
+		bar.Parent = oddsRow
+		leftAlign(Theme.label(bar, r.name, UDim2.fromScale(0.6, 0.8), UDim2.fromScale(0.03, 0.1)))
+		Theme.label(
+			bar,
+			string.format("%.2f %%", byRarity[r.id] * 100),
+			UDim2.fromScale(0.3, 0.8),
+			UDim2.fromScale(0.67, 0.1)
+		).TextXAlignment =
+			Enum.TextXAlignment.Right
+	end
+	local slots =
+		math.min(GameConfig.Roll.MaxRollSlots, GameConfig.Roll.StartingRollSlots + (s.upgrades.RollSlots or 0))
 	for i = 1, slots do
-		local r = row(body, i, 90)
+		local r = row(body, i, 96)
 		local cur = s.rollSlots[tostring(i)]
 		local sp = cur and Catalog.Lizards[cur.lizard]
 		if sp then
-			local p = oddsCache and oddsCache[sp.id] or 0
-			Theme.label(
-				r,
-				sp.name,
-				UDim2.fromScale(0.5, 0.36),
-				UDim2.fromScale(0.02, 0.04),
-				Catalog.rarityColor(sp.rarity)
+			local p = if odds then odds[sp.id] or 0 else 0
+			leftAlign(
+				Theme.label(
+					r,
+					"🦎 " .. sp.name,
+					UDim2.fromScale(0.62, 0.34),
+					UDim2.fromScale(0.03, 0.04),
+					Catalog.rarityColor(sp.rarity)
+				)
 			)
-			Theme.label(
-				r,
-				string.format(
-					"%s · vitesse %.1f · capacité %d",
-					Catalog.Rarities[sp.rarity].name,
-					sp.moveSpeed,
-					sp.capacity
-				),
-				UDim2.fromScale(0.55, 0.28),
-				UDim2.fromScale(0.02, 0.4)
+			leftAlign(
+				Theme.label(
+					r,
+					string.format(
+						"%s · vitesse %.1f · capacité %d",
+						Catalog.Rarities[sp.rarity].name,
+						sp.moveSpeed,
+						sp.capacity
+					),
+					UDim2.fromScale(0.62, 0.26),
+					UDim2.fromScale(0.03, 0.4)
+				)
 			)
-			Theme.label(
-				r,
-				string.format("Chance : %.3f%%", p * 100),
-				UDim2.fromScale(0.4, 0.26),
-				UDim2.fromScale(0.02, 0.7),
-				C.Gold
+			leftAlign(
+				Theme.label(
+					r,
+					string.format("Chance : %.3f %%", p * 100),
+					UDim2.fromScale(0.62, 0.24),
+					UDim2.fromScale(0.03, 0.7),
+					C.Gold
+				)
 			)
 			Theme.button(
 				r,
-				"Acheter " .. fmt(sp.price) .. " $",
-				if s.money >= sp.price then C.Green else C.Red,
-				UDim2.fromScale(0.27, 0.4),
-				UDim2.fromScale(0.71, 0.06),
+				"Acheter 🪙 " .. fmt(sp.price),
+				if s.money >= sp.price then C.GreenTop else C.Red,
+				UDim2.fromScale(0.32, 0.42),
+				UDim2.fromScale(0.66, 0.05),
 				function()
 					Net.event("BuyRolledLizard"):FireServer(i)
 				end
 			)
 		else
-			Theme.label(r, "Emplacement de Roll " .. i, UDim2.fromScale(0.6, 0.4), UDim2.fromScale(0.02, 0.3))
+			leftAlign(
+				Theme.label(r, "Emplacement de Roll " .. i, UDim2.fromScale(0.6, 0.4), UDim2.fromScale(0.03, 0.3))
+			)
 		end
-		Theme.button(r, "ROLL (gratuit)", C.Blue, UDim2.fromScale(0.27, 0.4), UDim2.fromScale(0.71, 0.54), function()
-			Net.event("RollLizard"):FireServer(i)
-		end)
+		Theme.button(
+			r,
+			"🎲 ROLL (gratuit)",
+			C.BlueTop,
+			UDim2.fromScale(0.32, 0.42),
+			UDim2.fromScale(0.66, 0.53),
+			function()
+				Net.event("RollLizard"):FireServer(i)
+			end,
+			C.BlueBottom
+		)
+	end
+end
+
+local function refreshDragons(s: { [string]: any })
+	local body = bodies.Dragons
+	clear(body)
+	local used: { [number]: boolean } = {}
+	local placed = 0
+	for _, d in s.dragons do
+		if d.slot then
+			used[d.slot] = true
+			placed += 1
+		end
+	end
+	local head = row(body, 0, 44)
+	Theme.label(
+		head,
+		string.format(
+			"En production : %d / %d emplacements débloqués (max %d)",
+			placed,
+			s.productionSlots,
+			GameConfig.Base.MaxProductionSlots
+		),
+		UDim2.fromScale(0.96, 0.8),
+		UDim2.fromScale(0.02, 0.1),
+		C.Gold
+	)
+	local list: { { uid: string, d: any } } = {}
+	for uid, d in s.dragons do
+		if Catalog.Dragons[d.species] then
+			table.insert(list, { uid = uid, d = d })
+		end
+	end
+	table.sort(list, function(a, b)
+		local ra = Catalog.rarityRank(Catalog.Dragons[a.d.species].rarity)
+		local rb = Catalog.rarityRank(Catalog.Dragons[b.d.species].rarity)
+		return if ra ~= rb then ra > rb else a.uid < b.uid
+	end)
+	local free: number? = nil
+	for slot = 1, s.productionSlots do
+		if not used[slot] then
+			free = slot
+			break
+		end
+	end
+	for i, e in list do
+		local d = e.d
+		local sp = Catalog.Dragons[d.species]
+		local r = row(body, i, 70)
+		leftAlign(
+			Theme.label(
+				r,
+				"🐉 " .. sp.name,
+				UDim2.fromScale(0.62, 0.45),
+				UDim2.fromScale(0.03, 0.05),
+				Catalog.rarityColor(sp.rarity)
+			)
+		)
+		local size = Catalog.Sizes[d.size]
+		local mutation = Catalog.Mutations[d.mutation]
+		leftAlign(
+			Theme.label(
+				r,
+				string.format(
+					"%s · %s · %s · Puissance %d",
+					Catalog.Rarities[sp.rarity].name,
+					if size then size.name else d.size,
+					if mutation then mutation.name else d.mutation,
+					d.power or 0
+				),
+				UDim2.fromScale(0.62, 0.35),
+				UDim2.fromScale(0.03, 0.55)
+			)
+		)
+		if d.slot then
+			Theme.button(
+				r,
+				"Retirer (empl. " .. d.slot .. ")",
+				C.Orange,
+				UDim2.fromScale(0.32, 0.7),
+				UDim2.fromScale(0.66, 0.15),
+				function()
+					Net.event("AssignDragon"):FireServer(e.uid, 0)
+				end
+			)
+		else
+			Theme.button(
+				r,
+				if free then "Placer" else "Aucun emplacement libre",
+				if free then C.GreenTop else C.Grey,
+				UDim2.fromScale(0.32, 0.7),
+				UDim2.fromScale(0.66, 0.15),
+				function()
+					if free then
+						Net.event("AssignDragon"):FireServer(e.uid, free)
+					end
+				end
+			)
+		end
 	end
 end
 
@@ -315,28 +635,28 @@ local function refreshIndex(s: { [string]: any })
 	for _ in s.index.dragons do
 		found += 1
 	end
-	local head = row(body, 0, 40)
+	local head = row(body, 0, 44)
 	Theme.label(
 		head,
 		string.format("Dragons découverts : %d / %d", found, total),
-		UDim2.fromScale(0.96, 0.8),
-		UDim2.fromScale(0.02, 0.1),
+		UDim2.fromScale(0.96, 0.75),
+		UDim2.fromScale(0.02, 0.05),
 		C.Gold
 	)
 	local bar = Instance.new("Frame")
-	bar.Size = UDim2.new(found / total, 0, 0.12, 0)
-	bar.Position = UDim2.fromScale(0, 0.88)
-	bar.BackgroundColor3 = C.Green
+	bar.Size = UDim2.new(found / total, 0, 0.14, 0)
+	bar.Position = UDim2.fromScale(0, 0.86)
+	bar.BackgroundColor3 = C.GreenTop
 	bar.BorderSizePixel = 0
 	bar.Parent = head
 	local grid = Instance.new("Frame")
 	grid.LayoutOrder = 1
 	grid.BackgroundTransparency = 1
-	grid.Size = UDim2.new(1, -10, 0, 0)
+	grid.Size = UDim2.new(1, -12, 0, 0)
 	grid.AutomaticSize = Enum.AutomaticSize.Y
 	grid.Parent = body
 	local g = Instance.new("UIGridLayout")
-	g.CellSize = UDim2.new(0.19, 0, 0, 56)
+	g.CellSize = UDim2.new(if profile == "Phone" then 0.32 else 0.19, 0, 0, 58)
 	g.CellPadding = UDim2.new(0.01, 0, 0, 6)
 	g.SortOrder = Enum.SortOrder.LayoutOrder
 	g.Parent = grid
@@ -344,16 +664,16 @@ local function refreshIndex(s: { [string]: any })
 		local known = s.index.dragons[d.id] == true
 		local cell = Instance.new("Frame")
 		cell.LayoutOrder = i
-		cell.BackgroundColor3 = if known then Catalog.rarityColor(d.rarity) else Color3.fromRGB(30, 26, 50)
-		Theme.corner(cell, 8)
+		cell.BackgroundColor3 = if known then Catalog.rarityColor(d.rarity) else Color3.fromRGB(28, 22, 60)
+		Theme.corner(cell, 10)
 		Theme.stroke(cell, 2)
 		cell.Parent = grid
 		Theme.label(
 			cell,
 			if known then d.name else "???",
-			UDim2.fromScale(0.92, 0.6),
+			UDim2.fromScale(0.92, 0.58),
 			UDim2.fromScale(0.04, 0.05),
-			if known then C.White else Color3.fromRGB(120, 110, 150)
+			if known then C.White else Color3.fromRGB(120, 110, 160)
 		)
 		Theme.label(cell, Catalog.Rarities[d.rarity].name, UDim2.fromScale(0.92, 0.3), UDim2.fromScale(0.04, 0.66))
 	end
@@ -363,23 +683,33 @@ local function refreshEggs(s: { [string]: any })
 	local body = bodies.Oeufs
 	clear(body)
 	local now = Workspace:GetServerTimeNow()
-	Theme.button(row(body, 0, 50), "Éclore tous les œufs prêts", C.Green, UDim2.fromScale(1, 1), nil, function()
+	local top = row(body, 0, 52)
+	Theme.button(top, "✨ Éclore les œufs prêts", C.GreenTop, UDim2.fromScale(1, 1), nil, function()
 		Net.event("HatchReady"):FireServer()
-	end)
+	end, C.GreenBottom)
 	local i = 1
 	for uid, e in s.eggs do
-		local r = row(body, i, 56)
+		local r = row(body, i, 58)
 		i += 1
 		local egg = Catalog.Eggs[e.eggId]
-		local txt = string.format(
-			"%s · %s · %s",
-			egg and egg.name or e.eggId,
-			Catalog.Rarities[e.rarityHint].name,
-			Catalog.Sizes[e.size].name
+		local size = Catalog.Sizes[e.size]
+		local rarity = Catalog.Rarities[e.rarityHint]
+		leftAlign(
+			Theme.label(
+				r,
+				string.format(
+					"🥚 %s · %s · %s",
+					if egg then egg.name else e.eggId,
+					if rarity then rarity.name else "?",
+					if size then size.name else e.size
+				),
+				UDim2.fromScale(0.62, 0.8),
+				UDim2.fromScale(0.03, 0.1),
+				Catalog.rarityColor(e.rarityHint)
+			)
 		)
-		Theme.label(r, txt, UDim2.fromScale(0.62, 0.8), UDim2.fromScale(0.02, 0.1), Catalog.rarityColor(e.rarityHint))
 		if e.state == "incubating" then
-			local left = math.max(0, (e.readyAt or now) - now)
+			local left = math.max(0, math.floor((e.readyAt or now) - now))
 			Theme.label(
 				r,
 				if left <= 0
@@ -387,7 +717,7 @@ local function refreshEggs(s: { [string]: any })
 					else string.format("%d:%02d:%02d", left // 3600, (left % 3600) // 60, left % 60),
 				UDim2.fromScale(0.3, 0.8),
 				UDim2.fromScale(0.67, 0.1),
-				if left <= 0 then C.Green else C.Gold
+				if left <= 0 then C.GreenTop else C.Gold
 			)
 		else
 			Theme.button(r, "Incuber", C.Orange, UDim2.fromScale(0.3, 0.8), UDim2.fromScale(0.67, 0.1), function()
@@ -397,57 +727,108 @@ local function refreshEggs(s: { [string]: any })
 	end
 end
 
-local function refreshRebirth()
-	local body = bodies.Rebirth
+local function refreshRebirth(_s: { [string]: any })
+	task.spawn(function()
+		local body = bodies.Rebirth
+		local ok, preview = pcall(function()
+			return Net.func("PreviewRebirth"):InvokeServer()
+		end)
+		clear(body)
+		if not ok or type(preview) ~= "table" then
+			return
+		end
+		local lines: { { any } } = {
+			{ string.format("Coût : 🪙 %s", fmt(preview.cost)), C.Gold },
+			{
+				string.format(
+					"PERDU : 🪙 %s et %d emplacement(s) de production achetés",
+					fmt(preview.lose.money),
+					preview.lose.productionSlots
+				),
+				Color3.fromRGB(255, 140, 140),
+			},
+			{ "CONSERVÉ : " .. table.concat(preview.keep, ", "), C.GreenTop },
+			{
+				string.format(
+					"Multiplicateur permanent : x%.1f → x%.1f",
+					preview.multiplierBefore,
+					preview.multiplierAfter
+				),
+				C.Gold,
+			},
+			{
+				string.format("Les emplacements coûteront +%d %%", math.floor(preview.slotPriceIncrease * 100 + 0.5)),
+				C.White,
+			},
+		}
+		for i, l in lines do
+			local lab =
+				Theme.label(row(body, i, 46), l[1], UDim2.fromScale(0.96, 0.8), UDim2.fromScale(0.02, 0.1), l[2])
+			lab.TextWrapped = true
+		end
+		local confirm = row(body, 10, 62)
+		Theme.button(
+			confirm,
+			if preview.canAfford then "🔄 CONFIRMER LA RENAISSANCE" else "Fonds insuffisants",
+			if preview.canAfford then C.Purple else C.Grey,
+			UDim2.fromScale(1, 1),
+			nil,
+			function()
+				if preview.canAfford then
+					Net.event("Rebirth"):FireServer()
+					panels.Rebirth.Visible = false
+				end
+			end
+		)
+	end)
+end
+
+local function applySettings(settings: { [string]: any })
+	Visuals.Settings.hideOthers = settings.hideOthers == true
+	Visuals.Settings.reducedEffects = settings.reducedEffects == true
+	local base = if profile == "Console" then 1.15 else 1
+	uiScale.Scale = base * (if type(settings.uiScale) == "number" then settings.uiScale else 1)
+end
+
+local function refreshSettings(s: { [string]: any })
+	local body = bodies.Parametres
 	clear(body)
-	local preview = Net.func("PreviewRebirth"):InvokeServer()
-	if not preview then
-		return
-	end
-	local lines: { { any } } = {
-		{ string.format("Coût : %s $", fmt(preview.cost)), C.Gold },
-		{
-			string.format(
-				"PERDU : %s $ et %d emplacement(s) de production achetés",
-				fmt(preview.lose.money),
-				preview.lose.productionSlots
-			),
-			C.Red,
-		},
-		{ "CONSERVÉ : " .. table.concat(preview.keep, ", "), C.Green },
-		{
-			string.format(
-				"Multiplicateur permanent : x%.1f → x%.1f",
-				preview.multiplierBefore,
-				preview.multiplierAfter
-			),
-			C.Gold,
-		},
-		{ string.format("Les emplacements coûteront +%d%%", math.floor(preview.slotPriceIncrease * 100)), C.White },
+	local settings = s.settings or {}
+	local toggles: { { string } } = {
+		{ "hideOthers", "Masquer les dragons des autres joueurs" },
+		{ "reducedEffects", "Réduire les effets (particules)" },
 	}
-	for i, l in lines do
-		Theme.label(
-			row(body, i, 44),
-			l[1] :: string,
-			UDim2.fromScale(0.96, 0.8),
-			UDim2.fromScale(0.02, 0.1),
-			l[2] :: Color3
+	for i, t in toggles do
+		local r = row(body, i, 56)
+		leftAlign(Theme.label(r, t[2], UDim2.fromScale(0.62, 0.7), UDim2.fromScale(0.03, 0.15)))
+		local on = settings[t[1]] == true
+		Theme.button(
+			r,
+			if on then "ACTIVÉ" else "DÉSACTIVÉ",
+			if on then C.GreenTop else C.Grey,
+			UDim2.fromScale(0.3, 0.75),
+			UDim2.fromScale(0.68, 0.12),
+			function()
+				Net.event("SetSetting"):FireServer(t[1], not on)
+			end
 		)
 	end
-	local confirm = row(body, 10, 60)
-	Theme.button(
-		confirm,
-		if preview.canAfford then "CONFIRMER LA RENAISSANCE" else "Fonds insuffisants",
-		if preview.canAfford then C.Purple else Color3.fromRGB(110, 110, 110),
-		UDim2.fromScale(1, 1),
-		nil,
-		function()
-			if preview.canAfford then
-				Net.event("Rebirth"):FireServer()
-				panels.Rebirth.Visible = false
+	local r = row(body, 10, 56)
+	leftAlign(Theme.label(r, "Taille de l'interface", UDim2.fromScale(0.4, 0.7), UDim2.fromScale(0.03, 0.15)))
+	local options: { { any } } = { { 0.85, "Petite" }, { 1, "Normale" }, { 1.15, "Grande" } }
+	for j, opt in options do
+		local value: number = opt[1]
+		Theme.button(
+			r,
+			opt[2],
+			if (settings.uiScale or 1) == value then C.BlueTop else C.Grey,
+			UDim2.fromScale(0.17, 0.75),
+			UDim2.fromScale(0.44 + (j - 1) * 0.185, 0.12),
+			function()
+				Net.event("SetSetting"):FireServer("uiScale", value)
 			end
-		end
-	)
+		)
+	end
 end
 
 function Hud.refresh()
@@ -455,49 +836,57 @@ function Hud.refresh()
 	if not s then
 		return
 	end
-	stats.Sac.Text = string.format("Sac %d/%d", s.backpack, s.backpackCapacity)
-	stats.Argent.Text = fmt(s.money) .. " $"
-	stats.Force.Text = "Force " .. tostring(s.strength)
-	stats.Vitesse.Text = string.format("Vitesse %.0f", s.speed)
-	stats.Rebirth.Text = "R " .. s.rebirths
-	stats.Amis.Text = string.format("Amis +%d%%", math.floor(s.friendBonus * 100 + 0.5))
-	if panels.Ameliorations.Visible then
-		refreshUpgrades(s)
+	dynamic.Coins.Text = "🪙 " .. fmt(s.money)
+	dynamic.Sac.Text = string.format("🎒 Sac à dos %d/%d", s.backpack, s.backpackCapacity)
+	dynamic.Sac.TextColor3 = if s.backpack >= s.backpackCapacity then C.Orange else C.White
+	dynamic.Argent.Text = "🪙 Argent : " .. fmt(s.money)
+	dynamic.Force.Text = "💪 Force : " .. tostring(s.strength)
+	dynamic.Vitesse.Text = string.format("⚡ Vitesse : %.0f", s.speed)
+	dynamic.Rebirth.Text = "🔄 Rebirth : " .. tostring(s.rebirths)
+	dynamic.Amis.Text = string.format("👥 Amis : +%d %%", math.floor(s.friendBonus * 100 + 0.5))
+	-- Pastilles « ! » : œuf prêt, Rebirth abordable
+	local now = Workspace:GetServerTimeNow()
+	local ready = false
+	for _, e in s.eggs do
+		if e.state == "incubating" and (e.readyAt or math.huge) <= now then
+			ready = true
+		end
 	end
-	if panels.Roll.Visible then
-		refreshRoll(s)
+	if badges.hotOeufs then
+		badges.hotOeufs.Visible = ready
 	end
-	if panels.Index.Visible then
-		refreshIndex(s)
+	if badges.Rebirth then
+		badges.Rebirth.Visible = s.money
+			>= Economy.rebirthCost(s.rebirths, GameConfig.Rebirth.BaseCost, GameConfig.Rebirth.CostGrowth)
 	end
-	if panels.Oeufs.Visible then
-		refreshEggs(s)
-	end
-	if panels.Rebirth.Visible then
-		task.spawn(refreshRebirth)
+	applySettings(s.settings or {})
+	for name, p in panels do
+		if p.Visible and refreshers[name] and name ~= "Rebirth" then
+			refreshers[name](s)
+		end
 	end
 end
 
 local function showOffline(summary: { [string]: any })
-	local f, body = Theme.panel(gui, "Bon retour !", UDim2.fromScale(0.42, 0.5))
-	list(body)
+	local f, body = Theme.panel(gui, "BON RETOUR !", UDim2.fromScale(0.42, 0.5))
+	vlist(body, 8)
 	local secs = summary.awaySeconds
 	local lines = {
-		string.format("Absence : %dh %02dmin", secs // 3600, (secs % 3600) // 60),
-		string.format("Argent gagné : %s $", fmt(summary.money)),
-		string.format("Orbes produites : %s (vendues : %s)", fmt(summary.orbs), fmt(summary.orbsSold)),
-		string.format("Œufs prêts : %d · en incubation : %d", summary.eggsReady, summary.eggsPending),
+		string.format("⏱️ Absence : %dh %02dmin", secs // 3600, (secs % 3600) // 60),
+		string.format("🪙 Argent gagné : %s", fmt(summary.money)),
+		string.format("🔮 Orbes produites : %s (vendues : %s)", fmt(summary.orbs), fmt(summary.orbsSold)),
+		string.format("🥚 Œufs prêts : %d · en incubation : %d", summary.eggsReady, summary.eggsPending),
 	}
 	if summary.countedSeconds < secs then
 		table.insert(lines, string.format("(production plafonnée à %dh)", summary.countedSeconds // 3600))
 	end
 	for i, t in lines do
-		Theme.label(row(body, i, 42), t, UDim2.fromScale(0.96, 0.8), UDim2.fromScale(0.02, 0.1))
+		Theme.label(row(body, i, 44), t, UDim2.fromScale(0.96, 0.8), UDim2.fromScale(0.02, 0.1))
 	end
 	f.Visible = true
 end
 
--- Invites de proximité LOCALES sur la base du joueur (panneau, stations de Roll, incubateurs)
+-- Invites de proximité LOCALES sur la base du joueur (panneau physique, stations de Roll)
 local function bindBasePrompts(baseIndex: number)
 	local base = Workspace:WaitForChild("Monde"):WaitForChild("Base" .. baseIndex)
 	local function prompt(part: Instance, action: string, panel: string)
@@ -517,36 +906,101 @@ local function bindBasePrompts(baseIndex: number)
 end
 
 function Hud.start()
+	profile = Hud.deviceProfile()
 	gui = Instance.new("ScreenGui")
 	gui.Name = "HUD"
 	gui.ResetOnSpawn = false
-	gui.IgnoreGuiInset = false
+	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets -- jamais sous les boutons Roblox ni l'encoche
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-	local scale = Instance.new("UIScale")
-	scale.Parent = gui
+	uiScale = Instance.new("UIScale")
+	uiScale.Scale = if profile == "Console" then 1.15 else 1
+	uiScale.Parent = gui
+	gui:SetAttribute("Profile", profile)
 	gui.Parent = player:WaitForChild("PlayerGui")
-	-- Échelle adaptée : mobile plus grand en proportion, jamais au centre de l'écran
-	local function rescale()
-		scale.Scale = if GuiService:IsTenFootInterface() then 1.15 else 1
-	end
-	rescale()
+
 	buildTop()
 	buildBottom()
-	buildLeft()
-	for _, def in
+	column("Gauche", -1, {
 		{
-			{ "Ameliorations", "AMÉLIORATIONS", 0.5, 0.7 },
-			{ "Roll", "ROLL DES LÉZARDS", 0.5, 0.7 },
-			{ "Index", "INDEX", 0.6, 0.75 },
-			{ "Oeufs", "ŒUFS & INCUBATION", 0.45, 0.65 },
-			{ "Rebirth", "RENAISSANCE", 0.45, 0.6 },
-		} :: { { any } }
-	do
-		local f, body = Theme.panel(gui, def[2] :: string, UDim2.fromScale(def[3] :: number, def[4] :: number))
-		list(body)
-		panels[def[1] :: string] = f
-		bodies[def[1] :: string] = body
+			"🔄",
+			"Rebirth",
+			function()
+				open("Rebirth")
+			end,
+			"Rebirth",
+		},
+		{
+			"📖",
+			"Index",
+			function()
+				open("Index")
+			end,
+			nil,
+		},
+	})
+	local right: { { any } } = {
+		{
+			"🐉",
+			"Dragons",
+			function()
+				open("Dragons")
+			end,
+			nil,
+		},
+		{
+			"⚙️",
+			"Paramètres",
+			function()
+				open("Parametres")
+			end,
+			nil,
+		},
+	}
+	if profile == "Phone" then
+		local stats: { any } = {
+			"📊",
+			"Stats",
+			function()
+				statsPanel.Visible = not statsPanel.Visible
+			end,
+		}
+		table.insert(right, stats)
 	end
+	column("Droite", 1, right)
+
+	local panelDefs: { { any } } = {
+		{ "Ameliorations", "AMÉLIORATIONS", refreshUpgrades },
+		{ "Roll", "ROLL DE LÉZARDS", refreshRoll },
+		{ "Dragons", "MES DRAGONS", refreshDragons },
+		{ "Index", "INDEX", refreshIndex },
+		{ "Oeufs", "ŒUFS & INCUBATION", refreshEggs },
+		{ "Rebirth", "RENAISSANCE", refreshRebirth },
+		{ "Parametres", "PARAMÈTRES", refreshSettings },
+	}
+	-- Menus : ~52 % de l'écran sur PC, 80 % sur téléphone ; le bouton X reste toujours visible.
+	local size = if profile == "Phone" then UDim2.fromScale(0.8, 0.8) else UDim2.fromScale(0.52, 0.72)
+	for _, def in panelDefs do
+		local f, body = Theme.panel(gui, def[2], size)
+		vlist(body, 8)
+		panels[def[1]] = f
+		bodies[def[1]] = body
+		refreshers[def[1]] = def[3]
+	end
+
+	-- Manette : B ferme le menu ouvert
+	ContextActionService:BindAction("FermerMenu", function(_, inputState)
+		if inputState == Enum.UserInputState.Begin then
+			for _, p in panels do
+				if p.Visible then
+					p.Visible = false
+					GuiService.SelectedObject = nil
+					return Enum.ContextActionResult.Sink
+				end
+			end
+		end
+		return Enum.ContextActionResult.Pass
+	end, false, Enum.KeyCode.ButtonB)
+
 	State.Changed.Event:Connect(Hud.refresh)
 	Net.event("Notify").OnClientEvent:Connect(Hud.notify)
 	Net.event("OfflineSummary").OnClientEvent:Connect(showOffline)
@@ -558,14 +1012,26 @@ function Hud.start()
 		end
 		bindBasePrompts(idx :: number)
 	end)
-	-- Compte à rebours jour/nuit, calculé localement sur l'heure serveur synchronisée
+	-- Compte à rebours jour/nuit calculé localement sur l'heure serveur synchronisée
 	task.spawn(function()
 		local dn = GameConfig.DayNight
+		local dayLen = dn.DaySeconds
+		local nightLen = dn.CycleSeconds - dn.DaySeconds
+		local function mmss(x: number): string
+			return string.format("%d:%02d", x // 60, x % 60)
+		end
 		while true do
 			local st = DayNight.state(Workspace:GetServerTimeNow(), dn.CycleSeconds, dn.DaySeconds)
 			local left = math.ceil(st.timeLeft)
-			timerLabel.Text = string.format("%s %d:%02d", if st.isNight then "NUIT" else "JOUR", left // 60, left % 60)
-			timerLabel.TextColor3 = if st.isNight then Color3.fromRGB(170, 160, 255) else C.Gold
+			local night = dynamic.Night
+			if night then
+				dynamic.Day.Text = "☀️ Jour " .. (if st.isNight then mmss(dayLen) else mmss(left))
+				night.Text = "🌙 Nuit " .. (if st.isNight then mmss(left) else mmss(nightLen))
+				dynamic.Day.TextColor3 = if st.isNight then C.Grey else C.Gold
+				night.TextColor3 = if st.isNight then Color3.fromRGB(190, 180, 255) else C.Grey
+			else
+				dynamic.Day.Text = (if st.isNight then "🌙 " else "☀️ ") .. mmss(left)
+			end
 			if panels.Oeufs.Visible and State.Current then
 				refreshEggs(State.Current)
 			end
