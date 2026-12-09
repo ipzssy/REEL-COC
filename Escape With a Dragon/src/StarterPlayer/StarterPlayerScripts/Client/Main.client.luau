@@ -1,0 +1,8 @@
+--!strict
+-- Point d'entrée client.
+local Controllers = script.Parent.Controllers
+local UI = script.Parent.UI
+
+require(Controllers.State).start()
+require(UI.Hud).start()
+require(Controllers.Visuals).start()

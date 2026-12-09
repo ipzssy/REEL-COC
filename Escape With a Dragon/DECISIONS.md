@@ -1,0 +1,36 @@
+# DECISIONS.md
+
+Légende : **[V]** validé par le cahier des charges · **[P]** proposition provisoire de l'équipe technique, à valider.
+
+## Monde
+- [V] 4 joueurs, 4 bases, 12 biomes collés en ligne (axe -Z), pas de portails autour du village.
+- [P] Biome = 260 × 200 studs, chemin central de 70 studs, falaises latérales infranchissables.
+- [V] Jour 5 min / nuit 1 min. [P] Le cycle est dérivé de l'heure serveur (identique sur tous les serveurs, réutilisé tel quel pour le calcul hors ligne).
+- [P] Nuit : barrière à sens unique. On peut sortir, pas entrer. Sans œuf : retour automatique après 20 s. Porteur d'œuf : doit finir sa course.
+- [P] Nouveaux œufs : uniquement de jour ; un œuf tenu au crépuscule reste livrable.
+
+## Œufs et poursuite
+- [P] Le contenu (rareté, taille, espèce, mutation) est tiré à l'apparition de l'œuf, côté serveur, et figé.
+  → L'éclosion instantanée payante n'achète que du temps, jamais un tirage : ce n'est pas une « paid random item ».
+- [P] Chaque gardien poursuit tout porteur présent dans SON biome ; il ne quitte jamais son biome.
+  → Le trajet retour traverse les gardiens des biomes précédents.
+- [P] Rattrapé : l'œuf tombe, revient au nid en 10 s, joueur étourdi 1,5 s. Aucune perte d'argent.
+- [P] Vitesse gardien = 14 + 1,6 × (biome − 1) studs/s (biome 12 ≈ 31,6).
+- [P] Ralentissement en portage = 3,5 % par kg au-delà de (force × 0,5), plancher 45 %.
+- [P] Montures : interdiction de voler en portant un œuf (déplacement au sol uniquement) — à implémenter phase 6/7.
+
+## Économie
+- [V] 1 orbe par voyage ; sac 15 ; 21 emplacements ; bonus amis +5 %/ami, max 15 %.
+- [P] Nuit = trajets 2× plus rapides (respecte « une orbe par voyage »).
+- [P] Multiplicateurs de vente, Rebirth et amis appliqués à la VENTE (une amélioration achetée profite immédiatement aux orbes déjà stockées).
+- [P] Hors ligne : 60 % d'efficacité, plafond 12 h, lézards nécessaires pour convertir en argent.
+- [P] Roll gratuit cadencé (12 s par emplacement) pour éviter le tirage infini.
+- [P] Vitesse du joueur : mode « Hybrid » (améliorations permanentes + bonus des dragons) — test A/B prévu.
+
+## Mutations
+- [V] 8 variantes. [P] Fusion déterministe même espèce + même mutation → mutation supérieure (résultat affiché avant confirmation).
+
+## Technique
+- [P] Les dragons/lézards sont animés côté client à partir de minuteries serveur (attributs), pas de réplication de CFrame.
+- [P] Sauvegarde : verrou de session maison via UpdateAsync (pas de dépendance externe).
+- [P] Géométrie du prototype générée par script ; remplacée par les maillages Blender au même nom.

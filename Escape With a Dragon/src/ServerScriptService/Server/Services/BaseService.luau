@@ -1,0 +1,262 @@
+--!strict
+-- Attribution des 4 bases, apparition, leaderstats, bonus d'amis, emplacements de production.
+
+local Players = game:GetService("Players")
+
+local Shared = game.ReplicatedStorage.Shared
+local GameConfig = require(Shared.Config.GameConfig)
+local Layout = require(Shared.Config.Layout)
+local Catalog = require(Shared.Catalog)
+local Economy = require(Shared.Logic.Economy)
+local DataService = require(script.Parent.DataService)
+local Session = require(script.Parent.Session)
+local Guard = require(script.Parent.Guard)
+local WorldBuilder = require(script.Parent.Parent.World.WorldBuilder)
+
+local BaseService = {}
+local owners: { [number]: Player } = {}
+
+function BaseService.baseOf(player: Player): WorldBuilder.BaseRefs?
+	local v = Session.Volatile[player]
+	return if v then WorldBuilder.Bases[v.baseIndex] else nil
+end
+
+function BaseService.homeCFrame(baseIndex: number): CFrame
+	local origin = Layout.Bases[baseIndex]
+	return origin * CFrame.new(Layout.Local.Spawn) * CFrame.Angles(0, math.pi, 0)
+end
+
+-- Crée une instance de dragon dans le profil (unique point de création).
+function BaseService.createDragon(
+	profile: { [string]: any },
+	speciesId: string,
+	sizeId: string,
+	mutation: string
+): string?
+	local species = Catalog.Dragons[speciesId]
+	local size = Catalog.Sizes[sizeId]
+	if not species or not size or not Catalog.Mutations[mutation] then
+		return nil
+	end
+	local uid = DataService.newUid(profile)
+	profile.dragons[uid] = {
+		species = speciesId,
+		level = 1,
+		size = sizeId,
+		mutation = mutation,
+		power = math.floor(species.baseStats.power * size.powerMult),
+		slot = nil,
+		obtainedAt = os.time(),
+	}
+	Session.discover(profile, "dragons", speciesId)
+	Session.discover(profile, "mutations", mutation)
+	Session.discover(profile, "sizes", sizeId)
+	BaseService.autoAssign(profile, uid)
+	return uid
+end
+
+function BaseService.autoAssign(profile: { [string]: any }, uid: string)
+	local used = {}
+	for _, d in profile.dragons do
+		if d.slot then
+			used[d.slot] = true
+		end
+	end
+	for s = 1, profile.productionSlots do
+		if not used[s] then
+			profile.dragons[uid].slot = s
+			return
+		end
+	end
+end
+
+function BaseService.refreshSlots(player: Player)
+	local base, profile = BaseService.baseOf(player), Session.profile(player)
+	if not base or not profile then
+		return
+	end
+	for i, slot in base.slots do
+		local unlocked = i <= profile.productionSlots
+		slot:SetAttribute("Unlocked", unlocked)
+		slot.Color = if unlocked then Color3.fromRGB(150, 120, 230) else Color3.fromRGB(90, 90, 100)
+		slot.Material = if unlocked then Enum.Material.Marble else Enum.Material.Slate
+	end
+end
+
+local function countFriends(player: Player): number
+	local n = 0
+	for _, other in Players:GetPlayers() do
+		if other ~= player then
+			local ok, isFriend = pcall(player.IsFriendsWith, player, other.UserId)
+			if ok and isFriend then
+				n += 1
+			end
+		end
+	end
+	return n
+end
+
+local function refreshFriends()
+	for _, player in Players:GetPlayers() do
+		local v = Session.Volatile[player]
+		if v then
+			v.friendCount = countFriends(player)
+			Session.sync(player)
+		end
+	end
+end
+
+local function onLoaded(player: Player, profile: { [string]: any })
+	local index: number? = nil
+	for i = 1, #Layout.Bases do
+		if not owners[i] then
+			index = i
+			break
+		end
+	end
+	if not index then
+		player:Kick("Serveur complet.")
+		return
+	end
+	owners[index] = player
+	Session.Volatile[player] = {
+		baseIndex = index,
+		carryingEgg = nil,
+		chasedBy = nil,
+		stunnedUntil = 0,
+		inWildAtNightfall = false,
+		friendCount = 0,
+		joinedAt = os.time(),
+	}
+	local base = WorldBuilder.Bases[index]
+	base.model:SetAttribute("OwnerUserId", player.UserId)
+	base.model:SetAttribute("Rebirths", profile.rebirths)
+	local label = base.sign:FindFirstChild("Label") :: TextLabel
+	label.Text = "Base de " .. player.DisplayName
+	-- Dragon de départ (nouveau joueur)
+	if next(profile.dragons) == nil then
+		BaseService.createDragon(profile, GameConfig.StarterDragon, "Moyen", "Normal")
+	end
+	local ls = Instance.new("Folder")
+	ls.Name = "leaderstats"
+	local money = Instance.new("NumberValue")
+	money.Name = "Argent"
+	money.Value = profile.money
+	money.Parent = ls
+	local reb = Instance.new("IntValue")
+	reb.Name = "Rebirth"
+	reb.Value = profile.rebirths
+	reb.Parent = ls
+	ls.Parent = player
+	player:SetAttribute("BaseIndex", index)
+	BaseService.refreshSlots(player)
+	refreshFriends()
+	player.CharacterAdded:Connect(function(char)
+		task.defer(function()
+			local root = char:WaitForChild("HumanoidRootPart", 10) :: BasePart?
+			if root then
+				char:PivotTo(BaseService.homeCFrame(index))
+			end
+			local hum = char:FindFirstChildOfClass("Humanoid")
+			if hum then
+				hum.WalkSpeed = GameConfig.Player.BaseWalkSpeed + Session.speedBonus(profile)
+			end
+		end)
+	end)
+	if player.Character then
+		player.Character:PivotTo(BaseService.homeCFrame(index))
+	end
+	Session.sync(player)
+end
+
+local function onRemoving(player: Player)
+	local v = Session.Volatile[player]
+	if v then
+		owners[v.baseIndex] = nil
+		local base = WorldBuilder.Bases[v.baseIndex]
+		base.model:SetAttribute("OwnerUserId", nil)
+		local label = base.sign:FindFirstChild("Label") :: TextLabel
+		label.Text = "Base libre"
+		for _, slot in base.slots do
+			slot:SetAttribute("Unlocked", false)
+			slot:SetAttribute("DragonSpecies", nil)
+		end
+	end
+	Guard.forget(player)
+	task.defer(function()
+		Session.Volatile[player] = nil
+		refreshFriends()
+	end)
+end
+
+function BaseService.start()
+	DataService.Loaded.Event:Connect(onLoaded)
+	-- Releasing est déclenché avant la sauvegarde finale : Volatile doit encore exister à ce moment.
+	Players.PlayerRemoving:Connect(onRemoving)
+
+	Guard.on("BuySlot", {}, function(player)
+		local profile = Session.profile(player)
+		if not profile or profile.productionSlots >= GameConfig.Base.MaxProductionSlots then
+			return
+		end
+		local b = GameConfig.Base
+		local price = Economy.slotPrice(
+			profile.productionSlots + 1,
+			b.StartingProductionSlots,
+			b.SlotBasePrice,
+			b.SlotPriceGrowth,
+			profile.rebirths,
+			b.SlotRebirthPriceIncrease
+		)
+		if not Session.spend(player, price) then
+			Session.notify(player, "Error", "Pas assez d'argent")
+			return
+		end
+		profile.productionSlots += 1
+		for uid, d in profile.dragons do
+			if not d.slot then
+				BaseService.autoAssign(profile, uid)
+				break
+			end
+		end
+		BaseService.refreshSlots(player)
+		Session.sync(player)
+	end)
+
+	Guard.on(
+		"AssignDragon",
+		{ { kind = "string", maxLen = 12 }, { kind = "number", min = 0, max = GameConfig.Base.MaxProductionSlots } },
+		function(player, uid: string, slot: number)
+			local profile = Session.profile(player)
+			if
+				not profile
+				or not profile.dragons[uid]
+				or slot ~= math.floor(slot)
+				or slot > profile.productionSlots
+			then
+				return
+			end
+			for _, d in profile.dragons do
+				if d.slot == slot then
+					d.slot = nil
+				end
+			end
+			profile.dragons[uid].slot = if slot == 0 then nil else slot
+			Session.sync(player)
+		end
+	)
+end
+
+function BaseService.slotPrice(profile: { [string]: any }): number
+	local b = GameConfig.Base
+	return Economy.slotPrice(
+		profile.productionSlots + 1,
+		b.StartingProductionSlots,
+		b.SlotBasePrice,
+		b.SlotPriceGrowth,
+		profile.rebirths,
+		b.SlotRebirthPriceIncrease
+	)
+end
+
+return BaseService

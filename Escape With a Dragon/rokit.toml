@@ -1,0 +1,6 @@
+# Outils Windows/Mac : installer Rokit puis `rokit install` dans ce dossier.
+[tools]
+rojo = "rojo-rbx/rojo@7.6.1"
+lune = "lune-org/lune@0.10.4"
+stylua = "JohnnyMorganz/StyLua@2.1.0"
+luau-lsp = "JohnnyMorganz/luau-lsp@1.53.0"

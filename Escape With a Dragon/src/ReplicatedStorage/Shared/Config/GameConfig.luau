@@ -1,0 +1,134 @@
+--!strict
+-- Configuration centrale. TOUTES les valeurs marquées PROVISOIRE sont à équilibrer (voir ECONOMY.md).
+-- Aucun module ne doit coder une valeur d'équilibrage en dur : tout passe par ici.
+
+local GameConfig = {}
+
+GameConfig.Version = "0.1.0-proto"
+GameConfig.MaxPlayers = 4
+
+GameConfig.DayNight = {
+	CycleSeconds = 360, -- 6 min (validé)
+	DaySeconds = 300, -- 5 min de jour (validé)
+	NightProductionMult = 2, -- production x2 la nuit (validé) : durée de trajet / 2
+	NightIncubationMult = 2, -- incubation accélérée la nuit (valeur PROVISOIRE)
+	WildEvacuationGraceSeconds = 20, -- PROVISOIRE : délai avant téléportation douce des joueurs restés dans la zone sauvage
+	DayClockTime = 13,
+	NightClockTime = 0,
+}
+
+GameConfig.Backpack = {
+	Capacity = 15, -- validé
+}
+
+GameConfig.Base = {
+	MaxProductionSlots = 21, -- validé
+	StartingProductionSlots = 2, -- PROVISOIRE
+	SlotBasePrice = 150, -- PROVISOIRE
+	SlotPriceGrowth = 1.55, -- PROVISOIRE : prix(n) = base * growth^(n - start)
+	SlotRebirthPriceIncrease = 0.10, -- PROVISOIRE : +10 % par Rebirth
+}
+
+GameConfig.Production = {
+	BaseTripSeconds = 8, -- PROVISOIRE : durée d'un aller-retour vortex pour vitesse 16
+	ReferenceSpeed = 16,
+	MaxOrbsWaitingInCollector = 60, -- au-delà les dragons attendent (limite instances)
+	OrbLifetimeSeconds = 0, -- 0 = n'expire pas
+}
+
+GameConfig.Lizards = {
+	StartingActiveSlots = 1, -- PROVISOIRE
+	MaxActiveSlots = 10, -- PROVISOIRE
+}
+
+GameConfig.Roll = {
+	StartingRollSlots = 1, -- validé
+	MaxRollSlots = 5, -- validé (ajustable)
+	RerollCooldownSeconds = 12, -- PROVISOIRE : le Roll est gratuit mais cadencé
+	LuckPerLevel = 0.08, -- PROVISOIRE : +8 % de poids relatif par rang de rareté et par niveau
+}
+
+GameConfig.Rebirth = {
+	BaseCost = 50_000, -- PROVISOIRE
+	CostGrowth = 6, -- PROVISOIRE
+	MultiplierPerRebirth = 0.5, -- PROVISOIRE : multiplicateur permanent = 1 + 0.5 * rebirths
+}
+
+GameConfig.Friends = {
+	BonusPerFriend = 0.05, -- validé (valeur initiale)
+	MaxBonus = 0.15, -- validé
+}
+
+GameConfig.Offline = {
+	MaxSeconds = 12 * 3600, -- PROVISOIRE : plafond de l'absence comptabilisée
+	Efficiency = 0.6, -- PROVISOIRE : production hors ligne à 60 %
+	MinSecondsForSummary = 60,
+}
+
+GameConfig.Eggs = {
+	CarrySpeedPenaltyPerKg = 0.035, -- PROVISOIRE : ralentissement par kg non compensé par la force
+	MinCarrySpeedFactor = 0.45,
+	DropReturnSeconds = 10, -- PROVISOIRE : œuf lâché revient au nid après 10 s
+	CatchStunSeconds = 1.5, -- PROVISOIRE
+	MaxIncubators = 3, -- PROVISOIRE (achetables ensuite)
+}
+
+GameConfig.Guardian = {
+	BaseSpeed = 14, -- biome 1
+	SpeedPerBiome = 1.6, -- PROVISOIRE
+	AggroRadius = 70,
+	LeashRadius = 160, -- abandonne au-delà de cette distance du nid
+	PathRecomputeSeconds = 0.4,
+	CatchDistance = 4,
+}
+
+GameConfig.Player = {
+	BaseWalkSpeed = 18,
+	SpeedMode = "Hybrid", -- "Player" | "Dragon" | "Hybrid" : choix à tester en prototype (cahier des charges §18)
+}
+
+-- Améliorations du panneau physique. cost(level) = base * growth^level ; effect(level) = perLevel * level
+GameConfig.Upgrades = {
+	LizardHarvestSpeed = {
+		Name = "Vitesse des lézards",
+		Base = 200,
+		Growth = 1.6,
+		PerLevel = 0.08,
+		Max = 25,
+		Unit = "%",
+	},
+	OrbSellValue = { Name = "Valeur des orbes", Base = 300, Growth = 1.65, PerLevel = 0.10, Max = 40, Unit = "%" },
+	LizardSlots = { Name = "Lézards actifs", Base = 1_000, Growth = 3.2, PerLevel = 1, Max = 9, Unit = "" },
+	Strength = { Name = "Force", Base = 250, Growth = 1.55, PerLevel = 2, Max = 50, Unit = "" },
+	Speed = { Name = "Vitesse", Base = 250, Growth = 1.6, PerLevel = 0.6, Max = 30, Unit = "" },
+	ProductionSlots = {
+		Name = "Dragons producteurs",
+		Base = 0,
+		Growth = 1,
+		PerLevel = 1,
+		Max = 19,
+		Unit = "",
+		UsesSlotPricing = true,
+	},
+	RollLuck = { Name = "Chance de Roll", Base = 500, Growth = 1.8, PerLevel = 1, Max = 30, Unit = "niv." },
+	RollSlots = { Name = "Emplacements de Roll", Base = 5_000, Growth = 8, PerLevel = 1, Max = 4, Unit = "" },
+}
+
+GameConfig.RateLimits = { -- requêtes max par fenêtre de secondes, par joueur et par remote
+	Default = { Count = 10, Window = 1 },
+	Purchase = { Count = 3, Window = 1 },
+}
+
+GameConfig.Playtime = { -- paliers cumulés (secondes), validés
+	300,
+	900,
+	1800,
+	2700,
+	4500,
+	9000,
+	10800,
+}
+
+GameConfig.StarterDragon = "Brindeflamme"
+
+return GameConfig

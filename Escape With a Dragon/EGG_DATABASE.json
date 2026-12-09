@@ -1,0 +1,339 @@
+{
+ "_comment": "Généré par tools/generate_databases.py — valeurs PROVISOIRES",
+ "sizes": [
+  {
+   "id": "Petit",
+   "name": "Petit",
+   "spawnPercent": 40,
+   "powerMult": 1.0,
+   "weightKg": 2,
+   "incubationT": 0.0
+  },
+  {
+   "id": "Moyen",
+   "name": "Moyen",
+   "spawnPercent": 30,
+   "powerMult": 1.15,
+   "weightKg": 4,
+   "incubationT": 0.25
+  },
+  {
+   "id": "DemiGrand",
+   "name": "Demi-grand",
+   "spawnPercent": 17,
+   "powerMult": 1.3,
+   "weightKg": 7,
+   "incubationT": 0.5
+  },
+  {
+   "id": "Grand",
+   "name": "Grand",
+   "spawnPercent": 9,
+   "powerMult": 1.5,
+   "weightKg": 11,
+   "incubationT": 0.75
+  },
+  {
+   "id": "Gros",
+   "name": "Gros",
+   "spawnPercent": 4,
+   "powerMult": 1.8,
+   "weightKg": 16,
+   "incubationT": 1.0
+  }
+ ],
+ "incubationSeconds": {
+  "Commun": {
+   "small": 15,
+   "big": 300
+  },
+  "PeuCommun": {
+   "small": 30,
+   "big": 600
+  },
+  "Rare": {
+   "small": 120,
+   "big": 1200
+  },
+  "Epique": {
+   "small": 1200,
+   "big": 3600
+  },
+  "Legendaire": {
+   "small": 2700,
+   "big": 7200
+  },
+  "Mythique": {
+   "small": 3600,
+   "big": 14400
+  },
+  "Divin": {
+   "small": 7200,
+   "big": 21600
+  },
+  "Cosmique": {
+   "small": 10800,
+   "big": 28800
+  },
+  "Celeste": {
+   "small": 14400,
+   "big": 36000
+  },
+  "Transcendant": {
+   "small": 18000,
+   "big": 43200
+  },
+  "Secret": {
+   "small": 21600,
+   "big": 57600
+  },
+  "Primordial": {
+   "small": 28800,
+   "big": 72000
+  }
+ },
+ "incubationInterpolation": "géométrique : small * (big/small)^t, t = incubationT de la taille",
+ "nightIncubationSpeed": 2.0,
+ "eggs": [
+  {
+   "id": "OeufPrairie",
+   "name": "Œuf Prairie enchantée",
+   "biome": "Prairie",
+   "biomeIndex": 1,
+   "rarityWeights": {
+    "Commun": 100.0,
+    "PeuCommun": 31.25,
+    "Rare": 9.7656
+   },
+   "spawnsPerDay": 6,
+   "notifyFromRarity": "Legendaire",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "OeufForet",
+   "name": "Œuf Forêt ancestrale",
+   "biome": "Foret",
+   "biomeIndex": 2,
+   "rarityWeights": {
+    "Commun": 100.0,
+    "PeuCommun": 31.25,
+    "Rare": 9.7656,
+    "Epique": 3.0518
+   },
+   "spawnsPerDay": 6,
+   "notifyFromRarity": "Legendaire",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "OeufDesert",
+   "name": "Œuf Désert oublié",
+   "biome": "Desert",
+   "biomeIndex": 3,
+   "rarityWeights": {
+    "Commun": 100.0,
+    "PeuCommun": 31.25,
+    "Rare": 9.7656,
+    "Epique": 3.0518,
+    "Legendaire": 0.9537
+   },
+   "spawnsPerDay": 7,
+   "notifyFromRarity": "Legendaire",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "OeufMarais",
+   "name": "Œuf Marais mystérieux",
+   "biome": "Marais",
+   "biomeIndex": 4,
+   "rarityWeights": {
+    "Commun": 100.0,
+    "PeuCommun": 100.0,
+    "Rare": 31.25,
+    "Epique": 9.7656,
+    "Legendaire": 3.0518,
+    "Mythique": 0.9537
+   },
+   "spawnsPerDay": 7,
+   "notifyFromRarity": "Legendaire",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "OeufGlace",
+   "name": "Œuf Royaume glacé",
+   "biome": "Glace",
+   "biomeIndex": 5,
+   "rarityWeights": {
+    "PeuCommun": 100.0,
+    "Rare": 100.0,
+    "Epique": 31.25,
+    "Legendaire": 9.7656,
+    "Mythique": 3.0518,
+    "Divin": 0.9537
+   },
+   "spawnsPerDay": 8,
+   "notifyFromRarity": "Legendaire",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "OeufVolcan",
+   "name": "Œuf Terres volcaniques",
+   "biome": "Volcan",
+   "biomeIndex": 6,
+   "rarityWeights": {
+    "Rare": 100.0,
+    "Epique": 100.0,
+    "Legendaire": 31.25,
+    "Mythique": 9.7656,
+    "Divin": 3.0518,
+    "Cosmique": 0.9537
+   },
+   "spawnsPerDay": 8,
+   "notifyFromRarity": "Legendaire",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "OeufElectrique",
+   "name": "Œuf Vallée électrique",
+   "biome": "Electrique",
+   "biomeIndex": 7,
+   "rarityWeights": {
+    "Epique": 100.0,
+    "Legendaire": 100.0,
+    "Mythique": 31.25,
+    "Divin": 9.7656,
+    "Cosmique": 3.0518,
+    "Celeste": 0.9537
+   },
+   "spawnsPerDay": 9,
+   "notifyFromRarity": "Legendaire",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "OeufCristal",
+   "name": "Œuf Grottes de cristal",
+   "biome": "Cristal",
+   "biomeIndex": 8,
+   "rarityWeights": {
+    "Legendaire": 100.0,
+    "Mythique": 100.0,
+    "Divin": 31.25,
+    "Cosmique": 9.7656,
+    "Celeste": 3.0518,
+    "Transcendant": 0.9537
+   },
+   "spawnsPerDay": 9,
+   "notifyFromRarity": "Legendaire",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "OeufCeleste",
+   "name": "Œuf Royaume céleste",
+   "biome": "Celeste",
+   "biomeIndex": 9,
+   "rarityWeights": {
+    "Mythique": 100.0,
+    "Divin": 100.0,
+    "Cosmique": 31.25,
+    "Celeste": 9.7656,
+    "Transcendant": 3.0518,
+    "Secret": 0.9537
+   },
+   "spawnsPerDay": 10,
+   "notifyFromRarity": "Legendaire",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "OeufCorrompu",
+   "name": "Œuf Terres corrompues",
+   "biome": "Corrompu",
+   "biomeIndex": 10,
+   "rarityWeights": {
+    "Divin": 100.0,
+    "Cosmique": 100.0,
+    "Celeste": 31.25,
+    "Transcendant": 9.7656,
+    "Secret": 3.0518,
+    "Primordial": 0.9537
+   },
+   "spawnsPerDay": 10,
+   "notifyFromRarity": "Legendaire",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "OeufNeant",
+   "name": "Œuf Royaume du néant",
+   "biome": "Neant",
+   "biomeIndex": 11,
+   "rarityWeights": {
+    "Cosmique": 100.0,
+    "Celeste": 100.0,
+    "Transcendant": 31.25,
+    "Secret": 9.7656,
+    "Primordial": 3.0518
+   },
+   "spawnsPerDay": 11,
+   "notifyFromRarity": "Legendaire",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "OeufPrimordial",
+   "name": "Œuf Dimension primordiale",
+   "biome": "Primordial",
+   "biomeIndex": 12,
+   "rarityWeights": {
+    "Celeste": 100.0,
+    "Transcendant": 100.0,
+    "Secret": 31.25,
+    "Primordial": 9.7656
+   },
+   "spawnsPerDay": 11,
+   "notifyFromRarity": "Legendaire",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "OeufOr",
+   "name": "Œuf d'Or",
+   "biome": null,
+   "event": "PluieOeufs",
+   "forcedMutation": "Or",
+   "rarityWeights": {
+    "Commun": 50,
+    "PeuCommun": 30,
+    "Rare": 14,
+    "Epique": 5,
+    "Legendaire": 1
+   },
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "OeufDiamant",
+   "name": "Œuf de Diamant",
+   "biome": null,
+   "event": "PluieOeufs",
+   "forcedMutation": "Diamant",
+   "rarityWeights": {
+    "Commun": 50,
+    "PeuCommun": 30,
+    "Rare": 14,
+    "Epique": 5,
+    "Legendaire": 1
+   },
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "OeufArcEnCiel",
+   "name": "Œuf Arc-en-ciel",
+   "biome": null,
+   "event": "PluieOeufs",
+   "forcedMutation": "ArcEnCiel",
+   "rarityWeights": {
+    "Commun": 50,
+    "PeuCommun": 30,
+    "Rare": 14,
+    "Epique": 5,
+    "Legendaire": 1
+   },
+   "status": "PROVISOIRE"
+  }
+ ]
+}

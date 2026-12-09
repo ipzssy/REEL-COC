@@ -1,0 +1,91 @@
+--!strict
+-- Roll GRATUIT des lézards. Tirage côté serveur uniquement, probabilités publiques (affichées).
+-- Distinction stricte : emplacements de Roll ≠ lézards actifs ≠ dragons producteurs.
+
+local Shared = game.ReplicatedStorage.Shared
+local GameConfig = require(Shared.Config.GameConfig)
+local Catalog = require(Shared.Catalog)
+local WeightedRoll = require(Shared.Logic.WeightedRoll)
+local Net = require(Shared.Net)
+local Session = require(script.Parent.Session)
+local Guard = require(script.Parent.Guard)
+local DataService = require(script.Parent.DataService)
+
+local RollService = {}
+local rng = Random.new()
+
+function RollService.rollSlots(profile: { [string]: any }): number
+	return math.min(
+		GameConfig.Roll.MaxRollSlots,
+		GameConfig.Roll.StartingRollSlots + Session.upgradeLevel(profile, "RollSlots")
+	)
+end
+
+function RollService.entries(profile: { [string]: any }): { WeightedRoll.Entry }
+	local base = {}
+	for _, l in Catalog.LizardList do
+		table.insert(base, { id = l.id, weight = l.rollWeight, rank = Catalog.rarityRank(l.rarity) })
+	end
+	local luck = Session.upgradeLevel(profile, "RollLuck") * GameConfig.Roll.LuckPerLevel
+	return WeightedRoll.applyLuck(base, luck)
+end
+
+function RollService.start()
+	local maxSlots = GameConfig.Roll.MaxRollSlots
+	Guard.on("RollLizard", { { kind = "number", min = 1, max = maxSlots } }, function(player, slot: number)
+		local profile = Session.profile(player)
+		if not profile or slot ~= math.floor(slot) or slot > RollService.rollSlots(profile) then
+			return
+		end
+		local current = profile.rollSlots[tostring(slot)]
+		local now = os.time()
+		if current and now - current.rolledAt < GameConfig.Roll.RerollCooldownSeconds then
+			Session.notify(player, "Info", "Patiente avant de relancer")
+			return
+		end
+		local id = WeightedRoll.pick(RollService.entries(profile), rng:NextNumber())
+		if not id then
+			return
+		end
+		profile.rollSlots[tostring(slot)] = { lizard = id, rolledAt = now }
+		if profile.tutorialStep == 9 then
+			profile.tutorialStep = 10
+		end
+		Session.sync(player)
+	end)
+
+	Guard.on("BuyRolledLizard", { { kind = "number", min = 1, max = maxSlots } }, function(player, slot: number)
+		local profile = Session.profile(player)
+		if not profile then
+			return
+		end
+		local current = profile.rollSlots[tostring(slot)]
+		local species = current and Catalog.Lizards[current.lizard]
+		if not species then
+			return
+		end
+		if not Session.spend(player, species.price) then
+			Session.notify(player, "Error", "Pas assez d'argent")
+			return
+		end
+		local uid = DataService.newUid(profile)
+		profile.lizards[uid] = { species = species.id, obtainedAt = os.time() }
+		profile.rollSlots[tostring(slot)] = nil
+		Session.discover(profile, "lizards", species.id)
+		if profile.tutorialStep == 10 then
+			profile.tutorialStep = 11
+		end
+		Session.notify(player, "Reward", "Nouveau lézard : " .. species.name)
+		Session.sync(player)
+	end, GameConfig.RateLimits.Purchase)
+
+	Net.func("GetCatalogOdds").OnServerInvoke = function(player: Player, kind: any)
+		local profile = Session.profile(player)
+		if not profile or kind ~= "Lizards" then
+			return nil
+		end
+		return WeightedRoll.probabilities(RollService.entries(profile))
+	end
+end
+
+return RollService

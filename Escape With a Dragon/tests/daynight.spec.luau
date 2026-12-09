@@ -1,0 +1,18 @@
+local DN = require("../src/ReplicatedStorage/Shared/Logic/DayNight")
+return function(T)
+	local e = DN.EPOCH
+	local s = DN.state(e + 10, 360, 300)
+	T.eq(s.isNight, false)
+	T.eq(s.timeLeft, 290)
+	s = DN.state(e + 310, 360, 300)
+	T.eq(s.isNight, true)
+	T.eq(s.timeLeft, 50)
+	s = DN.state(e + 360 * 5 + 1, 360, 300)
+	T.eq(s.isNight, false)
+	T.eq(s.cycleIndex, 5)
+	T.eq(DN.nightOverlap(e, e + 360, 360, 300), 60, "1 nuit par cycle")
+	T.eq(DN.nightOverlap(e + 330, e + 400, 360, 300), 30, "chevauchement partiel")
+	T.eq(DN.nightOverlap(e, e + 3600, 360, 300), 600, "10 cycles")
+	T.eq(DN.effectiveSeconds(e, e + 360, 360, 300, 2), 420, "nuit x2")
+	T.eq(DN.nightOverlap(e + 10, e, 360, 300), 0, "intervalle inversé")
+end

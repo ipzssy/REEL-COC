@@ -1,0 +1,582 @@
+--!strict
+-- Œufs sauvages, gardiens et incubation.
+-- - Le CONTENU d'un œuf (rareté, taille, espèce, mutation) est tiré par le serveur à l'apparition et ne change plus.
+--   Conséquence : une éclosion accélérée payante n'achète que du TEMPS, jamais un résultat aléatoire.
+-- - Chaque gardien poursuit tout porteur d'œuf présent dans SON biome (le trajet retour traverse donc
+--   les biomes précédents et leurs gardiens). Il ne quitte jamais son biome (laisse).
+-- - Rattrapé : l'œuf tombe, revient au nid après DropReturnSeconds, le joueur est étourdi brièvement.
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local PathfindingService = game:GetService("PathfindingService")
+local CollectionService = game:GetService("CollectionService")
+
+local Shared = game.ReplicatedStorage.Shared
+local GameConfig = require(Shared.Config.GameConfig)
+local Layout = require(Shared.Config.Layout)
+local Catalog = require(Shared.Catalog)
+local WeightedRoll = require(Shared.Logic.WeightedRoll)
+local Economy = require(Shared.Logic.Economy)
+local Incubation = require(Shared.Logic.Incubation)
+local DayNight = require(Shared.Logic.DayNight)
+local Build = require(Shared.Util.Build)
+local Session = require(script.Parent.Session)
+local Guard = require(script.Parent.Guard)
+local BaseService = require(script.Parent.BaseService)
+local DataService = require(script.Parent.DataService)
+local DayNightService = require(script.Parent.DayNightService)
+local WorldBuilder = require(script.Parent.Parent.World.WorldBuilder)
+
+local EggService = {}
+local rng = Random.new()
+
+export type EggContent = { eggId: string, rarity: string, size: string, species: string, mutation: string }
+type NestState = {
+	biome: number,
+	nest: number,
+	part: BasePart,
+	content: EggContent?,
+	model: BasePart?,
+	respawnAt: number,
+}
+type GuardianState = {
+	biome: number,
+	part: BasePart,
+	home: Vector3,
+	target: Player?,
+	path: { Vector3 },
+	pathAt: number,
+	speed: number,
+}
+
+local nests: { NestState } = {}
+local guardians: { GuardianState } = {}
+local carried: { [Player]: { content: EggContent, nest: NestState, model: BasePart } } = {}
+
+-- Tirage complet du contenu d'un œuf de biome.
+function EggService.rollContent(eggId: string): EggContent?
+	local egg = Catalog.Eggs[eggId]
+	if not egg then
+		return nil
+	end
+	local rarities = {}
+	for r, w in egg.rarityWeights do
+		table.insert(rarities, { id = r, weight = w })
+	end
+	table.sort(rarities, function(a, b)
+		return Catalog.rarityRank(a.id) < Catalog.rarityRank(b.id)
+	end)
+	local rarity = WeightedRoll.pick(rarities, rng:NextNumber()) :: string
+	local sizes = {}
+	for _, s in Catalog.SizeList do
+		table.insert(sizes, { id = s.id, weight = s.spawnPercent })
+	end
+	local size = WeightedRoll.pick(sizes, rng:NextNumber()) :: string
+	-- Espèce : priorité aux dragons natifs du biome, sinon toute espèce de cette rareté
+	local pool, fallback = {}, {}
+	for _, d in Catalog.DragonList do
+		if d.rarity == rarity then
+			table.insert(fallback, { id = d.id, weight = 1 })
+			if d.homeBiome == egg.biome then
+				table.insert(pool, { id = d.id, weight = 1 })
+			end
+		end
+	end
+	local species = WeightedRoll.pick(if #pool > 0 then pool else fallback, rng:NextNumber()) :: string
+	local mutation = "Normal"
+	local u = rng:NextNumber() * 100
+	local acc = 0
+	for i = #Catalog.MutationList, 2, -1 do -- de la plus rare à la plus commune
+		local m = Catalog.MutationList[i]
+		acc += m.naturalChancePercent or 0
+		if u < acc then
+			mutation = m.id
+			break
+		end
+	end
+	return { eggId = eggId, rarity = rarity, size = size, species = species, mutation = mutation }
+end
+
+local function eggVisual(content: EggContent, cf: CFrame, parent: Instance): BasePart
+	local size = Catalog.Sizes[content.size]
+	local scale = 2 + size.incubationT * 2.5
+	local egg = Build.shape(
+		parent,
+		"Oeuf",
+		Enum.PartType.Ball,
+		Vector3.new(scale, scale * 1.3, scale),
+		cf,
+		Catalog.rarityColor(content.rarity),
+		Enum.Material.SmoothPlastic
+	)
+	egg.CanCollide = false
+	egg:SetAttribute("Rarity", content.rarity)
+	egg:SetAttribute("Size", content.size)
+	local rank = Catalog.rarityRank(content.rarity)
+	if rank >= 3 then -- Épique+ : lumière, particules, vibration (animée côté client)
+		Build.light(egg, Catalog.rarityColor(content.rarity), 10 + rank * 2, 1 + rank * 0.2)
+		local p = Instance.new("ParticleEmitter")
+		p.Color = ColorSequence.new(Catalog.rarityColor(content.rarity))
+		p.LightEmission = 1
+		p.Rate = 4 + rank * 2
+		p.Lifetime = NumberRange.new(0.6, 1.2)
+		p.Speed = NumberRange.new(1, 3)
+		p.Size = NumberSequence.new(0.4, 0)
+		p.Parent = egg
+		egg:SetAttribute("Shake", rank)
+		CollectionService:AddTag(egg, "OeufRare")
+	end
+	return egg
+end
+
+local function spawnNest(n: NestState)
+	if n.model then
+		n.model:Destroy()
+		n.model = nil
+	end
+	local biome = Catalog.Biomes[n.biome]
+	local content = EggService.rollContent("Oeuf" .. biome.id)
+	if not content then
+		return
+	end
+	n.content = content
+	local model = eggVisual(content, n.part.CFrame * CFrame.new(0, 3, 0), n.part.Parent :: Instance)
+	n.model = model
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Voler l'œuf"
+	prompt.ObjectText = Session.rarityName(content.rarity) .. " · " .. Catalog.Sizes[content.size].name
+	prompt.HoldDuration = 0.6
+	prompt.MaxActivationDistance = 12
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = model
+	prompt.Triggered:Connect(function(player)
+		EggService.pickUp(player, n)
+	end)
+	if Catalog.rarityRank(content.rarity) >= Catalog.rarityRank("Legendaire") then
+		Session.notifyAll("RareEgg", `Œuf {Session.rarityName(content.rarity)} apparu : {biome.name} !`)
+	end
+end
+
+local function carrySpeed(player: Player, content: EggContent): number
+	local profile = Session.profile(player)
+	if not profile then
+		return GameConfig.Player.BaseWalkSpeed
+	end
+	local size = Catalog.Sizes[content.size]
+	local e = GameConfig.Eggs
+	local factor = Economy.carrySpeedFactor(
+		size.weightKg,
+		Session.strength(profile),
+		e.CarrySpeedPenaltyPerKg,
+		e.MinCarrySpeedFactor
+	)
+	return (GameConfig.Player.BaseWalkSpeed + Session.speedBonus(profile)) * factor
+end
+
+function EggService.pickUp(player: Player, n: NestState)
+	local v = Session.Volatile[player]
+	local char = player.Character
+	local head = char and char:FindFirstChild("Head") :: BasePart?
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not v or not head or not hum or v.carryingEgg or not n.content or not n.model or DayNightService.IsNight then
+		return
+	end
+	if (head.Position - n.model.Position).Magnitude > 16 then
+		return -- validation de distance côté serveur
+	end
+	local content = n.content :: EggContent
+	local model = n.model :: BasePart
+	n.content, n.model = nil, nil
+	n.respawnAt = math.huge
+	local prompt = model:FindFirstChildOfClass("ProximityPrompt")
+	if prompt then
+		prompt:Destroy()
+	end
+	model.Anchored = false
+	model.Massless = true
+	model.CanQuery = false
+	model.CFrame = head.CFrame * CFrame.new(0, 2.5 + model.Size.Y / 2, 0)
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = head
+	weld.Part1 = model
+	weld.Parent = model
+	model.Parent = char
+	carried[player] = { content = content, nest = n, model = model }
+	v.carryingEgg = content :: any
+	hum.WalkSpeed = carrySpeed(player, content)
+	player:SetAttribute("CarryingEgg", true)
+	Session.notify(player, "Warning", "Cours jusqu'au village ! Les gardiens te poursuivent.")
+	Session.sync(player)
+end
+
+local function release(player: Player, delivered: boolean)
+	local c = carried[player]
+	if not c then
+		return
+	end
+	carried[player] = nil
+	local v = Session.Volatile[player]
+	if v then
+		v.carryingEgg = nil
+		v.chasedBy = nil
+	end
+	player:SetAttribute("CarryingEgg", nil)
+	local profile = Session.profile(player)
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if hum and profile then
+		hum.WalkSpeed = GameConfig.Player.BaseWalkSpeed + Session.speedBonus(profile)
+	end
+	if delivered then
+		c.model:Destroy()
+		c.nest.respawnAt = os.clock() + 20
+	else
+		-- l'œuf tombe puis revient au nid
+		local dropCF = c.model.CFrame
+		c.model:Destroy()
+		local dropped =
+			eggVisual(c.content, CFrame.new(dropCF.Position.X, 2, dropCF.Position.Z), c.nest.part.Parent :: Instance)
+		task.delay(GameConfig.Eggs.DropReturnSeconds, function()
+			dropped:Destroy()
+			if not c.nest.model then
+				c.nest.content = nil
+				c.nest.respawnAt = 0 -- le nid se remplit au prochain tick (nouveau tirage)
+			end
+		end)
+	end
+end
+
+local function deliver(player: Player)
+	local c = carried[player]
+	local profile = Session.profile(player)
+	if not c or not profile then
+		return
+	end
+	local uid = DataService.newUid(profile)
+	profile.eggs[uid] = {
+		eggId = c.content.eggId,
+		rarity = c.content.rarity,
+		size = c.content.size,
+		species = c.content.species, -- caché au client jusqu'à l'éclosion
+		mutation = c.content.mutation,
+		rarityHint = c.content.rarity,
+		state = "inventory",
+	}
+	Session.discover(profile, "eggs", c.content.eggId)
+	profile.stats.eggsStolen += 1
+	release(player, true)
+	Session.notify(player, "Reward", `Œuf {Session.rarityName(c.content.rarity)} sécurisé !`)
+	EggService.placeEgg(player, uid)
+	Session.sync(player)
+end
+
+-- ===== Incubation =====
+local function effective(a: number, b: number): number
+	local dn = GameConfig.DayNight
+	return DayNight.effectiveSeconds(a, b, dn.CycleSeconds, dn.DaySeconds, dn.NightIncubationMult)
+end
+
+function EggService.placeEgg(player: Player, uid: string)
+	local profile = Session.profile(player)
+	local e = profile and profile.eggs[uid]
+	if not profile or not e or e.state ~= "inventory" then
+		return
+	end
+	local used = {}
+	for _, other in profile.eggs do
+		if other.state == "incubating" then
+			used[other.incubator] = true
+		end
+	end
+	for i = 1, GameConfig.Eggs.MaxIncubators do
+		if not used[i] then
+			local times = Catalog.Incubation[e.rarity]
+			local required = Incubation.duration(times.small, times.big, Catalog.Sizes[e.size].incubationT)
+			local now = os.time()
+			e.state = "incubating"
+			e.incubator = i
+			e.startedAt = now
+			e.required = required
+			e.readyAt = Incubation.readyAt(now, required, effective)
+			EggService.refreshIncubators(player)
+			Session.sync(player)
+			return
+		end
+	end
+	Session.notify(player, "Info", "Tous les incubateurs sont occupés : l'œuf attend dans l'inventaire")
+end
+
+function EggService.refreshIncubators(player: Player)
+	local base, profile = BaseService.baseOf(player), Session.profile(player)
+	if not base or not profile then
+		return
+	end
+	for i, part in base.incubators do
+		part:SetAttribute("ReadyAt", nil)
+		part:SetAttribute("EggRarity", nil)
+		for _, e in profile.eggs do
+			if e.state == "incubating" and e.incubator == i then
+				part:SetAttribute("ReadyAt", e.readyAt)
+				part:SetAttribute("EggRarity", e.rarity)
+			end
+		end
+	end
+end
+
+function EggService.hatchReady(player: Player): number
+	local profile = Session.profile(player)
+	if not profile then
+		return 0
+	end
+	local now = os.time()
+	local hatched = 0
+	for uid, e in profile.eggs do
+		if e.state == "incubating" then
+			local _, done = Incubation.progress(e.startedAt, now, e.required, effective)
+			if done then
+				local dragonUid = BaseService.createDragon(profile, e.species, e.size, e.mutation)
+				if dragonUid then
+					profile.eggs[uid] = nil
+					hatched += 1
+					local d = Catalog.Dragons[e.species]
+					Session.notify(
+						player,
+						"Reward",
+						`Éclosion : {d.name} ({Session.rarityName(d.rarity)}{if e.mutation ~= "Normal"
+							then " · " .. e.mutation
+							else ""}) !`
+					)
+				end
+			end
+		end
+	end
+	if hatched > 0 then
+		-- place les œufs en attente dans les incubateurs libérés
+		for uid, e in profile.eggs do
+			if e.state == "inventory" then
+				EggService.placeEgg(player, uid)
+			end
+		end
+		EggService.refreshIncubators(player)
+		BaseService.refreshSlots(player)
+		Session.sync(player)
+	end
+	return hatched
+end
+
+-- ===== Gardiens =====
+local function buildGuardian(biome: number): BasePart
+	local theme = WorldBuilder.Themes[biome]
+	local nest = WorldBuilder.Biomes[biome].nests[2]
+	local size = 7 + biome * 0.4
+	local body = Build.part(
+		WorldBuilder.Biomes[biome].model,
+		"Gardien",
+		Vector3.new(size, size * 0.8, size * 1.8),
+		nest.CFrame * CFrame.new(0, size * 0.4 + 1, 0),
+		theme.accent,
+		Enum.Material.SmoothPlastic,
+		{
+			CanCollide = false,
+			CanQuery = false,
+		}
+	)
+	body:SetAttribute("Guardian", biome)
+	Build.billboard(
+		body,
+		"Gardien · " .. Catalog.Biomes[biome].name,
+		theme.accent,
+		UDim2.fromOffset(260, 40),
+		Vector3.new(0, size, 0)
+	)
+	return body
+end
+
+local function biomeBounds(biome: number): (number, number)
+	local c = Layout.biomeCenter(biome)
+	return c.Z + Layout.BiomeLength / 2, c.Z - Layout.BiomeLength / 2
+end
+
+local function stepGuardian(g: GuardianState, dt: number)
+	local maxZ, minZ = biomeBounds(g.biome)
+	-- choix de la cible : porteur d'œuf le plus proche DANS ce biome
+	local best, bestD = nil :: Player?, GameConfig.Guardian.AggroRadius
+	for player in carried do
+		local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if r and Layout.biomeAt(r.Position) == g.biome then
+			local d = (r.Position - g.part.Position).Magnitude
+			if d < bestD or player == g.target then
+				best, bestD = player, d
+			end
+		end
+	end
+	if g.target and g.target ~= best then
+		local v = Session.Volatile[g.target]
+		if v and v.chasedBy == g.biome then
+			v.chasedBy = nil
+		end
+	end
+	g.target = best
+	local goal: Vector3
+	if best then
+		local r = (best.Character :: Model):FindFirstChild("HumanoidRootPart") :: BasePart
+		goal = r.Position
+		local v = Session.Volatile[best]
+		if v then
+			v.chasedBy = g.biome
+		end
+		if bestD <= GameConfig.Guardian.CatchDistance + g.part.Size.Z / 2 then
+			-- Rattrapé
+			release(best, false)
+			if v then
+				v.stunnedUntil = os.clock() + GameConfig.Eggs.CatchStunSeconds
+			end
+			local hum = (best.Character :: Model):FindFirstChildOfClass("Humanoid")
+			if hum then
+				hum.WalkSpeed = 0
+				task.delay(GameConfig.Eggs.CatchStunSeconds, function()
+					local profile = Session.profile(best)
+					if hum.Parent and profile then
+						hum.WalkSpeed = GameConfig.Player.BaseWalkSpeed + Session.speedBonus(profile)
+					end
+				end)
+			end
+			Session.notify(best, "Error", "Rattrapé ! L'œuf retourne au nid.")
+			g.target = nil
+			return
+		end
+		-- Recalcul de chemin périodique (contourne le décor)
+		if os.clock() - g.pathAt > GameConfig.Guardian.PathRecomputeSeconds then
+			g.pathAt = os.clock()
+			local path = PathfindingService:CreatePath({ AgentRadius = 4, AgentHeight = 6, AgentCanJump = false })
+			local ok = pcall(function()
+				path:ComputeAsync(g.part.Position, goal)
+			end)
+			g.path = {}
+			if ok and path.Status == Enum.PathStatus.Success then
+				for i, wp in path:GetWaypoints() do
+					if i > 1 then
+						table.insert(g.path, wp.Position)
+					end
+				end
+			end
+		end
+		if #g.path > 0 then
+			goal = g.path[1]
+			if
+				(Vector3.new(goal.X, 0, goal.Z) - Vector3.new(g.part.Position.X, 0, g.part.Position.Z)).Magnitude < 2
+			then
+				table.remove(g.path, 1)
+			end
+		end
+	else
+		goal = g.home
+		g.path = {}
+	end
+	local pos = g.part.Position
+	local flat = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)
+	if flat.Magnitude < 0.5 then
+		return
+	end
+	local speed = if best then g.speed else g.speed * 0.6
+	local step = flat.Unit * math.min(flat.Magnitude, speed * dt)
+	local nextPos = pos + step
+	-- laisse : jamais hors de son biome ni à travers les falaises
+	local halfW = Layout.BiomeWidth / 2 - g.part.Size.X
+	nextPos = Vector3.new(math.clamp(nextPos.X, -halfW, halfW), pos.Y, math.clamp(nextPos.Z, minZ + 4, maxZ - 4))
+	g.part.CFrame = CFrame.lookAt(nextPos, nextPos + flat.Unit)
+end
+
+-- ===== Démarrage =====
+function EggService.start()
+	for b, biome in WorldBuilder.Biomes do
+		for n, nest in biome.nests do
+			table.insert(nests, { biome = b, nest = n, part = nest, content = nil, model = nil, respawnAt = 0 })
+		end
+		local part = buildGuardian(b)
+		table.insert(guardians, {
+			biome = b,
+			part = part,
+			home = part.Position,
+			target = nil,
+			path = {},
+			pathAt = 0,
+			speed = GameConfig.Guardian.BaseSpeed + GameConfig.Guardian.SpeedPerBiome * (b - 1),
+		})
+	end
+
+	-- Apparition des œufs (jour uniquement)
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			if not DayNightService.IsNight then
+				for _, n in nests do
+					if not n.model and os.clock() >= n.respawnAt then
+						n.respawnAt = math.huge
+						spawnNest(n)
+					end
+				end
+			end
+		end
+	end)
+
+	-- Gardiens : seuls ceux qui ont une cible ou rentrent au nid bougent
+	RunService.Heartbeat:Connect(function(dt)
+		for _, g in guardians do
+			if g.target or next(carried) ~= nil or (g.part.Position - g.home).Magnitude > 1 then
+				stepGuardian(g, dt)
+			end
+		end
+	end)
+
+	-- Livraison : le porteur atteint la zone sécurisée (village)
+	task.spawn(function()
+		while true do
+			task.wait(0.2)
+			for player in carried do
+				local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+				if not r or not player.Parent then
+					release(player, false)
+				elseif r.Position.Z > Layout.WildEntranceZ then
+					deliver(player)
+				end
+			end
+		end
+	end)
+
+	Players.PlayerRemoving:Connect(function(p)
+		release(p, false)
+	end)
+	DataService.Loaded.Event:Connect(function(player: Player)
+		task.wait(1.5)
+		EggService.refreshIncubators(player)
+		player.CharacterRemoving:Connect(function()
+			release(player, false)
+		end)
+	end)
+
+	Guard.on("PlaceEgg", { { kind = "string", maxLen = 12 } }, function(player, uid: string)
+		EggService.placeEgg(player, uid)
+	end)
+	Guard.on("HatchReady", {}, function(player)
+		if EggService.hatchReady(player) == 0 then
+			Session.notify(player, "Info", "Aucun œuf prêt")
+		end
+	end)
+	for _, base in WorldBuilder.Bases do
+		for _, inc in base.incubators do
+			local p = Instance.new("ProximityPrompt")
+			p.ActionText = "Éclore les œufs prêts"
+			p.ObjectText = "Incubateur"
+			p.MaxActivationDistance = 12
+			p.RequiresLineOfSight = false
+			p.Parent = inc
+			p.Triggered:Connect(function(player)
+				if base.model:GetAttribute("OwnerUserId") == player.UserId then
+					EggService.hatchReady(player)
+				end
+			end)
+		end
+	end
+end
+
+return EggService

@@ -1,0 +1,57 @@
+--!strict
+-- Déclaration unique des remotes. Le serveur les crée, le client les attend.
+-- Règle : le client n'envoie que des INTENTIONS (ids, indices) ; jamais de montant, rareté ou résultat.
+
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Net = {}
+
+Net.Events = {
+	"StateSync", -- S->C : état public du profil (argent, sac, niveaux...)
+	"Notify", -- S->C : notifications (œuf rare, erreurs, récompenses)
+	"OfflineSummary", -- S->C : récapitulatif de retour
+	"BuyUpgrade", -- C->S : (upgradeId: string)
+	"BuySlot", -- C->S : ()
+	"Teleport", -- C->S : ("Home" | "Wild")
+	"RollLizard", -- C->S : (rollSlot: number)
+	"BuyRolledLizard", -- C->S : (rollSlot: number)
+	"Rebirth", -- C->S : ()
+	"PlaceEgg", -- C->S : (eggUid: string)
+	"HatchReady", -- C->S : () éclore tous les œufs prêts
+	"AssignDragon", -- C->S : (dragonUid: string, slot: number)
+	"SetSetting", -- C->S : (key: string, value: any)
+}
+Net.Functions = {
+	"GetCatalogOdds", -- C->S : (kind) -> probabilités affichées
+	"PreviewRebirth", -- C->S : () -> pertes/gains
+}
+
+local folder: Folder
+if RunService:IsServer() then
+	folder = Instance.new("Folder")
+	folder.Name = "Remotes"
+	for _, name in Net.Events do
+		local r = Instance.new("RemoteEvent")
+		r.Name = name
+		r.Parent = folder
+	end
+	for _, name in Net.Functions do
+		local r = Instance.new("RemoteFunction")
+		r.Name = name
+		r.Parent = folder
+	end
+	folder.Parent = ReplicatedStorage
+else
+	folder = ReplicatedStorage:WaitForChild("Remotes") :: Folder
+end
+
+function Net.event(name: string): RemoteEvent
+	return folder:WaitForChild(name) :: RemoteEvent
+end
+
+function Net.func(name: string): RemoteFunction
+	return folder:WaitForChild(name) :: RemoteFunction
+end
+
+return Net

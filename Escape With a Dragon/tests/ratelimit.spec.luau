@@ -1,0 +1,10 @@
+local R = require("../src/ReplicatedStorage/Shared/Logic/RateLimiter")
+return function(T)
+	local r = R.new(3, 1)
+	T.ok(r:allow("p", 0))
+	T.ok(r:allow("p", 0.1))
+	T.ok(r:allow("p", 0.2))
+	T.eq(r:allow("p", 0.3), false, "4e refusé")
+	T.ok(r:allow("q", 0.3), "clés indépendantes")
+	T.ok(r:allow("p", 1.15), "fenêtre glissée")
+end

@@ -1,0 +1,157 @@
+{
+ "_comment": "Généré par tools/generate_databases.py — valeurs PROVISOIRES",
+ "mutations": [
+  {
+   "id": "Normal",
+   "name": "Normal",
+   "mult": 1.0,
+   "naturalChancePercent": null,
+   "visual": "Aucun effet"
+  },
+  {
+   "id": "Or",
+   "name": "Or",
+   "mult": 1.5,
+   "naturalChancePercent": 6.0,
+   "visual": "Écailles métal doré, reflets spéculaires, étincelles dorées"
+  },
+  {
+   "id": "Diamant",
+   "name": "Diamant",
+   "mult": 2.0,
+   "naturalChancePercent": 2.5,
+   "visual": "Écailles translucides cyan, réfraction, éclats scintillants"
+  },
+  {
+   "id": "ArcEnCiel",
+   "name": "Arc-en-ciel",
+   "mult": 3.0,
+   "naturalChancePercent": 1.0,
+   "visual": "Teinte animée cyclique HSV, traînée arc-en-ciel en vol"
+  },
+  {
+   "id": "Radioactif",
+   "name": "Radioactif",
+   "mult": 4.0,
+   "naturalChancePercent": 0.4,
+   "visual": "Vert néon émissif, particules de bulles toxiques, pulsation lumineuse"
+  },
+  {
+   "id": "Galactique",
+   "name": "Galactique",
+   "mult": 6.0,
+   "naturalChancePercent": 0.15,
+   "visual": "Texture d'espace étoilé défilante, poussière d'étoiles"
+  },
+  {
+   "id": "Spectral",
+   "name": "Spectral",
+   "mult": 8.0,
+   "naturalChancePercent": 0.06,
+   "visual": "Semi-transparent, ondulation fantôme, échos de silhouette"
+  },
+  {
+   "id": "Astral",
+   "name": "Astral",
+   "mult": 12.0,
+   "naturalChancePercent": 0.02,
+   "visual": "Aura céleste, anneaux orbitaux, constellations sur le corps"
+  }
+ ],
+ "fusionRecipes": [
+  {
+   "inputs": [
+    "Or",
+    "Or"
+   ],
+   "result": "Diamant",
+   "sameSpecies": true,
+   "successPercent": 100
+  },
+  {
+   "inputs": [
+    "Diamant",
+    "Diamant"
+   ],
+   "result": "ArcEnCiel",
+   "sameSpecies": true,
+   "successPercent": 100
+  },
+  {
+   "inputs": [
+    "ArcEnCiel",
+    "ArcEnCiel"
+   ],
+   "result": "Radioactif",
+   "sameSpecies": true,
+   "successPercent": 100
+  },
+  {
+   "inputs": [
+    "Radioactif",
+    "Radioactif"
+   ],
+   "result": "Galactique",
+   "sameSpecies": true,
+   "successPercent": 100
+  },
+  {
+   "inputs": [
+    "Galactique",
+    "Galactique"
+   ],
+   "result": "Spectral",
+   "sameSpecies": true,
+   "successPercent": 100
+  },
+  {
+   "inputs": [
+    "Spectral",
+    "Spectral"
+   ],
+   "result": "Astral",
+   "sameSpecies": true,
+   "successPercent": 100
+  },
+  {
+   "inputs": [
+    "Normal",
+    "Normal"
+   ],
+   "result": "Or",
+   "sameSpecies": true,
+   "successPercent": 100,
+   "note": "Fusion déterministe : pas de hasard, le résultat est affiché avant confirmation"
+  }
+ ],
+ "mutationItems": [
+  {
+   "id": "FioleOr",
+   "applies": "Or"
+  },
+  {
+   "id": "FioleDiamant",
+   "applies": "Diamant"
+  },
+  {
+   "id": "FioleArcEnCiel",
+   "applies": "ArcEnCiel"
+  },
+  {
+   "id": "FioleRadioactif",
+   "applies": "Radioactif"
+  },
+  {
+   "id": "FioleGalactique",
+   "applies": "Galactique"
+  },
+  {
+   "id": "FioleSpectral",
+   "applies": "Spectral"
+  },
+  {
+   "id": "FioleAstral",
+   "applies": "Astral"
+  }
+ ]
+}

@@ -1,0 +1,2819 @@
+{
+ "_comment": "Généré par tools/generate_databases.py — valeurs PROVISOIRES",
+ "rarities": [
+  {
+   "id": "Commun",
+   "name": "Commun",
+   "productionMult": 1,
+   "color": "#B8C2CC",
+   "order": 1
+  },
+  {
+   "id": "PeuCommun",
+   "name": "Peu commun",
+   "productionMult": 2.5,
+   "color": "#5BD15B",
+   "order": 2
+  },
+  {
+   "id": "Rare",
+   "name": "Rare",
+   "productionMult": 6,
+   "color": "#3FA9F5",
+   "order": 3
+  },
+  {
+   "id": "Epique",
+   "name": "Épique",
+   "productionMult": 15,
+   "color": "#A45CF2",
+   "order": 4
+  },
+  {
+   "id": "Legendaire",
+   "name": "Légendaire",
+   "productionMult": 40,
+   "color": "#FFB627",
+   "order": 5
+  },
+  {
+   "id": "Mythique",
+   "name": "Mythique",
+   "productionMult": 100,
+   "color": "#FF4D6D",
+   "order": 6
+  },
+  {
+   "id": "Divin",
+   "name": "Divin",
+   "productionMult": 260,
+   "color": "#FFF3A3",
+   "order": 7
+  },
+  {
+   "id": "Cosmique",
+   "name": "Cosmique",
+   "productionMult": 700,
+   "color": "#4B3BFF",
+   "order": 8
+  },
+  {
+   "id": "Celeste",
+   "name": "Céleste",
+   "productionMult": 1800,
+   "color": "#7FF3FF",
+   "order": 9
+  },
+  {
+   "id": "Transcendant",
+   "name": "Transcendant",
+   "productionMult": 5000,
+   "color": "#FF7BF2",
+   "order": 10
+  },
+  {
+   "id": "Secret",
+   "name": "Secret",
+   "productionMult": 14000,
+   "color": "#1A1A1A",
+   "order": 11
+  },
+  {
+   "id": "Primordial",
+   "name": "Primordial",
+   "productionMult": 40000,
+   "color": "#FF2A00",
+   "order": 12
+  }
+ ],
+ "biomes": [
+  {
+   "id": "Prairie",
+   "name": "Prairie enchantée",
+   "index": 1,
+   "elements": [
+    "Nature",
+    "Vent"
+   ]
+  },
+  {
+   "id": "Foret",
+   "name": "Forêt ancestrale",
+   "index": 2,
+   "elements": [
+    "Nature",
+    "Terre"
+   ]
+  },
+  {
+   "id": "Desert",
+   "name": "Désert oublié",
+   "index": 3,
+   "elements": [
+    "Terre",
+    "Feu"
+   ]
+  },
+  {
+   "id": "Marais",
+   "name": "Marais mystérieux",
+   "index": 4,
+   "elements": [
+    "Poison",
+    "Eau"
+   ]
+  },
+  {
+   "id": "Glace",
+   "name": "Royaume glacé",
+   "index": 5,
+   "elements": [
+    "Glace",
+    "Eau"
+   ]
+  },
+  {
+   "id": "Volcan",
+   "name": "Terres volcaniques",
+   "index": 6,
+   "elements": [
+    "Feu",
+    "Terre"
+   ]
+  },
+  {
+   "id": "Electrique",
+   "name": "Vallée électrique",
+   "index": 7,
+   "elements": [
+    "Foudre",
+    "Metal"
+   ]
+  },
+  {
+   "id": "Cristal",
+   "name": "Grottes de cristal",
+   "index": 8,
+   "elements": [
+    "Cristal",
+    "Lumiere"
+   ]
+  },
+  {
+   "id": "Celeste",
+   "name": "Royaume céleste",
+   "index": 9,
+   "elements": [
+    "Lumiere",
+    "Vent"
+   ]
+  },
+  {
+   "id": "Corrompu",
+   "name": "Terres corrompues",
+   "index": 10,
+   "elements": [
+    "Tenebres",
+    "Poison"
+   ]
+  },
+  {
+   "id": "Neant",
+   "name": "Royaume du néant",
+   "index": 11,
+   "elements": [
+    "Neant",
+    "Tenebres"
+   ]
+  },
+  {
+   "id": "Primordial",
+   "name": "Dimension primordiale",
+   "index": 12,
+   "elements": [
+    "Cosmos",
+    "Neant"
+   ]
+  }
+ ],
+ "archetypes": {
+  "Draconet": "petit dragon trapu à grosse tête, 4 pattes, petites ailes",
+  "Wyverne": "2 pattes, ailes servant de bras, long cou",
+  "Quadrupede": "dragon classique 4 pattes + 2 ailes",
+  "Serpentin": "corps de serpent long (type Lung), vole sans ailes",
+  "Amphiptere": "serpent ailé sans pattes",
+  "Behemoth": "massif, cuirassé, petites ailes puissantes",
+  "Raie": "corps aplati type raie manta, planeur",
+  "Hydre": "plusieurs têtes sur cou séparés",
+  "Plume": "dragon à plumes (phénix/coatl)",
+  "Cristallin": "corps facetté géométrique, ailes en lames",
+  "Spectral": "squelette/ectoplasme semi-transparent",
+  "Astral": "corps de nébuleuse, constellations, ailes d'énergie"
+ },
+ "dragons": [
+  {
+   "id": "Brindeflamme",
+   "name": "Brindeflamme",
+   "rarity": "Commun",
+   "element": "Feu",
+   "orbType": "Feu",
+   "homeBiome": "Desert",
+   "archetype": "Draconet",
+   "silhouette": {
+    "horns": "Bois de cerf",
+    "wings": "Doubles paires",
+    "tail": "Double",
+    "scales": "Écorce"
+   },
+   "baseStats": {
+    "power": 11,
+    "speed": 14,
+    "strength": 5,
+    "baseProduction": 5.18,
+    "tripSeconds": 9.0
+   },
+   "baseSize": 0.96,
+   "baseWeightKg": 65,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Draconet",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "PousseEcaille",
+   "name": "Pousse-Écaille",
+   "rarity": "Commun",
+   "element": "Nature",
+   "orbType": "Nature",
+   "homeBiome": "Foret",
+   "archetype": "Draconet",
+   "silhouette": {
+    "horns": "Spirale",
+    "wings": "Papillon",
+    "tail": "Pointe",
+    "scales": "Rayures"
+   },
+   "baseStats": {
+    "power": 11,
+    "speed": 14,
+    "strength": 5,
+    "baseProduction": 4.74,
+    "tripSeconds": 9.0
+   },
+   "baseSize": 0.94,
+   "baseWeightKg": 75,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Draconet",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "GalopinDesBrises",
+   "name": "Galopin des Brises",
+   "rarity": "Commun",
+   "element": "Vent",
+   "orbType": "Vent",
+   "homeBiome": "Prairie",
+   "archetype": "Wyverne",
+   "silhouette": {
+    "horns": "Droites",
+    "wings": "Plumes",
+    "tail": "Éventail",
+    "scales": "Écorce"
+   },
+   "baseStats": {
+    "power": 10,
+    "speed": 18,
+    "strength": 6,
+    "baseProduction": 4.55,
+    "tripSeconds": 9.0
+   },
+   "baseSize": 1.03,
+   "baseWeightKg": 56,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Wyverne",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Mottard",
+   "name": "Mottard",
+   "rarity": "Commun",
+   "element": "Terre",
+   "orbType": "Terre",
+   "homeBiome": "Desert",
+   "archetype": "Behemoth",
+   "silhouette": {
+    "horns": "Bois de cerf",
+    "wings": "Énergie",
+    "tail": "Lame",
+    "scales": "Rayures"
+   },
+   "baseStats": {
+    "power": 10,
+    "speed": 11,
+    "strength": 9,
+    "baseProduction": 5.28,
+    "tripSeconds": 9.0
+   },
+   "baseSize": 0.99,
+   "baseWeightKg": 78,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Behemoth",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Clapotin",
+   "name": "Clapotin",
+   "rarity": "Commun",
+   "element": "Eau",
+   "orbType": "Eau",
+   "homeBiome": "Marais",
+   "archetype": "Serpentin",
+   "silhouette": {
+    "horns": "Courbes",
+    "wings": "Déchiquetées",
+    "tail": "Plumet",
+    "scales": "Taches lumineuses"
+   },
+   "baseStats": {
+    "power": 9,
+    "speed": 20,
+    "strength": 5,
+    "baseProduction": 5.22,
+    "tripSeconds": 9.0
+   },
+   "baseSize": 1.06,
+   "baseWeightKg": 60,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Serpentin",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "FrimousseGivree",
+   "name": "Frimousse Givrée",
+   "rarity": "Commun",
+   "element": "Glace",
+   "orbType": "Glace",
+   "homeBiome": "Foret",
+   "archetype": "Draconet",
+   "silhouette": {
+    "horns": "Couronne",
+    "wings": "Cristal",
+    "tail": "Double",
+    "scales": "Rayures"
+   },
+   "baseStats": {
+    "power": 10,
+    "speed": 14,
+    "strength": 5,
+    "baseProduction": 5.71,
+    "tripSeconds": 9.0
+   },
+   "baseSize": 0.96,
+   "baseWeightKg": 62,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Draconet",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Bourdrake",
+   "name": "Bourdrake",
+   "rarity": "Commun",
+   "element": "Nature",
+   "orbType": "Nature",
+   "homeBiome": "Prairie",
+   "archetype": "Amphiptere",
+   "silhouette": {
+    "horns": "Droites",
+    "wings": "Papillon",
+    "tail": "Éventail",
+    "scales": "Givre"
+   },
+   "baseStats": {
+    "power": 10,
+    "speed": 19,
+    "strength": 5,
+    "baseProduction": 5.57,
+    "tripSeconds": 9.0
+   },
+   "baseSize": 1.07,
+   "baseWeightKg": 70,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Amphiptere",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Cendrillon",
+   "name": "Cendrillon",
+   "rarity": "Commun",
+   "element": "Feu",
+   "orbType": "Feu",
+   "homeBiome": "Desert",
+   "archetype": "Wyverne",
+   "silhouette": {
+    "horns": "Couronne",
+    "wings": "Plumes",
+    "tail": "Plumet",
+    "scales": "Épines dorsales"
+   },
+   "baseStats": {
+    "power": 11,
+    "speed": 18,
+    "strength": 6,
+    "baseProduction": 4.55,
+    "tripSeconds": 9.0
+   },
+   "baseSize": 1.05,
+   "baseWeightKg": 54,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Wyverne",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "GaletDos",
+   "name": "Galet-Dos",
+   "rarity": "Commun",
+   "element": "Terre",
+   "orbType": "Terre",
+   "homeBiome": "Foret",
+   "archetype": "Quadrupede",
+   "silhouette": {
+    "horns": "Spirale",
+    "wings": "Cristal",
+    "tail": "Spirale",
+    "scales": "Épines dorsales"
+   },
+   "baseStats": {
+    "power": 10,
+    "speed": 16,
+    "strength": 7,
+    "baseProduction": 5.44,
+    "tripSeconds": 9.0
+   },
+   "baseSize": 1.01,
+   "baseWeightKg": 48,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Quadrupede",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "TrefleAile",
+   "name": "Trèfle-Aile",
+   "rarity": "Commun",
+   "element": "Nature",
+   "orbType": "Nature",
+   "homeBiome": "Foret",
+   "archetype": "Plume",
+   "silhouette": {
+    "horns": "Multiples",
+    "wings": "Plumes",
+    "tail": "Double",
+    "scales": "Fourrure"
+   },
+   "baseStats": {
+    "power": 9,
+    "speed": 20,
+    "strength": 5,
+    "baseProduction": 4.58,
+    "tripSeconds": 9.0
+   },
+   "baseSize": 0.95,
+   "baseWeightKg": 65,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Plume",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Ventelot",
+   "name": "Ventelot",
+   "rarity": "Commun",
+   "element": "Vent",
+   "orbType": "Vent",
+   "homeBiome": "Prairie",
+   "archetype": "Raie",
+   "silhouette": {
+    "horns": "Droites",
+    "wings": "Déchiquetées",
+    "tail": "Flamme",
+    "scales": "Rayures"
+   },
+   "baseStats": {
+    "power": 10,
+    "speed": 21,
+    "strength": 5,
+    "baseProduction": 4.75,
+    "tripSeconds": 9.0
+   },
+   "baseSize": 0.98,
+   "baseWeightKg": 66,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Raie",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Mousseron",
+   "name": "Mousseron",
+   "rarity": "Commun",
+   "element": "Nature",
+   "orbType": "Nature",
+   "homeBiome": "Foret",
+   "archetype": "Behemoth",
+   "silhouette": {
+    "horns": "Lame frontale",
+    "wings": "Déchiquetées",
+    "tail": "Massue",
+    "scales": "Taches lumineuses"
+   },
+   "baseStats": {
+    "power": 9,
+    "speed": 11,
+    "strength": 9,
+    "baseProduction": 5.29,
+    "tripSeconds": 9.0
+   },
+   "baseSize": 1.07,
+   "baseWeightKg": 61,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Behemoth",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Rocaille",
+   "name": "Rocaille",
+   "rarity": "Commun",
+   "element": "Terre",
+   "orbType": "Terre",
+   "homeBiome": "Foret",
+   "archetype": "Draconet",
+   "silhouette": {
+    "horns": "Spirale",
+    "wings": "Plumes",
+    "tail": "Plumet",
+    "scales": "Givre"
+   },
+   "baseStats": {
+    "power": 10,
+    "speed": 14,
+    "strength": 5,
+    "baseProduction": 5.67,
+    "tripSeconds": 9.0
+   },
+   "baseSize": 0.95,
+   "baseWeightKg": 64,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Draconet",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Petillant",
+   "name": "Pétillant",
+   "rarity": "Commun",
+   "element": "Foudre",
+   "orbType": "Electricite",
+   "homeBiome": "Foret",
+   "archetype": "Draconet",
+   "silhouette": {
+    "horns": "Lame frontale",
+    "wings": "Membrane",
+    "tail": "Double",
+    "scales": "Plaques"
+   },
+   "baseStats": {
+    "power": 10,
+    "speed": 14,
+    "strength": 5,
+    "baseProduction": 5.06,
+    "tripSeconds": 9.0
+   },
+   "baseSize": 1.01,
+   "baseWeightKg": 61,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Draconet",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Bulleron",
+   "name": "Bulleron",
+   "rarity": "Commun",
+   "element": "Eau",
+   "orbType": "Eau",
+   "homeBiome": "Marais",
+   "archetype": "Raie",
+   "silhouette": {
+    "horns": "Lame frontale",
+    "wings": "Plumes",
+    "tail": "Pointe",
+    "scales": "Plaques"
+   },
+   "baseStats": {
+    "power": 9,
+    "speed": 21,
+    "strength": 5,
+    "baseProduction": 4.63,
+    "tripSeconds": 9.0
+   },
+   "baseSize": 0.93,
+   "baseWeightKg": 71,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Raie",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Sylvecroc",
+   "name": "Sylvecroc",
+   "rarity": "PeuCommun",
+   "element": "Nature",
+   "orbType": "Nature",
+   "homeBiome": "Prairie",
+   "archetype": "Quadrupede",
+   "silhouette": {
+    "horns": "Bois de cerf",
+    "wings": "Plumes",
+    "tail": "Éventail",
+    "scales": "Rayures"
+   },
+   "baseStats": {
+    "power": 23,
+    "speed": 16,
+    "strength": 8,
+    "baseProduction": 5.19,
+    "tripSeconds": 8.7
+   },
+   "baseSize": 1.16,
+   "baseWeightKg": 51,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Quadrupede",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Dunerodeur",
+   "name": "Dunerôdeur",
+   "rarity": "PeuCommun",
+   "element": "Terre",
+   "orbType": "Terre",
+   "homeBiome": "Desert",
+   "archetype": "Wyverne",
+   "silhouette": {
+    "horns": "Aucune",
+    "wings": "Doubles paires",
+    "tail": "Pointe",
+    "scales": "Lisses"
+   },
+   "baseStats": {
+    "power": 23,
+    "speed": 18,
+    "strength": 7,
+    "baseProduction": 5.11,
+    "tripSeconds": 8.7
+   },
+   "baseSize": 1.01,
+   "baseWeightKg": 79,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Wyverne",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Vasebrume",
+   "name": "Vasebrume",
+   "rarity": "PeuCommun",
+   "element": "Poison",
+   "orbType": "Poison",
+   "homeBiome": "Marais",
+   "archetype": "Serpentin",
+   "silhouette": {
+    "horns": "Bois de cerf",
+    "wings": "Papillon",
+    "tail": "Double",
+    "scales": "Fourrure"
+   },
+   "baseStats": {
+    "power": 20,
+    "speed": 20,
+    "strength": 6,
+    "baseProduction": 5.66,
+    "tripSeconds": 8.7
+   },
+   "baseSize": 1.11,
+   "baseWeightKg": 64,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Serpentin",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Grelon",
+   "name": "Grêlon",
+   "rarity": "PeuCommun",
+   "element": "Glace",
+   "orbType": "Glace",
+   "homeBiome": "Glace",
+   "archetype": "Wyverne",
+   "silhouette": {
+    "horns": "Droites",
+    "wings": "Déchiquetées",
+    "tail": "Éventail",
+    "scales": "Plaques"
+   },
+   "baseStats": {
+    "power": 21,
+    "speed": 18,
+    "strength": 7,
+    "baseProduction": 4.75,
+    "tripSeconds": 8.7
+   },
+   "baseSize": 1.05,
+   "baseWeightKg": 65,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Wyverne",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Braisillon",
+   "name": "Braisillon",
+   "rarity": "PeuCommun",
+   "element": "Feu",
+   "orbType": "Feu",
+   "homeBiome": "Desert",
+   "archetype": "Quadrupede",
+   "silhouette": {
+    "horns": "Spirale",
+    "wings": "Doubles paires",
+    "tail": "Double",
+    "scales": "Écorce"
+   },
+   "baseStats": {
+    "power": 20,
+    "speed": 16,
+    "strength": 8,
+    "baseProduction": 5.52,
+    "tripSeconds": 8.7
+   },
+   "baseSize": 0.98,
+   "baseWeightKg": 80,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Quadrupede",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "EtincelleFouet",
+   "name": "Étincelle-Fouet",
+   "rarity": "PeuCommun",
+   "element": "Foudre",
+   "orbType": "Electricite",
+   "homeBiome": "Prairie",
+   "archetype": "Amphiptere",
+   "silhouette": {
+    "horns": "Aucune",
+    "wings": "Plumes",
+    "tail": "Plumet",
+    "scales": "Taches lumineuses"
+   },
+   "baseStats": {
+    "power": 23,
+    "speed": 19,
+    "strength": 6,
+    "baseProduction": 4.99,
+    "tripSeconds": 8.7
+   },
+   "baseSize": 1.08,
+   "baseWeightKg": 57,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Amphiptere",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Ronceflamme",
+   "name": "Ronceflamme",
+   "rarity": "PeuCommun",
+   "element": "Nature",
+   "orbType": "Nature",
+   "homeBiome": "Prairie",
+   "archetype": "Hydre",
+   "silhouette": {
+    "horns": "Couronne",
+    "wings": "Aucune",
+    "tail": "Pointe",
+    "scales": "Plaques"
+   },
+   "baseStats": {
+    "power": 21,
+    "speed": 13,
+    "strength": 9,
+    "baseProduction": 5.59,
+    "tripSeconds": 8.7
+   },
+   "baseSize": 1.06,
+   "baseWeightKg": 76,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Hydre",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Scarabrule",
+   "name": "Scarabrûle",
+   "rarity": "PeuCommun",
+   "element": "Feu",
+   "orbType": "Feu",
+   "homeBiome": "Desert",
+   "archetype": "Behemoth",
+   "silhouette": {
+    "horns": "Bois de cerf",
+    "wings": "Membrane",
+    "tail": "Éventail",
+    "scales": "Écorce"
+   },
+   "baseStats": {
+    "power": 23,
+    "speed": 11,
+    "strength": 10,
+    "baseProduction": 5.14,
+    "tripSeconds": 8.7
+   },
+   "baseSize": 1.08,
+   "baseWeightKg": 63,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Behemoth",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "NenupharRoyal",
+   "name": "Nénuphar Royal",
+   "rarity": "PeuCommun",
+   "element": "Eau",
+   "orbType": "Eau",
+   "homeBiome": "Marais",
+   "archetype": "Plume",
+   "silhouette": {
+    "horns": "Droites",
+    "wings": "Plumes",
+    "tail": "Pointe",
+    "scales": "Plaques"
+   },
+   "baseStats": {
+    "power": 20,
+    "speed": 20,
+    "strength": 6,
+    "baseProduction": 4.79,
+    "tripSeconds": 8.7
+   },
+   "baseSize": 1.11,
+   "baseWeightKg": 82,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Plume",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "SiffleTempete",
+   "name": "Siffle-Tempête",
+   "rarity": "PeuCommun",
+   "element": "Vent",
+   "orbType": "Vent",
+   "homeBiome": "Prairie",
+   "archetype": "Serpentin",
+   "silhouette": {
+    "horns": "Multiples",
+    "wings": "Plumes",
+    "tail": "Lame",
+    "scales": "Givre"
+   },
+   "baseStats": {
+    "power": 21,
+    "speed": 20,
+    "strength": 6,
+    "baseProduction": 5.31,
+    "tripSeconds": 8.7
+   },
+   "baseSize": 1.03,
+   "baseWeightKg": 70,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Serpentin",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Ferrailleur",
+   "name": "Ferrailleur",
+   "rarity": "PeuCommun",
+   "element": "Metal",
+   "orbType": "Metal",
+   "homeBiome": "Prairie",
+   "archetype": "Draconet",
+   "silhouette": {
+    "horns": "Spirale",
+    "wings": "Cristal",
+    "tail": "Double",
+    "scales": "Taches lumineuses"
+   },
+   "baseStats": {
+    "power": 21,
+    "speed": 14,
+    "strength": 6,
+    "baseProduction": 4.73,
+    "tripSeconds": 8.7
+   },
+   "baseSize": 0.97,
+   "baseWeightKg": 71,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Draconet",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Lucioline",
+   "name": "Lucioline",
+   "rarity": "PeuCommun",
+   "element": "Lumiere",
+   "orbType": "Lumiere",
+   "homeBiome": "Foret",
+   "archetype": "Raie",
+   "silhouette": {
+    "horns": "Spirale",
+    "wings": "Déchiquetées",
+    "tail": "Lame",
+    "scales": "Plaques"
+   },
+   "baseStats": {
+    "power": 24,
+    "speed": 21,
+    "strength": 6,
+    "baseProduction": 4.75,
+    "tripSeconds": 8.7
+   },
+   "baseSize": 1.04,
+   "baseWeightKg": 68,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Raie",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "CheneAncien",
+   "name": "Chêne-Ancien",
+   "rarity": "Rare",
+   "element": "Nature",
+   "orbType": "Nature",
+   "homeBiome": "Prairie",
+   "archetype": "Behemoth",
+   "silhouette": {
+    "horns": "Aucune",
+    "wings": "Plumes",
+    "tail": "Massue",
+    "scales": "Givre"
+   },
+   "baseStats": {
+    "power": 33,
+    "speed": 11,
+    "strength": 11,
+    "baseProduction": 4.67,
+    "tripSeconds": 8.4
+   },
+   "baseSize": 1.2,
+   "baseWeightKg": 70,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Behemoth",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "MirageDore",
+   "name": "Mirage Doré",
+   "rarity": "Rare",
+   "element": "Terre",
+   "orbType": "Terre",
+   "homeBiome": "Desert",
+   "archetype": "Serpentin",
+   "silhouette": {
+    "horns": "Lame frontale",
+    "wings": "Déchiquetées",
+    "tail": "Flamme",
+    "scales": "Lisses"
+   },
+   "baseStats": {
+    "power": 36,
+    "speed": 20,
+    "strength": 7,
+    "baseProduction": 5.06,
+    "tripSeconds": 8.4
+   },
+   "baseSize": 1.03,
+   "baseWeightKg": 72,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Serpentin",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "CrocVenin",
+   "name": "Croc-Venin",
+   "rarity": "Rare",
+   "element": "Poison",
+   "orbType": "Poison",
+   "homeBiome": "Marais",
+   "archetype": "Wyverne",
+   "silhouette": {
+    "horns": "Lame frontale",
+    "wings": "Déchiquetées",
+    "tail": "Plumet",
+    "scales": "Givre"
+   },
+   "baseStats": {
+    "power": 34,
+    "speed": 18,
+    "strength": 8,
+    "baseProduction": 5.04,
+    "tripSeconds": 8.4
+   },
+   "baseSize": 1.1,
+   "baseWeightKg": 84,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Wyverne",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Banquise",
+   "name": "Banquise",
+   "rarity": "Rare",
+   "element": "Glace",
+   "orbType": "Glace",
+   "homeBiome": "Glace",
+   "archetype": "Behemoth",
+   "silhouette": {
+    "horns": "Courbes",
+    "wings": "Papillon",
+    "tail": "Massue",
+    "scales": "Lisses"
+   },
+   "baseStats": {
+    "power": 36,
+    "speed": 11,
+    "strength": 11,
+    "baseProduction": 5.64,
+    "tripSeconds": 8.4
+   },
+   "baseSize": 1.17,
+   "baseWeightKg": 73,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Behemoth",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Magmaroc",
+   "name": "Magmaroc",
+   "rarity": "Rare",
+   "element": "Feu",
+   "orbType": "Feu",
+   "homeBiome": "Desert",
+   "archetype": "Behemoth",
+   "silhouette": {
+    "horns": "Courbes",
+    "wings": "Cristal",
+    "tail": "Flamme",
+    "scales": "Givre"
+   },
+   "baseStats": {
+    "power": 33,
+    "speed": 11,
+    "strength": 11,
+    "baseProduction": 5.15,
+    "tripSeconds": 8.4
+   },
+   "baseSize": 1.19,
+   "baseWeightKg": 52,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Behemoth",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Voltrave",
+   "name": "Voltrave",
+   "rarity": "Rare",
+   "element": "Foudre",
+   "orbType": "Electricite",
+   "homeBiome": "Volcan",
+   "archetype": "Quadrupede",
+   "silhouette": {
+    "horns": "Droites",
+    "wings": "Cristal",
+    "tail": "Lame",
+    "scales": "Rayures"
+   },
+   "baseStats": {
+    "power": 34,
+    "speed": 16,
+    "strength": 9,
+    "baseProduction": 4.84,
+    "tripSeconds": 8.4
+   },
+   "baseSize": 1.05,
+   "baseWeightKg": 57,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Quadrupede",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Quartzelle",
+   "name": "Quartzelle",
+   "rarity": "Rare",
+   "element": "Cristal",
+   "orbType": "Cristal",
+   "homeBiome": "Prairie",
+   "archetype": "Cristallin",
+   "silhouette": {
+    "horns": "Couronne",
+    "wings": "Doubles paires",
+    "tail": "Massue",
+    "scales": "Givre"
+   },
+   "baseStats": {
+    "power": 31,
+    "speed": 17,
+    "strength": 8,
+    "baseProduction": 5.66,
+    "tripSeconds": 8.4
+   },
+   "baseSize": 1.18,
+   "baseWeightKg": 54,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Cristallin",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "NueeBlanche",
+   "name": "Nuée Blanche",
+   "rarity": "Rare",
+   "element": "Vent",
+   "orbType": "Vent",
+   "homeBiome": "Prairie",
+   "archetype": "Plume",
+   "silhouette": {
+    "horns": "Spirale",
+    "wings": "Plumes",
+    "tail": "Pointe",
+    "scales": "Fourrure"
+   },
+   "baseStats": {
+    "power": 31,
+    "speed": 20,
+    "strength": 7,
+    "baseProduction": 5.05,
+    "tripSeconds": 8.4
+   },
+   "baseSize": 1.12,
+   "baseWeightKg": 66,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Plume",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Marecageon",
+   "name": "Marécageon",
+   "rarity": "Rare",
+   "element": "Poison",
+   "orbType": "Poison",
+   "homeBiome": "Marais",
+   "archetype": "Hydre",
+   "silhouette": {
+    "horns": "Bois de cerf",
+    "wings": "Doubles paires",
+    "tail": "Lame",
+    "scales": "Taches lumineuses"
+   },
+   "baseStats": {
+    "power": 33,
+    "speed": 13,
+    "strength": 10,
+    "baseProduction": 4.75,
+    "tripSeconds": 8.4
+   },
+   "baseSize": 1.05,
+   "baseWeightKg": 73,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Hydre",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "SabreSable",
+   "name": "Sabre-Sable",
+   "rarity": "Rare",
+   "element": "Terre",
+   "orbType": "Terre",
+   "homeBiome": "Foret",
+   "archetype": "Cristallin",
+   "silhouette": {
+    "horns": "Aucune",
+    "wings": "Papillon",
+    "tail": "Lame",
+    "scales": "Lisses"
+   },
+   "baseStats": {
+    "power": 35,
+    "speed": 17,
+    "strength": 8,
+    "baseProduction": 5.18,
+    "tripSeconds": 8.4
+   },
+   "baseSize": 1.04,
+   "baseWeightKg": 70,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Cristallin",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "AurorePolaire",
+   "name": "Aurore Polaire",
+   "rarity": "Rare",
+   "element": "Glace",
+   "orbType": "Glace",
+   "homeBiome": "Glace",
+   "archetype": "Raie",
+   "silhouette": {
+    "horns": "Aucune",
+    "wings": "Plumes",
+    "tail": "Pointe",
+    "scales": "Taches lumineuses"
+   },
+   "baseStats": {
+    "power": 32,
+    "speed": 21,
+    "strength": 7,
+    "baseProduction": 5.72,
+    "tripSeconds": 8.4
+   },
+   "baseSize": 1.04,
+   "baseWeightKg": 82,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Raie",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Forgeron",
+   "name": "Forgeron",
+   "rarity": "Rare",
+   "element": "Metal",
+   "orbType": "Metal",
+   "homeBiome": "Volcan",
+   "archetype": "Quadrupede",
+   "silhouette": {
+    "horns": "Multiples",
+    "wings": "Plumes",
+    "tail": "Massue",
+    "scales": "Fourrure"
+   },
+   "baseStats": {
+    "power": 33,
+    "speed": 16,
+    "strength": 9,
+    "baseProduction": 4.88,
+    "tripSeconds": 8.4
+   },
+   "baseSize": 1.07,
+   "baseWeightKg": 67,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Quadrupede",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "GardienSylvestre",
+   "name": "Gardien Sylvestre",
+   "rarity": "Epique",
+   "element": "Nature",
+   "orbType": "Nature",
+   "homeBiome": "Foret",
+   "archetype": "Plume",
+   "silhouette": {
+    "horns": "Bois de cerf",
+    "wings": "Plumes",
+    "tail": "Plumet",
+    "scales": "Fourrure"
+   },
+   "baseStats": {
+    "power": 48,
+    "speed": 20,
+    "strength": 8,
+    "baseProduction": 5.22,
+    "tripSeconds": 8.1
+   },
+   "baseSize": 1.14,
+   "baseWeightKg": 88,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Plume",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "PharaonEcarlate",
+   "name": "Pharaon Écarlate",
+   "rarity": "Epique",
+   "element": "Feu",
+   "orbType": "Feu",
+   "homeBiome": "Volcan",
+   "archetype": "Serpentin",
+   "silhouette": {
+    "horns": "Aucune",
+    "wings": "Aucune",
+    "tail": "Éventail",
+    "scales": "Taches lumineuses"
+   },
+   "baseStats": {
+    "power": 47,
+    "speed": 20,
+    "strength": 8,
+    "baseProduction": 5.63,
+    "tripSeconds": 8.1
+   },
+   "baseSize": 1.18,
+   "baseWeightKg": 64,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Serpentin",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "HydreDesTourbieres",
+   "name": "Hydre des Tourbières",
+   "rarity": "Epique",
+   "element": "Poison",
+   "orbType": "Poison",
+   "homeBiome": "Marais",
+   "archetype": "Hydre",
+   "silhouette": {
+    "horns": "Lame frontale",
+    "wings": "Plumes",
+    "tail": "Massue",
+    "scales": "Taches lumineuses"
+   },
+   "baseStats": {
+    "power": 46,
+    "speed": 13,
+    "strength": 11,
+    "baseProduction": 5.15,
+    "tripSeconds": 8.1
+   },
+   "baseSize": 1.22,
+   "baseWeightKg": 92,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Hydre",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Blizzardion",
+   "name": "Blizzardion",
+   "rarity": "Epique",
+   "element": "Glace",
+   "orbType": "Glace",
+   "homeBiome": "Glace",
+   "archetype": "Wyverne",
+   "silhouette": {
+    "horns": "Aucune",
+    "wings": "Papillon",
+    "tail": "Éventail",
+    "scales": "Épines dorsales"
+   },
+   "baseStats": {
+    "power": 47,
+    "speed": 18,
+    "strength": 9,
+    "baseProduction": 5.2,
+    "tripSeconds": 8.1
+   },
+   "baseSize": 1.1,
+   "baseWeightKg": 78,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Wyverne",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Pyroclaste",
+   "name": "Pyroclaste",
+   "rarity": "Epique",
+   "element": "Feu",
+   "orbType": "Feu",
+   "homeBiome": "Desert",
+   "archetype": "Hydre",
+   "silhouette": {
+    "horns": "Couronne",
+    "wings": "Cristal",
+    "tail": "Spirale",
+    "scales": "Fourrure"
+   },
+   "baseStats": {
+    "power": 42,
+    "speed": 13,
+    "strength": 11,
+    "baseProduction": 4.6,
+    "tripSeconds": 8.1
+   },
+   "baseSize": 1.25,
+   "baseWeightKg": 68,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Hydre",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Tonnerrebec",
+   "name": "Tonnerrebec",
+   "rarity": "Epique",
+   "element": "Foudre",
+   "orbType": "Electricite",
+   "homeBiome": "Electrique",
+   "archetype": "Plume",
+   "silhouette": {
+    "horns": "Multiples",
+    "wings": "Plumes",
+    "tail": "Éventail",
+    "scales": "Épines dorsales"
+   },
+   "baseStats": {
+    "power": 42,
+    "speed": 20,
+    "strength": 8,
+    "baseProduction": 4.92,
+    "tripSeconds": 8.1
+   },
+   "baseSize": 1.15,
+   "baseWeightKg": 113,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Plume",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "PrismeVivant",
+   "name": "Prisme Vivant",
+   "rarity": "Epique",
+   "element": "Cristal",
+   "orbType": "Cristal",
+   "homeBiome": "Foret",
+   "archetype": "Cristallin",
+   "silhouette": {
+    "horns": "Multiples",
+    "wings": "Déchiquetées",
+    "tail": "Flamme",
+    "scales": "Écorce"
+   },
+   "baseStats": {
+    "power": 44,
+    "speed": 17,
+    "strength": 9,
+    "baseProduction": 5.27,
+    "tripSeconds": 8.1
+   },
+   "baseSize": 1.29,
+   "baseWeightKg": 76,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Cristallin",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "SeraphinDesNues",
+   "name": "Séraphin des Nues",
+   "rarity": "Epique",
+   "element": "Lumiere",
+   "orbType": "Lumiere",
+   "homeBiome": "Desert",
+   "archetype": "Amphiptere",
+   "silhouette": {
+    "horns": "Spirale",
+    "wings": "Doubles paires",
+    "tail": "Flamme",
+    "scales": "Rayures"
+   },
+   "baseStats": {
+    "power": 43,
+    "speed": 19,
+    "strength": 8,
+    "baseProduction": 4.55,
+    "tripSeconds": 8.1
+   },
+   "baseSize": 1.22,
+   "baseWeightKg": 89,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Amphiptere",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "OmbreGriffe",
+   "name": "Ombre-Griffe",
+   "rarity": "Epique",
+   "element": "Tenebres",
+   "orbType": "Tenebres",
+   "homeBiome": "Marais",
+   "archetype": "Wyverne",
+   "silhouette": {
+    "horns": "Multiples",
+    "wings": "Papillon",
+    "tail": "Pointe",
+    "scales": "Taches lumineuses"
+   },
+   "baseStats": {
+    "power": 47,
+    "speed": 18,
+    "strength": 9,
+    "baseProduction": 4.92,
+    "tripSeconds": 8.1
+   },
+   "baseSize": 1.27,
+   "baseWeightKg": 92,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Wyverne",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Abyssea",
+   "name": "Abysséa",
+   "rarity": "Epique",
+   "element": "Eau",
+   "orbType": "Eau",
+   "homeBiome": "Glace",
+   "archetype": "Serpentin",
+   "silhouette": {
+    "horns": "Bois de cerf",
+    "wings": "Aucune",
+    "tail": "Éventail",
+    "scales": "Fourrure"
+   },
+   "baseStats": {
+    "power": 46,
+    "speed": 20,
+    "strength": 8,
+    "baseProduction": 5.15,
+    "tripSeconds": 8.1
+   },
+   "baseSize": 1.23,
+   "baseWeightKg": 112,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Serpentin",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "RoiDesRonces",
+   "name": "Roi des Ronces",
+   "rarity": "Legendaire",
+   "element": "Nature",
+   "orbType": "Nature",
+   "homeBiome": "Desert",
+   "archetype": "Hydre",
+   "silhouette": {
+    "horns": "Spirale",
+    "wings": "Aucune",
+    "tail": "Double",
+    "scales": "Épines dorsales"
+   },
+   "baseStats": {
+    "power": 59,
+    "speed": 13,
+    "strength": 12,
+    "baseProduction": 5.05,
+    "tripSeconds": 7.8
+   },
+   "baseSize": 1.26,
+   "baseWeightKg": 118,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Hydre",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "SphinxDraconique",
+   "name": "Sphinx Draconique",
+   "rarity": "Legendaire",
+   "element": "Terre",
+   "orbType": "Terre",
+   "homeBiome": "Volcan",
+   "archetype": "Quadrupede",
+   "silhouette": {
+    "horns": "Multiples",
+    "wings": "Plumes",
+    "tail": "Spirale",
+    "scales": "Lisses"
+   },
+   "baseStats": {
+    "power": 62,
+    "speed": 16,
+    "strength": 11,
+    "baseProduction": 5.1,
+    "tripSeconds": 7.8
+   },
+   "baseSize": 1.36,
+   "baseWeightKg": 103,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Quadrupede",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "ReineDesBrumes",
+   "name": "Reine des Brumes",
+   "rarity": "Legendaire",
+   "element": "Poison",
+   "orbType": "Poison",
+   "homeBiome": "Marais",
+   "archetype": "Raie",
+   "silhouette": {
+    "horns": "Lame frontale",
+    "wings": "Cristal",
+    "tail": "Flamme",
+    "scales": "Fourrure"
+   },
+   "baseStats": {
+    "power": 55,
+    "speed": 21,
+    "strength": 9,
+    "baseProduction": 5.06,
+    "tripSeconds": 7.8
+   },
+   "baseSize": 1.34,
+   "baseWeightKg": 66,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Raie",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "CryodrakeSouverain",
+   "name": "Cryodrake Souverain",
+   "rarity": "Legendaire",
+   "element": "Glace",
+   "orbType": "Glace",
+   "homeBiome": "Glace",
+   "archetype": "Quadrupede",
+   "silhouette": {
+    "horns": "Lame frontale",
+    "wings": "Cristal",
+    "tail": "Lame",
+    "scales": "Rayures"
+   },
+   "baseStats": {
+    "power": 60,
+    "speed": 16,
+    "strength": 11,
+    "baseProduction": 5.49,
+    "tripSeconds": 7.8
+   },
+   "baseSize": 1.23,
+   "baseWeightKg": 85,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Quadrupede",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Infernus",
+   "name": "Infernus",
+   "rarity": "Legendaire",
+   "element": "Feu",
+   "orbType": "Feu",
+   "homeBiome": "Desert",
+   "archetype": "Wyverne",
+   "silhouette": {
+    "horns": "Bois de cerf",
+    "wings": "Membrane",
+    "tail": "Massue",
+    "scales": "Fourrure"
+   },
+   "baseStats": {
+    "power": 62,
+    "speed": 18,
+    "strength": 10,
+    "baseProduction": 5.48,
+    "tripSeconds": 7.8
+   },
+   "baseSize": 1.19,
+   "baseWeightKg": 92,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Wyverne",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Fulgurion",
+   "name": "Fulgurion",
+   "rarity": "Legendaire",
+   "element": "Foudre",
+   "orbType": "Electricite",
+   "homeBiome": "Electrique",
+   "archetype": "Serpentin",
+   "silhouette": {
+    "horns": "Lame frontale",
+    "wings": "Membrane",
+    "tail": "Éventail",
+    "scales": "Rayures"
+   },
+   "baseStats": {
+    "power": 53,
+    "speed": 20,
+    "strength": 9,
+    "baseProduction": 5.45,
+    "tripSeconds": 7.8
+   },
+   "baseSize": 1.23,
+   "baseWeightKg": 116,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Serpentin",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "GeodeImperiale",
+   "name": "Géode Impériale",
+   "rarity": "Legendaire",
+   "element": "Cristal",
+   "orbType": "Cristal",
+   "homeBiome": "Cristal",
+   "archetype": "Behemoth",
+   "silhouette": {
+    "horns": "Multiples",
+    "wings": "Doubles paires",
+    "tail": "Massue",
+    "scales": "Écorce"
+   },
+   "baseStats": {
+    "power": 57,
+    "speed": 11,
+    "strength": 13,
+    "baseProduction": 4.7,
+    "tripSeconds": 7.8
+   },
+   "baseSize": 1.31,
+   "baseWeightKg": 110,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Behemoth",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Solaris",
+   "name": "Solaris",
+   "rarity": "Legendaire",
+   "element": "Lumiere",
+   "orbType": "Lumiere",
+   "homeBiome": "Cristal",
+   "archetype": "Plume",
+   "silhouette": {
+    "horns": "Bois de cerf",
+    "wings": "Plumes",
+    "tail": "Spirale",
+    "scales": "Plaques"
+   },
+   "baseStats": {
+    "power": 56,
+    "speed": 20,
+    "strength": 9,
+    "baseProduction": 5.21,
+    "tripSeconds": 7.8
+   },
+   "baseSize": 1.14,
+   "baseWeightKg": 106,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Plume",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Corrupteur",
+   "name": "Corrupteur",
+   "rarity": "Legendaire",
+   "element": "Tenebres",
+   "orbType": "Tenebres",
+   "homeBiome": "Glace",
+   "archetype": "Hydre",
+   "silhouette": {
+    "horns": "Aucune",
+    "wings": "Papillon",
+    "tail": "Spirale",
+    "scales": "Rayures"
+   },
+   "baseStats": {
+    "power": 57,
+    "speed": 13,
+    "strength": 12,
+    "baseProduction": 4.68,
+    "tripSeconds": 7.8
+   },
+   "baseSize": 1.23,
+   "baseWeightKg": 85,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Hydre",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "TitanDeFer",
+   "name": "Titan de Fer",
+   "rarity": "Legendaire",
+   "element": "Metal",
+   "orbType": "Metal",
+   "homeBiome": "Electrique",
+   "archetype": "Behemoth",
+   "silhouette": {
+    "horns": "Aucune",
+    "wings": "Membrane",
+    "tail": "Plumet",
+    "scales": "Givre"
+   },
+   "baseStats": {
+    "power": 52,
+    "speed": 11,
+    "strength": 13,
+    "baseProduction": 5.21,
+    "tripSeconds": 7.8
+   },
+   "baseSize": 1.14,
+   "baseWeightKg": 117,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Behemoth",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Yggdrake",
+   "name": "Yggdrake",
+   "rarity": "Mythique",
+   "element": "Nature",
+   "orbType": "Nature",
+   "homeBiome": "Marais",
+   "archetype": "Serpentin",
+   "silhouette": {
+    "horns": "Courbes",
+    "wings": "Aucune",
+    "tail": "Plumet",
+    "scales": "Taches lumineuses"
+   },
+   "baseStats": {
+    "power": 65,
+    "speed": 20,
+    "strength": 10,
+    "baseProduction": 4.56,
+    "tripSeconds": 7.5
+   },
+   "baseSize": 1.29,
+   "baseWeightKg": 111,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Serpentin",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "PhenixDraconique",
+   "name": "Phénix Draconique",
+   "rarity": "Mythique",
+   "element": "Feu",
+   "orbType": "Feu",
+   "homeBiome": "Volcan",
+   "archetype": "Plume",
+   "silhouette": {
+    "horns": "Spirale",
+    "wings": "Plumes",
+    "tail": "Massue",
+    "scales": "Écorce"
+   },
+   "baseStats": {
+    "power": 71,
+    "speed": 20,
+    "strength": 10,
+    "baseProduction": 5.01,
+    "tripSeconds": 7.5
+   },
+   "baseSize": 1.19,
+   "baseWeightKg": 138,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Plume",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "LeviathanGele",
+   "name": "Léviathan Gelé",
+   "rarity": "Mythique",
+   "element": "Glace",
+   "orbType": "Glace",
+   "homeBiome": "Glace",
+   "archetype": "Serpentin",
+   "silhouette": {
+    "horns": "Droites",
+    "wings": "Membrane",
+    "tail": "Pointe",
+    "scales": "Écorce"
+   },
+   "baseStats": {
+    "power": 73,
+    "speed": 20,
+    "strength": 10,
+    "baseProduction": 5.07,
+    "tripSeconds": 7.5
+   },
+   "baseSize": 1.41,
+   "baseWeightKg": 121,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Serpentin",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "ArcTonnerre",
+   "name": "Arc-Tonnerre",
+   "rarity": "Mythique",
+   "element": "Foudre",
+   "orbType": "Electricite",
+   "homeBiome": "Electrique",
+   "archetype": "Cristallin",
+   "silhouette": {
+    "horns": "Aucune",
+    "wings": "Déchiquetées",
+    "tail": "Lame",
+    "scales": "Écorce"
+   },
+   "baseStats": {
+    "power": 65,
+    "speed": 17,
+    "strength": 11,
+    "baseProduction": 4.98,
+    "tripSeconds": 7.5
+   },
+   "baseSize": 1.38,
+   "baseWeightKg": 99,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Cristallin",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Kaleidra",
+   "name": "Kaléidra",
+   "rarity": "Mythique",
+   "element": "Cristal",
+   "orbType": "Cristal",
+   "homeBiome": "Cristal",
+   "archetype": "Raie",
+   "silhouette": {
+    "horns": "Couronne",
+    "wings": "Papillon",
+    "tail": "Flamme",
+    "scales": "Plaques"
+   },
+   "baseStats": {
+    "power": 75,
+    "speed": 21,
+    "strength": 10,
+    "baseProduction": 5.35,
+    "tripSeconds": 7.5
+   },
+   "baseSize": 1.31,
+   "baseWeightKg": 121,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Raie",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "ArchangeEcaille",
+   "name": "Archange Écaillé",
+   "rarity": "Mythique",
+   "element": "Lumiere",
+   "orbType": "Lumiere",
+   "homeBiome": "Celeste",
+   "archetype": "Wyverne",
+   "silhouette": {
+    "horns": "Lame frontale",
+    "wings": "Énergie",
+    "tail": "Éventail",
+    "scales": "Lisses"
+   },
+   "baseStats": {
+    "power": 75,
+    "speed": 18,
+    "strength": 11,
+    "baseProduction": 5.33,
+    "tripSeconds": 7.5
+   },
+   "baseSize": 1.21,
+   "baseWeightKg": 118,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Wyverne",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Necrodrake",
+   "name": "Nécrodrake",
+   "rarity": "Mythique",
+   "element": "Tenebres",
+   "orbType": "Tenebres",
+   "homeBiome": "Marais",
+   "archetype": "Spectral",
+   "silhouette": {
+    "horns": "Droites",
+    "wings": "Papillon",
+    "tail": "Plumet",
+    "scales": "Écorce"
+   },
+   "baseStats": {
+    "power": 66,
+    "speed": 19,
+    "strength": 10,
+    "baseProduction": 4.66,
+    "tripSeconds": 7.5
+   },
+   "baseSize": 1.31,
+   "baseWeightKg": 131,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Spectral",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "VoidlingAncien",
+   "name": "Voidling Ancien",
+   "rarity": "Mythique",
+   "element": "Neant",
+   "orbType": "Neant",
+   "homeBiome": "Glace",
+   "archetype": "Spectral",
+   "silhouette": {
+    "horns": "Bois de cerf",
+    "wings": "Membrane",
+    "tail": "Flamme",
+    "scales": "Taches lumineuses"
+   },
+   "baseStats": {
+    "power": 63,
+    "speed": 19,
+    "strength": 10,
+    "baseProduction": 5.56,
+    "tripSeconds": 7.5
+   },
+   "baseSize": 1.34,
+   "baseWeightKg": 85,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Spectral",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Ascendrake",
+   "name": "Ascendrake",
+   "rarity": "Divin",
+   "element": "Lumiere",
+   "orbType": "Lumiere",
+   "homeBiome": "Cristal",
+   "archetype": "Quadrupede",
+   "silhouette": {
+    "horns": "Spirale",
+    "wings": "Papillon",
+    "tail": "Pointe",
+    "scales": "Plaques"
+   },
+   "baseStats": {
+    "power": 84,
+    "speed": 16,
+    "strength": 13,
+    "baseProduction": 5.68,
+    "tripSeconds": 7.2
+   },
+   "baseSize": 1.3,
+   "baseWeightKg": 125,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Quadrupede",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "SeigneurDesSaisons",
+   "name": "Seigneur des Saisons",
+   "rarity": "Divin",
+   "element": "Nature",
+   "orbType": "Nature",
+   "homeBiome": "Volcan",
+   "archetype": "Plume",
+   "silhouette": {
+    "horns": "Droites",
+    "wings": "Plumes",
+    "tail": "Éventail",
+    "scales": "Lisses"
+   },
+   "baseStats": {
+    "power": 75,
+    "speed": 20,
+    "strength": 11,
+    "baseProduction": 5.6,
+    "tripSeconds": 7.2
+   },
+   "baseSize": 1.33,
+   "baseWeightKg": 91,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Plume",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Tempestas",
+   "name": "Tempestas",
+   "rarity": "Divin",
+   "element": "Foudre",
+   "orbType": "Electricite",
+   "homeBiome": "Electrique",
+   "archetype": "Hydre",
+   "silhouette": {
+    "horns": "Spirale",
+    "wings": "Aucune",
+    "tail": "Éventail",
+    "scales": "Taches lumineuses"
+   },
+   "baseStats": {
+    "power": 77,
+    "speed": 13,
+    "strength": 14,
+    "baseProduction": 5.45,
+    "tripSeconds": 7.2
+   },
+   "baseSize": 1.3,
+   "baseWeightKg": 126,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Hydre",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "CurDeGlacier",
+   "name": "Cœur de Glacier",
+   "rarity": "Divin",
+   "element": "Glace",
+   "orbType": "Glace",
+   "homeBiome": "Glace",
+   "archetype": "Cristallin",
+   "silhouette": {
+    "horns": "Multiples",
+    "wings": "Papillon",
+    "tail": "Double",
+    "scales": "Rayures"
+   },
+   "baseStats": {
+    "power": 75,
+    "speed": 17,
+    "strength": 12,
+    "baseProduction": 5.59,
+    "tripSeconds": 7.2
+   },
+   "baseSize": 1.34,
+   "baseWeightKg": 122,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Cristallin",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "ArdentEternel",
+   "name": "Ardent Éternel",
+   "rarity": "Divin",
+   "element": "Feu",
+   "orbType": "Feu",
+   "homeBiome": "Volcan",
+   "archetype": "Behemoth",
+   "silhouette": {
+    "horns": "Lame frontale",
+    "wings": "Énergie",
+    "tail": "Double",
+    "scales": "Épines dorsales"
+   },
+   "baseStats": {
+    "power": 79,
+    "speed": 11,
+    "strength": 15,
+    "baseProduction": 4.8,
+    "tripSeconds": 7.2
+   },
+   "baseSize": 1.46,
+   "baseWeightKg": 95,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Behemoth",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "FaucheurPale",
+   "name": "Faucheur Pâle",
+   "rarity": "Divin",
+   "element": "Tenebres",
+   "orbType": "Tenebres",
+   "homeBiome": "Corrompu",
+   "archetype": "Spectral",
+   "silhouette": {
+    "horns": "Bois de cerf",
+    "wings": "Déchiquetées",
+    "tail": "Double",
+    "scales": "Écorce"
+   },
+   "baseStats": {
+    "power": 90,
+    "speed": 19,
+    "strength": 11,
+    "baseProduction": 5.3,
+    "tripSeconds": 7.2
+   },
+   "baseSize": 1.31,
+   "baseWeightKg": 90,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Spectral",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Nebulor",
+   "name": "Nébulor",
+   "rarity": "Cosmique",
+   "element": "Cosmos",
+   "orbType": "Cosmos",
+   "homeBiome": "Volcan",
+   "archetype": "Astral",
+   "silhouette": {
+    "horns": "Bois de cerf",
+    "wings": "Papillon",
+    "tail": "Éventail",
+    "scales": "Taches lumineuses"
+   },
+   "baseStats": {
+    "power": 96,
+    "speed": 22,
+    "strength": 12,
+    "baseProduction": 5.57,
+    "tripSeconds": 6.9
+   },
+   "baseSize": 1.54,
+   "baseWeightKg": 159,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Astral",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Pulsar",
+   "name": "Pulsar",
+   "rarity": "Cosmique",
+   "element": "Cosmos",
+   "orbType": "Cosmos",
+   "homeBiome": "Electrique",
+   "archetype": "Raie",
+   "silhouette": {
+    "horns": "Lame frontale",
+    "wings": "Déchiquetées",
+    "tail": "Éventail",
+    "scales": "Lisses"
+   },
+   "baseStats": {
+    "power": 102,
+    "speed": 21,
+    "strength": 12,
+    "baseProduction": 5.71,
+    "tripSeconds": 6.9
+   },
+   "baseSize": 1.33,
+   "baseWeightKg": 117,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Raie",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "CometeRugissante",
+   "name": "Comète Rugissante",
+   "rarity": "Cosmique",
+   "element": "Cosmos",
+   "orbType": "Cosmos",
+   "homeBiome": "Cristal",
+   "archetype": "Amphiptere",
+   "silhouette": {
+    "horns": "Courbes",
+    "wings": "Papillon",
+    "tail": "Lame",
+    "scales": "Épines dorsales"
+   },
+   "baseStats": {
+    "power": 86,
+    "speed": 19,
+    "strength": 12,
+    "baseProduction": 5.36,
+    "tripSeconds": 6.9
+   },
+   "baseSize": 1.56,
+   "baseWeightKg": 108,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Amphiptere",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "TrouNoir",
+   "name": "Trou Noir",
+   "rarity": "Cosmique",
+   "element": "Neant",
+   "orbType": "Neant",
+   "homeBiome": "Neant",
+   "archetype": "Behemoth",
+   "silhouette": {
+    "horns": "Aucune",
+    "wings": "Cristal",
+    "tail": "Éventail",
+    "scales": "Lisses"
+   },
+   "baseStats": {
+    "power": 92,
+    "speed": 11,
+    "strength": 16,
+    "baseProduction": 5.62,
+    "tripSeconds": 6.9
+   },
+   "baseSize": 1.33,
+   "baseWeightKg": 117,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Behemoth",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "OrionDraconis",
+   "name": "Orion Draconis",
+   "rarity": "Cosmique",
+   "element": "Cosmos",
+   "orbType": "Cosmos",
+   "homeBiome": "Corrompu",
+   "archetype": "Quadrupede",
+   "silhouette": {
+    "horns": "Couronne",
+    "wings": "Doubles paires",
+    "tail": "Éventail",
+    "scales": "Taches lumineuses"
+   },
+   "baseStats": {
+    "power": 93,
+    "speed": 16,
+    "strength": 14,
+    "baseProduction": 4.71,
+    "tripSeconds": 6.9
+   },
+   "baseSize": 1.45,
+   "baseWeightKg": 101,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Quadrupede",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Supernova",
+   "name": "Supernova",
+   "rarity": "Cosmique",
+   "element": "Feu",
+   "orbType": "Feu",
+   "homeBiome": "Volcan",
+   "archetype": "Astral",
+   "silhouette": {
+    "horns": "Lame frontale",
+    "wings": "Cristal",
+    "tail": "Lame",
+    "scales": "Plaques"
+   },
+   "baseStats": {
+    "power": 98,
+    "speed": 22,
+    "strength": 12,
+    "baseProduction": 5.69,
+    "tripSeconds": 6.9
+   },
+   "baseSize": 1.48,
+   "baseWeightKg": 139,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Astral",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Zenith",
+   "name": "Zénith",
+   "rarity": "Celeste",
+   "element": "Lumiere",
+   "orbType": "Lumiere",
+   "homeBiome": "Cristal",
+   "archetype": "Astral",
+   "silhouette": {
+    "horns": "Couronne",
+    "wings": "Plumes",
+    "tail": "Massue",
+    "scales": "Fourrure"
+   },
+   "baseStats": {
+    "power": 109,
+    "speed": 22,
+    "strength": 13,
+    "baseProduction": 5.72,
+    "tripSeconds": 6.6
+   },
+   "baseSize": 1.55,
+   "baseWeightKg": 119,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Astral",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "HaloEternel",
+   "name": "Halo Éternel",
+   "rarity": "Celeste",
+   "element": "Lumiere",
+   "orbType": "Lumiere",
+   "homeBiome": "Celeste",
+   "archetype": "Serpentin",
+   "silhouette": {
+    "horns": "Bois de cerf",
+    "wings": "Membrane",
+    "tail": "Massue",
+    "scales": "Épines dorsales"
+   },
+   "baseStats": {
+    "power": 100,
+    "speed": 20,
+    "strength": 13,
+    "baseProduction": 5.12,
+    "tripSeconds": 6.6
+   },
+   "baseSize": 1.51,
+   "baseWeightKg": 121,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Serpentin",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "GardienDesEtoiles",
+   "name": "Gardien des Étoiles",
+   "rarity": "Celeste",
+   "element": "Cosmos",
+   "orbType": "Cosmos",
+   "homeBiome": "Primordial",
+   "archetype": "Wyverne",
+   "silhouette": {
+    "horns": "Spirale",
+    "wings": "Membrane",
+    "tail": "Double",
+    "scales": "Plaques"
+   },
+   "baseStats": {
+    "power": 107,
+    "speed": 18,
+    "strength": 14,
+    "baseProduction": 4.97,
+    "tripSeconds": 6.6
+   },
+   "baseSize": 1.48,
+   "baseWeightKg": 137,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Wyverne",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Aurelion",
+   "name": "Aurélion",
+   "rarity": "Celeste",
+   "element": "Lumiere",
+   "orbType": "Lumiere",
+   "homeBiome": "Celeste",
+   "archetype": "Plume",
+   "silhouette": {
+    "horns": "Droites",
+    "wings": "Plumes",
+    "tail": "Pointe",
+    "scales": "Taches lumineuses"
+   },
+   "baseStats": {
+    "power": 109,
+    "speed": 20,
+    "strength": 13,
+    "baseProduction": 5.75,
+    "tripSeconds": 6.6
+   },
+   "baseSize": 1.57,
+   "baseWeightKg": 90,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Plume",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "ConstellationVivante",
+   "name": "Constellation Vivante",
+   "rarity": "Celeste",
+   "element": "Cosmos",
+   "orbType": "Cosmos",
+   "homeBiome": "Primordial",
+   "archetype": "Astral",
+   "silhouette": {
+    "horns": "Aucune",
+    "wings": "Doubles paires",
+    "tail": "Flamme",
+    "scales": "Épines dorsales"
+   },
+   "baseStats": {
+    "power": 99,
+    "speed": 22,
+    "strength": 13,
+    "baseProduction": 5.05,
+    "tripSeconds": 6.6
+   },
+   "baseSize": 1.61,
+   "baseWeightKg": 91,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Astral",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "EclipseAbsolue",
+   "name": "Éclipse Absolue",
+   "rarity": "Transcendant",
+   "element": "Neant",
+   "orbType": "Neant",
+   "homeBiome": "Neant",
+   "archetype": "Astral",
+   "silhouette": {
+    "horns": "Aucune",
+    "wings": "Cristal",
+    "tail": "Éventail",
+    "scales": "Rayures"
+   },
+   "baseStats": {
+    "power": 126,
+    "speed": 22,
+    "strength": 14,
+    "baseProduction": 5.25,
+    "tripSeconds": 6.3
+   },
+   "baseSize": 1.48,
+   "baseWeightKg": 130,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Astral",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Chronodrake",
+   "name": "Chronodrake",
+   "rarity": "Transcendant",
+   "element": "Cosmos",
+   "orbType": "Cosmos",
+   "homeBiome": "Primordial",
+   "archetype": "Serpentin",
+   "silhouette": {
+    "horns": "Aucune",
+    "wings": "Doubles paires",
+    "tail": "Massue",
+    "scales": "Taches lumineuses"
+   },
+   "baseStats": {
+    "power": 109,
+    "speed": 20,
+    "strength": 14,
+    "baseProduction": 5.43,
+    "tripSeconds": 6.3
+   },
+   "baseSize": 1.4,
+   "baseWeightKg": 125,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Serpentin",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Omniscient",
+   "name": "Omniscient",
+   "rarity": "Transcendant",
+   "element": "Cristal",
+   "orbType": "Cristal",
+   "homeBiome": "Cristal",
+   "archetype": "Hydre",
+   "silhouette": {
+    "horns": "Spirale",
+    "wings": "Aucune",
+    "tail": "Éventail",
+    "scales": "Fourrure"
+   },
+   "baseStats": {
+    "power": 121,
+    "speed": 13,
+    "strength": 17,
+    "baseProduction": 5.47,
+    "tripSeconds": 6.3
+   },
+   "baseSize": 1.55,
+   "baseWeightKg": 163,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Hydre",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "SpectreInfini",
+   "name": "Spectre Infini",
+   "rarity": "Transcendant",
+   "element": "Neant",
+   "orbType": "Neant",
+   "homeBiome": "Primordial",
+   "archetype": "Spectral",
+   "silhouette": {
+    "horns": "Courbes",
+    "wings": "Papillon",
+    "tail": "Éventail",
+    "scales": "Plaques"
+   },
+   "baseStats": {
+    "power": 121,
+    "speed": 19,
+    "strength": 14,
+    "baseProduction": 5.67,
+    "tripSeconds": 6.3
+   },
+   "baseSize": 1.48,
+   "baseWeightKg": 143,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Spectral",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "Glitch",
+   "name": "???-Glitch",
+   "rarity": "Secret",
+   "element": "Neant",
+   "orbType": "Neant",
+   "homeBiome": "Neant",
+   "archetype": "Cristallin",
+   "silhouette": {
+    "horns": "Aucune",
+    "wings": "Membrane",
+    "tail": "Lame",
+    "scales": "Fourrure"
+   },
+   "baseStats": {
+    "power": 140,
+    "speed": 17,
+    "strength": 16,
+    "baseProduction": 5.52,
+    "tripSeconds": 6.0
+   },
+   "baseSize": 1.49,
+   "baseWeightKg": 109,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Cristallin",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "DragonOublie",
+   "name": "Dragon Oublié",
+   "rarity": "Secret",
+   "element": "Tenebres",
+   "orbType": "Tenebres",
+   "homeBiome": "Neant",
+   "archetype": "Spectral",
+   "silhouette": {
+    "horns": "Spirale",
+    "wings": "Doubles paires",
+    "tail": "Pointe",
+    "scales": "Lisses"
+   },
+   "baseStats": {
+    "power": 130,
+    "speed": 19,
+    "strength": 15,
+    "baseProduction": 4.76,
+    "tripSeconds": 6.0
+   },
+   "baseSize": 1.54,
+   "baseWeightKg": 147,
+   "saddleCompatible": false,
+   "canFly": true,
+   "model": "Dragon_Spectral",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "LOrigineFelee",
+   "name": "L'Origine Fêlée",
+   "rarity": "Secret",
+   "element": "Cosmos",
+   "orbType": "Cosmos",
+   "homeBiome": "Primordial",
+   "archetype": "Behemoth",
+   "silhouette": {
+    "horns": "Lame frontale",
+    "wings": "Plumes",
+    "tail": "Pointe",
+    "scales": "Taches lumineuses"
+   },
+   "baseStats": {
+    "power": 141,
+    "speed": 11,
+    "strength": 19,
+    "baseProduction": 5.31,
+    "tripSeconds": 6.0
+   },
+   "baseSize": 1.46,
+   "baseWeightKg": 147,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Behemoth",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "AlphaDraconis",
+   "name": "Alpha Draconis",
+   "rarity": "Primordial",
+   "element": "Cosmos",
+   "orbType": "Cosmos",
+   "homeBiome": "Primordial",
+   "archetype": "Astral",
+   "silhouette": {
+    "horns": "Multiples",
+    "wings": "Papillon",
+    "tail": "Pointe",
+    "scales": "Rayures"
+   },
+   "baseStats": {
+    "power": 152,
+    "speed": 22,
+    "strength": 16,
+    "baseProduction": 5.58,
+    "tripSeconds": 5.7
+   },
+   "baseSize": 1.66,
+   "baseWeightKg": 108,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Astral",
+   "status": "PROVISOIRE"
+  },
+  {
+   "id": "OmegaDraconis",
+   "name": "Omega Draconis",
+   "rarity": "Primordial",
+   "element": "Neant",
+   "orbType": "Neant",
+   "homeBiome": "Primordial",
+   "archetype": "Hydre",
+   "silhouette": {
+    "horns": "Spirale",
+    "wings": "Aucune",
+    "tail": "Massue",
+    "scales": "Écorce"
+   },
+   "baseStats": {
+    "power": 134,
+    "speed": 13,
+    "strength": 19,
+    "baseProduction": 4.8,
+    "tripSeconds": 5.7
+   },
+   "baseSize": 1.67,
+   "baseWeightKg": 203,
+   "saddleCompatible": true,
+   "canFly": true,
+   "model": "Dragon_Hydre",
+   "status": "PROVISOIRE"
+  }
+ ]
+}

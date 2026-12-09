@@ -1,0 +1,134 @@
+--!strict
+-- Jour (5 min) / Nuit (1 min). Le cycle dérive de l'heure serveur : le client calcule lui-même le compte à rebours.
+-- Nuit : barrière fermée à l'ENTRÉE de la zone sauvage. Les joueurs déjà dedans peuvent toujours sortir ;
+-- ceux sans œuf sont ramenés chez eux après le délai de grâce ; un porteur d'œuf doit finir sa course à pied.
+-- Téléportations ACCUEIL / SAUVAGE (refusées pendant le transport d'un œuf ou une poursuite).
+
+local Lighting = game:GetService("Lighting")
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+
+local Shared = game.ReplicatedStorage.Shared
+local GameConfig = require(Shared.Config.GameConfig)
+local Layout = require(Shared.Config.Layout)
+local DayNight = require(Shared.Logic.DayNight)
+local Session = require(script.Parent.Session)
+local Guard = require(script.Parent.Guard)
+local BaseService = require(script.Parent.BaseService)
+local WorldBuilder = require(script.Parent.Parent.World.WorldBuilder)
+
+local DayNightService = {}
+DayNightService.Changed = Instance.new("BindableEvent") -- (isNight: boolean)
+DayNightService.IsNight = false
+
+local function rootOf(player: Player): BasePart?
+	local c = player.Character
+	return c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+local function inWild(player: Player): boolean
+	local r = rootOf(player)
+	return r ~= nil and Layout.biomeAt(r.Position) > 0
+end
+
+local function sendHome(player: Player)
+	local v = Session.Volatile[player]
+	if v and player.Character then
+		player.Character:PivotTo(BaseService.homeCFrame(v.baseIndex))
+	end
+end
+
+local function applyLighting(night: boolean)
+	local dn = GameConfig.DayNight
+	TweenService:Create(Lighting, TweenInfo.new(6), {
+		ClockTime = if night then dn.NightClockTime else dn.DayClockTime,
+		Brightness = if night then 0.8 else 2.2,
+		Ambient = if night then Color3.fromRGB(60, 50, 110) else Color3.fromRGB(110, 110, 120),
+	}):Play()
+	local barrier = WorldBuilder.Barrier
+	if barrier then
+		barrier.Transparency = if night then 0.35 else 1
+	end
+end
+
+local function onPhase(night: boolean)
+	DayNightService.IsNight = night
+	applyLighting(night)
+	if night then
+		for _, p in Players:GetPlayers() do
+			local v = Session.Volatile[p]
+			if v then
+				v.inWildAtNightfall = inWild(p)
+				if v.inWildAtNightfall then
+					Session.notify(
+						p,
+						"Warning",
+						`La nuit tombe ! Retour automatique dans {GameConfig.DayNight.WildEvacuationGraceSeconds} s`
+					)
+				end
+			end
+		end
+		task.delay(GameConfig.DayNight.WildEvacuationGraceSeconds, function()
+			if not DayNightService.IsNight then
+				return
+			end
+			for _, p in Players:GetPlayers() do
+				local v = Session.Volatile[p]
+				if v and inWild(p) and not v.carryingEgg then
+					sendHome(p)
+				end
+			end
+		end)
+		Session.notifyAll("Night", "NUIT : production x2, incubation accélérée, zone sauvage fermée")
+	else
+		Session.notifyAll("Day", "JOUR : la zone sauvage est ouverte !")
+	end
+	DayNightService.Changed:Fire(night)
+end
+
+function DayNightService.start()
+	local dn = GameConfig.DayNight
+	local last: boolean? = nil
+	task.spawn(function()
+		while true do
+			local s = DayNight.state(os.time(), dn.CycleSeconds, dn.DaySeconds)
+			if s.isNight ~= last then
+				last = s.isNight
+				onPhase(s.isNight)
+			end
+			-- Barrière à sens unique : la nuit, quiconque ENTRE dans la zone sauvage est renvoyé.
+			if s.isNight then
+				for _, p in Players:GetPlayers() do
+					local v = Session.Volatile[p]
+					if v and not v.inWildAtNightfall and inWild(p) then
+						sendHome(p)
+						Session.notify(p, "Warning", "La zone sauvage est fermée la nuit")
+					elseif v and v.inWildAtNightfall and not inWild(p) then
+						v.inWildAtNightfall = false
+					end
+				end
+			end
+			task.wait(0.5)
+		end
+	end)
+
+	Guard.on("Teleport", { { kind = "string", oneOf = { "Home", "Wild" } } }, function(player, where: string)
+		local v = Session.Volatile[player]
+		if not v or not player.Character then
+			return
+		end
+		if v.carryingEgg or v.chasedBy then
+			Session.notify(player, "Error", "Impossible pendant le transport d'un œuf")
+			return
+		end
+		if where == "Home" then
+			sendHome(player)
+		elseif DayNightService.IsNight then
+			Session.notify(player, "Error", "La zone sauvage est fermée la nuit")
+		else
+			player.Character:PivotTo(Layout.WildSpawn * CFrame.Angles(0, math.pi, 0))
+		end
+	end, { Count = 2, Window = 2 })
+end
+
+return DayNightService

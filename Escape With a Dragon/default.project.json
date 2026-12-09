@@ -1,0 +1,33 @@
+{
+  "name": "EscapeWithADragon",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/ReplicatedStorage/Shared",
+        "Data": {
+          "$className": "Folder",
+          "Dragons": { "$path": "DRAGON_DATABASE.json" },
+          "Lizards": { "$path": "LIZARD_DATABASE.json" },
+          "Eggs": { "$path": "EGG_DATABASE.json" },
+          "Mutations": { "$path": "MUTATIONS.json" }
+        }
+      }
+    },
+    "ServerScriptService": {
+      "Server": { "$path": "src/ServerScriptService/Server" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": { "$path": "src/StarterPlayer/StarterPlayerScripts/Client" }
+      }
+    },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": true }
+    },
+    "Lighting": {
+      "$properties": { "Technology": "Future", "Brightness": 2.2, "ClockTime": 13 }
+    },
+    "Players": { "$properties": { "MaxPlayers": 4 } }
+  }
+}
