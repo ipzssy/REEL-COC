@@ -8,7 +8,9 @@ analysées (REFERENCES/videos_v2/ANALYSE.md). **Étape « Dragons de référence
 (4 paliers sans erreur, défauts visuels corrigés, à re-vérifier)**. Mise à jour du 2026-12-09 (session locale) :
 parcours réel d'un nouveau joueur ✅ testé sans triche jusqu'à la vraie éclosion, aux améliorations et au panneau
 Rebirth ; profils téléphone/tablette/console testés au simulateur et corrigés ; performances serveur OK, client à
-remesurer (rendu Studio bloqué). Import des modèles Blender toujours BLOQUÉ (permission Open Cloud `asset:read`/
+remesurer (rendu Studio bloqué). **2026-12-10 : import DÉBLOQUÉ et fait** (blender/ASSET_IDS.md) — 3 dragons v2, 3 lézards quadrupèdes et 14 décors
+texturés affichés en jeu (testé en Play Solo, TESTS.md) ; 9 archétypes de dragon encore en primitives, icônes (19/20)
+à envoyer, animations non conservées par l'import. Ancien état : Import des modèles Blender toujours BLOQUÉ (permission Open Cloud `asset:read`/
 `asset:write` non accordée dans Studio) : les dragons restent en formes provisoires. Détails : TESTS.md.
 Étape précédente : corrections du contrôle qualité (connexion locale, premier dragon, premier lézard, vortex par Rebirth,
 base de qualité représentative, icônes) — présentée le 2026-12-09, en attente de validation. Phase 6 NON commencée.

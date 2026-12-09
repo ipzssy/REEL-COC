@@ -8,7 +8,7 @@ import bpy, bmesh
 from mathutils import Vector, Matrix, Euler
 import lib_creature as L
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else "out"
+OUT = os.path.abspath(sys.argv[-1] if len(sys.argv) > 1 and not sys.argv[-1].endswith(".py") else "out")
 os.makedirs(OUT, exist_ok=True)
 FAST = os.environ.get("APERCU_RAPIDE") == "1"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -313,8 +313,12 @@ def _():
 def _():
     lathe("Socle", [(2.8, 0), (2.8, 0.6), (2.4, 1.0), (2.4, 1.4), (2.7, 1.6), (0, 1.6)], M["gold"], 32)
     lathe("Anneau", [(2.45, 1.4), (2.5, 1.9), (2.35, 1.9)], M["crystal"], 32)
-    lathe("Dome", [(2.2, 1.6)] + [(2.2 * math.cos(t), 1.6 + 3.2 * math.sin(t)) for t in [i / 10 * math.pi / 2 for i in range(1, 11)]], M["glass"], 32)
-    L.uv_sphere("Oeuf", (0, 0, 3.0), (1.05, 1.05, 1.4), L.principled("OeufCoquille", (0.95, 0.6, 0.85), rough=0.3), 24, 14)
+    if os.environ.get("CUIRE") != "1":
+        # dôme de verre et œuf : seulement pour les rendus ; dans Roblox, l'œuf réel est affiché par le jeu
+        # et le dôme est une pièce Glass transparente ajoutée par DecorKit (un MeshPart unique ne peut pas
+        # être à moitié transparent)
+        lathe("Dome", [(2.2, 1.6)] + [(2.2 * math.cos(t), 1.6 + 3.2 * math.sin(t)) for t in [i / 10 * math.pi / 2 for i in range(1, 11)]], M["glass"], 32)
+        L.uv_sphere("Oeuf", (0, 0, 3.0), (1.05, 1.05, 1.4), L.principled("OeufCoquille", (0.95, 0.6, 0.85), rough=0.3), 24, 14)
 
 @asset("StationRoll")
 def _():
@@ -356,12 +360,26 @@ for name in list(ASSETS):
     tris = L.tri_count(o)
     if tris > 15000:
         tris = L.decimate_to(o, 15000)
+    if os.environ.get("CUIRE") == "1":
+        # Roblox fusionne les matériaux d'un FBX en un seul MeshPart sans couleur : on cuit les matériaux
+        # (procéduraux compris) en textures Color/Normal/Roughness sur un dépliage UV neuf.
+        for uv in list(o.data.uv_layers):
+            o.data.uv_layers.remove(uv)
+        # la passe « couleur » d'un métal ou d'un verre sort noire : on cuit la couleur de base seule
+        for mat in o.data.materials:
+            b = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if b:
+                b.inputs["Metallic"].default_value = 0.0
+                b.inputs["Transmission Weight"].default_value = 0.0
+        L.bake_textures(o, exp_dir, name, size=512)
     L.export_fbx(os.path.join(exp_dir, name + ".fbx"), [o], actions=False)
     built[name] = o
     report.append((name, tris))
     o.location.x = 4000 + x  # rangé hors scène ; instancié ensuite
     x += 40
 print("[kit] triangles :", report)
+if os.environ.get("EXPORT_SEUL") == "1":
+    sys.exit(0)
 
 def place(name, loc, rot_z=0.0, scale=1.0):
     src = built[name]

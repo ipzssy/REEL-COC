@@ -1,5 +1,18 @@
 # CHANGELOG.md
 
+## 0.5.0-proto — 2026-12-10 — vrais modèles importés dans le lieu Studio (NON validé)
+- Import Open Cloud (compte créateur, rien de publié) : 3 dragons v2 + néons, 3 nouveaux lézards QUADRUPÈDES
+  (gecko, varan, basilic — `blender/scripts/lizard_quadruped.py`), 14 décors texturés. Identifiants : `blender/ASSET_IDS.md`.
+- `tools/studio/install_assets.luau` : reconstruit ReplicatedStorage.Assets (orientation, échelle, origine au sol, textures).
+- `base_kit.py` : `CUIRE=1` cuit une texture couleur par décor (l'import fusionne les matériaux) ; incubateur sans dôme
+  ni œuf (dôme de verre ajouté en jeu).
+- DecorKit : nouvelles règles (incubateurs + dôme de verre, stations Roll, panneau, cerisiers, arbres, lanternes),
+  mise à l'échelle par largeur/hauteur, orientation horizontale seule, origine au sol ; appliqué aussi au village et
+  aux biomes.
+- ModelFactory : néons des modèles teintés par l'élément ; mutations sur maillages texturés (teinte de la
+  SurfaceAppearance) ; lézards sans modèle -> quadrupède le plus proche.
+- HatchReveal : le dragon est posé sur le socle quelle que soit son origine (plus de dragon flottant).
+
 ## 0.4.2-proto — 2026-12-09 — corrections issues des tests Studio locaux (parcours réel + appareils)
 - DataService : `Loaded`/`Releasing` deviennent un signal qui passe la RÉFÉRENCE du profil (un BindableEvent copiait
   la table : le dragon de départ et les gains hors ligne étaient perdus).

@@ -953,6 +953,12 @@ function WorldBuilder.build()
 	for i = 1, Layout.BiomeCount do
 		WorldBuilder.Biomes[i] = buildBiome(wild, i)
 	end
+	-- arbres, cerisiers et lanternes du village et des biomes
+	local village = root:FindFirstChild("Village")
+	if village then
+		DecorKit.apply(village)
+	end
+	DecorKit.apply(wild)
 	-- Fond de carte : mur final derrière le biome 12
 	local endZ = Layout.WildEntranceZ - Layout.BiomeLength * Layout.BiomeCount
 	Build.part(

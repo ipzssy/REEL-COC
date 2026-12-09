@@ -93,8 +93,18 @@ function ModelFactory.dragon(species: { [string]: any }, mutation: string?): Mod
 	local asset = ReplicatedStorage:FindFirstChild("Assets")
 	local custom = asset and asset:FindFirstChild(species.model)
 	if custom and custom:IsA("Model") then
+		-- modèle Blender texturé (SurfaceAppearance) : les veines lumineuses prennent la couleur de l'élément
 		local m = custom:Clone()
 		m.Name = species.id
+		local elem = ELEMENT_COLORS[species.element]
+		if elem then
+			for _, d in m:GetDescendants() do
+				if d:IsA("BasePart") and d.Name == "Neon" then
+					d.Color = elem
+				end
+			end
+		end
+		ModelFactory.applyMutation(m, mutation)
 		return m
 	end
 	local model = Instance.new("Model")
@@ -392,7 +402,16 @@ function ModelFactory.applyMutation(model: Model, mutation: string?)
 		return
 	end
 	for _, d in model:GetDescendants() do
-		if d:IsA("BasePart") and d.Name ~= "Oeil" and d.Name ~= "Pupille" then
+		local sa = d:IsA("MeshPart") and d:FindFirstChildOfClass("SurfaceAppearance")
+		if sa then
+			-- maillage texturé : le matériau est imposé par la texture, on teinte la texture
+			if look.color then
+				sa.Color = Color3.new(1, 1, 1):Lerp(look.color, 0.6)
+			end
+			if look.transparency then
+				(d :: BasePart).Transparency = math.max((d :: BasePart).Transparency, look.transparency)
+			end
+		elseif d:IsA("BasePart") and d.Name ~= "Oeil" and d.Name ~= "Pupille" then
 			if look.color then
 				d.Color = d.Color:Lerp(look.color, 0.75)
 			end
@@ -422,11 +441,32 @@ local LIZARD_COLORS = {
 	Color3.fromRGB(250, 220, 80),
 }
 
+-- Archétypes de lézard sans modèle propre -> l'un des 3 lézards quadrupèdes modélisés (silhouette la plus proche)
+local LIZARD_FALLBACK: { [string]: string } = {
+	Anolis = "Lizard_Gecko",
+	Scinque = "Lizard_Gecko",
+	Salamandre = "Lizard_Gecko",
+	Iguane = "Lizard_Varan",
+	Heloderme = "Lizard_Varan",
+	Uromastyx = "Lizard_Varan",
+	Cameleon = "Lizard_Basilic",
+	Moloch = "Lizard_Basilic",
+	Collerette = "Lizard_Basilic",
+}
+ModelFactory.LizardFallback = LIZARD_FALLBACK
+
 function ModelFactory.lizard(species: { [string]: any }, rarityColor: Color3): Model
 	local asset = ReplicatedStorage:FindFirstChild("Assets")
 	local custom = asset and asset:FindFirstChild(species.model)
+	if not custom and asset then
+		local arch = string.match(species.model, "^Lizard_(.+)$")
+		local alt = arch and LIZARD_FALLBACK[arch]
+		custom = alt and asset:FindFirstChild(alt)
+	end
 	if custom and custom:IsA("Model") then
-		return custom:Clone()
+		local m = custom:Clone()
+		m.Name = species.id
+		return m
 	end
 	local model = Instance.new("Model")
 	model.Name = species.id

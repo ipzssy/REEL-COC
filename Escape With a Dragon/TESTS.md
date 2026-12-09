@@ -70,6 +70,18 @@ Test E — performances (partiel) :
 - Côté client : ⚠ mesure NON fiable — le rendu 3D de Studio est devenu noir en cours de session (même partie neuve
   sans charge : 15 FPS, écran noir). À refaire après redémarrage de Studio, puis avec 4 bases pleines (test multi-clients).
 
+## Studio — import des vrais modèles (2026-12-10, Play Solo, lieu cloud version 8)
+- ✅ 33 + 7 envois Open Cloud approuvés ; Assets reconstruit sans erreur (tailles vérifiées : dragons 9-10 studs,
+  lézards 4,2-4,6, décors à l'échelle 1 m = 1 stud ; os du cou des lézards vers -Z).
+- ✅ En jeu : DecorKit remplace 84 perchoirs, 12 incubateurs, 20 stations Roll, 4 entonnoirs, 4 stands, 4 panneaux,
+  52 arbres, 18 cerisiers, 9 lanternes ; aucune erreur de script (seuls avertissements : textures encore en génération
+  côté Roblox au premier lancement).
+- ✅ `StudioTest fillBase` : 21 dragons en vol de production (modèles réels pour Quadrupède/Wyverne/Serpentin,
+  primitives pour les 9 autres archétypes), 10 lézards quadrupèdes sur le chemin, argent qui monte (27 M).
+- ⬜ Non revérifié cette fois : cinématique d'éclosion avec un modèle réel, panneau d'améliorations (orientation à
+  contrôler de près), luminosité des zones collecte/vente, performances 4 bases, `tools/check.sh` (StyLua, luau-lsp et
+  Lune absents du PC : seul `rojo build` a été lancé, OK).
+
 ## NON testé (aucun accès à Roblox Studio depuis la session cloud)
 Exécution réelle des services, physique, ProximityPrompts, interface, réplication, DataStore, multijoueur,
 performances mobile/console. Statut de ces fonctionnalités : « écrit, vérifié statiquement, non testé en jeu ».

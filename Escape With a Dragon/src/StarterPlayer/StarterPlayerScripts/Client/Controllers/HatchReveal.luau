@@ -682,11 +682,11 @@ local function play(r: Reveal)
 	local dragon = ModelFactory.dragon(species :: any, r.mutation)
 	dragon.Parent = scene
 	local full = dragon:GetScale()
-	local _, ext = dragon:GetBoundingBox()
+	local box, ext = dragon:GetBoundingBox()
 	local fit = math.clamp(9 / math.max(ext.X, ext.Y, ext.Z), 0.2, 3)
-	dragon:PivotTo(
-		CFrame.new(ORIGIN + Vector3.new(0, 0.2 + ext.Y * fit * 0.5 / full, 0)) * CFrame.Angles(0, math.rad(180), 0)
-	)
+	-- pieds posés sur le socle quelle que soit l'origine du modèle (au sol pour les modèles Blender)
+	local lift = (dragon:GetPivot().Position.Y - (box.Position.Y - ext.Y / 2)) * fit
+	dragon:PivotTo(CFrame.new(ORIGIN + Vector3.new(0, 0.2 + lift, 0)) * CFrame.Angles(0, math.rad(180), 0))
 	local scaleVal = Instance.new("NumberValue")
 	scaleVal.Value = full * fit * 0.1
 	dragon:ScaleTo(scaleVal.Value)
