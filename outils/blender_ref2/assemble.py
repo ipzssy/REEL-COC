@@ -1,0 +1,56 @@
+import json, subprocess, os, re, sys
+import soundfile as sf, numpy as np
+R = "/tmp/claude-0/s/047975074569/scratchpad"; O = R + "/r2bl/asm"; os.makedirs(O, exist_ok=True)
+FPS = 30
+cuts = json.load(open(R + "/ref2/cuts.json"))
+script = json.load(open(R + "/ref2/narr/script.json"))
+N_SHOTS = int(sys.argv[1]) if len(sys.argv) > 1 else 6
+SHOT_IMG = {0: "s0_aerial", 1: "s1_counter", 2: "s2_street", 3: "s3_cafe", 4: "s4_kiosk", 5: "s5_loyer"}
+OVER = {3: "-4 MIN", 4: "-1 H", 5: "-1 MOIS"}
+ZOOM = {0: (1.0, 1.10), 1: (1.0, 1.12), 2: (1.0, 1.10), 3: (1.0, 1.10), 4: (1.0, 1.10), 5: (1.0, 1.10)}
+END = cuts[N_SHOTS] / FPS
+def run(c): subprocess.run(c, check=True)
+# ---- video per shot
+parts = []
+for i in range(N_SHOTS):
+    d = cuts[i + 1] - cuts[i]; z0, z1 = ZOOM.get(i, (1.0, 1.1))
+    img = f"{R}/r2bl/out/{SHOT_IMG[i]}.png"; out = f"{O}/v{i:03d}.mp4"
+    vf = (f"scale=1152:2048,zoompan=z='{z0}+({z1}-{z0})*on/{d}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={d}:s=576x1024:fps={FPS}")
+    if i in OVER:
+        vf += (f",drawtext=fontfile={R}/bl/mont900.ttf:text='{OVER[i]}':fontcolor=0xff3b3b:fontsize=44:x=(w-tw)/2+40:y=h*0.30"
+               f":shadowcolor=0xff0000@0.5:shadowx=0:shadowy=0:borderw=2:bordercolor=0xff6a6a@0.6")
+    run(["ffmpeg", "-loglevel", "error", "-y", "-loop", "1", "-i", img, "-vf", vf, "-frames:v", str(d), "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "16", out])
+    parts.append(out)
+open(O + "/list.txt", "w").write("".join(f"file '{p}'\n" for p in parts))
+run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", O + "/list.txt", "-c", "copy", O + "/video.mp4"])
+# ---- voice: each phrase stretched into its original window
+SR = 48000; track = np.zeros(int((END + 1) * SR), np.float32); words = []
+for k, (s, e, txt) in enumerate(script):
+    if s >= END: break
+    raw = f"{R}/ref2/narr/raw/{k:02d}.wav"
+    if not os.path.exists(raw): print("missing", raw); continue
+    tmp = f"{O}/n{k:02d}.wav"
+    run(["ffmpeg", "-loglevel", "error", "-y", "-i", raw, "-af", "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_threshold=-45dB:stop_duration=0.25,aresample=48000", "-ac", "1", tmp])
+    a, _ = sf.read(tmp); dur = len(a) / SR; tempo = dur / (e - s)
+    run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp, "-af", f"rubberband=tempo={tempo:.4f}:pitchq=quality", tmp + ".s.wav"])
+    b, _ = sf.read(tmp + ".s.wav"); i0 = int(s * SR); track[i0:i0 + len(b)] += b[:len(track) - i0].astype(np.float32)
+    print(k, "tempo", round(tempo, 3))
+    ws = txt.split(); wt = np.array([max(2, len(re.sub(r"[^\w]", "", w))) for w in ws], float); cum = np.concatenate([[0], np.cumsum(wt)]) / wt.sum()
+    for j, w in enumerate(ws): words.append((s + (e - s) * cum[j], s + (e - s) * cum[j + 1], re.sub(r"[.,:;!?]", "", w).lower()))
+sf.write(O + "/voice.wav", track[:int(END * SR)], SR)
+# ---- captions (ASS)
+def ts(t): h = int(t // 3600); m = int(t % 3600 // 60); return f"{h}:{m:02d}:{t % 60:05.2f}"
+ass = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 576", "PlayResY: 1024", "", "[V4+ Styles]",
+       "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+       "Style: W,Montserrat Thin ExtraBold,36,&H0049E6F7,&H0049E6F7,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,3.2,0,5,10,10,10,1",
+       "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
+for (a, b, w) in words:
+    if a >= END: break
+    ass.append(f"Dialogue: 0,{ts(a)},{ts(min(b, END))},W,,0,0,0,,{{\\pos(288,734)}}{w}")
+open(O + "/cap.ass", "w").write("\n".join(ass))
+# ---- mix with original music stem
+MUS = "/root/.claude/uploads/a1b820b1-a2af-5d84-809e-5cde2a0cade6/0e06fdef-audio205Bmusic5D.mp3"
+run(["ffmpeg", "-loglevel", "error", "-y", "-i", O + "/video.mp4", "-i", O + "/voice.wav", "-i", MUS,
+     "-filter_complex", f"[1]loudnorm=I=-15:TP=-1.5[v];[2]atrim=0:{END},volume=1.0[m];[v][m]amix=inputs=2:normalize=0,atrim=0:{END}[a];[0]ass={O}/cap.ass[vv]",
+     "-map", "[vv]", "-map", "[a]", "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", str(END), O + f"/ours_{N_SHOTS}.mp4"])
+print("done", END)
