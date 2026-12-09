@@ -39,6 +39,37 @@ classements masquant la place (→ déplacés sur les côtés).
 - Non faits : C (parcours réel), D (téléphone), E (performances), F (plan en 14 points). Dragons encore en primitives
   (FBX non importés).
 
+## Studio — session locale, suite (2026-12-09, Play Solo, parcours réel SANS ressources ajoutées)
+Test C — vrai nouveau joueur (aucune triche) :
+- ✅ départ : Brindeflamme présent au slot 1 (après correctif DataService) ; le collecteur se remplit.
+- ✅ récolte manuelle (« Récolter », maintien 0,25 s) ; orbes visibles dans le dos (après correctif) ; limite 15/15.
+- ✅ vente en marchant sur la zone de vente (7/orbe) ; ✅ Roll gratuit par le vrai bouton ; ✅ premier lézard acheté.
+- ✅ récolte automatique par le lézard (+21 en 16 s) ; ✅ cycle jour/nuit (notifications, production ×2 la nuit).
+- ✅ SAUVAGE → biome 1 ; ✅ vol d'œuf (« Voler l'œuf ») ; ✅ poursuite du gardien (47 → 32 → 18 studs) ;
+  ✅ rattrapé → l'œuf retourne au nid ; ✅ 2e essai : « Œuf Commun sécurisé », placé seul dans l'incubateur 1.
+- ✅ incubation réelle (~2 min 30) puis vraie éclosion : nouvelle cinématique (HUD masqué, runes Neon), fiche
+  Ventelot Commun · Diamant ; après « Continuer » : caméra Custom, FOV 70, HUD restauré, dragon placé au slot 2.
+- ✅ améliorations : panneau OK, achat « Dragons producteurs » 150 (slots 2 → 3). ⚠ 1er clic perdu → corrigé (voir CHANGELOG).
+- ✅ Rebirth : panneau, coût 50.0K, pertes/conservés/multiplicateur affichés, « Fonds insuffisants » grisé.
+- ⬜ non refait cette fois : chaîne vortex → entonnoir filmée (tools/studio/trace_chaine_orbe.luau).
+Vérifications des correctifs locaux : ✅ probabilités minuscules « 0.004 % », « 1 sur 141K », « 1 sur 1.35M » ;
+✅ orbes dans le dos visibles ; ✅ invites Roll/Améliorations sans « infinite yield ».
+
+Test D — profils d'appareils (simulateur Studio, PAS un vrai téléphone) :
+- Galaxy A06 (800×360, pire cas) : ❌ boutons latéraux 21×21 px, navigation 22 px → corrigé → ✅ barre rapide 44×44,
+  colonnes 39 px, navigation 36 px ; joystick et saut libres ; aucun chevauchement sac/barre.
+- iPad 10e gén. : ✅ cibles ≥ 44 px. ❌ simulateur avec clavier → mise en page PC, panneau Stats SUR le joystick →
+  corrigé (stats repliées sur tout écran tactile). ⚠ le simulateur renvoie parfois une caméra 1×1 > 10 s : le profil
+  retombe alors sur « Phone » (mise en page tactile la plus sûre). À revérifier sur un vrai appareil.
+- Xbox One (1920×1080, 10-foot) : ❌ colonnes à 8 px du bord (overscan TV) → corrigé → ✅ tout le HUD en zone sûre.
+- Console : aucune erreur.
+
+Test E — performances (partiel) :
+- Base pleine (21 dragons, 10 lézards actifs, via `ServerStorage.StudioTest`, Studio uniquement) : serveur ✅ 60 Hz,
+  pire frame 25 ms ; +7 instances serveur seulement (créatures dessinées côté client).
+- Côté client : ⚠ mesure NON fiable — le rendu 3D de Studio est devenu noir en cours de session (même partie neuve
+  sans charge : 15 FPS, écran noir). À refaire après redémarrage de Studio, puis avec 4 bases pleines (test multi-clients).
+
 ## NON testé (aucun accès à Roblox Studio depuis la session cloud)
 Exécution réelle des services, physique, ProximityPrompts, interface, réplication, DataStore, multijoueur,
 performances mobile/console. Statut de ces fonctionnalités : « écrit, vérifié statiquement, non testé en jeu ».

@@ -30,4 +30,8 @@ for _, name in order do
 end
 -- Les données démarrent en dernier : tous les écouteurs de chargement sont branchés.
 DataService.start()
+-- Outils de test de charge : Studio uniquement, jamais en jeu publié.
+if game:GetService("RunService"):IsStudio() then
+	(require(script.Parent.StudioTestHook) :: any).start()
+end
 print("[Escape With a Dragon] serveur prêt")

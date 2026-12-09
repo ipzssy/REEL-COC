@@ -29,6 +29,20 @@ local player = Players.LocalPlayer
 local C = Theme.Colors
 local fmt = Economy.format
 
+-- Probabilité lisible : jamais « 0.00 % » pour une chance réelle mais très faible.
+local function fmtChance(p: number): string
+	if p <= 0 then
+		return "0 %"
+	end
+	local pct = p * 100
+	if pct >= 0.1 then
+		return string.format("%.2f %%", pct)
+	elseif pct >= 0.001 then
+		return string.format("%.3f %%", pct)
+	end
+	return "1 sur " .. fmt(math.floor(1 / p + 0.5))
+end
+
 export type Profile = "PC" | "Tablet" | "Phone" | "Console"
 
 local gui: ScreenGui
@@ -144,17 +158,27 @@ local function leftAlign(l: TextLabel): TextLabel
 	return l
 end
 
+-- Marge « zone sûre » des téléviseurs : jusqu'à 5 % de chaque bord peut être rogné (overscan).
+-- Vu au simulateur Xbox : colonnes à 8 px du bord.
+local function tvMargin(): (number, number)
+	if profile == "Console" then
+		return 0.045, 0.04
+	end
+	return 0, 0
+end
+
 -- ===== Barre du haut (maquettes 03/04) =====
 local function buildTop()
 	local phone = profile == "Phone"
 	-- Une seule monnaie de jeu (cahier des charges) : pas de gemmes ni d'orbes-monnaie comme sur la maquette 04.
 	local _, coin =
-		Theme.pill(gui, "🪙 0", UDim2.fromScale(if phone then 0.17 else 0.15, 0.065), UDim2.fromScale(0.01, 0.012))
+		Theme.pill(gui, "🪙 0", UDim2.fromScale(if phone then 0.17 else 0.15, 0.065), UDim2.fromScale(0.01 + tvMargin(), 0.012))
 	dynamic.Coins = coin
 	-- ACCUEIL (bleu, maison) / SAUVAGE (vert, arbre)
 	local nav = frame(
 		"Navigation",
-		UDim2.fromScale(if phone then 0.4 else 0.34, if phone then 0.08 else 0.085),
+		-- Téléphone : au moins ~44 px de haut pour le pouce (test Galaxy A06 : 22 px avant)
+		UDim2.fromScale(if phone then 0.44 else 0.34, if phone then 0.13 else 0.085),
 		UDim2.fromScale(0.5, 0.012),
 		Vector2.new(0.5, 0)
 	)
@@ -171,7 +195,7 @@ local function buildTop()
 	local dn = frame(
 		"JourNuit",
 		UDim2.fromScale(if phone then 0.17 else 0.24, 0.065),
-		UDim2.fromScale(0.99, 0.012),
+		UDim2.fromScale(0.99 - tvMargin(), 0.012),
 		Vector2.new(1, 0)
 	)
 	hlist(dn, 0.03)
@@ -186,7 +210,7 @@ local function buildTop()
 	bannerFrame = Instance.new("Frame")
 	bannerFrame.Name = "Bandeau"
 	bannerFrame.AnchorPoint = Vector2.new(0.5, 0)
-	bannerFrame.Position = UDim2.fromScale(0.5, if phone then 0.1 else 0.11)
+	bannerFrame.Position = UDim2.fromScale(0.5, if phone then 0.16 else 0.11)
 	bannerFrame.Size = UDim2.fromScale(if phone then 0.42 else 0.34, 0.055)
 	bannerFrame.BackgroundColor3 = Color3.new(1, 1, 1)
 	bannerFrame.Visible = false
@@ -229,10 +253,11 @@ end
 -- ===== Colonnes latérales (maquettes 03/04) =====
 local function column(name: string, side: number, buttons: { { any } })
 	local phone = profile == "Phone"
+	local mx = tvMargin()
 	local col = frame(
 		name,
 		UDim2.fromScale(0.09, if phone then 0.5 else 0.6),
-		UDim2.new(if side < 0 then 0 else 1, if side < 0 then 8 else -8, if phone then 0.15 else 0.16, 0),
+		UDim2.new(if side < 0 then mx else 1 - mx, if side < 0 then 8 else -8, if phone then 0.15 else 0.16, 0),
 		Vector2.new(if side < 0 then 0 else 1, 0)
 	)
 	local l = Instance.new("UIListLayout")
@@ -241,7 +266,7 @@ local function column(name: string, side: number, buttons: { { any } })
 	l.SortOrder = Enum.SortOrder.LayoutOrder
 	l.Parent = col
 	for i, def in buttons do
-		local b = Theme.iconButton(col, def[1], def[2], UDim2.fromScale(1, if phone then 0.15 else 0.17), def[3])
+		local b = Theme.iconButton(col, def[1], def[2], UDim2.fromScale(1, if phone then 0.28 else 0.17), def[3])
 		local ar = Instance.new("UIAspectRatioConstraint")
 		ar.Parent = b
 		b.LayoutOrder = i
@@ -257,8 +282,8 @@ local function buildBottom()
 	-- Téléphone : la barre reste dans les 44 % centraux, joystick (gauche) et saut (droite) restent libres.
 	local hot = frame(
 		"BarreRapide",
-		UDim2.fromScale(if phone then 0.44 else 0.36, if phone then 0.13 else 0.115),
-		UDim2.new(0.5, 0, 1, -6),
+		UDim2.fromScale(if phone then 0.46 else 0.36, if phone then 0.16 else 0.115),
+		UDim2.new(0.5, 0, 1 - select(2, tvMargin()), -6),
 		Vector2.new(0.5, 1)
 	)
 	hlist(hot, 0.015)
@@ -285,20 +310,23 @@ local function buildBottom()
 	)
 	sacFrame.Name = "Sac"
 	sacFrame.AnchorPoint = Vector2.new(0.5, 1)
-	sacFrame.Position = UDim2.new(0.5, 0, if phone then 0.86 else 0.875, -10)
+	sacFrame.Position = UDim2.new(0.5, 0, (if phone then 0.83 else 0.875) - select(2, tvMargin()), -10)
 	dynamic.Sac = sac
 	-- Statistiques bas-gauche (maquette 04). Téléphone : repliées derrière le bouton « Stats » (joystick libre).
 	statsPanel = Instance.new("Frame")
 	statsPanel.Name = "Statistiques"
 	statsPanel.BackgroundColor3 = Color3.new(1, 1, 1)
-	if phone then
+	-- Tout écran tactile (téléphone, tablette, même avec clavier) : le joystick occupe le bas-gauche.
+	-- Vu au simulateur iPad : le panneau recouvrait le joystick.
+	if phone or UserInputService.TouchEnabled then
 		statsPanel.AnchorPoint = Vector2.new(1, 0)
 		statsPanel.Position = UDim2.fromScale(0.88, 0.16)
-		statsPanel.Size = UDim2.fromScale(0.3, 0.34)
+		statsPanel.Size = UDim2.fromScale(if phone then 0.3 else 0.22, if phone then 0.34 else 0.24)
 		statsPanel.Visible = false
 	else
 		statsPanel.AnchorPoint = Vector2.new(0, 1)
-		statsPanel.Position = UDim2.new(0, 8, 1, -8)
+		local mx, my = tvMargin()
+		statsPanel.Position = UDim2.new(mx, 8, 1 - my, -8)
 		statsPanel.Size = UDim2.fromScale(0.2, 0.22)
 	end
 	Theme.corner(statsPanel, 16)
@@ -437,7 +465,9 @@ local function refreshRoll(s: { [string]: any })
 			table.insert(shown, r)
 		end
 	end
-	local oddsRow = row(body, 0, 40 + 32 * math.max(1, #shown))
+	-- Les emplacements (bouton ROLL) d'abord, les probabilités ensuite : sinon le bouton était coupé
+	-- en bas du panneau et il fallait faire défiler pour le voir (test Studio 2026-12-09).
+	local oddsRow = row(body, 100, 40 + 32 * math.max(1, #shown))
 	Theme.label(
 		oddsRow,
 		if odds then "Chances par rareté (ta chance incluse)" else "Chargement des chances…",
@@ -456,7 +486,7 @@ local function refreshRoll(s: { [string]: any })
 		leftAlign(Theme.label(bar, r.name, UDim2.fromScale(0.6, 0.8), UDim2.fromScale(0.03, 0.1)))
 		Theme.label(
 			bar,
-			string.format("%.2f %%", byRarity[r.id] * 100),
+			fmtChance(byRarity[r.id] or 0),
 			UDim2.fromScale(0.3, 0.8),
 			UDim2.fromScale(0.67, 0.1)
 		).TextXAlignment =
@@ -495,7 +525,7 @@ local function refreshRoll(s: { [string]: any })
 			leftAlign(
 				Theme.label(
 					r,
-					string.format("Chance : %.3f %%", p * 100),
+					"Chance : " .. fmtChance(p),
 					UDim2.fromScale(0.62, 0.24),
 					UDim2.fromScale(0.03, 0.7),
 					C.Gold
@@ -833,6 +863,9 @@ local function refreshSettings(s: { [string]: any })
 	end
 end
 
+local pointerDown = false
+local refreshPending = false
+
 function Hud.refresh()
 	local s = State.Current
 	if not s then
@@ -862,12 +895,37 @@ function Hud.refresh()
 			>= Economy.rebirthCost(s.rebirths, GameConfig.Rebirth.BaseCost, GameConfig.Rebirth.CostGrowth)
 	end
 	applySettings(s.settings or {})
+	-- Reconstruire un panneau pendant qu'un doigt ou un bouton de souris est appuyé détruit le bouton visé :
+	-- le clic était perdu (vu en Studio : achat d'amélioration ignoré pendant les ventes d'un lézard).
+	-- On reporte la reconstruction au relâchement.
+	if pointerDown then
+		refreshPending = true
+		return
+	end
+	refreshPending = false
 	for name, p in panels do
 		if p.Visible and refreshers[name] and name ~= "Rebirth" then
 			refreshers[name](s)
 		end
 	end
 end
+
+UserInputService.InputBegan:Connect(function(input)
+	local t = input.UserInputType
+	if t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch then
+		pointerDown = true
+	end
+end)
+UserInputService.InputEnded:Connect(function(input)
+	local t = input.UserInputType
+	if t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch then
+		pointerDown = false
+		if refreshPending then
+			-- laisse d'abord le bouton recevoir son Activated
+			task.delay(0.1, Hud.refresh)
+		end
+	end
+end)
 
 local function showOffline(summary: { [string]: any })
 	local f, body = Theme.panel(gui, "BON RETOUR !", UDim2.fromScale(0.42, 0.5))
@@ -892,7 +950,11 @@ end
 local function bindBasePrompts(baseIndex: number)
 	local base = Workspace:WaitForChild("Monde"):WaitForChild("Base" .. baseIndex)
 	local function prompt(part: Instance, action: string, panel: string)
+		if part:FindFirstChild("InviteLocale") then
+			return
+		end
 		local p = Instance.new("ProximityPrompt")
+		p.Name = "InviteLocale"
 		p.ActionText = action
 		p.MaxActivationDistance = 14
 		p.RequiresLineOfSight = false
@@ -901,13 +963,35 @@ local function bindBasePrompts(baseIndex: number)
 		end)
 		p.Parent = part
 	end
-	prompt(base:WaitForChild("PanneauAmeliorations"), "Améliorations", "Ameliorations")
+	-- StreamingEnabled : les pièces arrivent (et repartent) au fil du streaming. On ne bloque jamais sur
+	-- WaitForChild (rendement infini vu en Studio) et on recrée l'invite à chaque retour de la pièce.
+	local targets: { [string]: { string } } = {
+		PanneauAmeliorations = { "Améliorations", "Ameliorations" },
+	}
 	for i = 1, GameConfig.Roll.MaxRollSlots do
-		prompt(base:WaitForChild("Roll" .. i), "Roll des lézards", "Roll")
+		targets["Roll" .. i] = { "Roll des lézards", "Roll" }
 	end
+	local function try(child: Instance)
+		local t = targets[child.Name]
+		if t then
+			prompt(child, t[1], t[2])
+		end
+	end
+	for _, child in base:GetChildren() do
+		try(child)
+	end
+	base.ChildAdded:Connect(try)
 end
 
 function Hud.start()
+	-- Au tout premier frame la caméra n'a pas encore la taille réelle de l'écran : une tablette était classée
+	-- « Phone » (test simulateur iPad 10e gén., 2026-12-09). On attend une taille plausible (10 s max ; 1x1 pendant plus de 2 s vu en simulateur).
+	local t0 = os.clock()
+	while
+		(not Workspace.CurrentCamera or Workspace.CurrentCamera.ViewportSize.Y < 100) and os.clock() - t0 < 10
+	do
+		task.wait()
+	end
 	profile = Hud.deviceProfile()
 	gui = Instance.new("ScreenGui")
 	gui.Name = "HUD"
@@ -918,6 +1002,7 @@ function Hud.start()
 	uiScale.Scale = if profile == "Console" then 1.15 else 1
 	uiScale.Parent = gui
 	gui:SetAttribute("Profile", profile)
+	gui:SetAttribute("ProfileViewport", Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	buildTop()
@@ -958,7 +1043,7 @@ function Hud.start()
 			nil,
 		},
 	}
-	if profile == "Phone" then
+	if profile == "Phone" or UserInputService.TouchEnabled then
 		local stats: { any } = {
 			"📊",
 			"Stats",

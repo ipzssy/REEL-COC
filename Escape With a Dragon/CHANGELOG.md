@@ -1,5 +1,17 @@
 # CHANGELOG.md
 
+## 0.4.2-proto — 2026-12-09 — corrections issues des tests Studio locaux (parcours réel + appareils)
+- DataService : `Loaded`/`Releasing` deviennent un signal qui passe la RÉFÉRENCE du profil (un BindableEvent copiait
+  la table : le dragon de départ et les gains hors ligne étaient perdus).
+- HarvestService : orbes du sac plus grosses (0,75) et plus en arrière (non cachées par l'avatar), sans collision.
+- HUD : probabilités < 0,001 % affichées « 1 sur N » (plus de « 0.00 % ») ; invites Roll/Améliorations sans
+  WaitForChild bloquant (streaming) ; un clic n'est plus perdu quand l'état se met à jour pendant l'appui
+  (reconstruction des panneaux reportée au relâchement) ; panneau Roll : boutons ROLL avant la table des chances.
+- HUD multi-appareils : cibles tactiles agrandies sur téléphone (≥ 44 px pour la barre rapide) ; profil calculé
+  sur la vraie taille d'écran ; statistiques repliées sur tout écran tactile (ne couvrent plus le joystick) ;
+  marge de zone sûre TV (4-4,5 %) sur console.
+- `StudioTestHook` (Studio uniquement, jamais en jeu publié) : `ServerStorage.StudioTest` pour les tests de charge.
+
 ## 0.4.1-proto — 2026-12-09 — retours du premier test Studio de l'éclosion
 - HatchReveal : HUD masqué pendant la cinématique, fiche opaque, caméra de fiche recadrée, éclairage de scène,
   runes en incrustations Neon, œuf plus clair, flash raccourci. Rendus v2 : sol mat, poses corrigées.

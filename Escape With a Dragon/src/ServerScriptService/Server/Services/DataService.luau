@@ -22,8 +22,30 @@ export type Profile = { [string]: any }
 
 local DataService = {}
 DataService.Profiles = {} :: { [Player]: Profile }
-DataService.Loaded = Instance.new("BindableEvent") -- (player, profile)
-DataService.Releasing = Instance.new("BindableEvent") -- (player, profile) juste avant sauvegarde finale
+-- Signal minimal qui transmet la RÉFÉRENCE du profil. Un BindableEvent copierait la table : les modifications
+-- faites par les abonnés (dragon de départ, gains hors ligne...) étaient perdues (bug vu en Studio le 2026-12-09).
+type Signal = {
+	Event: { Connect: (any, (Player, Profile) -> ()) -> () },
+	Fire: (any, Player, Profile) -> (),
+}
+local function newSignal(): Signal
+	local callbacks: { (Player, Profile) -> () } = {}
+	return {
+		Event = {
+			Connect = function(_, fn: (Player, Profile) -> ())
+				table.insert(callbacks, fn)
+			end,
+		},
+		Fire = function(_, player: Player, profile: Profile)
+			for _, fn in callbacks do
+				task.spawn(fn, player, profile)
+			end
+		end,
+	}
+end
+
+DataService.Loaded = newSignal() -- (player, profile)
+DataService.Releasing = newSignal() -- (player, profile) juste avant sauvegarde finale
 
 local store: DataStore? = nil
 local memoryStore: { [string]: any } = {}

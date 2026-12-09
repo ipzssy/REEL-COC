@@ -5,7 +5,11 @@
 Nouvelle direction artistique v2 reçue le 2026-12-09 (REFERENCES/DIRECTION_ARTISTIQUE_V2.md) ; 5 vidéos reçues et
 analysées (REFERENCES/videos_v2/ANALYSE.md). **Étape « Dragons de référence v2 + éclosion » présentée, NON VALIDÉE** :
 3 dragons facettés (rendus Blender, FBX), aperçu vidéo d'éclosion, cinématique Roblox **testée en Studio le 2026-12-09
-(4 paliers sans erreur, défauts visuels corrigés, à re-vérifier)** ; parcours réel, téléphone et performances non testés.
+(4 paliers sans erreur, défauts visuels corrigés, à re-vérifier)**. Mise à jour du 2026-12-09 (session locale) :
+parcours réel d'un nouveau joueur ✅ testé sans triche jusqu'à la vraie éclosion, aux améliorations et au panneau
+Rebirth ; profils téléphone/tablette/console testés au simulateur et corrigés ; performances serveur OK, client à
+remesurer (rendu Studio bloqué). Import des modèles Blender toujours BLOQUÉ (permission Open Cloud `asset:read`/
+`asset:write` non accordée dans Studio) : les dragons restent en formes provisoires. Détails : TESTS.md.
 Étape précédente : corrections du contrôle qualité (connexion locale, premier dragon, premier lézard, vortex par Rebirth,
 base de qualité représentative, icônes) — présentée le 2026-12-09, en attente de validation. Phase 6 NON commencée.
 
@@ -39,7 +43,9 @@ Non importés dans Roblox.
 1. Roblox Studio : la session tourne dans un conteneur Linux cloud. Le dossier « claude roblox » du PC « micky » est
    listé mais non servi aux sessions cloud (application Claude à mettre à jour ou exécution de commandes non autorisée).
 2. Références visuelles : 6 maquettes reçues le 2026-12-09 (REFERENCES/maquettes), analysées dans ANALYSE_MAQUETTES.md.
-3. Upload des maillages et publication : nécessitent le compte Roblox de l'utilisateur.
+3. Upload des maillages et publication : nécessitent le compte Roblox de l'utilisateur. Au 2026-12-09 23h, l'outil
+   Open Cloud de Studio répond encore « Scope 'asset:read' has not been granted » : à accorder dans Studio →
+   Assistant → Settings → MCP Permissions (asset:read + asset:write, et dossier `blender/` approuvé).
 
 ## Prochaine étape
 1. Reprise locale (REPRISE_LOCALE.md) : Claude Code sur le PC + MCP Roblox Studio + Rojo + MCP Blender.

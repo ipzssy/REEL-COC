@@ -32,10 +32,14 @@ local function refreshBackpackVisual(player: Player, count: number)
 	for i = #have + 1, count do
 		local col = (i - 1) % 3 - 1
 		local row = (i - 1) // 3
-		local orb = ProductionService.makeOrb(Color3.fromRGB(255, 205, 70), 0.55)
+		-- 0,75 stud et 1,4 stud derrière le torse : visibles même avec une cape ou des accessoires de dos
+		-- (en Studio, des orbes de 0,55 à 0,85 stud étaient entièrement cachées par l'avatar).
+		local orb = ProductionService.makeOrb(Color3.fromRGB(255, 205, 70), 0.75)
 		orb.Anchored = false
 		orb.Massless = true
-		orb.CFrame = torso.CFrame * CFrame.new(col * 0.6, -0.6 + row * 0.55, 0.85)
+		orb.CanCollide = false
+		orb.CanQuery = false
+		orb.CFrame = torso.CFrame * CFrame.new(col * 0.78, -0.9 + row * 0.72, 1.4)
 		local weld = Instance.new("WeldConstraint")
 		weld.Part0 = torso
 		weld.Part1 = orb
