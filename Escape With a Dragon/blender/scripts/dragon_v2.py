@@ -421,9 +421,9 @@ act = L.new_action(arm, "Presentation")
 seq = [
     (0, dict(**REST_W), 0, 0, 0, 0.0),
     (14, dict(up=20, sweep=50, fold=90, fingers=-4), -10, 0, 0, -0.15),
-    (26, dict(up=55, sweep=-5, fore=20, fingers=18, spread=4), 12, 8, 0, 0.1),
-    (38, dict(up=48, sweep=0, fore=10, fingers=10, spread=5), 18, 34, 15, 0.1),
-    (52, dict(up=46, sweep=0, fore=8, fingers=8, spread=5), 16, 30, -12, 0.1),
+    (26, dict(up=38, sweep=-8, fore=16, fingers=14, spread=4), 12, 8, 0, 0.1),
+    (38, dict(up=32, sweep=-10, fore=8, fingers=8, spread=5), 18, 34, 15, 0.1),
+    (52, dict(up=30, sweep=-10, fore=6, fingers=6, spread=5), 16, 30, -12, 0.1),
     (72, dict(up=36, sweep=8, fore=6, fingers=4, spread=4), 6, 0, 0, 0.05),
 ]
 for f, w, neck, jaw_a, turn, z in seq:
@@ -464,5 +464,5 @@ for name, (loc, tgt) in views.items():
 L.camera(scene, (-4.0, -10.5, 7.8 + dz), (0, -4.2, 6.2 + dz), 50)
 L.render(scene, os.path.join(OUT, f"{NOM}_tete.png"), RES)
 pose("Presentation", 44)
-L.camera(scene, (-9.0, -17.0, 7.0), (0, -0.5, 4.8), 36)
+L.camera(scene, (-5.0, -20.0, 8.0), (0, -0.5, 5.0), 34)
 L.render(scene, os.path.join(OUT, f"{NOM}_presentation.png"), RES)

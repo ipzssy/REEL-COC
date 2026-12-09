@@ -13,6 +13,7 @@ V = Vector
 
 def mat_facette(name, col, rough=0.45, metal=0.0, emit=None, es=0.0, spec=0.5):
     m = L.principled(name, col, rough=rough, metal=metal, emit=emit, emit_strength=es)
+    m.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = spec
     return m
 
 def mat_neon(name, col, strength=6.0):
@@ -185,7 +186,7 @@ def vitrine(scene, glow=(0.6, 0.3, 1.0), rim2=(0.2, 0.7, 1.0), radius=7.0, sol=T
         bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=radius * 1.12, depth=0.5, location=(0, 0, -0.95))
         bpy.context.active_object.data.materials.append(dark)
         bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, -1.2))
-        bpy.context.active_object.data.materials.append(mat_facette("SolNuit", (0.015, 0.012, 0.025), rough=0.6))
+        bpy.context.active_object.data.materials.append(mat_facette("SolNuit", (0.004, 0.003, 0.007), rough=1.0, spec=0.0))
     bloom(scene)
 
 def bloom(scene, size=7, threshold=0.9, mix=0.0):

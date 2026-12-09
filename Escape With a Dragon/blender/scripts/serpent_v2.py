@@ -284,7 +284,7 @@ for name, (loc, tgt) in {"face_34": ((-13, -18, 9), (0, 0, 4.5)), "profil": ((-2
                          "dos_34": ((14, 16, 11), (0, 0, 4.5))}.items():
     L.camera(scene, loc, tgt, 38)
     L.render(scene, os.path.join(OUT, f"{NOM}_{name}.png"), RES)
-L.camera(scene, tuple(H + V((-7.0, -5.0, 2.0))), tuple(H + hdir * 0.4), 45)
+L.camera(scene, tuple(H + V((-9.0, -8.0, 2.5))), tuple(H + hdir * 0.9 - V((0, 0, 0.3))), 42)
 L.render(scene, os.path.join(OUT, f"{NOM}_tete.png"), RES)
 pose("Presentation", 40)
 L.camera(scene, (-8, -19, 7), (0, 0, 5), 36)
