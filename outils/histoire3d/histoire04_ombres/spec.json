@@ -1,0 +1,1116 @@
+{
+ "fps": 30,
+ "dur": 75.21,
+ "shots": [
+  {
+   "i": 0,
+   "start": 0,
+   "vs": 0.15,
+   "vd": 3.607,
+   "text": "Dans mon village, une nuit par an, les ombres partent se promener.",
+   "words": [
+    {
+     "w": "dans",
+     "t": 0.15
+    },
+    {
+     "w": "mon",
+     "t": 0.425
+    },
+    {
+     "w": "village",
+     "t": 0.65
+    },
+    {
+     "w": "une",
+     "t": 1.075
+    },
+    {
+     "w": "nuit",
+     "t": 1.3
+    },
+    {
+     "w": "par",
+     "t": 1.575
+    },
+    {
+     "w": "an",
+     "t": 1.8
+    },
+    {
+     "w": "les",
+     "t": 1.975
+    },
+    {
+     "w": "ombres",
+     "t": 2.2
+    },
+    {
+     "w": "partent",
+     "t": 2.574
+    },
+    {
+     "w": "se",
+     "t": 2.999
+    },
+    {
+     "w": "promener",
+     "t": 3.174
+    }
+   ],
+   "end": 4.137
+  },
+  {
+   "i": 1,
+   "start": 4.137,
+   "vs": 4.257,
+   "vd": 3.821,
+   "text": "Si la tienne ne revient pas avant le lever du soleil… tu deviens transparent.",
+   "words": [
+    {
+     "w": "si",
+     "t": 4.257
+    },
+    {
+     "w": "la",
+     "t": 4.414
+    },
+    {
+     "w": "tienne",
+     "t": 4.57
+    },
+    {
+     "w": "ne",
+     "t": 4.905
+    },
+    {
+     "w": "revient",
+     "t": 5.061
+    },
+    {
+     "w": "pas",
+     "t": 5.441
+    },
+    {
+     "w": "avant",
+     "t": 5.642
+    },
+    {
+     "w": "le",
+     "t": 5.932
+    },
+    {
+     "w": "lever",
+     "t": 6.088
+    },
+    {
+     "w": "du",
+     "t": 6.379
+    },
+    {
+     "w": "soleil",
+     "t": 6.535
+    },
+    {
+     "w": "tu",
+     "t": 6.87
+    },
+    {
+     "w": "deviens",
+     "t": 7.026
+    },
+    {
+     "w": "transparent",
+     "t": 7.406
+    }
+   ],
+   "end": 8.459
+  },
+  {
+   "i": 2,
+   "start": 8.459,
+   "vs": 8.579,
+   "vd": 1.867,
+   "text": "Ici, on vend des lampes plus cher que des maisons.",
+   "words": [
+    {
+     "w": "ici",
+     "t": 8.579
+    },
+    {
+     "w": "on",
+     "t": 8.729
+    },
+    {
+     "w": "vend",
+     "t": 8.847
+    },
+    {
+     "w": "des",
+     "t": 9.031
+    },
+    {
+     "w": "lampes",
+     "t": 9.182
+    },
+    {
+     "w": "plus",
+     "t": 9.434
+    },
+    {
+     "w": "cher",
+     "t": 9.618
+    },
+    {
+     "w": "que",
+     "t": 9.803
+    },
+    {
+     "w": "des",
+     "t": 9.954
+    },
+    {
+     "w": "maisons",
+     "t": 10.104
+    }
+   ],
+   "end": 10.826
+  },
+  {
+   "i": 3,
+   "start": 10.826,
+   "vs": 10.946,
+   "vd": 2.457,
+   "text": "À l'école, on apprend à garder son ombre en laisse.",
+   "words": [
+    {
+     "w": "à",
+     "t": 10.946
+    },
+    {
+     "w": "l'école",
+     "t": 11.056
+    },
+    {
+     "w": "on",
+     "t": 11.387
+    },
+    {
+     "w": "apprend",
+     "t": 11.541
+    },
+    {
+     "w": "à",
+     "t": 11.916
+    },
+    {
+     "w": "garder",
+     "t": 12.027
+    },
+    {
+     "w": "son",
+     "t": 12.358
+    },
+    {
+     "w": "ombre",
+     "t": 12.556
+    },
+    {
+     "w": "en",
+     "t": 12.843
+    },
+    {
+     "w": "laisse",
+     "t": 12.998
+    }
+   ],
+   "end": 13.782
+  },
+  {
+   "i": 4,
+   "start": 13.782,
+   "vs": 13.902,
+   "vd": 3.806,
+   "text": "Moi, c'est Noé. J'ai l'ombre la plus petite de tout le village.",
+   "words": [
+    {
+     "w": "moi",
+     "t": 13.902
+    },
+    {
+     "w": "c'est",
+     "t": 14.162
+    },
+    {
+     "w": "noé",
+     "t": 14.479
+    },
+    {
+     "w": "j'ai",
+     "t": 14.739
+    },
+    {
+     "w": "l'ombre",
+     "t": 14.999
+    },
+    {
+     "w": "la",
+     "t": 15.431
+    },
+    {
+     "w": "plus",
+     "t": 15.633
+    },
+    {
+     "w": "petite",
+     "t": 15.95
+    },
+    {
+     "w": "de",
+     "t": 16.383
+    },
+    {
+     "w": "tout",
+     "t": 16.585
+    },
+    {
+     "w": "le",
+     "t": 16.902
+    },
+    {
+     "w": "village",
+     "t": 17.104
+    }
+   ],
+   "end": 18.089
+  },
+  {
+   "i": 5,
+   "start": 18.089,
+   "vs": 18.209,
+   "vd": 1.788,
+   "text": "Même mon chien ne me voit pas quand je passe.",
+   "words": [
+    {
+     "w": "même",
+     "t": 18.209
+    },
+    {
+     "w": "mon",
+     "t": 18.4
+    },
+    {
+     "w": "chien",
+     "t": 18.556
+    },
+    {
+     "w": "ne",
+     "t": 18.781
+    },
+    {
+     "w": "me",
+     "t": 18.903
+    },
+    {
+     "w": "voit",
+     "t": 19.024
+    },
+    {
+     "w": "pas",
+     "t": 19.215
+    },
+    {
+     "w": "quand",
+     "t": 19.371
+    },
+    {
+     "w": "je",
+     "t": 19.596
+    },
+    {
+     "w": "passe",
+     "t": 19.718
+    }
+   ],
+   "end": 20.377
+  },
+  {
+   "i": 6,
+   "start": 20.377,
+   "vs": 20.497,
+   "vd": 3.774,
+   "text": "Ma grande sœur Léa, elle, avait la plus belle ombre du village.",
+   "words": [
+    {
+     "w": "ma",
+     "t": 20.497
+    },
+    {
+     "w": "grande",
+     "t": 20.688
+    },
+    {
+     "w": "sœur",
+     "t": 21.098
+    },
+    {
+     "w": "léa",
+     "t": 21.398
+    },
+    {
+     "w": "elle",
+     "t": 21.644
+    },
+    {
+     "w": "avait",
+     "t": 21.945
+    },
+    {
+     "w": "la",
+     "t": 22.3
+    },
+    {
+     "w": "plus",
+     "t": 22.491
+    },
+    {
+     "w": "belle",
+     "t": 22.792
+    },
+    {
+     "w": "ombre",
+     "t": 23.147
+    },
+    {
+     "w": "du",
+     "t": 23.502
+    },
+    {
+     "w": "village",
+     "t": 23.693
+    }
+   ],
+   "end": 24.651
+  },
+  {
+   "i": 7,
+   "start": 24.651,
+   "vs": 24.771,
+   "vd": 2.475,
+   "text": "L'an dernier, son ombre n'est jamais revenue.",
+   "words": [
+    {
+     "w": "l'an",
+     "t": 24.771
+    },
+    {
+     "w": "dernier",
+     "t": 25.009
+    },
+    {
+     "w": "son",
+     "t": 25.457
+    },
+    {
+     "w": "ombre",
+     "t": 25.694
+    },
+    {
+     "w": "n'est",
+     "t": 26.037
+    },
+    {
+     "w": "jamais",
+     "t": 26.328
+    },
+    {
+     "w": "revenue",
+     "t": 26.723
+    }
+   ],
+   "end": 27.626
+  },
+  {
+   "i": 8,
+   "start": 27.626,
+   "vs": 27.746,
+   "vd": 3.45,
+   "text": "Au matin, Léa était devenue transparente. Maman met encore son couvert.",
+   "words": [
+    {
+     "w": "au",
+     "t": 27.746
+    },
+    {
+     "w": "matin",
+     "t": 27.903
+    },
+    {
+     "w": "léa",
+     "t": 28.195
+    },
+    {
+     "w": "était",
+     "t": 28.397
+    },
+    {
+     "w": "devenue",
+     "t": 28.689
+    },
+    {
+     "w": "transparente",
+     "t": 29.071
+    },
+    {
+     "w": "maman",
+     "t": 29.678
+    },
+    {
+     "w": "met",
+     "t": 29.97
+    },
+    {
+     "w": "encore",
+     "t": 30.172
+    },
+    {
+     "w": "son",
+     "t": 30.509
+    },
+    {
+     "w": "couvert",
+     "t": 30.711
+    }
+   ],
+   "end": 31.926
+  },
+  {
+   "i": 9,
+   "start": 31.926,
+   "vs": 32.046,
+   "vd": 1.482,
+   "text": "Alors j'ai commencé à remarquer des choses.",
+   "words": [
+    {
+     "w": "alors",
+     "t": 32.046
+    },
+    {
+     "w": "j'ai",
+     "t": 32.251
+    },
+    {
+     "w": "commencé",
+     "t": 32.394
+    },
+    {
+     "w": "à",
+     "t": 32.694
+    },
+    {
+     "w": "remarquer",
+     "t": 32.773
+    },
+    {
+     "w": "des",
+     "t": 33.105
+    },
+    {
+     "w": "choses",
+     "t": 33.247
+    }
+   ],
+   "end": 33.908
+  },
+  {
+   "i": 10,
+   "start": 33.908,
+   "vs": 34.028,
+   "vd": 2.798,
+   "text": "L'horloge de la mairie s'arrête toujours à minuit douze.",
+   "words": [
+    {
+     "w": "l'horloge",
+     "t": 34.028
+    },
+    {
+     "w": "de",
+     "t": 34.469
+    },
+    {
+     "w": "la",
+     "t": 34.631
+    },
+    {
+     "w": "mairie",
+     "t": 34.794
+    },
+    {
+     "w": "s'arrête",
+     "t": 35.142
+    },
+    {
+     "w": "toujours",
+     "t": 35.536
+    },
+    {
+     "w": "à",
+     "t": 35.977
+    },
+    {
+     "w": "minuit",
+     "t": 36.093
+    },
+    {
+     "w": "douze",
+     "t": 36.441
+    }
+   ],
+   "end": 37.206
+  },
+  {
+   "i": 11,
+   "start": 37.206,
+   "vs": 37.326,
+   "vd": 2.626,
+   "text": "Et toutes les ombres disparues partent dans la même direction.",
+   "words": [
+    {
+     "w": "et",
+     "t": 37.326
+    },
+    {
+     "w": "toutes",
+     "t": 37.459
+    },
+    {
+     "w": "les",
+     "t": 37.744
+    },
+    {
+     "w": "ombres",
+     "t": 37.915
+    },
+    {
+     "w": "disparues",
+     "t": 38.201
+    },
+    {
+     "w": "partent",
+     "t": 38.6
+    },
+    {
+     "w": "dans",
+     "t": 38.923
+    },
+    {
+     "w": "la",
+     "t": 39.132
+    },
+    {
+     "w": "même",
+     "t": 39.265
+    },
+    {
+     "w": "direction",
+     "t": 39.474
+    }
+   ],
+   "end": 40.332
+  },
+  {
+   "i": 12,
+   "start": 40.332,
+   "vs": 40.452,
+   "vd": 3.679,
+   "text": "À la bibliothèque, j'ai trouvé un vieux journal de 1931.",
+   "words": [
+    {
+     "w": "à",
+     "t": 40.452
+    },
+    {
+     "w": "la",
+     "t": 40.604
+    },
+    {
+     "w": "bibliothèque",
+     "t": 40.815
+    },
+    {
+     "w": "j'ai",
+     "t": 41.632
+    },
+    {
+     "w": "trouvé",
+     "t": 41.904
+    },
+    {
+     "w": "un",
+     "t": 42.358
+    },
+    {
+     "w": "vieux",
+     "t": 42.57
+    },
+    {
+     "w": "journal",
+     "t": 42.963
+    },
+    {
+     "w": "de",
+     "t": 43.477
+    },
+    {
+     "w": "1931",
+     "t": 43.689
+    }
+   ],
+   "end": 44.512
+  },
+  {
+   "i": 13,
+   "start": 44.512,
+   "vs": 44.632,
+   "vd": 3.06,
+   "text": "Le maire de l'époque avait volé l'ombre d'un enfant pour ne jamais vieillir.",
+   "words": [
+    {
+     "w": "le",
+     "t": 44.632
+    },
+    {
+     "w": "maire",
+     "t": 44.762
+    },
+    {
+     "w": "de",
+     "t": 45.005
+    },
+    {
+     "w": "l'époque",
+     "t": 45.136
+    },
+    {
+     "w": "avait",
+     "t": 45.453
+    },
+    {
+     "w": "volé",
+     "t": 45.696
+    },
+    {
+     "w": "l'ombre",
+     "t": 45.901
+    },
+    {
+     "w": "d'un",
+     "t": 46.181
+    },
+    {
+     "w": "enfant",
+     "t": 46.349
+    },
+    {
+     "w": "pour",
+     "t": 46.629
+    },
+    {
+     "w": "ne",
+     "t": 46.834
+    },
+    {
+     "w": "jamais",
+     "t": 46.965
+    },
+    {
+     "w": "vieillir",
+     "t": 47.245
+    }
+   ],
+   "end": 48.071
+  },
+  {
+   "i": 14,
+   "start": 48.071,
+   "vs": 48.191,
+   "vd": 2.96,
+   "text": "Depuis, chaque année, l'ombre de l'enfant revient chercher la sienne.",
+   "words": [
+    {
+     "w": "depuis",
+     "t": 48.191
+    },
+    {
+     "w": "chaque",
+     "t": 48.499
+    },
+    {
+     "w": "année",
+     "t": 48.807
+    },
+    {
+     "w": "l'ombre",
+     "t": 49.073
+    },
+    {
+     "w": "de",
+     "t": 49.381
+    },
+    {
+     "w": "l'enfant",
+     "t": 49.524
+    },
+    {
+     "w": "revient",
+     "t": 49.873
+    },
+    {
+     "w": "chercher",
+     "t": 50.222
+    },
+    {
+     "w": "la",
+     "t": 50.611
+    },
+    {
+     "w": "sienne",
+     "t": 50.755
+    }
+   ],
+   "end": 51.881
+  },
+  {
+   "i": 15,
+   "start": 51.881,
+   "vs": 52.001,
+   "vd": 2.653,
+   "text": "Cette nuit-là, j'ai suivi les ombres jusqu'à la tour de l'horloge.",
+   "words": [
+    {
+     "w": "cette",
+     "t": 52.001
+    },
+    {
+     "w": "nuit-là",
+     "t": 52.253
+    },
+    {
+     "w": "j'ai",
+     "t": 52.543
+    },
+    {
+     "w": "suivi",
+     "t": 52.717
+    },
+    {
+     "w": "les",
+     "t": 52.969
+    },
+    {
+     "w": "ombres",
+     "t": 53.143
+    },
+    {
+     "w": "jusqu'à",
+     "t": 53.433
+    },
+    {
+     "w": "la",
+     "t": 53.724
+    },
+    {
+     "w": "tour",
+     "t": 53.859
+    },
+    {
+     "w": "de",
+     "t": 54.072
+    },
+    {
+     "w": "l'horloge",
+     "t": 54.207
+    }
+   ],
+   "end": 55.034
+  },
+  {
+   "i": 16,
+   "start": 55.034,
+   "vs": 55.154,
+   "vd": 4.493,
+   "text": "Elles étaient toutes là. Des centaines. Et au milieu, un petit garçon gris qui pleurait.",
+   "words": [
+    {
+     "w": "elles",
+     "t": 55.154
+    },
+    {
+     "w": "étaient",
+     "t": 55.461
+    },
+    {
+     "w": "toutes",
+     "t": 55.861
+    },
+    {
+     "w": "là",
+     "t": 56.215
+    },
+    {
+     "w": "des",
+     "t": 56.38
+    },
+    {
+     "w": "centaines",
+     "t": 56.592
+    },
+    {
+     "w": "et",
+     "t": 57.086
+    },
+    {
+     "w": "au",
+     "t": 57.251
+    },
+    {
+     "w": "milieu",
+     "t": 57.416
+    },
+    {
+     "w": "un",
+     "t": 57.769
+    },
+    {
+     "w": "petit",
+     "t": 57.934
+    },
+    {
+     "w": "garçon",
+     "t": 58.241
+    },
+    {
+     "w": "gris",
+     "t": 58.594
+    },
+    {
+     "w": "qui",
+     "t": 58.853
+    },
+    {
+     "w": "pleurait",
+     "t": 59.065
+    }
+   ],
+   "end": 60.028
+  },
+  {
+   "i": 17,
+   "start": 60.028,
+   "vs": 60.148,
+   "vd": 2.743,
+   "text": "Je lui ai tendu ma lampe. Il a enfin retrouvé son ombre.",
+   "words": [
+    {
+     "w": "je",
+     "t": 60.148
+    },
+    {
+     "w": "lui",
+     "t": 60.3
+    },
+    {
+     "w": "ai",
+     "t": 60.497
+    },
+    {
+     "w": "tendu",
+     "t": 60.649
+    },
+    {
+     "w": "ma",
+     "t": 60.933
+    },
+    {
+     "w": "lampe",
+     "t": 61.085
+    },
+    {
+     "w": "il",
+     "t": 61.369
+    },
+    {
+     "w": "a",
+     "t": 61.521
+    },
+    {
+     "w": "enfin",
+     "t": 61.63
+    },
+    {
+     "w": "retrouvé",
+     "t": 61.914
+    },
+    {
+     "w": "son",
+     "t": 62.328
+    },
+    {
+     "w": "ombre",
+     "t": 62.525
+    }
+   ],
+   "end": 63.27
+  },
+  {
+   "i": 18,
+   "start": 63.27,
+   "vs": 63.39,
+   "vd": 2.966,
+   "text": "Toutes les ombres sont rentrées chez elles. Léa a ouvert la porte en riant.",
+   "words": [
+    {
+     "w": "toutes",
+     "t": 63.39
+    },
+    {
+     "w": "les",
+     "t": 63.657
+    },
+    {
+     "w": "ombres",
+     "t": 63.816
+    },
+    {
+     "w": "sont",
+     "t": 64.083
+    },
+    {
+     "w": "rentrées",
+     "t": 64.278
+    },
+    {
+     "w": "chez",
+     "t": 64.616
+    },
+    {
+     "w": "elles",
+     "t": 64.811
+    },
+    {
+     "w": "léa",
+     "t": 65.042
+    },
+    {
+     "w": "a",
+     "t": 65.202
+    },
+    {
+     "w": "ouvert",
+     "t": 65.29
+    },
+    {
+     "w": "la",
+     "t": 65.557
+    },
+    {
+     "w": "porte",
+     "t": 65.681
+    },
+    {
+     "w": "en",
+     "t": 65.912
+    },
+    {
+     "w": "riant",
+     "t": 66.036
+    }
+   ],
+   "end": 67.086
+  },
+  {
+   "i": 19,
+   "start": 67.086,
+   "vs": 67.206,
+   "vd": 2.75,
+   "text": "Mais ce matin… sur la photo de classe, j'ai compté les ombres.",
+   "words": [
+    {
+     "w": "mais",
+     "t": 67.206
+    },
+    {
+     "w": "ce",
+     "t": 67.432
+    },
+    {
+     "w": "matin",
+     "t": 67.576
+    },
+    {
+     "w": "sur",
+     "t": 67.842
+    },
+    {
+     "w": "la",
+     "t": 68.027
+    },
+    {
+     "w": "photo",
+     "t": 68.171
+    },
+    {
+     "w": "de",
+     "t": 68.437
+    },
+    {
+     "w": "classe",
+     "t": 68.581
+    },
+    {
+     "w": "j'ai",
+     "t": 68.889
+    },
+    {
+     "w": "compté",
+     "t": 69.073
+    },
+    {
+     "w": "les",
+     "t": 69.381
+    },
+    {
+     "w": "ombres",
+     "t": 69.566
+    }
+   ],
+   "end": 70.336
+  },
+  {
+   "i": 20,
+   "start": 70.336,
+   "vs": 70.456,
+   "vd": 1.954,
+   "text": "31 élèves. 32 ombres.",
+   "words": [
+    {
+     "w": "31",
+     "t": 70.456
+    },
+    {
+     "w": "élèves",
+     "t": 70.758
+    },
+    {
+     "w": "32",
+     "t": 71.404
+    },
+    {
+     "w": "ombres",
+     "t": 71.705
+    }
+   ],
+   "end": 75.21
+  }
+ ]
+}
