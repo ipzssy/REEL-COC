@@ -10,6 +10,8 @@ local Build = require(Shared.Util.Build)
 local Layout = require(Shared.Config.Layout)
 local GameConfig = require(Shared.Config.GameConfig)
 local Catalog = require(Shared.Catalog)
+local DecorKit = require(Shared.Util.DecorKit)
+local WorldAmbience = require(script.Parent.WorldAmbience)
 
 local WorldBuilder = {}
 
@@ -605,13 +607,6 @@ local function buildVillage(root: Instance)
 end
 
 local Palette = PAL
--- Couleur d'identité du vortex de chaque base (maquette 06) ; les Rebirth la font évoluer côté client.
-local VORTEX_IDENTITY = {
-	Color3.fromRGB(150, 90, 255),
-	Color3.fromRGB(60, 200, 255),
-	Color3.fromRGB(255, 200, 60),
-	Color3.fromRGB(90, 255, 140),
-}
 
 local function buildBase(root: Instance, index: number): BaseRefs
 	local origin = Layout.Bases[index]
@@ -684,42 +679,17 @@ local function buildBase(root: Instance, index: number): BaseRefs
 			Enum.Material.Marble
 		)
 	end
-	-- Vortex (visuel animé côté client, évolue avec les Rebirth)
-	local vortex = Build.shape(
+	-- Vortex : simple repère invisible ; la tornade animée est construite côté client (VortexFx),
+	-- en Beams et particules, et évolue à chaque Rebirth.
+	Build.part(
 		model,
 		"Vortex",
-		Enum.PartType.Cylinder,
-		Vector3.new(2, 34, 34),
-		at(Layout.Local.Vortex) * CFrame.Angles(0, 0, math.pi / 2),
-		VORTEX_IDENTITY[index],
-		Enum.Material.Neon,
-		{
-			CanCollide = false,
-			Transparency = 0.25,
-		}
+		Vector3.new(2, 2, 2),
+		at(Layout.Local.Vortex),
+		Color3.new(1, 1, 1),
+		nil,
+		{ Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }
 	)
-	Build.light(vortex, VORTEX_IDENTITY[index], 60, 3)
-	-- Tornade (maquette 06) : anneaux continus de la coupe de l'entonnoir jusqu'au vortex, de plus en plus larges.
-	local funnelTop = Layout.Local.Funnel + Vector3.new(0, 5, 0)
-	local RINGS = 10
-	for k = 1, RINGS do
-		local f = k / RINGS
-		local d = 7 + f * 30
-		local ring = Build.shape(
-			model,
-			"VortexAnneau",
-			Enum.PartType.Cylinder,
-			Vector3.new(1.4, d, d),
-			at(
-				funnelTop:Lerp(Layout.Local.Vortex, f)
-					+ Vector3.new(math.sin(k * 1.7) * 1.5, 0, math.cos(k * 1.3) * 1.5)
-			) * CFrame.Angles(0, 0, math.pi / 2),
-			VORTEX_IDENTITY[index],
-			Enum.Material.Neon,
-			{ CanCollide = false, CanQuery = false, Transparency = 0.35 + f * 0.3, CastShadow = false }
-		)
-		ring:SetAttribute("Ring", k)
-	end
 	-- Entonnoir doré en forme de coupe : disques empilés, du col étroit au bord large
 	local funnelCF = at(Layout.Local.Funnel)
 	for k = 0, 5 do
@@ -972,9 +942,12 @@ end
 
 function WorldBuilder.build()
 	local root = Workspace:FindFirstChild("Monde") or Build.make("Folder", { Name = "Monde", Parent = Workspace })
+	WorldAmbience.build()
 	buildVillage(root)
 	for i = 1, #Layout.Bases do
 		WorldBuilder.Bases[i] = buildBase(root, i)
+		-- Modèles Blender du kit s'ils ont été importés dans ReplicatedStorage.Assets.Decor (sinon : prototype)
+		DecorKit.apply(WorldBuilder.Bases[i].model)
 	end
 	local wild = Build.make("Folder", { Name = "ZoneSauvage", Parent = root })
 	for i = 1, Layout.BiomeCount do

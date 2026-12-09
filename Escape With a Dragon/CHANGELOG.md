@@ -1,5 +1,23 @@
 # CHANGELOG.md
 
+## 0.3.0-proto — 2026-12-09 — contrôle qualité (non validé) : premiers assets de qualité
+- Dragon final « Brindeflamme » (feu) : modèle Blender original 14 000 tris, écailles, ailes nervurées à membranes,
+  cornes, yeux expressifs, squelette 37 os, 5 animations (Repos, Vol, Plane, Décollage, Rugissement), textures cuites,
+  FBX + .blend ; 7 vues + 3 animations en GIF (`REFERENCES/apercus/creatures/`).
+- Lézard transporteur final : chibi violet ~7 000 tris, sacoche, 5 animations (Marche, Transport d'orbe, Repos,
+  Ramasser, Déposer), FBX + .blend.
+- Vortex : 12 stades par Rebirth (`VortexStages`), `VortexFx` client (Beams en spirale, particules, éclairs, LOD,
+  effets réduits) ; ancien anneau rose supprimé ; aperçu Blender des stades 0/3/7/11.
+- Kit de base Blender (14 modèles, FBX) : perchoir, entonnoir-coupe, stand VENTE, clôture, lanterne, cerisier, arbre,
+  buisson, cristaux, rocher, incubateur, station Roll, panneau Améliorations, orbe ; scène de base complète rendue.
+- `DecorKit` : remplace automatiquement les primitives par les modèles du kit dès qu'ils sont importés dans
+  `ReplicatedStorage.Assets.Decor` (perchoirs reflètent le verrouillage).
+- `WorldAmbience` : relief en Terrain (collines autour du village, crêtes par biome, matériaux par biome) et
+  éclairage (Future, Atmosphere, Bloom, ColorCorrection, SunRays).
+- 16 icônes originales (Blender) + `Shared/Config/Icons` + `Theme.iconize` : l'image remplace l'emoji dès que l'id
+  Roblox est renseigné.
+- `REPRISE_LOCALE.md` : procédure pour travailler avec Studio et Blender du PC (Claude Code local + MCP Studio + Rojo).
+
 ## 0.2.0-proto — 2026-12-09 — intégration des maquettes
 - REFERENCES/maquettes (6 images) + ANALYSE_MAQUETTES.md ; protocole de validation dans CLAUDE.md.
 - Interface refaite d'après les maquettes : palette violet/or, pilules, colonnes d'icônes, barre rapide, sac centré ;

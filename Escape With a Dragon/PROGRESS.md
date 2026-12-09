@@ -1,7 +1,9 @@
 # PROGRESS.md — avancement réel (2026-12-09)
 
 **Validation utilisateur (protocole CLAUDE.md) : aucune phase validée à ce jour.**
-Étape en cours : « Intégration des maquettes » — présentée le 2026-12-09, en attente de validation.
+Étape « Intégration des maquettes » : **NON VALIDÉE** (contrôle qualité du 2026-12-09).
+Étape en cours : corrections du contrôle qualité (connexion locale, premier dragon, premier lézard, vortex par Rebirth,
+base de qualité représentative, icônes) — présentée le 2026-12-09, en attente de validation. Phase 6 NON commencée.
 
 Légende : ✅ fait et testé · 🟡 écrit + vérifié statiquement, non testé en jeu · ⬜ non commencé
 
@@ -21,7 +23,9 @@ Légende : ✅ fait et testé · 🟡 écrit + vérifié statiquement, non test�
 | 12 | Sauvegarde, sécurité, hors ligne | 🟡 verrou de session, reçus idempotents (fonctions), hors ligne testé en logique |
 | 13-15 | Optimisation, tests, version finale | ⬜ |
 
-Assets Blender : 4 bases procédurales (dragon quadrupède 9 000 tris, œuf, entonnoir, orbe) — qualité non finale.
+Assets Blender (candidats, à valider) : dragon Brindeflamme 14 000 tris + 5 animations, lézard transporteur ~7 000 tris
++ 5 animations, 14 modèles de décor, 16 icônes, aperçu des 12 stades du vortex. **Aucun n'est encore importé dans
+Roblox** (upload = compte de l'utilisateur) : en jeu, le prototype en primitives reste affiché tant que l'import n'est pas fait.
 
 ## Blocages
 1. Roblox Studio : la session tourne dans un conteneur Linux cloud. Le dossier « claude roblox » du PC « micky » est
@@ -30,14 +34,17 @@ Assets Blender : 4 bases procédurales (dragon quadrupède 9 000 tris, œuf, ent
 3. Upload des maillages et publication : nécessitent le compte Roblox de l'utilisateur.
 
 ## Prochaine étape
-Test Studio (TESTS.md, plan en 8 points), puis corrections, puis phase 6 (améliorations individuelles, montures/selles, fusion).
+1. Reprise locale (REPRISE_LOCALE.md) : Claude Code sur le PC + MCP Roblox Studio + Rojo + MCP Blender.
+2. Import des FBX/icônes (BLENDER_ASSETS.md) puis plan de test Studio (TESTS.md, 14 points, chaîne d'orbe filmée).
+3. Après validation explicite seulement : phase 6.
 
 ## Fidélité aux maquettes (dernier contrôle : 2026-12-09, `tools/preview/apercu.sh` → REFERENCES/apercus/)
 | Élément | État |
 |---|---|
-| HUD PC/mobile (03/04) | Disposition reproduite ; icônes emoji provisoires ; pas de rendu possible sans Studio |
+| HUD PC/mobile (03/04) | Disposition reproduite ; 16 icônes originales rendues (affichées dès l'import de leurs ids, emoji sinon) ; emojis en milieu de phrase dans les menus encore présents ; pas de rendu possible sans Studio |
 | Village (02) | Place pavée gris-violet, statue de dragon dorée + cristal, cerisiers, lanternes, bannières, îles flottantes, arche « ZONES SAUVAGES » |
-| Base (06) | Clôture blanche, dalles carrées, coupe d'entonnoir dorée, tornade colorée par base, stand VENTE rayé, flèches dorées |
-| Dragons (01/06) | ❌ écart majeur : modèles primitifs / chibi ; dragons élancés aux ailes nervurées à refaire dans Blender |
-| Lézards chibis (06) | ❌ primitives |
+| Base (06) | Kit Blender + scène complète rendue (`blender/base/`) ; en jeu : primitives jusqu'à l'import. Relief Terrain + éclairage ajoutés (non vus dans Studio) |
+| Vortex | Tornade à 12 stades par Rebirth (aperçu Blender) ; rendu Roblox `VortexFx` non vu dans Studio |
+| Dragons (01/06) | Premier dragon Blender de qualité (candidat) ; les 92 autres espèces restent à produire après validation |
+| Lézards chibis (06) | Premier lézard Blender (candidat) |
 | Bâtiments-menus, portails (02) | Écartés volontairement (cahier des charges) |

@@ -1,8 +1,82 @@
 --!strict
 -- Kit d'interface fidèle aux maquettes (REFERENCES/ANALYSE_MAQUETTES.md) :
 -- panneaux bleu nuit → violet à bord doré, boutons-pilules saturés à dégradé, texte blanc épais à contour sombre,
--- pastilles rouges de notification. Icônes : émojis PROVISOIRES en attendant les icônes dessinées (upload Roblox requis).
+-- pastilles rouges de notification. Icônes : images originales (Shared/Config/Icons, blender/icones) ; emoji de repli
+-- tant que l'image n'est pas importée dans Roblox (upload depuis le compte du créateur).
+local Icons = require(game:GetService("ReplicatedStorage").Shared.Config.Icons)
+
 local Theme = {}
+
+-- Emoji en tête de texte -> image importée (Shared/Config/Icons). Renvoie l'id et le texte sans l'emoji.
+local function leadingIcon(text: string): (string?, string)
+	for _, icon in Icons do
+		if icon.id ~= "" and string.sub(text, 1, #icon.emoji) == icon.emoji then
+			local rest = string.sub(text, #icon.emoji + 1)
+			rest = string.gsub(rest, "^%s+", "")
+			return icon.id, rest
+		end
+	end
+	return nil, text
+end
+
+-- Remplace l'emoji de tête par une ImageLabel (à gauche, carrée) ; suit les changements de Text ultérieurs.
+-- Sans id renseigné dans Icons, ne fait rien (emoji de repli).
+function Theme.iconize(l: TextLabel | TextButton)
+	local busy = false
+	local function refresh()
+		if busy then
+			return
+		end
+		local id, rest = leadingIcon(l.Text)
+		local img = l:FindFirstChild("Icone") :: ImageLabel?
+		if not id then
+			return
+		end
+		busy = true
+		(l :: any).Text = rest
+		busy = false
+		if not img then
+			local i = Instance.new("ImageLabel")
+			i.Name = "Icone"
+			i.BackgroundTransparency = 1
+			i.ScaleType = Enum.ScaleType.Fit
+			i.AnchorPoint = Vector2.new(0, 0.5)
+			local ar = Instance.new("UIAspectRatioConstraint")
+			ar.Parent = i
+			i.Parent = l
+			img = i
+		end
+		local im = img :: ImageLabel
+		im.Image = id
+		if rest == "" then
+			-- icône seule : occupe toute l'étiquette
+			im.AnchorPoint = Vector2.new(0.5, 0.5)
+			im.Position = UDim2.fromScale(0.5, 0.5)
+			im.Size = UDim2.fromScale(1, 1.15)
+		else
+			im.Position = UDim2.new(0, -2, 0.5, 0)
+			im.Size = UDim2.fromScale(1, 1.25)
+			-- un seul UIPadding est pris en compte : réutiliser celui du bouton s'il existe
+			local p = l:FindFirstChildOfClass("UIPadding")
+			if not p then
+				local np = Instance.new("UIPadding")
+				np.Parent = l
+				p = np
+			end
+			local pad = p :: UIPadding
+			if pad:GetAttribute("IconeOk") == nil then
+				pad:SetAttribute("IconeOk", true)
+				local function fit()
+					pad.PaddingLeft = UDim.new(0, l.AbsoluteSize.Y + 6)
+				end
+				l:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+				fit()
+			end
+		end
+	end
+	l:GetPropertyChangedSignal("Text"):Connect(refresh)
+	refresh()
+end
 
 Theme.Font = Enum.Font.FredokaOne
 Theme.Colors = {
@@ -65,6 +139,7 @@ function Theme.label(parent: Instance, text: string, size: UDim2, pos: UDim2?, c
 	s.Color = C.Outline
 	s.Parent = l
 	l.Parent = parent
+	Theme.iconize(l)
 	return l
 end
 
@@ -106,6 +181,7 @@ function Theme.button(
 		b.Activated:Connect(onClick)
 	end
 	b.Parent = parent
+	Theme.iconize(b)
 	return b
 end
 

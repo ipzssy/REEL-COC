@@ -17,6 +17,15 @@ Exécute le vrai `WorldBuilder.build()` dans Lune (1 361 pièces), rendu Blender
 A détecté et fait corriger : entonnoir plat (→ coupe), vortex sans lien avec l'entonnoir (→ tornade continue),
 classements masquant la place (→ déplacés sur les côtés).
 
+## Contrôle qualité du 2026-12-09 — ce qui a été réellement vérifié
+- `tools/check.sh` : TOUT EST VERT (295 assertions, dont `vortex` : 12 stades, chaque Rebirth change nom + couleur,
+  effets croissants, échelle bornée).
+- Rendus Blender réels (Cycles) inspectés image par image : dragon (7 vues, 3 animations), lézard (5 vues, 3 animations),
+  vortex (stades 0/3/7/11), base complète (vue 3/4, face, vue joueur), 16 icônes. Défauts trouvés et corrigés pendant la
+  session : origine des modèles du kit (enterrés), dalles surexposées, vortex « spaghetti » puis rose, icônes Freestyle.
+- **Non vérifié** : tout ce qui suit dans Roblox Studio. Aucun écran de Studio n'a été affiché ; rien n'est « validé
+  visuellement » en jeu.
+
 ## NON testé (aucun accès à Roblox Studio depuis la session cloud)
 Exécution réelle des services, physique, ProximityPrompts, interface, réplication, DataStore, multijoueur,
 performances mobile/console. Statut de ces fonctionnalités : « écrit, vérifié statiquement, non testé en jeu ».
@@ -32,4 +41,11 @@ performances mobile/console. Statut de ces fonctionnalités : « écrit, vérifi
 8. Quitter/revenir après 5 min : récapitulatif hors ligne cohérent.
 9. Interface : tester en émulation Téléphone (iPhone), Tablette (iPad) et Console (Xbox) dans Studio ;
    joystick et saut jamais recouverts, menus fermables, manette : B ferme le menu.
-10. Paramètres : « Masquer les dragons des autres joueurs » et la taille d'interface persistent après reconnexion.
+10. Vortex : `game.Workspace.Monde.Base1:SetAttribute("Rebirths", n)` pour n = 0..12 (commande serveur) :
+    couleur, nom de stade, particules et éclairs changent à chaque valeur ; aucune gêne de caméra au sol.
+11. Relief et éclairage : collines autour du village, crêtes dans chaque biome, aucune colline sur une parcelle,
+    la place ou le chemin ; ombres et brume visibles ; FPS mobile (émulation) acceptable.
+12. Chaîne d'orbe à filmer : dragon décolle → entre dans le vortex → ressort avec une orbe → la dépose dans l'entonnoir
+    → orbe visible dans la collecte → lézard la ramasse → la porte à VENTE → l'argent augmente.
+13. Récolte manuelle : orbes visibles dans le sac à dos du joueur, blocage à 15/15.
+14. Paramètres : « Masquer les dragons des autres joueurs » et la taille d'interface persistent après reconnexion.

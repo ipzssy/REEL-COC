@@ -37,8 +37,12 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 
 ## Direction artistique (maquettes du 2026-12-09)
 - [V] Les maquettes de `REFERENCES/maquettes/` fixent la direction artistique ; le cahier des charges reste prioritaire.
-- [P] Vortex : couleur d'identité par base (1 violet, 2 cyan, 3 or, 4 vert) ; les Rebirth l'agrandissent, l'accélèrent
-  et l'éclaircissent sans changer sa teinte (avant : la couleur changeait à chaque Rebirth).
+- [V] (demande explicite du 2026-12-09, CONTRÔLE QUALITÉ) Le vortex ÉVOLUE VISUELLEMENT À CHAQUE REBIRTH : couleur,
+  apparence, particules, effets. 12 stades nommés (`Shared/Config/VortexStages.luau`, testés dans `tests/vortex.spec.luau`) :
+  Améthyste, Azur, Solaire, Émeraude, Écarlate, Glacier, Abysses, Aurore, Tempête, Céleste, Néant, Cosmique (arc-en-ciel) ;
+  au-delà : intensification continue. Rendu : tornade magique animée (filaments en spirale, voile, nuage, étincelles,
+  éclairs, orbiteurs, couronne) à 40–86 studs de haut, au-dessus de la caméra. Les anneaux superposés sont supprimés.
+  ~~[P] couleur d'identité par base~~ : rejeté par l'utilisateur.
 - [P] Argent affiché deux fois (pilule en haut comme la maquette, statistiques en bas comme le §27).
 - [P] Village : pas de bâtiments-menus (Boutique, Laboratoire…) ; les menus s'ouvrent par le HUD et les panneaux de la base.
 - [P] Classements limités aux performances de jeu (pas « Robux dépensés » ni « Temps joué »).

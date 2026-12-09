@@ -1,6 +1,6 @@
 -- Lanceur de tests Lune : `lune run tests/run`
 local T = require("./harness")
-for _, name in { "economy", "daynight", "incubation", "offline", "roll", "ratelimit", "data" } do
+for _, name in { "economy", "daynight", "incubation", "offline", "roll", "ratelimit", "data", "vortex" } do
 	T.suite(name, require(`./{name}.spec`))
 end
 T.finish()

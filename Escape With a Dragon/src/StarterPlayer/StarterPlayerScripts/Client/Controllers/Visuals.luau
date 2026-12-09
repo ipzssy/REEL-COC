@@ -11,6 +11,7 @@ local Shared = game.ReplicatedStorage.Shared
 local Layout = require(Shared.Config.Layout)
 local Catalog = require(Shared.Catalog)
 local ModelFactory = require(Shared.Util.ModelFactory)
+local VortexFx = require(script.Parent.VortexFx)
 
 local Visuals = {}
 Visuals.Settings = { hideOthers = false, reducedEffects = false }
@@ -21,15 +22,6 @@ local MID_DISTANCE = 180
 type DragonVis = { model: Model, species: string, mutation: string, orb: BasePart?, lastUpdate: number }
 local dragonVis: { [Instance]: DragonVis } = {}
 local lizardVis: { [Instance]: Model } = {}
-
--- Identité de couleur par base (maquette 06) : 1 violet, 2 cyan, 3 or, 4 vert.
--- Les Rebirth font évoluer le vortex (taille, vitesse, éclat) sans effacer cette identité.
-local VORTEX_COLORS = {
-	Color3.fromRGB(150, 90, 255),
-	Color3.fromRGB(60, 200, 255),
-	Color3.fromRGB(255, 200, 60),
-	Color3.fromRGB(90, 255, 140),
-}
 
 local function folder(): Folder
 	local f = Workspace:FindFirstChild("VisuelsLocaux") :: Folder?
@@ -215,20 +207,9 @@ local function updateLizards(now: number, camPos: Vector3)
 	end
 end
 
-local function updateBases(now: number)
-	for _, base in (Workspace:WaitForChild("Monde")):GetChildren() do
-		local vortex = base:FindFirstChild("Vortex") :: BasePart?
-		if vortex then
-			local reb = (base:GetAttribute("Rebirths") :: number?) or 0
-			local idx = tonumber(string.match(base.Name, "^Base(%d)$")) or 1
-			local color = VORTEX_COLORS[idx] or VORTEX_COLORS[1]
-			vortex.Color = color:Lerp(Color3.new(1, 1, 1), math.min(reb, 10) * 0.035)
-			vortex.CFrame = CFrame.new(vortex.Position)
-				* CFrame.Angles(0, now * (1 + reb * 0.3), 0)
-				* CFrame.Angles(0, 0, math.pi / 2)
-			vortex.Size = Vector3.new(2, 34 + math.min(reb, 10) * 2, 34 + math.min(reb, 10) * 2)
-		end
-	end
+local function updateBases(dt: number, now: number, camPos: Vector3)
+	-- Tornade magique : évolue à chaque Rebirth (VortexFx + Shared/Config/VortexStages)
+	VortexFx.update(dt, now, camPos, Visuals.Settings.reducedEffects)
 	-- vibration des œufs rares (sauvages ou portés)
 	if not Visuals.Settings.reducedEffects then
 		for _, d in CollectionService:GetTagged("OeufRare") do
@@ -253,8 +234,8 @@ function Visuals.start()
 		updateLizards(now, cam.CFrame.Position)
 		acc += dt
 		if acc > 0.05 then
+			updateBases(acc, now, cam.CFrame.Position)
 			acc = 0
-			updateBases(now)
 		end
 	end)
 end

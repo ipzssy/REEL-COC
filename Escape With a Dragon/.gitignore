@@ -2,3 +2,7 @@ build/
 sourcemap.json
 tools/.cache/
 blender/exports/*.blend1
+__pycache__/
+# séquences d'images brutes : régénérables, publiées en GIF dans REFERENCES/apercus/creatures
+blender/*/seq_*/
+*.blend1
