@@ -39,7 +39,14 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 - [V] Références vidéo v2 = niveau de qualité visé (REFERENCES/DIRECTION_ARTISTIQUE_V2.md). Mécaniques inchangées.
 - [V] 9 familles anatomiques de dragons ; 3 dragons de référence validés avant le catalogue.
 - [V] Révélation d'éclosion en 11 temps (réf. vidéo 2), effets par rareté, bouton Passer, version mobile.
-- [P] Production des maillages par génération IA + finition Blender scriptée (en attente d'accord : compte, coût, licence).
+- ~~[P] Production des maillages par génération IA~~ : abandonné après analyse des vidéos (2026-12-09) — le style visé
+  (facettes + néons) se produit en Blender scripté, sans coût ni licence tierce.
+- [P] Style v2 « facetté à néons » : corps sombre à facettes, veines/fissures lumineuses (maillage Neon séparé), éclats,
+  plaques d'armure, yeux lumineux, crocs blancs. 3 dragons de référence : Braisillon (commun, quadrupède, feu),
+  Orageante (légendaire, wyverne, orage), Astreon (cosmique, serpentin céleste). À valider avant tout le catalogue.
+- [P] Éclosion : incubateur à runes (pas de cage ni de cadenas, différent de la vidéo 2) ; cinématique client,
+  événement S->C `HatchReveal` purement visuel (le dragon est créé côté serveur avant l'envoi).
+- [P] Profils graphiques Téléphone / Tablette / Console / PC (`GraphicsProfile.luau`), seuils à mesurer en Studio.
 - Brindeflamme / lézard v1 : conservés comme prototypes de rig et d'animation, pas comme niveau final.
 
 ## Direction artistique (maquettes du 2026-12-09)

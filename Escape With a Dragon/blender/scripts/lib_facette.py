@@ -28,8 +28,14 @@ def mat_neon(name, col, strength=6.0):
     nt.links.new(em.outputs[0], out.inputs[0])
     return m
 
-def facette(obj, faces=1800, jitter=0.03, seed=1):
-    """Décimation « collapse » jusqu'à ~faces, puis ombrage plat et léger désordre des sommets (aspect taillé)."""
+def facette(obj, faces=1800, jitter=0.03, seed=1, remesh=None):
+    """Décimation « collapse » jusqu'à ~faces, puis ombrage plat et léger désordre des sommets (aspect taillé).
+    remesh=taille de voxel : remaillage préalable → triangles irréguliers (évite les anneaux réguliers du Skin)."""
+    if remesh:
+        r = obj.modifiers.new("Remesh", "REMESH")
+        r.mode = "VOXEL"
+        r.voxel_size = remesh
+        L.apply_all(obj)
     n = len(obj.data.polygons)
     if n > faces:
         d = obj.modifiers.new("Facettes", "DECIMATE")
@@ -160,16 +166,16 @@ def vitrine(scene, glow=(0.6, 0.3, 1.0), rim2=(0.2, 0.7, 1.0), radius=7.0, sol=T
         if rot:
             o.rotation_euler = rot
         return o
-    light("Cle", "SUN", 2.2, (1.0, 0.93, 0.85), (0, 0, 0), (math.radians(50), 0, math.radians(-40)))
-    light("Contre1", "AREA", 2500, glow, (6, 9, 8), None, 4)
-    light("Contre2", "AREA", 1800, rim2, (-8, 7, 5), None, 4)
-    light("Remplissage", "AREA", 400, (0.8, 0.85, 1.0), (-6, -10, 4), None, 6)
+    light("Cle", "SUN", 0.9, (1.0, 0.93, 0.85), (0, 0, 0), (math.radians(50), 0, math.radians(-40)))
+    light("Contre1", "AREA", 3500, glow, (6, 9, 8), None, 4)
+    light("Contre2", "AREA", 2600, rim2, (-8, 7, 5), None, 4)
+    light("Remplissage", "AREA", 250, (0.8, 0.85, 1.0), (-6, -10, 4), None, 6)
     for o in bpy.data.objects:
         if o.type == "LIGHT" and o.data.type == "AREA":
             d = V((0, 0, 3)) - o.location
             o.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
     if sol:
-        dark = mat_facette("SocleSombre", (0.06, 0.05, 0.09), rough=0.35)
+        dark = mat_facette("SocleSombre", (0.025, 0.022, 0.035), rough=0.3)
         bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=radius, depth=0.8, location=(0, 0, -0.4))
         s = bpy.context.active_object
         s.data.materials.append(dark)
@@ -185,6 +191,8 @@ def vitrine(scene, glow=(0.6, 0.3, 1.0), rim2=(0.2, 0.7, 1.0), radius=7.0, sol=T
 def bloom(scene, size=7, threshold=0.9, mix=0.0):
     """Halo lumineux (nœud Glare du compositeur) ; ignoré si l'API du compositeur diffère."""
     try:
+        if hasattr(scene.render, "compositor_device"):
+            scene.render.compositor_device = "CPU"  # pas de GPU dans le conteneur : le compositeur GPU plante
         if hasattr(scene, "compositing_node_group"):
             ng = bpy.data.node_groups.new("Compo", "CompositorNodeTree")
             scene.compositing_node_group = ng

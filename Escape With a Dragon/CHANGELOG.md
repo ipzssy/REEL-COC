@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## 0.4.0-proto — 2026-12-09 — direction artistique v2 (NON validée)
+- Références : 5 vidéos utilisateur + planches + analyse (`REFERENCES/videos_v2/`). Méthode révisée : facettes + néons
+  en Blender scripté (Meshy abandonné).
+- Blender : `lib_facette.py` ; `dragon_v2.py` (Braisillon, Orageante) ; `serpent_v2.py` (Astreon) ;
+  `eclosion_preview.py` (aperçu vidéo des 11 temps). `lib_creature.bake_textures` crée une couche UV si besoin ;
+  compositeur forcé sur CPU (plantage GPU sans carte graphique).
+- Roblox : `HatchReveal.luau` (cinématique d'éclosion client, 4 paliers de rareté, bouton Passer, mode allégé),
+  `GraphicsProfile.luau` (téléphone/tablette/console/PC ; distance d'affichage des créatures), événement `HatchReveal`
+  envoyé par `EggService.hatchReady`, `tools/studio/eclosion_test.luau`.
+
 ## 0.3.1-proto — 2026-12-09 — corrections après relecture des rendus
 - Base : dalles en appareil de briques, station Roll identifiable (dé flottant + faisceau), flux du vortex discret,
   cadrage 3/4 montrant toute la tornade.

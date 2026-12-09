@@ -37,15 +37,18 @@ LOD, effets simplifiés à distance, profils graphiques Téléphone / Tablette /
 3 dragons (vues multiples + animations) · éclosion complète · aperçu dans une vraie base · résultats de tests Studio ·
 performances avec plusieurs créatures. Un rendu Blender n'est PAS une preuve de fonctionnement dans Roblox.
 
-## Méthode de production (analyse 2026-12-09)
-- Constat : la modélisation par script (squelette de « skin » + primitives, `blender/scripts/*_final.py`) plafonne
-  sous ce niveau : pas de sculpture des écailles et plaques, topologie non dirigée, textures procédurales génériques.
-- Voie retenue (à confirmer par l'utilisateur, coût et licence à sa charge) : génération IA de maillages texturés
-  (Meshy via Composio, disponible dans la session ; alternatives Tripo, Rodin, Hunyuan3D) à partir de planches de concept
-  originales, puis Blender scripté pour : nettoyage, retopologie / décimation au budget Roblox, découpe en pièces,
-  carte d'émission des détails lumineux, rig de famille réutilisable, animations, export FBX.
-- Effets : textures de particules originales générées (Blender / IA image) + ParticleEmitter/Beam/Trail réglés en Studio.
+## Méthode de production (révisée après analyse des vidéos, 2026-12-09)
+- Les 5 vidéos montrent des modèles **à facettes** (low-poly à ombrage plat) dont la richesse vient de la silhouette
+  hérissée (éclats), de la lumière intégrée (veines/fissures néon, yeux) et de la mise en scène (fond sombre, socle
+  octogonal à liseré, contre-jours, bloom). Ce style est atteignable en Blender scripté : **la génération IA (Meshy)
+  n'est plus nécessaire** (aucun coût, aucune licence tierce).
+- Chaîne : `blender/scripts/lib_facette.py` (facettes par remaillage voxel + décimation, veines néon, éclats, plaques,
+  vitrine) → `dragon_v2.py` (quadrupède, wyverne) / `serpent_v2.py` (serpentin) → 2 FBX par dragon :
+  corps (couleurs cuites en une texture `_Color.png` → SurfaceAppearance) + `_Neon` (MeshPart Material=Neon), même
+  squelette et mêmes animations.
+- Effets Roblox : ParticleEmitter / Beam / Neon / PointLight (cinématique `HatchReveal.luau`) ; textures de particules
+  originales encore à produire (champ `TEXTURES`).
 - Vérification en jeu : uniquement sur le PC de l'utilisateur (Studio + MCP), voir `REPRISE_LOCALE.md`.
 
 ## Analyse des vidéos
-À faire dès réception des fichiers (voir `videos_v2/LIRE.md`).
+Reçues le 2026-12-09 : `videos_v2/ANALYSE.md`.

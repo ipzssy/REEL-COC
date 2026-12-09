@@ -1,0 +1,19 @@
+[Orageante] triangles corps : 4818 · néons : 2932 (limite Roblox 20 000 par MeshPart)
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+[Orageante] textures : {'Color': '/home/user/REEL-COC/Escape With a Dragon/blender/dragons_v2/orageante/Orageante_Color.png', 'Normal': '/home/user/REEL-COC/Escape With a Dragon/blender/dragons_v2/orageante/Orageante_Normal.png', 'Roughness': '/home/user/REEL-COC/Escape With a Dragon/blender/dragons_v2/orageante/Orageante_Roughness.png'}
+
+FBX export starting... '/home/user/REEL-COC/Escape With a Dragon/blender/dragons_v2/orageante/Orageante.fbx'
+(bpy.data.armatures['Squelette'], 'POSE')
+export finished in 0.2063 sec.
+
+FBX export starting... '/home/user/REEL-COC/Escape With a Dragon/blender/dragons_v2/orageante/Orageante_Neon.fbx'
+(bpy.data.armatures['Squelette'], 'POSE')
+export finished in 0.1978 sec.
+Info: Saved as "Orageante.blend"
+00:30.814  render           | Saved: '/home/user/REEL-COC/Escape With a Dragon/blender/dragons_v2/orageante/Orageante_face_34.png'
+00:54.635  render           | Saved: '/home/user/REEL-COC/Escape With a Dragon/blender/dragons_v2/orageante/Orageante_profil.png'
+01:20.778  render           | Saved: '/home/user/REEL-COC/Escape With a Dragon/blender/dragons_v2/orageante/Orageante_dos_34.png'
+01:49.058  render           | Saved: '/home/user/REEL-COC/Escape With a Dragon/blender/dragons_v2/orageante/Orageante_tete.png'
+02:28.467  render           | Saved: '/home/user/REEL-COC/Escape With a Dragon/blender/dragons_v2/orageante/Orageante_presentation.png'

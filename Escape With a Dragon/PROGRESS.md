@@ -2,7 +2,9 @@
 
 **Validation utilisateur (protocole CLAUDE.md) : aucune phase validée à ce jour.**
 Étape « Intégration des maquettes » : **NON VALIDÉE** (contrôle qualité du 2026-12-09).
-Nouvelle direction artistique v2 reçue le 2026-12-09 (REFERENCES/DIRECTION_ARTISTIQUE_V2.md) ; vidéos NON reçues.
+Nouvelle direction artistique v2 reçue le 2026-12-09 (REFERENCES/DIRECTION_ARTISTIQUE_V2.md) ; 5 vidéos reçues et
+analysées (REFERENCES/videos_v2/ANALYSE.md). **Étape « Dragons de référence v2 + éclosion » présentée, NON VALIDÉE** :
+3 dragons facettés (rendus Blender, FBX), aperçu vidéo d'éclosion, cinématique Roblox écrite (🟡 non testée en Studio).
 Étape précédente : corrections du contrôle qualité (connexion locale, premier dragon, premier lézard, vortex par Rebirth,
 base de qualité représentative, icônes) — présentée le 2026-12-09, en attente de validation. Phase 6 NON commencée.
 
@@ -27,6 +29,10 @@ Légende : ✅ fait et testé · 🟡 écrit + vérifié statiquement, non test�
 Assets Blender (candidats, à valider) : dragon Brindeflamme 14 000 tris + 5 animations, lézard transporteur ~7 000 tris
 + 5 animations, 14 modèles de décor, 16 icônes, aperçu des 12 stades du vortex. **Aucun n'est encore importé dans
 Roblox** (upload = compte de l'utilisateur) : en jeu, le prototype en primitives reste affiché tant que l'import n'est pas fait.
+
+Assets v2 (`blender/dragons_v2/`, candidats) : Braisillon 5 618 tris + néons 2 580, Orageante 4 818 + 2 932,
+Astreon 6 692 + 6 812 ; 5 animations chacun (Repos, Vol/Nage, Plane, Rugissement, Presentation) ; 3 vidéos d'éclosion.
+Non importés dans Roblox.
 
 ## Blocages
 1. Roblox Studio : la session tourne dans un conteneur Linux cloud. Le dossier « claude roblox » du PC « micky » est

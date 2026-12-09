@@ -2,6 +2,16 @@
 
 Script : `blender/scripts/build_assets.py` (Blender 5.3, exécuté sans interface). Sorties : `blender/exports/*.fbx`, `blender/previews/*.png`.
 
+## Dragons de référence v2 « facettés à néons » (2026-12-09) — en attente de validation
+Scripts : `dragon_v2.py <braisillon|orageante> <dossier>`, `serpent_v2.py <dossier>`, `eclosion_preview.py <.blend> <dossier> <hex>`.
+Sorties : `blender/dragons_v2/<modele>/` — `<Nom>.fbx` (corps + squelette + animations), `<Nom>_Neon.fbx` (veines,
+yeux, nervures : même squelette), `<Nom>_Color/Normal/Roughness.png` (cuites), `.blend`, rendus ; planches
+`blender/dragons_v2/Planche_<Nom>.png` ; vidéos `blender/dragons_v2/eclosion/Eclosion_<Nom>.mp4`.
+Import Roblox (à faire sur le PC) : 3D Importer → `<Nom>.fbx` en Model avec rig ; SurfaceAppearance.ColorMap =
+`<Nom>_Color.png` ; `<Nom>_Neon.fbx` → MeshPart Material=Neon, Color = couleur de l'élément, soudée au même squelette
+(ou importée dans le même Model) ; animations → AnimationController. Ranger sous `ReplicatedStorage.Assets` au nom du
+champ `model` de l'espèce (ModelFactory les utilise alors à la place des primitives).
+
 ## Assets de qualité (contrôle qualité du 2026-12-09) — en attente de validation utilisateur
 | Asset | Script | Sorties | Triangles | État |
 |---|---|---|---|---|

@@ -31,6 +31,12 @@ Exécution réelle des services, physique, ProximityPrompts, interface, réplica
 performances mobile/console. Statut de ces fonctionnalités : « écrit, vérifié statiquement, non testé en jeu ».
 
 ## Plan de test Studio (à exécuter par l'utilisateur ou une session reliée au PC)
+0. v2 — Éclosion : Play, barre de commande vue serveur → `tools/studio/eclosion_test.luau` : 4 cinématiques à la suite
+   (Commun, Rare, Légendaire, Cosmique). Vérifier : socle + runes + fissures + éclats + dragon + fiche ; bouton Passer
+   (saute à la fiche, puis ferme) ; caméra rendue au joueur ; refaire en émulation Téléphone (plus court, moins de
+   particules, pas de faisceaux) ; MicroProfiler : pas de pic > 33 ms pendant l'explosion.
+0b. v2 — Performance : importer Braisillon/Orageante/Astreon (corps + _Neon), en poser 21 sur les perchoirs d'une base
+   et 4 bases occupées : FPS PC et émulation téléphone, à noter ici.
 1. Play Solo : sortie « [Escape With a Dragon] serveur prêt », aucune erreur rouge.
 2. Le dragon de départ vole perchoir → vortex → entonnoir ; une orbe tombe dans la collecte toutes les ~9 s.
 3. « Récolter » remplit le sac (x/15, orbes visibles dans le dos) ; marcher sur VENTE crédite l'argent.

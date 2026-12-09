@@ -22,6 +22,7 @@ local Net = require(Shared.Net)
 local Theme = require(script.Parent.Theme)
 local State = require(script.Parent.Parent.Controllers.State)
 local Visuals = require(script.Parent.Parent.Controllers.Visuals)
+local GraphicsProfile = require(script.Parent.Parent.Controllers.GraphicsProfile)
 
 local Hud = {}
 local player = Players.LocalPlayer
@@ -786,6 +787,7 @@ end
 local function applySettings(settings: { [string]: any })
 	Visuals.Settings.hideOthers = settings.hideOthers == true
 	Visuals.Settings.reducedEffects = settings.reducedEffects == true
+	GraphicsProfile.reducedEffects = Visuals.Settings.reducedEffects
 	local base = if profile == "Console" then 1.15 else 1
 	uiScale.Scale = base * (if type(settings.uiScale) == "number" then settings.uiScale else 1)
 end

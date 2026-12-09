@@ -12,11 +12,12 @@ local Layout = require(Shared.Config.Layout)
 local Catalog = require(Shared.Catalog)
 local ModelFactory = require(Shared.Util.ModelFactory)
 local VortexFx = require(script.Parent.VortexFx)
+local GraphicsProfile = require(script.Parent.GraphicsProfile)
 
 local Visuals = {}
 Visuals.Settings = { hideOthers = false, reducedEffects = false }
 
-local FAR_DISTANCE = 420
+local FAR_DISTANCE = GraphicsProfile.get().creatureFar -- 260 (téléphone) … 420 (PC)
 local MID_DISTANCE = 180
 
 type DragonVis = { model: Model, species: string, mutation: string, orb: BasePart?, lastUpdate: number }

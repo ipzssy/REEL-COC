@@ -20,6 +20,7 @@ local Economy = require(Shared.Logic.Economy)
 local Incubation = require(Shared.Logic.Incubation)
 local DayNight = require(Shared.Logic.DayNight)
 local Build = require(Shared.Util.Build)
+local Net = require(Shared.Net)
 local Session = require(script.Parent.Session)
 local Guard = require(script.Parent.Guard)
 local BaseService = require(script.Parent.BaseService)
@@ -337,6 +338,17 @@ function EggService.hatchReady(player: Player): number
 				if dragonUid then
 					profile.eggs[uid] = nil
 					hatched += 1
+					-- Cinématique d'éclosion côté client : uniquement de l'affichage, le dragon est déjà créé ici.
+					local rec = profile.dragons[dragonUid]
+					local ProductionService = require(script.Parent.ProductionService) :: any
+					Net.event("HatchReveal"):FireClient(player, {
+						species = e.species,
+						size = e.size,
+						mutation = e.mutation,
+						power = rec.power,
+						orbValue = ProductionService.orbValue(rec),
+						index = hatched,
+					})
 					local d = Catalog.Dragons[e.species]
 					Session.notify(
 						player,

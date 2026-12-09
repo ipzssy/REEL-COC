@@ -11,6 +11,7 @@ Net.Events = {
 	"StateSync", -- S->C : état public du profil (argent, sac, niveaux...)
 	"Notify", -- S->C : notifications (œuf rare, erreurs, récompenses)
 	"OfflineSummary", -- S->C : récapitulatif de retour
+	"HatchReveal", -- S->C : affichage de l'éclosion (espèce, taille, mutation, stats) — résultat déjà acté serveur
 	"BuyUpgrade", -- C->S : (upgradeId: string)
 	"BuySlot", -- C->S : ()
 	"Teleport", -- C->S : ("Home" | "Wild")
