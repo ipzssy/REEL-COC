@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 0.3.1-proto — 2026-12-09 — corrections après relecture des rendus
+- Base : dalles en appareil de briques, station Roll identifiable (dé flottant + faisceau), flux du vortex discret,
+  cadrage 3/4 montrant toute la tornade.
+- HUD : plus aucun emoji en milieu de phrase ; 4 icônes ajoutées (force, vitesse, amis, étincelles) ; icône dragon = tête.
+- `tools/studio/` : scripts de barre de commande (défilement des 13 stades du vortex, journal de la chaîne d'orbe).
+
 ## 0.3.0-proto — 2026-12-09 — contrôle qualité (non validé) : premiers assets de qualité
 - Dragon final « Brindeflamme » (feu) : modèle Blender original 14 000 tris, écailles, ailes nervurées à membranes,
   cornes, yeux expressifs, squelette 37 os, 5 animations (Repos, Vol, Plane, Décollage, Rugissement), textures cuites,

@@ -106,7 +106,7 @@ def build(r, at, funnel=True):
                     (rnd.uniform(4, 6) * sc, rnd.uniform(4, 6) * sc, rnd.uniform(2, 3) * sc), cloud, 12, 8)
     # flux vers l'entonnoir
     funnel_top = Vector(at) + Vector((0, 0, 18))
-    tube([funnel_top, funnel_top.lerp(base, 0.5), base], [0.4, 0.6, 1.2], emissive("Flux", st["spark"], 4, 0.6), "Flux")
+    tube([funnel_top, funnel_top.lerp(base, 0.5), base], [0.25, 0.35, 0.8], emissive("Flux", mix_col(st["core"], st["spark"], 0.4), 1.6, 0.35), "Flux")
     spark = emissive("Etincelle", st["spark"], 8, 1.0)
     for k in range(st["rate"] * 3):
         t = rnd.random()

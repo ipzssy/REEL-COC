@@ -26,6 +26,21 @@ def noisy(name, c1, c2, scale=6.0, rough=0.7, bump=0.25, metal=0.0, kind="noise"
     b.inputs["Roughness"].default_value = rough
     b.inputs["Metallic"].default_value = metal
     tc = n.new("ShaderNodeTexCoord")
+    if kind == "brick":
+        tex = n.new("ShaderNodeTexBrick")
+        tex.inputs["Scale"].default_value = scale
+        tex.inputs["Color1"].default_value = (*c1, 1)
+        tex.inputs["Color2"].default_value = (*c2, 1)
+        tex.inputs["Mortar"].default_value = (0.16, 0.14, 0.2, 1)
+        tex.inputs["Mortar Size"].default_value = 0.03
+        tex.offset = 0.5
+        l.new(tc.outputs["Object"], tex.inputs["Vector"])
+        l.new(tex.outputs["Color"], b.inputs["Base Color"])
+        bp = n.new("ShaderNodeBump")
+        bp.inputs["Strength"].default_value = bump
+        l.new(tex.outputs["Fac"], bp.inputs["Height"])
+        l.new(bp.outputs[0], b.inputs["Normal"])
+        return m
     if kind == "wood":
         tex = n.new("ShaderNodeTexWave")
         tex.wave_type = "RINGS"
@@ -69,7 +84,7 @@ M = {
     "crystal": L.principled("Cristal", (0.55, 0.2, 1.0), rough=0.05, emit=(0.5, 0.15, 1.0), emit_strength=1.5),
     "grass": noisy("Herbe", (0.12, 0.36, 0.06), (0.3, 0.62, 0.12), 0.08, 0.9, 0.1),
     "cobble": noisy("Paves", (0.32, 0.3, 0.4), (0.58, 0.55, 0.66), 0.9, 0.85, 0.6, kind="cells"),
-    "tile": noisy("Dalle", (0.32, 0.29, 0.42), (0.5, 0.46, 0.6), 0.35, 0.75, 0.5, kind="cells"),
+    "tile": noisy("Dalle", (0.46, 0.42, 0.58), (0.62, 0.58, 0.74), 0.11, 0.75, 0.6, kind="brick"),
     "cyan": L.principled("Rune", (0.2, 0.8, 1.0), rough=0.2, emit=(0.15, 0.7, 1.0), emit_strength=4),
     "glass": L.principled("Verre", (0.8, 0.95, 1.0), rough=0.02),
     "flower_y": L.principled("FleurJaune", (1.0, 0.75, 0.05), rough=0.6),
@@ -309,6 +324,13 @@ def _():
     for k in range(3):
         a = k / 3 * math.pi * 2
         L.cone("Pointe", (math.cos(a) * 3.2, math.sin(a) * 3.2, 1.0), (math.cos(a) * 3.4, math.sin(a) * 3.4, 3.4), 0.35, M["crystal"], 6)
+    # dé magique flottant : identifie la station Roll au premier coup d'œil
+    box("De", (2.2, 2.2, 2.2), (0, 0, 5.2), M["white"], 0.4, rot=(math.radians(35), math.radians(30), math.radians(20)))
+    pip = L.principled("PointDe", (0.55, 0.15, 0.85), rough=0.4)
+    for dx, dz in ((-0.5, 0.5), (0, 0), (0.5, -0.5)):
+        o = L.uv_sphere("Point", (dx, -1.12, 5.2 + dz), (0.22, 0.08, 0.22), pip, 10, 6)
+        o.rotation_euler = (math.radians(35), math.radians(30), math.radians(20))
+    cyl("Faisceau", 0.6, 3.0, (0, 0, 2.6), M["cyan"], 16, r2=1.1)
 
 @asset("PanneauAmeliorations")
 def _():
@@ -481,7 +503,7 @@ VP.build(0, tuple(rb(0, 0, 26)), funnel=False)
 L.studio(scene, sky=(0.45, 0.65, 1.0), strength=0.9)
 scene.cycles.samples = 16 if FAST else 64
 res = (960, 540) if FAST else (1920, 1080)
-L.camera(scene, tuple(rb(70, 48, -105)), tuple(rb(0, 14, 6)), 26)
+L.camera(scene, tuple(rb(95, 70, -140)), tuple(rb(0, 30, 6)), 24)
 L.render(scene, os.path.join(OUT, "Base_complete_34.png"), res)
 L.camera(scene, tuple(rb(0, 22, -98)), tuple(rb(0, 20, 10)), 24)
 L.render(scene, os.path.join(OUT, "Base_complete_face.png"), res)

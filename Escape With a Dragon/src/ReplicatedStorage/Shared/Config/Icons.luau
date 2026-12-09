@@ -22,6 +22,10 @@ local Icons: { [string]: Icon } = {
 	wild = { emoji = "🌲", id = "" },
 	roll = { emoji = "🎲", id = "" },
 	orb = { emoji = "🔮", id = "" },
+	strength = { emoji = "💪", id = "" },
+	speed = { emoji = "⚡", id = "" },
+	friends = { emoji = "👥", id = "" },
+	sparkle = { emoji = "✨", id = "" },
 }
 
 return Icons

@@ -41,11 +41,11 @@ performances mobile/console. Statut de ces fonctionnalités : « écrit, vérifi
 8. Quitter/revenir après 5 min : récapitulatif hors ligne cohérent.
 9. Interface : tester en émulation Téléphone (iPhone), Tablette (iPad) et Console (Xbox) dans Studio ;
    joystick et saut jamais recouverts, menus fermables, manette : B ferme le menu.
-10. Vortex : `game.Workspace.Monde.Base1:SetAttribute("Rebirths", n)` pour n = 0..12 (commande serveur) :
+10. Vortex : coller `tools/studio/vortex_stades.luau` dans la barre de commande (Play, vue Serveur) — 13 paliers de 4 s :
     couleur, nom de stade, particules et éclairs changent à chaque valeur ; aucune gêne de caméra au sol.
 11. Relief et éclairage : collines autour du village, crêtes dans chaque biome, aucune colline sur une parcelle,
     la place ou le chemin ; ombres et brume visibles ; FPS mobile (émulation) acceptable.
-12. Chaîne d'orbe à filmer : dragon décolle → entre dans le vortex → ressort avec une orbe → la dépose dans l'entonnoir
+12. Chaîne d'orbe à filmer (journal écrit : `tools/studio/trace_chaine_orbe.luau`, 90 s) : dragon décolle → entre dans le vortex → ressort avec une orbe → la dépose dans l'entonnoir
     → orbe visible dans la collecte → lézard la ramasse → la porte à VENTE → l'argent augmente.
 13. Récolte manuelle : orbes visibles dans le sac à dos du joueur, blocage à 15/15.
 14. Paramètres : « Masquer les dragons des autres joueurs » et la taille d'interface persistent après reconnexion.

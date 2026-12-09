@@ -502,7 +502,7 @@ local function refreshRoll(s: { [string]: any })
 			)
 			Theme.button(
 				r,
-				"Acheter 🪙 " .. fmt(sp.price),
+				"🪙 " .. fmt(sp.price) .. " · Acheter",
 				if s.money >= sp.price then C.GreenTop else C.Red,
 				UDim2.fromScale(0.32, 0.42),
 				UDim2.fromScale(0.66, 0.05),
@@ -738,10 +738,10 @@ local function refreshRebirth(_s: { [string]: any })
 			return
 		end
 		local lines: { { any } } = {
-			{ string.format("Coût : 🪙 %s", fmt(preview.cost)), C.Gold },
+			{ string.format("🪙 Coût : %s", fmt(preview.cost)), C.Gold },
 			{
 				string.format(
-					"PERDU : 🪙 %s et %d emplacement(s) de production achetés",
+					"🪙 PERDU : %s et %d emplacement(s) de production achetés",
 					fmt(preview.lose.money),
 					preview.lose.productionSlots
 				),

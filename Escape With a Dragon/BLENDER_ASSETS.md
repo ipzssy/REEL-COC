@@ -9,7 +9,7 @@ Script : `blender/scripts/build_assets.py` (Blender 5.3, exécuté sans interfac
 | Lézard transporteur | `lizard_final.py` | `blender/lezard/` | ~7 000 | Candidat lézard de référence |
 | Vortex (12 stades) | `vortex_preview.py` | `blender/vortex/` | — | Aperçu ; le rendu en jeu est fait par `VortexFx` (Beams/particules) |
 | Kit de base (14 modèles) | `base_kit.py` | `blender/base/fbx/`, `Base_complete_*.png` | 80–3 700 chacun | Candidat |
-| Icônes (16) | `icons.py` | `blender/icones/icon_*.png` (512 px, transparent) | — | Candidat |
+| Icônes (20) | `icons.py` | `blender/icones/icon_*.png` (512 px, transparent) | — | Candidat |
 
 Exécution : `python <script>.py <dossier_sortie>` avec le module bpy (variables : `APERCU_RAPIDE=1` rendu rapide,
 `SANS_RENDU=1` export + .blend seulement). Le dragon et le lézard doivent exister avant `base_kit.py` et `icons.py`.

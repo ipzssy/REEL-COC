@@ -198,6 +198,55 @@ def i_dice():
         sphere((x, y, 0.6), (0.11, 0.11, 0.05), pip)
     return (1.6, -3.4, 1.8), (0, 0, 0), 32
 
+def i_strength():
+    m = mat("Haltere", (0.35, 0.35, 0.45), 0.3, 0.9)
+    cyl(0.12, 2.0, (0, 0, 0), m, rot=(0, math.pi / 2, 0))
+    r = mat("Poids", (0.9, 0.25, 0.25), 0.4)
+    for x in (-0.75, 0.75):
+        cyl(0.55, 0.32, (x, 0, 0), r, rot=(0, math.pi / 2, 0))
+        cyl(0.42, 0.22, (x * 1.32, 0, 0), r, rot=(0, math.pi / 2, 0))
+    return (0.8, -4, 1.6), (0, 0, 0), 32
+
+def i_speed():
+    m = mat("Eclair", (1.0, 0.85, 0.1), 0.3, 0, (1.0, 0.6, 0.0), 0.8)
+    shape = [(0.15, 1.1), (-0.55, -0.05), (-0.05, -0.05), (-0.25, -1.1), (0.55, 0.15), (0.05, 0.15), (0.3, 1.1)]
+    bm = bmesh.new()
+    f = bm.faces.new([bm.verts.new((x, 0.15, z)) for x, z in shape])
+    r = bmesh.ops.extrude_face_region(bm, geom=[f])
+    for v in [e for e in r["geom"] if isinstance(e, bmesh.types.BMVert)]:
+        v.co.y -= 0.3
+    me = bpy.data.meshes.new("Eclair"); bm.to_mesh(me); bm.free()
+    o = L.link(bpy.data.objects.new("Eclair", me))
+    b = o.modifiers.new("b", "BEVEL"); b.width = 0.05; b.segments = 3
+    o.data.materials.append(m)
+    return (0.6, -4, 0.4), (0, 0, 0), 32
+
+def i_friends():
+    for x, c, s_ in ((-0.45, (0.3, 0.7, 1.0), 0.9), (0.45, (1.0, 0.55, 0.3), 1.0)):
+        mm = mat("Ami", c, 0.4)
+        sphere((x, 0.2 * (x > 0), 0.35 * s_), 0.36 * s_, mm)
+        sphere((x, 0.2 * (x > 0), -0.45), (0.55 * s_, 0.4 * s_, 0.42 * s_), mm)
+    return (0, -4, 0.5), (0, 0, 0), 32
+
+def i_sparkle():
+    m = mat("Etincelle", (1.0, 0.9, 0.35), 0.3, 0, (1.0, 0.75, 0.1), 1.0)
+    for (cx, cz, s_) in ((0, 0, 1.0), (0.75, 0.7, 0.4), (-0.7, -0.65, 0.3)):
+        pts = []
+        for k in range(8):
+            a = k / 8 * math.pi * 2 + math.pi / 2
+            r = s_ if k % 2 == 0 else s_ * 0.28
+            pts.append((cx + math.cos(a) * r, cz + math.sin(a) * r))
+        bm = bmesh.new()
+        f = bm.faces.new([bm.verts.new((x, 0.1, z)) for x, z in pts])
+        rr = bmesh.ops.extrude_face_region(bm, geom=[f])
+        for v in [e for e in rr["geom"] if isinstance(e, bmesh.types.BMVert)]:
+            v.co.y -= 0.2
+        me = bpy.data.meshes.new("Et"); bm.to_mesh(me); bm.free()
+        o = L.link(bpy.data.objects.new("Et", me))
+        b = o.modifiers.new("b", "BEVEL"); b.width = 0.04; b.segments = 2
+        o.data.materials.append(m)
+    return (0, -4, 0.3), (0, 0, 0), 32
+
 def creature_head(blend, target, cam_off, lens):
     with bpy.data.libraries.load(blend) as (src, dst):
         dst.objects = [n for n in src.objects if n not in ("Cam", "Soleil", "Contre", "Sol")]
@@ -211,18 +260,18 @@ def creature_head(blend, target, cam_off, lens):
 
 def i_dragon():
     # tête du dragon final (vue de 3/4, gros plan)
-    return creature_head(os.path.join(HERE, "..", "dragon", "Dragon_Brindeflamme.blend"), DRAGON_HEAD, (-4.2, -9.0, 1.4), 45)
+    return creature_head(os.path.join(HERE, "..", "dragon", "Dragon_Brindeflamme.blend"), DRAGON_HEAD, (-3.0, -4.6, 0.6), 50)
 
 def i_lizard():
     return creature_head(os.path.join(HERE, "..", "lezard", "Lezard_Transporteur.blend"), LIZARD_HEAD, (-1.9, -4.6, 0.3), 62)
 
-DRAGON_HEAD = (0.2, -4.4, 6.3)
+DRAGON_HEAD = (0, -4.3, 6.2)
 LIZARD_HEAD = (0, -0.2, 2.6)
 
 ICONS = {
     "coin": i_coin, "egg": i_egg, "orb": i_orb, "upgrade": i_upgrade, "rebirth": i_rebirth, "index": i_book,
     "settings": i_gear, "stats": i_stats, "backpack": i_backpack, "day": i_sun, "night": i_moon, "home": i_home,
-    "wild": i_wild, "roll": i_dice, "dragon": i_dragon, "lizard": i_lizard,
+    "wild": i_wild, "roll": i_dice, "strength": i_strength, "speed": i_speed, "friends": i_friends, "sparkle": i_sparkle, "dragon": i_dragon, "lizard": i_lizard,
 }
 
 def outline_png(path, px=14, col=(28, 16, 48)):
