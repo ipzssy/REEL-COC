@@ -1,0 +1,39 @@
+{
+ "structure": [
+  [
+   "0-5s",
+   "accroche : règle du monde + 'sauf moi'"
+  ],
+  [
+   "5-15s",
+   "présentation du héros et de sa contrainte (répétition comique)"
+  ],
+  [
+   "15-27s",
+   "le héros observe/connaît tout (montage rapide de détails)"
+  ],
+  [
+   "27-40s",
+   "incident : quelqu'un disparaît, tout le monde cherche"
+  ],
+  [
+   "40-55s",
+   "seul le héros sait, il brise la règle"
+  ],
+  [
+   "55-65s",
+   "résolution, reconnaissance"
+  ],
+  [
+   "65-67s",
+   "chute/twist court + bip"
+  ]
+ ],
+ "regles": [
+  "1re personne",
+  "phrases de 3 à 10 mots",
+  "chaque phrase = une image concrète montrable",
+  "répétition en trois temps",
+  "dernière phrase = chute qui relance"
+ ]
+}

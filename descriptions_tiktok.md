@@ -44,6 +44,73 @@ Personne ne savait qui volait les ballons du village… jusqu'à ce jour-là �
 
 ---
 
+## Série v2 (format calqué sur la référence) : 5 vidéos
+
+### 1. « Le village où il est interdit de rire » (histoire_v2_1_rire.mp4)
+
+**Description**
+Dans ce village, rire est interdit… sauf 5 minutes le dimanche 🤐 Regarde bien la fin 👀 Toi, tu aurais tenu combien de temps sans rire ?
+
+**Hashtags**
+#pourtoi #fyp #histoire #roblox #robloxfr #animation #mystere #finchoc
+
+**Commentaire à épingler**
+Cent voix dans un seul rire… mais à qui étaient-elles ? 👇
+
+---
+
+### 2. « Les lettres de demain » (histoire_v2_2_lettres.mp4)
+
+**Description**
+Ici, le facteur livre des lettres qui n'ont pas encore été écrites ✉️ Lis bien la dernière 👀 Toi, tu voudrais lire la tienne ?
+
+**Hashtags**
+#pourtoi #fyp #histoire #roblox #robloxfr #animation #mystere #storytime
+
+**Commentaire à épingler**
+Qu'est-ce que vous écririez à vous-même dans 20 ans ? 👇
+
+---
+
+### 3. « La rivière qui rend tout » (histoire_v2_3_riviere.mp4)
+
+**Description**
+Tout ce que tu perds, la rivière te le rend… mais pas toujours pareil 🌊 Regarde le sourire à la fin 👀 Tu aurais remarqué la différence ?
+
+**Hashtags**
+#pourtoi #fyp #histoire #roblox #robloxfr #animation #mystere #finchoc
+
+**Commentaire à épingler**
+Alors… c'est la vraie maman, ou pas ? 👇
+
+---
+
+### 4. « L'heure cachée » (histoire_v2_4_heure.mp4)
+
+**Description**
+Chaque nuit dure une heure de plus, et personne ne sait où elle passe 🕛 Regarde la montre à la fin 👀 Tu sortirais pendant l'heure cachée ?
+
+**Hashtags**
+#pourtoi #fyp #histoire #roblox #robloxfr #animation #mystere #finchoc
+
+**Commentaire à épingler**
+Minuit douze… qui a remonté sa montre ? 👇
+
+---
+
+### 5. « Le garçon en orange » (histoire_v2_5_ami.mp4)
+
+**Description**
+Dans ce village, chaque enfant reçoit un ami imaginaire à 7 ans… sauf Noé 🧡 Reste jusqu'à la fin 👀 Tu avais un ami imaginaire, toi ?
+
+**Hashtags**
+#pourtoi #fyp #histoire #roblox #robloxfr #animation #amiimaginaire #storytime
+
+**Commentaire à épingler**
+70 ans à attendre son ami… vous pensez qu'il l'aurait reconnu ? 👇
+
+---
+
 ## Modèle pour les prochaines vidéos
 
 **Description**

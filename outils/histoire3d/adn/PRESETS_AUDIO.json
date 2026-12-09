@@ -1,0 +1,14 @@
+{
+ "voix": {
+  "loudnorm_I": -14,
+  "TP": -1.5
+ },
+ "musique": {
+  "volume_sous_voix": 0.35,
+  "ducking": "sidechain ratio 4, attaque 20 ms, relâche 400 ms"
+ },
+ "bip_final": {
+  "freq_hz": 1000,
+  "duree_s": 0.25
+ }
+}

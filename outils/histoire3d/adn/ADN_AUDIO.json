@@ -1,0 +1,524 @@
+{
+ "lufs_integre": -17.25,
+ "tempo_estime_bpm": 133.63636363636363,
+ "attaques_detectees": 324,
+ "attaques_percussives": 44,
+ "voix_f0_mediane_hz": 188.0,
+ "voix_f0_p10_p90": [
+  126.2,
+  253.8
+ ],
+ "pauses": "voix quasi continue : pauses de ~0.2 s entre phrases, total 2 à 5 s sur 67 s (mesure par seuil d'énergie)",
+ "couches": {
+  "voix": "narration unique, enfant/ado, énergique, dominante",
+  "musique": "fond doux et continu sous la voix",
+  "bruitages": "bip final (7h pile) ; autres bruitages non identifiables sans séparation de pistes"
+ },
+ "limites": "le modèle de séparation de pistes (demucs) est bloqué par le réseau : la voix, la musique et les bruitages n'ont pas pu être isolés. Je n'écoute pas le son, je le mesure.",
+ "par_seconde": [
+  {
+   "t": 0,
+   "rms_db": -19.1,
+   "f0": 219.7,
+   "onsets": 5,
+   "perc": 2
+  },
+  {
+   "t": 1,
+   "rms_db": -18.5,
+   "f0": 193.5,
+   "onsets": 5,
+   "perc": 0
+  },
+  {
+   "t": 2,
+   "rms_db": -23.1,
+   "f0": 398.3,
+   "onsets": 4,
+   "perc": 1
+  },
+  {
+   "t": 3,
+   "rms_db": -19.8,
+   "f0": 400.6,
+   "onsets": 3,
+   "perc": 0
+  },
+  {
+   "t": 4,
+   "rms_db": -19.1,
+   "f0": 151.8,
+   "onsets": 5,
+   "perc": 1
+  },
+  {
+   "t": 5,
+   "rms_db": -16.1,
+   "f0": 177.4,
+   "onsets": 6,
+   "perc": 0
+  },
+  {
+   "t": 6,
+   "rms_db": -20.5,
+   "f0": 159.0,
+   "onsets": 5,
+   "perc": 0
+  },
+  {
+   "t": 7,
+   "rms_db": -17.6,
+   "f0": 186.9,
+   "onsets": 4,
+   "perc": 0
+  },
+  {
+   "t": 8,
+   "rms_db": -19.4,
+   "f0": 147.9,
+   "onsets": 4,
+   "perc": 0
+  },
+  {
+   "t": 9,
+   "rms_db": -16.8,
+   "f0": 199.1,
+   "onsets": 6,
+   "perc": 0
+  },
+  {
+   "t": 10,
+   "rms_db": -19.8,
+   "f0": 193.5,
+   "onsets": 5,
+   "perc": 0
+  },
+  {
+   "t": 11,
+   "rms_db": -19.2,
+   "f0": 185.9,
+   "onsets": 5,
+   "perc": 2
+  },
+  {
+   "t": 12,
+   "rms_db": -18.9,
+   "f0": 143.3,
+   "onsets": 5,
+   "perc": 1
+  },
+  {
+   "t": 13,
+   "rms_db": -22.0,
+   "f0": 248.0,
+   "onsets": 5,
+   "perc": 0
+  },
+  {
+   "t": 14,
+   "rms_db": -20.3,
+   "f0": 246.6,
+   "onsets": 5,
+   "perc": 0
+  },
+  {
+   "t": 15,
+   "rms_db": -18.0,
+   "f0": 207.4,
+   "onsets": 2,
+   "perc": 1
+  },
+  {
+   "t": 16,
+   "rms_db": -20.0,
+   "f0": 224.8,
+   "onsets": 5,
+   "perc": 1
+  },
+  {
+   "t": 17,
+   "rms_db": -18.3,
+   "f0": 227.5,
+   "onsets": 5,
+   "perc": 1
+  },
+  {
+   "t": 18,
+   "rms_db": -20.4,
+   "f0": 215.9,
+   "onsets": 3,
+   "perc": 3
+  },
+  {
+   "t": 19,
+   "rms_db": -16.9,
+   "f0": 197.4,
+   "onsets": 4,
+   "perc": 0
+  },
+  {
+   "t": 20,
+   "rms_db": -21.1,
+   "f0": 170.4,
+   "onsets": 5,
+   "perc": 1
+  },
+  {
+   "t": 21,
+   "rms_db": -19.3,
+   "f0": 190.1,
+   "onsets": 6,
+   "perc": 1
+  },
+  {
+   "t": 22,
+   "rms_db": -20.9,
+   "f0": null,
+   "onsets": 6,
+   "perc": 0
+  },
+  {
+   "t": 23,
+   "rms_db": -18.8,
+   "f0": 219.7,
+   "onsets": 6,
+   "perc": 1
+  },
+  {
+   "t": 24,
+   "rms_db": -19.6,
+   "f0": 195.7,
+   "onsets": 6,
+   "perc": 1
+  },
+  {
+   "t": 25,
+   "rms_db": -17.7,
+   "f0": 194.6,
+   "onsets": 6,
+   "perc": 0
+  },
+  {
+   "t": 26,
+   "rms_db": -18.9,
+   "f0": 194.6,
+   "onsets": 4,
+   "perc": 2
+  },
+  {
+   "t": 27,
+   "rms_db": -18.2,
+   "f0": 168.4,
+   "onsets": 3,
+   "perc": 0
+  },
+  {
+   "t": 28,
+   "rms_db": -19.2,
+   "f0": 199.1,
+   "onsets": 5,
+   "perc": 0
+  },
+  {
+   "t": 29,
+   "rms_db": -17.2,
+   "f0": 205.0,
+   "onsets": 5,
+   "perc": 1
+  },
+  {
+   "t": 30,
+   "rms_db": -17.2,
+   "f0": 192.4,
+   "onsets": 6,
+   "perc": 0
+  },
+  {
+   "t": 31,
+   "rms_db": -18.2,
+   "f0": 162.7,
+   "onsets": 4,
+   "perc": 0
+  },
+  {
+   "t": 32,
+   "rms_db": -19.5,
+   "f0": 194.6,
+   "onsets": 5,
+   "perc": 0
+  },
+  {
+   "t": 33,
+   "rms_db": -19.2,
+   "f0": 400.6,
+   "onsets": 3,
+   "perc": 1
+  },
+  {
+   "t": 34,
+   "rms_db": -20.0,
+   "f0": 202.6,
+   "onsets": 5,
+   "perc": 1
+  },
+  {
+   "t": 35,
+   "rms_db": -18.4,
+   "f0": 199.1,
+   "onsets": 4,
+   "perc": 0
+  },
+  {
+   "t": 36,
+   "rms_db": -19.1,
+   "f0": 208.6,
+   "onsets": 3,
+   "perc": 1
+  },
+  {
+   "t": 37,
+   "rms_db": -20.1,
+   "f0": 152.7,
+   "onsets": 4,
+   "perc": 1
+  },
+  {
+   "t": 38,
+   "rms_db": -20.5,
+   "f0": 171.9,
+   "onsets": 3,
+   "perc": 0
+  },
+  {
+   "t": 39,
+   "rms_db": -17.6,
+   "f0": 156.2,
+   "onsets": 5,
+   "perc": 2
+  },
+  {
+   "t": 40,
+   "rms_db": -18.5,
+   "f0": 149.2,
+   "onsets": 3,
+   "perc": 0
+  },
+  {
+   "t": 41,
+   "rms_db": -19.5,
+   "f0": 154.4,
+   "onsets": 4,
+   "perc": 0
+  },
+  {
+   "t": 42,
+   "rms_db": -18.5,
+   "f0": 188.0,
+   "onsets": 6,
+   "perc": 1
+  },
+  {
+   "t": 43,
+   "rms_db": -18.9,
+   "f0": 228.7,
+   "onsets": 7,
+   "perc": 1
+  },
+  {
+   "t": 44,
+   "rms_db": -18.0,
+   "f0": 151.8,
+   "onsets": 4,
+   "perc": 0
+  },
+  {
+   "t": 45,
+   "rms_db": -19.7,
+   "f0": 160.4,
+   "onsets": 5,
+   "perc": 1
+  },
+  {
+   "t": 46,
+   "rms_db": -19.3,
+   "f0": 155.3,
+   "onsets": 4,
+   "perc": 0
+  },
+  {
+   "t": 47,
+   "rms_db": -16.6,
+   "f0": 272.0,
+   "onsets": 5,
+   "perc": 0
+  },
+  {
+   "t": 48,
+   "rms_db": -19.0,
+   "f0": 188.5,
+   "onsets": 5,
+   "perc": 1
+  },
+  {
+   "t": 49,
+   "rms_db": -18.4,
+   "f0": 151.4,
+   "onsets": 6,
+   "perc": 1
+  },
+  {
+   "t": 50,
+   "rms_db": -20.2,
+   "f0": 153.6,
+   "onsets": 4,
+   "perc": 1
+  },
+  {
+   "t": 51,
+   "rms_db": -20.2,
+   "f0": 167.5,
+   "onsets": 5,
+   "perc": 1
+  },
+  {
+   "t": 52,
+   "rms_db": -17.9,
+   "f0": 195.2,
+   "onsets": 4,
+   "perc": 0
+  },
+  {
+   "t": 53,
+   "rms_db": -19.7,
+   "f0": 206.2,
+   "onsets": 4,
+   "perc": 1
+  },
+  {
+   "t": 54,
+   "rms_db": -17.9,
+   "f0": 196.3,
+   "onsets": 6,
+   "perc": 0
+  },
+  {
+   "t": 55,
+   "rms_db": -19.2,
+   "f0": 238.9,
+   "onsets": 7,
+   "perc": 1
+  },
+  {
+   "t": 56,
+   "rms_db": -17.8,
+   "f0": 198.0,
+   "onsets": 6,
+   "perc": 1
+  },
+  {
+   "t": 57,
+   "rms_db": -19.1,
+   "f0": 143.7,
+   "onsets": 4,
+   "perc": 1
+  },
+  {
+   "t": 58,
+   "rms_db": -18.6,
+   "f0": 138.4,
+   "onsets": 3,
+   "perc": 1
+  },
+  {
+   "t": 59,
+   "rms_db": -20.8,
+   "f0": 201.5,
+   "onsets": 5,
+   "perc": 1
+  },
+  {
+   "t": 60,
+   "rms_db": -18.3,
+   "f0": 204.4,
+   "onsets": 7,
+   "perc": 1
+  },
+  {
+   "t": 61,
+   "rms_db": -19.9,
+   "f0": 150.5,
+   "onsets": 5,
+   "perc": 0
+  },
+  {
+   "t": 62,
+   "rms_db": -17.9,
+   "f0": 198.0,
+   "onsets": 6,
+   "perc": 0
+  },
+  {
+   "t": 63,
+   "rms_db": -18.5,
+   "f0": 199.7,
+   "onsets": 5,
+   "perc": 1
+  },
+  {
+   "t": 64,
+   "rms_db": -20.2,
+   "f0": 189.0,
+   "onsets": 5,
+   "perc": 0
+  },
+  {
+   "t": 65,
+   "rms_db": -20.7,
+   "f0": 159.4,
+   "onsets": 5,
+   "perc": 0
+  },
+  {
+   "t": 66,
+   "rms_db": -19.4,
+   "f0": null,
+   "onsets": 4,
+   "perc": 1
+  },
+  {
+   "t": 67,
+   "rms_db": -15.0,
+   "f0": 70.0,
+   "onsets": 5,
+   "perc": 2
+  },
+  {
+   "t": 68,
+   "rms_db": -49.3,
+   "f0": 124.0,
+   "onsets": 0,
+   "perc": 0
+  },
+  {
+   "t": 69,
+   "rms_db": -83.7,
+   "f0": null,
+   "onsets": 0,
+   "perc": 0
+  },
+  {
+   "t": 70,
+   "rms_db": -83.7,
+   "f0": null,
+   "onsets": 0,
+   "perc": 0
+  },
+  {
+   "t": 71,
+   "rms_db": -83.7,
+   "f0": null,
+   "onsets": 0,
+   "perc": 0
+  }
+ ]
+}

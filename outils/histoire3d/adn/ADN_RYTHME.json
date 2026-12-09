@@ -1,0 +1,29 @@
+{
+ "duree_contenu_s": 67.37,
+ "nb_plans": 46,
+ "plan_moyen_s": 1.46,
+ "plan_median_s": 1.2,
+ "plan_min_s": 0.333,
+ "plan_max_s": 4.1,
+ "repartition_duree": {
+  "<0.7s": 7,
+  "0.7-1.3s": 18,
+  "1.3-2.0s": 11,
+  ">=2s": 10
+ },
+ "camera": {
+  "push_in": 20,
+  "pull_out": 9,
+  "statique": 17,
+  "zoom_push_median": 1.0855000000000001,
+  "zoom_pull_median": 0.912
+ },
+ "mots_par_plan_moyen": 6.0,
+ "coupe_sur_mot": "la coupe tombe sur le début d'un mot dans 100% des plans (1er mot à 0 ou 1 image après la coupe)",
+ "sous_titres": {
+  "nb_mots": 276,
+  "intervalle_median_s": 0.19999999999999996,
+  "mots_par_s": 4.1
+ },
+ "regle": "1 phrase = 1 à 3 plans ; changer d'angle/décor à chaque idée ; flashs de 0.33-0.6 s pour les répliques courtes (non/oui)"
+}

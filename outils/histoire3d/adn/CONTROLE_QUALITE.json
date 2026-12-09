@@ -1,0 +1,38 @@
+{
+ "cibles": {
+  "plan_median_s": [
+   1.0,
+   1.5
+  ],
+  "push_in_pct": [
+   35,
+   50
+  ],
+  "lum_moy": [
+   120,
+   145
+  ],
+  "sat_moy": [
+   95,
+   120
+  ],
+  "mots_par_s": [
+   3.4,
+   4.2
+  ],
+  "sous_titre_y": [
+   0.68,
+   0.72
+  ],
+  "duree_s": [
+   61,
+   75
+  ]
+ },
+ "verifs": [
+  "aucun plan > 4.2 s",
+  "coupe sur début de mot",
+  "sous-titre présent pendant toute la voix",
+  "pas de scène de nuit sombre (lum >= 90)"
+ ]
+}

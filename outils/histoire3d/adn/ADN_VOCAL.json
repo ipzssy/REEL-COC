@@ -1,0 +1,9 @@
+{
+ "debit_mots_par_s": 3.73,
+ "intervalle_mot_median_s": 0.19999999999999996,
+ "style": "conteur enfant à la 1re personne, phrases courtes, répétitions ('non… non plus… toujours pas'), chute sèche en fin",
+ "regles_tts": {
+  "vitesse": "débit cible 3.7 mots/s ; pauses entre phrases 0.12-0.2 s ; aucune pause > 0.35 s sauf avant la chute finale",
+  "energie": "montée sur la révélation, phrase finale plus lente"
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "coupe": "aligner chaque coupe sur le début d'un mot (0 à 1 image d'avance)",
+ "sous_titre": "mot affiché du début du mot jusqu'au mot suivant, 1 image vide entre deux mots, pop 0.9→1.05→1 en 4 images",
+ "fx": "onomatopée/!/badge apparaît sur le mot qui le déclenche, pop 3 images",
+ "bip": "son court synchronisé avec l'horloge finale"
+}

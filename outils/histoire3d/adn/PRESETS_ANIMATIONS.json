@@ -1,0 +1,45 @@
+{
+ "push_in": {
+  "zoom_total": [
+   1.04,
+   1.15
+  ],
+  "easing": "linéaire/ease-out léger",
+  "duree": "toute la durée du plan"
+ },
+ "pull_out": {
+  "zoom_total": [
+   0.86,
+   0.94
+  ]
+ },
+ "pull_reveal": {
+  "zoom_total": 0.2,
+  "duree_s": 2.8
+ },
+ "pop_texte": {
+  "echelle": [
+   0.85,
+   1.08,
+   1.0
+  ],
+  "images": [
+   0,
+   2,
+   4
+  ]
+ },
+ "secousse": {
+  "amplitude_px_1080": 12,
+  "frequence_hz": 14,
+  "duree_s": 0.3
+ },
+ "saut": {
+  "hauteur_rel": 0.35,
+  "duree_s": 0.45
+ },
+ "traits_vitesse": {
+  "nb": 6,
+  "duree_s": 0.2
+ }
+}

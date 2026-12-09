@@ -1,0 +1,279 @@
+[
+ {
+  "ressource": "avenue",
+  "type": "décor",
+  "plans": [
+   0,
+   26,
+   42
+  ],
+  "nb_apparitions": 3,
+  "premiere_s": 0.0,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "chambre",
+  "type": "décor",
+  "plans": [
+   2,
+   3,
+   4,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   24,
+   34,
+   35
+  ],
+  "nb_apparitions": 12,
+  "premiere_s": 2.9,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "fenetre_ext",
+  "type": "décor",
+  "plans": [
+   1,
+   9,
+   31
+  ],
+  "nb_apparitions": 3,
+  "premiere_s": 2.267,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "interieur_arbre",
+  "type": "décor",
+  "plans": [
+   40,
+   41
+  ],
+  "nb_apparitions": 2,
+  "premiere_s": 57.467,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "jardin",
+  "type": "décor",
+  "plans": [
+   21
+  ],
+  "nb_apparitions": 1,
+  "premiere_s": 26.333,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "mairie",
+  "type": "décor",
+  "plans": [
+   5,
+   43
+  ],
+  "nb_apparitions": 2,
+  "premiere_s": 6.733,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "mairie_marches",
+  "type": "décor",
+  "plans": [
+   29
+  ],
+  "nb_apparitions": 1,
+  "premiere_s": 38.9,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "maison_bleue",
+  "type": "décor",
+  "plans": [
+   16,
+   22,
+   23
+  ],
+  "nb_apparitions": 3,
+  "premiere_s": 18.5,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "outro",
+  "type": "décor",
+  "plans": [
+   46
+  ],
+  "nb_apparitions": 1,
+  "premiere_s": 67.367,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "parc",
+  "type": "décor",
+  "plans": [
+   27
+  ],
+  "nb_apparitions": 1,
+  "premiere_s": 37.6,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "perron",
+  "type": "décor",
+  "plans": [
+   37,
+   44,
+   45
+  ],
+  "nb_apparitions": 3,
+  "premiere_s": 50.4,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "ponton",
+  "type": "décor",
+  "plans": [
+   8
+  ],
+  "nb_apparitions": 1,
+  "premiere_s": 10.4,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "porte_entree",
+  "type": "décor",
+  "plans": [
+   36
+  ],
+  "nb_apparitions": 1,
+  "premiere_s": 48.333,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "riviere",
+  "type": "décor",
+  "plans": [
+   6,
+   28
+  ],
+  "nb_apparitions": 2,
+  "premiere_s": 8.3,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "rue",
+  "type": "décor",
+  "plans": [
+   30
+  ],
+  "nb_apparitions": 1,
+  "premiere_s": 39.767,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "rue_pavillons",
+  "type": "décor",
+  "plans": [
+   7,
+   17,
+   19,
+   38
+  ],
+  "nb_apparitions": 4,
+  "premiere_s": 8.9,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "ruelle",
+  "type": "décor",
+  "plans": [
+   25,
+   39
+  ],
+  "nb_apparitions": 2,
+  "premiere_s": 34.2,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "ruelle_aerienne",
+  "type": "décor",
+  "plans": [
+   32
+  ],
+  "nb_apparitions": 1,
+  "premiere_s": 41.933,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "toit",
+  "type": "décor",
+  "plans": [
+   20
+  ],
+  "nb_apparitions": 1,
+  "premiere_s": 24.8,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "vieil_arbre",
+  "type": "décor",
+  "plans": [
+   33
+  ],
+  "nb_apparitions": 1,
+  "premiere_s": 44.8,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "vue_aerienne",
+  "type": "décor",
+  "plans": [
+   18
+  ],
+  "nb_apparitions": 1,
+  "premiere_s": 21.7,
+  "equivalent": "modélisé from scratch en three.js (aucune ressource externe)"
+ },
+ {
+  "ressource": "onomatopée blanche contour noir inclinée ('HUSS!' en cascade)",
+  "type": "fx 2D",
+  "equivalent": "dessiné en canvas"
+ },
+ {
+  "ressource": "'!' rouge au-dessus de la tête",
+  "type": "fx 2D",
+  "equivalent": "dessiné en canvas"
+ },
+ {
+  "ressource": "badge horloge numérique (fond sombre arrondi, chiffres rouges)",
+  "type": "fx 2D",
+  "equivalent": "dessiné en canvas"
+ },
+ {
+  "ressource": "'Z z z' bleu clair",
+  "type": "fx 2D",
+  "equivalent": "dessiné en canvas"
+ },
+ {
+  "ressource": "confettis",
+  "type": "fx 2D",
+  "equivalent": "dessiné en canvas"
+ },
+ {
+  "ressource": "traits de vitesse blancs",
+  "type": "fx 2D",
+  "equivalent": "dessiné en canvas"
+ },
+ {
+  "ressource": "horloge murale analogique",
+  "type": "fx 2D",
+  "equivalent": "dessiné en canvas"
+ },
+ {
+  "ressource": "police Lilita One",
+  "type": "police",
+  "provenance": "Google Fonts (licence OFL, libre)",
+  "equivalent": "@fontsource/lilita-one"
+ }
+]

@@ -1,0 +1,81 @@
+{
+ "version": "v2",
+ "role": "Chaîne de production qui applique les fichiers ADN_* à une nouvelle histoire. Seule l'histoire change ; montage, rythme, décors, personnages, sous-titres et mixage restent ceux mesurés sur la référence.",
+ "code": {
+  "moteur": "outils/histoire3d/v2/engine2.js",
+  "commun": "outils/histoire3d/v2/common.js",
+  "histoires": "outils/histoire3d/v2/st1.js … st5.js",
+  "timing": "outils/histoire3d/v2/py/timing2.py",
+  "rendu": "outils/histoire3d/v2/render.mjs + make.sh",
+  "controle": "outils/histoire3d/v2/py/qc.py"
+ },
+ "etapes": [
+  {
+   "n": 1,
+   "etape": "texte",
+   "entree": "sN/captions.txt (une phrase par ligne, environ 25 lignes, environ 260–280 mots)",
+   "regles": "ADN_NARRATIF : accroche en 1 phrase, présentation du héros avant 10 s, règle du monde, anomalie, enquête, révélation, retournement final dans les 2 dernières lignes"
+  },
+  {
+   "n": 2,
+   "etape": "voix",
+   "outil": "Speko TTS, voix clonée MiniMax spk729c9c9a3adf41b89a, une requête par phrase",
+   "sortie": "sN/voice/rawI.wav",
+   "note": "nombres écrits en lettres dans le texte envoyé"
+  },
+  {
+   "n": 3,
+   "etape": "timing",
+   "commande": "python3 py/timing2.py sN",
+   "traitement": "coupe des silences à -45 dB, atempo 1.08 (débit cible environ 4 mots/s), pause de 0,18 s entre phrases, horodatage des mots proportionnel aux lettres (+ poids ponctuation)",
+   "sortie": "sN/voice.wav + sN/spec.json"
+  },
+  {
+   "n": 4,
+   "etape": "découpage",
+   "fichier": "stN.js",
+   "regles": "un plan commence sur un mot (cut = début de mot - 1 image), environ 2 plans par phrase, plans de 0,6 à 2,9 s, médiane cible 1,0–1,5 s ; mouvement in/out/fixe ; plafond automatique de 44 % de push-in (référence : 43 %)"
+  },
+  {
+   "n": 5,
+   "etape": "rendu",
+   "commande": "./make.sh N sortie.mp4",
+   "traitement": "4 morceaux en parallèle (Chromium + three.js), 1080x1920, 30 i/s, x264 CRF 18 ; saturation canvas x1,24 ; fondu de fin de 0,5 s"
+  },
+  {
+   "n": 6,
+   "etape": "mixage",
+   "traitement": "music.mp3 en boucle à 0,5, compression déclenchée par la voix (seuil 0,04, ratio 4, attaque 20 ms, relâche 400 ms), loudnorm -14 LUFS / -1,5 dBTP"
+  },
+  {
+   "n": 7,
+   "etape": "controle",
+   "commande": "python3 py/qc.py sortie.mp4 sN/spec.json",
+   "cibles": "voir CONTROLE_QUALITE.json"
+  }
+ ],
+ "decors": {
+  "avenue_haussmann": "x=0, le long de z ; façades crème, rose et jaune, toits mansardés bleus, drapeaux, stores rayés, arbres low-poly, réverbères",
+  "mairie": "z=-70 ; colonnes, panneau MAIRIE bleu, LIBERTÉ ÉGALITÉ FRATERNITÉ, dôme et horloge, drapeaux",
+  "pavillons": "x=200 ; maison du héros en bardage bleu avec porte rouge et horloge murale, clôtures blanches, boîte aux lettres jaune",
+  "chambre": "x=-200 ; murs beiges, parquet, tapis rond menthe, lit menthe, fenêtre à cadre bleu avec appui saumon et billes pastel côté rue",
+  "riviere": "x=400 ; ponton en bois, rive, bac à sable rouge",
+  "ruelle_vieil_arbre": "x=600 ; mur de briques, dalles grises, poubelles, plantes, arbre creux géant"
+ },
+ "personnages": "tête cylindrique arrondie, grands yeux (sclère, iris brun, pupille, reflet), sourcils épais, joues roses ; Noé : cheveux en mèches brun foncé, sweat menthe avec poche, cordons et badge jaune, jean marine, baskets blanches à bande rouge",
+ "fx_2d": [
+  "onomatopée blanche à contour noir inclinée (HUSS!, HA HA!)",
+  "! rouge au-dessus de la tête",
+  "badge horaire rouge sur fond sombre",
+  "Z z z",
+  "confettis",
+  "traits de vitesse blancs",
+  "tremblement caméra"
+ ],
+ "sous_titres": "police Lilita One, environ 70 px à 1080 px de large, jaune #EFF64F, contour noir de 22 % de la taille, un mot à la fois, minuscules sans ponctuation, centre à 0,70 H, pop 0,88→1,06→1 sur 4 images, 1 image vide entre deux mots",
+ "ressources_protegees": "Aucun élément de la vidéo de référence n'est réutilisé : décors, personnages et effets sont reconstruits en géométrie, police libre (OFL), voix clonée autorisée par l'utilisateur, musique fournie par l'utilisateur.",
+ "etape_etalonnage": {
+  "script": "v2/py/grade.py",
+  "regle": "saturation cible ~106, gamma par plan si luminance<108, baisse globale si moyenne>142, puis qc.py obligatoire"
+ }
+}

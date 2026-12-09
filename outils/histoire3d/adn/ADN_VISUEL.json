@@ -1,0 +1,55 @@
+{
+ "format": "9:16, rendu 3D style Roblox (blocs arrondis), éclairage doux très clair, ombres douces, pas de nuit",
+ "luminance_moyenne_0_255": 140.2,
+ "saturation_moyenne_0_255": 106.9,
+ "contraste_std": 53.1,
+ "ciel": "dégradé bleu #4C9BF0 -> bleu clair, sans nuages",
+ "arbres": "low-poly facettes (icosaèdre détail 1, flat shading), vert #5DBB3F à #7BD04A, tronc brun",
+ "personnages": {
+  "tete": "cylindre arrondi (tête Roblox classique), large, peau claire beige",
+  "visage": "grands yeux blancs ovales + iris brun + pupille noire + reflet blanc, sourcils épais bruns, bouche simple, taches de rousseur, joues roses",
+  "cheveux": "mèches cubiques arrondies empilées (Noé), raie sur le côté (maman)",
+  "noe": "sweat menthe #6FD6C0 avec poche plus claire, cordons blancs, badge rond jaune sur le cœur, jean bleu marine, baskets blanches liseré rouge",
+  "autres": [
+   "maman: t-shirt col V bleu clair, cheveux bruns",
+   "ami: casquette rouge, peau foncée, sweat vert",
+   "petit frère: t-shirt orange, casquette beige",
+   "facteur: uniforme bleu, casquette jaune",
+   "voisin: pyjama rayé, lunettes, cheveux gris",
+   "maire: haut-de-forme",
+   "chat orange"
+  ]
+ },
+ "decors": {
+  "avenue": "immeubles haussmanniens crème/rose/jaune, toits mansardés bleu-gris, drapeaux français, arbres alignés, route grise ligne blanche",
+  "mairie": "façade classique blanche à colonnes, fronton LIBERTÉ ÉGALITÉ FRATERNITÉ, panneau bleu MAIRIE, horloge, drapeau",
+  "pavillons": "maison bleue à bardage + porte rouge, maison beige toit bleu, barrières blanches, pelouse vert vif",
+  "chambre": "murs beige, parquet, tapis rond menthe, fenêtre cadre bleu, lit menthe, étagère",
+  "fenetre_ext": "cadre de fenêtre bleu/blanc en haut, rebord rouge saumon avec boules pastel",
+  "riviere": "eau bleu turquoise, ponton en planches",
+  "parc": "pelouse, bac à sable rouge",
+  "ruelle": "mur de briques rouges, dalles grises, poubelle, plantes en pot",
+  "vieil_arbre": "énorme tronc creux brun, racines"
+ },
+ "sous_titres": {
+  "police": "Lilita One (ronde, grasse)",
+  "couleur_rgb": [
+   239,
+   246,
+   79
+  ],
+  "contour": "noir épais ~5% de la hauteur",
+  "hauteur_relative": 0.0264,
+  "centre_y_relatif": 0.7,
+  "mode": "1 mot à la fois, minuscules, apparition sèche (1 image de vide entre deux mots), léger pop"
+ },
+ "fx": [
+  "onomatopée blanche contour noir inclinée ('HUSS!' en cascade)",
+  "'!' rouge au-dessus de la tête",
+  "badge horloge numérique (fond sombre arrondi, chiffres rouges)",
+  "'Z z z' bleu clair",
+  "confettis",
+  "traits de vitesse blancs",
+  "horloge murale analogique"
+ ]
+}
