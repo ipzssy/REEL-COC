@@ -1,26 +1,22 @@
-# Cubistoire : profil TikTok
+# Cubistoire : profil TikTok (version finale)
 
-**Nom affiché :** Cubistoire 📖
-**@ (par ordre de préférence) :** @cubistoire · @cubistoire.fr · @lescubistoires
+Nom affiché : Cubistoire 📖
+Nom d'utilisateur : @cubistoire   (sinon @cubistoire.fr)
 
-**Bio (75/80 caractères) :**
-Des histoires en cubes 📖 Drôles, folles, mystérieuses. Suis pour la suite 👇
+Bio (74/80) :
+Des histoires qui prennent forme 📖 Mystère, aventure, humour… 1 par jour 👇
 
-**Mascotte :** le Conteur, un personnage en cubes avec une écharpe jaune et un livre qui brille. Il peut ouvrir ou fermer chaque vidéo (1 à 2 secondes) pour qu'on reconnaisse la chaîne.
+Bio courte (61/80) :
+Des histoires qui prennent forme 📖 Une nouvelle chaque jour 👇
 
-## Fichiers
-- logo.png : photo de profil (1080x1080, tient dans le rond)
-- banniere.png : 2560x1440, texte et visage dans la zone visible sur mobile (YouTube, Facebook, X ; TikTok n'affiche pas de bannière)
-- cover_commence_ici.png : couverture de la 1re vidéo épinglée (texte dans la zone visible de la grille TikTok)
-- logo_texte.png : logo texte sur fond transparent, pour les intros et le filigrane
-- src/ : sources 3D (three.js) pour régénérer ou faire de nouvelles poses
+Slogan : Des histoires qui prennent forme
 
-## Légende type
-[Phrase d'accroche qui reprend le twist sans le donner] 👀
+Visuels (Canva, à télécharger en PNG) :
+- Bannière : https://www.canva.com/M/MAHdMMZaLNE
+- Logo (recadrer sur la mascotte dans son rond) : https://www.canva.com/M/MAHdMNvjm1I
+- Variante logo : https://www.canva.com/M/MAHdMCVQIKU
+
+Légende type :
+[Accroche qui donne envie sans révéler la fin] 👀
 Tu aurais fait quoi à sa place ? 👇
-#histoire #animation #storytime #histoirevraie #pourtoi #fyp
-
-## Charte
-- Bleu nuit #101a45 / bleu #24408f / bleu clair #3d6fd6
-- Jaune #ffd23f, crème #fff7e6, turquoise #14a896
-- Police : Lilita One (gratuite, Google Fonts)
+#histoire #animation #storytime #conte #pourtoi #fyp
