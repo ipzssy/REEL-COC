@@ -1,5 +1,9 @@
 # CHANGELOG.md
 
+## 0.4.1-proto — 2026-12-09 — retours du premier test Studio de l'éclosion
+- HatchReveal : HUD masqué pendant la cinématique, fiche opaque, caméra de fiche recadrée, éclairage de scène,
+  runes en incrustations Neon, œuf plus clair, flash raccourci. Rendus v2 : sol mat, poses corrigées.
+
 ## 0.4.0-proto — 2026-12-09 — direction artistique v2 (NON validée)
 - Références : 5 vidéos utilisateur + planches + analyse (`REFERENCES/videos_v2/`). Méthode révisée : facettes + néons
   en Blender scripté (Meshy abandonné).

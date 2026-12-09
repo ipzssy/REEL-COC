@@ -15,6 +15,7 @@ local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 local Lighting = game:GetService("Lighting")
+local StarterGui = game:GetService("StarterGui")
 
 local Shared = game.ReplicatedStorage.Shared
 local Catalog = require(Shared.Catalog)
@@ -29,7 +30,6 @@ local HatchReveal = {}
 -- Textures originales à importer (Asset Manager) ; vide = texture par défaut de ParticleEmitter.
 local TEXTURES = { spark = "", shard = "", glow = "", rune = "" }
 local ORIGIN = Vector3.new(0, 2400, 0) -- scène isolée, hors du monde
-local RUNE_GLYPHS = { "ᚠ", "ᚱ", "ᛟ", "ᛉ", "ᛞ", "ᛗ", "ᚷ", "ᛃ" }
 
 export type Reveal = {
 	species: string,
@@ -43,6 +43,31 @@ export type Reveal = {
 local queue: { Reveal } = {}
 local playing = false
 local skipRequested = false
+
+-- ---------- HUD du jeu masqué pendant la cinématique (retour Studio du 2026-12-09) ----------
+local hiddenGuis: { ScreenGui } = {}
+local function hideHud()
+	for _, g in player:WaitForChild("PlayerGui"):GetChildren() do
+		if g:IsA("ScreenGui") and g.Name ~= "Eclosion" and g.Enabled then
+			g.Enabled = false
+			table.insert(hiddenGuis, g)
+		end
+	end
+	pcall(function()
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false)
+	end)
+end
+local function restoreHud()
+	for _, g in hiddenGuis do
+		if g.Parent then
+			g.Enabled = true
+		end
+	end
+	table.clear(hiddenGuis)
+	pcall(function()
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, true)
+	end)
+end
 
 -- ---------- utilitaires ----------
 local function tween(
@@ -173,7 +198,7 @@ local function showCard(gui: ScreenGui, r: Reveal, species: any, rarityColor: Co
 	card.Position = UDim2.new(0.5, 0, 1.4, 0)
 	card.Size = UDim2.new(0.42, 0, 0.34, 0)
 	card.BackgroundColor3 = Color3.fromRGB(18, 14, 32)
-	card.BackgroundTransparency = 0.08
+	card.BackgroundTransparency = 0
 	local cons = Instance.new("UISizeConstraint")
 	cons.MinSize = Vector2.new(300, 210)
 	cons.MaxSize = Vector2.new(560, 300)
@@ -257,6 +282,30 @@ local function octagonRing(
 end
 
 local function buildPedestal(scene: Model, color: Color3)
+	-- éclairage propre à la scène (indépendant de l'heure du monde) : clé chaude de face + contre-jour de rareté
+	local key = part(scene, {
+		Name = "Cle",
+		Size = Vector3.new(0.2, 0.2, 0.2),
+		Transparency = 1,
+		CFrame = CFrame.new(ORIGIN + Vector3.new(-6, 12, -12)),
+	})
+	local kl = Instance.new("PointLight")
+	kl.Color = Color3.fromRGB(255, 240, 220)
+	kl.Brightness = 3
+	kl.Range = 34
+	kl.Shadows = false
+	kl.Parent = key
+	local rim = part(scene, {
+		Name = "Contre",
+		Size = Vector3.new(0.2, 0.2, 0.2),
+		Transparency = 1,
+		CFrame = CFrame.new(ORIGIN + Vector3.new(4, 8, 10)),
+	})
+	local rl = Instance.new("PointLight")
+	rl.Color = color
+	rl.Brightness = 2.5
+	rl.Range = 26
+	rl.Parent = rim
 	part(scene, {
 		Name = "Socle",
 		Shape = Enum.PartType.Cylinder,
@@ -407,13 +456,14 @@ local function play(r: Reveal)
 	scene.Name = "ScèneÉclosion"
 	scene.Parent = Workspace
 	local gui, skip, flash = buildGui()
+	hideHud()
 	local skipConn = skip.Activated:Connect(function()
 		skipRequested = true
 	end)
 
 	-- 1. socle et œuf
 	buildPedestal(scene, rcol)
-	local egg = buildEgg(scene, Color3.fromRGB(245, 225, 170):Lerp(rcol, 0.35))
+	local egg = buildEgg(scene, Color3.fromRGB(255, 244, 215):Lerp(rcol, 0.22))
 	local eggHome = CFrame.new(ORIGIN + Vector3.new(0, 2.2, 0))
 	local light: PointLight? = nil
 	if prof.lights then
@@ -463,27 +513,33 @@ local function play(r: Reveal)
 				Color = Color3.fromRGB(28, 24, 40),
 				Material = Enum.Material.Slate,
 			})
-			local sg = Instance.new("SurfaceGui")
-			sg.Face = Enum.NormalId.Back
-			sg.LightInfluence = 0
-			sg.Brightness = 3
-			local t = Instance.new("TextLabel")
-			t.Size = UDim2.fromScale(1, 1)
-			t.BackgroundTransparency = 1
-			t.TextScaled = true
-			t.Font = Enum.Font.Arcade
-			t.Text = RUNE_GLYPHS[i]
-			t.TextColor3 = rcol
-			t.TextTransparency = 1
-			t.Parent = sg
-			sg.Parent = stone
+			-- incrustation lumineuse (losange + barre) sur les deux faces, éteinte au départ
+			for _, zf in { -0.26, 0.26 } do
+				part(stone, {
+					Name = "Glyphe",
+					Size = Vector3.new(0.5, 0.5, 0.05),
+					CFrame = stone.CFrame * CFrame.new(0, 0.25, zf) * CFrame.Angles(0, 0, math.rad(45)),
+					Color = rcol,
+					Material = Enum.Material.Neon,
+					Transparency = 1,
+				})
+				part(stone, {
+					Name = "Glyphe",
+					Size = Vector3.new(0.12, 1.3, 0.05),
+					CFrame = stone.CFrame * CFrame.new(0, -0.1, zf),
+					Color = rcol,
+					Material = Enum.Material.Neon,
+					Transparency = 1,
+				})
+			end
 			table.insert(runes, stone)
 		end
 		for _, stone in runes do
-			local lbl = (stone:FindFirstChildOfClass("SurfaceGui") :: SurfaceGui):FindFirstChildOfClass(
-					"TextLabel"
-				) :: TextLabel
-			tween(lbl, 0.25 / speed, { TextTransparency = 0 })
+			for _, g in stone:GetChildren() do
+				if g.Name == "Glyphe" then
+					tween(g, 0.25 / speed, { Transparency = 0 })
+				end
+			end
 			ok = wait_(0.12, speed)
 			if not ok then
 				break
@@ -555,9 +611,9 @@ local function play(r: Reveal)
 	-- 7. ouverture de la coquille + 8. explosion
 	attract.Enabled = false
 	if ok then
-		flash.BackgroundColor3 = if tier >= 3 then Color3.fromRGB(255, 240, 200) else Color3.new(1, 1, 1)
-		flash.BackgroundTransparency = if tier >= 2 then 0 else 0.4
-		tween(flash, 0.6 / speed, { BackgroundTransparency = 1 })
+		flash.BackgroundColor3 = Color3.new(1, 1, 1):Lerp(rcol, 0.15)
+		flash.BackgroundTransparency = if tier >= 3 then 0.2 else 0.45
+		tween(flash, 0.3 / speed, { BackgroundTransparency = 1 })
 		local center = egg.Position
 		for i = 1, 10 do
 			local a = i / 10 * 2 * math.pi
@@ -665,7 +721,7 @@ local function play(r: Reveal)
 			RunService.RenderStepped:Wait()
 		end
 	end
-	cam.CFrame = CFrame.lookAt(ORIGIN + Vector3.new(-6, 6.5, -16), ORIGIN + Vector3.new(0, 4, 0))
+	cam.CFrame = CFrame.lookAt(ORIGIN + Vector3.new(-5, 7, -20), ORIGIN + Vector3.new(0, 1.2, 0))
 
 	-- 11. fiche
 	skipRequested = false
@@ -683,6 +739,7 @@ local function play(r: Reveal)
 	cam.CameraType = oldType
 	cam.CFrame = oldCF
 	cam.FieldOfView = oldFov
+	restoreHud()
 end
 
 function HatchReveal.enqueue(r: Reveal)
@@ -701,6 +758,7 @@ function HatchReveal.enqueue(r: Reveal)
 				warn("[Éclosion] cinématique interrompue :", err)
 				local cam = Workspace.CurrentCamera
 				cam.CameraType = Enum.CameraType.Custom
+				restoreHud()
 			end
 		end
 		playing = false

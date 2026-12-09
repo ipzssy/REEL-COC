@@ -26,6 +26,19 @@ classements masquant la place (→ déplacés sur les côtés).
 - **Non vérifié** : tout ce qui suit dans Roblox Studio. Aucun écran de Studio n'a été affiché ; rien n'est « validé
   visuellement » en jeu.
 
+## Studio — session locale sur le PC de l'utilisateur, 2026-12-09 (commit b795559, Play Solo)
+- A ✅ « serveur prêt », aucune erreur rouge ; DataStore en mémoire (normal hors API). 3 avertissements
+  « rbxassetid://203785492 type d'asset incorrect » : id absent de src/ (origine à identifier, non bloquant).
+- B ✅ `eclosion_test.luau` : 4 cinématiques (Commun, Rare, Légendaire, Cosmique) enchaînées SANS erreur ; éclats,
+  croissance du dragon, rayons dorés (Légendaire), flash + teinte (Cosmique), fiche complète, Passer/Continuer ;
+  après fermeture : caméra Custom/Humanoid/FOV 70, aucun résidu (GUI, workspace, ColorCorrection) ; fond sombre OK.
+- Défauts relevés puis corrigés dans le code (à re-vérifier en Studio) : HUD visible pendant la cinématique →
+  masqué puis restauré ; fiche semi-transparente → opaque ; fiche cachant le bas du dragon → caméra recadrée ;
+  scène trop sombre au palier Légendaire, runes peu visibles, œuf terne → 2 lumières de scène, runes en incrustations
+  Neon (les glyphes Unicode ne s'affichaient pas), œuf plus clair ; flash Cosmique beige ~1 s → 0,3 s, plus léger.
+- Non faits : C (parcours réel), D (téléphone), E (performances), F (plan en 14 points). Dragons encore en primitives
+  (FBX non importés).
+
 ## NON testé (aucun accès à Roblox Studio depuis la session cloud)
 Exécution réelle des services, physique, ProximityPrompts, interface, réplication, DataStore, multijoueur,
 performances mobile/console. Statut de ces fonctionnalités : « écrit, vérifié statiquement, non testé en jeu ».

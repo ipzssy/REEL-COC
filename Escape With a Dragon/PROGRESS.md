@@ -4,7 +4,8 @@
 Étape « Intégration des maquettes » : **NON VALIDÉE** (contrôle qualité du 2026-12-09).
 Nouvelle direction artistique v2 reçue le 2026-12-09 (REFERENCES/DIRECTION_ARTISTIQUE_V2.md) ; 5 vidéos reçues et
 analysées (REFERENCES/videos_v2/ANALYSE.md). **Étape « Dragons de référence v2 + éclosion » présentée, NON VALIDÉE** :
-3 dragons facettés (rendus Blender, FBX), aperçu vidéo d'éclosion, cinématique Roblox écrite (🟡 non testée en Studio).
+3 dragons facettés (rendus Blender, FBX), aperçu vidéo d'éclosion, cinématique Roblox **testée en Studio le 2026-12-09
+(4 paliers sans erreur, défauts visuels corrigés, à re-vérifier)** ; parcours réel, téléphone et performances non testés.
 Étape précédente : corrections du contrôle qualité (connexion locale, premier dragon, premier lézard, vortex par Rebirth,
 base de qualité représentative, icônes) — présentée le 2026-12-09, en attente de validation. Phase 6 NON commencée.
 
