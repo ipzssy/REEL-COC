@@ -171,8 +171,12 @@ end
 local function buildTop()
 	local phone = profile == "Phone"
 	-- Une seule monnaie de jeu (cahier des charges) : pas de gemmes ni d'orbes-monnaie comme sur la maquette 04.
-	local _, coin =
-		Theme.pill(gui, "🪙 0", UDim2.fromScale(if phone then 0.17 else 0.15, 0.065), UDim2.fromScale(0.01 + tvMargin(), 0.012))
+	local _, coin = Theme.pill(
+		gui,
+		"🪙 0",
+		UDim2.fromScale(if phone then 0.17 else 0.15, 0.065),
+		UDim2.fromScale(0.01 + tvMargin(), 0.012)
+	)
 	dynamic.Coins = coin
 	-- ACCUEIL (bleu, maison) / SAUVAGE (vert, arbre)
 	local nav = frame(
@@ -484,12 +488,7 @@ local function refreshRoll(s: { [string]: any })
 		Theme.stroke(bar, 2)
 		bar.Parent = oddsRow
 		leftAlign(Theme.label(bar, r.name, UDim2.fromScale(0.6, 0.8), UDim2.fromScale(0.03, 0.1)))
-		Theme.label(
-			bar,
-			fmtChance(byRarity[r.id] or 0),
-			UDim2.fromScale(0.3, 0.8),
-			UDim2.fromScale(0.67, 0.1)
-		).TextXAlignment =
+		Theme.label(bar, fmtChance(byRarity[r.id] or 0), UDim2.fromScale(0.3, 0.8), UDim2.fromScale(0.67, 0.1)).TextXAlignment =
 			Enum.TextXAlignment.Right
 	end
 	local slots =
@@ -987,9 +986,7 @@ function Hud.start()
 	-- Au tout premier frame la caméra n'a pas encore la taille réelle de l'écran : une tablette était classée
 	-- « Phone » (test simulateur iPad 10e gén., 2026-12-09). On attend une taille plausible (10 s max ; 1x1 pendant plus de 2 s vu en simulateur).
 	local t0 = os.clock()
-	while
-		(not Workspace.CurrentCamera or Workspace.CurrentCamera.ViewportSize.Y < 100) and os.clock() - t0 < 10
-	do
+	while (not Workspace.CurrentCamera or Workspace.CurrentCamera.ViewportSize.Y < 100) and os.clock() - t0 < 10 do
 		task.wait()
 	end
 	profile = Hud.deviceProfile()
