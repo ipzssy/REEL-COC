@@ -75,7 +75,9 @@ def camkeys(c, keys, ease="EASE_IN_OUT"):
         c.data.lens = lens
         c.keyframe_insert("location", frame=f); c.keyframe_insert("rotation_euler", frame=f); c.data.keyframe_insert("lens", frame=f)
     for fc in (c.animation_data.action.fcurves if hasattr(c.animation_data.action, "fcurves") else []):
-        for kp in fc.keyframe_points: kp.interpolation = "SINE"; kp.easing = ease
+        for kp in fc.keyframe_points:
+            if ease == "LINEAR": kp.interpolation = "LINEAR"
+            else: kp.interpolation = "SINE"; kp.easing = ease
 
 def vis(ob, frames_on):
     """frames_on: (f0, f1) visible range, hidden elsewhere."""
@@ -85,8 +87,10 @@ def vis(ob, frames_on):
 def go(name, nf):
     sc = bpy.context.scene; sc.frame_start, sc.frame_end = 1, nf
     if os.environ.get("TEST"): sc.frame_start = sc.frame_end = max(1, nf - 2)
+    if os.environ.get("TESTPCT"): sc.render.resolution_percentage = int(os.environ["TESTPCT"])
+    if os.environ.get("NORENDER"): print("BUILT", name, nf, flush=True); return
     d = f"{OUT}/anim/{name}"; os.makedirs(d, exist_ok=True)
-    sc.render.filepath = d + "/f_"; t = time.time()
+    sc.render.filepath = d + "/f_"; sc.render.use_overwrite = False; sc.render.use_placeholder = True; t = time.time()
     bpy.ops.render.render(animation=True); print("ANIM", name, nf, round((time.time() - t) / nf, 1), "s/f", flush=True)
 
 def street_props(x, y0, y1, step=30, side=1):

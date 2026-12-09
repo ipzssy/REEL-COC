@@ -60,8 +60,7 @@ def man(name, i, gk, expo=None, cam_y=-20.5, lens=34, expr="blank"):
     RH.house("h23", (-3, 2, 0), 0, 22, 11, 2, "#f3ddb3", seed=11, number=23, door_side=.35)
     RH.house("h25", (19, 2, 0), 0, 20, 11, 2, "#f6e4bd", seed=12)
     T.street_lamp("lamp", (5.2, -3.0, .35), 0)
-    ch = actor("man", "grandma", 0, -6.5, 0, top="#26282d", bot="#1d1e22", hair="#151515", expr=expr, ctxt="00:00:00", ccol=RED,
-               hide=("gm_needle", "gm_knit", "gm_yarn", "gm_frames", "gm_pearl"))
+    ch = actor("man", "dad", 0, -6.5, 0, top="#26282d", bot="#1d1e22", hair="#151515", expr=expr, ctxt="00:00:00", ccol=RED)
     nf = dur(i); t = nf / FPS
     ch.pose(0, armL=(8, -4), armR=(8, -4)); ch.pose(t, armL=(10, -4), armR=(10, -4))
     grey_out(ch, gk(nf))
@@ -121,8 +120,8 @@ def a16():
     mo_.pose(0, armL=(30, 0)); mo_.pose(t, armL=(40, 0))
     txt = text("sem", "2 SEMAINES", (0, 24, 9.5), 1.3, mat("semw", hexc("#ffd24a"), emit=hexc("#ffc23a"), estr=5), extrude=.05)
     env(); bpy.context.scene.view_settings.exposure = -0.6
-    c = cam((-.6, -3, 4.6), (0, 14, 4.0), lens=24, fstop=2.4, focus=(0, 11, 4))
-    camkeys(c, [(1, (-.6, -3, 4.6), (0, 14, 4.0), 24), (nf, (-.5, -2, 4.5), (0, 14, 4.0), 25)])
+    c = cam((-.2, -9, 5.2), (0, 14, 4.2), lens=24, fstop=2.8, focus=(0, 11, 4))
+    camkeys(c, [(1, (-.2, -9, 5.2), (0, 14, 4.2), 24), (nf, (-.1, -8, 5.1), (0, 14, 4.2), 24)])
     go("a16", nf)
 
 # ---------------------------------------------------------------- 17: Inès in front of the bakery
@@ -183,8 +182,8 @@ def a21():
     nf = dur(21); t = nf / FPS
     mo.walk(ch, 0.0, t, [(-7, -5.5, .2), (-1.5, -5.5, .2)])
     env()
-    c = cam((-2, -20, 5.4), (-1.5, 0, 5.6), lens=28, fstop=4, focus=(-3, -5.5, 4))
-    camkeys(c, [(1, (-2, -20, 5.4), (-1.5, 0, 5.6), 28), (nf, (-1.7, -19.4, 5.4), (-1.5, 0, 5.6), 28)])
+    c = cam((-5.5, -17, 4.4), (-6, -3, 4.0), lens=30, fstop=4, focus=(-6, -5.5, 3.5))
+    camkeys(c, [(1, (-5.5, -17, 4.4), (-6, -3, 4.0), 30), (nf, (-1.5, -16.5, 4.4), (-1.8, -3, 4.0), 30)], ease="LINEAR")
     go("a21", nf)
 
 SH2 = {f"a{i}": globals()[f"a{i}"] for i in range(6, 22)}
