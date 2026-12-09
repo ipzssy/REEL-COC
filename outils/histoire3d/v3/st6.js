@@ -32,12 +32,16 @@ const key = (p, k = 60, c = 0xffd7a0) => { KEY.position.set(...p); KEY.intensity
 const ferme = label('FERMÉ', 3.4, 1.2, { bg: '#c4161c', color: '#ffffff', fs: 150 }, CAFE); ferme.position.set(5.2, 4.2, .6);
 PROP.surf.pave = new THREE.MeshStandardMaterial({ map: rep(TX.pave, 6, 6), roughness: .9 });
 const jarM = CAVE.jars.material;
+{ const J = CAVE.jars, n = J.count, lid = new THREE.InstancedMesh(new THREE.CylinderGeometry(.47, .47, .22, 12), M(0x3a2a14, { metalness: .8, roughness: .35 }), n), rim = new THREE.InstancedMesh(new THREE.CylinderGeometry(.44, .44, .12, 12), M(0xc9a24a, { metalness: .9, roughness: .3 }), n), m4 = new THREE.Matrix4(), m5 = new THREE.Matrix4(), p = new THREE.Vector3();
+  for (let i = 0; i < n; i++) { J.getMatrixAt(i, m4); p.setFromMatrixPosition(m4); lid.setMatrixAt(i, m5.makeTranslation(p.x, p.y + .72, p.z)); rim.setMatrixAt(i, m5.makeTranslation(p.x, p.y - .66, p.z)); }
+  CAVE.add(lid, rim); }
+CAVE.machine.traverse(m => { if (m.material && m.material.emissiveIntensity > .5 && m !== CAVE.bigjar) { m.material = m.material.clone(); m.material.emissiveIntensity *= .25; } });
 const clearFog = () => { scene.fog.near = 250; scene.fog.far = 1100; };
 const night = () => { WINLIT.emissiveIntensity = 1.6; };
 
 function reset(T) {
   KEY.intensity = 0; WINLIT.emissiveIntensity = 0; ferme.visible = T > wt(14, 11) && T < wt(27, 0);
-  jarM.color.set(T > wt(25, 5) ? 0x5a4a30 : 0xffffff); CAVE.glow.intensity = 7; CAVE.lever.rotation.x = -.5;
+  jarM.color.set(T > wt(25, 5) ? 0x5a4a30 : 0xb8a890); CAVE.glow.intensity = 7; CAVE.lever.rotation.x = -.5;
   CAVE.bigjar.material.emissiveIntensity = T > wt(25, 5) ? .15 : 2.2;
   [...vil, lina, pere, perePj, vieux, maire, maire2, c1, c2].forEach(c => { c.root.rotation.set(0, 0, 0); c.root.scale.setScalar(c.o.scale || 1); });
 }
@@ -46,7 +50,7 @@ const SH = [];
 const add = (l, k, o) => { if (o.st) o.steps = o.st.map(s => s - k); SH.push({ at: wi(l, k), ...o }); };
 // gros plan poignet (accessoire géant), angle hollandais + jump-cuts
 const prop = (l, k, txt, col, o = {}) => add(l, k, {
-  set: ['prop'], mode: o.mode || 'day', cam: [900 + (o.d || 9.5), o.h || 10.2, 1.6 + (o.dz || 0)], look: [900, 4.84, 1.6], fov: 34, dutch: o.dutch ?? -22,
+  set: ['prop'], mode: o.mode || 'day', cam: [900 + (o.d || 13), o.h || 15, 1.6 + (o.dz || 0)], look: [900, 4.73, 1.6], fov: 34, dutch: (o.dutch ?? -22) * 2.4,
   move: o.move || 'in', amt: 1.07, bloom: .5, ap: .003, st: o.st, sat: 1.25,
   f: (u, T, c) => { const r = typeof txt === 'function' ? txt(T) : [txt, col]; propSet(r[0], r[1], o.surf || 'checker', o.sleeve ?? 0x2b4f8f); if (o.flashAt) flash(T, o.flashAt); if (o.boom && T > o.boom) { shake(.12 * clamp(1 - (T - o.boom) / .6), T); sparks(V(900, 4.84, 1.6), T, o.boom, 60, '255,90,70'); flash(T, o.boom, .25); } o.f && o.f(u, T, c); },
 });
@@ -80,7 +84,7 @@ add(5, 0, { set: ['town'], mode: 'day', ...cv(head(lina, -13, 1, -.8), 8, 90, .4
 prop(5, 3, '0', CY, { st: [6], surf: 'wood', sleeve: 0xf2b32a, dutch: 20 });
 // ===== 6. Mon père tient le café de la place. Lui, il est à douze.
 add(6, 0, { set: ['town'], mode: 'day', cam: [-3, 5, 7], look: [-22, 5.5, -1], move: 'in', amt: 1.1, f: () => pose(pere, { x: -19.8, z: -5.2, ry: R90, e: 'smile', ctr: ['12', CY] }) });
-add(6, 8, { set: ['cafe'], mode: 'interior', ...cv(head(pere, 299, -6.3, -.7), 8, 0, .6), st: [12], f: () => pose(pere, { x: 299, z: -6.3, ry: 0, e: 'smile', ctr: ['12', CY] }) });
+add(6, 8, { set: ['cafe'], mode: 'interior', ...cv(head(pere, 299, -6.3, -.2), 9.5, 0, 1.2), st: [12], f: () => pose(pere, { x: 299, z: -6.3, ry: 0, e: 'smile', ctr: ['12', CY] }) });
 // ===== 7. Douze fois où il a dit à un client : « C'est offert, ça me fait plaisir. »
 prop(7, 0, '12', CY, { st: [1], surf: 'counter', sleeve: 0xf3efe5, dutch: -22, mode: 'dusk' });
 add(7, 3, { set: ['cafe'], mode: 'interior', cam: [306, 6.5, 10], look: [300, 4, -3], move: 'in', amt: 1.1, f: () => {
@@ -130,7 +134,7 @@ add(19, 0, { set: ['cave'], mode: 'cave', cam: [600, 5, -30], look: [600, 5, -60
 add(19, 8, { set: ['cave'], mode: 'cave', cam: [603.5, 7.2, -50], look: [600, 6.4, -58], dutch: -18, bloom: .15, move: 'in', f: (u, T) => { CAVE.glow.intensity = 18 + Math.sin(T * 14) * 8; } });
 add(19, 13, { set: ['bed'], mode: 'interior', cam: [401.5, 6.4, 2], look: [397.5, 3, -3], move: 'in', amt: 1.08, st: [16], f: (u, T) => { lie(); sparks(V(397.5, 3.4, -3.4), T, wt(19, 13) + .1, 30, '67,243,228'); } });
 // ===== 20. Tous les mensonges du maire. Quarante ans de promesses.
-add(20, 0, { set: ['cave'], mode: 'cave', cam: [603.5, 3, -44], look: [600, 6.5, -64], move: 'in', amt: 1.08, bloom: .15, bloom: 1.1 });
+add(20, 0, { set: ['cave'], mode: 'cave', cam: [603, 4, -40], look: [600.5, 4.5, -54], move: 'in', amt: 1.08, f: () => { key([603, 8, -46], 30, 0xffb060); mayorCave({ e: 'smug', ry: 0 }); } });
 const mayorCave = (o = {}) => pose(maire, { x: 601, z: -53, ry: 'cam', e: 'evil', ctr: ['0', CY], ...o });
 add(20, 5, { set: ['cave'], mode: 'cave', ...cv(head(maire, 601, -53), 4.6, 20, 0), st: [7], f: () => { key([603, 7, -49], 30, 0xffb060); mayorCave({ e: 'smug' }); } });
 // ===== 21. Il m'a attrapée devant la machine. Une petite fille ne peut rien contre moi.

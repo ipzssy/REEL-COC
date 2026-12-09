@@ -115,8 +115,8 @@ export const PROP = group(900, 0, 0); regSet('prop', PROP);
   PROP.floor = plane(80, 80, PROP.surf.checker, 0, 0, 0, g, -Math.PI / 2);
   const arm = group(0, 2.2, 0, g); PROP.arm = arm; PROP.sleeve = box(4.2, 4, 16, M(0x2b4f8f), 0, 0, 8, arm, .35);
   PROP.hand = box(4.1, 3.8, 3.4, M(E.SKIN), 0, -.1, -1.7, arm, .5); box(3.9, 3.6, 4, M(E.SKIN), 0, -.05, 1.6, arm, .4);
-  box(4.6, 1.2, 3.2, M(0x101214, { roughness: .3 }), 0, 1.9, 1.6, arm, .35); const bezel = box(4.3, .2, 2.7, M(0x2a8f8a, { metalness: .6, roughness: .2 }), 0, 2.52, 1.6, arm, .1); PROP.bezel = bezel;
-  const scr = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 2.3), new THREE.MeshBasicMaterial({ color: 0 })); scr.rotation.x = -Math.PI / 2; scr.rotation.z = Math.PI / 2; scr.position.set(0, 2.64, 1.6); arm.add(scr); PROP.scr = scr;
-  const L = new THREE.PointLight(0x43f3e4, 12, 14, 1.5); L.position.set(0, 5, 1.6); arm.add(L); PROP.L = L;
+  PROP.body = box(6.5, 1.1, 3.0, M(0x15171a, { roughness: .3, metalness: .4 }), 0, 1.9, 1.6, arm, .4); const bezel = box(6.2, .12, 2.7, M(0x0a0b0c, { metalness: .6, roughness: .25 }), 0, 2.46, 1.6, arm, .05); PROP.bezel = bezel;
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 2.6), new THREE.MeshBasicMaterial({ color: 0 })); scr.rotation.x = -Math.PI / 2; scr.rotation.z = Math.PI / 2; scr.position.set(0, 2.53, 1.6); arm.add(scr); PROP.scr = scr;
+  const L = new THREE.PointLight(0x43f3e4, 1.2, 14, 1.5); L.position.set(0, 5, 1.6); arm.add(L); PROP.L = L;
 }
-export function propSet(txt, col = '#43f3e4', surf = 'checker', sleeve = 0x2b4f8f) { PROP.scr.material = new THREE.MeshBasicMaterial({ map: E.counterTex(txt, col), toneMapped: false }); PROP.floor.material = PROP.surf[surf]; PROP.sleeve.material = M(sleeve); PROP.L.color.set(col); PROP.bezel.material = M(new THREE.Color(col).multiplyScalar(.6).getHex(), { metalness: .6, roughness: .2 }); }
+export function propSet(txt, col = '#43f3e4', surf = 'checker', sleeve = 0x2b4f8f) { PROP.scr.material = new THREE.MeshBasicMaterial({ map: E.counterTex(/^[0-9]{1,4}$/.test(txt) ? txt + (+txt < 2 ? ' PT' : ' PTS') : txt, col, true), toneMapped: false }); PROP.floor.material = PROP.surf[surf]; PROP.sleeve.material = M(sleeve); PROP.L.color.set(col);  }
