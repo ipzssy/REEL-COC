@@ -26,7 +26,7 @@ def house(n, x, y, rot=0, w=16, fl=2, tint="#ecd9b4", seed=0):
     return T.facade(n, (x, y, 0), rot, w, 12, fl, "plaster", tint, None, shop=False, roof="pitched", seed=seed,
                     door_color="#7a4a2a", shutters=None, display=False, blade=False)
 
-def ground(c="#5fae3a", s=2000):
+def ground(c="#4fc22a", s=2000):
     plane("grass", s, s, (0, 0, -0.02), M(c, 0.9))
 
 def road(x0, y0, x1, y1, w=14):
@@ -101,7 +101,7 @@ def hedge(n, x, y, w=4):
 
 def cam(loc, tgt, lens=35, fstop=None, focus=None, roll=0):
     sc = bpy.context.scene
-    cd = bpy.data.cameras.new("cam"); cd.lens = lens; cd.sensor_width = 36; cd.sensor_fit = "VERTICAL"
+    cd = bpy.data.cameras.new("cam"); cd.lens = lens; cd.clip_end = 4000; cd.clip_start = 0.1; cd.sensor_width = 36; cd.sensor_fit = "VERTICAL"
     c = bpy.data.objects.new("cam", cd); sc.collection.objects.link(c); sc.camera = c
     c.location = loc; d = Vector(tgt) - Vector(loc)
     c.rotation_euler = d.to_track_quat("-Z", "Y").to_euler(); c.rotation_euler.rotate_axis("Z", math.radians(roll))
@@ -110,12 +110,33 @@ def cam(loc, tgt, lens=35, fstop=None, focus=None, roll=0):
         cd.dof.focus_distance = (Vector(focus or tgt) - Vector(loc)).length
     return c
 
-def env(look_name="ref_day"):
-    T.sky("day", strength=1.25); T.sun(4.2, "#ffe3c0", 48, -35)
-    f = T.sun(1.1, "#cfdcff", 30, 145); f.data.use_shadow = False
-    p = T.look_preset(look_name)
+def bright_sky(w):
+    """Camera sees a pale TikTok-style sky (light blue -> near white at horizon, faint clouds); lighting keeps the HDRI."""
+    nt = w.node_tree; bg = next(n for n in nt.nodes if n.type == "BACKGROUND"); out = next(n for n in nt.nodes if n.type == "OUTPUT_WORLD")
+    hdr = bg.inputs[0].links[0].from_socket if bg.inputs[0].is_linked else None
+    lp = nt.nodes.new("ShaderNodeLightPath"); tc = nt.nodes.new("ShaderNodeTexCoord"); sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+    cr = nt.nodes.new("ShaderNodeValToRGB"); e0, e1 = cr.color_ramp.elements
+    e0.position = .47; e0.color = (.55, .72, .93, 1); e1.position = .75; e1.color = (.30, .52, .88, 1)
+    nt.links.new(sep.outputs["Z"], cr.inputs[0])
+    mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MIX"; mx.inputs[0].default_value = .12
+    nt.links.new(cr.outputs[0], mx.inputs[6])
+    if hdr: nt.links.new(hdr, mx.inputs[7])
+    bgc = nt.nodes.new("ShaderNodeBackground"); bgc.inputs[1].default_value = 1.0; nt.links.new(mx.outputs[2], bgc.inputs[0])
+    ms = nt.nodes.new("ShaderNodeMixShader"); nt.links.new(lp.outputs["Is Camera Ray"], ms.inputs[0])
+    nt.links.new(bg.outputs[0], ms.inputs[1]); nt.links.new(bgc.outputs[0], ms.inputs[2]); nt.links.new(ms.outputs[0], out.inputs[0])
+
+def env(look_name="ref_day", sun_az=-35):
+    w = T.sky("day", strength=1.4); bright_sky(w)
+    T.sun(4.6, "#fff0d8", 52, sun_az)
+    f = T.sun(1.6, "#dfe8ff", 30, 145); f.data.use_shadow = False
+    p = dict(look.PRESETS[look_name]); p.update(sat=1.22, desat=0.0, contrast=1.0, gain=1.0, lift=0.0, roll=0.92, vignette=0.05,
+        haze=(0.78, 0.86, 0.96), haze_amt=0.05, mist=(120.0, 600.0), exposure=-0.2, bloom=0.04, view_look="AgX - Medium High Contrast")
+    look.PRESETS["ref_bright"] = p
+    p = T.look_preset("ref_bright")
     core.setup_render(1, 1, res=RES, samples=SAMP, blur=False)
-    look.grade(p); bpy.context.scene.view_settings.exposure = p.get("exposure", 0.0)
+    look.grade(p); vs = bpy.context.scene.view_settings
+    vs.view_transform = "Standard"; vs.look = "None"; vs.exposure = -0.35   # saturated toy look, no AgX highlight desat
 
 def render(name):
     sc = bpy.context.scene; sc.render.filepath = f"{OUT}/{name}.png"
@@ -210,7 +231,8 @@ def s1():   # wrist counter extreme close-up, tilted
     cam((3.0, -13.5, 3.2), (0.4, -2.5, 0.2), lens=34, fstop=2.0, focus=(0, -2.9, 0.6), roll=-22); render("s1_counter")
 
 SHOTS = {"s0": s0, "s1": s1, "s2": s2, "s3": s3, "s4": s4, "s5": s5}
-for k in ([] if SEL in ("tchar","tcast") else (SHOTS if SEL == "all" else SEL.split(","))):
+if __name__ == "__main__":
+  for k in ([] if SEL in ("tchar","tcast") else (SHOTS if SEL == "all" else SEL.split(","))):
     core.reset(); SHOTS[k]()
 
 def tchar():
@@ -219,7 +241,7 @@ def tchar():
     person("b", 3, 0, 0, "#25262c", "#25262c", role="dad")
     env(); cam((0, -16, 5), (0, 0, 4.5), lens=40); render("tchar")
 SHOTS["tchar"] = tchar
-if SEL == "tchar": core.reset(); tchar()
+if __name__ == "__main__" and SEL == "tchar": core.reset(); tchar()
 
 def tcast():
     from rbx import cast
@@ -229,4 +251,4 @@ def tcast():
         cast.make(r, 0, 1, loc=(-21 + i * 6, 0, 0), rot=0)
     env(); bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = 1600, 600
     cam((0, -60, 5), (0, 0, 4.5), lens=40); render("tcast")
-if SEL == "tcast": core.reset(); tcast()
+if __name__ == "__main__" and SEL == "tcast": core.reset(); tcast()

@@ -6,6 +6,24 @@ from rbx import pbr
 
 def _m(h, r=0.6, **k): return mat("rh" + h + str(r), hexc(h), rough=r, **k)
 STONE = lambda: pbr.get("concrete", tint="#d9d6cf")
+def tile_roof(col):
+    """Clean saturated tile roof: the PBR roof texture only modulates value (greyscale), colour comes from col."""
+    import bpy, os
+    nm = "rhtile" + col
+    if nm in bpy.data.materials: return bpy.data.materials[nm]
+    m = mat(nm, hexc(col), rough=.42); nt = m.node_tree; N = nt.nodes; b = next(n for n in N if n.type == "BSDF_PRINCIPLED")
+    tc = N.new("ShaderNodeTexCoord"); mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1, 1, 1)
+    nt.links.new(tc.outputs["Object"], mp.inputs[0])
+    import colorsys
+    c = hexc(col)[:3]
+    br = N.new("ShaderNodeTexBrick"); nt.links.new(mp.outputs[0], br.inputs["Vector"])
+    br.inputs["Color1"].default_value = (*c, 1); br.inputs["Color2"].default_value = (c[0] * .72, c[1] * .68, c[2] * .68, 1)
+    br.inputs["Mortar"].default_value = (c[0] * .45, c[1] * .4, c[2] * .4, 1)
+    br.inputs["Scale"].default_value = .7; br.inputs["Mortar Size"].default_value = .07
+    br.inputs["Brick Width"].default_value = 1.3; br.inputs["Row Height"].default_value = .55
+    nt.links.new(br.outputs["Color"], b.inputs["Base Color"])
+    return m
+
 def PLASTER(t): return pbr.get("plaster", tint=t)
 
 def window(n, x, z, r, w=3.0, h=4.6, flower=False, rnd=None):
@@ -59,7 +77,7 @@ def house(n, loc, rot=0, w=16.0, d=12.0, floors=2, tint="#ead6ae", seed=0, door_
                 window(n + f"_w{f}{i}", x, f * FH + 5.6, r, flower=(f >= 1 and rnd.random() < .8), rnd=rnd)
     # roof (prism with overhang)
     ov = 1.0; rh = .62 * d
-    RM = mat("rhroof" + roof, hexc(roof), rough=.75)
+    RM = tile_roof(roof)
     a = math.atan2(rh, d / 2 + ov); L = math.hypot(d / 2 + ov, rh)
     for s in (-1, 1):
         o = box(n + f"_roof{s}", (w + 2 * ov, L, .7), (0, d / 2 + s * (d / 2 + ov) / 2, H + rh / 2 - .35 * math.cos(a) * 0), RM, .06,

@@ -105,21 +105,23 @@ def a0():
             for dx in (-26, 0, 26):
                 x = b * 92 + dx
                 for y, rot in ((P * 80, 0), (P * 80 + 26, 180)):
-                    if abs(x - 21) < 30 and -6 < y < 52: continue
+                    if abs(x - 21) < 30 and -140 < y < 52: continue
                     if _rnd.random() < 0.12:
                         T.tree(f"tg{k}", (x + _rnd.uniform(-4, 4), y + (6 if rot == 0 else -6), 0), _rnd.uniform(.8, 1.2), seed=k); k += 1; continue
                     x += _rnd.uniform(-2.5, 2.5)
-                    RH.house(f"h{k}", (x, y, 0), rot, 20, 11, 2, ("#ead6ae", "#efdcb8", "#e4cfa4", "#f2e6cc")[k % 4], seed=k,
-                             chimney=(k % 2 == 0), roof=("#c9502f", "#c4472b", "#cf5a33", "#c9502f", "#5d6b78")[k % 5]); k += 1
+                    RH.house(f"h{k}", (x, y, 0), rot, 20, 11, 2, ("#f6e4bd", "#f8ead0", "#f3ddb3", "#fbf0da")[k % 4], seed=k,
+                             chimney=(k % 2 == 0), roof=("#b8341a", "#b02e18", "#c04222", "#b8341a", "#6f8193")[k % 5]); k += 1
     RB.bank(21, 24, 0)
     for i, (px, py) in enumerate([(52, 2), (58, 8), (50, 12), (60, -2)]):
         parasol(f"p{i}", px, py, s=0.55)
-    T.facade("tim", (-4, -36, 0), 0, 22, 12, 2, "timber", None, None, shop=False, roof="pitched", display=False, blade=False)
+    T.facade("tim", (12, -112, 0), 0, 22, 12, 2, "timber", None, None, shop=False, roof="pitched", display=False, blade=False)
     for i in range(8): T.tree(f"t{i}", (-60 + (i % 4) * 40, -28 + (i // 4) * 80, 0), 1.0, seed=i)
     _rnd.seed(3)
     red_roofs(); env()
-    c = cam((-30, -235, 98), (21, 30, 0), lens=27)
-    nf = dur(0); camkeys(c, [(1, (-30, -235, 98), (21, 30, 0), 27), (nf, (-20, -200, 84), (22, 30, 2), 28)])
+    RH.house("hfg", (34, -112, 0), 0, 18, 11, 2, "#f6e4bd", seed=91, roof="#c8421f")
+    for i, (tx, ty) in enumerate([(-2, -60), (44, -70), (0, -20), (46, -30), (30, -85)]): T.tree(f"tf{i}", (tx, ty, 0), 1.1, seed=40 + i)
+    c = cam((18, -235, 48), (21, 24, 12), lens=30)
+    nf = dur(0); camkeys(c, [(1, (18, -235, 48), (21, 24, 12), 30), (nf, (19, -222, 46), (21, 24, 12.5), 30)])
     go("a0", nf)
 
 def bt():
@@ -152,9 +154,9 @@ def street_scene(y0=-60, n=14, walker=True):
     ground(); road(-22, -400, -22, 400, 18); walkway(-9.5, -400, -9.5, 400, 7)
     box("curb", (0.6, 800, 0.5), (-13.2, 0, .25), M("#d9d6cf", .6), .05)
     for i in range(n):
-        RH.house(f"hs{i}", (1, y0 + i * 21, 0), -90, 20, 11, 2, ("#ead6ae", "#efdcb8", "#e4cfa4")[i % 3], seed=i + 3, door_side=.4)
+        RH.house(f"hs{i}", (1, y0 + i * 21, 0), -90, 20, 11, 2, ("#f6e4bd", "#f8ead0", "#f3ddb3")[i % 3], seed=i + 3, door_side=.4)
     street_props(-12.5, -40, 260, 28, 1)
-    for i in range(18): sphere(f"hg{i}", 1.6, (-3.2, -20 + i * 9, 1.4), M("#3f8f32", .8), scale=(1.2, 1, .9), seg=14)
+    for i in range(18): sphere(f"hg{i}", 1.6, (-3.2, -20 + i * 9, 1.4), M("#4caa36", .7), scale=(1.2, 1, .9), seg=14)
     for i in range(6):
         cyl(f"mbp{i}", .15, 3.6, (-4.5, 2 + i * 21, 1.8), M("#2a2a2a", .5), 10); box(f"mb{i}", (1.2, .9, 1.0), (-4.5, 2 + i * 21, 3.9), M("#f2b51e", .45), .1)
         box(f"bin{i}", (1.8, 1.8, 2.8), (-2.5, 9 + i * 21, 1.75), M("#6a6f76", .5), .12)
@@ -168,7 +170,7 @@ def a2():
     for fr in range(0, nf + 1): w.pose(fr / FPS, armL=(75, -20))
     mo.walk(w2, 0.0, t, [(-10, 95, .35), (-10, 87, .35)])
     car = box("redcar", (6, 12, 5), (-24, -2, 3), M("#c8261e", .4), .8)
-    red_roofs(); env()
+    red_roofs(); env(sun_az=145)
     c = cam((-20, -14, 4.8), (-1, 40, 7.0), lens=24, fstop=2.8, focus=(-9.5, 13, 5))
     camkeys(c, [(1, (-20, -14, 4.8), (-1, 40, 7.0), 24), (nf, (-19.5, -11, 4.8), (-1, 40, 7.0), 25)])
     go("a2", nf)
