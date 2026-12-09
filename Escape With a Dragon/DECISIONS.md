@@ -34,3 +34,11 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 - [P] Les dragons/lézards sont animés côté client à partir de minuteries serveur (attributs), pas de réplication de CFrame.
 - [P] Sauvegarde : verrou de session maison via UpdateAsync (pas de dépendance externe).
 - [P] Géométrie du prototype générée par script ; remplacée par les maillages Blender au même nom.
+
+## Direction artistique (maquettes du 2026-12-09)
+- [V] Les maquettes de `REFERENCES/maquettes/` fixent la direction artistique ; le cahier des charges reste prioritaire.
+- [P] Vortex : couleur d'identité par base (1 violet, 2 cyan, 3 or, 4 vert) ; les Rebirth l'agrandissent, l'accélèrent
+  et l'éclaircissent sans changer sa teinte (avant : la couleur changeait à chaque Rebirth).
+- [P] Argent affiché deux fois (pilule en haut comme la maquette, statistiques en bas comme le §27).
+- [P] Village : pas de bâtiments-menus (Boutique, Laboratoire…) ; les menus s'ouvrent par le HUD et les panneaux de la base.
+- [P] Classements limités aux performances de jeu (pas « Robux dépensés » ni « Temps joué »).

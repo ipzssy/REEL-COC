@@ -22,14 +22,13 @@ type DragonVis = { model: Model, species: string, mutation: string, orb: BasePar
 local dragonVis: { [Instance]: DragonVis } = {}
 local lizardVis: { [Instance]: Model } = {}
 
+-- Identité de couleur par base (maquette 06) : 1 violet, 2 cyan, 3 or, 4 vert.
+-- Les Rebirth font évoluer le vortex (taille, vitesse, éclat) sans effacer cette identité.
 local VORTEX_COLORS = {
 	Color3.fromRGB(150, 90, 255),
 	Color3.fromRGB(60, 200, 255),
-	Color3.fromRGB(255, 120, 200),
 	Color3.fromRGB(255, 200, 60),
 	Color3.fromRGB(90, 255, 140),
-	Color3.fromRGB(255, 70, 70),
-	Color3.fromRGB(255, 255, 255),
 }
 
 local function folder(): Folder
@@ -221,8 +220,9 @@ local function updateBases(now: number)
 		local vortex = base:FindFirstChild("Vortex") :: BasePart?
 		if vortex then
 			local reb = (base:GetAttribute("Rebirths") :: number?) or 0
-			local color = VORTEX_COLORS[(reb % #VORTEX_COLORS) + 1]
-			vortex.Color = color
+			local idx = tonumber(string.match(base.Name, "^Base(%d)$")) or 1
+			local color = VORTEX_COLORS[idx] or VORTEX_COLORS[1]
+			vortex.Color = color:Lerp(Color3.new(1, 1, 1), math.min(reb, 10) * 0.035)
 			vortex.CFrame = CFrame.new(vortex.Position)
 				* CFrame.Angles(0, now * (1 + reb * 0.3), 0)
 				* CFrame.Angles(0, 0, math.pi / 2)

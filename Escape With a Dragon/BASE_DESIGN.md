@@ -18,3 +18,8 @@ Repère local (Layout.Local) : -Z = devant (vers la place), +Z = arrière.
 ## Évolution par Rebirth (phase 6/11)
 Palier 0-6 : couleur du vortex (violet, cyan, rose, or, vert, rouge, blanc) + taille. À ajouter :
 matériaux du sol, bâtiments, particules, sons, animation de production.
+
+## Habillage d'après la maquette 06 (2026-12-09)
+Clôture blanche ouverte vers la place, 21 dalles carrées sous les perchoirs, entonnoir en coupe dorée (6 disques),
+tornade de 10 anneaux de la coupe au vortex, couleur d'identité par base (1 violet, 2 cyan, 3 or, 4 vert),
+stand VENTE à auvent rayé rouge/blanc, 4 flèches dorées sur le chemin des lézards. Primitives en attendant les maillages Blender.

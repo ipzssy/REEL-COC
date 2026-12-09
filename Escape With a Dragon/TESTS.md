@@ -12,6 +12,11 @@ Ce que couvrent les tests Lune : formules d'économie, prix, bonus d'amis, forma
 chevauchements de nuit ; incubation (interpolation, nuit, horloge reculée) ; hors ligne (nuit ×2, plafond,
 sans lézard, horloge reculée) ; tirages pondérés + fréquence empirique ; limiteur ; cohérence des catalogues (93/60/12/8, répartition, œufs sans dragon).
 
+## Aperçu visuel hors Studio — `tools/preview/apercu.sh`
+Exécute le vrai `WorldBuilder.build()` dans Lune (1 361 pièces), rendu Blender → `REFERENCES/apercus/`.
+A détecté et fait corriger : entonnoir plat (→ coupe), vortex sans lien avec l'entonnoir (→ tornade continue),
+classements masquant la place (→ déplacés sur les côtés).
+
 ## NON testé (aucun accès à Roblox Studio depuis la session cloud)
 Exécution réelle des services, physique, ProximityPrompts, interface, réplication, DataStore, multijoueur,
 performances mobile/console. Statut de ces fonctionnalités : « écrit, vérifié statiquement, non testé en jeu ».
@@ -25,3 +30,6 @@ performances mobile/console. Statut de ces fonctionnalités : « écrit, vérifi
 6. SAUVAGE → voler un œuf → le gardien poursuit → retour au village → œuf en incubation (menu Œufs).
 7. Test → 4 clients : 4 bases distinctes, bonus amis si amis.
 8. Quitter/revenir après 5 min : récapitulatif hors ligne cohérent.
+9. Interface : tester en émulation Téléphone (iPhone), Tablette (iPad) et Console (Xbox) dans Studio ;
+   joystick et saut jamais recouverts, menus fermables, manette : B ferme le menu.
+10. Paramètres : « Masquer les dragons des autres joueurs » et la taille d'interface persistent après reconnexion.

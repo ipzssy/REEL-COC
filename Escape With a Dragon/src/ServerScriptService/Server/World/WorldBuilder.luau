@@ -224,6 +224,201 @@ local function decor(parent: Instance, kind: string, at: Vector3, accent: Color3
 	end
 end
 
+-- ===== Décor fidèle aux maquettes 02/06 (primitives en attendant les maillages Blender) =====
+local PAL = {
+	Cobble = Color3.fromRGB(150, 140, 175), -- pavés gris-violet
+	CobbleDark = Color3.fromRGB(110, 100, 140),
+	Gold = Color3.fromRGB(255, 196, 60),
+	Banner = Color3.fromRGB(110, 50, 170),
+	Blossom = Color3.fromRGB(255, 170, 215),
+	BlossomDeep = Color3.fromRGB(240, 120, 190),
+	Bark = Color3.fromRGB(110, 70, 60),
+	Water = Color3.fromRGB(110, 210, 255),
+	Fence = Color3.fromRGB(235, 225, 205),
+}
+WorldBuilder.Palette = PAL
+
+local function cherryTree(parent: Instance, at: Vector3, s: number)
+	Build.part(
+		parent,
+		"Tronc",
+		Vector3.new(2.2, 11, 2.2) * s,
+		CFrame.new(at + Vector3.new(0, 5.5 * s, 0)),
+		PAL.Bark,
+		Enum.Material.Wood
+	)
+	for k, off in { Vector3.new(0, 13, 0), Vector3.new(4, 11, 2), Vector3.new(-4, 11.5, -2), Vector3.new(1, 15, -3) } do
+		Build.shape(
+			parent,
+			"Fleurs",
+			Enum.PartType.Ball,
+			Vector3.one * (if k == 1 then 11 else 7.5) * s,
+			CFrame.new(at + off * s),
+			if k % 2 == 0 then PAL.BlossomDeep else PAL.Blossom,
+			Enum.Material.Grass
+		)
+	end
+end
+
+local function lantern(parent: Instance, at: Vector3)
+	Build.part(
+		parent,
+		"LanternePoteau",
+		Vector3.new(0.8, 10, 0.8),
+		CFrame.new(at + Vector3.new(0, 5, 0)),
+		Color3.fromRGB(60, 45, 80),
+		Enum.Material.Metal
+	)
+	local lamp = Build.part(
+		parent,
+		"Lanterne",
+		Vector3.new(2.2, 2.6, 2.2),
+		CFrame.new(at + Vector3.new(0, 10.8, 0)),
+		PAL.Gold,
+		Enum.Material.Neon
+	)
+	Build.light(lamp, Color3.fromRGB(255, 200, 110), 18, 1.2)
+end
+
+local function banner(parent: Instance, at: Vector3, yaw: number)
+	local cf = CFrame.new(at) * CFrame.Angles(0, yaw, 0)
+	Build.part(
+		parent,
+		"BannierePoteau",
+		Vector3.new(0.8, 18, 0.8),
+		cf * CFrame.new(0, 9, 0),
+		PAL.Gold,
+		Enum.Material.Metal
+	)
+	Build.part(
+		parent,
+		"Banniere",
+		Vector3.new(5, 9, 0.3),
+		cf * CFrame.new(2.9, 12.5, 0),
+		PAL.Banner,
+		Enum.Material.Fabric
+	)
+	Build.part(
+		parent,
+		"BanniereLiseré",
+		Vector3.new(5, 0.6, 0.4),
+		cf * CFrame.new(2.9, 8.2, 0),
+		PAL.Gold,
+		Enum.Material.Metal
+	)
+end
+
+-- Statue de dragon dorée stylisée (maquette 02) au-dessus de la fontaine
+local function dragonStatue(parent: Instance, at: Vector3)
+	local m = Build.make("Model", { Name = "StatueDragon", Parent = parent }) :: Model
+	local gold, mat = PAL.Gold, Enum.Material.Foil
+	Build.part(
+		m,
+		"Socle",
+		Vector3.new(10, 6, 10),
+		CFrame.new(at + Vector3.new(0, 3, 0)),
+		PAL.CobbleDark,
+		Enum.Material.Marble
+	)
+	Build.shape(
+		m,
+		"Corps",
+		Enum.PartType.Ball,
+		Vector3.new(7, 8, 10),
+		CFrame.new(at + Vector3.new(0, 11, 0)),
+		gold,
+		mat
+	)
+	Build.part(
+		m,
+		"Cou",
+		Vector3.new(3, 8, 3),
+		CFrame.new(at + Vector3.new(0, 16, -3)) * CFrame.Angles(math.rad(-25), 0, 0),
+		gold,
+		mat
+	)
+	Build.shape(
+		m,
+		"Tete",
+		Enum.PartType.Ball,
+		Vector3.new(4, 4, 6),
+		CFrame.new(at + Vector3.new(0, 20.5, -6)),
+		gold,
+		mat
+	)
+	for side = -1, 1, 2 do
+		Build.part(
+			m,
+			"Corne",
+			Vector3.new(0.8, 0.8, 4),
+			CFrame.new(at + Vector3.new(side * 1.4, 22.5, -4)) * CFrame.Angles(math.rad(30), 0, 0),
+			gold,
+			mat
+		)
+		Build.part(
+			m,
+			"Aile",
+			Vector3.new(12, 0.6, 8),
+			CFrame.new(at + Vector3.new(side * 8, 16, 1)) * CFrame.Angles(0, 0, side * math.rad(35)),
+			gold,
+			mat
+		)
+	end
+	Build.part(
+		m,
+		"Queue",
+		Vector3.new(2, 2, 10),
+		CFrame.new(at + Vector3.new(0, 9, 8)) * CFrame.Angles(math.rad(20), 0, 0),
+		gold,
+		mat
+	)
+	-- Cristal flottant de la fontaine
+	local crystal = Build.part(
+		m,
+		"Cristal",
+		Vector3.new(3, 6, 3),
+		CFrame.new(at + Vector3.new(0, 27, -6)) * CFrame.Angles(0, math.rad(45), math.rad(10)),
+		Color3.fromRGB(140, 220, 255),
+		Enum.Material.Glass,
+		{ Transparency = 0.15 }
+	)
+	Build.light(crystal, Color3.fromRGB(140, 220, 255), 30, 2)
+end
+
+-- Îles flottantes + cascades en arrière-plan (hors zone jouable, sans collision)
+local function floatingIsland(parent: Instance, at: Vector3, s: number)
+	local props = { CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }
+	Build.shape(
+		parent,
+		"Ile",
+		Enum.PartType.Ball,
+		Vector3.new(40, 14, 34) * s,
+		CFrame.new(at),
+		Color3.fromRGB(150, 120, 110),
+		Enum.Material.Rock,
+		props
+	)
+	Build.shape(
+		parent,
+		"IleHerbe",
+		Enum.PartType.Cylinder,
+		Vector3.new(3, 40, 34) * s,
+		CFrame.new(at + Vector3.new(0, 6 * s, 0)) * CFrame.Angles(0, 0, math.pi / 2),
+		Color3.fromRGB(120, 210, 110),
+		Enum.Material.Grass,
+		props
+	)
+	Build.part(
+		parent,
+		"Cascade",
+		Vector3.new(6 * s, 60 * s, 1),
+		CFrame.new(at + Vector3.new(10 * s, -30 * s, -14 * s)),
+		PAL.Water,
+		Enum.Material.Glass,
+		{ Transparency = 0.35, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }
+	)
+end
+
 local function buildVillage(root: Instance)
 	local village = Build.make("Model", { Name = "Village", Parent = root }) :: Model
 	local center = Vector3.new(0, -1, (Layout.WildEntranceZ + 260) / 2)
@@ -241,10 +436,10 @@ local function buildVillage(root: Instance)
 		Enum.PartType.Cylinder,
 		Vector3.new(1, Layout.PlazaRadius * 2, Layout.PlazaRadius * 2),
 		CFrame.new(0, 0.1, 0) * CFrame.Angles(0, 0, math.pi / 2),
-		Color3.fromRGB(230, 220, 200),
+		PAL.Cobble,
 		Enum.Material.Cobblestone
 	)
-	-- Fontaine centrale (repère visuel)
+	-- Fontaine centrale (repère visuel) surmontée de la statue de dragon dorée
 	local f = Build.shape(
 		village,
 		"Fontaine",
@@ -255,14 +450,75 @@ local function buildVillage(root: Instance)
 		Enum.Material.Glass
 	)
 	f.Transparency = 0.3
+	Build.shape(
+		village,
+		"FontaineBord",
+		Enum.PartType.Cylinder,
+		Vector3.new(3, 22, 22),
+		CFrame.new(0, 1.5, 0) * CFrame.Angles(0, 0, math.pi / 2),
+		PAL.CobbleDark,
+		Enum.Material.Marble
+	)
+	dragonStatue(village, Vector3.new(0, 4, 0))
+	-- Couronne de cerisiers, lanternes et bannières autour de la place (maquette 02)
+	local ring = Layout.PlazaRadius + 8
+	for i = 0, 11 do
+		local a = i / 12 * math.pi * 2
+		local p = Vector3.new(math.cos(a) * ring, 0, math.sin(a) * ring)
+		local nearPath = math.abs(p.X) < Layout.PathWidth / 2 + 6 and p.Z < 0
+		if not nearPath then
+			if i % 2 == 0 then
+				cherryTree(village, p, 1.1)
+			else
+				lantern(village, p)
+			end
+		end
+	end
+	for i = 0, 7 do
+		local a = (i + 0.5) / 8 * math.pi * 2
+		banner(
+			village,
+			Vector3.new(math.cos(a) * (Layout.PlazaRadius - 2), 0, math.sin(a) * (Layout.PlazaRadius - 2)),
+			-a
+		)
+	end
+	-- Cerisiers épars dans le village, hors allées
+	for _ = 1, 26 do
+		local x = rng:NextNumber(-260, 260)
+		local z = rng:NextNumber(Layout.WildEntranceZ + 20, 240)
+		local inBase = false
+		for _, o in Layout.Bases do
+			if (Vector3.new(x, 0, z) - o.Position).Magnitude < 85 then
+				inBase = true
+			end
+		end
+		if not inBase and math.abs(x) > Layout.PathWidth / 2 + 8 and Vector3.new(x, 0, z).Magnitude > ring + 14 then
+			cherryTree(village, Vector3.new(x, 0, z), rng:NextNumber(0.9, 1.4))
+		end
+	end
+	-- Arrière-plan : îles flottantes et cascades
+	for i, at in
+		{
+			Vector3.new(-330, 90, 120),
+			Vector3.new(320, 110, 40),
+			Vector3.new(-300, 130, -120),
+			Vector3.new(340, 80, 230),
+			Vector3.new(0, 150, 330),
+		}
+	do
+		floatingIsland(village, at, 0.9 + (i % 3) * 0.3)
+	end
 	-- Panneaux de classement (contenu rempli par LeaderboardService, phase 10)
 	for i, title in { "Meilleurs récolteurs", "Richesse", "Collection", "Rebirth" } do
-		local x = (i - 2.5) * 26
+		-- Deux panneaux de chaque côté de la place, tournés vers la fontaine (vue dégagée vers l'arche)
+		local side = if i <= 2 then -1 else 1
+		local z = if i % 2 == 1 then -16 else 16
+		local x = side * (Layout.PlazaRadius + 30)
 		local board = Build.part(
 			village,
 			"Classement_" .. i,
 			Vector3.new(22, 26, 1.5),
-			CFrame.new(x, 14, 44) * CFrame.Angles(0, math.pi, 0),
+			CFrame.lookAt(Vector3.new(x, 14, z), Vector3.new(0, 14, z * 0.4)),
 			Color3.fromRGB(40, 40, 70),
 			Enum.Material.SmoothPlastic
 		)
@@ -275,8 +531,8 @@ local function buildVillage(root: Instance)
 		"Allee",
 		Vector3.new(Layout.PathWidth, 0.2, 200),
 		CFrame.new(0, 0.05, Layout.WildEntranceZ + 100),
-		Color3.fromRGB(236, 214, 160),
-		Enum.Material.Sandstone
+		PAL.Cobble,
+		Enum.Material.Cobblestone
 	)
 	-- Arche + barrière de nuit
 	Build.part(
@@ -303,7 +559,24 @@ local function buildVillage(root: Instance)
 		Color3.fromRGB(140, 100, 200),
 		Enum.Material.Marble
 	)
-	Build.billboard(top, "ZONE SAUVAGE", Color3.fromRGB(255, 240, 120), UDim2.fromOffset(360, 70), Vector3.new(0, 6, 0))
+	top.Color = PAL.Gold
+	top.Material = Enum.Material.Foil
+	for side = -1, 1, 2 do
+		banner(
+			village,
+			Vector3.new(side * (Layout.PathWidth / 2 + 10), 0, Layout.WildEntranceZ + 6),
+			if side < 0 then 0 else math.pi
+		)
+		lantern(village, Vector3.new(side * (Layout.PathWidth / 2 + 2), 0, Layout.WildEntranceZ + 30))
+		lantern(village, Vector3.new(side * (Layout.PathWidth / 2 + 2), 0, Layout.WildEntranceZ + 90))
+	end
+	Build.billboard(
+		top,
+		"ZONES SAUVAGES",
+		Color3.fromRGB(255, 240, 120),
+		UDim2.fromOffset(360, 70),
+		Vector3.new(0, 6, 0)
+	)
 	local barrier = Build.part(
 		village,
 		"BarriereNuit",
@@ -331,6 +604,15 @@ local function buildVillage(root: Instance)
 	end
 end
 
+local Palette = PAL
+-- Couleur d'identité du vortex de chaque base (maquette 06) ; les Rebirth la font évoluer côté client.
+local VORTEX_IDENTITY = {
+	Color3.fromRGB(150, 90, 255),
+	Color3.fromRGB(60, 200, 255),
+	Color3.fromRGB(255, 200, 60),
+	Color3.fromRGB(90, 255, 140),
+}
+
 local function buildBase(root: Instance, index: number): BaseRefs
 	local origin = Layout.Bases[index]
 	local model = Build.make("Model", { Name = "Base" .. index, Parent = root }) :: Model
@@ -347,6 +629,36 @@ local function buildBase(root: Instance, index: number): BaseRefs
 		Enum.Material.Grass
 	)
 	Build.part(model, "Dalle", Vector3.new(90, 0.4, 100), at(Vector3.new(0, 0.2, 0)), stone, Enum.Material.Cobblestone)
+	-- Clôture blanche autour de la parcelle (maquette 06), ouverte à l'avant vers la place
+	local half = Layout.BaseSize.X / 2 - 1
+	for _, seg in
+		{
+			{ Vector3.new(Layout.BaseSize.X - 2, 0, 0), Vector3.new(0, 0, half) },
+			{ Vector3.new(0, 0, Layout.BaseSize.Z - 2), Vector3.new(-half, 0, 0) },
+			{ Vector3.new(0, 0, Layout.BaseSize.Z - 2), Vector3.new(half, 0, 0) },
+			{ Vector3.new(half - 12, 0, 0), Vector3.new(-(half + 12) / 2, 0, -half) },
+			{ Vector3.new(half - 12, 0, 0), Vector3.new((half + 12) / 2, 0, -half) },
+		} :: { { Vector3 } }
+	do
+		local len, mid = seg[1], seg[2]
+		local size = Vector3.new(math.max(len.X, 0.6), 0.6, math.max(len.Z, 0.6))
+		Build.part(model, "Cloture", size, at(mid + Vector3.new(0, 3.2, 0)), Palette.Fence, Enum.Material.Wood)
+		Build.part(model, "Cloture", size, at(mid + Vector3.new(0, 1.8, 0)), Palette.Fence, Enum.Material.Wood)
+		local n = math.floor(math.max(len.X, len.Z) / 6)
+		for k = 0, n do
+			local f = if n == 0 then 0.5 else k / n
+			local p = mid
+				+ (if len.X > 0 then Vector3.new((f - 0.5) * len.X, 0, 0) else Vector3.new(0, 0, (f - 0.5) * len.Z))
+			Build.part(
+				model,
+				"Piquet",
+				Vector3.new(0.8, 4.4, 0.8),
+				at(p + Vector3.new(0, 2.2, 0)),
+				Palette.Fence,
+				Enum.Material.Wood
+			)
+		end
+	end
 	-- Perchoirs (21) : seuls les achetés sont colorés (attribut Unlocked mis par BaseService)
 	local slots: { BasePart } = {}
 	for i = 1, GameConfig.Base.MaxProductionSlots do
@@ -362,6 +674,15 @@ local function buildBase(root: Instance, index: number): BaseRefs
 		)
 		pillar:SetAttribute("Slot", i)
 		slots[i] = pillar
+		-- Dalle carrée de l'emplacement (grille de la maquette 06)
+		Build.part(
+			model,
+			"Dalle" .. i,
+			Vector3.new(10.5, 0.5, 10.5),
+			at(Vector3.new(p.X, 0.45, p.Z)),
+			Color3.fromRGB(205, 190, 235),
+			Enum.Material.Marble
+		)
 	end
 	-- Vortex (visuel animé côté client, évolue avec les Rebirth)
 	local vortex = Build.shape(
@@ -370,25 +691,48 @@ local function buildBase(root: Instance, index: number): BaseRefs
 		Enum.PartType.Cylinder,
 		Vector3.new(2, 34, 34),
 		at(Layout.Local.Vortex) * CFrame.Angles(0, 0, math.pi / 2),
-		Color3.fromRGB(150, 90, 255),
+		VORTEX_IDENTITY[index],
 		Enum.Material.Neon,
 		{
 			CanCollide = false,
 			Transparency = 0.25,
 		}
 	)
-	Build.light(vortex, Color3.fromRGB(170, 110, 255), 60, 3)
-	-- Entonnoir + goulotte
+	Build.light(vortex, VORTEX_IDENTITY[index], 60, 3)
+	-- Tornade (maquette 06) : anneaux continus de la coupe de l'entonnoir jusqu'au vortex, de plus en plus larges.
+	local funnelTop = Layout.Local.Funnel + Vector3.new(0, 5, 0)
+	local RINGS = 10
+	for k = 1, RINGS do
+		local f = k / RINGS
+		local d = 7 + f * 30
+		local ring = Build.shape(
+			model,
+			"VortexAnneau",
+			Enum.PartType.Cylinder,
+			Vector3.new(1.4, d, d),
+			at(
+				funnelTop:Lerp(Layout.Local.Vortex, f)
+					+ Vector3.new(math.sin(k * 1.7) * 1.5, 0, math.cos(k * 1.3) * 1.5)
+			) * CFrame.Angles(0, 0, math.pi / 2),
+			VORTEX_IDENTITY[index],
+			Enum.Material.Neon,
+			{ CanCollide = false, CanQuery = false, Transparency = 0.35 + f * 0.3, CastShadow = false }
+		)
+		ring:SetAttribute("Ring", k)
+	end
+	-- Entonnoir doré en forme de coupe : disques empilés, du col étroit au bord large
 	local funnelCF = at(Layout.Local.Funnel)
-	Build.shape(
-		model,
-		"Entonnoir",
-		Enum.PartType.Cylinder,
-		Vector3.new(3, 16, 16),
-		funnelCF * CFrame.Angles(0, 0, math.pi / 2),
-		Color3.fromRGB(240, 200, 90),
-		Enum.Material.Metal
-	)
+	for k = 0, 5 do
+		Build.shape(
+			model,
+			if k == 5 then "Entonnoir" else "EntonnoirEtage",
+			Enum.PartType.Cylinder,
+			Vector3.new(1.8, 6 + k * 3.2, 6 + k * 3.2),
+			funnelCF * CFrame.new(0, -4 + k * 1.6, 0) * CFrame.Angles(0, 0, math.pi / 2),
+			Palette.Gold,
+			Enum.Material.Foil
+		)
+	end
 	Build.shape(
 		model,
 		"EntonnoirCol",
@@ -431,7 +775,37 @@ local function buildBase(root: Instance, index: number): BaseRefs
 		Enum.Material.Neon,
 		{ Transparency = 0.2 }
 	)
-	Build.billboard(sell, "VENTE", Color3.fromRGB(120, 255, 140), UDim2.fromOffset(160, 44), Vector3.new(0, 6, 0))
+	Build.billboard(sell, "VENTE", Color3.fromRGB(255, 255, 255), UDim2.fromOffset(160, 44), Vector3.new(0, 11, 0))
+	-- Stand de vente à auvent rayé rouge et blanc (maquette 06)
+	local stall = Layout.Local.SellZone + Vector3.new(0, 0, -7)
+	Build.part(
+		model,
+		"Comptoir",
+		Vector3.new(14, 3.5, 3),
+		at(stall + Vector3.new(0, 1.75, 0)),
+		Color3.fromRGB(170, 110, 70),
+		Enum.Material.Wood
+	)
+	for side = -1, 1, 2 do
+		Build.part(
+			model,
+			"StandPoteau",
+			Vector3.new(0.8, 9, 0.8),
+			at(stall + Vector3.new(side * 7, 4.5, 0)),
+			Palette.Fence,
+			Enum.Material.Wood
+		)
+	end
+	for k = 0, 6 do
+		Build.part(
+			model,
+			"Auvent",
+			Vector3.new(2, 0.5, 7),
+			at(stall + Vector3.new(-6 + k * 2, 9.3, 1.5)) * CFrame.Angles(math.rad(-15), 0, 0),
+			if k % 2 == 0 then Color3.fromRGB(230, 50, 60) else Color3.new(1, 1, 1),
+			Enum.Material.Fabric
+		)
+	end
 	-- Chemin des lézards collecte -> vente
 	Build.part(
 		model,
@@ -441,6 +815,16 @@ local function buildBase(root: Instance, index: number): BaseRefs
 		Color3.fromRGB(170, 140, 100),
 		Enum.Material.Ground
 	)
+	-- Flèches dorées indiquant le sens collecte -> vente (maquette 06)
+	for k = 0, 3 do
+		Build.wedge(
+			model,
+			"Fleche",
+			Vector3.new(0.3, 4, 3),
+			at(Vector3.new(0, 0.75, -16 - k * 8)) * CFrame.Angles(0, math.pi, math.pi / 2),
+			Palette.Gold
+		)
+	end
 	-- Panneau d'améliorations physique
 	local panel = Build.part(
 		model,

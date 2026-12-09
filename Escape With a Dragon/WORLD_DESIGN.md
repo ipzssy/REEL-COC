@@ -35,3 +35,8 @@ Chaque biome : sol + chemin de 70 studs, falaises latérales, 26 décors hors du
 ## À faire (phase 9)
 Décors Blender par biome, effets d'ambiance (particules, son), particularités de déplacement
 (glace glissante, sable ralentissant, vent latéral...), éclairage par zone.
+
+## Habillage du village d'après la maquette 02 (2026-12-09)
+Place en pavés gris-violet, fontaine + statue de dragon dorée et cristal flottant, couronne de cerisiers et lanternes,
+8 bannières violettes à liseré doré, cerisiers épars, 5 îles flottantes avec cascades (sans collision), allée pavée,
+arche dorée « ZONES SAUVAGES » (une seule entrée : pas de portails par biome), classements sur les côtés de la place.
