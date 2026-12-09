@@ -63,7 +63,7 @@ def actor(n, role, x, y, rot, top=None, bot=None, hair=None, expr=None, counter=
     if counter: wrist_counter(ch, ctxt, carm)
     return ch
 
-def camkeys(c, keys):
+def camkeys(c, keys, ease="EASE_IN_OUT"):
     """keys: list of (frame, loc, target, lens)"""
     for f, loc, tgt, lens in keys:
         c.location = loc; d = Vector(tgt) - Vector(loc)
@@ -72,7 +72,7 @@ def camkeys(c, keys):
         c.data.lens = lens
         c.keyframe_insert("location", frame=f); c.keyframe_insert("rotation_euler", frame=f); c.data.keyframe_insert("lens", frame=f)
     for fc in (c.animation_data.action.fcurves if hasattr(c.animation_data.action, "fcurves") else []):
-        for kp in fc.keyframe_points: kp.interpolation = "SINE"; kp.easing = "EASE_IN_OUT"
+        for kp in fc.keyframe_points: kp.interpolation = "SINE"; kp.easing = ease
 
 def vis(ob, frames_on):
     """frames_on: (f0, f1) visible range, hidden elsewhere."""
@@ -120,8 +120,9 @@ def a0():
     red_roofs(); env()
     RH.house("hfg", (34, -112, 0), 0, 18, 11, 2, "#f6e4bd", seed=91, roof="#c8421f")
     for i, (tx, ty) in enumerate([(-2, -60), (44, -70), (0, -20), (46, -30), (30, -85)]): T.tree(f"tf{i}", (tx, ty, 0), 1.1, seed=40 + i)
-    c = cam((18, -235, 48), (21, 24, 12), lens=30)
-    nf = dur(0); camkeys(c, [(1, (18, -235, 48), (21, 24, 12), 30), (nf, (19, -222, 46), (21, 24, 12.5), 30)])
+    # opening move: high & far -> down to rooftop level, village rushing toward the camera, slight lateral drift
+    c = cam((34, -300, 95), (21, 24, 0), lens=30)
+    nf = dur(0); camkeys(c, [(1, (34, -300, 95), (21, 24, 0), 30), (nf, (12, -168, 38), (21, 24, 13), 30)], ease="EASE_OUT")
     go("a0", nf)
 
 def bt():

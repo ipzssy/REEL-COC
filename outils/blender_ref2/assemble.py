@@ -15,11 +15,15 @@ parts = []
 for i in range(N_SHOTS):
     d = cuts[i + 1] - cuts[i]; z0, z1 = ZOOM.get(i, (1.0, 1.1))
     img = f"{R}/r2bl/out/{SHOT_IMG[i]}.png"; out = f"{O}/v{i:03d}.mp4"
-    vf = (f"scale=1152:2048,zoompan=z='{z0}+({z1}-{z0})*on/{d}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={d}:s=576x1024:fps={FPS}")
+    adir = f"{R}/r2bl/out/anim/a{i}"
+    anim = os.path.isdir(adir) and len([f for f in os.listdir(adir) if f.endswith(".png")]) >= d
+    vf = "null" if anim else (f"scale=1152:2048,zoompan=z='{z0}+({z1}-{z0})*on/{d}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={d}:s=576x1024:fps={FPS}")
     if i in OVER:
-        vf += (f",drawtext=fontfile={R}/bl/mont900.ttf:text='{OVER[i]}':fontcolor=0xff3b3b:fontsize=44:x=(w-tw)/2+40:y=h*0.30"
-               f":shadowcolor=0xff0000@0.5:shadowx=0:shadowy=0:borderw=2:bordercolor=0xff6a6a@0.6")
-    run(["ffmpeg", "-loglevel", "error", "-y", "-loop", "1", "-i", img, "-vf", vf, "-frames:v", str(d), "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "16", out])
+        t0 = round(d / FPS * 0.35, 2)
+        vf += (f",drawtext=fontfile={R}/bl/mont900.ttf:text='{OVER[i]}':fontcolor=0xff3b3b:fontsize=44:x=(w-tw)/2+40:y=h*0.30-12*min(1\\,(t-{t0})*4)"
+               f":alpha='min(1\\,max(0\\,(t-{t0})*6))':borderw=2:bordercolor=0xff8a8a@0.6")
+    inp = ["-framerate", str(FPS), "-start_number", "1", "-i", adir + "/f_%04d.png"] if anim else ["-loop", "1", "-i", img]
+    run(["ffmpeg", "-loglevel", "error", "-y"] + inp + ["-vf", vf, "-frames:v", str(d), "-r", str(FPS), "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "16", out])
     parts.append(out)
 open(O + "/list.txt", "w").write("".join(f"file '{p}'\n" for p in parts))
 run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", O + "/list.txt", "-c", "copy", O + "/video.mp4"])
@@ -42,7 +46,7 @@ sf.write(O + "/voice.wav", track[:int(END * SR)], SR)
 def ts(t): h = int(t // 3600); m = int(t % 3600 // 60); return f"{h}:{m:02d}:{t % 60:05.2f}"
 ass = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 576", "PlayResY: 1024", "", "[V4+ Styles]",
        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-       "Style: W,Montserrat Thin ExtraBold,36,&H0049E6F7,&H0049E6F7,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,3.2,0,5,10,10,10,1",
+       "Style: W,Montserrat Thin ExtraBold,56,&H0049E6F7,&H0049E6F7,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,4.2,0,5,10,10,10,1",
        "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
 for (a, b, w) in words:
     if a >= END: break
