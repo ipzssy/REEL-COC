@@ -45,10 +45,15 @@ def age_hair(ch, nf, c0="#3a2a1e", c1="#d8d8d8", f0=None, f1=None):
             m = sl.material
             if not m or "hair" not in m.name.lower() or m.name in done: continue
             m = m.copy(); sl.material = m; done.add(m.name)
-            bs = next((nd for nd in m.node_tree.nodes if nd.type == "BSDF_PRINCIPLED"), None)
+            nt = m.node_tree; bs = next((nd for nd in nt.nodes if nd.type == "BSDF_PRINCIPLED"), None)
             if not bs: continue
-            for f, c in ((f0, c0), (f1, c1)):
-                bs.inputs["Base Color"].default_value = (*hexc(c)[:3], 1); bs.inputs["Base Color"].keyframe_insert("default_value", frame=f)
+            inp = bs.inputs["Base Color"]; mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"
+            if inp.is_linked:
+                src = inp.links[0].from_socket; nt.links.remove(inp.links[0]); nt.links.new(src, mx.inputs[6])
+            else: mx.inputs[6].default_value = inp.default_value[:]
+            mx.inputs[7].default_value = (*hexc(c1)[:3], 1); nt.links.new(mx.outputs[2], inp)
+            for f, v in ((f0, 0.0), (f1, 1.0)):
+                mx.inputs[0].default_value = v; mx.inputs[0].keyframe_insert("default_value", frame=f)
 
 def drops_here(c, size=(26, 26), k=240, seed=4, h=14):
     return frozen_drops(c, size, h, k, seed)
