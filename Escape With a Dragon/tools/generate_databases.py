@@ -5,10 +5,36 @@ Source de vérité unique des catalogues : modifier ce script puis relancer
 Toutes les valeurs numériques sont PROVISOIRES (voir ECONOMY.md).
 Déterministe : même script = mêmes fichiers (graine fixe).
 """
-import json, random, pathlib
+import json, random, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 rng = random.Random(20261209)
+
+# Identité visuelle réelle des modèles (phase 7) : blender/scripts/dragon_identites.py
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "blender" / "scripts"))
+import dragon_identites as IDENT  # noqa: E402
+
+TRAITS = {
+    "horns": {"aucune": "Aucune", "courbes": "Courbes", "droites": "Droites", "couronne": "Couronne", "ramure": "Bois de cerf",
+              "belier": "Bélier", "lame": "Lame frontale", "multiples": "Multiples", "antennes": "Antennes", "croissant": "Croissant",
+              "oreilles": "Oreilles"},
+    "wings": {None: "Aucune", "aucune": "Aucune", "membrane": "Membrane", "dechiquetee": "Déchiquetées", "plumes": "Plumes",
+              "energie": "Énergie", "cristal": "Cristal", "papillon": "Papillon", "feuilles": "Feuilles", "nageoires": "Nageoires",
+              "lames": "Lames", "raie_ronde": "Voilure ronde", "raie_pointue": "Voilure pointue", "raie_voile": "Voilure en voile",
+              "raie_cristal": "Voilure de cristal", "raie_papillon": "Voilure de papillon"},
+    "tail": {"pointe": "Pointe", "massue": "Massue", "eventail": "Éventail", "flamme": "Flamme", "lame": "Lame", "double": "Double",
+             "plumet": "Plumet", "cristal": "Cristal", "feuille": "Feuille", "faux": "Faux", "boucle": "Dard recourbé"},
+    "scales": {"lisse": "Lisses", "plaques": "Plaques", "epines": "Épines dorsales", "cristaux": "Cristaux",
+               "champignons": "Champignons", "rochers": "Rochers", "givre": "Givre", "feuilles": "Feuillage", "voile": "Voile dorsale",
+               "flammes": "Flammes", "engrenages": "Engrenages", "arbre": "Arbre", "carapace": "Carapace", "fleurs": "Fleurs",
+               "bulles": "Bulles"},
+}
+
+
+def silhouette(sid):
+    e = IDENT.ESPECES[sid]
+    return {k: TRAITS[k][e.get(src)] for k, src in (("horns", "cornes"), ("wings", "ailes"), ("tail", "queue"), ("scales", "dos"))}
+
 
 RARITIES = [
     # id, nom, multiplicateur de production, couleur
@@ -170,6 +196,10 @@ def build_dragons():
                 "canFly": True,
                 "model": f"Dragon_{arch}", "status": "PROVISOIRE",
             })
+    for d in out:  # les tirages ci-dessus restent : ils fixent les statistiques déjà équilibrées
+        d["silhouette"] = silhouette(d["id"])
+        d["neonColor"] = IDENT.neon(d["id"])
+        d["description"] = IDENT.ESPECES[d["id"]]["desc"]
     assert len(out) == 93, len(out)
     assert len({d["id"] for d in out}) == 93
     return out

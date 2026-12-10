@@ -94,18 +94,40 @@ end
 
 ModelFactory.DragonScale = 1.35
 
+-- Jeu d'animations par famille : mêmes os que les modèles v2 pour les familles à pattes (dragon_especes.py)
+local ANIM_PAR_FAMILLE: { [string]: string } = {
+	Draconet = "Dragon_Quadrupede",
+	Behemoth = "Dragon_Quadrupede",
+	Quadrupede = "Dragon_Quadrupede",
+	Plume = "Dragon_Quadrupede",
+	Cristallin = "Dragon_Quadrupede",
+	Astral = "Dragon_Quadrupede",
+	Wyverne = "Dragon_Wyverne",
+	Spectral = "Dragon_Wyverne",
+	Serpentin = "Dragon_Serpentin",
+	Hydre = "Dragon_Hydre",
+	Amphiptere = "Dragon_Amphiptere",
+	Raie = "Dragon_Raie",
+}
+
 -- Construit un dragon : body plan selon l'archétype, puis cornes/ailes/queue.
 function ModelFactory.dragon(species: { [string]: any }, mutation: string?): Model
 	local asset = ReplicatedStorage:FindFirstChild("Assets")
-	local custom = asset and asset:FindFirstChild(species.model)
+	-- modèle propre à l'espèce (phase 7), sinon modèle de la famille
+	local especes = asset and asset:FindFirstChild("Dragons")
+	local propre = especes and especes:FindFirstChild(species.id)
+	local custom = propre or (asset and asset:FindFirstChild(species.model))
 	if custom and custom:IsA("Model") then
 		-- modèle Blender texturé (SurfaceAppearance) : les veines lumineuses prennent la couleur de l'élément
 		local m = custom:Clone()
 		m.Name = species.id
 		-- CQ V4 : dragon plus imposant que le joueur (lisibilité sur le perchoir et en vol)
 		m:ScaleTo(m:GetScale() * ModelFactory.DragonScale)
-		m:SetAttribute("AnimSet", custom.Name) -- jeu d'animations (Shared/Config/Animations)
-		local elem = ELEMENT_COLORS[species.element]
+		-- jeu d'animations (Shared/Config/Animations)
+		m:SetAttribute("AnimSet", ANIM_PAR_FAMILLE[species.archetype] or custom.Name)
+		local elem = if propre and species.neonColor
+			then Color3.fromHex(species.neonColor)
+			else ELEMENT_COLORS[species.element]
 		if elem then
 			for _, d in m:GetDescendants() do
 				if d:IsA("BasePart") and d.Name == "Neon" then

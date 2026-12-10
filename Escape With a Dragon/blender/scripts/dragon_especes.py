@@ -1343,10 +1343,10 @@ def main():
         for k in range(0, len(ids), pack):
             L.reset()
             objs = []
-            for q, sid in enumerate(ids[k:k + pack]):
+            # tous à l'origine : un écartement décale les os de liaison à l'import Roblox
+            for sid in ids[k:k + pack]:
                 arm, corps, neon, tri = Dragon(sid).construire()
                 arm.name, corps.name, neon.name = "Os_" + sid, sid, sid + "_Neon"
-                arm.location.x = 30 * q
                 objs += [arm, corps, neon]
             L.export_fbx(os.path.join(out, "packs", f"Lot_{k // pack + 1:02d}.fbx"), objs, actions=False)
             print("[lot]", k // pack + 1, ids[k:k + pack], flush=True)

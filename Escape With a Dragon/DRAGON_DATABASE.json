@@ -220,10 +220,10 @@
    "homeBiome": "Desert",
    "archetype": "Draconet",
    "silhouette": {
-    "horns": "Bois de cerf",
-    "wings": "Doubles paires",
-    "tail": "Double",
-    "scales": "Écorce"
+    "horns": "Courbes",
+    "wings": "Membrane",
+    "tail": "Flamme",
+    "scales": "Flammes"
    },
    "baseStats": {
     "power": 11,
@@ -237,7 +237,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Draconet",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFB030",
+   "description": "Bébé dragon de feu, toupet et queue en flamme"
   },
   {
    "id": "PousseEcaille",
@@ -248,10 +250,10 @@
    "homeBiome": "Foret",
    "archetype": "Draconet",
    "silhouette": {
-    "horns": "Spirale",
-    "wings": "Papillon",
-    "tail": "Pointe",
-    "scales": "Rayures"
+    "horns": "Aucune",
+    "wings": "Feuilles",
+    "tail": "Feuille",
+    "scales": "Feuillage"
    },
    "baseStats": {
     "power": 11,
@@ -265,7 +267,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Draconet",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "C8FF6A",
+   "description": "Pousse sur la tête, ailes en feuilles"
   },
   {
    "id": "GalopinDesBrises",
@@ -276,10 +280,10 @@
    "homeBiome": "Prairie",
    "archetype": "Wyverne",
    "silhouette": {
-    "horns": "Droites",
+    "horns": "Aucune",
     "wings": "Plumes",
-    "tail": "Éventail",
-    "scales": "Écorce"
+    "tail": "Plumet",
+    "scales": "Lisses"
    },
    "baseStats": {
     "power": 10,
@@ -293,7 +297,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Wyverne",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "B8FFF0",
+   "description": "Petit coureur aux ailes de plumes courtes"
   },
   {
    "id": "Mottard",
@@ -304,10 +310,10 @@
    "homeBiome": "Desert",
    "archetype": "Behemoth",
    "silhouette": {
-    "horns": "Bois de cerf",
-    "wings": "Énergie",
-    "tail": "Lame",
-    "scales": "Rayures"
+    "horns": "Aucune",
+    "wings": "Aucune",
+    "tail": "Massue",
+    "scales": "Feuillage"
    },
    "baseStats": {
     "power": 10,
@@ -321,7 +327,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Behemoth",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "E8B060",
+   "description": "Motte de terre à défenses, herbe sur le dos"
   },
   {
    "id": "Clapotin",
@@ -332,10 +340,10 @@
    "homeBiome": "Marais",
    "archetype": "Serpentin",
    "silhouette": {
-    "horns": "Courbes",
-    "wings": "Déchiquetées",
-    "tail": "Plumet",
-    "scales": "Taches lumineuses"
+    "horns": "Aucune",
+    "wings": "Aucune",
+    "tail": "Éventail",
+    "scales": "Voile dorsale"
    },
    "baseStats": {
     "power": 9,
@@ -349,7 +357,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Serpentin",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "9FF4FF",
+   "description": "Petit serpent d'eau à nageoires et barbillons"
   },
   {
    "id": "FrimousseGivree",
@@ -360,10 +370,10 @@
    "homeBiome": "Foret",
    "archetype": "Draconet",
    "silhouette": {
-    "horns": "Couronne",
-    "wings": "Cristal",
-    "tail": "Double",
-    "scales": "Rayures"
+    "horns": "Oreilles",
+    "wings": "Nageoires",
+    "tail": "Plumet",
+    "scales": "Givre"
    },
    "baseStats": {
     "power": 10,
@@ -377,7 +387,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Draconet",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "9FF0FF",
+   "description": "Boule de neige à oreilles et col de fourrure"
   },
   {
    "id": "Bourdrake",
@@ -388,10 +400,10 @@
    "homeBiome": "Prairie",
    "archetype": "Amphiptere",
    "silhouette": {
-    "horns": "Droites",
+    "horns": "Antennes",
     "wings": "Papillon",
-    "tail": "Éventail",
-    "scales": "Givre"
+    "tail": "Pointe",
+    "scales": "Lisses"
    },
    "baseStats": {
     "power": 10,
@@ -405,7 +417,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Amphiptere",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFE27A",
+   "description": "Bourdon-dragon rayé, ailes d'insecte"
   },
   {
    "id": "Cendrillon",
@@ -416,9 +430,9 @@
    "homeBiome": "Desert",
    "archetype": "Wyverne",
    "silhouette": {
-    "horns": "Couronne",
-    "wings": "Plumes",
-    "tail": "Plumet",
+    "horns": "Courbes",
+    "wings": "Déchiquetées",
+    "tail": "Flamme",
     "scales": "Épines dorsales"
    },
    "baseStats": {
@@ -433,7 +447,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Wyverne",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FF6A2B",
+   "description": "Cendre et braises sous la peau, ailes trouées"
   },
   {
    "id": "GaletDos",
@@ -444,10 +460,10 @@
    "homeBiome": "Foret",
    "archetype": "Quadrupede",
    "silhouette": {
-    "horns": "Spirale",
-    "wings": "Cristal",
-    "tail": "Spirale",
-    "scales": "Épines dorsales"
+    "horns": "Aucune",
+    "wings": "Membrane",
+    "tail": "Massue",
+    "scales": "Rochers"
    },
    "baseStats": {
     "power": 10,
@@ -461,7 +477,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Quadrupede",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "BFE8D0",
+   "description": "Galets polis empilés sur le dos"
   },
   {
    "id": "TrefleAile",
@@ -472,10 +490,10 @@
    "homeBiome": "Foret",
    "archetype": "Plume",
    "silhouette": {
-    "horns": "Multiples",
-    "wings": "Plumes",
-    "tail": "Double",
-    "scales": "Fourrure"
+    "horns": "Aucune",
+    "wings": "Feuilles",
+    "tail": "Feuille",
+    "scales": "Lisses"
    },
    "baseStats": {
     "power": 9,
@@ -489,7 +507,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Plume",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "D0FF7A",
+   "description": "Ailes en trèfle, bec court"
   },
   {
    "id": "Ventelot",
@@ -500,10 +520,10 @@
    "homeBiome": "Prairie",
    "archetype": "Raie",
    "silhouette": {
-    "horns": "Droites",
-    "wings": "Déchiquetées",
-    "tail": "Flamme",
-    "scales": "Rayures"
+    "horns": "Aucune",
+    "wings": "Voilure pointue",
+    "tail": "Plumet",
+    "scales": "Lisses"
    },
    "baseStats": {
     "power": 10,
@@ -517,7 +537,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Raie",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "C8FFFF",
+   "description": "Cerf-volant vivant à longs rubans"
   },
   {
    "id": "Mousseron",
@@ -528,10 +550,10 @@
    "homeBiome": "Foret",
    "archetype": "Behemoth",
    "silhouette": {
-    "horns": "Lame frontale",
-    "wings": "Déchiquetées",
-    "tail": "Massue",
-    "scales": "Taches lumineuses"
+    "horns": "Oreilles",
+    "wings": "Aucune",
+    "tail": "Plumet",
+    "scales": "Champignons"
    },
    "baseStats": {
     "power": 9,
@@ -545,7 +567,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Behemoth",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFB8A0",
+   "description": "Champignons rouges à pois plein le dos"
   },
   {
    "id": "Rocaille",
@@ -556,10 +580,10 @@
    "homeBiome": "Foret",
    "archetype": "Draconet",
    "silhouette": {
-    "horns": "Spirale",
-    "wings": "Plumes",
-    "tail": "Plumet",
-    "scales": "Givre"
+    "horns": "Droites",
+    "wings": "Membrane",
+    "tail": "Massue",
+    "scales": "Rochers"
    },
    "baseStats": {
     "power": 10,
@@ -573,7 +597,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Draconet",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFC766",
+   "description": "Caillou vivant, queue en massue"
   },
   {
    "id": "Petillant",
@@ -584,10 +610,10 @@
    "homeBiome": "Foret",
    "archetype": "Draconet",
    "silhouette": {
-    "horns": "Lame frontale",
-    "wings": "Membrane",
-    "tail": "Double",
-    "scales": "Plaques"
+    "horns": "Antennes",
+    "wings": "Papillon",
+    "tail": "Lame",
+    "scales": "Épines dorsales"
    },
    "baseStats": {
     "power": 10,
@@ -601,7 +627,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Draconet",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "7FE8FF",
+   "description": "Antennes électriques, pelage hérissé"
   },
   {
    "id": "Bulleron",
@@ -612,10 +640,10 @@
    "homeBiome": "Marais",
    "archetype": "Raie",
    "silhouette": {
-    "horns": "Lame frontale",
-    "wings": "Plumes",
+    "horns": "Antennes",
+    "wings": "Voilure ronde",
     "tail": "Pointe",
-    "scales": "Plaques"
+    "scales": "Bulles"
    },
    "baseStats": {
     "power": 9,
@@ -629,7 +657,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Raie",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "A0F4FF",
+   "description": "Raie ronde couverte de bulles"
   },
   {
    "id": "Sylvecroc",
@@ -640,10 +670,10 @@
    "homeBiome": "Prairie",
    "archetype": "Quadrupede",
    "silhouette": {
-    "horns": "Bois de cerf",
-    "wings": "Plumes",
-    "tail": "Éventail",
-    "scales": "Rayures"
+    "horns": "Oreilles",
+    "wings": "Feuilles",
+    "tail": "Plumet",
+    "scales": "Feuillage"
    },
    "baseStats": {
     "power": 23,
@@ -657,7 +687,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Quadrupede",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "A8F05A",
+   "description": "Loup des bois à crinière de feuilles"
   },
   {
    "id": "Dunerodeur",
@@ -668,10 +700,10 @@
    "homeBiome": "Desert",
    "archetype": "Wyverne",
    "silhouette": {
-    "horns": "Aucune",
-    "wings": "Doubles paires",
+    "horns": "Droites",
+    "wings": "Membrane",
     "tail": "Pointe",
-    "scales": "Lisses"
+    "scales": "Voile dorsale"
    },
    "baseStats": {
     "power": 23,
@@ -685,7 +717,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Wyverne",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFD27A",
+   "description": "Rôdeur du désert, collerette et voile dorsale"
   },
   {
    "id": "Vasebrume",
@@ -696,10 +730,10 @@
    "homeBiome": "Marais",
    "archetype": "Serpentin",
    "silhouette": {
-    "horns": "Bois de cerf",
-    "wings": "Papillon",
-    "tail": "Double",
-    "scales": "Fourrure"
+    "horns": "Antennes",
+    "wings": "Aucune",
+    "tail": "Pointe",
+    "scales": "Bulles"
    },
    "baseStats": {
     "power": 20,
@@ -713,7 +747,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Serpentin",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "B8F04A",
+   "description": "Anguille de vase qui suinte la brume"
   },
   {
    "id": "Grelon",
@@ -725,9 +761,9 @@
    "archetype": "Wyverne",
    "silhouette": {
     "horns": "Droites",
-    "wings": "Déchiquetées",
-    "tail": "Éventail",
-    "scales": "Plaques"
+    "wings": "Nageoires",
+    "tail": "Massue",
+    "scales": "Bulles"
    },
    "baseStats": {
     "power": 21,
@@ -741,7 +777,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Wyverne",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "B5F3FF",
+   "description": "Boules de grêle sur l'échine, queue-marteau"
   },
   {
    "id": "Braisillon",
@@ -752,10 +790,10 @@
    "homeBiome": "Desert",
    "archetype": "Quadrupede",
    "silhouette": {
-    "horns": "Spirale",
-    "wings": "Doubles paires",
-    "tail": "Double",
-    "scales": "Écorce"
+    "horns": "Courbes",
+    "wings": "Membrane",
+    "tail": "Pointe",
+    "scales": "Épines dorsales"
    },
    "baseStats": {
     "power": 20,
@@ -769,7 +807,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Quadrupede",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FF9A30",
+   "description": "Modèle de référence validé (dragon_v2.py)"
   },
   {
    "id": "EtincelleFouet",
@@ -780,10 +820,10 @@
    "homeBiome": "Prairie",
    "archetype": "Amphiptere",
    "silhouette": {
-    "horns": "Aucune",
-    "wings": "Plumes",
-    "tail": "Plumet",
-    "scales": "Taches lumineuses"
+    "horns": "Droites",
+    "wings": "Lames",
+    "tail": "Double",
+    "scales": "Épines dorsales"
    },
    "baseStats": {
     "power": 23,
@@ -797,7 +837,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Amphiptere",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFF05A",
+   "description": "Fouet électrique à double pointe"
   },
   {
    "id": "Ronceflamme",
@@ -808,10 +850,10 @@
    "homeBiome": "Prairie",
    "archetype": "Hydre",
    "silhouette": {
-    "horns": "Couronne",
+    "horns": "Aucune",
     "wings": "Aucune",
-    "tail": "Pointe",
-    "scales": "Plaques"
+    "tail": "Flamme",
+    "scales": "Épines dorsales"
    },
    "baseStats": {
     "power": 21,
@@ -825,7 +867,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Hydre",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFA040",
+   "description": "Trois boutons de rose épineux en feu"
   },
   {
    "id": "Scarabrule",
@@ -836,10 +880,10 @@
    "homeBiome": "Desert",
    "archetype": "Behemoth",
    "silhouette": {
-    "horns": "Bois de cerf",
-    "wings": "Membrane",
-    "tail": "Éventail",
-    "scales": "Écorce"
+    "horns": "Lame frontale",
+    "wings": "Papillon",
+    "tail": "Pointe",
+    "scales": "Carapace"
    },
    "baseStats": {
     "power": 23,
@@ -853,7 +897,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Behemoth",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FF8A30",
+   "description": "Scarabée de lave : corne unique et élytres"
   },
   {
    "id": "NenupharRoyal",
@@ -864,10 +910,10 @@
    "homeBiome": "Marais",
    "archetype": "Plume",
    "silhouette": {
-    "horns": "Droites",
-    "wings": "Plumes",
-    "tail": "Pointe",
-    "scales": "Plaques"
+    "horns": "Aucune",
+    "wings": "Nageoires",
+    "tail": "Éventail",
+    "scales": "Fleurs"
    },
    "baseStats": {
     "power": 20,
@@ -881,7 +927,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Plume",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFC0E8",
+   "description": "Nénuphar en fleur sur la tête et le dos"
   },
   {
    "id": "SiffleTempete",
@@ -892,10 +940,10 @@
    "homeBiome": "Prairie",
    "archetype": "Serpentin",
    "silhouette": {
-    "horns": "Multiples",
-    "wings": "Plumes",
-    "tail": "Lame",
-    "scales": "Givre"
+    "horns": "Courbes",
+    "wings": "Aucune",
+    "tail": "Plumet",
+    "scales": "Lisses"
    },
    "baseStats": {
     "power": 21,
@@ -909,7 +957,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Serpentin",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "B0FFFF",
+   "description": "Ruban de vent, longue crinière de plumes"
   },
   {
    "id": "Ferrailleur",
@@ -920,10 +970,10 @@
    "homeBiome": "Prairie",
    "archetype": "Draconet",
    "silhouette": {
-    "horns": "Spirale",
-    "wings": "Cristal",
-    "tail": "Double",
-    "scales": "Taches lumineuses"
+    "horns": "Lame frontale",
+    "wings": "Lames",
+    "tail": "Massue",
+    "scales": "Engrenages"
    },
    "baseStats": {
     "power": 21,
@@ -937,7 +987,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Draconet",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFB347",
+   "description": "Bricolé d'engrenages et de plaques rivetées"
   },
   {
    "id": "Lucioline",
@@ -948,10 +1000,10 @@
    "homeBiome": "Foret",
    "archetype": "Raie",
    "silhouette": {
-    "horns": "Spirale",
-    "wings": "Déchiquetées",
-    "tail": "Lame",
-    "scales": "Plaques"
+    "horns": "Antennes",
+    "wings": "Voilure de papillon",
+    "tail": "Plumet",
+    "scales": "Bulles"
    },
    "baseStats": {
     "power": 24,
@@ -965,7 +1017,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Raie",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "F8FF80",
+   "description": "Luciole nocturne, ventre lumineux"
   },
   {
    "id": "CheneAncien",
@@ -976,10 +1030,10 @@
    "homeBiome": "Prairie",
    "archetype": "Behemoth",
    "silhouette": {
-    "horns": "Aucune",
-    "wings": "Plumes",
-    "tail": "Massue",
-    "scales": "Givre"
+    "horns": "Bois de cerf",
+    "wings": "Aucune",
+    "tail": "Feuille",
+    "scales": "Arbre"
    },
    "baseStats": {
     "power": 33,
@@ -993,7 +1047,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Behemoth",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "B8F070",
+   "description": "Un arbre entier pousse sur son échine"
   },
   {
    "id": "MirageDore",
@@ -1005,9 +1061,9 @@
    "archetype": "Serpentin",
    "silhouette": {
     "horns": "Lame frontale",
-    "wings": "Déchiquetées",
-    "tail": "Flamme",
-    "scales": "Lisses"
+    "wings": "Aucune",
+    "tail": "Lame",
+    "scales": "Plaques"
    },
    "baseStats": {
     "power": 36,
@@ -1021,7 +1077,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Serpentin",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "7FF5E8",
+   "description": "Serpent des sables aux anneaux turquoise"
   },
   {
    "id": "CrocVenin",
@@ -1032,10 +1090,10 @@
    "homeBiome": "Marais",
    "archetype": "Wyverne",
    "silhouette": {
-    "horns": "Lame frontale",
+    "horns": "Aucune",
     "wings": "Déchiquetées",
-    "tail": "Plumet",
-    "scales": "Givre"
+    "tail": "Double",
+    "scales": "Épines dorsales"
    },
    "baseStats": {
     "power": 34,
@@ -1049,7 +1107,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Wyverne",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "B6FF3D",
+   "description": "Cobra ailé : capuchon et longs crocs"
   },
   {
    "id": "Banquise",
@@ -1060,10 +1120,10 @@
    "homeBiome": "Glace",
    "archetype": "Behemoth",
    "silhouette": {
-    "horns": "Courbes",
-    "wings": "Papillon",
-    "tail": "Massue",
-    "scales": "Lisses"
+    "horns": "Aucune",
+    "wings": "Aucune",
+    "tail": "Cristal",
+    "scales": "Givre"
    },
    "baseStats": {
     "power": 36,
@@ -1077,7 +1137,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Behemoth",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "8FEBFF",
+   "description": "Icebergs sur le dos, défenses de morse"
   },
   {
    "id": "Magmaroc",
@@ -1088,10 +1150,10 @@
    "homeBiome": "Desert",
    "archetype": "Behemoth",
    "silhouette": {
-    "horns": "Courbes",
-    "wings": "Cristal",
-    "tail": "Flamme",
-    "scales": "Givre"
+    "horns": "Droites",
+    "wings": "Aucune",
+    "tail": "Massue",
+    "scales": "Rochers"
    },
    "baseStats": {
     "power": 33,
@@ -1105,7 +1167,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Behemoth",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FF7418",
+   "description": "Croûte de basalte fendue par le magma"
   },
   {
    "id": "Voltrave",
@@ -1116,10 +1180,10 @@
    "homeBiome": "Volcan",
    "archetype": "Quadrupede",
    "silhouette": {
-    "horns": "Droites",
-    "wings": "Cristal",
+    "horns": "Lame frontale",
+    "wings": "Lames",
     "tail": "Lame",
-    "scales": "Rayures"
+    "scales": "Épines dorsales"
    },
    "baseStats": {
     "power": 34,
@@ -1133,7 +1197,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Quadrupede",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "8FE8FF",
+   "description": "Étalon d'orage, crinière d'éclairs"
   },
   {
    "id": "Quartzelle",
@@ -1144,10 +1210,10 @@
    "homeBiome": "Prairie",
    "archetype": "Cristallin",
    "silhouette": {
-    "horns": "Couronne",
-    "wings": "Doubles paires",
-    "tail": "Massue",
-    "scales": "Givre"
+    "horns": "Droites",
+    "wings": "Cristal",
+    "tail": "Cristal",
+    "scales": "Cristaux"
    },
    "baseStats": {
     "power": 31,
@@ -1161,7 +1227,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Cristallin",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFC8F8",
+   "description": "Quartz rose, petite et élégante"
   },
   {
    "id": "NueeBlanche",
@@ -1172,10 +1240,10 @@
    "homeBiome": "Prairie",
    "archetype": "Plume",
    "silhouette": {
-    "horns": "Spirale",
+    "horns": "Aucune",
     "wings": "Plumes",
-    "tail": "Pointe",
-    "scales": "Fourrure"
+    "tail": "Plumet",
+    "scales": "Lisses"
    },
    "baseStats": {
     "power": 31,
@@ -1189,7 +1257,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Plume",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "D8F4FF",
+   "description": "Cygne-nuage au long cou"
   },
   {
    "id": "Marecageon",
@@ -1200,10 +1270,10 @@
    "homeBiome": "Marais",
    "archetype": "Hydre",
    "silhouette": {
-    "horns": "Bois de cerf",
-    "wings": "Doubles paires",
-    "tail": "Lame",
-    "scales": "Taches lumineuses"
+    "horns": "Antennes",
+    "wings": "Aucune",
+    "tail": "Massue",
+    "scales": "Champignons"
    },
    "baseStats": {
     "power": 33,
@@ -1217,7 +1287,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Hydre",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "C0E860",
+   "description": "Hydre-grenouille des marais à roseaux"
   },
   {
    "id": "SabreSable",
@@ -1228,10 +1300,10 @@
    "homeBiome": "Foret",
    "archetype": "Cristallin",
    "silhouette": {
-    "horns": "Aucune",
-    "wings": "Papillon",
-    "tail": "Lame",
-    "scales": "Lisses"
+    "horns": "Lame frontale",
+    "wings": "Lames",
+    "tail": "Faux",
+    "scales": "Épines dorsales"
    },
    "baseStats": {
     "power": 35,
@@ -1245,7 +1317,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Cristallin",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFE0A0",
+   "description": "Verre du désert, crocs en sabre"
   },
   {
    "id": "AurorePolaire",
@@ -1256,10 +1330,10 @@
    "homeBiome": "Glace",
    "archetype": "Raie",
    "silhouette": {
-    "horns": "Aucune",
-    "wings": "Plumes",
-    "tail": "Pointe",
-    "scales": "Taches lumineuses"
+    "horns": "Croissant",
+    "wings": "Voilure en voile",
+    "tail": "Éventail",
+    "scales": "Voile dorsale"
    },
    "baseStats": {
     "power": 32,
@@ -1273,7 +1347,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Raie",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "80FFD0",
+   "description": "Voile d'aurore boréale ondulant"
   },
   {
    "id": "Forgeron",
@@ -1284,10 +1360,10 @@
    "homeBiome": "Volcan",
    "archetype": "Quadrupede",
    "silhouette": {
-    "horns": "Multiples",
-    "wings": "Plumes",
+    "horns": "Bélier",
+    "wings": "Lames",
     "tail": "Massue",
-    "scales": "Fourrure"
+    "scales": "Plaques"
    },
    "baseStats": {
     "power": 33,
@@ -1301,7 +1377,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Quadrupede",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FF8C30",
+   "description": "Enclume sur le dos, braises dans la gueule"
   },
   {
    "id": "GardienSylvestre",
@@ -1313,9 +1391,9 @@
    "archetype": "Plume",
    "silhouette": {
     "horns": "Bois de cerf",
-    "wings": "Plumes",
-    "tail": "Plumet",
-    "scales": "Fourrure"
+    "wings": "Feuilles",
+    "tail": "Éventail",
+    "scales": "Feuillage"
    },
    "baseStats": {
     "power": 48,
@@ -1329,7 +1407,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Plume",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "C8FF80",
+   "description": "Hibou des bois à grands bois"
   },
   {
    "id": "PharaonEcarlate",
@@ -1342,8 +1422,8 @@
    "silhouette": {
     "horns": "Aucune",
     "wings": "Aucune",
-    "tail": "Éventail",
-    "scales": "Taches lumineuses"
+    "tail": "Lame",
+    "scales": "Plaques"
    },
    "baseStats": {
     "power": 47,
@@ -1357,7 +1437,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Serpentin",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFB43C",
+   "description": "Némès d'or et de lapis, cobra royal"
   },
   {
    "id": "HydreDesTourbieres",
@@ -1368,10 +1450,10 @@
    "homeBiome": "Marais",
    "archetype": "Hydre",
    "silhouette": {
-    "horns": "Lame frontale",
-    "wings": "Plumes",
-    "tail": "Massue",
-    "scales": "Taches lumineuses"
+    "horns": "Courbes",
+    "wings": "Nageoires",
+    "tail": "Double",
+    "scales": "Bulles"
    },
    "baseStats": {
     "power": 46,
@@ -1385,7 +1467,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Hydre",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "A8F030",
+   "description": "Crânes moussus et brume verte"
   },
   {
    "id": "Blizzardion",
@@ -1396,10 +1480,10 @@
    "homeBiome": "Glace",
    "archetype": "Wyverne",
    "silhouette": {
-    "horns": "Aucune",
-    "wings": "Papillon",
-    "tail": "Éventail",
-    "scales": "Épines dorsales"
+    "horns": "Bélier",
+    "wings": "Cristal",
+    "tail": "Cristal",
+    "scales": "Givre"
    },
    "baseStats": {
     "power": 47,
@@ -1413,7 +1497,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Wyverne",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "7FE9FF",
+   "description": "Crinière de blizzard et ailes de glace"
   },
   {
    "id": "Pyroclaste",
@@ -1424,10 +1510,10 @@
    "homeBiome": "Desert",
    "archetype": "Hydre",
    "silhouette": {
-    "horns": "Couronne",
-    "wings": "Cristal",
-    "tail": "Spirale",
-    "scales": "Fourrure"
+    "horns": "Droites",
+    "wings": "Aucune",
+    "tail": "Flamme",
+    "scales": "Rochers"
    },
    "baseStats": {
     "power": 42,
@@ -1441,7 +1527,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Hydre",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FF7820",
+   "description": "Volcan à trois cratères"
   },
   {
    "id": "Tonnerrebec",
@@ -1452,9 +1540,9 @@
    "homeBiome": "Electrique",
    "archetype": "Plume",
    "silhouette": {
-    "horns": "Multiples",
+    "horns": "Lame frontale",
     "wings": "Plumes",
-    "tail": "Éventail",
+    "tail": "Lame",
     "scales": "Épines dorsales"
    },
    "baseStats": {
@@ -1469,7 +1557,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Plume",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFF060",
+   "description": "Rapace d'orage au grand bec"
   },
   {
    "id": "PrismeVivant",
@@ -1481,9 +1571,9 @@
    "archetype": "Cristallin",
    "silhouette": {
     "horns": "Multiples",
-    "wings": "Déchiquetées",
-    "tail": "Flamme",
-    "scales": "Écorce"
+    "wings": "Cristal",
+    "tail": "Cristal",
+    "scales": "Cristaux"
    },
    "baseStats": {
     "power": 44,
@@ -1497,7 +1587,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Cristallin",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "C0FFFF",
+   "description": "Prisme qui décompose la lumière"
   },
   {
    "id": "SeraphinDesNues",
@@ -1508,10 +1600,10 @@
    "homeBiome": "Desert",
    "archetype": "Amphiptere",
    "silhouette": {
-    "horns": "Spirale",
-    "wings": "Doubles paires",
-    "tail": "Flamme",
-    "scales": "Rayures"
+    "horns": "Aucune",
+    "wings": "Plumes",
+    "tail": "Plumet",
+    "scales": "Lisses"
    },
    "baseStats": {
     "power": 43,
@@ -1525,7 +1617,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Amphiptere",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFF0C0",
+   "description": "Quatre ailes de nuage, queue de plumes"
   },
   {
    "id": "OmbreGriffe",
@@ -1536,10 +1630,10 @@
    "homeBiome": "Marais",
    "archetype": "Wyverne",
    "silhouette": {
-    "horns": "Multiples",
-    "wings": "Papillon",
-    "tail": "Pointe",
-    "scales": "Taches lumineuses"
+    "horns": "Croissant",
+    "wings": "Déchiquetées",
+    "tail": "Faux",
+    "scales": "Lisses"
    },
    "baseStats": {
     "power": 47,
@@ -1553,7 +1647,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Wyverne",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "C45BFF",
+   "description": "Ombre furtive, ailes en lambeaux, queue-faux"
   },
   {
    "id": "Abyssea",
@@ -1564,10 +1660,10 @@
    "homeBiome": "Glace",
    "archetype": "Serpentin",
    "silhouette": {
-    "horns": "Bois de cerf",
+    "horns": "Antennes",
     "wings": "Aucune",
     "tail": "Éventail",
-    "scales": "Fourrure"
+    "scales": "Voile dorsale"
    },
    "baseStats": {
     "power": 46,
@@ -1581,7 +1677,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Serpentin",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "5CFFE8",
+   "description": "Créature des abysses, leurre lumineux"
   },
   {
    "id": "RoiDesRonces",
@@ -1592,10 +1690,10 @@
    "homeBiome": "Desert",
    "archetype": "Hydre",
    "silhouette": {
-    "horns": "Spirale",
-    "wings": "Aucune",
-    "tail": "Double",
-    "scales": "Épines dorsales"
+    "horns": "Couronne",
+    "wings": "Feuilles",
+    "tail": "Faux",
+    "scales": "Fleurs"
    },
    "baseStats": {
     "power": 59,
@@ -1609,7 +1707,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Hydre",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FF6088",
+   "description": "Roi épineux : couronne et roses"
   },
   {
    "id": "SphinxDraconique",
@@ -1620,9 +1720,9 @@
    "homeBiome": "Volcan",
    "archetype": "Quadrupede",
    "silhouette": {
-    "horns": "Multiples",
+    "horns": "Aucune",
     "wings": "Plumes",
-    "tail": "Spirale",
+    "tail": "Plumet",
     "scales": "Lisses"
    },
    "baseStats": {
@@ -1637,7 +1737,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Quadrupede",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "6FE0FF",
+   "description": "Sphinx : némès bleu et or, pattes de lion"
   },
   {
    "id": "ReineDesBrumes",
@@ -1648,10 +1750,10 @@
    "homeBiome": "Marais",
    "archetype": "Raie",
    "silhouette": {
-    "horns": "Lame frontale",
-    "wings": "Cristal",
-    "tail": "Flamme",
-    "scales": "Fourrure"
+    "horns": "Couronne",
+    "wings": "Voilure en voile",
+    "tail": "Double",
+    "scales": "Épines dorsales"
    },
    "baseStats": {
     "power": 55,
@@ -1665,7 +1767,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Raie",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "B8FF60",
+   "description": "Reine toxique à traîne de brume"
   },
   {
    "id": "CryodrakeSouverain",
@@ -1676,10 +1780,10 @@
    "homeBiome": "Glace",
    "archetype": "Quadrupede",
    "silhouette": {
-    "horns": "Lame frontale",
+    "horns": "Couronne",
     "wings": "Cristal",
-    "tail": "Lame",
-    "scales": "Rayures"
+    "tail": "Cristal",
+    "scales": "Givre"
    },
    "baseStats": {
     "power": 60,
@@ -1693,7 +1797,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Quadrupede",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "8FF0FF",
+   "description": "Roi des glaces, couronne et ailes de cristal"
   },
   {
    "id": "Infernus",
@@ -1704,10 +1810,10 @@
    "homeBiome": "Desert",
    "archetype": "Wyverne",
    "silhouette": {
-    "horns": "Bois de cerf",
+    "horns": "Multiples",
     "wings": "Membrane",
-    "tail": "Massue",
-    "scales": "Fourrure"
+    "tail": "Flamme",
+    "scales": "Flammes"
    },
    "baseStats": {
     "power": 62,
@@ -1721,7 +1827,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Wyverne",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FF7A1F",
+   "description": "Seigneur du brasier, couronne de cornes"
   },
   {
    "id": "Fulgurion",
@@ -1732,10 +1840,10 @@
    "homeBiome": "Electrique",
    "archetype": "Serpentin",
    "silhouette": {
-    "horns": "Lame frontale",
-    "wings": "Membrane",
-    "tail": "Éventail",
-    "scales": "Rayures"
+    "horns": "Multiples",
+    "wings": "Aucune",
+    "tail": "Lame",
+    "scales": "Épines dorsales"
    },
    "baseStats": {
     "power": 53,
@@ -1749,7 +1857,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Serpentin",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFF05A",
+   "description": "Éclair vivant, échine en zigzag"
   },
   {
    "id": "GeodeImperiale",
@@ -1760,10 +1870,10 @@
    "homeBiome": "Cristal",
    "archetype": "Behemoth",
    "silhouette": {
-    "horns": "Multiples",
-    "wings": "Doubles paires",
-    "tail": "Massue",
-    "scales": "Écorce"
+    "horns": "Couronne",
+    "wings": "Cristal",
+    "tail": "Cristal",
+    "scales": "Cristaux"
    },
    "baseStats": {
     "power": 57,
@@ -1777,7 +1887,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Behemoth",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "E08CFF",
+   "description": "Géode ouverte, couronne d'or"
   },
   {
    "id": "Solaris",
@@ -1788,10 +1900,10 @@
    "homeBiome": "Cristal",
    "archetype": "Plume",
    "silhouette": {
-    "horns": "Bois de cerf",
+    "horns": "Couronne",
     "wings": "Plumes",
-    "tail": "Spirale",
-    "scales": "Plaques"
+    "tail": "Éventail",
+    "scales": "Lisses"
    },
    "baseStats": {
     "power": 56,
@@ -1805,7 +1917,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Plume",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFF080",
+   "description": "Disque solaire porté derrière la tête"
   },
   {
    "id": "Corrupteur",
@@ -1816,10 +1930,10 @@
    "homeBiome": "Glace",
    "archetype": "Hydre",
    "silhouette": {
-    "horns": "Aucune",
-    "wings": "Papillon",
-    "tail": "Spirale",
-    "scales": "Rayures"
+    "horns": "Bélier",
+    "wings": "Déchiquetées",
+    "tail": "Double",
+    "scales": "Épines dorsales"
    },
    "baseStats": {
     "power": 57,
@@ -1833,7 +1947,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Hydre",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "D840F0",
+   "description": "Chair corrompue, un œil de trop par tête"
   },
   {
    "id": "TitanDeFer",
@@ -1844,10 +1960,10 @@
    "homeBiome": "Electrique",
    "archetype": "Behemoth",
    "silhouette": {
-    "horns": "Aucune",
-    "wings": "Membrane",
-    "tail": "Plumet",
-    "scales": "Givre"
+    "horns": "Courbes",
+    "wings": "Lames",
+    "tail": "Lame",
+    "scales": "Plaques"
    },
    "baseStats": {
     "power": 52,
@@ -1861,7 +1977,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Behemoth",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FF5A3A",
+   "description": "Forteresse blindée, lames et enclume"
   },
   {
    "id": "Yggdrake",
@@ -1872,10 +1990,10 @@
    "homeBiome": "Marais",
    "archetype": "Serpentin",
    "silhouette": {
-    "horns": "Courbes",
+    "horns": "Bois de cerf",
     "wings": "Aucune",
-    "tail": "Plumet",
-    "scales": "Taches lumineuses"
+    "tail": "Feuille",
+    "scales": "Fleurs"
    },
    "baseStats": {
     "power": 65,
@@ -1889,7 +2007,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Serpentin",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "A8FF90",
+   "description": "Arbre-monde : ramure feuillue et fleurs"
   },
   {
    "id": "PhenixDraconique",
@@ -1900,10 +2020,10 @@
    "homeBiome": "Volcan",
    "archetype": "Plume",
    "silhouette": {
-    "horns": "Spirale",
+    "horns": "Aucune",
     "wings": "Plumes",
-    "tail": "Massue",
-    "scales": "Écorce"
+    "tail": "Flamme",
+    "scales": "Flammes"
    },
    "baseStats": {
     "power": 71,
@@ -1917,7 +2037,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Plume",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFB030",
+   "description": "Phénix aux ailes et à la traîne de feu"
   },
   {
    "id": "LeviathanGele",
@@ -1929,9 +2051,9 @@
    "archetype": "Serpentin",
    "silhouette": {
     "horns": "Droites",
-    "wings": "Membrane",
-    "tail": "Pointe",
-    "scales": "Écorce"
+    "wings": "Aucune",
+    "tail": "Cristal",
+    "scales": "Givre"
    },
    "baseStats": {
     "power": 73,
@@ -1945,7 +2067,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Serpentin",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "8CF0FF",
+   "description": "Léviathan pris dans la glace"
   },
   {
    "id": "ArcTonnerre",
@@ -1956,10 +2080,10 @@
    "homeBiome": "Electrique",
    "archetype": "Cristallin",
    "silhouette": {
-    "horns": "Aucune",
-    "wings": "Déchiquetées",
+    "horns": "Croissant",
+    "wings": "Cristal",
     "tail": "Lame",
-    "scales": "Écorce"
+    "scales": "Cristaux"
    },
    "baseStats": {
     "power": 65,
@@ -1973,7 +2097,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Cristallin",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFF870",
+   "description": "Cristal de foudre, arc entre les cornes"
   },
   {
    "id": "Kaleidra",
@@ -1984,10 +2110,10 @@
    "homeBiome": "Cristal",
    "archetype": "Raie",
    "silhouette": {
-    "horns": "Couronne",
-    "wings": "Papillon",
-    "tail": "Flamme",
-    "scales": "Plaques"
+    "horns": "Lame frontale",
+    "wings": "Voilure de cristal",
+    "tail": "Cristal",
+    "scales": "Cristaux"
    },
    "baseStats": {
     "power": 75,
@@ -2001,7 +2127,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Raie",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "A0F8FF",
+   "description": "Kaléidoscope de facettes colorées"
   },
   {
    "id": "ArchangeEcaille",
@@ -2012,10 +2140,10 @@
    "homeBiome": "Celeste",
    "archetype": "Wyverne",
    "silhouette": {
-    "horns": "Lame frontale",
-    "wings": "Énergie",
-    "tail": "Éventail",
-    "scales": "Lisses"
+    "horns": "Couronne",
+    "wings": "Plumes",
+    "tail": "Plumet",
+    "scales": "Plaques"
    },
    "baseStats": {
     "power": 75,
@@ -2029,7 +2157,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Wyverne",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFF0A0",
+   "description": "Six ailes blanches, armure d'or et auréole"
   },
   {
    "id": "Necrodrake",
@@ -2040,10 +2170,10 @@
    "homeBiome": "Marais",
    "archetype": "Spectral",
    "silhouette": {
-    "horns": "Droites",
-    "wings": "Papillon",
-    "tail": "Plumet",
-    "scales": "Écorce"
+    "horns": "Courbes",
+    "wings": "Déchiquetées",
+    "tail": "Double",
+    "scales": "Épines dorsales"
    },
    "baseStats": {
     "power": 66,
@@ -2057,7 +2187,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Spectral",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "70FFA0",
+   "description": "Dracoliche : crâne et côtes apparentes"
   },
   {
    "id": "VoidlingAncien",
@@ -2068,10 +2200,10 @@
    "homeBiome": "Glace",
    "archetype": "Spectral",
    "silhouette": {
-    "horns": "Bois de cerf",
-    "wings": "Membrane",
-    "tail": "Flamme",
-    "scales": "Taches lumineuses"
+    "horns": "Antennes",
+    "wings": "Énergie",
+    "tail": "Double",
+    "scales": "Bulles"
    },
    "baseStats": {
     "power": 63,
@@ -2085,7 +2217,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Spectral",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "B868FF",
+   "description": "Ancien du vide aux tentacules"
   },
   {
    "id": "Ascendrake",
@@ -2096,10 +2230,10 @@
    "homeBiome": "Cristal",
    "archetype": "Quadrupede",
    "silhouette": {
-    "horns": "Spirale",
-    "wings": "Papillon",
-    "tail": "Pointe",
-    "scales": "Plaques"
+    "horns": "Bois de cerf",
+    "wings": "Énergie",
+    "tail": "Plumet",
+    "scales": "Lisses"
    },
    "baseStats": {
     "power": 84,
@@ -2113,7 +2247,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Quadrupede",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFF6B0",
+   "description": "Cerf-dragon de lumière, ailes de soleil"
   },
   {
    "id": "SeigneurDesSaisons",
@@ -2124,10 +2260,10 @@
    "homeBiome": "Volcan",
    "archetype": "Plume",
    "silhouette": {
-    "horns": "Droites",
-    "wings": "Plumes",
+    "horns": "Bois de cerf",
+    "wings": "Feuilles",
     "tail": "Éventail",
-    "scales": "Lisses"
+    "scales": "Arbre"
    },
    "baseStats": {
     "power": 75,
@@ -2141,7 +2277,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Plume",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "D8FFA0",
+   "description": "Printemps, été, automne, hiver sur ses ailes"
   },
   {
    "id": "Tempestas",
@@ -2152,10 +2290,10 @@
    "homeBiome": "Electrique",
    "archetype": "Hydre",
    "silhouette": {
-    "horns": "Spirale",
-    "wings": "Aucune",
-    "tail": "Éventail",
-    "scales": "Taches lumineuses"
+    "horns": "Multiples",
+    "wings": "Énergie",
+    "tail": "Lame",
+    "scales": "Lisses"
    },
    "baseStats": {
     "power": 77,
@@ -2169,7 +2307,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Hydre",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "B0F0FF",
+   "description": "Trois vents, un seul orage"
   },
   {
    "id": "CurDeGlacier",
@@ -2180,10 +2320,10 @@
    "homeBiome": "Glace",
    "archetype": "Cristallin",
    "silhouette": {
-    "horns": "Multiples",
-    "wings": "Papillon",
-    "tail": "Double",
-    "scales": "Rayures"
+    "horns": "Couronne",
+    "wings": "Cristal",
+    "tail": "Cristal",
+    "scales": "Givre"
    },
    "baseStats": {
     "power": 75,
@@ -2197,7 +2337,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Cristallin",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FF90B8",
+   "description": "Cœur rose battant dans un glacier bleu"
   },
   {
    "id": "ArdentEternel",
@@ -2208,10 +2350,10 @@
    "homeBiome": "Volcan",
    "archetype": "Behemoth",
    "silhouette": {
-    "horns": "Lame frontale",
+    "horns": "Bélier",
     "wings": "Énergie",
-    "tail": "Double",
-    "scales": "Épines dorsales"
+    "tail": "Flamme",
+    "scales": "Flammes"
    },
    "baseStats": {
     "power": 79,
@@ -2225,7 +2367,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Behemoth",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFE070",
+   "description": "Brasier sacré : disque solaire et flammes d'or"
   },
   {
    "id": "FaucheurPale",
@@ -2236,10 +2380,10 @@
    "homeBiome": "Corrompu",
    "archetype": "Spectral",
    "silhouette": {
-    "horns": "Bois de cerf",
+    "horns": "Croissant",
     "wings": "Déchiquetées",
-    "tail": "Double",
-    "scales": "Écorce"
+    "tail": "Faux",
+    "scales": "Lisses"
    },
    "baseStats": {
     "power": 90,
@@ -2253,7 +2397,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Spectral",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "C0F8FF",
+   "description": "Faucheur blanc à queue-faux et cape"
   },
   {
    "id": "Nebulor",
@@ -2265,9 +2411,9 @@
    "archetype": "Astral",
    "silhouette": {
     "horns": "Bois de cerf",
-    "wings": "Papillon",
-    "tail": "Éventail",
-    "scales": "Taches lumineuses"
+    "wings": "Énergie",
+    "tail": "Plumet",
+    "scales": "Voile dorsale"
    },
    "baseStats": {
     "power": 96,
@@ -2281,7 +2427,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Astral",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "F0A0FF",
+   "description": "Nébuleuse rose et violette"
   },
   {
    "id": "Pulsar",
@@ -2292,9 +2440,9 @@
    "homeBiome": "Electrique",
    "archetype": "Raie",
    "silhouette": {
-    "horns": "Lame frontale",
-    "wings": "Déchiquetées",
-    "tail": "Éventail",
+    "horns": "Antennes",
+    "wings": "Voilure pointue",
+    "tail": "Lame",
     "scales": "Lisses"
    },
    "baseStats": {
@@ -2309,7 +2457,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Raie",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "70E8FF",
+   "description": "Étoile battante : anneaux et faisceaux"
   },
   {
    "id": "CometeRugissante",
@@ -2321,9 +2471,9 @@
    "archetype": "Amphiptere",
    "silhouette": {
     "horns": "Courbes",
-    "wings": "Papillon",
-    "tail": "Lame",
-    "scales": "Épines dorsales"
+    "wings": "Énergie",
+    "tail": "Flamme",
+    "scales": "Flammes"
    },
    "baseStats": {
     "power": 86,
@@ -2337,7 +2487,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Amphiptere",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFC060",
+   "description": "Traînée de comète enflammée"
   },
   {
    "id": "TrouNoir",
@@ -2348,9 +2500,9 @@
    "homeBiome": "Neant",
    "archetype": "Behemoth",
    "silhouette": {
-    "horns": "Aucune",
-    "wings": "Cristal",
-    "tail": "Éventail",
+    "horns": "Croissant",
+    "wings": "Aucune",
+    "tail": "Dard recourbé",
     "scales": "Lisses"
    },
    "baseStats": {
@@ -2365,7 +2517,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Behemoth",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FF9A50",
+   "description": "Anneau d'accrétion autour d'un corps de néant"
   },
   {
    "id": "OrionDraconis",
@@ -2376,10 +2530,10 @@
    "homeBiome": "Corrompu",
    "archetype": "Quadrupede",
    "silhouette": {
-    "horns": "Couronne",
-    "wings": "Doubles paires",
-    "tail": "Éventail",
-    "scales": "Taches lumineuses"
+    "horns": "Multiples",
+    "wings": "Énergie",
+    "tail": "Lame",
+    "scales": "Plaques"
    },
    "baseStats": {
     "power": 93,
@@ -2393,7 +2547,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Quadrupede",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "A8C8FF",
+   "description": "Chasseur stellaire : constellation et ceinture d'étoiles"
   },
   {
    "id": "Supernova",
@@ -2404,10 +2560,10 @@
    "homeBiome": "Volcan",
    "archetype": "Astral",
    "silhouette": {
-    "horns": "Lame frontale",
-    "wings": "Cristal",
-    "tail": "Lame",
-    "scales": "Plaques"
+    "horns": "Multiples",
+    "wings": "Énergie",
+    "tail": "Flamme",
+    "scales": "Flammes"
    },
    "baseStats": {
     "power": 98,
@@ -2421,7 +2577,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Astral",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFD060",
+   "description": "Étoile qui explose : rayons et cœur blanc"
   },
   {
    "id": "Zenith",
@@ -2432,10 +2590,10 @@
    "homeBiome": "Cristal",
    "archetype": "Astral",
    "silhouette": {
-    "horns": "Couronne",
+    "horns": "Lame frontale",
     "wings": "Plumes",
-    "tail": "Massue",
-    "scales": "Fourrure"
+    "tail": "Éventail",
+    "scales": "Plaques"
    },
    "baseStats": {
     "power": 109,
@@ -2449,7 +2607,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Astral",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFF8C8",
+   "description": "Midi absolu : blanc, bleu ciel et or"
   },
   {
    "id": "HaloEternel",
@@ -2460,10 +2620,10 @@
    "homeBiome": "Celeste",
    "archetype": "Serpentin",
    "silhouette": {
-    "horns": "Bois de cerf",
-    "wings": "Membrane",
-    "tail": "Massue",
-    "scales": "Épines dorsales"
+    "horns": "Couronne",
+    "wings": "Aucune",
+    "tail": "Éventail",
+    "scales": "Fleurs"
    },
    "baseStats": {
     "power": 100,
@@ -2477,7 +2637,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Serpentin",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFF2A8",
+   "description": "Dragon sacré nacré sous une auréole"
   },
   {
    "id": "GardienDesEtoiles",
@@ -2488,9 +2650,9 @@
    "homeBiome": "Primordial",
    "archetype": "Wyverne",
    "silhouette": {
-    "horns": "Spirale",
-    "wings": "Membrane",
-    "tail": "Double",
+    "horns": "Bois de cerf",
+    "wings": "Énergie",
+    "tail": "Éventail",
     "scales": "Plaques"
    },
    "baseStats": {
@@ -2505,7 +2667,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Wyverne",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFE9A0",
+   "description": "Sentinelle céleste, planètes en orbite"
   },
   {
    "id": "Aurelion",
@@ -2516,10 +2680,10 @@
    "homeBiome": "Celeste",
    "archetype": "Plume",
    "silhouette": {
-    "horns": "Droites",
+    "horns": "Couronne",
     "wings": "Plumes",
-    "tail": "Pointe",
-    "scales": "Taches lumineuses"
+    "tail": "Plumet",
+    "scales": "Plaques"
    },
    "baseStats": {
     "power": 109,
@@ -2533,7 +2697,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Plume",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFF8C0",
+   "description": "Aigle d'or céleste, auréole et couronne"
   },
   {
    "id": "ConstellationVivante",
@@ -2544,10 +2710,10 @@
    "homeBiome": "Primordial",
    "archetype": "Astral",
    "silhouette": {
-    "horns": "Aucune",
-    "wings": "Doubles paires",
-    "tail": "Flamme",
-    "scales": "Épines dorsales"
+    "horns": "Bois de cerf",
+    "wings": "Énergie",
+    "tail": "Éventail",
+    "scales": "Lisses"
    },
    "baseStats": {
     "power": 99,
@@ -2561,7 +2727,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Astral",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "D8E8FF",
+   "description": "Dessin d'étoiles reliées, presque transparent"
   },
   {
    "id": "EclipseAbsolue",
@@ -2572,10 +2740,10 @@
    "homeBiome": "Neant",
    "archetype": "Astral",
    "silhouette": {
-    "horns": "Aucune",
-    "wings": "Cristal",
-    "tail": "Éventail",
-    "scales": "Rayures"
+    "horns": "Croissant",
+    "wings": "Déchiquetées",
+    "tail": "Dard recourbé",
+    "scales": "Lisses"
    },
    "baseStats": {
     "power": 126,
@@ -2589,7 +2757,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Astral",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFC850",
+   "description": "Lune noire devant un soleil d'or"
   },
   {
    "id": "Chronodrake",
@@ -2600,10 +2770,10 @@
    "homeBiome": "Primordial",
    "archetype": "Serpentin",
    "silhouette": {
-    "horns": "Aucune",
-    "wings": "Doubles paires",
-    "tail": "Massue",
-    "scales": "Taches lumineuses"
+    "horns": "Bélier",
+    "wings": "Aucune",
+    "tail": "Dard recourbé",
+    "scales": "Engrenages"
    },
    "baseStats": {
     "power": 109,
@@ -2617,7 +2787,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Serpentin",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "8FD8FF",
+   "description": "Maître du temps : cadran, aiguilles et rouages"
   },
   {
    "id": "Omniscient",
@@ -2628,10 +2800,10 @@
    "homeBiome": "Cristal",
    "archetype": "Hydre",
    "silhouette": {
-    "horns": "Spirale",
-    "wings": "Aucune",
-    "tail": "Éventail",
-    "scales": "Fourrure"
+    "horns": "Croissant",
+    "wings": "Cristal",
+    "tail": "Cristal",
+    "scales": "Cristaux"
    },
    "baseStats": {
     "power": 121,
@@ -2645,7 +2817,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Hydre",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "D0A0FF",
+   "description": "Trois têtes, trois yeux, savoir absolu"
   },
   {
    "id": "SpectreInfini",
@@ -2656,10 +2830,10 @@
    "homeBiome": "Primordial",
    "archetype": "Spectral",
    "silhouette": {
-    "horns": "Courbes",
-    "wings": "Papillon",
-    "tail": "Éventail",
-    "scales": "Plaques"
+    "horns": "Bélier",
+    "wings": "Énergie",
+    "tail": "Dard recourbé",
+    "scales": "Lisses"
    },
    "baseStats": {
     "power": 121,
@@ -2673,7 +2847,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Spectral",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "A8C8FF",
+   "description": "Fantôme sans fin, anneaux emboîtés"
   },
   {
    "id": "Glitch",
@@ -2684,10 +2860,10 @@
    "homeBiome": "Neant",
    "archetype": "Cristallin",
    "silhouette": {
-    "horns": "Aucune",
-    "wings": "Membrane",
+    "horns": "Lame frontale",
+    "wings": "Énergie",
     "tail": "Lame",
-    "scales": "Fourrure"
+    "scales": "Plaques"
    },
    "baseStats": {
     "power": 140,
@@ -2701,7 +2877,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Cristallin",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "40FFE0",
+   "description": "Corps qui se désagrège en pixels"
   },
   {
    "id": "DragonOublie",
@@ -2712,10 +2890,10 @@
    "homeBiome": "Neant",
    "archetype": "Spectral",
    "silhouette": {
-    "horns": "Spirale",
-    "wings": "Doubles paires",
+    "horns": "Bois de cerf",
+    "wings": "Déchiquetées",
     "tail": "Pointe",
-    "scales": "Lisses"
+    "scales": "Feuillage"
    },
    "baseStats": {
     "power": 130,
@@ -2729,7 +2907,9 @@
    "saddleCompatible": false,
    "canFly": true,
    "model": "Dragon_Spectral",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FFD890",
+   "description": "Idole oubliée : masque, chaînes et mousse"
   },
   {
    "id": "LOrigineFelee",
@@ -2740,10 +2920,10 @@
    "homeBiome": "Primordial",
    "archetype": "Behemoth",
    "silhouette": {
-    "horns": "Lame frontale",
-    "wings": "Plumes",
-    "tail": "Pointe",
-    "scales": "Taches lumineuses"
+    "horns": "Multiples",
+    "wings": "Énergie",
+    "tail": "Cristal",
+    "scales": "Carapace"
    },
    "baseStats": {
     "power": 141,
@@ -2757,7 +2937,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Behemoth",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "B48CFF",
+   "description": "Coquille blanche fêlée laissant voir le cosmos"
   },
   {
    "id": "AlphaDraconis",
@@ -2769,9 +2951,9 @@
    "archetype": "Astral",
    "silhouette": {
     "horns": "Multiples",
-    "wings": "Papillon",
-    "tail": "Pointe",
-    "scales": "Rayures"
+    "wings": "Plumes",
+    "tail": "Éventail",
+    "scales": "Cristaux"
    },
    "baseStats": {
     "power": 152,
@@ -2785,7 +2967,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Astral",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "E0F0FF",
+   "description": "Le premier dragon : toutes les étoiles en lui"
   },
   {
    "id": "OmegaDraconis",
@@ -2796,10 +2980,10 @@
    "homeBiome": "Primordial",
    "archetype": "Hydre",
    "silhouette": {
-    "horns": "Spirale",
-    "wings": "Aucune",
-    "tail": "Massue",
-    "scales": "Écorce"
+    "horns": "Multiples",
+    "wings": "Déchiquetées",
+    "tail": "Faux",
+    "scales": "Plaques"
    },
    "baseStats": {
     "power": 134,
@@ -2813,7 +2997,9 @@
    "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Hydre",
-   "status": "PROVISOIRE"
+   "status": "PROVISOIRE",
+   "neonColor": "FF3858",
+   "description": "Fin de toute chose : noir absolu et rouge sang"
   }
  ]
 }

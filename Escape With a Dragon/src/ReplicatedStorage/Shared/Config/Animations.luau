@@ -34,6 +34,34 @@ local Sets: { [string]: AnimSet } = {
 		Rugissement = 129106601976913,
 		Presentation = 114219286567969,
 	},
+	-- Familles au squelette propre (phase 7, dragon_especes.py)
+	Dragon_Hydre = {
+		Repos = 82251107011897,
+		Decollage = 116534138604296,
+		Vol = 106218543928903,
+		Plane = 124306039341790,
+		Atterrissage = 132183404376434,
+		Rugissement = 95465521134004,
+		Presentation = 114210450952800,
+	},
+	Dragon_Amphiptere = {
+		Repos = 73310133903932,
+		Decollage = 93442424721872,
+		Vol = 111807744101075,
+		Plane = 129347588998757,
+		Atterrissage = 130635916351867,
+		Rugissement = 91434663554659,
+		Presentation = 92741468335331,
+	},
+	Dragon_Raie = {
+		Repos = 119947461452873,
+		Decollage = 127891286846696,
+		Vol = 85623543579682,
+		Plane = 127234277188024,
+		Atterrissage = 71198037575304,
+		Rugissement = 97500510744457,
+		Presentation = 136075280380770,
+	},
 	-- Lézards v4 : repos (respiration, regard, clignement), marche, course, transport d'orbe, récolte, vente
 	Lizard_Gecko = {
 		Repos = 120316413910225,
