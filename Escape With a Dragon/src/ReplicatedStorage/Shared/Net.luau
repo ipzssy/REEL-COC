@@ -23,6 +23,9 @@ Net.Events = {
 	"AssignDragon", -- C->S : (dragonUid: string, slot: number)
 	"UpgradeDragon", -- C->S : (dragonUid: string, kind: "Level" | "Speed") — phase 6
 	"SetSetting", -- C->S : (key: string, value: any)
+	"FuseDragons", -- C->S : (uidA, uidB, confirmé: boolean) — phase 7
+	"ToggleDragonLock", -- C->S : (uid) — phase 7, cadenas anti-suppression
+	"FusionReveal", -- S->C : résultat d'une fusion (affichage)
 	"UseMutationItem", -- C->S : (itemId, "dragon" | "egg", uid) — phase 7, fiole de mutation garantie
 }
 Net.Functions = {

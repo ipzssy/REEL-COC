@@ -175,6 +175,14 @@ GameConfig.IndexBonus = {
 	},
 }
 
+-- Phase 7 : fusion de deux dragons (même espèce, même mutation → mutation supérieure). PROVISOIRE.
+GameConfig.Fusion = {
+	Enabled = true, -- coût en pièces activé (le brief : « coût éventuel »)
+	Base = 250, -- coût = Base × multiplicateur de rareté × multiplicateur de la mutation obtenue
+	ImportantRarityRank = 4, -- Légendaire et plus : confirmation renforcée
+	ImportantMutationRank = 2, -- Diamant et plus : confirmation renforcée
+}
+
 GameConfig.StarterDragon = "Brindeflamme"
 
 return GameConfig

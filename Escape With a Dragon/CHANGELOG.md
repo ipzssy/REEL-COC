@@ -4,6 +4,9 @@
 - Gardiens : poursuite jusqu'à l'entrée du village à travers les biomes (vitesse plafonnée hors de leur biome).
 - Œufs : gardés en main au village, posés volontairement dans un incubateur libre de sa base (invite unique
   « Poser l'œuf » / « Éclore »), plus aucune incubation automatique ; mort/déconnexion au village → inventaire.
+- Fusions : deux dragons de la même espèce et de la même mutation → mutation supérieure (résultat affiché avant,
+  coût PROVISOIRE `GameConfig.Fusion`), panneau Fusion, cadenas de protection, confirmation renforcée des dragons
+  importants, animation, Index « Fusions » ; `FusionService`, `Shared/Logic/Fusion`, `Controllers/FusionFx`.
 - Mutations : chacune change aussi la vitesse de vol (×1,05 → ×1,40) et la puissance (+5 → +50) en plus de la
   production ; apparence = matière de la mutation (remplace la texture), particules propres, animations client
   (`Controllers/MutationFx`), halo sur les œufs mutés des nids ; fioles de mutation garanties (`MutationService`,

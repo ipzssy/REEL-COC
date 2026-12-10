@@ -19,6 +19,7 @@ local order = {
 	"DayNightService",
 	"EggService",
 	"MutationService",
+	"FusionService",
 	"OfflineService",
 	"LeaderboardService",
 }

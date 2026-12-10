@@ -268,6 +268,18 @@ function StudioTestHook.start()
 				end
 			end
 			return `{n} œuf(s) prêt(s)`
+		elseif command == "dragon" then
+			-- Invoke("dragon", "Braisillon=Normal") : crée un dragon (taille Moyen) via le vrai BaseService
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			local sp, mut = string.match(tostring(userId), "^(%w+)=(%w+)$")
+			if not profile or not sp then
+				return "usage : dragon Espece=Mutation"
+			end
+			local uid = BaseService.createDragon(profile, sp, "Moyen", mut :: string)
+			BaseService.refreshSlots(player)
+			Session.sync(player)
+			return `dragon {uid} : {sp} {mut}`
 		elseif command == "chase" then
 			-- état des poursuites : gardiens en chasse (biome, position Z) et porteur (biome, sécurisé)
 			local out = {}

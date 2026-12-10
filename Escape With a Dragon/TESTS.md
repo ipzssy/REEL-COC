@@ -251,6 +251,16 @@ l'entrée du village, acquisition seulement dans son biome). Studio (magasin mé
 Observation d'équilibrage (PROVISOIRE) : depuis le biome 12, jusqu'à 10 gardiens poursuivent en même temps ; sans
 améliorations de vitesse/force, le retour depuis les biomes lointains est très difficile (voulu ? à valider en jeu).
 
+## Phase 7 — fusions (Studio, 2026-12-10)
+Lune : `tests/fusion.spec.luau` (compatibilité, résultat, chaîne complète Normal→Astral, coût, protection).
+
+| Test | Résultat |
+|---|---|
+| Refus serveur (remote réelle) | ✅ même dragon deux fois, mutations différentes, espèces différentes, dragon protégé (cadenas), dragon inexistant |
+| Fusion complète par l'interface | ✅ Mes dragons → Fusion → choisir 2 Braisillon Normal → aperçu « Braisillon Or (Moyen) », avant → après (20 → 30 pièces/orbe, vol 16,0 → 16,8, puissance 23 → 28), coût 938 → animation → Braisillon Or (`7a/7b/7c_*.jpg`) |
+| État serveur | ✅ les 2 dragons consommés, le nouveau reprend l'emplacement de production 2, argent 3000 → 2062, Index fusions 1/7 |
+| Dragon important (Légendaire) | ✅ refusé sans confirmation, accepté après confirmation |
+
 ## Phase 7 — mutations (Studio, 2026-12-10)
 Lune : `tests/mutationstats.spec.luau` (production, vitesse de vol et puissance croissantes ; 7 fioles valides).
 

@@ -162,6 +162,14 @@ numéros § ci-dessous suivent cette structure.
 - [V] Visibles en production (perchoir), en exploration (halo de l'œuf dans le nid, texte de l'invite), dans
   l'inventaire (pastille colorée) et à l'éclosion.
 
+## 13 ter. Fusions (phase 7)
+- [V] Choix de deux dragons → vérification de compatibilité → aperçu du résultat avec statistiques avant/après → coût
+  éventuel → confirmation → animation → enregistrement dans l'Index.
+- [P] Recettes déterministes : même espèce + même mutation → mutation supérieure (Normal→Or→…→Astral). Le résultat garde
+  la meilleure taille, les meilleurs niveaux et la meilleure puissance, et reprend l'emplacement de production.
+- [V] Protection : cadenas par dragon (jamais fusionnable), et confirmation obligatoire pour un dragon Légendaire ou
+  plus, ou déjà Diamant ou plus. Le serveur rejoue toute la vérification.
+
 ## 14. Index (§21)
 - [V] Il y a un Index de collection : dragons, lézards, tailles, mutations, œufs. Il est en jeu.
 - [V] Phase 7 : une catégorie TERMINÉE donne un bonus permanent, cumulable (valeurs PROVISOIRES de l'utilisateur,

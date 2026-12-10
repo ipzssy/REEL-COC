@@ -17,6 +17,7 @@ local GameConfig = require(Shared.Config.GameConfig)
 local Catalog = require(Shared.Catalog)
 local Economy = require(Shared.Logic.Economy)
 local MutationStats = require(Shared.Logic.MutationStats)
+local Fusion = require(Shared.Logic.Fusion)
 local DayNight = require(Shared.Logic.DayNight)
 local Net = require(Shared.Net)
 local Theme = require(script.Parent.Theme)
@@ -742,6 +743,10 @@ local function refreshDragons(s: { [string]: any })
 		UDim2.fromScale(0.96, 0.25),
 		UDim2.fromScale(0.02, 0.69)
 	)
+	local fr = row(body, 1, 46)
+	Theme.button(fr, "⚗ Fusion de dragons", C.Purple, UDim2.fromScale(1, 1), nil, function()
+		open("Fusion")
+	end)
 	vialBar(body, s, 1, "un dragon")
 	local list: { { uid: string, d: any } } = {}
 	for uid, d in s.dragons do
@@ -769,7 +774,7 @@ local function refreshDragons(s: { [string]: any })
 		leftAlign(
 			Theme.label(
 				r,
-				string.format("🐉 %s  · niv. %d", sp.name, d.level or 1),
+				string.format("%s🐉 %s  · niv. %d", if d.locked then "🔒 " else "", sp.name, d.level or 1),
 				UDim2.fromScale(0.62, 0.27),
 				UDim2.fromScale(0.03, 0.04),
 				Catalog.rarityColor(sp.rarity)
@@ -889,6 +894,194 @@ local function refreshDragons(s: { [string]: any })
 				end
 			)
 		end
+	end
+end
+
+-- ===== Phase 7 : fusion de dragons =====
+-- Aperçu calculé avec la logique partagée (Shared/Logic/Fusion) ; le serveur rejoue tout à la confirmation.
+local fuseA: string? = nil
+local fuseB: string? = nil
+local fuseConfirm = false
+local SIZE_RANK: { [string]: number } = {}
+for i, z in Catalog.SizeList do
+	SIZE_RANK[z.id] = i
+end
+local function mutRank(id: string): number
+	for i, m in Catalog.MutationList do
+		if m.id == id then
+			return i - 1
+		end
+	end
+	return 0
+end
+
+local function refreshFusion(s: { [string]: any })
+	local body = bodies.Fusion
+	clear(body)
+	if fuseA and not s.dragons[fuseA :: string] then
+		fuseA = nil
+	end
+	if fuseB and not s.dragons[fuseB :: string] then
+		fuseB = nil
+	end
+	local a = fuseA and s.dragons[fuseA :: string]
+	local b = fuseB and s.dragons[fuseB :: string]
+	local function dname(d: any): string
+		if not d then
+			return "— choisis un dragon —"
+		end
+		local m = Catalog.Mutations[d.mutation]
+		return string.format(
+			"%s%s · %s · niv. %d",
+			if d.locked then "🔒 " else "",
+			Catalog.Dragons[d.species].name,
+			if m then m.name else d.mutation,
+			d.level or 1
+		)
+	end
+	local head = row(body, 0, 150)
+	Theme.label(
+		head,
+		"Deux dragons de la même espèce et de la même mutation → mutation supérieure",
+		UDim2.fromScale(0.96, 0.16),
+		UDim2.fromScale(0.02, 0.02),
+		C.Gold
+	)
+	for k, d in { a, b } do
+		local l = Theme.label(
+			head,
+			(if k == 1 then "A : " else "B : ") .. dname(d),
+			UDim2.fromScale(0.46, 0.18),
+			UDim2.fromScale(if k == 1 then 0.02 else 0.52, 0.2),
+			if d then Catalog.mutationColor(d.mutation) else C.White
+		)
+		l.TextXAlignment = Enum.TextXAlignment.Left
+	end
+	local ok, why, ri = Fusion.check(a, b, fuseA ~= nil and fuseA == fuseB, Catalog.FusionRecipes)
+	if ok and ri and a and b then
+		local recipe = Catalog.FusionRecipes[ri]
+		local res = Fusion.result(a, b, recipe, SIZE_RANK)
+		local sp = Catalog.Dragons[res.species]
+		local mut = Catalog.Mutations[res.mutation]
+		local cost = Fusion.cost(GameConfig.Fusion, Catalog.Rarities[sp.rarity].productionMult, mut.mult)
+		local va, vr = dragonView(s, a), dragonView(s, res)
+		local pa = MutationStats.power(a.power or 0, Catalog.Mutations[a.mutation])
+		local pr = MutationStats.power(res.power or 0, mut)
+		Theme.label(
+			head,
+			string.format("Résultat : %s %s (%s)", sp.name, mut.name, Catalog.Sizes[res.size].name),
+			UDim2.fromScale(0.96, 0.17),
+			UDim2.fromScale(0.02, 0.4),
+			Catalog.mutationColor(res.mutation)
+		)
+		Theme.label(
+			head,
+			string.format(
+				"Avant → après : %s → %s pièces/orbe · vol %.1f → %.1f · puissance %d → %d",
+				fmt(va.value),
+				fmt(vr.value),
+				va.speed,
+				vr.speed,
+				pa,
+				pr
+			),
+			UDim2.fromScale(0.96, 0.15),
+			UDim2.fromScale(0.02, 0.58)
+		)
+		local important = Fusion.isImportant(Catalog.rarityRank(sp.rarity), mutRank(a.mutation), GameConfig.Fusion)
+		local canPay = s.money >= cost
+		local label = if not canPay
+			then string.format("Pas assez d'argent : il faut %s pièces", fmt(cost))
+			elseif important and not fuseConfirm then string.format(
+				"Dragons importants : confirmer (%s pièces)",
+				fmt(cost)
+			)
+			else string.format("✨ FUSIONNER · %s pièces — les 2 dragons seront consommés", fmt(cost))
+		Theme.button(
+			head,
+			label,
+			if not canPay then C.Grey elseif important and not fuseConfirm then C.Orange else C.GreenTop,
+			UDim2.fromScale(0.96, 0.22),
+			UDim2.fromScale(0.02, 0.76),
+			function()
+				if not canPay then
+					return
+				end
+				if important and not fuseConfirm then
+					fuseConfirm = true -- deuxième clic obligatoire pour un dragon important
+					Hud.refresh()
+					return
+				end
+				Net.event("FuseDragons"):FireServer(fuseA, fuseB, true)
+				fuseA, fuseB, fuseConfirm = nil, nil, false
+			end
+		)
+	else
+		Theme.label(
+			head,
+			if a or b then "✖ " .. (why or "") else "Choisis deux dragons dans la liste",
+			UDim2.fromScale(0.96, 0.2),
+			UDim2.fromScale(0.02, 0.5),
+			if a and b then C.Red else C.White
+		)
+	end
+	local list = {}
+	for uid, d in s.dragons do
+		if Catalog.Dragons[d.species] then
+			table.insert(list, { uid = uid, d = d })
+		end
+	end
+	table.sort(list, function(x, y)
+		if x.d.species ~= y.d.species then
+			return x.d.species < y.d.species
+		end
+		return mutRank(x.d.mutation) > mutRank(y.d.mutation)
+	end)
+	for i, e in list do
+		local r = row(body, i, 50)
+		local picked = e.uid == fuseA or e.uid == fuseB
+		local l = Theme.label(
+			r,
+			dname(e.d) .. (if e.d.slot then " · en production" else ""),
+			UDim2.fromScale(0.58, 0.8),
+			UDim2.fromScale(0.02, 0.1),
+			Catalog.mutationColor(e.d.mutation)
+		)
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		Theme.button(
+			r,
+			if e.d.locked then "🔒 Protégé" else "🔓 Protéger",
+			if e.d.locked then C.Orange else C.Grey,
+			UDim2.fromScale(0.17, 0.8),
+			UDim2.fromScale(0.61, 0.1),
+			function()
+				Net.event("ToggleDragonLock"):FireServer(e.uid)
+			end
+		)
+		Theme.button(
+			r,
+			if picked then "Retirer" elseif e.d.locked then "—" else "Choisir",
+			if picked then C.Red elseif e.d.locked then C.Grey else C.BlueTop,
+			UDim2.fromScale(0.19, 0.8),
+			UDim2.fromScale(0.79, 0.1),
+			function()
+				fuseConfirm = false
+				if picked then
+					if fuseA == e.uid then
+						fuseA = nil
+					else
+						fuseB = nil
+					end
+				elseif not e.d.locked then
+					if not fuseA then
+						fuseA = e.uid
+					else
+						fuseB = e.uid
+					end
+				end
+				Hud.refresh()
+			end
+		)
 	end
 end
 
@@ -1385,6 +1578,7 @@ function Hud.start()
 		{ "Ameliorations", "AMÉLIORATIONS", refreshUpgrades },
 		{ "Roll", "ROLL DE LÉZARDS", refreshRoll },
 		{ "Dragons", "MES DRAGONS", refreshDragons },
+		{ "Fusion", "FUSION DE DRAGONS", refreshFusion },
 		{ "Index", "INDEX", refreshIndex },
 		{ "Oeufs", "ŒUFS & INCUBATION", refreshEggs },
 		{ "Rebirth", "RENAISSANCE", refreshRebirth },

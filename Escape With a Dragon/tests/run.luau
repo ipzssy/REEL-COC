@@ -15,6 +15,7 @@ for _, name in
 		"guardianchase",
 		"indexbonus",
 		"mutationstats",
+		"fusion",
 		"progression",
 	}
 do
