@@ -5,6 +5,8 @@
 -- Corrections appliquées :
 --  * créatures : l'import Open Cloud les couche (axe Z Blender) et les met à l'échelle ×100 ; on remet le corps
 --    à rotation identité, tête en haut et vers -Z, origine au sol (pivot aligné monde), plus grande dimension = len.
+--  * animations : l'import ne garde que les os ; les actions Blender sont exportées en KeyframeSequence
+--    (blender/scripts/export_anims.py) et uploadées en assets Animation (ids : Shared/Config/Animations.luau).
 --  * décors : déjà debout ; échelle ×0.01 (Blender m -> studs), origine au sol.
 --  * l'import fusionne les matériaux d'un FBX en un MeshPart : la couleur vient d'une texture cuite
 --    (SurfaceAppearance.ColorMap, id d'un Decal converti en id d'image).
@@ -24,9 +26,11 @@ local IDS: { creatures: { Creature }, decor: { Decor } } = {
 		{ name = "Dragon_Serpentin", body = 78541003894938, neon = 102963324763323, color = 84633502476691,
 			neonColor = Color3.fromRGB(170, 140, 255), len = 10 }, -- Astreon
 		-- Lézards transporteurs quadrupèdes (Lizard_<Archetype> ; les autres archétypes s'y rattachent, voir ModelFactory)
-		{ name = "Lizard_Gecko", body = 86584328395921, color = 133359535483144, len = 4.2 },
-		{ name = "Lizard_Varan", body = 105980942203327, color = 83121019590744, len = 4.6 },
-		{ name = "Lizard_Basilic", body = 86813667816497, color = 105166115309795, len = 4.4 },
+		-- v4 (2026-12-10) : 4 morphologies, os pondérés (pattes, queue, tête, paupières), animations dans Config/Animations
+		{ name = "Lizard_Gecko", body = 121934428218889, color = 125007141557934, len = 3.8 },
+		{ name = "Lizard_Varan", body = 108296938420831, color = 132857516509759, len = 4.8 },
+		{ name = "Lizard_Basilic", body = 105584929494625, color = 117816775685488, len = 4.4 },
+		{ name = "Lizard_Collerette", body = 133785264555758, color = 126698756354180, len = 4.4 },
 	},
 	decor = {
 		{ name = "ArbreVert", id = 114575596106598, color = 92343993697125 },
@@ -109,8 +113,6 @@ local function finish(m: Model)
 			d.CanCollide = false
 			d.CanQuery = false
 			d.CanTouch = false
-		elseif d:IsA("AnimationController") then
-			d:Destroy() -- animation procédurale côté client, pas de contrôleur vide
 		end
 	end
 end
@@ -169,6 +171,12 @@ local function creature(c: Creature)
 	local size = hi - lo
 	body:ScaleTo(body:GetScale() * c.len / math.max(size.X, size.Y, size.Z))
 	finish(body)
+	-- contrôleur d'animation conservé : les animations Blender (assets Animation) sont jouées côté client
+	local ac = body:FindFirstChildWhichIsA("AnimationController") or Instance.new("AnimationController")
+	ac.Parent = body
+	if not ac:FindFirstChildWhichIsA("Animator") then
+		Instance.new("Animator").Parent = ac
+	end
 	groundPivot(body, corps)
 	replace(assets, body, c.name)
 end

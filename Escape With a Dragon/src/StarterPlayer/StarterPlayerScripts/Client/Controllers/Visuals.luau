@@ -13,6 +13,7 @@ local Catalog = require(Shared.Catalog)
 local ModelFactory = require(Shared.Util.ModelFactory)
 local VortexFx = require(script.Parent.VortexFx)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
+local CreatureAnim = require(script.Parent.CreatureAnim)
 
 local Visuals = {}
 Visuals.Settings = { hideOthers = false, reducedEffects = false }
@@ -20,9 +21,33 @@ Visuals.Settings = { hideOthers = false, reducedEffects = false }
 local FAR_DISTANCE = GraphicsProfile.get().creatureFar -- 260 (téléphone) … 420 (PC)
 local MID_DISTANCE = 180
 
-type DragonVis = { model: Model, species: string, mutation: string, orb: BasePart?, lastUpdate: number }
+type DragonVis = {
+	model: Model,
+	species: string,
+	mutation: string,
+	orb: BasePart?,
+	lastUpdate: number,
+	stage: string?,
+	animated: boolean,
+}
 local dragonVis: { [Instance]: DragonVis } = {}
 local lizardVis: { [Instance]: Model } = {}
+type LizardState = { phase: string?, orb: BasePart?, height: number }
+local lizardState: { [Instance]: LizardState } = {}
+
+-- Étape d'animation d'un aller-retour (fraction f du trajet, voir tripPose).
+local function tripStage(f: number, waiting: boolean): string
+	if waiting or f <= 0.001 then
+		return "Repos"
+	elseif f < 0.1 then
+		return "Decollage"
+	elseif f < 0.55 then
+		return "Vol"
+	elseif f < 0.85 then
+		return "Plane"
+	end
+	return "Atterrissage"
+end
 
 local function folder(): Folder
 	local f = Workspace:FindFirstChild("VisuelsLocaux") :: Folder?
@@ -99,6 +124,8 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 					mutation = slot:GetAttribute("Mutation") :: string,
 					orb = nil,
 					lastUpdate = 0,
+					stage = nil,
+					animated = CreatureAnim.has(model),
 				}
 				dragonVis[slot] = vis
 			end
@@ -125,13 +152,27 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 				f = 0
 			end
 			local pos, look, carrying = tripPose(baseIndex, perch, f)
+			-- animation Blender adaptée à l'étape du trajet (gestes de transition en surimpression)
+			local stage = tripStage(f, slot:GetAttribute("Waiting") == true)
+			if v.animated and stage ~= v.stage then
+				if stage == "Decollage" then
+					CreatureAnim.oneShot(v.model, "Decollage")
+					CreatureAnim.loop(v.model, "Vol")
+				elseif stage == "Atterrissage" then
+					CreatureAnim.oneShot(v.model, "Atterrissage")
+					CreatureAnim.loop(v.model, "Repos", nil, 0.6)
+				else
+					CreatureAnim.loop(v.model, stage)
+				end
+				v.stage = stage
+			end
 			local dir = look - pos
 			local cf = if dir.Magnitude > 0.1
 				then CFrame.lookAt(pos, pos + Vector3.new(dir.X, dir.Y * 0.3, dir.Z))
 				else CFrame.new(pos)
-			-- battement d'ailes simulé par oscillation verticale en vol
-			if f > 0.02 and f < 0.98 then
-				cf += Vector3.new(0, math.sin(now * 8) * 0.4, 0)
+			-- léger roulis vertical en vol (les ailes battent via l'animation ; plus marqué sans animation)
+			if f > 0.02 and f < 0.98 and (not v.animated or stage == "Vol") then
+				cf += Vector3.new(0, math.sin(now * 8) * (if v.animated then 0.15 else 0.4), 0)
 			end
 			v.model:PivotTo(cf)
 			if carrying and not v.orb then
@@ -161,6 +202,7 @@ local function updateLizards(now: number, camPos: Vector3)
 		if not obj.Parent then
 			model:Destroy()
 			lizardVis[obj] = nil
+			lizardState[obj] = nil
 		end
 	end
 	for _, base in (Workspace:WaitForChild("Monde")):GetChildren() do
@@ -201,9 +243,57 @@ local function updateLizards(now: number, camPos: Vector3)
 			elseif phase == "Waiting" then
 				a, b = collector, collector
 			end
-			local pos = a:Lerp(b, t) + lane + Vector3.new(0, 0.4 + math.abs(math.sin(now * 10)) * 0.15, 0)
+			local st = lizardState[obj]
+			if not st then
+				st = { phase = nil, orb = nil, height = m:GetExtentsSize().Y }
+				lizardState[obj] = st
+			end
+			local s = st :: LizardState
+			local animated = CreatureAnim.has(m)
 			local dir = (b - a)
-			m:PivotTo(if dir.Magnitude > 0.1 then CFrame.lookAt(pos, pos + dir) else CFrame.new(pos))
+			-- animation selon la phase : récolte au départ, transport de l'orbe, vente à l'arrivée, retour
+			local speed = dir.Magnitude / dur
+			if phase ~= s.phase then
+				if phase == "ToSell" then
+					CreatureAnim.oneShot(m, "Recolte")
+				elseif s.phase == "ToSell" then
+					CreatureAnim.oneShot(m, "Vente")
+				end
+				s.phase = phase
+			end
+			if phase == "Waiting" or speed < 0.2 then
+				CreatureAnim.loop(m, "Repos")
+			elseif phase == "ToSell" then
+				CreatureAnim.loop(m, "Transport", math.clamp(speed / 5, 0.6, 2))
+			elseif speed > 9 then
+				CreatureAnim.loop(m, "Course", math.clamp(speed / 12, 0.7, 2))
+			else
+				CreatureAnim.loop(m, "Marche", math.clamp(speed / 5, 0.6, 2))
+			end
+			-- orbe porté sur le dos pendant le trajet vers la vente
+			if phase == "ToSell" and not s.orb then
+				local orb = Instance.new("Part")
+				orb.Shape = Enum.PartType.Ball
+				orb.Size = Vector3.one * 0.9
+				orb.Material = Enum.Material.Neon
+				orb.Color = Color3.fromRGB(255, 205, 90)
+				orb.Anchored = true
+				orb.CanCollide = false
+				orb.CanQuery = false
+				orb.CastShadow = false
+				orb.Parent = m
+				s.orb = orb
+			elseif phase ~= "ToSell" and s.orb then
+				(s.orb :: BasePart):Destroy()
+				s.orb = nil
+			end
+			local hop = if animated then 0 else math.abs(math.sin(now * 10)) * 0.15
+			local pos = a:Lerp(b, t) + lane + Vector3.new(0, 0.4 + hop, 0)
+			local cf = if dir.Magnitude > 0.1 then CFrame.lookAt(pos, pos + dir) else CFrame.new(pos)
+			m:PivotTo(cf)
+			if s.orb then
+				(s.orb :: BasePart).CFrame = cf * CFrame.new(0, s.height + 0.25, 0.3)
+			end
 		end
 	end
 end

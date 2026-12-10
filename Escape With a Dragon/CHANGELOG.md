@@ -1,5 +1,19 @@
 # CHANGELOG.md
 
+## 0.5.1-proto — 2026-12-10 — animations Blender dans Roblox + lézards v4 (NON validé)
+- **Animations conservées** : l'import FBX ne garde que les os. Nouvelle chaîne : action Blender ->
+  `blender/scripts/export_anims.py` (KeyframeSequence .rbxmx, repère d'os Roblox = Blender tourné de 180° autour de Y,
+  mesuré dans Studio) -> asset Animation (Open Cloud) -> Animator côté client. 50 animations uploadées.
+- `add_transitions.py` : Décollage et Atterrissage générés pour les dragons ailés.
+- `Shared/Config/Animations.luau` (ids) + `Client/Controllers/CreatureAnim.luau` (boucles d'état + gestes,
+  fondus) ; Visuals choisit l'animation selon le trajet (repos, décollage, vol, plané avec orbe, atterrissage) et la
+  phase des lézards (récolte, transport avec orbe sur le dos, vente, marche/course selon la vitesse).
+- Lézards v4 (`lizard_v4.py`) : 4 morphologies (gecko commun, varan rare, basilic épique, collerette légendaire),
+  grosse tête, yeux intégrés avec paupières animées, grandes écailles rondes, 18 os pondérés.
+- **Bug corrigé** `lib_creature.weight_by_segments` : les étiquettes de pièces étaient lues après la création des
+  groupes de sommets (lecture de zéros) -> seuls 3 os étaient pondérés (cause des lézards v3 « rigides »).
+- install_assets : 4 lézards v4, AnimationController + Animator conservés.
+
 ## 0.5.0-proto — 2026-12-10 — vrais modèles importés dans le lieu Studio (NON validé)
 - Import Open Cloud (compte créateur, rien de publié) : 3 dragons v2 + néons, 3 nouveaux lézards QUADRUPÈDES
   (gecko, varan, basilic — `blender/scripts/lizard_quadruped.py`), 14 décors texturés. Identifiants : `blender/ASSET_IDS.md`.

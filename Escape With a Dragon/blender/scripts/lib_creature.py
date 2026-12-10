@@ -234,10 +234,13 @@ def weight_by_segments(mesh_obj, arm_obj, groups_of):
     """groups_of(vertex_co, island_tag) -> liste des os autorisés. Pondération 1/d^4 sur les 3 os les plus proches."""
     me = mesh_obj.data
     bones = {b.name: (b.head_local.copy(), b.tail_local.copy()) for b in arm_obj.data.bones}
+    # lire les étiquettes AVANT de créer les groupes : créer un groupe de sommets réalloue les données du maillage
+    # et une référence d'attribut prise avant/après peut alors lire des zéros (bug corrigé le 2026-12-10)
+    attr = me.attributes.get("part")
+    tags = [d.value for d in attr.data] if attr is not None else [0] * len(me.vertices)
     vg = {n: mesh_obj.vertex_groups.new(name=n) for n in bones}
-    tag = me.attributes.get("part")
     for v in me.vertices:
-        allowed = groups_of(v.co, tag.data[v.index].value if tag else 0)
+        allowed = groups_of(v.co, tags[v.index])
         ds = sorted(((seg_dist(v.co, *bones[n]), n) for n in allowed))[:3]
         ws = [(1.0 / max(d, 0.02) ** 4, n) for d, n in ds]
         tot = sum(w for w, _ in ws)

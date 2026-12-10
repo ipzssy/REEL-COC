@@ -1,0 +1,36 @@
+{
+ "maillage": "Lezard_Gecko_Jade",
+ "fps": 24.0,
+ "animations": {
+  "Course": {
+   "frames": 8,
+   "duree": 0.583,
+   "boucle": true
+  },
+  "Marche": {
+   "frames": 13,
+   "duree": 1.0,
+   "boucle": true
+  },
+  "Recolte": {
+   "frames": 19,
+   "duree": 1.5,
+   "boucle": false
+  },
+  "Repos": {
+   "frames": 37,
+   "duree": 3.0,
+   "boucle": true
+  },
+  "Transport": {
+   "frames": 13,
+   "duree": 1.0,
+   "boucle": true
+  },
+  "Vente": {
+   "frames": 19,
+   "duree": 1.5,
+   "boucle": false
+  }
+ }
+}

@@ -82,6 +82,15 @@ Test E — performances (partiel) :
   contrôler de près), luminosité des zones collecte/vente, performances 4 bases, `tools/check.sh` (StyLua, luau-lsp et
   Lune absents du PC : seul `rojo build` a été lancé, OK).
 
+## Studio — animations et lézards v4 (2026-12-10, lieu cloud, enregistré en version 12)
+- Os conservés à l'import : Dragon_Quadrupede 72 os (corps + néons), Wyverne 61, Serpentin 27 ; lézards v4 18 os.
+- Animation « Vol » jouée sur Dragon_Quadrupede (Animator:StepAnimations en édition) : ailes levées et déployées,
+  capture vérifiée après correction du repère (première version : ailes tordues -> corrigé).
+- Play Solo + `fillBase` : dragons Quadrupède/Wyverne/Serpentin et lézards Gecko/Varan/Basilic/Collerette ont 1 à 3
+  pistes actives ; os Queue2 d'un lézard et AileBras.L d'une wyverne bougent (Transform mesuré sur 0,2 s).
+- 25 dragons d'autres familles restent en primitives sans animation (pas encore de modèle Blender).
+- NON vérifié visuellement en jeu : la fenêtre Studio était réduite (captures noires) -> à revoir sur la vidéo.
+
 ## NON testé (aucun accès à Roblox Studio depuis la session cloud)
 Exécution réelle des services, physique, ProximityPrompts, interface, réplication, DataStore, multijoueur,
 performances mobile/console. Statut de ces fonctionnalités : « écrit, vérifié statiquement, non testé en jeu ».

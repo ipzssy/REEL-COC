@@ -96,6 +96,7 @@ function ModelFactory.dragon(species: { [string]: any }, mutation: string?): Mod
 		-- modèle Blender texturé (SurfaceAppearance) : les veines lumineuses prennent la couleur de l'élément
 		local m = custom:Clone()
 		m.Name = species.id
+		m:SetAttribute("AnimSet", custom.Name) -- jeu d'animations (Shared/Config/Animations)
 		local elem = ELEMENT_COLORS[species.element]
 		if elem then
 			for _, d in m:GetDescendants() do
@@ -450,8 +451,7 @@ local LIZARD_FALLBACK: { [string]: string } = {
 	Heloderme = "Lizard_Varan",
 	Uromastyx = "Lizard_Varan",
 	Cameleon = "Lizard_Basilic",
-	Moloch = "Lizard_Basilic",
-	Collerette = "Lizard_Basilic",
+	Moloch = "Lizard_Collerette",
 }
 ModelFactory.LizardFallback = LIZARD_FALLBACK
 
@@ -466,6 +466,7 @@ function ModelFactory.lizard(species: { [string]: any }, rarityColor: Color3): M
 	if custom and custom:IsA("Model") then
 		local m = custom:Clone()
 		m.Name = species.id
+		m:SetAttribute("AnimSet", custom.Name) -- jeu d'animations (Shared/Config/Animations)
 		return m
 	end
 	local model = Instance.new("Model")

@@ -1,0 +1,26 @@
+{
+ "maillage": "Astreon",
+ "fps": 24.0,
+ "animations": {
+  "Nage": {
+   "frames": 19,
+   "duree": 1.5,
+   "boucle": true
+  },
+  "Presentation": {
+   "frames": 37,
+   "duree": 3.0,
+   "boucle": false
+  },
+  "Repos": {
+   "frames": 37,
+   "duree": 3.0,
+   "boucle": true
+  },
+  "Rugissement": {
+   "frames": 21,
+   "duree": 1.667,
+   "boucle": false
+  }
+ }
+}
