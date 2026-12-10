@@ -106,7 +106,7 @@ def w6():
 def w7():
     bedroom4(); light("w7k", "AREA", (-5, 2, 9), 160, hexc("#ffd8a0"), 3, target=(-11.7, 2, 7.5)); indoor(-0.45, world=.1)
     core.card("w7clk", 1.6, 1.6, (-11.7, 5.2, 7.6), core.img_mat("w7cm", tex_clockface(0, 0, None), emit=.6), facing="+X")
-    shot("w7", (3.0, 3.3, 7.6), (-11.75, 3.3, 7.5), (1.5, 3.2, 7.6), (-11.75, 3.2, 7.5), lens=40, fstop=5.6)
+    shot("w7", (6.0, 3.4, 7.6), (-11.75, 3.4, 7.5), (4.5, 3.35, 7.6), (-11.75, 3.35, 7.5), lens=40, fstop=5.6)
 
 def w8():
     bedroom4(); n = nina("nina", 5, 8.2, 180, expr="content")
@@ -218,8 +218,8 @@ def w21():
     g = grey_man("gm", -.6, 6.4, -90, expr="smug"); hg = hourglass_obj("hgw21", s=.7); hg.parent = g.piv("armL"); hg.location = (0, -.4, -2.4)
     g.pose(0, armL=(40, 0)); g.pose(nf / FPS, armL=(80, -20))
     light("w21k", "AREA", (3, -4, 9), 240, hexc(NIGHT_BLUE), 5, target=(-4, 8, 3)); indoor(-0.55, world=.08)
-    hp = headpos(d); t = (hp.x + 2.0, hp.y + .4, hp.z + 1.0)
-    shot("w21", (7.5, -3.5, 9), t, (6.2, -2.0, 8.2), t, lens=30, fstop=3.2)
+    hp = headpos(d); t = (hp.x + 1.8, hp.y + .2, hp.z + 1.4)
+    shot("w21", (t[0] - 1.2, t[1] - 10.5, t[2] + 6.5), t, (t[0] - 1.0, t[1] - 9.0, t[2] + 5.6), t, lens=32, fstop=3.2)
 
 def w22():
     town3(6); nf = nf_of("w22"); g = grey_man("gm", -1.5, 1.6, -90, expr="smug"); suitcase("case", parent=g.piv("armR"))
