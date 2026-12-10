@@ -423,6 +423,8 @@ end
 local function startIncubation(player: Player, e: any, i: number)
 	local times = Catalog.Incubation[e.rarity]
 	local required = Incubation.duration(times.small, times.big, Catalog.Sizes[e.size].incubationT)
+	-- bonus d'Index « vitesse d'incubation »
+	required = math.max(1, math.floor(required / (1 + Session.indexBonus(Session.profile(player) :: any).incubation)))
 	local now = os.time()
 	e.state = "incubating"
 	e.incubator = i

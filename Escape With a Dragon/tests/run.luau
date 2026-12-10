@@ -13,6 +13,7 @@ for _, name in
 		"eggfamilies",
 		"guardianhit",
 		"guardianchase",
+		"indexbonus",
 		"progression",
 	}
 do

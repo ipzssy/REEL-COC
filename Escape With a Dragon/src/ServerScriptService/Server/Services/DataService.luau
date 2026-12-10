@@ -82,7 +82,7 @@ local function template(): Profile
 		backpackValue = 0,
 		collector = 0,
 		collectorValue = 0,
-		index = { dragons = {}, lizards = {}, mutations = {}, sizes = {}, eggs = {} },
+		index = { dragons = {}, lizards = {}, mutations = {}, sizes = {}, eggs = {}, fusions = {} },
 		lastSeen = 0,
 		createdAt = os.time(),
 		playtimeSeconds = 0,
@@ -98,9 +98,15 @@ local function template(): Profile
 end
 
 local function reconcile(data: Profile)
-	for k, v in template() do
+	local t = template()
+	for k, v in t do
 		if data[k] == nil then
 			data[k] = v
+		end
+	end
+	for kind, v in t.index do -- catégories d'Index ajoutées après coup (ex. fusions, phase 7)
+		if data.index[kind] == nil then
+			data.index[kind] = v
 		end
 	end
 	data.schema = SCHEMA

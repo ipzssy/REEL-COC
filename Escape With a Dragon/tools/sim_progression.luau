@@ -1,6 +1,6 @@
 --!nocheck
 -- Rapport de progression (phase 6, simulation v2) : lune run tools/sim_progression <strategie> <graine> [heures] [renaissances]
--- Stratégies : actif, prudent, explorateur, amis, occasionnel, soir, index (voir tests/progression_sim.luau).
+-- Stratégies : actif, prudent, explorateur, amis, occasionnel, soir, sansIndex (voir tests/progression_sim.luau).
 local Sim = require("../tests/progression_sim")
 local E = require("../src/ReplicatedStorage/Shared/Logic/Economy")
 local process = require("@lune/process")
@@ -54,12 +54,14 @@ table.insert(out, "Écarts (h) : " .. table.concat(gs, " "))
 table.insert(
 	out,
 	string.format(
-		"Saut max x%.2f (R%d) · fin %s · biome %d · %d espèces · revenu %s pièces/min · gagné hors ligne %s",
+		"Saut max x%.2f (R%d) · fin %s · biome %d · %d espèces · Index %d catég. (x%.2f) · revenu %s pièces/min · hors ligne %s",
 		r.maxJump,
 		r.maxJumpAt,
 		h(r.endTime),
 		r.biome,
 		r.indexCount,
+		r.indexCategoriesDone,
+		r.indexMoneyMult,
 		E.format(r.incomePerMin),
 		E.format(r.offlineEarned)
 	)

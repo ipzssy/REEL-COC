@@ -59,6 +59,7 @@ function LizardService.legSeconds(profile: { [string]: any }, speciesId: string)
 	local s = Catalog.Lizards[speciesId]
 	local bonus = 1
 		+ Session.upgradeLevel(profile, "LizardHarvestSpeed") * GameConfig.Upgrades.LizardHarvestSpeed.PerLevel
+		+ Session.indexBonus(profile).harvest
 	return PATH_LENGTH / (s.moveSpeed * bonus)
 end
 

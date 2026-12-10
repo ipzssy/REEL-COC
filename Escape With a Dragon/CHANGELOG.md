@@ -4,6 +4,8 @@
 - Gardiens : poursuite jusqu'à l'entrée du village à travers les biomes (vitesse plafonnée hors de leur biome).
 - Œufs : gardés en main au village, posés volontairement dans un incubateur libre de sa base (invite unique
   « Poser l'œuf » / « Éclore »), plus aucune incubation automatique ; mort/déconnexion au village → inventaire.
+- Index : bonus permanents par catégorie terminée (12 raretés + lézards, mutations, tailles, fusions),
+  `Shared/Logic/IndexBonus` + `tests/indexbonus.spec.luau`, écran Index par catégorie ; simulations relancées.
 - `Shared/Logic/GuardianChase` + `tests/guardianchase.spec.luau` ; commandes de test `upgrade`, `chase`.
 
 ## 0.6.2-proto — 2026-12-10 — CQ phase 6, dernières corrections (NON validée)

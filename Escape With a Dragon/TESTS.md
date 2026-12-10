@@ -251,6 +251,19 @@ l'entrée du village, acquisition seulement dans son biome). Studio (magasin mé
 Observation d'équilibrage (PROVISOIRE) : depuis le biome 12, jusqu'à 10 gardiens poursuivent en même temps ; sans
 améliorations de vitesse/force, le retour depuis les biomes lointains est très difficile (voulu ? à valider en jeu).
 
+## Phase 7 — bonus de l'Index (Studio, 2026-12-10)
+Lune : `tests/indexbonus.spec.luau` (13 assertions). Studio, commande de test `indexCat` :
+
+| Catégorie complétée | Résultat serveur |
+|---|---|
+| Peu commun | vitesse +5 % → WalkSpeed du personnage 18 → 18,9 immédiatement ✅ |
+| Commun | vente ×1,05 ✅ |
+| Épique | force 5 → 5,5 ✅ |
+| Primordial | vente ×1,05 → ×1,3125 (+25 % production) ✅ |
+| Lézards | récolte +10 % ✅ · Rare : chance +5 % ✅ · Mythique : incubation +10 % ✅ |
+| Mutations + Secret | argent cumulé +35 % (5 + 10 + 20) → vente ×1,35 ✅ |
+| Écran Index | 16 catégories, progression, bonus, coche verte ; capture `REFERENCES/tests_studio_phase7/2_*.jpg` ✅ |
+
 ### VRAI DataStore Roblox — 2026-12-10 (CQ phase 6, dernières corrections)
 Environnement : expérience **privée séparée** « EWAD - Test DataStore (prive) » (lieu 106636963352161, univers
 10783922406), accès API Studio activé **uniquement** dans cette expérience. Jeu principal (lieu 106866125914148,

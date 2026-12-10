@@ -109,10 +109,7 @@ function UpgradeService.start()
 		end
 		profile.upgrades[id] = level + 1
 		if id == "Speed" then
-			local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-			if hum then
-				hum.WalkSpeed = GameConfig.Player.BaseWalkSpeed + Session.speedBonus(profile)
-			end
+			Session.refreshWalkSpeed(player) -- jamais pendant un portage (la vitesse de portage reste prioritaire)
 		end
 		if profile.tutorialStep == 8 then
 			profile.tutorialStep = 9

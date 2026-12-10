@@ -161,6 +161,50 @@ function StudioTestHook.start()
 			profile.upgrades[name] = tonumber(lvl)
 			Session.sync(player)
 			return `{name} = {lvl} ; force {Session.strength(profile)} ; bonus vitesse {Session.speedBonus(profile)}`
+		elseif command == "indexCat" then
+			-- Invoke("indexCat", "Commun") : découvre toute une catégorie d'Index (rareté, lizards, mutations,
+			-- sizes) puis renvoie les bonus ; Invoke("indexCat", "reset") vide l'Index.
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			if not profile then
+				return "aucun joueur"
+			end
+			local which = tostring(userId)
+			if which == "reset" then
+				for kind in profile.index do
+					profile.index[kind] = {}
+				end
+				Session.discover(profile, "eggs", "__reset") -- invalide le cache des bonus
+				profile.index.eggs = {}
+			else
+				local cat = Catalog.indexCatalog()
+				if cat[which] then
+					for _, id in cat[which] do
+						Session.discover(profile, which, id)
+					end
+				else
+					for _, d in Catalog.DragonList do
+						if d.rarity == which then
+							Session.discover(profile, "dragons", d.id)
+						end
+					end
+				end
+			end
+			Session.sync(player)
+			local b = Session.indexBonus(profile)
+			return string.format(
+				"argent %+.0f%% vitesse %+.0f%% chance %+.0f%% force %+.0f%% incub %+.0f%% récolte %+.0f%% prod %+.0f%% | force=%.1f vitesse=%.1f vente x%.3f",
+				b.money * 100,
+				b.speed * 100,
+				b.luck * 100,
+				b.strength * 100,
+				b.incubation * 100,
+				b.harvest * 100,
+				b.production * 100,
+				Session.strength(profile),
+				GameConfig.Player.BaseWalkSpeed + Session.speedBonus(profile),
+				Session.sellMultiplier(player, profile)
+			)
 		elseif command == "chase" then
 			-- état des poursuites : gardiens en chasse (biome, position Z) et porteur (biome, sécurisé)
 			local out = {}

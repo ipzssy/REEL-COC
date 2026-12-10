@@ -8,6 +8,7 @@ local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
 local Catalog = require(Shared.Catalog)
 local Economy = require(Shared.Logic.Economy)
+local IndexBonus = require(Shared.Logic.IndexBonus)
 local Net = require(Shared.Net)
 local DataService = require(script.Parent.DataService)
 
@@ -32,13 +33,35 @@ function Session.upgradeLevel(profile: { [string]: any }, id: string): number
 	return profile.upgrades[id] or 0
 end
 
+-- ===== Index (phase 7) : bonus permanents des catégories terminées, recalculés à chaque découverte =====
+local indexCategories = IndexBonus.categories(Catalog.indexCatalog(), GameConfig.IndexBonus)
+local indexCache: { [any]: { progress: { IndexBonus.Progress }, totals: IndexBonus.Totals } } = {}
+setmetatable(indexCache :: any, { __mode = "k" })
+
+function Session.index(profile: { [string]: any }): ({ IndexBonus.Progress }, IndexBonus.Totals)
+	local c = indexCache[profile]
+	if not c then
+		local progress, totals = IndexBonus.evaluate(profile.index, indexCategories)
+		c = { progress = progress, totals = totals }
+		indexCache[profile] = c
+	end
+	return c.progress, c.totals
+end
+
+function Session.indexBonus(profile: { [string]: any }): IndexBonus.Totals
+	local _, totals = Session.index(profile)
+	return totals
+end
+
 function Session.strength(profile: { [string]: any }): number
 	local u = GameConfig.Upgrades.Strength
-	return 5 + Session.upgradeLevel(profile, "Strength") * u.PerLevel
+	return (5 + Session.upgradeLevel(profile, "Strength") * u.PerLevel) * (1 + Session.indexBonus(profile).strength)
 end
 
 function Session.speedBonus(profile: { [string]: any }): number
-	return Session.upgradeLevel(profile, "Speed") * GameConfig.Upgrades.Speed.PerLevel
+	local flat = Session.upgradeLevel(profile, "Speed") * GameConfig.Upgrades.Speed.PerLevel
+	-- bonus d'Index en % de la vitesse totale (base + améliorations)
+	return flat + (GameConfig.Player.BaseWalkSpeed + flat) * Session.indexBonus(profile).speed
 end
 
 function Session.friendBonus(player: Player): number
@@ -51,6 +74,8 @@ function Session.sellMultiplier(player: Player, profile: { [string]: any }): num
 	return (1 + Session.upgradeLevel(profile, "OrbSellValue") * GameConfig.Upgrades.OrbSellValue.PerLevel)
 		* (1 + profile.rebirths * GameConfig.Rebirth.MultiplierPerRebirth)
 		* (1 + Session.friendBonus(player))
+		* (1 + Session.indexBonus(profile).money)
+		* (1 + Session.indexBonus(profile).production)
 end
 
 function Session.addMoney(player: Player, amount: number, _source: string)
@@ -85,8 +110,29 @@ function Session.spend(player: Player, amount: number): boolean
 	return true
 end
 
+-- Vitesse de marche hors portage d'œuf et hors étourdissement (amélioration Vitesse + bonus d'Index).
+function Session.refreshWalkSpeed(player: Player)
+	local profile, v = Session.profile(player), Session.Volatile[player]
+	if not profile or not v or v.carryingEgg or os.clock() < v.stunnedUntil then
+		return
+	end
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.WalkSpeed = GameConfig.Player.BaseWalkSpeed + Session.speedBonus(profile)
+	end
+end
+
 function Session.discover(profile: { [string]: any }, kind: string, id: string)
-	profile.index[kind][id] = true
+	profile.index[kind] = profile.index[kind] or {}
+	if not profile.index[kind][id] then
+		profile.index[kind][id] = true
+		indexCache[profile] = nil -- bonus recalculés
+		for player, p in DataService.Profiles do
+			if p == profile then
+				Session.refreshWalkSpeed(player) -- bonus d'Index « vitesse » appliqué tout de suite
+			end
+		end
+	end
 end
 
 -- Sous-ensemble PUBLIC du profil envoyé au client (jamais de reçus ni de données internes).
@@ -123,6 +169,8 @@ function Session.sync(player: Player)
 		eggs = eggs,
 		rollSlots = profile.rollSlots,
 		index = profile.index,
+		indexProgress = (Session.index(profile)),
+		indexBonus = Session.indexBonus(profile),
 		baseIndex = v.baseIndex,
 		tutorialStep = profile.tutorialStep,
 		settings = profile.settings,

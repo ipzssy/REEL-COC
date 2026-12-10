@@ -84,6 +84,44 @@ for _, e in Catalog.EggList do
 	Catalog.Eggs[e.id] = e
 end
 
+-- Identifiant stable d'une recette de fusion (catégorie « fusions » de l'Index).
+function Catalog.fusionId(i: number): string
+	return "F" .. i
+end
+
+-- Données des catégories de l'Index (bonus permanents, Shared/Logic/IndexBonus).
+local indexCatalog: any = nil
+function Catalog.indexCatalog(): any
+	if indexCatalog then
+		return indexCatalog
+	end
+	local order, lizards, mutations, sizes, fusions = {}, {}, {}, {}, {}
+	for _, r in Catalog.RarityList do
+		table.insert(order, r.id)
+	end
+	for _, l in Catalog.LizardList do
+		table.insert(lizards, l.id)
+	end
+	for _, m in Catalog.MutationList do
+		table.insert(mutations, m.id)
+	end
+	for _, s in Catalog.SizeList do
+		table.insert(sizes, s.id)
+	end
+	for i = 1, #(Catalog.FusionRecipes or {}) do
+		table.insert(fusions, Catalog.fusionId(i))
+	end
+	indexCatalog = {
+		rarityOrder = order,
+		dragons = Catalog.DragonList,
+		lizards = lizards,
+		mutations = mutations,
+		sizes = sizes,
+		fusions = fusions,
+	}
+	return indexCatalog
+end
+
 function Catalog.rarityRank(rarityId: string): number
 	local r = Catalog.Rarities[rarityId]
 	return if r then r.order - 1 else 0

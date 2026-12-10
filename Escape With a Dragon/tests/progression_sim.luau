@@ -5,7 +5,7 @@
 -- Pris en compte : raretés et espèces réelles, tailles, mutations naturelles, niveaux et vitesse de vol des
 -- dragons, vitesse et nombre de lézards actifs, Roll gratuit, bonus d'amis, jour/nuit (trajets ×2 la nuit, pas
 -- d'œuf la nuit), revenus hors connexion (60 %, plafond 12 h), multiplicateur de Renaissance, bonus d'Index
--- (HYPOTHÈSE : aucune règle n'existe encore dans le cahier des charges, 0 par défaut).
+-- (phase 7 : vrais bonus de catégories terminées, Shared/Logic/IndexBonus + GameConfig.IndexBonus).
 -- Hypothèses de jeu (PROVISOIRES, voir ECONOMY.md) :
 --  * un vol d'œuf dans le biome b prend 30 + 22·b s ; biome atteignable si la vitesse de portage dépasse
 --    90 % de la vitesse du gardien (le rugissement de réveil donne l'avance) ;
@@ -15,6 +15,7 @@ local serde = require("@lune/serde")
 local GC = require("../src/ReplicatedStorage/Shared/Config/GameConfig")
 local E = require("../src/ReplicatedStorage/Shared/Logic/Economy")
 local OP = require("../src/ReplicatedStorage/Shared/Logic/OfflineProgress")
+local IB = require("../src/ReplicatedStorage/Shared/Logic/IndexBonus")
 
 local function load(f)
 	return serde.decode("json", fs.readFile(f))
@@ -113,13 +114,27 @@ Sim.STRATEGIES = {
 		biomeMinutes = 30,
 		session = { playHours = 1 },
 	},
-	index = {
-		name = "Actif + bonus d'Index hypothétique (+1 %/espèce)",
+	sansIndex = {
+		name = "Actif SANS bonus d'Index (comparaison)",
 		saveHorizon = 300,
 		biomeMinutes = 30,
-		indexBonusPerSpecies = 0.01,
+		noIndex = true,
 	},
 }
+
+do -- catégories d'Index réelles (lézards exclus : le Roll du modèle ne suit pas les espèces)
+	local mut, siz = {}, {}
+	for _, m in MU.mutations do
+		table.insert(mut, m.id)
+	end
+	for _, z in EG.sizes do
+		table.insert(siz, z.id)
+	end
+	Sim.INDEX_CATEGORIES = IB.categories(
+		{ rarityOrder = RORDER, dragons = D.dragons, lizards = {}, mutations = mut, sizes = siz, fusions = {} },
+		GC.IndexBonus
+	)
+end
 
 function Sim.run(opts)
 	opts = opts or {}
@@ -143,19 +158,43 @@ function Sim.run(opts)
 		eggTimer = 0,
 		index = {},
 		indexCount = 0,
+		ix = { dragons = {}, mutations = {}, sizes = {} },
+		indexMult = 1,
+		indexDone = 0,
 		offlineEarned = 0,
 	}
 	local function lvl(id)
 		return st.up[id] or 0
 	end
-	local function discover(sp)
+	local function discover(sp, sizeId, mutId)
+		local changed = false
 		if not st.index[sp] then
 			st.index[sp] = true
 			st.indexCount += 1
+			changed = true
+		end
+		if sizeId and not st.ix.sizes[sizeId] then
+			st.ix.sizes[sizeId] = true
+			changed = true
+		end
+		if mutId and not st.ix.mutations[mutId] then
+			st.ix.mutations[mutId] = true
+			changed = true
+		end
+		st.ix.dragons = st.index
+		if changed and not strat.noIndex then
+			local progress, totals = IB.evaluate(st.ix, Sim.INDEX_CATEGORIES)
+			st.indexMult = (1 + totals.money) * (1 + totals.production)
+			st.indexDone = 0
+			for _, c in progress do
+				if c.done then
+					st.indexDone += 1
+				end
+			end
 		end
 	end
 	local function newDragon(sp, sizeIdx, mut)
-		discover(sp.id)
+		discover(sp.id, SIZES[sizeIdx].id, mut.id)
 		return {
 			species = sp.id,
 			rarity = sp.rarity,
@@ -188,7 +227,7 @@ function Sim.run(opts)
 			rebirthPerLevel = RB.MultiplierPerRebirth,
 			friendBonus = friendBonus,
 			boostMult = 1,
-			indexBonus = st.indexCount * (strat.indexBonusPerSpecies or 0),
+			indexBonus = st.indexMult - 1,
 		})
 	end
 	local function tripOf(d, night)
@@ -547,6 +586,8 @@ function Sim.run(opts)
 		biome = bestBiome(),
 		upgrades = st.up,
 		indexCount = st.indexCount,
+		indexCategoriesDone = st.indexDone,
+		indexMoneyMult = st.indexMult,
 		offlineEarned = st.offlineEarned,
 	}
 end

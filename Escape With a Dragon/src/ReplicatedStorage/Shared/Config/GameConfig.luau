@@ -149,6 +149,32 @@ GameConfig.Playtime = { -- paliers cumulés (secondes), validés
 	10800,
 }
 
+-- Phase 7 : bonus PERMANENTS de l'Index quand une catégorie est TERMINÉE (cumulables).
+-- Statistiques : money (argent à la vente), speed (vitesse du joueur), luck (chance du Roll), strength (force),
+-- incubation (vitesse d'incubation), harvest (vitesse de récolte des lézards), production (valeur produite).
+GameConfig.IndexBonus = {
+	Rarities = { -- valeurs PROVISOIRES données par l'utilisateur (2026-12-10)
+		Commun = { stat = "money", value = 0.05 },
+		PeuCommun = { stat = "speed", value = 0.05 },
+		Rare = { stat = "luck", value = 0.05 },
+		Epique = { stat = "strength", value = 0.10 },
+		Legendaire = { stat = "money", value = 0.10 },
+		Mythique = { stat = "incubation", value = 0.10 },
+		Divin = { stat = "harvest", value = 0.10 },
+		Cosmique = { stat = "money", value = 0.15 },
+		Celeste = { stat = "luck", value = 0.10 },
+		Transcendant = { stat = "strength", value = 0.15 },
+		Secret = { stat = "money", value = 0.20 },
+		Primordial = { stat = "production", value = 0.25 },
+	},
+	Extra = { -- PROVISOIRE (proposition, non chiffrée par le brief)
+		lizards = { stat = "harvest", value = 0.10 }, -- les 60 lézards
+		mutations = { stat = "money", value = 0.10 }, -- les 8 mutations obtenues sur des dragons
+		sizes = { stat = "strength", value = 0.05 }, -- les 5 tailles
+		fusions = { stat = "luck", value = 0.10 }, -- toutes les recettes de fusion réalisées
+	},
+}
+
 GameConfig.StarterDragon = "Brindeflamme"
 
 return GameConfig

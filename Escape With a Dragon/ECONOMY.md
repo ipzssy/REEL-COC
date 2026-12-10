@@ -93,6 +93,21 @@ Constats :
 - Premiers paliers plus doux testés (×4, ×5, ×6 au lieu de ×10) : 10e Renaissance en 8-9 h seulement et sauts
   irréguliers jusqu'à ×5,35 (les emplacements exigés deviennent la vraie limite) → non retenus.
 
+## Bonus de l'Index (phase 7) — `Shared/Logic/IndexBonus`, `GameConfig.IndexBonus`
+Appliqués côté serveur : argent et production multiplient la vente (`Session.sellMultiplier`), vitesse en % de la
+vitesse de marche, chance ajoutée à la chance du Roll, force en % de la force, incubation divise la durée, récolte
+s'ajoute à la vitesse des lézards. Simulation relancée (graine 7, 300 h, 50 Renaissances) :
+
+| Stratégie | R10 | R50 | Catégories terminées | Effet argent |
+|---|---|---|---|---|
+| Actif | 23,1 h | 107,7 h | 1 (Tailles) | ×1,00 |
+| Actif sans Index | 23,1 h | 107,7 h | 0 | ×1,00 |
+| Explorateur | 24,7 h | 146,7 h | 3 | ×1,00 |
+| Occasionnel 2 h/j | 265,7 h | — | 1 | ×1,00 |
+
+Conclusion : les catégories d'espèces se terminent très tard (il faut toutes les espèces de chaque rareté, réparties
+sur les 12 biomes) ; les bonus ne déséquilibrent pas la courbe. Ils récompensent la collection en fin de partie.
+
 ## Modifier l'économie (toutes les valeurs dans `Shared/Config/GameConfig.luau`)
 | Réglage | Clé | Effet |
 |---|---|---|

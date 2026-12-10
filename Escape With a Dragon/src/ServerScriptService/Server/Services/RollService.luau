@@ -27,6 +27,7 @@ function RollService.entries(profile: { [string]: any }): { WeightedRoll.Entry }
 		table.insert(base, { id = l.id, weight = l.rollWeight, rank = Catalog.rarityRank(l.rarity) })
 	end
 	local luck = Session.upgradeLevel(profile, "RollLuck") * GameConfig.Roll.LuckPerLevel
+		+ Session.indexBonus(profile).luck
 	return WeightedRoll.applyLuck(base, luck)
 end
 

@@ -817,6 +817,12 @@ local function refreshDragons(s: { [string]: any })
 	end
 end
 
+-- Couleur de rareté lisible sur fond sombre (ex. Secret, presque noir) : éclaircie si trop sombre.
+local function readable(c: Color3): Color3
+	local lum = 0.299 * c.R + 0.587 * c.G + 0.114 * c.B
+	return if lum < 0.35 then c:Lerp(Color3.new(1, 1, 1), 0.6) else c
+end
+
 local function refreshIndex(s: { [string]: any })
 	local body = bodies.Index
 	clear(body)
@@ -838,8 +844,53 @@ local function refreshIndex(s: { [string]: any })
 	bar.BackgroundColor3 = C.GreenTop
 	bar.BorderSizePixel = 0
 	bar.Parent = head
+	-- Phase 7 : bonus permanents par catégorie terminée (calculés par le serveur)
+	local STAT = {
+		money = "argent",
+		speed = "vitesse",
+		luck = "chance",
+		strength = "force",
+		incubation = "vitesse d'incubation",
+		harvest = "vitesse de récolte",
+		production = "production",
+	}
+	local KIND = { lizards = "Lézards", mutations = "Mutations", sizes = "Tailles", fusions = "Fusions" }
+	local cats = Instance.new("Frame")
+	cats.LayoutOrder = 1
+	cats.BackgroundTransparency = 1
+	cats.Size = UDim2.new(1, -12, 0, 0)
+	cats.AutomaticSize = Enum.AutomaticSize.Y
+	cats.Parent = body
+	local cg = Instance.new("UIGridLayout")
+	cg.CellSize = UDim2.new(if profile == "Phone" then 0.49 else 0.245, 0, 0, 40)
+	cg.CellPadding = UDim2.new(0.005, 0, 0, 4)
+	cg.SortOrder = Enum.SortOrder.LayoutOrder
+	cg.Parent = cats
+	for i, c in s.indexProgress or {} do
+		local cell = Instance.new("Frame")
+		cell.LayoutOrder = i
+		cell.BackgroundColor3 = if c.done then C.GreenTop else Color3.fromRGB(40, 32, 84)
+		Theme.corner(cell, 8)
+		Theme.stroke(cell, 2)
+		cell.Parent = cats
+		local name = KIND[c.label] or (Catalog.Rarities[c.label] and Catalog.Rarities[c.label].name) or c.label
+		Theme.label(
+			cell,
+			string.format("%s%s  %d/%d", if c.done then "✔ " else "", name, c.found, c.total),
+			UDim2.fromScale(0.94, 0.5),
+			UDim2.fromScale(0.03, 0.04),
+			if c.done then C.White else readable(Catalog.rarityColor(c.label))
+		)
+		Theme.label(
+			cell,
+			string.format("+%d %% %s", math.floor(c.reward.value * 100 + 0.5), STAT[c.reward.stat] or c.reward.stat),
+			UDim2.fromScale(0.94, 0.4),
+			UDim2.fromScale(0.03, 0.56),
+			C.Gold
+		)
+	end
 	local grid = Instance.new("Frame")
-	grid.LayoutOrder = 1
+	grid.LayoutOrder = 2
 	grid.BackgroundTransparency = 1
 	grid.Size = UDim2.new(1, -12, 0, 0)
 	grid.AutomaticSize = Enum.AutomaticSize.Y

@@ -155,7 +155,12 @@ numéros § ci-dessous suivent cette structure.
 
 ## 14. Index (§21)
 - [V] Il y a un Index de collection : dragons, lézards, tailles, mutations, œufs. Il est en jeu.
-- [?] **Le bonus de l'Index est manquant** : ni sa valeur ni ses paliers ne sont écrits.
+- [V] Phase 7 : une catégorie TERMINÉE donne un bonus permanent, cumulable (valeurs PROVISOIRES de l'utilisateur,
+  `GameConfig.IndexBonus`) : Commun +5 % argent · Peu commun +5 % vitesse · Rare +5 % chance · Épique +10 % force ·
+  Légendaire +10 % argent · Mythique +10 % vitesse d'incubation · Divin +10 % vitesse de récolte · Cosmique +15 % argent ·
+  Céleste +10 % chance · Transcendant +15 % force · Secret +20 % argent · Primordial +25 % production.
+- [P] Catégories ajoutées : Lézards (60) +10 % récolte · Mutations (8) +10 % argent · Tailles (5) +5 % force ·
+  Fusions (recettes réalisées) +10 % chance. L'écran Index affiche chaque catégorie, sa progression et son bonus.
   Aujourd'hui, le code applique **0 %**. Les simulations testent un bonus hypothétique de +1 % par espèce, signalé
   comme tel.
 
@@ -211,7 +216,7 @@ numéros § ci-dessous suivent cette structure.
 | # | Sujet | État actuel dans le jeu |
 |---|---|---|
 | 1 | ~~Texte du prompt maître~~ | Structure des 37 sections + §12, 13, 14, 31, 36, 37 reçus le 2026-12-10 (`CAHIER_DES_CHARGES_ORIGINAL.md`) |
-| 2 | **Bonus de l'Index** (valeur, paliers, cumul) | 0 % appliqué. Hypothèse +1 %/espèce dans la simulation seulement |
+| 2 | ~~Bonus de l'Index~~ | **Résolu en phase 7** (§14) |
 | 3 | Valeurs définitives de l'économie (coûts, croissances, Rebirth) | PROVISOIRES (CQ phase 6 : « chiffres non définitifs ») |
 | 4 | Règles des montures et des selles (§17) | Non implémentées (phase 7) |
 | 5 | Fusions et fioles de mutation (coûts, règles) | [P] Fusion déterministe proposée, non implémentée |
