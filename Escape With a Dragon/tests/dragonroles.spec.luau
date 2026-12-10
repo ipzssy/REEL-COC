@@ -42,4 +42,19 @@ return function(T)
 	T.eq(t.speed, 0.2, "même espèce comptée une seule fois")
 	T.eq(t.luck, 0.3, "bonus plafonné")
 	T.eq(t.strength, 0, "pas de bonus sans compagnon")
+
+	-- cavalier : bassin sur la selle, quel que soit le type de personnage
+	for _, r6 in { true, false } do
+		local dos = R.rootHeight(R.riderHip(4, r6), 2, r6) - 1
+		T.ok(dos >= 4 and dos < 4.5, "bas du bassin posé sur le dos (R6 et R15)")
+	end
+
+	-- assises générées : une par espèce montable, valeurs plausibles
+	local Assises = require("../src/ReplicatedStorage/Shared/Config/Assises")
+	local n = 0
+	for id, a in Assises do
+		n += 1
+		T.ok(a.up > 0.02 and a.up < 0.2 and a.large > 0.03 and a.large < 0.25, "assise plausible : " .. id)
+	end
+	T.ok(n > 50, "toutes les espèces montables ont une assise")
 end

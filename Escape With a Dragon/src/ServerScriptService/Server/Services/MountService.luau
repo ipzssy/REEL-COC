@@ -97,9 +97,10 @@ function MountService.mount(player: Player): (boolean, string?)
 	box.CanQuery = false
 	box.CanTouch = false
 	root.CFrame += Vector3.new(0, seat, 0) -- évite de faire naître le bloc dans le sol
-	hum.HipHeight += seat
+	local r6 = hum.RigType == Enum.HumanoidRigType.R6
+	hum.HipHeight = DragonRoles.riderHip(seat, r6) -- bassin posé sur la selle, jambes de part et d'autre
 	-- le bloc va de 2 studs au-dessus du sol (marches et bordures passent) jusqu'au dos du dragon
-	local groundToRoot = hum.HipHeight + root.Size.Y / 2
+	local groundToRoot = DragonRoles.rootHeight(hum.HipHeight, root.Size.Y, r6)
 	box.CFrame = root.CFrame * CFrame.new(0, (seat + 2) / 2 - groundToRoot, 0)
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0, weld.Part1 = root, box

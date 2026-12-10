@@ -10,7 +10,9 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
+local Assises = require(Shared.Config.Assises)
 local Catalog = require(Shared.Catalog)
+local DragonRoles = require(Shared.Logic.DragonRoles)
 local ModelFactory = require(Shared.Util.ModelFactory)
 local CreatureAnim = require(script.Parent.CreatureAnim)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
@@ -25,9 +27,12 @@ type SeatDef = { bone: string, up: number, float: boolean }
 local SEATS: { [string]: SeatDef } = {
 	Dragon_Serpentin = { bone = "Corps7", up = 0.7, float = true },
 }
+local SERPENT_SIZE = 11 -- studs : serpent monté, avant d'être déroulé
+local MAX_FLOATING = 15 -- plus grande dimension (studs) d'une monture flottante
 local DEFAULT_SEAT: SeatDef = { bone = "Ventre", up = 0.75, float = false }
 
 type LegBone = { bone: Bone, phase: number, amount: number }
+type Link = { bone: Bone, rest: CFrame }
 type MountVis = {
 	key: string,
 	model: Model,
@@ -35,6 +40,9 @@ type MountVis = {
 	seatBone: Bone?,
 	seat: SeatDef,
 	offset: Vector3, -- du pivot du modèle au point d'assise (modèle agrandi)
+	chain: { Link }?, -- corps d'un serpent, de la queue à la tête
+	back: number, -- dos au-dessus de l'os de selle (modèle agrandi)
+	lift: number, -- hauteur de flottement ajoutée sous un dragon sans pattes
 	legs: { LegBone },
 	gait: number,
 	lastPos: Vector3?,
@@ -83,7 +91,7 @@ local function piece(m: Model, shape: Enum.PartType, size: Vector3, cf: CFrame, 
 end
 
 -- Selle : assise creusée, pommeau et troussequin, quartiers sur les flancs, sangle, étriers, détails propres au type.
-local function buildSaddle(id: string): Model
+local function buildSaddle(id: string, rx: number, rz: number): Model
 	local look = SADDLE_LOOK[id] or SADDLE_LOOK.Cuir
 	local m = Instance.new("Model")
 	m.Name = "Selle" .. id
@@ -93,17 +101,52 @@ local function buildSaddle(id: string): Model
 	m.PrimaryPart = seat
 	piece(m, Enum.PartType.Cylinder, Vector3.new(1.4, 0.5, 0.5), CFrame.new(0, 0.3, -1), look.trim, M)
 	piece(m, Enum.PartType.Cylinder, Vector3.new(1.6, 0.7, 0.6), CFrame.new(0, 0.38, 1), look.trim, M)
+	-- quartiers, sangle et étriers suivent la courbe du corps (demi-largeur rx, demi-hauteur rz, sommet à y = 0)
+	local function arc(a: number, side: number): CFrame
+		local tangent = CFrame.Angles(0, 0, -side * math.atan2(math.sin(a) * rz, math.cos(a) * rx))
+		return CFrame.new(side * math.sin(a) * rx * 1.04, (math.cos(a) * 1.04 - 1) * rz, 0) * tangent
+	end
+	local step = 0.5 / math.max(0.6, (rx + rz) / 2) -- environ un demi-stud par segment
 	for _, x in { -1, 1 } do
+		local a = math.asin(math.min(0.85, 0.55 / rx))
+		local dark = L:Lerp(Color3.new(0, 0, 0), 0.15)
+		local drop = arc(a, x)
+		for i = 1, 12 do
+			if a > math.rad(165) then
+				break
+			end
+			local wide = i <= 3
+			local cf = arc(a, x)
+			piece(
+				m,
+				Enum.PartType.Block,
+				if wide then Vector3.new(0.62, 0.14, 1.5 - i * 0.12) else Vector3.new(0.6, 0.08, 0.3),
+				cf,
+				if wide then dark else look.trim,
+				M
+			)
+			if i == 3 then
+				drop = cf
+			end
+			a += step
+		end
+		local foot = drop.Position + Vector3.new(x * 0.14, 0, -0.25)
 		piece(
 			m,
 			Enum.PartType.Block,
-			Vector3.new(0.16, 1.3, 1.4),
-			CFrame.new(x * 0.95, -0.55, 0.05) * CFrame.Angles(0, 0, math.rad(x * 18)),
-			L:Lerp(Color3.new(0, 0, 0), 0.15),
+			Vector3.new(0.1, 0.6, 0.12),
+			CFrame.new(foot - Vector3.new(0, 0.3, 0)),
+			look.trim,
 			M
 		)
-		piece(m, Enum.PartType.Block, Vector3.new(0.1, 0.7, 0.12), CFrame.new(x * 1.2, -1.35, -0.2), look.trim, M)
-		piece(m, Enum.PartType.Block, Vector3.new(0.42, 0.1, 0.5), CFrame.new(x * 1.22, -1.75, -0.2), look.trim, metal)
+		piece(
+			m,
+			Enum.PartType.Block,
+			Vector3.new(0.42, 0.1, 0.5),
+			CFrame.new(foot - Vector3.new(0, 0.62, 0)),
+			look.trim,
+			metal
+		)
 	end
 	if id == "Voltige" then -- petits ailerons
 		for _, x in { -1, 1 } do
@@ -197,6 +240,75 @@ local function removeMount(p: Player)
 	end
 end
 
+-- Maillons du serpent (Corps1..n puis Tete) : pour chacun, repère « vers l'avant / vers le dos » dans l'espace de l'os.
+local function serpentChain(model: Model): { Link }
+	local byName: { [string]: Bone } = {}
+	for _, d in model:GetDescendants() do
+		if d:IsA("Bone") then
+			byName[d.Name] = d
+		end
+	end
+	local list: { Bone } = {}
+	while byName["Corps" .. #list + 1] do
+		table.insert(list, byName["Corps" .. #list + 1])
+	end
+	if byName.Tete then
+		table.insert(list, byName.Tete)
+	end
+	local links = {}
+	for i, b in list do
+		local here = b.WorldCFrame
+		local nextPos = if list[i + 1] then list[i + 1].WorldPosition else nil
+		local jaw = byName.Machoire
+		if not nextPos and jaw then -- tête : elle regarde dans le prolongement horizontal du dernier maillon
+			local back = list[i - 1].WorldPosition
+			nextPos = here.Position + (here.Position - back) * Vector3.new(1, 0, 1)
+		end
+		local dir = if nextPos then nextPos - here.Position else here.LookVector
+		links[i] = { bone = b, rest = here.Rotation:Inverse() * CFrame.lookAlong(Vector3.zero, dir, Vector3.yAxis) }
+	end
+	return links
+end
+
+-- Déroule le serpent sous le cavalier : corps allongé qui ondule, cou relevé, tête vers l'avant.
+-- Renvoie la position de l'os de selle dans le repère de la racine du squelette.
+local function poseSerpent(v: MountVis, links: { Link }, rootCf: CFrame): Vector3
+	local n, seatAt = #links, Vector3.zero
+	local seatI = 1
+	for i, l in links do
+		if l.bone == v.seatBone then
+			seatI = i
+		end
+	end
+	local turn = rootCf:Inverse() * v.model:GetPivot()
+	local first = links[1].bone.Parent
+	local parent = CFrame.identity
+	if first and first:IsA("Bone") then
+		first.Transform = CFrame.identity
+		parent = first.CFrame
+	end
+	for i, l in links do
+		local away = math.abs(i - seatI)
+		local yaw = math.sin(v.gait * math.pi * 1.6 + i * 0.95) * math.min(0.55, 0.06 + away * 0.13)
+		local pitch = 0
+		if i == n then
+			yaw *= 0.2
+		elseif i > seatI + 1 then
+			pitch = 0.5 -- cou relevé
+		elseif i < seatI then
+			pitch = 0.1 * math.sin(v.gait * math.pi * 1.2 + i * 0.6)
+		end
+		local want = turn.Rotation * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0) * l.rest:Inverse()
+		local free = parent * l.bone.CFrame
+		l.bone.Transform = free.Rotation:Inverse() * want.Rotation
+		parent = CFrame.new(free.Position) * want.Rotation
+		if i == seatI then
+			seatAt = free.Position
+		end
+	end
+	return seatAt
+end
+
 local function makeMount(p: Player, key: string): MountVis?
 	local f = string.split(key, "|")
 	local sp = Catalog.Dragons[f[1]]
@@ -205,6 +317,10 @@ local function makeMount(p: Player, key: string): MountVis?
 	end
 	local model = ModelFactory.dragon(sp :: any, f[2])
 	local def = SEATS[sp.model] or DEFAULT_SEAT
+	local fit = Assises[sp.id]
+	local body = model:FindFirstChild("Corps") :: BasePart?
+	local size = if body then math.max(body.Size.X, body.Size.Y, body.Size.Z) else 9
+	local up = if fit then fit.up * size else def.up
 	local bone: Bone? = nil
 	local legs: { LegBone } = {}
 	for _, d in model:GetDescendants() do
@@ -221,21 +337,28 @@ local function makeMount(p: Player, key: string): MountVis?
 	local pivot = model:GetPivot()
 	local at: Vector3
 	if bone then
-		at = pivot:PointToObjectSpace((bone :: Bone).WorldPosition) + Vector3.new(0, def.up, 0)
+		at = pivot:PointToObjectSpace((bone :: Bone).WorldPosition) + Vector3.new(0, up, 0)
 	else
-		local body = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
-		at = if body
-			then pivot:PointToObjectSpace(body.Position) + Vector3.new(0, body.Size.Y / 2, 0)
+		local part = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
+		at = if part
+			then pivot:PointToObjectSpace(part.Position) + Vector3.new(0, part.Size.Y / 2, 0)
 			else Vector3.new(0, 3, 0)
 	end
 	-- le dos arrive toujours à la hauteur d'assise fixée par le serveur
 	local height = GameConfig.Mounts.Seat[sp.archetype] or GameConfig.Mounts.DefaultSeat
 	local k = height / math.max(at.Y, 0.5)
+	local lift = 0
+	if #legs == 0 then -- dragon sans pattes (raie, spectre, serpent) : taille plafonnée, il flotte à hauteur de selle
+		k = if def.float then SERPENT_SIZE / size else math.min(k, MAX_FLOATING / size)
+		lift = height - at.Y * k
+	end
 	model:ScaleTo(model:GetScale() * k)
 	prepare(model)
 	model.Name = "Monture"
 	model.Parent = folder()
-	local saddle = buildSaddle(f[4])
+	local rx = if fit then fit.large * size * k else 1
+	local rz = if fit then fit.up * size * k else 1
+	local saddle = buildSaddle(f[4], math.max(0.7, rx), math.max(0.6, rz))
 	saddle.Parent = folder()
 	local v: MountVis = {
 		key = key,
@@ -244,6 +367,9 @@ local function makeMount(p: Player, key: string): MountVis?
 		seatBone = bone,
 		seat = def,
 		offset = at * k,
+		lift = lift,
+		back = up * k,
+		chain = if def.float then serpentChain(model) else nil,
 		legs = legs,
 		gait = 0,
 		lastPos = nil,
@@ -349,20 +475,25 @@ local function updateMount(p: Player, dt: number, camPos: Vector3)
 	end
 	setStage(v, stage, 1)
 	local _, yaw = root.CFrame:ToOrientation()
-	local ground = pos.Y - hum.HipHeight - root.Size.Y / 2
+	local ground = pos.Y - DragonRoles.rootHeight(hum.HipHeight, root.Size.Y, hum.RigType == Enum.HumanoidRigType.R6)
+	ground += v.lift
 	local base = CFrame.new(pos.X, ground, pos.Z) * CFrame.Angles(0, yaw, 0)
 	-- galop : pattes en diagonale, léger roulis du corps
 	local amp = if airborne then 0 else math.clamp(v.speed / 22, 0, 1)
 	v.gait += dt * (1.2 + v.speed * 0.07)
 	local bob = math.abs(math.sin(v.gait * math.pi * 2)) * 0.18 * amp
-	local at = v.offset
-	if v.seat.float and v.seatBone then
-		-- serpent : le corps ondule, le modèle suit pour garder le dos sous le cavalier
-		local rel = v.model:GetPivot():PointToObjectSpace((v.seatBone :: Bone).TransformedWorldCFrame.Position)
-		at = rel + Vector3.new(0, v.offset.Y * 0.12, 0)
-		base *= CFrame.new(0, v.offset.Y, 0) * CFrame.new(-at)
+	if v.chain then
+		v.gait += dt * 0.25 -- ondule aussi à l'arrêt
+		local rootPart = v.model:FindFirstChild("RootPart") :: BasePart?
+		local rootCf = if rootPart then rootPart.CFrame else v.model:GetPivot()
+		local seatAt = v.model:GetPivot():PointToObjectSpace(rootCf * poseSerpent(v, v.chain, rootCf))
+		base *= CFrame.new(0, v.offset.Y - v.back, 0) * CFrame.new(-seatAt)
 	else
-		base *= CFrame.new(-at.X, bob, -at.Z) * CFrame.Angles(math.sin(v.gait * math.pi * 2) * 0.035 * amp, 0, 0)
+		base *= CFrame.new(-v.offset.X, bob, -v.offset.Z) * CFrame.Angles(
+			math.sin(v.gait * math.pi * 2) * 0.035 * amp,
+			0,
+			0
+		)
 	end
 	v.model:PivotTo(base)
 	for _, leg in v.legs do

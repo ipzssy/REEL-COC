@@ -138,4 +138,14 @@ function DragonRoles.companionTotals(
 	return t :: any
 end
 
+-- Hauteur du centre du personnage au-dessus du sol (un personnage R6 a ses jambes de 2 studs en plus de HipHeight).
+function DragonRoles.rootHeight(hip: number, rootSize: number, r6: boolean): number
+	return hip + rootSize / 2 + (if r6 then 2 else 0)
+end
+
+-- HipHeight d'un cavalier : le bassin repose sur la selle, à la hauteur du dos.
+function DragonRoles.riderHip(seat: number, r6: boolean): number
+	return seat + 0.35 - (if r6 then 2 else 0)
+end
+
 return DragonRoles

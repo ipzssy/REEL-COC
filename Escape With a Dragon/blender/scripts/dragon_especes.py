@@ -943,12 +943,22 @@ class Dragon:
     # ================ dos
     def crete(self):
         i0, i1 = 2, len(self.cadres) - (4 if self.serp else 3)
-        self.crete_sur(self.cadres[i0:i1], 0, 1.0, True)
+        cad = self.cadres[i0:i1]
+        # creux de selle : la crête s'interrompt sous le cavalier (espèces montables)
+        self.assise = min(self.cadres, key=lambda x: (x[0] - self.P[12 if self.serp else 6]).length)
+        if not CATALOGUE[self.id]["saddleCompatible"] or self.e["dos"] in ("arbre", "carapace", "lisse"):
+            self.crete_sur(cad, 0, 1.0, True)
+            return
+        creux = [i for i, x in enumerate(cad) if (x[0] - self.assise[0]).length < 1.55 * max(1.0, self.assise[4][1])]
+        rmax = max(x[4][1] for x in cad)
+        for bout in (cad[: creux[0]], cad[creux[-1] + 1:]):
+            if len(bout) > 1:
+                self.crete_sur(bout, 0, 1.0, True, rmax)
 
-    def crete_sur(self, cad, tag, k, principal=False):
+    def crete_sur(self, cad, tag, k, principal=False, rmax=None):
         c, n, t, rnd = self.c, self.n, self.e["dos"], self.rnd
         L_ = len(cad)
-        rmax = max(x[4][1] for x in cad)
+        rmax = rmax or max(x[4][1] for x in cad)
         for i, (p, tg, u, s, (rx, rz)) in enumerate(cad):
             q = rz / rmax
             b = p + u * rz * 0.88
@@ -1016,7 +1026,7 @@ class Dragon:
                     c.plaque(b + u * 0.03, u, (rx * 1.0, rz * 0.6), PLAQUE, tag, s, 0.06)
         if not principal:
             return
-        milieu = cad[int(L_ * (0.62 if not self.serp else 0.7))]
+        milieu = cad[int(L_ * (0.36 if not self.serp else 0.7))]  # arbre sur la croupe, derrière la selle
         if t == "voile":
             P = [x for x in cad]
             vs, fs = [], []
@@ -1043,6 +1053,8 @@ class Dragon:
                 a = i * 2.4
                 n.boule(b + V((math.cos(a) * 0.95, math.sin(a) * 0.8 + 0.3, 1.2 + 0.12 * i)) * h, 0.1, 0, 0, 5, 3)
             for x in cad[2::2]:
+                if (x[0] - self.assise[0]).length < 1.6:
+                    continue
                 c.lame(x[0] + x[2] * x[4][1] * 0.85, x[0] + x[2] * (x[4][1] + 0.5) - x[1] * 0.5, 0.2, 0.04, ACC, 0)
         elif t == "carapace":
             m = [x for x in cad if x[4][1] > 0.62 * rmax]
@@ -1116,7 +1128,8 @@ class Dragon:
                     a = 2 * math.pi * j / 8
                     c.anneau(q + s * math.sin(a) * rx * 1.1 + u * math.cos(a) * rz * 1.1, tg if j % 2 else u, 0.17, 0.045, CORNE, 0, 6)
         if ex("enclume"):
-            o = self.dessus + UP * 0.1
+            x = self.cadres[9]  # enclume sur la croupe, derrière la selle
+            o = x[0] + UP * (x[4][1] + 0.1)
             c.plaque(o + UP * 0.1, UP, (1.0, 1.0), ACC2, 0, (1, 0, 0), 0.16, 0.7)
             c.plaque(o + UP * 0.42, UP, (0.7, 0.6), PLAQUE, 0, (1, 0, 0), 0.2, 1.0)
             c.plaque(o + UP * 0.78, UP, (0.95, 1.9), CORNE, 0, (1, 0, 0), 0.18, 0.95)
@@ -1329,6 +1342,27 @@ def scene_apercu(scene, objs, chemin, res):
     L.render(scene, chemin, (res, res))
 
 
+def assise(d, corps):
+    """Hauteur du dos au-dessus de l'os de selle et demi-largeur du corps, en fraction de la plus grande dimension."""
+    vs = [v.co for v in corps.data.vertices]
+    grand = max(max(v[i] for v in vs) - min(v[i] for v in vs) for i in range(3))
+    rx, rz = d.assise[4]
+    haut = rz * {"carapace": 1.25, "plaques": 1.05}.get(d.e["dos"], 0.98)
+    return haut / grand, rx / grand
+
+
+def ecrire_assises(a):
+    """Config lue par MountFx (une ligne par espèce montable)."""
+    chemin = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "ReplicatedStorage", "Shared", "Config", "Assises.luau")
+    li = ["--!strict", "-- GÉNÉRÉ par blender/scripts/dragon_especes.py (PACK) : ne pas modifier à la main.",
+          "-- Assise du cavalier par espèce, en fraction de la plus grande dimension du corps :",
+          "-- up = dos au-dessus de l'os de selle, large = demi-largeur du corps.", "",
+          "local Assises: { [string]: { up: number, large: number } } = {"]
+    li += [f"	{s} = {{ up = {u:.4f}, large = {w:.4f} }}," for s, (u, w) in sorted(a.items()) if CATALOGUE[s]["saddleCompatible"]]
+    with open(chemin, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(li + ["}", "", "return Assises", ""]))
+
+
 def main():
     a = sys.argv[sys.argv.index("--") + 1:]
     out = os.path.abspath(a[0])
@@ -1338,6 +1372,7 @@ def main():
     bilan = {}
     pack = int(os.environ.get("PACK", "0"))
     if pack:
+        assises = {}
         os.makedirs(os.path.join(out, "packs"), exist_ok=True)
         ids = [i for i in ids if not I.ESPECES[i].get("reference")]
         for k in range(0, len(ids), pack):
@@ -1345,11 +1380,14 @@ def main():
             objs = []
             # tous à l'origine : un écartement décale les os de liaison à l'import Roblox
             for sid in ids[k:k + pack]:
-                arm, corps, neon, tri = Dragon(sid).construire()
+                d = Dragon(sid)
+                arm, corps, neon, tri = d.construire()
                 arm.name, corps.name, neon.name = "Os_" + sid, sid, sid + "_Neon"
                 objs += [arm, corps, neon]
+                assises[sid] = assise(d, corps)
             L.export_fbx(os.path.join(out, "packs", f"Lot_{k // pack + 1:02d}.fbx"), objs, actions=False)
             print("[lot]", k // pack + 1, ids[k:k + pack], flush=True)
+        ecrire_assises(assises)
         return
     for sid in ids:
         scene = L.reset()
