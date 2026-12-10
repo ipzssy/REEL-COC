@@ -1,5 +1,26 @@
 # CHANGELOG.md
 
+## 0.5.4-proto — 2026-12-10 — contrôle qualité V5 (NON validé)
+- Lézards : couloirs individuels, comptoir à 10 cases, rotation lissée, respiration, tête, queue, clignements.
+- Dragons et vortex : vortex Céleste or vers rose (plus de blanc), spirales plus fluides et transparentes, veines
+  atténuées, nuit plus lisible, fondus d'animation plus doux.
+- Œufs : 8 familles originales (Feu, Glace, Nature, Électricité, Cristal, Lumière, Ténèbres, Cosmique) en 5 tailles
+  (`blender/scripts/eggs_v5.py`, `Logic/EggFamilies` + test).
+- Éclosion : effets naturels (lueur, éclats de coquille, runes de la famille), 4 sons originaux, fiche détaillée,
+  scène lisible de nuit, dragon face à la caméra ; bouton Passer et effets réduits conservés.
+- Gardiens : 12 gardiens nommés (`Config/Guardians`), ~2,3x un dragon, peau et effet propres au biome ; capture au
+  contact du corps (`Logic/GuardianHit` + test) ; rugissement de réveil de 1,4 s (PROVISOIRE) qui laisse fuir.
+- Biomes 1-3 finis (`World/BiomeDressing`) : Prairie, Forêt, Désert ; reliefs, végétation, ruines, nids habillés,
+  transitions ; décor sans collision, chemin large conservé ; 12 biomes conservés.
+- Village : socle à gradins, plaque, jets d'eau, haies, arches fleuries au-dessus des allées des bases, cristaux ;
+  classements avec socle, ornements dorés, cristal, lanternes, titre lisible.
+- Bases : sol, dalles, anneaux de socle, couronnes d'incubateurs et de stations Roll par palier de Rebirth (0, 1, 3,
+  6, 9) ; aucune collision ajoutée.
+- Interface : texte des boutons lisible (le dégradé teintait le texte), reflets, liseré doré intérieur, ouverture et
+  fermeture animées, retour au survol et à l'appui.
+- Performance : mesures Studio dans OPTIMIZATION.md (téléphone et console réels non mesurés).
+- Tests : 352 assertions Lune (suites `eggfamilies`, `guardianhit`).
+
 ## 0.5.3-proto — 2026-12-10 — contrôle qualité V4, suite et fin (NON validé)
 - Outils : StyLua 2.1.0, luau-lsp 1.53.0 et Lune 0.10.4 installés depuis leurs releases GitHub officielles ;
   `tools/check.sh` complet sur le PC (TOUT EST VERT, 295 assertions).

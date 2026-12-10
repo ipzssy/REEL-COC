@@ -27,6 +27,13 @@ Cadeaux §24 · Passe §25 · Boutique §26 → MONETIZATION.md · Interfaces §
 Tutoriel §30 · Modélisation §32 → BLENDER_ASSETS.md · Animations §33 → ANIMATIONS.md ·
 Optimisation §34 → OPTIMIZATION.md · Architecture §35 → ARCHITECTURE.md.
 
+## Classements (§22) — état et suite prévue
+- En jeu : 4 panneaux au village (richesse, meilleurs récolteurs, collection, Rebirth), top 5 des joueurs du serveur.
+- Prévu (non commencé) : classements **mondiaux** (OrderedDataStore, rafraîchis toutes les quelques minutes),
+  **régionaux** (par pays du joueur, `LocalizationService:GetCountryRegionForPlayerAsync`) et **entre amis**
+  (filtre sur la liste d'amis du joueur, affiché dans l'interface et non sur les panneaux).
+- Toujours exclu : tout classement de dépenses (Robux ou monnaie).
+
 ## Contraintes
 - Serveur autoritaire, aucun achat requis pour le tutoriel ou le gameplay principal.
 - Achats aléatoires payants : vérifier PolicyService (`ArePaidRandomItemsRestricted`) et afficher les probabilités.

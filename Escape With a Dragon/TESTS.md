@@ -111,6 +111,31 @@ Vidéos : `REFERENCES/tests_studio_2026-12-10/demo_cq_v4_{1,2,3}_*.mp4` (3 x 30 
 - Artefact de test connu : `require(Shared.Net)` depuis l'outil MCP crée un 2e dossier Remotes (cache de modules
   propre au plugin) — pas un bug du jeu.
 
+## Studio — CQ V5 (2026-12-10, Play Solo, vidéos REFERENCES/tests_studio_cq_v5/)
+- `tools/check.sh` : TOUT EST VERT, 352 assertions.
+- Lézards (v5_1), œufs 8 familles × 5 tailles (v5_6), éclosion (v5_7) : vérifiés à l'image.
+- Gardiens (v5_8) : prise d'œuf réelle à la touche E ; fuite réussie (biomes 1 et 3) ; capture au contact du corps
+  (biome 2), étourdissement 1,5 s, œuf rendu au nid.
+- Biomes 1-3 (v5_9) : survol complet.
+- Village et bases (v5_10) : tour de la place ; une base passée aux paliers Rebirth 0, 1, 3, 6 et 9.
+- Interface (v5_11) : menus ouverts et fermés à la souris (Renaissance, Index, Dragons, Paramètres, Œufs, Roll,
+  Améliorations) ; texte des boutons lisible.
+- Performances (Studio seulement) :
+
+| Lieu (Studio, Play Solo, PC) | Client | Pire image | Mémoire client |
+|---|---|---|---|
+| Village (place) | 41 FPS | 30 ms | 391 Mo |
+| Entre les 4 bases au palier Rebirth 9 | 40 FPS | 125 ms (1 pic) | 408 Mo |
+| Biome 1 Prairie | 42 FPS | 55 ms | 481 Mo |
+| Biome 2 Forêt | 43 FPS | 31 ms | 557 Mo |
+| Biome 3 Désert | 42 FPS | 83 ms | 441 Mo |
+| Poursuite (œuf pris en biome 1, gardien actif) | 39 FPS | 39 ms | 646 Mo |
+
+Serveur : 39,5 Hz avec les 4 bases au palier 9 ; 36,2 Hz pendant la poursuite ; 460 Mo. Monde : 4 623 parts,
+69 émetteurs de particules, 240 lumières. **Mesures Studio uniquement** : le client et le serveur tournent dans le
+même processus que l'éditeur, ce qui plafonne autour de 40 FPS / 40 Hz. Téléphone, tablette et console réels :
+**non mesurés**, à faire sur appareil avant publication.
+
 ## NON testé (aucun accès à Roblox Studio depuis la session cloud)
 Exécution réelle des services, physique, ProximityPrompts, interface, réplication, DataStore, multijoueur,
 performances mobile/console. Statut de ces fonctionnalités : « écrit, vérifié statiquement, non testé en jeu ».

@@ -26,3 +26,19 @@ Mesures prévues : MeshPart.RenderFidelity = Automatic (LOD natif de Roblox) ; `
 au-delà de 260 studs (téléphone) à 420 (PC) ; option « Masquer les dragons des autres joueurs ». Si le téléphone
 reste sous 30 FPS avec 4 bases pleines : version LOD exportée à ~2 000 triangles (décimation du même script),
 et néons d'Astreon allégés (barbillons, constellations et étoiles : répartition à mesurer).
+
+
+## Mesures CQ V5 (2026-12-10, Studio)
+| Lieu (Studio, Play Solo, PC) | Client | Pire image | Mémoire client |
+|---|---|---|---|
+| Village (place) | 41 FPS | 30 ms | 391 Mo |
+| Entre les 4 bases au palier Rebirth 9 | 40 FPS | 125 ms (1 pic) | 408 Mo |
+| Biome 1 Prairie | 42 FPS | 55 ms | 481 Mo |
+| Biome 2 Forêt | 43 FPS | 31 ms | 557 Mo |
+| Biome 3 Désert | 42 FPS | 83 ms | 441 Mo |
+| Poursuite (œuf pris en biome 1, gardien actif) | 39 FPS | 39 ms | 646 Mo |
+
+Serveur : 39,5 Hz avec les 4 bases au palier 9 ; 36,2 Hz pendant la poursuite ; 460 Mo. Monde : 4 623 parts,
+69 émetteurs de particules, 240 lumières. **Mesures Studio uniquement** : le client et le serveur tournent dans le
+même processus que l'éditeur, ce qui plafonne autour de 40 FPS / 40 Hz. Téléphone, tablette et console réels :
+**non mesurés**, à faire sur appareil avant publication.

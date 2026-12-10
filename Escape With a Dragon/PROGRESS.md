@@ -1,5 +1,10 @@
 # PROGRESS.md — avancement réel (2026-12-10)
 
+**2026-12-10 — Contrôle qualité V5 : les 12 points sont traités et filmés dans Studio (CHANGELOG 0.5.4, TESTS.md,
+vidéos REFERENCES/tests_studio_cq_v5/). En attente de validation. Phase 6 NON commencée. Rien n'est publié.**
+Restent : biomes 4-12 en décor prototype (après validation des biomes 1-3), performances téléphone/console réelles
+non mesurées, classements mondiaux, régionaux et entre amis seulement prévus (GAME_DESIGN.md).
+
 **2026-12-10 — Contrôle qualité V4 : toutes les corrections demandées sont faites et vérifiées dans Studio
 (CHANGELOG 0.5.3, TESTS.md, vidéos REFERENCES/tests_studio_2026-12-10/). En attente de validation. Phase 6 NON commencée.**
 Restent hors périmètre V4 : 9 familles de dragons sans modèle (primitives, non demandées), console et tactile réels
