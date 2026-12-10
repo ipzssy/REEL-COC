@@ -22,6 +22,7 @@ local Catalog = require(Shared.Catalog)
 local Net = require(Shared.Net)
 local Economy = require(Shared.Logic.Economy)
 local ModelFactory = require(Shared.Util.ModelFactory)
+local EggFamilies = require(game.ReplicatedStorage.Shared.Logic.EggFamilies)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
 
 local player = Players.LocalPlayer
@@ -349,12 +350,17 @@ local function buildPedestal(scene: Model, color: Color3)
 	})
 end
 
-local function buildEgg(scene: Model, color: Color3): BasePart
+local function buildEgg(scene: Model, color: Color3, family: string): BasePart
+	-- CQ V5 : œuf de la famille de l'élément du dragon (Assets.Oeufs.<Famille>), hauteur fixe de présentation
 	local assets = game.ReplicatedStorage:FindFirstChild("Assets")
-	local custom = assets and assets:FindFirstChild("Oeuf")
+	local folder = assets and assets:FindFirstChild("Oeufs")
+	local src = folder and folder:FindFirstChild(family)
+	local custom = src and src:FindFirstChildWhichIsA("MeshPart", true)
 	local egg: BasePart
-	if custom and custom:IsA("BasePart") then
-		egg = custom:Clone()
+	if custom then
+		egg = (custom :: MeshPart):Clone()
+		egg.Size = egg.Size * (4.2 / egg.Size.Y)
+		egg.Name = "Oeuf"
 		egg.Anchored = true
 		egg.CanCollide = false
 		egg.Parent = scene
@@ -464,7 +470,7 @@ local function play(r: Reveal)
 
 	-- 1. socle et œuf
 	buildPedestal(scene, rcol)
-	local egg = buildEgg(scene, Color3.fromRGB(255, 244, 215):Lerp(rcol, 0.22))
+	local egg = buildEgg(scene, Color3.fromRGB(255, 244, 215):Lerp(rcol, 0.22), EggFamilies.ofElement(species.element))
 	local eggHome = CFrame.new(ORIGIN + Vector3.new(0, 2.2, 0))
 	local light: PointLight? = nil
 	if prof.lights then

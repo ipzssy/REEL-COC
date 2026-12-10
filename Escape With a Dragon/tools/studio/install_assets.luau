@@ -16,6 +16,18 @@ local RS = game:GetService("ReplicatedStorage")
 -- image : id d'asset Image (prioritaire sur color) — textures « bleed » des lézards (CQ V4, tools/bleed_texture.py)
 type Creature = { name: string, body: number, neon: number?, color: number, image: number?, neonColor: Color3?, len: number }
 type Decor = { name: string, id: number, color: number }
+-- CQ V5 : œufs de collection (blender/scripts/eggs_v5.py) ; color/normal = assets Image (textures « bleed »)
+type Egg = { name: string, id: number, color: number, normal: number }
+local EGGS: { Egg } = {
+	{ name = "Feu", id = 77249786333765, color = 76217382611838, normal = 86656188204679 },
+	{ name = "Glace", id = 110780258860761, color = 135362796702969, normal = 124075500736785 },
+	{ name = "Nature", id = 87465027220324, color = 70757234871902, normal = 75670217129090 },
+	{ name = "Electricite", id = 127537241620132, color = 124077540893463, normal = 71373590844807 },
+	{ name = "Cristal", id = 116472516035819, color = 123024258172984, normal = 127228747324821 },
+	{ name = "Lumiere", id = 80168744537050, color = 125107123808512, normal = 92740497706029 },
+	{ name = "Tenebres", id = 72133759393645, color = 72278705808956, normal = 98888199688817 },
+	{ name = "Cosmique", id = 78812686243913, color = 114596539784602, normal = 108518310131141 },
+}
 
 local IDS: { creatures: { Creature }, decor: { Decor } } = {
 	creatures = {
@@ -198,7 +210,31 @@ local function decor(d: Decor)
 	replace(decorFolder, m, d.name)
 end
 
+local eggFolder = assets:FindFirstChild("Oeufs") or Instance.new("Folder")
+eggFolder.Name = "Oeufs"
+eggFolder.Parent = assets
+
+local function egg(e: Egg)
+	local m = load(e.id)
+	local mp = m:FindFirstChildWhichIsA("MeshPart", true) :: MeshPart
+	mp.Name = "Coquille"
+	local sa = Instance.new("SurfaceAppearance")
+	sa.ColorMap = "rbxassetid://" .. e.color
+	sa.NormalMap = "rbxassetid://" .. e.normal
+	sa.Parent = mp
+	m:ScaleTo(m:GetScale() * 0.01)
+	finish(m)
+	groundPivot(m, mp)
+	replace(eggFolder, m, e.name)
+end
+
 local report = {}
+for _, e in EGGS do
+	egg(e)
+	local lo, hi = worldBox(eggFolder[e.name])
+	local mp = eggFolder[e.name]:FindFirstChildWhichIsA("MeshPart", true) :: MeshPart
+	table.insert(report, "Oeufs/" .. e.name .. " " .. tostring(hi - lo) .. " rot " .. tostring(mp.CFrame.Rotation))
+end
 for _, c in IDS.creatures do
 	creature(c)
 	local lo, hi = worldBox(assets[c.name])

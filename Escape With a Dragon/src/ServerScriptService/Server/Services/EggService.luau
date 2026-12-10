@@ -18,6 +18,7 @@ local Catalog = require(Shared.Catalog)
 local WeightedRoll = require(Shared.Logic.WeightedRoll)
 local Economy = require(Shared.Logic.Economy)
 local Incubation = require(Shared.Logic.Incubation)
+local EggFamilies = require(Shared.Logic.EggFamilies)
 local DayNight = require(Shared.Logic.DayNight)
 local Build = require(Shared.Util.Build)
 local Net = require(Shared.Net)
@@ -98,19 +99,110 @@ function EggService.rollContent(eggId: string): EggContent?
 	return { eggId = eggId, rarity = rarity, size = size, species = species, mutation = mutation }
 end
 
+-- CQ V5 : effet ambiant discret propre à chaque famille (une seule émission légère par œuf)
+-- couleur, vitesse, accélération (gravité/flottement), taille, émission lumineuse
+local FAMILY_FX: { [string]: { color: Color3, speed: number, accel: Vector3, size: number, light: number } } = {
+	Feu = { color = Color3.fromRGB(255, 140, 40), speed = 1.5, accel = Vector3.new(0, 3, 0), size = 0.22, light = 1 },
+	Glace = {
+		color = Color3.fromRGB(200, 235, 255),
+		speed = 0.6,
+		accel = Vector3.new(0, -1.2, 0),
+		size = 0.2,
+		light = 0.4,
+	},
+	Nature = {
+		color = Color3.fromRGB(140, 220, 90),
+		speed = 0.8,
+		accel = Vector3.new(0, -0.8, 0),
+		size = 0.25,
+		light = 0,
+	},
+	Electricite = { color = Color3.fromRGB(255, 235, 90), speed = 4, accel = Vector3.zero, size = 0.14, light = 1 },
+	Cristal = {
+		color = Color3.fromRGB(240, 170, 255),
+		speed = 0.4,
+		accel = Vector3.new(0, 0.6, 0),
+		size = 0.2,
+		light = 0.8,
+	},
+	Lumiere = {
+		color = Color3.fromRGB(255, 230, 150),
+		speed = 0.6,
+		accel = Vector3.new(0, 1.2, 0),
+		size = 0.22,
+		light = 1,
+	},
+	Tenebres = {
+		color = Color3.fromRGB(150, 70, 210),
+		speed = 0.5,
+		accel = Vector3.new(0, 0.8, 0),
+		size = 0.35,
+		light = 0.2,
+	},
+	Cosmique = { color = Color3.fromRGB(190, 170, 255), speed = 0.3, accel = Vector3.zero, size = 0.16, light = 1 },
+}
+
+local function familyFx(egg: BasePart, family: string)
+	local fx = FAMILY_FX[family]
+	if not fx then
+		return
+	end
+	local p = Instance.new("ParticleEmitter")
+	p.Name = "EffetFamille"
+	p.Shape = Enum.ParticleEmitterShape.Sphere
+	p.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+	p.Color = ColorSequence.new(fx.color)
+	p.LightEmission = fx.light
+	p.Rate = 3
+	p.Lifetime = NumberRange.new(1.2, 2)
+	p.Speed = NumberRange.new(fx.speed * 0.5, fx.speed)
+	p.Acceleration = fx.accel
+	p.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0),
+		NumberSequenceKeypoint.new(0.2, fx.size),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	p.Transparency = NumberSequence.new(0.2, 1)
+	p.Rotation = NumberRange.new(0, 360)
+	p.RotSpeed = NumberRange.new(-60, 60)
+	p.Parent = egg
+end
+
+-- cf : point au sol sous l'œuf (le bas de la coquille y repose), orientation monde
 local function eggVisual(content: EggContent, cf: CFrame, parent: Instance): BasePart
 	local size = Catalog.Sizes[content.size]
-	local scale = 2 + size.incubationT * 2.5
-	local egg = Build.shape(
-		parent,
-		"Oeuf",
-		Enum.PartType.Ball,
-		Vector3.new(scale, scale * 1.3, scale),
-		cf,
-		Catalog.rarityColor(content.rarity),
-		Enum.Material.SmoothPlastic
-	)
+	-- CQ V5 : modèle de la famille du biome (8 familles, Assets.Oeufs), à l'échelle de la taille (5 tailles)
+	local family = EggFamilies.ofBiome(string.sub(content.eggId, 5))
+	local height = EggFamilies.height(size.incubationT)
+	local assets = game.ReplicatedStorage:FindFirstChild("Assets")
+	local folder = assets and assets:FindFirstChild("Oeufs")
+	local src = folder and folder:FindFirstChild(family)
+	local mesh = src and src:FindFirstChildWhichIsA("MeshPart", true)
+	local egg: BasePart
+	if mesh then
+		local m = (mesh :: MeshPart):Clone()
+		m.Size = m.Size * (height / m.Size.Y)
+		m.Anchored = true
+		m.CFrame = cf * CFrame.new(0, height / 2, 0) * CFrame.Angles(0, rng:NextNumber(0, 2 * math.pi), 0)
+		m.Name = "Oeuf"
+		m.Parent = parent
+		egg = m
+	else
+		local scale = height / 1.3
+		egg = Build.shape(
+			parent,
+			"Oeuf",
+			Enum.PartType.Ball,
+			Vector3.new(scale, height, scale),
+			cf * CFrame.new(0, height / 2, 0),
+			Catalog.rarityColor(content.rarity),
+			Enum.Material.SmoothPlastic
+		)
+	end
 	egg.CanCollide = false
+	egg.CanTouch = false
+	egg:SetAttribute("Family", family)
+	familyFx(egg, family)
 	egg:SetAttribute("Rarity", content.rarity)
 	egg:SetAttribute("Size", content.size)
 	local rank = Catalog.rarityRank(content.rarity)
@@ -141,7 +233,9 @@ local function spawnNest(n: NestState)
 		return
 	end
 	n.content = content
-	local model = eggVisual(content, n.part.CFrame * CFrame.new(0, 3, 0), n.part.Parent :: Instance)
+	-- le nid est un cylindre couché : dessus = position + demi-épaisseur (axe X local)
+	local top = n.part.Position + Vector3.new(0, n.part.Size.X / 2, 0)
+	local model = eggVisual(content, CFrame.new(top), n.part.Parent :: Instance)
 	n.model = model
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Voler l'œuf"
@@ -235,7 +329,7 @@ local function release(player: Player, delivered: boolean)
 		local dropCF = c.model.CFrame
 		c.model:Destroy()
 		local dropped =
-			eggVisual(c.content, CFrame.new(dropCF.Position.X, 2, dropCF.Position.Z), c.nest.part.Parent :: Instance)
+			eggVisual(c.content, CFrame.new(dropCF.Position.X, 0.3, dropCF.Position.Z), c.nest.part.Parent :: Instance)
 		task.delay(GameConfig.Eggs.DropReturnSeconds, function()
 			dropped:Destroy()
 			if not c.nest.model then

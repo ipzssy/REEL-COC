@@ -22,6 +22,18 @@ Textures lézard « bleed » (CQ V4, fond noir de l'atlas remplacé par dilatati
 Les 8 autres archétypes de lézard utilisent l'une des 4 morphologies (`ModelFactory.LizardFallback`).
 Les 9 autres archétypes de dragon restent en primitives tant qu'ils n'ont pas de modèle.
 
+## Œufs de collection (CQ V5, Assets.Oeufs.<Famille> ; `blender/scripts/eggs_v5.py`, textures « bleed » `blender/oeufs/bleed/`)
+| Famille | Model | Image couleur | Image relief (normal) |
+|---|---|---|---|
+| Feu | 77249786333765 | 76217382611838 | 86656188204679 |
+| Glace | 110780258860761 | 135362796702969 | 124075500736785 |
+| Nature | 87465027220324 | 70757234871902 | 75670217129090 |
+| Electricite | 127537241620132 | 124077540893463 | 71373590844807 |
+| Cristal | 116472516035819 | 123024258172984 | 127228747324821 |
+| Lumiere | 80168744537050 | 125107123808512 | 92740497706029 |
+| Tenebres | 72133759393645 | 72278705808956 | 98888199688817 |
+| Cosmique | 78812686243913 | 114596539784602 | 108518310131141 |
+
 ## Décor (Assets.Decor.<Nom> ; FBX + texture cuite `blender/base/fbx/<Nom>_Color.png`)
 | Nom | Model | Couleur |
 |---|---|---|
