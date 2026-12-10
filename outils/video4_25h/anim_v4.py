@@ -215,10 +215,10 @@ def w20():
 def w21():
     bedroom4(lamp=False); nf = nf_of("w21"); d = actor("old", "dad", 0, 0, 0, top="#9aa6b8", bot="#9aa6b8", hair="#2a1d12", expr="sleepy", counter=False, skin="#d9a27c")
     lie(d, -5, 4.6, 2.7, blanket="#3a4a8a"); age_hair(d, nf, "#2a1d12", "#e8e8e8")
-    g = grey_man("gm", -.6, 6.4, -90, expr="smug"); hg = hourglass_obj("hgw21", s=.7); hg.parent = g.piv("armL"); hg.location = (0, -.4, -2.4)
+    g = grey_man("gm", -1.5, 7.6, -90, expr="smug"); hg = hourglass_obj("hgw21", s=.7); hg.parent = g.piv("armL"); hg.location = (0, -.4, -2.4)
     g.pose(0, armL=(40, 0)); g.pose(nf / FPS, armL=(80, -20))
     light("w21k", "AREA", (3, -4, 9), 240, hexc(NIGHT_BLUE), 5, target=(-4, 8, 3)); indoor(-0.55, world=.08)
-    hp = headpos(d); t = (hp.x + 1.8, hp.y + .2, hp.z + 1.4)
+    hp = headpos(d); t = (hp.x + 2.6, hp.y - .4, hp.z + 1.6)
     shot("w21", (t[0] - 1.2, t[1] - 10.5, t[2] + 6.5), t, (t[0] - 1.0, t[1] - 9.0, t[2] + 5.6), t, lens=32, fstop=3.2)
 
 def w22():
