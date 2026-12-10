@@ -231,6 +231,26 @@ Pour un test sur le vrai DataStore : activer « Enable Studio Access to API Serv
 puis rejouer exactement le même protocole (commandes `snapshot`, `kick`, `export`, `foreignLock`, `saveNow` de
 `StudioTestHook`).
 
+## Phase 7 — corrections obligatoires œufs / gardiens (Studio, Play Solo, 2026-12-10)
+Lune : `tests/guardianchase.spec.luau` (12 assertions : vitesse pleine dans son biome, plafonnée hors biome, abandon à
+l'entrée du village, acquisition seulement dans son biome). Studio (magasin mémoire, jeu principal non publié) :
+
+| Test | Résultat |
+|---|---|
+| Biome 1 : vol, retour au village | ✅ œuf **toujours en main** au village (`CarryingEgg`, `EggSecured`), profil **sans œuf** (aucune incubation automatique) |
+| Biome 10 (Force 85, vitesse 30) : vol puis course | ✅ gardiens 8, 7, 6, 5, 4, 3, 2, 1 en chasse ; le gardien 8 suit le joueur jusqu'au **biome 1** (z −731) ; à z −136 (village) : **plus aucun gardien en chasse**, œuf en main et sécurisé |
+| Biome 12 (vitesse 36) : vol puis course de 107 s | ✅ 10 gardiens en chasse, le gardien 10 suit jusqu'au biome 1 (z −1200), abandon de tous à l'entrée du village, œuf en main |
+| Arrêt pendant la poursuite (hors du biome du gardien) | ✅ rattrapé par les gardiens qui ont quitté leur biome → l'œuf retourne au nid |
+| Retour à SA base, invite « Poser l'œuf » | ✅ œuf du biome 10 posé dans l'incubateur 2 (Œuf corrompu, 6 177 s) ; capture `REFERENCES/tests_studio_phase7/1_*.jpg` |
+| Mort au village avec l'œuf en sécurité | ✅ l'œuf passe dans l'**inventaire** (pas perdu, pas incubé) |
+| Bouton « Incuber » loin de la base | ✅ refusé (œuf reste dans l'inventaire) |
+| Invite d'un incubateur de la base 2 (pas la sienne) | ✅ rien posé (refus serveur : base vérifiée) |
+| Incubateur occupé le plus proche | ✅ l'invite affiche « Éclore / voir l'incubation » et donne le temps restant (une seule invite par incubateur) |
+| Invite de l'incubateur 1 libre de SA base | ✅ œuf de l'inventaire posé, incubation démarrée |
+
+Observation d'équilibrage (PROVISOIRE) : depuis le biome 12, jusqu'à 10 gardiens poursuivent en même temps ; sans
+améliorations de vitesse/force, le retour depuis les biomes lointains est très difficile (voulu ? à valider en jeu).
+
 ### VRAI DataStore Roblox — 2026-12-10 (CQ phase 6, dernières corrections)
 Environnement : expérience **privée séparée** « EWAD - Test DataStore (prive) » (lieu 106636963352161, univers
 10783922406), accès API Studio activé **uniquement** dans cette expérience. Jeu principal (lieu 106866125914148,

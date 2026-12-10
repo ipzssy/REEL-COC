@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## 0.7.0-dev — phase 7 en cours
+- Gardiens : poursuite jusqu'à l'entrée du village à travers les biomes (vitesse plafonnée hors de leur biome).
+- Œufs : gardés en main au village, posés volontairement dans un incubateur libre de sa base (invite unique
+  « Poser l'œuf » / « Éclore »), plus aucune incubation automatique ; mort/déconnexion au village → inventaire.
+- `Shared/Logic/GuardianChase` + `tests/guardianchase.spec.luau` ; commandes de test `upgrade`, `chase`.
+
 ## 0.6.2-proto — 2026-12-10 — CQ phase 6, dernières corrections (NON validée)
 - Économie : plancher du coût de Rebirth ×1,15 (choix de l'utilisateur, provisoire) ; 1er Rebirth confirmé à 15 000
   (le « 150 000 » était le 2e : étiquette corrigée, test ajouté sur le vrai `GameConfig`) ; simulations refaites ;

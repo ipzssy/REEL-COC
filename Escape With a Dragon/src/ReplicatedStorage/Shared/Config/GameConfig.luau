@@ -84,13 +84,17 @@ GameConfig.Eggs = {
 	DropReturnSeconds = 10, -- PROVISOIRE : œuf lâché revient au nid après 10 s
 	CatchStunSeconds = 1.5, -- PROVISOIRE
 	MaxIncubators = 3, -- PROVISOIRE (achetables ensuite)
+	IncubatorReach = 14, -- distance max (studs) pour poser un œuf dans un incubateur de SA base (vérifiée serveur)
 }
 
 GameConfig.Guardian = {
 	BaseSpeed = 14, -- biome 1
 	SpeedPerBiome = 1.6, -- PROVISOIRE
 	AggroRadius = 70,
-	LeashRadius = 160, -- abandonne au-delà de cette distance du nid
+	-- Phase 7 (correction validée) : un gardien qui a pris un voleur en chasse le poursuit jusqu'à l'ENTRÉE DU VILLAGE,
+	-- à travers les biomes précédents. Hors de son biome, sa vitesse est plafonnée à ce facteur × la vitesse du joueur
+	-- SANS œuf : un joueur assez fort (œuf non ralentissant) le distance lentement, un joueur trop chargé est rattrapé.
+	OutsideBiomeSpeedFactor = 0.9, -- PROVISOIRE
 	PathRecomputeSeconds = 0.4,
 	CatchDistance = 4, -- distance au CORPS (boîte orientée) du gardien, CQ V5
 	WakeSeconds = 1.4, -- PROVISOIRE (CQ V5) : rugissement de réveil avant la poursuite (avance du voleur)

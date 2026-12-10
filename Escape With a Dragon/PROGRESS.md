@@ -1,5 +1,8 @@
 # PROGRESS.md — avancement réel (2026-12-10)
 
+**2026-12-10 — PHASE 6 VALIDÉE. Phase 7 en cours** : corrections œufs/gardiens faites et testées (biomes 1, 10, 12).
+À suivre : bonus de l'Index, mutations, fusions, montures/selles, compagnons, catalogues dragons/lézards.
+
 **2026-12-10 — CQ phase 6, dernières corrections (CHANGELOG 0.6.2) : plancher ×1,15, 1er Rebirth 15 000, vrai
 DataStore testé (11 points ✅, expérience privée séparée). Phase 7 NON commencée. Jeu principal non publié ni
 modifié.** CAHIER_DES_CHARGES_ORIGINAL.md : structure des 37 sections +
@@ -25,7 +28,7 @@ Du CQ V5 (texte de l'utilisateur, 2026-12-10) :
 7. Améliorer progressivement les portraits, les icônes et les statistiques.
 8. Terminer les neuf biomes restants.
 
-Du brief (§16, réponse de l'utilisateur du 2026-12-10), **correction à faire avant la phase 9** :
+Du brief (§16) — **CORRIGÉ et testé le 2026-12-10 (début de phase 7, TESTS.md)** :
 - le gardien poursuit jusqu'à l'entrée du village (aujourd'hui : abandon à 160 studs du nid) ;
 - le joueur rapporte l'œuf jusqu'à sa base pour l'incuber (aujourd'hui : posé automatiquement à l'entrée du village).
 Correspondance complète brief ↔ phases : `CAHIER_DES_CHARGES_ORIGINAL.md`.
@@ -82,7 +85,7 @@ Légende : ✅ fait et testé · 🟡 écrit + vérifié statiquement, non test�
 | 3 | Base complète prototype | 🟡 4 bases, 21 perchoirs, vortex, entonnoir, collecte, vente, incubateurs, Roll, panneau |
 | 4 | Dragon / orbe / sac / lézard / vente | 🟡 boucle complète écrite |
 | 5 | Biome, œuf, gardien, retour, incubation | 🟡 12 biomes linéaires, 36 nids, 12 gardiens, incubation nuit ×2 |
-| 6 | Progression, améliorations, Rebirth | ✅ testé en Studio : 8 améliorations, améliorations individuelles des dragons, Rebirth (coût + emplacements), simulation ; en attente de validation ; ⬜ montures, selles (phase 7) |
+| 6 | Progression, améliorations, Rebirth | ✅ **VALIDÉE (2026-12-10)** — testé en Studio : 8 améliorations, améliorations individuelles des dragons, Rebirth (coût + emplacements), simulation ; en attente de validation ; ⬜ montures, selles (phase 7) |
 | 7 | Catalogue, Roll, mutations, fusions | 🟡 données + Roll + mutations naturelles ; ⬜ fusion, fioles |
 | 8 | Interfaces, tutoriel | 🟡 HUD maquettes 03/04 multi-appareils + 8 menus (dont Dragons, Paramètres) ; ⬜ tutoriel guidé |
 | 9 | 12 biomes et 4 bases définitifs | ⬜ (géométrie prototype seulement) |

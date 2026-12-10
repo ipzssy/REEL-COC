@@ -12,6 +12,7 @@ for _, name in
 		"vortex",
 		"eggfamilies",
 		"guardianhit",
+		"guardianchase",
 		"progression",
 	}
 do

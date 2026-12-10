@@ -65,6 +65,12 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 - [V] 2026-12-10 : le gardien abandonne la poursuite **à l'entrée du village** ; le joueur rapporte ensuite l'œuf
   **jusqu'à sa base** pour l'incuber. Écart avec le jeu actuel (abandon à 160 studs du nid, œuf posé automatiquement
   en incubateur) → correction à faire avant la phase 9.
+- [V] 2026-12-10 : **phase 6 validée** ; phase 7 autorisée après correction des écarts œufs/gardiens (faite, TESTS.md).
+- [V] Phase 7 : poursuite jusqu'à l'entrée de la zone sécurisée du village ; œuf gardé en main au village ; dépôt
+  VOLONTAIRE dans un incubateur libre de SA base ; aucune incubation automatique (ni à l'entrée, ni après éclosion).
+- [P] Phase 7 : hors de son biome, la vitesse d'un gardien est plafonnée à 0,9 × vitesse du joueur sans œuf
+  (`GameConfig.Guardian.OutsideBiomeSpeedFactor`) ; mort/déconnexion avec un œuf en sécurité → inventaire ; une seule
+  invite par incubateur (poser / éclore).
 - [V] Section 36 : montures et selles en phase 7 ; sauvegarde et sécurité fondamentales dès le prototype (fait).
 - [V] Lézards quadrupèdes (4 morphologies, CQ V4/V5) et direction artistique v2 conservés.
 - [P] Test de sauvegarde en Studio sans accès API : magasin mémoire au format JSON (comme DataStore) + graine

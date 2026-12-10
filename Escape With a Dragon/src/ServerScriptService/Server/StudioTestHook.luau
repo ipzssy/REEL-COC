@@ -16,6 +16,7 @@
 --   Invoke("saveNow")           : sauvegarde immédiate (DataService.save) ; renvoie le succès.
 --   Invoke("failWrites", n)     : les n prochaines écritures DataStore échouent (gestion d'erreur).
 --   Invoke("crash")             : fermeture inattendue simulée (plus aucune écriture, verrou laissé).
+--   Invoke("upgrade", "Strength=10") : niveau d'amélioration ; Invoke("chase") : état des poursuites.
 --   Invoke("info")              : identifiant du serveur, DataStore réel ou mémoire.
 
 local Players = game:GetService("Players")
@@ -149,6 +150,35 @@ function StudioTestHook.start()
 		if command == "fillBase" then
 			local player = if userId then Players:GetPlayerByUserId(userId) else Players:GetPlayers()[1]
 			return if player then fillBase(player) else "aucun joueur"
+		elseif command == "upgrade" then
+			-- Invoke("upgrade", "Strength=10") : fixe un niveau d'amélioration (tests de transport/poursuite)
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			local name, lvl = string.match(tostring(userId), "^(%w+)=(%d+)$")
+			if not profile or not name then
+				return "usage : upgrade Nom=niveau"
+			end
+			profile.upgrades[name] = tonumber(lvl)
+			Session.sync(player)
+			return `{name} = {lvl} ; force {Session.strength(profile)} ; bonus vitesse {Session.speedBonus(profile)}`
+		elseif command == "chase" then
+			-- état des poursuites : gardiens en chasse (biome, position Z) et porteur (biome, sécurisé)
+			local out = {}
+			for _, g in workspace:GetDescendants() do
+				if g:IsA("BasePart") and g:GetAttribute("Guardian") and g:GetAttribute("Chasing") then
+					table.insert(out, `G{g:GetAttribute("Guardian")}@z{math.floor(g.Position.Z)}`)
+				end
+			end
+			for _, p in Players:GetPlayers() do
+				local r = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+				table.insert(
+					out,
+					`{p.Name}: z{if r then math.floor(r.Position.Z) else "?"} œuf={tostring(
+						p:GetAttribute("CarryingEgg")
+					)} sécurisé={tostring(p:GetAttribute("EggSecured"))}`
+				)
+			end
+			return table.concat(out, " | ")
 		elseif command == "fillOthers" then
 			return fillOthers()
 		elseif command == "stats" then

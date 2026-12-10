@@ -2,8 +2,12 @@
 -- Œufs sauvages, gardiens et incubation.
 -- - Le CONTENU d'un œuf (rareté, taille, espèce, mutation) est tiré par le serveur à l'apparition et ne change plus.
 --   Conséquence : une éclosion accélérée payante n'achète que du TEMPS, jamais un résultat aléatoire.
--- - Chaque gardien poursuit tout porteur d'œuf présent dans SON biome (le trajet retour traverse donc
---   les biomes précédents et leurs gardiens). Il ne quitte jamais son biome (laisse).
+-- - Un gardien repère un porteur d'œuf dans SON biome, puis le poursuit jusqu'à l'ENTRÉE DU VILLAGE (phase 7,
+--   correction validée) à travers les biomes précédents. Hors de son biome, sa vitesse est plafonnée
+--   (GameConfig.Guardian.OutsideBiomeSpeedFactor × vitesse du joueur sans œuf).
+-- - Au village, l'œuf est « en sécurité » mais reste DANS LES MAINS du joueur : il doit rejoindre SA base et le
+--   poser volontairement dans un incubateur libre (invite de proximité, distance vérifiée serveur). Aucune incubation
+--   automatique. Déconnexion ou mort avec un œuf en sécurité : l'œuf va dans l'inventaire (jamais perdu).
 -- - Rattrapé : l'œuf tombe, revient au nid après DropReturnSeconds, le joueur est étourdi brièvement.
 
 local Players = game:GetService("Players")
@@ -20,6 +24,7 @@ local Economy = require(Shared.Logic.Economy)
 local Incubation = require(Shared.Logic.Incubation)
 local EggFamilies = require(Shared.Logic.EggFamilies)
 local GuardianHit = require(Shared.Logic.GuardianHit)
+local GuardianChase = require(Shared.Logic.GuardianChase)
 local Guardians = require(Shared.Config.Guardians)
 local DayNight = require(Shared.Logic.DayNight)
 local Build = require(Shared.Util.Build)
@@ -56,7 +61,7 @@ type GuardianState = {
 
 local nests: { NestState } = {}
 local guardians: { GuardianState } = {}
-local carried: { [Player]: { content: EggContent, nest: NestState, model: BasePart } } = {}
+local carried: { [Player]: { content: EggContent, nest: NestState, model: BasePart, secured: boolean } } = {}
 
 -- Tirage complet du contenu d'un œuf de biome.
 function EggService.rollContent(eggId: string): EggContent?
@@ -299,7 +304,7 @@ function EggService.pickUp(player: Player, n: NestState)
 	weld.Part1 = model
 	weld.Parent = model
 	model.Parent = char
-	carried[player] = { content = content, nest = n, model = model }
+	carried[player] = { content = content, nest = n, model = model, secured = false }
 	v.carryingEgg = content :: any
 	hum.WalkSpeed = carrySpeed(player, content)
 	player:SetAttribute("CarryingEgg", true)
@@ -343,11 +348,13 @@ local function release(player: Player, delivered: boolean)
 	end
 end
 
-local function deliver(player: Player)
+-- Crée l'œuf dans le profil (inventaire). Appelé au dépôt dans un incubateur, ou en secours (déconnexion/mort
+-- avec un œuf déjà en sécurité au village).
+local function storeCarried(player: Player): string?
 	local c = carried[player]
 	local profile = Session.profile(player)
 	if not c or not profile then
-		return
+		return nil
 	end
 	local uid = DataService.newUid(profile)
 	profile.eggs[uid] = {
@@ -362,9 +369,39 @@ local function deliver(player: Player)
 	Session.discover(profile, "eggs", c.content.eggId)
 	profile.stats.eggsStolen += 1
 	release(player, true)
-	Session.notify(player, "Reward", `Œuf {Session.rarityName(c.content.rarity)} sécurisé !`)
-	EggService.placeEgg(player, uid)
-	Session.sync(player)
+	return uid
+end
+
+-- Entrée / sortie de la zone sécurisée du village avec un œuf dans les mains.
+local function setSecured(player: Player, secured: boolean)
+	local c = carried[player]
+	if not c or c.secured == secured then
+		return
+	end
+	c.secured = secured
+	player:SetAttribute("EggSecured", secured or nil)
+	if secured then
+		Session.notify(
+			player,
+			"Reward",
+			`Œuf {Session.rarityName(c.content.rarity)} en sécurité ! Rapporte-le à ta base et pose-le dans un incubateur.`
+		)
+	else
+		Session.notify(player, "Warning", "Tu ressors du village avec l'œuf : les gardiens peuvent te poursuivre !")
+	end
+end
+
+-- Abandon de l'œuf porté : s'il était en sécurité au village il va dans l'inventaire, sinon il retourne au nid.
+local function dropOrKeep(player: Player)
+	local c = carried[player]
+	if c and c.secured then
+		storeCarried(player)
+		if player.Parent then
+			Session.sync(player)
+		end
+	else
+		release(player, false)
+	end
 end
 
 -- ===== Incubation =====
@@ -373,34 +410,109 @@ local function effective(a: number, b: number): number
 	return DayNight.effectiveSeconds(a, b, dn.CycleSeconds, dn.DaySeconds, dn.NightIncubationMult)
 end
 
-function EggService.placeEgg(player: Player, uid: string)
-	local profile = Session.profile(player)
-	local e = profile and profile.eggs[uid]
-	if not profile or not e or e.state ~= "inventory" then
-		return
-	end
+local function usedIncubators(profile: any): { [number]: boolean }
 	local used = {}
 	for _, other in profile.eggs do
 		if other.state == "incubating" then
 			used[other.incubator] = true
 		end
 	end
-	for i = 1, GameConfig.Eggs.MaxIncubators do
-		if not used[i] then
-			local times = Catalog.Incubation[e.rarity]
-			local required = Incubation.duration(times.small, times.big, Catalog.Sizes[e.size].incubationT)
-			local now = os.time()
-			e.state = "incubating"
-			e.incubator = i
-			e.startedAt = now
-			e.required = required
-			e.readyAt = Incubation.readyAt(now, required, effective)
-			EggService.refreshIncubators(player)
-			Session.sync(player)
+	return used
+end
+
+local function startIncubation(player: Player, e: any, i: number)
+	local times = Catalog.Incubation[e.rarity]
+	local required = Incubation.duration(times.small, times.big, Catalog.Sizes[e.size].incubationT)
+	local now = os.time()
+	e.state = "incubating"
+	e.incubator = i
+	e.startedAt = now
+	e.required = required
+	e.readyAt = Incubation.readyAt(now, required, effective)
+	EggService.refreshIncubators(player)
+	Session.sync(player)
+end
+
+-- Incubateur libre de SA base le plus proche du joueur, à portée (vérification serveur).
+local function nearbyFreeIncubator(player: Player, profile: any): number?
+	local base = BaseService.baseOf(player)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not base or not root then
+		return nil
+	end
+	local used = usedIncubators(profile)
+	local best, bestD = nil :: number?, GameConfig.Eggs.IncubatorReach
+	for i, part in base.incubators do
+		local d = (part.Position - root.Position).Magnitude
+		if not used[i] and d <= bestD then
+			best, bestD = i, d
+		end
+	end
+	return best
+end
+
+-- Dépôt VOLONTAIRE d'un œuf de l'inventaire (bouton « Incuber ») : il faut être près d'un incubateur libre de sa base.
+function EggService.placeEgg(player: Player, uid: string)
+	local profile = Session.profile(player)
+	local e = profile and profile.eggs[uid]
+	if not profile or not e or e.state ~= "inventory" then
+		return
+	end
+	local i = nearbyFreeIncubator(player, profile)
+	if not i then
+		Session.notify(player, "Info", "Approche-toi d'un incubateur libre de ta base pour y poser l'œuf.")
+		return
+	end
+	startIncubation(player, e, i)
+end
+
+-- Invite « Poser l'œuf » d'un incubateur : l'œuf porté en sécurité, sinon le premier œuf de l'inventaire.
+function EggService.useIncubator(player: Player, ownerBase: number, i: number)
+	local v = Session.Volatile[player]
+	local profile = Session.profile(player)
+	if not v or not profile then
+		return
+	end
+	if v.baseIndex ~= ownerBase then
+		Session.notify(player, "Error", "Ce n'est pas ta base : pose l'œuf dans un incubateur de TA base.")
+		return
+	end
+	-- incubateur occupé par un de ses œufs : éclosion s'il est prêt, sinon temps restant
+	for _, e in profile.eggs do
+		if e.state == "incubating" and e.incubator == i then
+			if EggService.hatchReady(player) == 0 then
+				local left = math.max(0, (e.readyAt or 0) - os.time())
+				Session.notify(player, "Info", `Incubation en cours : encore {left // 60} min {left % 60} s.`)
+			end
 			return
 		end
 	end
-	Session.notify(player, "Info", "Tous les incubateurs sont occupés : l'œuf attend dans l'inventaire")
+	if nearbyFreeIncubator(player, profile) ~= i then
+		Session.notify(player, "Info", "Approche-toi de cet incubateur.")
+		return
+	end
+	local c = carried[player]
+	local uid: string?
+	if c then
+		if not c.secured then
+			return
+		end
+		uid = storeCarried(player)
+	else
+		for id, e in profile.eggs do
+			if e.state == "inventory" then
+				uid = id
+				break
+			end
+		end
+	end
+	local e = uid and profile.eggs[uid]
+	if not e then
+		Session.notify(player, "Info", "Tu n'as aucun œuf à incuber.")
+		return
+	end
+	startIncubation(player, e, i)
+	Session.notify(player, "Reward", "Œuf posé : l'incubation commence !")
 end
 
 function EggService.refreshIncubators(player: Player)
@@ -411,11 +523,17 @@ function EggService.refreshIncubators(player: Player)
 	for i, part in base.incubators do
 		part:SetAttribute("ReadyAt", nil)
 		part:SetAttribute("EggRarity", nil)
+		local prompt = part:FindFirstChild("PoserOeuf") :: ProximityPrompt?
+		local action = "Poser l'œuf"
 		for _, e in profile.eggs do
 			if e.state == "incubating" and e.incubator == i then
 				part:SetAttribute("ReadyAt", e.readyAt)
 				part:SetAttribute("EggRarity", e.rarity)
+				action = "Éclore / voir l'incubation"
 			end
+		end
+		if prompt then
+			prompt.ActionText = action
 		end
 	end
 end
@@ -459,12 +577,7 @@ function EggService.hatchReady(player: Player): number
 		end
 	end
 	if hatched > 0 then
-		-- place les œufs en attente dans les incubateurs libérés
-		for uid, e in profile.eggs do
-			if e.state == "inventory" then
-				EggService.placeEgg(player, uid)
-			end
-		end
+		-- (phase 7) plus de dépôt automatique : le joueur pose lui-même les œufs de l'inventaire
 		EggService.refreshIncubators(player)
 		BaseService.refreshSlots(player)
 		Session.sync(player)
@@ -517,15 +630,25 @@ local function biomeBounds(biome: number): (number, number)
 end
 
 local function stepGuardian(g: GuardianState, dt: number)
-	local maxZ, minZ = biomeBounds(g.biome)
-	-- choix de la cible : porteur d'œuf le plus proche DANS ce biome
+	local _, minZ = biomeBounds(g.biome)
+	-- cible : la cible actuelle tant qu'elle porte l'œuf hors du village (poursuite jusqu'à l'entrée du village),
+	-- sinon le porteur d'œuf le plus proche DANS ce biome
 	local best, bestD = nil :: Player?, GameConfig.Guardian.AggroRadius
-	for player in carried do
-		local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if r and Layout.biomeAt(r.Position) == g.biome then
-			local d = (r.Position - g.part.Position).Magnitude
-			if d < bestD or player == g.target then
-				best, bestD = player, d
+	local current = g.target
+	local cr = current
+		and carried[current]
+		and current.Character
+		and current.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if current and cr and GuardianChase.keepsTarget(true, Layout.biomeAt(cr.Position)) then
+		best = current
+	else
+		for player in carried do
+			local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local d = if r then (r.Position - g.part.Position).Magnitude else math.huge
+			if r and GuardianChase.canAcquire(g.biome, Layout.biomeAt(r.Position), d, bestD) then
+				do
+					best, bestD = player, d
+				end
 			end
 		end
 	end
@@ -616,11 +739,22 @@ local function stepGuardian(g: GuardianState, dt: number)
 		return
 	end
 	local speed = if best then g.speed else g.speed * 0.6
+	if best then
+		-- hors de son biome : vitesse plafonnée selon la vitesse du joueur sans œuf (GameConfig, PROVISOIRE)
+		local profile = Session.profile(best)
+		local free = GameConfig.Player.BaseWalkSpeed + (if profile then Session.speedBonus(profile) else 0)
+		speed =
+			GuardianChase.speed(speed, g.biome, Layout.biomeAt(pos), free, GameConfig.Guardian.OutsideBiomeSpeedFactor)
+	end
 	local step = flat.Unit * math.min(flat.Magnitude, speed * dt)
 	local nextPos = pos + step
-	-- laisse : jamais hors de son biome ni à travers les falaises
+	-- couloir : jamais à travers les falaises ; jamais dans le village ; jamais plus loin que le fond de son biome
 	local halfW = Layout.BiomeWidth / 2 - g.part.Size.X
-	nextPos = Vector3.new(math.clamp(nextPos.X, -halfW, halfW), pos.Y, math.clamp(nextPos.Z, minZ + 4, maxZ - 4))
+	nextPos = Vector3.new(
+		math.clamp(nextPos.X, -halfW, halfW),
+		pos.Y,
+		math.clamp(nextPos.Z, minZ + 4, Layout.WildEntranceZ - 4)
+	)
 	g.part.CFrame = CFrame.lookAt(nextPos, nextPos + flat.Unit)
 end
 
@@ -667,29 +801,47 @@ function EggService.start()
 		end
 	end)
 
-	-- Livraison : le porteur atteint la zone sécurisée (village)
+	-- Zone sécurisée : le porteur qui entre au village garde l'œuf en main (plus de poursuite) ; il le pose lui-même
+	-- dans un incubateur de sa base. Ressortir vers la zone sauvage le rend de nouveau poursuivable.
 	task.spawn(function()
 		while true do
 			task.wait(0.2)
 			for player in carried do
 				local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 				if not r or not player.Parent then
-					release(player, false)
-				elseif r.Position.Z > Layout.WildEntranceZ then
-					deliver(player)
+					dropOrKeep(player)
+				else
+					setSecured(player, r.Position.Z > Layout.WildEntranceZ)
 				end
 			end
 		end
 	end)
 
+	-- Invites « Poser l'œuf » sur les incubateurs de chaque base (le serveur vérifie base, distance, place libre)
+	for baseIndex, base in WorldBuilder.Bases do
+		for i, part in base.incubators do
+			local prompt = Instance.new("ProximityPrompt")
+			prompt.Name = "PoserOeuf"
+			prompt.ActionText = "Poser l'œuf"
+			prompt.ObjectText = "Incubateur " .. i
+			prompt.HoldDuration = 0.3
+			prompt.MaxActivationDistance = GameConfig.Eggs.IncubatorReach
+			prompt.RequiresLineOfSight = false
+			prompt.Parent = part
+			prompt.Triggered:Connect(function(player)
+				EggService.useIncubator(player, baseIndex, i)
+			end)
+		end
+	end
+
 	Players.PlayerRemoving:Connect(function(p)
-		release(p, false)
+		dropOrKeep(p)
 	end)
 	DataService.Loaded.Event:Connect(function(player: Player)
 		task.wait(1.5)
 		EggService.refreshIncubators(player)
 		player.CharacterRemoving:Connect(function()
-			release(player, false)
+			dropOrKeep(player)
 		end)
 	end)
 
@@ -701,21 +853,7 @@ function EggService.start()
 			Session.notify(player, "Info", "Aucun œuf prêt")
 		end
 	end)
-	for _, base in WorldBuilder.Bases do
-		for _, inc in base.incubators do
-			local p = Instance.new("ProximityPrompt")
-			p.ActionText = "Éclore les œufs prêts"
-			p.ObjectText = "Incubateur"
-			p.MaxActivationDistance = 12
-			p.RequiresLineOfSight = false
-			p.Parent = inc
-			p.Triggered:Connect(function(player)
-				if base.model:GetAttribute("OwnerUserId") == player.UserId then
-					EggService.hatchReady(player)
-				end
-			end)
-		end
-	end
+	-- (phase 7) une seule invite par incubateur (« Poser l'œuf » / « Éclore ») : voir EggService.useIncubator
 end
 
 return EggService

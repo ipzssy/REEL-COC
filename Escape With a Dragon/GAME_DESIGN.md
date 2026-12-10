@@ -72,12 +72,11 @@ numéros § ci-dessous suivent cette structure.
   | 11 | Royaume du néant |
   | 12 | Dimension primordiale |
 
-- Chaque biome a un gardien qui poursuit le voleur. [P] Le gardien ne quitte jamais son biome. Sa vitesse est
-  14 + 1,6 × (biome − 1).
+- Chaque biome a un gardien qui repère le voleur dans son biome, puis le poursuit jusqu'à l'entrée du village. [P] Sa
+  vitesse est 14 + 1,6 × (biome − 1), plafonnée hors de son biome à 0,9 × la vitesse du joueur sans œuf.
 - [P] Un joueur rattrapé lâche l'œuf, qui revient au nid. Il ne perd pas d'argent.
 - [V 2026-12-10] **Le gardien abandonne la poursuite à l'entrée du village. Le joueur rapporte ensuite l'œuf jusqu'à
-  sa base pour l'incuber.** ÉCART avec le jeu actuel (le gardien abandonne à 160 studs de son nid ; l'œuf est posé
-  automatiquement dans un incubateur à l'entrée du village) : correction à faire avant la phase 9.
+  sa base pour l'incuber.** **Corrigé et testé le 2026-12-10** (biomes 1, 10, 12).
 
 ## 5. Base (§7, BASE_DESIGN.md) [V]
 - **21 emplacements de production** au maximum.
