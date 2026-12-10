@@ -1,0 +1,7 @@
+STRATÉGIE index (graine 7) : Actif + bonus d'Index hypothétique (+1 %/espèce)
+1er achat 0.0 h · 5 emplacements 0.2 h · 2e lézard actif 0.2 h
+Biomes : 4 3.2 h · 6 6.2 h · 8 10.8 h · 10 19.0 h · 12 41.4 h
+Mutations : Or 0.5 h · Diamant 0.2 h · Arc-en-ciel 46.6 h · Radioactif 221.2 h
+Renaissances : R1 0.4 h · R2 1.0 h · R3 2.3 h · R5 6.0 h · R10 19.4 h · R15 30.8 h · R20 44.2 h · R25 53.3 h · R30 61.4 h · R40 100.9 h · R50 233.1 h
+Écarts (h) : 0.4 0.6 1.3 1.3 2.5 1.5 2.6 2.5 2.8 4.0 2.5 1.9 2.6 2.2 2.2 2.5 2.5 3.0 2.6 2.7 4.0 1.4 0.9 1.9 0.9 1.4 1.2 1.4 2.0 2.1 2.2 2.5 3.3 3.2 3.8 4.1 4.3 5.2 5.5 5.3 6.5 7.7 9.3 11.2 13.0 15.8 16.8 16.6 17.9 17.6
+Saut max x2.23 (R3) · fin 233.1 h · biome 12 · 48 espèces · revenu 30.6B pièces/min · gagné hors ligne 0

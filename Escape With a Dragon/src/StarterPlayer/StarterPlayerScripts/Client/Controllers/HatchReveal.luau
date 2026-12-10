@@ -388,8 +388,8 @@ local function showCard(gui: ScreenGui, r: Reveal, species: any, rarityColor: Co
 	local mutColor = MUTATION_COLORS[r.mutation] or Color3.fromRGB(190, 190, 210)
 	chip(chips, "sparkle", if mut then mut.name else r.mutation, mutColor)
 	statLine(card, 5, "strength", "Puissance", tostring(r.power))
-	statLine(card, 6, "orb", "Valeur d'une orbe", Economy.format(r.orbValue))
-	statLine(card, 7, "speed", "Vitesse", tostring(species.baseStats.speed))
+	statLine(card, 6, "orb", "Pièces par orbe (de base)", Economy.format(r.orbValue))
+	statLine(card, 7, "speed", "Vitesse de vol", tostring(species.baseStats.speed))
 	statLine(card, 8, "dragon", "Élément", tostring(species.element))
 	card.Parent = gui
 	tween(card, 0.5, { Position = UDim2.new(0.97, 0, 0.5, 0) }, Enum.EasingStyle.Back)

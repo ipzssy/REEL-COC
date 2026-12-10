@@ -1,45 +1,208 @@
-# GAME_DESIGN.md — Cahier des charges
+# GAME_DESIGN.md — Cahier des charges reconstitué et centralisé
 
-Source : brief utilisateur du 2026-12-09 (37 sections). Ce document en est la synthèse opérationnelle ;
-toute décision complémentaire est dans DECISIONS.md.
+**Reconstitution du 2026-12-10, demandée au contrôle qualité de la phase 6.**
 
-## Boucle principale
-1. Les dragons producteurs volent perchoir → vortex → entonnoir : 1 orbe par voyage.
-2. Les orbes descendent dans la collecte. Le joueur les ramasse (sac 15) ou les lézards les transportent.
-3. Vente → argent → améliorations, emplacements, lézards (Roll gratuit), Rebirth.
-4. De jour, exploration des biomes : voler un œuf, fuir les gardiens jusqu'au village, incuber, éclore.
-5. Rebirth : reset argent + emplacements, multiplicateur permanent, évolution visuelle de la base.
+## Sources
+Le prompt maître original (brief utilisateur du 2026-12-09, 37 sections) a été transmis dans une session cloud. Son texte
+intégral **n'est pas présent sur ce PC** : il n'est ni dans le dépôt, ni dans l'historique git (première version de ce
+fichier : 38 lignes de synthèse), ni dans les transcriptions locales de Claude Code.
 
-## Contenu
-| Élément | Quantité | Fichier |
+Ce document a donc été reconstitué à partir des sources suivantes :
+- la synthèse d'origine et les documents de domaine écrits pendant la session cloud, qui citent les sections du brief
+  (§7 à §35) ;
+- les messages de contrôle qualité de l'utilisateur (CQ du 2026-12-09, CQ V4, CQ V5, CQ phase 6), relus dans les
+  transcriptions locales ;
+- `DECISIONS.md`, `GameConfig.luau` et les catalogues JSON générés.
+
+Rien n'a été inventé. Ce qui n'est écrit nulle part est listé dans la section « Informations manquantes ».
+**À faire par l'utilisateur :** déposer le prompt maître dans `REFERENCES/CAHIER_DES_CHARGES_ORIGINAL.md` pour que ce
+document puisse être vérifié ligne à ligne.
+
+## Légende
+- **[V]** : validé par le brief ou par un contrôle qualité de l'utilisateur.
+- **[P]** : proposition provisoire de l'équipe technique, à valider.
+- **[?]** : information manquante (voir la dernière section).
+
+---
+
+## 1. Concept (§1-6) [V]
+- Jeu Roblox pour **4 joueurs par serveur**. Chaque joueur possède **1 base** et il y a **4 bases** autour d'un village.
+- Les **dragons producteurs** fabriquent des orbes et les **lézards** les transportent jusqu'à la vente.
+- Le joueur vole des **œufs** dans **12 biomes collés en ligne** derrière le village, sans portail indépendant, puis fuit
+  les gardiens jusqu'à sa base.
+- Le joueur incube et fait éclore ses œufs, ce qui lui donne de nouveaux dragons.
+- Plateformes : PC, mobile, tablette et console, avec navigation à la manette.
+- **Aucun achat n'est requis** pour le tutoriel ni pour le gameplay principal.
+
+## 2. Boucle principale [V]
+1. Un dragon fait le trajet perchoir → vortex → entonnoir. Il produit **1 orbe par voyage**.
+2. Les orbes tombent dans la collecte. Le joueur les ramasse (**sac de 15**) ou les lézards les transportent.
+3. La vente donne de l'argent. L'argent sert aux améliorations, aux emplacements, aux lézards (**Roll gratuit**) et au
+   Rebirth.
+4. De jour, le joueur explore les biomes : il vole un œuf, fuit le gardien, incube l'œuf, puis le fait éclore.
+5. Le Rebirth remet à zéro l'argent et les emplacements achetés. Il donne un multiplicateur permanent et fait évoluer la
+   base visuellement.
+
+## 3. Jour et nuit [V]
+- Le cycle dure 5 min de jour et 1 min de nuit.
+- La nuit, la production est **×2**. [P] Concrètement, les trajets des dragons sont deux fois plus courts, ce qui
+  respecte la règle « 1 orbe par voyage ».
+- La nuit, l'incubation est accélérée. [P] Elle est ×2.
+- [P] La nuit, l'entrée dans la zone sauvage est fermée par une barrière à sens unique. Aucun nouvel œuf n'apparaît.
+  Un joueur sans œuf est ramené au village après 20 s. Un joueur qui porte un œuf peut finir sa course.
+
+## 4. Monde (WORLD_DESIGN.md) [V]
+- Le village contient la place, la statue, les classements et l'arche « ZONES SAUVAGES ».
+- **Il n'y a pas de bâtiment pour les menus** : les menus s'ouvrent depuis le HUD.
+- Les 12 biomes, dans l'ordre :
+
+  | # | Biome |
+  |---|---|
+  | 1 | Prairie enchantée |
+  | 2 | Forêt ancestrale |
+  | 3 | Désert oublié |
+  | 4 | Marais mystérieux |
+  | 5 | Royaume glacé |
+  | 6 | Terres volcaniques |
+  | 7 | Vallée électrique |
+  | 8 | Grottes de cristal |
+  | 9 | Royaume céleste |
+  | 10 | Terres corrompues |
+  | 11 | Royaume du néant |
+  | 12 | Dimension primordiale |
+
+- Chaque biome a un gardien qui poursuit le voleur. [P] Le gardien ne quitte jamais son biome. Sa vitesse est
+  14 + 1,6 × (biome − 1).
+- [P] Un joueur rattrapé lâche l'œuf, qui revient au nid. Il ne perd pas d'argent.
+
+## 5. Base (§7, BASE_DESIGN.md) [V]
+- **21 emplacements de production** au maximum.
+- Vortex, entonnoir, collecte, chemin des lézards et zone de vente.
+- Incubateurs, stations de Roll et panneau d'améliorations.
+- [V CQ 2026-12-09] Le **vortex évolue visuellement à chaque Rebirth**. Il a 12 stades nommés, puis s'intensifie de façon
+  continue.
+- [V CQ V5] La base évolue graphiquement selon le Rebirth.
+
+## 6. Production et économie (§8-10, ECONOMY.md)
+- [V] 1 orbe par voyage.
+- [V] La valeur d'une orbe dépend de la rareté, de la mutation, de la taille et de la puissance du dragon.
+  [P] Les coefficients exacts sont dans `ECONOMY.md`.
+- [V] Bonus d'amis : **+5 % par ami présent**, au maximum **+15 %**.
+- [P] Les multiplicateurs (Valeur des orbes, Rebirth, amis) s'appliquent au moment de la vente.
+
+## 7. Œufs, raretés, tailles, mutations [V]
+| Élément | Contenu |
+|---|---|
+| Dragons | 93 espèces sur 12 raretés : 15/12/12/10/10/8/6/6/5/4/3/2, de Commun à Primordial (`DRAGON_DATABASE.json`) |
+| Œufs de biome | 12 |
+| Œufs d'événement | 3 (Or, Diamant, Arc-en-ciel) |
+| Familles d'œufs | **8** [V CQ V5] |
+| Tailles | **5** (Petit → Gros), indépendantes de la rareté |
+| Mutations | 8 : Normal, Or, Diamant, Arc-en-ciel, Radioactif, Galactique, Spectral, Astral (`MUTATIONS.json`) |
+
+- [P] Le contenu d'un œuf (rareté, taille, espèce, mutation) est tiré par le serveur **à l'apparition de l'œuf**, puis
+  figé.
+
+## 8. Lézards et Roll (§11) [V]
+- 60 lézards (`LIZARD_DATABASE.json`).
+- **Le Roll est gratuit.** Il y a des emplacements de Roll supplémentaires (1 au départ, 5 au maximum) et une
+  amélioration « Chance de Roll ».
+- Les probabilités sont affichées.
+- [P] Le Roll est cadencé à 12 s par emplacement, pour éviter un tirage infini.
+- Le nombre de lézards actifs et leur vitesse de récolte s'améliorent.
+
+## 9. Incubation (§15) [V]
+- La durée dépend de la rareté et de la taille (tableau du brief, interpolé).
+- L'incubation continue hors connexion.
+- La révélation d'éclosion se fait en 11 temps [V DA v2], avec un bouton « Passer ».
+
+## 10. Poursuites (§16) et montures (§17)
+- [V] Les gardiens poursuivent le voleur [V CQ V5].
+- [P] Un joueur qui porte un œuf ne peut pas voler sur sa monture.
+- Montures et selles : **phase 7**. [?] Leurs règles détaillées sont manquantes.
+
+## 11. Améliorations (§18) [V]
+- Améliorations du panneau : vitesse des lézards, valeur des orbes, lézards actifs, force, vitesse du joueur,
+  emplacements de production, chance de Roll, emplacements de Roll.
+- [V CQ phase 6] Les **améliorations individuelles des dragons** (Niveau, Vitesse de vol) sont conservées.
+- [P] Vitesse du joueur en mode « Hybrid » : améliorations permanentes plus bonus des dragons. Un test A/B est prévu.
+  [?] Le choix définitif reste à faire.
+
+## 12. Rebirth (§19) [V CQ phase 6]
+- Le Rebirth remet à zéro l'argent et les emplacements achetés.
+- Il donne un multiplicateur permanent et fait évoluer le royaume et le vortex.
+- Il conserve les dragons et les éléments validés.
+- Les coûts sont croissants.
+- **Emplacements nécessaires : `5 + 2 r`, plafonnés à 21** (correction du CQ phase 6, testée jusqu'à r = 1000).
+- [P] Les valeurs du coût et du multiplicateur sont dans `ECONOMY.md`. Elles sont **non définitives**.
+
+## 13. Hors connexion (§20)
+- [V] Une progression hors connexion existe.
+- [P] Elle est à 60 % d'efficacité, plafonnée à 12 h, avec une collecte limitée à 60 orbes. L'argent passe par le
+  débit des lézards.
+- [P] Un récapitulatif « Bon retour ! » s'affiche à la reconnexion.
+
+## 14. Index (§21)
+- [V] Il y a un Index de collection : dragons, lézards, tailles, mutations, œufs. Il est en jeu.
+- [?] **Le bonus de l'Index est manquant** : ni sa valeur ni ses paliers ne sont écrits.
+  Aujourd'hui, le code applique **0 %**. Les simulations testent un bonus hypothétique de +1 % par espèce, signalé
+  comme tel.
+
+## 15. Classements (§22)
+- [V] Le jeu n'a **aucun classement de dépenses** (Robux ou monnaie). [P] Pas de classement « Temps joué » non plus.
+- En jeu aujourd'hui : 4 panneaux au village (richesse, récolte, collection, Rebirth) avec le top 5 du serveur.
+- [V CQ V5] Classements **mondiaux, régionaux et entre amis** : à implémenter (liste des finitions).
+
+## 16. Amis (§23), cadeaux (§24), passe (§25), boutique (§26)
+- [V] Bonus d'amis, voir la section 6.
+- Cadeaux de temps de jeu : paliers à 5, 15, 30, 45, 75, 150 et 180 min. [?] Les récompenses de chaque palier sont
+  manquantes.
+- Passe saisonnier : l'XP est déjà comptée. [?] Le contenu du passe est manquant.
+- Boutique (MONETIZATION.md) : catégories listées.
+  - [?] **Les prix en Robux sont manquants.**
+  - [V] Pour un achat aléatoire payant : vérifier PolicyService et afficher les probabilités.
+
+## 17. Interfaces (§27-29, UI_DESIGN.md) [V CQ V5 : direction graphique validée]
+- HUD fidèle aux maquettes 03 et 04, une seule monnaie, menus ouverts depuis le HUD.
+- [V CQ phase 6] Les statistiques doivent être **correctement nommées et calculées** :
+  - pièces par orbe ;
+  - orbes/min ;
+  - pièces/min ;
+  - durée d'aller-retour ;
+  - vitesse de vol ;
+  - puissance ;
+  - multiplicateurs actifs.
+- [V CQ phase 6] Il faut créer de **vraies cartes de dragons** (phase interface), voir PROGRESS.md.
+
+## 18. Tutoriel (§30)
+- Le tutoriel a 16 étapes. `profile.tutorialStep` existe. Flèches, textes et étapes guidées : phase 8.
+- [?] Le texte des 16 étapes n'est pas reproduit localement.
+
+## 19. Production graphique (§32-33) [V]
+- Blender scripté, modèles **originaux** uniquement.
+- Direction artistique v2 « facettes + néons » (`REFERENCES/DIRECTION_ARTISTIQUE_V2.md`).
+- Maquettes de `REFERENCES/maquettes/`.
+
+## 20. Technique (§34-35) [V]
+- Serveur autoritaire : toute remote client → serveur passe par `Guard.on`.
+- Sauvegarde avec verrou de session, reçus idempotents, StreamingEnabled.
+- **Ne jamais publier sans autorisation explicite.**
+
+---
+
+## Informations manquantes (à fournir par l'utilisateur, aucune règle inventée)
+| # | Sujet | État actuel dans le jeu |
 |---|---|---|
-| Dragons | 93 (15/12/12/10/10/8/6/6/5/4/3/2) | DRAGON_DATABASE.json |
-| Lézards | 60 | LIZARD_DATABASE.json |
-| Biomes | 12 | WORLD_DESIGN.md |
-| Œufs | 12 de biome + 3 d'événement (Or, Diamant, Arc-en-ciel) | EGG_DATABASE.json |
-| Tailles | 5 (Petit → Gros, indépendantes de la rareté) | EGG_DATABASE.json |
-| Mutations | 8 | MUTATIONS.json |
-
-## Systèmes (section du brief → document)
-Bases §7 → BASE_DESIGN.md · Production §8-10 → ECONOMY.md · Roll §11 · Incubation §15 · Poursuites §16 ·
-Montures §17 · Améliorations §18 · Rebirth §19 · Hors ligne §20 · Index §21 · Classements §22 · Amis §23 ·
-Cadeaux §24 · Passe §25 · Boutique §26 → MONETIZATION.md · Interfaces §27-29 → UI_DESIGN.md ·
-Tutoriel §30 · Modélisation §32 → BLENDER_ASSETS.md · Animations §33 → ANIMATIONS.md ·
-Optimisation §34 → OPTIMIZATION.md · Architecture §35 → ARCHITECTURE.md.
-
-## Classements (§22) — état et suite prévue
-- En jeu : 4 panneaux au village (richesse, meilleurs récolteurs, collection, Rebirth), top 5 des joueurs du serveur.
-- Prévu (non commencé) : classements **mondiaux** (OrderedDataStore, rafraîchis toutes les quelques minutes),
-  **régionaux** (par pays du joueur, `LocalizationService:GetCountryRegionForPlayerAsync`) et **entre amis**
-  (filtre sur la liste d'amis du joueur, affiché dans l'interface et non sur les panneaux).
-- Toujours exclu : tout classement de dépenses (Robux ou monnaie).
-
-## Contraintes
-- Serveur autoritaire, aucun achat requis pour le tutoriel ou le gameplay principal.
-- Achats aléatoires payants : vérifier PolicyService (`ArePaidRandomItemsRestricted`) et afficher les probabilités.
-- PC, mobile, tablette, console (navigation manette).
-- Ne jamais publier sans validation.
-
-## Tutoriel (16 étapes du brief)
-`profile.tutorialStep` existe et avance déjà aux étapes 8 → 11 (amélioration, Roll, achat de lézard).
-Flèches, textes et étapes 1-7 / 12-16 : phase 8.
+| 1 | **Texte intégral du prompt maître (37 sections)** | Absent du PC. Reconstitué ici à partir de ses citations |
+| 2 | **Bonus de l'Index** (valeur, paliers, cumul) | 0 % appliqué. Hypothèse +1 %/espèce dans la simulation seulement |
+| 3 | Valeurs définitives de l'économie (coûts, croissances, Rebirth) | PROVISOIRES (CQ phase 6 : « chiffres non définitifs ») |
+| 4 | Règles des montures et des selles (§17) | Non implémentées (phase 7) |
+| 5 | Fusions et fioles de mutation (coûts, règles) | [P] Fusion déterministe proposée, non implémentée |
+| 6 | Récompenses des cadeaux de temps de jeu | Paliers seulement |
+| 7 | Contenu du passe saisonnier | XP comptée seulement |
+| 8 | Prix Robux de la boutique | Non définis |
+| 9 | Texte des 16 étapes du tutoriel | Étapes 8 → 11 seulement |
+| 10 | Mode de vitesse du joueur (Player / Dragon / Hybrid) | « Hybrid » provisoire, test A/B prévu |
+| 11 | Nombre d'incubateurs (achetables ?) et leurs prix | 3 provisoires |
+| 12 | Effets de déplacement par biome (glace, sable, vent) | Listés « à faire », non validés |
+| 13 | Rebirth : existe-t-il un nombre maximal de Rebirth ? | Aucun plafond. Les coûts restent finis et précis jusqu'à R60 et plus (testé) |

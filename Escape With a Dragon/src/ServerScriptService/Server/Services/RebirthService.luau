@@ -13,7 +13,8 @@ local BaseService = require(script.Parent.BaseService)
 local RebirthService = {}
 
 function RebirthService.cost(profile: { [string]: any }): number
-	return Economy.rebirthCost(profile.rebirths, GameConfig.Rebirth.BaseCost, GameConfig.Rebirth.CostGrowth)
+	local r = GameConfig.Rebirth
+	return Economy.rebirthCost(profile.rebirths, r.BaseCost, r.CostGrowth, r.MinCostGrowth, r.CostGrowthDecay)
 end
 
 function RebirthService.requiredSlots(profile: { [string]: any }): number

@@ -38,8 +38,39 @@ return function(T)
 	)
 	T.eq(E.rebirthRequiredSlots(0, 5, 2, 21), 5, "1re Renaissance : 5 emplacements")
 	T.eq(E.rebirthRequiredSlots(20, 5, 2, 21), 21, "plafond à 21 emplacements")
+	-- CQ phase 6 : condition d'emplacements au-delà de la 9e Renaissance (plafond 21, jamais impossible)
+	T.eq(E.rebirthRequiredSlots(8, 5, 2, 21), 21, "R9 (8 déjà faites) : 21 emplacements")
+	for _, r in { 9, 10, 12, 25, 50, 1000 } do
+		T.eq(E.rebirthRequiredSlots(r, 5, 2, 21), 21, "R" .. (r + 1) .. " : condition plafonnée à 21")
+	end
+	-- coût : croissance qui ralentit (10 -> 1,25), toujours croissante, finie et exacte aux grands niveaux
+	T.eq(E.rebirthCost(0, 15000, 10, 1.25, 0.72), 15000, "R1 : coût de base")
+	T.eq(E.rebirthCost(1, 15000, 10, 1.25, 0.72), 150000, "R2 : x10")
+	T.eq(E.rebirthCost(3, 15000, 12), 15000 * 12 ^ 3, "sans paramètres de ralentissement : ancienne formule")
+	local prev = 0
+	for r = 0, 60 do
+		local c = E.rebirthCost(r, 15000, 10, 1.25, 0.72)
+		T.ok(c > prev and c < math.huge and c == c, "coût R" .. (r + 1) .. " croissant et fini")
+		if r >= 1 then
+			local ratio = c / prev
+			T.ok(ratio >= 1.25 - 1e-9 and ratio <= 10 + 1e-9, "palier R" .. (r + 1) .. " entre x1,25 et x10")
+		end
+		prev = c
+	end
+	local c50 = E.rebirthCost(49, 15000, 10, 1.25, 0.72)
+	T.ok(c50 > 1e12 and c50 < 2 ^ 53, "R50 : coût exact en double précision (" .. E.format(c50) .. ")")
+	T.ok(c50 + 1 > c50 - 1e25 and (c50 * 1.0000001) > c50, "précision relative conservée")
+	T.ok(E.rebirthCost(1e9, 15000, 10, 1.25, 0.72) > 0, "niveau absurde : pas de boucle infinie")
 	T.eq(E.format(999), "999")
 	T.eq(E.format(1234), "1.23K")
 	T.eq(E.format(15_500_000), "15.5M")
 	T.eq(E.format(0 / 0), "0")
+	T.eq(E.format(1e33), "1.00Dc")
+	T.eq(E.format(2.5e36), "2.50Ud")
+	T.eq(E.format(1.37e63), "1.37Vg")
+	T.eq(E.format(1.234e70), "1.23e70")
+	T.eq(E.format(-1.234e70), "-1.23e70")
+	T.eq(E.format(9.999e80), "1.00e81")
+	T.eq(E.format(math.huge), "∞")
+	T.ok(pcall(E.format, 12 ^ 60 * 15000), "format d'un coût R61 en x12 sans erreur")
 end

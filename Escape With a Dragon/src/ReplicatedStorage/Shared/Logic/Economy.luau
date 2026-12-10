@@ -99,8 +99,16 @@ function Economy.rebirthRequiredSlots(rebirths: number, base: number, per: numbe
 	return math.min(maxSlots, base + rebirths * per)
 end
 
-function Economy.rebirthCost(rebirths: number, base: number, growth: number): number
-	return math.floor(base * growth ^ rebirths)
+-- Coût de la Renaissance r (r = Renaissances déjà faites). Le multiplicateur d'un palier au suivant décroît de
+-- `growth` vers `minGrowth` (facteur `decay` par palier) : début rapide, pas de mur exponentiel au-delà de R10.
+-- Sans minGrowth/decay : croissance constante (ancienne formule).
+function Economy.rebirthCost(rebirths: number, base: number, growth: number, minGrowth: number?, decay: number?): number
+	local g0, gMin, k = growth, minGrowth or growth, decay or 1
+	local cost = base
+	for i = 0, math.min(rebirths, 100_000) - 1 do
+		cost *= gMin + (g0 - gMin) * k ^ i
+	end
+	return math.floor(cost)
 end
 
 -- Bonus d'amis : +5 % par ami présent, plafonné.
@@ -119,7 +127,30 @@ function Economy.carrySpeedFactor(
 	return math.max(minFactor, 1 - excess * penaltyPerKg)
 end
 
-local SUFFIXES = { "", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc" }
+local SUFFIXES = {
+	"",
+	"K",
+	"M",
+	"B",
+	"T",
+	"Qa",
+	"Qi",
+	"Sx",
+	"Sp",
+	"Oc",
+	"No",
+	"Dc",
+	"Ud",
+	"Dd",
+	"Td",
+	"Qad",
+	"Qid",
+	"Sxd",
+	"Spd",
+	"Ocd",
+	"Nod",
+	"Vg",
+}
 
 -- Affichage compact : 1234 -> "1.23K".
 function Economy.format(n: number): string
@@ -128,10 +159,22 @@ function Economy.format(n: number): string
 	end
 	local neg = n < 0
 	n = math.abs(n)
+	if n == math.huge then
+		return if neg then "-∞" else "∞"
+	end
+	if n >= 1e66 then -- au-delà de Vg : notation scientifique (jamais de %d sur un très grand nombre)
+		local e = math.floor(math.log10(n))
+		local m = n / 10 ^ e
+		if m >= 9.995 then
+			m, e = 1, e + 1
+		end
+		return string.format("%s%.2fe%d", if neg then "-" else "", m, e)
+	end
+	-- palier calculé d'un coup (des divisions répétées par 1000 accumulent l'erreur : 1e33 -> « 999No »)
 	local i = 1
-	while n >= 1000 and i < #SUFFIXES do
-		n /= 1000
-		i += 1
+	if n >= 1000 then
+		i = math.min(#SUFFIXES, math.floor(math.log10(n) / 3 + 1e-9) + 1)
+		n /= 10 ^ (3 * (i - 1))
 	end
 	local s
 	if i == 1 then

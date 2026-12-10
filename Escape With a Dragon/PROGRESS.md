@@ -1,7 +1,31 @@
 # PROGRESS.md — avancement réel (2026-12-10)
 
+**2026-12-10 — CQ phase 6 : corrections faites et testées (CHANGELOG 0.6.1, TESTS.md « CQ phase 6 », ECONOMY.md,
+GAME_DESIGN.md reconstitué). Phase 6 approuvée provisoirement, en attente de validation définitive. Phase 7 NON
+commencée. Rien n'est publié.** Reste ouvert : test sur le VRAI DataStore (accès API Studio à activer avec l'accord de
+l'utilisateur), valeurs économiques non définitives, bonus de l'Index non défini (GAME_DESIGN.md).
+
 **2026-12-10 — Phase 6 (progression, améliorations, Rebirth) : réalisée et testée (CHANGELOG 0.6.0, TESTS.md,
-ECONOMY.md, vidéo REFERENCES/tests_studio_phase6/). En attente du contrôle qualité. Phase 7 NON commencée. Rien n'est publié.**
+ECONOMY.md, vidéo REFERENCES/tests_studio_phase6/).**
+
+## Liste des finitions obligatoires pour la version finale (ne bloquent pas le développement)
+Du CQ V5 (texte de l'utilisateur, 2026-12-10) :
+1. Créer de véritables nids d'œufs adaptés aux biomes, au lieu de simples plateformes rondes.
+2. Enrichir les décors des biomes.
+3. Améliorer les montagnes et les transitions.
+4. Enrichir le décor des cinématiques d'éclosion.
+5. Ajouter des effets élémentaires plus personnalisés.
+6. Créer de véritables cartes de dragons et de lézards dans les menus.
+7. Améliorer progressivement les portraits, les icônes et les statistiques.
+8. Terminer les neuf biomes restants.
+9. Terminer les familles de dragons encore provisoires.
+10. Implémenter les futurs classements mondiaux, régionaux et entre amis.
+11. Vérifier les performances sur de véritables appareils.
+12. Corriger les éventuels ralentissements du streaming.
+
+Du CQ phase 6 (2026-12-10), pour la phase interface :
+13. Vraies **cartes de dragons** : portrait ou aperçu 3D, nom, rareté, taille, mutation, niveau, production, force,
+    vitesse, boutons d'amélioration (les améliorations individuelles actuelles sont conservées).
 
 **CQ V5 : VALIDÉ AVEC RÉSERVES (2026-12-10).** Validés : direction des dragons, lézards (morphologie, animations,
 circulation), orbes, vortex, 8 familles × 5 tailles d'œufs, éclosion, gardiens, biomes linéaires, biomes 1-3,
@@ -53,7 +77,7 @@ Légende : ✅ fait et testé · 🟡 écrit + vérifié statiquement, non test�
 | 9 | 12 biomes et 4 bases définitifs | ⬜ (géométrie prototype seulement) |
 | 10 | Classements, récompenses, passe, boutique | ⬜ (panneaux physiques posés, XP comptée) |
 | 11 | Sons, animations, effets | ⬜ (animations procédurales seulement) |
-| 12 | Sauvegarde, sécurité, hors ligne | 🟡 verrou de session, reçus idempotents (fonctions), hors ligne testé en logique |
+| 12 | Sauvegarde, sécurité, hors ligne | 🟡 verrou de session + hors ligne testés en Studio (déconnexion/reconnexion réelles, magasin mémoire JSON, 3 tests de duplication) ; ⬜ vrai DataStore (accès API à autoriser), reçus d'achat |
 | 13-15 | Optimisation, tests, version finale | ⬜ |
 
 Assets Blender (candidats, à valider) : dragon Brindeflamme 14 000 tris + 5 animations, lézard transporteur ~7 000 tris

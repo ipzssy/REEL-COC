@@ -1,0 +1,7 @@
+STRATÉGIE explorateur (graine 7) : Explorateur (priorité force/vitesse)
+1er achat 0.0 h · 5 emplacements 0.2 h · 2e lézard actif 0.2 h
+Biomes : 4 4.8 h · 6 11.5 h · 8 27.5 h · 10 55.1 h · 12 97.0 h
+Mutations : Or 0.5 h · Diamant 0.2 h · Arc-en-ciel 8.5 h · Radioactif 24.2 h
+Renaissances : R1 0.4 h · R2 1.0 h · R3 2.4 h · R5 6.4 h · R10 27.7 h · R15 47.3 h · R20 66.9 h · R25 89.0 h · R30 111.0 h · R40 176.8 h · R50 —
+Écarts (h) : 0.4 0.6 1.4 1.4 2.6 3.9 5.0 4.7 3.1 4.7 2.5 3.3 3.9 4.6 5.3 7.2 2.7 3.1 3.4 3.3 3.2 3.7 4.3 5.2 5.7 5.9 4.8 3.8 4.2 3.3 3.4 3.8 4.5 5.0 6.0 7.1 7.7 8.8 10.4 9.0 10.9 13.2 15.2 18.5 18.7 21.0 20.9
+Saut max x2.18 (R3) · fin 300.0 h · biome 12 · 52 espèces · revenu 32.9B pièces/min · gagné hors ligne 0

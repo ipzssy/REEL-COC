@@ -583,7 +583,15 @@ local function refreshRoll(s: { [string]: any })
 end
 
 -- Phase 6 : statistiques d'un dragon affichées au joueur (mêmes formules que le serveur, Economy partagé).
-type DragonView = { value: number, trip: number, perMin: number, levelCost: number?, speedCost: number? }
+type DragonView = {
+	value: number,
+	trip: number,
+	speed: number,
+	orbsPerMin: number,
+	perMin: number,
+	levelCost: number?,
+	speedCost: number?,
+}
 local function dragonView(s: { [string]: any }, d: { [string]: any }): DragonView
 	local sp = Catalog.Dragons[d.species]
 	local size = Catalog.Sizes[d.size]
@@ -612,18 +620,15 @@ local function dragonView(s: { [string]: any }, d: { [string]: any }): DragonVie
 		* (1 + s.rebirths * GameConfig.Rebirth.MultiplierPerRebirth)
 		* (1 + (s.friendBonus or 0))
 	local du = GameConfig.DragonUpgrades
-	local trip = Economy.tripSeconds(
-		sp.baseStats.tripSeconds,
-		Economy.dragonSpeed(sp.baseStats.speed, d.speedLevel or 0, du.Speed.PerLevel),
-		GameConfig.Production.ReferenceSpeed,
-		false,
-		1
-	)
+	local speed = Economy.dragonSpeed(sp.baseStats.speed, d.speedLevel or 0, du.Speed.PerLevel)
+	local trip = Economy.tripSeconds(sp.baseStats.tripSeconds, speed, GameConfig.Production.ReferenceSpeed, false, 1)
 	local li, si = (d.level or 1) - 1, d.speedLevel or 0
 	return {
-		value = raw * sell,
-		trip = trip,
-		perMin = raw * sell * 60 / trip,
+		value = raw * sell, -- pièces par orbe, multiplicateurs de vente compris
+		trip = trip, -- secondes par aller-retour (de jour)
+		speed = speed, -- vitesse de vol (amélioration comprise)
+		orbsPerMin = 60 / trip, -- 1 orbe par aller-retour
+		perMin = raw * sell * 60 / trip, -- pièces par minute
 		levelCost = if li < du.Level.Max
 			then Economy.dragonUpgradeCost(du.Level.Base, du.Level.Growth, li, rarityMult, sizeMult)
 			else nil,
@@ -644,13 +649,18 @@ local function refreshDragons(s: { [string]: any })
 			placed += 1
 		end
 	end
-	local total = 0
+	local total, totalOrbs = 0, 0
 	for _, d in s.dragons do
 		if d.slot and Catalog.Dragons[d.species] then
-			total += dragonView(s, d).perMin
+			local v = dragonView(s, d)
+			total += v.perMin
+			totalOrbs += v.orbsPerMin
 		end
 	end
-	local head = row(body, 0, 64)
+	local rbMult = 1 + s.rebirths * GameConfig.Rebirth.MultiplierPerRebirth
+	local sellMult = 1 + (s.upgrades.OrbSellValue or 0) * GameConfig.Upgrades.OrbSellValue.PerLevel
+	local friendMult = 1 + (s.friendBonus or 0)
+	local head = row(body, 0, 92)
 	Theme.label(
 		head,
 		string.format(
@@ -659,18 +669,31 @@ local function refreshDragons(s: { [string]: any })
 			s.productionSlots,
 			GameConfig.Base.MaxProductionSlots
 		),
-		UDim2.fromScale(0.96, 0.5),
-		UDim2.fromScale(0.02, 0.04),
+		UDim2.fromScale(0.96, 0.34),
+		UDim2.fromScale(0.02, 0.03),
 		C.Gold
 	)
 	Theme.label(
 		head,
 		string.format(
-			"🪙 Production de jour : %s / min (x2 la nuit) · les lézards doivent suivre le rythme",
+			"De jour : %.1f orbes/min · 🪙 %s pièces/min (nuit : x2) · à condition que les lézards suivent",
+			totalOrbs,
 			fmt(total)
 		),
-		UDim2.fromScale(0.96, 0.36),
-		UDim2.fromScale(0.02, 0.58)
+		UDim2.fromScale(0.96, 0.27),
+		UDim2.fromScale(0.02, 0.38)
+	)
+	Theme.label(
+		head,
+		string.format(
+			"Multiplicateurs de vente : x%.2f (Renaissance x%.1f · Valeur des orbes x%.2f · Amis x%.2f)",
+			rbMult * sellMult * friendMult,
+			rbMult,
+			sellMult,
+			friendMult
+		),
+		UDim2.fromScale(0.96, 0.25),
+		UDim2.fromScale(0.02, 0.69)
 	)
 	local list: { { uid: string, d: any } } = {}
 	for uid, d in s.dragons do
@@ -707,7 +730,12 @@ local function refreshDragons(s: { [string]: any })
 		leftAlign(
 			Theme.label(
 				r,
-				string.format("🪙 %s / orbe · vol %.1f s · %s / min", fmt(v.value), v.trip, fmt(v.perMin)),
+				string.format(
+					"🪙 %s pièces/orbe × %.1f orbes/min = %s pièces/min",
+					fmt(v.value),
+					v.orbsPerMin,
+					fmt(v.perMin)
+				),
 				UDim2.fromScale(0.62, 0.2),
 				UDim2.fromScale(0.03, 0.56),
 				C.Gold
@@ -716,7 +744,13 @@ local function refreshDragons(s: { [string]: any })
 		leftAlign(
 			Theme.label(
 				r,
-				string.format("Vitesse de vol niv. %d/%d", d.speedLevel or 0, GameConfig.DragonUpgrades.Speed.Max),
+				string.format(
+					"Vitesse de vol %.1f (niv. %d/%d) · aller-retour %.1f s",
+					v.speed,
+					d.speedLevel or 0,
+					GameConfig.DragonUpgrades.Speed.Max,
+					v.trip
+				),
 				UDim2.fromScale(0.62, 0.17),
 				UDim2.fromScale(0.03, 0.79)
 			)
@@ -727,10 +761,11 @@ local function refreshDragons(s: { [string]: any })
 			Theme.label(
 				r,
 				string.format(
-					"%s · %s · %s · Puissance %d",
+					"%s · %s · %s · Puissance %d (+%d %%/orbe)",
 					Catalog.Rarities[sp.rarity].name,
 					if size then size.name else d.size,
 					if mutation then mutation.name else d.mutation,
+					d.power or 0,
 					d.power or 0
 				),
 				UDim2.fromScale(0.62, 0.2),
@@ -1032,7 +1067,8 @@ function Hud.refresh()
 	end
 	if badges.Rebirth then
 		local rb = GameConfig.Rebirth
-		badges.Rebirth.Visible = s.money >= Economy.rebirthCost(s.rebirths, rb.BaseCost, rb.CostGrowth)
+		badges.Rebirth.Visible = s.money
+				>= Economy.rebirthCost(s.rebirths, rb.BaseCost, rb.CostGrowth, rb.MinCostGrowth, rb.CostGrowthDecay)
 			and s.productionSlots
 				>= Economy.rebirthRequiredSlots(
 					s.rebirths,

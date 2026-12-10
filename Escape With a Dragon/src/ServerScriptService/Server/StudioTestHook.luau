@@ -9,6 +9,11 @@
 --   Invoke("grant", amount)     : phase 6 — crédite `amount` (simule du temps de jeu entre deux étapes du parcours
 --                                  de progression ; toutes les dépenses restent faites par les vrais menus).
 --   Invoke("profile")           : résumé du profil (argent, emplacements, Rebirth, améliorations, dragons).
+--   Invoke("snapshot")          : état détaillé et comparable (dragons, mutations, lézards, œufs, lastSeen...).
+--   Invoke("export")            : sauvegarde JSON en mémoire du 1er joueur (après sa déconnexion réelle).
+--   Invoke("kick")              : déconnecte réellement le 1er joueur (PlayerRemoving -> sauvegarde réelle).
+--   Invoke("foreignLock", age)  : pose le verrou d'un AUTRE serveur, vieux de `age` s, sur la sauvegarde.
+--   Invoke("saveNow")           : sauvegarde immédiate (DataService.save) ; renvoie le succès.
 
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
@@ -18,6 +23,8 @@ local GameConfig = require(Shared.Config.GameConfig)
 local Catalog = require(Shared.Catalog)
 local Session = require(script.Parent.Services.Session)
 local BaseService = require(script.Parent.Services.BaseService)
+local DataService = require(script.Parent.Services.DataService)
+local HttpService = game:GetService("HttpService")
 
 local StudioTestHook = {}
 
@@ -181,6 +188,86 @@ function StudioTestHook.start()
 				table.concat(ups, ","),
 				table.concat(ds, " ")
 			)
+		elseif command == "snapshot" then
+			local player = Players:GetPlayers()[1]
+			local p = player and Session.profile(player)
+			if not p then
+				return "pas de profil"
+			end
+			local ds = {}
+			for uid, d in p.dragons do
+				table.insert(
+					ds,
+					("%s:%s/niv%d/vol%d/%s/%s/slot%s"):format(
+						uid,
+						d.species,
+						d.level or 1,
+						d.speedLevel or 0,
+						tostring(d.mutation),
+						tostring(d.size),
+						tostring(d.slot)
+					)
+				)
+			end
+			table.sort(ds)
+			local lz = {}
+			for uid, l in p.lizards do
+				table.insert(lz, uid .. ":" .. tostring(l.species or l.id or "?") .. (if l.active then "*" else ""))
+			end
+			table.sort(lz)
+			local eg = {}
+			for uid, e in p.eggs do
+				table.insert(
+					eg,
+					("%s:%s/%s/pret-dans-%ds"):format(
+						uid,
+						tostring(e.state),
+						tostring(e.eggId or e.rarity),
+						math.floor((e.readyAt or 0) - os.time())
+					)
+				)
+			end
+			table.sort(eg)
+			local ups = {}
+			for k, v in p.upgrades do
+				table.insert(ups, k .. "=" .. tostring(v))
+			end
+			table.sort(ups)
+			return HttpService:JSONEncode({
+				money = p.money,
+				slots = p.productionSlots,
+				rebirths = p.rebirths,
+				upgrades = table.concat(ups, ","),
+				dragons = ds,
+				lizards = lz,
+				eggs = eg,
+				collector = p.collector,
+				lastSeenAgo = os.time() - (p.lastSeen or 0),
+				nextUid = p.nextUid,
+			})
+		elseif command == "export" then
+			return DataService.studioMemory("P_" .. tostring(userId or Players:GetPlayers()[1].UserId))
+		elseif command == "kick" then
+			local player = Players:GetPlayers()[1]
+			if player then
+				player:Kick("Test de déconnexion (Studio)")
+				return "déconnecté"
+			end
+			return "aucun joueur"
+		elseif command == "foreignLock" then
+			local player = Players:GetPlayers()[1]
+			local key = "P_" .. tostring(if player then player.UserId else 0)
+			local raw = DataService.studioMemory(key)
+			if not raw then
+				return "pas de sauvegarde en mémoire"
+			end
+			local stored = HttpService:JSONDecode(raw)
+			stored.lock = { jobId = "AUTRE_SERVEUR", time = os.time() - (userId or 0) }
+			DataService.studioMemory(key, HttpService:JSONEncode(stored))
+			return "verrou étranger posé"
+		elseif command == "saveNow" then
+			local player = Players:GetPlayers()[1]
+			return if player then tostring(DataService.save(player, false)) else "aucun joueur"
 		end
 		return "commande inconnue"
 	end

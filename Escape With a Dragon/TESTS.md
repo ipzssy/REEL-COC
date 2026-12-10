@@ -182,3 +182,51 @@ performances mobile/console. Statut de ces fonctionnalités : « écrit, vérifi
     → orbe visible dans la collecte → lézard la ramasse → la porte à VENTE → l'argent augmente.
 13. Récolte manuelle : orbes visibles dans le sac à dos du joueur, blocage à 15/15.
 14. Paramètres : « Masquer les dragons des autres joueurs » et la taille d'interface persistent après reconnexion.
+
+## CQ phase 6 — 2026-12-10 (Studio, Play Solo, PC local)
+
+### Rebirth et grands nombres (Lune, `tests/economy.spec.luau`)
+- Emplacements nécessaires = 21 pour r = 8, 9, 10, 12, 25, 50 et 1000 ; 5 + 2 r en dessous. ✅
+- Coût : R0 15 000, R1 150 000 ; coûts R0 → R60 strictement croissants, finis, rapports entre paliers ∈ [1,25 ; 10] ;
+  R50 = 95,2 T (entier exact, < 2^53) ; niveau 1e9 sans boucle infinie. ✅
+- Formatage : 1.00Dc, 2.50Ud, 1.37Vg, 1.23e70, -1.23e70, 1.00e81, ∞ ; 1e33 → « 1.00Dc » (avant : « 999No »). ✅
+
+### Simulations (Lune) — voir ECONOMY.md et `REFERENCES/simulations_phase6/`
+9 stratégies + 2 variantes ; `tests/progression.spec.luau` (actif, graine 7) dans `check.sh` : 1er achat < 3 min,
+5 emplacements < 30 min, R1 entre 15 et 60 min, 10 Renaissances atteintes, saut max ≤ 2,5, biome ≥ 8, mutation Or vue. ✅
+
+### Statistiques du panneau « Mes dragons » (capture `REFERENCES/tests_studio_phase6/cq_sauvegarde/1_*.jpg`)
+Chronodrake : 428K pièces/orbe × 11,9 orbes/min = 5,10M pièces/min ; aller-retour 5,0 s ⇒ 60/5,0 = 12 orbes/min
+(affichage arrondi d'un aller-retour 5,04 s) ; en-tête : 177,8 orbes/min, 14,1M pièces/min, multiplicateurs détaillés.
+Après 3 niveaux + 2 niveaux de vol : 582K × 13,1 = 7,63M pièces/min, vitesse 22,0 (+10 %), aller-retour 4,6 s. ✅
+
+### Déconnexion / reconnexion RÉELLES (sauvegarde) — limites en fin de section
+Environnement : Studio, accès API DataStore **désactivé** (réglage de sécurité du jeu, non modifié sans accord) ⇒
+magasin mémoire **au format JSON identique à DataStore** (encodé/décodé à chaque écriture). Le passage d'un serveur à
+l'autre se fait en exportant la sauvegarde JSON écrite par le serveur A, puis en la déposant dans
+`ServerStorage.StudioSaves.P_<userId>` (Studio uniquement) que le serveur B relit à son démarrage. Déconnexion = vrai
+`Player:Kick()` (événements PlayerRemoving → sauvegarde avec libération du verrou), reconnexion = nouveau Play
+(nouveau serveur, vrai chargement `DataService.load` + `OfflineService`).
+
+| Étape | Résultat |
+|---|---|
+| A. Profil construit : 21 dragons (8 mutations, 5 tailles), 10 lézards, LizardSlots 9, 21 emplacements, 1 œuf **volé dans le biome 1 et rapporté à pied** puis mis en incubation, 1 dragon retiré de la production | ✅ |
+| A. Kick réel → sauvegarde : argent 41 070 750, verrou **libéré** (`lock = nil`), `lastSeen` = heure du kick, 4,6 Ko | ✅ |
+| Absence : `lastSeen` reculé de 7 200 s (2 h **déclarées**, plus ~1 min 20 réelles) | — |
+| B. Nouveau serveur : 21 dragons (mêmes uid, espèces, niveaux, mutations, tailles, emplacements, dragon retiré toujours retiré), 10 lézards, LizardSlots 9, 21 emplacements, Rebirth 0, `nextUid` 23 | ✅ identique |
+| B. « BON RETOUR ! » : absence 2 h 01 min, **+1,00 B** pièces, 14,2 K orbes produites et vendues, œuf prêt (1), en incubation (0) — capture `2_bon_retour_2h.jpg` | ✅ |
+| B. Améliorations après reconnexion (Chronodrake niv. 4, vol 2) puis sauvegarde | ✅ |
+| Duplication 1 : verrou posé par un « autre serveur », +1 B accordé localement, sauvegarde | ✅ écriture refusée, argent sauvé inchangé (1 091 799 400) |
+| ↳ défaut trouvé : la sauvegarde refusée renvoyait « réussi » | **corrigé** (`DataService.save` → `false` + avertissement), revérifié en Studio : normale = true, avec verrou étranger = false ✅ |
+| Duplication 2 : reconnexion pendant qu'un autre serveur tient un verrou **récent** | ✅ chargement refusé, joueur expulsé (« Impossible de charger ta progression en sécurité »), sauvegarde intacte |
+| Duplication 3 : verrou **périmé** (700 s > 600 s) | ✅ chargement normal, verrou repris par ce serveur |
+| ↳ contenu : 21 dragons, 10 lézards, œuf, Chronodrake niv. 4 vol 2 (amélioration de la session B conservée) | ✅ |
+| ↳ hors ligne appliqué **une seule fois** : +32,8 M au chargement (~3 min d'absence réelle), puis +17,4 M en 65 s = revenu en ligne seul (une sauvegarde automatique est passée) | ✅ |
+| Aucun uid de dragon en double, `nextUid` conservé (23) à chaque étape | ✅ |
+| Nettoyage : `StudioSaves` supprimé du lieu | ✅ |
+
+**Limites (honnêtes)** : ce n'est PAS un vrai DataStore Roblox ; la concurrence entre deux serveurs est simulée par un
+verrou forgé (pas deux serveurs réels simultanés) ; les 2 h d'absence sont déclarées en reculant `lastSeen`.
+Pour un test sur le vrai DataStore : activer « Enable Studio Access to API Services » (accord de l'utilisateur requis),
+puis rejouer exactement le même protocole (commandes `snapshot`, `kick`, `export`, `foreignLock`, `saveNow` de
+`StudioTestHook`).

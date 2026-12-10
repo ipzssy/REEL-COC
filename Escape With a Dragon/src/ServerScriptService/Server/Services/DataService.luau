@@ -3,7 +3,9 @@
 -- - Chargement/sauvegarde exclusivement via UpdateAsync.
 -- - Le verrou {jobId, time} est rafraîchi à chaque autosave ; un verrou de plus de 10 min est considéré mort.
 -- - Les reçus d'achat sont mémorisés dans le profil (traitement idempotent, voir PurchaseService).
--- - En Studio sans accès API, repli en mémoire (signalé dans la sortie).
+-- - En Studio sans accès API, repli en mémoire (signalé dans la sortie). La mémoire stocke du JSON (même
+--   sérialisation qu'un DataStore) et peut être ensemencée par ServerStorage.StudioSaves (StringValue « P_<id> »)
+--   pour tester une vraie déconnexion -> arrêt du serveur -> nouveau serveur -> reconnexion (CQ phase 6).
 
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
@@ -48,7 +50,7 @@ DataService.Loaded = newSignal() -- (player, profile)
 DataService.Releasing = newSignal() -- (player, profile) juste avant sauvegarde finale
 
 local store: DataStore? = nil
-local memoryStore: { [string]: any } = {}
+local memoryStore: { [string]: string } = {} -- clé -> JSON
 
 local function template(): Profile
 	return {
@@ -101,11 +103,13 @@ end
 
 local function update(key: string, fn: (any) -> any): (boolean, any)
 	if not store then
-		local nextValue = fn(memoryStore[key])
+		local raw = memoryStore[key]
+		local nextValue = fn(if raw then HttpService:JSONDecode(raw) else nil)
 		if nextValue ~= nil then
-			memoryStore[key] = nextValue
+			memoryStore[key] = HttpService:JSONEncode(nextValue)
 		end
-		return true, memoryStore[key]
+		local saved = memoryStore[key]
+		return true, if saved then HttpService:JSONDecode(saved) else nil
 	end
 	local s = store :: DataStore
 	return pcall(function()
@@ -150,12 +154,19 @@ function DataService.save(player: Player, release: boolean): boolean
 		return false
 	end
 	profile.lastSeen = os.time()
+	local lockLost = false
 	local ok = update(keyFor(player), function(stored)
 		if stored and stored.lock and stored.lock.jobId ~= game.JobId then
+			lockLost = true
 			return nil -- un autre serveur a pris la main : ne jamais écraser
 		end
 		return { data = profile, lock = if release then nil else { jobId = game.JobId, time = os.time() } }
 	end)
+	if lockLost then
+		-- CQ phase 6 : l'écriture est refusée, la sauvegarde n'est PAS faite (avant : signalée comme réussie)
+		warn("[DataService] verrou détenu par un autre serveur : sauvegarde refusée pour", player.UserId)
+		return false
+	end
 	if not ok then
 		warn("[DataService] échec de sauvegarde pour", player.UserId)
 	end
@@ -205,6 +216,27 @@ function DataService.init()
 			store = nil
 		end
 	end
+	-- Studio, mode mémoire : reprise d'une sauvegarde exportée d'une session de test précédente
+	local seeds = game:GetService("ServerStorage"):FindFirstChild("StudioSaves")
+	if not store and RunService:IsStudio() and seeds then
+		for _, v in seeds:GetChildren() do
+			if v:IsA("StringValue") then
+				memoryStore[v.Name] = v.Value
+				warn("[DataService] Studio : sauvegarde de test reprise pour", v.Name)
+			end
+		end
+	end
+end
+
+-- Studio uniquement (StudioTestHook) : lecture / écriture brute de la sauvegarde en mémoire.
+function DataService.studioMemory(key: string, value: string?): string?
+	if not RunService:IsStudio() or store then
+		return nil
+	end
+	if value then
+		memoryStore[key] = value
+	end
+	return memoryStore[key]
 end
 
 function DataService.start()

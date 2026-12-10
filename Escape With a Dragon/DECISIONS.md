@@ -27,7 +27,16 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 - [P] Roll gratuit cadencé (12 s par emplacement) pour éviter le tirage infini.
 - [P] Vitesse du joueur : mode « Hybrid » (améliorations permanentes + bonus des dragons) — test A/B prévu.
 
-- [P] Phase 6 : Rebirth `15 000 × 12^r` + condition d'emplacements `5 + 2 r` (oblige à investir avant de recommencer).
+- ~~[P] Phase 6 : Rebirth `15 000 × 12^r`~~ : remplacé au CQ phase 6 (mur exponentiel après R9, voir ECONOMY.md).
+- [V] CQ phase 6 (2026-12-10) : emplacements nécessaires au Rebirth `5 + 2 r` **plafonnés à 21** (testé r = 8 → 1000).
+- [P] CQ phase 6 : coût du Rebirth à croissance dégressive — palier r → r+1 multiplié par `1,25 + 8,75 × 0,72^r`
+  (×10 au 1er palier, puis vers ×1,25). R10 ≈ 20 h, biome 12 ≈ 45-58 h, R50 ≈ 220 h en jeu actif, sans achat.
+  Alternative mesurée : plancher 1,15 → R50 ≈ 90-108 h (fin de partie plus courte). Chiffres NON définitifs.
+- [V] CQ phase 6 : améliorations individuelles des dragons conservées telles quelles ; vraies cartes de dragons
+  (portrait/aperçu 3D, nom, rareté, taille, mutation, niveau, production, force, vitesse, boutons) ajoutées aux finitions.
+- [V] CQ phase 6 : statistiques nommées sans ambiguïté — « pièces/orbe », « orbes/min », « pièces/min »,
+  « aller-retour (s) », « vitesse de vol », « puissance », multiplicateurs de vente détaillés.
+- [?] Bonus de l'Index : non défini par le cahier des charges disponible → 0 % en jeu (GAME_DESIGN.md, « manquant »).
 - [P] Phase 6 : améliorations individuelles des dragons (Niveau +12 %/niv., Vitesse de vol +5 %/niv.) conservées à la Renaissance.
 - [V] 2026-12-10 : CQ V5 validé avec réserves ; liste de finitions conservée dans PROGRESS.md (ne bloque pas le développement).
 
@@ -37,6 +46,10 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 ## Technique
 - [P] Les dragons/lézards sont animés côté client à partir de minuteries serveur (attributs), pas de réplication de CFrame.
 - [P] Sauvegarde : verrou de session maison via UpdateAsync (pas de dépendance externe).
+- [P] CQ phase 6 : une sauvegarde refusée parce qu'un autre serveur tient le verrou est désormais signalée comme
+  ÉCHEC (avant : écriture bien refusée mais retour « réussi »). Testé en Studio (TESTS.md).
+- [P] Test de sauvegarde en Studio sans accès API : magasin mémoire au format JSON (comme DataStore) + graine
+  `ServerStorage.StudioSaves` (Studio uniquement). Un vrai DataStore demande d'activer l'accès API (accord utilisateur).
 - [P] Géométrie du prototype générée par script ; remplacée par les maillages Blender au même nom.
 
 ## Direction artistique v2 (2026-12-09, prioritaire)

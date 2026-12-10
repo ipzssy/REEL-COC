@@ -1,5 +1,19 @@
 # CHANGELOG.md
 
+## 0.6.1-proto — 2026-12-10 — corrections du contrôle qualité de la phase 6 (NON validée)
+- Rebirth : plafond des emplacements nécessaires (21) prouvé par tests jusqu'à r = 1000 ; coût à croissance
+  dégressive (×10 puis vers ×1,25) au lieu de `12^r` (mur après R9) ; grands nombres : suffixes jusqu'à « Vg »,
+  notation scientifique au-delà, « ∞ », correction 1e33 → « 1.00Dc ».
+- Simulation v2 : mutations, tailles, raretés réelles, améliorations des dragons, lézards, jour/nuit, hors ligne réel,
+  amis, Index hypothétique ; 9 stratégies de joueurs gratuits (`tools/sim_progression`, `REFERENCES/simulations_phase6/`).
+- Statistiques renommées : pièces/orbe, orbes/min, pièces/min, aller-retour, vitesse de vol, puissance,
+  multiplicateurs de vente détaillés (panneau Dragons, éclosion).
+- Sauvegarde : une sauvegarde refusée (verrou d'un autre serveur) est signalée comme échec ; magasin mémoire Studio au
+  format JSON + graine `ServerStorage.StudioSaves` ; commandes de test `snapshot/export/kick/foreignLock/saveNow`.
+- Test réel de déconnexion/reconnexion en Studio + 3 tests de duplication (TESTS.md).
+- Documentation : GAME_DESIGN.md reconstitué (sources + 13 informations manquantes), DECISIONS.md, ECONOMY.md,
+  liste complète des finitions CQ V5 + cartes de dragons (PROGRESS.md).
+
 ## 0.6.0-proto — 2026-12-10 — phase 6 : progression, améliorations, Rebirth (NON validée)
 - Améliorations individuelles des dragons depuis « Mes dragons » : Niveau (+12 % par orbe) et Vitesse de vol
   (+5 %, trajets plus courts) ; coût selon rareté et taille ; conservées à la Renaissance (remote `UpgradeDragon`
