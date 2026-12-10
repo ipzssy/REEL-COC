@@ -1503,11 +1503,21 @@ local function buildBiome(root: Instance, index: number): BiomeRefs
 	).Name =
 		"Titre"
 	-- Décor hors du chemin (ne gêne pas les poursuites)
+	-- CQ V5 : clairière de 30 studs autour de chaque nid (œufs et gardien jamais masqués par le décor)
 	for _ = 1, 26 do
 		local side = if rng:NextNumber() < 0.5 then -1 else 1
 		local x = side * rng:NextNumber(Layout.PathWidth / 2 + 8, Layout.BiomeWidth / 2 - 8)
 		local z = rng:NextNumber(-Layout.BiomeLength / 2 + 6, Layout.BiomeLength / 2 - 6)
-		decor(model, theme.decor, center + Vector3.new(x, 0, z), theme.accent)
+		local clear = true
+		for n = 1, 3 do
+			local nl = Layout.nestLocal(n)
+			if (Vector3.new(x, 0, z) - Vector3.new(nl.X, 0, nl.Z - 10)).Magnitude < 30 then
+				clear = false
+			end
+		end
+		if clear then
+			decor(model, theme.decor, center + Vector3.new(x, 0, z), theme.accent)
+		end
 	end
 	local nests: { BasePart } = {}
 	for n = 1, 3 do

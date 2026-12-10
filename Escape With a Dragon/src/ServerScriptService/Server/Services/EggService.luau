@@ -19,6 +19,8 @@ local WeightedRoll = require(Shared.Logic.WeightedRoll)
 local Economy = require(Shared.Logic.Economy)
 local Incubation = require(Shared.Logic.Incubation)
 local EggFamilies = require(Shared.Logic.EggFamilies)
+local GuardianHit = require(Shared.Logic.GuardianHit)
+local Guardians = require(Shared.Config.Guardians)
 local DayNight = require(Shared.Logic.DayNight)
 local Build = require(Shared.Util.Build)
 local Net = require(Shared.Net)
@@ -49,6 +51,7 @@ type GuardianState = {
 	path: { Vector3 },
 	pathAt: number,
 	speed: number,
+	wakeUntil: number, -- CQ V5 : rugissement de réveil, immobile et inoffensif (avance laissée au voleur)
 }
 
 local nests: { NestState } = {}
@@ -473,12 +476,18 @@ end
 local function buildGuardian(biome: number): BasePart
 	local theme = WorldBuilder.Themes[biome]
 	local nest = WorldBuilder.Biomes[biome].nests[2]
-	local size = 7 + biome * 0.4
+	-- CQ V5 : hitbox = corps du gardien (le client cale le modèle sur cette longueur)
+	local gc = GameConfig.Guardian
+	local sx, sy, sz = GuardianHit.bodySize(biome, gc.BodyLength, gc.BodyLengthPerBiome)
+	-- posé À CÔTÉ du nid, côté profond du biome (le voleur garde la route du village), tourné vers le chemin :
+	-- il garde l'œuf sans le recouvrir et reste loin des crêtes. La boîte tournée a sa largeur (sx) le long de Z.
+	local top = nest.Position + Vector3.new(0, nest.Size.X / 2, 0)
+	local at = Vector3.new(top.X, top.Y + sy / 2, top.Z - (sx / 2 + nest.Size.Z / 2 + 5))
 	local body = Build.part(
 		WorldBuilder.Biomes[biome].model,
 		"Gardien",
-		Vector3.new(size, size * 0.8, size * 1.8),
-		nest.CFrame * CFrame.new(0, size * 0.4 + 1, 0),
+		Vector3.new(sx, sy, sz),
+		CFrame.lookAt(at, Vector3.new(0, at.Y, at.Z)),
 		theme.accent,
 		Enum.Material.SmoothPlastic,
 		{
@@ -491,12 +500,13 @@ local function buildGuardian(biome: number): BasePart
 	-- gardien animé (Controllers/GuardianFx). Elle n'est réaffichée que si le modèle manque.
 	body.Transparency = 1
 	CollectionService:AddTag(body, "Gardien")
+	local info = Guardians[biome]
 	Build.billboard(
 		body,
-		"Gardien · " .. Catalog.Biomes[biome].name,
+		if info then `{info.name} · {info.title}` else "Gardien · " .. Catalog.Biomes[biome].name,
 		theme.accent,
-		UDim2.fromOffset(260, 40),
-		Vector3.new(0, size, 0)
+		UDim2.fromOffset(320, 40),
+		Vector3.new(0, sy * 0.9 + 4, 0)
 	)
 	return body
 end
@@ -525,6 +535,9 @@ local function stepGuardian(g: GuardianState, dt: number)
 			v.chasedBy = nil
 		end
 	end
+	if best and not g.target then
+		g.wakeUntil = os.clock() + GameConfig.Guardian.WakeSeconds
+	end
 	g.target = best
 	if g.part:GetAttribute("Chasing") ~= (best ~= nil) then
 		g.part:SetAttribute("Chasing", best ~= nil) -- le client joue le rugissement puis le vol
@@ -537,7 +550,15 @@ local function stepGuardian(g: GuardianState, dt: number)
 		if v then
 			v.chasedBy = g.biome
 		end
-		if bestD <= GameConfig.Guardian.CatchDistance + g.part.Size.Z / 2 then
+		if os.clock() < g.wakeUntil then
+			-- réveil : se tourne vers le voleur en rugissant, sans bouger ni attraper
+			local pos = g.part.Position
+			g.part.CFrame = CFrame.lookAt(pos, Vector3.new(goal.X, pos.Y, goal.Z))
+			return
+		end
+		local lp = g.part.CFrame:PointToObjectSpace(r.Position)
+		local h = g.part.Size / 2
+		if GuardianHit.distanceToBox(lp.X, lp.Y, lp.Z, h.X, h.Y, h.Z) <= GameConfig.Guardian.CatchDistance then
 			-- Rattrapé
 			release(best, false)
 			if v then
@@ -588,6 +609,10 @@ local function stepGuardian(g: GuardianState, dt: number)
 	local pos = g.part.Position
 	local flat = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)
 	if flat.Magnitude < 0.5 then
+		if not best then
+			-- revenu au nid : se retourne face au chemin
+			g.part.CFrame = CFrame.lookAt(pos, Vector3.new(0, pos.Y, pos.Z))
+		end
 		return
 	end
 	local speed = if best then g.speed else g.speed * 0.6
@@ -613,6 +638,7 @@ function EggService.start()
 			target = nil,
 			path = {},
 			pathAt = 0,
+			wakeUntil = 0,
 			speed = GameConfig.Guardian.BaseSpeed + GameConfig.Guardian.SpeedPerBiome * (b - 1),
 		})
 	end
@@ -635,7 +661,7 @@ function EggService.start()
 	-- Gardiens : seuls ceux qui ont une cible ou rentrent au nid bougent
 	RunService.Heartbeat:Connect(function(dt)
 		for _, g in guardians do
-			if g.target or next(carried) ~= nil or (g.part.Position - g.home).Magnitude > 1 then
+			if g.target or next(carried) ~= nil or (g.part.Position - g.home).Magnitude > 0.3 then
 				stepGuardian(g, dt)
 			end
 		end

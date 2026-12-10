@@ -1,0 +1,16 @@
+-- CQ V5 : capture d'un gardien = contact avec sa silhouette (boîte orientée), pas un grand rayon.
+local H = require("../src/ReplicatedStorage/Shared/Logic/GuardianHit")
+return function(T)
+	T.eq(H.distanceToBox(0, 0, 0, 2, 2, 5), 0, "centre : dedans")
+	T.eq(H.distanceToBox(0, 0, 5, 2, 2, 5), 0, "bord avant : contact")
+	T.eq(H.distanceToBox(0, 0, 8, 2, 2, 5), 3, "3 studs devant la tête")
+	T.eq(H.distanceToBox(5, 0, 0, 2, 2, 5), 3, "3 studs sur le flanc")
+	T.ok(math.abs(H.distanceToBox(5, 0, 9, 2, 2, 5) - 5) < 1e-9, "coin : distance euclidienne")
+	local x1, y1, z1 = H.bodySize(1, 20, 1.2)
+	local x12, _, z12 = H.bodySize(12, 20, 1.2)
+	T.eq(z1, 20, "gardien 1 : 20 studs")
+	T.ok(z12 > z1 and x12 > x1, "gardien 12 plus grand")
+	T.ok(x1 < z1 and y1 < x1, "silhouette allongée")
+	-- un joueur sur le flanc d'un grand gardien à 10 studs du centre n'est PAS pris (ancien rayon : 4 + L/2 = 14)
+	T.ok(H.distanceToBox(10, 0, 0, x1 / 2, y1 / 2, z1 / 2) > 4, "flanc à 10 studs : pas capturé")
+end
