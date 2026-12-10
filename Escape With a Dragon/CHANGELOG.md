@@ -1,5 +1,30 @@
 # CHANGELOG.md
 
+## 0.5.3-proto — 2026-12-10 — contrôle qualité V4, suite et fin (NON validé)
+- Outils : StyLua 2.1.0, luau-lsp 1.53.0 et Lune 0.10.4 installés depuis leurs releases GitHub officielles ;
+  `tools/check.sh` complet sur le PC (TOUT EST VERT, 295 assertions).
+- Dragons : 1,35x plus grands (lisibles face au joueur) ; trajet décollage -> montée -> orbite -> plané -> atterrissage
+  -> repos sur le perchoir, sans téléportation (orbite continue, arrivée en courbe de Bézier) ; orbe transporté.
+- Vortex : rayon en t^1,5, bandes pleines (volume réel), queue hélicoïdale jusque dans l'entonnoir, cylindre de fumée,
+  éclat réduit pour les stades clairs ; **bug corrigé** : les attaches des éclairs et de l'entonnoir étaient placées
+  avant leur parent (décalage de toute la position de la base -> rayons violets traversant le ciel). Même correction
+  dans la cinématique d'éclosion.
+- Base : goulotte en pierre, allées, massifs de fleurs, lanternes, cristaux, cerisiers ; évolution visible par Rebirth
+  (liseré doré, bannières, cristaux, cristaux flottants, runes, arche de marbre) aux couleurs du stade du vortex.
+- Village : statue = vrai modèle de wyverne en métal doré sur socle de marbre ; allées pavées vers les 4 bases,
+  lanternes, cristaux et massifs autour de la place ; classements en panneaux de bois lisibles (SurfaceGui, top 5
+  des joueurs présents : richesse, meilleurs récolteurs, collection, Rebirth) via `LeaderboardService`. Aucun
+  classement de dépenses. Étiquettes Collecte/Vente limitées à 90 studs (plus de chevauchement entre bases).
+- Gardiens : vrai dragon (quadrupède ou wyverne selon le biome) à la place du bloc rose, pieds au sol, repos / vol /
+  rugissement au départ de la poursuite ; hitbox et mécanique de poursuite inchangées (`GuardianFx`, client).
+- Lézards : textures « bleed » (le fond noir de l'atlas débordait en taches noires avec les mipmaps ;
+  `tools/bleed_texture.py`, 4 nouvelles images) ; orbe posé sur le dos (0,6 x hauteur au lieu de 0,92).
+- Interface : les 20 icônes importées en assets **Image** et branchées (`Config/Icons`), recadrées sur leur zone
+  utile ; icône compensée sous le UIPadding (elle chevauchait le texte) et bornée à 28 % de la largeur (écrans
+  étroits) ; pilules Jour/Nuit élargies ; « Retirer · n°X » tient sur une ligne.
+- Éclosion : fiche déplacée à droite (le dragon révélé reste visible en entier).
+- Performance : LOD des animations (`animFar` par profil), lézards masqués au-delà de 180 studs.
+
 ## 0.5.2-proto — 2026-12-10 — contrôle qualité V4, 1re partie : surexposition, collecte/vente, lézards, vortex (NON validé)
 - Éclairage : bloom 0,6/28/1,6 -> 0,3/18/2,2 ; saturation 0,18 -> 0,1 ; luminosité de jour 2,2 -> 1,8 ; ambiances baissées.
 - Collecte : la plaque jaune Neon devient un réceptacle (bassin d'ardoise, rebords pavés à liseré doré, fond de verre

@@ -130,9 +130,9 @@ local function makeOrb(color: Color3, size: number): Part
 	local core = Instance.new("Part")
 	core.Name = "Coeur"
 	core.Shape = Enum.PartType.Ball
-	core.Size = Vector3.one * size * 0.5
+	core.Size = Vector3.one * size * 0.42
 	core.Material = Enum.Material.Neon
-	core.Color = color:Lerp(Color3.new(1, 1, 1), 0.25)
+	core.Color = color:Lerp(Color3.new(1, 1, 1), 0.08) -- couleur d'élément lisible, pas de blanc saturé
 	core.Anchored = false
 	core.Massless = true
 	core.CanCollide = false

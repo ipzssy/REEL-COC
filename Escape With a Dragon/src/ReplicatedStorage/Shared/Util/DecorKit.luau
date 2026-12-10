@@ -15,6 +15,7 @@ local DecorKit = {}
 --  needs     : préfixe d'une pièce sœur qui doit exister à moins de `near` studs (distingue cerisier / arbre)
 --  ground    : poser le modèle sur le sol de la base (élément composé de plusieurs étages)
 --  width     : largeur visée (studs) ; heightOfPart : hauteur visée = hauteur de la pièce × facteur
+--  tint      : teinte appliquée à la texture (CQ V4 : entonnoir doré moins « plastique »)
 --  dome      : ajoute un dôme de verre transparent (un MeshPart texturé ne peut pas être à moitié transparent)
 type Rule = {
 	pattern: string,
@@ -26,16 +27,30 @@ type Rule = {
 	width: number?,
 	heightOfPart: number?,
 	dome: boolean?,
+	tint: Color3?, -- teinte multipliée sur la texture (SurfaceAppearance.Color)
 }
 DecorKit.Rules = {
 	{ pattern = "^Perchoir%d+$", asset = "Perchoir" },
-	{ pattern = "^Entonnoir$", asset = "Entonnoir", hide = { "EntonnoirEtage", "EntonnoirCol" }, ground = true },
+	{
+		pattern = "^Entonnoir$",
+		asset = "Entonnoir",
+		hide = { "EntonnoirEtage", "EntonnoirCol" },
+		ground = true,
+		tint = Color3.fromRGB(225, 190, 150),
+	},
 	{ pattern = "^Comptoir$", asset = "StandVente", hide = { "StandPoteau", "Auvent" }, ground = true },
 	{ pattern = "^Incubateur%d+$", asset = "Incubateur", ground = true, width = 8, dome = true },
 	{ pattern = "^Roll%d+$", asset = "StationRoll", ground = true, width = 8 },
 	{ pattern = "^PanneauAmeliorations$", asset = "PanneauAmeliorations", ground = true, width = 16 },
 	{ pattern = "^Tronc$", asset = "Cerisier", needs = "Fleurs", hide = { "Fleurs" }, near = 14, heightOfPart = 1.6 },
-	{ pattern = "^Tronc$", asset = "ArbreVert", needs = "Feuillage", hide = { "Feuillage" }, near = 14, heightOfPart = 1.5 },
+	{
+		pattern = "^Tronc$",
+		asset = "ArbreVert",
+		needs = "Feuillage",
+		hide = { "Feuillage" },
+		near = 14,
+		heightOfPart = 1.5,
+	},
 	{ pattern = "^LanternePoteau$", asset = "Lanterne", hide = { "Lanterne" }, near = 3, heightOfPart = 1.15 },
 } :: { Rule }
 
@@ -110,6 +125,9 @@ function DecorKit.swap(part: BasePart, rule: Rule): Model?
 	m:PivotTo(foot)
 	local parts: { BasePart } = {}
 	for _, d in m:GetDescendants() do
+		if rule.tint and d:IsA("SurfaceAppearance") then
+			d.Color = rule.tint
+		end
 		if d:IsA("BasePart") then
 			d.Anchored = true
 			d.CanCollide = false

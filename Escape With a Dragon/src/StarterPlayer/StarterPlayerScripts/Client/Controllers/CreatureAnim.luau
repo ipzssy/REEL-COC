@@ -13,6 +13,7 @@ type Entry = {
 	set: { [string]: number },
 	tracks: { [string]: AnimationTrack },
 	loop: string?,
+	paused: boolean, -- LOD : créature lointaine, animations coupées (squelette au repos)
 }
 
 local entries: { [Model]: Entry | false } = setmetatable({}, { __mode = "k" }) :: any
@@ -20,25 +21,30 @@ local entries: { [Model]: Entry | false } = setmetatable({}, { __mode = "k" }) :
 local function entry(model: Model): Entry?
 	local e = entries[model]
 	if e ~= nil then
-		return e or nil
+		if e == false then
+			return nil
+		end
+		return e :: any
 	end
 	local setName = model:GetAttribute("AnimSet") :: string?
 	local set = setName and Animations.Sets[setName]
-	local ac = model:FindFirstChildWhichIsA("AnimationController")
 	if not set then
 		entries[model] = false
 		return nil
 	end
+	local ac: AnimationController? = model:FindFirstChildWhichIsA("AnimationController")
 	if not ac then
-		ac = Instance.new("AnimationController")
-		ac.Parent = model
+		local nac = Instance.new("AnimationController")
+		nac.Parent = model
+		ac = nac
 	end
-	local animator = (ac :: AnimationController):FindFirstChildWhichIsA("Animator")
+	local animator: Animator? = (ac :: AnimationController):FindFirstChildWhichIsA("Animator")
 	if not animator then
-		animator = Instance.new("Animator")
-		animator.Parent = ac
+		local na = Instance.new("Animator")
+		na.Parent = ac
+		animator = na
 	end
-	local ne: Entry = { animator = animator :: Animator, set = set, tracks = {}, loop = nil }
+	local ne: Entry = { animator = animator :: Animator, set = set, tracks = {}, loop = nil, paused = false }
 	entries[model] = ne
 	return ne
 end
@@ -48,7 +54,7 @@ local function resolve(e: Entry, name: string): string?
 	if e.set[name] then
 		return name
 	end
-	for _, alt in Animations.Fallback[name] or {} do
+	for _, alt in (Animations.Fallback[name] or {}) :: { string } do
 		if e.set[alt] then
 			return alt
 		end
@@ -84,7 +90,7 @@ function CreatureAnim.loop(model: Model, name: string, speed: number?, fade: num
 		return
 	end
 	local real = resolve(e, name)
-	if not real then
+	if not real or e.paused then
 		return
 	end
 	local t = track(e, real)
@@ -107,7 +113,7 @@ end
 -- Geste ponctuel joué par-dessus la boucle (Recolte, Vente, Rugissement, Decollage…).
 function CreatureAnim.oneShot(model: Model, name: string, speed: number?)
 	local e = entry(model)
-	if not e then
+	if not e or e.paused then
 		return
 	end
 	local real = resolve(e, name)
@@ -118,6 +124,22 @@ function CreatureAnim.oneShot(model: Model, name: string, speed: number?)
 	t.Looped = false
 	t.Priority = Enum.AnimationPriority.Action2
 	t:Play(0.15, 1, speed or 1)
+end
+
+-- Niveau de détail (CQ V4, mesure 4 bases pleines : les squelettes animés coûtent ~50 % des images) :
+-- au-delà de la distance d'animation, toutes les pistes s'arrêtent ; au retour, la boucle d'état reprend.
+function CreatureAnim.setPaused(model: Model, paused: boolean)
+	local e = entry(model)
+	if not e or e.paused == paused then
+		return
+	end
+	e.paused = paused
+	if paused then
+		for _, t in e.tracks do
+			t:Stop(0.2)
+		end
+		e.loop = nil -- la prochaine boucle demandée reprendra
+	end
 end
 
 function CreatureAnim.has(model: Model): boolean

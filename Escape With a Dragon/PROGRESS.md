@@ -1,4 +1,10 @@
-# PROGRESS.md — avancement réel (2026-12-09)
+# PROGRESS.md — avancement réel (2026-12-10)
+
+**2026-12-10 — Contrôle qualité V4 : toutes les corrections demandées sont faites et vérifiées dans Studio
+(CHANGELOG 0.5.3, TESTS.md, vidéos REFERENCES/tests_studio_2026-12-10/). En attente de validation. Phase 6 NON commencée.**
+Restent hors périmètre V4 : 9 familles de dragons sans modèle (primitives, non demandées), console et tactile réels
+non testés, poursuite du gardien non refilmée.
+
 
 **Validation utilisateur (protocole CLAUDE.md) : aucune phase validée à ce jour.**
 Étape « Intégration des maquettes » : **NON VALIDÉE** (contrôle qualité du 2026-12-09).

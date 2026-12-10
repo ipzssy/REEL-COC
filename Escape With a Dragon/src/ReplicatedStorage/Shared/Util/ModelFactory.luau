@@ -88,6 +88,8 @@ local function wing(model: Model, side: number, span: number, color: Color3, sty
 	end
 end
 
+ModelFactory.DragonScale = 1.35
+
 -- Construit un dragon : body plan selon l'archétype, puis cornes/ailes/queue.
 function ModelFactory.dragon(species: { [string]: any }, mutation: string?): Model
 	local asset = ReplicatedStorage:FindFirstChild("Assets")
@@ -96,6 +98,8 @@ function ModelFactory.dragon(species: { [string]: any }, mutation: string?): Mod
 		-- modèle Blender texturé (SurfaceAppearance) : les veines lumineuses prennent la couleur de l'élément
 		local m = custom:Clone()
 		m.Name = species.id
+		-- CQ V4 : dragon plus imposant que le joueur (lisibilité sur le perchoir et en vol)
+		m:ScaleTo(m:GetScale() * ModelFactory.DragonScale)
 		m:SetAttribute("AnimSet", custom.Name) -- jeu d'animations (Shared/Config/Animations)
 		local elem = ELEMENT_COLORS[species.element]
 		if elem then
@@ -403,7 +407,7 @@ function ModelFactory.applyMutation(model: Model, mutation: string?)
 		return
 	end
 	for _, d in model:GetDescendants() do
-		local sa = d:IsA("MeshPart") and d:FindFirstChildOfClass("SurfaceAppearance")
+		local sa = if d:IsA("MeshPart") then d:FindFirstChildOfClass("SurfaceAppearance") else nil
 		if sa then
 			-- maillage texturé : le matériau est imposé par la texture, on teinte la texture
 			if look.color then

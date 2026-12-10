@@ -198,7 +198,7 @@ local function buildTop()
 	-- Jour / Nuit : deux pilules sur PC/tablette/console comme la maquette 04, une seule sur téléphone
 	local dn = frame(
 		"JourNuit",
-		UDim2.fromScale(if phone then 0.17 else 0.24, 0.065),
+		UDim2.fromScale(if phone then 0.17 else 0.27, 0.065),
 		UDim2.fromScale(0.99 - tvMargin(), 0.012),
 		Vector2.new(1, 0)
 	)
@@ -633,7 +633,7 @@ local function refreshDragons(s: { [string]: any })
 		if d.slot then
 			Theme.button(
 				r,
-				"Retirer (empl. " .. d.slot .. ")",
+				"Retirer · n°" .. d.slot,
 				C.Orange,
 				UDim2.fromScale(0.32, 0.7),
 				UDim2.fromScale(0.66, 0.15),

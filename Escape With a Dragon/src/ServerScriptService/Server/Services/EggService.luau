@@ -393,6 +393,10 @@ local function buildGuardian(biome: number): BasePart
 		}
 	)
 	body:SetAttribute("Guardian", biome)
+	-- CQ V4 : la boîte reste la hitbox serveur (poursuite inchangée) ; le client y attache un vrai dragon
+	-- gardien animé (Controllers/GuardianFx). Elle n'est réaffichée que si le modèle manque.
+	body.Transparency = 1
+	CollectionService:AddTag(body, "Gardien")
 	Build.billboard(
 		body,
 		"Gardien · " .. Catalog.Biomes[biome].name,
@@ -428,6 +432,9 @@ local function stepGuardian(g: GuardianState, dt: number)
 		end
 	end
 	g.target = best
+	if g.part:GetAttribute("Chasing") ~= (best ~= nil) then
+		g.part:SetAttribute("Chasing", best ~= nil) -- le client joue le rugissement puis le vol
+	end
 	local goal: Vector3
 	if best then
 		local r = (best.Character :: Model):FindFirstChild("HumanoidRootPart") :: BasePart

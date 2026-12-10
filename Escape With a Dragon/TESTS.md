@@ -91,6 +91,26 @@ Test E — performances (partiel) :
 - 25 dragons d'autres familles restent en primitives sans animation (pas encore de modèle Blender).
 - NON vérifié visuellement en jeu : la fenêtre Studio était réduite (captures noires) -> à revoir sur la vidéo.
 
+## Studio — CQ V4 suite (2026-12-10, Play Solo, lieu cloud enregistré en version 25)
+Vidéos : `REFERENCES/tests_studio_2026-12-10/demo_cq_v4_{1,2,3}_*.mp4` (3 x 30 s, hors git).
+- `tools/check.sh` : TOUT EST VERT après chaque modification.
+- Village (capture) : statue dorée, classements remplis (« 1. Aisko_hm · … »), allées, cristaux. ✅
+- Gardien biome 1 (capture) : vrai dragon, plus de bloc rose ; agrandi et posé au sol après une 1re capture. ✅
+  Poursuite déclenchée par un vrai vol d'œuf : NON refaite (mécanique serveur inchangée).
+- Icônes : 20/20 affichées au HUD (captures avant/après recadrage et correction du chevauchement). ✅
+- Éclairs du vortex : 4 rayons de 199 à 266 studs mesurés avant correction, 0 après. ✅
+- Éclosion déclenchée par la vraie remote (Infernus, Fulgurion, Chronodrake, Orion Draconis) : vrai modèle, rayons,
+  pas de flash plein écran ; « Passer » -> fiche ; fermeture -> caméra Custom, FOV 70, HUD rétabli, scène supprimée. ✅
+- Lézards (capture rapprochée) : taches noires disparues, yeux lisibles, orbe sur le dos, pattes au sol. ✅
+- Nuit (ClockTime 22) : lisible, pas de surexposition ; jour : OK. ✅
+- Format téléphone (fenêtre 996x409) et tablette (816x769) : HUD et menu « Mes dragons » sans chevauchement après
+  corrections. Console (manette, marge TV) : NON testé (pas d'émulation manette via MCP). Tactile réel : NON testé.
+- Performance (Studio = client + serveur dans un seul processus, valeurs relatives) : 4 bases pleines, 74 modèles,
+  69 pistes d'animation : 33,8 FPS sur la place, 38,0 FPS dans la base (pire image 58-69 ms), serveur 26,7 Hz,
+  mémoire 801 Mo (avant LOD : 18,9 FPS dans les mêmes conditions).
+- Artefact de test connu : `require(Shared.Net)` depuis l'outil MCP crée un 2e dossier Remotes (cache de modules
+  propre au plugin) — pas un bug du jeu.
+
 ## NON testé (aucun accès à Roblox Studio depuis la session cloud)
 Exécution réelle des services, physique, ProximityPrompts, interface, réplication, DataStore, multijoueur,
 performances mobile/console. Statut de ces fonctionnalités : « écrit, vérifié statiquement, non testé en jeu ».

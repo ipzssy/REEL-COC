@@ -18,7 +18,7 @@ local VortexFx = {}
 
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
-local BOTTOM_Y = 40 -- hauteur locale du bas de la tornade (au-dessus des caméras)
+local BOTTOM_Y = 38 -- hauteur locale du bas de la tornade (au-dessus des caméras ; la queue descend dans l'entonnoir)
 local POINTS = 7 -- attachements par filament
 
 type Fx = {
@@ -62,7 +62,7 @@ local function beam(a0: Attachment, a1: Attachment, parent: Instance, props: { [
 	b.Attachment1 = a1
 	b.FaceCamera = true
 	b.LightEmission = 0.55 -- CQ V4 : 1 saturait sous le bloom (tornade blanche, formes masquées)
-	b.LightInfluence = 0.15
+	b.LightInfluence = 0 -- couleur indépendante du soleil : tornade lisible en plein jour
 	b.Segments = 12
 	for k, v in props do
 		(b :: any)[k] = v
@@ -73,7 +73,7 @@ end
 
 -- Rayon de la tornade à la hauteur relative t (0 = bas, 1 = haut) : entonnoir évasé
 local function radiusAt(t: number, scale: number): number
-	return (2.2 + 17 * t ^ 1.6) * scale
+	return (3 + 24 * t ^ 1.5) * scale
 end
 
 local function clearFx(fx: Fx)
@@ -82,8 +82,14 @@ local function clearFx(fx: Fx)
 	fx.fixed:Destroy()
 end
 
+-- Luminance perçue (0..1) : les stades clairs (Céleste, Glacier) saturaient en blanc sous le bloom
+local function lum(c: Color3): number
+	return 0.3 * c.R + 0.59 * c.G + 0.11 * c.B
+end
+
 local function build(baseIndex: number, rebirths: number, parent: Instance): Fx
 	local st = VortexStages.forRebirths(rebirths)
+	local glow = 0.55 * (1 - 0.7 * lum(st.edge:Lerp(st.core, 0.5)))
 	local origin = Layout.Bases[baseIndex]
 	local top = Layout.Local.Vortex.Y + 8
 	local height = (top - BOTTOM_Y) * st.scale
@@ -115,15 +121,16 @@ local function build(baseIndex: number, rebirths: number, parent: Instance): Fx
 					else st.edge
 				beam(prev, att, host, {
 					Color = seq(c0:Lerp(c1, t), c0:Lerp(c1, math.min(1, t + 0.17))),
-					Width0 = (1.2 + 5.5 * t) * st.scale,
-					Width1 = (1.2 + 5.5 * (t + 1 / (POINTS - 1))) * st.scale,
-					Transparency = NumberSequence.new(0.15 + 0.3 * t, 0.15 + 0.3 * t),
+					Width0 = (1.6 + 7 * t) * st.scale,
+					Width1 = (1.6 + 7 * (t + 1 / (POINTS - 1))) * st.scale,
+					Transparency = NumberSequence.new(0.02 + 0.15 * t, 0.02 + 0.15 * t),
 					Texture = SMOKE,
 					TextureMode = Enum.TextureMode.Wrap,
 					TextureLength = 6,
 					TextureSpeed = 1.6 + st.spin,
 					CurveSize0 = r * 0.35,
 					CurveSize1 = -r * 0.35,
+					LightEmission = glow,
 				})
 			end
 			prev = att
@@ -152,8 +159,64 @@ local function build(baseIndex: number, rebirths: number, parent: Instance): Fx
 	})
 	-- Flux descendant vers l'entonnoir (là où tombent les orbes)
 	local funnelAtt = Instance.new("Attachment")
-	funnelAtt.WorldPosition = (origin * CFrame.new(Layout.Local.Funnel + Vector3.new(0, 4, 0))).Position
 	funnelAtt.Parent = fixed
+	funnelAtt.WorldPosition = (origin * CFrame.new(Layout.Local.Funnel + Vector3.new(0, 4, 0))).Position
+	-- Queue de la tornade (CQ V4) : 3 filaments hélicoïdaux qui se resserrent jusque dans l'embouchure,
+	-- fixes (le rotor tourne autour d'un axe décalé de l'entonnoir), le défilement de texture les anime -> la tornade « plonge » visiblement dans l'entonnoir (plus de vide entre les deux)
+	local tailTop = Vector3.zero
+	local tailBottom = fixed.CFrame:PointToObjectSpace(funnelAtt.WorldPosition + Vector3.new(0, 1, 0))
+	for s = 1, 3 do
+		local phase = s / 3 * math.pi * 2
+		local prev: Attachment? = nil
+		for k = 0, 6 do
+			local t = k / 6 -- 0 = embouchure, 1 = bas de la tornade
+			local r = 0.8 + radiusAt(0, st.scale) * t
+			local a = phase + t * math.pi * 2.4
+			local att = Instance.new("Attachment")
+			att.Position = tailBottom:Lerp(tailTop, t) + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
+			att.Parent = fixed
+			if prev then
+				beam(prev, att, fixed, {
+					Color = seq(st.spark:Lerp(st.core, t), st.core),
+					Width0 = 0.8 + 1.6 * t,
+					Width1 = 0.8 + 1.6 * (t + 1 / 6),
+					Transparency = NumberSequence.new(0.3),
+					LightEmission = 0.4,
+					CurveSize0 = r * 0.4,
+					CurveSize1 = -r * 0.4,
+				})
+			end
+			prev = att
+		end
+	end
+	-- Volume de brume dans tout le cône (émetteur sur une pièce invisible -> particules dans le volume)
+	local vol = anchorPart(
+		"VortexVolume",
+		fixed,
+		center * CFrame.new(0, height * 0.45, 0) * CFrame.Angles(0, 0, math.pi / 2),
+		Vector3.new(height * 0.8, radiusAt(0.5, st.scale) * 1.6, radiusAt(0.5, st.scale) * 1.6)
+	)
+	vol.Shape = Enum.PartType.Cylinder
+	local fog = Instance.new("ParticleEmitter")
+	fog.Texture = SMOKE
+	fog.Shape = Enum.ParticleEmitterShape.Cylinder
+	fog.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	fog.Color = seq(st.core, st.edge)
+	fog.LightEmission = 0.35
+	fog.LightInfluence = 0.2
+	fog.Size = NumberSequence.new(5 * st.scale, 9 * st.scale)
+	fog.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.4, 0.72),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	fog.Lifetime = NumberRange.new(2.5, 3.5)
+	fog.Speed = NumberRange.new(2, 4)
+	fog.EmissionDirection = Enum.NormalId.Right
+	fog.Rate = 10 + st.index
+	fog.RotSpeed = NumberRange.new(-50, 50)
+	fog.Parent = vol
+	table.insert(emitters, fog)
 	beam(coreB, funnelAtt, fixed, {
 		Color = seq(st.core, st.spark),
 		Width0 = 2.6,
@@ -166,7 +229,7 @@ local function build(baseIndex: number, rebirths: number, parent: Instance): Fx
 
 	-- Volume (CQ V4) : anneaux translucides superposés, alternativement sur les deux rotors -> couches qui
 	-- glissent l'une sur l'autre et donnent l'épaisseur de la tornade
-	local RINGS, RPTS = 6, 10
+	local RINGS, RPTS = 8, 16
 	for k = 1, RINGS do
 		local t = k / (RINGS + 1)
 		local host = if k % 2 == 0 then counter else holder
@@ -183,16 +246,18 @@ local function build(baseIndex: number, rebirths: number, parent: Instance): Fx
 		for q = 1, RPTS do
 			beam(atts[q], atts[q % RPTS + 1], host, {
 				Color = seq(c, c:Lerp(st.spark, 0.3)),
-				Width0 = (1 + 3.2 * t) * st.scale,
-				Width1 = (1 + 3.2 * t) * st.scale,
-				Transparency = NumberSequence.new(0.5 + 0.2 * t),
-				Texture = SMOKE,
-				TextureMode = Enum.TextureMode.Wrap,
-				TextureLength = 5,
-				TextureSpeed = 1 + st.spin,
-				CurveSize0 = r * 0.16,
-				CurveSize1 = -r * 0.16,
-				Segments = 6,
+				Width0 = (1.6 + 4.5 * t) * st.scale,
+				Width1 = (1.6 + 4.5 * t) * st.scale,
+				-- bandes pleines (sans texture) : la texture de fumée intégrée est trop vaporeuse en plein jour
+				Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, 0.55 + 0.1 * t),
+					NumberSequenceKeypoint.new(0.5, 0.35 + 0.1 * t),
+					NumberSequenceKeypoint.new(1, 0.55 + 0.1 * t),
+				}),
+				LightEmission = glow * 0.6,
+				CurveSize0 = r * 0.1,
+				CurveSize1 = -r * 0.1,
+				Segments = 8,
 			})
 		end
 	end
@@ -371,16 +436,16 @@ local function bolt(fx: Fx, st: VortexStages.Stage, now: number)
 	end
 	local p0, p1 = a.WorldPosition, b.WorldPosition
 	local prev = Instance.new("Attachment")
+	prev.Parent = fx.fixed -- parent d'abord : WorldPosition hors parent = décalage de toute la position de la base
 	prev.WorldPosition = p0
-	prev.Parent = fx.fixed
 	local created: { Instance } = { prev }
 	for k = 1, 4 do
 		local att = Instance.new("Attachment")
 		local p = if k == 4
 			then p1
 			else p0:Lerp(p1, k / 4) + Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 5
-		att.WorldPosition = p
 		att.Parent = fx.fixed
+		att.WorldPosition = p
 		local bm = beam(prev, att, fx.fixed, {
 			Color = ColorSequence.new(Color3.new(1, 1, 1), st.spark),
 			Width0 = 0.6,

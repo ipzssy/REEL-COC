@@ -12,6 +12,7 @@ local GameConfig = require(Shared.Config.GameConfig)
 local Catalog = require(Shared.Catalog)
 local DecorKit = require(Shared.Util.DecorKit)
 local WorldAmbience = require(script.Parent.WorldAmbience)
+local VortexStages = require(Shared.Config.VortexStages)
 
 local WorldBuilder = {}
 
@@ -121,6 +122,7 @@ export type BiomeRefs = { index: number, model: Model, nests: { BasePart } }
 WorldBuilder.Bases = {} :: { BaseRefs }
 WorldBuilder.Biomes = {} :: { BiomeRefs }
 WorldBuilder.Barrier = nil :: BasePart?
+WorldBuilder.Village = nil :: Model?
 
 local rng = Random.new(7)
 
@@ -231,7 +233,7 @@ local PAL = {
 	Cobble = Color3.fromRGB(150, 140, 175), -- pavés gris-violet
 	CobbleDark = Color3.fromRGB(110, 100, 140),
 	Gold = Color3.fromRGB(255, 196, 60),
-	Banner = Color3.fromRGB(110, 50, 170),
+	Banner = Color3.fromRGB(165, 90, 235), -- CQ V4 : plus clair (paraissait noir à contre-jour)
 	Blossom = Color3.fromRGB(255, 170, 215),
 	BlossomDeep = Color3.fromRGB(240, 120, 190),
 	Bark = Color3.fromRGB(110, 70, 60),
@@ -311,7 +313,73 @@ local function banner(parent: Instance, at: Vector3, yaw: number)
 end
 
 -- Statue de dragon dorée stylisée (maquette 02) au-dessus de la fontaine
+-- CQ V4 : statue = vrai modèle de dragon (wyverne Blender) en or patiné, ailes déployées, sur un socle de marbre.
+-- Repli sur l'assemblage de primitives si les assets ne sont pas installés.
+local function modelStatue(parent: Instance, at: Vector3): boolean
+	local assets = game:GetService("ReplicatedStorage"):FindFirstChild("Assets")
+	local src = assets and assets:FindFirstChild("Dragon_Wyverne")
+	if not src or not src:IsA("Model") then
+		return false
+	end
+	local m = Build.make("Model", { Name = "StatueDragon", Parent = parent }) :: Model
+	Build.part(
+		m,
+		"Socle",
+		Vector3.new(12, 6, 12),
+		CFrame.new(at + Vector3.new(0, 3, 0)),
+		PAL.CobbleDark,
+		Enum.Material.Marble
+	)
+	Build.part(
+		m,
+		"SocleLisere",
+		Vector3.new(12.4, 0.6, 12.4),
+		CFrame.new(at + Vector3.new(0, 6.1, 0)),
+		PAL.Gold,
+		Enum.Material.Foil
+	)
+	local d = src:Clone()
+	d.Name = "Dragon"
+	local _, size = d:GetBoundingBox()
+	d:ScaleTo(d:GetScale() * 26 / math.max(size.X, size.Z))
+	for _, x in d:GetDescendants() do
+		if x:IsA("SurfaceAppearance") then
+			x:Destroy() -- la texture teintée devenait presque noire : métal doré uni, formes lisibles
+		elseif x:IsA("BasePart") then
+			x.Color = Color3.fromRGB(232, 180, 80)
+			x.Material = Enum.Material.Metal
+			x.Anchored = true
+			x.CanCollide = false
+			x.CanQuery = false
+			x.CanTouch = false
+			if x.Name == "Neon" then
+				x.Color = Color3.fromRGB(140, 220, 255)
+			end
+		end
+	end
+	local _, s2 = d:GetBoundingBox()
+	d:PivotTo(CFrame.new(at + Vector3.new(0, 6.4, 0)) * CFrame.Angles(0, math.pi, 0))
+	-- recale le bas du modèle sur le socle
+	local cf2 = d:GetBoundingBox()
+	d:PivotTo(d:GetPivot() + Vector3.new(0, (at.Y + 6.4) - (cf2.Position.Y - s2.Y / 2), 0))
+	d.Parent = m
+	local crystal = Build.part(
+		m,
+		"Cristal",
+		Vector3.new(3, 6, 3),
+		CFrame.new(at + Vector3.new(0, 6.4 + s2.Y + 5, 0)) * CFrame.Angles(0, math.rad(45), math.rad(10)),
+		Color3.fromRGB(140, 220, 255),
+		Enum.Material.Glass,
+		{ Transparency = 0.15 }
+	)
+	Build.light(crystal, Color3.fromRGB(140, 220, 255), 30, 1.2)
+	return true
+end
+
 local function dragonStatue(parent: Instance, at: Vector3)
+	if modelStatue(parent, at) then
+		return
+	end
 	local m = Build.make("Model", { Name = "StatueDragon", Parent = parent }) :: Model
 	local gold, mat = PAL.Gold, Enum.Material.Foil
 	Build.part(
@@ -423,6 +491,7 @@ end
 
 local function buildVillage(root: Instance)
 	local village = Build.make("Model", { Name = "Village", Parent = root }) :: Model
+	WorldBuilder.Village = village
 	local center = Vector3.new(0, -1, (Layout.WildEntranceZ + 260) / 2)
 	Build.part(
 		village,
@@ -516,15 +585,91 @@ local function buildVillage(root: Instance)
 		local side = if i <= 2 then -1 else 1
 		local z = if i % 2 == 1 then -16 else 16
 		local x = side * (Layout.PlazaRadius + 30)
+		local cf = CFrame.lookAt(Vector3.new(x, 14, z), Vector3.new(0, 14, z * 0.4))
+		-- CQ V4 : panneau lisible = cadre de bois sombre, liseré doré, petit toit, poteaux ; texte sur SurfaceGui
+		-- (titre + 5 lignes) rempli par LeaderboardService. Plus de billboard flottant (chevauchements).
 		local board = Build.part(
 			village,
 			"Classement_" .. i,
-			Vector3.new(22, 26, 1.5),
-			CFrame.lookAt(Vector3.new(x, 14, z), Vector3.new(0, 14, z * 0.4)),
-			Color3.fromRGB(40, 40, 70),
-			Enum.Material.SmoothPlastic
+			Vector3.new(20, 22, 1.2),
+			cf,
+			Color3.fromRGB(46, 36, 70),
+			Enum.Material.Wood
 		)
-		Build.billboard(board, title, Color3.fromRGB(255, 220, 80), UDim2.fromOffset(300, 50), Vector3.new(0, 15, 0))
+		Build.part(
+			village,
+			"ClassementCadre",
+			Vector3.new(21.6, 23.6, 1),
+			cf * CFrame.new(0, 0, 0.3),
+			PAL.Bark,
+			Enum.Material.Wood
+		)
+		Build.part(
+			village,
+			"ClassementLisere",
+			Vector3.new(22, 0.5, 1.4),
+			cf * CFrame.new(0, 11.9, 0),
+			PAL.Gold,
+			Enum.Material.Foil
+		)
+		Build.wedge(
+			village,
+			"ClassementToit",
+			Vector3.new(23, 2.4, 2.2),
+			cf * CFrame.new(0, 13.3, -0.6),
+			PAL.BlossomDeep,
+			Enum.Material.WoodPlanks
+		)
+		for side = -1, 1, 2 do
+			Build.part(
+				village,
+				"ClassementPoteau",
+				Vector3.new(1.2, 26, 1.2),
+				cf * CFrame.new(side * 10.6, -1, 0.4),
+				PAL.Bark,
+				Enum.Material.Wood
+			)
+		end
+		local gui = Instance.new("SurfaceGui")
+		gui.Name = "Ecran"
+		gui.Face = Enum.NormalId.Front
+		gui.CanvasSize = Vector2.new(400, 440)
+		gui.LightInfluence = 0
+		gui.MaxDistance = 260
+		gui.Parent = board
+		local layout = Instance.new("UIListLayout")
+		layout.Padding = UDim.new(0, 6)
+		layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		layout.SortOrder = Enum.SortOrder.LayoutOrder
+		layout.Parent = gui
+		local pad = Instance.new("UIPadding")
+		pad.PaddingTop = UDim.new(0, 12)
+		pad.Parent = gui
+		for row = 0, 5 do
+			local label = Instance.new("TextLabel")
+			label.Name = if row == 0 then "Titre" else "Ligne" .. row
+			label.LayoutOrder = row
+			label.Size = UDim2.new(0.92, 0, 0, if row == 0 then 70 else 56)
+			label.BackgroundColor3 = if row == 0 then Color3.fromRGB(120, 60, 190) else Color3.fromRGB(30, 24, 50)
+			label.BackgroundTransparency = if row == 0 then 0 else 0.15
+			label.Font = Enum.Font.FredokaOne
+			label.TextScaled = true
+			label.TextColor3 = if row == 0
+				then Color3.fromRGB(255, 220, 80)
+				elseif row == 1 then Color3.fromRGB(255, 215, 90)
+				elseif row == 2 then Color3.fromRGB(220, 225, 240)
+				elseif row == 3 then Color3.fromRGB(235, 160, 100)
+				else Color3.new(1, 1, 1)
+			label.Text = if row == 0 then title else ("%d.  —"):format(row)
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = UDim.new(0, 12)
+			corner.Parent = label
+			local stroke = Instance.new("UIStroke")
+			stroke.Thickness = 2
+			stroke.Color = Color3.fromRGB(20, 10, 40)
+			stroke.Parent = label
+			label.Parent = gui
+		end
 		board:SetAttribute("Leaderboard", title)
 	end
 	-- Chemin vers la zone sauvage
@@ -607,6 +752,279 @@ local function buildVillage(root: Instance)
 end
 
 local Palette = PAL
+
+-- ===== Habillage de la base (CQ V4) : allées pavées, massifs, lanternes, cristaux, arbustes =====
+-- Tout est décoratif (CanQuery/CanTouch coupés) : la circulation reste libre (allées de 8+ studs).
+local function deco(
+	parent: Instance,
+	name: string,
+	size: Vector3,
+	cf: CFrame,
+	color: Color3,
+	mat: Enum.Material,
+	props: Build.Props?
+): Part
+	local p = Build.part(parent, name, size, cf, color, mat, props)
+	p.CanQuery = false
+	p.CanTouch = false
+	return p
+end
+
+local function crystalCluster(parent: Instance, cf: CFrame, color: Color3, s: number)
+	for k, d in { { 0, 0, 3.2, 0 }, { 1.1, 0.6, 2.2, 20 }, { -1, -0.5, 1.8, -24 }, { 0.3, -1.1, 1.4, 12 } } do
+		deco(
+			parent,
+			"Cristal",
+			Vector3.new(0.9, d[3], 0.9) * s,
+			cf
+				* CFrame.new(d[1] * s, d[3] * s / 2 - 0.2, d[2] * s)
+				* CFrame.Angles(math.rad(d[4]), math.rad(45 + k * 30), math.rad(d[4] * 0.5)),
+			color,
+			Enum.Material.Glass,
+			{ Transparency = 0.15, CastShadow = false }
+		)
+	end
+	deco(
+		parent,
+		"CristalSocle",
+		Vector3.new(3.2, 0.6, 3.2) * s,
+		cf * CFrame.new(0, 0.1, 0),
+		PAL.CobbleDark,
+		Enum.Material.Rock
+	)
+end
+
+local function bush(parent: Instance, at: Vector3, s: number)
+	for k, o in { Vector3.new(0, 1.3, 0), Vector3.new(1.2, 1, 0.6), Vector3.new(-1.1, 0.9, -0.5) } do
+		Build.shape(
+			parent,
+			"Buisson",
+			Enum.PartType.Ball,
+			Vector3.one * (if k == 1 then 3 else 2.2) * s,
+			CFrame.new(at + o * s),
+			if k == 2 then Color3.fromRGB(70, 150, 80) else Color3.fromRGB(85, 175, 90),
+			Enum.Material.LeafyGrass,
+			{ CanQuery = false, CanTouch = false }
+		)
+	end
+end
+
+local FLOWER_COLORS = {
+	Color3.fromRGB(255, 150, 210),
+	Color3.fromRGB(255, 220, 110),
+	Color3.fromRGB(170, 140, 255),
+	Color3.fromRGB(255, 255, 255),
+}
+
+local function flowerBed(parent: Instance, cf: CFrame, len: number)
+	deco(
+		parent,
+		"Massif",
+		Vector3.new(3, 0.8, len),
+		cf * CFrame.new(0, 0.4, 0),
+		Color3.fromRGB(100, 70, 55),
+		Enum.Material.Ground
+	)
+	deco(
+		parent,
+		"MassifBord",
+		Vector3.new(3.6, 0.6, len + 0.6),
+		cf * CFrame.new(0, 0.3, 0),
+		PAL.Cobble,
+		Enum.Material.Cobblestone
+	)
+	local n = math.floor(len / 1.6)
+	for k = 0, n - 1 do
+		local z = -len / 2 + 0.8 + k * 1.6
+		Build.shape(
+			parent,
+			"Fleur",
+			Enum.PartType.Ball,
+			Vector3.one * 0.9,
+			cf * CFrame.new((k % 2 - 0.5) * 1.1, 1.1, z),
+			FLOWER_COLORS[k % #FLOWER_COLORS + 1],
+			Enum.Material.SmoothPlastic,
+			{ CanCollide = false, CanQuery = false, CanTouch = false }
+		)
+	end
+end
+
+local function dressBase(model: Model, origin: CFrame)
+	local f = Build.make("Folder", { Name = "Habillage", Parent = model })
+	local function at(v: Vector3): CFrame
+		return origin * CFrame.new(v)
+	end
+	local pave = Color3.fromRGB(226, 208, 172)
+	local edge = Color3.fromRGB(170, 150, 120)
+	-- Allée d'entrée (entrée -> stand de vente) et allée transversale (incubateurs <-> stations Roll)
+	for _, a in
+		{
+			{ Vector3.new(0, 0.42, -52), Vector3.new(12, 0.1, 8) },
+			{ Vector3.new(-21, 0.42, -26), Vector3.new(30, 0.1, 7) },
+			{ Vector3.new(21, 0.42, -26), Vector3.new(30, 0.1, 7) },
+			{ Vector3.new(-42, 0.42, 1), Vector3.new(7, 0.1, 50) },
+			{ Vector3.new(42, 0.42, 1), Vector3.new(7, 0.1, 50) },
+			{ Vector3.new(0, 0.42, 23), Vector3.new(86, 0.1, 5) },
+		} :: { { Vector3 } }
+	do
+		deco(f, "Allee", a[2], at(a[1]), pave, Enum.Material.Pavement, { CanCollide = false })
+		deco(
+			f,
+			"AlleeBord",
+			a[2] + Vector3.new(1, -0.04, 1),
+			at(a[1] - Vector3.new(0, 0.03, 0)),
+			edge,
+			Enum.Material.Cobblestone,
+			{ CanCollide = false }
+		)
+	end
+	-- Massifs de fleurs le long des clôtures latérales
+	for side = -1, 1, 2 do
+		for _, z in { -38, -12, 40 } do
+			flowerBed(f, at(Vector3.new(side * 51, 0.2, z)), 12)
+		end
+	end
+	-- Lanternes (entrée, allée, coins arrière) ; remplacées par le modèle Blender Lanterne via DecorKit
+	for _, p in
+		{
+			Vector3.new(-9, 0, -55),
+			Vector3.new(9, 0, -55),
+			Vector3.new(-10, 0, -22),
+			Vector3.new(10, 0, -22),
+			Vector3.new(-48, 0, 24),
+			Vector3.new(48, 0, 24),
+			Vector3.new(-48, 0, -24),
+			Vector3.new(48, 0, -24),
+		}
+	do
+		lantern(f, origin:PointToWorldSpace(p))
+	end
+	-- Cristaux améthyste près de l'entonnoir et aux coins arrière
+	local amethyst = Color3.fromRGB(190, 150, 255)
+	for _, p in
+		{ Vector3.new(-12, 0.4, 14), Vector3.new(12, 0.4, 14), Vector3.new(-48, 0.4, 50), Vector3.new(48, 0.4, 50) }
+	do
+		crystalCluster(f, at(p), amethyst, if math.abs(p.X) > 20 then 1.6 else 1.1)
+	end
+	-- Arbustes et petits cerisiers aux coins avant
+	for side = -1, 1, 2 do
+		bush(f, origin:PointToWorldSpace(Vector3.new(side * 50, 0.4, -50)), 1.2)
+		bush(f, origin:PointToWorldSpace(Vector3.new(side * 22, 0.4, -50)), 0.9)
+		bush(f, origin:PointToWorldSpace(Vector3.new(side * 50, 0.4, 8)), 1)
+		cherryTree(f, origin:PointToWorldSpace(Vector3.new(side * 47, 0.4, -47)), 0.6)
+	end
+end
+
+-- ===== Évolution visible de la base à chaque Rebirth (CQ V4) =====
+-- Paliers cumulés ; la couleur d'accent suit le stade du vortex. Reconstruit à chaque changement d'attribut.
+local function buildEvolution(model: Model, origin: CFrame, rebirths: number)
+	local old = model:FindFirstChild("Evolution")
+	if old then
+		old:Destroy()
+	end
+	if rebirths <= 0 then
+		return
+	end
+	local f = Build.make("Folder", { Name = "Evolution" }) :: Folder
+	local function at(v: Vector3): CFrame
+		return origin * CFrame.new(v)
+	end
+	local accent = VortexStages.forRebirths(rebirths).core
+	-- Palier 1 : liseré doré autour du dallage + bannières à l'entrée
+	for _, e in { { 0, -50.2, 90.6, 0.6 }, { 0, 50.2, 90.6, 0.6 }, { -45.2, 0, 0.6, 100 }, { 45.2, 0, 0.6, 100 } } do
+		deco(
+			f,
+			"LisereOr",
+			Vector3.new(e[3], 0.5, e[4]),
+			at(Vector3.new(e[1], 0.45, e[2])),
+			PAL.Gold,
+			Enum.Material.Foil,
+			{ CanCollide = false }
+		)
+	end
+	for side = -1, 1, 2 do
+		banner(f, origin:PointToWorldSpace(Vector3.new(side * 15, 0, -55)), 0)
+	end
+	-- Palier 2 : cristaux de la couleur du stade autour des perchoirs
+	if rebirths >= 2 then
+		for _, p in
+			{ Vector3.new(-44, 0.4, 32), Vector3.new(44, 0.4, 32), Vector3.new(-30, 0.4, 24), Vector3.new(30, 0.4, 24) }
+		do
+			crystalCluster(f, at(p), accent, 1.3)
+		end
+	end
+	-- Palier 4 : couronne de cristaux flottants au-dessus de l'entonnoir
+	if rebirths >= 4 then
+		for k = 0, 5 do
+			local a = k / 6 * math.pi * 2
+			local c = deco(
+				f,
+				"CristalFlottant",
+				Vector3.new(1.2, 3.4, 1.2),
+				at(Layout.Local.Funnel + Vector3.new(math.cos(a) * 14, 8 + (k % 2) * 2, math.sin(a) * 14))
+					* CFrame.Angles(0, a, math.rad(15)),
+				accent,
+				Enum.Material.Glass,
+				{ Transparency = 0.1, CanCollide = false, CastShadow = false }
+			)
+			if k % 2 == 0 then
+				Build.light(c, accent, 12, 0.5)
+			end
+		end
+	end
+	-- Palier 6 : runes lumineuses le long de l'allée et bannières sur les côtés
+	if rebirths >= 6 then
+		for k = 0, 5 do
+			for side = -1, 1, 2 do
+				deco(
+					f,
+					"Rune",
+					Vector3.new(1.4, 0.12, 1.4),
+					at(Vector3.new(side * 7.5, 0.5, -50 + k * 6)) * CFrame.Angles(0, math.rad(45), 0),
+					accent,
+					Enum.Material.Glass,
+					{ Transparency = 0.2, CanCollide = false }
+				)
+			end
+		end
+		for _, z in { -30, 0, 30 } do
+			banner(f, origin:PointToWorldSpace(Vector3.new(-52, 0, z)), math.pi / 2)
+			banner(f, origin:PointToWorldSpace(Vector3.new(52, 0, z)), -math.pi / 2)
+		end
+	end
+	-- Palier 9 : arche monumentale à l'entrée
+	if rebirths >= 9 then
+		for side = -1, 1, 2 do
+			deco(
+				f,
+				"ArchePilier",
+				Vector3.new(3, 22, 3),
+				at(Vector3.new(side * 13, 11, -56)),
+				PAL.Cobble,
+				Enum.Material.Marble
+			)
+			crystalCluster(f, at(Vector3.new(side * 13, 22, -56)), accent, 1.2)
+		end
+		deco(f, "ArcheLinteau", Vector3.new(30, 3, 3.4), at(Vector3.new(0, 21, -56)), PAL.Cobble, Enum.Material.Marble)
+		for _, y in { 19.4, 22.6 } do
+			deco(
+				f,
+				"ArcheLisere",
+				Vector3.new(30.2, 0.3, 3.6),
+				at(Vector3.new(0, y, -56)),
+				PAL.Gold,
+				Enum.Material.Foil
+			)
+		end
+	end
+	-- bannières aux couleurs du stade (au lieu du violet sombre du village)
+	for _, d in f:GetDescendants() do
+		if d:IsA("BasePart") and d.Name == "Banniere" then
+			d.Color = accent:Lerp(Color3.new(1, 1, 1), 0.15)
+		end
+	end
+	f.Parent = model
+end
 
 local function buildBase(root: Instance, index: number): BaseRefs
 	local origin = Layout.Bases[index]
@@ -712,14 +1130,46 @@ local function buildBase(root: Instance, index: number): BaseRefs
 		Color3.fromRGB(200, 160, 70),
 		Enum.Material.Metal
 	)
+	-- Goulotte (CQ V4) : canal de pierre à rebords dorés et fond de verre ambré, de l'entonnoir au réceptacle
+	local chute = at(Vector3.new(0, 2.4, 1)) * CFrame.Angles(math.rad(-9), 0, 0)
+	Build.part(model, "Goulotte", Vector3.new(4.4, 0.8, 17), chute, PAL.CobbleDark, Enum.Material.Slate)
 	Build.part(
 		model,
-		"Goulotte",
-		Vector3.new(4, 1, 18),
-		at(Vector3.new(0, 2, 2)) * CFrame.Angles(math.rad(-8), 0, 0),
-		Color3.fromRGB(230, 190, 90),
-		Enum.Material.Metal
+		"GoulotteFond",
+		Vector3.new(3, 0.1, 16.6),
+		chute * CFrame.new(0, 0.45, 0),
+		Color3.fromRGB(255, 196, 110),
+		Enum.Material.Glass,
+		{ Transparency = 0.45, CanCollide = false, CastShadow = false }
 	)
+	for side = -1, 1, 2 do
+		Build.part(
+			model,
+			"GoulotteRebord",
+			Vector3.new(0.7, 1.2, 17),
+			chute * CFrame.new(side * 1.9, 0.6, 0),
+			PAL.Cobble,
+			Enum.Material.Cobblestone
+		)
+		Build.part(
+			model,
+			"GoulotteOr",
+			Vector3.new(0.8, 0.18, 17.1),
+			chute * CFrame.new(side * 1.9, 1.25, 0),
+			PAL.Gold,
+			Enum.Material.Foil
+		)
+	end
+	for k = -1, 1, 2 do
+		Build.part(
+			model,
+			"GoulottePied",
+			Vector3.new(1.2, 2.6, 1.2),
+			at(Vector3.new(0, 1, 1 + k * 5.5)),
+			PAL.Cobble,
+			Enum.Material.Slate
+		)
+	end
 	-- Réceptacle magique (CQ V4) : bassin de pierre à rebord doré, fond de verre ambré, piliers à cristaux.
 	-- Plus de plaque Neon : la lumière vient d'une PointLight douce et des orbes elles-mêmes.
 	local col = Layout.Local.Collector
@@ -761,7 +1211,14 @@ local function buildBase(root: Instance, index: number): BaseRefs
 	for sx = -1, 1, 2 do
 		for sz = -1, 1, 2 do
 			local base = col + Vector3.new(sx * 6.6, 0, sz * 4.6)
-			Build.part(model, "Pilier", Vector3.new(1.6, 4, 1.6), at(base + Vector3.new(0, 2, 0)), PAL.Cobble, Enum.Material.Slate)
+			Build.part(
+				model,
+				"Pilier",
+				Vector3.new(1.6, 4, 1.6),
+				at(base + Vector3.new(0, 2, 0)),
+				PAL.Cobble,
+				Enum.Material.Slate
+			)
 			Build.part(
 				model,
 				"PilierCristal",
@@ -780,7 +1237,8 @@ local function buildBase(root: Instance, index: number): BaseRefs
 		Color3.fromRGB(255, 255, 255),
 		UDim2.fromOffset(160, 40),
 		Vector3.new(0, 6, 0)
-	)
+	).MaxDistance =
+		90 -- CQ V4 : les étiquettes des bases voisines ne se superposent plus de loin
 	-- Zone de vente intégrée au stand : estrade en planches, tapis rouge et or, coffres de pièces.
 	local sz = Layout.Local.SellZone
 	local sell = Build.part(
@@ -792,18 +1250,56 @@ local function buildBase(root: Instance, index: number): BaseRefs
 		Enum.Material.WoodPlanks
 	)
 	for _, e in { { 0, 5.2, 16.8, 0.8 }, { 8.2, 0, 0.8, 10 }, { -8.2, 0, 0.8, 10 } } do
-		Build.part(model, "EstradeBord", Vector3.new(e[3], 1.3, e[4]), at(sz + Vector3.new(e[1], 0.15, e[2])), Color3.fromRGB(105, 70, 50), Enum.Material.Wood)
+		Build.part(
+			model,
+			"EstradeBord",
+			Vector3.new(e[3], 1.3, e[4]),
+			at(sz + Vector3.new(e[1], 0.15, e[2])),
+			Color3.fromRGB(105, 70, 50),
+			Enum.Material.Wood
+		)
 	end
-	Build.part(model, "Tapis", Vector3.new(9, 0.08, 6), at(sz + Vector3.new(0, 0.54, 0)), Color3.fromRGB(170, 40, 60), Enum.Material.Fabric, { CanCollide = false })
-	Build.part(model, "TapisBord", Vector3.new(9.6, 0.06, 6.6), at(sz + Vector3.new(0, 0.52, 0)), PAL.Gold, Enum.Material.Fabric, { CanCollide = false })
+	Build.part(
+		model,
+		"Tapis",
+		Vector3.new(9, 0.08, 6),
+		at(sz + Vector3.new(0, 0.54, 0)),
+		Color3.fromRGB(170, 40, 60),
+		Enum.Material.Fabric,
+		{ CanCollide = false }
+	)
+	Build.part(
+		model,
+		"TapisBord",
+		Vector3.new(9.6, 0.06, 6.6),
+		at(sz + Vector3.new(0, 0.52, 0)),
+		PAL.Gold,
+		Enum.Material.Fabric,
+		{ CanCollide = false }
+	)
 	for k, x in { -5.5, 5.5 } do
-		local chest = Build.part(model, "Coffre", Vector3.new(2.4, 1.6, 1.6), at(sz + Vector3.new(x, 1.3, -3.4)), Color3.fromRGB(120, 75, 45), Enum.Material.Wood)
-		Build.part(model, "CoffrePieces", Vector3.new(2.1, 0.5, 1.3), chest.CFrame * CFrame.new(0, 0.95, 0), PAL.Gold, Enum.Material.Foil)
+		local chest = Build.part(
+			model,
+			"Coffre",
+			Vector3.new(2.4, 1.6, 1.6),
+			at(sz + Vector3.new(x, 1.3, -3.4)),
+			Color3.fromRGB(120, 75, 45),
+			Enum.Material.Wood
+		)
+		Build.part(
+			model,
+			"CoffrePieces",
+			Vector3.new(2.1, 0.5, 1.3),
+			chest.CFrame * CFrame.new(0, 0.95, 0),
+			PAL.Gold,
+			Enum.Material.Foil
+		)
 		if k == 1 then
 			Build.light(chest, Color3.fromRGB(255, 210, 120), 10, 0.6)
 		end
 	end
-	Build.billboard(sell, "VENTE", Color3.fromRGB(255, 255, 255), UDim2.fromOffset(160, 44), Vector3.new(0, 11, 0))
+	Build.billboard(sell, "VENTE", Color3.fromRGB(255, 255, 255), UDim2.fromOffset(160, 44), Vector3.new(0, 11, 0)).MaxDistance =
+		90
 	-- Stand de vente à auvent rayé rouge et blanc (maquette 06)
 	local stall = Layout.Local.SellZone + Vector3.new(0, 0, -7)
 	Build.part(
@@ -862,13 +1358,15 @@ local function buildBase(root: Instance, index: number): BaseRefs
 		Color3.fromRGB(60, 50, 110),
 		Enum.Material.SmoothPlastic
 	)
-	Build.billboard(
+	local panelLabel = Build.billboard(
 		panel,
 		"AMÉLIORATIONS",
 		Color3.fromRGB(255, 220, 90),
 		UDim2.fromOffset(240, 46),
-		Vector3.new(0, 8, 0)
+		Vector3.new(0, 12.5, 0)
 	)
+	panelLabel.MaxDistance = 80 -- de loin, seul le nom de la base reste affiché (plus de chevauchement)
+	dressBase(model, origin)
 	local incubators: { BasePart }, rolls: { BasePart } = {}, {}
 	for i = 1, GameConfig.Eggs.MaxIncubators do
 		local inc = Build.shape(
@@ -899,13 +1397,16 @@ local function buildBase(root: Instance, index: number): BaseRefs
 		model,
 		"Enseigne",
 		Vector3.new(1, 1, 1),
-		at(Vector3.new(0, 18, -52)),
+		at(Vector3.new(0, 26, -54)),
 		Color3.new(),
 		nil,
 		{ Transparency = 1, CanCollide = false, CanQuery = false }
 	)
 	local sign = Build.billboard(signPart, "Base libre", Color3.new(1, 1, 1), UDim2.fromOffset(300, 60), Vector3.zero)
 	model.PrimaryPart = model:FindFirstChild("Sol") :: BasePart
+	model:GetAttributeChangedSignal("Rebirths"):Connect(function()
+		buildEvolution(model, origin, (model:GetAttribute("Rebirths") :: number?) or 0)
+	end)
 	local refs: BaseRefs = {
 		index = index,
 		model = model,
@@ -998,10 +1499,55 @@ local function buildBiome(root: Instance, index: number): BiomeRefs
 	return refs
 end
 
+-- ===== Village (CQ V4) : allées vers les 4 bases, cristaux et massifs autour de la place =====
+local function dressVillage(village: Instance)
+	local f = Build.make("Folder", { Name = "Habillage", Parent = village })
+	local pave = Color3.fromRGB(214, 196, 168)
+	for _, o in Layout.Bases do
+		-- allée de la place à l'entrée de la base (devant = -Z local de la base)
+		local entrance = o:PointToWorldSpace(Vector3.new(0, 0, -58))
+		local from = Vector3.new(entrance.X, 0, entrance.Z).Unit * (Layout.PlazaRadius - 2)
+		local to = Vector3.new(entrance.X, 0, entrance.Z)
+		local len = (to - from).Magnitude
+		local cf = CFrame.lookAt((from + to) / 2 + Vector3.new(0, 0.12, 0), to + Vector3.new(0, 0.12, 0))
+		deco(f, "AlleeBase", Vector3.new(10, 0.15, len), cf, pave, Enum.Material.Pavement, { CanCollide = false })
+		deco(
+			f,
+			"AlleeBaseBord",
+			Vector3.new(11.4, 0.1, len),
+			cf * CFrame.new(0, -0.04, 0),
+			PAL.CobbleDark,
+			Enum.Material.Cobblestone,
+			{ CanCollide = false }
+		)
+		-- lanternes le long de l'allée
+		for k = 1, 2 do
+			local p = cf * CFrame.new(0, 0, -len / 2 + k * len / 3)
+			for side = -1, 1, 2 do
+				lantern(f, (p * CFrame.new(side * 7.5, 0, 0)).Position - Vector3.new(0, 0.12, 0))
+			end
+		end
+	end
+	-- cristaux et massifs de fleurs autour de la place, entre les cerisiers
+	for i = 0, 7 do
+		local a = (i + 0.25) / 8 * math.pi * 2
+		local p = Vector3.new(math.cos(a), 0, math.sin(a)) * (Layout.PlazaRadius + 3)
+		if math.abs(p.X) < Layout.PathWidth / 2 + 4 and p.Z < 0 then
+			continue
+		end
+		if i % 2 == 0 then
+			crystalCluster(f, CFrame.new(p) * CFrame.Angles(0, a, 0), Color3.fromRGB(170, 140, 255), 1.6)
+		else
+			flowerBed(f, CFrame.lookAt(p, Vector3.zero) * CFrame.Angles(0, math.pi / 2, 0), 10)
+		end
+	end
+end
+
 function WorldBuilder.build()
 	local root = Workspace:FindFirstChild("Monde") or Build.make("Folder", { Name = "Monde", Parent = Workspace })
 	WorldAmbience.build()
 	buildVillage(root)
+	dressVillage(root:FindFirstChild("Village") :: Instance)
 	for i = 1, #Layout.Bases do
 		WorldBuilder.Bases[i] = buildBase(root, i)
 		-- Modèles Blender du kit s'ils ont été importés dans ReplicatedStorage.Assets.Decor (sinon : prototype)

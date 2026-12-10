@@ -16,6 +16,7 @@ export type Profile = {
 	cutsceneSpeed: number, -- > 1 : cinématique plus courte
 	creatureFull: number, -- créatures animées à pleine fréquence
 	creatureFar: number, -- distance (studs) au-delà de laquelle les créatures sont masquées
+	animFar: number, -- distance (studs) au-delà de laquelle les squelettes ne sont plus animés (LOD)
 	lights: boolean, -- PointLight sur les effets
 }
 
@@ -27,7 +28,8 @@ local PROFILES: { [string]: Profile } = {
 		cracks = 8,
 		cutsceneSpeed = 1.5,
 		creatureFull = 8,
-		creatureFar = 260,
+		creatureFar = 200,
+		animFar = 90,
 		lights = false,
 	},
 	Tablette = {
@@ -37,7 +39,8 @@ local PROFILES: { [string]: Profile } = {
 		cracks = 12,
 		cutsceneSpeed = 1.2,
 		creatureFull = 14,
-		creatureFar = 340,
+		creatureFar = 260,
+		animFar = 120,
 		lights = false,
 	},
 	Console = {
@@ -47,7 +50,8 @@ local PROFILES: { [string]: Profile } = {
 		cracks = 16,
 		cutsceneSpeed = 1.0,
 		creatureFull = 20,
-		creatureFar = 420,
+		creatureFar = 320,
+		animFar = 150,
 		lights = true,
 	},
 	PC = {
@@ -57,7 +61,8 @@ local PROFILES: { [string]: Profile } = {
 		cracks = 18,
 		cutsceneSpeed = 1.0,
 		creatureFull = 28,
-		creatureFar = 420,
+		creatureFar = 340,
+		animFar = 170,
 		lights = true,
 	},
 }

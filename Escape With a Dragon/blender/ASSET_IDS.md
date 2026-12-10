@@ -17,6 +17,8 @@ Reconstruction du dossier Assets : exécuter `tools/studio/install_assets.luau` 
 | (remplacés) Lizard_Gecko/Varan/Basilic v3 | lezard4 | 86584328395921 / 105980942203327 / 86813667816497 | — | — |
 | (ancien bipède, non utilisé) Lizard_Transporteur | lezard | 98818452439321 | — | 136120453168113 |
 
+Textures lézard « bleed » (CQ V4, fond noir de l'atlas remplacé par dilatation des îlots, `tools/bleed_texture.py`, fichiers `blender/lezard6/bleed/`), assets **Image** : Gecko 102686695447726 · Varan 76381500757837 · Basilic 73736881321660 · Collerette 110389018912234.
+
 Les 8 autres archétypes de lézard utilisent l'une des 4 morphologies (`ModelFactory.LizardFallback`).
 Les 9 autres archétypes de dragon restent en primitives tant qu'ils n'ont pas de modèle.
 
@@ -39,7 +41,28 @@ Les 9 autres archétypes de dragon restent en primitives tant qu'ils n'ont pas d
 | StationRoll | 71395242796898 | 99993477946313 |
 
 ## Icônes
-icon_coin = 83865292074567. Les 19 autres : à envoyer.
+Les 20 icônes sont importées en assets **Image** le 2026-12-10 (l'ancien Decal icon_coin 83865292074567 ne s'affiche pas dans une ImageLabel : remplacé).
+
+- icon_coin = 114559129043996
+- icon_egg = 135915437788111
+- icon_dragon = 101710512380732
+- icon_lizard = 94661952406056
+- icon_upgrade = 113897498841792
+- icon_rebirth = 116251202718291
+- icon_index = 121637371679701
+- icon_settings = 108339780004513
+- icon_stats = 74679083441362
+- icon_backpack = 83839828706097
+- icon_day = 91024092973450
+- icon_night = 82601707048989
+- icon_home = 124745244706616
+- icon_wild = 107911073371977
+- icon_roll = 85733801396616
+- icon_orb = 72160663504996
+- icon_strength = 71228734697752
+- icon_speed = 118438032161799
+- icon_friends = 102290997271243
+- icon_sparkle = 119429763135178
 
 ## Points techniques
 - L'import Open Cloud fusionne tous les matériaux d'un FBX en UN MeshPart gris : la couleur vient de la texture cuite

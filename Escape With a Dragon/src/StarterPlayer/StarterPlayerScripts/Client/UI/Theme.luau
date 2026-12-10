@@ -8,15 +8,15 @@ local Icons = require(game:GetService("ReplicatedStorage").Shared.Config.Icons)
 local Theme = {}
 
 -- Emoji en tête de texte -> image importée (Shared/Config/Icons). Renvoie l'id et le texte sans l'emoji.
-local function leadingIcon(text: string): (string?, string)
+local function leadingIcon(text: string): (string?, string, { number }?)
 	for _, icon in Icons do
 		if icon.id ~= "" and string.sub(text, 1, #icon.emoji) == icon.emoji then
 			local rest = string.sub(text, #icon.emoji + 1)
 			rest = string.gsub(rest, "^%s+", "")
-			return icon.id, rest
+			return icon.id, rest, icon.rect
 		end
 	end
-	return nil, text
+	return nil, text, nil
 end
 
 -- Remplace l'emoji de tête par une ImageLabel (à gauche, carrée) ; suit les changements de Text ultérieurs.
@@ -27,7 +27,7 @@ function Theme.iconize(l: TextLabel | TextButton)
 		if busy then
 			return
 		end
-		local id, rest = leadingIcon(l.Text)
+		local id, rest, rect = leadingIcon(l.Text)
 		local img = l:FindFirstChild("Icone") :: ImageLabel?
 		if not id then
 			return
@@ -48,14 +48,17 @@ function Theme.iconize(l: TextLabel | TextButton)
 		end
 		local im = img :: ImageLabel
 		im.Image = id
+		if rect then
+			im.ImageRectOffset = Vector2.new(rect[1], rect[2])
+			im.ImageRectSize = Vector2.new(rect[3], rect[3])
+		end
 		if rest == "" then
 			-- icône seule : occupe toute l'étiquette
 			im.AnchorPoint = Vector2.new(0.5, 0.5)
 			im.Position = UDim2.fromScale(0.5, 0.5)
 			im.Size = UDim2.fromScale(1, 1.15)
 		else
-			im.Position = UDim2.new(0, -2, 0.5, 0)
-			im.Size = UDim2.fromScale(1, 1.25)
+			-- le UIPadding décale aussi les enfants : l'icône est repositionnée en décalage absolu dans fit()
 			-- un seul UIPadding est pris en compte : réutiliser celui du bouton s'il existe
 			local p = l:FindFirstChildOfClass("UIPadding")
 			if not p then
@@ -67,10 +70,24 @@ function Theme.iconize(l: TextLabel | TextButton)
 			if pad:GetAttribute("IconeOk") == nil then
 				pad:SetAttribute("IconeOk", true)
 				local function fit()
-					pad.PaddingLeft = UDim.new(0, l.AbsoluteSize.Y + 6)
+					-- icône bornée à 28 % de la largeur : sur écran étroit (tablette, téléphone) le texte garde sa place
+					local h = math.min(l.AbsoluteSize.Y, l.AbsoluteSize.X * 0.28)
+					pad.PaddingLeft = UDim.new(0, h + 6)
+					local ic = l:FindFirstChild("Icone") :: ImageLabel?
+					if ic then
+						local sz = math.floor(h * 1.1)
+						ic.Size = UDim2.fromOffset(sz, sz)
+						-- annule le décalage du padding (+ un léger débord à gauche, comme les maquettes)
+						ic.Position = UDim2.new(0, -(h + 6) + 2, 0.5, 0)
+					end
 				end
 				l:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 				fit()
+			else
+				local h = math.min(l.AbsoluteSize.Y, l.AbsoluteSize.X * 0.28)
+				local sz = math.floor(h * 1.1)
+				im.Size = UDim2.fromOffset(sz, sz)
+				im.Position = UDim2.new(0, -(h + 6) + 2, 0.5, 0)
 			end
 		end
 	end

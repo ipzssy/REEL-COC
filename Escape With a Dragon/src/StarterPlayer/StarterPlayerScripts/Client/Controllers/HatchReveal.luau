@@ -194,9 +194,10 @@ end
 local function showCard(gui: ScreenGui, r: Reveal, species: any, rarityColor: Color3)
 	local card = Instance.new("Frame")
 	card.Name = "Fiche"
-	card.AnchorPoint = Vector2.new(0.5, 1)
-	card.Position = UDim2.new(0.5, 0, 1.4, 0)
-	card.Size = UDim2.new(0.42, 0, 0.34, 0)
+	-- CQ V4 : fiche sur le côté droit, le dragon révélé reste entièrement visible au centre
+	card.AnchorPoint = Vector2.new(1, 0.5)
+	card.Position = UDim2.new(1.5, 0, 0.48, 0)
+	card.Size = UDim2.new(0.32, 0, 0.4, 0)
 	card.BackgroundColor3 = Color3.fromRGB(18, 14, 32)
 	card.BackgroundTransparency = 0
 	local cons = Instance.new("UISizeConstraint")
@@ -249,7 +250,7 @@ local function showCard(gui: ScreenGui, r: Reveal, species: any, rarityColor: Co
 	statLine(card, 6, "Valeur d'une orbe", "🪙 " .. Economy.format(r.orbValue))
 	statLine(card, 7, "Vitesse", tostring(species.baseStats.speed))
 	card.Parent = gui
-	tween(card, 0.45, { Position = UDim2.new(0.5, 0, 0.96, 0) }, Enum.EasingStyle.Back)
+	tween(card, 0.45, { Position = UDim2.new(0.97, 0, 0.48, 0) }, Enum.EasingStyle.Back)
 	return card
 end
 
@@ -646,8 +647,8 @@ local function play(r: Reveal)
 			Acceleration = Vector3.new(0, -6, 0),
 		})
 		local at = Instance.new("Attachment")
-		at.WorldPosition = center
 		at.Parent = scene:FindFirstChild("Socle")
+		at.WorldPosition = center
 		burst.Parent = at
 		burst:Emit(math.floor(120 * prof.particles * (0.6 + 0.4 * tier)))
 		shockwave(scene, rcol, speed)
@@ -658,13 +659,13 @@ local function play(r: Reveal)
 		if tier >= 3 and prof.beams then
 			-- rayons de lumière tournants
 			local base = Instance.new("Attachment")
-			base.WorldPosition = center
 			base.Parent = scene:FindFirstChild("Socle")
+			base.WorldPosition = center
 			for k = 1, 6 do
 				local tip = Instance.new("Attachment")
 				local a = k / 6 * 2 * math.pi
-				tip.WorldPosition = center + Vector3.new(math.cos(a) * 16, 14, math.sin(a) * 16)
 				tip.Parent = scene:FindFirstChild("Socle")
+				tip.WorldPosition = center + Vector3.new(math.cos(a) * 16, 14, math.sin(a) * 16)
 				local b = Instance.new("Beam")
 				b.Attachment0, b.Attachment1 = base, tip
 				b.Width0, b.Width1 = 0.3, 4

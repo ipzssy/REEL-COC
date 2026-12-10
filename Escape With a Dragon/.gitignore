@@ -7,3 +7,6 @@ __pycache__/
 blender/*/seq_*/
 *.blend1
 blender/dragons_v2/eclosion/images/
+
+# vidéos de démonstration Studio (lourdes, conservées en local)
+REFERENCES/tests_studio_*/*.mp4

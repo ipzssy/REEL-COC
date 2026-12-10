@@ -13,7 +13,8 @@
 
 local RS = game:GetService("ReplicatedStorage")
 
-type Creature = { name: string, body: number, neon: number?, color: number, neonColor: Color3?, len: number }
+-- image : id d'asset Image (prioritaire sur color) — textures « bleed » des lézards (CQ V4, tools/bleed_texture.py)
+type Creature = { name: string, body: number, neon: number?, color: number, image: number?, neonColor: Color3?, len: number }
 type Decor = { name: string, id: number, color: number }
 
 local IDS: { creatures: { Creature }, decor: { Decor } } = {
@@ -27,10 +28,10 @@ local IDS: { creatures: { Creature }, decor: { Decor } } = {
 			neonColor = Color3.fromRGB(170, 140, 255), len = 10 }, -- Astreon
 		-- Lézards transporteurs quadrupèdes (Lizard_<Archetype> ; les autres archétypes s'y rattachent, voir ModelFactory)
 		-- v4 (2026-12-10) : 4 morphologies, os pondérés (pattes, queue, tête, paupières), animations dans Config/Animations
-		{ name = "Lizard_Gecko", body = 121934428218889, color = 125007141557934, len = 3.8 },
-		{ name = "Lizard_Varan", body = 108296938420831, color = 132857516509759, len = 4.8 },
-		{ name = "Lizard_Basilic", body = 105584929494625, color = 117816775685488, len = 4.4 },
-		{ name = "Lizard_Collerette", body = 133785264555758, color = 126698756354180, len = 4.4 },
+		{ name = "Lizard_Gecko", body = 121934428218889, color = 125007141557934, image = 102686695447726, len = 3.8 },
+		{ name = "Lizard_Varan", body = 108296938420831, color = 132857516509759, image = 76381500757837, len = 4.8 },
+		{ name = "Lizard_Basilic", body = 105584929494625, color = 117816775685488, image = 73736881321660, len = 4.4 },
+		{ name = "Lizard_Collerette", body = 133785264555758, color = 126698756354180, image = 110389018912234, len = 4.4 },
 	},
 	decor = {
 		{ name = "ArbreVert", id = 114575596106598, color = 92343993697125 },
@@ -141,7 +142,13 @@ local function creature(c: Creature)
 	corps.Name = "Corps"
 	corps.PivotOffset = CFrame.new()
 	body.PrimaryPart = corps
-	texture(corps, c.color)
+	if c.image then
+		local sa = Instance.new("SurfaceAppearance")
+		sa.ColorMap = "rbxassetid://" .. c.image
+		sa.Parent = corps
+	else
+		texture(corps, c.color)
+	end
 	if c.neon then
 		-- même origine Blender que le corps : fusion AVANT toute rotation ou mise à l'échelle
 		local neon = load(c.neon)
