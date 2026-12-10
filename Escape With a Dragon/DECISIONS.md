@@ -27,6 +27,10 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 - [P] Roll gratuit cadencé (12 s par emplacement) pour éviter le tirage infini.
 - [P] Vitesse du joueur : mode « Hybrid » (améliorations permanentes + bonus des dragons) — test A/B prévu.
 
+- [P] Phase 6 : Rebirth `15 000 × 12^r` + condition d'emplacements `5 + 2 r` (oblige à investir avant de recommencer).
+- [P] Phase 6 : améliorations individuelles des dragons (Niveau +12 %/niv., Vitesse de vol +5 %/niv.) conservées à la Renaissance.
+- [V] 2026-12-10 : CQ V5 validé avec réserves ; liste de finitions conservée dans PROGRESS.md (ne bloque pas le développement).
+
 ## Mutations
 - [V] 8 variantes. [P] Fusion déterministe même espèce + même mutation → mutation supérieure (résultat affiché avant confirmation).
 

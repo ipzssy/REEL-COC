@@ -1,5 +1,17 @@
 # PROGRESS.md — avancement réel (2026-12-10)
 
+**2026-12-10 — Phase 6 (progression, améliorations, Rebirth) : réalisée et testée (CHANGELOG 0.6.0, TESTS.md,
+ECONOMY.md, vidéo REFERENCES/tests_studio_phase6/). En attente du contrôle qualité. Phase 7 NON commencée. Rien n'est publié.**
+
+**CQ V5 : VALIDÉ AVEC RÉSERVES (2026-12-10).** Validés : direction des dragons, lézards (morphologie, animations,
+circulation), orbes, vortex, 8 familles × 5 tailles d'œufs, éclosion, gardiens, biomes linéaires, biomes 1-3,
+évolution des bases par Rebirth, village, direction de l'interface.
+Finitions obligatoires pour la version finale (ne bloquent pas le développement) : nids adaptés à chaque biome,
+décors de biomes plus riches, montagnes et transitions, décor d'éclosion plus riche, effets élémentaires plus
+personnalisés, vraies cartes de dragons et lézards dans les menus (portraits, icônes, statistiques), 9 biomes
+restants, familles de dragons provisoires, classements mondiaux/régionaux/amis, performances sur vrais appareils,
+ralentissements de streaming.
+
 **2026-12-10 — Contrôle qualité V5 : les 12 points sont traités et filmés dans Studio (CHANGELOG 0.5.4, TESTS.md,
 vidéos REFERENCES/tests_studio_cq_v5/). En attente de validation. Phase 6 NON commencée. Rien n'est publié.**
 Restent : biomes 4-12 en décor prototype (après validation des biomes 1-3), performances téléphone/console réelles
@@ -35,7 +47,7 @@ Légende : ✅ fait et testé · 🟡 écrit + vérifié statiquement, non test�
 | 3 | Base complète prototype | 🟡 4 bases, 21 perchoirs, vortex, entonnoir, collecte, vente, incubateurs, Roll, panneau |
 | 4 | Dragon / orbe / sac / lézard / vente | 🟡 boucle complète écrite |
 | 5 | Biome, œuf, gardien, retour, incubation | 🟡 12 biomes linéaires, 36 nids, 12 gardiens, incubation nuit ×2 |
-| 6 | Progression, améliorations, Rebirth | 🟡 8 améliorations, Rebirth avec aperçu ; ⬜ améliorations individuelles des dragons, montures, selles |
+| 6 | Progression, améliorations, Rebirth | ✅ testé en Studio : 8 améliorations, améliorations individuelles des dragons, Rebirth (coût + emplacements), simulation ; en attente de validation ; ⬜ montures, selles (phase 7) |
 | 7 | Catalogue, Roll, mutations, fusions | 🟡 données + Roll + mutations naturelles ; ⬜ fusion, fioles |
 | 8 | Interfaces, tutoriel | 🟡 HUD maquettes 03/04 multi-appareils + 8 menus (dont Dragons, Paramètres) ; ⬜ tutoriel guidé |
 | 9 | 12 biomes et 4 bases définitifs | ⬜ (géométrie prototype seulement) |

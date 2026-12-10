@@ -12,6 +12,7 @@ for _, name in
 		"vortex",
 		"eggfamilies",
 		"guardianhit",
+		"progression",
 	}
 do
 	T.suite(name, require(`./{name}.spec`))

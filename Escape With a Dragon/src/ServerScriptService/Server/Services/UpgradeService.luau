@@ -7,6 +7,7 @@ local Economy = require(Shared.Logic.Economy)
 local Session = require(script.Parent.Session)
 local Guard = require(script.Parent.Guard)
 local BaseService = require(script.Parent.BaseService)
+local Catalog = require(Shared.Catalog)
 
 local UpgradeService = {}
 
@@ -26,7 +27,56 @@ function UpgradeService.cost(profile: { [string]: any }, id: string): number?
 	return Economy.upgradeCost(u.Base, u.Growth, Session.upgradeLevel(profile, id))
 end
 
+-- Phase 6 : coût de la prochaine amélioration individuelle d'un dragon (nil = maximum atteint).
+function UpgradeService.dragonCost(dragon: { [string]: any }, kind: string): number?
+	local u = GameConfig.DragonUpgrades[kind]
+	local species = dragon and Catalog.Dragons[dragon.species]
+	if not u or not species then
+		return nil
+	end
+	local index = if kind == "Level" then (dragon.level or 1) - 1 else (dragon.speedLevel or 0)
+	if index >= u.Max then
+		return nil
+	end
+	local size = Catalog.Sizes[dragon.size]
+	return Economy.dragonUpgradeCost(
+		u.Base,
+		u.Growth,
+		index,
+		Catalog.Rarities[species.rarity].productionMult,
+		if size then size.powerMult else 1
+	)
+end
+
 function UpgradeService.start()
+	Guard.on(
+		"UpgradeDragon",
+		{ { kind = "string", maxLen = 12 }, { kind = "string", oneOf = { "Level", "Speed" } } },
+		function(player, uid: string, kind: string)
+			local profile = Session.profile(player)
+			local dragon = profile and profile.dragons[uid]
+			if not profile or not dragon then
+				return
+			end
+			local cost = UpgradeService.dragonCost(dragon, kind)
+			if not cost then
+				Session.notify(player, "Info", "Niveau maximal atteint")
+				return
+			end
+			if not Session.spend(player, cost) then
+				Session.notify(player, "Error", "Pas assez d'argent")
+				return
+			end
+			if kind == "Level" then
+				dragon.level = (dragon.level or 1) + 1
+			else
+				dragon.speedLevel = (dragon.speedLevel or 0) + 1
+			end
+			Session.sync(player)
+		end,
+		GameConfig.RateLimits.Purchase
+	)
+
 	Guard.on("BuyUpgrade", { { kind = "string", oneOf = IDS } }, function(player, id: string)
 		local profile = Session.profile(player)
 		if not profile then

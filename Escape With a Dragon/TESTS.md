@@ -136,6 +136,23 @@ Serveur : 39,5 Hz avec les 4 bases au palier 9 ; 36,2 Hz pendant la poursuite ; 
 même processus que l'éditeur, ce qui plafonne autour de 40 FPS / 40 Hz. Téléphone, tablette et console réels :
 **non mesurés**, à faire sur appareil avant publication.
 
+## Studio — Phase 6 (2026-12-10, Play Solo, vidéo REFERENCES/tests_studio_phase6/phase6_parcours_nouveau_compte_R3.mp4)
+Nouveau compte (profil vierge : 0 argent, 2 emplacements, 0 Renaissance, 0 lézard). Toutes les actions passent par
+les vrais menus et le vrai serveur. **Le temps de jeu entre les étapes est simulé par `StudioTest:Invoke("grant")`**
+(argent crédité, montants indiqués par la simulation) — déclaré, pas un parcours de 30 h réel.
+- ✅ Collecte réelle au collecteur + vente au comptoir (0 → 35 / 42).
+- ✅ Roll gratuit, achat d'un lézard (250), menus Améliorations : 3 emplacements (→ 5), 1 lézard actif de plus.
+- ✅ Vol d'un vrai œuf (biome 1), retour, incubation, éclosion, fiche, nouveau dragon placé seul sur l'emplacement 2
+  (1er parcours ; dans la prise filmée l'œuf n'a pas été ramassé, étape sautée).
+- ✅ « Mes dragons » : Niveau 1 → 3 et Vitesse de vol 0 → 1 ; valeur 7 → 8 / orbe, vol 10,3 → 9,8 s, 40 → 49 / min.
+- ✅ R1 refusée tant que l'argent manque (« Fonds insuffisants »), puis faite (15 K) : argent 0, emplacements 2,
+  dragons et niveaux conservés, base au stade 1.
+- ✅ R2 : argent suffisant mais 2/7 emplacements → ❌, bouton « Débloque 7 emplacements », serveur refuse ; après achat
+  de 5 emplacements → faite (×2,0). R3 avec 9 emplacements → faite (×2,5), base au stade 3, survol filmé.
+- ✅ Pastille « ! » du bouton Rebirth : corrigée pendant le test (ne tenait compte que de l'argent).
+- ✅ Automatisés : `tools/check.sh` TOUT EST VERT (dont `progression.spec`, `economy.spec` +7 assertions).
+- ⬜ Non testé : progression hors ligne réelle (formule testée en Lune seulement), vrais appareils, multijoueur.
+
 ## NON testé (aucun accès à Roblox Studio depuis la session cloud)
 Exécution réelle des services, physique, ProximityPrompts, interface, réplication, DataStore, multijoueur,
 performances mobile/console. Statut de ces fonctionnalités : « écrit, vérifié statiquement, non testé en jeu ».

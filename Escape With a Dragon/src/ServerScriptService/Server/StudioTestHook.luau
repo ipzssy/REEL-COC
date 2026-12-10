@@ -6,6 +6,9 @@
 --   Invoke("fillOthers")        : remplit VISUELLEMENT les bases 2 à 4 (21 dragons en vol + 10 lézards chacune,
 --                                  Rebirths variés) pour mesurer les performances « 4 bases pleines » à 1 joueur.
 --   Invoke("stats")             : nombre d'instances par base.
+--   Invoke("grant", amount)     : phase 6 — crédite `amount` (simule du temps de jeu entre deux étapes du parcours
+--                                  de progression ; toutes les dépenses restent faites par les vrais menus).
+--   Invoke("profile")           : résumé du profil (argent, emplacements, Rebirth, améliorations, dragons).
 
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
@@ -140,6 +143,44 @@ function StudioTestHook.start()
 			return fillOthers()
 		elseif command == "stats" then
 			return stats()
+		elseif command == "grant" then
+			local player = Players:GetPlayers()[1]
+			if player and typeof(userId) == "number" then
+				Session.addMoney(player, userId, "studio")
+				Session.sync(player)
+				return "crédité " .. tostring(userId)
+			end
+			return "aucun joueur"
+		elseif command == "profile" then
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			if not profile then
+				return "pas de profil"
+			end
+			local ups = {}
+			for k, v in profile.upgrades do
+				table.insert(ups, k .. "=" .. tostring(v))
+			end
+			table.sort(ups)
+			local ds = {}
+			for _, d in profile.dragons do
+				table.insert(
+					ds,
+					("%s(niv%d,vol%d,slot%s)"):format(d.species, d.level or 1, d.speedLevel or 0, tostring(d.slot))
+				)
+			end
+			local liz = 0
+			for _ in profile.lizards do
+				liz += 1
+			end
+			return ("argent=%d emplacements=%d rebirths=%d lezards=%d | %s | %s"):format(
+				profile.money,
+				profile.productionSlots,
+				profile.rebirths,
+				liz,
+				table.concat(ups, ","),
+				table.concat(ds, " ")
+			)
 		end
 		return "commande inconnue"
 	end

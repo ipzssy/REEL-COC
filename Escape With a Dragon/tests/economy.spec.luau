@@ -27,6 +27,17 @@ return function(T)
 	T.near(E.tripSeconds(8, 16, 16, true, 2), 4, 1e-9, "nuit : trajet /2")
 	T.eq(E.carrySpeedFactor(2, 10, 0.035, 0.45), 1, "œuf léger non pénalisant")
 	T.near(E.carrySpeedFactor(100, 0, 0.035, 0.45), 0.45, 1e-9, "plancher de vitesse")
+	-- phase 6 : améliorations individuelles et condition de Renaissance
+	T.eq(E.dragonUpgradeCost(40, 1.42, 0, 1, 1), 40, "1er niveau d'un dragon commun")
+	T.eq(E.dragonUpgradeCost(40, 1.42, 0, 15, 1.3), 780, "coût proportionnel à la rareté et à la taille")
+	T.ok(E.dragonUpgradeCost(40, 1.42, 5, 1, 1) > E.dragonUpgradeCost(40, 1.42, 4, 1, 1), "coût croissant")
+	T.near(E.dragonSpeed(14, 2, 0.05), 15.4, 1e-9, "vitesse de vol +5 %/niveau")
+	T.ok(
+		E.tripSeconds(9, E.dragonSpeed(14, 4, 0.05), 16, false, 2) < E.tripSeconds(9, 14, 16, false, 2),
+		"vol plus rapide"
+	)
+	T.eq(E.rebirthRequiredSlots(0, 5, 2, 21), 5, "1re Renaissance : 5 emplacements")
+	T.eq(E.rebirthRequiredSlots(20, 5, 2, 21), 21, "plafond à 21 emplacements")
 	T.eq(E.format(999), "999")
 	T.eq(E.format(1234), "1.23K")
 	T.eq(E.format(15_500_000), "15.5M")

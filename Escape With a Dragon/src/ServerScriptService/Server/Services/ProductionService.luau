@@ -69,12 +69,22 @@ function ProductionService.orbValue(dragon: { [string]: any }): number
 	})
 end
 
+-- Vitesse de vol avec l'amélioration individuelle « Vitesse de vol » (phase 6).
+function ProductionService.flightSpeed(dragon: { [string]: any }): number
+	local species = Catalog.Dragons[dragon.species]
+	return Economy.dragonSpeed(
+		species.baseStats.speed,
+		dragon.speedLevel or 0,
+		GameConfig.DragonUpgrades.Speed.PerLevel
+	)
+end
+
 function ProductionService.tripDuration(dragon: { [string]: any }): number
 	local species = Catalog.Dragons[dragon.species]
 	local p = GameConfig.Production
 	return Economy.tripSeconds(
 		species.baseStats.tripSeconds,
-		species.baseStats.speed,
+		ProductionService.flightSpeed(dragon),
 		p.ReferenceSpeed,
 		ProductionService.isNight(),
 		GameConfig.DayNight.NightProductionMult
@@ -89,7 +99,7 @@ function ProductionService.rates(profile: { [string]: any }): (number, number)
 			local species = Catalog.Dragons[d.species]
 			local dur = Economy.tripSeconds(
 				species.baseStats.tripSeconds,
-				species.baseStats.speed,
+				ProductionService.flightSpeed(d),
 				GameConfig.Production.ReferenceSpeed,
 				false,
 				1

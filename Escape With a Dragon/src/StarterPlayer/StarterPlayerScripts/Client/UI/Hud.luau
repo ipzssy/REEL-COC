@@ -375,6 +375,33 @@ local function refreshUpgrades(s: { [string]: any })
 				math.floor((level + 1) * u.PerLevel * 100 + 0.5)
 			)
 			else string.format("%s → %s", tostring(level * u.PerLevel), tostring((level + 1) * u.PerLevel))
+		-- phase 6 : l'avantage concret, pas seulement le niveau
+		if id == "Strength" then
+			local f0, f1 = 5 + level * u.PerLevel, 5 + (level + 1) * u.PerLevel
+			benefit = string.format("Force %d → %d · œuf porté sans ralentir jusqu'à %.1f kg", f0, f1, f1 * 0.5)
+		elseif id == "Speed" then
+			local w = GameConfig.Player.BaseWalkSpeed
+			benefit = string.format(
+				"Vitesse %.1f → %.1f · pour semer les gardiens",
+				w + level * u.PerLevel,
+				w + (level + 1) * u.PerLevel
+			)
+		elseif id == "LizardSlots" then
+			local n = GameConfig.Lizards.StartingActiveSlots + level
+			benefit = string.format("Lézards au travail : %d → %d", n, n + 1)
+		elseif id == "ProductionSlots" then
+			benefit = string.format("Emplacements : %d → %d", s.productionSlots, s.productionSlots + 1)
+		elseif id == "RollSlots" then
+			local n = GameConfig.Roll.StartingRollSlots + level
+			benefit = string.format("Emplacements de Roll : %d → %d", n, n + 1)
+		elseif id == "RollLuck" then
+			benefit = string.format(
+				"Chance %d → %d · raretés supérieures +%d %% chacune",
+				level,
+				level + 1,
+				math.floor((level + 1) * GameConfig.Roll.LuckPerLevel * 100 + 0.5)
+			)
+		end
 		local cost: number
 		if id == "ProductionSlots" then
 			local b = GameConfig.Base
@@ -555,6 +582,57 @@ local function refreshRoll(s: { [string]: any })
 	end
 end
 
+-- Phase 6 : statistiques d'un dragon affichées au joueur (mêmes formules que le serveur, Economy partagé).
+type DragonView = { value: number, trip: number, perMin: number, levelCost: number?, speedCost: number? }
+local function dragonView(s: { [string]: any }, d: { [string]: any }): DragonView
+	local sp = Catalog.Dragons[d.species]
+	local size = Catalog.Sizes[d.size]
+	local mutation = Catalog.Mutations[d.mutation]
+	local rarityMult = Catalog.Rarities[sp.rarity].productionMult
+	local sizeMult = if size then size.powerMult else 1
+	local raw = Economy.orbValue({
+		species = d.species,
+		level = d.level or 1,
+		sizeMult = sizeMult,
+		mutation = d.mutation,
+		power = d.power or 0,
+	}, {
+		rarityMult = rarityMult,
+		mutationMult = if mutation then mutation.mult else 1,
+		baseProduction = sp.baseStats.baseProduction,
+		sellUpgradeLevel = 0,
+		sellPerLevel = 0,
+		rebirths = 0,
+		rebirthPerLevel = 0,
+		friendBonus = 0,
+		boostMult = 1,
+		indexBonus = 0,
+	})
+	local sell = (1 + (s.upgrades.OrbSellValue or 0) * GameConfig.Upgrades.OrbSellValue.PerLevel)
+		* (1 + s.rebirths * GameConfig.Rebirth.MultiplierPerRebirth)
+		* (1 + (s.friendBonus or 0))
+	local du = GameConfig.DragonUpgrades
+	local trip = Economy.tripSeconds(
+		sp.baseStats.tripSeconds,
+		Economy.dragonSpeed(sp.baseStats.speed, d.speedLevel or 0, du.Speed.PerLevel),
+		GameConfig.Production.ReferenceSpeed,
+		false,
+		1
+	)
+	local li, si = (d.level or 1) - 1, d.speedLevel or 0
+	return {
+		value = raw * sell,
+		trip = trip,
+		perMin = raw * sell * 60 / trip,
+		levelCost = if li < du.Level.Max
+			then Economy.dragonUpgradeCost(du.Level.Base, du.Level.Growth, li, rarityMult, sizeMult)
+			else nil,
+		speedCost = if si < du.Speed.Max
+			then Economy.dragonUpgradeCost(du.Speed.Base, du.Speed.Growth, si, rarityMult, sizeMult)
+			else nil,
+	}
+end
+
 local function refreshDragons(s: { [string]: any })
 	local body = bodies.Dragons
 	clear(body)
@@ -566,7 +644,13 @@ local function refreshDragons(s: { [string]: any })
 			placed += 1
 		end
 	end
-	local head = row(body, 0, 44)
+	local total = 0
+	for _, d in s.dragons do
+		if d.slot and Catalog.Dragons[d.species] then
+			total += dragonView(s, d).perMin
+		end
+	end
+	local head = row(body, 0, 64)
 	Theme.label(
 		head,
 		string.format(
@@ -575,9 +659,18 @@ local function refreshDragons(s: { [string]: any })
 			s.productionSlots,
 			GameConfig.Base.MaxProductionSlots
 		),
-		UDim2.fromScale(0.96, 0.8),
-		UDim2.fromScale(0.02, 0.1),
+		UDim2.fromScale(0.96, 0.5),
+		UDim2.fromScale(0.02, 0.04),
 		C.Gold
+	)
+	Theme.label(
+		head,
+		string.format(
+			"🪙 Production de jour : %s / min (x2 la nuit) · les lézards doivent suivre le rythme",
+			fmt(total)
+		),
+		UDim2.fromScale(0.96, 0.36),
+		UDim2.fromScale(0.02, 0.58)
 	)
 	local list: { { uid: string, d: any } } = {}
 	for uid, d in s.dragons do
@@ -600,14 +693,32 @@ local function refreshDragons(s: { [string]: any })
 	for i, e in list do
 		local d = e.d
 		local sp = Catalog.Dragons[d.species]
-		local r = row(body, i, 70)
+		local r = row(body, i, 112)
+		local v = dragonView(s, d)
 		leftAlign(
 			Theme.label(
 				r,
-				"🐉 " .. sp.name,
-				UDim2.fromScale(0.62, 0.45),
-				UDim2.fromScale(0.03, 0.05),
+				string.format("🐉 %s  · niv. %d", sp.name, d.level or 1),
+				UDim2.fromScale(0.62, 0.27),
+				UDim2.fromScale(0.03, 0.04),
 				Catalog.rarityColor(sp.rarity)
+			)
+		)
+		leftAlign(
+			Theme.label(
+				r,
+				string.format("🪙 %s / orbe · vol %.1f s · %s / min", fmt(v.value), v.trip, fmt(v.perMin)),
+				UDim2.fromScale(0.62, 0.2),
+				UDim2.fromScale(0.03, 0.56),
+				C.Gold
+			)
+		)
+		leftAlign(
+			Theme.label(
+				r,
+				string.format("Vitesse de vol niv. %d/%d", d.speedLevel or 0, GameConfig.DragonUpgrades.Speed.Max),
+				UDim2.fromScale(0.62, 0.17),
+				UDim2.fromScale(0.03, 0.79)
 			)
 		)
 		local size = Catalog.Sizes[d.size]
@@ -622,17 +733,34 @@ local function refreshDragons(s: { [string]: any })
 					if mutation then mutation.name else d.mutation,
 					d.power or 0
 				),
-				UDim2.fromScale(0.62, 0.35),
-				UDim2.fromScale(0.03, 0.55)
+				UDim2.fromScale(0.62, 0.2),
+				UDim2.fromScale(0.03, 0.33)
 			)
 		)
+		local du = GameConfig.DragonUpgrades
+		local function upButton(kind: string, label: string, cost: number?, x: number)
+			Theme.button(
+				r,
+				if cost then string.format("%s 🪙%s", label, fmt(cost)) else label .. " MAX",
+				if not cost then C.Grey elseif s.money >= cost then C.BlueTop else C.Red,
+				UDim2.fromScale(0.155, 0.36),
+				UDim2.fromScale(x, 0.56),
+				function()
+					if cost then
+						Net.event("UpgradeDragon"):FireServer(e.uid, kind)
+					end
+				end
+			)
+		end
+		upButton("Level", string.format("+%d%%", math.floor(du.Level.PerLevel * 100 + 0.5)), v.levelCost, 0.66)
+		upButton("Speed", string.format("Vol +%d%%", math.floor(du.Speed.PerLevel * 100 + 0.5)), v.speedCost, 0.825)
 		if d.slot then
 			Theme.button(
 				r,
 				"Retirer · n°" .. d.slot,
 				C.Orange,
-				UDim2.fromScale(0.32, 0.7),
-				UDim2.fromScale(0.66, 0.15),
+				UDim2.fromScale(0.32, 0.4),
+				UDim2.fromScale(0.66, 0.08),
 				function()
 					Net.event("AssignDragon"):FireServer(e.uid, 0)
 				end
@@ -642,8 +770,8 @@ local function refreshDragons(s: { [string]: any })
 				r,
 				if free then "Placer" else "Aucun emplacement libre",
 				if free then C.GreenTop else C.Grey,
-				UDim2.fromScale(0.32, 0.7),
-				UDim2.fromScale(0.66, 0.15),
+				UDim2.fromScale(0.32, 0.4),
+				UDim2.fromScale(0.66, 0.08),
 				function()
 					if free then
 						Net.event("AssignDragon"):FireServer(e.uid, free)
@@ -763,7 +891,21 @@ local function refreshRebirth(_s: { [string]: any })
 		if not ok or type(preview) ~= "table" then
 			return
 		end
+		local moneyOk = (preview.money or 0) >= preview.cost
+		local slotsOk = (preview.slots or 0) >= (preview.requiredSlots or 0)
 		local lines: { { any } } = {
+			{
+				string.format(
+					"%s Argent : %s / %s   %s Emplacements : %d / %d",
+					if moneyOk then "✅" else "❌",
+					fmt(preview.money or 0),
+					fmt(preview.cost),
+					if slotsOk then "✅" else "❌",
+					preview.slots or 0,
+					preview.requiredSlots or 0
+				),
+				if moneyOk and slotsOk then C.GreenTop else C.Orange,
+			},
 			{ string.format("🪙 Coût : %s", fmt(preview.cost)), C.Gold },
 			{
 				string.format(
@@ -795,7 +937,10 @@ local function refreshRebirth(_s: { [string]: any })
 		local confirm = row(body, 10, 62)
 		Theme.button(
 			confirm,
-			if preview.canAfford then "🔄 CONFIRMER LA RENAISSANCE" else "Fonds insuffisants",
+			if preview.canAfford
+				then "🔄 CONFIRMER LA RENAISSANCE"
+				elseif not slotsOk then string.format("Débloque %d emplacements", preview.requiredSlots or 0)
+				else "Fonds insuffisants",
 			if preview.canAfford then C.Purple else C.Grey,
 			UDim2.fromScale(1, 1),
 			nil,
@@ -886,8 +1031,15 @@ function Hud.refresh()
 		badges.hotOeufs.Visible = ready
 	end
 	if badges.Rebirth then
-		badges.Rebirth.Visible = s.money
-			>= Economy.rebirthCost(s.rebirths, GameConfig.Rebirth.BaseCost, GameConfig.Rebirth.CostGrowth)
+		local rb = GameConfig.Rebirth
+		badges.Rebirth.Visible = s.money >= Economy.rebirthCost(s.rebirths, rb.BaseCost, rb.CostGrowth)
+			and s.productionSlots
+				>= Economy.rebirthRequiredSlots(
+					s.rebirths,
+					rb.RequiredSlotsBase,
+					rb.RequiredSlotsPerRebirth,
+					GameConfig.Base.MaxProductionSlots
+				)
 	end
 	applySettings(s.settings or {})
 	-- Reconstruire un panneau pendant qu'un doigt ou un bouton de souris est appuyé détruit le bouton visé :

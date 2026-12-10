@@ -78,6 +78,27 @@ function Economy.upgradeCost(base: number, growth: number, level: number): numbe
 	return math.floor(base * growth ^ level)
 end
 
+-- Phase 6 : amélioration individuelle d'un dragon. index = niveaux déjà achetés (Level : niveau − 1).
+function Economy.dragonUpgradeCost(
+	base: number,
+	growth: number,
+	index: number,
+	rarityMult: number,
+	sizeMult: number
+): number
+	return math.floor(base * rarityMult * sizeMult * growth ^ index + 0.5)
+end
+
+-- Vitesse de vol effective d'un dragon (nourrit tripSeconds).
+function Economy.dragonSpeed(baseSpeed: number, speedLevel: number, perLevel: number): number
+	return baseSpeed * (1 + speedLevel * perLevel)
+end
+
+-- Emplacements de production débloqués exigés pour la prochaine Renaissance.
+function Economy.rebirthRequiredSlots(rebirths: number, base: number, per: number, maxSlots: number): number
+	return math.min(maxSlots, base + rebirths * per)
+end
+
 function Economy.rebirthCost(rebirths: number, base: number, growth: number): number
 	return math.floor(base * growth ^ rebirths)
 end

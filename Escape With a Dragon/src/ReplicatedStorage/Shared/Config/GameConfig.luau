@@ -49,9 +49,20 @@ GameConfig.Roll = {
 }
 
 GameConfig.Rebirth = {
-	BaseCost = 50_000, -- PROVISOIRE
-	CostGrowth = 6, -- PROVISOIRE
+	BaseCost = 15_000, -- PROVISOIRE (phase 6, simulation) : 1re Renaissance vers 30 min de jeu actif
+	CostGrowth = 12, -- PROVISOIRE (phase 6) : chaque Renaissance demande plus de temps que la précédente
 	MultiplierPerRebirth = 0.5, -- PROVISOIRE : multiplicateur permanent = 1 + 0.5 * rebirths
+	-- Phase 6 : condition en plus du coût — emplacements de production débloqués (preuve de progression)
+	RequiredSlotsBase = 5, -- PROVISOIRE : 5 emplacements pour la 1re Renaissance
+	RequiredSlotsPerRebirth = 2, -- PROVISOIRE : +2 par Renaissance déjà faite (plafond 21)
+}
+
+-- Phase 6 : améliorations INDIVIDUELLES d'un dragon (achetées dans « Mes dragons », conservées au Rebirth).
+-- coût = Base × rareté(prod) × taille(puissance) × Growth^index : le retour sur investissement ne dépend pas de la
+-- rareté (un dragon rare coûte plus cher à améliorer mais rapporte d'autant plus).
+GameConfig.DragonUpgrades = {
+	Level = { Name = "Niveau", Base = 40, Growth = 1.42, PerLevel = 0.12, Max = 30 }, -- PROVISOIRE : +12 % / niveau
+	Speed = { Name = "Vitesse de vol", Base = 60, Growth = 1.6, PerLevel = 0.05, Max = 12 }, -- PROVISOIRE : +5 % / niv.
 }
 
 GameConfig.Friends = {

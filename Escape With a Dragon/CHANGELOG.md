@@ -1,5 +1,16 @@
 # CHANGELOG.md
 
+## 0.6.0-proto — 2026-12-10 — phase 6 : progression, améliorations, Rebirth (NON validée)
+- Améliorations individuelles des dragons depuis « Mes dragons » : Niveau (+12 % par orbe) et Vitesse de vol
+  (+5 %, trajets plus courts) ; coût selon rareté et taille ; conservées à la Renaissance (remote `UpgradeDragon`
+  via `Guard.on`, serveur autoritaire).
+- Panneau Dragons : production de jour par minute, valeur d'une orbe, durée du vol et orbes/min de chaque dragon.
+- Rebirth : coût 15 K × 12^r et condition « 5 + 2 r emplacements débloqués » ; panneau ✅/❌ argent et
+  emplacements ; bouton « Débloque N emplacements » ; pastille « ! » seulement si les deux conditions sont remplies.
+- Améliorations : avantage concret affiché (force → poids porté sans ralentir, vitesse, lézards au travail, etc.).
+- Simulation de progression (`tests/progression_sim.luau`, `tools/sim_progression.luau`) + test des jalons.
+- Studio : commandes de test `grant` et `profile` (Studio uniquement).
+
 ## 0.5.4-proto — 2026-12-10 — contrôle qualité V5 (NON validé)
 - Lézards : couloirs individuels, comptoir à 10 cases, rotation lissée, respiration, tête, queue, clignements.
 - Dragons et vortex : vortex Céleste or vers rose (plus de blanc), spirales plus fluides et transparentes, veines

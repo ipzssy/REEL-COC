@@ -16,16 +16,38 @@ function RebirthService.cost(profile: { [string]: any }): number
 	return Economy.rebirthCost(profile.rebirths, GameConfig.Rebirth.BaseCost, GameConfig.Rebirth.CostGrowth)
 end
 
+function RebirthService.requiredSlots(profile: { [string]: any }): number
+	local r = GameConfig.Rebirth
+	return Economy.rebirthRequiredSlots(
+		profile.rebirths,
+		r.RequiredSlotsBase,
+		r.RequiredSlotsPerRebirth,
+		GameConfig.Base.MaxProductionSlots
+	)
+end
+
 function RebirthService.preview(profile: { [string]: any })
 	local r = GameConfig.Rebirth
 	return {
 		cost = RebirthService.cost(profile),
-		canAfford = profile.money >= RebirthService.cost(profile),
+		canAfford = profile.money >= RebirthService.cost(profile)
+			and profile.productionSlots >= RebirthService.requiredSlots(profile),
+		money = profile.money,
+		requiredSlots = RebirthService.requiredSlots(profile),
+		slots = profile.productionSlots,
 		lose = {
 			money = profile.money,
 			productionSlots = profile.productionSlots - GameConfig.Base.StartingProductionSlots,
 		},
-		keep = { "Dragons", "Mutations", "Collection", "Index", "Lézards", "Œufs", "Améliorations du panneau" },
+		keep = {
+			"Dragons (niveaux compris)",
+			"Mutations",
+			"Collection",
+			"Index",
+			"Lézards",
+			"Œufs",
+			"Améliorations du panneau",
+		},
 		multiplierBefore = 1 + profile.rebirths * r.MultiplierPerRebirth,
 		multiplierAfter = 1 + (profile.rebirths + 1) * r.MultiplierPerRebirth,
 		slotPriceIncrease = GameConfig.Base.SlotRebirthPriceIncrease,
@@ -40,6 +62,17 @@ function RebirthService.start()
 	Guard.on("Rebirth", {}, function(player)
 		local profile = Session.profile(player)
 		if not profile then
+			return
+		end
+		if profile.productionSlots < RebirthService.requiredSlots(profile) then
+			Session.notify(
+				player,
+				"Error",
+				string.format(
+					"Il faut %d emplacements de production débloqués",
+					RebirthService.requiredSlots(profile)
+				)
+			)
 			return
 		end
 		if not Session.spend(player, RebirthService.cost(profile)) then

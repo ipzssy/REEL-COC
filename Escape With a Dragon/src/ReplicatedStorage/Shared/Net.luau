@@ -21,6 +21,7 @@ Net.Events = {
 	"PlaceEgg", -- C->S : (eggUid: string)
 	"HatchReady", -- C->S : () éclore tous les œufs prêts
 	"AssignDragon", -- C->S : (dragonUid: string, slot: number)
+	"UpgradeDragon", -- C->S : (dragonUid: string, kind: "Level" | "Speed") — phase 6
 	"SetSetting", -- C->S : (key: string, value: any)
 }
 Net.Functions = {
