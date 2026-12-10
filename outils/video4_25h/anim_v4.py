@@ -218,8 +218,8 @@ def w21():
     g = grey_man("gm", -1.5, 7.6, -90, expr="smug"); hg = hourglass_obj("hgw21", s=.7); hg.parent = g.piv("armL"); hg.location = (0, -.4, -2.4)
     g.pose(0, armL=(40, 0)); g.pose(nf / FPS, armL=(80, -20))
     light("w21k", "AREA", (3, -4, 9), 240, hexc(NIGHT_BLUE), 5, target=(-4, 8, 3)); indoor(-0.55, world=.08)
-    hp = headpos(d); t = (hp.x + 2.6, hp.y - .4, hp.z + 1.6)
-    shot("w21", (t[0] - 1.2, t[1] - 10.5, t[2] + 6.5), t, (t[0] - 1.0, t[1] - 9.0, t[2] + 5.6), t, lens=32, fstop=3.2)
+    hp = headpos(d); t = (hp.x + 2.0, hp.y - .6, hp.z + 1.2)
+    shot("w21", (hp.x - 3.5, hp.y - 9.5, hp.z + 9.5), t, (hp.x - 3.0, hp.y - 8.2, hp.z + 8.4), t, lens=30, fstop=3.2)
 
 def w22():
     town3(6); nf = nf_of("w22"); g = grey_man("gm", -1.5, 1.6, -90, expr="smug"); suitcase("case", parent=g.piv("armR"))
