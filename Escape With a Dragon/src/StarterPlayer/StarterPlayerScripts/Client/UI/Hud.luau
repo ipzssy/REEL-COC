@@ -11,7 +11,6 @@ local Workspace = game:GetService("Workspace")
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
 local ContextActionService = game:GetService("ContextActionService")
-local TweenService = game:GetService("TweenService")
 
 local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
@@ -71,25 +70,19 @@ end
 
 -- ===== Ouverture des menus =====
 local function open(name: string)
-	for n, p in panels do
-		p.Visible = n == name and not p.Visible
-	end
 	local p = panels[name]
+	-- s'ouvre s'il est masqué ou en train de se refermer (Theme.closePanel)
+	local opening = if p then (not p.Visible or p:GetAttribute("Fermeture") == true) else false
+	for n, q in panels do
+		if n ~= name then
+			Theme.closePanel(q)
+		end
+	end
 	if not p then
 		return
 	end
-	if p.Visible then
-		local existing = p:FindFirstChild("Pop")
-		local scale: UIScale
-		if existing and existing:IsA("UIScale") then
-			scale = existing
-		else
-			scale = Instance.new("UIScale")
-			scale.Name = "Pop"
-			scale.Parent = p
-		end
-		scale.Scale = 0.85
-		TweenService:Create(scale, TweenInfo.new(0.18, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	if opening then
+		Theme.openPanel(p)
 		local s = State.Current
 		if s and refreshers[name] then
 			refreshers[name](s)
@@ -98,8 +91,11 @@ local function open(name: string)
 			local close = p:FindFirstChild("Fermer")
 			GuiService.SelectedObject = if close and close:IsA("GuiObject") then close else nil
 		end
-	elseif profile == "Console" then
-		GuiService.SelectedObject = nil
+	else
+		Theme.closePanel(p)
+		if profile == "Console" then
+			GuiService.SelectedObject = nil
+		end
 	end
 end
 Hud.open = open
@@ -806,7 +802,7 @@ local function refreshRebirth(_s: { [string]: any })
 			function()
 				if preview.canAfford then
 					Net.event("Rebirth"):FireServer()
-					panels.Rebirth.Visible = false
+					Theme.closePanel(panels.Rebirth)
 				end
 			end
 		)
@@ -1076,7 +1072,7 @@ function Hud.start()
 		if inputState == Enum.UserInputState.Begin then
 			for _, p in panels do
 				if p.Visible then
-					p.Visible = false
+					Theme.closePanel(p)
 					GuiService.SelectedObject = nil
 					return Enum.ContextActionResult.Sink
 				end

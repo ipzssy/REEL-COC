@@ -5,6 +5,8 @@
 -- tant que l'image n'est pas importée dans Roblox (upload depuis le compte du créateur).
 local Icons = require(game:GetService("ReplicatedStorage").Shared.Config.Icons)
 
+local TweenService = game:GetService("TweenService")
+
 local Theme = {}
 
 -- Emoji en tête de texte -> image importée (Shared/Config/Icons). Renvoie l'id et le texte sans l'emoji.
@@ -137,6 +139,92 @@ function Theme.gradient(parent: Instance, top: Color3, bottom: Color3)
 	g.Parent = parent
 end
 
+-- CQ V5 (point 10) : échelle d'animation unique par objet (réutilisée, jamais empilée)
+local function popScale(o: Instance, name: string): UIScale
+	local e = o:FindFirstChild(name)
+	if e and e:IsA("UIScale") then
+		return e
+	end
+	local sc = Instance.new("UIScale")
+	sc.Name = name
+	sc.Parent = o
+	return sc
+end
+
+-- Retour au survol / à l'appui (souris, tactile ; la manette garde le cadre de sélection natif)
+function Theme.feedback(b: GuiButton)
+	local sc = popScale(b, "Retour")
+	local info = TweenInfo.new(0.09, Enum.EasingStyle.Quad)
+	local function to(v: number)
+		TweenService:Create(sc, info, { Scale = v }):Play()
+	end
+	b.MouseEnter:Connect(function()
+		to(1.05)
+	end)
+	b.MouseLeave:Connect(function()
+		to(1)
+	end)
+	b.MouseButton1Down:Connect(function()
+		to(0.93)
+	end)
+	b.MouseButton1Up:Connect(function()
+		to(1)
+	end)
+end
+
+-- Reflet supérieur discret (donne du volume aux panneaux et barres de titre, sans image)
+function Theme.shine(parent: GuiObject, r: number)
+	local s = Instance.new("Frame")
+	s.Name = "Reflet"
+	s.BackgroundColor3 = Color3.new(1, 1, 1)
+	s.BorderSizePixel = 0
+	s.Size = UDim2.new(1, 0, 0.42, 0)
+	s.Active = false
+	Theme.corner(s, r)
+	local g = Instance.new("UIGradient")
+	g.Rotation = 90
+	g.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.82),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	g.Parent = s
+	s.Parent = parent
+end
+
+-- Ouverture : rebond 0,85 -> 1 ; fermeture : réduction 1 -> 0,8 puis masquage. Un jeton annule une fermeture
+-- en cours si le panneau est rouvert entre-temps.
+function Theme.openPanel(f: GuiObject)
+	f:SetAttribute("Jeton", (tonumber(f:GetAttribute("Jeton")) or 0) + 1)
+	f:SetAttribute("Fermeture", false)
+	local sc = popScale(f, "Pop")
+	f.Visible = true
+	sc.Scale = 0.85
+	TweenService:Create(sc, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+end
+
+function Theme.closePanel(f: GuiObject)
+	if not f.Visible then
+		return
+	end
+	if f:GetAttribute("Fermeture") then
+		return
+	end
+	local jeton = (tonumber(f:GetAttribute("Jeton")) or 0) + 1
+	f:SetAttribute("Jeton", jeton)
+	f:SetAttribute("Fermeture", true)
+	local sc = popScale(f, "Pop")
+	local tw =
+		TweenService:Create(sc, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.8 })
+	tw.Completed:Connect(function()
+		if f:GetAttribute("Jeton") == jeton then
+			f.Visible = false
+			f:SetAttribute("Fermeture", false)
+			sc.Scale = 1
+		end
+	end)
+	tw:Play()
+end
+
 -- Version plus claire/sombre d'une couleur (dégradé des boutons)
 function Theme.shade(c: Color3, k: number): Color3
 	return if k > 0 then c:Lerp(Color3.new(1, 1, 1), k) else c:Lerp(Color3.new(0, 0, 0), -k)
@@ -189,16 +277,37 @@ function Theme.button(
 	pad.PaddingLeft = UDim.new(0.06, 0)
 	pad.PaddingRight = UDim.new(0.06, 0)
 	pad.Parent = b
-	local ts = Instance.new("UIStroke")
-	ts.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
-	ts.Thickness = 2
-	ts.Color = C.Outline
-	ts.Parent = b
 	if onClick then
 		b.Activated:Connect(onClick)
 	end
+	Theme.feedback(b)
+	Theme.shine(b, 12)
 	b.Parent = parent
 	Theme.iconize(b)
+	-- CQ V5 (point 10) : un UIGradient teinte aussi le texte de son parent (texte « creux », illisible).
+	-- Le texte est donc rendu par une étiquette enfant (blanche, contour sombre), synchronisée avec b.Text.
+	b.TextTransparency = 1
+	local t = Instance.new("TextLabel")
+	t.Name = "Texte"
+	t.BackgroundTransparency = 1
+	t.Size = UDim2.fromScale(1, 1)
+	t.Font = Theme.Font
+	t.TextScaled = true
+	t.Active = false
+	local ts = Instance.new("UIStroke")
+	ts.Thickness = 2
+	ts.Color = C.Outline
+	ts.Parent = t
+	local function sync()
+		t.Text = b.Text
+		t.TextColor3 = b.TextColor3
+		t.TextXAlignment = b.TextXAlignment
+	end
+	b:GetPropertyChangedSignal("Text"):Connect(sync)
+	b:GetPropertyChangedSignal("TextColor3"):Connect(sync)
+	b:GetPropertyChangedSignal("TextXAlignment"):Connect(sync)
+	sync()
+	t.Parent = b
 	return b
 end
 
@@ -218,7 +327,9 @@ function Theme.iconButton(parent: Instance, icon: string, text: string, size: UD
 	ar.Parent = b
 	Theme.label(b, icon, UDim2.fromScale(0.7, 0.55), UDim2.fromScale(0.15, 0.06))
 	Theme.label(b, text, UDim2.fromScale(0.94, 0.3), UDim2.fromScale(0.03, 0.66))
+	Theme.shine(b, 14)
 	b.Activated:Connect(onClick)
+	Theme.feedback(b)
 	b.Parent = parent
 	return b
 end
@@ -262,6 +373,19 @@ function Theme.panel(parent: Instance, title: string, size: UDim2): (Frame, Scro
 	Theme.corner(f, 22)
 	Theme.stroke(f, 5, C.Border)
 	Theme.gradient(f, C.PanelTop, C.PanelBottom)
+	Theme.shine(f, 22)
+	local inner = Instance.new("Frame")
+	inner.Name = "Lisere"
+	inner.BackgroundTransparency = 1
+	inner.Position = UDim2.fromOffset(6, 6)
+	inner.Size = UDim2.new(1, -12, 1, -12)
+	Theme.corner(inner, 17)
+	local is = Instance.new("UIStroke")
+	is.Thickness = 1.5
+	is.Color = C.Border
+	is.Transparency = 0.55
+	is.Parent = inner
+	inner.Parent = f
 	local titleBar = Instance.new("Frame")
 	titleBar.Size = UDim2.fromScale(0.6, 0.11)
 	titleBar.Position = UDim2.fromScale(0.2, -0.045)
@@ -269,10 +393,11 @@ function Theme.panel(parent: Instance, title: string, size: UDim2): (Frame, Scro
 	Theme.corner(titleBar, 100)
 	Theme.stroke(titleBar, 4, C.Border)
 	Theme.gradient(titleBar, C.Purple, C.PanelBottom)
+	Theme.shine(titleBar, 100)
 	titleBar.Parent = f
 	Theme.label(titleBar, title, UDim2.fromScale(0.9, 0.8), UDim2.fromScale(0.05, 0.1), C.Gold)
 	local close = Theme.button(f, "X", C.Red, UDim2.fromScale(0.07, 0.1), UDim2.fromScale(0.915, 0.02), function()
-		f.Visible = false
+		Theme.closePanel(f)
 	end)
 	close.Name = "Fermer"
 	local ar = Instance.new("UIAspectRatioConstraint")
