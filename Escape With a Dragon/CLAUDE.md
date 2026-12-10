@@ -1,7 +1,9 @@
 # CLAUDE.md — Escape With a Dragon (mémoire permanente)
 
 Jeu Roblox 4 joueurs : dragons producteurs d'orbes, lézards transporteurs, vol d'œufs dans 12 biomes linéaires.
-Cahier des charges intégral : GAME_DESIGN.md. Décisions validées/provisoires : DECISIONS.md.
+Brief maître (37 sections, textes d'origine) : CAHIER_DES_CHARGES_ORIGINAL.md. Cahier des charges centralisé :
+GAME_DESIGN.md. Décisions validées/provisoires : DECISIONS.md (les contrôles qualité récents priment sur le brief).
+Plan des 15 phases : section 36 du brief (montures et selles en phase 7).
 
 ## PROTOCOLE DE VALIDATION (obligatoire, demandé par l'utilisateur le 2026-12-09)
 1. À la fin de CHAQUE phase, s'arrêter AVANT de commencer la suivante.
@@ -20,6 +22,15 @@ modèles originaux uniquement ; mécaniques du cahier des charges inchangées.
 Priorité : cahier des charges > `LIRE_AVANT.txt` > images (12 biomes consécutifs sans portails indépendants,
 4 bases, 21 emplacements, sac 15, Roll gratuit, pas de bâtiment pour les menus, pas de classement de dépenses).
 Vérifier la fidélité visuelle à chaque phase (captures comparées aux maquettes).
+
+## Exigences de validation de chaque phase (section 37 du brief)
+Vérifier que le code fonctionne · lancer les tests · inspecter le résultat dans Roblox Studio · comparer visuellement
+avec les maquettes · corriger les défauts · documenter · enregistrer des captures · mettre à jour la mémoire.
+Jamais « terminé » sans test. Jamais de placeholder définitif pour un élément important. Valeurs non validées :
+configuration modifiable, marquée PROVISOIRE.
+
+## Langue
+Répondre EXCLUSIVEMENT en français (exigence répétée de l'utilisateur).
 
 ## Avant chaque session
 1. Lire PROGRESS.md (état réel), DECISIONS.md, puis le document du domaine touché.

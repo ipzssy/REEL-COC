@@ -2,9 +2,9 @@
 
 **2026-12-10 — CQ phase 6, dernières corrections (CHANGELOG 0.6.2) : plancher ×1,15, 1er Rebirth 15 000, vrai
 DataStore testé (11 points ✅, expérience privée séparée). Phase 7 NON commencée. Jeu principal non publié ni
-modifié.** CAHIER_DES_CHARGES_ORIGINAL.md créé (textes d'origine
-conservés + comparaison §1-§37 ; texte intégral du prompt maître toujours absent, à coller dès réception). Reste ouvert :
-3 points à trancher (DECISIONS.md), message « chargement… » pendant l'attente du verrou, valeurs économiques non définitives.
+modifié.** CAHIER_DES_CHARGES_ORIGINAL.md : structure des 37 sections +
+§12, 13, 14, 31, 36, 37 reçus, comparaison faite. Reste ouvert : correction §16 (gardien/retour à la base), bonus de
+l'Index, message « chargement… » pendant l'attente du verrou, valeurs économiques non définitives.
 
 **2026-12-10 — CQ phase 6 : corrections faites et testées (CHANGELOG 0.6.1, TESTS.md « CQ phase 6 », ECONOMY.md,
 GAME_DESIGN.md reconstitué). Phase 6 approuvée provisoirement, en attente de validation définitive. Phase 7 NON
@@ -24,6 +24,11 @@ Du CQ V5 (texte de l'utilisateur, 2026-12-10) :
 6. Créer de véritables cartes de dragons et de lézards dans les menus.
 7. Améliorer progressivement les portraits, les icônes et les statistiques.
 8. Terminer les neuf biomes restants.
+
+Du brief (§16, réponse de l'utilisateur du 2026-12-10), **correction à faire avant la phase 9** :
+- le gardien poursuit jusqu'à l'entrée du village (aujourd'hui : abandon à 160 studs du nid) ;
+- le joueur rapporte l'œuf jusqu'à sa base pour l'incuber (aujourd'hui : posé automatiquement à l'entrée du village).
+Correspondance complète brief ↔ phases : `CAHIER_DES_CHARGES_ORIGINAL.md`.
 9. Terminer les familles de dragons encore provisoires.
 10. Implémenter les futurs classements mondiaux, régionaux et entre amis.
 11. Vérifier les performances sur de véritables appareils.

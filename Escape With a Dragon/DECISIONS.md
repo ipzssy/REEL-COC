@@ -58,9 +58,15 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
   tout de suite ; la sauvegarde de départ est retentée 3 fois.
 - [V] CQ phase 6 : vrai DataStore testé UNIQUEMENT dans l'expérience privée séparée « EWAD - Test DataStore (prive) »
   (univers 10783922406) ; accès API Studio activé seulement là. Jeu principal (univers 10783330512) non modifié.
-- [?] CQ phase 6 : points à trancher relevés par la comparaison (`CAHIER_DES_CHARGES_ORIGINAL.md` §4) : cadeaux
-  jusqu'à 180 min contre « sans récompenses de longues sessions » (LIRE_AVANT) ; fin de la fuite « jusqu'au village »
-  (synthèse d'origine) ou « à la base » (jeu actuel) ; contenu des §12-14, §31, §36, §37. Aucune décision supprimée.
+- [V] 2026-12-10 : structure exacte des 37 sections du brief + texte des §12, 13, 14, 31, 36, 37 reçus
+  (`CAHIER_DES_CHARGES_ORIGINAL.md`). Les décisions des contrôles qualité plus récentes priment.
+- [V] 2026-12-10 : cadeaux aux paliers 5 min, 15 min, 30 min, 45 min, 1 h 15, 2 h 30, 3 h de jeu **cumulées entre
+  plusieurs sessions** ; récompenses modestes, sans obligation de jouer sans interruption (pas de conflit avec LIRE_AVANT).
+- [V] 2026-12-10 : le gardien abandonne la poursuite **à l'entrée du village** ; le joueur rapporte ensuite l'œuf
+  **jusqu'à sa base** pour l'incuber. Écart avec le jeu actuel (abandon à 160 studs du nid, œuf posé automatiquement
+  en incubateur) → correction à faire avant la phase 9.
+- [V] Section 36 : montures et selles en phase 7 ; sauvegarde et sécurité fondamentales dès le prototype (fait).
+- [V] Lézards quadrupèdes (4 morphologies, CQ V4/V5) et direction artistique v2 conservés.
 - [P] Test de sauvegarde en Studio sans accès API : magasin mémoire au format JSON (comme DataStore) + graine
   `ServerStorage.StudioSaves` (Studio uniquement). Un vrai DataStore demande d'activer l'accès API (accord utilisateur).
 - [P] Géométrie du prototype générée par script ; remplacée par les maillages Blender au même nom.

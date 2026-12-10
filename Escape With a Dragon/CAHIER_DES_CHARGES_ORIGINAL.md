@@ -1,23 +1,376 @@
 # CAHIER_DES_CHARGES_ORIGINAL.md — Escape With a Dragon
 
-**État au 2026-12-10 : le texte intégral du prompt maître (brief du 2026-12-09, 37 sections) n'est PAS disponible.**
-Il a été transmis dans une session cloud. Recherches faites sans résultat : le dépôt, toutes les branches Git (GitHub
-compris), le dossier « claude roblox », les conversations Claude Code de ce PC.
+Brief maître du 2026-12-09, **37 sections**. Structure exacte et texte des sections 12, 13, 14, 31, 36 et 37
+retransmis par l'utilisateur le 2026-12-10 (retrouvés avec ChatGPT) : **copiés mot pour mot**.
+Pour les 31 autres sections, le texte intégral n'a pas été retransmis : leur contenu connu est indiqué avec sa source
+(synthèse d'origine, LIRE_AVANT.txt, contrôles qualité). Les décisions plus récentes des contrôles qualité
+(DECISIONS.md) priment sur ce document quand elles le modifient.
 
-Ce fichier conserve donc, **mot pour mot et sans réécriture**, tous les textes d'origine qui existent encore :
-1. la synthèse écrite dans la session cloud à partir du brief (premier commit `f708563`) ;
-2. `REFERENCES/maquettes/LIRE_AVANT.txt` ;
-3. les contrôles qualité de l'utilisateur (annexe), qui complètent ou modifient le brief.
+## Structure exacte (à conserver)
 
-Puis il donne, pour chacune des 37 sections, ce qui en est connu et d'où cela vient, et la comparaison avec
-`GAME_DESIGN.md` et `DECISIONS.md`. **Rien n'est inventé** : ce qui est supposé est marqué HYPOTHÈSE.
-
-> **Texte intégral du prompt maître : à coller ici tel quel dès que l'utilisateur le retransmet.**
-> La comparaison ci-dessous sera alors refaite ligne à ligne.
+1. Connexion et environnement de travail.
+2. Mémoire permanente du projet.
+3. Jeux de référence.
+4. Direction artistique.
+5. Carte générale.
+6. Cycle jour et nuit.
+7. Bases personnelles.
+8. Production des orbes.
+9. Récolte manuelle.
+10. Lézards travailleurs.
+11. Système de Roll.
+12. Catalogue des dragons.
+13. Mutations.
+14. Œufs et tailles.
+15. Incubation.
+16. Exploration et poursuites.
+17. Montures et compagnons.
+18. Panneau d’améliorations.
+19. Rebirth.
+20. Progression hors connexion.
+21. Index.
+22. Classements.
+23. Bonus d’amis.
+24. Récompenses et cadeaux.
+25. Passe de saison.
+26. Boutique et monétisation.
+27. Interfaces.
+28. Menus.
+29. Paramètres.
+30. Tutoriel de départ.
+31. Écran de retour et de départ.
+32. Modélisation Blender.
+33. Animations.
+34. Compatibilité et optimisation.
+35. Architecture et sécurité.
+36. Organisation du développement.
+37. Exigences de validation.
 
 ---
 
-## 1. Texte d'origine n° 1 — synthèse du brief (session cloud, 2026-12-09), copie exacte
+## Contenu des 37 sections
+
+### SECTION 1 — CONNEXION ET ENVIRONNEMENT DE TRAVAIL
+
+*Texte intégral non retransmis.* Contenu connu : Rojo, Lune, StyLua, luau-lsp, MCP Roblox Studio, MCP Blender (PROGRESS.md, phase 1).
+
+### SECTION 2 — MÉMOIRE PERMANENTE DU PROJET
+
+*Texte intégral non retransmis.* Contenu connu : Fichiers de mémoire du projet : CLAUDE.md, PROGRESS.md, DECISIONS.md, GAME_DESIGN.md, documents de domaine.
+
+### SECTION 3 — JEUX DE RÉFÉRENCE
+
+*Texte intégral non retransmis.* Contenu connu : Les jeux cités inspirent les mécaniques ; contenus originaux uniquement (CLAUDE.md).
+
+### SECTION 4 — DIRECTION ARTISTIQUE
+
+*Texte intégral non retransmis.* Contenu connu : Remplacée/précisée par la direction artistique v2 (REFERENCES/DIRECTION_ARTISTIQUE_V2.md) et les maquettes.
+
+### SECTION 5 — CARTE GÉNÉRALE
+
+*Texte intégral non retransmis.* Contenu connu : Village central, 4 bases, 12 biomes physiques consécutifs sans portails indépendants (WORLD_DESIGN.md, LIRE_AVANT).
+
+### SECTION 6 — CYCLE JOUR ET NUIT
+
+*Texte intégral non retransmis.* Contenu connu : Jour 5 min / nuit 1 min ; nuit : production ×2, incubation accélérée.
+
+### SECTION 7 — BASES PERSONNELLES
+
+*Texte intégral non retransmis.* Contenu connu : 4 bases, 21 emplacements, vortex, entonnoir, collecte, chemin des lézards, vente, incubateurs, Roll, panneau (BASE_DESIGN.md).
+
+### SECTION 8 — PRODUCTION DES ORBES
+
+*Texte intégral non retransmis.* Contenu connu : 1 orbe par voyage perchoir → vortex → entonnoir ; valeur selon rareté, mutation, taille, puissance (ECONOMY.md).
+
+### SECTION 9 — RÉCOLTE MANUELLE
+
+*Texte intégral non retransmis.* Contenu connu : Sac à dos de 15 orbes.
+
+### SECTION 10 — LÉZARDS TRAVAILLEURS
+
+*Texte intégral non retransmis.* Contenu connu : 60 lézards transporteurs, nombre actif et vitesse améliorables.
+
+### SECTION 11 — SYSTÈME DE ROLL
+
+*Texte intégral non retransmis.* Contenu connu : Roll gratuit, emplacements 1 → 5, Chance de Roll, probabilités affichées.
+
+### SECTION 12 — CATALOGUE DES DRAGONS
+
+Objectif : 93 espèces.
+
+Répartition :
+
+* Commun : 15.
+* Peu commun : 12.
+* Rare : 12.
+* Épique : 10.
+* Légendaire : 10.
+* Mythique : 8.
+* Divin : 6.
+* Cosmique : 6.
+* Céleste : 5.
+* Transcendant : 4.
+* Secret : 3.
+* Primordial : 2.
+
+Chaque dragon possède un nom unique, une rareté, un élément, une taille, un poids, une puissance, une vitesse, une force, une valeur de production, un niveau, une éventuelle mutation, une compatibilité avec les selles, un modèle 3D, des animations, des effets sonores et des effets visuels.
+
+Crée de véritables différences de silhouette, de cornes, d’ailes, de queue, d’écailles et de comportement entre les espèces.
+
+Ne fais pas simplement 93 changements de couleur du même modèle.
+
+### SECTION 13 — MUTATIONS
+
+Prévoir :
+
+* Normal.
+* Or.
+* Diamant.
+* Arc-en-ciel.
+* Radioactif.
+* Galactique.
+* Spectral.
+* Astral.
+
+Les mutations modifient l’apparence, les effets et les statistiques.
+
+Méthodes d’obtention :
+
+* Éclosion naturelle.
+* Fusion de deux dragons compatibles.
+* Événement.
+* Récompense.
+* Objet de mutation.
+* Achat d’un objet de mutation déterminé.
+
+Les objets de mutation permettent d’appliquer directement la mutation indiquée.
+
+Utilise des recettes de fusion clairement définies et affiche le résultat attendu avant confirmation.
+
+Ajoute une confirmation pour éviter de perdre accidentellement un dragon important.
+
+### SECTION 14 — ŒUFS ET TAILLES
+
+Cinq tailles :
+
+* Petit.
+* Moyen.
+* Demi-grand.
+* Grand.
+* Gros.
+
+La taille est indépendante de la rareté.
+
+Un œuf commun peut être gros et un œuf primordial peut être petit.
+
+Les gros œufs sont moins fréquents.
+
+Plus un œuf est gros, plus il est lourd, plus son transport est difficile, plus le dragon obtenu bénéficie d’un bonus de puissance et plus son incubation est longue.
+
+Les œufs rares peuvent produire des effets spéciaux pendant leur transport : vibrations, lumière, particules et mouvements de la coquille.
+
+### SECTION 15 — INCUBATION
+
+*Texte intégral non retransmis.* Contenu connu : Durée selon rareté et taille ; continue hors connexion ; accélérée la nuit.
+
+### SECTION 16 — EXPLORATION ET POURSUITES
+
+*Texte intégral non retransmis.* Contenu connu : Gardien par biome. Réponse de l'utilisateur (2026-12-10) : le gardien abandonne la poursuite à l'entrée du village ; le joueur rapporte ensuite l'œuf jusqu'à sa base pour l'incuber.
+
+### SECTION 17 — MONTURES ET COMPAGNONS
+
+*Texte intégral non retransmis.* Contenu connu : Montures, selles et compagnons ; prévus en phase 7.
+
+### SECTION 18 — PANNEAU D’AMÉLIORATIONS
+
+*Texte intégral non retransmis.* Contenu connu : Vitesse des lézards, valeur des orbes, lézards actifs, force, vitesse du joueur, emplacements, chance et emplacements de Roll ; vitesse du joueur Player/Dragon/Hybrid à tester.
+
+### SECTION 19 — REBIRTH
+
+*Texte intégral non retransmis.* Contenu connu : Reset argent + emplacements, multiplicateur permanent, évolution visuelle, coûts croissants.
+
+### SECTION 20 — PROGRESSION HORS CONNEXION
+
+*Texte intégral non retransmis.* Contenu connu : Production et incubation hors connexion.
+
+### SECTION 21 — INDEX
+
+*Texte intégral non retransmis.* Contenu connu : Index de collection (dragons, lézards, tailles, mutations, œufs).
+
+### SECTION 22 — CLASSEMENTS
+
+*Texte intégral non retransmis.* Contenu connu : Classements de performance au centre, sans classement de dépenses (LIRE_AVANT).
+
+### SECTION 23 — BONUS D’AMIS
+
+*Texte intégral non retransmis.* Contenu connu : +5 % par ami présent, maximum +15 %.
+
+### SECTION 24 — RÉCOMPENSES ET CADEAUX
+
+*Texte intégral non retransmis.* Contenu connu : Réponse de l'utilisateur (2026-12-10) : paliers de 5 min, 15 min, 30 min, 45 min, 1 h 15, 2 h 30 et 3 h de jeu cumulées entre plusieurs sessions ; récompenses modestes, n'obligent pas à jouer sans interruption.
+
+### SECTION 25 — PASSE DE SAISON
+
+*Texte intégral non retransmis.* Contenu connu : Passe saisonnier.
+
+### SECTION 26 — BOUTIQUE ET MONÉTISATION
+
+*Texte intégral non retransmis.* Contenu connu : Boutique ; PolicyService + probabilités affichées pour les achats aléatoires ; aucun achat requis.
+
+### SECTION 27 — INTERFACES
+
+*Texte intégral non retransmis.* Contenu connu : HUD adapté aux appareils, une seule monnaie (UI_DESIGN.md, maquettes 03/04).
+
+### SECTION 28 — MENUS
+
+*Texte intégral non retransmis.* Contenu connu : Menus ouverts depuis le HUD, sans bâtiment (LIRE_AVANT).
+
+### SECTION 29 — PARAMÈTRES
+
+*Texte intégral non retransmis.* Contenu connu : Paramètres (volumes, etc.).
+
+### SECTION 30 — TUTORIEL DE DÉPART
+
+*Texte intégral non retransmis.* Contenu connu : Tutoriel de 16 étapes, sans achat requis.
+
+### SECTION 31 — ÉCRAN DE RETOUR ET DE DÉPART
+
+Lors du retour, montrer la production hors connexion et les incubations terminées.
+
+Si les capacités officielles de Roblox le permettent, afficher un récapitulatif discret des activités en cours lorsque le joueur ouvre le menu pour quitter.
+
+Ne bloque jamais la possibilité de quitter le jeu.
+
+### SECTION 32 — MODÉLISATION BLENDER
+
+*Texte intégral non retransmis.* Contenu connu : Blender scripté, modèles originaux (BLENDER_ASSETS.md).
+
+### SECTION 33 — ANIMATIONS
+
+*Texte intégral non retransmis.* Contenu connu : Animations des dragons et des lézards (ANIMATIONS.md).
+
+### SECTION 34 — COMPATIBILITÉ ET OPTIMISATION
+
+*Texte intégral non retransmis.* Contenu connu : PC, mobile, tablette, console (manette), StreamingEnabled (OPTIMIZATION.md).
+
+### SECTION 35 — ARCHITECTURE ET SÉCURITÉ
+
+*Texte intégral non retransmis.* Contenu connu : Serveur autoritaire, Guard.on, verrou de session, reçus idempotents (ARCHITECTURE.md).
+
+### SECTION 36 — ORGANISATION DU DÉVELOPPEMENT
+
+Phase 1 : vérification des connexions et environnement technique.
+
+Phase 2 : création de la documentation et architecture.
+
+Phase 3 : prototype fonctionnel d’une base complète.
+
+Phase 4 : dragon producteur, vortex, orbe, entonnoir, sac à dos, lézard et vente.
+
+Phase 5 : premier biome, récupération d’œuf, gardien, retour et incubation.
+
+Phase 6 : progression, améliorations et Rebirth.
+
+Phase 7 : catalogue de créatures, Roll, mutations et fusions. Les montures et selles sont également prévues dans cette phase selon nos décisions ultérieures.
+
+Phase 8 : interfaces et tutoriel.
+
+Phase 9 : construction des douze biomes et des quatre bases.
+
+Phase 10 : classements, récompenses, passe de saison et boutique.
+
+Phase 11 : sons, animations et effets définitifs.
+
+Phase 12 : sauvegardes, sécurité et progression hors connexion.
+
+Phase 13 : optimisation PC, mobile, tablette et console.
+
+Phase 14 : tests complets et corrections.
+
+Phase 15 : préparation de la version finale pour validation.
+
+Les systèmes de sauvegarde et de sécurité fondamentaux doivent toutefois être prévus dès le prototype.
+
+### SECTION 37 — EXIGENCES DE VALIDATION
+
+Pour chaque phase :
+
+* Vérifie que le code fonctionne.
+* Lance les tests disponibles.
+* Inspecte le résultat dans Roblox Studio.
+* Compare visuellement avec les maquettes.
+* Corrige les défauts constatés.
+* Documente les modifications.
+* Enregistre des captures de la progression.
+* Mets à jour les fichiers de mémoire.
+
+Ne marque jamais une fonctionnalité comme terminée si elle n’a pas été testée.
+
+Ne remplace pas un élément important par un placeholder définitif.
+
+Lorsque des valeurs ne sont pas encore validées, utilise une configuration modifiable et indique clairement qu’il s’agit de valeurs provisoires.
+
+---
+
+## Réponses de l'utilisateur du 2026-12-10 (copie exacte)
+
+1. Les cadeaux sont prévus aux paliers de 5 min, 15 min, 30 min, 45 min, 1 h 15, 2 h 30 et 3 h de jeu cumulées entre plusieurs sessions. Les récompenses restent modestes et n’obligent pas à jouer sans interruption.
+2. Le gardien abandonne la poursuite à l’entrée du village. Le joueur rapporte ensuite l’œuf jusqu’à sa base pour l’incuber.
+3. Les six sections manquantes sont détaillées ci-dessus. Tu peux donc supprimer les hypothèses correspondantes.
+
+---
+
+## Comparaison avec le jeu, GAME_DESIGN.md et DECISIONS.md (2026-12-10)
+
+Aucune décision validée n'est supprimée. Phase prévue = plan de la section 36.
+
+### Écarts avec le jeu actuel (à corriger)
+| § | Exigence | Jeu actuel | Phase prévue |
+|---|---|---|---|
+| 16 | Le gardien poursuit jusqu'à l'**entrée du village** | Abandonne à 160 studs de son nid (`GameConfig.Guardian.LeashRadius`) : avant le village pour les biomes éloignés | Correction de la phase 5 — **à faire avant la phase 9** (ou plus tôt si l'utilisateur le demande) |
+| 16 | Le joueur rapporte l'œuf **jusqu'à sa base** pour l'incuber | L'œuf est « sécurisé » à l'entrée du village et posé **automatiquement** dans un incubateur | Même correction |
+
+### Fonctionnalités manquantes et phase prévue
+| § | Fonctionnalité | État | Phase |
+|---|---|---|---|
+| 12 | Modèle 3D, animations, sons et effets **propres à chaque espèce** (silhouettes, cornes, ailes, queue, écailles, comportement) | Données présentes (silhouette, poids, force, selles…) ; 3 dragons v2 modélisés ; les autres partagent des archétypes | 7 (catalogue), 11 (sons, effets) |
+| 13 | Fusion de deux dragons compatibles, recettes, résultat affiché, confirmation anti-perte | Non codée ([P] fusion déterministe) | 7 |
+| 13 | Objets de mutation (appliquent la mutation indiquée) | Non codés | 7 ; achat en 10 |
+| 13 | Mutation par événement et par récompense | Non codées | 10 |
+| 17 | Montures, selles, compagnons | Non codés | 7 |
+| 21 | Bonus de l'Index | 0 % : valeur non définie (seule information encore manquante du brief) | 7 ou 10, à définir |
+| 22 | Classements mondiaux, régionaux, entre amis | 4 panneaux top 5 du serveur | 10 |
+| 24 | Récompenses des cadeaux (modestes) | Paliers codés et cumulés entre sessions ; récompenses à définir | 10 |
+| 25 | Passe de saison | XP comptée seulement | 10 |
+| 26 | Boutique, prix Robux, reçus d'achat | Non codés | 10 (reçus testés en 12) |
+| 27-29 | Vraies cartes de dragons/lézards, menus définitifs, paramètres complets | Partiel | 8 |
+| 30 | Tutoriel guidé 16 étapes | Étapes 8 → 11 | 8 |
+| 31 | Récapitulatif discret à l'ouverture du menu Roblox (`GuiService.MenuOpened`), sans jamais bloquer la sortie | Non codé (le « Bon retour ! » du retour existe) | 8 |
+| 5, 9 | 12 biomes et 4 bases définitifs, 9 biomes à terminer | Prototype | 9 |
+| 32-33 | Modèles et animations définitifs | 3 dragons v2 + 3 lézards quadrupèdes importés | 7, 11 |
+| 34 | Optimisation console/mobile, mesures | Mesures CQ V5 partielles | 13 |
+| 35 | Message « chargement de ta progression… » pendant l'attente du verrou | Non codé | 12 |
+
+### Exigences déjà respectées (testées)
+§9 sac 15 · §11 Roll gratuit et probabilités · §12 répartition 15/12/12/10/10/8/6/6/5/4/3/2 et champs du catalogue ·
+§13 les 8 mutations, effet sur l'apparence et la production · §14 5 tailles indépendantes de la rareté, gros œufs plus
+rares, plus lourds (Force = poids porté), plus puissants, incubation plus longue, effets des œufs rares (lumière,
+particules, vibration) · §15 incubation hors connexion · §19 Rebirth · §20 hors connexion · §23 bonus d'amis ·
+§24 paliers cumulés · §31 écran de retour · §35-36 sauvegarde et sécurité dès le prototype, **vrai DataStore testé dans
+une expérience privée séparée** (TESTS.md).
+
+### Décisions plus récentes conservées (elles priment)
+Direction artistique v2 (facettes + néons) ; lézards quadrupèdes (4 morphologies) ; coût du Rebirth dégressif avec
+plancher ×1,15 et 1er Rebirth à 15 000 ; emplacements nécessaires `5 + 2 r` plafonnés à 21 ; améliorations
+individuelles des dragons ; statistiques renommées ; montures et selles en phase 7 ; verrou de sauvegarde 180 s.
+Voir DECISIONS.md.
+
+---
+
+## Textes d'origine conservés (copies exactes)
+
+
+### A. Synthèse du brief (session cloud, 2026-12-09), copie exacte
 
 ````markdown
 # GAME_DESIGN.md — Cahier des charges
@@ -60,93 +413,9 @@ Optimisation §34 → OPTIMIZATION.md · Architecture §35 → ARCHITECTURE.md.
 Flèches, textes et étapes 1-7 / 12-16 : phase 8.
 ````
 
-## 2. Texte d'origine n° 2 — `REFERENCES/maquettes/LIRE_AVANT.txt`, copie exacte
+### B. `REFERENCES/maquettes/LIRE_AVANT.txt`, copie exacte
 
 > Les images sont des références visuelles, pas des plans techniques définitifs. Priorité au cahier des charges : 12 biomes physiques consécutifs, sans portails indépendants ; 4 bases, 21 places de production par base, sac 15 orbes, roll gratuit. Index et autres menus sans bâtiment inutile. Classements de performance au centre, sans classement de dépenses ni récompenses de longues sessions. Ignorer les prix, statistiques et libellés contradictoires des images. Adapter le HUD aux appareils.
-
-
-## 3. Les 37 sections : ce qui est connu
-
-| § | Sujet | Contenu connu | Document d'arrivée |
-|---|---|---|---|
-| §1-6 | Concept, joueurs, plateformes, boucle | 4 joueurs, 4 bases, dragons → orbes → lézards → vente ; 12 biomes collés sans portails ; PC/mobile/tablette/console ; aucun achat requis | GAME_DESIGN §1-2 |
-| §7 | Bases | 21 emplacements, vortex, entonnoir, collecte, chemin des lézards, vente, incubateurs, Roll, panneau | BASE_DESIGN.md |
-| §8-10 | Production, orbes, économie | 1 orbe par voyage ; valeur selon rareté/mutation/taille/puissance ; sac 15 ; amis +5 %/ami max +15 % | ECONOMY.md |
-| §11 | Lézards et Roll | 60 lézards, Roll gratuit, emplacements de Roll 1 → 5, Chance de Roll, probabilités affichées | LIZARD_DATABASE.json |
-| §12-14 | (contenu exact inconnu) | Jamais cité par numéro. Probablement œufs / raretés / tailles / mutations (93 dragons, 12 raretés, 5 tailles, 8 mutations, 15 œufs) — HYPOTHÈSE | DRAGON/EGG_DATABASE.json, MUTATIONS.json |
-| §15 | Incubation | durée selon rareté et taille (tableau du brief, interpolé), continue hors connexion | GAME_DESIGN §9 |
-| §16 | Poursuites | gardien par biome qui poursuit le voleur | GAME_DESIGN §10 |
-| §17 | Montures | montures et selles — règles détaillées absentes | GAME_DESIGN §10 |
-| §18 | Améliorations | 8 améliorations du panneau ; vitesse du joueur Player/Dragon/Hybrid « à tester en prototype » | GameConfig.luau |
-| §19 | Rebirth | reset argent + emplacements, multiplicateur permanent, évolution visuelle, coûts croissants | ECONOMY.md |
-| §20 | Hors connexion | progression hors connexion | ECONOMY.md |
-| §21 | Index | Index de collection ; bonus non précisé localement | GAME_DESIGN §14 |
-| §22 | Classements | pas de classement de dépenses | GAME_DESIGN §15 |
-| §23 | Amis | bonus d'amis | ECONOMY.md |
-| §24 | Cadeaux | cadeaux de temps de jeu (paliers 5 → 180 min) | GAME_DESIGN §16 |
-| §25 | Passe | passe saisonnier | GAME_DESIGN §16 |
-| §26 | Boutique | catégories ; PolicyService + probabilités pour les achats aléatoires | MONETIZATION.md |
-| §27-29 | Interfaces | HUD, une monnaie, menus depuis le HUD, statistiques en bas | UI_DESIGN.md |
-| §30 | Tutoriel | 16 étapes | GAME_DESIGN §18 |
-| §31 | (contenu exact inconnu) | Jamais cité par numéro. Probablement sons/audio (AUDIO.md n'a pas de § d'origine) — HYPOTHÈSE | AUDIO.md |
-| §32 | Modélisation | Blender, modèles originaux | BLENDER_ASSETS.md |
-| §33 | Animations | animations des dragons/lézards | ANIMATIONS.md |
-| §34 | Optimisation | StreamingEnabled, budgets | OPTIMIZATION.md |
-| §35 | Architecture | serveur autoritaire, Guard.on, verrou de session, reçus idempotents | ARCHITECTURE.md |
-| §36-37 | (contenu exact inconnu) | Jamais cités. Probablement plan des 15 phases et règles de livraison/validation (le plan en 15 phases de PROGRESS.md n'a pas de § d'origine) — HYPOTHÈSE | PROGRESS.md |
-
-## 4. Comparaison avec GAME_DESIGN.md et DECISIONS.md
-
-Aucune décision validée n'est supprimée : ce tableau signale seulement les écarts.
-
-### Manquant (prévu, pas encore dans le jeu)
-
-| § | Fonctionnalité | État / écart |
-|---|---|---|
-| §17 | Montures et selles | phase 7, règles détaillées à fournir |
-| §12-14 (hyp.) | Fusions et fioles de mutation | fusion déterministe proposée [P], non codée |
-| §22 | Classements mondiaux, régionaux, entre amis | seulement 4 panneaux top 5 du serveur |
-| §24 | Récompenses des cadeaux de temps de jeu | paliers seulement, récompenses non écrites |
-| §25 | Contenu du passe saisonnier | XP comptée seulement |
-| §26 | Boutique et prix Robux | non implémentée (phase 10) |
-| §30 | Tutoriel guidé 16 étapes | étapes 8 → 11 seulement ; texte des 16 étapes absent du PC |
-| §31 (hyp.) | Sons, musiques, ambiances | AUDIO.md « non commencé » |
-| §7 / §9 | Biomes et bases définitifs, 9 biomes restants | géométrie prototype |
-| §21 | Bonus de l'Index | 0 % appliqué, valeur non écrite |
-| §27-29 | Vraies cartes de dragons et de lézards | liste des finitions |
-| §35 | Reçus d'achat idempotents testés ; message « chargement… » pendant l'attente du verrou | à faire |
-
-### Modifié (décision validée ou provisoire qui change le texte d'origine)
-
-| § | Fonctionnalité | État / écart |
-|---|---|---|
-| §19 | Coût du Rebirth | `15 000 × 12^r` → croissance dégressive plancher ×1,15 [P, choix utilisateur] ; 1er Rebirth 15 000 inchangé |
-| §19 | Emplacements nécessaires au Rebirth | `5 + 2 r` plafonné à 21 [V CQ phase 6] |
-| §18 | Améliorations individuelles des dragons | ajoutées en phase 6 (Niveau, Vitesse de vol), conservées [V] |
-| §18 | Vitesse du joueur | « Hybrid » provisoire au lieu d'un choix fixe [P] |
-| §8-10 | Production de nuit ×2 | réalisée par des trajets 2× plus courts (respecte « 1 orbe par voyage ») [P] |
-| §1-6 | Nuit | zone sauvage fermée la nuit, retour au village après 20 s [P] |
-| §1-6 / §16 | Fin de la fuite | synthèse d'origine : « fuir les gardiens **jusqu'au village** » ; jeu : le gardien ne quitte pas son biome et l'œuf se dépose **à la base** — À CONFIRMER |
-| §7 | Vortex | 12 stades visuels par Rebirth [V CQ 2026-12-09] (précision, pas de contradiction) |
-| §11 | Roll | cadence 12 s par emplacement ajoutée [P] |
-| §35 | Sauvegarde | verrou mort après 180 s, attente au chargement, expulsion si verrou repris [P, CQ phase 6] |
-
-### Oublié ou en conflit (à trancher par l'utilisateur)
-
-| § | Fonctionnalité | État / écart |
-|---|---|---|
-| §24 ↔ LIRE_AVANT | Cadeaux de temps de jeu jusqu'à **180 min** | LIRE_AVANT.txt interdit les « récompenses de longues sessions » : CONFLIT POSSIBLE, à trancher |
-| §22 | Classement « Temps joué » | absent [P] — cohérent avec LIRE_AVANT, à confirmer |
-| §12-14, §31, §36, §37 | Sections jamais citées | contenu inconnu : impossible de vérifier qu'aucune règle n'a été oubliée sans le texte intégral |
-| §15 | Nombre d'incubateurs et prix | 3 provisoires, règle d'origine non retrouvée |
-| §1-6 | Effets de déplacement par biome (glace, sable, vent) | listés « à faire », non validés |
-| §19 | Nombre maximal de Rebirth | aucun plafond ; non précisé |
-
-### Points à faire trancher par l'utilisateur
-1. Cadeaux de temps de jeu jusqu'à 180 min **contre** « sans récompenses de longues sessions » (LIRE_AVANT).
-2. Fin de la fuite : « jusqu'au village » (synthèse d'origine) ou « jusqu'à la base » (jeu actuel) ?
-3. Contenu des §12-14, §31, §36, §37 (jamais cités).
-4. Informations manquantes déjà listées dans GAME_DESIGN.md (Index, montures, fusions, passe, prix, tutoriel…).
 
 ---
 

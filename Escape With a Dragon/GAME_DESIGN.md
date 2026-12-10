@@ -15,8 +15,9 @@ Ce document a donc été reconstitué à partir des sources suivantes :
 - `DECISIONS.md`, `GameConfig.luau` et les catalogues JSON générés.
 
 Rien n'a été inventé. Ce qui n'est écrit nulle part est listé dans la section « Informations manquantes ».
-**Textes d'origine conservés et comparaison §1-§37 : `CAHIER_DES_CHARGES_ORIGINAL.md`** (2026-12-10). Le texte intégral
-du prompt maître y sera collé dès que l'utilisateur le retransmet.
+**Mise à jour du 2026-12-10 : la structure exacte des 37 sections et le texte des §12, 13, 14, 31, 36, 37 ont été
+retransmis par l'utilisateur → `CAHIER_DES_CHARGES_ORIGINAL.md`** (copie exacte + comparaison avec le jeu). Les
+numéros § ci-dessous suivent cette structure.
 
 ## Légende
 - **[V]** : validé par le brief ou par un contrôle qualité de l'utilisateur.
@@ -74,6 +75,9 @@ du prompt maître y sera collé dès que l'utilisateur le retransmet.
 - Chaque biome a un gardien qui poursuit le voleur. [P] Le gardien ne quitte jamais son biome. Sa vitesse est
   14 + 1,6 × (biome − 1).
 - [P] Un joueur rattrapé lâche l'œuf, qui revient au nid. Il ne perd pas d'argent.
+- [V 2026-12-10] **Le gardien abandonne la poursuite à l'entrée du village. Le joueur rapporte ensuite l'œuf jusqu'à
+  sa base pour l'incuber.** ÉCART avec le jeu actuel (le gardien abandonne à 160 studs de son nid ; l'œuf est posé
+  automatiquement dans un incubateur à l'entrée du village) : correction à faire avant la phase 9.
 
 ## 5. Base (§7, BASE_DESIGN.md) [V]
 - **21 emplacements de production** au maximum.
@@ -90,7 +94,15 @@ du prompt maître y sera collé dès que l'utilisateur le retransmet.
 - [V] Bonus d'amis : **+5 % par ami présent**, au maximum **+15 %**.
 - [P] Les multiplicateurs (Valeur des orbes, Rebirth, amis) s'appliquent au moment de la vente.
 
-## 7. Œufs, raretés, tailles, mutations [V]
+## 7. Catalogue (§12), mutations (§13), œufs et tailles (§14) [V]
+- §12 : chaque espèce a de vraies différences de silhouette, cornes, ailes, queue, écailles et comportement ; pas
+  93 recolorations d'un même modèle. Champs : nom, rareté, élément, taille, poids, puissance, vitesse, force,
+  production, niveau, mutation, compatibilité selles, modèle 3D, animations, sons, effets.
+- §13 : obtention des mutations par éclosion, fusion, événement, récompense, objet de mutation, achat d'un objet
+  déterminé ; recettes claires, résultat affiché avant confirmation, confirmation anti-perte (phase 7 / 10).
+- §14 : plus un œuf est gros, plus il est lourd, difficile à transporter, puissant et long à incuber ; œufs rares :
+  vibrations, lumière, particules, mouvements de coquille pendant le transport.
+
 | Élément | Contenu |
 |---|---|
 | Dragons | 93 espèces sur 12 raretés : 15/12/12/10/10/8/6/6/5/4/3/2, de Commun à Primordial (`DRAGON_DATABASE.json`) |
@@ -155,8 +167,9 @@ du prompt maître y sera collé dès que l'utilisateur le retransmet.
 
 ## 16. Amis (§23), cadeaux (§24), passe (§25), boutique (§26)
 - [V] Bonus d'amis, voir la section 6.
-- Cadeaux de temps de jeu : paliers à 5, 15, 30, 45, 75, 150 et 180 min. [?] Les récompenses de chaque palier sont
-  manquantes.
+- [V 2026-12-10] Cadeaux : paliers à 5 min, 15 min, 30 min, 45 min, 1 h 15, 2 h 30 et 3 h de jeu **cumulées entre
+  plusieurs sessions** (compteur sauvegardé). Récompenses **modestes**, qui n'obligent pas à jouer sans interruption
+  (contenu exact : phase 10).
 - Passe saisonnier : l'XP est déjà comptée. [?] Le contenu du passe est manquant.
 - Boutique (MONETIZATION.md) : catégories listées.
   - [?] **Les prix en Robux sont manquants.**
@@ -173,6 +186,11 @@ du prompt maître y sera collé dès que l'utilisateur le retransmet.
   - puissance ;
   - multiplicateurs actifs.
 - [V CQ phase 6] Il faut créer de **vraies cartes de dragons** (phase interface), voir PROGRESS.md.
+
+## 18 bis. Écran de retour et de départ (§31) [V]
+- Retour : production hors connexion et incubations terminées (« Bon retour ! », en jeu).
+- Départ : récapitulatif discret quand le joueur ouvre le menu Roblox (si l'API officielle le permet :
+  `GuiService.MenuOpened`) ; **ne jamais bloquer la sortie**. Phase 8.
 
 ## 18. Tutoriel (§30)
 - Le tutoriel a 16 étapes. `profile.tutorialStep` existe. Flèches, textes et étapes guidées : phase 8.
@@ -193,12 +211,12 @@ du prompt maître y sera collé dès que l'utilisateur le retransmet.
 ## Informations manquantes (à fournir par l'utilisateur, aucune règle inventée)
 | # | Sujet | État actuel dans le jeu |
 |---|---|---|
-| 1 | **Texte intégral du prompt maître (37 sections)** | Absent du PC. Reconstitué ici à partir de ses citations |
+| 1 | ~~Texte du prompt maître~~ | Structure des 37 sections + §12, 13, 14, 31, 36, 37 reçus le 2026-12-10 (`CAHIER_DES_CHARGES_ORIGINAL.md`) |
 | 2 | **Bonus de l'Index** (valeur, paliers, cumul) | 0 % appliqué. Hypothèse +1 %/espèce dans la simulation seulement |
 | 3 | Valeurs définitives de l'économie (coûts, croissances, Rebirth) | PROVISOIRES (CQ phase 6 : « chiffres non définitifs ») |
 | 4 | Règles des montures et des selles (§17) | Non implémentées (phase 7) |
 | 5 | Fusions et fioles de mutation (coûts, règles) | [P] Fusion déterministe proposée, non implémentée |
-| 6 | Récompenses des cadeaux de temps de jeu | Paliers seulement |
+| 6 | Récompenses des cadeaux de temps de jeu | Paliers validés (cumulés, récompenses modestes) ; contenu exact en phase 10 |
 | 7 | Contenu du passe saisonnier | XP comptée seulement |
 | 8 | Prix Robux de la boutique | Non définis |
 | 9 | Texte des 16 étapes du tutoriel | Étapes 8 → 11 seulement |
