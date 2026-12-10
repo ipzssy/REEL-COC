@@ -34,7 +34,17 @@ type DragonVis = {
 }
 local dragonVis: { [Instance]: DragonVis } = {}
 local lizardVis: { [Instance]: Model } = {}
-type LizardState = { phase: string?, orb: BasePart?, height: number }
+type LizardState = {
+	phase: string?,
+	orb: BasePart?,
+	height: number,
+	lastPos: Vector3?,
+	lastT: number,
+	speed: number,
+	seed: number,
+	yaw: number?,
+	life: any,
+}
 local lizardState: { [Instance]: LizardState } = {}
 
 -- Orbe « verre + cœur lumineux » (CQ V4 : une sphère Neon pleine éblouissait sous le bloom)
@@ -244,6 +254,89 @@ end
 local STRIDE = ModelFactory.LizardScale
 local ORB_BACK = 0.6 -- hauteur du dos / hauteur de la boîte englobante (crêtes comprises)
 
+-- CQ V5 — circulation des lézards (repère local de la base, la vente est vers -Z) :
+-- chaque lézard a SON couloir rectiligne : sa place d'attente sur la « ligne de départ » devant le réceptacle
+-- et SA case sur le comptoir de vente, à la même abscisse. Couloirs espacés de 4,4 studs (lézard ~3 x 7) :
+-- aucun couloir ne croise un autre, personne d'autre n'emprunte le sien.
+local LANE_STEP = 4.4
+local function laneX(i: number): number
+	local side = if i % 2 == 0 then -1 else 1
+	local k = ((i - 1) // 2) % 5
+	return side * (LANE_STEP / 2 + k * LANE_STEP)
+end
+local function parkSlot(i: number): Vector3
+	local row = (i - 1) // 10 -- au-delà de 10 lézards : rangée suivante, décalée d'un demi-couloir
+	return Vector3.new(laneX(i) + row * LANE_STEP / 2, 0, Layout.Local.Collector.Z - 6 + row * 7.5)
+end
+local function sellPoint(i: number): Vector3
+	local row = (i - 1) // 10
+	return Vector3.new(laneX(i) + row * LANE_STEP / 2, 0, Layout.Local.SellZone.Z + 7)
+end
+
+-- CQ V5 — personnalité des lézards, superposée aux animations (on modifie la pose de REPOS des os,
+-- l'Animator ajoute ses pistes par-dessus) : respiration, tête curieuse, queue qui ondule, clignements.
+-- Axes mesurés sur le squelette v4 : X = hausser/baisser, Y = tourner, Z = incliner ; paupière : Z.
+type Life = { bones: { [string]: Bone }, rest: { [string]: CFrame }, blinkAt: number, blinkEnd: number }
+local LIFE_BONES = { "Torse", "Cou", "Tete", "Queue1", "Queue2", "Queue3", "Paupiere.L", "Paupiere.R" }
+
+local function lifeOf(m: Model): Life?
+	local bones, rest = {}, {}
+	for _, d in m:GetDescendants() do
+		if d:IsA("Bone") and table.find(LIFE_BONES, d.Name) then
+			bones[d.Name] = d
+			rest[d.Name] = d.CFrame
+		end
+	end
+	if not bones.Tete then
+		return nil
+	end
+	return { bones = bones, rest = rest, blinkAt = Workspace:GetServerTimeNow() + math.random() * 3, blinkEnd = 0 }
+end
+
+local function setBone(l: Life, name: string, rot: CFrame)
+	local b = l.bones[name]
+	if b then
+		b.CFrame = l.rest[name] * rot
+	end
+end
+
+local function lizardLife(l: Life, now: number, seed: number, moving: boolean)
+	local busy = if moving then 1 else 0
+	-- respiration (plus rapide en marche)
+	local br = math.sin(now * (2.2 + busy * 1.6) + seed)
+	setBone(l, "Torse", CFrame.Angles(br * 0.035, 0, 0))
+	-- tête : à l'arrêt elle regarde autour (deux fréquences = mouvement peu répétitif), en marche elle suit le pas
+	local look = if moving
+		then math.sin(now * 3 + seed) * 0.08
+		else math.sin(now * 0.55 + seed) * 0.45 + math.sin(now * 1.7 + seed * 2.1) * 0.12
+	local nod = if moving then math.sin(now * 6 + seed) * 0.05 else math.sin(now * 0.9 + seed * 1.3) * 0.12 - br * 0.02
+	local tilt = if moving then 0 else math.sin(now * 0.33 + seed * 0.7) * 0.18
+	setBone(l, "Cou", CFrame.Angles(nod * 0.6, look * 0.6, tilt * 0.4))
+	setBone(l, "Tete", CFrame.Angles(nod * 0.4, look * 0.4, tilt * 0.6))
+	-- queue : onde qui se propage de la base à la pointe
+	local amp = if moving then 0.28 else 0.16
+	local w = if moving then 5 else 1.5
+	for k = 1, 3 do
+		setBone(l, "Queue" .. k, CFrame.Angles(0, math.sin(now * w - k * 0.8 + seed) * amp, 0))
+	end
+	-- clignements (parfois double)
+	if now >= l.blinkAt then
+		l.blinkEnd = now + 0.16
+		l.blinkAt = now + (if math.random() < 0.15 then 0.3 else 2 + math.random() * 4)
+	end
+	local close = 0
+	if now < l.blinkEnd then
+		close = math.sin(math.pi * (1 - (l.blinkEnd - now) / 0.16))
+	end
+	setBone(l, "Paupiere.L", CFrame.Angles(0, 0, close * 1.8))
+	setBone(l, "Paupiere.R", CFrame.Angles(0, 0, close * 1.8))
+end
+
+local function bezier3(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, t: number): Vector3
+	local u = 1 - t
+	return p0 * (u * u * u) + p1 * (3 * u * u * t) + p2 * (3 * u * t * t) + p3 * (t * t * t)
+end
+
 local function updateLizards(now: number, camPos: Vector3)
 	for obj, model in lizardVis do
 		if not obj.Parent then
@@ -258,10 +351,16 @@ local function updateLizards(now: number, camPos: Vector3)
 		if not baseIndex or not workers then
 			continue
 		end
-		-- points d'arrêt devant le réceptacle (rebord de pierre) et au pied de l'estrade de vente (CQ V4)
-		local collector = Layout.toWorld(baseIndex, Layout.Local.Collector + Vector3.new(0, 0, -6.5))
-		local sell = Layout.toWorld(baseIndex, Layout.Local.SellZone + Vector3.new(0, 0, 6.5))
-		for i, obj in workers:GetChildren() do
+		-- CQ V5 : circulation sans chevauchement (purement visuelle, durées serveur inchangées).
+		-- Chaque lézard a SA place d'attente devant le réceptacle et devant l'estrade (2 arcs de 5),
+		-- l'aller vers la vente emprunte la voie droite, le retour la voie gauche (2 sous-voies chacune).
+		local list = workers:GetChildren()
+		table.sort(list, function(x, y)
+			return x.Name < y.Name
+		end)
+		local o = Layout.Bases[baseIndex]
+		local recs = {}
+		for i, obj in list do
 			local model = lizardVis[obj]
 			if not model then
 				local sp = Catalog.Lizards[obj:GetAttribute("Species") :: string]
@@ -274,7 +373,7 @@ local function updateLizards(now: number, camPos: Vector3)
 				model = m
 			end
 			local m = model :: Model
-			local ldist = (collector - camPos).Magnitude
+			local ldist = (o.Position - camPos).Magnitude
 			if ldist > LIZARD_FAR then
 				m.Parent = nil
 				continue
@@ -286,23 +385,54 @@ local function updateLizards(now: number, camPos: Vector3)
 			local start = obj:GetAttribute("PhaseStart") :: number? or now
 			local dur = math.max(0.1, obj:GetAttribute("PhaseDuration") :: number? or 1)
 			local t = math.clamp((now - start) / dur, 0, 1)
-			local lane = Vector3.new((i - 1) % 3 - 1, 0, 0) * 2.4
-			local a, b = sell, collector
-			if phase == "ToSell" then
-				a, b = collector, sell
-			elseif phase == "Waiting" then
-				a, b = collector, collector
-			end
 			local st = lizardState[obj]
 			if not st then
-				st = { phase = nil, orb = nil, height = m:GetExtentsSize().Y }
+				st = {
+					phase = nil,
+					orb = nil,
+					height = m:GetExtentsSize().Y,
+					lastPos = nil,
+					lastT = now,
+					speed = 0,
+					seed = i * 1.7,
+				}
 				lizardState[obj] = st
 			end
 			local s = st :: LizardState
+			local park = parkSlot(i)
+			local localPos: Vector3, localLook: Vector3
+			if phase == "Waiting" or phase == nil then
+				localPos = park
+				localLook = park + Vector3.new(0, 0, 4) -- attend tourné vers le réceptacle
+			else
+				local toSell = phase == "ToSell"
+				local sp = sellPoint(i)
+				local p0, p3 = if toSell then park else sp, if toSell then sp else park
+				local p1, p2 = p0:Lerp(p3, 1 / 3), p0:Lerp(p3, 2 / 3)
+				-- départ échelonné (les lézards lancés ensemble ne roulent pas en convoi superposé)
+				local delay = 0
+				local tt = math.clamp((t - delay) / (1 - delay), 0, 1)
+				local e = tt * tt * (3 - 2 * tt) * 0.35 + tt * 0.65 -- départ et arrivée en douceur
+				localPos = bezier3(p0, p1, p2, p3, e)
+				localLook = bezier3(p0, p1, p2, p3, math.min(1, e + 0.03))
+				if (localLook - localPos).Magnitude < 0.05 then
+					localLook = if toSell then Vector3.new(localPos.X, 0, localPos.Z - 1) else Vector3.new(0, 0, park.Z)
+				end
+			end
+			table.insert(recs, { m = m, s = s, pos = localPos, look = localLook, phase = phase, i = i })
+		end
+		for _, r in recs do
+			local m, s, phase = r.m :: Model, r.s :: LizardState, r.phase
+			local dtc = math.max(1 / 240, now - s.lastT)
+			local localPos = r.pos
+			local localLook = r.look
+			-- vitesse réelle mesurée (cadence des pattes = déplacement : pas de glissement)
+			local dtl = dtc
+			local world = o:PointToWorldSpace(Vector3.new(localPos.X, 0, localPos.Z)) + Vector3.new(0, 0.6, 0)
+			local inst = if s.lastPos then (world - (s.lastPos :: Vector3)).Magnitude / dtl else 0
+			s.speed = s.speed + (math.min(inst, 40) - s.speed) * math.min(1, dtl * 6)
+			s.lastPos, s.lastT = world, now
 			local animated = CreatureAnim.has(m)
-			local dir = (b - a)
-			-- animation selon la phase : récolte au départ, transport de l'orbe, vente à l'arrivée, retour
-			local speed = dir.Magnitude / dur
 			if phase ~= s.phase then
 				if phase == "ToSell" then
 					CreatureAnim.oneShot(m, "Recolte")
@@ -311,14 +441,15 @@ local function updateLizards(now: number, camPos: Vector3)
 				end
 				s.phase = phase
 			end
-			if phase == "Waiting" or speed < 0.2 then
-				CreatureAnim.loop(m, "Repos")
+			local personal = 0.85 + (s.seed % 0.3) -- chaque lézard respire à son rythme
+			if s.speed < 0.6 then
+				CreatureAnim.loop(m, "Repos", personal)
 			elseif phase == "ToSell" then
-				CreatureAnim.loop(m, "Transport", math.clamp(speed / (5 * STRIDE), 0.6, 2))
-			elseif speed > 9 then
-				CreatureAnim.loop(m, "Course", math.clamp(speed / (12 * STRIDE), 0.7, 2))
+				CreatureAnim.loop(m, "Transport", math.clamp(s.speed / (5 * STRIDE), 0.5, 2))
+			elseif s.speed > 9 then
+				CreatureAnim.loop(m, "Course", math.clamp(s.speed / (12 * STRIDE), 0.6, 2))
 			else
-				CreatureAnim.loop(m, "Marche", math.clamp(speed / (5 * STRIDE), 0.6, 2))
+				CreatureAnim.loop(m, "Marche", math.clamp(s.speed / (5 * STRIDE), 0.5, 2))
 			end
 			-- orbe porté sur le dos pendant le trajet vers la vente
 			if phase == "ToSell" and not s.orb then
@@ -330,12 +461,31 @@ local function updateLizards(now: number, camPos: Vector3)
 				s.orb = nil
 			end
 			local hop = if animated then 0 else math.abs(math.sin(now * 10)) * 0.15
-			-- a/b sont au niveau des plateaux (y local 1) ; le chemin est à y 0,6 : pattes posées au sol
-			local pos = a:Lerp(b, t) + lane + Vector3.new(0, -0.4 + hop, 0)
-			local cf = if dir.Magnitude > 0.1 then CFrame.lookAt(pos, pos + dir) else CFrame.new(pos)
+			local lookW = o:PointToWorldSpace(Vector3.new(localLook.X, 0, localLook.Z)) + Vector3.new(0, 0.6, 0)
+			-- orientation lissée (max ~300°/s) : les demi-tours se font en pivotant, jamais d'un coup
+			local want = lookW - world
+			local wantYaw = if want.Magnitude > 0.01 then math.atan2(-want.X, -want.Z) else (s.yaw or 0)
+			local yaw = s.yaw or wantYaw
+			local dyaw = (wantYaw - yaw + math.pi) % (2 * math.pi) - math.pi
+			local maxStep = math.rad(300) * dtl
+			yaw += math.clamp(dyaw, -maxStep, maxStep)
+			s.yaw = yaw
+			local cf = CFrame.new(world + Vector3.new(0, hop, 0)) * CFrame.Angles(0, yaw, 0)
+			if s.speed < 0.6 then
+				-- à l'arrêt : léger balancement du corps (la tête fait l'essentiel, voir lizardLife)
+				cf *= CFrame.Angles(0, math.sin(now * 0.7 + s.seed) * 0.08, 0)
+			end
 			m:PivotTo(cf)
+			if (world - camPos).Magnitude < ANIM_FAR then
+				if s.life == nil then
+					s.life = lifeOf(m) or false
+				end
+				if s.life then
+					lizardLife(s.life :: Life, now, s.seed, s.speed >= 0.6)
+				end
+			end
 			if s.orb then
-				-- CQ V4 : posée sur le dos (la boîte englobante inclut crêtes et épines : 0.92 faisait flotter l'orbe)
+				-- CQ V4 : posée sur le dos (la boîte englobante inclut crêtes et épines)
 				(s.orb :: BasePart).CFrame = cf * CFrame.new(0, s.height * ORB_BACK + 0.3, 0.35)
 			end
 		end

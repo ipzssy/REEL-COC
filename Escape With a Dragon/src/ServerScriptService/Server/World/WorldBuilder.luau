@@ -889,8 +889,8 @@ local function dressBase(model: Model, origin: CFrame)
 		{
 			Vector3.new(-9, 0, -55),
 			Vector3.new(9, 0, -55),
-			Vector3.new(-10, 0, -22),
-			Vector3.new(10, 0, -22),
+			Vector3.new(-25.5, 0, -18), -- CQ V5 : hors de l'aire des lézards (46 de large)
+			Vector3.new(25.5, 0, -18),
 			Vector3.new(-48, 0, 24),
 			Vector3.new(48, 0, 24),
 			Vector3.new(-48, 0, -24),
@@ -1334,11 +1334,20 @@ local function buildBase(root: Instance, index: number): BaseRefs
 	Build.part(
 		model,
 		"CheminLezards",
-		Vector3.new(6, 0.3, 34),
+		Vector3.new(46, 0.3, 30), -- CQ V5 : aire des lézards, 10 couloirs individuels de 4,4
 		at(Vector3.new(0, 0.45, -27)),
 		Color3.fromRGB(170, 140, 100),
 		Enum.Material.Ground
 	)
+	-- bordure de pierre de l'aire des lézards (CQ V5)
+	for _, b in
+		{
+			{ Vector3.new(-23.4, 0.55, -27), Vector3.new(0.8, 0.5, 30.8) },
+			{ Vector3.new(23.4, 0.55, -27), Vector3.new(0.8, 0.5, 30.8) },
+		}
+	do
+		Build.part(model, "BordureAire", b[2], at(b[1]), Color3.fromRGB(205, 200, 190), Enum.Material.Cobblestone)
+	end
 	-- Flèches dorées indiquant le sens collecte -> vente (maquette 06)
 	for k = 0, 3 do
 		Build.wedge(
@@ -1348,6 +1357,27 @@ local function buildBase(root: Instance, index: number): BaseRefs
 			at(Vector3.new(0, 0.75, -16 - k * 8)) * CFrame.Angles(0, math.pi, math.pi / 2),
 			Palette.Gold
 		)
+	end
+	-- CQ V5 : comptoir de vente élargi, un point de dépôt par lézard (10 cases dorées)
+	Build.part(
+		model,
+		"ComptoirVente",
+		Vector3.new(46, 0.35, 4),
+		at(Vector3.new(0, 0.5, Layout.Local.SellZone.Z + 5)),
+		Color3.fromRGB(150, 105, 65),
+		Enum.Material.WoodPlanks
+	)
+	for k = 0, 4 do
+		for _, sgn in { -1, 1 } do
+			Build.part(
+				model,
+				"CaseDepot",
+				Vector3.new(2.4, 0.38, 2.4),
+				at(Vector3.new(sgn * (2.2 + k * 4.4), 0.52, Layout.Local.SellZone.Z + 5)),
+				Palette.Gold,
+				Enum.Material.Metal
+			)
+		end
 	end
 	-- Panneau d'améliorations physique
 	local panel = Build.part(
