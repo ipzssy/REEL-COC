@@ -43,7 +43,7 @@ def age_hair(ch, nf, c0="#3a2a1e", c1="#d8d8d8", f0=None, f1=None):
         if o.type != "MESH": continue
         for sl in o.material_slots:
             m = sl.material
-            if not m or "hair" not in m.name.lower() or m.name in done: continue
+            if not m or not ("hair" in m.name.lower() or m.name.startswith("hr_")) or m.name in done: continue
             m = m.copy(); sl.material = m; done.add(m.name)
             nt = m.node_tree; bs = next((nd for nd in nt.nodes if nd.type == "BSDF_PRINCIPLED"), None)
             if not bs: continue
