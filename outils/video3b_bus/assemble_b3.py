@@ -20,7 +20,7 @@ for i in range(N_SHOTS):
     img = f"{R}/r2bl/out/b3test/{NAMES[i]}.png"; out = f"{O}/v{i:03d}.mp4"
     adir = f"{R}/r2bl/out/anim/{os.environ.get('B3PFX', 'b3_')}{NAMES[i]}"
     anim = os.path.isdir(adir) and len([f for f in os.listdir(adir) if f.endswith(".png")]) >= d
-    vf = "null" if anim else (f"scale=1152:2048,zoompan=z='{z0}+({z1}-{z0})*on/{d}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={d}:s=576x1024:fps={FPS}")
+    vf = "scale=576:1024:flags=lanczos" if anim else (f"scale=1152:2048,zoompan=z='{z0}+({z1}-{z0})*on/{d}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={d}:s=576x1024:fps={FPS}")
     if i in OVER:
         fc, bc, frac, yy = OVCOL.get(i, ("0xff3b3b", "0xff8a8a@0.6", 0.35, "h*0.30"))
         t0 = round(d / FPS * frac, 2)

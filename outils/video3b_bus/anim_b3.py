@@ -49,7 +49,7 @@ def borne_macro(state="idle", lens=False, roll=-18):   # la machine, gros plan i
 
 def tongs_macro():
     town3(8); m = tongs_man("tg", -6.2, 2, 0, expr="angry"); tongs(m); env()
-    shotB((-5.0, -3.2, .9), (-6.2, 2, .4), (-5.3, -2.4, .8), (-6.2, 2, .4), lens=34, fstop=2.2)
+    shotB((-3.6, -12.5, 4.2), (-6.2, 2, 2.4), (-4.0, -10.0, 3.4), (-6.2, 2, 1.6), lens=36, fstop=4)
 
 def leo_face(expr, where="street"):
     if where == "street": town3(8); l = leo("leo", -9.5, 4, 0, expr=expr); env()

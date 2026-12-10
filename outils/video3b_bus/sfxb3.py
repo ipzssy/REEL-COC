@@ -9,13 +9,13 @@ def D(n, m=None):
 
 def cues():
     C = []; add = lambda t, nm, g=1.0, **k: C.append((t, nm, g, k))
-    add(0, "whoosh", .8, d=1.2, lo=150, hi=2500); add(0, "birds", .6, d=D("b0", "b2"))
+    add(0, "whoosh", .8, d=1.2, lo=150, hi=2500); add(0, "birds", .6, d=D("b0"))
     add(S("b1", .1), "coins", .7) if "coins" in LIB else add(S("b1", .1), "pop", .5); add(S("b1", D("b1") * .45), "warn", .6)
-    add(S("b2"), "engine", .5, d=D("b2", "b3"), f=42)
+    add(S("b3"), "engine", .5, d=D("b3") * .5, f=42)
     add(S("b3", D("b3") * .35), "doorp", .9); C.append((S("b3"), "steps", .5, dict(d=D("b3"), every=.45)))
-    add(S("b4", D("b4") * .5), "pop", .5); add(S("b5"), "whoosh", .5, d=.4); add(S("b5", .2), "tick", .6)
+    add(S("b4", D("b4") * .5), "pop", .5);
     add(S("b6", .05), "bip", 1.0); add(S("b6", .1), "sparkle", .4, d=.8)
-    add(S("b7"), "buzz", 1.0, d=D("b7", "b8")); add(S("b9"), "whoosh", .7, d=.5); add(S("b9", D("b9") * .78), "hit", .9)
+    add(S("b8"), "buzz", 1.0, d=D("b8")); add(S("b9"), "whoosh", .7, d=.5); add(S("b9", D("b9") * .78), "hit", .9)
     add(S("b10"), "birds", .5, d=D("b10", "b11")); add(S("b11", .1), "pop", .6); add(S("b12"), "whoosh", .5, d=.4)
     add(S("b13", D("b13") * .5), "pop", .4); add(S("b14"), "hit", .5); add(S("b14", .2), "warn", .4); add(S("b15"), "drone", .3, d=D("b15"), f=70)
     add(S("b16"), "rain", .9, d=D("b16", "b17")); C.append((S("b16"), "steps", .45, dict(d=D("b16", "b17"), every=.5)))
