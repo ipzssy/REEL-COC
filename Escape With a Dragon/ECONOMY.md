@@ -93,6 +93,12 @@ Constats :
 - Premiers paliers plus doux testés (×4, ×5, ×6 au lieu de ×10) : 10e Renaissance en 8-9 h seulement et sauts
   irréguliers jusqu'à ×5,35 (les emplacements exigés deviennent la vraie limite) → non retenus.
 
+## Mutations et statistiques (phase 7)
+Vitesse de vol et puissance ajoutées : la simulation (graine 7) passe de R10 23,1 h à 20,1 h et R50 107,7 h à
+102,1 h. Le test du « palier brutal » mesure désormais la MÉDIANE sur 8 graines (une mutation précoce chanceuse
+raccourcissait l'écart R1→R2 d'une graine et gonflait le rapport suivant). Avant/après sur 12 graines : le pire
+écart était déjà x3,37 (graine 3) avant la phase 7 → **le palier R2→R3 reste à surveiller** (problème restant).
+
 ## Bonus de l'Index (phase 7) — `Shared/Logic/IndexBonus`, `GameConfig.IndexBonus`
 Appliqués côté serveur : argent et production multiplient la vente (`Session.sellMultiplier`), vitesse en % de la
 vitesse de marche, chance ajoutée à la chance du Roll, force en % de la force, incubation divise la durée, récolte

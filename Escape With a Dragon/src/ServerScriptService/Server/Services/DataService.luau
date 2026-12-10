@@ -73,6 +73,7 @@ local function template(): Profile
 		rebirths = 0,
 		productionSlots = GameConfig.Base.StartingProductionSlots,
 		upgrades = {},
+		items = {}, -- phase 7 : fioles de mutation (id -> quantité)
 		dragons = {},
 		lizards = {},
 		eggs = {},

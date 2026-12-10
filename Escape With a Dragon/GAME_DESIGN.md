@@ -153,6 +153,15 @@ numéros § ci-dessous suivent cette structure.
   débit des lézards.
 - [P] Un récapitulatif « Bon retour ! » s'affiche à la reconnexion.
 
+## 13 bis. Mutations (phase 7)
+- [V] 8 mutations : Normal, Or, Diamant, Arc-en-ciel, Radioactif, Galactique, Spectral, Astral. Chacune change
+  l'apparence ET les statistiques. [P] production ×1 / 1,5 / 2 / 3 / 4 / 6 / 8 / 12 ; vitesse de vol ×1 → ×1,40 ;
+  puissance +0 → +50 (MUTATIONS.json, généré).
+- [V] Les fioles de mutation garantissent la mutation indiquée : sur un dragon possédé (immédiat) ou sur un œuf possédé
+  (à l'éclosion). [P] Sources des fioles (boutique, cadeaux, événements) : phases suivantes ; en Studio, commande `item`.
+- [V] Visibles en production (perchoir), en exploration (halo de l'œuf dans le nid, texte de l'invite), dans
+  l'inventaire (pastille colorée) et à l'éclosion.
+
 ## 14. Index (§21)
 - [V] Il y a un Index de collection : dragons, lézards, tailles, mutations, œufs. Il est en jeu.
 - [V] Phase 7 : une catégorie TERMINÉE donne un bonus permanent, cumulable (valeurs PROVISOIRES de l'utilisateur,

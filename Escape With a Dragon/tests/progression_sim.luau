@@ -36,7 +36,13 @@ end
 local MUTS = {} -- de la plus rare à la plus commune (même ordre que EggService.rollContent)
 for i = #MU.mutations, 2, -1 do
 	local m = MU.mutations[i]
-	table.insert(MUTS, { id = m.id, mult = m.mult, chance = m.naturalChancePercent or 0 })
+	table.insert(MUTS, {
+		id = m.id,
+		mult = m.mult,
+		chance = m.naturalChancePercent or 0,
+		speedMult = m.speedMult,
+		powerBonus = m.powerBonus,
+	})
 end
 local LSTAT, LORDER = {}, {}
 for _, l in L.lizards do
@@ -201,8 +207,8 @@ function Sim.run(opts)
 			size = SIZES[sizeIdx].powerMult,
 			mutMult = mut.mult,
 			prod = sp.baseStats.baseProduction,
-			power = sp.baseStats.power,
-			speed = sp.baseStats.speed,
+			power = sp.baseStats.power + (mut.powerBonus or 0), -- phase 7 : la mutation change les stats
+			speed = sp.baseStats.speed * (mut.speedMult or 1),
 			trip = sp.baseStats.tripSeconds,
 			level = 1,
 			speedLevel = 0,

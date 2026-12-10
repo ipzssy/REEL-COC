@@ -13,6 +13,7 @@ local Layout = require(Shared.Config.Layout)
 local Catalog = require(Shared.Catalog)
 local Economy = require(Shared.Logic.Economy)
 local DayNight = require(Shared.Logic.DayNight)
+local MutationStats = require(Shared.Logic.MutationStats)
 local Session = require(script.Parent.Session)
 local BaseService = require(script.Parent.BaseService)
 local WorldBuilder = require(script.Parent.Parent.World.WorldBuilder)
@@ -54,7 +55,7 @@ function ProductionService.orbValue(dragon: { [string]: any }): number
 		level = dragon.level,
 		sizeMult = size and size.powerMult or 1,
 		mutation = dragon.mutation,
-		power = dragon.power,
+		power = MutationStats.power(dragon.power or 0, mutation),
 	}, {
 		rarityMult = Catalog.Rarities[species.rarity].productionMult,
 		mutationMult = mutation and mutation.mult or 1,
@@ -73,7 +74,7 @@ end
 function ProductionService.flightSpeed(dragon: { [string]: any }): number
 	local species = Catalog.Dragons[dragon.species]
 	return Economy.dragonSpeed(
-		species.baseStats.speed,
+		MutationStats.speed(species.baseStats.speed, Catalog.Mutations[dragon.mutation]),
 		dragon.speedLevel or 0,
 		GameConfig.DragonUpgrades.Speed.PerLevel
 	)
@@ -248,9 +249,9 @@ local function tick()
 					trip.start = now
 					trip.duration = ProductionService.tripDuration(d)
 				end
+				slot:SetAttribute("Mutation", d.mutation) -- immédiat après une fiole ou une fusion (phase 7)
 				if slot:GetAttribute("TripStart") ~= trip.start then
 					slot:SetAttribute("DragonSpecies", d.species)
-					slot:SetAttribute("Mutation", d.mutation)
 					slot:SetAttribute("TripStart", trip.start)
 					slot:SetAttribute("TripDuration", trip.duration)
 				end

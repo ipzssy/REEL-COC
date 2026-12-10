@@ -120,15 +120,16 @@ INCUBATION = {"Commun": (15, 300), "PeuCommun": (30, 600), "Rare": (120, 1200), 
               "Legendaire": (2700, 7200), "Mythique": (3600, 14400), "Divin": (7200, 21600), "Cosmique": (10800, 28800),
               "Celeste": (14400, 36000), "Transcendant": (18000, 43200), "Secret": (21600, 57600), "Primordial": (28800, 72000)}
 
-MUTATIONS = [  # id, nom, multiplicateur, chance naturelle à l'éclosion (%), effets
-    ("Normal", "Normal", 1.0, None, "Aucun effet"),
-    ("Or", "Or", 1.5, 6.0, "Écailles métal doré, reflets spéculaires, étincelles dorées"),
-    ("Diamant", "Diamant", 2.0, 2.5, "Écailles translucides cyan, réfraction, éclats scintillants"),
-    ("ArcEnCiel", "Arc-en-ciel", 3.0, 1.0, "Teinte animée cyclique HSV, traînée arc-en-ciel en vol"),
-    ("Radioactif", "Radioactif", 4.0, 0.4, "Vert néon émissif, particules de bulles toxiques, pulsation lumineuse"),
-    ("Galactique", "Galactique", 6.0, 0.15, "Texture d'espace étoilé défilante, poussière d'étoiles"),
-    ("Spectral", "Spectral", 8.0, 0.06, "Semi-transparent, ondulation fantôme, échos de silhouette"),
-    ("Astral", "Astral", 12.0, 0.02, "Aura céleste, anneaux orbitaux, constellations sur le corps"),
+MUTATIONS = [  # id, nom, multiplicateur de production, chance naturelle (%), effets, vitesse de vol ×, puissance +
+    # (phase 7 : chaque mutation change aussi les statistiques — vitesse et puissance PROVISOIRES)
+    ("Normal", "Normal", 1.0, None, "Aucun effet", 1.0, 0),
+    ("Or", "Or", 1.5, 6.0, "Écailles métal doré, reflets spéculaires, étincelles dorées", 1.05, 5),
+    ("Diamant", "Diamant", 2.0, 2.5, "Écailles translucides cyan, réfraction, éclats scintillants", 1.10, 10),
+    ("ArcEnCiel", "Arc-en-ciel", 3.0, 1.0, "Teinte animée cyclique HSV, traînée arc-en-ciel en vol", 1.15, 15),
+    ("Radioactif", "Radioactif", 4.0, 0.4, "Vert néon émissif, particules de bulles toxiques, pulsation lumineuse", 1.20, 20),
+    ("Galactique", "Galactique", 6.0, 0.15, "Texture d'espace étoilé défilante, poussière d'étoiles", 1.25, 30),
+    ("Spectral", "Spectral", 8.0, 0.06, "Semi-transparent, ondulation fantôme, échos de silhouette", 1.30, 40),
+    ("Astral", "Astral", 12.0, 0.02, "Aura céleste, anneaux orbitaux, constellations sur le corps", 1.40, 50),
 ]
 
 
@@ -230,7 +231,8 @@ def main():
                                  "archetypes": LIZARD_ARCH, "lizards": build_lizards()},
         "EGG_DATABASE.json": {"_comment": "Généré par tools/generate_databases.py — valeurs PROVISOIRES", **build_eggs(dragons)},
         "MUTATIONS.json": {"_comment": "Généré par tools/generate_databases.py — valeurs PROVISOIRES",
-                           "mutations": [{"id": a, "name": b, "mult": c, "naturalChancePercent": d, "visual": e} for a, b, c, d, e in MUTATIONS],
+                           "mutations": [{"id": a, "name": b, "mult": c, "naturalChancePercent": d, "visual": e, "speedMult": f,
+                                          "powerBonus": g} for a, b, c, d, e, f, g in MUTATIONS],
                            "fusionRecipes": [
                                {"inputs": ["Or", "Or"], "result": "Diamant", "sameSpecies": True, "successPercent": 100},
                                {"inputs": ["Diamant", "Diamant"], "result": "ArcEnCiel", "sameSpecies": True, "successPercent": 100},
@@ -241,7 +243,9 @@ def main():
                                {"inputs": ["Normal", "Normal"], "result": "Or", "sameSpecies": True, "successPercent": 100,
                                 "note": "Fusion déterministe : pas de hasard, le résultat est affiché avant confirmation"},
                            ],
-                           "mutationItems": [{"id": f"Fiole{m[0]}", "applies": m[0]} for m in MUTATIONS[1:]]},
+                           "mutationItems": [{"id": f"Fiole{m[0]}", "name": f"Fiole {m[1]}", "applies": m[0],
+                                             "note": "Garantit la mutation : sur un dragon (immédiat) ou un œuf (à l'éclosion)"}
+                                            for m in MUTATIONS[1:]]},
     }
     for fname, data in files.items():
         (ROOT / fname).write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

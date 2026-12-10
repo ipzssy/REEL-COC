@@ -227,6 +227,29 @@ local function eggVisual(content: EggContent, cf: CFrame, parent: Instance): Bas
 		egg:SetAttribute("Shake", rank)
 		CollectionService:AddTag(egg, "OeufRare")
 	end
+	-- Phase 7 : mutation visible en exploration (nid et œuf porté) — halo et étincelles de la couleur de la mutation
+	if content.mutation and content.mutation ~= "Normal" then
+		local mc = Catalog.mutationColor(content.mutation)
+		egg:SetAttribute("Mutation", content.mutation)
+		local aura = Instance.new("ParticleEmitter")
+		aura.Name = "AuraMutation"
+		aura.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		aura.Color = ColorSequence.new(mc)
+		aura.LightEmission = 1
+		aura.Rate = 8
+		aura.Lifetime = NumberRange.new(0.8, 1.4)
+		aura.Speed = NumberRange.new(0.6, 1.4)
+		aura.SpreadAngle = Vector2.new(180, 180)
+		aura.Size = NumberSequence.new(0.45, 0)
+		aura.Parent = egg
+		local hl = Instance.new("Highlight")
+		hl.Name = "HaloMutation"
+		hl.FillTransparency = 1
+		hl.OutlineColor = mc
+		hl.OutlineTransparency = 0.2
+		hl.DepthMode = Enum.HighlightDepthMode.Occluded
+		hl.Parent = egg
+	end
 	return egg
 end
 
@@ -247,7 +270,10 @@ local function spawnNest(n: NestState)
 	n.model = model
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Voler l'œuf"
-	prompt.ObjectText = Session.rarityName(content.rarity) .. " · " .. Catalog.Sizes[content.size].name
+	prompt.ObjectText = Session.rarityName(content.rarity)
+		.. " · "
+		.. Catalog.Sizes[content.size].name
+		.. (if content.mutation ~= "Normal" then " · ✦ " .. Catalog.Mutations[content.mutation].name else "")
 	prompt.HoldDuration = 0.6
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false

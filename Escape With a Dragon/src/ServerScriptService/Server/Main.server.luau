@@ -18,6 +18,7 @@ local order = {
 	"RebirthService",
 	"DayNightService",
 	"EggService",
+	"MutationService",
 	"OfflineService",
 	"LeaderboardService",
 }

@@ -4,6 +4,7 @@
 -- si ReplicatedStorage.Assets.<model> existe, il est cloné à la place. Voir BLENDER_ASSETS.md.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CollectionService = game:GetService("CollectionService")
 
 local ModelFactory = {}
 
@@ -25,14 +26,17 @@ local ELEMENT_COLORS: { [string]: Color3 } = {
 }
 ModelFactory.ElementColors = ELEMENT_COLORS
 
-local MUTATION_LOOK: { [string]: { color: Color3?, material: Enum.Material?, transparency: number? } } = {
-	Or = { color = Color3.fromRGB(255, 200, 40), material = Enum.Material.Foil },
-	Diamant = { color = Color3.fromRGB(150, 240, 255), material = Enum.Material.Glass, transparency = 0.15 },
-	ArcEnCiel = { material = Enum.Material.Neon },
-	Radioactif = { color = Color3.fromRGB(110, 255, 60), material = Enum.Material.Neon },
-	Galactique = { color = Color3.fromRGB(60, 30, 140), material = Enum.Material.Neon },
-	Spectral = { color = Color3.fromRGB(220, 230, 255), material = Enum.Material.Glass, transparency = 0.5 },
-	Astral = { color = Color3.fromRGB(255, 245, 220), material = Enum.Material.Neon },
+-- Phase 7 : sur un maillage texturé, une teinte multipliée assombrissait la texture (mutations illisibles) :
+-- la mutation REMPLACE désormais la texture par sa matière (or massif, verre de diamant, champ d'énergie...).
+type Look = { color: Color3?, material: Enum.Material?, transparency: number?, reflectance: number? }
+local MUTATION_LOOK: { [string]: Look } = {
+	Or = { color = Color3.fromRGB(255, 196, 46), material = Enum.Material.Foil, reflectance = 0.15 },
+	Diamant = { color = Color3.fromRGB(160, 240, 255), material = Enum.Material.Glass, transparency = 0.2 },
+	ArcEnCiel = { color = Color3.fromRGB(255, 120, 200), material = Enum.Material.SmoothPlastic, reflectance = 0.1 },
+	Radioactif = { color = Color3.fromRGB(90, 230, 50), material = Enum.Material.Neon, transparency = 0.15 },
+	Galactique = { color = Color3.fromRGB(120, 80, 255), material = Enum.Material.ForceField },
+	Spectral = { color = Color3.fromRGB(215, 230, 255), material = Enum.Material.Glass, transparency = 0.55 },
+	Astral = { color = Color3.fromRGB(255, 236, 190), material = Enum.Material.Foil, reflectance = 0.25 },
 }
 
 local function p(
@@ -411,16 +415,14 @@ function ModelFactory.applyMutation(model: Model, mutation: string?)
 	for _, d in model:GetDescendants() do
 		local sa = if d:IsA("MeshPart") then d:FindFirstChildOfClass("SurfaceAppearance") else nil
 		if sa then
-			-- maillage texturé : le matériau est imposé par la texture, on teinte la texture
-			if look.color then
-				sa.Color = Color3.new(1, 1, 1):Lerp(look.color, 0.6)
+			sa:Destroy() -- la matière de la mutation remplace la texture (voir plus haut)
+		end
+		if d:IsA("BasePart") and d.Name ~= "Oeil" and d.Name ~= "Pupille" then
+			if look.reflectance then
+				d.Reflectance = look.reflectance
 			end
-			if look.transparency then
-				(d :: BasePart).Transparency = math.max((d :: BasePart).Transparency, look.transparency)
-			end
-		elseif d:IsA("BasePart") and d.Name ~= "Oeil" and d.Name ~= "Pupille" then
 			if look.color then
-				d.Color = d.Color:Lerp(look.color, 0.75)
+				d.Color = if sa then look.color else d.Color:Lerp(look.color, 0.75)
 			end
 			if look.material then
 				d.Material = look.material
@@ -433,10 +435,136 @@ function ModelFactory.applyMutation(model: Model, mutation: string?)
 	model:SetAttribute("Mutation", mutation)
 	if model.PrimaryPart then
 		local light = Instance.new("PointLight")
+		light.Name = "MutationLight"
 		light.Range = 8
 		light.Brightness = 0.6 -- CQ V5 : 1,2 éclaboussait le modèle
 		light.Color = look.color or Color3.new(1, 1, 1)
 		light.Parent = model.PrimaryPart
+		ModelFactory.mutationParticles(model, mutation :: string)
+	end
+	-- animations d'effet (arc-en-ciel, pulsation, anneaux) : client, Controllers/MutationFx
+	CollectionService:AddTag(model, "MutationFx")
+end
+
+-- Phase 7 : particules propres à chaque mutation (identité visuelle en production, exploration, éclosion).
+local SPARK = "rbxasset://textures/particles/sparkles_main.dds"
+local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
+local MUTATION_PARTICLES: { [string]: { [string]: any } } = {
+	Or = { tex = SPARK, colors = { Color3.fromRGB(255, 215, 80), Color3.fromRGB(255, 170, 30) }, rate = 5, size = 0.35 },
+	Diamant = {
+		tex = SPARK,
+		colors = { Color3.fromRGB(220, 255, 255), Color3.fromRGB(110, 220, 255) },
+		rate = 7,
+		size = 0.3,
+	},
+	ArcEnCiel = {
+		tex = SPARK,
+		colors = {
+			Color3.fromRGB(255, 80, 80),
+			Color3.fromRGB(255, 220, 60),
+			Color3.fromRGB(80, 255, 120),
+			Color3.fromRGB(80, 160, 255),
+			Color3.fromRGB(200, 90, 255),
+		},
+		rate = 9,
+		size = 0.4,
+	},
+	Radioactif = {
+		tex = SMOKE,
+		colors = { Color3.fromRGB(150, 255, 80), Color3.fromRGB(60, 200, 40) },
+		rate = 6,
+		size = 0.5,
+		rise = 3,
+	},
+	Galactique = {
+		tex = SPARK,
+		colors = { Color3.fromRGB(255, 255, 255), Color3.fromRGB(150, 110, 255), Color3.fromRGB(80, 60, 200) },
+		rate = 14,
+		size = 0.22,
+	},
+	Spectral = {
+		tex = SMOKE,
+		colors = { Color3.fromRGB(220, 235, 255), Color3.fromRGB(160, 190, 255) },
+		rate = 5,
+		size = 1.1,
+		rise = 1.5,
+		transparency = 0.6,
+	},
+	Astral = {
+		tex = SPARK,
+		colors = { Color3.fromRGB(255, 250, 225), Color3.fromRGB(255, 215, 130) },
+		rate = 10,
+		size = 0.35,
+	},
+}
+
+function ModelFactory.mutationParticles(model: Model, mutation: string)
+	local cfg = MUTATION_PARTICLES[mutation]
+	local root = model.PrimaryPart
+	if not cfg or not root then
+		return
+	end
+	local extents = model:GetExtentsSize()
+	local att = Instance.new("Attachment")
+	att.Name = "MutationFx"
+	att.Parent = root
+	local pe = Instance.new("ParticleEmitter")
+	pe.Name = "MutationParticles"
+	pe.Texture = cfg.tex
+	local keys = {}
+	for i, c in cfg.colors do
+		table.insert(keys, ColorSequenceKeypoint.new((i - 1) / math.max(1, #cfg.colors - 1), c))
+	end
+	pe.Color = ColorSequence.new(keys)
+	pe.Rate = cfg.rate
+	pe.Lifetime = NumberRange.new(1, 1.8)
+	pe.Speed = NumberRange.new(cfg.rise or 0.5)
+	pe.SpreadAngle = Vector2.new(180, 180)
+	pe.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, cfg.size),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	pe.Transparency = NumberSequence.new(cfg.transparency or 0.1, 1)
+	pe.LightEmission = 0.8
+	pe.Shape = Enum.ParticleEmitterShape.Box
+	pe.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	pe.Parent = att
+	-- la boîte d'émission couvre le corps : l'attache porte la taille via un Part invisible n'est pas nécessaire,
+	-- on agrandit l'émission par la vitesse/étalement et on place l'attache au centre du modèle
+	att.WorldPosition = model:GetBoundingBox().Position
+	pe.EmissionDirection = Enum.NormalId.Top
+	pe:SetAttribute("Extent", extents.Magnitude)
+	if mutation == "Astral" then
+		-- anneaux orbitaux néon autour du corps (animés par MutationFx)
+		-- anneau = cercle de segments néon (un cylindre plein faisait un disque opaque) ; rayon : le corps, pas
+		-- l'envergure des ailes
+		local r = math.min(extents.X, extents.Y, extents.Z) * 0.75 + 0.6
+		local center = model:GetBoundingBox()
+		local SEG = 18
+		for i = 1, 2 do
+			local ring = Instance.new("Model")
+			ring.Name = "AnneauAstral"
+			ring:SetAttribute("RingIndex", i)
+			local seg = 2 * math.pi * r / SEG
+			for k = 1, SEG do
+				local a = (k / SEG) * 2 * math.pi
+				local part = Instance.new("Part")
+				part.Name = "Segment"
+				part.Size = Vector3.new(0.12, 0.12, seg * 0.7)
+				part.Material = Enum.Material.Neon
+				part.Color = if i == 1 then Color3.fromRGB(255, 236, 170) else Color3.fromRGB(190, 210, 255)
+				part.Anchored = true
+				part.CanCollide = false
+				part.CanQuery = false
+				part.CanTouch = false
+				part.CastShadow = false
+				part.CFrame = center * CFrame.Angles(0, a, 0) * CFrame.new(r, 0, 0)
+				part.Parent = ring
+			end
+			ring.PrimaryPart = ring:FindFirstChildWhichIsA("BasePart")
+			ring.WorldPivot = center
+			ring.Parent = model
+		end
 	end
 end
 

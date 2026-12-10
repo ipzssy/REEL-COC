@@ -30,7 +30,16 @@ export type Lizard = {
 	model: string,
 }
 export type Rarity = { id: string, name: string, productionMult: number, color: string, order: number }
-export type Mutation = { id: string, name: string, mult: number, naturalChancePercent: number?, visual: string }
+export type Mutation = {
+	id: string,
+	name: string,
+	mult: number,
+	naturalChancePercent: number?,
+	visual: string,
+	speedMult: number?,
+	powerBonus: number?,
+}
+export type MutationItem = { id: string, name: string, applies: string }
 export type Size = {
 	id: string,
 	name: string,
@@ -57,6 +66,8 @@ local Catalog = {
 	Mutations = {} :: { [string]: Mutation },
 	MutationList = mutationsDb.mutations :: { Mutation },
 	FusionRecipes = mutationsDb.fusionRecipes :: { any },
+	MutationItems = {} :: { [string]: MutationItem },
+	MutationItemList = mutationsDb.mutationItems :: { MutationItem },
 	Sizes = {} :: { [string]: Size },
 	SizeList = eggsDb.sizes :: { Size },
 	Eggs = {} :: { [string]: Egg },
@@ -76,6 +87,9 @@ for _, r in Catalog.RarityList do
 end
 for _, m in Catalog.MutationList do
 	Catalog.Mutations[m.id] = m
+end
+for _, it in Catalog.MutationItemList do
+	Catalog.MutationItems[it.id] = it
 end
 for _, s in Catalog.SizeList do
 	Catalog.Sizes[s.id] = s
@@ -120,6 +134,21 @@ function Catalog.indexCatalog(): any
 		fusions = fusions,
 	}
 	return indexCatalog
+end
+
+-- Couleur d'interface d'une mutation (inventaire, éclosion, nids) — même palette partout.
+local MUTATION_COLORS: { [string]: Color3 } = {
+	Normal = Color3.fromRGB(190, 190, 210),
+	Or = Color3.fromRGB(255, 200, 60),
+	Diamant = Color3.fromRGB(130, 230, 255),
+	ArcEnCiel = Color3.fromRGB(255, 120, 200),
+	Radioactif = Color3.fromRGB(120, 255, 90),
+	Galactique = Color3.fromRGB(160, 110, 255),
+	Spectral = Color3.fromRGB(200, 225, 255),
+	Astral = Color3.fromRGB(255, 240, 190),
+}
+function Catalog.mutationColor(id: string?): Color3
+	return (id and MUTATION_COLORS[id]) or MUTATION_COLORS.Normal
 end
 
 function Catalog.rarityRank(rarityId: string): number

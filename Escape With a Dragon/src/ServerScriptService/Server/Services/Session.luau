@@ -151,6 +151,7 @@ function Session.sync(player: Player)
 			incubator = e.incubator,
 			readyAt = e.readyAt,
 			rarityHint = e.rarityHint,
+			guaranteedMutation = e.guaranteedMutation,
 		}
 	end
 	Net.event("StateSync"):FireClient(player, {
@@ -160,6 +161,7 @@ function Session.sync(player: Player)
 		collector = profile.collector,
 		rebirths = profile.rebirths,
 		upgrades = profile.upgrades,
+		items = profile.items,
 		productionSlots = profile.productionSlots,
 		strength = Session.strength(profile),
 		speed = GameConfig.Player.BaseWalkSpeed + Session.speedBonus(profile),

@@ -16,6 +16,7 @@ local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
 local Catalog = require(Shared.Catalog)
 local Economy = require(Shared.Logic.Economy)
+local MutationStats = require(Shared.Logic.MutationStats)
 local DayNight = require(Shared.Logic.DayNight)
 local Net = require(Shared.Net)
 local Theme = require(script.Parent.Theme)
@@ -603,7 +604,7 @@ local function dragonView(s: { [string]: any }, d: { [string]: any }): DragonVie
 		level = d.level or 1,
 		sizeMult = sizeMult,
 		mutation = d.mutation,
-		power = d.power or 0,
+		power = MutationStats.power(d.power or 0, mutation),
 	}, {
 		rarityMult = rarityMult,
 		mutationMult = if mutation then mutation.mult else 1,
@@ -619,8 +620,11 @@ local function dragonView(s: { [string]: any }, d: { [string]: any }): DragonVie
 	local sell = (1 + (s.upgrades.OrbSellValue or 0) * GameConfig.Upgrades.OrbSellValue.PerLevel)
 		* (1 + s.rebirths * GameConfig.Rebirth.MultiplierPerRebirth)
 		* (1 + (s.friendBonus or 0))
+		* (1 + (if s.indexBonus then s.indexBonus.money + 0 else 0))
+		* (1 + (if s.indexBonus then s.indexBonus.production + 0 else 0))
 	local du = GameConfig.DragonUpgrades
-	local speed = Economy.dragonSpeed(sp.baseStats.speed, d.speedLevel or 0, du.Speed.PerLevel)
+	local speed =
+		Economy.dragonSpeed(MutationStats.speed(sp.baseStats.speed, mutation), d.speedLevel or 0, du.Speed.PerLevel)
 	local trip = Economy.tripSeconds(sp.baseStats.tripSeconds, speed, GameConfig.Production.ReferenceSpeed, false, 1)
 	local li, si = (d.level or 1) - 1, d.speedLevel or 0
 	return {
@@ -636,6 +640,49 @@ local function dragonView(s: { [string]: any }, d: { [string]: any }): DragonVie
 			then Economy.dragonUpgradeCost(du.Speed.Base, du.Speed.Growth, si, rarityMult, sizeMult)
 			else nil,
 	}
+end
+
+-- Phase 7 : fioles de mutation possédées. Choisir une fiole puis « Appliquer » sur un dragon ou un œuf.
+local selectedVial: string? = nil
+local function vialBar(body: Instance, s: { [string]: any }, order: number, target: string)
+	local owned = {}
+	for _, it in Catalog.MutationItemList do
+		local n = (s.items or {})[it.id] or 0
+		if n > 0 then
+			table.insert(owned, { it = it, n = n })
+		end
+	end
+	if selectedVial and not (s.items or {})[selectedVial or ""] then
+		selectedVial = nil
+	end
+	if #owned == 0 then
+		return
+	end
+	local r = row(body, order, 50)
+	hlist(r, 0.01)
+	local hint = Theme.label(
+		r,
+		if selectedVial then "Choisis " .. target .. " :" else "Fioles :",
+		UDim2.fromScale(0.16, 0.8),
+		nil,
+		C.Gold
+	)
+	hint.LayoutOrder = 0
+	for i, o in owned do
+		local sel = selectedVial == o.it.id
+		local b = Theme.button(
+			r,
+			string.format("%s ×%d", o.it.name, o.n),
+			if sel then C.GreenTop else Catalog.mutationColor(o.it.applies):Lerp(Color3.new(0, 0, 0), 0.35),
+			UDim2.fromScale(0.16, 0.8),
+			nil,
+			function()
+				selectedVial = if sel then nil else o.it.id
+				Hud.refresh()
+			end
+		)
+		b.LayoutOrder = i
+	end
 end
 
 local function refreshDragons(s: { [string]: any })
@@ -695,6 +742,7 @@ local function refreshDragons(s: { [string]: any })
 		UDim2.fromScale(0.96, 0.25),
 		UDim2.fromScale(0.02, 0.69)
 	)
+	vialBar(body, s, 1, "un dragon")
 	local list: { { uid: string, d: any } } = {}
 	for uid, d in s.dragons do
 		if Catalog.Dragons[d.species] then
@@ -716,7 +764,7 @@ local function refreshDragons(s: { [string]: any })
 	for i, e in list do
 		local d = e.d
 		local sp = Catalog.Dragons[d.species]
-		local r = row(body, i, 112)
+		local r = row(body, i + 1, 112)
 		local v = dragonView(s, d)
 		leftAlign(
 			Theme.label(
@@ -757,21 +805,32 @@ local function refreshDragons(s: { [string]: any })
 		)
 		local size = Catalog.Sizes[d.size]
 		local mutation = Catalog.Mutations[d.mutation]
+		local power = MutationStats.power(d.power or 0, mutation)
 		leftAlign(
 			Theme.label(
 				r,
 				string.format(
-					"%s · %s · %s · Puissance %d (+%d %%/orbe)",
+					"%s · %s · Puissance %d (+%d %%/orbe)",
 					Catalog.Rarities[sp.rarity].name,
 					if size then size.name else d.size,
-					if mutation then mutation.name else d.mutation,
-					d.power or 0,
-					d.power or 0
+					power,
+					power
 				),
-				UDim2.fromScale(0.62, 0.2),
+				UDim2.fromScale(0.44, 0.2),
 				UDim2.fromScale(0.03, 0.33)
 			)
 		)
+		-- mutation visible dans l'inventaire : pastille colorée + effet sur les stats
+		local mutLabel = Theme.label(
+			r,
+			if mutation and d.mutation ~= "Normal"
+				then string.format("✦ %s x%.1f", mutation.name, mutation.mult)
+				else "Normal",
+			UDim2.fromScale(0.18, 0.2),
+			UDim2.fromScale(0.47, 0.33),
+			Catalog.mutationColor(d.mutation)
+		)
+		mutLabel.TextXAlignment = Enum.TextXAlignment.Left
 		local du = GameConfig.DragonUpgrades
 		local function upButton(kind: string, label: string, cost: number?, x: number)
 			Theme.button(
@@ -789,7 +848,23 @@ local function refreshDragons(s: { [string]: any })
 		end
 		upButton("Level", string.format("+%d%%", math.floor(du.Level.PerLevel * 100 + 0.5)), v.levelCost, 0.66)
 		upButton("Speed", string.format("Vol +%d%%", math.floor(du.Speed.PerLevel * 100 + 0.5)), v.speedCost, 0.825)
-		if d.slot then
+		if selectedVial then
+			local vial = Catalog.MutationItems[selectedVial :: string]
+			local same = vial and vial.applies == d.mutation
+			Theme.button(
+				r,
+				if same then "Déjà " .. Catalog.Mutations[vial.applies].name else "Appliquer " .. vial.name,
+				if same then C.Grey else C.GreenTop,
+				UDim2.fromScale(0.32, 0.4),
+				UDim2.fromScale(0.66, 0.08),
+				function()
+					if not same then
+						Net.event("UseMutationItem"):FireServer(selectedVial, "dragon", e.uid)
+						selectedVial = nil
+					end
+				end
+			)
+		elseif d.slot then
 			Theme.button(
 				r,
 				"Retirer · n°" .. d.slot,
@@ -927,7 +1002,8 @@ local function refreshEggs(s: { [string]: any })
 	Theme.button(top, "✨ Éclore les œufs prêts", C.GreenTop, UDim2.fromScale(1, 1), nil, function()
 		Net.event("HatchReady"):FireServer()
 	end, C.GreenBottom)
-	local i = 1
+	vialBar(body, s, 1, "un œuf")
+	local i = 2
 	for uid, e in s.eggs do
 		local r = row(body, i, 58)
 		i += 1
@@ -942,13 +1018,31 @@ local function refreshEggs(s: { [string]: any })
 					if egg then egg.name else e.eggId,
 					if rarity then rarity.name else "?",
 					if size then size.name else e.size
-				),
+				)
+					.. (
+						if e.guaranteedMutation
+							then " · ✦ " .. Catalog.Mutations[e.guaranteedMutation].name .. " garanti"
+							else ""
+					),
 				UDim2.fromScale(0.62, 0.8),
 				UDim2.fromScale(0.03, 0.1),
 				Catalog.rarityColor(e.rarityHint)
 			)
 		)
-		if e.state == "incubating" then
+		if selectedVial then
+			local vial = Catalog.MutationItems[selectedVial :: string]
+			Theme.button(
+				r,
+				"Appliquer " .. vial.name,
+				C.GreenTop,
+				UDim2.fromScale(0.3, 0.8),
+				UDim2.fromScale(0.67, 0.1),
+				function()
+					Net.event("UseMutationItem"):FireServer(selectedVial, "egg", uid)
+					selectedVial = nil
+				end
+			)
+		elseif e.state == "incubating" then
 			local left = math.max(0, math.floor((e.readyAt or now) - now))
 			Theme.label(
 				r,

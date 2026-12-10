@@ -205,6 +205,69 @@ function StudioTestHook.start()
 				GameConfig.Player.BaseWalkSpeed + Session.speedBonus(profile),
 				Session.sellMultiplier(player, profile)
 			)
+		elseif command == "item" then
+			-- Invoke("item", "FioleOr=3") : donne des fioles de mutation (les sources en jeu viennent en phase 9+)
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			local id, n = string.match(tostring(userId), "^(%w+)=(%d+)$")
+			if not profile or not id or not Catalog.MutationItems[id] then
+				return "usage : item FioleOr=3"
+			end
+			profile.items = profile.items or {}
+			profile.items[id] = (profile.items[id] or 0) + tonumber(n) :: number
+			Session.sync(player)
+			return `{id} = {profile.items[id]}`
+		elseif command == "mutShowcase" then
+			-- Invoke("mutShowcase", "Braisillon") : la même espèce avec les 8 mutations, alignée au village (captures)
+			local ModelFactory = require(game.ReplicatedStorage.Shared.Util.ModelFactory)
+			local old = workspace:FindFirstChild("VitrineMutations")
+			if old then
+				old:Destroy()
+			end
+			local folder = Instance.new("Folder")
+			folder.Name = "VitrineMutations"
+			local sp = Catalog.Dragons[tostring(userId)] or Catalog.DragonList[1]
+			for i, m in Catalog.MutationList do
+				local model = ModelFactory.dragon(sp :: any, m.id)
+				model:PivotTo(CFrame.new(-56 + (i - 1) * 16, 3, -120) * CFrame.Angles(0, math.pi, 0))
+				model.Parent = folder
+			end
+			folder.Parent = workspace
+			return "vitrine : " .. sp.name
+		elseif command == "egg" then
+			-- Invoke("egg", "OeufPrairie") : un œuf dans l'inventaire (contenu tiré par le vrai EggService)
+			local EggService = require(script.Parent.Services.EggService)
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			local c = EggService.rollContent(tostring(userId))
+			if not profile or not c then
+				return "usage : egg OeufPrairie"
+			end
+			local uid = DataService.newUid(profile)
+			profile.eggs[uid] = {
+				eggId = c.eggId,
+				rarity = c.rarity,
+				size = c.size,
+				species = c.species,
+				mutation = c.mutation,
+				rarityHint = c.rarity,
+				state = "inventory",
+			}
+			Session.sync(player)
+			return `œuf {uid} : {c.eggId} {c.rarity} {c.size} mutation tirée {c.mutation}`
+		elseif command == "ripen" then
+			-- Invoke("ripen") : les œufs en incubation sont prêts tout de suite (test d'éclosion)
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			local n = 0
+			for _, e in (profile and profile.eggs or {}) do
+				if e.state == "incubating" then
+					e.startedAt = os.time() - (e.required or 0) - 1 -- l'éclosion lit startedAt + required
+					e.readyAt = os.time() - 1
+					n += 1
+				end
+			end
+			return `{n} œuf(s) prêt(s)`
 		elseif command == "chase" then
 			-- état des poursuites : gardiens en chasse (biome, position Z) et porteur (biome, sécurisé)
 			local out = {}

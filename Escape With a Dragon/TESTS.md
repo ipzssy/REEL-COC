@@ -251,6 +251,19 @@ l'entrée du village, acquisition seulement dans son biome). Studio (magasin mé
 Observation d'équilibrage (PROVISOIRE) : depuis le biome 12, jusqu'à 10 gardiens poursuivent en même temps ; sans
 améliorations de vitesse/force, le retour depuis les biomes lointains est très difficile (voulu ? à valider en jeu).
 
+## Phase 7 — mutations (Studio, 2026-12-10)
+Lune : `tests/mutationstats.spec.luau` (production, vitesse de vol et puissance croissantes ; 7 fioles valides).
+
+| Test | Résultat |
+|---|---|
+| Vitrine des 8 mutations (même espèce Braisillon) | ✅ 8 apparences distinctes : texture d'origine, or massif, verre de diamant, arc-en-ciel animé, néon radioactif pulsé, champ d'énergie galactique, verre spectral ondulant, or pâle + anneaux orbitaux · `3_*.jpg` |
+| Défaut trouvé puis corrigé | les teintes multipliées assombrissaient la texture (Or/Diamant illisibles) → la mutation remplace la texture par sa matière ; les anneaux Astral étaient des disques pleins (`5_*.jpg`) → anneaux en segments |
+| Fiole sur un dragon (remote réelle) | ✅ refus : fiole non possédée, dragon inexistant, fiole épuisée, cible invalide (Guard) ; succès : Brindeflamme Normal → **Or**, perchoir mis à jour tout de suite |
+| Fiole sur un œuf (interface : choisir la fiole, « Appliquer ») | ✅ « Astral garanti » affiché dans l'inventaire (`4_*.jpg`) ; œuf tiré **Normal** → posé à l'incubateur → éclosion : Galopin des Brises **Astral** (serveur) |
+| Exploration | ✅ œuf muté dans un nid du biome 10 : halo + étincelles de la couleur de la mutation, invite « Mythique · Petit · ✦ Or » (`6_*.jpg`) |
+| Inventaire | ✅ pastille colorée « ✦ Or x1,5 », puissance avec bonus de mutation |
+| Éclosion | ✅ cinématique avec le modèle muté (Astral) |
+
 ## Phase 7 — bonus de l'Index (Studio, 2026-12-10)
 Lune : `tests/indexbonus.spec.luau` (13 assertions). Studio, commande de test `indexCat` :
 

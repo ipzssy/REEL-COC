@@ -23,6 +23,7 @@ Net.Events = {
 	"AssignDragon", -- C->S : (dragonUid: string, slot: number)
 	"UpgradeDragon", -- C->S : (dragonUid: string, kind: "Level" | "Speed") — phase 6
 	"SetSetting", -- C->S : (key: string, value: any)
+	"UseMutationItem", -- C->S : (itemId, "dragon" | "egg", uid) — phase 7, fiole de mutation garantie
 }
 Net.Functions = {
 	"GetCatalogOdds", -- C->S : (kind) -> probabilités affichées
