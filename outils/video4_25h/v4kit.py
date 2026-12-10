@@ -74,8 +74,8 @@ def suitcase(n, parent=None, loc=(0, -.4, -2.6)):
 def mom_sleep(n, x, y, z, rot=0, hair="#2a1a12", grey3=False):
     ch = actor(n, "mom", x, y, rot, top="#d8c8e8", bot="#d8c8e8", hair=hair, expr="sleepy", counter=False, z=z, skin="#e8b48c")
     if grey3:
-        W = mat("whitehair", hexc("#f4f4f4"), rough=.4, emit=hexc("#ffffff"), estr=.15)
-        for k in range(3): box(f"{n}_wh{k}", (.08, .9, .08), (-.35 + k * .35, -.2, .85 + .04 * k), W, .02, rot=(0, 0, -20 + k * 20), parent=ch.head)
+        W = mat("whitehair", hexc("#ffffff"), rough=.4, emit=hexc("#ffffff"), estr=1.2)
+        for k in range(3): box(f"{n}_wh{k}", (.13, 1.1, .13), (-.35 + k * .35, -.2, .85 + .04 * k), W, .02, rot=(0, 0, -20 + k * 20), parent=ch.head)
     return ch
 
 # ------------------------------------------------------------------ props
@@ -150,7 +150,7 @@ def tag_hourglass(n, txt, loc, s=1.0, empty=False, emit_tag=.35):
     hg.location = loc
     if empty:                             # hide the sand: re-use a fully clear glass look
         for sl in hg.material_slots:
-            if "hg_sand" in sl.material.name: sl.material = mat("hg_empty", hexc("#f4e8c8"), rough=.08, alpha=.25)
+            if "hg_sand" in sl.material.name: sl.material = mat("hg_empty", hexc("#cfe4f0"), rough=.05, alpha=.12)
     t = core.card(n + "_tag", .95 * s, .35 * s, (loc[0], loc[1] - .52 * s, loc[2] + .62 * s), core.img_mat(n + "_tm", tex_tag(txt), emit=emit_tag))
     return hg, t
 

@@ -67,7 +67,7 @@ def w0():
 
 def w1():
     plaza_set(0, 0, "25", glow=1.8); nightlook()
-    shot("w1", (0, 18, 22), (0, 40, 22), (0, 26, 22.2), (0, 40, 22), lens=42, fstop=5.6)
+    shot("w1", (0, 12, 22), (0, 40, 22), (0, 17, 22.1), (0, 40, 22), lens=42, fstop=5.6)
 
 # ================================================================== 2-5  tout s'arrête
 def w2():
@@ -78,7 +78,8 @@ def w2():
 def w3():
     town3(8); bird("bird", (-15, 0, 8.2), rot=-30, wing=40); bird("bird2", (-19, 6, 10.5), rot=-10, wing=-20)
     drops_here((-14, 2, 2), (14, 14), 140, seed=7); nightlook(expo=-0.45)
-    shot("w3", (-10.5, -5.5, 8.6), (-15, 0, 8.2), (-11.5, -6.0, 8.4), (-15, 0, 8.2), lens=50, fstop=2.2)
+    light("w3k", "AREA", (-9, -6, 12), 420, hexc("#cfe0ff"), 5, target=(-16, 3, 9))
+    shot("w3", (-8.5, -9, 9.4), (-16.5, 2.5, 9.2), (-9.5, -9.5, 9.2), (-16.5, 2.5, 9.2), lens=36, fstop=4)
 
 def w4():
     bedroom4(lamp=False); m = mom_sleep("mom", 0, 0, 0); lie(m, -5, 4.6, 2.7)
@@ -86,7 +87,8 @@ def w4():
     lie(d, -2.0, 4.6, 2.7, cover=False); box("bed2", (6, 10, 2.6), (-2.0, 6, 1.3), mat("bed2m", hexc("#9a6a40"), rough=.6), .1)
     box("blk_d", (3.6, 3.8, .5), (-2.0, 6.5, 3.75), mat("blkd", hexc("#3a4a8a"), rough=.85), .22)
     light("w4k", "AREA", (4, -4, 9), 220, hexc(NIGHT_BLUE), 6, target=(-3.5, 7, 3)); indoor(-0.55, world=.08)
-    shot("w4", (4, -6, 9.5), (-3.5, 7, 3), (2.5, -4.5, 9), (-3.5, 7.5, 3), lens=32)
+    a, b = headpos(m), headpos(d); t = ((a.x + b.x) / 2, (a.y + b.y) / 2 - .6, (a.z + b.z) / 2)
+    shot("w4", (t[0] + 2.2, t[1] - 6.5, t[2] + 6.0), t, (t[0] + 1.6, t[1] - 5.2, t[2] + 5.0), t, lens=32, fstop=2.8)
 
 def w5():
     bedroom4(); n = nina("nina", 0, 0, 0, expr="lookup"); lie(n, -5, 4.6, 2.7)
@@ -103,7 +105,7 @@ def w6():
 def w7():
     bedroom4(); light("w7k", "AREA", (-5, 2, 9), 160, hexc("#ffd8a0"), 3, target=(-11.7, 2, 7.5)); indoor(-0.45, world=.1)
     core.card("w7clk", 1.6, 1.6, (-11.7, 5.2, 7.6), core.img_mat("w7cm", tex_clockface(0, 0, None), emit=.6), facing="+X")
-    shot("w7", (-5.5, 3.2, 7.6), (-11.75, 3.2, 7.5), (-7.2, 3.2, 7.6), (-11.75, 3.0, 7.5), lens=40, fstop=3.2)
+    shot("w7", (-1.0, 3.6, 7.6), (-11.75, 3.6, 7.5), (-2.6, 3.5, 7.6), (-11.75, 3.5, 7.5), lens=40, fstop=5.6)
 
 def w8():
     bedroom4(); n = nina("nina", 5, 8.2, 180, expr="content")
@@ -141,6 +143,7 @@ def w11():
     town3(10); nf = nf_of("w11"); n = nina("nina", -9.5, -4, 180, expr="joy")
     mo.walk(n, 0, nf / FPS, [(-9.5, -4, 0), (-9.5, 6, 0)]); drops_here((-10, 4, 0), (16, 30), 360, seed=11, h=12)
     car("car", -22, 14, 90); nightlook(expo=-0.45)
+    light("w11k", "AREA", (-8.5, 12, 7), 320, hexc("#ffe2b0"), 4, target=(-9.5, 5, 3.8))
     shot("w11", (-8.5, 14, 4.8), (-9.5, 0, 3.8), (-8.6, 15, 4.8), (-9.5, 5, 3.8), lens=34, fstop=2.8)
 
 # ================================================================== 12-14  aider
@@ -162,7 +165,8 @@ def w13():
     n = nina("nina", -14.5, 3, -70, expr="determined")
     n.pose(0, armR=(40, 0), armL=(40, 0)); n.pose(nf / FPS * .4, armR=(85, 10), armL=(85, -10)); n.pose(nf / FPS, armR=(60, 10), armL=(60, -10))
     drops_here((-13, 4, 0), (12, 12), 120, seed=13, h=10); nightlook(expo=-0.45)
-    shot("w13", (-10, -5, 4.5), (-13, 4, 2.2), (-10.5, -4, 4.2), (-13, 4, 2.2), lens=32)
+    light("w13k", "AREA", (-18, -2, 8), 300, hexc("#ffe2b0"), 4, target=(-13.5, 3.5, 2.5))
+    shot("w13", (-19.5, -4.5, 5.2), (-13.4, 3.6, 2.4), (-19, -3.5, 5.0), (-13.4, 3.6, 2.4), lens=30, fstop=4)
 
 def w14():
     town3(10); nf = nf_of("w14"); n = nina("nina", -9.5, 0, 180, expr="smile"); mo.walk(n, 0, nf / FPS, [(-9.5, 0, 0), (-9.5, 9, 0)])
@@ -180,14 +184,14 @@ def w15():
 
 def w16():
     plaza_set(0, 0, "25"); nf = nf_of("w16"); g = grey_man("gm", 10, -14, 0); suitcase("case", parent=g.piv("armR"))
-    mo.walk(g, 0, nf / FPS, [(10, -14, 0), (10, -2, 0)]); nightlook()
-    shot("w16", (8.6, 2, .8), (10, -8, 1.0), (8.6, 4, .8), (10, -2, 1.2), lens=28, fstop=2.2)
+    mo.walk(g, 0, nf / FPS, [(10, -16, 0), (10, -8, 0)]); nightlook()
+    shot("w16", (8.2, 3, .9), (10, -12, 1.4), (8.2, 4, .9), (10, -8, 1.6), lens=28, fstop=2.8)
 
 # ================================================================== 17-19  la fontaine, l'homme gris
 def w17():
     plaza_set(0, 0, "25"); n = nina("nina", FTN[0] + .8, FTN[1] + 4.6, 180, expr="scared", z=-1.4)
     g = grey_man("gm", 12, -4, -60); nightlook()
-    shot("w17", (FTN[0] + 2.6, FTN[1] + 10, 4.6), (FTN[0] - 2, FTN[1] - 6, 3.0), (FTN[0] + 2.2, FTN[1] + 9, 4.4), (FTN[0] - 1, FTN[1] - 6, 3.0), lens=30, fstop=3.2)
+    shot("w17", (FTN[0] + 2.6, FTN[1] + 10, 4.6), (FTN[0] - 2, FTN[1] - 6, 3.0), (FTN[0] + 2.2, FTN[1] + 9, 4.4), (5, -4, 3.0), lens=28, fstop=4)
 
 def w18():
     plaza_set(0, 0, "25"); nf = nf_of("w18"); g = grey_man("gm", 18, -6, 0); suitcase("case", parent=g.piv("armR"))
@@ -212,13 +216,14 @@ def w21():
     g = grey_man("gm", 2.5, 4, 90, expr="smug"); hg = hourglass_obj("hgw21", s=.7); hg.parent = g.piv("armL"); hg.location = (0, -.4, -2.4)
     g.pose(0, armL=(40, 0)); g.pose(nf / FPS, armL=(80, -20))
     light("w21k", "AREA", (3, -4, 9), 240, hexc(NIGHT_BLUE), 5, target=(-4, 8, 3)); indoor(-0.55, world=.08)
-    hp = headpos(d); shot("w21", (hp.x + 3.6, hp.y - 4, hp.z + 3.2), tuple(hp), (hp.x + 2.8, hp.y - 3, hp.z + 2.6), tuple(hp), lens=40, fstop=2.4)
+    hp = headpos(d); t = (hp.x + 2.6, hp.y - 1.0, hp.z + 1.2)
+    shot("w21", (t[0] + 3.0, t[1] - 8.5, t[2] + 5.0), t, (t[0] + 2.4, t[1] - 7.2, t[2] + 4.2), t, lens=30, fstop=3.2)
 
 def w22():
     town3(6); nf = nf_of("w22"); g = grey_man("gm", -1.5, 1.6, -90, expr="smug"); suitcase("case", parent=g.piv("armR"))
     mo.walk(g, 0, nf / FPS, [(-1.5, 1.6, 0), (-9.5, 4, 0)])
     hg = hourglass_obj("hgw22", s=.6); hg.parent = g.piv("armL"); hg.location = (0, -.4, -2.4); nightlook(expo=-0.45)
-    shot("w22", (-16, 12, 5), (-5, 2, 3.5), (-15, 10, 5), (-7, 3, 3.5), lens=32)
+    shot("w22", (-24, 16, 6), (-5, 2.5, 3.5), (-23, 14.5, 6), (-7, 3, 3.5), lens=32, fstop=4)
 
 # ================================================================== 23  abonne-toi
 def w23():
@@ -231,7 +236,7 @@ def w23():
 def w24():
     plaza_set(0, 0, "25"); nf = nf_of("w24"); g = grey_man("gm", -4, 14, 180); suitcase("case", parent=g.piv("armR"))
     mo.walk(g, 0, nf / FPS, [(-4, 14, 0), (-1, 30, 0)]); n = nina("nina", -13, 4, 160, expr="scared")
-    nightlook(); shot("w24", (-16, -4, 5), (-4, 26, 6), (-15.5, -2, 5), (-2, 30, 7), lens=30, fstop=4)
+    nightlook(); shot("w24", (-18, -6, 10), (-3, 22, 6), (-17.5, -4.5, 10), (-1.5, 27, 7), lens=28, fstop=5.6)
 
 def open_case(x, y, k=24, seed=1):
     B = mat("case_b", hexc("#3a2a1e"), rough=.55); V = mat("velvet", hexc("#5a1020"), rough=.9)
@@ -258,7 +263,7 @@ def name_shot(name, txt, seed):
     tag_hourglass("hgn", txt, (0, 0, 0), s=2.0, emit_tag=.5)
     for k in range(4): h = hourglass_obj(f"hgb{k}", s=1.3); h.location = (-5 + k * 3.2 + (2.2 if k > 1 else 0), 2.5, 0)
     light(name + "k", "AREA", (-3, -5, 6), 420, hexc("#ffcf80"), 4, target=(0, 0, 1.5)); indoor(-0.5, world=.08)
-    shot(name, (.6, -5.5, 2.3), (0, 0, 1.6), (.4, -4.5, 2.1), (0, 0, 1.6), lens=45, fstop=2.2)
+    shot(name, (.6, -8.4, 2.3), (0, -1, 1.5), (.4, -7.2, 2.1), (0, -1, 1.5), lens=42, fstop=4)
 
 def w27(): name_shot("w27", "BOULANGÈRE", 1)
 def w28(): name_shot("w28", "MON PROF", 2)
@@ -294,7 +299,7 @@ def w32():
 
 def w33():
     plaza_set(0, 0, "25", glow=2.4); nightlook()
-    shot("w33", (3, 22, 21), (0, 40, 22), (-.5, 27, 22), (0, 40, 22), lens=50, fstop=5.6)
+    shot("w33", (3, 10, 21), (0, 40, 22), (-.5, 13.5, 22), (0, 40, 22), lens=50, fstop=5.6)
 
 # ================================================================== 34-35  face à face
 def w34():
@@ -318,7 +323,7 @@ def w36():
 def w37():
     plaza_set(0, 0, "25"); n = nina("nina", 4.6, 14, 180, expr="shock"); nightlook()
     light("w37k", "AREA", (4, 20, 7), 200, hexc("#ffd690"), 3, target=tuple(headpos(n)))
-    face("w37", n, 180, d=4.0, lens=50, push=.8)
+    face("w37", n, 180, d=6.2, lens=44, push=.8)
 
 # ================================================================== 38-39  « il faut la rembourser »
 def w38():
@@ -331,7 +336,7 @@ def w38():
 def w39():
     plaza_set(0, 0, "25"); n = nina("nina", 4.6, 14, 180, expr="terror"); nightlook()
     light("w39k", "AREA", (4, 20, 7), 200, hexc("#ffd690"), 3, target=tuple(headpos(n)))
-    face("w39", n, 180, d=3.6, lens=55, push=.9)
+    face("w39", n, 180, d=5.8, lens=46, push=.9)
 
 # ================================================================== 40-42  une heure
 def w40():
@@ -350,12 +355,13 @@ def w41():
 def w42():
     bedroom4(lamp=False); m = mom_sleep("mom", 0, 0, 0, grey3=True); lie(m, -5, 4.6, 2.7)
     light("w42k", "AREA", (-3, 6, 10), 160, hexc(NIGHT_BLUE), 3, target=(-5, 9.5, 3)); indoor(-0.55, world=.08)
-    hp = headpos(m); shot("w42", (hp.x + 1.6, hp.y - 1.6, hp.z + 2.6), tuple(hp), (hp.x + 1.1, hp.y - 1.1, hp.z + 1.9), tuple(hp), lens=50, fstop=2.0)
+    hp = headpos(m); t = (hp.x, hp.y + .5, hp.z + .2)
+    shot("w42", (t[0] + 2.4, t[1] - 3.6, t[2] + 4.4), t, (t[0] + 1.8, t[1] - 2.8, t[2] + 3.5), t, lens=42, fstop=2.4)
 
 # ================================================================== 43-44  ce soir
 def w43():
     plaza_set(11, 59, None, glow=1.6); nightlook()
-    shot("w43", (0, 24, 22), (0, 40, 22), (0, 29, 22), (0, 40, 22), lens=45, fstop=5.6, ease="LINEAR")
+    shot("w43", (0, 10, 22), (0, 40, 22), (0, 16, 22), (0, 40, 22), lens=45, fstop=5.6, ease="LINEAR")
 
 def w44():
     bedroom4(); n = nina("nina", 0, 0, 0, expr="scared"); lie(n, -5, 4.6, 2.7)
