@@ -10,3 +10,5 @@ blender/dragons_v2/eclosion/images/
 
 # vidéos de démonstration Studio (lourdes, conservées en local)
 REFERENCES/tests_studio_*/*.mp4
+*.blend1
+__pycache__/

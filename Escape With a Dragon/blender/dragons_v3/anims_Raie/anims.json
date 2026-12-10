@@ -1,0 +1,41 @@
+{
+ "maillage": "Corps",
+ "fps": 24.0,
+ "animations": {
+  "Atterrissage": {
+   "frames": 16,
+   "duree": 1.25,
+   "boucle": false
+  },
+  "Decollage": {
+   "frames": 19,
+   "duree": 1.5,
+   "boucle": false
+  },
+  "Plane": {
+   "frames": 25,
+   "duree": 2.0,
+   "boucle": true
+  },
+  "Presentation": {
+   "frames": 37,
+   "duree": 3.0,
+   "boucle": false
+  },
+  "Repos": {
+   "frames": 25,
+   "duree": 2.0,
+   "boucle": true
+  },
+  "Rugissement": {
+   "frames": 21,
+   "duree": 1.667,
+   "boucle": false
+  },
+  "Vol": {
+   "frames": 17,
+   "duree": 1.333,
+   "boucle": true
+  }
+ }
+}
