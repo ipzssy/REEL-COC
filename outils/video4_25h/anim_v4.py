@@ -88,7 +88,8 @@ def w4():
     box("blk_d", (3.6, 3.8, .5), (-2.0, 6.5, 3.75), mat("blkd", hexc("#3a4a8a"), rough=.85), .22)
     light("w4k", "AREA", (4, -4, 9), 220, hexc(NIGHT_BLUE), 6, target=(-3.5, 7, 3)); indoor(-0.55, world=.08)
     a, b = headpos(m), headpos(d); t = ((a.x + b.x) / 2, (a.y + b.y) / 2 - .6, (a.z + b.z) / 2)
-    shot("w4", (t[0] + 2.2, t[1] - 6.5, t[2] + 6.0), t, (t[0] + 1.6, t[1] - 5.2, t[2] + 5.0), t, lens=32, fstop=2.8)
+    t = (t[0], t[1] + 1.4, t[2])
+    shot("w4", (t[0] + 1.4, t[1] - 4.4, t[2] + 8.5), t, (t[0] + 1.0, t[1] - 3.6, t[2] + 7.5), t, lens=30, fstop=2.8)
 
 def w5():
     bedroom4(); n = nina("nina", 0, 0, 0, expr="lookup"); lie(n, -5, 4.6, 2.7)
@@ -105,7 +106,7 @@ def w6():
 def w7():
     bedroom4(); light("w7k", "AREA", (-5, 2, 9), 160, hexc("#ffd8a0"), 3, target=(-11.7, 2, 7.5)); indoor(-0.45, world=.1)
     core.card("w7clk", 1.6, 1.6, (-11.7, 5.2, 7.6), core.img_mat("w7cm", tex_clockface(0, 0, None), emit=.6), facing="+X")
-    shot("w7", (-1.0, 3.6, 7.6), (-11.75, 3.6, 7.5), (-2.6, 3.5, 7.6), (-11.75, 3.5, 7.5), lens=40, fstop=5.6)
+    shot("w7", (3.0, 3.6, 7.6), (-11.75, 3.6, 7.5), (1.5, 3.5, 7.6), (-11.75, 3.5, 7.5), lens=40, fstop=5.6)
 
 def w8():
     bedroom4(); n = nina("nina", 5, 8.2, 180, expr="content")
@@ -189,9 +190,10 @@ def w16():
 
 # ================================================================== 17-19  la fontaine, l'homme gris
 def w17():
-    plaza_set(0, 0, "25"); n = nina("nina", FTN[0] + .8, FTN[1] + 4.6, 180, expr="scared", z=-1.4)
-    g = grey_man("gm", 12, -4, -60); nightlook()
-    shot("w17", (FTN[0] + 2.6, FTN[1] + 10, 4.6), (FTN[0] - 2, FTN[1] - 6, 3.0), (FTN[0] + 2.2, FTN[1] + 9, 4.4), (5, -4, 3.0), lens=28, fstop=4)
+    plaza_set(0, 0, "25"); n = nina("nina", FTN[0] + .8, FTN[1] + 4.6, 10, expr="scared", z=-1.4)
+    g = grey_man("gm", 7, -1, -40); suitcase("case", parent=g.piv("armR")); nightlook()
+    light("w17k", "AREA", (4, -8, 8), 500, hexc("#ffd690"), 5, target=(7, -1, 3))
+    shot("w17", (FTN[0] + 2.6, FTN[1] + 10, 4.6), (4, 1, 2.8), (FTN[0] + 2.2, FTN[1] + 9, 4.4), (5, 0, 2.8), lens=30, fstop=4)
 
 def w18():
     plaza_set(0, 0, "25"); nf = nf_of("w18"); g = grey_man("gm", 18, -6, 0); suitcase("case", parent=g.piv("armR"))
@@ -213,15 +215,16 @@ def w20():
 def w21():
     bedroom4(lamp=False); nf = nf_of("w21"); d = actor("old", "dad", 0, 0, 0, top="#9aa6b8", bot="#9aa6b8", hair="#2a1d12", expr="sleepy", counter=False, skin="#d9a27c")
     lie(d, -5, 4.6, 2.7, blanket="#3a4a8a"); age_hair(d, nf, "#2a1d12", "#e8e8e8")
-    g = grey_man("gm", 2.5, 4, 90, expr="smug"); hg = hourglass_obj("hgw21", s=.7); hg.parent = g.piv("armL"); hg.location = (0, -.4, -2.4)
+    g = grey_man("gm", -.6, 8.6, -90, expr="smug"); hg = hourglass_obj("hgw21", s=.7); hg.parent = g.piv("armL"); hg.location = (0, -.4, -2.4)
     g.pose(0, armL=(40, 0)); g.pose(nf / FPS, armL=(80, -20))
     light("w21k", "AREA", (3, -4, 9), 240, hexc(NIGHT_BLUE), 5, target=(-4, 8, 3)); indoor(-0.55, world=.08)
-    hp = headpos(d); t = (hp.x + 2.6, hp.y - 1.0, hp.z + 1.2)
-    shot("w21", (t[0] + 3.0, t[1] - 8.5, t[2] + 5.0), t, (t[0] + 2.4, t[1] - 7.2, t[2] + 4.2), t, lens=30, fstop=3.2)
+    hp = headpos(d); t = (hp.x + 2.0, hp.y + .4, hp.z + 1.0)
+    shot("w21", (7.5, -3.5, 9), t, (6.2, -2.0, 8.2), t, lens=30, fstop=3.2)
 
 def w22():
     town3(6); nf = nf_of("w22"); g = grey_man("gm", -1.5, 1.6, -90, expr="smug"); suitcase("case", parent=g.piv("armR"))
     mo.walk(g, 0, nf / FPS, [(-1.5, 1.6, 0), (-9.5, 4, 0)])
+    light("w22k", "AREA", (-14, 12, 9), 600, hexc("#ffd690"), 6, target=(-6, 3, 3))
     hg = hourglass_obj("hgw22", s=.6); hg.parent = g.piv("armL"); hg.location = (0, -.4, -2.4); nightlook(expo=-0.45)
     shot("w22", (-24, 16, 6), (-5, 2.5, 3.5), (-23, 14.5, 6), (-7, 3, 3.5), lens=32, fstop=4)
 
