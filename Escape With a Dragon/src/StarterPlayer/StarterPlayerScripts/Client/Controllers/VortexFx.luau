@@ -19,7 +19,7 @@ local VortexFx = {}
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
 local BOTTOM_Y = 38 -- hauteur locale du bas de la tornade (au-dessus des caméras ; la queue descend dans l'entonnoir)
-local POINTS = 7 -- attachements par filament
+local POINTS = 9 -- attachements par filament (CQ V5 : 7 -> 9, spirales plus fluides)
 
 type Fx = {
 	baseIndex: number,
@@ -90,6 +90,7 @@ end
 local function build(baseIndex: number, rebirths: number, parent: Instance): Fx
 	local st = VortexStages.forRebirths(rebirths)
 	local glow = 0.55 * (1 - 0.7 * lum(st.edge:Lerp(st.core, 0.5)))
+	local veil = 0.08 + 0.18 * lum(st.edge:Lerp(st.core, 0.5))
 	local origin = Layout.Bases[baseIndex]
 	local top = Layout.Local.Vortex.Y + 8
 	local height = (top - BOTTOM_Y) * st.scale
@@ -123,13 +124,14 @@ local function build(baseIndex: number, rebirths: number, parent: Instance): Fx
 					Color = seq(c0:Lerp(c1, t), c0:Lerp(c1, math.min(1, t + 0.17))),
 					Width0 = (1.6 + 7 * t) * st.scale,
 					Width1 = (1.6 + 7 * (t + 1 / (POINTS - 1))) * st.scale,
-					Transparency = NumberSequence.new(0.02 + 0.15 * t, 0.02 + 0.15 * t),
+					-- CQ V5 : voile plus transparent vers le haut, et d'autant plus que le stade est clair
+					Transparency = NumberSequence.new(veil + 0.3 * t, veil + 0.3 * math.min(1, t + 1 / (POINTS - 1))),
 					Texture = SMOKE,
 					TextureMode = Enum.TextureMode.Wrap,
 					TextureLength = 6,
 					TextureSpeed = 1.6 + st.spin,
-					CurveSize0 = r * 0.35,
-					CurveSize1 = -r * 0.35,
+					CurveSize0 = r * 0.28,
+					CurveSize1 = -r * 0.28,
 					LightEmission = glow,
 				})
 			end

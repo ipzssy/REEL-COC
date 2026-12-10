@@ -33,7 +33,8 @@ local NAMED: { { any } } = {
 	{ "Abysses", C(90, 60, 255), C(255, 60, 200), C(220, 200, 255), 6, 38, true, 4, false, false },
 	{ "Aurore", C(60, 255, 170), C(200, 80, 255), C(230, 255, 240), 6, 42, true, 4, true, false },
 	{ "Tempête", C(255, 240, 80), C(60, 140, 255), C(255, 255, 220), 7, 46, true, 4, true, false },
-	{ "Céleste", C(255, 230, 150), C(255, 255, 255), C(255, 245, 210), 7, 50, true, 6, true, false },
+	-- CQ V5 : Céleste n'est plus « blanc » (illisible, masquait les dragons) : or chaud -> rose aurore
+	{ "Céleste", C(255, 185, 70), C(255, 115, 170), C(255, 220, 150), 7, 50, true, 6, true, false },
 	{ "Néant", C(60, 20, 110), C(170, 60, 255), C(255, 255, 255), 8, 54, true, 6, true, false },
 	{ "Cosmique", C(255, 90, 200), C(90, 200, 255), C(255, 255, 255), 8, 60, true, 8, true, true },
 }

@@ -100,13 +100,14 @@ function CreatureAnim.loop(model: Model, name: string, speed: number?, fade: num
 	if e.loop ~= real then
 		local old = e.loop and e.tracks[e.loop]
 		if old then
-			old:Stop(fade or 0.3)
+			old:Stop(fade or 0.45) -- CQ V5 : fondu plus long, transitions moins sèches
 		end
 		t.Looped = true
-		t:Play(fade or 0.3, 1, speed or 1)
+		t:Play(fade or 0.45, 1, speed or 1)
 		e.loop = real
 	elseif speed and math.abs(t.Speed - speed) > 0.05 then
-		t:AdjustSpeed(speed)
+		-- CQ V5 : la cadence rejoint la vitesse en douceur (plus de saut de rythme)
+		t:AdjustSpeed(t.Speed + (speed - t.Speed) * 0.25)
 	end
 end
 
@@ -123,7 +124,7 @@ function CreatureAnim.oneShot(model: Model, name: string, speed: number?)
 	end
 	t.Looped = false
 	t.Priority = Enum.AnimationPriority.Action2
-	t:Play(0.15, 1, speed or 1)
+	t:Play(0.25, 1, speed or 1)
 end
 
 -- Niveau de détail (CQ V4, mesure 4 bases pleines : les squelettes animés coûtent ~50 % des images) :

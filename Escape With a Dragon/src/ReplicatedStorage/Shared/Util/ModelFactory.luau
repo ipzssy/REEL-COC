@@ -105,7 +105,9 @@ function ModelFactory.dragon(species: { [string]: any }, mutation: string?): Mod
 		if elem then
 			for _, d in m:GetDescendants() do
 				if d:IsA("BasePart") and d.Name == "Neon" then
-					d.Color = elem
+					-- CQ V5 : veines atténuées (le Neon pur sous le bloom noyait écailles et visage)
+					d.Color = elem:Lerp(Color3.new(0, 0, 0), 0.3)
+					d.Transparency = math.max(d.Transparency, 0.2)
 				end
 			end
 		end
@@ -432,7 +434,7 @@ function ModelFactory.applyMutation(model: Model, mutation: string?)
 	if model.PrimaryPart then
 		local light = Instance.new("PointLight")
 		light.Range = 8
-		light.Brightness = 1.2
+		light.Brightness = 0.6 -- CQ V5 : 1,2 éclaboussait le modèle
 		light.Color = look.color or Color3.new(1, 1, 1)
 		light.Parent = model.PrimaryPart
 	end

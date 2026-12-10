@@ -42,8 +42,10 @@ local function applyLighting(night: boolean)
 	local dn = GameConfig.DayNight
 	TweenService:Create(Lighting, TweenInfo.new(6), {
 		ClockTime = if night then dn.NightClockTime else dn.DayClockTime,
-		Brightness = if night then 0.8 else 1.8, -- CQ V4 : 2,2 brûlait les surfaces claires (pavés, zones)
-		Ambient = if night then Color3.fromRGB(60, 50, 110) else Color3.fromRGB(95, 95, 110),
+		Brightness = if night then 1 else 1.8, -- CQ V4 : 2,2 brûlait les surfaces claires (pavés, zones)
+		-- CQ V5 : nuit « clair de lune » plus lisible (dragons sombres qui se fondaient dans le décor)
+		Ambient = if night then Color3.fromRGB(80, 72, 135) else Color3.fromRGB(95, 95, 110),
+		OutdoorAmbient = if night then Color3.fromRGB(115, 110, 170) else Color3.fromRGB(120, 120, 140),
 	}):Play()
 	local barrier = WorldBuilder.Barrier
 	if barrier then
