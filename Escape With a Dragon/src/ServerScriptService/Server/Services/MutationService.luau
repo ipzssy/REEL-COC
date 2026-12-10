@@ -7,6 +7,7 @@ local Catalog = require(Shared.Catalog)
 local MutationStats = require(Shared.Logic.MutationStats)
 local Guard = require(script.Parent.Guard)
 local Session = require(script.Parent.Session)
+local BaseService = require(script.Parent.BaseService)
 
 local MutationService = {}
 
@@ -44,6 +45,7 @@ function MutationService.apply(player: Player, itemId: string, targetKind: strin
 		end
 		d.mutation = item.applies
 		Session.discover(profile, "mutations", item.applies)
+		BaseService.RolesChanged:Fire(player) -- monture ou compagnon : bonus et apparence à jour
 	elseif targetKind == "egg" then
 		local e = profile.eggs[uid]
 		if not e then

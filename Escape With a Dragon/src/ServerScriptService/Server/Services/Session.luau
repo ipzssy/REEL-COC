@@ -9,6 +9,7 @@ local GameConfig = require(Shared.Config.GameConfig)
 local Catalog = require(Shared.Catalog)
 local Economy = require(Shared.Logic.Economy)
 local IndexBonus = require(Shared.Logic.IndexBonus)
+local DragonRoles = require(Shared.Logic.DragonRoles)
 local Net = require(Shared.Net)
 local DataService = require(script.Parent.DataService)
 
@@ -17,6 +18,7 @@ export type Volatile = {
 	carryingEgg: { [string]: any }?,
 	chasedBy: number?, -- index de biome du gardien qui poursuit
 	stunnedUntil: number,
+	mount: { uid: string, speed: number, strength: number }?, -- à dos de dragon (MountService)
 	inWildAtNightfall: boolean,
 	friendCount: number,
 	joinedAt: number,
@@ -53,15 +55,50 @@ function Session.indexBonus(profile: { [string]: any }): IndexBonus.Totals
 	return totals
 end
 
+-- ===== Compagnons (phase 7) : jamais producteurs ni monture, une espèce ne compte qu'une fois =====
+function Session.companionBonus(profile: { [string]: any }): { strength: number, speed: number, luck: number }
+	local cfg = GameConfig.Companions
+	local list = {}
+	for _, d in profile.dragons do
+		local sp = Catalog.Dragons[d.species]
+		if sp and DragonRoles.roleOf(d) == "companion" then
+			table.insert(list, {
+				species = d.species,
+				stat = cfg.Stat[sp.archetype] or "luck",
+				value = DragonRoles.companionValue(
+					Catalog.rarityRank(sp.rarity),
+					Catalog.mutationRank(d.mutation),
+					cfg
+				),
+			})
+		end
+	end
+	return DragonRoles.companionTotals(list, cfg.CapPerStat, cfg.Max)
+end
+
 function Session.strength(profile: { [string]: any }): number
 	local u = GameConfig.Upgrades.Strength
-	return (5 + Session.upgradeLevel(profile, "Strength") * u.PerLevel) * (1 + Session.indexBonus(profile).strength)
+	return (5 + Session.upgradeLevel(profile, "Strength") * u.PerLevel)
+		* (1 + Session.indexBonus(profile).strength + Session.companionBonus(profile).strength)
 end
 
 function Session.speedBonus(profile: { [string]: any }): number
 	local flat = Session.upgradeLevel(profile, "Speed") * GameConfig.Upgrades.Speed.PerLevel
 	-- bonus d'Index en % de la vitesse totale (base + améliorations)
-	return flat + (GameConfig.Player.BaseWalkSpeed + flat) * Session.indexBonus(profile).speed
+	return flat
+		+ (GameConfig.Player.BaseWalkSpeed + flat)
+			* (Session.indexBonus(profile).speed + Session.companionBonus(profile).speed)
+end
+
+-- Vitesse du joueur SANS le poids d'un œuf : base + améliorations + Index + compagnons, puis monture éventuelle.
+function Session.freeSpeed(player: Player): number
+	local profile, v = Session.profile(player), Session.Volatile[player]
+	local base = GameConfig.Player.BaseWalkSpeed + (if profile then Session.speedBonus(profile) else 0)
+	if not v or not v.mount then
+		return base
+	end
+	local m = GameConfig.Mounts
+	return DragonRoles.rideSpeed(base, v.mount.speed, v.carryingEgg ~= nil, m.CarryFactor, m.MaxSpeed)
 end
 
 function Session.friendBonus(player: Player): number
@@ -118,7 +155,7 @@ function Session.refreshWalkSpeed(player: Player)
 	end
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if hum then
-		hum.WalkSpeed = GameConfig.Player.BaseWalkSpeed + Session.speedBonus(profile)
+		hum.WalkSpeed = Session.freeSpeed(player)
 	end
 end
 
@@ -162,9 +199,13 @@ function Session.sync(player: Player)
 		rebirths = profile.rebirths,
 		upgrades = profile.upgrades,
 		items = profile.items,
+		saddles = profile.saddles,
+		saddle = profile.saddle,
+		mounted = v.mount ~= nil,
+		companionBonus = Session.companionBonus(profile),
 		productionSlots = profile.productionSlots,
 		strength = Session.strength(profile),
-		speed = GameConfig.Player.BaseWalkSpeed + Session.speedBonus(profile),
+		speed = Session.freeSpeed(player),
 		friendBonus = Session.friendBonus(player),
 		dragons = profile.dragons,
 		lizards = profile.lizards,

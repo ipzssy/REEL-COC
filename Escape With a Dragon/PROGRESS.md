@@ -1,7 +1,10 @@
 # PROGRESS.md — avancement réel (2026-12-10)
 
 **2026-12-10 — PHASE 6 VALIDÉE. Phase 7 en cours** : corrections œufs/gardiens faites et testées (biomes 1, 10, 12).
-À suivre : bonus de l'Index, mutations, fusions, montures/selles, compagnons, catalogues dragons/lézards.
+Faits et testés : bonus de l'Index, mutations + fioles, fusions. Montures/selles et compagnons : règles testées en jeu,
+**rendu 3D non vérifié** (panne de rendu de Studio, mémoire du PC saturée). **Restent** : vérifier ce rendu, les 9
+familles de dragons et l'identité des 93 espèces, ~60 lézards, sauvegarde des nouveautés dans l'expérience privée,
+performances, présentation finale.
 
 **2026-12-10 — CQ phase 6, dernières corrections (CHANGELOG 0.6.2) : plancher ×1,15, 1er Rebirth 15 000, vrai
 DataStore testé (11 points ✅, expérience privée séparée). Phase 7 NON commencée. Jeu principal non publié ni

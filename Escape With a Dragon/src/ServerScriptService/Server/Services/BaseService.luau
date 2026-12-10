@@ -14,6 +14,7 @@ local Guard = require(script.Parent.Guard)
 local WorldBuilder = require(script.Parent.Parent.World.WorldBuilder)
 
 local BaseService = {}
+BaseService.RolesChanged = Instance.new("BindableEvent") -- (player) un dragon a changé de rôle (MountService)
 local owners: { [number]: Player } = {}
 
 function BaseService.baseOf(player: Player): WorldBuilder.BaseRefs?
@@ -159,7 +160,7 @@ local function onLoaded(player: Player, profile: { [string]: any })
 			end
 			local hum = char:FindFirstChildOfClass("Humanoid")
 			if hum then
-				hum.WalkSpeed = GameConfig.Player.BaseWalkSpeed + Session.speedBonus(profile)
+				hum.WalkSpeed = Session.freeSpeed(player)
 			end
 		end)
 	end)
@@ -240,7 +241,7 @@ function BaseService.start()
 		end
 		profile.productionSlots += 1
 		for uid, d in profile.dragons do
-			if not d.slot then
+			if not d.slot and not d.role then
 				BaseService.autoAssign(profile, uid)
 				break
 			end
@@ -267,7 +268,12 @@ function BaseService.start()
 					d.slot = nil
 				end
 			end
-			profile.dragons[uid].slot = if slot == 0 then nil else slot
+			local d = profile.dragons[uid]
+			d.slot = if slot == 0 then nil else slot
+			if d.slot then
+				d.role = nil -- un seul rôle : producteur
+				BaseService.RolesChanged:Fire(player)
+			end
 			Session.sync(player)
 		end
 	)

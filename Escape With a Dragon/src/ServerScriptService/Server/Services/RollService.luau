@@ -28,6 +28,7 @@ function RollService.entries(profile: { [string]: any }): { WeightedRoll.Entry }
 	end
 	local luck = Session.upgradeLevel(profile, "RollLuck") * GameConfig.Roll.LuckPerLevel
 		+ Session.indexBonus(profile).luck
+		+ Session.companionBonus(profile).luck
 	return WeightedRoll.applyLuck(base, luck)
 end
 

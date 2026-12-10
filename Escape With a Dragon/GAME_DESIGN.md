@@ -130,7 +130,7 @@ numéros § ci-dessous suivent cette structure.
 ## 10. Poursuites (§16) et montures (§17)
 - [V] Les gardiens poursuivent le voleur [V CQ V5].
 - [P] Un joueur qui porte un œuf ne peut pas voler sur sa monture.
-- Montures et selles : **phase 7**. [?] Leurs règles détaillées sont manquantes.
+- Montures et selles : voir « 13 quater » (phase 7, valeurs provisoires).
 
 ## 11. Améliorations (§18) [V]
 - Améliorations du panneau : vitesse des lézards, valeur des orbes, lézards actifs, force, vitesse du joueur,
@@ -169,6 +169,14 @@ numéros § ci-dessous suivent cette structure.
   la meilleure taille, les meilleurs niveaux et la meilleure puissance, et reprend l'emplacement de production.
 - [V] Protection : cadenas par dragon (jamais fusionnable), et confirmation obligatoire pour un dragon Légendaire ou
   plus, ou déjà Diamant ou plus. Le serveur rejoue toute la vérification.
+
+## 13 quater. Montures, selles et compagnons (phase 7)
+- [V] Selle compatible obligatoire, plusieurs selles aux statistiques différentes ; producteurs, compagnons et monture
+  clairement séparés (un seul rôle par dragon, aucun doublon de bonus) ; ne contourne ni biomes ni poursuites.
+- [P] 5 selles (`GameConfig.Saddles`), dragons montables : `saddleCompatible` du catalogue (Rare et plus, hors Draconet
+  et Spectral). Pas de vol libre : plané en maintenant le saut, interdit avec un œuf. Avec un œuf, 20 % seulement du
+  bonus de vitesse. Les gardiens hors de leur biome suivent la vitesse réelle du joueur monté. Rattrapé = chute.
+- [P] 3 compagnons ; +2 % + 1 % par rang de rareté + 0,5 % par rang de mutation, plafond 30 % par statistique.
 
 ## 14. Index (§21)
 - [V] Il y a un Index de collection : dragons, lézards, tailles, mutations, œufs. Il est en jeu.
@@ -235,7 +243,7 @@ numéros § ci-dessous suivent cette structure.
 | 1 | ~~Texte du prompt maître~~ | Structure des 37 sections + §12, 13, 14, 31, 36, 37 reçus le 2026-12-10 (`CAHIER_DES_CHARGES_ORIGINAL.md`) |
 | 2 | ~~Bonus de l'Index~~ | **Résolu en phase 7** (§14) |
 | 3 | Valeurs définitives de l'économie (coûts, croissances, Rebirth) | PROVISOIRES (CQ phase 6 : « chiffres non définitifs ») |
-| 4 | Règles des montures et des selles (§17) | Non implémentées (phase 7) |
+| 4 | Règles des montures et des selles (§17) | Implémentées en phase 7 (valeurs provisoires, « 13 quater ») |
 | 5 | Fusions et fioles de mutation (coûts, règles) | [P] Fusion déterministe proposée, non implémentée |
 | 6 | Récompenses des cadeaux de temps de jeu | Paliers validés (cumulés, récompenses modestes) ; contenu exact en phase 10 |
 | 7 | Contenu du passe saisonnier | XP comptée seulement |

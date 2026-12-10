@@ -102,3 +102,10 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 - [P] Argent affiché deux fois (pilule en haut comme la maquette, statistiques en bas comme le §27).
 - [P] Village : pas de bâtiments-menus (Boutique, Laboratoire…) ; les menus s'ouvrent par le HUD et les panneaux de la base.
 - [P] Classements limités aux performances de jeu (pas « Robux dépensés » ni « Temps joué »).
+
+## Phase 7 (2026-12-10)
+- [P] Mutation = matière propre qui remplace la texture ; vitesse ×1 → ×1,40 et puissance +0 → +50.
+- [P] Fusion déterministe : même espèce + même mutation → mutation supérieure ; confirmation renforcée dès Légendaire
+  ou Diamant ; cadenas par dragon.
+- [P] Monture au sol avec plané, jamais de vol libre ; bonus avec œuf réduit à 20 % après simulation.
+- [P] Un dragon = un seul rôle (producteur, compagnon, monture) ; une espèce ne compte qu'une fois en compagnon.

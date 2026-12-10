@@ -183,6 +183,89 @@ GameConfig.Fusion = {
 	ImportantMutationRank = 2, -- Diamant et plus : confirmation renforcée
 }
 
+-- Phase 7 : monture. Une selle compatible est obligatoire. TOUT est PROVISOIRE.
+-- Ne contourne ni biomes ni poursuites : pas de vol libre (plané seulement, interdit avec un œuf), bonus réduit avec un
+-- œuf, vitesse plafonnée, et la vitesse des gardiens hors de leur biome suit la vitesse réelle du joueur monté.
+GameConfig.Mounts = {
+	-- part du bonus de vitesse conservée avec un œuf en main. 0,5 faisait atteindre le biome 12 deux fois plus vite
+	-- (simulation, ECONOMY.md « Montures et compagnons ») : réduit à 0,2.
+	CarryFactor = 0.2,
+	MaxSpeed = 60, -- studs/s à dos de dragon
+	GlideFallSpeed = 14, -- vitesse de chute maximale en planant (saut maintenu)
+	DefaultSeat = 4, -- hauteur du dos (studs) si l'archétype n'est pas mesuré
+	Seat = {} :: { [string]: number }, -- hauteur du dos par archétype (mesurée sur les modèles)
+}
+GameConfig.Saddles = {
+	{
+		id = "Cuir",
+		name = "Selle de Cuir",
+		price = 5_000,
+		speed = 0.15,
+		strength = 0.05,
+		glide = false,
+		archetypes = { "Quadrupede", "Behemoth", "Cristallin" },
+	},
+	{
+		id = "Voltige",
+		name = "Selle de Voltige",
+		price = 15_000,
+		speed = 0.20,
+		strength = 0,
+		glide = true,
+		archetypes = { "Wyverne", "Plume", "Raie", "Amphiptere" },
+	},
+	{
+		id = "Ondine",
+		name = "Selle Ondine",
+		price = 15_000,
+		speed = 0.18,
+		strength = 0.10,
+		glide = false,
+		archetypes = { "Serpentin", "Hydre", "Astral" },
+	},
+	{
+		id = "Course",
+		name = "Selle de Course",
+		price = 100_000,
+		speed = 0.30,
+		strength = 0,
+		glide = false,
+		archetypes = { "Quadrupede", "Wyverne", "Serpentin", "Plume", "Raie", "Amphiptere" },
+	},
+	{
+		id = "Royale",
+		name = "Selle Royale",
+		price = 1_000_000,
+		speed = 0.35,
+		strength = 0.15,
+		glide = true,
+		archetypes = { "*" },
+	},
+}
+
+-- Phase 7 : compagnons (suivent le joueur, ne produisent pas). PROVISOIRE.
+GameConfig.Companions = {
+	Max = 3,
+	Base = 0.02, -- +2 % pour un Commun Normal
+	PerRarity = 0.01, -- +1 % par rang de rareté
+	PerMutation = 0.005, -- +0,5 % par rang de mutation
+	CapPerStat = 0.30, -- plafond par statistique
+	Stat = { -- statistique donnée selon le type de corps
+		Quadrupede = "strength",
+		Behemoth = "strength",
+		Hydre = "strength",
+		Cristallin = "strength",
+		Wyverne = "speed",
+		Serpentin = "speed",
+		Raie = "speed",
+		Amphiptere = "speed",
+		Draconet = "luck",
+		Plume = "luck",
+		Spectral = "luck",
+		Astral = "luck",
+	} :: { [string]: string },
+}
+
 GameConfig.StarterDragon = "Brindeflamme"
 
 return GameConfig

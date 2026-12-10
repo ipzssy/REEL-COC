@@ -16,6 +16,7 @@ for _, name in
 		"indexbonus",
 		"mutationstats",
 		"fusion",
+		"dragonroles",
 		"progression",
 	}
 do

@@ -37,6 +37,7 @@ local DayNightService = require(script.Parent.DayNightService)
 local WorldBuilder = require(script.Parent.Parent.World.WorldBuilder)
 
 local EggService = {}
+EggService.Caught = Instance.new("BindableEvent") -- (player) rattrapé par un gardien
 local rng = Random.new()
 
 export type EggContent = { eggId: string, rarity: string, size: string, species: string, mutation: string }
@@ -291,15 +292,26 @@ local function carrySpeed(player: Player, content: EggContent): number
 	if not profile then
 		return GameConfig.Player.BaseWalkSpeed
 	end
+	local v = Session.Volatile[player]
 	local size = Catalog.Sizes[content.size]
 	local e = GameConfig.Eggs
 	local factor = Economy.carrySpeedFactor(
 		size.weightKg,
-		Session.strength(profile),
+		Session.strength(profile) * (1 + (if v and v.mount then v.mount.strength else 0)),
 		e.CarrySpeedPenaltyPerKg,
 		e.MinCarrySpeedFactor
 	)
-	return (GameConfig.Player.BaseWalkSpeed + Session.speedBonus(profile)) * factor
+	return Session.freeSpeed(player) * factor -- monture comprise (bonus réduit avec un œuf)
+end
+
+-- Monter ou descendre avec un œuf en main change la vitesse de portage.
+function EggService.refreshCarrySpeed(player: Player)
+	local v = Session.Volatile[player]
+	local c = carried[player]
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if v and c and hum and os.clock() >= v.stunnedUntil then
+		hum.WalkSpeed = carrySpeed(player, c.content)
+	end
 end
 
 function EggService.pickUp(player: Player, n: NestState)
@@ -353,7 +365,7 @@ local function release(player: Player, delivered: boolean)
 	local profile = Session.profile(player)
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if hum and profile then
-		hum.WalkSpeed = GameConfig.Player.BaseWalkSpeed + Session.speedBonus(profile)
+		hum.WalkSpeed = Session.freeSpeed(player)
 	end
 	if delivered then
 		c.model:Destroy()
@@ -712,6 +724,7 @@ local function stepGuardian(g: GuardianState, dt: number)
 		if GuardianHit.distanceToBox(lp.X, lp.Y, lp.Z, h.X, h.Y, h.Z) <= GameConfig.Guardian.CatchDistance then
 			-- Rattrapé
 			release(best, false)
+			EggService.Caught:Fire(best) -- renversé : le joueur tombe de sa monture
 			if v then
 				v.stunnedUntil = os.clock() + GameConfig.Eggs.CatchStunSeconds
 			end
@@ -721,7 +734,7 @@ local function stepGuardian(g: GuardianState, dt: number)
 				task.delay(GameConfig.Eggs.CatchStunSeconds, function()
 					local profile = Session.profile(best)
 					if hum.Parent and profile then
-						hum.WalkSpeed = GameConfig.Player.BaseWalkSpeed + Session.speedBonus(profile)
+						hum.WalkSpeed = Session.freeSpeed(best)
 					end
 				end)
 			end
@@ -769,8 +782,7 @@ local function stepGuardian(g: GuardianState, dt: number)
 	local speed = if best then g.speed else g.speed * 0.6
 	if best then
 		-- hors de son biome : vitesse plafonnée selon la vitesse du joueur sans œuf (GameConfig, PROVISOIRE)
-		local profile = Session.profile(best)
-		local free = GameConfig.Player.BaseWalkSpeed + (if profile then Session.speedBonus(profile) else 0)
+		local free = Session.freeSpeed(best)
 		speed =
 			GuardianChase.speed(speed, g.biome, Layout.biomeAt(pos), free, GameConfig.Guardian.OutsideBiomeSpeedFactor)
 	end

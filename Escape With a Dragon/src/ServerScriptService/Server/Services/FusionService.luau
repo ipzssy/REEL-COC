@@ -81,6 +81,7 @@ function FusionService.fuse(player: Player, uidA: string, uidB: string, confirme
 		BaseService.autoAssign(profile, uid)
 	end
 	BaseService.refreshSlots(player)
+	BaseService.RolesChanged:Fire(player) -- un compagnon ou la monture a pu être consommé
 	Session.sync(player)
 	Net.event("FusionReveal"):FireClient(player, {
 		species = res.species,

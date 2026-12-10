@@ -280,6 +280,29 @@ function StudioTestHook.start()
 			BaseService.refreshSlots(player)
 			Session.sync(player)
 			return `dragon {uid} : {sp} {mut}`
+		elseif command == "ride" then
+			-- Invoke("ride", "Braisillon") : dragon Grand de l'espèce en monture, TOUTES les selles offertes (test)
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			if not profile then
+				return "aucun joueur"
+			end
+			for _, z in GameConfig.Saddles do
+				profile.saddles[z.id] = true
+			end
+			profile.saddle = "Royale"
+			local uid = BaseService.createDragon(profile, tostring(userId), "Grand", "Normal")
+			if not uid then
+				return "espèce inconnue"
+			end
+			local Mount = require(script.Parent.Services.MountService) :: any
+			Mount.dismount(player)
+			local ok, why = Mount.setRole(player, uid, "mount")
+			if ok then
+				ok, why = Mount.mount(player)
+			end
+			Session.sync(player)
+			return `monture {uid} : {ok} {why or ""}`
 		elseif command == "chase" then
 			-- état des poursuites : gardiens en chasse (biome, position Z) et porteur (biome, sécurisé)
 			local out = {}

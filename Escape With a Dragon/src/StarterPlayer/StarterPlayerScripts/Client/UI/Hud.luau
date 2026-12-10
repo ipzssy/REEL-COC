@@ -18,6 +18,7 @@ local Catalog = require(Shared.Catalog)
 local Economy = require(Shared.Logic.Economy)
 local MutationStats = require(Shared.Logic.MutationStats)
 local Fusion = require(Shared.Logic.Fusion)
+local DragonRoles = require(Shared.Logic.DragonRoles)
 local DayNight = require(Shared.Logic.DayNight)
 local Net = require(Shared.Net)
 local Theme = require(script.Parent.Theme)
@@ -267,8 +268,10 @@ local function column(name: string, side: number, buttons: { { any } })
 	l.HorizontalAlignment = if side < 0 then Enum.HorizontalAlignment.Left else Enum.HorizontalAlignment.Right
 	l.SortOrder = Enum.SortOrder.LayoutOrder
 	l.Parent = col
+	-- téléphone : 4 boutons (phase 7, « Monture ») tiennent dans la colonne sans descendre sur le bouton de saut
+	local h = if phone then math.min(0.28, 0.98 / #buttons - 0.02) else 0.17
 	for i, def in buttons do
-		local b = Theme.iconButton(col, def[1], def[2], UDim2.fromScale(1, if phone then 0.28 else 0.17), def[3])
+		local b = Theme.iconButton(col, def[1], def[2], UDim2.fromScale(1, h), def[3])
 		local ar = Instance.new("UIAspectRatioConstraint")
 		ar.Parent = b
 		b.LayoutOrder = i
@@ -744,8 +747,12 @@ local function refreshDragons(s: { [string]: any })
 		UDim2.fromScale(0.02, 0.69)
 	)
 	local fr = row(body, 1, 46)
-	Theme.button(fr, "⚗ Fusion de dragons", C.Purple, UDim2.fromScale(1, 1), nil, function()
+	fr.BackgroundTransparency = 1
+	Theme.button(fr, "⚗ Fusion de dragons", C.Purple, UDim2.fromScale(0.49, 1), UDim2.fromScale(0, 0), function()
 		open("Fusion")
+	end)
+	Theme.button(fr, "Monture et compagnons", C.BlueTop, UDim2.fromScale(0.49, 1), UDim2.fromScale(0.51, 0), function()
+		open("Equipe")
 	end)
 	vialBar(body, s, 1, "un dragon")
 	local list: { { uid: string, d: any } } = {}
@@ -883,7 +890,11 @@ local function refreshDragons(s: { [string]: any })
 		else
 			Theme.button(
 				r,
-				if free then "Placer" else "Aucun emplacement libre",
+				if not free
+					then "Aucun emplacement libre"
+					elseif d.role == "mount" then "Monture → Placer"
+					elseif d.role == "companion" then "Compagnon → Placer"
+					else "Placer",
 				if free then C.GreenTop else C.Grey,
 				UDim2.fromScale(0.32, 0.4),
 				UDim2.fromScale(0.66, 0.08),
@@ -894,6 +905,210 @@ local function refreshDragons(s: { [string]: any })
 				end
 			)
 		end
+	end
+end
+
+-- ===== Phase 7 : monture, selles et compagnons =====
+local FAMILY_NAMES: { [string]: string } = {
+	Quadrupede = "Quadrupède",
+	Behemoth = "Béhémoth",
+	Amphiptere = "Amphiptère",
+	Plume = "Plumé",
+}
+local function familyName(id: string): string
+	return FAMILY_NAMES[id] or id
+end
+local STAT_NAMES = { strength = "force", speed = "vitesse", luck = "chance" }
+local function pct(x: number): string
+	return string.format("%.4g %%", x * 100)
+end
+
+local function companionInfo(d: { [string]: any }): (string, number)
+	local sp = Catalog.Dragons[d.species]
+	local cfg = GameConfig.Companions
+	return cfg.Stat[sp.archetype] or "luck",
+		DragonRoles.companionValue(Catalog.rarityRank(sp.rarity), Catalog.mutationRank(d.mutation), cfg)
+end
+
+local function refreshTeam(s: { [string]: any })
+	local body = bodies.Equipe
+	clear(body)
+	local owned = s.saddles or {}
+	local saddle: any = nil
+	for _, z in GameConfig.Saddles do
+		if z.id == s.saddle and owned[z.id] then
+			saddle = z
+		end
+	end
+	local mountD: any, count = nil, 0
+	for _, d in s.dragons do
+		local role = DragonRoles.roleOf(d)
+		if role == "mount" then
+			mountD = d
+		elseif role == "companion" then
+			count += 1
+		end
+	end
+	-- Résumé : monture + bonus des compagnons
+	local head = row(body, 0, 96)
+	local mountName = if mountD then Catalog.Dragons[mountD.species].name else "aucune"
+	leftAlign(
+		Theme.label(
+			head,
+			string.format("Monture : %s · %s", mountName, if saddle then saddle.name else "sans selle"),
+			UDim2.fromScale(0.64, 0.3),
+			UDim2.fromScale(0.02, 0.05),
+			C.Gold
+		)
+	)
+	local b = s.companionBonus or { strength = 0, speed = 0, luck = 0 }
+	leftAlign(
+		Theme.label(
+			head,
+			string.format(
+				"Compagnons %d/%d : force +%s · vitesse +%s · chance +%s",
+				count,
+				GameConfig.Companions.Max,
+				pct(b.strength),
+				pct(b.speed),
+				pct(b.luck)
+			),
+			UDim2.fromScale(0.64, 0.25),
+			UDim2.fromScale(0.02, 0.38)
+		)
+	)
+	leftAlign(
+		Theme.label(
+			head,
+			"Un seul rôle par dragon. Avec un œuf : vitesse de monture réduite.",
+			UDim2.fromScale(0.64, 0.22),
+			UDim2.fromScale(0.02, 0.7)
+		)
+	)
+	local fits = mountD and (DragonRoles.canRide(true, Catalog.Dragons[mountD.species].archetype, saddle))
+	Theme.button(
+		head,
+		if s.mounted
+			then "Descendre"
+			elseif fits then "Monter"
+			elseif not mountD then "Choisis une monture"
+			elseif saddle then "Selle incompatible"
+			else "Achète une selle",
+		if s.mounted then C.Orange elseif fits then C.GreenTop else C.Grey,
+		UDim2.fromScale(0.3, 0.72),
+		UDim2.fromScale(0.68, 0.14),
+		function()
+			if s.mounted or fits then
+				Net.event("ToggleMount"):FireServer()
+			end
+		end
+	)
+	-- Selles
+	for i, z in GameConfig.Saddles do
+		local r = row(body, i, 62)
+		local names = {}
+		for _, f in z.archetypes do
+			table.insert(names, familyName(f))
+		end
+		leftAlign(
+			Theme.label(
+				r,
+				string.format(
+					"%s : vitesse +%s%s%s",
+					z.name,
+					pct(z.speed),
+					if z.strength > 0 then " · force +" .. pct(z.strength) else "",
+					if z.glide then " · plané" else ""
+				),
+				UDim2.fromScale(0.64, 0.45),
+				UDim2.fromScale(0.02, 0.06)
+			)
+		)
+		leftAlign(
+			Theme.label(
+				r,
+				"Pour : "
+					.. (if z.archetypes[1] == "*" then "tous les dragons montables" else table.concat(names, ", ")),
+				UDim2.fromScale(0.64, 0.32),
+				UDim2.fromScale(0.02, 0.56),
+				if mountD and DragonRoles.fits(z :: any, Catalog.Dragons[mountD.species].archetype)
+					then C.GreenTop
+					else C.White
+			)
+		)
+		local has = owned[z.id] == true
+		local equipped = has and s.saddle == z.id
+		Theme.button(
+			r,
+			if equipped then "Équipée" elseif has then "Équiper" else "🪙 " .. fmt(z.price),
+			if equipped then C.Grey elseif has then C.BlueTop elseif s.money >= z.price then C.GreenTop else C.Red,
+			UDim2.fromScale(0.3, 0.76),
+			UDim2.fromScale(0.68, 0.12),
+			function()
+				if not has then
+					Net.event("BuySaddle"):FireServer(z.id)
+				elseif not equipped then
+					Net.event("EquipSaddle"):FireServer(z.id)
+				end
+			end
+		)
+	end
+	-- Dragons
+	local list = {}
+	for uid, d in s.dragons do
+		if Catalog.Dragons[d.species] then
+			table.insert(list, { uid = uid, d = d, rank = Catalog.rarityRank(Catalog.Dragons[d.species].rarity) })
+		end
+	end
+	table.sort(list, function(x, y)
+		return if x.rank ~= y.rank then x.rank > y.rank else x.uid < y.uid
+	end)
+	for i, e in list do
+		local sp = Catalog.Dragons[e.d.species]
+		local role = DragonRoles.roleOf(e.d)
+		local r = row(body, 10 + i, 62)
+		local stat, value = companionInfo(e.d)
+		leftAlign(
+			Theme.label(
+				r,
+				sp.name
+					.. (if e.d.mutation ~= "Normal" then " ✦ " .. Catalog.Mutations[e.d.mutation].name else "")
+					.. (if role == "producer" then " · en production" else ""),
+				UDim2.fromScale(0.5, 0.45),
+				UDim2.fromScale(0.02, 0.06),
+				Catalog.rarityColor(sp.rarity)
+			)
+		)
+		leftAlign(
+			Theme.label(
+				r,
+				string.format("Compagnon : %s +%s · %s", STAT_NAMES[stat], pct(value), familyName(sp.archetype)),
+				UDim2.fromScale(0.5, 0.32),
+				UDim2.fromScale(0.02, 0.56)
+			)
+		)
+		Theme.button(
+			r,
+			if role == "companion" then "Rappeler" else "Compagnon",
+			if role == "companion" then C.Orange else C.BlueTop,
+			UDim2.fromScale(0.21, 0.76),
+			UDim2.fromScale(0.54, 0.12),
+			function()
+				Net.event("SetDragonRole"):FireServer(e.uid, if role == "companion" then "none" else "companion")
+			end
+		)
+		Theme.button(
+			r,
+			if role == "mount" then "Desseller" elseif sp.saddleCompatible then "Monture" else "Trop petit",
+			if role == "mount" then C.Orange elseif sp.saddleCompatible then C.GreenTop else C.Grey,
+			UDim2.fromScale(0.21, 0.76),
+			UDim2.fromScale(0.77, 0.12),
+			function()
+				if sp.saddleCompatible then
+					Net.event("SetDragonRole"):FireServer(e.uid, if role == "mount" then "none" else "mount")
+				end
+			end
+		)
 	end
 end
 
@@ -1388,7 +1603,7 @@ function Hud.refresh()
 	dynamic.Sac.Text = string.format("🎒 Sac à dos %d/%d", s.backpack, s.backpackCapacity)
 	dynamic.Sac.TextColor3 = if s.backpack >= s.backpackCapacity then C.Orange else C.White
 	dynamic.Argent.Text = "🪙 Argent : " .. fmt(s.money)
-	dynamic.Force.Text = "💪 Force : " .. tostring(s.strength)
+	dynamic.Force.Text = string.format("💪 Force : %.4g", s.strength)
 	dynamic.Vitesse.Text = string.format("⚡ Vitesse : %.0f", s.speed)
 	dynamic.Rebirth.Text = "🔄 Rebirth : " .. tostring(s.rebirths)
 	dynamic.Amis.Text = string.format("👥 Amis : +%d %%", math.floor(s.friendBonus * 100 + 0.5))
@@ -1504,6 +1719,25 @@ local function bindBasePrompts(baseIndex: number)
 	base.ChildAdded:Connect(try)
 end
 
+-- Monte ou descend directement si tout est prêt, sinon ouvre le menu pour choisir monture et selle.
+local function toggleMount()
+	local s = State.Current
+	if not s then
+		return
+	end
+	local ready = s.mounted
+	for _, d in s.dragons do
+		if DragonRoles.roleOf(d) == "mount" and (s.saddles or {})[s.saddle] then
+			ready = true
+		end
+	end
+	if ready then
+		Net.event("ToggleMount"):FireServer()
+	else
+		open("Equipe")
+	end
+end
+
 function Hud.start()
 	-- Au tout premier frame la caméra n'a pas encore la taille réelle de l'écran : une tablette était classée
 	-- « Phone » (test simulateur iPad 10e gén., 2026-12-09). On attend une taille plausible (10 s max ; 1x1 pendant plus de 2 s vu en simulateur).
@@ -1554,6 +1788,12 @@ function Hud.start()
 			nil,
 		},
 		{
+			"🐎",
+			"Monture",
+			toggleMount,
+			nil,
+		},
+		{
 			"⚙️",
 			"Paramètres",
 			function()
@@ -1579,6 +1819,7 @@ function Hud.start()
 		{ "Roll", "ROLL DE LÉZARDS", refreshRoll },
 		{ "Dragons", "MES DRAGONS", refreshDragons },
 		{ "Fusion", "FUSION DE DRAGONS", refreshFusion },
+		{ "Equipe", "MONTURE & COMPAGNONS", refreshTeam },
 		{ "Index", "INDEX", refreshIndex },
 		{ "Oeufs", "ŒUFS & INCUBATION", refreshEggs },
 		{ "Rebirth", "RENAISSANCE", refreshRebirth },
@@ -1593,6 +1834,14 @@ function Hud.start()
 		bodies[def[1]] = body
 		refreshers[def[1]] = def[3]
 	end
+
+	-- Monter / descendre : touche G, bouton Y de la manette, bouton « Monture » à l'écran (tactile compris)
+	ContextActionService:BindAction("Monture", function(_, inputState)
+		if inputState == Enum.UserInputState.Begin then
+			toggleMount()
+		end
+		return Enum.ContextActionResult.Pass
+	end, false, Enum.KeyCode.G, Enum.KeyCode.ButtonY)
 
 	-- Manette : B ferme le menu ouvert
 	ContextActionService:BindAction("FermerMenu", function(_, inputState)

@@ -93,6 +93,17 @@ Constats :
 - Premiers paliers plus doux testés (×4, ×5, ×6 au lieu de ×10) : 10e Renaissance en 8-9 h seulement et sauts
   irréguliers jusqu'à ×5,35 (les emplacements exigés deviennent la vraie limite) → non retenus.
 
+## Montures et compagnons (phase 7)
+Stratégie `equipe` (selle de Cuir + 3 compagnons à +4 % de force dès R1), médiane sur 7 graines :
+
+| Réglage | Biome 8 | Biome 12 | R10 | R30 |
+|---|---|---|---|---|
+| Sans monture ni compagnons | 12,8 h | 50,4 h | 24,4 h | 66,1 h |
+| Bonus de monture avec œuf ×0,5 (1er réglage, rejeté) | 7,6 h | 25,3 h | 16,9 h | 42,6 h |
+| **Bonus de monture avec œuf ×0,2 (retenu, PROVISOIRE)** | 9,6 h | 37,3 h | 18,8 h | 53,2 h |
+
+La simulation ne compte ni le prix de la selle ni la production perdue des 3 compagnons : l'avantage réel est moindre.
+
 ## Mutations et statistiques (phase 7)
 Vitesse de vol et puissance ajoutées : la simulation (graine 7) passe de R10 23,1 h à 20,1 h et R50 107,7 h à
 102,1 h. Le test du « palier brutal » mesure désormais la MÉDIANE sur 8 graines (une mutation précoce chanceuse

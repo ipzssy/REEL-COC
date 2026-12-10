@@ -156,6 +156,15 @@ function Catalog.rarityRank(rarityId: string): number
 	return if r then r.order - 1 else 0
 end
 
+function Catalog.mutationRank(mutationId: string): number
+	for i, m in Catalog.MutationList do
+		if m.id == mutationId then
+			return i - 1
+		end
+	end
+	return 0
+end
+
 function Catalog.rarityColor(rarityId: string): Color3
 	local r = Catalog.Rarities[rarityId]
 	return if r then Color3.fromHex(r.color) else Color3.new(1, 1, 1)

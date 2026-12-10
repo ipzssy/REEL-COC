@@ -251,6 +251,23 @@ l'entrée du village, acquisition seulement dans son biome). Studio (magasin mé
 Observation d'équilibrage (PROVISOIRE) : depuis le biome 12, jusqu'à 10 gardiens poursuivent en même temps ; sans
 améliorations de vitesse/force, le retour depuis les biomes lointains est très difficile (voulu ? à valider en jeu).
 
+## Phase 7 — montures, selles, compagnons (Studio, 2026-12-10)
+Lune : `tests/dragonroles.spec.luau` (23 vérifications : rôles exclusifs, selles, vitesse plafonnée, bonus sans doublon).
+
+| Test (remotes et touches réelles) | Résultat |
+|---|---|
+| Refus serveur | ✅ monter sans monture, dragon trop petit, selle sans argent, selle non possédée ou incompatible, rôle inconnu, dragon inexistant, selle déjà possédée |
+| Monter / descendre | ✅ touche G, bouton Y de la manette ; changer pour une selle incompatible fait descendre ; mort : monture retirée, hauteur et vitesse rétablies |
+| Vitesse | ✅ 18 → 24,3 (Royale +35 %) |
+| Œuf pris depuis la monture | ✅ touche E, biome 1 et biome 7 |
+| Rattrapé par le gardien | ✅ chute de la monture, œuf perdu, étourdi 1,5 s, bloc de collision retiré |
+| Fuite biome 7 → village montée | ✅ 68 s, 1 à 6 gardiens à 58-126 studs, œuf en sécurité (mesuré avec `CarryFactor` 0,5, réduit depuis à 0,2) |
+| Collisions | ✅ bute contre un tronc du village |
+| Plané (saut maintenu) | ✅ chute 7,3 s au lieu de 1,5 s depuis 130 studs ; coupé avec un œuf |
+| Compagnons | ✅ 3 maximum, même espèce refusée, quittent la production, force 29 → 31,17 (+7,5 %), 3 visuels à 7-8 studs du joueur |
+| Panneau « Monture & compagnons » | ✅ clics réels (`8_*.jpg`) ; corrigés : « Force : 31.174999 », accents des familles |
+| **NON vérifié** | ❌ **rendu 3D** de la monture, de la selle, du galop, de la pose assise et des compagnons ; caméra à l'œil ; téléphone, tablette. Le rendu 3D de Studio est tombé (mémoire du PC saturée, événement Windows 2004) puis Studio s'est fermé. Achat d'une selle payante : refus testés, achat réussi non testé |
+
 ## Phase 7 — fusions (Studio, 2026-12-10)
 Lune : `tests/fusion.spec.luau` (compatibilité, résultat, chaîne complète Normal→Astral, coût, protection).
 

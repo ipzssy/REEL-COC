@@ -74,6 +74,8 @@ local function template(): Profile
 		productionSlots = GameConfig.Base.StartingProductionSlots,
 		upgrades = {},
 		items = {}, -- phase 7 : fioles de mutation (id -> quantité)
+		saddles = {}, -- phase 7 : selles possédées (id -> true)
+		saddle = "", -- selle équipée
 		dragons = {},
 		lizards = {},
 		eggs = {},

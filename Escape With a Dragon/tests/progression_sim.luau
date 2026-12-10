@@ -120,6 +120,13 @@ Sim.STRATEGIES = {
 		biomeMinutes = 30,
 		session = { playHours = 1 },
 	},
+	equipe = {
+		name = "Actif avec monture (selle de Cuir) et 3 compagnons Rares",
+		saveHorizon = 300,
+		biomeMinutes = 30,
+		-- dès la 1re Renaissance : bonus de portage réels (GameConfig), selle achetée
+		team = { mountSpeed = 0.15, companionStat = 0.04 * 3 },
+	},
 	sansIndex = {
 		name = "Actif SANS bonus d'Index (comparaison)",
 		saveHorizon = 300,
@@ -294,10 +301,15 @@ function Sim.run(opts)
 		return (day * DN.DaySeconds + night * (DN.CycleSeconds - DN.DaySeconds)) / DN.CycleSeconds
 	end
 	local function strength()
-		return 5 + lvl("Strength") * U.Strength.PerLevel
+		local team = strat.team
+		local mul = if team and st.rebirths >= 1 then 1 + team.companionStat else 1
+		return (5 + lvl("Strength") * U.Strength.PerLevel) * mul
 	end
 	local function bestBiome()
 		local walk = GC.Player.BaseWalkSpeed + lvl("Speed") * U.Speed.PerLevel
+		if strat.team and st.rebirths >= 1 then
+			walk *= 1 + strat.team.mountSpeed * GC.Mounts.CarryFactor
+		end
 		local f = E.carrySpeedFactor(4.6, strength(), GC.Eggs.CarrySpeedPenaltyPerKg, GC.Eggs.MinCarrySpeedFactor)
 		local best = 1
 		for b = 1, 12 do

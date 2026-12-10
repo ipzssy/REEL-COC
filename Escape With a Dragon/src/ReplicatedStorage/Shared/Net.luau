@@ -23,6 +23,10 @@ Net.Events = {
 	"AssignDragon", -- C->S : (dragonUid: string, slot: number)
 	"UpgradeDragon", -- C->S : (dragonUid: string, kind: "Level" | "Speed") — phase 6
 	"SetSetting", -- C->S : (key: string, value: any)
+	"SetDragonRole", -- C->S : (uid, "none"|"companion"|"mount") — phase 7
+	"BuySaddle", -- C->S : (id de selle)
+	"EquipSaddle", -- C->S : (id de selle)
+	"ToggleMount", -- C->S : () monter / descendre
 	"FuseDragons", -- C->S : (uidA, uidB, confirmé: boolean) — phase 7
 	"ToggleDragonLock", -- C->S : (uid) — phase 7, cadenas anti-suppression
 	"FusionReveal", -- S->C : résultat d'une fusion (affichage)
