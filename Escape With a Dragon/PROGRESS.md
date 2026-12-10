@@ -1,5 +1,10 @@
 # PROGRESS.md — avancement réel (2026-12-10)
 
+**2026-12-10 — CQ phase 6, dernières corrections (CHANGELOG 0.6.2) : plancher ×1,15, 1er Rebirth 15 000, vrai
+DataStore testé (11 points ✅, expérience privée séparée). Phase 7 NON commencée. Jeu principal non publié ni
+modifié.** Reste ouvert : CAHIER_DES_CHARGES_ORIGINAL.md (en attente du prompt maître à retransmettre par
+l'utilisateur), message « chargement… » pendant l'attente du verrou, valeurs économiques non définitives.
+
 **2026-12-10 — CQ phase 6 : corrections faites et testées (CHANGELOG 0.6.1, TESTS.md « CQ phase 6 », ECONOMY.md,
 GAME_DESIGN.md reconstitué). Phase 6 approuvée provisoirement, en attente de validation définitive. Phase 7 NON
 commencée. Rien n'est publié.** Reste ouvert : test sur le VRAI DataStore (accès API Studio à activer avec l'accord de
@@ -77,7 +82,7 @@ Légende : ✅ fait et testé · 🟡 écrit + vérifié statiquement, non test�
 | 9 | 12 biomes et 4 bases définitifs | ⬜ (géométrie prototype seulement) |
 | 10 | Classements, récompenses, passe, boutique | ⬜ (panneaux physiques posés, XP comptée) |
 | 11 | Sons, animations, effets | ⬜ (animations procédurales seulement) |
-| 12 | Sauvegarde, sécurité, hors ligne | 🟡 verrou de session + hors ligne testés en Studio (déconnexion/reconnexion réelles, magasin mémoire JSON, 3 tests de duplication) ; ⬜ vrai DataStore (accès API à autoriser), reçus d'achat |
+| 12 | Sauvegarde, sécurité, hors ligne | 🟡 vrai DataStore testé (expérience privée séparée : sauvegarde, reconnexion, hors ligne, 2 serveurs réels, erreurs, crash) ; ⬜ message d'attente du verrou, reçus d'achat |
 | 13-15 | Optimisation, tests, version finale | ⬜ |
 
 Assets Blender (candidats, à valider) : dragon Brindeflamme 14 000 tris + 5 animations, lézard transporteur ~7 000 tris

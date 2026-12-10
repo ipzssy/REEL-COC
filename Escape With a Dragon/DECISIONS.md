@@ -29,9 +29,12 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 
 - ~~[P] Phase 6 : Rebirth `15 000 × 12^r`~~ : remplacé au CQ phase 6 (mur exponentiel après R9, voir ECONOMY.md).
 - [V] CQ phase 6 (2026-12-10) : emplacements nécessaires au Rebirth `5 + 2 r` **plafonnés à 21** (testé r = 8 → 1000).
-- [P] CQ phase 6 : coût du Rebirth à croissance dégressive — palier r → r+1 multiplié par `1,25 + 8,75 × 0,72^r`
-  (×10 au 1er palier, puis vers ×1,25). R10 ≈ 20 h, biome 12 ≈ 45-58 h, R50 ≈ 220 h en jeu actif, sans achat.
-  Alternative mesurée : plancher 1,15 → R50 ≈ 90-108 h (fin de partie plus courte). Chiffres NON définitifs.
+- ~~[P] CQ phase 6 : plancher ×1,25~~ → remplacé le 2026-12-10 par le choix de l'utilisateur ci-dessous.
+- [P] CQ phase 6 (choix utilisateur, 2026-12-10, provisoire) : coût du Rebirth à croissance dégressive avec
+  **plancher ×1,15** — palier r → r+1 multiplié par `1,15 + 8,85 × 0,72^r`. 1er Rebirth = **15 000** (inchangé),
+  2e = 150 000 (le « 150 000 » de l'ancien tableau était le 2e Rebirth : erreur d'étiquette corrigée + test).
+  10e Rebirth ≈ 20-23 h, biome 12 ≈ 44-55 h, 50e Rebirth ≈ 90-108 h en jeu actif, sans achat. Clés : `GameConfig.Rebirth`
+  (ECONOMY.md, « Modifier l'économie »).
 - [V] CQ phase 6 : améliorations individuelles des dragons conservées telles quelles ; vraies cartes de dragons
   (portrait/aperçu 3D, nom, rareté, taille, mutation, niveau, production, force, vitesse, boutons) ajoutées aux finitions.
 - [V] CQ phase 6 : statistiques nommées sans ambiguïté — « pièces/orbe », « orbes/min », « pièces/min »,
@@ -48,6 +51,13 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 - [P] Sauvegarde : verrou de session maison via UpdateAsync (pas de dépendance externe).
 - [P] CQ phase 6 : une sauvegarde refusée parce qu'un autre serveur tient le verrou est désormais signalée comme
   ÉCHEC (avant : écriture bien refusée mais retour « réussi »). Testé en Studio (TESTS.md).
+- [P] CQ phase 6 (2026-12-10) : verrou mort après **180 s** (3 sauvegardes automatiques manquées) au lieu de 600 s ;
+  identifiant de serveur unique (`JobId`, ou `studio-<GUID>` en Studio où `JobId` est vide) ; un serveur qui découvre
+  que son verrou a été repris **expulse** le joueur (« Ta progression a été ouverte sur un autre serveur ») au lieu de
+  continuer en mémoire ; le chargement **attend** (jusqu'à 200 s) qu'un verrou récent se libère au lieu d'expulser
+  tout de suite ; la sauvegarde de départ est retentée 3 fois.
+- [V] CQ phase 6 : vrai DataStore testé UNIQUEMENT dans l'expérience privée séparée « EWAD - Test DataStore (prive) »
+  (univers 10783922406) ; accès API Studio activé seulement là. Jeu principal (univers 10783330512) non modifié.
 - [P] Test de sauvegarde en Studio sans accès API : magasin mémoire au format JSON (comme DataStore) + graine
   `ServerStorage.StudioSaves` (Studio uniquement). Un vrai DataStore demande d'activer l'accès API (accord utilisateur).
 - [P] Géométrie du prototype générée par script ; remplacée par les maillages Blender au même nom.

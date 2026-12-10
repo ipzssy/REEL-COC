@@ -14,6 +14,9 @@
 --   Invoke("kick")              : déconnecte réellement le 1er joueur (PlayerRemoving -> sauvegarde réelle).
 --   Invoke("foreignLock", age)  : pose le verrou d'un AUTRE serveur, vieux de `age` s, sur la sauvegarde.
 --   Invoke("saveNow")           : sauvegarde immédiate (DataService.save) ; renvoie le succès.
+--   Invoke("failWrites", n)     : les n prochaines écritures DataStore échouent (gestion d'erreur).
+--   Invoke("crash")             : fermeture inattendue simulée (plus aucune écriture, verrou laissé).
+--   Invoke("info")              : identifiant du serveur, DataStore réel ou mémoire.
 
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
@@ -246,7 +249,8 @@ function StudioTestHook.start()
 				nextUid = p.nextUid,
 			})
 		elseif command == "export" then
-			return DataService.studioMemory("P_" .. tostring(userId or Players:GetPlayers()[1].UserId))
+			-- Enregistrement brut (DataStore RÉEL si l'accès API est actif, sinon mémoire)
+			return DataService.studioRaw("P_" .. tostring(userId or Players:GetPlayers()[1].UserId))
 		elseif command == "kick" then
 			local player = Players:GetPlayers()[1]
 			if player then
@@ -257,14 +261,27 @@ function StudioTestHook.start()
 		elseif command == "foreignLock" then
 			local player = Players:GetPlayers()[1]
 			local key = "P_" .. tostring(if player then player.UserId else 0)
-			local raw = DataService.studioMemory(key)
-			if not raw then
-				return "pas de sauvegarde en mémoire"
+			local res = DataService.studioRaw(key, function(stored)
+				stored.lock = { jobId = "AUTRE_SERVEUR", time = os.time() - (userId or 0) }
+				return stored
+			end)
+			return if res then "verrou étranger posé" else "pas de sauvegarde"
+		elseif command == "failWrites" then
+			DataService.debug.failWrites = userId or 1
+			return "prochaines écritures en échec : " .. tostring(DataService.debug.failWrites)
+		elseif command == "crash" then
+			-- Fermeture inattendue simulée : plus aucune écriture (ni départ, ni BindToClose), verrou laissé en place
+			DataService.debug.frozen = true
+			for _, p in Players:GetPlayers() do
+				p:Kick("Test : fermeture inattendue du serveur (Studio)")
 			end
-			local stored = HttpService:JSONDecode(raw)
-			stored.lock = { jobId = "AUTRE_SERVEUR", time = os.time() - (userId or 0) }
-			DataService.studioMemory(key, HttpService:JSONEncode(stored))
-			return "verrou étranger posé"
+			return "serveur gelé, joueurs expulsés sans sauvegarde"
+		elseif command == "info" then
+			return ("serveur=%s DataStore réel=%s verrou mort après %ds"):format(
+				DataService.SERVER_ID,
+				tostring(DataService.usingRealStore()),
+				DataService.LOCK_STALE_SECONDS
+			)
 		elseif command == "saveNow" then
 			local player = Players:GetPlayers()[1]
 			return if player then tostring(DataService.save(player, false)) else "aucun joueur"

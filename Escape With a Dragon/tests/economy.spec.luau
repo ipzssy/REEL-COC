@@ -46,6 +46,17 @@ return function(T)
 	-- coût : croissance qui ralentit (10 -> 1,25), toujours croissante, finie et exacte aux grands niveaux
 	T.eq(E.rebirthCost(0, 15000, 10, 1.25, 0.72), 15000, "R1 : coût de base")
 	T.eq(E.rebirthCost(1, 15000, 10, 1.25, 0.72), 150000, "R2 : x10")
+	do -- configuration réelle du jeu : la 1re Renaissance coûte BaseCost (15 000), la 2e ×10
+		local GC = require("../src/ReplicatedStorage/Shared/Config/GameConfig")
+		local rb = GC.Rebirth
+		T.eq(
+			E.rebirthCost(0, rb.BaseCost, rb.CostGrowth, rb.MinCostGrowth, rb.CostGrowthDecay),
+			15000,
+			"1re Renaissance : 15 000"
+		)
+		T.eq(E.rebirthCost(1, rb.BaseCost, rb.CostGrowth, rb.MinCostGrowth, rb.CostGrowthDecay), 150000, "2e : 150 000")
+		T.eq(rb.MinCostGrowth, 1.15, "plancher choisi par l'utilisateur")
+	end
 	T.eq(E.rebirthCost(3, 15000, 12), 15000 * 12 ^ 3, "sans paramètres de ralentissement : ancienne formule")
 	local prev = 0
 	for r = 0, 60 do

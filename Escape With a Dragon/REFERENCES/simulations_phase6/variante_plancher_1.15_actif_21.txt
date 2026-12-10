@@ -1,7 +1,0 @@
-STRATÉGIE actif (graine 21) : Actif, Renaissance dès que possible
-1er achat 0.0 h · 5 emplacements 0.3 h · 2e lézard actif 0.2 h
-Biomes : 4 4.1 h · 6 10.1 h · 8 13.9 h · 10 26.4 h · 12 44.1 h
-Mutations : Or 0.6 h · Diamant 1.0 h · Arc-en-ciel 1.5 h · Radioactif 1.8 h
-Renaissances : R1 0.6 h · R2 1.3 h · R3 2.0 h · R5 6.8 h · R10 22.1 h · R15 35.6 h · R20 44.1 h · R25 52.1 h · R30 59.4 h · R40 69.5 h · R50 89.9 h
-Écarts (h) : 0.6 0.6 0.7 2.2 2.6 3.1 3.4 3.4 2.6 2.9 2.5 2.5 2.3 2.5 3.7 1.8 1.8 1.6 1.9 1.4 1.6 1.7 1.8 1.5 1.4 1.2 1.4 1.8 2.4 0.6 0.6 0.6 2.5 0.7 0.7 0.8 0.9 0.9 1.1 1.4 1.2 1.4 1.8 1.7 1.9 2.0 2.2 2.5 2.8 2.9 3.0 2.6 3.5 2.8 3.8 3.4 3.9 4.4 4.9 5.5
-Saut max x4.43 (R33) · fin 127.6 h · biome 12 · 53 espèces · revenu 16.9B pièces/min · gagné hors ligne 0

@@ -1,5 +1,14 @@
 # CHANGELOG.md
 
+## 0.6.2-proto — 2026-12-10 — CQ phase 6, dernières corrections (NON validée)
+- Économie : plancher du coût de Rebirth ×1,15 (choix de l'utilisateur, provisoire) ; 1er Rebirth confirmé à 15 000
+  (le « 150 000 » était le 2e : étiquette corrigée, test ajouté sur le vrai `GameConfig`) ; simulations refaites ;
+  section « Modifier l'économie » dans ECONOMY.md.
+- Sauvegarde : identifiant de serveur unique, verrou mort après 180 s, attente du verrou au chargement, expulsion si
+  le verrou est repris, 3 essais à la déconnexion ; outils Studio `failWrites`, `crash`, `info`, absence déclarée.
+- Tests sur le VRAI DataStore dans une expérience privée séparée : 11 vérifications dont deux serveurs réels
+  simultanés et reprise après crash (TESTS.md).
+
 ## 0.6.1-proto — 2026-12-10 — corrections du contrôle qualité de la phase 6 (NON validée)
 - Rebirth : plafond des emplacements nécessaires (21) prouvé par tests jusqu'à r = 1000 ; coût à croissance
   dégressive (×10 puis vers ×1,25) au lieu de `12^r` (mur après R9) ; grands nombres : suffixes jusqu'à « Vg »,

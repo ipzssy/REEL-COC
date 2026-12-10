@@ -28,8 +28,9 @@ blender/                      scripts, exports FBX, aperçus
 - Débit d'argent atomique (`Session.spend`), crédit centralisé (`Session.addMoney`, rejette NaN/inf/négatif).
 - Tirages (Roll, œufs, mutations) exclusivement serveur avec `Random.new()`.
 - Distance vérifiée serveur pour le vol d'œuf ; téléportations refusées en portage/poursuite.
-- Données : verrou de session (UpdateAsync, jobId + horodatage, verrou mort après 10 min), autosave 60 s,
-  BindToClose, refus de charger plutôt que d'écraser (kick avec message).
+- Données : verrou de session (UpdateAsync, jobId + horodatage, verrou mort après 180 s, identifiant de serveur unique),
+  autosave 60 s, BindToClose, attente (≤ 200 s) puis refus de charger plutôt que d'écraser (kick avec message),
+  expulsion si le verrou est repris par un autre serveur, 3 essais pour la sauvegarde de départ.
 - Hors ligne : uniquement `os.time()` serveur ; horloge reculée → 0 ; plafond 12 h ; appliqué une fois par chargement.
 - Aucune donnée personnelle collectée hors UserId/DisplayName.
 

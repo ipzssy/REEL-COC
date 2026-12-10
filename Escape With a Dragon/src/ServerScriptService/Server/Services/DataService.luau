@@ -1,7 +1,11 @@
 --!strict
 -- Sauvegarde fiable avec VERROU DE SESSION (anti-duplication entre serveurs).
 -- - Chargement/sauvegarde exclusivement via UpdateAsync.
--- - Le verrou {jobId, time} est rafraîchi à chaque autosave ; un verrou de plus de 10 min est considéré mort.
+-- - Le verrou {jobId, time} est rafraîchi à chaque autosave (60 s) ; un verrou de plus de 3 min (3 autosaves
+--   manquées) est considéré mort : reprise automatique après une fermeture inattendue d'un serveur.
+-- - Identifiant de serveur unique même en Studio (game.JobId y est vide : deux serveurs Studio se confondaient).
+-- - Verrou perdu pendant la partie -> le joueur est déconnecté sans écrire (jamais deux serveurs actifs).
+-- - Sauvegarde finale réessayée 3 fois en cas d'erreur DataStore.
 -- - Les reçus d'achat sont mémorisés dans le profil (traitement idempotent, voir PurchaseService).
 -- - En Studio sans accès API, repli en mémoire (signalé dans la sortie). La mémoire stocke du JSON (même
 --   sérialisation qu'un DataStore) et peut être ensemencée par ServerStorage.StudioSaves (StringValue « P_<id> »)
@@ -17,8 +21,11 @@ local GameConfig = require(game.ReplicatedStorage.Shared.Config.GameConfig)
 local SCHEMA = 1
 local STORE_NAME = "EWAD_Profiles_v1"
 local AUTOSAVE_SECONDS = 60
-local LOCK_STALE_SECONDS = 600
-local LOAD_RETRIES = 6
+local LOCK_STALE_SECONDS = 180 -- PROVISOIRE (DataStore réel, CQ phase 6) : 3 autosaves manquées
+local LOAD_RETRIES = 6 -- erreurs DataStore (le cas « verrouillé » attend la mort du verrou, voir load)
+local RELEASE_RETRIES = 3
+-- Identifiant de CE serveur : JobId en jeu publié, GUID en Studio (JobId vide).
+local SERVER_ID = if game.JobId ~= "" then game.JobId else "studio-" .. HttpService:GenerateGUID(false)
 
 export type Profile = { [string]: any }
 
@@ -51,6 +58,10 @@ DataService.Releasing = newSignal() -- (player, profile) juste avant sauvegarde 
 
 local store: DataStore? = nil
 local memoryStore: { [string]: string } = {} -- clé -> JSON
+-- Studio uniquement (StudioTestHook) : injection de pannes pour tester la gestion d'erreur.
+DataService.debug = { failWrites = 0, frozen = false }
+DataService.SERVER_ID = SERVER_ID
+DataService.LOCK_STALE_SECONDS = LOCK_STALE_SECONDS
 
 local function template(): Profile
 	return {
@@ -102,6 +113,10 @@ function DataService.newUid(profile: Profile): string
 end
 
 local function update(key: string, fn: (any) -> any): (boolean, any)
+	if RunService:IsStudio() and DataService.debug.failWrites > 0 then
+		DataService.debug.failWrites -= 1
+		return false, "panne DataStore simulée (test Studio)"
+	end
 	if not store then
 		local raw = memoryStore[key]
 		local nextValue = fn(if raw then HttpService:JSONDecode(raw) else nil)
@@ -121,29 +136,66 @@ local function keyFor(player: Player): string
 	return "P_" .. player.UserId
 end
 
+-- Studio uniquement (tests de sauvegarde, CQ phase 6) : absence DÉCLARÉE, posée avant le lancement par
+-- ServerStorage:SetAttribute("StudioAbsenceSeconds", n) (+ « StudioEggRemainingSeconds » : temps d'incubation qui
+-- restait aux œufs au moment de la déconnexion). Appliquée une seule fois par serveur, signalée dans la sortie.
+local function studioDeclareAbsence(data: Profile)
+	local ss = game:GetService("ServerStorage")
+	local absence = ss:GetAttribute("StudioAbsenceSeconds")
+	if not RunService:IsStudio() or typeof(absence) ~= "number" then
+		return
+	end
+	ss:SetAttribute("StudioAbsenceSeconds", nil)
+	data.lastSeen = (data.lastSeen or os.time()) - absence
+	local remaining = ss:GetAttribute("StudioEggRemainingSeconds")
+	if typeof(remaining) == "number" then
+		for _, egg in data.eggs do
+			if egg.state == "incubating" then
+				egg.startedAt = data.lastSeen - 60
+				egg.readyAt = data.lastSeen + remaining
+			end
+		end
+	end
+	warn(("[DataService] Studio : absence déclarée de %d s appliquée (test)"):format(absence))
+end
+
 function DataService.load(player: Player): Profile?
 	local key = keyFor(player)
-	for attempt = 1, LOAD_RETRIES do
+	local errors = 0
+	local t0 = os.clock()
+	while player.Parent do
 		local lockedByOther = false
 		local ok, result = update(key, function(stored)
 			stored = stored or { data = template(), lock = nil }
 			local lock = stored.lock
-			if lock and lock.jobId ~= game.JobId and os.time() - lock.time < LOCK_STALE_SECONDS then
+			if lock and lock.jobId ~= SERVER_ID and os.time() - lock.time < LOCK_STALE_SECONDS then
 				lockedByOther = true
 				return nil -- annule l'écriture
 			end
-			stored.lock = { jobId = game.JobId, time = os.time() }
+			stored.lock = { jobId = SERVER_ID, time = os.time() }
 			return stored
 		end)
 		if ok and result and not lockedByOther then
 			local data = result.data
 			reconcile(data)
+			studioDeclareAbsence(data)
 			return data
 		end
-		if not player.Parent then
-			return nil
+		if lockedByOther then
+			-- Un autre serveur tient la sauvegarde : on attend qu'il la libère (départ normal : quelques secondes)
+			-- ou que son verrou meure (fermeture inattendue : au plus LOCK_STALE_SECONDS).
+			if os.clock() - t0 > LOCK_STALE_SECONDS + 20 then
+				return nil
+			end
+			task.wait(5)
+		else
+			errors += 1
+			warn("[DataService] erreur de chargement", errors, "/", LOAD_RETRIES, player.UserId, result)
+			if errors >= LOAD_RETRIES then
+				return nil
+			end
+			task.wait(2 ^ errors * 0.5)
 		end
-		task.wait(if lockedByOther then 5 else 2 ^ attempt * 0.5)
 	end
 	return nil
 end
@@ -153,24 +205,39 @@ function DataService.save(player: Player, release: boolean): boolean
 	if not profile then
 		return false
 	end
+	if DataService.debug.frozen then
+		return false -- Studio : serveur « planté », plus aucune écriture (test de fermeture inattendue)
+	end
 	profile.lastSeen = os.time()
-	local lockLost = false
-	local ok = update(keyFor(player), function(stored)
-		if stored and stored.lock and stored.lock.jobId ~= game.JobId then
-			lockLost = true
-			return nil -- un autre serveur a pris la main : ne jamais écraser
+	local attempts = if release then RELEASE_RETRIES else 1
+	for attempt = 1, attempts do
+		local lockLost = false
+		local ok, err = update(keyFor(player), function(stored)
+			if stored and stored.lock and stored.lock.jobId ~= SERVER_ID then
+				lockLost = true
+				return nil -- un autre serveur a pris la main : ne jamais écraser
+			end
+			return { data = profile, lock = if release then nil else { jobId = SERVER_ID, time = os.time() } }
+		end)
+		if lockLost then
+			-- L'écriture est refusée et signalée comme échec. Ce serveur n'est plus propriétaire : on arrête la
+			-- partie ici plutôt que de laisser le joueur progresser dans une copie qui ne sera jamais sauvée.
+			warn("[DataService] verrou détenu par un autre serveur : sauvegarde refusée pour", player.UserId)
+			if not release and DataService.Profiles[player] == profile then
+				DataService.Profiles[player] = nil
+				player:Kick("Ta progression a été ouverte sur un autre serveur. Reconnecte-toi.")
+			end
+			return false
 		end
-		return { data = profile, lock = if release then nil else { jobId = game.JobId, time = os.time() } }
-	end)
-	if lockLost then
-		-- CQ phase 6 : l'écriture est refusée, la sauvegarde n'est PAS faite (avant : signalée comme réussie)
-		warn("[DataService] verrou détenu par un autre serveur : sauvegarde refusée pour", player.UserId)
-		return false
+		if ok then
+			return true
+		end
+		warn("[DataService] échec de sauvegarde", attempt, "/", attempts, player.UserId, err)
+		if attempt < attempts then
+			task.wait(attempt)
+		end
 	end
-	if not ok then
-		warn("[DataService] échec de sauvegarde pour", player.UserId)
-	end
-	return ok
+	return false
 end
 
 local function onPlayerAdded(player: Player)
@@ -237,6 +304,34 @@ function DataService.studioMemory(key: string, value: string?): string?
 		memoryStore[key] = value
 	end
 	return memoryStore[key]
+end
+
+-- Studio uniquement : lecture / modification brute de l'enregistrement (DataStore réel OU mémoire), en JSON.
+function DataService.studioRaw(key: string, mutate: ((any) -> any)?): string?
+	if not RunService:IsStudio() then
+		return nil
+	end
+	local ok, result = update(key, function(stored)
+		if mutate and stored then
+			return mutate(stored)
+		end
+		return stored -- lecture : réécrit la même valeur pour obtenir une lecture fraîche (pas le cache de GetAsync)
+	end)
+	if not ok then
+		return "erreur : " .. tostring(result)
+	end
+	if result == nil and store then
+		local s = store :: DataStore
+		local okGet, got = pcall(function()
+			return s:GetAsync(key)
+		end)
+		result = if okGet then got else nil
+	end
+	return if result ~= nil then HttpService:JSONEncode(result) else nil
+end
+
+function DataService.usingRealStore(): boolean
+	return store ~= nil
 end
 
 function DataService.start()

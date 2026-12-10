@@ -2,6 +2,6 @@ STRATÉGIE occasionnel (graine 7) : Occasionnel 2 h/jour + hors ligne
 1er achat 0.0 h · 5 emplacements 0.2 h · 2e lézard actif 0.2 h
 Biomes : 4 25.9 h · 6 97.5 h · 8 168.6 h · 10 289.2 h · 12 456.1 h
 Mutations : Or 0.5 h · Diamant 0.2 h · Arc-en-ciel 96.9 h · Radioactif 456.0 h
-Renaissances : R1 0.4 h · R2 1.0 h · R3 24.9 h · R5 73.5 h · R10 265.7 h · R15 409.0 h · R20 577.2 h · R25 648.6 h · R30 768.0 h · R40 1056.0 h · R50 1921.5 h
-Écarts (h) : 0.4 0.6 23.9 24.1 24.4 47.0 49.0 47.7 24.7 23.8 23.9 23.9 24.1 24.0 47.3 23.6 1.2 23.9 72.1 47.4 22.8 0.9 1.0 23.2 23.5 24.1 24.5 22.9 24.8 23.2 24.0 24.0 24.0 24.0 24.0 24.0 24.0 24.1 47.9 48.0 48.0 49.2 70.8 72.0 73.4 94.6 96.0 120.0 120.3 121.2
-Saut max x37.77 (R3) · fin 1921.6 h · biome 12 · 50 espèces · revenu 9.19B pièces/min · gagné hors ligne 348T
+Renaissances : R1 0.4 h · R2 1.0 h · R3 24.9 h · R5 73.5 h · R10 265.7 h · R15 409.0 h · R20 576.9 h · R25 601.8 h · R30 673.1 h · R40 792.4 h · R50 984.0 h
+Écarts (h) : 0.4 0.6 23.9 24.1 24.4 47.0 49.0 47.7 24.7 23.8 23.9 23.9 24.1 24.0 47.3 23.6 0.7 23.9 48.7 70.9 0.6 22.7 0.5 0.5 0.6 23.3 0.7 23.4 0.7 23.1 0.6 23.8 22.5 0.8 0.8 23.4 0.9 22.6 1.1 22.8 1.3 22.8 23.5 1.7 22.6 23.7 24.0 24.0 24.0 24.0
+Saut max x38.88 (R26) · fin 984.0 h · biome 12 · 48 espèces · revenu 2.28B pièces/min · gagné hors ligne 61.5T

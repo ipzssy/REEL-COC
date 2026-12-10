@@ -51,7 +51,7 @@ GameConfig.Roll = {
 GameConfig.Rebirth = {
 	BaseCost = 15_000, -- PROVISOIRE (phase 6, simulation) : 1re Renaissance vers 30 min de jeu actif
 	CostGrowth = 10, -- PROVISOIRE (simulation v2) : multiplicateur du 1er palier (R0 -> R1)
-	MinCostGrowth = 1.25, -- PROVISOIRE : multiplicateur visé en fin de partie (pas de mur exponentiel)
+	MinCostGrowth = 1.15, -- PROVISOIRE (choix utilisateur, CQ phase 6) : multiplicateur visé en fin de partie
 	CostGrowthDecay = 0.72, -- PROVISOIRE : l'écart au minimum diminue de 28 % par palier
 	MultiplierPerRebirth = 0.5, -- PROVISOIRE : multiplicateur permanent = 1 + 0.5 * rebirths
 	-- Phase 6 : condition en plus du coût — emplacements de production débloqués (preuve de progression)

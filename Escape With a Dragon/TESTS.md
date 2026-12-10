@@ -187,8 +187,8 @@ performances mobile/console. Statut de ces fonctionnalités : « écrit, vérifi
 
 ### Rebirth et grands nombres (Lune, `tests/economy.spec.luau`)
 - Emplacements nécessaires = 21 pour r = 8, 9, 10, 12, 25, 50 et 1000 ; 5 + 2 r en dessous. ✅
-- Coût : R0 15 000, R1 150 000 ; coûts R0 → R60 strictement croissants, finis, rapports entre paliers ∈ [1,25 ; 10] ;
-  R50 = 95,2 T (entier exact, < 2^53) ; niveau 1e9 sans boucle infinie. ✅
+- Coût (plancher ×1,15) : 1er Rebirth 15 000, 2e 150 000 (+ test du vrai `GameConfig`) ; coûts strictement croissants,
+  finis, rapports entre paliers ∈ [1,15 ; 10] ; 51e Rebirth ≈ 2,83 T (entier exact, < 2^53) ; niveau 1e9 sans boucle infinie. ✅
 - Formatage : 1.00Dc, 2.50Ud, 1.37Vg, 1.23e70, -1.23e70, 1.00e81, ∞ ; 1e33 → « 1.00Dc » (avant : « 999No »). ✅
 
 ### Simulations (Lune) — voir ECONOMY.md et `REFERENCES/simulations_phase6/`
@@ -230,3 +230,35 @@ verrou forgé (pas deux serveurs réels simultanés) ; les 2 h d'absence sont d�
 Pour un test sur le vrai DataStore : activer « Enable Studio Access to API Services » (accord de l'utilisateur requis),
 puis rejouer exactement le même protocole (commandes `snapshot`, `kick`, `export`, `foreignLock`, `saveNow` de
 `StudioTestHook`).
+
+### VRAI DataStore Roblox — 2026-12-10 (CQ phase 6, dernières corrections)
+Environnement : expérience **privée séparée** « EWAD - Test DataStore (prive) » (lieu 106636963352161, univers
+10783922406), accès API Studio activé **uniquement** dans cette expérience. Jeu principal (lieu 106866125914148,
+univers 10783330512) : aucun réglage ni donnée modifiés. Magasin `EWAD_Profiles_v1`, clé `P_7713293654`.
+`info` au démarrage : « DataStore réel=true ». Captures : `REFERENCES/tests_studio_phase6/cq_sauvegarde/4_*`, `5_*`, `6_*`.
+
+| # | Vérification | Méthode | Résultat |
+|---|---|---|---|
+| 1 | Sauvegarde réelle | profil construit (21 dragons, 8 mutations, 10 lézards, 21 emplacements, 2 œufs **volés dans le biome 1 et rapportés à pied**, 1 dragon retiré), vrai `Player:Kick()` | ✅ relu dans le DataStore : 21 dragons, Chronodrake niv. 4 vol 2, argent 540,8 M, `lock = nil`, 4,9 Ko |
+| 2 | Déconnexion / reconnexion | kick puis nouveau Play (nouveau serveur, `studio-<GUID>` différent) | ✅ profil identique (uid, espèces, niveaux, mutations, tailles, emplacements, dragon retiré, `nextUid` 24) |
+| 3 | Redémarrage du serveur | arrêt/relance du Play entre chaque étape (4 serveurs successifs) | ✅ |
+| 4 | Dragons conservés | snapshot avant/après | ✅ 21/21 |
+| 5 | Mutations et améliorations | Normal, Or, Diamant, Arc-en-ciel, Radioactif, Spectral, Astral, Galactique ; Chronodrake niv. 4 vol 2 ; LizardSlots 9 | ✅ identiques |
+| 6 | Incubation hors connexion | absence **déclarée** de 2 h (outil Studio `StudioAbsenceSeconds`), il restait 1 h d'incubation aux 2 œufs | ✅ « Œufs prêts : 2 · en incubation : 0 » |
+| 7 | Revenus hors connexion | même absence | ✅ « BON RETOUR ! » 2 h 01 min, +1,22 B, 14,3 K orbes produites et vendues (capture 4) |
+| 8 | Protection contre les duplications | 2 serveurs sur le même profil (n° 9) ; écriture en échec (n° 10) ; crash (n° 11) | ✅ jamais deux profils chargés en même temps ; aucun argent dupliqué ni perdu en dehors de la session non sauvegardée du crash |
+| 9 | Verrouillage entre **deux serveurs réels** | client Roblox dans un **vrai serveur Roblox** de l'expérience de test (JobId `8277e932…`, verrou âge 40 s) + serveur Studio avec le même compte | ✅ Studio **n'a pas chargé** le profil (écran à 0, capture 5) ; client live fermé → le serveur live sauvegarde et libère → Studio charge **16 s après**, argent 1,912 B (gains du serveur live conservés, pas de retour en arrière) |
+| 10 | Erreurs de sauvegarde | `failWrites 2` : 2 sauvegardes automatiques en échec | ✅ `false`, `false`, joueur toujours connecté, données gardées en mémoire ; 3e sauvegarde `true` → stocké = mémoire (1 914 070 761) |
+| 10b | Échecs à la déconnexion | `failWrites 2` puis kick | ✅ 3e essai réussi : argent stocké à jour, verrou libéré |
+| 11 | Fermeture inattendue du serveur | sauvegarde (1 930 370 714), +900 M non sauvegardés, `crash` (serveur gelé, joueurs expulsés sans sauvegarde), arrêt du Play | ✅ verrou du serveur mort resté posé ; nouveau serveur : attente, profil récupéré **183 s après le crash** (verrou mort à 180 s), argent = dernière sauvegarde + 3 min hors ligne (1,957 B), les 900 M non sauvegardés perdus (pas dupliqués) (capture 6) |
+
+Défauts trouvés et corrigés pendant ce test :
+- En Studio `game.JobId` est vide : deux serveurs Studio auraient eu le même identifiant de verrou → `SERVER_ID` unique.
+- Verrou mort après 600 s : reprise trop lente après un crash → 180 s.
+- Le chargement expulsait tout de suite si un verrou récent existait → attente (jusqu'à 200 s).
+- L'éditeur Studio ne peut pas écrire dans le DataStore (« Access forbidden ») → l'absence déclarée passe par un
+  attribut `ServerStorage.StudioAbsenceSeconds` lu par le serveur au chargement (Studio uniquement, appliqué une fois).
+
+Limites : l'absence de 2 h est déclarée (pas 2 h réelles) ; le « crash » est simulé (serveur gelé + arrêt du Play),
+pas une panne d'infrastructure Roblox ; un seul compte testé. Problème restant : pendant l'attente du verrou
+(jusqu'à ~3 min après un crash), le joueur voit un HUD vide sans message « chargement de ta progression… ».
