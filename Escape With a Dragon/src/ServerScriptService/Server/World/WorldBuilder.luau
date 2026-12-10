@@ -12,6 +12,7 @@ local GameConfig = require(Shared.Config.GameConfig)
 local Catalog = require(Shared.Catalog)
 local DecorKit = require(Shared.Util.DecorKit)
 local WorldAmbience = require(script.Parent.WorldAmbience)
+local BiomeDressing = require(script.Parent.BiomeDressing)
 local VortexStages = require(Shared.Config.VortexStages)
 
 local WorldBuilder = {}
@@ -1504,6 +1505,7 @@ local function buildBiome(root: Instance, index: number): BiomeRefs
 		"Titre"
 	-- Décor hors du chemin (ne gêne pas les poursuites)
 	-- CQ V5 : clairière de 30 studs autour de chaque nid (œufs et gardien jamais masqués par le décor)
+	-- biomes 1 à 3 : habillage complet par BiomeDressing (CQ V5) ; tirages conservés pour la reproductibilité
 	for _ = 1, 26 do
 		local side = if rng:NextNumber() < 0.5 then -1 else 1
 		local x = side * rng:NextNumber(Layout.PathWidth / 2 + 8, Layout.BiomeWidth / 2 - 8)
@@ -1515,7 +1517,7 @@ local function buildBiome(root: Instance, index: number): BiomeRefs
 				clear = false
 			end
 		end
-		if clear then
+		if clear and index > 3 then
 			decor(model, theme.decor, center + Vector3.new(x, 0, z), theme.accent)
 		end
 	end
@@ -1535,6 +1537,7 @@ local function buildBiome(root: Instance, index: number): BiomeRefs
 		nest:SetAttribute("Biome", index)
 		nests[n] = nest
 	end
+	BiomeDressing.dress(model, index, nests)
 	local refs: BiomeRefs = { index = index, model = model, nests = nests }
 	return refs
 end
