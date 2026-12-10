@@ -6,6 +6,8 @@
   section « Modifier l'économie » dans ECONOMY.md.
 - Sauvegarde : identifiant de serveur unique, verrou mort après 180 s, attente du verrou au chargement, expulsion si
   le verrou est repris, 3 essais à la déconnexion ; outils Studio `failWrites`, `crash`, `info`, absence déclarée.
+- `CAHIER_DES_CHARGES_ORIGINAL.md` : textes d'origine conservés mot pour mot, état des 37 sections, comparaison
+  (manquant / modifié / oublié ou en conflit) avec GAME_DESIGN.md et DECISIONS.md.
 - Tests sur le VRAI DataStore dans une expérience privée séparée : 11 vérifications dont deux serveurs réels
   simultanés et reprise après crash (TESTS.md).
 

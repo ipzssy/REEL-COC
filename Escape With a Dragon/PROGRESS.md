@@ -2,8 +2,9 @@
 
 **2026-12-10 — CQ phase 6, dernières corrections (CHANGELOG 0.6.2) : plancher ×1,15, 1er Rebirth 15 000, vrai
 DataStore testé (11 points ✅, expérience privée séparée). Phase 7 NON commencée. Jeu principal non publié ni
-modifié.** Reste ouvert : CAHIER_DES_CHARGES_ORIGINAL.md (en attente du prompt maître à retransmettre par
-l'utilisateur), message « chargement… » pendant l'attente du verrou, valeurs économiques non définitives.
+modifié.** CAHIER_DES_CHARGES_ORIGINAL.md créé (textes d'origine
+conservés + comparaison §1-§37 ; texte intégral du prompt maître toujours absent, à coller dès réception). Reste ouvert :
+3 points à trancher (DECISIONS.md), message « chargement… » pendant l'attente du verrou, valeurs économiques non définitives.
 
 **2026-12-10 — CQ phase 6 : corrections faites et testées (CHANGELOG 0.6.1, TESTS.md « CQ phase 6 », ECONOMY.md,
 GAME_DESIGN.md reconstitué). Phase 6 approuvée provisoirement, en attente de validation définitive. Phase 7 NON

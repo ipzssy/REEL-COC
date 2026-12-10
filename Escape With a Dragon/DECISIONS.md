@@ -58,6 +58,9 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
   tout de suite ; la sauvegarde de départ est retentée 3 fois.
 - [V] CQ phase 6 : vrai DataStore testé UNIQUEMENT dans l'expérience privée séparée « EWAD - Test DataStore (prive) »
   (univers 10783922406) ; accès API Studio activé seulement là. Jeu principal (univers 10783330512) non modifié.
+- [?] CQ phase 6 : points à trancher relevés par la comparaison (`CAHIER_DES_CHARGES_ORIGINAL.md` §4) : cadeaux
+  jusqu'à 180 min contre « sans récompenses de longues sessions » (LIRE_AVANT) ; fin de la fuite « jusqu'au village »
+  (synthèse d'origine) ou « à la base » (jeu actuel) ; contenu des §12-14, §31, §36, §37. Aucune décision supprimée.
 - [P] Test de sauvegarde en Studio sans accès API : magasin mémoire au format JSON (comme DataStore) + graine
   `ServerStorage.StudioSaves` (Studio uniquement). Un vrai DataStore demande d'activer l'accès API (accord utilisateur).
 - [P] Géométrie du prototype générée par script ; remplacée par les maillages Blender au même nom.

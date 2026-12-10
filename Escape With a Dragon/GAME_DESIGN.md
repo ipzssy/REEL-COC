@@ -15,8 +15,8 @@ Ce document a donc été reconstitué à partir des sources suivantes :
 - `DECISIONS.md`, `GameConfig.luau` et les catalogues JSON générés.
 
 Rien n'a été inventé. Ce qui n'est écrit nulle part est listé dans la section « Informations manquantes ».
-**À faire par l'utilisateur :** déposer le prompt maître dans `REFERENCES/CAHIER_DES_CHARGES_ORIGINAL.md` pour que ce
-document puisse être vérifié ligne à ligne.
+**Textes d'origine conservés et comparaison §1-§37 : `CAHIER_DES_CHARGES_ORIGINAL.md`** (2026-12-10). Le texte intégral
+du prompt maître y sera collé dès que l'utilisateur le retransmet.
 
 ## Légende
 - **[V]** : validé par le brief ou par un contrôle qualité de l'utilisateur.
