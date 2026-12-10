@@ -4,6 +4,9 @@ import sfx3 as X3
 from sfxv3 import *          # rain, bip, laugh, splash_step, paper... + LIB
 import v4cuts as VC
 
+_heart0 = LIB["heart"]
+LIB["heart"] = lambda d=1.2: _heart0(d + 1.0)[:int(d * SR)]   # évite un débordement en fin de battement
+
 def S(n, off=0.0): return VC.CUTS[VC.IDX[n]] / 30 + off
 def D(n, m=None):
     i = VC.IDX[n]; j = i + 1 if m is None else VC.IDX[m] + 1; return (VC.CUTS[j] - VC.CUTS[i]) / 30
