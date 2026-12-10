@@ -923,12 +923,120 @@ local function buildEvolution(model: Model, origin: CFrame, rebirths: number)
 	if old then
 		old:Destroy()
 	end
+	local function at(v: Vector3): CFrame
+		return origin * CFrame.new(v)
+	end
+	-- CQ V5 : évolution LISIBLE des matériaux à chaque palier (appliquée aussi à 0 pour restaurer).
+	-- Palier 0 pavés gris · 1 marbre clair · 3 marbre veiné teinté · 6 marbre poli de la couleur du stade · 9 or.
+	local stageCore = VortexStages.forRebirths(math.max(rebirths, 0)).core
+	local floorTier = if rebirths >= 9
+		then 4
+		elseif rebirths >= 6 then 3
+		elseif rebirths >= 3 then 2
+		elseif rebirths >= 1 then 1
+		else 0
+	type FloorLook = { floor: Color3, floorMat: Enum.Material, slot: Color3, slotMat: Enum.Material }
+	local FLOOR: { [number]: FloorLook } = {
+		[0] = {
+			floor = Color3.fromRGB(196, 186, 220), -- = pierre de départ de buildBase
+			floorMat = Enum.Material.Cobblestone,
+			slot = Color3.fromRGB(205, 190, 235),
+			slotMat = Enum.Material.Marble,
+		},
+		[1] = {
+			floor = Color3.fromRGB(226, 222, 232),
+			floorMat = Enum.Material.Marble,
+			slot = Color3.fromRGB(240, 230, 250),
+			slotMat = Enum.Material.Marble,
+		},
+		[2] = {
+			floor = Color3.fromRGB(215, 205, 235):Lerp(stageCore, 0.12),
+			floorMat = Enum.Material.Marble,
+			slot = PAL.Gold:Lerp(Color3.new(1, 1, 1), 0.45),
+			slotMat = Enum.Material.Marble,
+		},
+		[3] = {
+			floor = Color3.fromRGB(70, 60, 100):Lerp(stageCore, 0.25),
+			floorMat = Enum.Material.Marble,
+			slot = stageCore:Lerp(Color3.new(1, 1, 1), 0.35),
+			slotMat = Enum.Material.Glass,
+		},
+		[4] = {
+			floor = Color3.fromRGB(60, 45, 90),
+			floorMat = Enum.Material.Marble,
+			slot = PAL.Gold,
+			slotMat = Enum.Material.Foil,
+		},
+	}
+	local look = FLOOR[floorTier]
+	local dalle = model:FindFirstChild("Dalle")
+	if dalle and dalle:IsA("BasePart") then
+		dalle.Color = look.floor
+		dalle.Material = look.floorMat
+	end
+	for i = 1, GameConfig.Base.MaxProductionSlots do
+		local d = model:FindFirstChild("Dalle" .. i)
+		if d and d:IsA("BasePart") then
+			d.Color = look.slot
+			d.Material = look.slotMat
+		end
+	end
 	if rebirths <= 0 then
 		return
 	end
 	local f = Build.make("Folder", { Name = "Evolution" }) :: Folder
-	local function at(v: Vector3): CFrame
-		return origin * CFrame.new(v)
+	-- Socles des perchoirs : anneau doré au sol dès le palier 3, lueur du stade dès le palier 6 (plat : ne gêne pas)
+	if rebirths >= 3 then
+		for i = 1, GameConfig.Base.MaxProductionSlots do
+			local sp = Layout.slotLocal(i)
+			local ring = deco(
+				f,
+				"AnneauSocle",
+				Vector3.new(0.3, 9, 9),
+				at(Vector3.new(sp.X, 0.75, sp.Z)) * CFrame.Angles(0, 0, math.pi / 2),
+				if rebirths >= 6 then stageCore else PAL.Gold,
+				if rebirths >= 6 then Enum.Material.Neon else Enum.Material.Foil,
+				{ CanCollide = false, CastShadow = false }
+			)
+			ring.Shape = Enum.PartType.Cylinder
+			if rebirths >= 6 then
+				ring.Transparency = 0.35
+			end
+		end
+	end
+	-- Incubateurs et stations Roll : couronne au sol (palier 2), lueur du stade (palier 5)
+	if rebirths >= 2 then
+		local spots = {}
+		for i = 1, GameConfig.Eggs.MaxIncubators do
+			table.insert(spots, Layout.incubatorLocal(i))
+		end
+		for i = 1, 3 do
+			table.insert(spots, Layout.rollLocal(i))
+		end
+		for _, sp in spots do
+			local ring = deco(
+				f,
+				"CouronneStation",
+				Vector3.new(0.25, 8, 8),
+				at(Vector3.new(sp.X, 0.55, sp.Z)) * CFrame.Angles(0, 0, math.pi / 2),
+				PAL.Gold,
+				Enum.Material.Foil,
+				{ CanCollide = false, CastShadow = false }
+			)
+			ring.Shape = Enum.PartType.Cylinder
+			if rebirths >= 5 then
+				local glow = deco(
+					f,
+					"LueurStation",
+					Vector3.new(0.2, 0.2, 0.2),
+					at(Vector3.new(sp.X, 3, sp.Z)),
+					stageCore,
+					Enum.Material.Neon,
+					{ CanCollide = false, Transparency = 1 }
+				)
+				Build.light(glow, stageCore, 12, 0.7)
+			end
+		end
 	end
 	local accent = VortexStages.forRebirths(rebirths).core
 	-- Palier 1 : liseré doré autour du dallage + bannières à l'entrée
@@ -1543,6 +1651,229 @@ local function buildBiome(root: Instance, index: number): BiomeRefs
 end
 
 -- ===== Village (CQ V4) : allées vers les 4 bases, cristaux et massifs autour de la place =====
+-- ===== CQ V5 (point 5) : finition du village =====
+-- Statue : socle à gradins, plaque gravée, jets d'eau, couronne de fleurs ; classements : socle de pierre, ornements
+-- dorés, cristal sommital, lanternes, titre en dégradé ; allées : haies, massifs, arches fleuries au-dessus des allées
+-- des bases (hauteur libre 14 studs). Tout est décoratif (sans collision) : 4 bases et entrée sauvage inchangées.
+local function dressVillageV5(village: Instance, f: Instance)
+	local gold, marble = PAL.Gold, Color3.fromRGB(236, 232, 245)
+	local free = { CanCollide = false, CastShadow = false }
+	-- 1) Statue : gradins de marbre autour du socle, liserés d'or, plaque, jets d'eau, fleurs
+	for k, r in { 15, 13.2 } do
+		local step = deco(
+			f,
+			"Gradin",
+			Vector3.new(k * 0.9, r * 2, r * 2),
+			CFrame.new(0, k * 0.45 + 0.1, 0) * CFrame.Angles(0, 0, math.pi / 2),
+			marble:Lerp(PAL.CobbleDark, 0.15 * k),
+			Enum.Material.Marble,
+			{ CanCollide = false }
+		)
+		step.Shape = Enum.PartType.Cylinder
+		local trim = deco(
+			f,
+			"GradinOr",
+			Vector3.new(0.3, r * 2 + 0.3, r * 2 + 0.3),
+			CFrame.new(0, k * 0.9 - 0.12, 0) * CFrame.Angles(0, 0, math.pi / 2),
+			gold,
+			Enum.Material.Foil,
+			free
+		)
+		trim.Shape = Enum.PartType.Cylinder
+	end
+	local plaque = deco(f, "Plaque", Vector3.new(7, 2.4, 0.4), CFrame.new(0, 7.6, -6.3), gold, Enum.Material.Foil, free)
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = Enum.NormalId.Front
+	sg.CanvasSize = Vector2.new(350, 120)
+	sg.LightInfluence = 0.3
+	sg.MaxDistance = 120
+	sg.Parent = plaque
+	local txt = Instance.new("TextLabel")
+	txt.BackgroundTransparency = 1
+	txt.Size = UDim2.fromScale(1, 1)
+	txt.Font = Enum.Font.FredokaOne
+	txt.TextScaled = true
+	txt.TextColor3 = Color3.fromRGB(80, 50, 20)
+	txt.Text = "Le Gardien d'Or\nprotecteur du village"
+	txt.Parent = sg
+	plaque.CFrame = CFrame.lookAt(plaque.Position, plaque.Position + Vector3.new(0, 0, -1))
+	for k = 0, 5 do
+		local ang = k / 6 * math.pi * 2
+		local jet = deco(
+			f,
+			"Jet",
+			Vector3.new(0.6, 0.6, 0.6),
+			CFrame.new(math.cos(ang) * 9.5, 3.5, math.sin(ang) * 9.5),
+			Color3.fromRGB(150, 220, 255),
+			Enum.Material.Glass,
+			{ CanCollide = false, Transparency = 1 }
+		)
+		local e = Instance.new("ParticleEmitter")
+		e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		e.Color = ColorSequence.new(Color3.fromRGB(190, 235, 255), Color3.fromRGB(120, 200, 255))
+		e.LightEmission = 0.3
+		e.Size = NumberSequence.new(0.5, 0.15)
+		e.Transparency = NumberSequence.new(0.2, 1)
+		e.Lifetime = NumberRange.new(0.9, 1.2)
+		e.Speed = NumberRange.new(11, 13)
+		e.SpreadAngle = Vector2.new(6, 6)
+		e.Acceleration = Vector3.new(0, -24, 0)
+		e.EmissionDirection = Enum.NormalId.Top
+		e.Rate = 18
+		e.Parent = jet
+	end
+	for k = 0, 17 do
+		local ang = k / 18 * math.pi * 2
+		Build.shape(
+			f,
+			"FleurStatue",
+			Enum.PartType.Ball,
+			Vector3.one * 1.2,
+			CFrame.new(math.cos(ang) * 16.2, 1.4, math.sin(ang) * 16.2),
+			FLOWER_COLORS[k % #FLOWER_COLORS + 1],
+			Enum.Material.SmoothPlastic,
+			{ CanCollide = false, CanQuery = false, CanTouch = false }
+		)
+	end
+	-- 2) Classements : socle, ornements, cristal, lanternes, titre en dégradé
+	for _, board in village:GetChildren() do
+		if board:IsA("BasePart") and string.match(board.Name, "^Classement_%d") then
+			local cf = board.CFrame
+			deco(
+				f,
+				"ClassementSocle",
+				Vector3.new(24, 2.6, 4),
+				cf * CFrame.new(0, -13, 0.6),
+				PAL.CobbleDark,
+				Enum.Material.Marble,
+				{ CanCollide = false }
+			)
+			deco(
+				f,
+				"ClassementSocleOr",
+				Vector3.new(24.4, 0.4, 4.4),
+				cf * CFrame.new(0, -11.6, 0.6),
+				gold,
+				Enum.Material.Foil,
+				free
+			)
+			for _, cx in { -10.8, 10.8 } do
+				for _, cy in { -11.6, 11.6 } do
+					deco(
+						f,
+						"Ornement",
+						Vector3.new(1.8, 1.8, 0.6),
+						cf * CFrame.new(cx, cy, -0.5) * CFrame.Angles(0, 0, math.rad(45)),
+						gold,
+						Enum.Material.Foil,
+						free
+					)
+				end
+			end
+			crystalCluster(
+				f,
+				cf * CFrame.new(0, 15.2, 0) * CFrame.Angles(-math.pi / 2, 0, 0) * CFrame.Angles(math.pi / 2, 0, 0),
+				Color3.fromRGB(255, 210, 120),
+				0.9
+			)
+			for _, lx in { -14, 14 } do
+				lantern(f, (cf * CFrame.new(lx, -14.3, -1)).Position)
+			end
+			local gui = board:FindFirstChild("Ecran")
+			local title = gui and gui:FindFirstChild("Titre")
+			if title and title:IsA("TextLabel") then
+				-- dégradé sur un fond séparé : un UIGradient posé sur le TextLabel teinterait aussi le texte
+				title.BackgroundTransparency = 1
+				title.ZIndex = 2
+				local fond = Instance.new("Frame")
+				fond.Name = "Fond"
+				fond.Size = UDim2.fromScale(1, 1)
+				fond.BackgroundColor3 = Color3.new(1, 1, 1)
+				fond.ZIndex = 1
+				local fc = Instance.new("UICorner")
+				fc.CornerRadius = UDim.new(0, 12)
+				fc.Parent = fond
+				local grad = Instance.new("UIGradient")
+				grad.Color = ColorSequence.new(Color3.fromRGB(150, 80, 230), Color3.fromRGB(90, 50, 170))
+				grad.Rotation = 90
+				grad.Parent = fond
+				fond.Parent = title
+				local st = title:FindFirstChildOfClass("UIStroke")
+				if st then
+					st.Color = gold
+					st.Thickness = 3
+				end
+			end
+		end
+	end
+	-- 3) Allée principale : haies basses et massifs de fleurs de part et d'autre (sans réduire la largeur)
+	for _, side in { -1, 1 } do
+		for k = 0, 5 do
+			local z = Layout.WildEntranceZ + 24 + k * 26
+			local x = side * (Layout.PathWidth / 2 + 3)
+			if Vector3.new(x, 0, z).Magnitude > Layout.PlazaRadius + 4 then
+				deco(
+					f,
+					"Haie",
+					Vector3.new(2.4, 2.2, 14),
+					CFrame.new(x, 1.1, z),
+					Color3.fromRGB(70, 150, 80),
+					Enum.Material.LeafyGrass,
+					{ CanCollide = false }
+				)
+				flowerBed(f, CFrame.new(x + side * 3, 0, z), 12)
+			end
+		end
+	end
+	-- 4) Arches fleuries au-dessus des allées des bases (hauteur libre 14 studs)
+	for _, o in Layout.Bases do
+		local entrance = o:PointToWorldSpace(Vector3.new(0, 0, -58))
+		local dir = Vector3.new(entrance.X, 0, entrance.Z).Unit
+		local mid = dir * (Layout.PlazaRadius + 8)
+		local cf = CFrame.lookAt(mid, mid + dir)
+		for _, sx in { -7.5, 7.5 } do
+			deco(
+				f,
+				"ArcheAllee",
+				Vector3.new(1.4, 15, 1.4),
+				cf * CFrame.new(sx, 7.5, 0),
+				PAL.Fence,
+				Enum.Material.Wood,
+				{ CanCollide = false }
+			)
+		end
+		deco(
+			f,
+			"ArcheAlleeHaut",
+			Vector3.new(17, 1.2, 2),
+			cf * CFrame.new(0, 15.2, 0),
+			PAL.Fence,
+			Enum.Material.Wood,
+			free
+		)
+		for k = -3, 3 do
+			Build.shape(
+				f,
+				"FleursArche",
+				Enum.PartType.Ball,
+				Vector3.one * 2.4,
+				cf * CFrame.new(k * 2.3, 15.9, 0),
+				if k % 2 == 0 then PAL.Blossom else PAL.BlossomDeep,
+				Enum.Material.Grass,
+				{ CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }
+			)
+		end
+	end
+	-- 5) Grandes formations de cristaux aux quatre coins de la place
+	for k = 0, 3 do
+		local ang = (k + 0.5) / 4 * math.pi * 2
+		local p = Vector3.new(math.cos(ang), 0, math.sin(ang)) * (Layout.PlazaRadius + 18)
+		if math.abs(p.X) > Layout.PathWidth / 2 + 6 or p.Z > 0 then
+			crystalCluster(f, CFrame.new(p) * CFrame.Angles(0, ang, 0), Color3.fromRGB(150, 220, 255), 2.4)
+		end
+	end
+end
+
 local function dressVillage(village: Instance)
 	local f = Build.make("Folder", { Name = "Habillage", Parent = village })
 	local pave = Color3.fromRGB(214, 196, 168)
@@ -1584,6 +1915,7 @@ local function dressVillage(village: Instance)
 			flowerBed(f, CFrame.lookAt(p, Vector3.zero) * CFrame.Angles(0, math.pi / 2, 0), 10)
 		end
 	end
+	dressVillageV5(village, f)
 end
 
 function WorldBuilder.build()
