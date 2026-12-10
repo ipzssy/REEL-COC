@@ -106,7 +106,7 @@ def w6():
 def w7():
     bedroom4(); light("w7k", "AREA", (-5, 2, 9), 160, hexc("#ffd8a0"), 3, target=(-11.7, 2, 7.5)); indoor(-0.45, world=.1)
     core.card("w7clk", 1.6, 1.6, (-11.7, 5.2, 7.6), core.img_mat("w7cm", tex_clockface(0, 0, None), emit=.6), facing="+X")
-    shot("w7", (3.0, 3.6, 7.6), (-11.75, 3.6, 7.5), (1.5, 3.5, 7.6), (-11.75, 3.5, 7.5), lens=40, fstop=5.6)
+    shot("w7", (3.0, 3.3, 7.6), (-11.75, 3.3, 7.5), (1.5, 3.2, 7.6), (-11.75, 3.2, 7.5), lens=40, fstop=5.6)
 
 def w8():
     bedroom4(); n = nina("nina", 5, 8.2, 180, expr="content")
@@ -215,7 +215,7 @@ def w20():
 def w21():
     bedroom4(lamp=False); nf = nf_of("w21"); d = actor("old", "dad", 0, 0, 0, top="#9aa6b8", bot="#9aa6b8", hair="#2a1d12", expr="sleepy", counter=False, skin="#d9a27c")
     lie(d, -5, 4.6, 2.7, blanket="#3a4a8a"); age_hair(d, nf, "#2a1d12", "#e8e8e8")
-    g = grey_man("gm", -.6, 8.6, -90, expr="smug"); hg = hourglass_obj("hgw21", s=.7); hg.parent = g.piv("armL"); hg.location = (0, -.4, -2.4)
+    g = grey_man("gm", -.6, 6.4, -90, expr="smug"); hg = hourglass_obj("hgw21", s=.7); hg.parent = g.piv("armL"); hg.location = (0, -.4, -2.4)
     g.pose(0, armL=(40, 0)); g.pose(nf / FPS, armL=(80, -20))
     light("w21k", "AREA", (3, -4, 9), 240, hexc(NIGHT_BLUE), 5, target=(-4, 8, 3)); indoor(-0.55, world=.08)
     hp = headpos(d); t = (hp.x + 2.0, hp.y + .4, hp.z + 1.0)
