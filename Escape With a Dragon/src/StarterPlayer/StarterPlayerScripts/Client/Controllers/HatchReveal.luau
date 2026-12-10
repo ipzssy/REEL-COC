@@ -24,6 +24,7 @@ local Economy = require(Shared.Logic.Economy)
 local ModelFactory = require(Shared.Util.ModelFactory)
 local EggFamilies = require(game.ReplicatedStorage.Shared.Logic.EggFamilies)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
+local Icons = require(Shared.Config.Icons)
 
 local player = Players.LocalPlayer
 local HatchReveal = {}
@@ -31,6 +32,53 @@ local HatchReveal = {}
 -- Textures originales à importer (Asset Manager) ; vide = texture par défaut de ParticleEmitter.
 local TEXTURES = { spark = "", shard = "", glow = "", rune = "" }
 local ORIGIN = Vector3.new(0, 2400, 0) -- scène isolée, hors du monde
+
+-- CQ V5 : sons originaux synthétisés (tools/synth_hatch_sounds.py, assets Audio du compte créateur)
+local SOUNDS = {
+	charge = "rbxassetid://123037261274957",
+	fissure = "rbxassetid://139364148020472",
+	eclat = "rbxassetid://97446277468249",
+	revelation = "rbxassetid://124694982710558",
+}
+
+-- CQ V5 : couleurs de chaque famille d'œuf (coquille = éclats, lueur = fissures, runes, énergie)
+local FAMILY_COLORS: { [string]: { shell: Color3, glow: Color3 } } = {
+	Feu = { shell = Color3.fromRGB(125, 35, 22), glow = Color3.fromRGB(255, 150, 50) },
+	Glace = { shell = Color3.fromRGB(150, 205, 255), glow = Color3.fromRGB(200, 240, 255) },
+	Nature = { shell = Color3.fromRGB(95, 170, 75), glow = Color3.fromRGB(175, 245, 115) },
+	Electricite = { shell = Color3.fromRGB(45, 55, 150), glow = Color3.fromRGB(255, 230, 90) },
+	Cristal = { shell = Color3.fromRGB(185, 125, 235), glow = Color3.fromRGB(255, 175, 250) },
+	Lumiere = { shell = Color3.fromRGB(250, 238, 200), glow = Color3.fromRGB(255, 210, 120) },
+	Tenebres = { shell = Color3.fromRGB(45, 28, 65), glow = Color3.fromRGB(175, 95, 245) },
+	Cosmique = { shell = Color3.fromRGB(35, 35, 95), glow = Color3.fromRGB(185, 165, 255) },
+}
+
+local MUTATION_COLORS: { [string]: Color3 } = {
+	Normal = Color3.fromRGB(190, 190, 210),
+	Or = Color3.fromRGB(255, 200, 60),
+	Diamant = Color3.fromRGB(130, 230, 255),
+	ArcEnCiel = Color3.fromRGB(255, 120, 200),
+	Radioactif = Color3.fromRGB(120, 255, 90),
+	Galactique = Color3.fromRGB(160, 110, 255),
+	Spectral = Color3.fromRGB(200, 225, 255),
+	Astral = Color3.fromRGB(255, 240, 190),
+}
+
+local function sfx(parent: Instance, key: string, volume: number, pitch: number?)
+	local id = (SOUNDS :: any)[key] :: string
+	if string.find(id, "__") then
+		return -- son non importé
+	end
+	local snd = Instance.new("Sound")
+	snd.SoundId = id
+	snd.Volume = volume
+	snd.PlaybackSpeed = pitch or 1
+	snd.Parent = parent
+	snd:Play()
+	snd.Ended:Once(function()
+		snd:Destroy()
+	end)
+end
 
 export type Reveal = {
 	species: string,
@@ -178,33 +226,105 @@ local function buildGui(): (ScreenGui, TextButton, Frame)
 	return gui, skip, flash
 end
 
-local function statLine(parent: Instance, order: number, label: string, value: string)
+local function iconImage(parent: Instance, key: string, size: number): ImageLabel
+	local ic = Icons[key]
+	local im = Instance.new("ImageLabel")
+	im.Name = "Icone"
+	im.BackgroundTransparency = 1
+	im.Size = UDim2.fromOffset(size, size)
+	im.Image = ic and ic.id or ""
+	if ic and ic.rect then
+		im.ImageRectOffset = Vector2.new(ic.rect[1], ic.rect[2])
+		im.ImageRectSize = Vector2.new(ic.rect[3], ic.rect[3])
+	end
+	im.Parent = parent
+	return im
+end
+
+-- ligne de statistique : icône réelle + libellé + valeur alignée à droite
+local function statLine(parent: Instance, order: number, icon: string, label: string, value: string)
+	local row = Instance.new("Frame")
+	row.Name = "Stat"
+	row.LayoutOrder = order
+	row.Size = UDim2.new(1, 0, 0, 30)
+	row.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	row.BackgroundTransparency = 0.94
+	local rc = Instance.new("UICorner")
+	rc.CornerRadius = UDim.new(0, 8)
+	rc.Parent = row
+	local im = iconImage(row, icon, 24)
+	im.Position = UDim2.new(0, 6, 0.5, -12)
 	local l = Instance.new("TextLabel")
-	l.LayoutOrder = order
-	l.Size = UDim2.new(1, 0, 0, 30)
 	l.BackgroundTransparency = 1
-	l.Font = Enum.Font.FredokaOne
+	l.Position = UDim2.fromOffset(38, 3)
+	l.Size = UDim2.new(1, -46, 1, -6)
+	l.Font = Enum.Font.GothamBold
 	l.TextScaled = true
-	l.TextColor3 = Color3.fromRGB(235, 235, 255)
+	l.TextColor3 = Color3.fromRGB(200, 200, 225)
 	l.TextXAlignment = Enum.TextXAlignment.Left
-	l.Text = `{label}  <font color="#FFFFFF"><b>{value}</b></font>`
-	l.RichText = true
-	l.Parent = parent
+	l.Text = label
+	l.Parent = row
+	local v = l:Clone()
+	v.TextXAlignment = Enum.TextXAlignment.Right
+	v.TextColor3 = Color3.new(1, 1, 1)
+	v.Font = Enum.Font.FredokaOne
+	v.Text = value
+	v.Parent = row
+	row.Parent = parent
+end
+
+-- puce colorée (taille, mutation)
+local function chip(parent: Instance, icon: string, text: string, color: Color3)
+	local c = Instance.new("Frame")
+	c.Name = "Puce"
+	c.AutomaticSize = Enum.AutomaticSize.X
+	c.Size = UDim2.fromOffset(0, 28)
+	c.BackgroundColor3 = color:Lerp(Color3.new(0, 0, 0), 0.55)
+	local cc = Instance.new("UICorner")
+	cc.CornerRadius = UDim.new(1, 0)
+	cc.Parent = c
+	local st = Instance.new("UIStroke")
+	st.Color = color
+	st.Thickness = 1.5
+	st.Parent = c
+	local lay = Instance.new("UIListLayout")
+	lay.FillDirection = Enum.FillDirection.Horizontal
+	lay.VerticalAlignment = Enum.VerticalAlignment.Center
+	lay.Padding = UDim.new(0, 4)
+	lay.Parent = c
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 6), UDim.new(0, 10)
+	pad.Parent = c
+	iconImage(c, icon, 20)
+	local t = Instance.new("TextLabel")
+	t.BackgroundTransparency = 1
+	t.AutomaticSize = Enum.AutomaticSize.X
+	t.Size = UDim2.fromOffset(0, 20)
+	t.Font = Enum.Font.FredokaOne
+	t.TextSize = 18
+	t.TextColor3 = Color3.new(1, 1, 1)
+	t.Text = text
+	t.Parent = c
+	c.Parent = parent
 end
 
 local function showCard(gui: ScreenGui, r: Reveal, species: any, rarityColor: Color3)
 	local card = Instance.new("Frame")
 	card.Name = "Fiche"
-	-- CQ V4 : fiche sur le côté droit, le dragon révélé reste entièrement visible au centre
+	-- fiche sur le côté droit : le dragon révélé reste entièrement visible au centre
 	card.AnchorPoint = Vector2.new(1, 0.5)
-	card.Position = UDim2.new(1.5, 0, 0.48, 0)
-	card.Size = UDim2.new(0.32, 0, 0.4, 0)
-	card.BackgroundColor3 = Color3.fromRGB(18, 14, 32)
-	card.BackgroundTransparency = 0
+	card.Position = UDim2.new(1.5, 0, 0.5, 0)
+	card.Size = UDim2.new(0.3, 0, 0, 0)
+	card.AutomaticSize = Enum.AutomaticSize.Y
+	card.BackgroundColor3 = Color3.new(1, 1, 1)
 	local cons = Instance.new("UISizeConstraint")
-	cons.MinSize = Vector2.new(300, 210)
-	cons.MaxSize = Vector2.new(560, 300)
+	cons.MinSize = Vector2.new(290, 300)
+	cons.MaxSize = Vector2.new(420, 460)
 	cons.Parent = card
+	local grad = Instance.new("UIGradient")
+	grad.Color = ColorSequence.new(rarityColor:Lerp(Color3.fromRGB(18, 14, 32), 0.62), Color3.fromRGB(16, 12, 28))
+	grad.Rotation = 90
+	grad.Parent = card
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 18)
 	corner.Parent = card
@@ -213,16 +333,34 @@ local function showCard(gui: ScreenGui, r: Reveal, species: any, rarityColor: Co
 	stroke.Color = rarityColor
 	stroke.Parent = card
 	local list = Instance.new("UIListLayout")
-	list.Padding = UDim.new(0, 4)
+	list.Padding = UDim.new(0, 6)
 	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	list.Parent = card
 	local pad = Instance.new("UIPadding")
-	pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 18), UDim.new(0, 18)
+	pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 16), UDim.new(0, 16)
 	pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 12), UDim.new(0, 12)
 	pad.Parent = card
+	-- bandeau de rareté
+	local rarity = Catalog.Rarities[species.rarity]
+	local band = Instance.new("TextLabel")
+	band.LayoutOrder = 1
+	band.Size = UDim2.new(0.8, 0, 0, 26)
+	band.BackgroundColor3 = rarityColor
+	band.Font = Enum.Font.FredokaOne
+	band.TextScaled = true
+	band.TextColor3 = Color3.fromRGB(20, 14, 30)
+	-- string.upper ne gère pas les lettres accentuées (UTF-8) : « LéGENDAIRE » -> corrigé
+	local up = string.upper(if rarity then rarity.name else species.rarity)
+	up = string.gsub(string.gsub(string.gsub(up, "é", "É"), "è", "È"), "ê", "Ê")
+	band.Text = `✦ {up} ✦`
+	local bc = Instance.new("UICorner")
+	bc.CornerRadius = UDim.new(1, 0)
+	bc.Parent = band
+	band.Parent = card
 	local name = Instance.new("TextLabel")
-	name.LayoutOrder = 1
-	name.Size = UDim2.new(1, 0, 0, 52)
+	name.LayoutOrder = 2
+	name.Size = UDim2.new(1, 0, 0, 46)
 	name.BackgroundTransparency = 1
 	name.Font = Enum.Font.FredokaOne
 	name.TextScaled = true
@@ -230,28 +368,31 @@ local function showCard(gui: ScreenGui, r: Reveal, species: any, rarityColor: Co
 	name.Text = species.name
 	local ns = Instance.new("UIStroke")
 	ns.Thickness = 3
-	ns.Color = rarityColor
+	ns.Color = rarityColor:Lerp(Color3.new(0, 0, 0), 0.4)
 	ns.Parent = name
 	name.Parent = card
-	local rar = Instance.new("TextLabel")
-	rar.LayoutOrder = 2
-	rar.Size = UDim2.new(1, 0, 0, 32)
-	rar.BackgroundTransparency = 1
-	rar.Font = Enum.Font.FredokaOne
-	rar.TextScaled = true
-	rar.TextColor3 = rarityColor
-	local rarity = Catalog.Rarities[species.rarity]
-	rar.Text = `✦ {if rarity then rarity.name else species.rarity} ✦`
-	rar.Parent = card
+	-- puces : taille et mutation
+	local chips = Instance.new("Frame")
+	chips.LayoutOrder = 3
+	chips.BackgroundTransparency = 1
+	chips.Size = UDim2.new(1, 0, 0, 28)
+	local cl = Instance.new("UIListLayout")
+	cl.FillDirection = Enum.FillDirection.Horizontal
+	cl.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	cl.Padding = UDim.new(0, 8)
+	cl.Parent = chips
+	chips.Parent = card
 	local size = Catalog.Sizes[r.size]
 	local mut = Catalog.Mutations[r.mutation]
-	statLine(card, 3, "Taille", if size then size.name else r.size)
-	statLine(card, 4, "Mutation", if mut then mut.name else r.mutation)
-	statLine(card, 5, "Puissance", tostring(r.power))
-	statLine(card, 6, "Valeur d'une orbe", "🪙 " .. Economy.format(r.orbValue))
-	statLine(card, 7, "Vitesse", tostring(species.baseStats.speed))
+	chip(chips, "egg", if size then size.name else r.size, Color3.fromRGB(150, 200, 255))
+	local mutColor = MUTATION_COLORS[r.mutation] or Color3.fromRGB(190, 190, 210)
+	chip(chips, "sparkle", if mut then mut.name else r.mutation, mutColor)
+	statLine(card, 5, "strength", "Puissance", tostring(r.power))
+	statLine(card, 6, "orb", "Valeur d'une orbe", Economy.format(r.orbValue))
+	statLine(card, 7, "speed", "Vitesse", tostring(species.baseStats.speed))
+	statLine(card, 8, "dragon", "Élément", tostring(species.element))
 	card.Parent = gui
-	tween(card, 0.45, { Position = UDim2.new(0.97, 0, 0.48, 0) }, Enum.EasingStyle.Back)
+	tween(card, 0.5, { Position = UDim2.new(0.97, 0, 0.5, 0) }, Enum.EasingStyle.Back)
 	return card
 end
 
@@ -324,7 +465,53 @@ local function buildPedestal(scene: Model, color: Color3)
 		Color = Color3.fromRGB(12, 10, 20),
 		Material = Enum.Material.Slate,
 	})
-	octagonRing(scene, ORIGIN + Vector3.new(0, -1.45, 0), 8.05, 0.25, color, true)
+	for _, b in
+		octagonRing(scene, ORIGIN + Vector3.new(0, -1.45, 0), 8.05, 0.25, color:Lerp(Color3.new(0, 0, 0), 0.55), false)
+	do
+		b.Material = Enum.Material.Marble
+	end
+	-- plateau de marbre gravé et cercle de runes intérieur
+	part(scene, {
+		Name = "Plateau",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(0.2, 11.5, 11.5),
+		CFrame = CFrame.new(ORIGIN + Vector3.new(0, 0.02, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = Color3.fromRGB(58, 52, 78),
+		Material = Enum.Material.Marble,
+	})
+	for _, b in octagonRing(scene, ORIGIN + Vector3.new(0, 0.08, 0), 4.6, 0.04, color, true) do
+		b.Size = Vector3.new(b.Size.X, b.Size.Y, 0.12)
+		b.Transparency = 0.45
+	end
+	-- brume basse autour du socle et poussière lumineuse en suspension
+	local mist = emitter(scene:FindFirstChild("Socle") :: BasePart, Color3.fromRGB(120, 110, 160), {
+		Shape = Enum.ParticleEmitterShape.Cylinder,
+		Speed = NumberRange.new(0.3, 0.8),
+		Lifetime = NumberRange.new(3, 5),
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2), NumberSequenceKeypoint.new(1, 5) }),
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.4, 0.82),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+		LightEmission = 0.15,
+		Rate = 6,
+		Enabled = true,
+	})
+	mist.Color = ColorSequence.new(Color3.fromRGB(120, 110, 160))
+	emitter(scene:FindFirstChild("Socle") :: BasePart, color, {
+		Shape = Enum.ParticleEmitterShape.Box,
+		Speed = NumberRange.new(0.2, 0.6),
+		Lifetime = NumberRange.new(3, 4),
+		Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(0.5, 0.12),
+			NumberSequenceKeypoint.new(1, 0),
+		}),
+		Acceleration = Vector3.new(0, 0.6, 0),
+		Rate = 10,
+		Enabled = true,
+	})
 	-- fond sombre : enceinte de murs (les faces internes d'une sphère ne sont pas rendues par Roblox)
 	local dark = Color3.fromRGB(10, 8, 18)
 	for i = 0, 7 do
@@ -411,17 +598,111 @@ local function crack(scene: Model, egg: BasePart, color: Color3, rnd: Random): {
 	return segs
 end
 
-local function shockwave(scene: Model, color: Color3, speed: number)
-	local ring = part(scene, {
-		Name = "Onde",
-		Shape = Enum.PartType.Cylinder,
-		Size = Vector3.new(0.15, 2, 2),
-		CFrame = CFrame.new(ORIGIN + Vector3.new(0, 0.2, 0)) * CFrame.Angles(0, 0, math.rad(90)),
-		Color = color,
-		Material = Enum.Material.Neon,
-		Transparency = 0.1,
+-- onde de choc naturelle : anneau de poussière lumineuse émis à l'horizontale (plus de disque Neon)
+local function shockwave(scene: Model, color: Color3, speed: number, amount: number)
+	local socle = scene:FindFirstChild("Socle") :: BasePart
+	local at = Instance.new("Attachment")
+	at.Parent = socle
+	at.WorldPosition = ORIGIN + Vector3.new(0, 0.3, 0)
+	local e = emitter(at, color, {
+		Speed = NumberRange.new(16 * speed, 22 * speed),
+		Drag = 4,
+		Lifetime = NumberRange.new(0.5, 0.9),
+		SpreadAngle = Vector2.new(4, 4),
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2), NumberSequenceKeypoint.new(1, 0) }),
+		Transparency = NumberSequence.new(0.35, 1),
+		LightEmission = 0.6,
 	})
-	tween(ring, 0.7 / speed, { Size = Vector3.new(0.05, 40, 40), Transparency = 1 })
+	local n = math.max(12, math.floor(36 * amount))
+	for k = 1, n do
+		at.WorldCFrame = CFrame.new(at.WorldPosition)
+			* CFrame.Angles(0, k / n * 2 * math.pi, 0)
+			* CFrame.Angles(math.rad(-90), 0, 0)
+		e:Emit(2)
+	end
+end
+
+-- éclats de coquille : coins (WedgePart) à la couleur de la famille, trajectoire balistique, rebond sur le socle
+local function shellShards(scene: Model, center: Vector3, color: Color3, count: number, speed: number, rnd: Random)
+	local shards = {}
+	for i = 1, count do
+		local a = i / count * 2 * math.pi + rnd:NextNumber(-0.2, 0.2)
+		local w = Instance.new("WedgePart")
+		w.Name = "Coquille"
+		w.Anchored = true
+		w.CanCollide, w.CanQuery, w.CanTouch, w.CastShadow = false, false, false, true
+		w.Size = Vector3.new(rnd:NextNumber(0.12, 0.2), rnd:NextNumber(0.6, 1.3), rnd:NextNumber(0.5, 1.1))
+		w.Color = color:Lerp(Color3.new(1, 1, 1), rnd:NextNumber(0, 0.15))
+		w.Material = Enum.Material.SmoothPlastic
+		local start = center + Vector3.new(math.cos(a) * 1.2, rnd:NextNumber(-1, 1.6), math.sin(a) * 1.2)
+		w.CFrame = CFrame.new(start) * CFrame.Angles(rnd:NextNumber(0, 6), rnd:NextNumber(0, 6), 0)
+		w.Parent = scene
+		table.insert(shards, {
+			part = w,
+			pos = start,
+			vel = Vector3.new(math.cos(a), 0, math.sin(a)) * rnd:NextNumber(5, 10)
+				+ Vector3.new(0, rnd:NextNumber(6, 11), 0),
+			spin = Vector3.new(rnd:NextNumber(-8, 8), rnd:NextNumber(-8, 8), rnd:NextNumber(-8, 8)),
+			rot = w.CFrame.Rotation,
+		})
+	end
+	task.spawn(function()
+		local t0 = os.clock()
+		local last = t0
+		local floor = ORIGIN.Y + 0.1
+		while os.clock() - t0 < 2.4 / speed do
+			local now = os.clock()
+			local dt = math.min(0.05, now - last) * speed
+			last = now
+			local fade = math.clamp((now - t0) * speed - 1.6, 0, 1)
+			for _, sh in shards do
+				sh.vel += Vector3.new(0, -30, 0) * dt
+				sh.pos += sh.vel * dt
+				if sh.pos.Y < floor and math.abs(sh.pos.X - ORIGIN.X) < 7.5 and math.abs(sh.pos.Z - ORIGIN.Z) < 7.5 then
+					sh.pos = Vector3.new(sh.pos.X, floor, sh.pos.Z)
+					sh.vel = Vector3.new(sh.vel.X * 0.5, -sh.vel.Y * 0.3, sh.vel.Z * 0.5)
+					sh.spin *= 0.5
+				end
+				sh.rot = sh.rot * CFrame.Angles(sh.spin.X * dt, sh.spin.Y * dt, sh.spin.Z * dt)
+				sh.part.CFrame = CFrame.new(sh.pos) * sh.rot
+				sh.part.Transparency = fade
+			end
+			RunService.RenderStepped:Wait()
+		end
+		for _, sh in shards do
+			sh.part:Destroy()
+		end
+	end)
+end
+
+-- effet élémentaire de l'éclosion, propre à la famille (mêmes intentions que l'œuf de nid)
+local function elementBurst(at: Attachment, family: string, color: Color3, amount: number)
+	local accel = ({
+		Feu = Vector3.new(0, 10, 0),
+		Glace = Vector3.new(0, -6, 0),
+		Nature = Vector3.new(0, -4, 0),
+		Electricite = Vector3.zero,
+		Cristal = Vector3.new(0, -2, 0),
+		Lumiere = Vector3.new(0, 6, 0),
+		Tenebres = Vector3.new(0, 4, 0),
+		Cosmique = Vector3.zero,
+	} :: any)[family] or Vector3.zero
+	local e = emitter(at, color, {
+		Speed = NumberRange.new(6, 16),
+		SpreadAngle = Vector2.new(180, 180),
+		Drag = 2.5,
+		Acceleration = accel,
+		Lifetime = NumberRange.new(0.9, 1.8),
+		Rotation = NumberRange.new(0, 360),
+		RotSpeed = NumberRange.new(-120, 120),
+		Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(0.15, if family == "Electricite" then 0.25 else 0.45),
+			NumberSequenceKeypoint.new(1, 0),
+		}),
+		LightEmission = if family == "Tenebres" or family == "Nature" then 0.3 else 0.9,
+	})
+	e:Emit(math.floor(70 * amount))
 end
 
 local function cameraShake(cam: Camera, base: CFrame, amount: number, duration: number)
@@ -451,11 +732,25 @@ local function play(r: Reveal)
 	local tier = tierOf(species.rarity)
 	local rcol = Catalog.rarityColor(species.rarity)
 	local elemCol = (ModelFactory.ElementColors :: any)[species.element] or rcol
+	local family = EggFamilies.ofElement(species.element)
+	local fcol = FAMILY_COLORS[family] or FAMILY_COLORS.Nature
 	local rnd = Random.new()
 	skipRequested = false
 
 	local cam = Workspace.CurrentCamera
 	local oldType, oldCF, oldFov = cam.CameraType, cam.CFrame, cam.FieldOfView
+	local oldLight = {
+		Ambient = Lighting.Ambient,
+		OutdoorAmbient = Lighting.OutdoorAmbient,
+		Brightness = Lighting.Brightness,
+		ClockTime = Lighting.ClockTime,
+		ExposureCompensation = Lighting.ExposureCompensation,
+	}
+	Lighting.Ambient = Color3.fromRGB(95, 88, 120)
+	Lighting.OutdoorAmbient = Color3.fromRGB(110, 104, 140)
+	Lighting.Brightness = 1.4
+	Lighting.ClockTime = 14
+	Lighting.ExposureCompensation = 0
 	local cc = Instance.new("ColorCorrectionEffect")
 	cc.Name = "EclosionTeinte"
 	cc.Parent = Lighting
@@ -470,7 +765,7 @@ local function play(r: Reveal)
 
 	-- 1. socle et œuf
 	buildPedestal(scene, rcol)
-	local egg = buildEgg(scene, Color3.fromRGB(255, 244, 215):Lerp(rcol, 0.22), EggFamilies.ofElement(species.element))
+	local egg = buildEgg(scene, Color3.fromRGB(255, 244, 215):Lerp(rcol, 0.22), family)
 	local eggHome = CFrame.new(ORIGIN + Vector3.new(0, 2.2, 0))
 	local light: PointLight? = nil
 	if prof.lights then
@@ -526,7 +821,7 @@ local function play(r: Reveal)
 					Name = "Glyphe",
 					Size = Vector3.new(0.5, 0.5, 0.05),
 					CFrame = stone.CFrame * CFrame.new(0, 0.25, zf) * CFrame.Angles(0, 0, math.rad(45)),
-					Color = rcol,
+					Color = fcol.glow,
 					Material = Enum.Material.Neon,
 					Transparency = 1,
 				})
@@ -534,7 +829,7 @@ local function play(r: Reveal)
 					Name = "Glyphe",
 					Size = Vector3.new(0.12, 1.3, 0.05),
 					CFrame = stone.CFrame * CFrame.new(0, -0.1, zf),
-					Color = rcol,
+					Color = fcol.glow,
 					Material = Enum.Material.Neon,
 					Transparency = 1,
 				})
@@ -555,7 +850,7 @@ local function play(r: Reveal)
 	end
 
 	-- 5. charge d'énergie : particules aspirées vers l'œuf, liens runes → œuf, lumière qui monte
-	local attract = emitter(egg, rcol, {
+	local attract = emitter(egg, fcol.glow, {
 		Shape = Enum.ParticleEmitterShape.Sphere,
 		ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward,
 		ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface,
@@ -566,6 +861,7 @@ local function play(r: Reveal)
 	})
 	if ok then
 		attract.Enabled = true
+		sfx(gui, "charge", 0.55)
 		if prof.beams and tier >= 2 then
 			local a1 = Instance.new("Attachment")
 			a1.Parent = egg
@@ -575,11 +871,12 @@ local function play(r: Reveal)
 				a0.Parent = stone
 				local b = Instance.new("Beam")
 				b.Attachment0, b.Attachment1 = a0, a1
-				b.Color = ColorSequence.new(rcol)
+				b.Color = ColorSequence.new(fcol.glow)
 				b.LightEmission = 1
-				b.Width0, b.Width1 = 0.35, 0.08
+				b.Width0, b.Width1 = 0.18, 0.05
 				b.FaceCamera = true
-				b.Transparency = NumberSequence.new(0.2, 0.6)
+				b.CurveSize0, b.CurveSize1 = rnd:NextNumber(-3, 3), rnd:NextNumber(2, 5)
+				b.Transparency = NumberSequence.new(0.45, 0.85)
 				b.TextureSpeed = 2
 				b.Parent = stone
 			end
@@ -595,13 +892,16 @@ local function play(r: Reveal)
 	if ok then
 		local cracks = {}
 		for _ = 1, math.floor(prof.cracks * (0.6 + 0.2 * tier)) // 4 do
-			for _, s in crack(scene, egg, Color3.fromRGB(255, 220, 120):Lerp(rcol, 0.3), rnd) do
+			for _, s in crack(scene, egg, fcol.glow, rnd) do
 				table.insert(cracks, s)
 			end
 		end
 		for i, s in cracks do
 			s.Transparency = 0
 			if i % 3 == 0 then
+				if i % 6 == 0 then
+					sfx(gui, "fissure", 0.5, rnd:NextNumber(0.85, 1.2))
+				end
 				egg.CFrame = eggHome * CFrame.new(0, 0.6, 0) * CFrame.Angles(0, 0, math.rad(rnd:NextNumber(-6, 6)))
 				ok = wait_(0.05, speed)
 				if not ok then
@@ -622,65 +922,46 @@ local function play(r: Reveal)
 		flash.BackgroundTransparency = if tier >= 3 then 0.2 else 0.45
 		tween(flash, 0.3 / speed, { BackgroundTransparency = 1 })
 		local center = egg.Position
-		for i = 1, 10 do
-			local a = i / 10 * 2 * math.pi
-			local dir = Vector3.new(math.cos(a), rnd:NextNumber(0.2, 1), math.sin(a)).Unit
-			local shard = part(scene, {
-				Name = "Coquille",
-				Size = Vector3.new(1.2, 1.5, 0.2),
-				CFrame = CFrame.lookAt(center + dir, center + dir * 2),
-				Color = egg.Color,
-				Material = Enum.Material.SmoothPlastic,
-			})
-			tween(shard, 0.9 / speed, {
-				CFrame = CFrame.lookAt(center + dir * 9, center + dir * 12)
-					* CFrame.Angles(rnd:NextNumber(0, 6), rnd:NextNumber(0, 6), 0),
-				Transparency = 1,
-			})
-		end
+		sfx(gui, "eclat", 0.7)
+		shellShards(scene, center, fcol.shell, math.floor(10 + 6 * prof.particles), speed, rnd)
 		for _, d in scene:GetChildren() do
 			if d.Name == "Fissure" then
 				d:Destroy()
 			end
 		end
 		egg.Transparency = 1
-		local burst = emitter(scene:FindFirstChild("Socle") :: BasePart, rcol, {
-			Speed = NumberRange.new(14, 30),
-			SpreadAngle = Vector2.new(180, 180),
-			Lifetime = NumberRange.new(0.6, 1.3),
-			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 0) }),
-			Drag = 3,
-			Acceleration = Vector3.new(0, -6, 0),
-		})
 		local at = Instance.new("Attachment")
 		at.Parent = scene:FindFirstChild("Socle")
 		at.WorldPosition = center
-		burst.Parent = at
-		burst:Emit(math.floor(120 * prof.particles * (0.6 + 0.4 * tier)))
-		shockwave(scene, rcol, speed)
+		-- lueur douce (quelques grosses particules rondes qui s'éteignent : plus de rayons géométriques)
+		local glow = emitter(at, fcol.glow, {
+			Speed = NumberRange.new(0, 1),
+			Lifetime = NumberRange.new(0.35, 0.6),
+			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 3), NumberSequenceKeypoint.new(1, 9) }),
+			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(1, 1) }),
+			LightEmission = 0.8,
+		})
+		glow:Emit(if tier >= 3 then 4 else 2)
+		-- étincelles et effet élémentaire de la famille
+		local burst = emitter(at, rcol, {
+			Speed = NumberRange.new(10, 22),
+			SpreadAngle = Vector2.new(180, 180),
+			Lifetime = NumberRange.new(0.5, 1.1),
+			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 0) }),
+			Drag = 3,
+			Acceleration = Vector3.new(0, -8, 0),
+		})
+		burst:Emit(math.floor(60 * prof.particles * (0.6 + 0.4 * tier)))
+		elementBurst(at, family, fcol.glow, prof.particles * (0.6 + 0.3 * tier))
+		shockwave(scene, fcol.glow, speed, prof.particles)
 		if tier >= 4 then
-			task.delay(0.25 / speed, shockwave, scene, elemCol, speed)
-			cc.TintColor = Color3.fromRGB(225, 215, 255)
+			task.delay(0.25 / speed, shockwave, scene, rcol, speed, prof.particles)
+			cc.TintColor = Color3.fromRGB(235, 228, 255)
 		end
-		if tier >= 3 and prof.beams then
-			-- rayons de lumière tournants
-			local base = Instance.new("Attachment")
-			base.Parent = scene:FindFirstChild("Socle")
-			base.WorldPosition = center
-			for k = 1, 6 do
-				local tip = Instance.new("Attachment")
-				local a = k / 6 * 2 * math.pi
-				tip.Parent = scene:FindFirstChild("Socle")
-				tip.WorldPosition = center + Vector3.new(math.cos(a) * 16, 14, math.sin(a) * 16)
-				local b = Instance.new("Beam")
-				b.Attachment0, b.Attachment1 = base, tip
-				b.Width0, b.Width1 = 0.3, 4
-				b.Color = ColorSequence.new(rcol)
-				b.LightEmission = 1
-				b.Transparency = NumberSequence.new(0.3, 1)
-				b.FaceCamera = true
-				b.Parent = base
-			end
+		if light then
+			light.Brightness = 6
+			light.Color = fcol.glow
+			tween(light, 1.2 / speed, { Brightness = 0.8 })
 		end
 		ok = wait_(0.35, speed)
 	end
@@ -693,7 +974,16 @@ local function play(r: Reveal)
 	local fit = math.clamp(9 / math.max(ext.X, ext.Y, ext.Z), 0.2, 3)
 	-- pieds posés sur le socle quelle que soit l'origine du modèle (au sol pour les modèles Blender)
 	local lift = (dragon:GetPivot().Position.Y - (box.Position.Y - ext.Y / 2)) * fit
-	dragon:PivotTo(CFrame.new(ORIGIN + Vector3.new(0, 0.2 + lift, 0)) * CFrame.Angles(0, math.rad(180), 0))
+	dragon:PivotTo(CFrame.new(ORIGIN + Vector3.new(0, 0.2 + lift, 0)))
+	-- CQ V5 : la tête doit faire face à la caméra (côté -Z) ; vérification sur l'os ou la pièce « Tete »
+	local headObj = dragon:FindFirstChild("Tete", true)
+	local headPos = if headObj and headObj:IsA("Bone")
+		then headObj.WorldPosition
+		elseif headObj and headObj:IsA("BasePart") then headObj.Position
+		else nil
+	if headPos and headPos.Z > ORIGIN.Z then
+		dragon:PivotTo(dragon:GetPivot() * CFrame.Angles(0, math.pi, 0))
+	end
 	local scaleVal = Instance.new("NumberValue")
 	scaleVal.Value = full * fit * 0.1
 	dragon:ScaleTo(scaleVal.Value)
@@ -703,6 +993,9 @@ local function play(r: Reveal)
 		end
 	end)
 	tween(scaleVal, if ok then 0.6 / speed else 0.01, { Value = full * fit }, Enum.EasingStyle.Back)
+	if ok then
+		sfx(gui, "revelation", 0.6)
+	end
 	emitter(scene:FindFirstChild("Socle") :: BasePart, elemCol, {
 		Speed = NumberRange.new(1, 3),
 		Lifetime = NumberRange.new(1.2, 2),
@@ -746,6 +1039,9 @@ local function play(r: Reveal)
 	cam.CameraType = oldType
 	cam.CFrame = oldCF
 	cam.FieldOfView = oldFov
+	for k, v in oldLight do
+		(Lighting :: any)[k] = v
+	end
 	restoreHud()
 end
 

@@ -34,6 +34,14 @@ Les 9 autres archétypes de dragon restent en primitives tant qu'ils n'ont pas d
 | Tenebres | 72133759393645 | 72278705808956 | 98888199688817 |
 | Cosmique | 78812686243913 | 114596539784602 | 108518310131141 |
 
+## Sons originaux de l'éclosion (CQ V5, `tools/synth_hatch_sounds.py` -> `blender/sons/`, assets Audio)
+| Son | Audio |
+|---|---|
+| charge | 123037261274957 |
+| fissure | 139364148020472 |
+| eclat | 97446277468249 |
+| revelation | 124694982710558 |
+
 ## Décor (Assets.Decor.<Nom> ; FBX + texture cuite `blender/base/fbx/<Nom>_Color.png`)
 | Nom | Model | Couleur |
 |---|---|---|
