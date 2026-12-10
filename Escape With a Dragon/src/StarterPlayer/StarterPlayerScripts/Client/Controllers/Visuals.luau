@@ -35,6 +35,37 @@ local lizardVis: { [Instance]: Model } = {}
 type LizardState = { phase: string?, orb: BasePart?, height: number }
 local lizardState: { [Instance]: LizardState } = {}
 
+-- Orbe « verre + cœur lumineux » (CQ V4 : une sphère Neon pleine éblouissait sous le bloom)
+local function glassOrb(color: Color3, size: number): Part
+	local orb = Instance.new("Part")
+	orb.Name = "Orbe"
+	orb.Shape = Enum.PartType.Ball
+	orb.Size = Vector3.one * size
+	orb.Material = Enum.Material.Glass
+	orb.Transparency = 0.3
+	orb.Reflectance = 0.15
+	orb.Color = color
+	orb.Anchored = true
+	orb.CanCollide = false
+	orb.CanQuery = false
+	orb.CanTouch = false
+	orb.CastShadow = false
+	local core = orb:Clone()
+	core.Name = "Coeur"
+	core.Size = Vector3.one * size * 0.5
+	core.Material = Enum.Material.Neon
+	core.Transparency = 0
+	core.Reflectance = 0
+	core.Color = color:Lerp(Color3.new(1, 1, 1), 0.25)
+	core.Anchored = false
+	core.Massless = true
+	local w = Instance.new("WeldConstraint")
+	w.Part0, w.Part1 = orb, core
+	w.Parent = core
+	core.Parent = orb
+	return orb
+end
+
 -- Étape d'animation d'un aller-retour (fraction f du trajet, voir tripPose).
 local function tripStage(f: number, waiting: boolean): string
 	if waiting or f <= 0.001 then
@@ -176,14 +207,7 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 			end
 			v.model:PivotTo(cf)
 			if carrying and not v.orb then
-				local orb = Instance.new("Part")
-				orb.Shape = Enum.PartType.Ball
-				orb.Size = Vector3.one * 1.4
-				orb.Material = Enum.Material.Neon
-				orb.Color = ModelFactory.ElementColors[(Catalog.Dragons[species] :: any).element] or Color3.new(1, 1, 1)
-				orb.Anchored = true
-				orb.CanCollide = false
-				orb.CanQuery = false
+				local orb = glassOrb(ModelFactory.ElementColors[(Catalog.Dragons[species] :: any).element] or Color3.new(1, 1, 1), 1.4)
 				orb.Parent = v.model
 				v.orb = orb
 			elseif not carrying and v.orb then
@@ -196,6 +220,9 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 		end
 	end
 end
+
+-- longueur de foulée relative (les animations sont faites pour un lézard non agrandi)
+local STRIDE = ModelFactory.LizardScale
 
 local function updateLizards(now: number, camPos: Vector3)
 	for obj, model in lizardVis do
@@ -211,8 +238,9 @@ local function updateLizards(now: number, camPos: Vector3)
 		if not baseIndex or not workers then
 			continue
 		end
-		local collector = Layout.toWorld(baseIndex, Layout.Local.Collector)
-		local sell = Layout.toWorld(baseIndex, Layout.Local.SellZone)
+		-- points d'arrêt devant le réceptacle (rebord de pierre) et au pied de l'estrade de vente (CQ V4)
+		local collector = Layout.toWorld(baseIndex, Layout.Local.Collector + Vector3.new(0, 0, -6.5))
+		local sell = Layout.toWorld(baseIndex, Layout.Local.SellZone + Vector3.new(0, 0, 6.5))
 		for i, obj in workers:GetChildren() do
 			local model = lizardVis[obj]
 			if not model then
@@ -236,7 +264,7 @@ local function updateLizards(now: number, camPos: Vector3)
 			local start = obj:GetAttribute("PhaseStart") :: number? or now
 			local dur = math.max(0.1, obj:GetAttribute("PhaseDuration") :: number? or 1)
 			local t = math.clamp((now - start) / dur, 0, 1)
-			local lane = Vector3.new((i - 1) % 3 - 1, 0, 0) * 1.8
+			local lane = Vector3.new((i - 1) % 3 - 1, 0, 0) * 2.4
 			local a, b = sell, collector
 			if phase == "ToSell" then
 				a, b = collector, sell
@@ -264,23 +292,15 @@ local function updateLizards(now: number, camPos: Vector3)
 			if phase == "Waiting" or speed < 0.2 then
 				CreatureAnim.loop(m, "Repos")
 			elseif phase == "ToSell" then
-				CreatureAnim.loop(m, "Transport", math.clamp(speed / 5, 0.6, 2))
+				CreatureAnim.loop(m, "Transport", math.clamp(speed / (5 * STRIDE), 0.6, 2))
 			elseif speed > 9 then
-				CreatureAnim.loop(m, "Course", math.clamp(speed / 12, 0.7, 2))
+				CreatureAnim.loop(m, "Course", math.clamp(speed / (12 * STRIDE), 0.7, 2))
 			else
-				CreatureAnim.loop(m, "Marche", math.clamp(speed / 5, 0.6, 2))
+				CreatureAnim.loop(m, "Marche", math.clamp(speed / (5 * STRIDE), 0.6, 2))
 			end
 			-- orbe porté sur le dos pendant le trajet vers la vente
 			if phase == "ToSell" and not s.orb then
-				local orb = Instance.new("Part")
-				orb.Shape = Enum.PartType.Ball
-				orb.Size = Vector3.one * 0.9
-				orb.Material = Enum.Material.Neon
-				orb.Color = Color3.fromRGB(255, 205, 90)
-				orb.Anchored = true
-				orb.CanCollide = false
-				orb.CanQuery = false
-				orb.CastShadow = false
+				local orb = glassOrb(Color3.fromRGB(255, 205, 90), 1.1)
 				orb.Parent = m
 				s.orb = orb
 			elseif phase ~= "ToSell" and s.orb then
@@ -288,11 +308,12 @@ local function updateLizards(now: number, camPos: Vector3)
 				s.orb = nil
 			end
 			local hop = if animated then 0 else math.abs(math.sin(now * 10)) * 0.15
-			local pos = a:Lerp(b, t) + lane + Vector3.new(0, 0.4 + hop, 0)
+			-- a/b sont au niveau des plateaux (y local 1) ; le chemin est à y 0,6 : pattes posées au sol
+			local pos = a:Lerp(b, t) + lane + Vector3.new(0, -0.4 + hop, 0)
 			local cf = if dir.Magnitude > 0.1 then CFrame.lookAt(pos, pos + dir) else CFrame.new(pos)
 			m:PivotTo(cf)
 			if s.orb then
-				(s.orb :: BasePart).CFrame = cf * CFrame.new(0, s.height + 0.25, 0.3)
+				(s.orb :: BasePart).CFrame = cf * CFrame.new(0, s.height * 0.92 + 0.45, 0.2)
 			end
 		end
 	end

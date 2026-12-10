@@ -32,7 +32,7 @@ function WorldAmbience.applyLighting()
 		l.Technology = Enum.Technology.Future
 	end)
 	Lighting.GlobalShadows = true
-	Lighting.OutdoorAmbient = Color3.fromRGB(140, 140, 160)
+	Lighting.OutdoorAmbient = Color3.fromRGB(120, 120, 140)
 	Lighting.EnvironmentDiffuseScale = 0.6
 	Lighting.EnvironmentSpecularScale = 0.6
 	Lighting.ShadowSoftness = 0.25
@@ -44,10 +44,10 @@ function WorldAmbience.applyLighting()
 		Glare = 0.2,
 		Haze = 1.4,
 	})
-	ensure("BloomEffect", "Bloom", { Intensity = 0.6, Size = 28, Threshold = 1.6 })
+	ensure("BloomEffect", "Bloom", { Intensity = 0.3, Size = 18, Threshold = 2.2 }) -- CQ V4 : effets qui soulignent sans masquer
 	ensure("ColorCorrectionEffect", "Couleurs", {
-		Saturation = 0.18,
-		Contrast = 0.08,
+		Saturation = 0.1,
+		Contrast = 0.1,
 		Brightness = 0.02,
 		TintColor = Color3.fromRGB(255, 250, 245),
 	})

@@ -1,5 +1,18 @@
 # CHANGELOG.md
 
+## 0.5.2-proto — 2026-12-10 — contrôle qualité V4, 1re partie : surexposition, collecte/vente, lézards, vortex (NON validé)
+- Éclairage : bloom 0,6/28/1,6 -> 0,3/18/2,2 ; saturation 0,18 -> 0,1 ; luminosité de jour 2,2 -> 1,8 ; ambiances baissées.
+- Collecte : la plaque jaune Neon devient un réceptacle (bassin d'ardoise, rebords pavés à liseré doré, fond de verre
+  ambré, 4 piliers à cristaux, lumière douce). Vente : la plaque verte Neon devient une estrade en planches avec
+  bordures, tapis rouge et or et coffres de pièces, intégrée au stand. Fonctionnement inchangé (mêmes pièces
+  `Collecteur`/`ZoneVente`, invites et contact conservés).
+- Orbes (collecteur, dragons, lézards) : coque de verre teintée + petit cœur Neon au lieu d'une sphère Neon pleine.
+- Lézards : 1,5x plus grands, teinte propre à chaque espèce sur la texture, pattes au sol (ils flottaient de 0,8),
+  vitesse d'animation adaptée à la foulée, arrêt devant le réceptacle et au pied de l'estrade, orbe posé sur le dos.
+- Vortex : émission lumineuse réduite, 6 anneaux translucides superposés (volume), traînées de fumée en spirale,
+  couronne de brume à l'embouchure de l'entonnoir, orbiteurs en verre, lumière 2,5 -> 1,2.
+- Outils : `tools/studio/patch_sources.py` / `push_sources.py` (secours quand le plugin Rojo ne synchronise pas).
+
 ## 0.5.1-proto — 2026-12-10 — animations Blender dans Roblox + lézards v4 (NON validé)
 - **Animations conservées** : l'import FBX ne garde que les os. Nouvelle chaîne : action Blender ->
   `blender/scripts/export_anims.py` (KeyframeSequence .rbxmx, repère d'os Roblox = Blender tourné de 180° autour de Y,

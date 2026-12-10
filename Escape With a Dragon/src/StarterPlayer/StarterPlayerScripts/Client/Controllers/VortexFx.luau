@@ -61,8 +61,8 @@ local function beam(a0: Attachment, a1: Attachment, parent: Instance, props: { [
 	b.Attachment0 = a0
 	b.Attachment1 = a1
 	b.FaceCamera = true
-	b.LightEmission = 1
-	b.LightInfluence = 0
+	b.LightEmission = 0.55 -- CQ V4 : 1 saturait sous le bloom (tornade blanche, formes masquées)
+	b.LightInfluence = 0.15
 	b.Segments = 12
 	for k, v in props do
 		(b :: any)[k] = v
@@ -164,6 +164,73 @@ local function build(baseIndex: number, rebirths: number, parent: Instance): Fx
 		TextureLength = 4,
 	})
 
+	-- Volume (CQ V4) : anneaux translucides superposés, alternativement sur les deux rotors -> couches qui
+	-- glissent l'une sur l'autre et donnent l'épaisseur de la tornade
+	local RINGS, RPTS = 6, 10
+	for k = 1, RINGS do
+		local t = k / (RINGS + 1)
+		local host = if k % 2 == 0 then counter else holder
+		local r = radiusAt(t, st.scale) * 0.86
+		local atts: { Attachment } = {}
+		for q = 0, RPTS - 1 do
+			local a = q / RPTS * math.pi * 2 + k * 0.7
+			local att = Instance.new("Attachment")
+			att.Position = Vector3.new(math.cos(a) * r, t * height + math.sin(a * 2) * 0.8, math.sin(a) * r)
+			att.Parent = host
+			atts[q + 1] = att
+		end
+		local c = if st.rainbow then Color3.fromHSV((k / RINGS) % 1, 0.6, 1) else st.core:Lerp(st.edge, t)
+		for q = 1, RPTS do
+			beam(atts[q], atts[q % RPTS + 1], host, {
+				Color = seq(c, c:Lerp(st.spark, 0.3)),
+				Width0 = (1 + 3.2 * t) * st.scale,
+				Width1 = (1 + 3.2 * t) * st.scale,
+				Transparency = NumberSequence.new(0.5 + 0.2 * t),
+				Texture = SMOKE,
+				TextureMode = Enum.TextureMode.Wrap,
+				TextureLength = 5,
+				TextureSpeed = 1 + st.spin,
+				CurveSize0 = r * 0.16,
+				CurveSize1 = -r * 0.16,
+				Segments = 6,
+			})
+		end
+	end
+	-- Traînées de fumée en spirale : émetteurs portés par le rotor, éjection tangentielle et montante
+	for k = 1, 6 do
+		local t = 0.1 + (k % 3) * 0.25
+		local a = k / 6 * math.pi * 2
+		local r = radiusAt(t, st.scale) * 0.8
+		local att = Instance.new("Attachment")
+		att.Position = Vector3.new(math.cos(a) * r, t * height, math.sin(a) * r)
+		-- axe Y de l'attachement : tangent au cercle et incliné vers le haut
+		local tangent = Vector3.new(-math.sin(a), 0.8, math.cos(a)).Unit
+		att.CFrame = CFrame.fromMatrix(att.Position, tangent:Cross(Vector3.yAxis).Unit, tangent)
+		att.Parent = holder
+		local pe = Instance.new("ParticleEmitter")
+		pe.Texture = SMOKE
+		pe.Color = seq(st.core, st.edge)
+		pe.LightEmission = 0.4
+		pe.LightInfluence = 0.3
+		pe.Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1.2 * st.scale),
+			NumberSequenceKeypoint.new(1, 5 * st.scale),
+		})
+		pe.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.2, 0.55),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		pe.Lifetime = NumberRange.new(1.6, 2.6)
+		pe.Speed = NumberRange.new(5, 9)
+		pe.SpreadAngle = Vector2.new(8, 8)
+		pe.EmissionDirection = Enum.NormalId.Top
+		pe.Rate = 4 + st.index * 0.5
+		pe.RotSpeed = NumberRange.new(-60, 60)
+		pe.Parent = att
+		table.insert(emitters, pe)
+	end
+
 	-- Étincelles aspirées : émises depuis le bord (holder tourne → trajectoires en spirale)
 	for k = 1, 3 do
 		local a = k / 3 * math.pi * 2
@@ -174,7 +241,7 @@ local function build(baseIndex: number, rebirths: number, parent: Instance): Fx
 		local pe = Instance.new("ParticleEmitter")
 		pe.Texture = SPARKLE
 		pe.Color = seq(st.spark, st.core)
-		pe.LightEmission = 1
+		pe.LightEmission = 0.7
 		pe.Size = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 0.2),
 			NumberSequenceKeypoint.new(0.3, 1.1 * st.scale),
@@ -191,6 +258,31 @@ local function build(baseIndex: number, rebirths: number, parent: Instance): Fx
 		pe.Parent = att
 		table.insert(emitters, pe)
 	end
+	-- Raccord avec l'entonnoir : couronne de brume aspirée à l'embouchure
+	local mouth = Instance.new("Attachment")
+	mouth.Parent = fixed
+	mouth.WorldPosition = funnelAtt.WorldPosition + Vector3.new(0, 2, 0)
+	local swirl = Instance.new("ParticleEmitter")
+	swirl.Texture = SMOKE
+	swirl.Shape = Enum.ParticleEmitterShape.Disc
+	swirl.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+	swirl.ShapeInOut = Enum.ParticleEmitterShapeInOut.InAndOut
+	swirl.Color = seq(st.core, st.spark)
+	swirl.LightEmission = 0.4
+	swirl.Size = NumberSequence.new(2, 0.5)
+	swirl.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.3, 0.6),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	swirl.Lifetime = NumberRange.new(1, 1.6)
+	swirl.Speed = NumberRange.new(1, 2)
+	swirl.Acceleration = Vector3.new(0, 3, 0)
+	swirl.Rate = 8
+	swirl.RotSpeed = NumberRange.new(90, 160)
+	swirl.Parent = mouth
+	table.insert(emitters, swirl)
+
 	-- Brume colorée en bas de la tornade
 	local mist = Instance.new("ParticleEmitter")
 	mist.Texture = SMOKE
@@ -215,9 +307,9 @@ local function build(baseIndex: number, rebirths: number, parent: Instance): Fx
 	for k = 1, st.orbiters do
 		local o = anchorPart("Orbiteur", holder, center, Vector3.one * 1.6 * st.scale)
 		o.Shape = Enum.PartType.Ball
-		o.Material = Enum.Material.Neon
+		o.Material = Enum.Material.Glass
 		o.Color = if st.rainbow then Color3.fromHSV(k / st.orbiters, 0.6, 1) else st.spark
-		o.Transparency = 0.1
+		o.Transparency = 0.25
 		o:SetAttribute("Phase", k / st.orbiters * math.pi * 2)
 		table.insert(orbiters, o)
 	end
@@ -248,8 +340,8 @@ local function build(baseIndex: number, rebirths: number, parent: Instance): Fx
 
 	local light = Instance.new("PointLight")
 	light.Color = st.core
-	light.Range = 45
-	light.Brightness = 2.5
+	light.Range = 40
+	light.Brightness = 1.2
 	light.Parent = fixed
 
 	return {

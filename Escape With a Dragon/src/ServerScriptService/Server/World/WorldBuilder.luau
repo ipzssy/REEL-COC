@@ -720,15 +720,60 @@ local function buildBase(root: Instance, index: number): BaseRefs
 		Color3.fromRGB(230, 190, 90),
 		Enum.Material.Metal
 	)
+	-- Réceptacle magique (CQ V4) : bassin de pierre à rebord doré, fond de verre ambré, piliers à cristaux.
+	-- Plus de plaque Neon : la lumière vient d'une PointLight douce et des orbes elles-mêmes.
+	local col = Layout.Local.Collector
 	local collector = Build.part(
 		model,
 		"Collecteur",
-		Vector3.new(16, 1, 12),
-		at(Layout.Local.Collector),
-		Color3.fromRGB(255, 210, 90),
-		Enum.Material.Neon,
-		{ Transparency = 0.2 }
+		Vector3.new(12, 1, 8),
+		at(col),
+		Color3.fromRGB(78, 66, 104),
+		Enum.Material.Slate
 	)
+	Build.part(
+		model,
+		"CollecteurFond",
+		Vector3.new(11, 0.1, 7),
+		at(col + Vector3.new(0, 0.52, 0)),
+		Color3.fromRGB(255, 196, 110),
+		Enum.Material.Glass,
+		{ Transparency = 0.55, CanCollide = false, CanQuery = false, CastShadow = false }
+	)
+	for _, e in { { 0, 4.6, 14, 1.2 }, { 0, -4.6, 14, 1.2 }, { 6.6, 0, 1.2, 8 }, { -6.6, 0, 1.2, 8 } } do
+		Build.part(
+			model,
+			"Rebord",
+			Vector3.new(e[3], 1.6, e[4]),
+			at(col + Vector3.new(e[1], 0.8, e[2])),
+			PAL.CobbleDark,
+			Enum.Material.Cobblestone
+		)
+		Build.part(
+			model,
+			"RebordOr",
+			Vector3.new(e[3] + 0.1, 0.22, e[4] + 0.1),
+			at(col + Vector3.new(e[1], 1.7, e[2])),
+			PAL.Gold,
+			Enum.Material.Foil
+		)
+	end
+	for sx = -1, 1, 2 do
+		for sz = -1, 1, 2 do
+			local base = col + Vector3.new(sx * 6.6, 0, sz * 4.6)
+			Build.part(model, "Pilier", Vector3.new(1.6, 4, 1.6), at(base + Vector3.new(0, 2, 0)), PAL.Cobble, Enum.Material.Slate)
+			Build.part(
+				model,
+				"PilierCristal",
+				Vector3.new(0.9, 1.8, 0.9),
+				at(base + Vector3.new(0, 4.9, 0)) * CFrame.Angles(0, math.rad(45), math.rad(12 * sx)),
+				Color3.fromRGB(255, 205, 120),
+				Enum.Material.Glass,
+				{ Transparency = 0.2 }
+			)
+		end
+	end
+	Build.light(collector, Color3.fromRGB(255, 200, 120), 14, 0.8)
 	Build.billboard(
 		collector,
 		"Collecte",
@@ -736,15 +781,28 @@ local function buildBase(root: Instance, index: number): BaseRefs
 		UDim2.fromOffset(160, 40),
 		Vector3.new(0, 6, 0)
 	)
+	-- Zone de vente intégrée au stand : estrade en planches, tapis rouge et or, coffres de pièces.
+	local sz = Layout.Local.SellZone
 	local sell = Build.part(
 		model,
 		"ZoneVente",
 		Vector3.new(16, 1, 10),
-		at(Layout.Local.SellZone),
-		Color3.fromRGB(80, 230, 120),
-		Enum.Material.Neon,
-		{ Transparency = 0.2 }
+		at(sz),
+		Color3.fromRGB(150, 104, 70),
+		Enum.Material.WoodPlanks
 	)
+	for _, e in { { 0, 5.2, 16.8, 0.8 }, { 8.2, 0, 0.8, 10 }, { -8.2, 0, 0.8, 10 } } do
+		Build.part(model, "EstradeBord", Vector3.new(e[3], 1.3, e[4]), at(sz + Vector3.new(e[1], 0.15, e[2])), Color3.fromRGB(105, 70, 50), Enum.Material.Wood)
+	end
+	Build.part(model, "Tapis", Vector3.new(9, 0.08, 6), at(sz + Vector3.new(0, 0.54, 0)), Color3.fromRGB(170, 40, 60), Enum.Material.Fabric, { CanCollide = false })
+	Build.part(model, "TapisBord", Vector3.new(9.6, 0.06, 6.6), at(sz + Vector3.new(0, 0.52, 0)), PAL.Gold, Enum.Material.Fabric, { CanCollide = false })
+	for k, x in { -5.5, 5.5 } do
+		local chest = Build.part(model, "Coffre", Vector3.new(2.4, 1.6, 1.6), at(sz + Vector3.new(x, 1.3, -3.4)), Color3.fromRGB(120, 75, 45), Enum.Material.Wood)
+		Build.part(model, "CoffrePieces", Vector3.new(2.1, 0.5, 1.3), chest.CFrame * CFrame.new(0, 0.95, 0), PAL.Gold, Enum.Material.Foil)
+		if k == 1 then
+			Build.light(chest, Color3.fromRGB(255, 210, 120), 10, 0.6)
+		end
+	end
 	Build.billboard(sell, "VENTE", Color3.fromRGB(255, 255, 255), UDim2.fromOffset(160, 44), Vector3.new(0, 11, 0))
 	-- Stand de vente à auvent rayé rouge et blanc (maquette 06)
 	local stall = Layout.Local.SellZone + Vector3.new(0, 0, -7)

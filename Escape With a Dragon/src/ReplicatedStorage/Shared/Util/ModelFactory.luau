@@ -455,6 +455,24 @@ local LIZARD_FALLBACK: { [string]: string } = {
 }
 ModelFactory.LizardFallback = LIZARD_FALLBACK
 
+ModelFactory.LizardScale = 1.5
+local LIZARD_TINTS = {
+	Color3.fromRGB(255, 255, 255),
+	Color3.fromRGB(120, 230, 160),
+	Color3.fromRGB(255, 170, 90),
+	Color3.fromRGB(120, 180, 255),
+	Color3.fromRGB(240, 130, 200),
+	Color3.fromRGB(255, 230, 110),
+	Color3.fromRGB(170, 130, 255),
+}
+local function hashName(s: string): number
+	local h = 0
+	for i = 1, #s do
+		h = (h * 31 + string.byte(s, i)) % 100003
+	end
+	return h
+end
+
 function ModelFactory.lizard(species: { [string]: any }, rarityColor: Color3): Model
 	local asset = ReplicatedStorage:FindFirstChild("Assets")
 	local custom = asset and asset:FindFirstChild(species.model)
@@ -467,6 +485,15 @@ function ModelFactory.lizard(species: { [string]: any }, rarityColor: Color3): M
 		local m = custom:Clone()
 		m.Name = species.id
 		m:SetAttribute("AnimSet", custom.Name) -- jeu d'animations (Shared/Config/Animations)
+		-- CQ V4 : lézards plus grands (espèce lisible à distance de jeu) ; l'origine reste au sol
+		m:ScaleTo(m:GetScale() * ModelFactory.LizardScale)
+		-- différence visuelle entre espèces d'une même morphologie : teinte propre à l'espèce sur la texture
+		local tint = LIZARD_TINTS[(hashName(species.id) % #LIZARD_TINTS) + 1]
+		for _, d in m:GetDescendants() do
+			if d:IsA("SurfaceAppearance") then
+				d.Color = Color3.new(1, 1, 1):Lerp(tint, 0.4)
+			end
+		end
 		return m
 	end
 	local model = Instance.new("Model")

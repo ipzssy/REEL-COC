@@ -117,13 +117,33 @@ local function makeOrb(color: Color3, size: number): Part
 	orb.Name = "Orbe"
 	orb.Shape = Enum.PartType.Ball
 	orb.Size = Vector3.one * size
-	orb.Material = Enum.Material.Neon
+	-- CQ V4 : coque de verre teintée + petit cœur lumineux (une sphère Neon pleine éblouissait sous le bloom)
+	orb.Material = Enum.Material.Glass
+	orb.Transparency = 0.3
+	orb.Reflectance = 0.15
 	orb.Color = color
 	orb.Anchored = true
 	orb.CanCollide = false
 	orb.CanQuery = false
 	orb.CanTouch = false
 	orb.CastShadow = false
+	local core = Instance.new("Part")
+	core.Name = "Coeur"
+	core.Shape = Enum.PartType.Ball
+	core.Size = Vector3.one * size * 0.5
+	core.Material = Enum.Material.Neon
+	core.Color = color:Lerp(Color3.new(1, 1, 1), 0.25)
+	core.Anchored = false
+	core.Massless = true
+	core.CanCollide = false
+	core.CanQuery = false
+	core.CanTouch = false
+	core.CastShadow = false
+	core.CFrame = orb.CFrame
+	local w = Instance.new("WeldConstraint")
+	w.Part0, w.Part1 = orb, core
+	w.Parent = core
+	core.Parent = orb
 	return orb
 end
 ProductionService.makeOrb = makeOrb
@@ -144,8 +164,8 @@ function ProductionService.refreshCollector(player: Player)
 		local col = ((i - 1) % 6) - 2.5
 		local row = ((i - 1) // 6) % 2
 		local layer = (i - 1) // 12
-		local orb = makeOrb(ProductionService.ORB_COLORS.Lumiere:Lerp(Color3.fromRGB(255, 200, 60), 0.6), 1.6)
-		orb.CFrame = base.collector.CFrame * CFrame.new(col * 2, 1.3 + layer * 1.6, (row - 0.5) * 2.2)
+		local orb = makeOrb(ProductionService.ORB_COLORS.Lumiere:Lerp(Color3.fromRGB(255, 200, 60), 0.6), 1.25)
+		orb.CFrame = base.collector.CFrame * CFrame.new(col * 1.7, 1.15 + layer * 1.25, (row - 0.5) * 2.4)
 		orb.Parent = folder
 	end
 	base.collector:SetAttribute("Count", profile.collector)
