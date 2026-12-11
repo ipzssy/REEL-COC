@@ -1,5 +1,8 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-11 — Tripo + Blender installés, test comparatif n° 1 réalisé (TRIPO_BLENDER_PIPELINE.md §8), décision de
+l'utilisateur attendue.** Modèle de test non intégré au jeu ; droits commerciaux de l'offre gratuite non confirmés.
+
 **2026-12-11 — PHASE 7 RÉALISÉE, EN ATTENTE DE VALIDATION (phase 6 validée le 2026-12-10). Phase 8 NON commencée.
 Rien n'est publié.** 93 dragons et 60 lézards ont chacun leur modèle ; mutations, fioles, fusions, Index, montures, selles et
 compagnons sont en jeu ; sauvegarde vérifiée sur le vrai DataStore de l'expérience privée (TESTS.md « Phase 7 »).

@@ -1,7 +1,7 @@
 # TRIPO_BLENDER_PIPELINE.md — chaîne Tripo AI + Blender + Roblox Studio
 
-Demandé par l'utilisateur le 2026-12-11. État : outils installés et connectés ; **premier test comparatif en cours**.
-Les lignes « à mesurer » ne sont pas des résultats.
+Demandé par l'utilisateur le 2026-12-11. État : outils installés et connectés ; **premier test comparatif réalisé** (section 8), en attente
+de la décision de l'utilisateur.
 
 ## 1. Règles de l'utilisateur
 - Fonctions et crédits GRATUITS uniquement. Aucun abonnement, aucun achat de crédits. Crédits épuisés : Blender seul.
@@ -74,13 +74,41 @@ Banc de comparaison (mêmes angles, même lumière) :
 | `install-addon` plante en fin d'affichage (cp1252) | `PYTHONUTF8=1` ; l'installation était correcte |
 | Blender MCP injoignable | Blender fermé ou module ancien : mettre à jour, ouvrir Blender, Start MCP Server |
 
-## 8. Test comparatif n° 1 — Cryodrake Souverain (légendaire, quadrupède)
-| Critère | Blender seul (générateur v3) | Tripo + Blender |
+## 8. Test comparatif n° 1 — Cryodrake Souverain (2026-12-11)
+A = dragon actuel du jeu (inchangé). B = Tripo HD v2.5 retouché dans Blender. Planche : `blender/comparatif_tripo/planche_comparative.png`.
+
+| Critère | A. Blender seul | B. Tripo + Blender |
 |---|---|---|
-| Triangles | 3 504 | à mesurer |
-| Squelette | 37 os | à mesurer |
-| Arêtes ouvertes / non-manifold | 0 / 0 | à mesurer |
-| Texture | palette 1024 partagée | à mesurer |
-| Temps machine | 13 s (hors écriture du générateur) | à mesurer |
-| Crédits | 0 | à mesurer |
-| Performances Studio | à mesurer | à mesurer |
+| Triangles (corps + néon) | 2 892 + 612 = 3 504 | 7 610 + 418 = 8 028 (brut Tripo : 151 360) |
+| Maillage | 0 arête ouverte | 0 arête ouverte |
+| Textures | palette partagée par toutes les espèces | couleur + relief 1024, propres à ce dragon |
+| Squelette | 37 os, quadrupède | 35 os, bipède |
+| Animations | 7, communes à la famille | 4 créées (Repos, Vol, Marche, Rugissement), jouées dans Studio |
+| Temps | 13 s de calcul | génération 57 s + retouche 12 s + squelette ; ~20 min avec l'écriture des scripts et l'import |
+| Crédits | 0 | 25 selon le barème ; débit réel à lire sur le compte. Export : 1 sur 15 |
+| 30 copies animées, médianes de 3 passages (vide : 16,9 / 20,8 / 18,6 ms) | 16,5 / 20,5 / 21,5 ms | 16,7 / 21,4 / 22,1 ms |
+| Triangles / appels de rendu de la scène | 116 664 / 30 | 252 384 / 24 |
+
+Lecture : B est nettement supérieur en visage, armure, textures et présence ; aucun écart de fluidité mesurable sur ce PC.
+Limites : CPU du PC proche de 100 % pendant la mesure ; téléphone et 4 bases pleines NON testés ; pas de LOD dédié.
+
+Écarts du modèle B avec la demande : bipède au lieu de quadrupède (donc incompatible tel quel avec les selles et les animations
+de famille), ailes à membrane au lieu de cristal, gueule non ouvrante (pas d'os de mâchoire), style lisse et non à facettes.
+Le texte seul ne garantit pas l'anatomie : essayer l'image → 3D avec un rendu de notre quadrupède (même coût).
+
+Retouches faites : branche de queue parasite et trouée supprimée, queue redressée et allongée, taches grises et bleu roi
+ramenés à la palette de glace, cristaux du dos et de la queue modélisés, réduction 95 %, nouvelles UV, couleur et relief recuits.
+
+Refaire : `retouche_tripo.py` → `animer_tripo.py` → `export_anims.py` → envoi → `tools/studio/comparatif_tripo.luau`.
+
+Pièges appris :
+- `tripo_text_to_model` sans `texture_quality` : texture 2K. Le GLB exporté est compressé (meshopt) : le décoder avec
+  `npx @gltf-transform/cli dequantize` avant Blender.
+- Le GLB de Tripo est orienté vers +X dans Blender : rotation de -90° pour regarder vers -Y.
+- Les « arêtes ouvertes » du brut sont des coutures UV : fusionner les sommets proches avant de juger.
+- Deux ailes jamais parfaitement symétriques : pondérer chaque nappe selon sa position mesurée.
+- Animations Roblox : envoyer les .rbxmx avec le type `model/x-rbxm` (`x-rbxmx` est refusé).
+- Mémoire : une texture unique par espèce pour 93 dragons pèserait bien plus que la palette commune ; réserver aux espèces rares.
+
+Ressources Roblox privées de test : modèle 132367043571856, couleur 81755827686106, relief 71596634384399, Repos 74271205244775,
+Vol 85862686424524, Rugissement 71590229739847, Marche 124298399017922. Tripo : modèle 01a26474-9611-7c18-ab0d-0d3063944659.

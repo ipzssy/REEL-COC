@@ -1,0 +1,26 @@
+{
+ "maillage": "Cryodrake",
+ "fps": 24.0,
+ "animations": {
+  "Marche": {
+   "frames": 13,
+   "duree": 1.0,
+   "boucle": true
+  },
+  "Repos": {
+   "frames": 25,
+   "duree": 2.0,
+   "boucle": true
+  },
+  "Rugissement": {
+   "frames": 21,
+   "duree": 1.667,
+   "boucle": false
+  },
+  "Vol": {
+   "frames": 13,
+   "duree": 1.0,
+   "boucle": true
+  }
+ }
+}

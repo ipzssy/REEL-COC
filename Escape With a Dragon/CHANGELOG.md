@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## Outils 3D — 2026-12-11 — Tripo + Blender (test, aucun modèle du jeu modifié)
+- Skill et MCP Tripo installés, Blender MCP réparé ; `TRIPO_BLENDER_PIPELINE.md` créé.
+- Scripts `comparatif_tripo.py`, `retouche_tripo.py`, `animer_tripo.py`, `tools/studio/comparatif_tripo.luau`.
+- Cryodrake Souverain de test dans `Workspace.ComparatifTripo` (place privée, version 48).
+
 ## 0.7.0-dev — 2026-12-11 — phase 7 réalisée (NON validée)
 - Dragons : 92 modèles par espèce (`blender/scripts/dragon_identites.py`, `dragon_especes.py`) + Braisillon (modèle de
   référence) ; `ModelFactory.dragon` prend d'abord `Assets.Dragons.<id>`.

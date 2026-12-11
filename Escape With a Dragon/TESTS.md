@@ -1,5 +1,9 @@
 # TESTS.md
 
+## Test comparatif Tripo / Blender (2026-12-11, place privée)
+Import, échelle, 35 os, 4 animations et 30 copies animées vérifiés en mode Jeu : voir TRIPO_BLENDER_PIPELINE.md §8.
+Non testé : téléphone, 4 bases pleines.
+
 ## Automatisés — `tools/check.sh` (2026-12-09, session cloud Linux)
 | Étape | Résultat |
 |---|---|

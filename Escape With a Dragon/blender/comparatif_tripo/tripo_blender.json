@@ -1,0 +1,26 @@
+{
+ "triangles": 8028,
+ "sommets": 3992,
+ "aretes_ouvertes": 0,
+ "aretes_non_manifold": 0,
+ "objets": 2,
+ "materiaux": 2,
+ "os": 0,
+ "textures": [
+  [
+   "Cryodrake_tripo_Color",
+   1024,
+   1024
+  ],
+  [
+   "Cryodrake_tripo_Normal",
+   1024,
+   1024
+  ]
+ ],
+ "dimensions": [
+  9.987,
+  9.762,
+  8.586
+ ]
+}
