@@ -6,6 +6,7 @@ local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
 local Catalog = require(Shared.Catalog)
 local Fusion = require(Shared.Logic.Fusion)
+local Layout = require(Shared.Config.Layout)
 local Net = require(Shared.Net)
 local Guard = require(script.Parent.Guard)
 local Session = require(script.Parent.Session)
@@ -45,6 +46,11 @@ function FusionService.fuse(player: Player, uidA: string, uidB: string, confirme
 	if not profile then
 		return false, "Profil indisponible", nil
 	end
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if root and Layout.biomeAt(root.Position) ~= 0 then
+		return false, "Reviens au village pour fusionner tes dragons", nil
+	end
 	local a, b = profile.dragons[uidA], profile.dragons[uidB]
 	local ok, why, ri = Fusion.check(a, b, uidA == uidB, Catalog.FusionRecipes)
 	if not ok or not ri then
@@ -83,7 +89,11 @@ function FusionService.fuse(player: Player, uidA: string, uidB: string, confirme
 	BaseService.refreshSlots(player)
 	BaseService.RolesChanged:Fire(player) -- un compagnon ou la monture a pu être consommé
 	Session.sync(player)
-	Net.event("FusionReveal"):FireClient(player, {
+	local v = Session.Volatile[player]
+	-- tous les joueurs : la scène se joue sur la station de la base (les voisins la voient, sans caméra)
+	Net.event("FusionReveal"):FireAllClients({
+		userId = player.UserId,
+		base = v and v.baseIndex,
 		species = res.species,
 		mutation = res.mutation,
 		size = res.size,

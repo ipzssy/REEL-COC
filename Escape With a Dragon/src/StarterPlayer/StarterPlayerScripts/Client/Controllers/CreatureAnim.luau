@@ -13,6 +13,7 @@ type Entry = {
 	set: { [string]: number },
 	tracks: { [string]: AnimationTrack },
 	loop: string?,
+	reprise: boolean, -- revient dans le champ : pose reprise sans fondu (pas de « déploiement » visible)
 	paused: boolean, -- LOD : créature lointaine, animations coupées (squelette au repos)
 }
 
@@ -44,7 +45,8 @@ local function entry(model: Model): Entry?
 		na.Parent = ac
 		animator = na
 	end
-	local ne: Entry = { animator = animator :: Animator, set = set, tracks = {}, loop = nil, paused = false }
+	local ne: Entry =
+		{ animator = animator :: Animator, set = set, tracks = {}, loop = nil, reprise = false, paused = false }
 	entries[model] = ne
 	return ne
 end
@@ -103,7 +105,11 @@ function CreatureAnim.loop(model: Model, name: string, speed: number?, fade: num
 			old:Stop(fade or 0.45) -- CQ V5 : fondu plus long, transitions moins sèches
 		end
 		t.Looped = true
-		t:Play(fade or 0.45, 1, speed or 1)
+		t:Play(if e.reprise then 0 else (fade or 0.45), 1, speed or 1)
+		if e.reprise then
+			t.TimePosition = math.random() * math.max(0.1, t.Length) -- pas tous au même pas
+		end
+		e.reprise = false
 		e.loop = real
 	elseif speed and math.abs(t.Speed - speed) > 0.05 then
 		-- CQ V5 : la cadence rejoint la vitesse en douceur (plus de saut de rythme)
@@ -137,8 +143,9 @@ function CreatureAnim.setPaused(model: Model, paused: boolean)
 	e.paused = paused
 	if paused then
 		for _, t in e.tracks do
-			t:Stop(0.2)
+			t:Stop(0)
 		end
+		e.reprise = true
 		e.loop = nil -- la prochaine boucle demandée reprendra
 	end
 end

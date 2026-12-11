@@ -138,6 +138,15 @@ function DragonRoles.companionTotals(
 	return t :: any
 end
 
+-- Hauteur du dos de la monture (studs) selon le type de corps et la taille du dragon (même calcul serveur et client).
+function DragonRoles.mountSeat(
+	archetype: string,
+	size: string,
+	config: { DefaultSeat: number, Seat: { [string]: number }, SizeFactor: { [string]: number } }
+): number
+	return (config.Seat[archetype] or config.DefaultSeat) * (config.SizeFactor[size] or 1)
+end
+
 -- Hauteur du centre du personnage au-dessus du sol (un personnage R6 a ses jambes de 2 studs en plus de HipHeight).
 function DragonRoles.rootHeight(hip: number, rootSize: number, r6: boolean): number
 	return hip + rootSize / 2 + (if r6 then 2 else 0)

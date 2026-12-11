@@ -27,8 +27,8 @@ type SeatDef = { bone: string, up: number, float: boolean }
 local SEATS: { [string]: SeatDef } = {
 	Dragon_Serpentin = { bone = "Corps7", up = 0.7, float = true },
 }
-local SERPENT_SIZE = 11 -- studs : serpent monté, avant d'être déroulé
-local MAX_FLOATING = 15 -- plus grande dimension (studs) d'une monture flottante
+local SERPENT_SIZE = 17 -- studs : serpent monté, avant d'être déroulé
+local MAX_FLOATING = 22 -- plus grande dimension (studs) d'une monture flottante
 local DEFAULT_SEAT: SeatDef = { bone = "Ventre", up = 0.75, float = false }
 
 type LegBone = { bone: Bone, phase: number, amount: number }
@@ -49,19 +49,26 @@ type MountVis = {
 	speed: number,
 	stage: string?,
 	sit: AnimationTrack?,
+	feet: Attachment, -- poussière au sol, sous la monture
+	dust: ParticleEmitter,
+	air: boolean,
 }
-type CompanionVis = { key: string, model: Model, pos: Vector3?, stage: string?, seed: number, lift: number }
+type CompanionVis = {
+	key: string,
+	model: Model,
+	pos: Vector3?,
+	stage: string?,
+	seed: number,
+	long: number, -- plus grande dimension (studs)
+	legs: boolean, -- se pose au sol quand le joueur s'arrête
+	landing: number, -- 0 : en vol · 1 : posé
+	ground: number?, -- hauteur du sol sous lui
+	probe: number, -- prochaine recherche du sol
+	speed: number,
+}
 
 local mounts: { [Player]: MountVis } = {}
 local companions: { [Player]: { [string]: CompanionVis } } = {}
-
-local SADDLE_LOOK: { [string]: { leather: Color3, trim: Color3 } } = {
-	Cuir = { leather = Color3.fromRGB(128, 76, 42), trim = Color3.fromRGB(205, 170, 110) },
-	Voltige = { leather = Color3.fromRGB(48, 112, 196), trim = Color3.fromRGB(235, 240, 250) },
-	Ondine = { leather = Color3.fromRGB(28, 140, 140), trim = Color3.fromRGB(150, 240, 225) },
-	Course = { leather = Color3.fromRGB(190, 38, 44), trim = Color3.fromRGB(30, 30, 36) },
-	Royale = { leather = Color3.fromRGB(96, 44, 160), trim = Color3.fromRGB(255, 205, 80) },
-}
 
 local function folder(): Folder
 	local f = Workspace:FindFirstChild("VisuelsLocaux") :: Folder?
@@ -74,134 +81,46 @@ local function folder(): Folder
 	return f
 end
 
-local function piece(m: Model, shape: Enum.PartType, size: Vector3, cf: CFrame, color: Color3, mat: Enum.Material): Part
-	local p = Instance.new("Part")
-	p.Shape = shape
-	p.Size = size
-	p.CFrame = cf
-	p.Color = color
-	p.Material = mat
-	p.Anchored = true
-	p.CanCollide = false
-	p.CanQuery = false
-	p.CanTouch = false
-	p.CastShadow = false
-	p.Parent = m
-	return p
-end
+local SADDLE_SCALE = 1.3 -- selle modelée pour un cavalier de 5 studs, élargie pour les grandes montures
 
--- Selle : assise creusée, pommeau et troussequin, quartiers sur les flancs, sangle, étriers, détails propres au type.
+-- Selle 3D (Assets.Objets, blender/scripts/objets_phase7.py) : la selle garde ses proportions ; le harnais (tapis,
+-- sangles, étriers) est étiré pour épouser le dos : demi-largeur rx, demi-hauteur rz.
 local function buildSaddle(id: string, rx: number, rz: number): Model
-	local look = SADDLE_LOOK[id] or SADDLE_LOOK.Cuir
 	local m = Instance.new("Model")
 	m.Name = "Selle" .. id
-	local L, M = look.leather, Enum.Material.Leather
-	local metal = if id == "Royale" then Enum.Material.Foil else Enum.Material.Metal
-	local seat = piece(m, Enum.PartType.Block, Vector3.new(1.5, 0.3, 2), CFrame.new(0, 0.05, 0), L, M)
-	m.PrimaryPart = seat
-	piece(m, Enum.PartType.Cylinder, Vector3.new(1.4, 0.5, 0.5), CFrame.new(0, 0.3, -1), look.trim, M)
-	piece(m, Enum.PartType.Cylinder, Vector3.new(1.6, 0.7, 0.6), CFrame.new(0, 0.38, 1), look.trim, M)
-	-- quartiers, sangle et étriers suivent la courbe du corps (demi-largeur rx, demi-hauteur rz, sommet à y = 0)
-	local function arc(a: number, side: number): CFrame
-		local tangent = CFrame.Angles(0, 0, -side * math.atan2(math.sin(a) * rz, math.cos(a) * rx))
-		return CFrame.new(side * math.sin(a) * rx * 1.04, (math.cos(a) * 1.04 - 1) * rz, 0) * tangent
+	local assets = game.ReplicatedStorage:FindFirstChild("Assets")
+	local objets = assets and assets:FindFirstChild("Objets")
+	local function poser(nom: string, k: Vector3): BasePart?
+		local source = objets and objets:FindFirstChild(nom) :: BasePart?
+		if not source then
+			return nil
+		end
+		local part = source:Clone()
+		part.Size = (source:GetAttribute("Taille") :: Vector3) * k
+		part.CFrame = CFrame.new((source:GetAttribute("Centre") :: Vector3) * k)
+		part.Parent = m
+		return part
 	end
-	local step = 0.5 / math.max(0.6, (rx + rz) / 2) -- environ un demi-stud par segment
-	for _, x in { -1, 1 } do
-		local a = math.asin(math.min(0.85, 0.55 / rx))
-		local dark = L:Lerp(Color3.new(0, 0, 0), 0.15)
-		local drop = arc(a, x)
-		for i = 1, 12 do
-			if a > math.rad(165) then
-				break
-			end
-			local wide = i <= 3
-			local cf = arc(a, x)
-			piece(
-				m,
-				Enum.PartType.Block,
-				if wide then Vector3.new(0.62, 0.14, 1.5 - i * 0.12) else Vector3.new(0.6, 0.08, 0.3),
-				cf,
-				if wide then dark else look.trim,
-				M
-			)
-			if i == 3 then
-				drop = cf
-			end
-			a += step
-		end
-		local foot = drop.Position + Vector3.new(x * 0.14, 0, -0.25)
-		piece(
-			m,
-			Enum.PartType.Block,
-			Vector3.new(0.1, 0.6, 0.12),
-			CFrame.new(foot - Vector3.new(0, 0.3, 0)),
-			look.trim,
-			M
-		)
-		piece(
-			m,
-			Enum.PartType.Block,
-			Vector3.new(0.42, 0.1, 0.5),
-			CFrame.new(foot - Vector3.new(0, 0.62, 0)),
-			look.trim,
-			metal
-		)
-	end
-	if id == "Voltige" then -- petits ailerons
-		for _, x in { -1, 1 } do
-			piece(
-				m,
-				Enum.PartType.Block,
-				Vector3.new(0.9, 0.08, 0.7),
-				CFrame.new(x * 1.25, 0.1, 0.9) * CFrame.Angles(0, math.rad(x * -25), math.rad(x * 20)),
-				look.trim,
-				Enum.Material.Fabric
-			)
-		end
-	elseif id == "Ondine" then -- perles
-		for i = -2, 2 do
-			piece(
-				m,
-				Enum.PartType.Ball,
-				Vector3.one * 0.26,
-				CFrame.new(i * 0.32, 0.72, 1.05),
-				look.trim,
-				Enum.Material.Glass
-			)
-		end
-	elseif id == "Course" then -- bandes de course
-		for _, x in { -0.3, 0.3 } do
-			piece(
-				m,
-				Enum.PartType.Block,
-				Vector3.new(0.18, 0.04, 2),
-				CFrame.new(x, 0.22, 0),
-				Color3.new(1, 1, 1),
-				Enum.Material.Fabric
-			)
-		end
-	elseif id == "Royale" then -- gemme et franges dorées
-		piece(
-			m,
-			Enum.PartType.Ball,
-			Vector3.one * 0.4,
-			CFrame.new(0, 0.75, -1.05),
-			Color3.fromRGB(255, 70, 140),
-			Enum.Material.Glass
-		)
-		for i = -2, 2 do
-			piece(
-				m,
-				Enum.PartType.Block,
-				Vector3.new(0.14, 0.4, 0.08),
-				CFrame.new(i * 0.3, 0.1, 1.32),
-				look.trim,
-				Enum.Material.Foil
-			)
-		end
-	end
+	poser("Harnais_" .. id, Vector3.new(rx * 1.06, rz * 1.06, SADDLE_SCALE))
+	poser("Selle_" .. id, Vector3.one * SADDLE_SCALE)
+	m.WorldPivot = CFrame.identity
 	return m
+end
+
+-- Poussière soulevée par les pattes (ou l'air brassé) : rend le poids de la monture.
+local function dust(parent: Instance): ParticleEmitter
+	local pe = Instance.new("ParticleEmitter")
+	pe.Name = "Poussiere"
+	pe.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	pe.Color = ColorSequence.new(Color3.fromRGB(226, 212, 186))
+	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2), NumberSequenceKeypoint.new(1, 3.4) })
+	pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.65), NumberSequenceKeypoint.new(1, 1) })
+	pe.Lifetime = NumberRange.new(0.5, 0.9)
+	pe.Speed = NumberRange.new(1, 3)
+	pe.SpreadAngle = Vector2.new(70, 20)
+	pe.Rate = 0
+	pe.Parent = parent
+	return pe
 end
 
 local function prepare(model: Model)
@@ -230,13 +149,29 @@ local function stopSit(v: MountVis)
 	end
 end
 
+-- Recul de la caméra à dos de dragon (la monture remplit l'écran sinon) ; réglage du joueur rendu en descendant.
+local normalZoom: number? = nil
+local function setZoom(min: number?)
+	if min and not normalZoom then
+		normalZoom = lp.CameraMinZoomDistance
+		lp.CameraMinZoomDistance = math.min(min, lp.CameraMaxZoomDistance)
+	elseif not min and normalZoom then
+		lp.CameraMinZoomDistance = normalZoom
+		normalZoom = nil
+	end
+end
+
 local function removeMount(p: Player)
 	local v = mounts[p]
 	if v then
 		stopSit(v)
 		v.model:Destroy()
 		v.saddle:Destroy()
+		v.feet:Destroy()
 		mounts[p] = nil
+		if p == lp then
+			setZoom(nil)
+		end
 	end
 end
 
@@ -345,11 +280,12 @@ local function makeMount(p: Player, key: string): MountVis?
 			else Vector3.new(0, 3, 0)
 	end
 	-- le dos arrive toujours à la hauteur d'assise fixée par le serveur
-	local height = GameConfig.Mounts.Seat[sp.archetype] or GameConfig.Mounts.DefaultSeat
+	local height = DragonRoles.mountSeat(sp.archetype, f[3], GameConfig.Mounts)
 	local k = height / math.max(at.Y, 0.5)
 	local lift = 0
 	if #legs == 0 then -- dragon sans pattes (raie, spectre, serpent) : taille plafonnée, il flotte à hauteur de selle
-		k = if def.float then SERPENT_SIZE / size else math.min(k, MAX_FLOATING / size)
+		local factor = GameConfig.Mounts.SizeFactor[f[3]] or 1
+		k = if def.float then SERPENT_SIZE * factor / size else math.min(k, MAX_FLOATING * factor / size)
 		lift = height - at.Y * k
 	end
 	model:ScaleTo(model:GetScale() * k)
@@ -360,6 +296,9 @@ local function makeMount(p: Player, key: string): MountVis?
 	local rz = if fit then fit.up * size * k else 1
 	local saddle = buildSaddle(f[4], math.max(0.7, rx), math.max(0.6, rz))
 	saddle.Parent = folder()
+	local feet = Instance.new("Attachment")
+	feet.Name = "PiedsMonture"
+	feet.Parent = Workspace.Terrain
 	local v: MountVis = {
 		key = key,
 		model = model,
@@ -376,8 +315,19 @@ local function makeMount(p: Player, key: string): MountVis?
 		speed = 0,
 		stage = nil,
 		sit = nil,
+		feet = feet,
+		dust = dust(feet),
+		air = false,
 	}
 	mounts[p] = v
+	if p == lp then
+		setZoom(GameConfig.Mounts.MinZoom)
+	end
+	task.delay(0.25, function()
+		if mounts[p] == v then
+			CreatureAnim.oneShot(model, "Rugissement") -- salue son cavalier
+		end
+	end)
 	return v
 end
 
@@ -454,6 +404,7 @@ local function updateMount(p: Player, dt: number, camPos: Vector3)
 	end
 	if hiddenFor(p, root, camPos) then
 		v.model.Parent, v.saddle.Parent = nil, nil
+		v.dust.Rate = 0
 		v.stage = nil
 		return
 	elseif not v.model.Parent then
@@ -496,6 +447,12 @@ local function updateMount(p: Player, dt: number, camPos: Vector3)
 		)
 	end
 	v.model:PivotTo(base)
+	v.feet.WorldCFrame = CFrame.new(pos.X, ground - v.lift + 0.3, pos.Z)
+	v.dust.Rate = if airborne then 0 else 26 * amp * GraphicsProfile.get().particles
+	if v.air and not airborne then
+		v.dust:Emit(math.floor(22 * GraphicsProfile.get().particles)) -- atterrissage lourd
+	end
+	v.air = airborne
 	for _, leg in v.legs do
 		if amp > 0.02 then
 			local a = math.sin((v.gait + leg.phase) * math.pi * 2) * leg.amount * amp
@@ -506,64 +463,157 @@ local function updateMount(p: Player, dt: number, camPos: Vector3)
 	v.saddle:PivotTo(CFrame.new(pos.X, seatY, pos.Z) * CFrame.Angles(0, yaw, 0))
 end
 
+local STAT_LOOK: { [string]: { text: string, color: Color3 } } = {
+	strength = { text = "Force", color = Color3.fromRGB(255, 110, 70) },
+	speed = { text = "Vitesse", color = Color3.fromRGB(80, 200, 255) },
+	luck = { text = "Chance", color = Color3.fromRGB(120, 255, 120) },
+}
+local COMPANION_LONG: { [string]: number } = { Petit = 6, Moyen = 6.6, DemiGrand = 7.2, Grand = 7.9, Gros = 8.8 }
+local UP = Vector3.yAxis
+local sol = RaycastParams.new()
+sol.FilterType = Enum.RaycastFilterType.Exclude
+sol.RespectCanCollide = true
+
+-- Bonus visible : étiquette au-dessus du compagnon, lumière et étincelles de la couleur de la statistique donnée.
+local function companionMarks(model: Model, sp: any, mutation: string, long: number)
+	local look = STAT_LOOK[GameConfig.Companions.Stat[sp.archetype] or "luck"] or STAT_LOOK.luck
+	local value =
+		DragonRoles.companionValue(Catalog.rarityRank(sp.rarity), Catalog.mutationRank(mutation), GameConfig.Companions)
+	local root = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
+	if not root then
+		return
+	end
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "BonusCompagnon"
+	gui.Size = UDim2.fromOffset(130, 26) -- taille fixe : énorme de près en studs
+	gui.StudsOffsetWorldSpace = Vector3.new(0, long * 0.55, 0)
+	gui.MaxDistance = 60
+	gui.LightInfluence = 0
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.FredokaOne
+	label.TextScaled = true
+	label.TextColor3 = look.color
+	label.Text = string.format("%s +%s %%", look.text, (string.gsub(string.format("%.1f", value * 100), "%.0$", "")))
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 2.5
+	stroke.Color = Color3.fromRGB(25, 20, 45)
+	stroke.Parent = label
+	label.Parent = gui
+	gui.Parent = root
+	local profile = GraphicsProfile.get()
+	if profile.lights then
+		local light = Instance.new("PointLight")
+		light.Color = look.color
+		light.Range = 9
+		light.Brightness = 0.7
+		light.Parent = root
+	end
+	local att = Instance.new("Attachment")
+	att.Parent = root
+	local pe = Instance.new("ParticleEmitter")
+	pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	pe.Color = ColorSequence.new(look.color)
+	pe.LightEmission = 0.8
+	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 0) })
+	pe.Lifetime = NumberRange.new(0.8, 1.4)
+	pe.Speed = NumberRange.new(0.6, 1.6)
+	pe.SpreadAngle = Vector2.new(180, 180)
+	pe.Rate = 7 * profile.particles
+	pe.Parent = att
+end
+
+-- Compagnons : volent derrière le joueur quand il avance, se posent à ses côtés quand il s'arrête.
 local function updateCompanions(p: Player, dt: number, now: number, camPos: Vector3)
 	local text = (p:GetAttribute("Compagnons") :: string?) or ""
 	local char = p.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	local mine = companions[p]
 	if not mine then
 		mine = {}
 		companions[p] = mine
 	end
 	local seen: { [string]: boolean } = {}
-	if root and text ~= "" and not hiddenFor(p, root, camPos) then
+	if root and hum and text ~= "" and not hiddenFor(p, root, camPos) then
 		local list = string.split(text, ";")
-		for i, entry in list do
-			local f = string.split(entry, "|")
+		local mounted = p:GetAttribute("Monture") ~= nil
+		local feetY = root.Position.Y
+			- DragonRoles.rootHeight(hum.HipHeight, root.Size.Y, hum.RigType == Enum.HumanoidRigType.R6)
+		local still = (root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude < 1.5
+			and hum.FloorMaterial ~= Enum.Material.Air
+		local _, yaw = root.CFrame:ToOrientation()
+		local face = CFrame.new(root.Position.X, 0, root.Position.Z) * CFrame.Angles(0, yaw, 0)
+		for i, item in list do
+			local f = string.split(item, "|")
 			local sp = Catalog.Dragons[f[2]]
 			if not sp then
 				continue
 			end
-			seen[entry] = true
-			local c = mine[entry]
+			seen[item] = true
+			local c = mine[item]
 			if not c then
 				local model = ModelFactory.dragon(sp :: any, f[3])
-				local _, size = model:GetBoundingBox()
-				model:ScaleTo(model:GetScale() * 5 / math.max(size.X, size.Y, size.Z))
+				local body = model:FindFirstChild("Corps") :: BasePart?
+				local s = if body then body.Size else model:GetExtentsSize()
+				local long = COMPANION_LONG[f[4]] or 6.6
+				model:ScaleTo(model:GetScale() * long / math.max(s.X, s.Y, s.Z))
 				prepare(model)
+				companionMarks(model, sp, f[3], long)
 				model.Name = "Compagnon"
 				model.Parent = folder()
-				c = { key = entry, model = model, pos = nil, stage = nil, seed = i * 1.7, lift = 3 }
-				mine[entry] = c
+				c = {
+					key = item,
+					model = model,
+					pos = nil,
+					stage = nil,
+					seed = i * 1.7,
+					long = long,
+					legs = model:FindFirstChild("Cuisse.L", true) ~= nil,
+					landing = 0,
+					ground = nil,
+					probe = 0,
+					speed = 0,
+				}
+				mine[item] = c
 			end
+			-- place : à gauche, à droite, puis derrière ; plus écartés autour d'une grande monture
 			local side = if i == 1 then -1 elseif i == 2 then 1 else 0
-			local back = if i == 3 then 8 else 4.5
-			local mounted = p:GetAttribute("Monture") ~= nil
-			local spread = if mounted then 8 else 5
-			local _, yaw = root.CFrame:ToOrientation()
-			local goal = (CFrame.new(root.Position) * CFrame.Angles(0, yaw, 0) * CFrame.new(side * spread, 1.2, back)).Position
-				+ Vector3.new(0, math.sin(now * 1.8 + c.seed) * 0.5, 0)
-			local from = c.pos or goal
-			if (from - goal).Magnitude > 60 then
-				from = goal -- téléportation du joueur : le compagnon le rejoint
+			local back = if i == 3 then (if mounted then 19 else 9) else (if mounted then 6 else 3.5)
+			local spot = face * Vector3.new(side * (if mounted then 14 else 6.5), 0, back)
+			local from = c.pos or (spot + UP * (feetY + 3))
+			local onSpot = (Vector3.new(from.X, 0, from.Z) - spot).Magnitude < 2.5
+			local land = still and onSpot and c.legs
+			if land and now > c.probe then
+				c.probe = now + 0.5
+				sol.FilterDescendantsInstances = { folder(), char :: any }
+				local hit = Workspace:Raycast(Vector3.new(from.X, feetY + 7, from.Z), Vector3.new(0, -16, 0), sol)
+				c.ground = if hit then hit.Position.Y else nil
 			end
-			local nextPos = from:Lerp(goal, 1 - math.exp(-dt * 5))
-			local dir = Vector3.new(goal.X - from.X, 0, goal.Z - from.Z)
+			local down = if land and c.ground then 1 else 0
+			c.landing += (down - c.landing) * (1 - math.exp(-dt * (if down == 1 then 3 else 6)))
+			local hover = feetY + (if mounted then 4.5 else 2.6) + math.sin(now * 1.8 + c.seed) * 0.5
+			local y = hover + ((c.ground or hover) - hover) * c.landing
+			if (from - root.Position).Magnitude > 60 then
+				from = spot + UP * hover -- téléportation du joueur : le compagnon le rejoint
+			end
+			local flat = Vector3.new(from.X, 0, from.Z):Lerp(spot, 1 - math.exp(-dt * 4.5))
+			local moved = flat - Vector3.new(from.X, 0, from.Z)
+			c.speed += (moved.Magnitude / math.max(dt, 1 / 240) - c.speed) * math.min(1, dt * 8)
+			local nextPos = flat + UP * (from.Y + (y - from.Y) * (1 - math.exp(-dt * 6)))
 			c.pos = nextPos
-			local look = if dir.Magnitude > 1.2 then dir.Unit else root.CFrame.LookVector * Vector3.new(1, 0, 1)
-			if look.Magnitude < 0.1 then
-				look = Vector3.new(0, 0, -1)
-			end
-			local want = CFrame.lookAt(nextPos, nextPos + look)
-			local rot = c.model:GetPivot().Rotation:Lerp(want.Rotation, 1 - math.exp(-dt * 7))
+			local look = if c.speed > 3 and moved.Magnitude > 0.005 then moved.Unit else face.LookVector
+			local want = CFrame.lookAlong(Vector3.zero, look)
+			local rot = c.model:GetPivot().Rotation:Lerp(want, 1 - math.exp(-dt * 6))
 			c.model:PivotTo(CFrame.new(nextPos) * rot)
-			setStage(c, "Vol", 1)
+			setStage(c, if c.landing > 0.6 then "Repos" else "Vol", 1)
 		end
 	end
-	for entry, c in mine do
-		if not seen[entry] then
+	for item, c in mine do
+		if not seen[item] then
 			c.model:Destroy()
-			mine[entry] = nil
+			mine[item] = nil
 		end
 	end
 end

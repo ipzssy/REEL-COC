@@ -42,3 +42,20 @@ Serveur : 39,5 Hz avec les 4 bases au palier 9 ; 36,2 Hz pendant la poursuite ; 
 69 émetteurs de particules, 240 lumières. **Mesures Studio uniquement** : le client et le serveur tournent dans le
 même processus que l'éditeur, ce qui plafonne autour de 40 FPS / 40 Hz. Téléphone, tablette et console réels :
 **non mesurés**, à faire sur appareil avant publication.
+
+## Mesures phase 7 — 4 bases pleines (2026-12-11, Studio)
+80 créatures visibles, PC i5-9300H + GTX 1660 Ti, Studio en Play Solo. PC chargé par d'autres programmes : on lit la
+**médiane** de la durée d'image, pas la moyenne.
+
+| Mesure | Valeur |
+|---|---|
+| Durée d'image médiane | ~17 ms (~59 images/s, plafond 60) |
+| 10 % des images les plus rapides | ≤ 11 ms |
+| 10 % des images les plus lentes | ≥ 44 ms (autres programmes : processeur à 100 %) |
+| Moyennes brutes observées | 23 à 58 images/s selon la charge du PC |
+| Scripts client par image, sans → avec `Champ` | 2,03 → 1,25 ms |
+| Animation des créatures, sans → avec `Champ` | 1,60 → 0,76 ms |
+
+`Champ` n'anime complètement que les créatures à l'image (budget 12/20/30/40 selon le profil graphique).
+Gain d'images par seconde : **non démontré**, noyé dans la variation due aux autres programmes. Téléphone, tablette,
+console : **non mesurés**.

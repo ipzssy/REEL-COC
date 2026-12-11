@@ -1,7 +1,9 @@
 --!strict
 -- Phase 7 : animations des mutations (client uniquement, purement visuel).
--- Arc-en-ciel : teinte cyclique · Radioactif : pulsation lumineuse · Spectral : ondulation de transparence ·
--- Galactique : scintillement · Astral : anneaux orbitaux. 15 Hz, seulement les modèles proches de la caméra.
+-- Les ornements 3D (couronne, cristaux, plumes, cloques, planètes, flammes, halo : ModelFactory) suivent les os animés ;
+-- Arc-en-ciel : teintes qui défilent le long du dos · Radioactif : cloques et lumière qui palpitent · Spectral : corps
+-- qui s'efface par vagues · Galactique et Astral : planète et étoiles en orbite.
+-- Coût borné : seulement les dragons proches ET dans le champ ; au-delà, les ornements sont retirés de la scène.
 local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
@@ -9,10 +11,21 @@ local Workspace = game:GetService("Workspace")
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
 
 local MutationFx = {}
-local STEP = 1 / 15
-local RANGE = 160
+local COULEUR_STEP = 1 / 12
 
-type Entry = { parts: { BasePart }, base: { [BasePart]: number }, sas: { SurfaceAppearance }, rings: { Model } }
+type Orn = { part: BasePart, bone: Bone, rel: CFrame, size: Vector3, orbite: number?, teinte: number?, phase: number }
+type Entry = {
+	root: BasePart,
+	corps: BasePart?,
+	light: PointLight?,
+	particles: ParticleEmitter?,
+	rate: number,
+	folder: Folder?,
+	orns: { Orn },
+	scale: number,
+	long: number,
+	visible: boolean,
+}
 local cache: { [Model]: Entry } = {}
 
 local function entry(model: Model): Entry
@@ -20,91 +33,142 @@ local function entry(model: Model): Entry
 	if found then
 		return found
 	end
-	local parts, base, sas, rings = {}, {}, {}, {}
+	local bones: { [string]: Bone } = {}
 	for _, d in model:GetDescendants() do
-		if d:IsA("Model") and d.Name == "AnneauAstral" then
-			table.insert(rings, d)
-		elseif d:IsA("BasePart") then
-			if d.Parent and d.Parent.Name == "AnneauAstral" then
-				continue
-			elseif d.Name ~= "Oeil" and d.Name ~= "Pupille" then
-				table.insert(parts, d)
-				base[d] = d.Transparency
-			end
-		elseif d:IsA("SurfaceAppearance") then
-			table.insert(sas, d)
+		if d:IsA("Bone") then
+			bones[d.Name] = d
 		end
 	end
-	local e: Entry = { parts = parts, base = base, sas = sas, rings = rings }
+	local root = model.PrimaryPart :: BasePart
+	local folder = model:FindFirstChild("Ornements") :: Folder?
+	local orns: { Orn } = {}
+	if folder then
+		for i, part in folder:GetChildren() do
+			local bone = bones[part:GetAttribute("Os") :: string]
+			if bone and part:IsA("BasePart") then
+				table.insert(orns, {
+					part = part,
+					bone = bone,
+					rel = bone.WorldCFrame:ToObjectSpace(part.CFrame), -- pose de repos
+					size = part.Size,
+					orbite = part:GetAttribute("Orbite") :: number?,
+					teinte = part:GetAttribute("Teinte") :: number?,
+					phase = i * 1.3,
+				})
+			end
+		end
+	end
+	local corps = model:FindFirstChild("Corps") :: BasePart?
+	local s = (corps or root).Size
+	local particles = root:FindFirstChild("MutationParticles", true) :: ParticleEmitter?
+	local e: Entry = {
+		root = root,
+		corps = corps,
+		light = root:FindFirstChild("MutationLight") :: PointLight?,
+		particles = particles,
+		rate = if particles then particles.Rate else 0,
+		folder = folder,
+		orns = orns,
+		scale = model:GetScale(),
+		long = math.max(s.X, s.Y, s.Z),
+		visible = true,
+	}
 	cache[model] = e
 	return e
 end
 
-local function step(t: number)
+local parts: { BasePart } = {}
+local poses: { CFrame } = {}
+
+local function step(t: number, couleurs: boolean)
 	local cam = Workspace.CurrentCamera
 	if not cam then
 		return
 	end
-	local camPos = cam.CFrame.Position
-	local reduced = GraphicsProfile.get().name == "Telephone"
+	local camCf = cam.CFrame
+	local profil = GraphicsProfile.get()
+	table.clear(parts)
+	table.clear(poses)
 	for _, inst in CollectionService:GetTagged("MutationFx") do
 		local model = inst :: Model
-		if not model:IsA("Model") or not model.Parent or not model.PrimaryPart then
+		if not model:IsA("Model") or not model.PrimaryPart or not model:IsDescendantOf(Workspace) then
 			continue
 		end
-		local root = model.PrimaryPart :: BasePart
-		if (root.Position - camPos).Magnitude > RANGE then
+		local e = entry(model)
+		local ecart = e.root.Position - camCf.Position
+		local proche = ecart.Magnitude < profil.animFar
+		if proche ~= e.visible then
+			e.visible = proche
+			if e.folder then
+				e.folder.Parent = if proche then model else nil
+			end
+			if e.particles then
+				e.particles.Enabled = proche
+			end
+			if e.light then
+				e.light.Enabled = proche and profil.lights
+			end
+		end
+		if not proche or (ecart.Magnitude > 25 and camCf.LookVector:Dot(ecart.Unit) < 0.2) then
 			continue
 		end
 		local mut = model:GetAttribute("Mutation")
-		local e = entry(model)
-		if mut == "ArcEnCiel" then
-			local c = Color3.fromHSV((t * 0.25) % 1, 0.75, 1)
-			for _, p in e.parts do
-				p.Color = c
+		local scale = model:GetScale() / e.scale
+		for _, o in e.orns do
+			local cf: CFrame
+			if o.orbite then
+				local a = t * 0.9 + o.orbite * math.pi * 2 / 3
+				local r = e.long * scale * (if o.orbite > 3 then 0.5 else 0.38)
+				local y = math.sin(a * 1.4 + o.orbite) * r * 0.3 + r * 0.35
+				cf = CFrame.new(o.bone.TransformedWorldCFrame.Position)
+					* CFrame.new(math.cos(a) * r, y, math.sin(a) * r)
+					* CFrame.Angles(0, t * 1.5, 0)
+			else
+				cf = o.bone.TransformedWorldCFrame * (o.rel.Rotation + o.rel.Position * scale)
+				if mut == "Spectral" then
+					cf *= CFrame.Angles(math.sin(t * 3 + o.phase) * 0.14, 0, math.sin(t * 2.3 + o.phase) * 0.12)
+				end
 			end
-			for _, sa in e.sas do
-				sa.Color = Color3.new(1, 1, 1):Lerp(c, 0.6)
-			end
-		elseif mut == "Radioactif" then
-			local light = root:FindFirstChild("MutationLight") :: PointLight?
-			if light then
-				light.Brightness = 0.4 + 0.8 * (0.5 + 0.5 * math.sin(t * 4))
-			end
-		elseif mut == "Spectral" and not reduced then
-			local w = 0.15 * math.sin(t * 2.5)
-			for _, p in e.parts do
-				p.Transparency = math.clamp(e.base[p] + w, 0, 0.85)
-			end
-		elseif mut == "Galactique" then
-			local light = root:FindFirstChild("MutationLight") :: PointLight?
-			if light then
-				light.Brightness = 0.5 + 0.3 * math.sin(t * 7)
-			end
-		end
-		if #e.rings > 0 then
-			local center = root.CFrame
-			for _, ring in e.rings do
-				local i = ring:GetAttribute("RingIndex") or 1
-				local tilt = if i == 1 then 0.35 else -0.5
-				ring:PivotTo(center * CFrame.Angles(tilt, t * (if i == 1 then 0.9 else -0.6), 0))
+			table.insert(parts, o.part)
+			table.insert(poses, cf)
+			if couleurs and o.teinte then
+				o.part.Color = Color3.fromHSV((o.teinte - t * 0.22) % 1, 0.72, 1)
+			elseif couleurs and mut == "Radioactif" then
+				o.part.Size = o.size * scale * (1 + 0.13 * math.sin(t * 3.2 + o.phase))
 			end
 		end
+		if couleurs then
+			if e.light and mut == "Radioactif" then
+				e.light.Brightness = 0.4 + 0.8 * (0.5 + 0.5 * math.sin(t * 4))
+			elseif e.light and mut == "ArcEnCiel" then
+				e.light.Color = Color3.fromHSV((t * 0.2) % 1, 0.6, 1)
+			elseif mut == "Spectral" and e.corps then
+				e.corps.Transparency = 0.36 + 0.16 * math.sin(t * 1.8)
+			end
+		end
+	end
+	if #parts > 0 then
+		Workspace:BulkMoveTo(parts, poses, Enum.BulkMoveMode.FireCFrameChanged)
 	end
 end
 
 function MutationFx.start()
 	CollectionService:GetInstanceRemovedSignal("MutationFx"):Connect(function(inst)
+		local e = cache[inst :: Model]
+		if e and e.folder and not e.folder.Parent then
+			e.folder.Parent = inst -- retiré de loin : rendu au modèle (détruit avec lui ou réaffiché plus tard)
+		end
 		cache[inst :: Model] = nil
 	end)
 	local acc = 0
-	RunService.RenderStepped:Connect(function(dt)
+	-- après Visuals (RenderStepped) et l'Animator : les ornements lisent la pose définitive de l'image
+	RunService:BindToRenderStep("MutationFx", Enum.RenderPriority.Last.Value, function(dt)
 		acc += dt
-		if acc < STEP then
-			return
+		local couleurs = acc >= COULEUR_STEP
+		if couleurs then
+			acc = 0
 		end
-		acc = 0
-		step(os.clock())
+		step(os.clock(), couleurs)
 	end)
 end
 

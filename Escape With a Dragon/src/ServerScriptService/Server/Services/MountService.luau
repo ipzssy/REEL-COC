@@ -86,12 +86,12 @@ function MountService.mount(player: Player): (boolean, string?)
 	if not ok or not saddle then
 		return false, why
 	end
-	local seat = GameConfig.Mounts.Seat[sp.archetype] or GameConfig.Mounts.DefaultSeat
+	local seat = DragonRoles.mountSeat(sp.archetype, d.size, GameConfig.Mounts)
 	hum:SetAttribute("HauteurNormale", hum.HipHeight)
 	-- corps de la monture : bloc invisible sous le cavalier, pour buter sur les murs et le décor comme un vrai dragon
 	local box = Instance.new("Part")
 	box.Name = COLLIDER
-	box.Size = Vector3.new(3, math.max(1, seat - 2), 4.5)
+	box.Size = Vector3.new(3.5, math.max(1, seat - 2), 7)
 	box.Transparency = 1
 	box.Massless = true
 	box.CanQuery = false

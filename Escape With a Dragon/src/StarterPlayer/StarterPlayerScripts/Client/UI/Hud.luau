@@ -23,6 +23,7 @@ local DayNight = require(Shared.Logic.DayNight)
 local Net = require(Shared.Net)
 local ModelFactory = require(Shared.Util.ModelFactory)
 local Theme = require(script.Parent.Theme)
+local Apercu = require(script.Parent.Apercu)
 local State = require(script.Parent.Parent.Controllers.State)
 local Visuals = require(script.Parent.Parent.Controllers.Visuals)
 local GraphicsProfile = require(script.Parent.Parent.Controllers.GraphicsProfile)
@@ -105,6 +106,7 @@ end
 Hud.open = open
 
 local function clear(f: Instance)
+	Apercu.detacher(f)
 	for _, c in f:GetChildren() do
 		if not c:IsA("UIListLayout") and not c:IsA("UIGridLayout") then
 			c:Destroy()
@@ -462,42 +464,39 @@ end
 local oddsCache: { [string]: number }? = nil
 local oddsLuck = -1
 -- Aperçu 3D du lézard proposé par le Roll (un modèle par emplacement, aucun objet ajouté au monde).
-local function lizardPreview(parent: GuiObject, sp: any)
-	local vp = Instance.new("ViewportFrame")
-	vp.Name = "Apercu"
-	vp.Size = UDim2.new(0, 110, 1, -8)
-	vp.Position = UDim2.fromOffset(6, 4)
-	vp.BackgroundColor3 = Catalog.rarityColor(sp.rarity):Lerp(Color3.fromRGB(28, 22, 60), 0.65)
-	vp.Ambient = Color3.fromRGB(190, 190, 205)
-	vp.LightColor = Color3.new(1, 1, 1)
-	vp.LightDirection = Vector3.new(0.5, -1, 0.7)
-	Theme.corner(vp, 10)
-	local m = ModelFactory.lizard(sp, Catalog.rarityColor(sp.rarity))
-	m:PivotTo(CFrame.new())
-	m.Parent = vp
-	local cf, size = m:GetBoundingBox()
-	local cam = Instance.new("Camera")
-	cam.FieldOfView = 30
-	local recul = size.Magnitude * 1.4
-	local function cadrer(angle: number)
-		local dir = Vector3.new(-math.sin(angle), 0.4, -math.cos(angle)).Unit
-		cam.CFrame = CFrame.lookAt(cf.Position + dir * recul, cf.Position)
+local function lizardPreview(parent: GuiObject, slot: number, sp: any)
+	local color = Catalog.rarityColor(sp.rarity)
+	Apercu.montrer(parent, UDim2.fromOffset(6, 4), UDim2.new(0, 110, 1, -8), {
+		cle = "Roll" .. slot,
+		contenu = sp.id,
+		fond = color:Lerp(Color3.fromRGB(28, 22, 60), 0.65),
+		modele = function()
+			return ModelFactory.lizard(sp, color)
+		end,
+	})
+end
+
+-- Aperçu 3D d'un dragon (menu Fusion) ; sans dragon : cadre vide avec un point d'interrogation.
+local function dragonPreview(parent: GuiObject, cle: string, d: any, x: number)
+	local pos, size = UDim2.fromScale(x, 0.13), UDim2.fromScale(0.26, 0.4)
+	if not d then
+		local f = Instance.new("Frame")
+		f.Position, f.Size = pos, size
+		f.BackgroundColor3 = Color3.fromRGB(28, 22, 60)
+		Theme.corner(f, 10)
+		Theme.label(f, "?", UDim2.fromScale(0.6, 0.6), UDim2.fromScale(0.2, 0.2), C.Grey)
+		f.Parent = parent
+		return
 	end
-	-- angle pris sur l'horloge : le panneau est reconstruit à chaque état reçu, la rotation reste continue
-	cadrer(os.clock() * 0.5)
-	cam.Parent = vp
-	vp.CurrentCamera = cam
-	vp.Parent = parent
-	-- Rotation lente. Elle est aussi NÉCESSAIRE : un ViewportFrame n'est pas redessiné quand son maillage finit de se
-	-- télécharger, l'aperçu restait vide au premier affichage (test Studio du 2026-12-11).
-	task.spawn(function()
-		while vp:IsDescendantOf(game) do
-			if panels.Roll.Visible then
-				cadrer(os.clock() * 0.5)
-			end
-			task.wait(1 / 20)
-		end
-	end)
+	Apercu.montrer(parent, pos, size, {
+		cle = cle,
+		contenu = d.species .. "|" .. d.mutation,
+		fond = Catalog.mutationColor(d.mutation):Lerp(Color3.fromRGB(28, 22, 60), 0.72),
+		recul = 0.8,
+		modele = function()
+			return ModelFactory.dragon(Catalog.Dragons[d.species] :: any, d.mutation)
+		end,
+	})
 end
 
 local function refreshRoll(s: { [string]: any })
@@ -566,7 +565,7 @@ local function refreshRoll(s: { [string]: any })
 		local cur = s.rollSlots[tostring(i)]
 		local sp = cur and Catalog.Lizards[cur.lizard]
 		if sp then
-			lizardPreview(r, sp)
+			lizardPreview(r, i, sp)
 			local p = if odds then odds[sp.id] or 0 else 0
 			leftAlign(
 				Theme.label(
@@ -1204,24 +1203,28 @@ local function refreshFusion(s: { [string]: any })
 			d.level or 1
 		)
 	end
-	local head = row(body, 0, 150)
+	local head = row(body, 0, 300)
 	Theme.label(
 		head,
 		"Deux dragons de la même espèce et de la même mutation → mutation supérieure",
-		UDim2.fromScale(0.96, 0.16),
+		UDim2.fromScale(0.96, 0.09),
 		UDim2.fromScale(0.02, 0.02),
 		C.Gold
 	)
-	for k, d in { a, b } do
+	for k = 1, 2 do
+		local d = if k == 1 then a else b
 		local l = Theme.label(
 			head,
 			(if k == 1 then "A : " else "B : ") .. dname(d),
-			UDim2.fromScale(0.46, 0.18),
-			UDim2.fromScale(if k == 1 then 0.02 else 0.52, 0.2),
+			UDim2.fromScale(0.3, 0.07),
+			UDim2.fromScale(if k == 1 then 0.02 else 0.35, 0.54),
 			if d then Catalog.mutationColor(d.mutation) else C.White
 		)
-		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.TextXAlignment = Enum.TextXAlignment.Center
+		dragonPreview(head, if k == 1 then "FusionA" else "FusionB", d, if k == 1 then 0.04 else 0.37)
 	end
+	Theme.label(head, "+", UDim2.fromScale(0.06, 0.16), UDim2.fromScale(0.305, 0.25), C.Gold)
+	Theme.label(head, "=", UDim2.fromScale(0.06, 0.16), UDim2.fromScale(0.635, 0.25), C.Gold)
 	local ok, why, ri = Fusion.check(a, b, fuseA ~= nil and fuseA == fuseB, Catalog.FusionRecipes)
 	if ok and ri and a and b then
 		local recipe = Catalog.FusionRecipes[ri]
@@ -1232,11 +1235,12 @@ local function refreshFusion(s: { [string]: any })
 		local va, vr = dragonView(s, a), dragonView(s, res)
 		local pa = MutationStats.power(a.power or 0, Catalog.Mutations[a.mutation])
 		local pr = MutationStats.power(res.power or 0, mut)
+		dragonPreview(head, "FusionR", res, 0.7)
 		Theme.label(
 			head,
-			string.format("Résultat : %s %s (%s)", sp.name, mut.name, Catalog.Sizes[res.size].name),
-			UDim2.fromScale(0.96, 0.17),
-			UDim2.fromScale(0.02, 0.4),
+			string.format("%s %s (%s)", sp.name, mut.name, Catalog.Sizes[res.size].name),
+			UDim2.fromScale(0.3, 0.07),
+			UDim2.fromScale(0.68, 0.54),
 			Catalog.mutationColor(res.mutation)
 		)
 		Theme.label(
@@ -1250,8 +1254,8 @@ local function refreshFusion(s: { [string]: any })
 				pa,
 				pr
 			),
-			UDim2.fromScale(0.96, 0.15),
-			UDim2.fromScale(0.02, 0.58)
+			UDim2.fromScale(0.96, 0.1),
+			UDim2.fromScale(0.02, 0.64)
 		)
 		local important = Fusion.isImportant(Catalog.rarityRank(sp.rarity), mutRank(a.mutation), GameConfig.Fusion)
 		local canPay = s.money >= cost
@@ -1266,8 +1270,8 @@ local function refreshFusion(s: { [string]: any })
 			head,
 			label,
 			if not canPay then C.Grey elseif important and not fuseConfirm then C.Orange else C.GreenTop,
-			UDim2.fromScale(0.96, 0.22),
-			UDim2.fromScale(0.02, 0.76),
+			UDim2.fromScale(0.96, 0.18),
+			UDim2.fromScale(0.02, 0.78),
 			function()
 				if not canPay then
 					return
@@ -1285,10 +1289,11 @@ local function refreshFusion(s: { [string]: any })
 		Theme.label(
 			head,
 			if a or b then "✖ " .. (why or "") else "Choisis deux dragons dans la liste",
-			UDim2.fromScale(0.96, 0.2),
-			UDim2.fromScale(0.02, 0.5),
+			UDim2.fromScale(0.96, 0.12),
+			UDim2.fromScale(0.02, 0.7),
 			if a and b then C.Red else C.White
 		)
+		dragonPreview(head, "FusionR", nil, 0.7)
 	end
 	local list = {}
 	for uid, d in s.dragons do
@@ -1342,6 +1347,7 @@ local function refreshFusion(s: { [string]: any })
 						fuseA = e.uid
 					else
 						fuseB = e.uid
+						body.CanvasPosition = Vector2.zero -- montre le résultat et le bouton « Fusionner »
 					end
 				end
 				Hud.refresh()

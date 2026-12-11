@@ -12,8 +12,10 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 ## Œufs et poursuite
 - [P] Le contenu (rareté, taille, espèce, mutation) est tiré à l'apparition de l'œuf, côté serveur, et figé.
   → L'éclosion instantanée payante n'achète que du temps, jamais un tirage : ce n'est pas une « paid random item ».
-- [P] Chaque gardien poursuit tout porteur présent dans SON biome ; il ne quitte jamais son biome.
-  → Le trajet retour traverse les gardiens des biomes précédents.
+- [V, 2026-12-11] UN SEUL gardien poursuit chaque joueur : celui du biome de l'œuf transporté. Il traverse les biomes,
+  abandonne à l'entrée du village ; l'œuf se pose dans un incubateur de sa propre base. (Remplace : « chaque gardien
+  poursuit tout porteur présent dans SON biome ».)
+- [P] Un seul corps de gardien par biome : deux voleurs du même biome sont poursuivis l'un après l'autre.
 - [P] Rattrapé : l'œuf tombe, revient au nid en 10 s, joueur étourdi 1,5 s. Aucune perte d'argent.
 - [P] Vitesse gardien = 14 + 1,6 × (biome − 1) studs/s (biome 12 ≈ 31,6).
 - [P] Ralentissement en portage = 3,5 % par kg au-delà de (force × 0,5), plancher 45 %.
@@ -112,3 +114,6 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 - [P] Un modèle par espèce (dragons et lézards) : jamais une simple recoloration. Les animations sont partagées par
   famille ou morphologie (même squelette), avec un tempérament différent par morphologie de lézard.
 - [P] Le modèle d'un lézard ne change ni son prix, ni sa capacité, ni ses chances ; le Roll reste gratuit.
+- [P, 2026-12-11] Rebirth : 25 000, ×7 dégressif (0,76), plancher ×1,15 conservé, 6 + 2 r emplacements (ECONOMY.md).
+- [P, 2026-12-11] Fusion à une station physique par base ; cinématique dans le monde, caméra du propriétaire seulement.
+- [P, 2026-12-11] Créatures hors de l'image animées 4 fois par seconde au lieu de chaque image (`Controllers/Champ`).

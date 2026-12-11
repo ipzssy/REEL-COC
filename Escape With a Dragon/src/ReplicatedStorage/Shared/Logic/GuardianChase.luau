@@ -22,9 +22,10 @@ function GuardianChase.keepsTarget(targetCarrying: boolean, targetBiome: number)
 	return targetCarrying and targetBiome ~= 0
 end
 
--- Une cible n'est ACQUISE que dans le biome du gardien et à portée de détection.
-function GuardianChase.canAcquire(guardianBiome: number, playerBiome: number, distance: number, aggro: number): boolean
-	return playerBiome == guardianBiome and distance < aggro
+-- Décision utilisateur (2026-12-11) : UN SEUL gardien par joueur, celui du biome d'où vient l'œuf transporté. Il se
+-- lance dès le vol, même si le porteur a déjà quitté son biome ; jamais au village (0).
+function GuardianChase.canAcquire(guardianBiome: number, eggBiome: number, targetBiome: number): boolean
+	return eggBiome == guardianBiome and targetBiome ~= 0
 end
 
 return GuardianChase

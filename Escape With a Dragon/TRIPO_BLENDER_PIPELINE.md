@@ -120,3 +120,8 @@ Vol 85862686424524, Rugissement 71590229739847, Marche 124298399017922. Tripo : 
 - Condition : lire le solde sur le compte connecté AVANT. Non rempli le 2026-12-11 (navigateur intégré non connecté).
 - Après : ailes remises au repos (relevées de 36° pour l'image), squelette quadrupède, 7 animations, selle, LOD, comparaison à trois.
 - Piège : pour décimer un modèle pondéré, appliquer SEULEMENT le modificateur Decimate (`L.decimate_to` perd les poids).
+- **Référence v2 (2026-12-11)** : `blender/comparatif_tripo/reference_v2/` (6 vues) — yeux en amande avec paupières,
+  ailes en lames de cristal continues, couronne à deux étages, pattes et cou plus hauts ; 23 416 triangles (image de
+  référence, jamais importée dans le jeu). Image à envoyer : `reference_v2/reference_trois_quarts.png`.
+- Solde revérifié le 2026-12-11 après-midi : la page Tripo du navigateur intégré affiche toujours « Sign in ». Solde
+  illisible → **aucune génération, 0 crédit dépensé**.

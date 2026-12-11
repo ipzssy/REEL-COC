@@ -1,5 +1,16 @@
 # CHANGELOG.md
 
+## Corrections phase 7, 2e série — 2026-12-11 (NON validées)
+- Gardiens : un seul par joueur, celui du biome de l'œuf (`GuardianChase.canAcquire`).
+- Mutations : 8 matières et accessoires 3D accrochés aux os (`MutationFx`, `Config/Accroches`, `blender/objets_v7`).
+- Montures agrandies ; 5 selles modélisées (Cuir, Voltige, Ondine, Course, Royale) posées selon le corps du dragon.
+- Station de fusion physique dans chaque base ; cinématique dans le monde (`FusionFx`) ; fusion refusée hors du village.
+- Compagnons : étiquette à taille fixe, rôle visible.
+- Rebirth : 25 000, ×7 dégressif 0,76, 6 + 2 r emplacements (ECONOMY.md) ; `tools/optim_rebirth.luau`.
+- Aperçus 3D en cache, anneau et « Chargement… » (`UI/Apercu`) dans le Roll et la Fusion.
+- `Controllers/Champ` : animations allégées hors de l'image.
+- Référence v2 du Cryodrake pour Tripo. Aucune génération, aucun crédit dépensé.
+
 ## Corrections phase 7 — 2026-12-11 (NON validées)
 - Lézards allégés : médiane 6 004 → 4 400 triangles, maximum 8 674 → 5 500 (`alleger` dans `lezard_especes.py`) ; UV,
   textures, os et tailles identiques. Option `UV_DEPUIS=<packs>` : refait les maillages sans recuire les textures.

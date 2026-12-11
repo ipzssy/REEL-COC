@@ -1,137 +1,548 @@
 --!strict
--- Phase 7 : animation de fusion (purement visuelle ; la fusion est déjà actée par le serveur).
--- Les deux dragons tournent l'un vers l'autre, se rejoignent, éclair, puis le dragon obtenu apparaît avec sa
--- mutation. ~4 s, « Passer » pour fermer. ViewportFrame : aucun objet ajouté au monde.
+-- Phase 7 (CQ) : station physique et cinématique de fusion (visuel uniquement ; la fusion est déjà actée par le serveur).
+-- La scène se joue DANS le monde, sur la station de la base : les deux dragons se posent sur les autels, rugissent, leur
+-- énergie remonte vers le cœur, ils s'y fondent, éclair, puis le dragon obtenu apparaît avec sa mutation.
+-- Le propriétaire a la caméra, le titre et « Passer » ; les voisins proches voient la même scène sans caméra.
+local CollectionService = game:GetService("CollectionService")
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Catalog = require(Shared.Catalog)
+local Layout = require(Shared.Config.Layout)
 local Net = require(Shared.Net)
 local ModelFactory = require(Shared.Util.ModelFactory)
+local CreatureAnim = require(script.Parent.CreatureAnim)
+local GraphicsProfile = require(script.Parent.GraphicsProfile)
+local State = require(script.Parent.State)
+local Hud = require(script.Parent.Parent.UI.Hud)
 
 local FusionFx = {}
+local lp = Players.LocalPlayer
+local K = Layout.FusionScale
+local PAD = 8.6 * K -- distance des autels au cœur
+local HEART = Vector3.new(0, 3.8 * K, 0)
+local SONS = {
+	charge = "rbxassetid://123037261274957",
+	eclat = "rbxassetid://97446277468249",
+	revelation = "rbxassetid://124694982710558",
+}
+-- déroulé (secondes)
+local T_CHARGE, T_ABSORB, T_FLASH, T_FIN = 1.4, 3.1, 4.3, 8.6
 
-local function fit(model: Model, target: number)
-	local size = model:GetExtentsSize()
-	local m = math.max(size.X, size.Y, size.Z)
-	if m > 0 then
-		model:ScaleTo(model:GetScale() * target / m)
+local occupied: { [number]: boolean } = {} -- station en pleine cinématique : l'animation de repos s'arrête
+
+local function mutationColor(id: string): Color3
+	return if id == "Normal" then Color3.fromRGB(200, 190, 255) else Catalog.mutationColor(id)
+end
+
+local function son(parent: Instance, id: string, volume: number)
+	local s = Instance.new("Sound")
+	s.SoundId = id
+	s.Volume = volume
+	s.RollOffMaxDistance = 120
+	s.Parent = parent
+	s:Play()
+	s.Ended:Once(function()
+		s:Destroy()
+	end)
+end
+
+-- Dragon de la scène : échelle donnée en studs (plus grande dimension du corps)
+local function acteur(sp: any, mutation: string, long: number, parent: Instance): (Model, number)
+	local m = ModelFactory.dragon(sp, mutation)
+	local body = m:FindFirstChild("Corps") :: BasePart?
+	local s = if body then body.Size else m:GetExtentsSize()
+	local scale = m:GetScale() * long / math.max(s.X, s.Y, s.Z)
+	m:ScaleTo(scale)
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.CanCollide, d.CanQuery, d.CanTouch = false, false, false
+		end
+	end
+	m.Parent = parent
+	return m, scale
+end
+
+local function particules(parent: Instance, color: Color3, props: { [string]: any }): ParticleEmitter
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	e.Color = ColorSequence.new(Color3.new(1, 1, 1), color)
+	e.LightEmission = 1
+	e.Rate = 0
+	for k, v in props do
+		(e :: any)[k] = v
+	end
+	e.Parent = parent
+	return e
+end
+
+-- Le personnage du joueur, sa monture et ses compagnons ne passent pas devant la caméra pendant la scène.
+local function masquer(): (() -> (), () -> ())
+	local corps: { any } = {}
+	local effets: { any } = {}
+	local function ajouter(m: Instance)
+		for _, d in m:GetDescendants() do
+			if d:IsA("BasePart") or d:IsA("Decal") then
+				table.insert(corps, d)
+			elseif
+				(d:IsA("BillboardGui") or d:IsA("ParticleEmitter") or d:IsA("Light") or d:IsA("Trail")) and d.Enabled
+			then
+				table.insert(effets, d)
+			end
+		end
+	end
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			ajouter(p.Character)
+		end
+	end
+	local locaux = Workspace:FindFirstChild("VisuelsLocaux")
+	for _, m in if locaux then locaux:GetChildren() else {} do
+		if m.Name == "Compagnon" or m.Name == "Monture" or string.sub(m.Name, 1, 5) == "Selle" then
+			ajouter(m)
+		end
+	end
+	for _, x in effets do
+		x.Enabled = false
+	end
+	return function() -- à chaque image : le script de caméra de Roblox remet la transparence à zéro
+		for _, x in corps do
+			x.LocalTransparencyModifier = 1
+		end
+	end, function()
+		for _, x in corps do
+			x.LocalTransparencyModifier = 0
+		end
+		for _, x in effets do
+			x.Enabled = true
+		end
 	end
 end
 
-local function play(data: { [string]: any })
-	local sp = Catalog.Dragons[data.species]
-	if not sp then
-		return
-	end
+type Ui = { gui: ScreenGui, title: TextLabel, sub: TextLabel, flash: Frame, skip: TextButton }
+local function buildGui(): Ui
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "FusionFx"
 	gui.IgnoreGuiInset = true
+	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 50
-	local bg = Instance.new("Frame")
-	bg.Size = UDim2.fromScale(1, 1)
-	bg.BackgroundColor3 = Color3.fromRGB(14, 8, 34)
-	bg.BackgroundTransparency = 0.04
-	bg.Parent = gui
-	local vp = Instance.new("ViewportFrame")
-	vp.Size = UDim2.fromScale(1, 0.8)
-	vp.Position = UDim2.fromScale(0, 0.05)
-	vp.BackgroundTransparency = 1
-	vp.Ambient = Color3.fromRGB(170, 170, 190)
-	vp.LightColor = Color3.new(1, 1, 1)
-	vp.LightDirection = Vector3.new(-0.4, -1, -0.6)
-	vp.Parent = bg
-	local cam = Instance.new("Camera")
-	cam.FieldOfView = 40
-	cam.CFrame = CFrame.lookAt(Vector3.new(0, 3, 22), Vector3.new(0, 1.5, 0))
-	cam.Parent = vp
-	vp.CurrentCamera = cam
-	local world = Instance.new("WorldModel")
-	world.Parent = vp
-	local left = ModelFactory.dragon(sp :: any, data.inputs[1])
-	local right = ModelFactory.dragon(sp :: any, data.inputs[2])
-	fit(left, 6)
-	fit(right, 6)
-	left.Parent = world
-	right.Parent = world
-	local title = Instance.new("TextLabel")
-	title.Size = UDim2.fromScale(1, 0.1)
-	title.Position = UDim2.fromScale(0, 0.83)
-	title.BackgroundTransparency = 1
-	title.Font = Enum.Font.FredokaOne
-	title.TextScaled = true
-	title.TextColor3 = Color3.new(1, 1, 1)
-	title.Text = "FUSION…"
-	title.Parent = bg
-	local stroke = Instance.new("UIStroke")
-	stroke.Thickness = 3
-	stroke.Parent = title
+	for i = 0, 1 do -- bandes de cinéma
+		local b = Instance.new("Frame")
+		b.Size = UDim2.fromScale(1, 0.09)
+		b.Position = UDim2.fromScale(0, if i == 0 then 0 else 0.91)
+		b.BackgroundColor3 = Color3.fromRGB(10, 6, 24)
+		b.BorderSizePixel = 0
+		b.Parent = gui
+	end
+	local function texte(y: number, h: number): TextLabel
+		local l = Instance.new("TextLabel")
+		l.Size = UDim2.fromScale(0.9, h)
+		l.Position = UDim2.fromScale(0.05, y)
+		l.BackgroundTransparency = 1
+		l.Font = Enum.Font.FredokaOne
+		l.TextScaled = true
+		l.TextColor3 = Color3.new(1, 1, 1)
+		l.Text = ""
+		l.ZIndex = 4
+		local st = Instance.new("UIStroke")
+		st.Thickness = 3
+		st.Color = Color3.fromRGB(24, 12, 50)
+		st.Parent = l
+		l.Parent = gui
+		return l
+	end
 	local flash = Instance.new("Frame")
 	flash.Size = UDim2.fromScale(1, 1)
 	flash.BackgroundColor3 = Color3.new(1, 1, 1)
 	flash.BackgroundTransparency = 1
-	flash.ZIndex = 5
+	flash.BorderSizePixel = 0
+	flash.ZIndex = 3
 	flash.Parent = gui
 	local skip = Instance.new("TextButton")
-	skip.Size = UDim2.fromScale(0.12, 0.07)
-	skip.Position = UDim2.fromScale(0.86, 0.9)
-	skip.Text = "Passer ⏭"
+	skip.AnchorPoint = Vector2.new(1, 1)
+	skip.Position = UDim2.new(1, -24, 1, -24)
+	skip.Size = UDim2.fromOffset(150, 54)
+	skip.BackgroundColor3 = Color3.fromRGB(60, 40, 120)
 	skip.Font = Enum.Font.FredokaOne
 	skip.TextScaled = true
-	skip.BackgroundColor3 = Color3.fromRGB(30, 24, 70)
 	skip.TextColor3 = Color3.new(1, 1, 1)
+	skip.Text = "Passer ⏭"
 	skip.ZIndex = 6
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 14)
+	c.Parent = skip
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 10), UDim.new(0, 10)
+	pad.Parent = skip
 	skip.Parent = gui
-	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	gui.Parent = lp:WaitForChild("PlayerGui")
+	return { gui = gui, title = texte(0.72, 0.1), sub = texte(0.825, 0.06), flash = flash, skip = skip }
+end
 
-	local done = false
-	local result: Model? = nil
-	local t0 = os.clock()
-	local conn: RBXScriptConnection
-	local function finish()
-		if done then
+local function station(base: number): Model?
+	for _, s in CollectionService:GetTagged("StationFusion") do
+		if s:GetAttribute("Base") == base and s:IsDescendantOf(Workspace) then
+			return s :: Model
+		end
+	end
+	return nil
+end
+
+local function play(data: { [string]: any })
+	local sp = Catalog.Dragons[data.species]
+	local base = data.base
+	if not sp or typeof(base) ~= "number" or not Layout.Bases[base] or occupied[base] then
+		return
+	end
+	local mine = data.userId == lp.UserId
+	local cam = Workspace.CurrentCamera
+	local origin = Layout.fusionCFrame(base)
+	if not mine and (cam.CFrame.Position - origin.Position).Magnitude > 160 then
+		return
+	end
+	occupied[base] = true
+	local profile = GraphicsProfile.get()
+	local amount, speed = profile.particles, profile.cutsceneSpeed
+	local scene = Instance.new("Model")
+	scene.Name = "SceneFusion"
+	local left, leftScale = acteur(sp, data.inputs[1], 8.5, scene)
+	local right, rightScale = acteur(sp, data.inputs[2], 8.5, scene)
+	local result, resultScale = acteur(sp, data.mutation, 15, scene)
+	result.Parent = nil
+	local top = 1.04 * K
+	local function pose(m: Model, side: number, lift: number, pull: number, spin: number)
+		local p = Vector3.new(side * PAD * (1 - pull), top + lift, 0)
+		m:PivotTo(origin * CFrame.new(p) * CFrame.Angles(0, side * math.pi / 2 + spin, 0))
+	end
+	pose(left, -1, 0, 0, 0)
+	pose(right, 1, 0, 0, 0)
+
+	-- cœur d'énergie, faisceaux et lumière
+	local core = Instance.new("Part")
+	core.Name = "Noyau"
+	core.Shape = Enum.PartType.Ball
+	core.Material = Enum.Material.Neon
+	core.Color = mutationColor(data.mutation)
+	core.Size = Vector3.one * 0.2
+	core.Anchored, core.CanCollide, core.CanQuery, core.CanTouch, core.CastShadow = true, false, false, false, false
+	core.CFrame = origin * CFrame.new(HEART)
+	core.Parent = scene
+	local heart = Instance.new("Attachment")
+	heart.Parent = core
+	local light = Instance.new("PointLight")
+	light.Color = core.Color
+	light.Range = 26
+	light.Brightness = 0
+	light.Enabled = profile.lights
+	light.Parent = core
+	local burst = particules(heart, core.Color, {
+		Speed = NumberRange.new(14, 30),
+		Drag = 4,
+		SpreadAngle = Vector2.new(180, 180),
+		Lifetime = NumberRange.new(0.7, 1.5),
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.5), NumberSequenceKeypoint.new(1, 0) }),
+	})
+	local ring = particules(heart, core.Color, {
+		Speed = NumberRange.new(26, 30),
+		Drag = 3,
+		SpreadAngle = Vector2.new(180, 0),
+		Lifetime = NumberRange.new(0.5, 0.8),
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2.2), NumberSequenceKeypoint.new(1, 0) }),
+	})
+	local rays: { { beam: Beam, at: Attachment, src: Model } } = {}
+	for i, m in { left, right } do
+		local at = Instance.new("Attachment")
+		at.Parent = core
+		local color = mutationColor(data.inputs[i])
+		local b = Instance.new("Beam")
+		b.Attachment0, b.Attachment1 = at, heart
+		b.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		b.TextureMode = Enum.TextureMode.Wrap
+		b.TextureLength = 2.5
+		b.TextureSpeed = 3
+		b.Color = ColorSequence.new(color, core.Color)
+		b.LightEmission = 1
+		b.FaceCamera = true
+		b.Width0, b.Width1 = 2.4, 1
+		b.CurveSize0, b.CurveSize1 = 4, -3
+		b.Transparency = NumberSequence.new(1)
+		b.Parent = core
+		particules(at, color, {
+			Speed = NumberRange.new(2, 5),
+			SpreadAngle = Vector2.new(180, 180),
+			Lifetime = NumberRange.new(0.5, 1),
+			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(1, 0) }),
+		})
+		rays[i] = { beam = b, at = at, src = m }
+	end
+	scene.Parent = Workspace
+	local st = station(base)
+	local ringPart = st and st:FindFirstChild("Station_Anneau") :: BasePart?
+	local label = st and st:FindFirstChildWhichIsA("BillboardGui", true)
+	if label and mine then
+		label.Enabled = false
+	end
+	local ringRest = origin * CFrame.new(Vector3.new(0, 4, 0) * K)
+
+	-- caméra et interface du propriétaire
+	local ui: Ui? = nil
+	local oldType, oldCF, oldFov = cam.CameraType, cam.CFrame, cam.FieldOfView
+	local hidden: { ScreenGui } = {}
+	local skipped = false
+	local cacher, montrer = function() end, function() end
+	if mine then
+		cacher, montrer = masquer()
+		for _, g in lp.PlayerGui:GetChildren() do
+			if g:IsA("ScreenGui") and g.Enabled then
+				g.Enabled = false
+				table.insert(hidden, g)
+			end
+		end
+		pcall(function()
+			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false)
+		end)
+		local u = buildGui()
+		ui = u
+		u.title.Text = "FUSION…"
+		u.skip.Activated:Connect(function()
+			skipped = true
+		end)
+		cam.CameraType = Enum.CameraType.Scriptable
+	end
+	-- les maillages et textures de la scène arrivent avant le premier plan (2,5 s au plus)
+	local ready = false
+	task.spawn(function()
+		pcall(function()
+			ContentProvider:PreloadAsync({ left, right, result })
+		end)
+		ready = true
+	end)
+	if ui then
+		ui.sub.Text = "Chargement des dragons…"
+	end
+	local function camera(t: number, shake: number)
+		if not mine then
 			return
 		end
-		done = true
-		conn:Disconnect()
-		gui:Destroy()
+		cacher()
+		local after = math.clamp((t - T_FLASH) / (T_FIN - T_FLASH), 0, 1)
+		local ang = math.rad(-12 + 18 * math.min(t / T_FLASH, 1) - 16 * after) -- entre la lanterne et le panneau
+		local lift = 1 - (1 - math.clamp((t - T_FLASH) / 1.2, 0, 1)) ^ 3
+		local dist = if t < T_FLASH then 25 - 7 * math.clamp(t / T_FLASH, 0, 1) else 18 + 9 * lift
+		local eye = Vector3.new(math.sin(ang) * dist, 7.5 - 2 * math.min(t / T_FLASH, 1) + lift, math.cos(ang) * dist)
+		local n = os.clock() * 22
+		local jitter = Vector3.new(math.noise(n, 1), math.noise(n, 2), math.noise(n, 3)) * shake
+		local look = Vector3.new(0, 3.4 + 5.4 * lift, 0)
+		cam.CFrame = CFrame.lookAt(origin:PointToWorldSpace(eye + jitter), origin:PointToWorldSpace(look))
+		cam.FieldOfView = 58
 	end
-	skip.Activated:Connect(finish)
-	conn = RunService.RenderStepped:Connect(function()
-		local t = os.clock() - t0
-		if t < 1.8 then
-			-- rapprochement en spirale
-			local k = t / 1.8
-			local d = 7 * (1 - k * k)
-			local spin = t * (2 + 6 * k)
-			left:PivotTo(CFrame.new(-d, 0, 0) * CFrame.Angles(0, spin, 0))
-			right:PivotTo(CFrame.new(d, 0, 0) * CFrame.Angles(0, -spin, 0))
-		elseif not result then
+	local wait0 = os.clock()
+	while not ready and os.clock() - wait0 < 2.5 do
+		camera(0, 0)
+		RunService.RenderStepped:Wait()
+	end
+	if ui then
+		ui.sub.Text = string.format("%s + %s", sp.name, sp.name)
+	end
+	for _, m in { left, right } do
+		CreatureAnim.loop(m, "Repos")
+		CreatureAnim.oneShot(m, "Rugissement")
+	end
+
+	local t0 = os.clock()
+	local charged, revealed = false, false
+	local last = t0
+	while not skipped do
+		local now = os.clock()
+		local t = (now - t0) * speed
+		local dt = now - last
+		last = now
+		if t >= T_FIN then
+			break
+		end
+		local charge = math.clamp((t - T_CHARGE) / (T_FLASH - T_CHARGE), 0, 1)
+		local absorb = math.clamp((t - T_ABSORB) / (T_FLASH - T_ABSORB), 0, 1)
+		if t >= T_CHARGE and not charged then
+			charged = true
+			son(core, SONS.charge, 0.6)
+			for _, r in rays do
+				CreatureAnim.loop(r.src, "Vol", 1.4, 0.3)
+				local pe = r.at:FindFirstChildOfClass("ParticleEmitter")
+				if pe then
+					pe.Rate = 45 * amount
+				end
+			end
+		end
+		if t < T_FLASH then
+			for i, m in { left, right } do
+				local side = if i == 1 then -1 else 1
+				local lift = 2.2 * charge + absorb * 1.2
+				pose(m, side, lift, absorb * absorb, side * absorb * absorb * 5)
+				if absorb > 0 then
+					m:ScaleTo((if i == 1 then leftScale else rightScale) * math.max(0.08, 1 - absorb * absorb))
+				end
+				local at = rays[i].at
+				at.WorldPosition = m:GetPivot().Position + Vector3.new(0, 2 * (1 - absorb), 0)
+				rays[i].beam.Transparency = NumberSequence.new(1 - 0.85 * charge)
+			end
+			core.Size = Vector3.one * (0.3 + 3.2 * charge * charge + 0.25 * math.sin(t * 18) * charge)
+			light.Brightness = 2.2 * charge
+		elseif not revealed then
+			revealed = true
 			left:Destroy()
 			right:Destroy()
-			flash.BackgroundTransparency = 0
-			TweenService:Create(flash, TweenInfo.new(0.7), { BackgroundTransparency = 1 }):Play()
-			local r = ModelFactory.dragon(sp :: any, data.mutation)
-			fit(r, 8)
-			r.Parent = world
-			result = r
-			local m = Catalog.Mutations[data.mutation]
-			title.Text = string.format("✨ %s %s ✨", sp.name, if m then m.name else data.mutation)
-			title.TextColor3 = Catalog.mutationColor(data.mutation)
-		elseif result then
-			result:PivotTo(CFrame.Angles(0, (t - 1.8) * 0.9, 0))
+			for _, r in rays do
+				r.beam:Destroy()
+				r.at:Destroy()
+			end
+			son(core, SONS.eclat, 0.7)
+			son(core, SONS.revelation, 0.7)
+			burst:Emit(math.floor(130 * amount))
+			ring:Emit(math.floor(90 * amount))
+			TweenService:Create(core, TweenInfo.new(0.5), { Size = Vector3.one * 9, Transparency = 1 }):Play()
+			TweenService:Create(light, TweenInfo.new(2.5), { Brightness = 1.2 }):Play()
+			result:ScaleTo(resultScale * 0.1)
+			result:PivotTo(origin * CFrame.new(0, 1.7 * K, 0))
+			result.Parent = scene
+			CreatureAnim.loop(result, "Vol", 0.8)
+			CreatureAnim.oneShot(result, "Rugissement")
+			if ui then
+				ui.flash.BackgroundTransparency = 0
+				TweenService:Create(ui.flash, TweenInfo.new(0.8), { BackgroundTransparency = 1 }):Play()
+				local m = Catalog.Mutations[data.mutation]
+				ui.title.Text = string.format("%s %s", sp.name, if m then m.name else data.mutation)
+				ui.title.TextColor3 = mutationColor(data.mutation)
+				local z = Catalog.Sizes[data.size]
+				ui.sub.Text = string.format("Fusion réussie · Taille %s", if z then z.name else data.size)
+			end
 		end
-		if t > 5 then
-			finish()
+		if revealed then
+			local k = math.clamp((t - T_FLASH) / 0.7, 0, 1)
+			local pop = 1 + 2.7 * (k - 1) ^ 3 + 1.7 * (k - 1) ^ 2 -- arrivée avec léger dépassement
+			if k < 1 then
+				result:ScaleTo(resultScale * math.max(0.1, pop))
+			end
+			-- il jaillit du cœur et plane au-dessus des griffes
+			local rise = 1 - (1 - math.clamp((t - T_FLASH) / 1.1, 0, 1)) ^ 3
+			local y = 2 + 6.3 * rise + math.sin(t * 1.6) * 0.25
+			result:PivotTo(origin * CFrame.new(0, y, 0) * CFrame.Angles(0, math.pi + 0.5 + (t - T_FLASH) * 0.22, 0))
 		end
-	end)
+		if ringPart and ringPart.Parent then
+			local spin = (t * 1.2 + charge * charge * t * 2.4) * (if revealed then 0.4 else 1)
+			ringPart.CFrame = ringRest * CFrame.new(0, charge * 1.2, 0) * CFrame.Angles(0.25 * charge, spin, 0)
+		end
+		camera(
+			t,
+			if t < T_FLASH then 0.25 * charge elseif t < T_FLASH + 0.6 then 0.9 * (1 - (t - T_FLASH) / 0.6) else 0
+		)
+		RunService.RenderStepped:Wait()
+		if dt > 5 then
+			break -- fenêtre suspendue : on ne rejoue pas la scène au ralenti
+		end
+	end
+
+	scene:Destroy()
+	result:Destroy()
+	occupied[base] = nil
+	if ui then
+		montrer()
+		ui.gui:Destroy()
+		cam.CameraType = if oldType == Enum.CameraType.Scriptable then Enum.CameraType.Custom else oldType
+		cam.CFrame = oldCF
+		cam.FieldOfView = oldFov
+		if label then
+			label.Enabled = true
+		end
+		for _, g in hidden do
+			if g.Parent then
+				g.Enabled = true
+			end
+		end
+		pcall(function()
+			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, true)
+		end)
+	end
+end
+
+-- Au repos : le cœur flotte, l'anneau tourne (stations proches seulement).
+local function idle()
+	local cam = Workspace.CurrentCamera
+	if not cam then
+		return
+	end
+	local t = os.clock()
+	for _, s in CollectionService:GetTagged("StationFusion") do
+		local base = s:GetAttribute("Base") :: number?
+		if not base or occupied[base] or not s:IsDescendantOf(Workspace) then
+			continue
+		end
+		local origin = Layout.fusionCFrame(base)
+		if (origin.Position - cam.CFrame.Position).Magnitude > 130 then
+			continue
+		end
+		local ringPart = s:FindFirstChild("Station_Anneau") :: BasePart?
+		local heartPart = s:FindFirstChild("Station_Coeur") :: BasePart?
+		if ringPart then
+			ringPart.CFrame = origin
+				* CFrame.new(0, (4 + math.sin(t * 1.3) * 0.2) * K, 0)
+				* CFrame.Angles(0, t * 0.6, 0)
+		end
+		if heartPart then
+			heartPart.CFrame = origin
+				* CFrame.new(0, (3.8 + math.sin(t * 1.7) * 0.15) * K, 0)
+				* CFrame.Angles(0, -t * 0.4, 0)
+		end
+	end
 end
 
 function FusionFx.start()
-	Net.event("FusionReveal").OnClientEvent:Connect(play)
+	Net.event("FusionReveal").OnClientEvent:Connect(function(data)
+		local ok, err = pcall(function()
+			play(data)
+		end)
+		if not ok then
+			warn("[Fusion] cinématique interrompue :", err)
+			if data.base then
+				occupied[data.base] = nil
+			end
+			local scene = Workspace:FindFirstChild("SceneFusion")
+			if scene then
+				scene:Destroy()
+			end
+			local gui = lp.PlayerGui:FindFirstChild("FusionFx")
+			if gui then -- c'était la nôtre : caméra et interface rendues au joueur
+				gui:Destroy()
+				Workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
+				for _, g in lp.PlayerGui:GetChildren() do
+					if g:IsA("ScreenGui") then
+						g.Enabled = true
+					end
+				end
+				pcall(function()
+					StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, true)
+				end)
+			end
+		end
+	end)
+	ProximityPromptService.PromptTriggered:Connect(function(prompt, who)
+		if prompt.Name ~= "PromptFusion" or (who and who ~= lp) then
+			return
+		end
+		local s = State.Current
+		if s and s.baseIndex == prompt:GetAttribute("Base") then
+			Hud.open("Fusion")
+		else
+			Hud.notify("Error", "Cette station appartient à une autre base : utilise la tienne")
+		end
+	end)
+	RunService.RenderStepped:Connect(idle)
 end
 
 return FusionFx

@@ -9,8 +9,17 @@ return function(T)
 	T.ok(G.keepsTarget(true, 1), "biome 1 : poursuite continue")
 	T.ok(not G.keepsTarget(true, 0), "entrée du village : abandon")
 	T.ok(not G.keepsTarget(false, 5), "œuf lâché : abandon")
-	T.ok(G.canAcquire(4, 4, 50, 70), "acquisition dans son biome")
-	T.ok(not G.canAcquire(4, 3, 10, 70), "pas d'acquisition hors de son biome")
+	T.ok(G.canAcquire(4, 4, 4), "œuf de son biome : il poursuit")
+	T.ok(G.canAcquire(4, 4, 2), "porteur déjà sorti du biome : il poursuit quand même")
+	T.ok(not G.canAcquire(4, 4, 0), "village : abandon")
+	-- un seul gardien par joueur : porteur d'un œuf du biome 12 à travers tous les biomes
+	for traverse = 1, 12 do
+		local n = 0
+		for gardien = 1, 12 do
+			n += if G.canAcquire(gardien, 12, traverse) then 1 else 0
+		end
+		T.eq(n, 1, "biome " .. traverse .. " : un seul gardien")
+	end
 	-- poursuite depuis le biome 12 : un porteur non ralenti (facteur 1) distance le gardien hors du biome 12
 	local playerCarry = 18 * 1.0
 	T.ok(G.speed(31.6, 12, 11, 18, 0.9) < playerCarry, "porteur non ralenti : distance le gardien")

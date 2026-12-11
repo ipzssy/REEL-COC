@@ -131,6 +131,8 @@ numéros § ci-dessous suivent cette structure.
 
 ## 10. Poursuites (§16) et montures (§17)
 - [V] Les gardiens poursuivent le voleur [V CQ V5].
+- [V] **Un seul gardien par joueur : celui du biome de l'œuf transporté** (confirmé le 2026-12-11). Il abandonne à
+  l'entrée du village ; le joueur rapporte ensuite l'œuf jusqu'à sa propre base.
 - [P] Un joueur qui porte un œuf ne peut pas voler sur sa monture.
 - Montures et selles : voir « 13 quater » (phase 7, valeurs provisoires).
 
@@ -146,7 +148,7 @@ numéros § ci-dessous suivent cette structure.
 - Il donne un multiplicateur permanent et fait évoluer le royaume et le vortex.
 - Il conserve les dragons et les éléments validés.
 - Les coûts sont croissants.
-- **Emplacements nécessaires : `5 + 2 r`, plafonnés à 21** (correction du CQ phase 6, testée jusqu'à r = 1000).
+- **Emplacements nécessaires : `6 + 2 r`, plafonnés à 21** (phase 7, 2026-12-11 ; [P]. Avant : `5 + 2 r`).
 - [P] Les valeurs du coût et du multiplicateur sont dans `ECONOMY.md`. Elles sont **non définitives**.
 
 ## 13. Hors connexion (§20)
@@ -169,6 +171,9 @@ numéros § ci-dessous suivent cette structure.
   éventuel → confirmation → animation → enregistrement dans l'Index.
 - [P] Recettes déterministes : même espèce + même mutation → mutation supérieure (Normal→Or→…→Astral). Le résultat garde
   la meilleure taille, les meilleurs niveaux et la meilleure puissance, et reprend l'emplacement de production.
+- [P] **Station de fusion physique** dans chaque base (deux autels, cœur, anneau) : touche E à sa propre station, au
+  village seulement. La cinématique se joue sur la station, visible par les joueurs proches ; la caméra ne bouge que
+  pour le propriétaire, qui peut la passer.
 - [V] Protection : cadenas par dragon (jamais fusionnable), et confirmation obligatoire pour un dragon Légendaire ou
   plus, ou déjà Diamant ou plus. Le serveur rejoue toute la vérification.
 

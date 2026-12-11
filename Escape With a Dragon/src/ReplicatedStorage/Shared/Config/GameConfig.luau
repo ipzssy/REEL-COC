@@ -49,13 +49,14 @@ GameConfig.Roll = {
 }
 
 GameConfig.Rebirth = {
-	BaseCost = 15_000, -- PROVISOIRE (phase 6, simulation) : 1re Renaissance vers 30 min de jeu actif
-	CostGrowth = 10, -- PROVISOIRE (simulation v2) : multiplicateur du 1er palier (R0 -> R1)
+	-- Phase 7 (CQ) : courbe lissée (tools/optim_rebirth, 6 graines) : plus de mur entre R2 et R3, ~22 h jusqu'à R12
+	BaseCost = 25_000, -- PROVISOIRE : 1re Renaissance vers 45 min de jeu actif
+	CostGrowth = 7, -- PROVISOIRE (simulation, phase 7) : multiplicateur du 1er palier (R0 -> R1)
 	MinCostGrowth = 1.15, -- PROVISOIRE (choix utilisateur, CQ phase 6) : multiplicateur visé en fin de partie
-	CostGrowthDecay = 0.72, -- PROVISOIRE : l'écart au minimum diminue de 28 % par palier
+	CostGrowthDecay = 0.76, -- PROVISOIRE : l'écart au minimum diminue de 24 % par palier
 	MultiplierPerRebirth = 0.5, -- PROVISOIRE : multiplicateur permanent = 1 + 0.5 * rebirths
 	-- Phase 6 : condition en plus du coût — emplacements de production débloqués (preuve de progression)
-	RequiredSlotsBase = 5, -- PROVISOIRE : 5 emplacements pour la 1re Renaissance
+	RequiredSlotsBase = 6, -- PROVISOIRE : 6 emplacements pour la 1re Renaissance
 	RequiredSlotsPerRebirth = 2, -- PROVISOIRE : +2 par Renaissance déjà faite (plafond 21)
 }
 
@@ -90,7 +91,6 @@ GameConfig.Eggs = {
 GameConfig.Guardian = {
 	BaseSpeed = 14, -- biome 1
 	SpeedPerBiome = 1.6, -- PROVISOIRE
-	AggroRadius = 70,
 	-- Phase 7 (correction validée) : un gardien qui a pris un voleur en chasse le poursuit jusqu'à l'ENTRÉE DU VILLAGE,
 	-- à travers les biomes précédents. Hors de son biome, sa vitesse est plafonnée à ce facteur × la vitesse du joueur
 	-- SANS œuf : un joueur assez fort (œuf non ralentissant) le distance lentement, un joueur trop chargé est rattrapé.
@@ -192,8 +192,23 @@ GameConfig.Mounts = {
 	CarryFactor = 0.2,
 	MaxSpeed = 60, -- studs/s à dos de dragon
 	GlideFallSpeed = 14, -- vitesse de chute maximale en planant (saut maintenu)
-	DefaultSeat = 4, -- hauteur du dos (studs) si l'archétype n'est pas mesuré
-	Seat = {} :: { [string]: number }, -- hauteur du dos par archétype (mesurée sur les modèles)
+	-- CQ phase 7 « montures plus imposantes » : hauteur du dos (studs) ; le dragon est agrandi pour l'atteindre
+	-- (18 à 25 studs de long ; avant : 4 studs, 12 à 15 de long). Multipliée selon la taille du dragon. PROVISOIRE.
+	DefaultSeat = 6,
+	Seat = {
+		Quadrupede = 6.2,
+		Behemoth = 6.8,
+		Cristallin = 6.2,
+		Hydre = 6,
+		Astral = 5.8,
+		Wyverne = 5.6,
+		Plume = 5.6,
+		Amphiptere = 5.6,
+		Serpentin = 5.2,
+		Raie = 5,
+	} :: { [string]: number },
+	SizeFactor = { Petit = 0.92, Moyen = 1, DemiGrand = 1.06, Grand = 1.13, Gros = 1.22 } :: { [string]: number },
+	MinZoom = 18, -- recul minimal de la caméra à dos de dragon (studs)
 }
 GameConfig.Saddles = {
 	{

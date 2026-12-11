@@ -21,16 +21,15 @@ Tailles (puissance) : 1 / 1,15 / 1,3 / 1,5 / 1,8 ; fréquence 40/30/17/9/4 %.
 ## Rythme
 - Trajet : `tripSeconds × 16 / vitesse`, ÷2 la nuit, minimum 1,5 s. Dragon de départ ≈ 8-9 s → ~7 orbes/min.
 - Emplacement n (au-delà des 2 gratuits) : `150 × 1,55^(n−3) × (1 + 0,10 × Rebirth)` → 21e ≈ 400 k.
-- Rebirth (CQ phase 6, plancher ×1,15 choisi par l'utilisateur) : le prix de la Renaissance suivante, quand on en a
-  déjà fait r, vaut `15 000 × Π_{i<r} (1,15 + 8,85 × 0,72^i)` (`Economy.rebirthCost(r, …)`) : ×10 entre la 1re et
-  la 2e, puis multiplicateur dégressif vers ×1,15. **Et** au moins `min(21, 5 + 2 r)` emplacements débloqués
-  (plafond testé jusqu'à r = 1000).
+- Rebirth (corrigé en phase 7, 2026-12-11, NON validé) : le prix de la Renaissance suivante, quand on en a déjà fait r,
+  vaut `25 000 × Π_{i<r} (1,15 + 5,85 × 0,76^i)` (`Economy.rebirthCost(r, …)`) : ×7 entre la 1re et la 2e, puis
+  multiplicateur dégressif vers ×1,15 (plancher choisi par l'utilisateur, conservé). **Et** au moins
+  `min(21, 6 + 2 r)` emplacements débloqués.
 
   | Renaissance n° | 1re | 2e | 3e | 6e | 11e | 21e | 51e |
   |---|---|---|---|---|---|---|---|
-  | Coût | **15 000** | 150 000 | 1,12 M | ≈ 101 M | ≈ 4,07 B | ≈ 41,1 B | ≈ 2,83 T |
-  (le tableau précédent étiquetait « R1 » le prix payé avec 1 Renaissance déjà faite, c'est-à-dire la 2e : la 1re a
-  toujours coûté 15 000 en jeu.)
+  | Coût actuel | **25 000** | 175 000 | 979 k | ≈ 51,1 M | ≈ 1,82 B | ≈ 23,7 B | ≈ 1,71 T |
+  | Avant (phase 6) | 15 000 | 150 000 | 1,12 M | ≈ 101 M | ≈ 4,07 B | ≈ 41,1 B | ≈ 2,83 T |
   Multiplicateur permanent `1 + 0,5 r`. Perdus : argent + emplacements achetés. Conservés : dragons (niveaux et
   vitesse de vol compris), mutations, collection, Index, lézards, œufs, améliorations du panneau.
 - Améliorations : `base × croissance^niveau` (tableau dans GameConfig.Upgrades).
@@ -93,6 +92,29 @@ Constats :
 - Premiers paliers plus doux testés (×4, ×5, ×6 au lieu de ×10) : 10e Renaissance en 8-9 h seulement et sauts
   irréguliers jusqu'à ×5,35 (les emplacements exigés deviennent la vraie limite) → non retenus.
 
+## Rebirth, réglage de la phase 7 (2026-12-11) — `tools/optim_rebirth.luau`
+But : supprimer la marche entre la 2e et la 3e Renaissance. Médiane sur 6 graines du temps (h) entre deux Renaissances :
+
+| | R1 | R2 | R3 | R4 | R5 | R6 | R7 | R8 | R9 | R10 | R11 | R12 | Pire saut des médianes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Avant (15 000 ; ×10 ; 0,72) | 0,62 | 0,50 | 1,19 | 1,31 | 2,50 | 2,89 | 3,09 | 3,75 | 3,05 | 2,98 | 2,75 | 2,98 | ×2,4 (R3) |
+| **Après (25 000 ; ×7 ; 0,76)** | 0,73 | 0,57 | 0,94 | 1,12 | 1,69 | 2,02 | 1,96 | 2,34 | 2,42 | 2,40 | 2,70 | 1,65 | ×1,65 (R3) |
+
+Sur une graine isolée, le pire saut passe de ×3,49 à ×2,97 (toujours R3) : mieux, pas parfait.
+
+Courbe longue avec ces valeurs (graine 7 sauf mention ; les tableaux de la phase 6 ci-dessus datent des anciens coûts) :
+| Stratégie (aucun achat Robux) | R1 | R5 | R10 | R20 | R40 | R50 | Biome 12 |
+|---|---|---|---|---|---|---|---|
+| Actif | 0,4 h | 4,9 h | 17,0 h | 39,6 h | 72,2 h | 89,2 h | 51,5 h |
+| Actif, graine 21 | 0,8 h | 5,0 h | 16,2 h | 38,2 h | 69,5 h | 88,9 h | 43,3 h |
+| Amis (+15 %) | 0,4 h | 4,5 h | 14,9 h | 33,2 h | 61,5 h | 77,9 h | 33,5 h |
+| Explorateur | 0,4 h | 5,0 h | 14,9 h | 42,9 h | 89,3 h | 107,1 h | 77,5 h |
+| Prudent | 0,9 h | 9,4 h | 13,1 h | 27,2 h | 50,3 h | 64,2 h | 19,1 h |
+| Occasionnel 2 h/jour (calendaire) | 0,4 h | 73 h | 242 h (10 j) | 505 h | 793 h | 890 h (37 j) | 504 h (21 j) |
+
+Les 12 biomes et la 50e Renaissance restent atteints sans achat. Reste irrégulier : « Prudent » attend 5,3 h avant sa
+2e Renaissance, parce qu'il achète tout ce qui est rentable avant de renaître.
+
 ## Montures et compagnons (phase 7)
 Stratégie `equipe` (selle de Cuir + 3 compagnons à +4 % de force dès R1), médiane sur 7 graines :
 
@@ -108,7 +130,7 @@ La simulation ne compte ni le prix de la selle ni la production perdue des 3 com
 Vitesse de vol et puissance ajoutées : la simulation (graine 7) passe de R10 23,1 h à 20,1 h et R50 107,7 h à
 102,1 h. Le test du « palier brutal » mesure désormais la MÉDIANE sur 8 graines (une mutation précoce chanceuse
 raccourcissait l'écart R1→R2 d'une graine et gonflait le rapport suivant). Avant/après sur 12 graines : le pire
-écart était déjà x3,37 (graine 3) avant la phase 7 → **le palier R2→R3 reste à surveiller** (problème restant).
+écart était déjà x3,37 (graine 3) avant la phase 7 → palier R2→R3 adouci le 2026-12-11 (« Rebirth, réglage de la phase 7 »).
 
 ## Bonus de l'Index (phase 7) — `Shared/Logic/IndexBonus`, `GameConfig.IndexBonus`
 Appliqués côté serveur : argent et production multiplient la vente (`Session.sellMultiplier`), vitesse en % de la
@@ -128,12 +150,12 @@ sur les 12 biomes) ; les bonus ne déséquilibrent pas la courbe. Ils récompens
 ## Modifier l'économie (toutes les valeurs dans `Shared/Config/GameConfig.luau`)
 | Réglage | Clé | Effet |
 |---|---|---|
-| Coût de la 1re Renaissance | `Rebirth.BaseCost` (15 000) | décale toute la courbe |
-| Multiplicateur du 1er palier | `Rebirth.CostGrowth` (10) | écart 1re → 2e |
+| Coût de la 1re Renaissance | `Rebirth.BaseCost` (25 000) | décale toute la courbe |
+| Multiplicateur du 1er palier | `Rebirth.CostGrowth` (7) | écart 1re → 2e |
 | Multiplicateur de fin de partie | `Rebirth.MinCostGrowth` (1,15) | longueur de la fin de partie |
-| Vitesse de transition | `Rebirth.CostGrowthDecay` (0,72) | plus petit = arrive plus vite au plancher |
+| Vitesse de transition | `Rebirth.CostGrowthDecay` (0,76) | plus petit = arrive plus vite au plancher |
 | Bonus permanent | `Rebirth.MultiplierPerRebirth` (0,5) | +50 % de vente par Renaissance |
-| Emplacements exigés | `Rebirth.RequiredSlotsBase/PerRebirth` (5 / 2, plafond 21) | condition hors argent |
+| Emplacements exigés | `Rebirth.RequiredSlotsBase/PerRebirth` (6 / 2, plafond 21) | condition hors argent |
 | Améliorations | `Upgrades.*`, `DragonUpgrades.*` (Base, Growth, PerLevel, Max) | prix et effets |
 | Hors ligne | `Offline.Efficiency/MaxSeconds` | 60 %, 12 h |
 Après chaque modification : `bash tools/check.sh` (jalons de `tests/progression.spec.luau`) puis

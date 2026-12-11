@@ -425,7 +425,7 @@ local function setSecured(player: Player, secured: boolean)
 			`Œuf {Session.rarityName(c.content.rarity)} en sécurité ! Rapporte-le à ta base et pose-le dans un incubateur.`
 		)
 	else
-		Session.notify(player, "Warning", "Tu ressors du village avec l'œuf : les gardiens peuvent te poursuivre !")
+		Session.notify(player, "Warning", "Tu ressors du village avec l'œuf : le gardien peut te poursuivre !")
 	end
 end
 
@@ -672,21 +672,25 @@ end
 local function stepGuardian(g: GuardianState, dt: number)
 	local _, minZ = biomeBounds(g.biome)
 	-- cible : la cible actuelle tant qu'elle porte l'œuf hors du village (poursuite jusqu'à l'entrée du village),
-	-- sinon le porteur d'œuf le plus proche DANS ce biome
-	local best, bestD = nil :: Player?, GameConfig.Guardian.AggroRadius
+	-- sinon le plus proche porteur d'un œuf volé dans CE biome (un seul gardien poursuit chaque joueur)
+	local best, bestD = nil :: Player?, math.huge
 	local current = g.target
 	local cr = current
 		and carried[current]
 		and current.Character
 		and current.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if current and cr and GuardianChase.keepsTarget(true, Layout.biomeAt(cr.Position)) then
+	if
+		current
+		and cr
+		and GuardianChase.canAcquire(g.biome, carried[current].nest.biome, Layout.biomeAt(cr.Position))
+	then
 		best = current
 	else
-		for player in carried do
+		for player, c in carried do
 			local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-			local d = if r then (r.Position - g.part.Position).Magnitude else math.huge
-			if r and GuardianChase.canAcquire(g.biome, Layout.biomeAt(r.Position), d, bestD) then
-				do
+			if r and GuardianChase.canAcquire(g.biome, c.nest.biome, Layout.biomeAt(r.Position)) then
+				local d = (r.Position - g.part.Position).Magnitude
+				if d < bestD then
 					best, bestD = player, d
 				end
 			end

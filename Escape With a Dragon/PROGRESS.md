@@ -1,5 +1,11 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-11 (après-midi) — 2e série de corrections de la phase 7 faite, EN ATTENTE DE VALIDATION. Phase 8 NON
+commencée. Rien n'est publié ; jeu principal non modifié.** Détail : CHANGELOG, TESTS « 2e série ».
+Reste ouvert : 2e essai Tripo (compte non connecté, solde illisible, 0 crédit dépensé) ; deux voleurs du même biome
+poursuivis l'un après l'autre ; appareils réels et multijoueur non testés ; saut Rebirth R3 jusqu'à ×2,97 selon la
+graine ; au repos les grandes ailes cachent un peu le cavalier.
+
 **2026-12-11 — Tripo + Blender installés, test comparatif n° 1 réalisé (TRIPO_BLENDER_PIPELINE.md §8), décision de
 l'utilisateur attendue.** Modèle de test non intégré au jeu ; droits commerciaux de l'offre gratuite non confirmés.
 

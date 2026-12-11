@@ -54,6 +54,13 @@ function Layout.rollLocal(i: number): Vector3
 	return Vector3.new(42, 1, 12 - (i - 1) * 11)
 end
 
+-- Station de fusion (phase 7) : le long de la clôture gauche, entre le panneau et les incubateurs. Son axe X suit la
+-- clôture ; son axe Z regarde l'intérieur de la base (côté caméra et joueur).
+Layout.FusionScale = 0.85
+function Layout.fusionCFrame(baseIndex: number): CFrame
+	return Layout.Bases[baseIndex] * CFrame.new(-44.5, 0.3, -27) * CFrame.Angles(0, math.pi / 2, 0)
+end
+
 function Layout.toWorld(baseIndex: number, localPos: Vector3): Vector3
 	return Layout.Bases[baseIndex]:PointToWorldSpace(localPos)
 end

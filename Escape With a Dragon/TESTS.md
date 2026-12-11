@@ -369,3 +369,21 @@ pas une panne d'infrastructure Roblox ; un seul compte testé. Problème restant
 | Base réelle | ✅ 10 lézards animés, transport d'orbe visible (`base_allegee.jpg`) |
 | Gain d'images par seconde | ❌ non mesuré (PC sans mémoire libre : 0,45 Go) |
 | `rbxassetid://203785492` | origine non trouvée parmi les objets visibles du client |
+
+## Corrections phase 7, 2e série — 2026-12-11 (place privée)
+`tools/check.sh` : 699 assertions, 0 suite en échec, « TOUT EST VERT ».
+
+| Vérification en jeu | Résultat |
+|---|---|
+| Œuf volé au biome 7, fuite sur Cryodrake (selle Royale) jusqu'au village | ✅ jamais plus d'1 gardien en chasse du biome 4 au village (relevé 10 fois/s), celui du biome 7, à travers les autres biomes |
+| Entrée du village | ✅ 0 gardien en chasse, œuf toujours en main |
+| Dépôt dans la base 2 (voisin) | ✅ refusé |
+| Dépôt dans un incubateur libre de sa base | ✅ accepté, incubation lancée |
+| Capture à dos de grande monture, sans bouger (biome 1) | ✅ attrapé 1,4 s après le vol, chute de la monture |
+| Début de la fuite (biomes 7 à 5) | non relevé (l'outil de mesure a coupé) |
+| Deux joueurs poursuivis en même temps | ❌ non testé (un seul compte) |
+| Station de fusion présente dans les 4 bases, touche E | ✅ |
+| Fusion complète à la souris : 2 Cryodrake Spectral → Astral | ✅ aperçu, statistiques, double confirmation, caméra rendue |
+| 5 selles sur 5 corps différents (Behemoth, Wyverne, Serpentin, Plume, Quadrupède) | ✅ montées, animées, sauts ; vitesse 22–26 |
+| Performances 4 bases pleines | voir OPTIMIZATION.md |
+| Téléphone, tablette, console, manette réels | ❌ non testés |

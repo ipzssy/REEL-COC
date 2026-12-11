@@ -14,7 +14,7 @@ export type Profile = {
 	beams: boolean, -- faisceaux décoratifs (rayons, liens runes → œuf)
 	cracks: number, -- segments de fissures lumineuses sur l'œuf
 	cutsceneSpeed: number, -- > 1 : cinématique plus courte
-	creatureFull: number, -- créatures animées à pleine fréquence
+	creatureFull: number, -- créatures visibles dont le squelette est animé (Champ.luau)
 	creatureFar: number, -- distance (studs) au-delà de laquelle les créatures sont masquées
 	animFar: number, -- distance (studs) au-delà de laquelle les squelettes ne sont plus animés (LOD)
 	lights: boolean, -- PointLight sur les effets
@@ -27,7 +27,7 @@ local PROFILES: { [string]: Profile } = {
 		beams = false,
 		cracks = 8,
 		cutsceneSpeed = 1.5,
-		creatureFull = 8,
+		creatureFull = 12,
 		creatureFar = 200,
 		animFar = 90,
 		lights = false,
@@ -38,7 +38,7 @@ local PROFILES: { [string]: Profile } = {
 		beams = true,
 		cracks = 12,
 		cutsceneSpeed = 1.2,
-		creatureFull = 14,
+		creatureFull = 20,
 		creatureFar = 260,
 		animFar = 120,
 		lights = false,
@@ -49,7 +49,7 @@ local PROFILES: { [string]: Profile } = {
 		beams = true,
 		cracks = 16,
 		cutsceneSpeed = 1.0,
-		creatureFull = 20,
+		creatureFull = 30,
 		creatureFar = 320,
 		animFar = 150,
 		lights = true,
@@ -60,7 +60,7 @@ local PROFILES: { [string]: Profile } = {
 		beams = true,
 		cracks = 18,
 		cutsceneSpeed = 1.0,
-		creatureFull = 28,
+		creatureFull = 40,
 		creatureFar = 340,
 		animFar = 170,
 		lights = true,

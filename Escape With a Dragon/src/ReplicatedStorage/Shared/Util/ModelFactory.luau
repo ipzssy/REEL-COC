@@ -6,6 +6,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CollectionService = game:GetService("CollectionService")
 
+local Accroches = require(script.Parent.Parent.Config.Accroches)
+
 local ModelFactory = {}
 
 local ELEMENT_COLORS: { [string]: Color3 } = {
@@ -429,29 +431,198 @@ function ModelFactory.dragon(species: { [string]: any }, mutation: string?): Mod
 	return model
 end
 
-function ModelFactory.applyMutation(model: Model, mutation: string?)
-	local look = mutation and MUTATION_LOOK[mutation]
-	if not look then
+-- Ornements 3D par mutation (Assets.Objets, blender/scripts/objets_phase7.py), accrochés aux os et animés par
+-- Controllers/MutationFx. taille : en fraction de la longueur du corps ; orbite : tourne autour du dragon.
+type Ornement = {
+	mesh: string,
+	os: { string },
+	taille: number,
+	color: Color3?,
+	material: Enum.Material?,
+	transparency: number?,
+	teinte: boolean?, -- arc-en-ciel : une teinte par os
+	recul: number?, -- décalage vers l'arrière / le haut, en fraction de la longueur
+	orbite: boolean?,
+}
+local LIGNE = { "Cou1", "Torse", "Bassin", "Queue1", "Queue3" }
+local ORNEMENTS: { [string]: { Ornement } } = {
+	Or = {
+		{ mesh = "Orn_Couronne", os = { "Tete" }, taille = 0.13 },
+		{ mesh = "Orn_Lingot", os = LIGNE, taille = 0.1 },
+	},
+	Diamant = {
+		{
+			mesh = "Orn_Diamants",
+			os = { "Tete", "Cou1", "Torse", "Bassin", "Queue1", "Queue3" },
+			taille = 0.12,
+			color = Color3.fromRGB(150, 232, 255),
+			material = Enum.Material.Glass,
+			transparency = 0.15,
+		},
+	},
+	ArcEnCiel = {
+		{
+			mesh = "Orn_Plume",
+			os = { "Tete", "Cou1", "Torse", "Ventre", "Bassin", "Queue1", "Queue2", "Queue3", "Queue4" },
+			taille = 0.13,
+			teinte = true,
+			material = Enum.Material.SmoothPlastic,
+		},
+	},
+	Radioactif = {
+		{
+			mesh = "Orn_Cloques",
+			os = { "Cou1", "Torse", "Bassin", "Queue2" },
+			taille = 0.1,
+			color = Color3.fromRGB(150, 255, 40),
+			material = Enum.Material.Neon,
+			transparency = 0.1,
+		},
+	},
+	Galactique = {
+		{ mesh = "Orn_Planete", os = { "Torse" }, taille = 0.13, orbite = true },
+		{
+			mesh = "Orn_Etoile",
+			os = { "Torse", "Torse", "Torse" },
+			taille = 0.07,
+			orbite = true,
+			color = Color3.fromRGB(200, 235, 255),
+			material = Enum.Material.Neon,
+		},
+	},
+	Spectral = {
+		{
+			mesh = "Orn_Flamme",
+			os = { "Tete", "Cou1", "Torse", "Bassin", "Queue2", "Queue4" },
+			taille = 0.12,
+			color = Color3.fromRGB(70, 160, 235),
+			material = Enum.Material.Neon,
+			transparency = 0.5,
+		},
+		{ mesh = "Orn_Chaine", os = { "Queue4" }, taille = 0.1 },
+	},
+	Astral = {
+		{ mesh = "Orn_Halo", os = { "Tete" }, taille = 0.13, recul = 0.07 },
+		{
+			mesh = "Orn_Etoile",
+			os = { "Torse", "Torse" },
+			taille = 0.08,
+			orbite = true,
+			color = Color3.fromRGB(255, 226, 140),
+			material = Enum.Material.Neon,
+		},
+	},
+}
+-- couleur des veines lumineuses du dragon muté (sinon elles garderaient la couleur de l'espèce)
+local NEON_MUTATION: { [string]: Color3 } = {
+	Or = Color3.fromRGB(255, 170, 30),
+	Diamant = Color3.fromRGB(120, 220, 255),
+	ArcEnCiel = Color3.fromRGB(255, 120, 220),
+	Radioactif = Color3.fromRGB(150, 255, 40),
+	Galactique = Color3.fromRGB(190, 70, 255),
+	Spectral = Color3.fromRGB(120, 190, 255),
+	Astral = Color3.fromRGB(120, 165, 255),
+}
+-- os équivalents des familles sans pattes
+local OS_SERPENT: { [string]: string } = {
+	Cou1 = "Corps9",
+	Torse = "Corps7",
+	Ventre = "Corps5",
+	Bassin = "Corps3",
+	Queue1 = "Corps2",
+	Queue2 = "Corps1",
+}
+
+local function ornements(model: Model, mutation: string)
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local objets = assets and assets:FindFirstChild("Objets")
+	local corps = model:FindFirstChild("Corps") :: BasePart?
+	local liste = ORNEMENTS[mutation]
+	if not objets or not corps or not liste then
 		return
 	end
+	local bones: { [string]: Bone } = {}
 	for _, d in model:GetDescendants() do
-		local sa = if d:IsA("MeshPart") then d:FindFirstChildOfClass("SurfaceAppearance") else nil
-		if sa then
-			sa:Destroy() -- la matière de la mutation remplace la texture (voir plus haut)
+		if d:IsA("Bone") then
+			bones[d.Name] = d
 		end
-		if d:IsA("BasePart") and d.Name ~= "Oeil" and d.Name ~= "Pupille" then
-			if look.reflectance then
-				d.Reflectance = look.reflectance
+	end
+	local accroches = Accroches[model.Name] or {}
+	local long = math.max(corps.Size.X, corps.Size.Y, corps.Size.Z)
+	local rot = model:GetPivot().Rotation
+	local f = Instance.new("Folder")
+	f.Name = "Ornements"
+	for _, o in liste do
+		local source = objets:FindFirstChild(o.mesh) :: BasePart?
+		if not source then
+			continue
+		end
+		for i, voulu in o.os do
+			local nom = if bones[voulu] then voulu else OS_SERPENT[voulu]
+			local bone = nom and bones[nom]
+			if not bone then
+				continue
 			end
+			local a = accroches[nom] or { 0, 0.06, 0 }
+			local part = source:Clone()
+			local k = o.taille * long * (if voulu == "Queue3" or voulu == "Queue4" then 0.7 else 1)
+			part.Size = (source:GetAttribute("Taille") :: Vector3) * k
+			local recul = (o.recul or 0) * long
+			local ancre = bone.WorldPosition
+				+ rot * (Vector3.new(a[1], a[2], a[3]) * long + Vector3.new(0, recul, recul))
+			part.CFrame = CFrame.new(ancre) * rot * CFrame.new((source:GetAttribute("Centre") :: Vector3) * k)
+			if o.color then
+				part.Color = o.color
+			elseif o.teinte then
+				part.Color = Color3.fromHSV((i - 1) / #o.os, 0.75, 1)
+			end
+			if o.material then
+				part.Material = o.material
+			end
+			part.Transparency = o.transparency or 0
+			part:SetAttribute("Os", nom)
+			part:SetAttribute("Orbite", if o.orbite then i + (if o.mesh == "Orn_Planete" then 3 else 0) else nil)
+			part:SetAttribute("Teinte", if o.teinte then (i - 1) / #o.os else nil)
+			part.Parent = f
+		end
+	end
+	f.Parent = model
+end
+
+-- Phase 7 (CQ) : chaque mutation a SA palette complète (corps, ventre, plaques, cornes, membranes, yeux distincts), sa
+-- matière (métal, verre, lueur) et ses ornements 3D. Modèles sans texture : ancienne teinte simple.
+function ModelFactory.applyMutation(model: Model, mutation: string?)
+	local look = mutation and MUTATION_LOOK[mutation]
+	if not look or not mutation then
+		return
+	end
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local toutes = assets and assets:FindFirstChild("Mutations")
+	local palettes = toutes and toutes:FindFirstChild(mutation)
+	for _, d in model:GetDescendants() do
+		if not d:IsA("BasePart") or d.Name == "Oeil" or d.Name == "Pupille" or d.Name == "RootPart" then
+			continue
+		end
+		local sa = d:FindFirstChildOfClass("SurfaceAppearance")
+		local palette = palettes and (palettes:FindFirstChild(model.Name) or palettes:FindFirstChild("Palette"))
+		if d.Name == "Neon" then
+			d.Color = NEON_MUTATION[mutation]:Lerp(Color3.new(0, 0, 0), 0.15)
+		elseif sa and palette then
+			sa:Destroy()
+			palette:Clone().Parent = d
+			if mutation == "Spectral" then
+				d.Transparency = 0.35
+			end
+		else
+			if sa then
+				sa:Destroy()
+			end
+			d.Reflectance = look.reflectance or d.Reflectance
 			if look.color then
 				d.Color = if sa then look.color else d.Color:Lerp(look.color, 0.75)
 			end
-			if look.material then
-				d.Material = look.material
-			end
-			if look.transparency then
-				d.Transparency = math.max(d.Transparency, look.transparency)
-			end
+			d.Material = look.material or d.Material
+			d.Transparency = math.max(d.Transparency, look.transparency or 0)
 		end
 	end
 	model:SetAttribute("Mutation", mutation)
@@ -460,11 +631,12 @@ function ModelFactory.applyMutation(model: Model, mutation: string?)
 		light.Name = "MutationLight"
 		light.Range = 8
 		light.Brightness = 0.6 -- CQ V5 : 1,2 éclaboussait le modèle
-		light.Color = look.color or Color3.new(1, 1, 1)
+		light.Color = NEON_MUTATION[mutation]
 		light.Parent = model.PrimaryPart
-		ModelFactory.mutationParticles(model, mutation :: string)
+		ModelFactory.mutationParticles(model, mutation)
+		ornements(model, mutation)
 	end
-	-- animations d'effet (arc-en-ciel, pulsation, anneaux) : client, Controllers/MutationFx
+	-- animations d'effet (arc-en-ciel, pulsation, orbites) : client, Controllers/MutationFx
 	CollectionService:AddTag(model, "MutationFx")
 end
 
@@ -526,7 +698,6 @@ function ModelFactory.mutationParticles(model: Model, mutation: string)
 	if not cfg or not root then
 		return
 	end
-	local extents = model:GetExtentsSize()
 	local att = Instance.new("Attachment")
 	att.Name = "MutationFx"
 	att.Parent = root
@@ -555,39 +726,6 @@ function ModelFactory.mutationParticles(model: Model, mutation: string)
 	-- on agrandit l'émission par la vitesse/étalement et on place l'attache au centre du modèle
 	att.WorldPosition = model:GetBoundingBox().Position
 	pe.EmissionDirection = Enum.NormalId.Top
-	pe:SetAttribute("Extent", extents.Magnitude)
-	if mutation == "Astral" then
-		-- anneaux orbitaux néon autour du corps (animés par MutationFx)
-		-- anneau = cercle de segments néon (un cylindre plein faisait un disque opaque) ; rayon : le corps, pas
-		-- l'envergure des ailes
-		local r = math.min(extents.X, extents.Y, extents.Z) * 0.75 + 0.6
-		local center = model:GetBoundingBox()
-		local SEG = 18
-		for i = 1, 2 do
-			local ring = Instance.new("Model")
-			ring.Name = "AnneauAstral"
-			ring:SetAttribute("RingIndex", i)
-			local seg = 2 * math.pi * r / SEG
-			for k = 1, SEG do
-				local a = (k / SEG) * 2 * math.pi
-				local part = Instance.new("Part")
-				part.Name = "Segment"
-				part.Size = Vector3.new(0.12, 0.12, seg * 0.7)
-				part.Material = Enum.Material.Neon
-				part.Color = if i == 1 then Color3.fromRGB(255, 236, 170) else Color3.fromRGB(190, 210, 255)
-				part.Anchored = true
-				part.CanCollide = false
-				part.CanQuery = false
-				part.CanTouch = false
-				part.CastShadow = false
-				part.CFrame = center * CFrame.Angles(0, a, 0) * CFrame.new(r, 0, 0)
-				part.Parent = ring
-			end
-			ring.PrimaryPart = ring:FindFirstChildWhichIsA("BasePart")
-			ring.WorldPivot = center
-			ring.Parent = model
-		end
-	end
 end
 
 local LIZARD_COLORS = {

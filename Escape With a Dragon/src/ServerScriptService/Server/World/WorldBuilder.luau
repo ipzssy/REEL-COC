@@ -11,6 +11,7 @@ local Layout = require(Shared.Config.Layout)
 local GameConfig = require(Shared.Config.GameConfig)
 local Catalog = require(Shared.Catalog)
 local DecorKit = require(Shared.Util.DecorKit)
+local CollectionService = game:GetService("CollectionService")
 local WorldAmbience = require(script.Parent.WorldAmbience)
 local BiomeDressing = require(script.Parent.BiomeDressing)
 local VortexStages = require(Shared.Config.VortexStages)
@@ -894,7 +895,7 @@ local function dressBase(model: Model, origin: CFrame)
 			Vector3.new(25.5, 0, -18),
 			Vector3.new(-48, 0, 24),
 			Vector3.new(48, 0, 24),
-			Vector3.new(-48, 0, -24),
+			Vector3.new(-51.5, 0, -27), -- derrière la station de fusion
 			Vector3.new(48, 0, -24),
 		}
 	do
@@ -1133,6 +1134,59 @@ local function buildEvolution(model: Model, origin: CFrame, rebirths: number)
 		end
 	end
 	f.Parent = model
+end
+
+-- Station de fusion physique (phase 7, CQ) : deux autels, griffes de pierre et cœur de cristal (blender/objets_v7).
+-- Le cœur et l'anneau sont animés par chaque client (Controllers/FusionFx). L'interaction ouvre le menu Fusion.
+local function buildFusionStation(model: Model, index: number)
+	local cf = Layout.fusionCFrame(index)
+	local k = Layout.FusionScale
+	local st = Build.make("Model", { Name = "StationFusion", Parent = model }) :: Model
+	st:SetAttribute("Base", index)
+	local assets = game:GetService("ReplicatedStorage"):FindFirstChild("Assets")
+	local objets = assets and assets:FindFirstChild("Objets")
+	for _, nom in { "Station", "Station_Lueur", "Station_Anneau", "Station_Coeur" } do
+		local source = objets and objets:FindFirstChild(nom) :: BasePart?
+		if source then
+			local p = source:Clone()
+			p.Size = (source:GetAttribute("Taille") :: Vector3) * k
+			p.CFrame = cf * CFrame.new((source:GetAttribute("Centre") :: Vector3) * k)
+			p.Anchored = true
+			p.CanCollide = nom == "Station"
+			if p.Material == Enum.Material.Neon then
+				p.Color = Color3.fromRGB(214, 110, 255)
+				p.Transparency = 0.15
+			end
+			p.Parent = st
+		end
+	end
+	local centre = Build.part(
+		st,
+		"Interaction",
+		Vector3.new(2, 2, 2),
+		cf * CFrame.new(0, 3, 3),
+		Color3.new(),
+		nil,
+		{ Transparency = 1, CanCollide = false, CanQuery = false }
+	)
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "PromptFusion"
+	prompt.ActionText = "Fusionner"
+	prompt.ObjectText = "Autel de fusion"
+	prompt.HoldDuration = 0.2
+	prompt.MaxActivationDistance = 15
+	prompt.RequiresLineOfSight = false
+	prompt:SetAttribute("Base", index)
+	prompt.Parent = centre
+	local label = Build.billboard(
+		centre,
+		"FUSION",
+		Color3.fromRGB(235, 170, 255),
+		UDim2.fromOffset(150, 40),
+		Vector3.new(0, 7.5, 0)
+	)
+	label.MaxDistance = 80
+	CollectionService:AddTag(st, "StationFusion")
 end
 
 local function buildBase(root: Instance, index: number): BaseRefs
@@ -1506,6 +1560,7 @@ local function buildBase(root: Instance, index: number): BaseRefs
 	)
 	panelLabel.MaxDistance = 80 -- de loin, seul le nom de la base reste affiché (plus de chevauchement)
 	dressBase(model, origin)
+	buildFusionStation(model, index)
 	local incubators: { BasePart }, rolls: { BasePart } = {}, {}
 	for i = 1, GameConfig.Eggs.MaxIncubators do
 		local inc = Build.shape(

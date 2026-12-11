@@ -275,8 +275,10 @@ function StudioTestHook.start()
 			for _, z in GameConfig.Saddles do
 				profile.saddles[z.id] = true
 			end
-			profile.saddle = "Royale"
-			local uid = BaseService.createDragon(profile, tostring(userId), "Grand", "Normal")
+			-- Invoke("ride", "Braisillon=Cuir") : selle choisie (Royale par défaut)
+			local req = string.split(tostring(userId), "=")
+			profile.saddle = req[2] or "Royale"
+			local uid = BaseService.createDragon(profile, req[1], "Grand", req[3] or "Normal")
 			if not uid then
 				return "espèce inconnue"
 			end

@@ -23,7 +23,7 @@ VUES = {"trois_quarts": (-60, 0.13), "tq40": (-42, 0.22), "tq62": (-62, 0.16), "
 
 class Reference(D.Dragon):
     def __init__(self):
-        I.ESPECES[SID].update(tete=1.42, cou_l=0.95, corps=1.12, pattes_r=1.2, pattes_l=1.12, aile=1.24, queue_l=0.92, veines=0, extra=[], cou="aucune")
+        I.ESPECES[SID].update(tete=1.26, cou_l=1.16, corps=1.12, pattes_r=1.16, pattes_l=1.2, aile=1.44, queue_l=1.02, veines=0, extra=[], cou="aucune")
         super().__init__(SID)
         self.mache_ouverte(13)
         self.lever_ailes(LEVE)
@@ -80,19 +80,32 @@ class Reference(D.Dragon):
         c, h = self.c, self.h
         u, sd = UP, V((1, 0, 0))
         for sg in (-1, 1):
-            # grand œil cartoon : blanc, iris turquoise, pupille fendue, reflet
-            o = h(0.5, sg * 0.56, 0.2)
-            e = V((sg * 0.86, -0.5, 0.1)).normalized()
-            av = V((-sg * 0.5, -0.86, 0)).normalized()
-            def disque(r, av_, mat, rx=1.0, dec=V((0, 0, 0)), n=14):
-                ct = o + dec + e * av_
-                pts = [ct + (av * math.cos(q) * r * rx + u * math.sin(q) * r) * s for q in (2 * math.pi * k / n for k in range(n))]
-                c.add(pts + [ct + e * 0.05 * s, ct - e * 0.3 * s], [(k, (k + 1) % n, n) for k in range(n)] + [((k + 1) % n, k, n + 1) for k in range(n)], mat, tag, 1)
-            disque(0.31, 0.08 * s, SOMBRE, 1.12)
-            disque(0.265, 0.13 * s, BLANC, 1.12)
-            disque(0.22, 0.17 * s, IRIS, 0.95, av * 0.03)
-            disque(0.15, 0.21 * s, SOMBRE, 0.5, av * 0.04)
-            disque(0.06, 0.25 * s, BLANC, 1.0, av * 0.08 * s + u * 0.09 * s, 8)
+            # œil de dragon : amande inclinée enchâssée dans une orbite sombre, iris de cristal à deux tons, pupille
+            # fendue, paupières épaisses (le regard vient d'elles)
+            o = h(0.56, sg * 0.55, 0.2)
+            e = V((sg * 0.84, -0.53, 0.08)).normalized()
+            av = V((-sg * 0.5, -0.84, -0.2)).normalized()  # coin interne plus bas : regard fier
+            ht = e.cross(av).normalized()
+            ht = ht if ht.z > 0 else -ht
+            def amande(L_, H_, av_, mat, n=16, dec=V((0, 0, 0)), bombe=0.05, pointe=1.0, nu=1):
+                ct = o + dec * s + e * av_ * s
+                pts = []
+                for k in range(n):
+                    q = 2 * math.pi * k / n
+                    x, y = math.cos(q), math.sin(q)
+                    y *= (1 - 0.55 * pointe * x * x) * (0.82 if y > 0 else 1.0)
+                    pts.append(ct + (av * x * L_ + ht * y * H_) * s)
+                c.add(pts + [ct + e * bombe * s, ct - e * 0.3 * s], [(k, (k + 1) % n, n) for k in range(n)] + [((k + 1) % n, k, n + 1) for k in range(n)], mat, tag, nu)
+            amande(0.43, 0.33, 0.03, SOMBRE)
+            amande(0.35, 0.255, 0.1, BLANC, bombe=0.07)
+            amande(0.215, 0.215, 0.15, ACC2, 14, av * 0.03, 0.04, 0)
+            amande(0.18, 0.18, 0.185, IRIS, 12, av * 0.03, 0.03, 0)
+            amande(0.1, 0.085, 0.21, MEMB, 10, av * 0.03 - ht * 0.08, 0.02, 0, 2)
+            amande(0.055, 0.17, 0.235, SOMBRE, 12, av * 0.035, 0.02, 0)
+            amande(0.05, 0.05, 0.265, BLANC, 8, av * 0.095 + ht * 0.085, 0.02, 0, 2)
+            coin = lambda x, y, z: o + (av * x + ht * y + e * z) * s
+            c.corne([coin(0.5, -0.02, 0.06), coin(0.22, 0.2, 0.24), coin(-0.16, 0.25, 0.22), coin(-0.56, 0.12, 0.0)], 0.125 * s, PLAQUE, tag, 7)
+            c.corne([coin(0.46, -0.06, 0.06), coin(0.12, -0.27, 0.16), coin(-0.26, -0.22, 0.12), coin(-0.52, 0.06, 0.0)], 0.085 * s, CORPS, tag, 7)
             # arcade sourcilière sévère et joues hérissées
             c.lame(h(1.02, sg * 0.36, 0.34), h(-0.28, sg * 0.82, 0.78), 0.2 * s, 0.13 * s, PLAQUE, tag, (sg * 0.7, 0, 0.7), 0.5)
             c.lame(h(0.7, sg * 0.44, 0.48), h(-0.5, sg * 0.75, 0.98), 0.12 * s, 0.1 * s, ACC, tag, (sg * 0.7, 0, 0.7), 0.5)
@@ -129,23 +142,31 @@ class Reference(D.Dragon):
                 j = 4 * ((k + 1) % N)
                 fs += [(4 * k + q, j + q, j + (q + 1) % 4, 4 * k + (q + 1) % 4) for q in range(4)]
             c.add(vs, fs, mat, tag, 1)
-        anneau(0.44, 0.6, -0.12, 0.2, OR)
-        anneau(0.5, 0.66, -0.16, -0.06, OR)
-        anneau(0.5, 0.67, 0.16, 0.25, OR)
-        for k in range(10):
-            a = -math.pi / 2 + 2 * math.pi * k / 10
+        anneau(0.5, 0.7, -0.14, 0.24, OR)
+        anneau(0.55, 0.78, -0.2, -0.08, OR)
+        anneau(0.58, 0.79, 0.18, 0.3, OR)
+        N2 = 14
+        for k in range(N2):
+            a = -math.pi / 2 + 2 * math.pi * k / N2
             d = x * math.cos(a) + y * math.sin(a) * 0.92
-            avant = max(0.0, -d.y)
-            b = ct + (d * 0.58 + nz * 0.18) * s
+            avant = max(0.0, -d.y) ** 2
+            b = ct + (d * 0.7 + nz * 0.24) * s
             t = d.cross(nz)
-            if k % 2 == 0:
-                c.lame(b, b + (nz * (0.95 + 0.55 * avant) + d * 0.3) * s, 0.23 * s, 0.1 * s, OR, tag, t, 0.3)
-                c.cristal(b + d * 0.08 * s - nz * 0.16 * s, b + d * 0.17 * s + nz * 0.16 * s, 0.1 * s, IRIS, tag, 6)
-            else:
-                c.cristal(b - nz * 0.1 * s, b + (nz * 0.9 + d * 0.34) * s, 0.15 * s, (MEMB, ACC)[k // 2 % 2], tag, 6)
-        c.cristal(ct, ct + nz * 1.5 * s, 0.22 * s, ACC, tag, 6)
+            if k % 2 == 0:  # fleuron d'or : flèche, deux volutes, gemme
+                l = 1.15 + 0.95 * avant
+                c.lame(b, b + (nz * l + d * 0.42) * s, 0.27 * s, 0.11 * s, OR, tag, t, 0.3)
+                for q in (-1, 1):
+                    c.lame(b + nz * 0.1 * s, b + (nz * 0.5 * l + d * 0.3 + t * q * 0.28) * s, 0.12 * s, 0.07 * s, OR, tag, t, 0.4)
+                g = 0.13 + 0.07 * avant
+                c.cristal(b + d * 0.06 * s - nz * 0.26 * s, b + d * 0.17 * s + nz * (0.02 + g) * s, g * s, IRIS, tag, 6)
+            else:  # lames de glace évasées
+                c.cristal(b - nz * 0.1 * s, b + (nz * (1.15 + 0.6 * avant) + d * 0.62) * s, 0.16 * s, (MEMB, ACC)[k // 2 % 2], tag, 6)
+        for k in range(7):  # gerbe intérieure, la plus haute au centre
+            a = 2 * math.pi * k / 6
+            d = V((0, 0, 0)) if k == 6 else x * math.cos(a) + y * math.sin(a)
+            c.cristal(ct + d * 0.3 * s, ct + (nz * (2.5 if k == 6 else 1.85 - 0.2 * (k % 2)) + d * 0.55) * s, (0.27 if k == 6 else 0.17) * s, (ACC, CORNE, MEMB)[k % 3], tag, 6)
         for sg in (-1, 1):
-            c.corne([h(-0.3, sg * 0.5, 0.45), h(-0.85, sg * 0.95, 0.75), h(-1.5, sg * 1.15, 1.25), h(-1.85, sg * 1.0, 1.95)], 0.27 * s, CORNE, tag, 7)
+            c.corne([h(-0.3, sg * 0.5, 0.45), h(-0.95, sg * 1.02, 0.72), h(-1.75, sg * 1.3, 1.15), h(-2.45, sg * 1.2, 2.05)], 0.3 * s, CORNE, tag, 7)
             c.corne([h(-0.35, sg * 0.6, 0.12), h(-0.9, sg * 1.0, 0.15), h(-1.4, sg * 1.15, 0.45)], 0.17 * s, ACC, tag, 6)
 
     # ---- pattes puissantes, écaillées
@@ -197,31 +218,48 @@ class Reference(D.Dragon):
         for i, p in enumerate(T):
             c.tube([w, w.lerp(p, 0.5) + UP * 0.12, p], [0.17, 0.12, 0.04], 6, (PLAQUE, ACC2)[i % 2], tag, sub=3, jit=0)
             c.cristal(w.lerp(p, 0.9), p + (p - w).normalized() * 0.5, 0.15, CORNE, tag, 5)
-        def panneau(a, p, q, nb, ep=0.1):
-            """Triangle (a, p, q) découpé en éclats de cristal épais, pointes vers le bord de fuite."""
-            nn = (p - a).cross(q - a).normalized()
-            nn = nn if nn.z > 0 else -nn
-            for i in range(nb):
-                u0, u1 = i / nb, (i + 1) / nb
-                l0, l1 = p.lerp(q, u0), p.lerp(q, u1)
-                mi = p.lerp(q, (u0 + u1) / 2)
-                creux = 1 - 0.3 * math.sin(math.pi * (u0 + u1) / 2)
-                for j, (r0, r1) in enumerate(((0.06, 0.45), (0.42, 0.74), (0.7, 1.0))):
-                    f = creux if j == 2 else 1 - (1 - creux) * 0.5 * j
-                    A, B = a.lerp(l0, r0), a.lerp(l1, r0)
-                    Cc, Dd = a.lerp(l0, r1 * f), a.lerp(l1, r1 * f)
-                    tip = a.lerp(mi, (r1 + 0.12) * f)
-                    ct = (A + B + Cc + Dd) / 4 + nn * ep * 1.5
-                    cb = ct - nn * ep * 3
-                    vs = [A, B, Dd, tip, Cc, ct, cb]
-                    fs = [(x, (x + 1) % 5, 5) for x in range(5)] + [((x + 1) % 5, x, 6) for x in range(5)]
-                    mt = ((CORPS, PLAQUE), (MEMB, CORPS), (ACC, MEMB))[j][(i + j) % 2]
-                    c.add(vs, fs, mt, tag)
-        for i in range(3):
-            panneau(w, T[i], T[i + 1], 2)
-        panneau(w, T[3], ba.lerp(T[3], 0.35), 2)
-        panneau(e, ba.lerp(T[3], 0.45), ba, 3)
-        panneau(e, w.lerp(T[3], 0.55), ba.lerp(T[3], 0.5), 2)
+        # Voilure de cristal : membrane pleine et continue entre les doigts, puis longues lames de glace facettées
+        # posées en éventail (couverture courte sur le dessus, rémiges longues au bord de fuite).
+        nn = (T[0] - w).cross(ba - w).normalized()
+        nn = nn if nn.z > 0 else -nn
+        bord = [T[0], T[1], T[2], T[3], ba.lerp(T[3], 0.5), ba]
+        racines = [w, w, w, w, w.lerp(e, 0.6), e]
+        def sur(u):
+            x = min(u * (len(bord) - 1), len(bord) - 1 - 1e-6)
+            i, f = int(x), x - int(x)
+            p = bord[i].lerp(bord[i + 1], f)
+            r = racines[i].lerp(racines[i + 1], f)
+            return r, p, 1 - 0.2 * math.sin(math.pi * f)
+        M = 30
+        vs, fs = [], []
+        for k in range(M + 1):
+            r, p, cr = sur(k / M)
+            for q in (0.0, 0.4, 0.8):
+                b = r.lerp(p, q * cr)
+                vs += [b + nn * 0.035, b - nn * 0.035]
+        for k in range(M):
+            for q in range(2):
+                a0, b0 = 6 * k + 2 * q, 6 * (k + 1) + 2 * q
+                fs += [(a0, a0 + 2, b0 + 2, b0), (a0 + 1, b0 + 1, b0 + 3, a0 + 3)]
+        c.add(vs, fs, PLAQUE, tag)
+        def lame(r, p, d0, d1, larg, mat, ep, h0):
+            dr = p - r
+            a0, a1 = r + dr * d0 + nn * h0, r + dr * d1 + nn * h0 * 0.35
+            lt = dr.normalized().cross(nn).normalized() * larg
+            m0, m1 = a0.lerp(a1, 0.45), a0.lerp(a1, 0.8)
+            v = [a0 - lt * 0.35, m0 - lt, m1 - lt * 0.8, a1, m1 + lt * 0.8, m0 + lt, a0 + lt * 0.35]
+            hp, hm = a0.lerp(a1, 0.5) + nn * ep, a0.lerp(a1, 0.5) - nn * ep
+            c.add(v + [hp, hm], [(x, (x + 1) % 7, 7) for x in range(7)] + [((x + 1) % 7, x, 8) for x in range(7)], mat, tag)
+        for rang, (n, d0, d1, larg, h0, mats) in enumerate((
+            (19, 0.42, 1.06, 0.3, 0.05, (ACC, MEMB, CORNE)),
+            (17, 0.2, 0.74, 0.27, 0.12, (MEMB, CORPS, ACC)),
+            (13, 0.04, 0.46, 0.22, 0.19, (CORPS, PLAQUE, MEMB)),
+        )):
+            for k in range(n):
+                r, p, cr = sur((k + 0.5) / n)
+                g = 1.0 + (0.06 if k % 2 else -0.04)
+                for cote in (1, -1):  # dessus et dessous identiques : l'aile est belle des deux côtés
+                    lame(r, p, d0 * cr, d1 * cr * g, larg * min(1.25, max(0.65, (p - r).length / 4)), mats[k % 3], 0.07, h0 * cote)
 
     def queue_bout(self, p, d):
         c = self.c

@@ -14,6 +14,7 @@ local Lezards = require(Shared.Config.Lezards)
 local ModelFactory = require(Shared.Util.ModelFactory)
 local VortexFx = require(script.Parent.VortexFx)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
+local Champ = require(script.Parent.Champ)
 local CreatureAnim = require(script.Parent.CreatureAnim)
 
 local Visuals = {}
@@ -143,6 +144,31 @@ local function tripPose(baseIndex: number, perch: Vector3, f: number): (Vector3,
 	return perch, perch + (perch - funnel), false
 end
 
+-- Emplacements occupables de chaque base, relevés deux fois par seconde : parcourir tous les objets des bases à chaque
+-- image coûtait plus cher que les dragons eux-mêmes.
+type BaseVue = { base: Instance, index: number, slots: { BasePart } }
+local bases: { BaseVue } = {}
+local basesClock = -1
+local function releverBases(clock: number)
+	if clock - basesClock < 0.5 then
+		return
+	end
+	basesClock = clock
+	table.clear(bases)
+	for _, base in (Workspace:WaitForChild("Monde")):GetChildren() do
+		local index = tonumber(string.match(base.Name, "^Base(%d+)$"))
+		if index then
+			local slots: { BasePart } = {}
+			for _, s in base:GetChildren() do
+				if s:IsA("BasePart") and s:GetAttribute("DragonSpecies") then
+					table.insert(slots, s)
+				end
+			end
+			table.insert(bases, { base = base, index = index, slots = slots })
+		end
+	end
+end
+
 local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 	for slot, vis in dragonVis do
 		local species = slot:GetAttribute("DragonSpecies")
@@ -151,15 +177,12 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 			dragonVis[slot] = nil
 		end
 	end
-	for _, base in (Workspace:WaitForChild("Monde")):GetChildren() do
-		local baseIndex = tonumber(string.match(base.Name, "^Base(%d+)$"))
-		if not baseIndex then
-			continue
-		end
+	for _, vue in bases do
+		local base, baseIndex = vue.base, vue.index
 		local mine = base:GetAttribute("OwnerUserId") == game.Players.LocalPlayer.UserId
-		for _, slot in base:GetChildren() do
+		for _, slot in vue.slots do
 			local species = slot:GetAttribute("DragonSpecies") :: string?
-			if not species or not slot:IsA("BasePart") then
+			if not species then
 				continue
 			end
 			local vis = dragonVis[slot]
@@ -182,7 +205,7 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 				dragonVis[slot] = vis
 			end
 			local v = vis :: DragonVis
-			local perch = (slot :: BasePart).Position + Vector3.new(0, (slot :: BasePart).Size.X / 2 + 1, 0)
+			local perch = slot.Position + Vector3.new(0, slot.Size.X / 2 + 1, 0)
 			local dist = (perch - camPos).Magnitude
 			local hidden = dist > FAR_DISTANCE or (Visuals.Settings.hideOthers and not mine)
 			if hidden then
@@ -193,14 +216,19 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 			elseif not v.model.Parent then
 				v.model.Parent = folder()
 			end
+			local root = v.model.PrimaryPart :: BasePart
+			local visible = Champ.visible(root.Position)
 			if v.animated then
-				local far = dist > ANIM_FAR
+				local far = not visible
+					or dist > ANIM_FAR
+					or not Champ.animee(v.model, (root.Position - camPos).Magnitude, v.stage == "Repos")
 				CreatureAnim.setPaused(v.model, far)
 				if far then
 					v.stage = nil -- l'animation d'étape reprendra en se rapprochant
 				end
 			end
-			if dist > MID_DISTANCE and frameClock - v.lastUpdate < 0.1 then
+			local ecoule = frameClock - v.lastUpdate
+			if (dist > MID_DISTANCE and ecoule < 0.1) or (not visible and ecoule < Champ.HORS_CHAMP) then
 				continue
 			end
 			v.lastUpdate = frameClock
@@ -370,10 +398,10 @@ local function updateLizards(now: number, camPos: Vector3)
 			lizardState[obj] = nil
 		end
 	end
-	for _, base in (Workspace:WaitForChild("Monde")):GetChildren() do
-		local baseIndex = tonumber(string.match(base.Name, "^Base(%d+)$"))
+	for _, vue in bases do
+		local base, baseIndex = vue.base, vue.index
 		local workers = base:FindFirstChild("Travailleurs")
-		if not baseIndex or not workers then
+		if not workers then
 			continue
 		end
 		-- CQ V5 : circulation sans chevauchement (purement visuelle, durées serveur inchangées).
@@ -405,8 +433,7 @@ local function updateLizards(now: number, camPos: Vector3)
 			elseif not m.Parent then
 				m.Parent = folder()
 			end
-			CreatureAnim.setPaused(m, ldist > ANIM_FAR)
-			local phase = obj:GetAttribute("Phase")
+			local phase = obj:GetAttribute("Phase") :: string?
 			local start = obj:GetAttribute("PhaseStart") :: number? or now
 			local dur = math.max(0.1, obj:GetAttribute("PhaseDuration") :: number? or 1)
 			local t = math.clamp((now - start) / dur, 0, 1)
@@ -429,6 +456,14 @@ local function updateLizards(now: number, camPos: Vector3)
 				lizardState[obj] = st
 			end
 			local s = st :: LizardState
+			local visible = not s.lastPos or Champ.visible(s.lastPos)
+			local pause = not visible
+				or ldist > ANIM_FAR
+				or not Champ.animee(m, ((s.lastPos or o.Position) - camPos).Magnitude, s.speed < 0.6)
+			CreatureAnim.setPaused(m, pause)
+			if not visible and now - s.lastT < Champ.HORS_CHAMP then
+				continue
+			end
 			local park = parkSlot(i)
 			local localPos: Vector3, localLook: Vector3
 			if phase == "Waiting" or phase == nil then
@@ -449,7 +484,10 @@ local function updateLizards(now: number, camPos: Vector3)
 					localLook = if toSell then Vector3.new(localPos.X, 0, localPos.Z - 1) else Vector3.new(0, 0, park.Z)
 				end
 			end
-			table.insert(recs, { m = m, s = s, pos = localPos, look = localLook, phase = phase, i = i })
+			table.insert(
+				recs,
+				{ m = m, s = s, pos = localPos, look = localLook, phase = phase, i = i, vif = not pause }
+			)
 		end
 		for _, r in recs do
 			local m, s, phase = r.m :: Model, r.s :: LizardState, r.phase
@@ -506,7 +544,7 @@ local function updateLizards(now: number, camPos: Vector3)
 				cf *= CFrame.Angles(0, math.sin(now * 0.7 + s.seed) * 0.08, 0)
 			end
 			m:PivotTo(cf)
-			if (world - camPos).Magnitude < ANIM_FAR then
+			if r.vif and (world - camPos).Magnitude < 70 then -- détails (regard, paupières) invisibles de plus loin
 				if s.life == nil then
 					s.life = lifeOf(m) or false
 				end
@@ -545,6 +583,8 @@ function Visuals.start()
 		end
 		local now = Workspace:GetServerTimeNow()
 		local clock = os.clock()
+		Champ.image(clock)
+		releverBases(clock)
 		updateDragons(now, cam.CFrame.Position, clock)
 		updateLizards(now, cam.CFrame.Position)
 		acc += dt

@@ -49,6 +49,12 @@ return function(T)
 		T.ok(dos >= 4 and dos < 4.5, "bas du bassin posé sur le dos (R6 et R15)")
 	end
 
+	-- hauteur de la monture : selon le corps et la taille, toujours plus imposante que le joueur (5 studs)
+	local M = { DefaultSeat = 6, Seat = { Behemoth = 7 }, SizeFactor = { Petit = 0.9, Gros = 1.2 } }
+	T.eq(R.mountSeat("Behemoth", "Moyen", M), 7, "hauteur propre au type de corps")
+	T.eq(R.mountSeat("Inconnu", "Moyen", M), 6, "type non réglé : hauteur par défaut")
+	T.ok(R.mountSeat("Behemoth", "Gros", M) > R.mountSeat("Behemoth", "Petit", M), "un gros dragon est plus haut")
+
 	-- assises générées : une par espèce montable, valeurs plausibles
 	local Assises = require("../src/ReplicatedStorage/Shared/Config/Assises")
 	local n = 0
