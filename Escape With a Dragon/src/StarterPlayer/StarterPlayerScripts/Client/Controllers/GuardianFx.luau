@@ -357,7 +357,7 @@ local function update(dt: number)
 				chasing = false,
 				state = nil,
 				biome = biome,
-				presented = false,
+				presented = part.Name == "GardienRenfort", -- un renfort n'est pas présenté une 2e fois
 				fx = emitters,
 			}
 			vis[part] = created

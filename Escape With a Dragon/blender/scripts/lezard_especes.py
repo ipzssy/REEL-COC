@@ -1154,4 +1154,5 @@ def main():
             apercu(sc, [o for o in (corps, neon) if o], os.path.join(out, "apercus", sid + ".png"), res)
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -318,6 +318,65 @@ function StudioTestHook.start()
 				)
 			end
 			return table.concat(out, " | ")
+		elseif command == "voleur" then
+			-- Invoke("voleur", "3=1=200") : voleur de TEST (personnage sans compte) au nid 1 du biome 3 ; il vole l'œuf
+			-- par le vrai EggService.pickUp puis court vers le village. 3e nombre : durée max en secondes.
+			-- État lisible dans workspace.VoleurTest<n> (attributs Etat, Z).
+			local EggService = require(script.Parent.Services.EggService) :: any
+			local req = string.split(tostring(userId), "=")
+			local biome, index = tonumber(req[1]) or 1, tonumber(req[2]) or 1
+			local nest = EggService.nestAt(biome, index)
+			if not nest or not nest.model then
+				return "nid vide"
+			end
+			local rig = Players:CreateHumanoidModelFromDescription(
+				Instance.new("HumanoidDescription"),
+				Enum.HumanoidRigType.R15
+			)
+			rig.Name = "VoleurTest" .. index
+			local hum = rig:FindFirstChildOfClass("Humanoid") :: Humanoid
+			hum.WalkSpeed = GameConfig.Player.BaseWalkSpeed
+			rig.Parent = workspace
+			local p = nest.part.Position
+			rig:PivotTo(CFrame.new(p.X - math.sign(p.X) * 12, 5, p.Z))
+			local root = rig:FindFirstChild("HumanoidRootPart") :: BasePart
+			root:SetNetworkOwner(nil)
+			-- faux joueur : mêmes champs que ceux lus par EggService, aucun profil ni sauvegarde
+			local fake = {
+				Name = rig.Name,
+				UserId = -index,
+				Parent = Players,
+				Character = rig,
+				SetAttribute = function(_, k: string, v: any)
+					rig:SetAttribute(k, v)
+				end,
+				GetAttribute = function(_, k: string)
+					return rig:GetAttribute(k)
+				end,
+			} :: any
+			local notify = Session.notify
+			Session.notify = function(who: any, kind: string, text: string)
+				if typeof(who) == "Instance" then
+					notify(who :: any, kind, text)
+				else
+					rig:SetAttribute("Etat", text)
+				end
+			end
+			Session.Volatile[fake] = { baseIndex = 0, stunnedUntil = 0, friendCount = 0, joinedAt = os.time() } :: any
+			task.wait(0.5)
+			EggService.pickUp(fake, nest)
+			local stop = os.clock() + (tonumber(req[3]) or 120)
+			task.spawn(function()
+				while os.clock() < stop and rig.Parent and root.Position.Z < -190 do
+					hum:MoveTo(Vector3.new(0, root.Position.Y, math.min(root.Position.Z + 30, -180)))
+					task.wait(0.3)
+				end
+				rig:SetAttribute("Arrive", root.Position.Z >= -200)
+				task.wait(8)
+				Session.Volatile[fake] = nil
+				rig:Destroy()
+			end)
+			return `{rig.Name} : œuf en main {tostring(rig:GetAttribute("CarryingEgg"))}`
 		elseif command == "fillOthers" then
 			return fillOthers()
 		elseif command == "stats" then

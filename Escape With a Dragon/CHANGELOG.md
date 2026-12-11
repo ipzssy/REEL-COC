@@ -1,5 +1,16 @@
 # CHANGELOG.md
 
+## Phase 8, étape 1 — 2026-12-11 — maquettes (NON validées, rien d'intégré au jeu)
+- 20 planches + déclinaisons téléphone, tablette, console : `REFERENCES/maquettes_phase8/`, sources `tools/maquettes/`.
+- Portraits à fond transparent rendus depuis nos modèles (`blender/scripts/portraits.py`, `portraits_objets.py`).
+
+## Corrections du CQ phase 7 — 2026-12-11 (phase 7 validée avec réserves)
+- Plusieurs voleurs dans un biome : un gardien de renfort par voleur (`GuardianChase.assign`, `EggService`).
+- `DataService` : un joueur qui revient attend la fin de la sauvegarde de son départ (verrou `releasing`).
+- Œuf transporté rendu avant la sauvegarde de départ.
+- `Fusion.balance` : production cumulée des deux dragons, production obtenue, gain par place ; affiché dans le menu.
+- Entrée des bases élargie (`Layout.GateHalf` = 22), bannières et arche de Rebirth écartées.
+
 ## Corrections phase 7, 2e série — 2026-12-11 (NON validées)
 - Gardiens : un seul par joueur, celui du biome de l'œuf (`GuardianChase.canAcquire`).
 - Mutations : 8 matières et accessoires 3D accrochés aux os (`MutationFx`, `Config/Accroches`, `blender/objets_v7`).

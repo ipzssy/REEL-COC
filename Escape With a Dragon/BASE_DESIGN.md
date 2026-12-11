@@ -23,3 +23,6 @@ matériaux du sol, bâtiments, particules, sons, animation de production.
 Clôture blanche ouverte vers la place, 21 dalles carrées sous les perchoirs, entonnoir en coupe dorée (6 disques),
 tornade de 10 anneaux de la coupe au vortex, couleur d'identité par base (1 violet, 2 cyan, 3 or, 4 vert),
 stand VENTE à auvent rayé rouge/blanc, 4 flèches dorées sur le chemin des lézards. Primitives en attendant les maillages Blender.
+
+## Entrée (2026-12-11)
+Ouverture de clôture : `Layout.GateHalf` = 22 de chaque côté de l'axe (les joueurs se bloquaient dessus). 4 bases testées à pied.

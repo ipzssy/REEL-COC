@@ -67,6 +67,40 @@ function Fusion.result(a: DragonIn, b: DragonIn, recipe: Recipe, sizeRank: { [st
 	}
 end
 
+-- Bilan économique affiché avant confirmation. perMin : pièces/minute de chaque dragon une fois placé.
+--   before/after : production cumulée des deux dragons, puis du dragon obtenu ; change : écart relatif (-0,25 = -25 %)
+--   perSlot : gain par emplacement occupé (comparé à la moyenne des deux dragons)
+--   baseBefore/baseAfter : effet immédiat sur la base (seuls les dragons placés produisent).
+export type Balance = {
+	before: number,
+	after: number,
+	change: number,
+	perSlot: number,
+	baseBefore: number,
+	baseAfter: number,
+}
+function Fusion.balance(
+	perMinA: number,
+	perMinB: number,
+	perMinResult: number,
+	placedA: boolean,
+	placedB: boolean,
+	resultPlaced: boolean
+): Balance
+	local before = perMinA + perMinB
+	local function rel(x: number, ref: number): number
+		return if ref > 0 then x / ref - 1 else 0
+	end
+	return {
+		before = before,
+		after = perMinResult,
+		change = rel(perMinResult, before),
+		perSlot = rel(perMinResult, before / 2),
+		baseBefore = (if placedA then perMinA else 0) + (if placedB then perMinB else 0),
+		baseAfter = if resultPlaced then perMinResult else 0,
+	}
+end
+
 -- Coût optionnel (PROVISOIRE) : base × multiplicateur de rareté × multiplicateur de la mutation obtenue.
 function Fusion.cost(config: { Enabled: boolean, Base: number }, rarityMult: number, resultMutMult: number): number
 	if not config.Enabled then

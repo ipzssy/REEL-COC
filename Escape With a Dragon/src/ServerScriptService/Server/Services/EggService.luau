@@ -54,6 +54,7 @@ type GuardianState = {
 	part: BasePart,
 	home: Vector3,
 	target: Player?,
+	extra: boolean, -- renfort : deuxième voleur (ou plus) dans le même biome, retiré une fois revenu au nid
 	path: { Vector3 },
 	pathAt: number,
 	speed: number,
@@ -689,49 +690,96 @@ local function biomeBounds(biome: number): (number, number)
 	return c.Z + Layout.BiomeLength / 2, c.Z - Layout.BiomeLength / 2
 end
 
-local function stepGuardian(g: GuardianState, dt: number)
-	local _, minZ = biomeBounds(g.biome)
-	-- cible : la cible actuelle tant qu'elle porte l'œuf hors du village (poursuite jusqu'à l'entrée du village),
-	-- sinon le plus proche porteur d'un œuf volé dans CE biome (un seul gardien poursuit chaque joueur)
-	local best, bestD = nil :: Player?, math.huge
-	local current = g.target
-	local cr = current
-		and carried[current]
-		and current.Character
-		and current.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if
-		current
-		and cr
-		and GuardianChase.canAcquire(g.biome, carried[current].nest.biome, Layout.biomeAt(cr.Position))
-	then
-		best = current
-	else
-		for player, c in carried do
-			local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-			if r and GuardianChase.canAcquire(g.biome, c.nest.biome, Layout.biomeAt(r.Position)) then
-				local d = (r.Position - g.part.Position).Magnitude
-				if d < bestD then
-					best, bestD = player, d
-				end
-			end
-		end
+local function newGuardian(biome: number, part: BasePart, extra: boolean): GuardianState
+	return {
+		biome = biome,
+		part = part,
+		home = part.Position,
+		target = nil,
+		extra = extra,
+		path = {},
+		pathAt = 0,
+		wakeUntil = 0,
+		speed = GameConfig.Guardian.BaseSpeed + GameConfig.Guardian.SpeedPerBiome * (biome - 1),
+	}
+end
+
+local function setTarget(g: GuardianState, player: Player?)
+	local old = g.target
+	if old == player then
+		return
 	end
-	if g.target and g.target ~= best then
-		local v = Session.Volatile[g.target]
+	if old then
+		local v = Session.Volatile[old]
 		if v and v.chasedBy == g.biome then
 			v.chasedBy = nil
 		end
 	end
-	if best and not g.target then
+	if player then
 		g.wakeUntil = os.clock() + GameConfig.Guardian.WakeSeconds
+		g.path, g.pathAt = {}, 0
 	end
-	g.target = best
-	if g.part:GetAttribute("Chasing") ~= (best ~= nil) then
-		g.part:SetAttribute("Chasing", best ~= nil) -- le client joue le rugissement puis le vol
+	g.target = player
+	g.part:SetAttribute("Chasing", player ~= nil) -- le client joue le rugissement puis le vol
+end
+
+-- Renfort : même corps, même vitesse, même réveil que le gardien du biome, de l'autre côté du chemin.
+local function spawnExtra(main: GuardianState, rank: number): GuardianState
+	local body = main.part:Clone()
+	body.Name = "GardienRenfort"
+	body:SetAttribute("Chasing", nil)
+	local side = if rank % 2 == 1 then -1 else 1
+	local at = Vector3.new(main.home.X * side, main.home.Y, main.home.Z - (rank // 2) * main.part.Size.Z)
+	body.CFrame = CFrame.lookAt(at, Vector3.new(0, at.Y, at.Z))
+	body.Parent = main.part.Parent
+	return newGuardian(main.biome, body, true)
+end
+
+-- Un gardien par voleur (règle pure : GuardianChase.assign) ; les renforts revenus au nid disparaissent.
+local function assignGuardians()
+	for biome = 1, Layout.BiomeCount do
+		local thieves = {}
+		for player, c in carried do
+			local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if r and GuardianChase.canAcquire(biome, c.nest.biome, Layout.biomeAt(r.Position)) then
+				table.insert(thieves, player)
+			end
+		end
+		local group, targets = {}, {}
+		for _, g in guardians do
+			if g.biome == biome then
+				table.insert(group, g)
+				table.insert(targets, g.target or false)
+			end
+		end
+		local assigned, waiting = GuardianChase.assign(targets, thieves)
+		for i, g in group do
+			setTarget(g, assigned[i] or nil)
+		end
+		for k, player in waiting do
+			local g = spawnExtra(group[1], #group + k - 1)
+			table.insert(guardians, g)
+			setTarget(g, player)
+		end
 	end
+	for i = #guardians, 1, -1 do
+		local g = guardians[i]
+		if g.extra and not g.target and (g.part.Position - g.home).Magnitude < 1 then
+			g.part:Destroy()
+			table.remove(guardians, i)
+		end
+	end
+end
+
+local function stepGuardian(g: GuardianState, dt: number)
+	local _, minZ = biomeBounds(g.biome)
+	local best = g.target
 	local goal: Vector3
 	if best then
-		local r = (best.Character :: Model):FindFirstChild("HumanoidRootPart") :: BasePart
+		local r = best.Character and best.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if not r then
+			return -- personnage retiré : la cible est libérée à la prochaine attribution
+		end
 		goal = r.Position
 		local v = Session.Volatile[best]
 		if v then
@@ -763,7 +811,7 @@ local function stepGuardian(g: GuardianState, dt: number)
 				end)
 			end
 			Session.notify(best, "Error", "Rattrapé ! L'œuf retourne au nid.")
-			g.target = nil
+			setTarget(g, nil)
 			return
 		end
 		-- Recalcul de chemin périodique (contourne le décor)
@@ -822,6 +870,16 @@ local function stepGuardian(g: GuardianState, dt: number)
 	g.part.CFrame = CFrame.lookAt(nextPos, nextPos + flat.Unit)
 end
 
+-- Nid (biome, numéro 1 à 3), pour les essais en Studio (StudioTestHook).
+function EggService.nestAt(biome: number, index: number): NestState?
+	for _, n in nests do
+		if n.biome == biome and n.nest == index then
+			return n
+		end
+	end
+	return nil
+end
+
 -- ===== Démarrage =====
 function EggService.start()
 	for b, biome in WorldBuilder.Biomes do
@@ -829,16 +887,7 @@ function EggService.start()
 			table.insert(nests, { biome = b, nest = n, part = nest, content = nil, model = nil, respawnAt = 0 })
 		end
 		local part = buildGuardian(b)
-		table.insert(guardians, {
-			biome = b,
-			part = part,
-			home = part.Position,
-			target = nil,
-			path = {},
-			pathAt = 0,
-			wakeUntil = 0,
-			speed = GameConfig.Guardian.BaseSpeed + GameConfig.Guardian.SpeedPerBiome * (b - 1),
-		})
+		table.insert(guardians, newGuardian(b, part, false))
 	end
 
 	-- Apparition des œufs (jour uniquement)
@@ -858,8 +907,15 @@ function EggService.start()
 
 	-- Gardiens : seuls ceux qui ont une cible ou rentrent au nid bougent
 	RunService.Heartbeat:Connect(function(dt)
+		local active = next(carried) ~= nil
 		for _, g in guardians do
-			if g.target or next(carried) ~= nil or (g.part.Position - g.home).Magnitude > 0.3 then
+			active = active or g.target ~= nil or g.extra
+		end
+		if active then
+			assignGuardians()
+		end
+		for _, g in table.clone(guardians) do
+			if g.target or (g.part.Position - g.home).Magnitude > 0.3 then
 				stepGuardian(g, dt)
 			end
 		end
@@ -898,9 +954,10 @@ function EggService.start()
 		end
 	end
 
-	Players.PlayerRemoving:Connect(function(p)
-		dropOrKeep(p)
-	end)
+	-- AVANT la sauvegarde finale (DataService.Releasing) : un œuf déjà en sécurité au village est rangé dans
+	-- l'inventaire. Avec PlayerRemoving, l'ordre n'était pas garanti et l'œuf pouvait manquer à la sauvegarde.
+	DataService.Releasing.Event:Connect(dropOrKeep)
+	Players.PlayerRemoving:Connect(dropOrKeep)
 	DataService.Loaded.Event:Connect(function(player: Player)
 		task.wait(1.5)
 		EggService.refreshIncubators(player)

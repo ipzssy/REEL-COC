@@ -25,4 +25,17 @@ return function(T)
 	T.ok(G.speed(31.6, 12, 11, 18, 0.9) < playerCarry, "porteur non ralenti : distance le gardien")
 	-- porteur très chargé (facteur 0,45) : rattrapé
 	T.ok(G.speed(31.6, 12, 11, 18, 0.9) > 18 * 0.45, "porteur trop chargé : rattrapé")
+	-- équité : chaque voleur d'un même biome a son gardien
+	local cibles, attente = G.assign({ false }, { "A", "B" })
+	T.eq(cibles[1], "A", "le gardien du biome prend le 1er voleur")
+	T.eq(#attente, 1, "le 2e voleur attend un renfort")
+	T.eq(attente[1], "B", "renfort pour B")
+	cibles, attente = G.assign({ "A", "B" }, { "B", "A" })
+	T.ok(cibles[1] == "A" and cibles[2] == "B" and #attente == 0, "les poursuites en cours ne changent pas de cible")
+	cibles, attente = G.assign({ "A", "B" }, { "B" })
+	T.ok(cibles[1] == false and cibles[2] == "B" and #attente == 0, "A au village : B reste poursuivi par le sien")
+	cibles, attente = G.assign({ false, "B" }, { "B", "C" })
+	T.ok(cibles[1] == "C" and #attente == 0, "un gardien libre est réutilisé avant d'appeler un renfort")
+	cibles, attente = G.assign({ false }, { "A", "B", "C", "D" })
+	T.eq(#attente, 3, "4 voleurs : 3 renforts")
 end

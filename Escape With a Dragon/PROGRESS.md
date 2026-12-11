@@ -1,5 +1,17 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-11 (fin d'après-midi) — PHASE 7 VALIDÉE AVEC RÉSERVES par l'utilisateur (fonctionnel et artistique
+provisoire). PHASE 8 AUTORISÉE : interfaces et tutoriel. Étape en cours : maquettes réalisées, EN ATTENTE DE VALIDATION
+de la direction graphique ; rien n'est intégré au jeu. Phase 9 interdite avant validation. Rien n'est publié.**
+Maquettes : `REFERENCES/maquettes_phase8/`, sources `tools/maquettes/`, règles dans UI_DESIGN.md.
+Corrections demandées avant la phase 8 (détail TESTS.md) :
+- fait et testé : un gardien par voleur dans le même biome ; bases accessibles à pied ; transactions, déconnexions et
+  sauvegardes simulées ; trajet complet à pied base → biome 12 → base ;
+- fait, pas encore vu à l'écran : bilan de production avant/après dans le menu Fusion ; arche et bannières écartées ;
+- **RESTE À PROUVER dans Studio** (planté par manque de mémoire à 16:01) : retour depuis le biome 12 avec l'œuf ET le
+  gardien aux trousses ; déconnexion réelle pendant un transport et pendant une fusion ;
+- plus tard : relancer les simulations économiques quand les autres fonctions seront finies.
+
 **2026-12-11 (après-midi) — 2e série de corrections de la phase 7 faite, EN ATTENTE DE VALIDATION. Phase 8 NON
 commencée. Rien n'est publié ; jeu principal non modifié.** Détail : CHANGELOG, TESTS « 2e série » et
 « Démonstrations filmées » (5 vidéos remises). Rebirth : 1er à 25 000 au lieu de 15 000 (ECONOMY.md).
@@ -49,6 +61,21 @@ Du CQ V5 (texte de l'utilisateur, 2026-12-10) :
 6. Créer de véritables cartes de dragons et de lézards dans les menus.
 7. Améliorer progressivement les portraits, les icônes et les statistiques.
 8. Terminer les neuf biomes restants.
+
+Du CQ phase 7 (texte de l'utilisateur, 2026-12-11) :
+- Réduire la saturation de certaines mutations.
+- Améliorer les effets du dragon Radioactif.
+- Éviter que les ailes cachent le cavalier.
+- Améliorer les transitions entre montures.
+- Éviter le chevauchement des compagnons et de leurs étiquettes.
+- Améliorer le cadrage de la fusion.
+- Retravailler les nids et les incubateurs.
+- Espacer visuellement les dragons producteurs.
+- Identifier l'erreur de ressource 203785492 (« Asset type does not match requested type », 6 fois au lancement ;
+  identifiant absent de notre code, origine inconnue).
+- Tester les vrais appareils et quatre véritables joueurs.
+- Réduire les ralentissements et les pics de temps d'image.
+- Intégrer les assets validés dans la place principale de manière sécurisée avant publication.
 
 Du brief (§16) — **CORRIGÉ et testé le 2026-12-10 (début de phase 7, TESTS.md)** :
 - le gardien poursuit jusqu'à l'entrée du village (aujourd'hui : abandon à 160 studs du nid) ;

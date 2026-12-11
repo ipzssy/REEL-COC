@@ -1254,8 +1254,48 @@ local function refreshFusion(s: { [string]: any })
 				pa,
 				pr
 			),
-			UDim2.fromScale(0.96, 0.1),
-			UDim2.fromScale(0.02, 0.64)
+			UDim2.fromScale(0.96, 0.08),
+			UDim2.fromScale(0.02, 0.61)
+		)
+		-- bilan de production (CQ phase 7) : une fusion peut faire baisser la production cumulée, il faut le dire
+		local placed = 0
+		for _, d in s.dragons do
+			placed += if d.slot then 1 else 0
+		end
+		local bal = Fusion.balance(
+			dragonView(s, a).perMin,
+			dragonView(s, b).perMin,
+			vr.perMin,
+			a.slot ~= nil,
+			b.slot ~= nil,
+			res.slot ~= nil or placed < s.productionSlots -- le serveur place le dragon obtenu s'il reste une place
+		)
+		Theme.label(
+			head,
+			string.format(
+				"Production cumulée : %s + %s = %s → %s pièces/min (%s %d %%)",
+				fmt(dragonView(s, a).perMin),
+				fmt(dragonView(s, b).perMin),
+				fmt(bal.before),
+				fmt(bal.after),
+				if bal.change < 0 then "PERTE" else "GAIN",
+				math.floor(math.abs(bal.change) * 100 + 0.5)
+			),
+			UDim2.fromScale(0.96, 0.08),
+			UDim2.fromScale(0.02, 0.69),
+			if bal.change < 0 then C.Orange else C.GreenTop
+		)
+		Theme.label(
+			head,
+			string.format(
+				"Par emplacement : %+d %% · ta base maintenant : %s → %s pièces/min%s",
+				math.floor(bal.perSlot * 100 + 0.5),
+				fmt(bal.baseBefore),
+				fmt(bal.baseAfter),
+				if a.slot and b.slot then " · 1 emplacement libéré" else ""
+			),
+			UDim2.fromScale(0.96, 0.08),
+			UDim2.fromScale(0.02, 0.77)
 		)
 		local important = Fusion.isImportant(Catalog.rarityRank(sp.rarity), mutRank(a.mutation), GameConfig.Fusion)
 		local canPay = s.money >= cost
@@ -1270,8 +1310,8 @@ local function refreshFusion(s: { [string]: any })
 			head,
 			label,
 			if not canPay then C.Grey elseif important and not fuseConfirm then C.Orange else C.GreenTop,
-			UDim2.fromScale(0.96, 0.18),
-			UDim2.fromScale(0.02, 0.78),
+			UDim2.fromScale(0.96, 0.13),
+			UDim2.fromScale(0.02, 0.86),
 			function()
 				if not canPay then
 					return

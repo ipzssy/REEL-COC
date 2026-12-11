@@ -1,5 +1,23 @@
 # UI_DESIGN.md
 
+## Phase 8 — direction « Écailles & Or » (PROPOSÉE, NON intégrée)
+Planches : `REFERENCES/maquettes_phase8/`. Régénérer : `python tools/maquettes/donnees.py` puis
+`node tools/maquettes/rendre.mjs <dossier> [ecran:format …]`. Valeurs tirées des catalogues et des formules du jeu ;
+la collection montrée est un exemple.
+- Fenêtres nuit violette à motif d'écailles, cadre or épais. Titres Fredoka One, textes Builder Sans (polices Roblox).
+- Cartes : portrait Blender, fond et bord à la couleur de la rareté ET nom de la rareté écrit ; coin gauche = mutation,
+  coin droit = niveau, maison verte = en production.
+- La couleur du bouton dit l'action : vert acheter, bleu équiper, orange éclore, violet fusionner, rouge irréversible,
+  gris indisponible avec la raison. Fusion et Rebirth : maintenir pour confirmer.
+- 5 menus en bas (Sac, Dragons, Lézards, Œufs, Améliorer) ; Fusion, Montures, Selles, Compagnons = onglets de Dragons ;
+  Roll = onglet de Lézards.
+- Aperçu 3D seulement dans la fiche, l'éclosion, la fusion et la monture ; portraits fixes dans les grilles.
+- Téléphone : joystick et saut libres. Console : marges de sécurité, barre d'aide, LB/RB = onglets, B = fermer.
+- Réglages : réduire les animations, effets Aucun / Légers / Complets, secousses, cinématiques, taille.
+- Tutoriel : 16 étapes PROPOSÉES (planche 18 ; le texte d'origine n'a jamais été transmis), « Plus tard » et « Passer ».
+
+## Interface actuelle du jeu (avant phase 8)
+
 Code : `StarterPlayerScripts/Client/UI/` (Theme.luau = kit visuel, Hud.luau = HUD + menus).
 Référence : maquettes 03 (mobile), 04 (PC), 05 (Roll), 06 (production) — `REFERENCES/ANALYSE_MAQUETTES.md`.
 Style (maquettes) : panneaux dégradé marine #2D2286 → violet #7726AB, liseré doré, titre en pilule dorée,

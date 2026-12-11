@@ -407,3 +407,19 @@ compagnons, quatre bases.
 
 Conditions de tournage : vitesse du joueur réglée (18 à 26 studs/s) pour garder le gardien à l'image ; 2e prise : script
 de marche bloqué sur la clôture, joueur replacé dans sa base avec le même œuf avant le dépôt (la 1re prise est sans coupure).
+
+## CQ phase 7, dernières corrections — 2026-12-11 (place privée, Studio en arrière-plan)
+| Vérification | Résultat |
+|---|---|
+| 3 voleurs (PNJ) dans le biome 3 | ✅ 3 gardiens, chacun suit son voleur |
+| Trajet à pied base → biome 12 → base → incubateur, sans téléportation, vitesse 22,8 constante | ✅ 327 s |
+| Pics de vitesse mesurés (25 à 42 studs/s) pendant ce trajet | rattrapages après blocage du PC ; `WalkSpeed` inchangé |
+| Accès aux 4 bases par l'ouverture élargie | ✅ |
+| Arche et bannières écartées selon le Rebirth | écrit, non testé en jeu |
+| Retour depuis le biome 12 AVEC l'œuf, gardien en poursuite | ❌ non prouvé : 3 essais (œuf non pris ; œuf perdu ; Studio planté) |
+| Départ pendant un transport, pendant une fusion ; achats simultanés ; double dépense (`tests/transactions.spec`) | ✅ simulés avec un faux serveur |
+| Retour pendant la sauvegarde du départ | ✅ simulé ; le même test échoue avec l'ancien `DataService` |
+| Déconnexion réelle dans Studio, vrais joueurs | non testé |
+| Maquettes phase 8 : images manquantes et textes qui débordent | ✅ contrôle automatique (`tools/maquettes/rendre.mjs`) + relecture visuelle |
+
+Studio 16:01 : arrêt par manque de mémoire après 5 h (16,5 Go virtuels). Place sauvegardée avant (version 65).

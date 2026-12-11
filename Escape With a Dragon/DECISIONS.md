@@ -120,3 +120,10 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 - [P, 2026-12-11] Rebirth : 25 000, ×7 dégressif (0,76), plancher ×1,15 conservé, 6 + 2 r emplacements (ECONOMY.md).
 - [P, 2026-12-11] Fusion à une station physique par base ; cinématique dans le monde, caméra du propriétaire seulement.
 - [P, 2026-12-11] Créatures hors de l'image animées 4 fois par seconde au lieu de chaque image (`Controllers/Champ`).
+
+## Phase 8 (2026-12-11)
+- [V] Phase 7 validée avec réserves ; phase 8 autorisée ; phase 9 interdite avant validation.
+- [V] Tripo facultatif, Blender principal ; aucune génération sans solde vérifié, aucun modèle aux droits incertains vendu.
+- [V] Maquettes d'abord, direction graphique validée par l'utilisateur, puis intégration.
+- [P] Direction « Écailles & Or » (UI_DESIGN.md) et texte des 16 étapes du tutoriel : proposés, à valider.
+- [P] Fusion : −25 à −33 % sur la production cumulée, compensés par une place libérée ; affiché, non rééquilibré.

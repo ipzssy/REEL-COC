@@ -28,4 +28,31 @@ function GuardianChase.canAcquire(guardianBiome: number, eggBiome: number, targe
 	return eggBiome == guardianBiome and targetBiome ~= 0
 end
 
+-- Équité à plusieurs (CQ phase 7) : chaque voleur d'un même biome a SON gardien. `targets` : cible de chaque corps de
+-- gardien du biome (false = libre) ; `thieves` : porteurs poursuivables. Une poursuite en cours ne change jamais de
+-- cible. Renvoie les nouvelles cibles et les voleurs encore sans gardien (un renfort apparaît pour chacun).
+function GuardianChase.assign(targets: { any }, thieves: { any }): ({ any }, { any })
+	local out, served = {}, {}
+	for i, t in targets do
+		local keep = t and not served[t] and table.find(thieves, t) ~= nil
+		out[i] = if keep then t else false
+		if keep then
+			served[t] = true
+		end
+	end
+	local waiting = {}
+	for _, t in thieves do
+		if not served[t] then
+			served[t] = true
+			local free = table.find(out, false)
+			if free then
+				out[free] = t
+			else
+				table.insert(waiting, t)
+			end
+		end
+	end
+	return out, waiting
+end
+
 return GuardianChase

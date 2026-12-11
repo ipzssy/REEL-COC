@@ -42,4 +42,13 @@ return function(T)
 	T.ok(F.isImportant(5, 0, cfg), "Légendaire+ : important")
 	T.ok(F.isImportant(0, 3, cfg), "mutation Diamant+ : important")
 	T.ok(not F.isImportant(1, 1, cfg), "Peu commun Or : pas important")
+	-- bilan de production : Normal + Normal -> Or perd 25 % au cumul mais gagne 50 % par emplacement
+	local bil = F.balance(100, 100, 150, true, true, true)
+	T.eq(bil.before, 200, "cumul avant")
+	T.near(bil.change, -0.25, 1e-9, "perte de 25 %")
+	T.near(bil.perSlot, 0.5, 1e-9, "+50 % par emplacement")
+	T.eq(bil.baseAfter - bil.baseBefore, -50, "les deux produisaient : la base perd 50")
+	bil = F.balance(100, 100, 150, true, false, true)
+	T.eq(bil.baseAfter - bil.baseBefore, 50, "un seul produisait : la base gagne 50")
+	T.eq(F.balance(0, 0, 0, false, false, false).change, 0, "pas de division par zéro")
 end

@@ -24,6 +24,9 @@ Layout.Bases = {
 	baseCF(170, 180),
 }
 Layout.BaseSize = Vector3.new(110, 1, 110)
+-- Demi-ouverture de la clôture à l'avant. Le stand de vente occupe le milieu (± 8) : il reste un passage libre de
+-- chaque côté, assez large pour une grande monture (CQ phase 7 : à 12, le stand fermait l'entrée des 4 bases).
+Layout.GateHalf = 22
 
 -- Positions LOCALES dans une base (X droite, Y haut, -Z = devant vers la place).
 Layout.Local = {

@@ -861,7 +861,8 @@ local function dressBase(model: Model, origin: CFrame)
 	-- Allée d'entrée (entrée -> stand de vente) et allée transversale (incubateurs <-> stations Roll)
 	for _, a in
 		{
-			{ Vector3.new(0, 0.42, -52), Vector3.new(12, 0.1, 8) },
+			{ Vector3.new(-15, 0.42, -50), Vector3.new(9, 0.1, 12) },
+			{ Vector3.new(15, 0.42, -50), Vector3.new(9, 0.1, 12) },
 			{ Vector3.new(-21, 0.42, -26), Vector3.new(30, 0.1, 7) },
 			{ Vector3.new(21, 0.42, -26), Vector3.new(30, 0.1, 7) },
 			{ Vector3.new(-42, 0.42, 1), Vector3.new(7, 0.1, 50) },
@@ -889,8 +890,8 @@ local function dressBase(model: Model, origin: CFrame)
 	-- Lanternes (entrée, allée, coins arrière) ; remplacées par le modèle Blender Lanterne via DecorKit
 	for _, p in
 		{
-			Vector3.new(-9, 0, -55),
-			Vector3.new(9, 0, -55),
+			Vector3.new(-23.5, 0, -55),
+			Vector3.new(23.5, 0, -55),
 			Vector3.new(-25.5, 0, -18), -- CQ V5 : hors de l'aire des lézards (46 de large)
 			Vector3.new(25.5, 0, -18),
 			Vector3.new(-48, 0, 24),
@@ -911,7 +912,7 @@ local function dressBase(model: Model, origin: CFrame)
 	-- Arbustes et petits cerisiers aux coins avant
 	for side = -1, 1, 2 do
 		bush(f, origin:PointToWorldSpace(Vector3.new(side * 50, 0.4, -50)), 1.2)
-		bush(f, origin:PointToWorldSpace(Vector3.new(side * 22, 0.4, -50)), 0.9)
+		bush(f, origin:PointToWorldSpace(Vector3.new(side * 27, 0.4, -51)), 0.9)
 		bush(f, origin:PointToWorldSpace(Vector3.new(side * 50, 0.4, 8)), 1)
 		cherryTree(f, origin:PointToWorldSpace(Vector3.new(side * 47, 0.4, -47)), 0.6)
 	end
@@ -1053,7 +1054,7 @@ local function buildEvolution(model: Model, origin: CFrame, rebirths: number)
 		)
 	end
 	for side = -1, 1, 2 do
-		banner(f, origin:PointToWorldSpace(Vector3.new(side * 15, 0, -55)), 0)
+		banner(f, origin:PointToWorldSpace(Vector3.new(side * (Layout.GateHalf + 1.5), 0, -55)), 0)
 	end
 	-- Palier 2 : cristaux de la couleur du stade autour des perchoirs
 	if rebirths >= 2 then
@@ -1109,18 +1110,25 @@ local function buildEvolution(model: Model, origin: CFrame, rebirths: number)
 				f,
 				"ArchePilier",
 				Vector3.new(3, 22, 3),
-				at(Vector3.new(side * 13, 11, -56)),
+				at(Vector3.new(side * (Layout.GateHalf + 1.5), 11, -56)),
 				PAL.Cobble,
 				Enum.Material.Marble
 			)
-			crystalCluster(f, at(Vector3.new(side * 13, 22, -56)), accent, 1.2)
+			crystalCluster(f, at(Vector3.new(side * (Layout.GateHalf + 1.5), 22, -56)), accent, 1.2)
 		end
-		deco(f, "ArcheLinteau", Vector3.new(30, 3, 3.4), at(Vector3.new(0, 21, -56)), PAL.Cobble, Enum.Material.Marble)
+		deco(
+			f,
+			"ArcheLinteau",
+			Vector3.new(2 * Layout.GateHalf + 6, 3, 3.4),
+			at(Vector3.new(0, 21, -56)),
+			PAL.Cobble,
+			Enum.Material.Marble
+		)
 		for _, y in { 19.4, 22.6 } do
 			deco(
 				f,
 				"ArcheLisere",
-				Vector3.new(30.2, 0.3, 3.6),
+				Vector3.new(2 * Layout.GateHalf + 6.2, 0.3, 3.6),
 				at(Vector3.new(0, y, -56)),
 				PAL.Gold,
 				Enum.Material.Foil
@@ -1212,8 +1220,8 @@ local function buildBase(root: Instance, index: number): BaseRefs
 			{ Vector3.new(Layout.BaseSize.X - 2, 0, 0), Vector3.new(0, 0, half) },
 			{ Vector3.new(0, 0, Layout.BaseSize.Z - 2), Vector3.new(-half, 0, 0) },
 			{ Vector3.new(0, 0, Layout.BaseSize.Z - 2), Vector3.new(half, 0, 0) },
-			{ Vector3.new(half - 12, 0, 0), Vector3.new(-(half + 12) / 2, 0, -half) },
-			{ Vector3.new(half - 12, 0, 0), Vector3.new((half + 12) / 2, 0, -half) },
+			{ Vector3.new(half - Layout.GateHalf, 0, 0), Vector3.new(-(half + Layout.GateHalf) / 2, 0, -half) },
+			{ Vector3.new(half - Layout.GateHalf, 0, 0), Vector3.new((half + Layout.GateHalf) / 2, 0, -half) },
 		} :: { { Vector3 } }
 	do
 		local len, mid = seg[1], seg[2]

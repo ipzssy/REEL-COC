@@ -29,8 +29,6 @@ function H.ok(c, msg)
 end
 function H.finish()
 	print(`\n{H.passed} assertions OK, {H.failed} suites en échec`)
-	if H.failed > 0 then
-		process.exit(1)
-	end
+	process.exit(if H.failed > 0 then 1 else 0) -- sortie forcée : les serveurs simulés ont des boucles sans fin
 end
 return H

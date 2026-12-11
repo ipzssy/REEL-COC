@@ -56,6 +56,10 @@ end
 DataService.Loaded = newSignal() -- (player, profile)
 DataService.Releasing = newSignal() -- (player, profile) juste avant sauvegarde finale
 
+-- Comptes dont la sauvegarde finale est en cours sur CE serveur. Sans cette attente, un joueur qui revient aussitôt
+-- relirait l'ancienne sauvegarde (même serveur, donc même verrou) et perdrait ses dernières actions (CQ phase 7).
+local releasing: { [number]: boolean } = {}
+
 local store: DataStore? = nil
 local memoryStore: { [string]: string } = {} -- clé -> JSON
 -- Studio uniquement (StudioTestHook) : injection de pannes pour tester la gestion d'erreur.
@@ -172,6 +176,9 @@ function DataService.load(player: Player): Profile?
 	local key = keyFor(player)
 	local errors = 0
 	local t0 = os.clock()
+	while releasing[player.UserId] and player.Parent do
+		task.wait(0.1)
+	end
 	while player.Parent do
 		local lockedByOther = false
 		local ok, result = update(key, function(stored)
@@ -226,6 +233,9 @@ function DataService.save(player: Player, release: boolean): boolean
 				lockLost = true
 				return nil -- un autre serveur a pris la main : ne jamais écraser
 			end
+			if not release and (releasing[player.UserId] or DataService.Profiles[player] ~= profile) then
+				return nil -- départ entre-temps : une sauvegarde périodique en retard reposerait le verrou
+			end
 			return { data = profile, lock = if release then nil else { jobId = SERVER_ID, time = os.time() } }
 		end)
 		if lockLost then
@@ -264,12 +274,14 @@ end
 
 local function onPlayerRemoving(player: Player)
 	local profile = DataService.Profiles[player]
-	if not profile then
-		return
+	if not profile or releasing[player.UserId] then
+		return -- déjà en cours (départ du joueur puis fermeture du serveur)
 	end
+	releasing[player.UserId] = true
 	DataService.Releasing:Fire(player, profile)
 	DataService.save(player, true)
 	DataService.Profiles[player] = nil
+	releasing[player.UserId] = nil
 end
 
 function DataService.init()
@@ -358,16 +370,12 @@ function DataService.start()
 		end
 	end)
 	game:BindToClose(function()
-		local pending = 0
-		for player in DataService.Profiles do
-			pending += 1
-			task.spawn(function()
-				onPlayerRemoving(player)
-				pending -= 1
-			end)
+		for player in table.clone(DataService.Profiles) do
+			task.spawn(onPlayerRemoving, player)
 		end
 		local t0 = os.clock()
-		while pending > 0 and os.clock() - t0 < 25 do
+		-- attend aussi les départs déjà en cours au moment de la fermeture
+		while (next(DataService.Profiles) ~= nil or next(releasing) ~= nil) and os.clock() - t0 < 25 do
 			task.wait(0.1)
 		end
 	end)
