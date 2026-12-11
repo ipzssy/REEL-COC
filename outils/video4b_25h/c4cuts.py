@@ -3,36 +3,47 @@ import json
 FPS = 30
 TIM = "/tmp/claude-0/s/047975074569/scratchpad/v4b/timing.json"
 # (name, narration segment, weight, source)  source = plan v4 réutilisé (wN) ou insert propre à c4
-SHOTS = [
- ("c0",0,1.45,"a0"),("c1",0,1.0,"spin_minuit"),("c2",0,.9,"w0"),("c3",0,1.0,"w1"),
- ("c4",1,1.0,"drops"),("c5",1,1.0,"w2"),("c6",1,.9,"w3"),("c7",1,1.0,"w4"),("c8",1,.8,"w5"),
- ("c9",2,1.0,"w6"),("c10",2,1.0,"w7"),("c11",2,.8,"spin_pile"),("c12",2,1.0,"w8"),
- ("c13",3,1.0,"w9"),("c14",3,1.0,"w10"),("c15",3,.7,"nina_grin"),("c16",3,1.1,"w11"),
- ("c17",4,1.0,"w12"),("c18",4,1.0,"w13"),("c19",4,1.0,"w14"),("c20",4,.7,"nina_smile"),
- ("c21",5,1.0,"w15"),("c22",5,.8,"steps"),("c23",5,1.0,"w16"),
- ("c24",6,1.0,"w17"),("c25",6,1.0,"w18"),("c26",6,.8,"case"),
- ("c27",7,1.0,"w20"),("c28",7,1.1,"w21"),("c29",7,.9,"w22"),
- ("c30",8,1.0,"w24"),("c31",8,1.1,"w25"),("c32",8,.9,"w26"),
- ("c33",9,.8,"w27"),("c34",9,.8,"w28"),("c35",9,1.0,"w29"),
- ("c36",10,1.0,"w30"),("c37",10,1.0,"w31"),
- ("c38",11,1.0,"w32"),("c39",11,1.0,"w33"),
- ("c40",12,.9,"w34"),("c41",12,1.0,"w35"),("c42",12,1.1,"w19"),
- ("c43",13,1.0,"w36"),("c44",13,1.0,"w37"),
- ("c45",14,1.0,"w38"),("c46",14,1.0,"w39"),("c47",14,.9,"w23"),
- ("c48",15,.8,"spin_une"),("c49",15,1.0,"w40"),("c50",15,.8,"w41"),("c51",15,1.1,"w42"),
- ("c52",16,1.0,"w43"),("c53",16,1.4,"w44"),
+SHOTS = [   # (nom, phrase, poids, source, mot d'ancrage : le plan commence sur ce mot ; None = début de phrase)
+ ("c0",0,1,"a0",None),("c1",0,1,"spin_minuit","minuit"),("c2",0,1,"w0","existe"),("c3",0,1,"w1","vingt"),
+ ("c5",1,1,"w2",None),("c6",1,1,"w3","oiseaux"),("c4",1,1,"drops","pluie"),("c7",1,1,"w4","Tout"),("c8",1,1,"w5","Presque"),
+ ("c9",2,1,"w6",None),("c10",2,1,"w7","29"),("c11",2,1,"spin_pile","minuit"),("c12",2,1,"w8","depuis"),
+ ("c15",3,1,"nina_grin",None),("c13",3,1,"w9","Finir"),("c14",3,1,"w10","Goûter"),("c16",3,1,"w11","promener"),
+ ("c20",4,1,"nina_smile",None),("c17",4,1,"w12","fermais"),("c18",4,1,"w13","rattrapais"),("c19",4,1,"w14","Personne"),
+ ("c21",5,1,"w15",None),("c22",5,1,"steps","pas"),("c23",5,1,"w16","Quelqu"),
+ ("c24",6,1,"w17",None),("c25",6,1,"w18","homme"),("c26",6,1,"case","valise"),
+ ("c27",7,1,"w20",None),("c29",7,1,"w22","ressortait"),("c28",7,1,"w21","gens"),
+ ("c30",8,1,"w24",None),("c31",8,1,"w25","ouvert"),("c32",8,1,"w26","centaines"),
+ ("c33",9,1,"w27",None),("c34",9,1,"w28","Celui@2"),("c35",9,1,"w29","Celui@3"),
+ ("c36",10,1,"w30",None),("c37",10,1,"w31","versait"),
+ ("c38",11,1,"w32",None),("c39",11,1,"w33","Avec"),
+ ("c40",12,1,"w34",None),("c41",12,1,"w35","retourné"),("c42",12,1,"w19","Enfin"),
+ ("c43",13,1,"w36",None),("c44",13,1,"w37","Et"),
+ ("c45",14,1,"w38",None),("c46",14,1,"w39","moi"),("c47",14,1,"w23","Maintenant"),
+ ("c48",15,1,"spin_une",None),("c49",15,1,"w40","ville"),("c50",15,1,"w41","disparu"),("c51",15,1,"w42","Ma"),
+ ("c52",16,1,"w43",None),("c53",16,1,"w44","Et"),
 ]
-SRC = {n: s for n, _, _, s in SHOTS}
+SRC = {x[0]: x[3] for x in SHOTS}
 TAIL = 1.2
 def timing(): return json.load(open(TIM))
+WORDS = "/tmp/claude-0/s/047975074569/scratchpad/v4b/words.json"
+LEAD = 0.08    # l'image arrive juste avant le mot
+def _norm(w): return "".join(ch for ch in w.lower() if ch.isalnum())
+def _anchor_time(words, a):
+    a, nth = (a.split("@") + ["1"])[:2]; nth = int(nth); k = 0
+    for w, t0, _ in words:
+        if _norm(w).startswith(_norm(a)):
+            k += 1
+            if k == nth: return t0
+    raise KeyError(a)
 def make_cuts():
-    tm = timing(); cuts = []
+    tm = timing(); W = json.load(open(WORDS)); cuts = []
     for seg, (s, e) in enumerate(tm):
-        sh = [x for x in SHOTS if x[1] == seg]; W = sum(x[2] for x in sh); t = s
-        for x in sh:
-            cuts.append(round((0.0 if not cuts else t) * FPS)); t += (e - s) * x[2] / W
+        for x in [x for x in SHOTS if x[1] == seg]:
+            if not cuts: cuts.append(0); continue
+            t = s if (x[4] is None) else s + _anchor_time(W[seg], x[4]) - LEAD
+            cuts.append(max(round(t * FPS), cuts[-1] + 15))
     cuts.append(round((tm[-1][1] + TAIL) * FPS)); return cuts
-CUTS = make_cuts(); IDX = {n: i for i, (n, _, _, _) in enumerate(SHOTS)}
+CUTS = make_cuts(); IDX = {x[0]: i for i, x in enumerate(SHOTS)}
 def nf_of(name): i = IDX[name]; return CUTS[i + 1] - CUTS[i]
 if __name__ == "__main__":
     import statistics as st
