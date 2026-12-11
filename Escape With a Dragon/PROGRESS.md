@@ -1,5 +1,13 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-12 — PHASE 9, MAQUETTES PRÊTES, EN ATTENTE DE VALIDATION (rien n'est intégré au jeu, rien n'est publié).**
+Carte : 55 rendus Blender (`REFERENCES/maquettes_phase9/carte/`) : 12 biomes, 11 transitions, carte vue du ciel et en
+perspective, village, 4 bases, évolution selon le Rebirth (R0, R3, R7, R11), nids, 6 repaires de gardiens, entraînement de
+vitesse, lézards explorateurs, zones d'événements, Chute Céleste, version Noël (village, carte, bases, 3 biomes).
+Ultimate Admin Control : 20 écrans PC + 7 téléphone (`REFERENCES/maquettes_phase9/admin/`). Planches annotées :
+`REFERENCES/maquettes_phase9/planches/` (15). Sources : `blender/scripts/monde9/`, `tools/maquettes_admin/`, `tools/planches_phase9.py`.
+Gardiens : modèles de dragons existants en remplacement provisoire. Phase 10 interdite avant validation.
+
 **2026-12-11 (fin de nuit) — PHASE 8 VALIDÉE AVEC RÉSERVES par l'utilisateur. Dernières corrections faites (CHANGELOG).
 Extension majeure décidée : plan dans PLAN_DEVELOPPEMENT.md, étape suivante = maquettes de la carte et de l'Admin Panel
 (à valider avant intégration). Phase 9 non commencée ; phase 10 après validation de la phase 9. Rien n'est publié.**

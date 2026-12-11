@@ -38,3 +38,13 @@ Débutant, intermédiaire, avancé : sauvegardes d'essai séparées (`ESSAI_<nom
 - Client : `UI/Admin/` chargé seulement si le serveur confirme un rôle ; le client n'envoie que des intentions (`Guard.on`).
 - Interserveurs : MessagingService pour diffuser ; MemoryStore pour l'état global à jour ; DataStore pour l'historique persistant.
 - Sécurité détaillée : ADMIN_SECURITY.md. Tests : ADMIN_TESTS.md.
+
+## Maquettes (2026-12-11, EN ATTENTE DE VALIDATION, rien n'est intégré)
+Captures : `REFERENCES/maquettes_phase9/admin/` (20 écrans PC 1600 × 900, 7 écrans téléphone 844 × 390 ×2) ; planches
+13 et 14 dans `REFERENCES/maquettes_phase9/planches/`. Sources HTML : `tools/maquettes_admin/` (`admin.js`, `admin.css`,
+`rendre_admin.mjs`, Edge sans fenêtre). Données FICTIVES (joueurs, serveurs, chiffres) ; portraits réels du jeu.
+Écrans : tableau de bord, palette de commandes (Ctrl K), statistiques, historique, spawn universel, distribution (assistant
+en 5 étapes), double confirmation, créateur d'événements, thèmes saisonniers, contrôle du monde, joueurs, économie
+(brouillon versionné, impact simulé, garde-fous), serveurs, sauvegardes (comparaison et restauration), permissions (matrice
+des rôles), sécurité, console (refus de `loadstring` montré), mode propriétaire privé, studio cinématique, mode développeur.
+La boutique est affichée verrouillée (phase 10). Téléphone : barre d'icônes, actions essentielles, mêmes contrôles serveur.

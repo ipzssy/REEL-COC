@@ -1,5 +1,13 @@
 # CHANGELOG.md
 
+## Phase 9 : maquettes de la carte et de l'Ultimate Admin Control — 2026-12-12 (EN ATTENTE DE VALIDATION)
+- `blender/scripts/monde9/` : bibliothèque de rendu (matériaux à couleurs par face, dispersion par nœuds géométriques, ciel
+  stylisé, brume colorée), décors à facettes, relief et habillage des 12 biomes, village, bases (décor par palier de Rebirth,
+  vortex de `VortexStages`), piste d'entraînement, zones d'événements, Chute Céleste, décor de Noël.
+- `tools/maquettes_admin/` : 20 écrans de l'Admin Panel (PC) et 7 (téléphone), données fictives, portraits réels.
+- `tools/planches_phase9.py` : 15 planches annotées. Documentation : WORLD_DESIGN.md, ADMIN_CONTROL.md.
+- Aucun fichier de `src/` modifié ; place privée inchangée (version 89) ; rien n'est publié.
+
 ## Phase 8 validée avec réserves, dernières corrections — 2026-12-11 (place privée version 89)
 - Tutoriel : flèche sous les boutons dans les menus, sur le côté pour les boutons du bord, au bout des boutons très larges,
   flèche de bord d'écran hors des colonnes du HUD et au-dessus du sac à dos.

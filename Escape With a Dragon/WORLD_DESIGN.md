@@ -40,3 +40,24 @@ Décors Blender par biome, effets d'ambiance (particules, son), particularités 
 Place en pavés gris-violet, fontaine + statue de dragon dorée et cristal flottant, couronne de cerisiers et lanternes,
 8 bannières violettes à liseré doré, cerisiers épars, 5 îles flottantes avec cascades (sans collision), allée pavée,
 arche dorée « ZONES SAUVAGES » (une seule entrée : pas de portails par biome), classements sur les côtés de la place.
+
+## Maquettes de la phase 9 (2026-12-11, EN ATTENTE DE VALIDATION, rien n'est intégré)
+Rendus Blender originaux : `REFERENCES/maquettes_phase9/carte/` ; planches annotées : `REFERENCES/maquettes_phase9/planches/`.
+Sources : `blender/scripts/monde9/` (`lib9` matériaux et rendu, `props9` décors à facettes, `biomes9` relief et habillage des
+12 biomes, `village9` village, bases, piste, événements, Noël, `monde9` vues). Positions reprises de `Layout.luau`.
+Commande : `blender -b --factory-startup -P blender/scripts/monde9/monde9.py -- <sortie> <vues> [--rapide] [--noel]`.
+- Relief : prairie centrale, falaises en terrasses de |x| 102 à 150, fondu de 60 studs entre biomes, mur de fin au biome 12.
+- Chaque biome : décors propres (cerisiers et menhirs, arbres géants, arches et cage thoracique, mares, lac gelé et aurore,
+  volcans et rivières de lave, pylônes et arcs électriques, cristal titan, îles flottantes et temple, monolithes et poison,
+  fragments et failles, planètes et porte primordiale), 3 nids, repaire creusé dans la falaise avec gardien, porte nommée.
+- Gardiens : modèles de dragons existants utilisés comme remplaçants provisoires (les modèles propres des gardiens restent à faire).
+- Bases : plan de `Layout.Local` (21 perchoirs, entonnoir, vortex, collecteur, 4 incubateurs, 3 Roll, panneau, stand).
+  Décor par paliers de Rebirth (PROVISOIRE) : R0-2 pierre et bois ; R3-6 muret et bannières ; R7-10 piliers à cristaux et
+  cercle runique ; R11+ marbre, or et couronne de cristaux. Le vortex suit seulement `VortexStages` (règle absolue).
+- Village : place et fontaine au dragon d'or, 3 classements de performance au nord de la place, routes vers les 4 bases et
+  l'entrée sauvage, piste d'entraînement au sud (entre les bases 3 et 4), place des événements (ouest) et site d'atterrissage
+  de la Chute Céleste (est), forêt de pins sur les collines, îles flottantes.
+- Noël : sol du village enneigé, grand sapin, cadeaux, bonshommes de neige, sucres d'orge, arche, guirlandes ; bases décorées ;
+  biomes : guirlandes et couronne sur la porte, cadeaux près des nids, lanternes aux couleurs de l'élément.
+Différences avec la maquette 02 : l'entrée sauvage montre la porte « 1. PRAIRIE ENCHANTÉE » (pas d'arche dorée séparée) ;
+classements au nord de la place et non sur les côtés ; cascades des collines retirées (illisibles vues de haut).

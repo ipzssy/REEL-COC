@@ -458,3 +458,12 @@ Studio 16:01 : arrêt par manque de mémoire après 5 h (16,5 Go virtuels). Plac
 - Dragons : recherche « brin » laissait la fiche sur Bourdrake (défaut reproduit) ; corrigé, « zen » → fiche Zénith, saisie conservée.
 - Portraits : teinte de la mutation réellement portée (Diamant, Or vus) ; éclosion : flash adouci (vu).
 - `tools/check.sh` : TOUT EST VERT.
+
+## Maquettes de la phase 9 — 2026-12-12
+- Rendus Blender en arrière-plan (`-b`), aperçus 960 × 540 puis définitifs 1600 × 900 (56 échantillons) : 55 images sans erreur.
+- Défauts trouvés sur les aperçus et corrigés : arcs électriques du biome 7 devant la caméra, dalles du chemin trop denses,
+  marais et terres corrompues trop sombres, brume grise du village, cascades en colonnes, lézards sans texture (nœud créé),
+  chronomètre caché derrière son panneau, caméra de la transition 11→12 dans un rocher, cadrages des bases et de la carte.
+- Admin Panel : capture par Edge sans fenêtre (`rendre_admin.mjs`), contrôle automatique des images manquantes et des
+  débordements (barre latérale et graphique du tableau de bord corrigés), aucune erreur JavaScript.
+- Non testé : rien n'est intégré au jeu (aucun test en jeu possible pour des maquettes).
