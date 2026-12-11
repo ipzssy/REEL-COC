@@ -29,6 +29,41 @@ def a0():
     for j in range(nfC()): shutil.copy(src[min(j, len(src) - 1)], f"{d}/f_{j + 1:04d}.png")
     print("COPIED z0", nfC())
 
+# --- corrections livraison : plans illisibles (épingle, armoire, baron)
+_r39 = W.SH3["r39"]
+def r39b():
+    _shot = W.shot
+    def wide(name, ids, l0, t0, l1, t1, **kw): _shot(name, ids, (.4, -15, 2.2), (1.3, 0, .2), (.4, -13.5, 2.0), (1.3, 0, .2), lens=40, fstop=5)
+    W.shot = wide
+    try: _r39()
+    finally: W.shot = _shot
+def r50b():
+    _shot = W.shot
+    def lit(name, ids, l0, t0, l1, t1, **kw):
+        d = bpy.data.objects["wd_sdoor"]; d.animation_data_clear(); nf = nfC()
+        d.location.x = 0; d.keyframe_insert("location", frame=1); d.location.x = 2.6; d.keyframe_insert("location", frame=int(nf * .45))
+        for c in [o for o in bpy.data.objects if o.name.startswith("wd_coat") and abs(o.location.x) < 1.5]:
+            x0 = c.location.x; c.keyframe_insert("location", frame=1); c.location.x = x0 + (1.6 if x0 > 0 else -1.6); c.keyframe_insert("location", frame=int(nf * .35))
+        light("wd_fill", "POINT", (0, -2.5, 8), 1800, hexc("#ffe0b0"), .6); bpy.context.scene.view_settings.exposure = 0.0
+        Fm = mat("sdframe", hexc("#f2e6c8"), rough=.4)
+        for x in (-1.3, 1.3): box(f"sdf{x}", (.25, .3, 7.4), (x, 2.55, 4.3), Fm, .03)
+        box("sdft", (2.85, .3, .3), (0, 2.55, 8.0), Fm, .03)
+        Dp = mat("sdpanel", hexc("#6a4a2a"), rough=.5); pv = core.empty("sdpv", (-1.15, 2.5, 0))
+        box("sdp", (2.3, .15, 7.2), (1.15, 0, 4.3), Dp, .03, parent=pv); sphere("sdk", .18, (2.0, -.2, 4.2), mat("sdknob", hexc("#e0b040"), metal=.8, rough=.3), parent=pv)
+        pv.rotation_euler.z = math.radians(-35)
+        light("sdglow", "POINT", (0, 3.6, 4.5), 3000, hexc("#ffc060"), .4)
+        _shot(name, ids, (.8, -7.5, 6.2), (0, 2.5, 5.2), (.4, -5.5, 5.8), (0, 2.5, 5.0), lens=30, fstop=4)
+    W.shot = lit
+    try: W.SH3["_r50"]()
+    finally: W.shot = _shot
+def r63b():
+    box("rm", (40, .4, 30), (0, 4, 15), mat("hwall", hexc("#5a1418"), rough=.6), 0); box("fl", (40, 40, .2), (0, 0, -.1), checker_mat("hck", .15), 0)
+    wardrobe(); nf = nfC(); b = baron("baron", -3, -8, 150, mask=True)
+    b.walk(0, nf / FPS, (-3, -8, 0), (-1.2, -4.8, 0), rate=1.4)
+    indoor(0.1, world=.2); light("k63", "AREA", (-6, -14, 10), 6000, hexc("#ffd8a8"), 6, target=(-2, -6, 4))
+    shotC("r63", [63], (-9, -16, 6.4), (-1.6, -5, 5), (-8, -14.5, 6.2), (-1.4, -4.6, 5), lens=32, fstop=4)
+W.SH3["_r50"] = W.SH3["r50"]; W.SH3["r39"] = r39b; W.SH3["r50"] = r50b; W.SH3["r63"] = r63b
+
 def build(name):
     CUR["name"] = name; s = CC.SRC[name]
     if s == "a0": a0()
