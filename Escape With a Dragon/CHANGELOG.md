@@ -1,12 +1,20 @@
 # CHANGELOG.md
 
-## 0.7.0-dev — phase 7 en cours
+## 0.7.0-dev — 2026-12-11 — phase 7 réalisée (NON validée)
+- Dragons : 92 modèles par espèce (`blender/scripts/dragon_identites.py`, `dragon_especes.py`) + Braisillon (modèle de
+  référence) ; `ModelFactory.dragon` prend d'abord `Assets.Dragons.<id>`.
+- Lézards : 60 modèles par espèce sur 12 morphologies (`lezard_identites.py`, `lezard_especes.py`), tailles, crêtes,
+  queues et textures propres, tempérament d'animation par morphologie (`Visuals.TEMPER`, PROVISOIRE) ; prix, capacité,
+  vitesse et chances inchangés.
+- Roll : aperçu 3D tournant et description du lézard proposé. Index : liste des 60 lézards.
+- Corrigé : l'aperçu du Roll restait vide au premier affichage (image non redessinée après le téléchargement).
+- Commandes de test : bases remplies avec toutes les espèces, `snapshot` détaillé, `noSaddles`.
 - Gardiens : poursuite jusqu'à l'entrée du village à travers les biomes (vitesse plafonnée hors de leur biome).
 - Œufs : gardés en main au village, posés volontairement dans un incubateur libre de sa base (invite unique
   « Poser l'œuf » / « Éclore »), plus aucune incubation automatique ; mort/déconnexion au village → inventaire.
 - Montures : 5 selles (Cuir, Voltige, Ondine, Course, Royale) compatibles selon la famille, vitesse et force, plané ;
   `MountService`, `Controllers/MountFx`, `Shared/Logic/DragonRoles` ; bouton Monture, touche G, bouton Y.
-  Rendu 3D écrit mais NON vérifié à l'œil (voir TESTS.md).
+  Rendu 3D vérifié dans Studio (8 montures photographiées).
 - Compagnons : 3 maximum, bonus de force, vitesse ou chance selon la famille ; un dragon a un seul rôle.
 - Fusions : deux dragons de la même espèce et de la même mutation → mutation supérieure (résultat affiché avant,
   coût PROVISOIRE `GameConfig.Fusion`), panneau Fusion, cadenas de protection, confirmation renforcée des dragons

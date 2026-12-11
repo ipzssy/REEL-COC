@@ -115,7 +115,9 @@ numéros § ci-dessous suivent cette structure.
   figé.
 
 ## 8. Lézards et Roll (§11) [V]
-- 60 lézards (`LIZARD_DATABASE.json`).
+- 60 lézards (`LIZARD_DATABASE.json`), un modèle chacun (phase 7), sur 12 morphologies quadrupèdes : Gecko, Anolis,
+  Scinque, Varan, Salamandre, Iguane, Uromastyx, Basilic, Caméléon, Collerette, Moloch, Héloderme.
+- Le panneau Roll montre le lézard proposé en 3D, avec sa description, sa vitesse et sa capacité.
 - **Le Roll est gratuit.** Il y a des emplacements de Roll supplémentaires (1 au départ, 5 au maximum) et une
   amélioration « Chance de Roll ».
 - Les probabilités sont affichées.
@@ -186,8 +188,6 @@ numéros § ci-dessous suivent cette structure.
   Céleste +10 % chance · Transcendant +15 % force · Secret +20 % argent · Primordial +25 % production.
 - [P] Catégories ajoutées : Lézards (60) +10 % récolte · Mutations (8) +10 % argent · Tailles (5) +5 % force ·
   Fusions (recettes réalisées) +10 % chance. L'écran Index affiche chaque catégorie, sa progression et son bonus.
-  Aujourd'hui, le code applique **0 %**. Les simulations testent un bonus hypothétique de +1 % par espèce, signalé
-  comme tel.
 
 ## 15. Classements (§22)
 - [V] Le jeu n'a **aucun classement de dépenses** (Robux ou monnaie). [P] Pas de classement « Temps joué » non plus.

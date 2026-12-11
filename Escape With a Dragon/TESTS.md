@@ -231,6 +231,25 @@ Pour un test sur le vrai DataStore : activer « Enable Studio Access to API Serv
 puis rejouer exactement le même protocole (commandes `snapshot`, `kick`, `export`, `foreignLock`, `saveNow` de
 `StudioTestHook`).
 
+## Phase 7 — lézards, sauvegarde, écrans, performances (Studio, place de test privée, 2026-12-11)
+`tools/check.sh` : TOUT EST VERT, 683 assertions.
+
+| Test | Résultat |
+|---|---|
+| 93 dragons | ✅ 92 modèles propres + Braisillon (référence) ; aucun en formes provisoires |
+| 60 lézards | ✅ 18 os chacun, tous affichés en marche, aucun sans modèle ni animation ; `lezards_vitrine.jpg`, `planche_lezards_60.jpg` |
+| Lézards au travail | ✅ orbe sur le dos, trajets réels dans la base ; `lezards_base.jpg` |
+| Roll (PC, format téléphone, format tablette) | ✅ gratuit, aperçu 3D, description, chances ; `lezards_roll*.jpg`. Défaut corrigé : aperçu vide au premier affichage |
+| Aperçu au tout premier tirage d'une espèce | ⚠️ peut rester vide quelques secondes, le temps du téléchargement (PC saturé) |
+| Index | ✅ 60 lézards listés après les dragons ; `lezards_index.jpg` |
+| Monture, bouton du HUD en format tablette | ✅ vitesse 19 → 26 |
+| Plané | ✅ chute de 55 studs : 3,66 s saut maintenu, 0,74 s sans. Depuis un simple saut (7 studs), effet presque invisible |
+| Vol d'œuf en étant monté (biome 1, touche E) | ✅ œuf pris, vitesse 26 → 20,5 (bonus réduit), alerte des gardiens |
+| VRAI DataStore (expérience privée) | ✅ selles achetées et équipée, fusion, fiole, cadenas, compagnon, lézard acheté : identiques après arrêt et nouveau serveur ; 2e achat de la même selle refusé |
+| Performance, 4 bases pleines | ❌ NON VALIDÉ. Meilleure mesure : 38 images/s seul, 27 avec 4 bases (80 créatures, 495 000 triangles, 383 appels), avec un encodage vidéo en parallèle. Ensuite 4 à 15 images/s, même SANS aucune créature (0,7 Go de mémoire libre, processeur vers 100 %) : c'est la machine qui limitait. Référence du CQ V4 : 34 images/s |
+| Téléphone, tablette, console réels ; manette ; tactile | ❌ NON TESTÉ (seule la taille d'écran a été simulée) |
+| Console du jeu | aucune erreur de script ; avertissement répété `rbxassetid://203785492` (absent de nos sources, origine non trouvée) |
+
 ## Phase 7 — corrections obligatoires œufs / gardiens (Studio, Play Solo, 2026-12-10)
 Lune : `tests/guardianchase.spec.luau` (12 assertions : vitesse pleine dans son biome, plafonnée hors biome, abandon à
 l'entrée du village, acquisition seulement dans son biome). Studio (magasin mémoire, jeu principal non publié) :

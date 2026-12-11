@@ -109,3 +109,6 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
   ou Diamant ; cadenas par dragon.
 - [P] Monture au sol avec plané, jamais de vol libre ; bonus avec œuf réduit à 20 % après simulation.
 - [P] Un dragon = un seul rôle (producteur, compagnon, monture) ; une espèce ne compte qu'une fois en compagnon.
+- [P] Un modèle par espèce (dragons et lézards) : jamais une simple recoloration. Les animations sont partagées par
+  famille ou morphologie (même squelette), avec un tempérament différent par morphologie de lézard.
+- [P] Le modèle d'un lézard ne change ni son prix, ni sa capacité, ni ses chances ; le Roll reste gratuit.

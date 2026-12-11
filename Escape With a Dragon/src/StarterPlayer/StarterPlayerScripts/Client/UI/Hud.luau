@@ -478,10 +478,26 @@ local function lizardPreview(parent: GuiObject, sp: any)
 	local cf, size = m:GetBoundingBox()
 	local cam = Instance.new("Camera")
 	cam.FieldOfView = 30
-	cam.CFrame = CFrame.lookAt(cf.Position + Vector3.new(-0.75, 0.42, -0.75).Unit * size.Magnitude * 1.5, cf.Position)
+	local recul = size.Magnitude * 1.4
+	local function cadrer(angle: number)
+		local dir = Vector3.new(-math.sin(angle), 0.4, -math.cos(angle)).Unit
+		cam.CFrame = CFrame.lookAt(cf.Position + dir * recul, cf.Position)
+	end
+	-- angle pris sur l'horloge : le panneau est reconstruit à chaque état reçu, la rotation reste continue
+	cadrer(os.clock() * 0.5)
 	cam.Parent = vp
 	vp.CurrentCamera = cam
 	vp.Parent = parent
+	-- Rotation lente. Elle est aussi NÉCESSAIRE : un ViewportFrame n'est pas redessiné quand son maillage finit de se
+	-- télécharger, l'aperçu restait vide au premier affichage (test Studio du 2026-12-11).
+	task.spawn(function()
+		while vp:IsDescendantOf(game) do
+			if panels.Roll.Visible then
+				cadrer(os.clock() * 0.5)
+			end
+			task.wait(1 / 20)
+		end
+	end)
 end
 
 local function refreshRoll(s: { [string]: any })

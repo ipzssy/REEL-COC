@@ -1,10 +1,16 @@
-# PROGRESS.md — avancement réel (2026-12-10)
+# PROGRESS.md — avancement réel (2026-12-11)
 
-**2026-12-10 — PHASE 6 VALIDÉE. Phase 7 en cours** : corrections œufs/gardiens faites et testées (biomes 1, 10, 12).
-Faits et testés : bonus de l'Index, mutations + fioles, fusions. Montures/selles et compagnons : règles testées en jeu,
-**rendu 3D non vérifié** (panne de rendu de Studio, mémoire du PC saturée). **Restent** : vérifier ce rendu, les 9
-familles de dragons et l'identité des 93 espèces, ~60 lézards, sauvegarde des nouveautés dans l'expérience privée,
-performances, présentation finale.
+**2026-12-11 — PHASE 7 RÉALISÉE, EN ATTENTE DE VALIDATION (phase 6 validée le 2026-12-10). Phase 8 NON commencée.
+Rien n'est publié.** 93 dragons et 60 lézards ont chacun leur modèle ; mutations, fioles, fusions, Index, montures, selles et
+compagnons sont en jeu ; sauvegarde vérifiée sur le vrai DataStore de l'expérience privée (TESTS.md « Phase 7 »).
+**Non validé / reste ouvert** :
+- performances avec 4 bases pleines : pas de mesure fiable (PC saturé par d'autres programmes), à refaire ;
+- téléphone, tablette et console RÉELS non testés (seulement la taille d'écran) ; manette non testée ;
+- les nouveaux modèles sont installés dans la place de test privée, PAS dans la place principale ;
+- jusqu'à 10 gardiens en poursuite à partir du biome 12 ; marche économique entre les Rebirth 2 et 3 ;
+- sources des fioles de mutation (boutique, cadeaux, événements) : phases suivantes ;
+- un panneau ouvert bloque les invites (touche E) ; icône « Monture » = emoji ;
+- lézards : médiane 6 034 triangles pour une cible de 4 500.
 
 **2026-12-10 — CQ phase 6, dernières corrections (CHANGELOG 0.6.2) : plancher ×1,15, 1er Rebirth 15 000, vrai
 DataStore testé (11 points ✅, expérience privée séparée). Phase 7 NON commencée. Jeu principal non publié ni
@@ -35,7 +41,7 @@ Du brief (§16) — **CORRIGÉ et testé le 2026-12-10 (début de phase 7, TESTS
 - le gardien poursuit jusqu'à l'entrée du village (aujourd'hui : abandon à 160 studs du nid) ;
 - le joueur rapporte l'œuf jusqu'à sa base pour l'incuber (aujourd'hui : posé automatiquement à l'entrée du village).
 Correspondance complète brief ↔ phases : `CAHIER_DES_CHARGES_ORIGINAL.md`.
-9. Terminer les familles de dragons encore provisoires.
+9. ~~Terminer les familles de dragons encore provisoires.~~ Fait en phase 7 (en attente de validation).
 10. Implémenter les futurs classements mondiaux, régionaux et entre amis.
 11. Vérifier les performances sur de véritables appareils.
 12. Corriger les éventuels ralentissements du streaming.
@@ -89,7 +95,7 @@ Légende : ✅ fait et testé · 🟡 écrit + vérifié statiquement, non test�
 | 4 | Dragon / orbe / sac / lézard / vente | 🟡 boucle complète écrite |
 | 5 | Biome, œuf, gardien, retour, incubation | 🟡 12 biomes linéaires, 36 nids, 12 gardiens, incubation nuit ×2 |
 | 6 | Progression, améliorations, Rebirth | ✅ **VALIDÉE (2026-12-10)** — testé en Studio : 8 améliorations, améliorations individuelles des dragons, Rebirth (coût + emplacements), simulation ; en attente de validation ; ⬜ montures, selles (phase 7) |
-| 7 | Catalogue, Roll, mutations, fusions | 🟡 données + Roll + mutations naturelles ; ⬜ fusion, fioles |
+| 7 | Catalogue, Roll, mutations, fusions, montures | 🟡 réalisée et testée dans Studio (2026-12-11), **en attente de validation** ; performances à remesurer |
 | 8 | Interfaces, tutoriel | 🟡 HUD maquettes 03/04 multi-appareils + 8 menus (dont Dragons, Paramètres) ; ⬜ tutoriel guidé |
 | 9 | 12 biomes et 4 bases définitifs | ⬜ (géométrie prototype seulement) |
 | 10 | Classements, récompenses, passe, boutique | ⬜ (panneaux physiques posés, XP comptée) |

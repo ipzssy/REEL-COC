@@ -84,6 +84,14 @@ Les 20 icônes sont importées en assets **Image** le 2026-12-10 (l'ancien Decal
 - icon_friends = 102290997271243
 - icon_sparkle = 119429763135178
 
+## Modèles par espèce (phase 7) — source de vérité : `tools/studio/install_dragons.luau`, `install_lezards.luau`
+Installés dans la place de test privée (106636963352161) seulement. Pour une autre place : `install_assets.luau`, puis
+ces deux scripts, en mode Édition avec Rojo connecté.
+- Dragons, 10 lots FBX (92 espèces ; Braisillon garde son modèle v2) : 131138306726890, 80304819813531, 127308799416708, 123734012032817, 85641219835956, 99985840259691, 112339043920988, 86195590022688, 116594728844508, 121480759610617
+- Dragons, textures couleur / rugosité / métal : 137888840348258, 72710693907567, 123038211335439
+- Lézards, 6 lots FBX (10 espèces par lot) : 115749587844648, 88521740174157, 90154902159664, 136280903606243, 133979690219588, 85503415557389
+- Lézards, 15 textures de 1024 px (4 espèces chacune) : 84687479442359, 88031621514374, 114908828396166, 107761820990134, 85280813715308, 108076735021764, 93245944172733, 116064200759563, 137021830330712, 109932833697098, 107769286441408, 102546077931011, 111065049953966, 128538079326644, 89900325105025
+
 ## Points techniques
 - L'import Open Cloud fusionne tous les matériaux d'un FBX en UN MeshPart gris : la couleur vient de la texture cuite
   (`CUIRE=1 EXPORT_SEUL=1 blender -b -P scripts/base_kit.py -- base`, métal/transmission neutralisés pour la cuisson).

@@ -41,28 +41,13 @@ local function sortedKeys(t: { [string]: any }): { string }
 	return keys
 end
 
--- Espèces disposant d'un modèle Blender en priorité (les autres familles ne sont pas encore produites)
-local function modeledFirst(keys: { string }): { string }
-	local assets = game.ReplicatedStorage:FindFirstChild("Assets")
-	local a, b = {}, {}
-	for _, k in keys do
-		local d = Catalog.Dragons[k] :: any
-		if assets and d and d.model and assets:FindFirstChild(d.model) then
-			table.insert(a, k)
-		else
-			table.insert(b, k)
-		end
-	end
-	return if #a > 0 then a else b
-end
-
 local function fillBase(player: Player): string
 	local profile = Session.profile(player)
 	if not profile then
 		return "pas de profil"
 	end
 	profile.productionSlots = GameConfig.Base.MaxProductionSlots
-	local species = modeledFirst(sortedKeys(Catalog.Dragons))
+	local species = sortedKeys(Catalog.Dragons)
 	local sizes = sortedKeys(Catalog.Sizes)
 	local mutations = sortedKeys(Catalog.Mutations)
 	local n = 0
@@ -85,7 +70,7 @@ local function fillBase(player: Player): string
 	for k = 1, 10 do
 		local uid = tostring(os.clock()) .. "_" .. k
 		profile.lizards["test" .. k .. "_" .. string.sub(uid, -4)] =
-			{ species = lizards[(k - 1) % #lizards + 1], obtainedAt = os.time() }
+			{ species = lizards[(k * 7 - 1) % #lizards + 1], obtainedAt = os.time() }
 	end
 	BaseService.refreshSlots(player)
 	Session.sync(player)
@@ -94,7 +79,7 @@ end
 
 local function fillOthers(): string
 	local monde = workspace:FindFirstChild("Monde")
-	local species = modeledFirst(sortedKeys(Catalog.Dragons))
+	local species = sortedKeys(Catalog.Dragons)
 	local lizards = sortedKeys(Catalog.Lizards)
 	local now = workspace:GetServerTimeNow()
 	local filled = 0
@@ -119,7 +104,7 @@ local function fillOthers(): string
 		for k = 1, 10 do
 			local obj = Instance.new("Configuration")
 			obj.Name = "LezardTest" .. k
-			obj:SetAttribute("Species", lizards[(k + b) % #lizards + 1])
+			obj:SetAttribute("Species", lizards[(k * 7 + b * 13) % #lizards + 1])
 			obj:SetAttribute("Phase", if k % 2 == 0 then "ToSell" else "ToCollector")
 			obj:SetAttribute("PhaseStart", now - k * 0.4)
 			obj:SetAttribute("PhaseDuration", 6)
@@ -303,6 +288,16 @@ function StudioTestHook.start()
 			end
 			Session.sync(player)
 			return `monture {uid} : {ok} {why or ""}`
+		elseif command == "noSaddles" then
+			-- Invoke("noSaddles") : retire toutes les selles (test d'achat réel)
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			if not profile then
+				return "aucun joueur"
+			end
+			profile.saddles, profile.saddle = {}, ""
+			Session.sync(player)
+			return "selles retirées"
 		elseif command == "chase" then
 			-- état des poursuites : gardiens en chasse (biome, position Z) et porteur (biome, sécurisé)
 			local out = {}
@@ -382,9 +377,16 @@ function StudioTestHook.start()
 						tostring(d.size),
 						tostring(d.slot)
 					)
+						.. (if d.role then "/" .. d.role else "")
+						.. (if d.locked then "/verrou" else "")
 				)
 			end
 			table.sort(ds)
+			local idx = {}
+			for kind, t in p.index do
+				table.insert(idx, kind .. "=" .. #sortedKeys(t))
+			end
+			table.sort(idx)
 			local lz = {}
 			for uid, l in p.lizards do
 				table.insert(lz, uid .. ":" .. tostring(l.species or l.id or "?") .. (if l.active then "*" else ""))
@@ -417,6 +419,10 @@ function StudioTestHook.start()
 				lizards = lz,
 				eggs = eg,
 				collector = p.collector,
+				saddle = p.saddle,
+				saddles = table.concat(sortedKeys(p.saddles), ","),
+				items = p.items,
+				index = table.concat(idx, ","),
 				lastSeenAgo = os.time() - (p.lastSeen or 0),
 				nextUid = p.nextUid,
 			})
