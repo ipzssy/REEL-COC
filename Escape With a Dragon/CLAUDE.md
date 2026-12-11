@@ -47,6 +47,11 @@ Répondre EXCLUSIVEMENT en français (exigence répétée de l'utilisateur).
 - Ne supprimer aucune fonctionnalité validée sans justification et accord.
 - Créer des contenus originaux : les jeux cités inspirent les mécaniques ; les maquettes du projet fixent la direction artistique.
 
+## Production 3D : Tripo + Blender (demandé le 2026-12-11)
+Avant tout modèle 3D : lire `TRIPO_BLENDER_PIPELINE.md` et suivre sa chaîne en 15 étapes. Tripo pour les modèles complexes,
+Blender pour tout retravailler. Crédits gratuits uniquement ; solde et coût vérifiés avant chaque génération. Modèles Tripo
+gratuits : test interne seulement tant que les droits ne sont pas confirmés. Ne remplacer aucun modèle validé sans accord.
+
 ## Outils
 - `tools/setup_toolchain.sh` (Linux) ou `rokit install` (Windows/Mac) : rojo, lune, stylua, luau-lsp.
 - `tools/check.sh` : StyLua + luau-lsp (types de l'API Roblox réelle) + tests Lune + `rojo build`.

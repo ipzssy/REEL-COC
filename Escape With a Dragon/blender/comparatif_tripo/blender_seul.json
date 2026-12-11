@@ -1,0 +1,21 @@
+{
+ "triangles": 3504,
+ "sommets": 2146,
+ "aretes_ouvertes": 0,
+ "aretes_non_manifold": 0,
+ "objets": 2,
+ "materiaux": 2,
+ "os": 37,
+ "textures": [
+  [
+   "Palette_Color.png",
+   1024,
+   1024
+  ]
+ ],
+ "dimensions": [
+  14.916,
+  16.284,
+  7.847
+ ]
+}
