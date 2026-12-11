@@ -132,4 +132,5 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 - [V] Vidéos 1080 × 1920, FR et EN, captures authentiques ; production après validation des interfaces de la phase 8.
 - [V] Mention « en développement » obligatoire avant la sortie ; aucune publication sans autorisation de l'utilisateur.
 - [P] Sous-titres un mot à la fois en Fredoka One, 205 mots/min, −14 LUFS ; première série : poursuites, éclosions, concept.
-- [À DÉCIDER] Voix française et anglaise ; source des musiques sous licence publicitaire.
+- [V] Aucun clonage de voix sans autorisation ; aucune dépense ; plusieurs accroches par scénario.
+- [P] Voix maison synthétique (VoxCPM2, Apache-2.0), même timbre en FR et EN : à valider à l'écoute. Musique originale synthétisée.

@@ -4,7 +4,7 @@
 La mention « EN DÉVELOPPEMENT » est incrustée sur toute la vidéo ; elle ne s'enlève qu'avec "jeu_sorti": true."""
 import json, os, pathlib, re, subprocess, sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 ICI = pathlib.Path(__file__).resolve().parent; L, H = 1080, 1920
 POLICE = ICI.parents[1] / "tools/maquettes/build/FredokaOne-Regular.ttf"  # recréée par tools/maquettes/donnees.py
 COUL = {"blanc": "#FFFFFF", "or": "#FFC93C", "rouge": "#FF5B66", "vert": "#7BEE4A", "bleu": "#59D0FF", "violet": "#C58BFF"}
@@ -63,20 +63,50 @@ def carton(fin, i):
     return im
 
 def son(f, base, duree, tmp):
-    e, fl, noms = [], [], []
-    def ajoute(src, filtre):
-        e.extend(["-i", str(src)]); fl.append(f"[{len(noms)}:a]aresample=48000,aformat=channel_layouts=stereo,{filtre}[s{len(noms)}]"); noms.append(f"[s{len(noms)}]")
-    for nom, t, v in f.get("sons", []): ajoute(ICI.parent / "06_audio/sons" / f"{nom}.wav", f"volume={v},adelay={int(t * 1000)}:all=1")
-    if f.get("voix"): ajoute(base / f["voix"], "volume=1.0")
-    if f.get("musique"): ajoute(base / f["musique"]["fichier"], f"atrim=0:{duree},volume={f['musique'].get('volume', .18)},afade=t=out:st={duree - .6}:d=.6")
-    if not noms: return None
-    fl.append("".join(noms) + f"amix=inputs={len(noms)}:normalize=0,apad,atrim=0:{duree},loudnorm=I=-14:TP=-1.5:LRA=7,aresample=48000[o]")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", *e, "-filter_complex", ";".join(fl), "-map", "[o]", str(tmp)], check=True); return tmp
+    """Trois pistes : voix devant ; la musique s'efface sous la voix (ducking), les bruitages un peu ; final -14 LUFS, crête -1,5 dB."""
+    e, fl, pistes = [], [], {"voix": [], "musique": [], "bruit": []}
+    def ajoute(piste, src, filtre):
+        k = len(e) // 2; e.extend(["-i", str(src)]); pistes[piste].append(f"[s{k}]")
+        fl.append(f"[{k}:a]aresample=48000,aformat=channel_layouts=stereo,{filtre}[s{k}]")
+    for nom, t, v in f.get("sons", []): ajoute("bruit", ICI.parent / "06_audio/sons" / f"{nom}.wav", f"volume={v},adelay={int(t * 1000)}:all=1")
+    if f.get("voix"): ajoute("voix", base / f["voix"], f"adelay={int(f.get('voix_debut', 0) * 1000)}:all=1")
+    if f.get("musique"):
+        m = f["musique"]; ajoute("musique", base / m["fichier"], f"atrim={m.get('debut', 0)}:{m.get('debut', 0) + duree},asetpts=PTS-STARTPTS,volume={m.get('volume', .35)},afade=t=out:st={duree - .6}:d=0.6")
+    if not e: return None
+    reste = [k for k in pistes if pistes[k]]
+    for k in reste: fl.append("".join(pistes[k]) + f"amix=inputs={len(pistes[k])}:normalize=0,apad,atrim=0:{duree}[{k}]")
+    if "voix" in reste:
+        autres = [k for k in reste if k != "voix"]; fl.append(f"[voix]asplit={len(autres) + 1}[v]" + "".join(f"[c{k}]" for k in autres))
+        for k in autres:
+            ratio, seuil = ("8", "0.02") if k == "musique" else ("2", "0.06")
+            fl.append(f"[{k}][c{k}]sidechaincompress=threshold={seuil}:ratio={ratio}:attack=15:release=260[d{k}]")
+        noms = ["[v]"] + [f"[d{k}]" for k in autres]
+    else: noms = [f"[{k}]" for k in reste]
+    brut = tmp.with_suffix(".brut.wav")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *e, "-filter_complex", ";".join(fl + ["".join(noms) + f"amix=inputs={len(noms)}:normalize=0[o]"]), "-map", "[o]", "-c:a", "pcm_f32le", str(brut)], check=True)
+    cible = "loudnorm=I=-14:TP=-1.5:LRA=9"                               # deux passes : mesurer, puis corriger exactement
+    t = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(brut), "-af", cible + ":print_format=json", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
+    m = json.loads(t[t.rindex("{"):t.rindex("}") + 1])
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(brut), "-af", cible + f":measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']},alimiter=limit=.84:level=false,aresample=48000", str(tmp)], check=True)
+    os.remove(brut); return tmp
+
+def caler(plans, mots):
+    """`jusqu_au_mot` : le plan dure jusqu'au début de ce mot moins une image (l'image arrive avec le mot). `mot#2` = 2e fois."""
+    t, n = 0.0, 0
+    for p in plans:
+        if "jusqu_au_mot" in p:
+            c, _, q = p["jusqu_au_mot"].partition("#"); c = re.sub(r"[^\w'’-]", "", c).lower()
+            l = [m[1] for m in mots if re.sub(r"[^\w'’-]", "", m[0]).lower() == c]
+            if len(l) < int(q or 1): sys.exit(f"mot introuvable dans la voix : {p['jusqu_au_mot']}")
+            p["duree"] = round(l[int(q or 1) - 1] - .034 - t, 3)
+            if p["duree"] < .2: sys.exit(f"plan trop court ({p['duree']} s) avant « {c} »")
+        t += p["duree"]
 
 def rendre(fiche, sortie):
     fiche, sortie = pathlib.Path(fiche).resolve(), pathlib.Path(sortie).resolve(); base = fiche.parent
     f = json.loads(fiche.read_text("utf-8")); fps, lg = f.get("fps", 30), f.get("langue", "fr")
     mots = f.get("mots", []); mots = json.loads((base / mots).read_text("utf-8")) if isinstance(mots, str) else mots
+    vd = f.get("voix_debut", 0); mots = [[m[0], m[1] + vd, m[2] + vd, *m[3:]] for m in mots]; caler(f["plans"], mots)
     couleurs = {k.lower(): v for k, v in f.get("couleurs", {}).items()}; nu = lambda m: re.sub(r"[^\w'’-]", "", m).lower()
     duree = sum(p["duree"] for p in f["plans"]) + f.get("fin", {}).get("duree", 0)
     sortie.parent.mkdir(parents=True, exist_ok=True); wav = son(f, base, duree, sortie.with_suffix(".tmp.wav"))
@@ -89,8 +119,14 @@ def rendre(fiche, sortie):
             for i, im in enumerate(images(p, base, fps)): yield habiller(im, p, i, n), True
         if "fin" in f:
             for i in range(round(f["fin"]["duree"] * fps)): yield carton(f["fin"], i), False
+    forts = [m[1] for m in mots if len(m) > 3 or nu(m[0]) in couleurs]; eta = f.get("etalonnage", {"couleur": 1.08, "contraste": 1.05, "lumiere": 1.03})
     for im, jeu in flux():
         t = k / fps; a = f.get("accroche")
+        if jeu:
+            d = next((t - x for x in forts if 0 <= t - x < .2), None)
+            if d is not None and f.get("impulsions", True):              # l'image « frappe » avec le mot fort
+                z = 1 + .05 * (1 - d / .2); w, h = L / z, H / z; im = im.resize((L, H), Image.BILINEAR, ((L - w) / 2, (H - h) / 2, (L + w) / 2, (H + h) / 2))
+            im = ImageEnhance.Brightness(ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(eta["couleur"])).enhance(eta["contraste"])).enhance(eta["lumiere"])
         if jeu and a and a["de"] <= t < a["a"]:
             for j, (tx, c) in enumerate(a["lignes"]):
                 i = int((t - a["de"]) * fps) - j * 5
@@ -105,11 +141,28 @@ def rendre(fiche, sortie):
     print(f"{sortie.name} : {k} images, {k / fps:.2f} s, {len(f['plans'])} plans ({sum(p['duree'] for p in f['plans']) / len(f['plans']):.2f} s en moyenne), mention {'oui' if mention else 'NON (jeu_sorti)'}")
 
 def minuter(voix, langue):
+    """Avec une voix de `voix.py` : texte exact de la partition, minuté réplique par réplique. Sinon : simple transcription."""
     os.environ["HF_HUB_OFFLINE"] = "1"
     from faster_whisper import WhisperModel
-    pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", voix, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
-    seg, _ = WhisperModel("small", device="cpu", compute_type="int8").transcribe(np.frombuffer(pcm, np.float32), language=langue, word_timestamps=True)
-    w = [[x.word.strip(), round(x.start, 2), round(x.end, 2)] for s in seg for x in s.words]
+    pcm = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", voix, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32)
+    mod = WhisperModel("small", device="cpu", compute_type="int8"); rep = pathlib.Path(voix).with_suffix(".reperes.json")
+    def entendre(x, aide=None):
+        l = []
+        for sg in mod.transcribe(x, language=langue, word_timestamps=True, initial_prompt=aide)[0]:
+            for m in sg.words:
+                b = m.word.strip()
+                if l and (b[0] in "'’?!:;" or l[-1][0][-1] in "'’"): l[-1][0] += b; l[-1][2] = m.end    # « l » + « 'ouvre »
+                else: l.append([b, m.start, m.end])
+        return l
+    if not rep.exists(): w = [[m, round(a, 2), round(b, 2)] for m, a, b in entendre(pcm)]
+    else:
+        w = []
+        for r in json.loads(rep.read_text("utf-8")):
+            x = pcm[int(r["debut"] * 16000):int(r["fin"] * 16000)]; dur = len(x) / 16000
+            vrais = re.sub(r"\s+([?!:;])", r"\1", r["texte"]).split(); ent = entendre(np.concatenate([x, np.zeros(8000, np.float32)]), r["texte"])
+            if len(ent) == len(vrais) and all(b[1] - a[1] > .05 for a, b in zip(ent, ent[1:])): deb = [min(a, dur - .05) for _, a, _ in ent]
+            else: c = np.cumsum([0] + [len(m) + 1 for m in vrais]); deb = list(c[:-1] / c[-1] * dur)      # à défaut : au prorata des lettres
+            deb[0] = 0.0; w += [[m, round(r["debut"] + a, 2), round(r["debut"] + b, 2)] for m, a, b in zip(vrais, deb, deb[1:] + [dur])]
     for i in range(len(w) - 1): w[i][2] = w[i + 1][1] if w[i + 1][1] - w[i][2] < .35 else w[i][2]   # un mot reste affiché jusqu'au suivant
     out = pathlib.Path(voix).with_suffix(".mots.json"); out.write_text(json.dumps(w, ensure_ascii=False), "utf-8"); print(out, len(w), "mots : à relire avant le montage")
 

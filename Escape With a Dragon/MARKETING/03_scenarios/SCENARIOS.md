@@ -2,7 +2,7 @@
 
 Statut : **écrits, non validés, non tournés**. Textes originaux. Durées estimées à 205 mots/min ; la durée réelle viendra
 de la voix enregistrée. L'anglais est une adaptation, à faire relire par une personne anglophone avant diffusion.
-Les noms anglais (selles, zones) ne sont pas encore décidés dans le jeu. Tout chiffre cité doit être revérifié avant le montage.
+Quatre accroches au choix par scénario : `ACCROCHES.md`. Les noms anglais (selles, zones) ne sont pas encore décidés dans le jeu. Tout chiffre cité doit être revérifié avant le montage.
 
 ## 01 — Concept général
 
@@ -67,7 +67,7 @@ Voix : 58 mots FR ≈ 17 s · 44 mots EN ≈ 13 s
 
 | Image | Voix française | Voix anglaise | Son |
 |---|---|---|---|
-| Œuf en très gros plan, première fissure | N'attends pas. Il est en train de bouger. | Don't look away. It's moving. | fissure |
+| Œuf en très gros plan, première fissure | Ne cligne pas des yeux. Il bouge. | Don't look away. It's moving. | fissure |
 | Lumière de rareté sur les runes | Regarde la couleur. Elle te dit à quel point il est rare. | Watch the color. It tells you how rare it is. | charge |
 | Explosion de coquille, révélation | Et là… | And then… | silence 0,3 s, éclat |
 | Le dragon se pose, nom et rareté | Il est à toi. | It's yours. | révélation |

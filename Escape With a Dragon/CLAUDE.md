@@ -57,6 +57,8 @@ Avant toute vidéo : lire `MARKETING/MARKETING_GUIDE.md` (méthode) et `MARKETIN
 - Production des publicités seulement après validation des interfaces de la phase 8. **Aucune publication sans autorisation écrite.**
 - Captures authentiques de notre jeu, 1080 × 1920, versions française et anglaise, sons aux droits commerciaux prouvés.
 - Avant la sortie : mention « Jeu en développement » / « Game in development » sur toute la vidéo. Jamais de fonctionnalité absente.
+- Voix : `MARKETING/06_audio/VOIX.md`. Voix synthétique originale, outils gratuits à usage commercial prouvé, aucun clonage sans
+  autorisation, aucune dépense. Plusieurs accroches par scénario (`03_scenarios/ACCROCHES.md`).
 - S'inspirer des techniques d'une référence, jamais de ses textes, sa voix, sa musique ou ses plans.
 - Filmer demande l'accord de l'utilisateur (son écran est occupé). Le marketing n'interrompt pas le développement.
 

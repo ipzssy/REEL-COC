@@ -428,3 +428,9 @@ Studio 16:01 : arrêt par manque de mémoire après 5 h (16,5 Go virtuels). Plac
 - `monter.py` : montage technique de 6,2 s à partir de 4 captures → 1080 × 1920, 30 images/s, mention visible, crête −1,5 dB,
   −15,1 LUFS (essai sans voix ni musique ; cible −14). À remesurer avec une vraie voix.
 - `tournage.luau` : types vérifiés (luau-lsp) ; **jamais exécuté dans Studio**.
+
+## Voix, mixage et tutoriel (2026-12-11)
+- Voix dirigée par réplique : 100 % des mots reconnus par transcription automatique en FR et en EN, seule ; sous la musique, 100 % en EN,
+  « Attends » entendu « Athens » en FR. Naturel et accent : à juger par l'utilisateur.
+- Deux essais montés (11,4 s et 12,1 s) : 1080 × 1920, −14,0 LUFS, crête −1,5 dB, mention visible. Anciennes captures, pas des publicités.
+- `tutorial.spec` : parcours complet, œuf repris par le gardien, rattrapage, pause, passer, sauvegarde anormale. Hors du jeu seulement.

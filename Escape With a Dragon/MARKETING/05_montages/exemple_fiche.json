@@ -1,10 +1,10 @@
 {
   "langue": "fr", "fps": 30,
   "voix": "../06_audio/voix/06_fr.wav",
-  "musique": { "fichier": "../06_audio/musiques/a_choisir.wav", "volume": 0.18 },
+  "musique": { "fichier": "../06_audio/sons/musique_poursuite.wav", "volume": 0.5 },
   "plans": [
     { "src": "../04_rushs/06/06_P01_prise1.mp4", "debut": 2.0, "duree": 1.5, "pivoter": true, "entree": "coupe", "zoom": [1.2, 1.0] },
-    { "src": "../04_rushs/06/06_P02_prise2.mp4", "debut": 1.2, "duree": 0.9, "pivoter": true, "entree": "choc" },
+    { "src": "../04_rushs/06/06_P02_prise2.mp4", "debut": 1.2, "jusqu_au_mot": "derrière", "pivoter": true, "entree": "choc" },
     { "src": "../04_rushs/06/06_P03_prise1.mp4", "debut": 0.5, "duree": 1.3, "centre": [0.5, 0.5], "vitesse": 1.2, "entree": "noir" }
   ],
   "accroche": { "de": 0, "a": 1.5, "lignes": [["NE TE", "blanc"], ["RETOURNE PAS", "rouge"]] },

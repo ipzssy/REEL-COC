@@ -23,4 +23,19 @@ t = T(1.6); ecrire("montee", (ton(110 * 2 ** (2 * t / t[-1]), t) * .5 + bande(rn
 t = T(1.3); ecrire("rarete", sum(np.where(t > i * .075, ton(np.full_like(t, f), t) * chute(np.maximum(t - i * .075, 0), 4.5), 0) for i, f in enumerate((659, 831, 988, 1319, 1661))), .6)
 t = T(.5); ecrire("piece", ton(np.where(t < .07, 1319., 1976.), t) * chute(t, 9), .45)
 t = T(1.2); ecrire("souffle", bande(rng.normal(size=len(t)), 60, 900) * np.sin(np.pi * np.minimum(t / t[-1] * 1.4, 1)) * (1 + .5 * np.sin(2 * np.pi * 23 * t)), .75)
+# musique originale « poursuite » : 24 s, 120 battements/min, la mineur ; nappe, basse, grosse caisse et charleston
+d = 24; t = T(d); M = np.zeros(len(t)); bt = .5
+def pose(x, a, v):
+    i = int(a * SR); n = min(len(x), len(M) - i); M[i:i + n] += x[:n] * v
+for m in range(6):
+    for f in ((110, 164.8, 220, 261.6), (87.3, 130.8, 174.6, 261.6), (98, 146.8, 196, 246.9), (82.4, 123.5, 164.8, 207.7), (110, 164.8, 220, 329.6), (82.4, 123.5, 164.8, 207.7))[m]:
+        q = T(4.1); pose(sum(ton(np.full_like(q, f * h * x), q) / h for h in (1, 2, 3) for x in (.997, 1.003)) * np.minimum(1, np.minimum(q / .5, (4.1 - q) / .4)), m * 4, .045)
+    b = (55, 43.65, 49, 41.2, 55, 41.2)[m]
+    for k in range(16):
+        q = T(.22); pose(np.tanh(2.2 * ton(np.full_like(q, b * (2 if k % 4 == 3 else 1)), q)) * chute(q, 9), m * 4 + k * .25, .22)
+for k in range(48):
+    q = T(.3); pose(ton(48 + 110 * chute(q, 32), q) * chute(q, 11), k * bt, .6)
+    q = T(.06); pose(bande(rng.normal(size=len(q)), 6000, 14000) * chute(q, 70), k * bt + .25, .16)
+    if k % 2: q = T(.2); pose(bande(rng.normal(size=len(q)), 900, 6000) * chute(q, 24), k * bt, .3)
+ecrire("musique_poursuite", M, .8)
 print(*sorted(p.name for p in OUT.glob("*.wav")))

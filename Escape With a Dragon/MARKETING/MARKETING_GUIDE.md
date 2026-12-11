@@ -8,10 +8,10 @@ nouvelles interfaces de la phase 8. **Aucune vidéo n'est publiée sans l'autori
 |---|---|
 | `01_references/` | Vidéos étudiées (gardées sur le PC, jamais sur GitHub) |
 | `02_analyses/` | `REF01_ANALYSE.md` : étude complète de la première référence |
-| `03_scenarios/` | `SCENARIOS.md` : 11 scénarios, français et anglais |
+| `03_scenarios/` | `SCENARIOS.md` : 11 scénarios ; `ACCROCHES.md` : 4 accroches pour chacun, français et anglais |
 | `04_rushs/` | Captures du jeu, un dossier par vidéo (PC seulement) |
 | `05_montages/` | `monter.py` (monteur), `exemple_fiche.json`, une fiche par vidéo |
-| `06_audio/` | `sons.py` (bruitages originaux), voix, musiques, `LICENCES.md` |
+| `06_audio/` | `VOIX.md` (comparaison et direction), `voix.py` (atelier vocal), `sons.py` (bruitages, musique), `LICENCES.md` |
 | `07_videos_finales/` | Exports (PC seulement) |
 | `08_publications/` | `TEXTES.md` : titres, descriptions, hashtags |
 | `09_tournage/` | `tournage.luau` (caméras, lumières) et `PLAN_DE_TOURNAGE.md` |
@@ -44,21 +44,32 @@ Un joueur, une menace, un ordre simple par plan : **un mot = une image = une rè
 - Image claire et lisible : c'est notre différence avec la référence, très sombre.
 
 ## Voix
-- Française et anglaise, jeune, complice, jouée ; tutoiement ; environ 205 mots par minute (la référence va à 231).
-- Fin de phrase descendante, montée sur la surprise, silence de 0,3 s avant chaque révélation.
-- **Solution à choisir avec l'utilisateur.** Les voix installées sur ce PC sont robotiques : insuffisantes. Pistes : la voix
-  de l'utilisateur ou d'un proche (recommandé : naturelle, gratuite, droits clairs), ou un service de voix dont le
-  contrat autorise la publicité. Aucun achat sans accord. Ne jamais imiter la voix d'une personne réelle.
+- Comparaison des outils, droits et direction complète : `06_audio/VOIX.md`.
+- Voix synthétique **originale**, décrite par un texte, la même en français et en anglais. Moteur : VoxCPM2 (licence Apache-2.0, 0 €).
+  Statut : proposée, à valider à l'écoute. Alternative toujours possible : une vraie voix enregistrée avec l'accord de la personne.
+- Jamais de clonage d'une personne sans son autorisation écrite, en particulier celle du vidéaste de référence.
+- Chaque réplique est dirigée séparément : intonation, débit, pause, mot accentué, énergie. Viser 190 à 215 mots/min.
 
 ## Son
-- Bruitages : `python MARKETING/06_audio/sons.py` (7 sons) et `blender/sons/` (4 sons), tous synthétisés par nous.
-- Musique : seulement avec une licence écrite couvrant la publicité, notée dans `LICENCES.md`. Les sons à la mode de
-  TikTok ne sont pas tous autorisés pour une promotion.
-- Volume final −14 LUFS, crête −1,5 dB au plus (la référence sature). La musique reste nettement sous la voix.
+- Bruitages et musique « poursuite » (24 s) : `python MARKETING/06_audio/sons.py`, tout est synthétisé par nous. `blender/sons/` : 4 sons.
+- Autre musique : seulement avec une licence écrite couvrant la publicité, notée dans `LICENCES.md`. La bibliothèque commerciale de
+  TikTok ne vaut que sur TikTok.
+- La musique s'efface automatiquement sous la voix ; final −14 LUFS, crête −1,5 dB au plus (la référence sature).
+
+## Faire mieux que la référence
+| Technique de la référence | Notre version |
+|---|---|
+| Un plan par idée | `jusqu_au_mot` : la coupe tombe une image avant le mot, jamais « à peu près » |
+| Mots animés | Texte exact de la partition, minuté réplique par réplique ; un seul mot coloré par phrase |
+| Zoom flou à chaque coupe | Alterné avec coupe franche et image noire ; légère impulsion de zoom sur le mot fort |
+| Image sombre | Étalonnage clair et saturé, sujet au centre, lumière choisie par scène |
+| Capture à la main | Caméra pilotée : orbite, suivi, approche, trajet répétables à l'identique (avant / après) |
+| Musique continue | Musique qui respire : baisse sous la voix, silence avant la révélation |
+| Une seule accroche | Quatre accroches par scénario, deux montées et comparées : `03_scenarios/ACCROCHES.md` |
 
 ## Fabriquer une vidéo
 1. Choisir le scénario, vérifier chaque affirmation dans le jeu du jour.
-2. Enregistrer la voix, puis `python MARKETING/05_montages/monter.py mots voix.wav fr` ; relire chaque mot.
+2. Choisir l'accroche, écrire la partition, `voix.py jouer …`, puis `monter.py mots voix.wav fr` ; relire chaque mot.
 3. Demander l'accord de filmer, puis suivre `09_tournage/PLAN_DE_TOURNAGE.md`.
 4. Copier `exemple_fiche.json`, remplir plans, mots, sons.
 5. `python MARKETING/05_montages/monter.py rendre fiche.json sortie.mp4` → 1080 × 1920, 30 images/s.

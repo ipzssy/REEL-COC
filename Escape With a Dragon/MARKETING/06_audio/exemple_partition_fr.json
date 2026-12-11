@@ -1,0 +1,49 @@
+{
+ "langue": "fr",
+ "voix_maison": "voix/maison.wav",
+ "cfg": 2.0,
+ "repliques": [
+  {
+   "texte": "Attends, attends...",
+   "jeu": "Same young man. Native French from France. Hushed, suspenseful, close to the microphone, slow start.",
+   "energie": -1,
+   "pause": 0.22
+  },
+  {
+   "texte": "Tu vois cette porte ?",
+   "jeu": "Same young man. Native French from France. Curious, rising intonation at the end.",
+   "energie": 0,
+   "pause": 0.12
+  },
+  {
+   "texte": "Ne l'ouvre surtout pas !",
+   "jeu": "Same young man. Native French from France. Urgent warning, firm voice, strong emphasis on surtout.",
+   "energie": 1.5,
+   "pause": 0.28
+  },
+  {
+   "texte": "Parce que derrière, il y a quelque chose.",
+   "jeu": "Same young man. Native French from France. Low, mysterious, slowing down slightly.",
+   "energie": -1.5,
+   "pause": 0.32
+  },
+  {
+   "texte": "Et le pire ?",
+   "jeu": "Same young man. Native French from France. Teasing, rising intonation, short and punchy.",
+   "energie": 1,
+   "pause": 0.35
+  },
+  {
+   "texte": "C'est qu'il t'a déjà entendu.",
+   "jeu": "Same young man. Native French from France. Quiet realization, building tension.",
+   "energie": 0,
+   "pause": 0.25
+  },
+  {
+   "texte": "Alors cours !",
+   "jeu": "Same young man. Native French from France. Explosive energy, excited shout, very short.",
+   "energie": 3,
+   "pause": 0
+  }
+ ]
+}

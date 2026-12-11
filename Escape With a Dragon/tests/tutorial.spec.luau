@@ -1,0 +1,85 @@
+-- Phase 8 : progression du tutoriel (logique pure, pas encore branchée au jeu).
+local U = require("../src/ReplicatedStorage/Shared/Logic/Tutorial")
+return function(T)
+	local function facts(o)
+		local f = { placedDragons = 0, orbsSold = 0, money = 0, lizardUpgrades = 0, lizards = 1, eggsSecured = 0 }
+		f.incubating, f.hatched = 0, 0
+		for k, v in o or {} do
+			f[k] = v
+		end
+		return f
+	end
+	T.eq(#U.Steps, 16, "16 étapes")
+	local seen = {}
+	for _, s in U.Steps do
+		T.ok(not seen[s.id], "identifiant unique " .. s.id)
+		seen[s.id] = true
+	end
+	-- numéros déjà utilisés par UpgradeService (8) et RollService (9, 10)
+	T.eq(U.Steps[8].id, "ameliorer_lezards", "étape 8")
+	T.eq(U.Steps[9].id, "roll", "étape 9")
+	T.eq(U.Steps[10].id, "adopter_lezard", "étape 10")
+
+	-- parcours normal complet, un fait à la fois
+	local f, s = facts(), U.new()
+	local function go(event, amount, changes)
+		for k, v in changes or {} do
+			f[k] = v
+		end
+		local done
+		s, done = U.advance(s, event, amount, f)
+		return done
+	end
+	T.ok(not go("egg_stolen", 1), "un fait hors sujet n'avance pas")
+	T.ok(go("entered_base", 1), "base")
+	T.ok(go("dragon_placed", 1, { placedDragons = 1 }), "dragon posé")
+	T.ok(go("orb_produced", 1), "orbe")
+	T.ok(go("lizard_delivered", 1), "lézard")
+	T.ok(not go("orb_picked", 2), "2 orbes sur 3")
+	T.eq(s.count, 2, "compteur visible")
+	T.ok(go("orb_picked", 1), "3 orbes")
+	T.ok(go("orbs_sold", 3, { orbsSold = 3, money = 12 }), "vente")
+	T.ok(not go("money_changed", 1, { money = 199 }), "199 pièces : pas encore")
+	T.ok(go("money_changed", 1, { money = 200 }), "200 pièces")
+	T.eq(s.step, 8, "étape 8")
+	T.ok(go("lizard_upgrade", 1, { lizardUpgrades = 1, money = 0 }), "amélioration")
+	T.ok(go("rolled", 1), "roll")
+	T.ok(go("lizard_bought", 1, { lizards = 2 }), "lézard adopté")
+	T.ok(go("entered_wild", 1), "zone sauvage")
+	T.ok(go("egg_stolen", 1), "œuf volé")
+	T.eq(s.step, 13, "à mettre à l'abri")
+	T.ok(not go("egg_lost", 1), "repris par le gardien")
+	T.eq(s.step, 12, "retour au vol d'œuf")
+	go("egg_stolen", 1)
+	T.ok(go("egg_secured", 1, { eggsSecured = 1 }), "à l'abri")
+	T.ok(not go("egg_lost", 1), "perte sans effet une fois à l'abri")
+	T.eq(s.step, 14, "incubation")
+	go("egg_incubated", 1, { incubating = 1 })
+	go("egg_hatched", 1, { incubating = 0, hatched = 1 })
+	T.eq(s.step, 16, "dernière étape")
+	T.ok(go("index_opened", 1), "fin")
+	T.ok(U.isFinished(s) and not s.skipped and U.current(s) == nil, "terminé normalement")
+	T.ok(not go("entered_base", 1), "plus rien après la fin")
+
+	-- rattrapage : étapes déjà faites sautées, mais jamais celles qu'on n'a pas vues
+	local r = U.catchUp(U.new(6), facts({ orbsSold = 5, money = 500, lizardUpgrades = 1 }))
+	T.eq(r.step, 9, "rattrapage jusqu'au roll")
+	T.eq(U.catchUp(U.new(1), facts({ hatched = 9, money = 1e9 })).step, 1, "l'accueil n'est jamais sauté")
+
+	-- pause : rien d'affiché, progression conservée ; passer : définitif
+	local p = U.pause(U.new(1), true)
+	T.ok(U.current(p) == nil, "pause : rien à l'écran")
+	p = U.advance(p, "entered_base", 1, facts())
+	T.eq(p.step, 2, "progression pendant la pause")
+	T.ok(U.current(U.pause(p, false)) ~= nil, "reprise")
+	local k = U.skip(p)
+	T.ok(U.isFinished(k) and k.skipped, "passé")
+	T.ok(not U.skip(s).skipped, "passer après la fin ne change rien")
+	-- pureté et valeurs anormales d'une sauvegarde
+	local before = U.new(1)
+	U.advance(before, "entered_base", 1, facts())
+	T.eq(before.step, 1, "l'état d'origine n'est pas modifié")
+	T.eq(U.new(99).step, 17, "étape trop grande")
+	T.eq(U.new(-3).step, 1, "étape négative")
+	T.eq(U.advance(U.new(5), "orb_picked", -4, facts()).count, 0, "quantité négative ignorée")
+end

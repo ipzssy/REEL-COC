@@ -1,0 +1,49 @@
+{
+ "langue": "en",
+ "voix_maison": "voix/maison.wav",
+ "cfg": 2.0,
+ "repliques": [
+  {
+   "texte": "Wait, wait...",
+   "jeu": "Same young man. Native American English accent. Hushed, suspenseful, close to the microphone, slow start.",
+   "energie": -1,
+   "pause": 0.22
+  },
+  {
+   "texte": "You see that door?",
+   "jeu": "Same young man. Native American English accent. Curious, rising intonation at the end.",
+   "energie": 0,
+   "pause": 0.12
+  },
+  {
+   "texte": "Do not open it!",
+   "jeu": "Same young man. Native American English accent. Urgent warning, firm voice, strong emphasis on not.",
+   "energie": 1.5,
+   "pause": 0.28
+  },
+  {
+   "texte": "Because there's something behind it.",
+   "jeu": "Same young man. Native American English accent. Low, mysterious, slowing down slightly.",
+   "energie": -1.5,
+   "pause": 0.32
+  },
+  {
+   "texte": "And the worst part?",
+   "jeu": "Same young man. Native American English accent. Teasing, rising intonation, short and punchy.",
+   "energie": 1,
+   "pause": 0.35
+  },
+  {
+   "texte": "It already heard you.",
+   "jeu": "Same young man. Native American English accent. Quiet realization, building tension.",
+   "energie": 0,
+   "pause": 0.25
+  },
+  {
+   "texte": "So run!",
+   "jeu": "Same young man. Native American English accent. Explosive energy, excited shout, very short.",
+   "energie": 3,
+   "pause": 0
+  }
+ ]
+}

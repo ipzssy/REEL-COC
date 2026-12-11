@@ -4,6 +4,8 @@
 - Publier, programmer ou envoyer une vidéo à un tiers sans autorisation écrite de l'utilisateur **pour cette vidéo**.
 - Présenter comme disponible une fonctionnalité absente, en maquette ou non testée.
 - Image générée ou rendu Blender présenté comme du jeu. Blender : titres, transitions et « coulisses », annoncés comme tels.
+- Cloner la voix d'une personne sans son autorisation écrite, ou faire passer une voix artificielle pour celle d'une personne réelle.
+- Dépenser quoi que ce soit, ou donner un moyen de paiement à un service.
 - Reprendre textes, voix, musique, mèmes ou plans d'un autre créateur.
 - Faux avis, faux nombres de joueurs, fausse date, fausse rareté, robux promis.
 - Pseudos, chat, notifications ou visages de joueurs réels à l'écran.
@@ -33,6 +35,7 @@ le carton final et dans la description. On n'écrit jamais « joue maintenant »
 - [ ] Comprise sans le son, et sans le texte
 - [ ] Chaque affirmation vérifiée dans le jeu filmé
 - [ ] Voix, musique, bruitages inscrits dans `06_audio/LICENCES.md`
+- [ ] Voix artificielle déclarée si la plateforme le demande
 - [ ] Aucun pseudo, message, prix ou menu provisoire
 - [ ] Caractère promotionnel déclaré selon les règles de la plateforme au moment de publier
 - [ ] Accord écrit de l'utilisateur (date) : ________
