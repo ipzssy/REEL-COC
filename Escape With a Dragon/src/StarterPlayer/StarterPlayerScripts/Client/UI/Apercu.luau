@@ -18,8 +18,24 @@ export type Options = {
 }
 type Cache = { contenu: string, vp: ViewportFrame }
 local cache: { [string]: Cache } = {}
-local charge: { [string]: boolean } = {} -- contenus déjà chargés une fois : plus d'indicateur
+local charge: { [string]: boolean } = {} -- contenus déjà téléchargés
+-- Un ViewportFrame ne dessine un nouveau modèle que 1,0 à 1,2 s après son apparition à l'écran, même si tout est déjà
+-- téléchargé (vidéo Studio du 2026-12-11) : l'indicateur reste visible jusque-là, sinon le cadre paraît vide.
+local TEMPS_DESSIN = 1.4
 local DELAI_MAX = 12 -- secondes : au-delà, le modèle est montré tel quel (connexion très lente)
+
+-- L'aperçu est-il réellement à l'écran (menu ouvert, pas sorti de la liste déroulante) ?
+local function visible(vp: ViewportFrame): boolean
+	if not vp:IsDescendantOf(game) then
+		return false
+	end
+	local liste = vp:FindFirstAncestorWhichIsA("ScrollingFrame")
+	if not liste then
+		return true
+	end
+	local haut, bas = liste.AbsolutePosition.Y, liste.AbsolutePosition.Y + liste.AbsoluteSize.Y
+	return vp.AbsolutePosition.Y < bas and vp.AbsolutePosition.Y + vp.AbsoluteSize.Y > haut
+end
 
 local function indicateur(vp: ViewportFrame): Frame
 	local f = Instance.new("Frame")
@@ -84,8 +100,8 @@ local function creer(o: Options): ViewportFrame
 	cam.Parent = vp
 	vp.CurrentCamera = cam
 	local recul = size.Magnitude * (o.recul or 1.4)
-	local voile: Frame? = if charge[o.contenu] then nil else indicateur(vp)
-	if voile then
+	local voile: Frame? = indicateur(vp)
+	if not charge[o.contenu] then
 		task.spawn(function()
 			pcall(function()
 				ContentProvider:PreloadAsync({ m })
@@ -96,13 +112,17 @@ local function creer(o: Options): ViewportFrame
 	-- Rotation lente. Elle est aussi NÉCESSAIRE : un ViewportFrame n'est pas redessiné quand son maillage finit de se
 	-- télécharger, l'aperçu restait vide au premier affichage (test Studio du 2026-12-11).
 	task.defer(function() -- après l'enregistrement dans le cache
-		local debut = os.clock()
+		local vu, avant = 0, os.clock() -- temps passé à l'écran
 		while cache[o.cle] and cache[o.cle].vp == vp do
 			local t = os.clock()
 			if voile then
 				local trait = (voile :: any).Anneau.UIStroke.UIGradient :: UIGradient
 				trait.Rotation = (t * 320) % 360
-				if charge[o.contenu] or t - debut > DELAI_MAX then
+				if visible(vp) then
+					vu += t - avant
+				end
+				avant = t
+				if (charge[o.contenu] and vu > TEMPS_DESSIN) or vu > DELAI_MAX then
 					voile:Destroy()
 					voile = nil
 				end

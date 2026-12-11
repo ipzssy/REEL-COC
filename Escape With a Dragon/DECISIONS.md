@@ -32,7 +32,10 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 - ~~[P] Phase 6 : Rebirth `15 000 × 12^r`~~ : remplacé au CQ phase 6 (mur exponentiel après R9, voir ECONOMY.md).
 - [V] CQ phase 6 (2026-12-10) : emplacements nécessaires au Rebirth `5 + 2 r` **plafonnés à 21** (testé r = 8 → 1000).
 - ~~[P] CQ phase 6 : plancher ×1,25~~ → remplacé le 2026-12-10 par le choix de l'utilisateur ci-dessous.
-- [P] CQ phase 6 (choix utilisateur, 2026-12-10, provisoire) : coût du Rebirth à croissance dégressive avec
+- [P] CQ phase 7 (2026-12-11) : 1er Rebirth à **25 000 au lieu de 15 000** (nouvelle valeur reprise par l'utilisateur
+  dans sa demande du 2026-12-11), 2e 175 000, 3e 979 k ; palier multiplié par `1,15 + 5,85 × 0,76^r` ; emplacements
+  nécessaires `min(21, 6 + 2 r)`. But : supprimer la marche entre la 2e et la 3e (ECONOMY.md). Le plancher ×1,15 reste.
+- [REMPLACÉ pour 15 000 / 150 000 / 8,85 / 0,72 par la ligne ci-dessus] CQ phase 6 (choix utilisateur, 2026-12-10, provisoire) : coût du Rebirth à croissance dégressive avec
   **plancher ×1,15** — palier r → r+1 multiplié par `1,15 + 8,85 × 0,72^r`. 1er Rebirth = **15 000** (inchangé),
   2e = 150 000 (le « 150 000 » de l'ancien tableau était le 2e Rebirth : erreur d'étiquette corrigée + test).
   10e Rebirth ≈ 20-23 h, biome 12 ≈ 44-55 h, 50e Rebirth ≈ 90-108 h en jeu actif, sans achat. Clés : `GameConfig.Rebirth`

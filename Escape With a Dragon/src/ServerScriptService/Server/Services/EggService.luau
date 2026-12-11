@@ -178,11 +178,11 @@ local function familyFx(egg: BasePart, family: string)
 end
 
 -- cf : point au sol sous l'œuf (le bas de la coquille y repose), orientation monde
-local function eggVisual(content: EggContent, cf: CFrame, parent: Instance): BasePart
+local function eggVisual(content: EggContent, cf: CFrame, parent: Instance, hauteur: number?): BasePart
 	local size = Catalog.Sizes[content.size]
 	-- CQ V5 : modèle de la famille du biome (8 familles, Assets.Oeufs), à l'échelle de la taille (5 tailles)
 	local family = EggFamilies.ofBiome(string.sub(content.eggId, 5))
-	local height = EggFamilies.height(size.incubationT)
+	local height = hauteur or EggFamilies.height(size.incubationT)
 	local assets = game.ReplicatedStorage:FindFirstChild("Assets")
 	local folder = assets and assets:FindFirstChild("Oeufs")
 	local src = folder and folder:FindFirstChild(family)
@@ -555,6 +555,23 @@ function EggService.useIncubator(player: Player, ownerBase: number, i: number)
 	Session.notify(player, "Reward", "Œuf posé : l'incubation commence !")
 end
 
+-- Œuf visible sous la cloche de l'incubateur (CQ phase 7 : il disparaissait une fois posé). Même modèle que dans la
+-- nature, réduit pour tenir sous la cloche en gardant l'écart entre les 5 tailles. Recréé seulement si l'œuf change.
+local function showIncubating(part: BasePart, uid: string?, e: any)
+	if part:GetAttribute("OeufUid") == uid then
+		return
+	end
+	part:SetAttribute("OeufUid", uid)
+	local old = part:FindFirstChild("Oeuf")
+	if old then
+		old:Destroy()
+	end
+	if uid then
+		local h = EggFamilies.incubatorHeight(Catalog.Sizes[e.size].incubationT)
+		eggVisual(e, CFrame.new(part.Position + Vector3.new(0, 0.3, 0)), part, h)
+	end
+end
+
 function EggService.refreshIncubators(player: Player)
 	local base, profile = BaseService.baseOf(player), Session.profile(player)
 	if not base or not profile then
@@ -565,13 +582,16 @@ function EggService.refreshIncubators(player: Player)
 		part:SetAttribute("EggRarity", nil)
 		local prompt = part:FindFirstChild("PoserOeuf") :: ProximityPrompt?
 		local action = "Poser l'œuf"
-		for _, e in profile.eggs do
+		local shown: string?, egg: any = nil, nil
+		for uid, e in profile.eggs do
 			if e.state == "incubating" and e.incubator == i then
+				shown, egg = uid, e
 				part:SetAttribute("ReadyAt", e.readyAt)
 				part:SetAttribute("EggRarity", e.rarity)
 				action = "Éclore / voir l'incubation"
 			end
 		end
+		showIncubating(part, shown, egg)
 		if prompt then
 			prompt.ActionText = action
 		end

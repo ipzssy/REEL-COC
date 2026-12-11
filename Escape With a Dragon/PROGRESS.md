@@ -1,7 +1,8 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
 **2026-12-11 (après-midi) — 2e série de corrections de la phase 7 faite, EN ATTENTE DE VALIDATION. Phase 8 NON
-commencée. Rien n'est publié ; jeu principal non modifié.** Détail : CHANGELOG, TESTS « 2e série ».
+commencée. Rien n'est publié ; jeu principal non modifié.** Détail : CHANGELOG, TESTS « 2e série » et
+« Démonstrations filmées » (5 vidéos remises). Rebirth : 1er à 25 000 au lieu de 15 000 (ECONOMY.md).
 Reste ouvert : 2e essai Tripo (compte non connecté, solde illisible, 0 crédit dépensé) ; deux voleurs du même biome
 poursuivis l'un après l'autre ; appareils réels et multijoueur non testés ; saut Rebirth R3 jusqu'à ×2,97 selon la
 graine ; au repos les grandes ailes cachent un peu le cavalier.

@@ -24,7 +24,7 @@ return function(T)
 	end
 	T.eq(n, 8, "les 12 biomes couvrent les 8 familles")
 	local E = serde.decode("json", fs.readFile("EGG_DATABASE.json"))
-	local prev = -1
+	local prev, prevInc = -1, 0
 	for _, s in { "Petit", "Moyen", "DemiGrand", "Grand", "Gros" } do
 		local sz
 		for _, x in E.sizes do
@@ -36,5 +36,8 @@ return function(T)
 		local h = F.height(sz.incubationT)
 		T.ok(h > prev, "taille " .. s .. " plus grande que la précédente")
 		prev = h
+		local inc = F.incubatorHeight(sz.incubationT)
+		T.ok(inc > prevInc and inc < 2.88, "taille " .. s .. " : tient sous la cloche de l'incubateur")
+		prevInc = inc
 	end
 end

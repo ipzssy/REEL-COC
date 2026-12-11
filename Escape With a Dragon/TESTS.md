@@ -191,7 +191,7 @@ performances mobile/console. Statut de ces fonctionnalités : « écrit, vérifi
 
 ### Rebirth et grands nombres (Lune, `tests/economy.spec.luau`)
 - Emplacements nécessaires = 21 pour r = 8, 9, 10, 12, 25, 50 et 1000 ; 5 + 2 r en dessous. ✅
-- Coût (plancher ×1,15) : 1er Rebirth 15 000, 2e 150 000 (+ test du vrai `GameConfig`) ; coûts strictement croissants,
+- (Anciennes valeurs, remplacées le 2026-12-11 par 25 000 / 175 000.) Coût (plancher ×1,15) : 1er Rebirth 15 000, 2e 150 000 (+ test du vrai `GameConfig`) ; coûts strictement croissants,
   finis, rapports entre paliers ∈ [1,15 ; 10] ; 51e Rebirth ≈ 2,83 T (entier exact, < 2^53) ; niveau 1e9 sans boucle infinie. ✅
 - Formatage : 1.00Dc, 2.50Ud, 1.37Vg, 1.23e70, -1.23e70, 1.00e81, ∞ ; 1e33 → « 1.00Dc » (avant : « 999No »). ✅
 
@@ -387,3 +387,23 @@ pas une panne d'infrastructure Roblox ; un seul compte testé. Problème restant
 | 5 selles sur 5 corps différents (Behemoth, Wyverne, Serpentin, Plume, Quadrupède) | ✅ montées, animées, sauts ; vitesse 22–26 |
 | Performances 4 bases pleines | voir OPTIMIZATION.md |
 | Téléphone, tablette, console, manette réels | ❌ non testés |
+
+## Démonstrations filmées de la phase 7 — 2026-12-11 (place privée)
+Cinq vidéos (30 i/s, images réelles 9 à 30 i/s selon les plans, Studio en arrière-plan) : mutations, fusion, poursuite,
+compagnons, quatre bases.
+
+| Vérification | Résultat |
+|---|---|
+| 8 mutations, un gros plan chacune | ✅ matière et accessoire lisibles, statistiques affichées |
+| Fusion à la souris : 2 Cryodrake Galactique → Spectral | ✅ aperçu, double confirmation, cinématique complète, personnage et compagnons masqués |
+| Aperçus : cadre vide 1 s après « Chargement… » | ❌ trouvé en filmant → corrigé (`Apercu.TEMPS_DESSIN`), refilmé : plus aucun cadre vide |
+| Poursuite à pied, biome 7 → village (2 prises) | ✅ 1 gardien au maximum, distance 60–154 studs, 0 au village, œuf gardé |
+| Dépôt dans un incubateur de sa base | ✅ accepté (incubateurs 3 puis 2) |
+| Œuf visible dans l'incubateur | ❌ absent (trouvé en filmant) → corrigé, ✅ 3 œufs visibles, réapparaissent à la reconnexion |
+| Éclosion de 2 œufs prêts | ✅ cinématique, les deux œufs quittent leur cloche |
+| Incubateurs vidés au départ du joueur | écrit, non testé à plusieurs |
+| 3 compagnons actifs | ✅ Force +9,5 %, Vitesse +8,5 %, Chance +9,5 % ; suivent le joueur |
+| 4 bases remplies | ✅ 21 dragons et 10 lézards par base (bases 2 à 4 remplies par la commande de test) |
+
+Conditions de tournage : vitesse du joueur réglée (18 à 26 studs/s) pour garder le gardien à l'image ; 2e prise : script
+de marche bloqué sur la clôture, joueur replacé dans sa base avec le même œuf avant le dépôt (la 1re prise est sans coupure).

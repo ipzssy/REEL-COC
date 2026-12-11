@@ -88,7 +88,8 @@ Constats :
 - Les 12 biomes et la 50e Renaissance sont atteints **sans aucun achat** par toutes les stratégies.
 - Aucun blocage ; avec ×1,15 la fin de partie ne s'allonge plus (écarts de 1 à 3,5 h jusqu'à la 50e en jeu actif),
   contre 15-24 h avec ×1,25 (ancien plancher).
-- Début inchangé et accessible : 1re Renaissance à 15 000 (0,4-0,8 h), 2e vers 1 h, 5e vers 5-7 h.
+- (Résultats de la phase 6, ANCIENS coûts.) 1re Renaissance à 15 000 (0,4-0,8 h), 2e vers 1 h, 5e vers 5-7 h. Depuis le
+  2026-12-11 elle coûte **25 000** : voir la section suivante.
 - Premiers paliers plus doux testés (×4, ×5, ×6 au lieu de ×10) : 10e Renaissance en 8-9 h seulement et sauts
   irréguliers jusqu'à ×5,35 (les emplacements exigés deviennent la vraie limite) → non retenus.
 

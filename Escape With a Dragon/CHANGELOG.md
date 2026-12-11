@@ -9,6 +9,8 @@
 - Rebirth : 25 000, ×7 dégressif 0,76, 6 + 2 r emplacements (ECONOMY.md) ; `tools/optim_rebirth.luau`.
 - Aperçus 3D en cache, anneau et « Chargement… » (`UI/Apercu`) dans le Roll et la Fusion.
 - `Controllers/Champ` : animations allégées hors de l'image.
+- Œufs posés visibles sous la cloche des incubateurs (`EggService.showIncubating`), retirés à l'éclosion et au départ.
+- Aperçus : l'indicateur attend que le modèle soit réellement dessiné ; dernier plan de la fusion plus rapproché.
 - Référence v2 du Cryodrake pour Tripo. Aucune génération, aucun crédit dépensé.
 
 ## Corrections phase 7 — 2026-12-11 (NON validées)

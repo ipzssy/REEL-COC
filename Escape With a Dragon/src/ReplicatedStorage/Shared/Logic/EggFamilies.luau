@@ -53,4 +53,9 @@ function EggFamilies.height(incubationT: number): number
 	return 2.6 + incubationT * 3.4
 end
 
+-- hauteur sous la cloche d'un incubateur (rayon 2,88 studs) : l'écart entre les tailles reste visible sans dépasser
+function EggFamilies.incubatorHeight(incubationT: number): number
+	return 1.8 + incubationT * 0.8
+end
+
 return EggFamilies

@@ -182,6 +182,20 @@ local function onRemoving(player: Player)
 			slot:SetAttribute("Unlocked", false)
 			slot:SetAttribute("DragonSpecies", nil)
 		end
+		-- incubateurs vidés : ses œufs sont dans sa sauvegarde, plus dans la base libérée
+		for _, part in base.incubators do
+			for _, attribut in { "ReadyAt", "EggRarity", "OeufUid" } do
+				part:SetAttribute(attribut, nil)
+			end
+			local oeuf = part:FindFirstChild("Oeuf")
+			if oeuf then
+				oeuf:Destroy()
+			end
+			local invite = part:FindFirstChild("PoserOeuf") :: ProximityPrompt?
+			if invite then
+				invite.ActionText = "Poser l'œuf"
+			end
+		end
 	end
 	Guard.forget(player)
 	task.defer(function()

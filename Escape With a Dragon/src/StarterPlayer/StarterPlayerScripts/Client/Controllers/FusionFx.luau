@@ -335,7 +335,7 @@ local function play(data: { [string]: any })
 		local after = math.clamp((t - T_FLASH) / (T_FIN - T_FLASH), 0, 1)
 		local ang = math.rad(-12 + 18 * math.min(t / T_FLASH, 1) - 16 * after) -- entre la lanterne et le panneau
 		local lift = 1 - (1 - math.clamp((t - T_FLASH) / 1.2, 0, 1)) ^ 3
-		local dist = if t < T_FLASH then 25 - 7 * math.clamp(t / T_FLASH, 0, 1) else 18 + 9 * lift
+		local dist = if t < T_FLASH then 25 - 7 * math.clamp(t / T_FLASH, 0, 1) else 18 + 5 * lift
 		local eye = Vector3.new(math.sin(ang) * dist, 7.5 - 2 * math.min(t / T_FLASH, 1) + lift, math.cos(ang) * dist)
 		local n = os.clock() * 22
 		local jitter = Vector3.new(math.noise(n, 1), math.noise(n, 2), math.noise(n, 3)) * shake
