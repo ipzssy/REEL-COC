@@ -10,6 +10,7 @@ local CollectionService = game:GetService("CollectionService")
 local Shared = game.ReplicatedStorage.Shared
 local Layout = require(Shared.Config.Layout)
 local Catalog = require(Shared.Catalog)
+local Lezards = require(Shared.Config.Lezards)
 local ModelFactory = require(Shared.Util.ModelFactory)
 local VortexFx = require(script.Parent.VortexFx)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
@@ -37,7 +38,8 @@ local lizardVis: { [Instance]: Model } = {}
 type LizardState = {
 	phase: string?,
 	orb: BasePart?,
-	height: number,
+	back: number, -- hauteur de pose de l'orbe (studs)
+	temper: any,
 	lastPos: Vector3?,
 	lastT: number,
 	speed: number,
@@ -300,22 +302,45 @@ local function setBone(l: Life, name: string, rot: CFrame)
 	end
 end
 
-local function lizardLife(l: Life, now: number, seed: number, moving: boolean)
+-- tempérament par morphologie (PROVISOIRE) : regard (amplitude, vitesse), hochement, queue (amplitude, vitesse),
+-- roulis du corps en marche. Le caméléon est lent et chaloupé, l'anolis hoche la tête, la salamandre ondule.
+type Temper = { look: number, lookV: number, nod: number, tail: number, tailV: number, roll: number }
+local CALM: Temper = { look = 1, lookV = 1, nod = 1, tail = 1, tailV = 1, roll = 0 }
+local TEMPER: { [string]: Temper } = {
+	Gecko = { look = 1.2, lookV = 1.3, nod = 1, tail = 1.2, tailV = 1.2, roll = 0.02 },
+	Varan = { look = 0.9, lookV = 0.7, nod = 0.7, tail = 1.3, tailV = 0.8, roll = 0.05 },
+	Cameleon = { look = 1.3, lookV = 0.45, nod = 0.6, tail = 0.25, tailV = 0.5, roll = 0.12 },
+	Iguane = { look = 0.6, lookV = 0.6, nod = 1.8, tail = 1, tailV = 0.7, roll = 0.03 },
+	Moloch = { look = 0.6, lookV = 0.8, nod = 0.6, tail = 0.5, tailV = 0.8, roll = 0.08 },
+	Scinque = { look = 1, lookV = 1.5, nod = 0.6, tail = 1.7, tailV = 1.3, roll = 0 },
+	Heloderme = { look = 0.7, lookV = 0.5, nod = 0.6, tail = 0.6, tailV = 0.6, roll = 0.1 },
+	Uromastyx = { look = 0.8, lookV = 0.8, nod = 0.8, tail = 0.5, tailV = 0.9, roll = 0.06 },
+	Anolis = { look = 1.3, lookV = 1.6, nod = 2.6, tail = 1.1, tailV = 1.4, roll = 0 },
+	Salamandre = { look = 0.8, lookV = 0.7, nod = 0.7, tail = 1.8, tailV = 0.8, roll = 0.04 },
+	Basilic = { look = 1.1, lookV = 1.2, nod = 1.2, tail = 1.1, tailV = 1.2, roll = 0 },
+	Collerette = { look = 1.1, lookV = 1, nod = 1.4, tail = 1, tailV = 1, roll = 0.02 },
+}
+
+local function lizardLife(l: Life, now: number, seed: number, moving: boolean, temper: Temper)
 	local busy = if moving then 1 else 0
 	-- respiration (plus rapide en marche)
 	local br = math.sin(now * (2.2 + busy * 1.6) + seed)
-	setBone(l, "Torse", CFrame.Angles(br * 0.035, 0, 0))
+	setBone(l, "Torse", CFrame.Angles(br * 0.035, 0, busy * math.sin(now * 5 + seed) * temper.roll))
 	-- tête : à l'arrêt elle regarde autour (deux fréquences = mouvement peu répétitif), en marche elle suit le pas
 	local look = if moving
 		then math.sin(now * 3 + seed) * 0.08
-		else math.sin(now * 0.55 + seed) * 0.45 + math.sin(now * 1.7 + seed * 2.1) * 0.12
+		else (
+			math.sin(now * 0.55 * temper.lookV + seed) * 0.45
+			+ math.sin(now * 1.7 * temper.lookV + seed * 2.1) * 0.12
+		) * temper.look
 	local nod = if moving then math.sin(now * 6 + seed) * 0.05 else math.sin(now * 0.9 + seed * 1.3) * 0.12 - br * 0.02
+	nod *= temper.nod
 	local tilt = if moving then 0 else math.sin(now * 0.33 + seed * 0.7) * 0.18
 	setBone(l, "Cou", CFrame.Angles(nod * 0.6, look * 0.6, tilt * 0.4))
 	setBone(l, "Tete", CFrame.Angles(nod * 0.4, look * 0.4, tilt * 0.6))
 	-- queue : onde qui se propage de la base à la pointe
-	local amp = if moving then 0.28 else 0.16
-	local w = if moving then 5 else 1.5
+	local amp = (if moving then 0.28 else 0.16) * temper.tail
+	local w = (if moving then 5 else 1.5) * temper.tailV
 	for k = 1, 3 do
 		setBone(l, "Queue" .. k, CFrame.Angles(0, math.sin(now * w - k * 0.8 + seed) * amp, 0))
 	end
@@ -387,10 +412,15 @@ local function updateLizards(now: number, camPos: Vector3)
 			local t = math.clamp((now - start) / dur, 0, 1)
 			local st = lizardState[obj]
 			if not st then
+				local id = obj:GetAttribute("Species") :: string
+				local dims, spec = Lezards[id], Catalog.Lizards[id]
 				st = {
 					phase = nil,
 					orb = nil,
-					height = m:GetExtentsSize().Y,
+					back = if dims and m:FindFirstChild("Corps")
+						then dims.dos * ModelFactory.LizardScale + 0.5
+						else m:GetExtentsSize().Y * ORB_BACK + 0.3,
+					temper = TEMPER[if spec then spec.archetype else ""] or CALM,
 					lastPos = nil,
 					lastT = now,
 					speed = 0,
@@ -481,12 +511,12 @@ local function updateLizards(now: number, camPos: Vector3)
 					s.life = lifeOf(m) or false
 				end
 				if s.life then
-					lizardLife(s.life :: Life, now, s.seed, s.speed >= 0.6)
+					lizardLife(s.life :: Life, now, s.seed, s.speed >= 0.6, s.temper)
 				end
 			end
 			if s.orb then
 				-- CQ V4 : posée sur le dos (la boîte englobante inclut crêtes et épines)
-				(s.orb :: BasePart).CFrame = cf * CFrame.new(0, s.height * ORB_BACK + 0.3, 0.35)
+				(s.orb :: BasePart).CFrame = cf * CFrame.new(0, s.back, 0.35)
 			end
 		end
 	end

@@ -21,6 +21,7 @@ local Fusion = require(Shared.Logic.Fusion)
 local DragonRoles = require(Shared.Logic.DragonRoles)
 local DayNight = require(Shared.Logic.DayNight)
 local Net = require(Shared.Net)
+local ModelFactory = require(Shared.Util.ModelFactory)
 local Theme = require(script.Parent.Theme)
 local State = require(script.Parent.Parent.Controllers.State)
 local Visuals = require(script.Parent.Parent.Controllers.Visuals)
@@ -460,6 +461,29 @@ end
 
 local oddsCache: { [string]: number }? = nil
 local oddsLuck = -1
+-- Aperçu 3D du lézard proposé par le Roll (un modèle par emplacement, aucun objet ajouté au monde).
+local function lizardPreview(parent: GuiObject, sp: any)
+	local vp = Instance.new("ViewportFrame")
+	vp.Name = "Apercu"
+	vp.Size = UDim2.new(0, 110, 1, -8)
+	vp.Position = UDim2.fromOffset(6, 4)
+	vp.BackgroundColor3 = Catalog.rarityColor(sp.rarity):Lerp(Color3.fromRGB(28, 22, 60), 0.65)
+	vp.Ambient = Color3.fromRGB(190, 190, 205)
+	vp.LightColor = Color3.new(1, 1, 1)
+	vp.LightDirection = Vector3.new(0.5, -1, 0.7)
+	Theme.corner(vp, 10)
+	local m = ModelFactory.lizard(sp, Catalog.rarityColor(sp.rarity))
+	m:PivotTo(CFrame.new())
+	m.Parent = vp
+	local cf, size = m:GetBoundingBox()
+	local cam = Instance.new("Camera")
+	cam.FieldOfView = 30
+	cam.CFrame = CFrame.lookAt(cf.Position + Vector3.new(-0.75, 0.42, -0.75).Unit * size.Magnitude * 1.5, cf.Position)
+	cam.Parent = vp
+	vp.CurrentCamera = cam
+	vp.Parent = parent
+end
+
 local function refreshRoll(s: { [string]: any })
 	local body = bodies.Roll
 	clear(body)
@@ -526,13 +550,14 @@ local function refreshRoll(s: { [string]: any })
 		local cur = s.rollSlots[tostring(i)]
 		local sp = cur and Catalog.Lizards[cur.lizard]
 		if sp then
+			lizardPreview(r, sp)
 			local p = if odds then odds[sp.id] or 0 else 0
 			leftAlign(
 				Theme.label(
 					r,
 					"🦎 " .. sp.name,
-					UDim2.fromScale(0.62, 0.34),
-					UDim2.fromScale(0.03, 0.04),
+					UDim2.new(0.62, -118, 0.3, 0),
+					UDim2.new(0.03, 108, 0.02, 0),
 					Catalog.rarityColor(sp.rarity)
 				)
 			)
@@ -545,17 +570,26 @@ local function refreshRoll(s: { [string]: any })
 						sp.moveSpeed,
 						sp.capacity
 					),
-					UDim2.fromScale(0.62, 0.26),
-					UDim2.fromScale(0.03, 0.4)
+					UDim2.new(0.62, -118, 0.22, 0),
+					UDim2.new(0.03, 108, 0.54, 0)
 				)
 			)
 			leftAlign(
 				Theme.label(
 					r,
 					"Chance : " .. fmtChance(p),
-					UDim2.fromScale(0.62, 0.24),
-					UDim2.fromScale(0.03, 0.7),
+					UDim2.new(0.62, -118, 0.2, 0),
+					UDim2.new(0.03, 108, 0.77, 0),
 					C.Gold
+				)
+			)
+			leftAlign(
+				Theme.label(
+					r,
+					sp.description,
+					UDim2.new(0.62, -118, 0.2, 0),
+					UDim2.new(0.03, 108, 0.33, 0),
+					Color3.fromRGB(200, 196, 235)
 				)
 			)
 			Theme.button(
@@ -1383,22 +1417,28 @@ local function refreshIndex(s: { [string]: any })
 	g.CellPadding = UDim2.new(0.01, 0, 0, 6)
 	g.SortOrder = Enum.SortOrder.LayoutOrder
 	g.Parent = grid
-	for i, d in Catalog.DragonList do
-		local known = s.index.dragons[d.id] == true
+	local function case(order: number, d: any, known: boolean, icon: string)
 		local cell = Instance.new("Frame")
-		cell.LayoutOrder = i
+		cell.LayoutOrder = order
 		cell.BackgroundColor3 = if known then Catalog.rarityColor(d.rarity) else Color3.fromRGB(28, 22, 60)
 		Theme.corner(cell, 10)
 		Theme.stroke(cell, 2)
 		cell.Parent = grid
 		Theme.label(
 			cell,
-			if known then d.name else "???",
+			if known then icon .. d.name else icon .. "???",
 			UDim2.fromScale(0.92, 0.58),
 			UDim2.fromScale(0.04, 0.05),
 			if known then C.White else Color3.fromRGB(120, 110, 160)
 		)
 		Theme.label(cell, Catalog.Rarities[d.rarity].name, UDim2.fromScale(0.92, 0.3), UDim2.fromScale(0.04, 0.66))
+	end
+	for i, d in Catalog.DragonList do
+		case(i, d, s.index.dragons[d.id] == true, "")
+	end
+	-- puis les 60 lézards, du plus commun au plus rare
+	for i, l in Catalog.LizardList do
+		case(1000 + i, l, s.index.lizards[l.id] == true, "🦎 ")
 	end
 end
 

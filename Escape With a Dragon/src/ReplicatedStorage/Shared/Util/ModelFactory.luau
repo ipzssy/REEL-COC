@@ -598,14 +598,15 @@ local LIZARD_COLORS = {
 	Color3.fromRGB(250, 220, 80),
 }
 
--- Archétypes de lézard sans modèle propre -> l'un des 3 lézards quadrupèdes modélisés (silhouette la plus proche)
+-- Chaque espèce a son modèle (Assets.Lezards) ; les animations viennent de la morphologie v4 la plus proche.
+-- Sert aussi de repli si le modèle d'espèce n'est pas installé.
 local LIZARD_FALLBACK: { [string]: string } = {
 	Anolis = "Lizard_Gecko",
 	Scinque = "Lizard_Gecko",
 	Salamandre = "Lizard_Gecko",
 	Iguane = "Lizard_Varan",
 	Heloderme = "Lizard_Varan",
-	Uromastyx = "Lizard_Varan",
+	Uromastyx = "Lizard_Gecko",
 	Cameleon = "Lizard_Basilic",
 	Moloch = "Lizard_Collerette",
 }
@@ -631,6 +632,18 @@ end
 
 function ModelFactory.lizard(species: { [string]: any }, rarityColor: Color3): Model
 	local asset = ReplicatedStorage:FindFirstChild("Assets")
+	local especes = asset and asset:FindFirstChild("Lezards")
+	local propre = especes and especes:FindFirstChild(species.id)
+	if propre and propre:IsA("Model") then
+		local m = propre:Clone()
+		m:SetAttribute("AnimSet", LIZARD_FALLBACK[species.archetype] or species.model)
+		m:ScaleTo(m:GetScale() * ModelFactory.LizardScale)
+		local neon = m:FindFirstChild("Neon")
+		if neon and neon:IsA("BasePart") then
+			neon.Color = Color3.fromHex(species.neonColor)
+		end
+		return m
+	end
 	local custom = asset and asset:FindFirstChild(species.model)
 	if not custom and asset then
 		local arch = string.match(species.model, "^Lizard_(.+)$")

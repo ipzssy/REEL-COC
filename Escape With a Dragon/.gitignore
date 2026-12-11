@@ -12,3 +12,6 @@ blender/dragons_v2/eclosion/images/
 REFERENCES/tests_studio_*/*.mp4
 *.blend1
 __pycache__/
+
+# textures de lézards avant regroupement (régénérables ; les atlas sont conservés)
+blender/lezards_v7/textures/

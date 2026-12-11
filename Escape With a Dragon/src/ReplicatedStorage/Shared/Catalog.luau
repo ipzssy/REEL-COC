@@ -27,6 +27,9 @@ export type Lizard = {
 	capacity: number,
 	price: number,
 	rollWeight: number,
+	size: number,
+	neonColor: string,
+	description: string,
 	model: string,
 }
 export type Rarity = { id: string, name: string, productionMult: number, color: string, order: number }

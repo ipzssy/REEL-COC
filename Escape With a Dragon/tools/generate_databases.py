@@ -13,6 +13,7 @@ rng = random.Random(20261209)
 # Identité visuelle réelle des modèles (phase 7) : blender/scripts/dragon_identites.py
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "blender" / "scripts"))
 import dragon_identites as IDENT  # noqa: E402
+import lezard_identites as LIDENT  # noqa: E402
 
 TRAITS = {
     "horns": {"aucune": "Aucune", "courbes": "Courbes", "droites": "Droites", "couronne": "Couronne", "ramure": "Bois de cerf",
@@ -211,13 +212,17 @@ def build_lizards():
     for rid, names in LIZARDS.items():
         ri = lri[rid]
         for i, name in enumerate(names):
-            arch = LIZARD_ARCH[(i + ri * 3) % len(LIZARD_ARCH)]
+            sid = slug(name) or f"Lezard{ri}{i}"
+            ident = LIDENT.ESPECES[sid]  # morphologie, taille et description du modèle 3D
+            arch = ident["morpho"]
+            assert arch in LIZARD_ARCH, arch
             out.append({
-                "id": slug(name) or f"Lezard{ri}{i}", "name": name, "rarity": rid, "archetype": arch,
+                "id": sid, "name": name, "rarity": rid, "archetype": arch,
                 "moveSpeed": round(10 + ri * 2.2 + rng.uniform(-0.5, 0.5), 1),  # studs/s
                 "capacity": 1 + ri // 2 + (1 if rng.random() < .3 else 0),  # orbes par trajet
                 "price": round(250 * (4.2 ** ri)),
                 "rollWeight": round(1000 / (3.1 ** ri), 4),
+                "size": ident["taille"], "neonColor": "#" + ident["pal"][7].lstrip("#"), "description": ident["desc"],
                 "model": f"Lizard_{arch}", "status": "PROVISOIRE",
             })
     assert len(out) == 60, len(out)
