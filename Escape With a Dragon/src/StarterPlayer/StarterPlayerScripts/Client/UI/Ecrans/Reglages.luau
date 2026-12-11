@@ -177,7 +177,13 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		)
 		Kit.texte(
 			f,
-			string.format("%d étapes faites sur %d", faites, n),
+			string.format(
+				"%d étape%s faite%s sur %d",
+				faites,
+				if faites > 1 then "s" else "",
+				if faites > 1 then "s" else "",
+				n
+			),
 			{ t = 1.05, couleur = Kit.SOURD },
 			{ Position = dim(0, 1.1, 0, 3) }
 		)

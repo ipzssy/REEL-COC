@@ -3,21 +3,21 @@
 -- Portraits : D_<dragon>, L_<lézard>, O_<famille d'œuf>, S_<selle>. Symboles : P_<nom>, E_<élément>, fleche, pas, lueur, orbe.
 local Images = {}
 Images.Ids = {
-	Ecailles = "",
-	Frange = "",
-	Portraits01 = "",
-	Portraits02 = "",
-	Portraits03 = "",
-	Portraits04 = "",
-	Portraits05 = "",
-	Portraits06 = "",
-	Portraits07 = "",
-	Portraits08 = "",
-	Portraits09 = "",
-	Portraits10 = "",
-	Portraits11 = "",
-	Rayons = "",
-	Symboles = "",
+	Ecailles = "rbxassetid://96486503287299",
+	Frange = "rbxassetid://94310673184035",
+	Portraits01 = "rbxassetid://104329405694996",
+	Portraits02 = "rbxassetid://124214436148827",
+	Portraits03 = "rbxassetid://99668293682764",
+	Portraits04 = "rbxassetid://99770379133762",
+	Portraits05 = "rbxassetid://119145289891375",
+	Portraits06 = "rbxassetid://131522403488630",
+	Portraits07 = "rbxassetid://106962091075133",
+	Portraits08 = "rbxassetid://137091753168221",
+	Portraits09 = "rbxassetid://107015118041136",
+	Portraits10 = "rbxassetid://117666572970801",
+	Portraits11 = "rbxassetid://111954677435615",
+	Rayons = "rbxassetid://123170582287961",
+	Symboles = "rbxassetid://134713532293199",
 } :: { [string]: string }
 -- clé -> { image, x, y, côté }
 Images.Rects = {

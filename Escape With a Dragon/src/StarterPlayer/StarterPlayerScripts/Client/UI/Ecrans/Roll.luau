@@ -78,11 +78,13 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	v.ClipsDescendants = true
 	Kit.rayons(v, Kit.eclaircir(couleur, 0.62), 1)
 	local hv = ctx.h - hb
-	-- socle
+	local t = hv * (if tel then 0.8 else 0.82)
+	local bas = if tel then -1 else -0.7
+	-- socle sous les pattes : les portraits ont leurs pattes vers le tiers bas de l'image
 	for i, x in { Kit.assombrir(couleur, 0.55), Kit.BLANC } do
 		local e = creer("Frame", v, {
-			AnchorPoint = Vector2.new(0.5, 1),
-			Position = dim(0.5, 0, 1, (if tel then -3.2 else -4.4) + (if i == 1 then 1 else 0)),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = dim(0.5, 0, 1, bas - t * 0.3 + (if i == 1 then 0.5 else 0)),
 			Size = dim(0, if tel then 20 else 26, 0, if tel then 3.6 else 5),
 			BackgroundColor3 = x,
 			ZIndex = i + 1,
@@ -91,11 +93,10 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		Kit.contour(e, 0.2)
 	end
 	if sp and cur then
-		local t = hv * (if tel then 0.8 else 0.82)
 		local i = Kit.image(v, "L_" .. sp.id, {
 			Name = "Lezard",
 			AnchorPoint = Vector2.new(0.5, 1),
-			Position = dim(0.5, 0, 1, if tel then -2.4 else -3.2),
+			Position = dim(0.5, 0, 1, bas),
 			Size = dim(0, t, 0, t),
 			ZIndex = 4,
 		})

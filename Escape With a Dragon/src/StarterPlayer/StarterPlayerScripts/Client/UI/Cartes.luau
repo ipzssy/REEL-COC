@@ -289,7 +289,8 @@ function Cartes.carte(parent: Instance, l: number, sp: any, o: { [string]: any }
 				{ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) }
 			)
 		end
-		Cartes.mutation(f, o.mutation, 0.78, { Position = dim(0, 0.5, 0, 1.8), ZIndex = 3 })
+		local ye = if sp.element then math.clamp(lr * 0.2, 1.7, 3.4) - 0.25 else 0.5 -- sous la pastille d'élément
+		Cartes.mutation(f, o.mutation, 0.78, { Position = dim(0, 0.5, 0, math.max(ye, 1.5)), ZIndex = 3 })
 	end
 	if o.gris then
 		local voile = creer(
@@ -367,12 +368,24 @@ function Cartes.grande(parent: Instance, echelle: number, sp: any, o: { [string]
 		)
 		Kit.coin(bas, 0.9)
 		Kit.contour(bas, 0.18)
-		Cartes.rarete(
-			bas,
-			sp.rarity,
-			1.05,
-			{ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0), ZIndex = 3 }
-		)
+		-- une seule étiquette : le texte d'une plaque imbriquée disparaît quand la carte tourne (moteur)
+		local rar = Kit.texte(bas, Donnees.rarete(sp.rarity), {
+			t = 1.05,
+			police = "gras",
+			x = Enum.TextXAlignment.Center,
+			couleur = if Kit.TEXTE_FONCE[sp.rarity] then Kit.ENCRE else Kit.BLANC,
+		}, {
+			Name = "Rarete",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0),
+			Size = dim(0, 0, 0, 1.7),
+			BackgroundTransparency = 0,
+			BackgroundColor3 = Kit.RARETE[sp.rarity] or Kit.RARETE.Commun,
+			ZIndex = 3,
+		})
+		Kit.marge(rar, 0.5, 0)
+		Kit.coin(rar, 0.5)
+		Kit.contour(rar, 0.11)
 		Kit.titre(bas, sp.name, 1.6, { Position = dim(0, 0.6, 0, 1.2), Size = dim(1, -1.2, 0, 2) }, { ajuste = true })
 		local sous = if o.lezard
 			then "Lézard transporteur"

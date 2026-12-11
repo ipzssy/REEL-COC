@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## Phase 8, tests en jeu et corrections — 2026-12-11 (place privée version 85, EN ATTENTE DE VALIDATION)
+- Tutoriel réordonné (PROVISOIRE) : vol d'œuf, abri, incubation, éclosion avant les économies ; `Tutorial.Index`.
+- Premier œuf du tutoriel plafonné à 30 s (`GameConfig.Eggs.TutorialIncubationSeconds`, PROVISOIRE).
+- `Kit.bouton` : texte des boutons à ZIndex élevé visible (bouton « Passer » de l'éclosion). Roll : lézard posé sur le socle.
+- Améliorations ×1/×5/Max, flèches Fusion et Rebirth, accords des Réglages. `workspace.FormatEssai` (Studio seulement).
+- Captures et vidéos : `REFERENCES/tests_studio_phase8/`.
+
 ## Phase 8, intégration des interfaces et du tutoriel — 2026-12-11 (code écrit et vert, PAS ENCORE TESTÉ EN JEU)
 - Client : `UI/Kit`, `Fenetre`, `Cartes`, `Commun`, `Donnees`, `Notifs`, 17 écrans dans `UI/Ecrans/`, nouveau `Hud` (coque,
   onglets, manette, tactile), `Tutoriel`, `Resultat` (grande carte d'éclosion et de fusion). Ancien `Theme` supprimé.

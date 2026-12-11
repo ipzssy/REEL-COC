@@ -85,9 +85,29 @@ function Resultat.montrer(gui: ScreenGui, o: Options): boolean
 			Size = dim(0, l, 0, h),
 			ZIndex = 2,
 		})
-		local rayons: ImageLabel? = nil
+		local rayons: Frame? = nil
 		if not GraphicsProfile.sansEffets then
-			rayons = Kit.rayons(centre, o.couleur, 0.85, { Size = UDim2.fromScale(2.7, 2.7), ZIndex = 1 })
+			rayons = Kit.zone(centre, { Name = "Rayons", ZIndex = 1 })
+			-- faisceaux qui s'éteignent en douceur : aucun bord net ne coupe le dragon
+			local long, n = px(h * 1.25), 14
+			for i = 1, n do
+				local a = (i / n) * math.pi * 2
+				local f = creer("Frame", rayons, {
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.new(0.5, math.sin(a) * long / 2, 0.5, -math.cos(a) * long / 2),
+					Size = UDim2.fromOffset(px(h * 0.13), long),
+					Rotation = math.deg(a),
+					BackgroundColor3 = o.couleur,
+				})
+				creer("UIGradient", f, {
+					Rotation = 90,
+					Transparency = NumberSequence.new({
+						NumberSequenceKeypoint.new(0, 1),
+						NumberSequenceKeypoint.new(0.35, 0.82),
+						NumberSequenceKeypoint.new(1, 0.25),
+					}),
+				})
+			end
 			Kit.lueur(centre, 2, 0.7, o.couleur).ZIndex = 1
 		end
 		-- la carte se retourne : sa largeur passe de zéro à la taille réelle

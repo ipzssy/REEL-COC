@@ -242,7 +242,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	Kit.titre(rang, "+", if tel then 3.2 else 4.5, { LayoutOrder = 2 }, { contour = 0.22 })
 	place(b, "fusionB", 3, avec)
 	local fl = if tel then 4.5 else 7
-	Kit.image(rang, "fleche", { LayoutOrder = 4, Size = dim(0, fl, 0, fl), Rotation = -90 })
+	Kit.versDroite(rang, fl, 4)
 
 	local function cadre(x: number, l: number): Frame
 		return Kit.bande(c, en(x, haut + 0.9, l, hb))
@@ -357,7 +357,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		bilan.after,
 		bilan.change,
 		string.format(
-			"Ta base maintenant : %s",
+			"Leur part dans ta base : %s",
 			fleche(Donnees.fmt(bilan.baseBefore), Donnees.fmt(bilan.baseAfter)) .. " /min"
 		),
 		false

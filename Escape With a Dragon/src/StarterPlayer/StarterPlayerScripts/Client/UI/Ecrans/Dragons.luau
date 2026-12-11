@@ -94,6 +94,13 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 			choix = e
 		end
 	end
+	if not choix then -- d'abord un dragon visible avec la recherche en cours
+		for _, e in montres do
+			if not choix and Commun.contient(e.sp.name, etat.cherche or "") then
+				choix = e
+			end
+		end
+	end
 	choix = choix or montres[1] or tous[1]
 
 	-- outils
@@ -203,7 +210,7 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 	Kit.texte(
 		f,
 		string.format(
-			"%s · %s · Taille %s",
+			"%s · %s · Taille : %s",
 			Donnees.nom(e.sp.element),
 			Donnees.nom(e.sp.archetype),
 			Donnees.taille(e.d.size)

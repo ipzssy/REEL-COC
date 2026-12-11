@@ -82,7 +82,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 					valeur = if e.uid == uidM
 						then (if va then selle.name else "Sans selle")
 						elseif va then "Selle compatible"
-						else "Autre selle",
+						elseif selle then "Autre selle"
+						else "Sans selle",
 					clic = function()
 						etat.monture = e.uid
 						ctx.refaire()

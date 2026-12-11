@@ -25,12 +25,14 @@ local Notifs = require(UI.Notifs)
 
 local dim, creer = Kit.dim, Kit.creer
 local Tutoriel = {}
+local ID = Tutorial.Index
 local lp = Players.LocalPlayer
 local JAUNE, GRIS = Color3.fromHex("ffb300"), Color3.fromHex("cfdcea")
 local DUREE_DEPLIEE = 8 -- secondes avant que la bulle se replie pendant le jeu
 
 -- t : titre · x : consigne · q : pourquoi · puce : étiquette à côté du numéro · interface : la cible est un bouton
 type Etape = { t: string, x: string, q: string, puce: string?, interface: boolean?, pan: string? }
+-- même ordre que Tutorial.Steps ; ailleurs, toujours ID.<identifiant>, jamais un numéro
 local ETAPES = {
 	{
 		t = "Bienvenue !",
@@ -66,32 +68,6 @@ local ETAPES = {
 		q = "La vente est automatique : aucun bouton à toucher.",
 	},
 	{
-		t = "Premières économies",
-		x = "Continue à vendre jusqu'à 200 pièces.",
-		q = "Tes lézards vendent aussi pour toi, même si tu ne fais rien.",
-	},
-	{
-		t = "Ta première amélioration",
-		x = "Ouvre Améliorer, puis achète « Vitesse des lézards ».",
-		q = "Chaque niveau rend tous tes lézards 8 % plus rapides.",
-		puce = "Menu Améliorer",
-		interface = true,
-	},
-	{
-		t = "Un Roll gratuit",
-		x = "Ouvre Lézards, puis Roll, et lance les dés.",
-		q = "Le Roll est toujours gratuit : un lancer toutes les 12 secondes.",
-		puce = "Menu Lézards",
-		interface = true,
-	},
-	{
-		t = "Adopte un lézard",
-		x = "Touche Adopter, puis mets-le au travail.",
-		q = "Lancer est gratuit, adopter coûte des pièces. Pas assez ? Vends quelques orbes.",
-		puce = "Menu Lézards",
-		interface = true,
-	},
-	{
 		t = "La zone sauvage",
 		x = "Passe l'arche et entre dans la Prairie, le premier biome.",
 		q = "Le bouton Sauvage t'emmène devant l'arche.",
@@ -115,6 +91,32 @@ local ETAPES = {
 		t = "L'éclosion",
 		x = "Ton œuf est prêt : fais-le éclore et pose ton dragon sur une 2ᵉ dalle.",
 		q = "Chaque dragon découvert rejoint ton Index.",
+	},
+	{
+		t = "Premières économies",
+		x = "Continue à vendre jusqu'à 200 pièces.",
+		q = "Tes lézards vendent aussi pour toi, même si tu ne fais rien.",
+	},
+	{
+		t = "Ta première amélioration",
+		x = "Ouvre Améliorer, puis achète « Vitesse des lézards ».",
+		q = "Chaque niveau rend tous tes lézards 8 % plus rapides.",
+		puce = "Menu Améliorer",
+		interface = true,
+	},
+	{
+		t = "Un Roll gratuit",
+		x = "Ouvre Lézards, puis Roll, et lance les dés.",
+		q = "Le Roll est toujours gratuit : un lancer toutes les 12 secondes.",
+		puce = "Menu Lézards",
+		interface = true,
+	},
+	{
+		t = "Adopte un lézard",
+		x = "Touche Adopter : il rejoint ton équipe.",
+		q = "Lancer est gratuit, adopter coûte des pièces. Pas assez ? Vends quelques orbes.",
+		puce = "Menu Lézards",
+		interface = true,
 	},
 	{
 		t = "À toi de jouer !",
@@ -202,16 +204,16 @@ local function viser(n: number, s: { [string]: any }, pos: Vector3): Cible?
 	local menu, fen = Hud.menu()
 	if fen and menu then
 		-- menu ouvert : on ne guide que s'il sert à l'étape
-		if n == 8 then
+		if n == ID.ameliorer_lezards then
 			return {
 				ui = if menu == "Ameliorations" then dans(fen, "Acheter_LizardHarvestSpeed") else dans(fen, "Fermer"),
 			}
-		elseif n == 9 or n == 10 then
+		elseif n == ID.roll or n == ID.adopter_lezard then
 			if menu == "Roll" then
-				return { ui = dans(fen, if n == 10 then "Adopter" else "Lancer", "Relancer", "Lancer") }
+				return { ui = dans(fen, if n == ID.adopter_lezard then "Adopter" else "Lancer", "Relancer", "Lancer") }
 			end
 			return { ui = dans(fen, "Onglet_Roll", "Fermer") }
-		elseif n == 16 then
+		elseif n == ID.ouvrir_index then
 			return { ui = dans(fen, "Fermer") }
 		end
 		return nil
@@ -221,30 +223,30 @@ local function viser(n: number, s: { [string]: any }, pos: Vector3): Cible?
 		return { monde = Layout.toWorld(b, p), sol = true }
 	end
 	local L = Layout.Local
-	if n == 1 then
+	if n == ID.rejoindre_base then
 		return base(Vector3.new(0, 4, 4))
-	elseif n == 2 then
+	elseif n == ID.poser_dragon then
 		local i = dalleLibre(s)
 		return if i then base(Layout.slotLocal(i) + Vector3.new(0, 4, 0)) else { ui = Hud.cible("dragons") }
-	elseif n == 3 then
+	elseif n == ID.premiere_orbe then
 		return { monde = Layout.toWorld(b, L.Vortex - Vector3.new(0, 12, 0)) }
-	elseif n == 4 then
+	elseif n == ID.lezard_transporte then
 		return { monde = Layout.toWorld(b, L.Collector + Vector3.new(0, 5, 0)) }
-	elseif n == 5 then
+	elseif n == ID.ramasser_orbes then
 		return base(L.Collector + Vector3.new(0, 4, 0))
-	elseif n == 6 then
+	elseif n == ID.vendre then
 		return base(L.SellZone + Vector3.new(0, 7, 0))
-	elseif n == 7 then
+	elseif n == ID.economies then
 		return { ui = Hud.cible("argent") }
-	elseif n == 8 then
+	elseif n == ID.ameliorer_lezards then
 		return { ui = Hud.cible("ameliorer") }
-	elseif n == 9 or n == 10 then
+	elseif n == ID.roll or n == ID.adopter_lezard then
 		return { ui = Hud.cible("lezards") }
-	elseif n == 11 or (n == 12 and pos.Z > Layout.WildEntranceZ) or n == 13 then
+	elseif n == ID.zone_sauvage or (n == ID.voler_oeuf and pos.Z > Layout.WildEntranceZ) or n == ID.oeuf_a_l_abri then
 		return { monde = ARCHE, sol = true }
-	elseif n == 12 then
+	elseif n == ID.voler_oeuf then
 		return if nid then { monde = nid + Vector3.new(0, 6, 0), sol = true } else nil
-	elseif n == 14 then
+	elseif n == ID.incuber then
 		local occupes = {}
 		for _, e in s.eggs do
 			if e.incubator and e.state == "incubating" then
@@ -256,7 +258,7 @@ local function viser(n: number, s: { [string]: any }, pos: Vector3): Cible?
 			i += 1
 		end
 		return base(Layout.incubatorLocal(i) + Vector3.new(0, 6, 0))
-	elseif n == 15 then
+	elseif n == ID.eclosion then
 		return base(Layout.incubatorLocal(couve(s) or 1) + Vector3.new(0, 7, 0))
 	end
 	return { ui = Hud.cible("index") }
@@ -264,13 +266,13 @@ end
 
 -- progression montrée sous la consigne : part, texte
 local function avance(n: number, s: { [string]: any }): (number?, string?)
-	if n == 5 then
-		local c = math.min(s.tutorial.count, Tutorial.Steps[5].count)
-		return c / Tutorial.Steps[5].count, c .. " / " .. Tutorial.Steps[5].count
-	elseif n == 7 then
+	if n == ID.ramasser_orbes then
+		local c = math.min(s.tutorial.count, Tutorial.Steps[ID.ramasser_orbes].count)
+		return c / Tutorial.Steps[ID.ramasser_orbes].count, c .. " / " .. Tutorial.Steps[ID.ramasser_orbes].count
+	elseif n == ID.economies then
 		local but = Tutorial.SavingsGoal
 		return s.money / but, Donnees.fmt(math.min(s.money, but)) .. " / " .. but .. " pièces"
-	elseif n == 15 then
+	elseif n == ID.eclosion then
 		local i, reste, part = couve(s)
 		if i and reste > 0 then
 			return part, "Prêt dans " .. Donnees.duree(reste)
@@ -280,12 +282,12 @@ local function avance(n: number, s: { [string]: any }): (number?, string?)
 end
 -- consigne adaptée à la situation : nuit, œuf qui couve encore
 local function consigne(n: number, s: { [string]: any }): string
-	if n == 11 or n == 12 then
+	if n == ID.zone_sauvage or n == ID.voler_oeuf then
 		local nuit, reste = Donnees.jourNuit()
 		if nuit then
 			return "C'est la nuit : l'arche rouvre dans " .. Donnees.duree(reste) .. "."
 		end
-	elseif n == 15 then
+	elseif n == ID.eclosion then
 		local i, reste = couve(s)
 		if i and reste > 0 then
 			return "Ton œuf couve. Continue à vendre des orbes en l'attendant."
@@ -477,7 +479,12 @@ local function majInvite(n: number, s: { [string]: any })
 	local uid, sp = aPoser(s)
 	local monde = Workspace:FindFirstChild("Monde")
 	local base = monde and monde:FindFirstChild("Base" .. s.baseIndex)
-	local dalle = if (n == 2 or n == 16) and i and uid and base then base:FindFirstChild("Perchoir" .. i) else nil
+	local dalle = if (n == ID.poser_dragon or n == ID.ouvrir_index)
+			and i
+			and uid
+			and base
+		then base:FindFirstChild("Perchoir" .. i)
+		else nil
 	if not dalle or not uid or not i then
 		if invite then
 			invite:Destroy()
@@ -546,7 +553,7 @@ function dessiner()
 		Kit.ligne(pan, 0.4, Enum.HorizontalAlignment.Center)
 		Kit.icone(pan, "home", 2.2, { LayoutOrder = 1 })
 		Kit.titre(pan, ETAPES[n].pan or "", 1.5, { LayoutOrder = 2 }, { contour = 0.12 })
-		if n == 2 then
+		if n == ID.poser_dragon then
 			local _, sp = aPoser(s)
 			if sp then
 				carte = Cartes.carte(v, Kit.px(if Kit.tel() then 8 else 11), sp, { niveau = 1 }, {
@@ -833,7 +840,7 @@ function Tutoriel.start()
 			local n, s = etape()
 			local char = lp.Character
 			if n and s and char then
-				if n == 12 then
+				if n == ID.voler_oeuf then
 					chercherNid(char:GetPivot().Position)
 				end
 				if majBulle then

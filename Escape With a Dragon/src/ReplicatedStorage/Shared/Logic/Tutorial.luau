@@ -22,6 +22,12 @@ type Step = { id: string, event: string, count: number, done: ((Facts) -> boolea
 
 Tutorial.SavingsGoal = 200 -- PROVISOIRE (planche 18)
 
+-- ORDRE PROVISOIRE (2026-12-11, mesure en jeu) : le vol et l'éclosion de l'œuf passent juste après la première vente.
+-- Le joueur gagne de l'argent pendant ce temps et le 2ᵉ dragon double presque la production avant les deux achats
+-- (200 pièces puis 250) : environ 5 minutes d'attente en moins, sans changer aucun prix. Ordre de la planche 18 :
+-- base, dragon, orbe, lézard, récolte, vente, économies, amélioration, Roll, adoption, sauvage, vol, abri, incubation,
+-- éclosion, Index.
+
 Tutorial.Steps = {
 	{ id = "rejoindre_base", event = "entered_base", count = 1 },
 	{
@@ -41,31 +47,6 @@ Tutorial.Steps = {
 		count = 1,
 		done = function(f: Facts)
 			return f.orbsSold >= 1
-		end,
-	},
-	{
-		id = "economies",
-		event = "money_changed",
-		count = 1,
-		done = function(f: Facts)
-			return f.money >= Tutorial.SavingsGoal
-		end,
-	},
-	{
-		id = "ameliorer_lezards",
-		event = "lizard_upgrade",
-		count = 1,
-		done = function(f: Facts)
-			return f.lizardUpgrades >= 1
-		end,
-	},
-	{ id = "roll", event = "rolled", count = 1 },
-	{
-		id = "adopter_lezard",
-		event = "lizard_bought",
-		count = 1,
-		done = function(f: Facts)
-			return f.lizards >= 2
 		end,
 	},
 	{ id = "zone_sauvage", event = "entered_wild", count = 1 },
@@ -94,13 +75,44 @@ Tutorial.Steps = {
 			return f.hatched >= 1
 		end,
 	},
+	{
+		id = "economies",
+		event = "money_changed",
+		count = 1,
+		done = function(f: Facts)
+			return f.money >= Tutorial.SavingsGoal
+		end,
+	},
+	{
+		id = "ameliorer_lezards",
+		event = "lizard_upgrade",
+		count = 1,
+		done = function(f: Facts)
+			return f.lizardUpgrades >= 1
+		end,
+	},
+	{ id = "roll", event = "rolled", count = 1 },
+	{
+		id = "adopter_lezard",
+		event = "lizard_bought",
+		count = 1,
+		done = function(f: Facts)
+			return f.lizards >= 2
+		end,
+	},
 	{ id = "ouvrir_index", event = "index_opened", count = 1 },
 } :: { Step }
 
 Tutorial.Finished = #Tutorial.Steps + 1
 
+-- identifiant -> numéro : le reste du jeu ne dépend jamais de l'ordre des étapes
+Tutorial.Index = {} :: { [string]: number }
+for i, s in Tutorial.Steps do
+	Tutorial.Index[s.id] = i
+end
+
 -- L'œuf volé peut être repris par le gardien : on revient à « voler un œuf » tant qu'il n'est pas à l'abri.
-local STEAL, SECURE = 12, 13
+local STEAL, SECURE = Tutorial.Index.voler_oeuf, Tutorial.Index.oeuf_a_l_abri
 
 function Tutorial.new(step: number?): State
 	return {

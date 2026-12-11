@@ -51,6 +51,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			sansRarete = tel,
 			choisi = choix ~= nil and choix.uid == e.uid,
 			production = travaille,
+			picto = "speed",
+			valeur = Donnees.net(e.sp.moveSpeed * Donnees.bonusRecolte(s)) .. " · ×" .. e.sp.capacity,
 			cle = "Lezard_" .. e.uid,
 			clic = function()
 				etat.lezard = e.uid
@@ -141,7 +143,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		{ Position = dim(0, m, 0, y1 + 2.1), Size = dim(0, li, 0, 0) }
 	)
 	desc.Name = "Description"
-	local p = Kit.puits(f, en(m, ctx.h - m - 3.9 - 6.2, li, 5.9))
+	local p = Kit.puits(f, en(m, math.min(y1 + 4.6, ctx.h - m - 3.9 - 6.9), li, 6.6))
 	Kit.marge(p, 0.8, 0.6)
 	Kit.pile(p, 0.4)
 	Kit.stat(p, 1, "speed", "Vitesse", Donnees.net(vitesse), sp.moveSpeed / vmax, hex("f2c200"))

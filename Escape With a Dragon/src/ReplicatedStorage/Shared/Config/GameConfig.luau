@@ -85,6 +85,9 @@ GameConfig.Eggs = {
 	DropReturnSeconds = 10, -- PROVISOIRE : œuf lâché revient au nid après 10 s
 	CatchStunSeconds = 1.5, -- PROVISOIRE
 	MaxIncubators = 3, -- PROVISOIRE (achetables ensuite)
+	-- PROVISOIRE (phase 8, mesure en jeu) : le premier œuf du tutoriel éclot vite, quelle que soit sa taille ou sa
+	-- rareté (sinon jusqu'à 10 minutes d'attente à l'étape « L'éclosion »). Aucun effet hors tutoriel.
+	TutorialIncubationSeconds = 30,
 	IncubatorReach = 14, -- distance max (studs) pour poser un œuf dans un incubateur de SA base (vérifiée serveur)
 }
 

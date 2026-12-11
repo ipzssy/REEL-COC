@@ -41,6 +41,11 @@ local function visible(vp: ViewportFrame): boolean
 	return vp.AbsolutePosition.Y < bas and vp.AbsolutePosition.Y + vp.AbsoluteSize.Y > haut
 end
 
+-- Faux quand l'aperçu a été détruit avec un menu fermé : un objet détruit ne peut plus être replacé.
+local function vivant(vp: ViewportFrame): boolean
+	return vp:FindFirstChildOfClass("WorldModel") ~= nil
+end
+
 local function indicateur(vp: ViewportFrame): Frame
 	local f = Instance.new("Frame")
 	f.Name = "Chargement"
@@ -117,7 +122,7 @@ local function creer(o: Options): ViewportFrame
 	-- télécharger, l'aperçu restait vide au premier affichage (test Studio du 2026-12-11).
 	task.defer(function() -- après l'enregistrement dans le cache
 		local vu, avant = 0, os.clock() -- temps passé à l'écran
-		while cache[o.cle] and cache[o.cle].vp == vp do
+		while cache[o.cle] and cache[o.cle].vp == vp and vivant(vp) do
 			local t = os.clock()
 			if voile then
 				local trait = (voile :: any).Anneau.UIStroke.UIGradient :: UIGradient
@@ -143,7 +148,11 @@ end
 -- Aperçu de l'emplacement `cle`, placé dans `parent`.
 function Apercu.montrer(parent: GuiObject, position: UDim2, taille: UDim2, o: Options): ViewportFrame
 	local ancien = cache[o.cle]
-	local c: Cache = if ancien and ancien.contenu == o.contenu then ancien else { contenu = o.contenu, vp = creer(o) }
+	local c: Cache = if ancien
+			and ancien.contenu == o.contenu
+			and vivant(ancien.vp)
+		then ancien
+		else { contenu = o.contenu, vp = creer(o) }
 	cache[o.cle] = c -- un aperçu remplacé se détruit tout seul
 	c.vp.Position, c.vp.Size = position, taille
 	c.vp.Parent = parent

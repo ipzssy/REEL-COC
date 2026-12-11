@@ -193,7 +193,7 @@ local function resultat(gui: ScreenGui, sp: any, data: { [string]: any })
 	Resultat.montrer(gui, {
 		titre = "Fusion réussie !",
 		sous = string.format(
-			"Mutation %s · Taille %s",
+			"Mutation %s · Taille : %s",
 			if m then m.name else data.mutation,
 			if z then z.name else data.size
 		),
@@ -460,7 +460,7 @@ local function play(data: { [string]: any })
 				ui.title.Text = string.format("%s %s", sp.name, if m then m.name else data.mutation)
 				ui.title.TextColor3 = mutationColor(data.mutation)
 				local z = Catalog.Sizes[data.size]
-				ui.sub.Text = string.format("Fusion réussie · Taille %s", if z then z.name else data.size)
+				ui.sub.Text = string.format("Fusion réussie · Taille : %s", if z then z.name else data.size)
 			end
 		end
 		if revealed then

@@ -39,12 +39,15 @@ local function valeur(id: string, n: number): string
 	return "+" .. Donnees.net(n * u.PerLevel)
 end
 -- l'avantage concret (phase 6)
-local function avantage(id: string, n: number): string
+local function avantage(id: string, n: number, s: any): string
 	local u = GameConfig.Upgrades[id]
+	local function bonus(stat: string): number -- Index + compagnons, comme le serveur
+		return 1 + ((s.indexBonus or {})[stat] or 0) + ((s.companionBonus or {})[stat] or 0)
+	end
 	if id == "Strength" then
-		return "Œuf porté sans ralentir : " .. Donnees.net((5 + n * u.PerLevel) * 0.5) .. " kg"
+		return "Œuf porté sans ralentir : " .. Donnees.net((5 + n * u.PerLevel) * bonus("strength") * 0.5) .. " kg"
 	elseif id == "Speed" then
-		return "Tu cours à " .. Donnees.net(GameConfig.Player.BaseWalkSpeed + n * u.PerLevel)
+		return "Tu cours à " .. Donnees.net((GameConfig.Player.BaseWalkSpeed + n * u.PerLevel) * bonus("speed"))
 	elseif id == "RollLuck" then
 		return "Raretés hautes : +" .. math.floor(n * GameConfig.Roll.LuckPerLevel * 100 + 0.5) .. " % par rang"
 	elseif id == "OrbSellValue" then
@@ -111,7 +114,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			{ AnchorPoint = Vector2.new(1, 0), Position = dim(1, -0.5, 0, 0.5) }
 		)
 		Kit.cliquable(v, "Info_" .. id, function()
-			ctx.notifier("Info", x[3] .. " : " .. avantage(id, n))
+			ctx.notifier("Info", x[3] .. " : " .. avantage(id, n, s))
 		end)
 		v.Parent = f
 		local y = h - hb + (if tel then 0.4 else 0.6)
@@ -136,10 +139,11 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				{ LayoutOrder = 3, Name = "Apres" }
 			)
 		end
+		local effet: TextLabel? = nil
 		if not tel then
-			Kit.texte(
+			effet = Kit.texte(
 				f,
-				avantage(id, math.min(max, n + 1)),
+				avantage(id, math.min(max, n + 1), s),
 				{ t = 0.92, couleur = Kit.SOURD, ajuste = true, x = Enum.TextXAlignment.Center },
 				{ Position = dim(0, 0.5, 0, y + 1.9), Size = dim(1, -1, 0, 1.35) }
 			)
@@ -178,6 +182,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				b.texte(if quantite > 1 then "+" .. quantite else "")
 				if apres then
 					apres.Text = valeur(id, n + quantite)
+				end
+				if effet then
+					effet.Text = avantage(id, n + quantite, t)
 				end
 			end
 		end)

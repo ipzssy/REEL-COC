@@ -28,19 +28,15 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local lg = (ctx.l - 1.1) * 0.488
 	local v = Kit.boite(c, en(0, 0, lg, ctx.h), { fond = hex("ff8a1f"), coin = 1.4, trait = 0.2 })
 	v.ClipsDescendants = true
-	Kit.rayons(
-		v,
-		hex("ffb52e"),
-		1,
-		{ Size = UDim2.fromScale(1.9, 1.9), SizeConstraint = Enum.SizeConstraint.RelativeYY }
-	)
-	local t = math.min(lg * 1.02, ctx.h * 0.86)
-	Kit.image(v, "D_PhenixDraconique", {
+	Kit.rayons(v, hex("ffb52e"), 1)
+	local t = math.max(lg, ctx.h * 0.86) -- au moins la largeur du panneau : aucun bord coupé visible
+	local portrait = Kit.image(v, "D_PhenixDraconique", {
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.fromScale(0.5, 1),
 		Size = dim(0, t, 0, t),
 		ZIndex = 2,
 	})
+	Kit.coin(portrait, 1.25)
 	Kit.titre(v, "Multiplicateur permanent", 1.25, {
 		Position = dim(0, 0, 0, if tel then 0.4 else 1),
 		Size = dim(1, 0, 0, 1.6),
@@ -54,7 +50,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local tm = if tel then 3.2 else 4.4
 	local avant = 1 + s.rebirths * rb.MultiplierPerRebirth
 	Kit.titre(m, "×" .. Donnees.net(avant), tm, { LayoutOrder = 1, Name = "Avant" }, { contour = 0.34 })
-	Kit.image(m, "fleche", { LayoutOrder = 2, Rotation = -90, Size = dim(0, tm * 0.85, 0, tm * 0.85) })
+	Kit.versDroite(m, tm * 0.85, 2)
 	Kit.titre(
 		m,
 		"×" .. Donnees.net(avant + rb.MultiplierPerRebirth),
@@ -121,7 +117,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				"tour",
 				{
 					"Ton argent",
-					Donnees.pluriel(achetees, "place") .. " de production",
+					if achetees > 0
+						then Donnees.pluriel(achetees, "place") .. " de production"
+						else "Tes places de production achetées",
 					"Chaque place coûtera " .. Donnees.pct(base.SlotRebirthPriceIncrease) .. " de plus",
 				},
 			},

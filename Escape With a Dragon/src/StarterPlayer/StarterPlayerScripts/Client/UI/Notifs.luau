@@ -13,6 +13,7 @@ local zone: Frame
 local bandeau: Frame? = nil
 local plein: Frame? = nil
 local liste: { Toast } = {}
+local ancre, place = Vector2.one, UDim2.new()
 
 -- couleur du bord, image, titre ; la phrase du serveur vient dessous
 local GENRES = {
@@ -34,16 +35,30 @@ function Notifs.monter(parent: Frame, bas: number)
 	local tel = Kit.tel()
 	table.clear(liste)
 	bandeau, plein = nil, nil
+	ancre = Vector2.new(1, if tel then 0 else 1)
+	place = if tel then dim(1, -8, 0, 13) else dim(1, -1.4, 1, -bas - (if Kit.format == "Tablet" then 11 else 7.4))
 	zone = Kit.zone(parent, {
 		Name = "Notifications",
-		AnchorPoint = Vector2.new(1, if tel then 0 else 1),
-		Position = if tel
-			then dim(1, -8, 0, 13)
-			else dim(1, -1.4, 1, -bas - (if Kit.format == "Tablet" then 11 else 7.4)),
+		AnchorPoint = ancre,
+		Position = place,
 		Size = dim(0, if tel then 24 else 26, 0, 17),
 		ZIndex = 5,
 	})
 	Kit.pile(zone, 0.6, if tel then Enum.VerticalAlignment.Top else Enum.VerticalAlignment.Bottom)
+end
+
+-- menu ouvert : en bas à gauche, loin des boutons d'action qui sont tous à droite
+function Notifs.menu(ouvert: boolean)
+	if zone then
+		zone.AnchorPoint = if ouvert then Vector2.new(0, 1) else ancre
+		zone.Position = if ouvert then dim(0, 1.4, 1, if Kit.manette then -4.8 else -1.4) else place
+		local l = zone:FindFirstChildOfClass("UIListLayout")
+		if l then
+			l.VerticalAlignment = if ouvert or ancre.Y == 1
+				then Enum.VerticalAlignment.Bottom
+				else Enum.VerticalAlignment.Top
+		end
+	end
 end
 
 local function carte(parent: Instance, couleur: Color3, p: Kit.Props): Frame
@@ -91,7 +106,9 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 		retirer(liste[1])
 	end
 	ordre += 1
-	local f = carte(zone, hex(g[1]), { LayoutOrder = ordre, Size = dim(1, 0, 0, 4.6), Name = "Toast" })
+	local long = (utf8.len(texte) or #texte) > 42 -- deux lignes plutôt qu'un texte minuscule
+	local f =
+		carte(zone, hex(g[1]), { LayoutOrder = ordre, Size = dim(1, 0, 0, if long then 6 else 4.6), Name = "Toast" })
 	if op.image then
 		Kit.image(f, op.image, { Position = dim(0, 0.9, 0.5, -2.2), Size = dim(0, 4.4, 0, 4.4), ZIndex = 2 })
 	else
@@ -102,15 +119,14 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 		f,
 		titre or g[3],
 		1.2,
-		{ Position = dim(0, 5.2, 0.5, -1.75), Size = dim(1, -5.2 - lb, 0, 1.6), ZIndex = 2 },
+		{ Position = dim(0, 5.2, 0.5, if long then -2.45 else -1.75), Size = dim(1, -5.2 - lb, 0, 1.6), ZIndex = 2 },
 		{ ajuste = true }
 	)
-	local sous = Kit.texte(
-		f,
-		texte,
-		{ t = 0.98, couleur = Kit.SOURD, ajuste = true },
-		{ Position = dim(0, 5.2, 0.5, 0.05), Size = dim(1, -5.2 - lb, 0, 1.5), ZIndex = 2 }
-	)
+	local sous = Kit.texte(f, texte, { t = 0.98, couleur = Kit.SOURD, ajuste = not long, multi = long }, {
+		Position = dim(0, 5.2, 0.5, if long then -0.7 else 0.05),
+		Size = dim(1, -5.2 - lb, 0, if long then 0 else 1.5),
+		ZIndex = 2,
+	})
 	if op.bouton then
 		Kit.bouton(f, op.bouton[1], { cle = "ActionToast", c = "vert", t = 1.1 }, {
 			AnchorPoint = Vector2.new(1, 0.5),
@@ -230,7 +246,8 @@ function Notifs.montrer(genre: string, texte: string)
 	elseif string.find(texte, "Nouveau lézard", 1, true) then
 		return -- la découverte ou l'arrivée est annoncée avec son portrait (Hud)
 	elseif genre == "Night" or genre == "Day" then
-		Notifs.toast(genre, nil, (string.gsub(texte, "^%u+ : ", "")), { duree = 5 })
+		local t = string.gsub(texte, "^%u+ : ", "")
+		Notifs.toast(genre, nil, string.upper(string.sub(t, 1, 1)) .. string.sub(t, 2), { duree = 5 })
 	else
 		Notifs.toast(genre, nil, texte, { duree = if #texte > 40 then 5 else 3.8 })
 	end

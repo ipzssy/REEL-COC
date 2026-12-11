@@ -131,6 +131,9 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 - [P] Direction « Grand Ciel » (UI_DESIGN.md ; « Écailles & Or » abandonnée), cartes de collection et 16 étapes du tutoriel : à valider.
 - [P] Fusion : −25 à −33 % sur la production cumulée, compensés par une place libérée ; affiché, non rééquilibré.
 
+- [P→V provisoire] Lézardeau gratuit au démarrage : validé provisoirement par l'utilisateur.
+- [P] Ordre du tutoriel : vol d'œuf avant les économies (13 min 33 s → 6 min 28 s mesurés) ; premier œuf plafonné à 30 s.
+
 ## Marketing (2026-12-11)
 - [V] Vidéos 1080 × 1920, FR et EN, captures authentiques ; production après validation des interfaces de la phase 8.
 - [V] Mention « en développement » obligatoire avant la sortie ; aucune publication sans autorisation de l'utilisateur.

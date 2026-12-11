@@ -19,6 +19,7 @@ local UI = script.Parent
 local State = require(UI.Parent.Controllers.State)
 local Visuals = require(UI.Parent.Controllers.Visuals)
 local GraphicsProfile = require(UI.Parent.Controllers.GraphicsProfile)
+local Apercu = require(UI.Apercu)
 local Commun = require(UI.Commun)
 local Donnees = require(UI.Donnees)
 local Fenetre = require(UI.Fenetre)
@@ -159,6 +160,9 @@ end
 local rendu: { [string]: boolean } = {} -- réglages Roblox masqués pendant un menu tactile
 local function gameplay(visible: boolean)
 	ProximityPromptService.Enabled = visible
+	avec(remHud, function()
+		Notifs.menu(not visible)
+	end)
 	if not UserInputService.TouchEnabled then
 		return
 	end
@@ -190,6 +194,7 @@ local function remplir(c: Courant)
 			defil[d.Name] = d.CanvasPosition
 		end
 	end
+	Apercu.detacher(c.fen.racine) -- les aperçus 3D survivent à la reconstruction du menu
 	for _, z in { c.fen.corps, c.fen.droite } do
 		for _, x in z:GetChildren() do
 			if x:IsA("GuiObject") then
@@ -397,6 +402,7 @@ local function plaque(p: Kit.Props, rayon: number): Frame
 	f:GetPropertyChangedSignal("Visible"):Connect(function()
 		ombre.Visible = f.Visible
 	end)
+	ombre.Visible = f.Visible
 	return f
 end
 
@@ -694,7 +700,9 @@ local function construireHud()
 		local jo, ro = Kit.jauge(f, 0, nil, { Position = dim(0, 0.9, 0, 4.3), Size = dim(1, -1.8, 0, 0.9) })
 		majObjectif = function(o)
 			no.Text = o.found .. " / " .. o.total
-			to.Text = "Complète les dragons " .. string.lower(Donnees.rarete(o.label)) .. "s de l'Index"
+			to.Text = "Complète les dragons "
+				.. (if o.label == "Primordial" then "primordiaux" else string.lower(Donnees.rarete(o.label)) .. "s")
+				.. " de l'Index"
 			local pl = jo:FindFirstChild("Plein") :: Frame
 			pl.BackgroundColor3 = Kit.RARETE[o.label]
 			ro(o.found / o.total)
@@ -732,7 +740,12 @@ local function construireHud()
 		end
 	end)
 
-	Notifs.monter(coque, if touche then 0 else bas)
+	-- au-dessus des menus : la réponse du serveur à un bouton doit se voir pendant qu'un menu est ouvert
+	local couche = gui:FindFirstChild("Messages")
+	if couche then
+		couche:Destroy()
+	end
+	Notifs.monter(Kit.zone(gui, { Name = "Messages", ZIndex = 35 }), if touche then 0 else bas)
 
 	-- aide de la manette, toujours au-dessus des menus
 	local ancienne = gui:FindFirstChild("Aide")
@@ -1085,6 +1098,7 @@ local function touches()
 			task.delay(0.15, toutRefaire) -- laisse le clic en cours aboutir
 		end
 	end)
+	Workspace:GetAttributeChangedSignal("FormatEssai"):Connect(toutRefaire) -- essais Studio (voir Kit.detecter)
 end
 
 function Hud.start()
@@ -1101,6 +1115,9 @@ function Hud.start()
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Parent = player:WaitForChild("PlayerGui")
 	Kit.HALO.Parent = nil
+	gui:GetPropertyChangedSignal("Enabled"):Connect(function() -- masqué pendant les cinématiques
+		Fenetre.cinema(not gui.Enabled)
+	end)
 	t0 = os.clock()
 	while gui.AbsoluteSize.Y < 100 and os.clock() - t0 < 5 do
 		task.wait()

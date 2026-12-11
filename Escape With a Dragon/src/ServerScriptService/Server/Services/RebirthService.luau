@@ -77,7 +77,7 @@ function RebirthService.start()
 			return
 		end
 		if not Session.spend(player, RebirthService.cost(profile)) then
-			Session.notify(player, "Error", "Pas assez d'argent pour la Renaissance")
+			Session.notify(player, "Error", "Pas assez d'argent pour le Rebirth")
 			return
 		end
 		profile.money = 0
@@ -99,7 +99,7 @@ function RebirthService.start()
 			(ls:FindFirstChild("Argent") :: NumberValue).Value = 0
 		end
 		BaseService.refreshSlots(player)
-		Session.notifyAll("Reward", player.DisplayName .. " a atteint la Renaissance " .. profile.rebirths .. " !")
+		Session.notifyAll("Reward", player.DisplayName .. " a fait son Rebirth n° " .. profile.rebirths .. " !")
 		Session.sync(player)
 	end)
 end

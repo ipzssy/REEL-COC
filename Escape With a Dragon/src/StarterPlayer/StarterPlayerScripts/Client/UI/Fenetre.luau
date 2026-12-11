@@ -52,18 +52,23 @@ flou.Size = 0
 flou.Enabled = false
 flou.Parent = Lighting
 local ouvertes = 0
+local cinema = false -- éclosion ou fusion à l'écran : le décor doit rester net
 local function fond(n: number)
 	ouvertes = math.max(0, ouvertes + n)
-	if ouvertes > 0 then
+	if ouvertes > 0 and not cinema then
 		flou.Enabled = true
 	end
 	local but = if ouvertes > 0 then 14 else 0
 	Kit.anime(flou, 0.2, { Size = but })
 	if but == 0 then
 		task.delay(0.25, function()
-			flou.Enabled = ouvertes > 0
+			flou.Enabled = ouvertes > 0 and not cinema
 		end)
 	end
+end
+function Fenetre.cinema(v: boolean)
+	cinema = v
+	flou.Enabled = ouvertes > 0 and not v
 end
 
 local function voile(gui: ScreenGui, z: number, opacite: number, clic: () -> ()): TextButton
@@ -141,11 +146,10 @@ local function bandeau(p: Frame, l: number, couleur: Color3, ht: number): Frame
 			ZIndex = i,
 		})
 	end
-	local t = creer("Frame", p, { Name = "Tete", Size = dim(1, 0, 0, ht), BackgroundColor3 = couleur, ZIndex = 2 })
+	local t = creer("Frame", p, { Name = "Tete", Size = dim(1, 0, 0, ht), ZIndex = 2 })
 	Kit.coin(t, 1.95)
 	creer("UIGradient", t, { Rotation = 90, Color = ColorSequence.new(clair, couleur) })
-	local bas =
-		creer("Frame", t, { Position = dim(0, 0, 0, 2), Size = dim(1, 0, 0, ht - 2), BackgroundColor3 = couleur })
+	local bas = creer("Frame", t, { Position = dim(0, 0, 0, 2), Size = dim(1, 0, 0, ht - 2) }) -- blanc : le dégradé multiplie
 	creer("UIGradient", bas, { Rotation = 90, Color = ColorSequence.new(clair:Lerp(couleur, 2 / ht), couleur) })
 	Kit.ecailles(t, 1.95, 0.2)
 	return t

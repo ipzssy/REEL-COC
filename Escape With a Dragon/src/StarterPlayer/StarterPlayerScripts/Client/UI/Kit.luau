@@ -6,6 +6,7 @@ local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
 
 local Shared = game.ReplicatedStorage.Shared
 local Icons = require(Shared.Config.Icons)
@@ -112,6 +113,11 @@ function Kit.en(x: number, y: number, l: number, h: number): Props
 end
 
 function Kit.detecter(): Format
+	-- essais dans Studio uniquement : Workspace.FormatEssai = "Phone" / "Tablet" / "Console" (sans effet en ligne)
+	local essai = if RunService:IsStudio() then Workspace:GetAttribute("FormatEssai") else nil
+	if essai == "PC" or essai == "Tablet" or essai == "Phone" or essai == "Console" then
+		return essai :: Format
+	end
 	if GuiService:IsTenFootInterface() then
 		return "Console"
 	end
@@ -327,6 +333,11 @@ function Kit.image(parent: Instance, cle: string, p: Props?): ImageLabel
 	i.Parent = parent
 	return i
 end
+-- grosse flèche vers la droite ; une liste ignore la rotation de ses éléments, d'où le cadre
+function Kit.versDroite(parent: Instance, rem: number, ordre: number)
+	local z = Kit.zone(parent, { LayoutOrder = ordre, Size = dim(0, rem, 0, rem) })
+	Kit.image(z, "fleche", { Size = UDim2.fromScale(1, 1), Rotation = -90 })
+end
 function Kit.symbole(parent: Instance, nom: string, rem: number, couleur: Color3?, p: Props?): ImageLabel
 	local i = Kit.image(nil :: any, "P_" .. nom, { Size = dim(0, rem, 0, rem), ImageColor3 = couleur or Kit.ENCRE })
 	for k, v in props(p) do
@@ -354,19 +365,22 @@ function Kit.ecailles(parent: Instance, coin: number?, opacite: number?): ImageL
 	end
 	return i
 end
--- rayons de lumière derrière un sujet (carré centré, plus grand que le cadre : le parent doit couper)
+-- rayons de lumière qui remplissent une boîte, coins arrondis compris (ClipsDescendants coupe à angle droit)
 function Kit.rayons(parent: Instance, couleur: Color3, opacite: number?, p: Props?): ImageLabel
 	local i = Kit.image(nil :: any, "Rayons", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromScale(1.5, 1.5),
-		SizeConstraint = Enum.SizeConstraint.RelativeXX,
+		Size = UDim2.fromScale(1, 1),
+		ImageRectOffset = Vector2.new(112, 100), -- centre de l'étoile au centre de la boîte
+		ImageRectSize = Vector2.new(800, 800),
+		ScaleType = Enum.ScaleType.Crop,
 		ImageColor3 = couleur,
 		ImageTransparency = 1 - (opacite or 1),
 	})
 	for k, v in props(p) do
 		(i :: any)[k] = v
 	end
+	Kit.coin(i, 1.25)
 	i.Parent = parent
 	return i
 end
@@ -564,6 +578,18 @@ function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { 
 		self.prix(o.prix)
 	end
 	Kit.cliquable(b, o.cle or texte, clic)
+	-- en superposition « Global », un bouton placé au-dessus (ZIndex) recouvrirait son propre texte
+	if b.ZIndex > 1 then
+		local function monter(d: Instance)
+			if d:IsA("GuiObject") and d.ZIndex < b.ZIndex then
+				d.ZIndex = b.ZIndex
+			end
+		end
+		for _, d in b:GetDescendants() do
+			monter(d)
+		end
+		b.DescendantAdded:Connect(monter)
+	end
 	b.Parent = parent
 	return self
 end

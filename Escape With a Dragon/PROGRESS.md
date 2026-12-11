@@ -1,5 +1,11 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-11 (nuit) — PHASE 8 INTÉGRÉE ET TESTÉE EN JEU, EN ATTENTE DE VALIDATION. Rapport : RAPPORT_PHASE8.md.**
+15 images envoyées, place privée version 85 (non publiée). 17 interfaces, 93 + 60 cartes, tutoriel complet deux fois
+(13 min 33 s avec l'ancien ordre, 6 min 28 s avec le nouvel ordre PROVISOIRE), éclosions, fusions, notifications, réglages,
+anciennes fonctions : vérifiés. Téléphone et tablette en format forcé : lisibles. Manette et vrais appareils : NON testés.
+60 images/s. Phase 9 interdite. Rien n'est publié.
+
 **2026-12-11 (soir) — PHASE 8 : direction « Grand Ciel » VALIDÉE ; interfaces et tutoriel écrits dans le code, types et tests
 hors jeu au vert. RESTE : envoyer les 15 images (`blender/interface/`), mettre à jour la place privée 106636963352161, tester
 chaque bouton et le tutoriel entier en jeu, filmer. Rien n'est publié ; phase 9 interdite.**

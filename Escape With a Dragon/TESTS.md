@@ -439,3 +439,11 @@ Studio 16:01 : arrêt par manque de mémoire après 5 h (16,5 Go virtuels). Plac
 - 66 images rendues sans fenêtre : aucune image manquante ; débordements restants voulus (pastilles, œufs rognés) ; contrôle visuel des écrans.
   Aucun test en jeu : ce sont des maquettes. Lisibilité sur un vrai téléphone : à juger par l'utilisateur.
 - `voix.py` : VoxCPM2 répond (1 réplique neutre) ; panne simulée : la bascule vers Qwen part ; Qwen refuse la synthèse, secours non prouvé.
+
+## Phase 8 en jeu — 2026-12-11 (place privée version 85, sauvegardes d'essai séparées)
+- Tutoriel complet : ancien ordre 13 min 33 s, nouvel ordre 6 min 28 s ; Plus tard, Reprendre, Passer vérifiés ; œuf Rare prêt en 28 s.
+- 17 interfaces et leurs boutons, 93/93 dragons, 60/60 lézards, éclosions, fusions, notifications, réglages persistants.
+- Anciennes fonctions : récolte, vente, vol, gardien, abri, incubation, monture (22,7 → 30,6), Roll, Rebirth, Retour.
+- Téléphone et tablette (format forcé) : aucun texte sous 11 px. Manette : non émulable dans Studio, NON testée.
+- 60 images/s en base et dans la Prairie, 57 avec le menu Dragons ouvert. Console : aucune erreur du jeu.
+- `tools/check.sh` : TOUT EST VERT, 18 710 assertions. Détail : RAPPORT_PHASE8.md.
