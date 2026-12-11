@@ -6,7 +6,7 @@ de la direction graphique ; rien n'est intégré au jeu. Phase 9 interdite avant
 Maquettes : `REFERENCES/maquettes_phase8/`, sources `tools/maquettes/`, règles dans UI_DESIGN.md.
 Marketing (en parallèle, ne bloque rien) : stratégie et outils prêts dans `MARKETING/` ; production après validation des
 interfaces de la phase 8 ; voix maison FR/EN proposée, à valider à l'écoute ; plateau de tournage non testé en jeu.
-Phase 8, préparé sans intégration : logique du tutoriel testée hors du jeu (`Logic/Tutorial`) ; portraits des créatures en cours de rendu.
+Phase 8, préparé sans intégration : logique du tutoriel testée hors du jeu (`Logic/Tutorial`) ; 153 portraits de créatures rendus (93 dragons, 60 lézards).
 Corrections demandées avant la phase 8 (détail TESTS.md) :
 - fait et testé : un gardien par voleur dans le même biome ; bases accessibles à pied ; transactions, déconnexions et
   sauvegardes simulées ; trajet complet à pied base → biome 12 → base ;

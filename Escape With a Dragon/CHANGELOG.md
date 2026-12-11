@@ -4,6 +4,7 @@
 - `MARKETING/06_audio/VOIX.md` et `voix.py` : outils comparés, voix maison originale FR/EN (VoxCPM2), jeu dirigé par réplique.
 - `monter.py` : coupe sur le mot, minutage par réplique, musique qui s'efface sous la voix, volume final en deux passes.
 - `03_scenarios/ACCROCHES.md` : 44 accroches FR/EN. `sons.py` : musique originale.
+- `blender/portraits/` complété : 93 dragons et 60 lézards, fond transparent, pas encore envoyés à Roblox.
 - `Shared/Logic/Tutorial.luau` : 16 étapes, rattrapage, pause, passer. **Non branché au jeu** (maquettes à valider).
 
 ## Marketing, préparation — 2026-12-11 (aucune publicité tournée ni publiée)
