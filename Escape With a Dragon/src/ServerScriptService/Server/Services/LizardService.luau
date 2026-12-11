@@ -9,8 +9,10 @@ local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
 local Layout = require(Shared.Config.Layout)
 local Catalog = require(Shared.Catalog)
+local Tutorial = require(Shared.Logic.Tutorial)
 local Session = require(script.Parent.Session)
 local BaseService = require(script.Parent.BaseService)
+local Guard = require(script.Parent.Guard)
 local HarvestService = require(script.Parent.HarvestService)
 local ProductionService = require(script.Parent.ProductionService)
 
@@ -36,17 +38,21 @@ function LizardService.activeSlots(profile: { [string]: any }): number
 	)
 end
 
--- Les N meilleurs lézards (débit = capacité × vitesse) travaillent.
+-- Les N meilleurs lézards (débit = capacité × vitesse) travaillent, sauf ceux mis au repos (phase 8).
+-- À égalité : le plus ancien d'abord, comme dans l'interface (Donnees.lezards).
 function LizardService.activeLizards(profile: { [string]: any }): { string }
 	local list = {}
 	for uid, l in profile.lizards do
 		local s = Catalog.Lizards[l.species]
-		if s then
+		if s and not l.rest then
 			table.insert(list, { uid = uid, score = s.capacity * s.moveSpeed })
 		end
 	end
 	table.sort(list, function(a, b)
-		return a.score > b.score
+		if a.score ~= b.score then
+			return a.score > b.score
+		end
+		return a.uid < b.uid
 	end)
 	local out = {}
 	for i = 1, math.min(#list, LizardService.activeSlots(profile)) do
@@ -124,7 +130,11 @@ local function tick()
 				continue
 			end
 			if worker.phase == "ToCollector" or worker.phase == "Waiting" then
-				if profile.collector > 0 then
+				local t = profile.tutorial
+				local etape = if t then Tutorial.current(t) else nil
+				if etape and etape.id == "ramasser_orbes" then
+					setPhase(worker, "Waiting", now, 1) -- il laisse les orbes au joueur qui apprend à récolter
+				elseif profile.collector > 0 then
 					local cap = Catalog.Lizards[l.species].capacity
 					local take = math.min(cap, profile.collector)
 					local avg = profile.collectorValue / profile.collector
@@ -138,6 +148,7 @@ local function tick()
 				end
 			elseif worker.phase == "ToSell" then
 				HarvestService.sellRaw(player, worker.carrying, worker.carryValue)
+				Session.fact(player, "lizard_delivered")
 				worker.carrying, worker.carryValue = 0, 0
 				setPhase(worker, "ToCollector", now, leg + 0.25)
 			end
@@ -151,7 +162,30 @@ local function tick()
 	end)
 end
 
+-- Au travail ou au repos, au choix du joueur. Équipe complète : le moins utile laisse sa place.
+function LizardService.setRest(player: Player, uid: string, rest: boolean)
+	local profile = Session.profile(player)
+	local l = profile and profile.lizards[uid]
+	if not profile or not l then
+		return
+	end
+	if rest then
+		l.rest = true
+	else
+		l.rest = nil
+		for _ = 1, GameConfig.Lizards.MaxActiveSlots + 1 do
+			local actifs = LizardService.activeLizards(profile)
+			if table.find(actifs, uid) or #actifs == 0 then
+				break
+			end
+			profile.lizards[actifs[#actifs]].rest = true
+		end
+	end
+	Session.sync(player)
+end
+
 function LizardService.start()
+	Guard.on("RestLizard", { { kind = "string", maxLen = 40 }, { kind = "boolean" } }, LizardService.setRest)
 	Players.PlayerRemoving:Connect(function(p)
 		local mine = workers[p]
 		if mine then

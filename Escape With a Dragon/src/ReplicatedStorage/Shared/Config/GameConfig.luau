@@ -282,5 +282,6 @@ GameConfig.Companions = {
 }
 
 GameConfig.StarterDragon = "Brindeflamme"
+GameConfig.StarterLizard = "Lezardeau" -- PROVISOIRE (phase 8) : lézard offert, nécessaire à l'étape 4 du tutoriel
 
 return GameConfig

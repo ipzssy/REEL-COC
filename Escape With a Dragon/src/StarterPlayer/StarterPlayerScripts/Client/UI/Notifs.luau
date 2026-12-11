@@ -1,0 +1,239 @@
+--!strict
+-- Écran 16 : notifications. Œuf rare en bandeau, « Sac plein » près du sac, le reste en petites cartes à droite
+-- (3 au plus, 1 sur téléphone). Rien ne couvre le centre de l'écran.
+local Donnees = require(script.Parent.Donnees)
+local Kit = require(script.Parent.Kit)
+local dim, creer = Kit.dim, Kit.creer
+local hex = Color3.fromHex
+
+local Notifs = {}
+
+type Toast = { o: Frame, cle: string, n: number, sous: TextLabel, fin: number }
+local zone: Frame
+local bandeau: Frame? = nil
+local plein: Frame? = nil
+local liste: { Toast } = {}
+
+-- couleur du bord, image, titre ; la phrase du serveur vient dessous
+local GENRES = {
+	Money = { "ffb300", "coin", "Vente" },
+	Reward = { "45c21f", "sparkle", "Bravo !" },
+	Success = { "45c21f", "sparkle", "C'est fait !" },
+	Error = { "f2404f", "al", "Impossible" },
+	Warning = { "ff8a1f", "al", "Attention" },
+	Info = { "2490ff", "index", "À savoir" },
+	Night = { "4a35d8", "night", "La nuit tombe" },
+	Day = { "ffb300", "day", "Le jour se lève" },
+	Egg = { "45c21f", "egg", "Œuf prêt à éclore" },
+	Lizard = { "12a474", "lizard", "Nouveau lézard" },
+	Dragon = { "ee4a2f", "dragon", "Nouveau dragon" },
+} :: { [string]: { string } }
+
+-- place les notifications dans l'interface reconstruite
+function Notifs.monter(parent: Frame, bas: number)
+	local tel = Kit.tel()
+	table.clear(liste)
+	bandeau, plein = nil, nil
+	zone = Kit.zone(parent, {
+		Name = "Notifications",
+		AnchorPoint = Vector2.new(1, if tel then 0 else 1),
+		Position = if tel
+			then dim(1, -8, 0, 13)
+			else dim(1, -1.4, 1, -bas - (if Kit.format == "Tablet" then 11 else 7.4)),
+		Size = dim(0, if tel then 24 else 26, 0, 17),
+		ZIndex = 5,
+	})
+	Kit.pile(zone, 0.6, if tel then Enum.VerticalAlignment.Top else Enum.VerticalAlignment.Bottom)
+end
+
+local function carte(parent: Instance, couleur: Color3, p: Kit.Props): Frame
+	local f = Kit.boite(parent, p, { coin = 1.2, trait = 0.2 })
+	local b = creer("Frame", f, { Name = "Bord", Size = dim(0, 1.5, 1, 0), BackgroundColor3 = couleur })
+	Kit.coin(b, 1.1)
+	creer("Frame", f, { Position = dim(0, 0.8, 0, 0), Size = dim(0, 1, 1, 0) }) -- bord droit net
+	return f
+end
+local function entrer(o: Frame)
+	local s = creer("UIScale", o, { Scale = if Kit.reduit then 1 else 0.7 })
+	Kit.anime(s, 0.22, { Scale = 1 }, Enum.EasingStyle.Back)
+end
+local function sortir(o: Frame)
+	local s = o:FindFirstChildOfClass("UIScale")
+	if s then
+		Kit.anime(s, 0.14, { Scale = 0.6 })
+	end
+	task.delay(if Kit.reduit then 0 else 0.14, o.Destroy, o)
+end
+local function retirer(t: Toast)
+	local i = table.find(liste, t)
+	if i then
+		table.remove(liste, i)
+		sortir(t.o)
+	end
+end
+
+local ordre = 0
+-- o : image (portrait), bouton { texte, fonction }, duree
+function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props?)
+	local op: Kit.Props = o or {}
+	local g = GENRES[genre] or GENRES.Info
+	local cle = genre .. (titre or "") .. texte
+	for _, t in liste do
+		if t.cle == cle then -- même message : on compte au lieu d'empiler
+			t.n += 1
+			t.sous.Text = texte .. "  × " .. t.n
+			t.fin = os.clock() + 3.5
+			return
+		end
+	end
+	local max = if Kit.tel() then 1 else 3
+	while #liste >= max do
+		retirer(liste[1])
+	end
+	ordre += 1
+	local f = carte(zone, hex(g[1]), { LayoutOrder = ordre, Size = dim(1, 0, 0, 4.6), Name = "Toast" })
+	if op.image then
+		Kit.image(f, op.image, { Position = dim(0, 0.9, 0.5, -2.2), Size = dim(0, 4.4, 0, 4.4), ZIndex = 2 })
+	else
+		Kit.picto(f, g[2], 2.9, hex("b3182c"), { Position = dim(0, 1.5, 0.5, -1.45), ZIndex = 2 })
+	end
+	local lb = if op.bouton then 7.4 else 0.6
+	Kit.titre(
+		f,
+		titre or g[3],
+		1.2,
+		{ Position = dim(0, 5.2, 0.5, -1.75), Size = dim(1, -5.2 - lb, 0, 1.6), ZIndex = 2 },
+		{ ajuste = true }
+	)
+	local sous = Kit.texte(
+		f,
+		texte,
+		{ t = 0.98, couleur = Kit.SOURD, ajuste = true },
+		{ Position = dim(0, 5.2, 0.5, 0.05), Size = dim(1, -5.2 - lb, 0, 1.5), ZIndex = 2 }
+	)
+	if op.bouton then
+		Kit.bouton(f, op.bouton[1], { cle = "ActionToast", c = "vert", t = 1.1 }, {
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = dim(1, -0.6, 0.5, 0),
+			Size = dim(0, 6.4, 0, 3),
+			ZIndex = 3,
+		}, op.bouton[2])
+	end
+	entrer(f)
+	local t: Toast = { o = f, cle = cle, n = 1, sous = sous, fin = os.clock() + (op.duree or 3.8) }
+	table.insert(liste, t)
+	task.spawn(function()
+		while os.clock() < t.fin do
+			task.wait(0.2)
+		end
+		retirer(t)
+	end)
+end
+
+local function oeufRare(texte: string)
+	if bandeau then
+		bandeau:Destroy()
+	end
+	local parent = zone.Parent :: Frame
+	local tel = Kit.tel()
+	local f = Kit.boite(parent, {
+		Name = "OeufRare",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = dim(0.5, 0, 0, if tel then 5.8 else 7.6),
+		Size = dim(0, if tel then 30 else 34, 0, 4.6),
+		ZIndex = 6,
+	}, { fond = hex("f5304f"), coin = 1.2, trait = 0.2 })
+	bandeau = f
+	Kit.image(f, "O_Cosmique", { Position = dim(0, -0.8, 0.5, -3.6), Size = dim(0, 7, 0, 7), ZIndex = 2 })
+	Kit.titre(
+		f,
+		"Œuf rare repéré !",
+		1.6,
+		{ Position = dim(0, 6.4, 0.5, -2), Size = dim(1, -7.2, 0, 2.1) },
+		{ contour = 0.13, ajuste = true }
+	)
+	Kit.texte(
+		f,
+		texte,
+		{ t = 1.1, contour = 0.1, ajuste = true },
+		{ Position = dim(0, 6.4, 0.5, 0.15), Size = dim(1, -7.2, 0, 1.6) }
+	)
+	entrer(f)
+	task.delay(6, function()
+		if bandeau == f then
+			bandeau = nil
+			sortir(f)
+		end
+	end)
+end
+
+function Notifs.sacPlein()
+	if plein then
+		return
+	end
+	local parent = zone.Parent :: Frame
+	local tel = Kit.tel()
+	local f = carte(parent, hex("f2404f"), {
+		Name = "SacPlein",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = dim(0.5, 0, 1, if tel then -13.5 else -14.8),
+		Size = dim(0, 29, 0, 4.4),
+		ZIndex = 5,
+	})
+	plein = f
+	Kit.symbole(f, "al", 2.5, hex("b3182c"), { Position = dim(0, 1.6, 0.5, -1.25), ZIndex = 2 })
+	Kit.titre(f, "Sac plein", 1.3, { Position = dim(0, 5, 0.5, -1.8), ZIndex = 2 })
+	Kit.texte(
+		f,
+		"Vends tes orbes au comptoir de ta base.",
+		{ t = 1.05, ajuste = true },
+		{ Position = dim(0, 5, 0.5, 0.05), Size = dim(1, -5.6, 0, 1.5), ZIndex = 2 }
+	)
+	entrer(f)
+	task.delay(4, function()
+		if plein == f then
+			plein = nil
+			sortir(f)
+		end
+	end)
+end
+
+-- petit mot au centre haut, une seconde et demie (étape du tutoriel réussie)
+function Notifs.reussite(texte: string)
+	local parent = zone and zone.Parent :: Frame?
+	if not parent then
+		return
+	end
+	local f = Kit.boite(parent, {
+		Name = "Reussite",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = dim(0.5, 0, 0, if Kit.tel() then 5 else 6.2),
+		Size = dim(0, 19, 0, 3.4),
+		ZIndex = 7,
+	}, { fond = Kit.BOUTONS.vert[1], coin = 1.2, trait = 0.2 })
+	Kit.ligne(f, 0.6, Enum.HorizontalAlignment.Center)
+	Kit.symbole(f, "ok", 1.8, Kit.BLANC, { LayoutOrder = 1 })
+	Kit.titre(f, texte, 1.4, { LayoutOrder = 2 }, { contour = 0.12 })
+	entrer(f)
+	task.delay(1.6, sortir, f)
+end
+
+-- message du serveur (genre, texte) ou d'un écran
+function Notifs.montrer(genre: string, texte: string)
+	if genre == "RareEgg" then
+		oeufRare(texte)
+	elseif genre == "Info" and string.find(texte, "Sac plein", 1, true) then
+		Notifs.sacPlein()
+	elseif genre == "Money" then
+		local n = tonumber((string.gsub(texte, "[^%d%.]", "")))
+		Notifs.toast("Money", if n then "Vente : +" .. Donnees.fmt(n) else nil, "Tes orbes sont vendues")
+	elseif string.find(texte, "Nouveau lézard", 1, true) then
+		return -- la découverte ou l'arrivée est annoncée avec son portrait (Hud)
+	elseif genre == "Night" or genre == "Day" then
+		Notifs.toast(genre, nil, (string.gsub(texte, "^%u+ : ", "")), { duree = 5 })
+	else
+		Notifs.toast(genre, nil, texte, { duree = if #texte > 40 then 5 else 3.8 })
+	end
+end
+
+return Notifs

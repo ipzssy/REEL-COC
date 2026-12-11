@@ -77,45 +77,64 @@ function UpgradeService.start()
 		GameConfig.RateLimits.Purchase
 	)
 
-	Guard.on("BuyUpgrade", { { kind = "string", oneOf = IDS } }, function(player, id: string)
-		local profile = Session.profile(player)
-		if not profile then
-			return
-		end
+	-- un niveau ; renvoie faux si le maximum est atteint ou si l'argent manque
+	local function acheter(player: Player, profile: { [string]: any }, id: string, premier: boolean): boolean
 		local u = GameConfig.Upgrades[id]
 		if id == "ProductionSlots" then
 			-- Délègue au même chemin que BuySlot (règles et prix uniques)
 			if profile.productionSlots >= GameConfig.Base.MaxProductionSlots then
-				return
+				return false
 			end
 			if not Session.spend(player, BaseService.slotPrice(profile)) then
-				Session.notify(player, "Error", "Pas assez d'argent")
-				return
+				if premier then
+					Session.notify(player, "Error", "Pas assez d'argent")
+				end
+				return false
 			end
 			profile.productionSlots += 1
 			profile.upgrades.ProductionSlots = profile.productionSlots - GameConfig.Base.StartingProductionSlots
 			BaseService.refreshSlots(player)
-			Session.sync(player)
-			return
+			return true
 		end
 		local level = Session.upgradeLevel(profile, id)
 		if level >= u.Max then
-			return
+			return false
 		end
 		local cost = Economy.upgradeCost(u.Base, u.Growth, level)
 		if not Session.spend(player, cost) then
-			Session.notify(player, "Error", "Pas assez d'argent")
-			return
+			if premier then
+				Session.notify(player, "Error", "Pas assez d'argent")
+			end
+			return false
 		end
 		profile.upgrades[id] = level + 1
 		if id == "Speed" then
 			Session.refreshWalkSpeed(player) -- jamais pendant un portage (la vitesse de portage reste prioritaire)
 		end
-		if profile.tutorialStep == 8 then
-			profile.tutorialStep = 9
+		if id == "LizardHarvestSpeed" then
+			Session.fact(player, "lizard_upgrade")
 		end
-		Session.sync(player)
-	end)
+		return true
+	end
+
+	-- quantité (phase 8) : 1 par défaut, 5 ou « Max » ; chaque niveau est payé à son propre prix
+	Guard.on(
+		"BuyUpgrade",
+		{ { kind = "string", oneOf = IDS }, { kind = "number", min = 1, max = 99, optional = true } },
+		function(player, id: string, quantite: number?)
+			local profile = Session.profile(player)
+			local n = quantite or 1
+			if not profile or n ~= math.floor(n) then
+				return
+			end
+			for i = 1, n do
+				if not acheter(player, profile, id, i == 1) then
+					break
+				end
+			end
+			Session.sync(player)
+		end
+	)
 end
 
 return UpgradeService

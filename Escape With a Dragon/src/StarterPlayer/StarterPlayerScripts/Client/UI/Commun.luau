@@ -1,0 +1,399 @@
+--!strict
+-- Éléments partagés par plusieurs écrans : recherche, filtres, fiche illustrée avec aperçu 3D, grande carte, confirmations.
+local Shared = game.ReplicatedStorage.Shared
+local Catalog = require(Shared.Catalog)
+local ModelFactory = require(Shared.Util.ModelFactory)
+
+local Apercu = require(script.Parent.Apercu)
+local Cartes = require(script.Parent.Cartes)
+local Donnees = require(script.Parent.Donnees)
+local Fenetre = require(script.Parent.Fenetre)
+local Kit = require(script.Parent.Kit)
+
+local Commun = {}
+local px, dim, creer, en = Kit.px, Kit.dim, Kit.creer, Kit.en
+type Ctx = Fenetre.Ctx
+type Props = Kit.Props
+
+-- minuscules sans accents : « glacon » trouve « Glaçon »
+local PLATS = {
+	["é"] = "e",
+	["è"] = "e",
+	["ê"] = "e",
+	["ë"] = "e",
+	["à"] = "a",
+	["â"] = "a",
+	["î"] = "i",
+	["ï"] = "i",
+	["ô"] = "o",
+	["ö"] = "o",
+	["û"] = "u",
+	["ù"] = "u",
+	["ç"] = "c",
+	["É"] = "e",
+	["œ"] = "oe",
+	["Œ"] = "oe",
+	["Î"] = "i",
+	["À"] = "a",
+} :: { [string]: string }
+function Commun.plat(t: string): string
+	for a, b in PLATS do
+		t = string.gsub(t, a, b)
+	end
+	return string.lower(t)
+end
+function Commun.contient(nom: string, cherche: string): boolean
+	return cherche == "" or string.find(Commun.plat(nom), Commun.plat(cherche), 1, true) ~= nil
+end
+
+-- champ de recherche : le texte est gardé dans ctx.etat.cherche ; change() filtre sans reconstruire
+function Commun.recherche(ctx: Ctx, parent: Instance, invite: string, p: Props, change: (string) -> ())
+	local f = Kit.boite(parent, p, { coin = 0.9, trait = 0.15, couleur = Kit.TRAIT })
+	Kit.symbole(f, "loupe", 1.3, Kit.SOURD, { AnchorPoint = Vector2.new(0, 0.5), Position = dim(0, 0.8, 0.5, 0) })
+	local t: TextBox = creer("TextBox", f, {
+		Name = "Recherche",
+		BackgroundTransparency = 1,
+		Position = dim(0, 2.5, 0, 0),
+		Size = dim(1, -3, 1, 0),
+		Font = Enum.Font.BuilderSansBold,
+		TextSize = Kit.corps(1.05),
+		TextColor3 = Kit.ENCRE,
+		PlaceholderText = invite,
+		PlaceholderColor3 = Kit.SOURD,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ClearTextOnFocus = false,
+		Text = ctx.etat.cherche or "",
+	})
+	t:GetPropertyChangedSignal("Text"):Connect(function()
+		if #t.Text > 30 then
+			t.Text = string.sub(t.Text, 1, 30)
+		end
+		ctx.etat.cherche = t.Text
+		change(t.Text)
+	end)
+end
+
+-- bouton de filtre : chaque appui passe au choix suivant
+function Commun.suivant(parent: Instance, cle: string, picto: string, texte: string, p: Props, clic: () -> ())
+	local b = creer("TextButton", nil, { Text = "", BackgroundColor3 = Kit.BLANC })
+	for k, v in p do
+		b[k] = v
+	end
+	Kit.coin(b, 0.9)
+	Kit.contour(b, 0.15, Kit.TRAIT)
+	Kit.symbole(b, picto, 1.2, nil, { AnchorPoint = Vector2.new(0, 0.5), Position = dim(0, 0.7, 0.5, 0) })
+	Kit.texte(
+		b,
+		texte,
+		{ t = 1, police = "gras", ajuste = true },
+		{ Position = dim(0, 2.2, 0, 0), Size = dim(1, -2.7, 1, 0) }
+	)
+	Kit.cliquable(b, cle, clic)
+	b.Parent = parent
+end
+
+-- rangée de choix ronds ; options { { id, texte } }
+function Commun.puces(ctx: Ctx, parent: Instance, champ: string, options: { { string } }, p: Props): Frame
+	local f = Kit.zone(parent, p)
+	Kit.ligne(f, 0.6)
+	for i, o in options do
+		Kit.puce(f, o[2], nil, {
+			actif = ctx.etat[champ] == o[1],
+			cle = champ .. "_" .. o[1],
+			t = 1,
+			clic = function()
+				ctx.etat[champ] = o[1]
+				ctx.refaire()
+			end,
+		}, { LayoutOrder = i })
+	end
+	return f
+end
+
+-- message au milieu d'une liste vide
+function Commun.vide(parent: Instance, picto: string, texte: string): Frame
+	local f = Kit.zone(parent, { Name = "Vide" })
+	Kit.pile(f, 0.6, Enum.VerticalAlignment.Center, Enum.HorizontalAlignment.Center)
+	Kit.picto(f, picto, 4.5, nil, { LayoutOrder = 1 })
+	Kit.texte(f, texte, { t = 1.1, multi = true, x = Enum.TextXAlignment.Center, couleur = Kit.SOURD }, {
+		LayoutOrder = 2,
+		Size = UDim2.fromScale(0.8, 0),
+	})
+	return f
+end
+
+-- case en pointillés : place libre
+function Commun.libre(parent: Instance, p: Props, titre: string, sous: string?): Frame
+	local f = Kit.boite(parent, p, { coin = 1.05, trait = 0.16, couleur = Color3.fromHex("8fa6c0") })
+	f.BackgroundTransparency = 0.55
+	Kit.pile(f, 0.3, Enum.VerticalAlignment.Center, Enum.HorizontalAlignment.Center)
+	Kit.symbole(f, "plus", 2.4, Kit.SOURD, { LayoutOrder = 1 })
+	Kit.titre(
+		f,
+		titre,
+		1.1,
+		{ LayoutOrder = 2, Size = dim(0.9, 0, 0, 1.4) },
+		{ couleur = Kit.SOURD, ajuste = true, x = Enum.TextXAlignment.Center }
+	)
+	if sous then
+		Kit.texte(
+			f,
+			sous,
+			{ t = 0.95, couleur = Kit.SOURD, ajuste = true, x = Enum.TextXAlignment.Center },
+			{ LayoutOrder = 3, Size = dim(0.9, 0, 0, 1.4) }
+		)
+	end
+	return f
+end
+
+export type Sujet = {
+	sp: any,
+	lezard: boolean?,
+	mutation: string?,
+	niveau: number?,
+	taille: string?,
+	uid: string?,
+	stats: { { any } },
+}
+
+local function modele(x: Sujet): Model
+	return if x.lezard
+		then ModelFactory.lizard(x.sp, Catalog.rarityColor(x.sp.rarity))
+		else ModelFactory.dragon(x.sp, x.mutation or "Normal")
+end
+-- aperçu 3D qui tourne, par-dessus l'image de la fiche
+function Commun.apercu3D(parent: GuiObject, cle: string, x: Sujet)
+	Apercu.montrer(parent, UDim2.new(), UDim2.fromScale(1, 1), {
+		cle = cle,
+		contenu = x.sp.id .. "|" .. (x.mutation or ""),
+		fond = Kit.eclaircir(Kit.RARETE[x.sp.rarity] or Kit.RARETE.Commun, 0.55),
+		recul = if x.lezard then nil else 0.95,
+		modele = function()
+			return modele(x)
+		end,
+	}).ZIndex =
+		2
+end
+
+-- Grande carte au centre ; boutons { { texte, couleur, picto, clic } } sous la carte
+function Commun.grandeCarte(ctx: Ctx, x: Sujet, boutons: { { any } }?)
+	local haut = ctx.gui.AbsoluteSize.Y / Kit.rem
+	local b: { { any } } = boutons or {}
+	local e = math.min(1.25, (haut - 4 - (if #b > 0 then 5 else 0)) / 31)
+	local c = Fenetre.calque(ctx.gui, math.max(21 * e, 34), 30 * e + (if #b > 0 then 5.4 else 0))
+	Cartes.grande(c.corps, e, x.sp, x, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0) })
+	local bas = Kit.zone(
+		c.corps,
+		{ AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = dim(1, 0, 0, 4.2) }
+	)
+	Kit.ligne(bas, 0.9, Enum.HorizontalAlignment.Center)
+	for i, o in b do
+		Kit.bouton(
+			bas,
+			o[1],
+			{ cle = "Grande_" .. i, c = o[2], i = o[3], t = 1.25 },
+			{ LayoutOrder = i, Size = dim(0, 0, 0, 3.8) },
+			function()
+				c.fermer()
+				if o[4] then
+					o[4]()
+				end
+			end
+		)
+	end
+end
+
+-- illustration de la fiche : élément, rareté, mutation ; toucher l'image ouvre la grande carte, « Voir en 3D » l'aperçu
+function Commun.fiche(ctx: Ctx, parent: Instance, p: Props, l: number, h: number, x: Sujet, boutons: { { any } }?)
+	local f = creer("TextButton", nil, { Text = "", BackgroundTransparency = 1, Size = dim(0, l, 0, h) })
+	for k, v in p do
+		f[k] = v
+	end
+	Cartes.vue(f, px(l), px(h), {
+		rarete = x.sp.rarity,
+		mutation = x.mutation,
+		cle = (if x.lezard then "L_" else "D_") .. x.sp.id,
+		coin = 1,
+		trait = 0.17,
+		zoom = if h < l * 0.5 then 1.0 else 1.1,
+	})
+	if ctx.etat.vue3D then
+		Commun.apercu3D(f, "Fiche" .. (if x.lezard then "L" else "D"), x)
+	end
+	local e = Kit.zone(f, { Position = dim(0, 0.6, 0, 0.6), Size = dim(1, -1.2, 0, 2.1), ZIndex = 3 })
+	Kit.ligne(e, 0.35)
+	if x.sp.element then
+		Cartes.element(e, x.sp.element, 2.1, { LayoutOrder = 1 })
+	end
+	Cartes.rarete(e, x.sp.rarity, 0.95, { LayoutOrder = 2 })
+	Cartes.mutation(e, x.mutation, 0.95, { LayoutOrder = 3 })
+	Kit.puce(f, if ctx.etat.vue3D then "Voir l'image" else "Voir en 3D", "tour", {
+		cle = "Voir3D",
+		t = 0.95,
+		clic = function()
+			ctx.etat.vue3D = not ctx.etat.vue3D
+			ctx.refaire()
+		end,
+	}, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -px(0.6), 1, -px(0.6)), ZIndex = 4 })
+	Kit.cliquable(f, "VoirEnGrand", function()
+		Commun.grandeCarte(ctx, x, boutons)
+	end)
+	f.Parent = parent
+end
+
+function Commun.sujetDragon(e: Donnees.Dragon): Sujet
+	return {
+		sp = e.sp,
+		uid = e.uid,
+		mutation = e.d.mutation,
+		niveau = e.d.level or 1,
+		taille = e.d.size,
+		stats = Cartes.statsDragon(e.v),
+	}
+end
+
+-- carte d'un dragon du joueur
+function Commun.carteDragon(parent: Instance, l: number, e: Donnees.Dragon, o: Props): Cartes.Carte
+	local b = table.clone(o)
+	b.mutation = e.d.mutation
+	b.niveau = if o.sansNiveau then nil else e.d.level or 1
+	b.cadenas = e.d.locked
+	b.production = e.d.slot ~= nil and not o.sansNiveau
+	b.valeur = o.valeur or (Donnees.fmt(e.v.parMin) .. "/min")
+	b.picto = o.picto or (if o.valeur then nil else "coin")
+	b.cle = o.cle or ("Dragon_" .. e.uid)
+	return Cartes.carte(parent, l, e.sp, b, { LayoutOrder = o.ordre or 0 })
+end
+
+-- argent du joueur, à droite du bandeau ; suit l'état en direct
+function Commun.bourse(ctx: Ctx, p: Instance)
+	local f = creer("Frame", p, {
+		Name = "Bourse",
+		LayoutOrder = 9,
+		BackgroundColor3 = Kit.BLANC,
+		Size = dim(0, 0, 0, 2.7),
+		AutomaticSize = Enum.AutomaticSize.X,
+	})
+	creer("UICorner", f, { CornerRadius = UDim.new(0.5, 0) })
+	Kit.contour(f, 0.15)
+	local z = Kit.zone(f, { Size = UDim2.fromScale(0, 1), AutomaticSize = Enum.AutomaticSize.X })
+	Kit.marge(z, 0.5, 0, 0.9, 0)
+	Kit.ligne(z, 0)
+	local l = Kit.pieceMontant(z, Donnees.fmt(ctx.s.money), 1.3)
+	ctx.vif(function(s)
+		l.Text = Donnees.fmt(s.money)
+	end)
+end
+
+-- question avec deux réponses
+function Commun.confirmer(
+	ctx: Ctx,
+	titre: string,
+	couleur: string,
+	texte: string,
+	oui: string,
+	c: string,
+	clic: () -> (),
+	illustration: ((Frame) -> ())?,
+	non: string?
+)
+	local d =
+		Fenetre.dialogue(ctx.gui, { titre = titre, couleur = couleur, l = 40, h = if illustration then 25 else 18 })
+	local x = if illustration then 11 else 0
+	if illustration then
+		illustration(Kit.zone(d.corps, en(0, 0, 10, d.h - 4.4)))
+	end
+	Kit.texte(d.corps, texte, { t = 1.2, multi = true }, { Position = dim(0, x, 0, 0.3), Size = dim(1, -x, 0, 0) })
+	local y = d.h - 3.5
+	Kit.bouton(
+		d.corps,
+		non or "Annuler",
+		{ cle = "Non", c = "blanc" },
+		{ Position = dim(0, 0, 0, y), Size = dim(0.45, -0.5, 0, 3.4) },
+		d.fermer
+	)
+	Kit.bouton(
+		d.corps,
+		oui,
+		{ cle = "Oui", c = c },
+		{ Position = dim(0.45, 0.5, 0, y), Size = dim(0.55, -0.5, 0, 3.4) },
+		function()
+			d.fermer()
+			clic()
+		end
+	)
+end
+
+-- « Il te manque … » : jamais un refus sans explication
+function Commun.tropCher(ctx: Ctx, cout: number, quoi: string)
+	local argent = ctx.s.money
+	local parMin = Donnees.production(ctx.s)
+	local d = Fenetre.dialogue(ctx.gui, { titre = "Pas assez de pièces", couleur = "rebirth", l = 36, h = 20 })
+	local lig = Kit.zone(d.corps, en(0, 0.2, d.l, 2))
+	Kit.ligne(lig, 0.4)
+	Kit.texte(lig, "Il te manque", { t = 1.2 }, { LayoutOrder = 1 })
+	Kit.pieceMontant(lig, Donnees.fmt(cout - argent), 1.25, { LayoutOrder = 2 })
+	Kit.texte(lig, quoi, { t = 1.2 }, { LayoutOrder = 3 })
+	Kit.jauge(
+		d.corps,
+		argent / math.max(1, cout),
+		Kit.BOUTONS.jaune[1],
+		{ Position = dim(0, 0.1, 0, 3), Size = dim(1, -0.2, 0, 1.2) }
+	)
+	if parMin > 0 then
+		local m = math.ceil((cout - argent) / parMin)
+		Kit.texte(
+			d.corps,
+			if m > 600
+				then "À ton rythme actuel : plus de 10 heures."
+				else "À ton rythme actuel : environ " .. m .. " min.",
+			{
+				t = 1.05,
+				couleur = Kit.SOURD,
+			},
+			{ Position = dim(0, 0, 0, 4.9) }
+		)
+	end
+	Kit.bouton(
+		d.corps,
+		"Compris",
+		{ cle = "Compris", c = "bleu" },
+		{ Position = dim(0, 0, 0, d.h - 3.5), Size = dim(1, 0, 0, 3.4) },
+		d.fermer
+	)
+end
+
+-- bouton d'achat : vert si abordable, gris sinon (l'explication s'ouvre alors) ; suit l'argent en direct
+function Commun.achat(
+	ctx: Ctx,
+	parent: Instance,
+	o: Props,
+	p: Props,
+	cout: number,
+	quoi: string,
+	clic: () -> ()
+): Kit.Bouton
+	o.prix = Donnees.fmt(cout)
+	local b: Kit.Bouton
+	b = Kit.bouton(parent, o.texte or "", o, p, function()
+		if ctx.s.money >= cout then
+			clic()
+		else
+			Commun.tropCher(ctx, cout, quoi)
+		end
+	end)
+	local avant: boolean? = nil
+	local function maj(s: { [string]: any })
+		local ok = s.money >= cout
+		if ok ~= avant then
+			avant = ok
+			b.couleur(if ok then (o.c or "vert") else "gris")
+			b.o:SetAttribute("Abordable", ok)
+		end
+	end
+	maj(ctx.s)
+	ctx.vif(maj)
+	return b
+end
+
+return Commun

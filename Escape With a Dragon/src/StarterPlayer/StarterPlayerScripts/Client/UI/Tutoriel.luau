@@ -1,0 +1,850 @@
+--!strict
+-- Tutoriel interactif (phase 8) : bulle de Lézardeau, zone mise en évidence, flèche et flèches au sol.
+-- Il montre l'étape envoyée par le serveur (TutorialService) et ne valide jamais rien lui-même.
+-- Dans le jeu, la bulle se replie après quelques secondes ; un menu ouvert sans rapport la cache : la vue reste libre.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = game.ReplicatedStorage.Shared
+local Catalog = require(Shared.Catalog)
+local GameConfig = require(Shared.Config.GameConfig)
+local Layout = require(Shared.Config.Layout)
+local Tutorial = require(Shared.Logic.Tutorial)
+local Net = require(Shared.Net)
+
+local UI = script.Parent
+local State = require(UI.Parent.Controllers.State)
+local Cartes = require(UI.Cartes)
+local Commun = require(UI.Commun)
+local Donnees = require(UI.Donnees)
+local Fenetre = require(UI.Fenetre)
+local Hud = require(UI.Hud)
+local Kit = require(UI.Kit)
+local Notifs = require(UI.Notifs)
+
+local dim, creer = Kit.dim, Kit.creer
+local Tutoriel = {}
+local lp = Players.LocalPlayer
+local JAUNE, GRIS = Color3.fromHex("ffb300"), Color3.fromHex("cfdcea")
+local DUREE_DEPLIEE = 8 -- secondes avant que la bulle se replie pendant le jeu
+
+-- t : titre · x : consigne · q : pourquoi · puce : étiquette à côté du numéro · interface : la cible est un bouton
+type Etape = { t: string, x: string, q: string, puce: string?, interface: boolean?, pan: string? }
+local ETAPES = {
+	{
+		t = "Bienvenue !",
+		x = "Suis les flèches au sol jusqu'à ta base.",
+		q = "Perdu ? Le bouton Accueil t'y ramène à tout moment.",
+		pan = "Ta base",
+	},
+	{
+		t = "Ton premier dragon",
+		x = "Pose Brindeflamme sur une dalle vide de ta base.",
+		q = "Un dragon posé travaille tout seul, même quand tu es loin.",
+	},
+	{
+		t = "La première orbe",
+		x = "Regarde ton dragon voler jusqu'au vortex et rapporter une orbe.",
+		q = "Les orbes glissent ensuite dans le bassin de collecte.",
+		puce = "Observe",
+	},
+	{
+		t = "Un lézard au travail",
+		x = "Ton lézard prend l'orbe et la porte au comptoir VENTE.",
+		q = "Plus tes lézards sont rapides, plus tu gagnes vite.",
+		puce = "Observe",
+	},
+	{
+		t = "Aide-le !",
+		x = "Approche-toi du bassin Collecte et récolte 3 orbes.",
+		q = "Ton sac en transporte 15 au maximum.",
+	},
+	{
+		t = "Vends tes orbes",
+		x = "Marche devant le comptoir VENTE pour vider ton sac.",
+		q = "La vente est automatique : aucun bouton à toucher.",
+	},
+	{
+		t = "Premières économies",
+		x = "Continue à vendre jusqu'à 200 pièces.",
+		q = "Tes lézards vendent aussi pour toi, même si tu ne fais rien.",
+	},
+	{
+		t = "Ta première amélioration",
+		x = "Ouvre Améliorer, puis achète « Vitesse des lézards ».",
+		q = "Chaque niveau rend tous tes lézards 8 % plus rapides.",
+		puce = "Menu Améliorer",
+		interface = true,
+	},
+	{
+		t = "Un Roll gratuit",
+		x = "Ouvre Lézards, puis Roll, et lance les dés.",
+		q = "Le Roll est toujours gratuit : un lancer toutes les 12 secondes.",
+		puce = "Menu Lézards",
+		interface = true,
+	},
+	{
+		t = "Adopte un lézard",
+		x = "Touche Adopter, puis mets-le au travail.",
+		q = "Lancer est gratuit, adopter coûte des pièces. Pas assez ? Vends quelques orbes.",
+		puce = "Menu Lézards",
+		interface = true,
+	},
+	{
+		t = "La zone sauvage",
+		x = "Passe l'arche et entre dans la Prairie, le premier biome.",
+		q = "Le bouton Sauvage t'emmène devant l'arche.",
+	},
+	{
+		t = "Vole un œuf",
+		x = "Approche-toi du nid et vole l'œuf. Le gardien va se réveiller !",
+		q = "Dès que tu tiens l'œuf, ne t'arrête plus.",
+	},
+	{
+		t = "Cours jusqu'au village !",
+		x = "Passe l'arche avant que le gardien ne te rattrape.",
+		q = "S'il te touche, l'œuf est perdu : tu pourras réessayer.",
+	},
+	{
+		t = "Fais couver ton œuf",
+		x = "Rentre à ta base et pose l'œuf dans un incubateur libre.",
+		q = "La nuit, l'incubation va deux fois plus vite.",
+	},
+	{
+		t = "L'éclosion",
+		x = "Ton œuf est prêt : fais-le éclore et pose ton dragon sur une 2ᵉ dalle.",
+		q = "Chaque dragon découvert rejoint ton Index.",
+	},
+	{
+		t = "À toi de jouer !",
+		x = "Ouvre l'Index et choisis ton prochain objectif.",
+		q = "Compléter une rareté donne un bonus permanent.",
+		interface = true,
+	},
+} :: { Etape }
+
+-- ===== cibles =====
+type Cible = { ui: GuiObject?, monde: Vector3?, sol: boolean? } -- sol : flèches au sol jusqu'à elle
+local function dans(menu: Frame, ...: string): GuiObject?
+	for _, nom in { ... } do
+		local o = menu:FindFirstChild(nom, true)
+		if o and o:IsA("GuiObject") and o.Visible then
+			return o
+		end
+	end
+	return nil
+end
+local function dalleLibre(s: { [string]: any }): number?
+	local pris = {}
+	for _, d in s.dragons do
+		if d.slot then
+			pris[d.slot] = true
+		end
+	end
+	for i = 1, s.productionSlots do
+		if not pris[i] then
+			return i
+		end
+	end
+	return nil
+end
+local function aPoser(s: { [string]: any }): (string?, any)
+	for uid, d in s.dragons do
+		if not d.slot and not d.role then
+			return uid, Catalog.Dragons[d.species]
+		end
+	end
+	return nil, nil
+end
+-- œuf du tutoriel en incubation : emplacement, secondes restantes, part faite
+local function couve(s: { [string]: any }): (number?, number, number)
+	local mieux: any = nil
+	for _, e in s.eggs do
+		if e.state == "incubating" and (not mieux or (e.readyAt or math.huge) < (mieux.readyAt or math.huge)) then
+			mieux = e
+		end
+	end
+	if not mieux then
+		return nil, 0, 0
+	end
+	local t = Donnees.maintenant()
+	local reste = math.max(0, (mieux.readyAt or t) - t)
+	local total = math.max(1, (mieux.readyAt or t) - (mieux.startedAt or t))
+	return mieux.incubator or 1, reste, 1 - reste / total
+end
+-- nid garni le plus proche dans le premier biome (recherche faite une fois par seconde)
+local nid: Vector3? = nil
+local function chercherNid(pos: Vector3)
+	nid = nil
+	local centre = Layout.biomeCenter(1)
+	local mieux = math.huge
+	for _, p in Workspace:GetDescendants() do
+		if p:IsA("ProximityPrompt") and p.ActionText == "Voler l'œuf" then
+			local o = p.Parent
+			local q = if o and o:IsA("BasePart")
+				then o.Position
+				elseif o and o:IsA("Attachment") then o.WorldPosition
+				elseif o and o:IsA("Model") then o:GetPivot().Position
+				else nil
+			if q and math.abs(q.Z - centre.Z) < Layout.BiomeLength / 2 and (q - pos).Magnitude < mieux then
+				mieux, nid = (q - pos).Magnitude, q
+			end
+		end
+	end
+	if not nid then -- pas encore chargé : le nid du milieu
+		nid = centre + Layout.nestLocal(2)
+	end
+end
+
+local ARCHE = Vector3.new(0, 5, Layout.WildEntranceZ)
+local function viser(n: number, s: { [string]: any }, pos: Vector3): Cible?
+	local menu, fen = Hud.menu()
+	if fen and menu then
+		-- menu ouvert : on ne guide que s'il sert à l'étape
+		if n == 8 then
+			return {
+				ui = if menu == "Ameliorations" then dans(fen, "Acheter_LizardHarvestSpeed") else dans(fen, "Fermer"),
+			}
+		elseif n == 9 or n == 10 then
+			if menu == "Roll" then
+				return { ui = dans(fen, if n == 10 then "Adopter" else "Lancer", "Relancer", "Lancer") }
+			end
+			return { ui = dans(fen, "Onglet_Roll", "Fermer") }
+		elseif n == 16 then
+			return { ui = dans(fen, "Fermer") }
+		end
+		return nil
+	end
+	local b = s.baseIndex
+	local function base(p: Vector3): Cible
+		return { monde = Layout.toWorld(b, p), sol = true }
+	end
+	local L = Layout.Local
+	if n == 1 then
+		return base(Vector3.new(0, 4, 4))
+	elseif n == 2 then
+		local i = dalleLibre(s)
+		return if i then base(Layout.slotLocal(i) + Vector3.new(0, 4, 0)) else { ui = Hud.cible("dragons") }
+	elseif n == 3 then
+		return { monde = Layout.toWorld(b, L.Vortex - Vector3.new(0, 12, 0)) }
+	elseif n == 4 then
+		return { monde = Layout.toWorld(b, L.Collector + Vector3.new(0, 5, 0)) }
+	elseif n == 5 then
+		return base(L.Collector + Vector3.new(0, 4, 0))
+	elseif n == 6 then
+		return base(L.SellZone + Vector3.new(0, 7, 0))
+	elseif n == 7 then
+		return { ui = Hud.cible("argent") }
+	elseif n == 8 then
+		return { ui = Hud.cible("ameliorer") }
+	elseif n == 9 or n == 10 then
+		return { ui = Hud.cible("lezards") }
+	elseif n == 11 or (n == 12 and pos.Z > Layout.WildEntranceZ) or n == 13 then
+		return { monde = ARCHE, sol = true }
+	elseif n == 12 then
+		return if nid then { monde = nid + Vector3.new(0, 6, 0), sol = true } else nil
+	elseif n == 14 then
+		local occupes = {}
+		for _, e in s.eggs do
+			if e.incubator and e.state == "incubating" then
+				occupes[e.incubator] = true
+			end
+		end
+		local i = 1
+		while occupes[i] and i < GameConfig.Eggs.MaxIncubators do
+			i += 1
+		end
+		return base(Layout.incubatorLocal(i) + Vector3.new(0, 6, 0))
+	elseif n == 15 then
+		return base(Layout.incubatorLocal(couve(s) or 1) + Vector3.new(0, 7, 0))
+	end
+	return { ui = Hud.cible("index") }
+end
+
+-- progression montrée sous la consigne : part, texte
+local function avance(n: number, s: { [string]: any }): (number?, string?)
+	if n == 5 then
+		local c = math.min(s.tutorial.count, Tutorial.Steps[5].count)
+		return c / Tutorial.Steps[5].count, c .. " / " .. Tutorial.Steps[5].count
+	elseif n == 7 then
+		local but = Tutorial.SavingsGoal
+		return s.money / but, Donnees.fmt(math.min(s.money, but)) .. " / " .. but .. " pièces"
+	elseif n == 15 then
+		local i, reste, part = couve(s)
+		if i and reste > 0 then
+			return part, "Prêt dans " .. Donnees.duree(reste)
+		end
+	end
+	return nil, nil
+end
+-- consigne adaptée à la situation : nuit, œuf qui couve encore
+local function consigne(n: number, s: { [string]: any }): string
+	if n == 11 or n == 12 then
+		local nuit, reste = Donnees.jourNuit()
+		if nuit then
+			return "C'est la nuit : l'arche rouvre dans " .. Donnees.duree(reste) .. "."
+		end
+	elseif n == 15 then
+		local i, reste = couve(s)
+		if i and reste > 0 then
+			return "Ton œuf couve. Continue à vendre des orbes en l'attendant."
+		end
+	end
+	return ETAPES[n].x
+end
+
+-- ===== affichage =====
+local vue: Frame? = nil
+local bulle: GuiButton? = nil
+local halo: Frame
+local voiles: { Frame } = {}
+local fleche: ImageLabel
+local pan: Frame
+local carte: GuiObject? = nil
+local pas: { BasePart } = {}
+local montree, depliee, finDepliee = 0, true, 0
+local majBulle: (({ [string]: any }) -> ())? = nil
+local invite: ProximityPrompt? = nil
+
+local function envoyer(action: string)
+	Net.event("Tutorial"):FireServer(action)
+end
+local function plusTard()
+	envoyer("pause")
+	Hud.notify("Info", "Tutoriel en pause : reprends-le dans Réglages")
+end
+local function passer()
+	Hud.avec(function()
+		Commun.confirmer(
+			{ gui = Hud.gui() } :: any,
+			"Passer le tutoriel ?",
+			"parametres",
+			"Les flèches disparaissent. Tu pourras le reprendre dans Réglages, à la même étape.",
+			"Passer",
+			"jaune",
+			function()
+				envoyer("skip")
+			end
+		)
+	end)
+	Hud.aide()
+end
+
+local dessiner: () -> ()
+local function deplier(v: boolean)
+	depliee = v
+	finDepliee = os.clock() + DUREE_DEPLIEE
+	dessiner()
+end
+
+local function construireBulle(n: number, s: { [string]: any })
+	local e = ETAPES[n]
+	local tel = Kit.tel()
+	local l = if depliee then 29 elseif tel then 26 else 25
+	local b = creer("TextButton", vue, {
+		Name = "Bulle",
+		Text = "",
+		Size = dim(0, l, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		ZIndex = 5,
+	})
+	bulle = b
+	Kit.coin(b, 1.6)
+	Kit.contour(b, 0.24)
+	b.SelectionImageObject = Kit.HALO
+	b.Activated:Connect(function()
+		deplier(not depliee)
+	end)
+	local g = if depliee then 8 else 5
+	Kit.image(b, "L_Lezardeau", {
+		Name = "Guide",
+		Position = if depliee then dim(0, -1, 0, -4.4) else dim(0, -0.6, 0, -1.2),
+		Size = dim(0, g, 0, g),
+		ZIndex = 3,
+	})
+	local c = Kit.zone(b, { Name = "Contenu", Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y })
+	Kit.marge(c, 1.2, 0.8, 1.2, 0.9)
+	Kit.pile(c, 0.35)
+	local tete = Kit.zone(c, { LayoutOrder = 1, Size = dim(1, 0, 0, 1.9) })
+	Kit.marge(tete, if depliee then 6.4 else 3.6, 0, 0, 0)
+	Kit.ligne(tete, 0.5)
+	Kit.plaque(
+		tete,
+		if depliee then "Étape " .. n .. " sur " .. #ETAPES else n .. " / " .. #ETAPES,
+		Kit.ENCRE,
+		Kit.BLANC,
+		1,
+		{ LayoutOrder = 1 }
+	)
+	if depliee then
+		if e.puce then
+			Kit.puce(tete, e.puce, nil, { t = 0.9 }, { LayoutOrder = 2 })
+		end
+	else
+		local tt = Kit.titre(tete, e.t, 1.2, { LayoutOrder = 2 }, { ajuste = true })
+		Kit.etire(tt)
+	end
+	if depliee then
+		Kit.titre(c, e.t, 1.65, { LayoutOrder = 2, Size = dim(1, 0, 0, 2.1) }, { ajuste = true })
+	end
+	local x = Kit.texte(c, consigne(n, s), { t = 1.2, multi = true }, { LayoutOrder = 3, Name = "Consigne" })
+	local ligne = Kit.zone(c, { LayoutOrder = 4, Size = dim(1, 0, 0, 1.7), Name = "Progression", Visible = false })
+	Kit.ligne(ligne, 0.7)
+	local zj = Kit.zone(ligne, { LayoutOrder = 1, Size = dim(0, 0, 0, 1) })
+	Kit.etire(zj)
+	local _, remplir = Kit.jauge(zj, 0, Color3.fromHex("29b6f6"), { Size = UDim2.fromScale(1, 1) })
+	local compte = Kit.texte(ligne, "", { t = 1.15, police = "gras" }, { LayoutOrder = 2 })
+	if depliee then
+		local q = Kit.boite(
+			c,
+			{ LayoutOrder = 5, Size = UDim2.fromScale(1, 0), AutomaticSize = Enum.AutomaticSize.Y },
+			{
+				fond = Kit.PUITS,
+				coin = 0.8,
+			}
+		)
+		Kit.marge(q, 0.8, 0.5)
+		Kit.texte(q, e.q, { t = 1.05, multi = true, couleur = Color3.fromHex("33496c") })
+	end
+	local prog = Kit.zone(c, { LayoutOrder = 6, Size = dim(1, 0, 0, if depliee then 0.65 else 0.5) })
+	Kit.ligne(prog, 0.2)
+	for i = 1, #ETAPES do
+		local seg = creer("Frame", prog, {
+			LayoutOrder = i,
+			Size = UDim2.fromScale(0, 1),
+			BackgroundColor3 = if i < n then Kit.BOUTONS.vert[1] elseif i == n then JAUNE else GRIS,
+		})
+		Kit.etire(seg)
+		Kit.coin(seg, 0.3)
+	end
+	if depliee then
+		local bas = Kit.zone(c, { LayoutOrder = 7, Size = dim(1, 0, 0, if tel then 3.2 else 2.9) })
+		Kit.bouton(
+			bas,
+			"Plus tard",
+			{ cle = "PlusTard", c = "blanc", t = 1.05 },
+			{ Size = UDim2.new(0.42, -Kit.px(0.3), 1, 0) },
+			plusTard
+		)
+		Kit.bouton(bas, "Passer le tutoriel", { cle = "PasserTutoriel", c = "blanc", t = 1.05 }, {
+			Position = UDim2.new(0.42, Kit.px(0.3), 0, 0),
+			Size = UDim2.new(0.58, -Kit.px(0.3), 1, 0),
+		}, passer)
+	end
+	local function maj(etat: { [string]: any })
+		x.Text = consigne(n, etat)
+		local part, texte = avance(n, etat)
+		ligne.Visible = part ~= nil
+		if part and texte then
+			remplir(part)
+			compte.Text = texte
+		end
+	end
+	maj(s)
+	majBulle = maj
+end
+
+local function effacer()
+	if vue then
+		vue:Destroy()
+		vue = nil
+	end
+	bulle, carte, majBulle = nil, nil, nil
+	for _, p in pas do
+		p.Parent = nil
+	end
+	Hud.aideTutoriel = nil
+	Hud.touches = {}
+	if invite then
+		invite:Destroy()
+		invite = nil
+	end
+end
+
+local function etape(): (number?, { [string]: any }?)
+	local s = State.Current
+	local t = s and s.tutorial
+	if not s or not t or not Tutorial.current(t) then
+		return nil, nil
+	end
+	return t.step, s
+end
+
+-- étape 2 (et dragon éclos non posé) : invite « Poser » directement sur la dalle libre
+local function majInvite(n: number, s: { [string]: any })
+	local i = dalleLibre(s)
+	local uid, sp = aPoser(s)
+	local monde = Workspace:FindFirstChild("Monde")
+	local base = monde and monde:FindFirstChild("Base" .. s.baseIndex)
+	local dalle = if (n == 2 or n == 16) and i and uid and base then base:FindFirstChild("Perchoir" .. i) else nil
+	if not dalle or not uid or not i then
+		if invite then
+			invite:Destroy()
+			invite = nil
+		end
+		return
+	end
+	if invite and invite.Parent == dalle then
+		return
+	end
+	if invite then
+		invite:Destroy()
+	end
+	local p = Instance.new("ProximityPrompt")
+	p.Name = "InvitePoser"
+	p.ActionText = "Poser"
+	p.ObjectText = sp.name
+	p.MaxActivationDistance = 14
+	p.RequiresLineOfSight = false
+	p.Triggered:Connect(function()
+		Net.event("AssignDragon"):FireServer(uid, i)
+	end)
+	p.Parent = dalle
+	invite = p
+end
+
+function dessiner()
+	effacer()
+	local n, s = etape()
+	Hud.enTutoriel(n ~= nil)
+	if not n or not s then
+		montree = 0
+		return
+	end
+	if n ~= montree then
+		montree = n
+		depliee = true
+		finDepliee = os.clock() + DUREE_DEPLIEE
+	end
+	Hud.avec(function()
+		local v = Kit.zone(Hud.gui(), { Name = "Tutoriel", ZIndex = 25, Visible = false })
+		vue = v
+		for i = 1, 4 do -- assombrissement autour de la zone, sans jamais bloquer les clics
+			voiles[i] =
+				creer("Frame", v, { BackgroundColor3 = Kit.ENCRE, BackgroundTransparency = 0.55, Visible = false })
+		end
+		halo = Kit.zone(v, { Name = "Halo", ZIndex = 2, Visible = false })
+		Kit.coin(halo, 1.7)
+		Kit.contour(halo, 0.72, JAUNE)
+		local int = Kit.zone(halo, { Name = "Blanc" })
+		Kit.coin(int, 1.7)
+		Kit.contour(int, 0.34, Kit.BLANC)
+		fleche = Kit.image(v, "fleche", {
+			Name = "Fleche",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Size = dim(0, if Kit.tel() then 5 else 6, 0, if Kit.tel() then 5 else 6),
+			ZIndex = 4,
+		})
+		pan = Kit.boite(v, {
+			Name = "Panneau",
+			AnchorPoint = Vector2.new(0.5, 1),
+			Size = dim(0, 9, 0, 2.8),
+			ZIndex = 3,
+			Visible = false,
+		}, { fond = Color3.fromHex("2f8bff"), coin = 1, trait = 0.2 })
+		Kit.ligne(pan, 0.4, Enum.HorizontalAlignment.Center)
+		Kit.icone(pan, "home", 2.2, { LayoutOrder = 1 })
+		Kit.titre(pan, ETAPES[n].pan or "", 1.5, { LayoutOrder = 2 }, { contour = 0.12 })
+		if n == 2 then
+			local _, sp = aPoser(s)
+			if sp then
+				carte = Cartes.carte(v, Kit.px(if Kit.tel() then 8 else 11), sp, { niveau = 1 }, {
+					Name = "CarteAPoser",
+					AnchorPoint = Vector2.new(1, 0.5),
+					Rotation = -6,
+					ZIndex = 3,
+					Visible = false,
+				}).o
+			end
+		end
+		construireBulle(n, s)
+	end)
+	majInvite(n, s)
+end
+
+-- ===== à chaque image =====
+local function cacherVoiles()
+	for _, v in voiles do
+		v.Visible = false
+	end
+end
+-- coin de l'écran où la bulle gêne le moins la cible
+local function placer(b: GuiObject, g: ScreenGui, r: { number }?, menu: boolean)
+	local W, H = g.AbsoluteSize.X, g.AbsoluteSize.Y
+	local m = Kit.px(1.4)
+	local w, h = b.AbsoluteSize.X, b.AbsoluteSize.Y
+	local haut = if depliee then Kit.px(5) else Kit.px(1.6) -- la tête du guide dépasse
+	local bas = if Kit.manette then Kit.px(4.6) else m
+	if not menu and not r then
+		-- dans le jeu : en bas à gauche sur grand écran, en haut au centre au doigt (pouces et vue libres)
+		if Kit.format == "PC" or Kit.format == "Console" then
+			b.Position = UDim2.fromOffset(m, H - h - bas)
+		elseif Kit.tel() and depliee then
+			b.Position = UDim2.fromOffset(Kit.px(9), math.max(haut, (H - h) / 2 + Kit.px(2)))
+		else
+			b.Position = UDim2.fromOffset((W - w) / 2, Kit.px(5) + haut)
+		end
+		return
+	end
+	local mieux, note = Vector2.new(m, H - h - bas), -math.huge
+	for _, p in
+		{
+			Vector2.new(m + Kit.px(0.6), H - h - bas),
+			Vector2.new(W - w - m, H - h - bas),
+			Vector2.new(m + Kit.px(0.6), haut + Kit.px(1)),
+			Vector2.new(W - w - m, haut + Kit.px(1)),
+		}
+	do
+		local v = 0
+		if r then
+			local dx = math.max(p.X - (r[1] + r[3]), r[1] - (p.X + w), 0)
+			local dy = math.max(p.Y - (r[2] + r[4]), r[2] - (p.Y + h), 0)
+			v = math.min(math.max(dx, dy), Kit.px(8)) -- au-delà de 8 rem, tout se vaut : premier coin gardé
+		end
+		if v > note then
+			mieux, note = p, v
+		end
+	end
+	b.Position = UDim2.fromOffset(mieux.X, mieux.Y)
+end
+
+-- flèches au sol : droit vers la cible, en passant par l'entrée de la base et par l'arche
+local dernierSol = 0
+local function dansBase(b: number, p: Vector3): boolean
+	local l = Layout.Bases[b]:PointToObjectSpace(p)
+	return math.abs(l.X) < 54 and math.abs(l.Z) < 54
+end
+local function chemin(b: number, de: Vector3, a: Vector3): Vector3
+	if dansBase(b, de) ~= dansBase(b, a) then
+		local porte = Layout.toWorld(b, Vector3.new(15, 0, -58))
+		if (porte - de).Magnitude > 10 then
+			return porte
+		end
+	elseif (de.Z < Layout.WildEntranceZ) ~= (a.Z < Layout.WildEntranceZ) then
+		return Vector3.new(0, 0, Layout.WildEntranceZ)
+	end
+	return a
+end
+local function creerPas()
+	for i = 1, 6 do
+		local p = Instance.new("Part")
+		p.Name = "PasTutoriel"
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+		p.Size = Vector3.new(4, 0.1, 4)
+		p.Transparency = 1
+		local g = Instance.new("SurfaceGui")
+		g.Face = Enum.NormalId.Top
+		g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		g.PixelsPerStud = 32
+		g.LightInfluence = 0
+		g.Parent = p
+		Kit.image(g, "pas", { Size = UDim2.fromScale(1, 1), Rotation = -90 }) -- pointe vers l'avant de la pièce
+		pas[i] = p
+	end
+end
+local rayon = RaycastParams.new()
+local function sol(b: number, de: Vector3, cible: Vector3?)
+	if not cible then
+		for _, p in pas do
+			p.Parent = nil
+		end
+		return
+	end
+	if os.clock() - dernierSol < 0.05 then
+		return
+	end
+	dernierSol = os.clock()
+	rayon.FilterDescendantsInstances = { lp.Character :: any }
+	local a = chemin(b, de, cible)
+	local d = Vector3.new(a.X - de.X, 0, a.Z - de.Z)
+	local long = d.Magnitude
+	local u = if long > 0.1 then d.Unit else Vector3.zAxis
+	local glisse = if Kit.reduit then 0 else (os.clock() * 5) % 6
+	for i, p in pas do
+		local k = 5 + (i - 1) * 6 + glisse
+		local q = de + u * k
+		local hit = if k < long - 2
+			then Workspace:Raycast(q + Vector3.new(0, 5, 0), Vector3.new(0, -22, 0), rayon)
+			else nil
+		if hit then
+			p.CFrame = CFrame.lookAlong(hit.Position + Vector3.new(0, 0.15, 0), u)
+			p.Parent = Workspace
+		else
+			p.Parent = nil
+		end
+	end
+end
+
+local function image()
+	local v, b = vue, bulle
+	local n, s = etape()
+	if not v or not b or not n or not s then
+		return
+	end
+	local g = Hud.gui()
+	local char = lp.Character
+	local racine = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local cam = Workspace.CurrentCamera
+	if not g.Enabled or Fenetre.dialogueOuvert() or not racine or not cam then
+		v.Visible = false
+		sol(s.baseIndex, Vector3.zero, nil)
+		return
+	end
+	local menu = Hud.menu()
+	local c = viser(n, s, racine.Position)
+	v.Visible = c ~= nil
+	if not c then
+		sol(s.baseIndex, Vector3.zero, nil)
+		return
+	end
+	local W, H = g.AbsoluteSize.X, g.AbsoluteSize.Y
+	local bat = if Kit.reduit then 0 else math.sin(os.clock() * 5) * Kit.px(0.5)
+	local tf = fleche.AbsoluteSize.X / 2 + Kit.px(0.7)
+	local r: { number }? = nil
+	local ui = c.ui
+	if ui and ui.AbsoluteSize.X > 2 then
+		local m = Kit.px(0.6)
+		local p = ui.AbsolutePosition - g.AbsolutePosition
+		local x, y, w, h = p.X - m, p.Y - m, ui.AbsoluteSize.X + 2 * m, ui.AbsoluteSize.Y + 2 * m
+		r = { x, y, w, h }
+		halo.Position, halo.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(w, h)
+		halo.Visible = true
+		-- la flèche se place où il y a de la place : dessus, dessous, sinon sur le côté
+		local cx, cy = x + w / 2, y + h / 2
+		if y > 2.4 * tf then
+			fleche.Rotation = 0
+			fleche.Position = UDim2.fromOffset(math.clamp(cx, tf, W - tf), y - tf + bat)
+		elseif H - y - h > 2.4 * tf and w < W / 3 then
+			fleche.Rotation = 180
+			fleche.Position = UDim2.fromOffset(math.clamp(cx, tf, W - tf), y + h + tf - bat)
+		else
+			local droite = cx < W / 2
+			fleche.Rotation = if droite then 90 else -90
+			fleche.Position = UDim2.fromOffset(if droite then x + w + tf - bat else x - tf + bat, cy)
+		end
+		fleche.Visible = true
+		pan.Visible = false
+		-- zone sombre autour : menus, ou bulle dépliée (jamais pendant qu'on joue)
+		if menu or (depliee and ETAPES[n].interface) then
+			local zs = { { 0, 0, W, y }, { 0, y + h, W, H - y - h }, { 0, y, x, h }, { x + w, y, W - x - w, h } }
+			for i, z in zs do
+				voiles[i].Position = UDim2.fromOffset(z[1], z[2])
+				voiles[i].Size = UDim2.fromOffset(math.max(0, z[3]), math.max(0, z[4]))
+				voiles[i].Visible = true
+			end
+		else
+			cacherVoiles()
+		end
+		sol(s.baseIndex, Vector3.zero, nil)
+	else
+		halo.Visible = false
+		cacherVoiles()
+		local w = c.monde
+		if w then
+			local p, devant = cam:WorldToScreenPoint(w)
+			local x, y = p.X - g.AbsolutePosition.X, p.Y - g.AbsolutePosition.Y
+			local mx, my = tf + Kit.px(1), tf + Kit.px(5)
+			local dedans = devant and x > mx and x < W - mx and y > my and y < H - Kit.px(12)
+			if dedans then
+				fleche.Rotation = 0
+				fleche.Position = UDim2.fromOffset(x, y - tf + bat)
+			else -- hors de la vue : flèche au bord de l'écran, tournée vers la cible
+				local dx, dy = x - W / 2, y - H / 2
+				if not devant then
+					dx, dy = -dx, math.abs(dy) + H
+				end
+				local a = math.atan2(dy, dx)
+				local ex, ey = W / 2 - mx, H / 2 - Kit.px(13)
+				local k =
+					math.min(ex / math.max(1e-3, math.abs(math.cos(a))), ey / math.max(1e-3, math.abs(math.sin(a))))
+				fleche.Rotation = math.deg(a) - 90
+				fleche.Position = UDim2.fromOffset(W / 2 + math.cos(a) * (k + bat), H / 2 + math.sin(a) * (k + bat))
+			end
+			-- tout près de la cible, l'invite du jeu suffit : la flèche ne la couvre pas
+			local pres = (Vector3.new(w.X, racine.Position.Y, w.Z) - racine.Position).Magnitude < 9
+			fleche.Visible = not (pres and dedans)
+			pan.Visible = dedans and ETAPES[n].pan ~= nil
+			pan.Position = UDim2.fromOffset(x, y - 2 * tf - Kit.px(0.6))
+			if carte then
+				carte.Visible = dedans and depliee
+				carte.Position = UDim2.fromOffset(x - tf - Kit.px(0.6), y - tf)
+			end
+			sol(s.baseIndex, racine.Position, if c.sol then w else nil)
+		end
+	end
+	placer(b, g, r, menu ~= nil)
+	if depliee and os.clock() > finDepliee and not (menu or ETAPES[n].interface) then
+		deplier(false)
+		return
+	end
+	if depliee and not menu then
+		Hud.aideTutoriel = { { "Y", "Plus tard" }, { "B", "Passer le tutoriel" } }
+		Hud.touches = {
+			Y = function()
+				plusTard()
+				return true
+			end,
+			B = function()
+				passer()
+				return true
+			end,
+		}
+	else
+		Hud.aideTutoriel = nil
+		Hud.touches = {}
+	end
+end
+
+function Tutoriel.start()
+	rayon.FilterType = Enum.RaycastFilterType.Exclude
+	creerPas()
+	local signature = ""
+	local function changer()
+		local n, s = etape()
+		local sig = tostring(n)
+		if n == nil or not s then
+			if signature ~= "" then
+				signature = ""
+				dessiner()
+			end
+			return
+		end
+		if sig ~= signature then
+			if signature ~= "" and tonumber(signature) == n - 1 and not Kit.reduit then
+				Hud.avec(function()
+					Notifs.reussite("Étape " .. (n - 1) .. " réussie")
+				end)
+			end
+			signature = sig
+			dessiner()
+		else
+			if majBulle then
+				majBulle(s)
+			end
+			majInvite(n, s)
+		end
+	end
+	State.Changed.Event:Connect(changer)
+	Hud.Change.Event:Connect(dessiner) -- menu ouvert ou fermé, taille d'écran, manette
+	RunService.RenderStepped:Connect(image)
+	task.spawn(function()
+		while true do
+			local n, s = etape()
+			local char = lp.Character
+			if n and s and char then
+				if n == 12 then
+					chercherNid(char:GetPivot().Position)
+				end
+				if majBulle then
+					majBulle(s)
+				end
+				majInvite(n, s)
+			end
+			task.wait(1)
+		end
+	end)
+	changer()
+end
+
+return Tutoriel

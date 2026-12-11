@@ -99,6 +99,7 @@ function FusionService.fuse(player: Player, uidA: string, uidB: string, confirme
 		size = res.size,
 		inputs = { a.mutation, b.mutation },
 		cost = cost,
+		dragons = { a, b, profile.dragons[uid] }, -- comparaison avant / après sur la carte de résultat
 	})
 	local m = Catalog.Mutations[res.mutation]
 	return true, `Fusion réussie : {Catalog.Dragons[res.species].name} {m.name} !`, uid

@@ -1,6 +1,6 @@
 --!strict
--- Tutoriel en 16 étapes : progression PURE, testée avec Lune. Phase 8 : PAS ENCORE BRANCHÉE aux services (direction
--- graphique et textes à valider). Aucune récompense, aucun texte : seulement l'ordre et les conditions.
+-- Tutoriel en 16 étapes : progression PURE, testée avec Lune, branchée par TutorialService (serveur) et affichée par
+-- UI/Tutoriel (client). Aucune récompense, aucun texte : seulement l'ordre et les conditions.
 -- Le serveur signale des faits réels (« un œuf a été volé ») ; le client ne peut ni avancer ni terminer une étape.
 -- state.step : 1 à 16 = étape en cours, 17 = terminé. state.count : avancement dans l'étape (ex. 2 orbes sur 3).
 -- `done(facts)` : étape déjà satisfaite par la sauvegarde (joueur qui a joué sans suivre la flèche) : elle est sautée.
@@ -117,7 +117,7 @@ end
 
 -- L'étape à afficher (nil : terminé, passé ou en pause)
 function Tutorial.current(s: State): Step?
-	if s.paused or Tutorial.isFinished(s) then
+	if s.paused or s.skipped or Tutorial.isFinished(s) then
 		return nil
 	end
 	return Tutorial.Steps[s.step]
@@ -165,15 +165,21 @@ function Tutorial.advance(s: State, event: string, amount: number, facts: Facts)
 	return n, n.step > s.step
 end
 
+-- « Plus tard » (vrai) ou « Reprendre » (faux, aussi après « Passer »)
 function Tutorial.pause(s: State, paused: boolean): State
 	local n = table.clone(s)
 	n.paused = paused
+	n.skipped = n.skipped and paused
 	return n
 end
 
--- « Passer le tutoriel » : définitif, sans rien donner ni retirer.
+-- « Passer le tutoriel » : plus rien à l'écran, sans rien donner ni retirer. L'étape est gardée : le joueur peut
+-- reprendre depuis les Réglages (demande de l'utilisateur, 2026-12-11).
 function Tutorial.skip(s: State): State
-	return { step = Tutorial.Finished, count = 0, paused = false, skipped = not Tutorial.isFinished(s) or s.skipped }
+	local n = table.clone(s)
+	n.paused = false
+	n.skipped = not Tutorial.isFinished(s)
+	return n
 end
 
 return Tutorial

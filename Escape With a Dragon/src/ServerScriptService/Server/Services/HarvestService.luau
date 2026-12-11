@@ -73,6 +73,7 @@ function HarvestService.harvest(player: Player)
 	profile.orbsHarvested += take
 	refreshBackpackVisual(player, profile.backpack)
 	ProductionService.refreshCollector(player)
+	Session.fact(player, "orb_picked", take)
 	Session.sync(player)
 end
 
@@ -97,6 +98,8 @@ function HarvestService.sellBackpack(player: Player)
 	profile.backpack = 0
 	profile.backpackValue = 0
 	local earned = HarvestService.sellRaw(player, n, v)
+	profile.stats.soldByHand = (profile.stats.soldByHand or 0) + n
+	Session.fact(player, "orbs_sold", n)
 	refreshBackpackVisual(player, 0)
 	Session.notify(player, "Money", "+" .. tostring(earned))
 	Session.sync(player)

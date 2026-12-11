@@ -191,6 +191,7 @@ local function depositOrb(
 	local value = ProductionService.orbValue(dragon)
 	profile.collector += 1
 	profile.collectorValue += value
+	Session.fact(player, "orb_produced")
 	-- Orbe visible qui descend de l'entonnoir vers la collecte
 	local species = Catalog.Dragons[dragon.species]
 	local orb = makeOrb(ProductionService.ORB_COLORS[species.orbType] or Color3.new(1, 1, 1), 2)

@@ -1,0 +1,212 @@
+--!strict
+-- Écran 8 : choisir sa monture, voir sa selle et son gain de vitesse réel, monter ou descendre.
+local UI = script.Parent.Parent
+local Shared = game.ReplicatedStorage.Shared
+local GameConfig = require(Shared.Config.GameConfig)
+local DragonRoles = require(Shared.Logic.DragonRoles)
+local Commun = require(UI.Commun)
+local Cartes = require(UI.Cartes)
+local Donnees = require(UI.Donnees)
+local Fenetre = require(UI.Fenetre)
+local Kit = require(UI.Kit)
+local dim, en = Kit.dim, Kit.en
+
+local Ecran = { titre = "Montures", icone = "mount", couleur = "montures", groupe = "dragons" }
+
+function Ecran.signature(s: { [string]: any }, etat: { [string]: any }): string
+	local l = {
+		string.format(
+			"%s|%s|%s|%.2f",
+			etat.monture or "",
+			s.saddle or "",
+			tostring(s.mounted),
+			Donnees.vitesseAPied(s)
+		),
+	}
+	for uid, d in s.dragons do
+		table.insert(l, uid .. d.mutation .. (d.role or "") .. (if d.slot then "P" else ""))
+	end
+	table.sort(l)
+	return table.concat(l, ";")
+end
+
+function Ecran.construire(ctx: Fenetre.Ctx)
+	local s, etat, c = ctx.s, ctx.etat, ctx.corps
+	local tel = Kit.tel()
+	local uidM = Donnees.monture(s)
+	local selle = Donnees.selle(s)
+	local liste = {}
+	for _, e in Donnees.dragons(s) do
+		if e.sp.saddleCompatible then
+			table.insert(liste, e)
+		end
+	end
+	table.sort(liste, function(a, b)
+		if (a.uid == uidM) ~= (b.uid == uidM) then
+			return a.uid == uidM
+		end
+		return if a.rang ~= b.rang then a.rang > b.rang else a.uid < b.uid
+	end)
+	if #liste == 0 then
+		Commun.vide(
+			c,
+			"mount",
+			"Tes dragons sont encore trop petits pour être montés. Vole des œufs plus loin dans la zone sauvage pour trouver une monture."
+		)
+		return
+	end
+	local choix = liste[1]
+	for _, e in liste do
+		if e.uid == etat.monture then
+			choix = e
+		end
+	end
+	local lg = if tel then 24 else 22
+	local cartes: { any } = {}
+	Commun.recherche(ctx, c, "Chercher une monture", en(0, 0, lg, 2.8), function(t)
+		for _, x in cartes do
+			x[1].o.Visible = Commun.contient(x[2], t)
+		end
+	end)
+	local puits = Kit.puits(c, en(0, 3.4, lg, ctx.h - 3.4))
+	local g, lc = Kit.grille(puits, { Name = "Liste" }, Kit.px(lg), 2, 0.76, 0.9)
+	for i, e in liste do
+		local va = selle and DragonRoles.fits(selle, e.sp.archetype)
+		table.insert(
+			cartes,
+			{
+				Commun.carteDragon(g, lc, e, {
+					ordre = i,
+					sansNiveau = true,
+					choisi = e == choix,
+					valeur = if e.uid == uidM
+						then (if va then selle.name else "Sans selle")
+						elseif va then "Selle compatible"
+						else "Autre selle",
+					clic = function()
+						etat.monture = e.uid
+						ctx.refaire()
+					end,
+				}),
+				e.sp.name,
+			} :: { any }
+		)
+	end
+
+	local x0, ld = lg + 1.1, ctx.l - lg - 1.1
+	local hi = if tel then 5.4 else 7.2
+	local ht = ctx.h - hi - 4.4 - 1.6
+	local v = Kit.boite(c, en(x0, 0, ld, ht), { fond = Color3.fromHex("9bdcf7"), coin = 1.4, trait = 0.2 })
+	Commun.apercu3D(v, "Monture", Commun.sujetDragon(choix))
+	local e = Kit.zone(v, { Position = dim(0, 1, 0, 1), Size = dim(1, -2, 0, 2.1), ZIndex = 4 })
+	Kit.ligne(e, 0.5)
+	Cartes.element(e, choix.sp.element, 2.1, { LayoutOrder = 1 })
+	Cartes.rarete(e, choix.sp.rarity, 1, { LayoutOrder = 2 })
+	Cartes.mutation(e, choix.d.mutation, 1, { LayoutOrder = 3 })
+	Kit.titre(
+		v,
+		choix.sp.name,
+		if tel then 2 else 2.7,
+		{ Position = dim(0, 1.2, 1, if tel then -4.4 else -5.2), ZIndex = 4 },
+		{ contour = 0.16 }
+	)
+	Kit.titre(
+		v,
+		Donnees.nom(choix.sp.archetype) .. " · " .. Donnees.nom(choix.sp.element),
+		1.1,
+		{ Position = dim(0, 1.2, 1, -2), ZIndex = 4 },
+		{ contour = 0.12 }
+	)
+
+	-- selle
+	local va = selle ~= nil and DragonRoles.fits(selle, choix.sp.archetype)
+	local l1 = (ld - 0.9) * 0.565
+	local f1 = Kit.bande(c, en(x0, ht + 0.8, l1, hi))
+	local ti = hi - 1.4
+	if selle then
+		Kit.image(f1, "S_" .. selle.id, { Position = dim(0, 0.6, 0, 0.7), Size = dim(0, ti, 0, ti) })
+	else
+		Kit.icone(f1, "mount", ti * 0.8, { Position = dim(0, 0.9, 0, 1) })
+	end
+	Kit.titre(
+		f1,
+		if selle then selle.name else "Aucune selle",
+		1.3,
+		{ Position = dim(0, ti + 1.2, 0, if tel then 0.5 else 1), Size = dim(1, -(ti + 10.4), 0, 1.7) },
+		{ ajuste = true }
+	)
+	Kit.puce(
+		f1,
+		if not selle then "Il t'en faut une" elseif va then "Vitesse +" .. Donnees.pct(selle.speed) else "Incompatible",
+		if va then "speed" else nil,
+		{ t = 0.95 },
+		{ Position = dim(0, ti + 1.2, 0, if tel then 2.6 else 3.4) }
+	)
+	Kit.bouton(f1, if selle then "Changer" else "Choisir", { cle = "ChangerSelle", c = "bleu", t = 1.1 }, {
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = dim(1, -0.7, 0.5, 0),
+		Size = dim(0, 8, 0, 3.3),
+	}, function()
+		ctx.ouvrir("Selles")
+	end)
+	-- gain de vitesse réel
+	local f2 = Kit.bande(c, en(x0 + l1 + 0.9, ht + 0.8, ld - l1 - 0.9, hi))
+	local mo = GameConfig.Mounts
+	local pied = Donnees.vitesseAPied(s)
+	local bonus = if va then selle.speed else 0
+	Kit.marge(f2, 0.9, 0.5)
+	Kit.pile(f2, 0.3, Enum.VerticalAlignment.Center)
+	local function gain(o: number, picto: string, nom: string, oeuf: boolean)
+		local monte = DragonRoles.rideSpeed(pied, bonus, oeuf, mo.CarryFactor, mo.MaxSpeed)
+		Kit.stat(f2, o, picto, nom, Donnees.net(pied) .. " > " .. Donnees.net(monte))
+	end
+	gain(1, "speed", "Vitesse", false)
+	gain(2, "egg", "Avec un œuf", true)
+	-- actions
+	local y = ctx.h - 4.4
+	local estM = choix.uid == uidM
+	local principal, coul = "Choisir comme monture", "vert"
+	local act = function()
+		ctx.envoyer("SetDragonRole", choix.uid, "mount")
+	end
+	if s.mounted and estM then
+		principal, coul = "Descendre", "jaune"
+		act = function()
+			ctx.envoyer("ToggleMount")
+		end
+	elseif estM and va then
+		principal = "Monter"
+		act = function()
+			ctx.envoyer("ToggleMount")
+			ctx.fermer()
+		end
+	elseif estM then
+		principal, coul = if selle then "Changer de selle" else "Choisir une selle", "bleu"
+		act = function()
+			ctx.ouvrir("Selles")
+		end
+	end
+	Kit.bouton(
+		c,
+		principal,
+		{ cle = "Monter", c = coul, i = "mount", gros = true, t = if tel then 1.3 else 1.5 },
+		en(x0, y, ld * 0.6 - 0.4, 4.2),
+		act
+	)
+	Kit.bouton(
+		c,
+		if estM then "Ne plus monter" else "Voir les selles",
+		{ cle = "Desseller", c = "blanc", gros = true, t = 1.2 },
+		en(x0 + ld * 0.6 + 0.4, y, ld * 0.4 - 0.4, 4.2),
+		function()
+			if estM then
+				ctx.envoyer("SetDragonRole", choix.uid, "none")
+			else
+				ctx.ouvrir("Selles")
+			end
+		end
+	)
+	ctx.action("Y", act)
+end
+
+return Ecran

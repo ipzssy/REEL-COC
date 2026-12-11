@@ -1,0 +1,256 @@
+--!strict
+-- Grande carte de révélation (éclosion, fusion) : elle se retourne à côté du dragon en 3D, devant des rayons de
+-- lumière. Les statistiques comptent de l'ancienne valeur à la nouvelle. Le réglage « Réduire les animations » la pose
+-- directement ; « Effets : aucun » enlève rayons et éclats.
+local GuiService = game:GetService("GuiService")
+local RunService = game:GetService("RunService")
+
+local UI = script.Parent
+local GraphicsProfile = require(UI.Parent.Controllers.GraphicsProfile)
+local Cartes = require(UI.Cartes)
+local Donnees = require(UI.Donnees)
+local Hud = require(UI.Hud)
+local Kit = require(UI.Kit)
+local dim, creer, px = Kit.dim, Kit.creer, Kit.px
+
+local Resultat = {}
+export type Options = {
+	titre: string,
+	sous: string?,
+	couleur: Color3, -- rayons et titre
+	sp: any,
+	mutation: string?,
+	niveau: number?,
+	taille: string?,
+	stats: { { any } }, -- pictogramme, nom, valeur finale, valeur de départ (facultative), suffixe
+	boutons: { { any } }, -- texte, couleur, pictogramme, clic
+	duree: number, -- secondes avant la fermeture automatique
+}
+
+-- bouton « Passer » des cinématiques
+function Resultat.passer(gui: ScreenGui, clic: () -> ()): GuiButton
+	local b: GuiButton = nil :: any
+	Hud.avec(function()
+		b = Kit.bouton(
+			gui,
+			if Kit.manette then "Passer (B)" else "Passer",
+			{ cle = "PasserScene", c = "blanc", t = 1.2 },
+			{
+				AnchorPoint = Vector2.new(1, 1),
+				Position = dim(1, -1.6, 1, -1.6),
+				Size = dim(0, 9, 0, 3.4),
+				ZIndex = 8,
+			},
+			clic
+		).o
+	end)
+	if Kit.manette then
+		GuiService.SelectedObject = b
+	end
+	return b
+end
+
+-- affiche la carte et attend le choix du joueur ; renvoie faux si personne n'a répondu à temps
+function Resultat.montrer(gui: ScreenGui, o: Options): boolean
+	local fini, choisi = false, false
+	local boucle: RBXScriptConnection
+	local anime = not Kit.reduit
+	Hud.avec(function()
+		local tel = Kit.tel()
+		local W, H = gui.AbsoluteSize.X / Kit.rem, gui.AbsoluteSize.Y / Kit.rem
+		local ech = math.clamp((H - (if tel then 7.5 else 15)) / 30, 0.6, 1.2)
+		local l, h = 21 * ech, 30 * ech
+		local cx = if W > 60 then W - l / 2 - (if tel then 9 else 8) else W / 2
+		local cy = H / 2 + (if tel then -2.2 else 0.6)
+		local fond = Kit.zone(gui, { Name = "Resultat", ZIndex = 5 })
+		-- pénombre du côté de la carte seulement : le dragon reste en pleine lumière
+		local nuit = creer("Frame", fond, {
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = Kit.ENCRE,
+			BackgroundTransparency = 1,
+		})
+		creer("UIGradient", nuit, {
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.42, 1),
+				NumberSequenceKeypoint.new(0.75, 0),
+				NumberSequenceKeypoint.new(1, 0),
+			}),
+		})
+		Kit.anime(nuit, 0.4, { BackgroundTransparency = 0.35 })
+		local centre = Kit.zone(fond, {
+			Name = "Centre",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = dim(0, cx, 0, cy),
+			Size = dim(0, l, 0, h),
+			ZIndex = 2,
+		})
+		local rayons: ImageLabel? = nil
+		if not GraphicsProfile.sansEffets then
+			rayons = Kit.rayons(centre, o.couleur, 0.85, { Size = UDim2.fromScale(2.7, 2.7), ZIndex = 1 })
+			Kit.lueur(centre, 2, 0.7, o.couleur).ZIndex = 1
+		end
+		-- la carte se retourne : sa largeur passe de zéro à la taille réelle
+		local pli = Kit.zone(centre, {
+			Name = "Pli",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			ZIndex = 3,
+		})
+		local stats = {}
+		for i, s in o.stats do
+			stats[i] = { s[1], s[2], (if s[4] and anime then Donnees.fmt(s[4]) else Donnees.fmt(s[3])) .. (s[5] or "") }
+		end
+		local carte = Cartes.grande(pli, ech, o.sp, {
+			mutation = o.mutation,
+			niveau = o.niveau,
+			taille = o.taille,
+			stats = stats,
+		})
+		local e = creer("UIScale", pli, { Scale = if anime then 0.3 else 1 })
+		Kit.anime(e, 0.55, { Scale = 1 }, Enum.EasingStyle.Back)
+		if anime then
+			pli.Rotation = -14
+			Kit.anime(pli, 0.6, { Rotation = 0 }, Enum.EasingStyle.Back)
+		end
+		-- reflet qui traverse la carte
+		local reflet =
+			creer("Frame", carte, { Name = "Reflet", Size = UDim2.fromScale(1, 1), ZIndex = 6, Visible = anime })
+		Kit.coin(reflet, 1.6 * ech)
+		local bande = creer("UIGradient", reflet, {
+			Rotation = 24,
+			Offset = Vector2.new(-1.2, 0),
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.4, 1),
+				NumberSequenceKeypoint.new(0.5, 0.35),
+				NumberSequenceKeypoint.new(0.6, 1),
+				NumberSequenceKeypoint.new(1, 1),
+			}),
+		})
+		local cadre = carte:FindFirstChild("Cadre") :: UIGradient?
+
+		-- titre au-dessus du dragon
+		local zt = Kit.zone(fond, {
+			Name = "Titre",
+			Position = dim(0, 0, 0, if tel then 1 else 3.2),
+			Size = if W > 60 then dim(0, cx - l / 2 - 1, 0, 8) else dim(1, 0, 0, 8),
+			ZIndex = 4,
+		})
+		local titre = Kit.titre(
+			zt,
+			o.titre,
+			if tel then 3 else 4.4,
+			{ Position = dim(0.04, 0, 0, 0), Size = dim(0.92, 0, 0, if tel then 3.8 else 5.4) },
+			{ contour = 0.3, ajuste = true, x = Enum.TextXAlignment.Center }
+		)
+		local et = creer("UIScale", titre, { Scale = if anime then 0.4 else 1 })
+		Kit.anime(et, 0.5, { Scale = 1 }, Enum.EasingStyle.Back)
+		if o.sous then
+			Kit.texte(zt, o.sous, {
+				t = if tel then 1.3 else 1.6,
+				police = "gras",
+				contour = 0.16,
+				ajuste = true,
+				x = Enum.TextXAlignment.Center,
+			}, { Position = dim(0.04, 0, 0, if tel then 3.8 else 5.4), Size = dim(0.92, 0, 0, 2.2) })
+		end
+
+		-- boutons sous la carte
+		local bas = Kit.zone(fond, {
+			Name = "Boutons",
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = dim(0, cx, 0, cy + h / 2 + (if tel then 0.9 else 1.3)),
+			Size = dim(0, math.max(l, 24), 0, if tel then 3.6 else 4.2),
+			ZIndex = 4,
+		})
+		Kit.ligne(bas, 0.8, Enum.HorizontalAlignment.Center)
+		for i, b in o.boutons do
+			local x = Kit.bouton(
+				bas,
+				b[1],
+				{ cle = "Resultat_" .. i, c = b[2], i = b[3], gros = not tel, t = if tel then 1.25 else 1.45 },
+				{ LayoutOrder = i },
+				function()
+					if not fini then
+						fini, choisi = true, true
+						if b[4] then
+							b[4]()
+						end
+					end
+				end
+			)
+			if i == 1 and Kit.manette then
+				GuiService.SelectedObject = x.o
+			end
+		end
+
+		-- éclats autour de la carte
+		local eclats: { { o: ImageLabel, a: number, v: number } } = {}
+		if anime and not GraphicsProfile.sansEffets then
+			for i = 1, if GraphicsProfile.reducedEffects or tel then 10 else 22 do
+				local g = Kit.icone(centre, "sparkle", 1.2 + (i % 3) * 0.6, {
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					ZIndex = 2,
+				})
+				table.insert(eclats, { o = g, a = i * 2.399, v = 0.7 + (i * 7 % 10) / 14 })
+			end
+		end
+		local valeurs = {}
+		for i in o.stats do
+			local z = carte:FindFirstChild("Stat" .. i, true)
+			valeurs[i] = z and z:FindFirstChild("Valeur") :: TextLabel?
+		end
+		local t0 = os.clock()
+		local compte = false
+		boucle = RunService.RenderStepped:Connect(function()
+			local t = os.clock() - t0
+			if rayons and anime then
+				rayons.Rotation = t * 14
+			end
+			if cadre and o.mutation and o.mutation ~= "Normal" and anime then
+				cadre.Rotation = 35 + t * 40
+			end
+			bande.Offset = Vector2.new(-1.2 + ((t - 0.5) % 3.2) * 1.6, 0)
+			for _, x in eclats do
+				local k = math.clamp(t / 1.1, 0, 1)
+				local d = 1 - (1 - k) ^ 3
+				x.o.Position = UDim2.new(
+					0.5,
+					math.cos(x.a) * d * x.v * px(l * 1.05),
+					0.5,
+					math.sin(x.a) * d * x.v * px(h * 0.72) + px(3) * k * k
+				)
+				x.o.ImageTransparency = math.clamp((t - 0.7) / 0.6, 0, 1)
+				x.o.Rotation = t * 120
+			end
+			if not compte then
+				local k = if anime then math.clamp((t - 0.7) / 0.9, 0, 1) else 1
+				compte = k >= 1
+				for i, s in o.stats do
+					local v = valeurs[i]
+					if v and s[4] then
+						v.Text = Donnees.fmt(s[4] + (s[3] - s[4]) * k) .. (s[5] or "")
+						if compte and s[3] > s[4] then
+							v.TextColor3 = Kit.PLUS
+							local ev = creer("UIScale", v, { Scale = 1.25 })
+							Kit.anime(ev, 0.3, { Scale = 1 })
+						end
+					end
+				end
+			end
+		end)
+	end)
+	local fin = os.clock() + o.duree
+	while not fini and os.clock() < fin and gui.Parent do
+		RunService.Heartbeat:Wait()
+	end
+	fini = true
+	boucle:Disconnect()
+	if Kit.manette then
+		GuiService.SelectedObject = nil
+	end
+	return choisi
+end
+
+return Resultat

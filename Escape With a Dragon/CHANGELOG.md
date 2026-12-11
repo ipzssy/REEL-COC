@@ -1,5 +1,13 @@
 # CHANGELOG.md
 
+## Phase 8, intégration des interfaces et du tutoriel — 2026-12-11 (code écrit et vert, PAS ENCORE TESTÉ EN JEU)
+- Client : `UI/Kit`, `Fenetre`, `Cartes`, `Commun`, `Donnees`, `Notifs`, 17 écrans dans `UI/Ecrans/`, nouveau `Hud` (coque,
+  onglets, manette, tactile), `Tutoriel`, `Resultat` (grande carte d'éclosion et de fusion). Ancien `Theme` supprimé.
+- Serveur : `TutorialService` ; `Tutorial`, `IndexOpened`, `RestLizard`, `ReleaseDragon` ; achat groupé d'améliorations ;
+  réglages `reduceMotion`, `effects`, `shake`, `skipCutscenes`. « Passer le tutoriel » garde l'étape et peut être repris.
+- Nouveau joueur : Brindeflamme n'est plus posé d'office (étape 2) et un Lézardeau est offert (PROVISOIRE).
+- Studio : `ServerStorage.ProfilVierge` = sauvegarde d'essai à part, la vraie n'est pas touchée.
+
 ## Phase 8, maquettes 2e version « Grand Ciel » — 2026-12-11 (NON validées, rien d'intégré au jeu)
 - Anciens panneaux violets abandonnés. 17 écrans, cartes de collection (93 + 60), charte, états, 16 étapes du tutoriel ; PC, téléphone,
   tablette, console. Sources `tools/maquettes/` (`composants.js`, `ecrans.js`, `tutoriel.js`) ; décors réels dans `scenes/`.

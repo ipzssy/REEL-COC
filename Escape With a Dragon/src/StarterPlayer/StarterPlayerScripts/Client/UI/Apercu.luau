@@ -5,7 +5,11 @@
 -- du serveur : l'aperçu est gardé par emplacement et simplement replacé, sans être rechargé ni clignoter.
 local ContentProvider = game:GetService("ContentProvider")
 
-local Theme = require(script.Parent.Theme)
+local function coin(o: Instance, rayon: number)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, rayon)
+	c.Parent = o
+end
 
 local Apercu = {}
 
@@ -44,7 +48,7 @@ local function indicateur(vp: ViewportFrame): Frame
 	f.BackgroundColor3 = vp.BackgroundColor3
 	f.BorderSizePixel = 0
 	f.ZIndex = 3
-	Theme.corner(f, 10)
+	coin(f, 10)
 	local anneau = Instance.new("Frame")
 	anneau.Name = "Anneau"
 	anneau.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -53,7 +57,7 @@ local function indicateur(vp: ViewportFrame): Frame
 	anneau.SizeConstraint = Enum.SizeConstraint.RelativeYY
 	anneau.BackgroundTransparency = 1
 	anneau.ZIndex = 4
-	Theme.corner(anneau, 100)
+	coin(anneau, 100)
 	local trait = Instance.new("UIStroke")
 	trait.Thickness = 4
 	trait.Color = Color3.new(1, 1, 1)
@@ -88,7 +92,7 @@ local function creer(o: Options): ViewportFrame
 	vp.Ambient = Color3.fromRGB(190, 190, 205)
 	vp.LightColor = Color3.new(1, 1, 1)
 	vp.LightDirection = Vector3.new(0.5, -1, 0.7)
-	Theme.corner(vp, 10)
+	coin(vp, 10)
 	local monde = Instance.new("WorldModel")
 	monde.Parent = vp
 	local m = o.modele()

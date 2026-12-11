@@ -13,9 +13,12 @@ local Guard = {}
 local limiters: { [string]: RateLimiter.RateLimiter } = {}
 
 -- schema : liste de types attendus ("string", "number", "boolean", "any"), avec bornes optionnelles.
-export type ArgSpec = { kind: string, min: number?, max: number?, maxLen: number?, oneOf: { any }? }
+export type ArgSpec = { kind: string, min: number?, max: number?, maxLen: number?, oneOf: { any }?, optional: boolean? }
 
 local function valid(spec: ArgSpec, v: any): boolean
+	if v == nil and spec.optional then
+		return true
+	end
 	if spec.kind ~= "any" and typeof(v) ~= spec.kind then
 		return false
 	end

@@ -1,5 +1,9 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-11 (soir) — PHASE 8 : direction « Grand Ciel » VALIDÉE ; interfaces et tutoriel écrits dans le code, types et tests
+hors jeu au vert. RESTE : envoyer les 15 images (`blender/interface/`), mettre à jour la place privée 106636963352161, tester
+chaque bouton et le tutoriel entier en jeu, filmer. Rien n'est publié ; phase 9 interdite.**
+
 **2026-12-11 (fin d'après-midi) — PHASE 7 VALIDÉE AVEC RÉSERVES par l'utilisateur (fonctionnel et artistique
 provisoire). PHASE 8 AUTORISÉE : interfaces et tutoriel. Portraits validés provisoirement. Étape en cours : 2e direction « Grand Ciel »
 (17 écrans, cartes de collection, 16 étapes du tutoriel), EN ATTENTE DE VALIDATION ; rien n'est intégré au jeu. Phase 9 interdite avant validation. Rien n'est publié.**

@@ -122,6 +122,8 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 - [P, 2026-12-11] Créatures hors de l'image animées 4 fois par seconde au lieu de chaque image (`Controllers/Champ`).
 
 ## Phase 8 (2026-12-11)
+- [V] Direction « Grand Ciel » validée par l'utilisateur ; intégration des 17 interfaces et 16 étapes dans la place privée.
+- [P] Lézard de départ (Lézardeau) et premier dragon à poser soi-même ; tutoriel passé = reprise possible à la même étape.
 - [V] Phase 7 validée avec réserves ; phase 8 autorisée ; phase 9 interdite avant validation.
 - [V] Tripo facultatif, Blender principal ; aucune génération sans solde vérifié, aucun modèle aux droits incertains vendu.
 - [V] Maquettes d'abord, direction graphique validée par l'utilisateur, puis intégration.

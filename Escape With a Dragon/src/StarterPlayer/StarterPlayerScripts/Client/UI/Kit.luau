@@ -1,0 +1,837 @@
+--!strict
+-- Kit graphique « Grand Ciel » (phase 8) : panneaux clairs, texte encre, une couleur par menu, boutons à lèvre.
+-- Traduction exacte de tools/maquettes/style.css. Unité : le rem des maquettes, converti en pixels par Kit.px.
+-- L'interface est reconstruite quand l'écran ou la taille choisie change : tous les traits restent nets.
+local GuiService = game:GetService("GuiService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = game.ReplicatedStorage.Shared
+local Icons = require(Shared.Config.Icons)
+local Images = require(Shared.Config.Images)
+
+local Kit = {}
+
+export type Props = { [string]: any }
+local function props(p: Props?): Props
+	return p or {}
+end
+Kit.props = props
+
+export type Format = "PC" | "Tablet" | "Phone" | "Console"
+Kit.format = "PC" :: Format
+Kit.rem = 16
+Kit.manette = false -- dernière commande utilisée : une manette (aide en bas, sélection visible)
+Kit.reduit = false -- réglage « Réduire les animations »
+
+local hex = Color3.fromHex
+Kit.ENCRE, Kit.PAPIER, Kit.PUITS = hex("14233f"), hex("f2f8fe"), hex("dfeaf6")
+Kit.TRAIT, Kit.SOURD, Kit.BLANC = hex("bfd2e6"), hex("455a7c"), Color3.new(1, 1, 1)
+Kit.PLUS, Kit.MOINS = hex("1d7a0a"), hex("b3182c")
+Kit.BOUTONS = {
+	vert = { hex("45c21f"), hex("2a8410") },
+	bleu = { hex("2490ff"), hex("0f5cb4") },
+	jaune = { hex("ffb300"), hex("c47600") },
+	rouge = { hex("f2404f"), hex("a81c33") },
+	rose = { hex("e0337a"), hex("97184d") },
+	blanc = { hex("ffffff"), hex("cfdeee"), Kit.ENCRE },
+	gris = { hex("b6c2d1"), hex("8e9db1"), hex("33445f") },
+} :: { [string]: { any } }
+-- la même couleur sur le bouton du HUD et sur le bandeau de la fenêtre
+Kit.MENU = {
+	sac = hex("c9752c"),
+	dragons = hex("ee4a2f"),
+	lezards = hex("12a474"),
+	index = hex("2176ff"),
+	roll = hex("f58a07"),
+	fusion = hex("e0337a"),
+	montures = hex("0b9db4"),
+	selles = hex("b0692c"),
+	compagnons = hex("f0568f"),
+	rebirth = hex("ea580c"),
+	ameliorations = hex("3fa31c"),
+	incubateurs = hex("e3a008"),
+	parametres = hex("4f6484"),
+} :: { [string]: Color3 }
+Kit.RARETE = {
+	Commun = hex("9fb0c2"),
+	PeuCommun = hex("4cc94c"),
+	Rare = hex("2f97ee"),
+	Epique = hex("a45cf2"),
+	Legendaire = hex("ffab1a"),
+	Mythique = hex("ff4566"),
+	Divin = hex("f7dc5c"),
+	Cosmique = hex("5a49ff"),
+	Celeste = hex("45dcf0"),
+	Transcendant = hex("ff6fe6"),
+	Secret = hex("4a4458"),
+	Primordial = hex("ff3a0a"),
+} :: { [string]: Color3 }
+Kit.TEXTE_FONCE = { Divin = true, Celeste = true, Commun = true, Legendaire = true, PeuCommun = true }
+Kit.MUTATION = { -- fond, texte
+	Or = { hex("ffc21a"), hex("3b2200") },
+	Diamant = { hex("8fe9ff"), hex("06344a") },
+	ArcEnCiel = { hex("ffffff"), hex("ffffff") },
+	Radioactif = { hex("9cf01e"), hex("1d3300") },
+	Galactique = { hex("4a35d8"), hex("ffffff") },
+	Spectral = { hex("c9d6ff"), hex("1c2350") },
+	Astral = { hex("fff1b8"), hex("5a3a00") },
+} :: { [string]: { Color3 } }
+local function degrade(...: any): ColorSequence -- position, couleur, position, couleur…
+	local v, k = { ... }, {}
+	for i = 1, #v, 2 do
+		table.insert(k, ColorSequenceKeypoint.new(v[i], hex(v[i + 1])))
+	end
+	return ColorSequence.new(k)
+end
+Kit.ARC = degrade(0, "d93a3a", 0.25, "c98a00", 0.5, "2f9c12", 0.75, "1b7fd0", 1, "8a3fe0")
+Kit.CADRE_MUTATION = {
+	Or = degrade(0, "fff3b0", 0.35, "ffc21a", 0.6, "d98a00", 1, "ffe27a"),
+	Diamant = degrade(0, "ffffff", 0.35, "8fe9ff", 0.6, "3bb8ea", 1, "e6fbff"),
+	ArcEnCiel = degrade(0, "ff5a5a", 0.25, "ffb300", 0.5, "57d02c", 0.75, "2aa4ff", 1, "c45cf2"),
+	Radioactif = degrade(0, "eaff9c", 0.4, "9cf01e", 1, "4c9a00"),
+	Galactique = degrade(0, "8f7bff", 0.5, "2b1d9e", 1, "ff7de0"),
+	Spectral = degrade(0, "ffffff", 0.5, "c9d6ff", 1, "8fa4e8"),
+	Astral = degrade(0, "ffffff", 0.4, "fff1b8", 1, "e6b94a"),
+} :: { [string]: ColorSequence }
+
+-- ===== mesures =====
+function Kit.px(x: number): number
+	return math.floor(x * Kit.rem + 0.5)
+end
+local px = Kit.px
+-- taille ou position : part de l'écran parent + rem
+function Kit.dim(xs: number, x: number, ys: number, y: number): UDim2
+	return UDim2.new(xs, px(x), ys, px(y))
+end
+local dim = Kit.dim
+-- emplacement en rem dans le parent : gauche, haut, largeur, hauteur
+function Kit.en(x: number, y: number, l: number, h: number): Props
+	return { Position = dim(0, x, 0, y), Size = dim(0, l, 0, h) }
+end
+
+function Kit.detecter(): Format
+	if GuiService:IsTenFootInterface() then
+		return "Console"
+	end
+	if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
+		local cam = Workspace.CurrentCamera
+		local v = if cam then cam.ViewportSize else Vector2.new(800, 400)
+		return if math.min(v.X, v.Y) < 600 then "Phone" else "Tablet"
+	end
+	return "PC"
+end
+
+-- Écran des maquettes, en rem, pour chaque format.
+local ECRANS =
+	{ PC = { 100, 56.25 }, Tablet = { 78.7, 54.7 }, Phone = { 79.6, 36.8 }, Console = { 93.6, 52.7 } } :: { [string]: { number } }
+function Kit.mesurer(format: Format, taille: Vector2, echelle: number)
+	Kit.format = format
+	local e = ECRANS[format]
+	Kit.rem = math.clamp(math.min(taille.X / e[1], taille.Y / e[2]) * echelle, 5, 48)
+end
+function Kit.tel(): boolean
+	return Kit.format == "Phone"
+end
+
+-- ===== briques =====
+function Kit.creer(classe: string, parent: Instance?, p: Props?): any
+	local i = Instance.new(classe) :: any
+	if i:IsA("GuiObject") then
+		i.BorderSizePixel = 0
+		i.BackgroundColor3 = Kit.BLANC
+		if i:IsA("GuiButton") then
+			i.AutoButtonColor = false
+		end
+	end
+	for k, v in props(p) do
+		i[k] = v
+	end
+	i.Parent = parent
+	return i
+end
+local creer = Kit.creer
+
+function Kit.coin(parent: Instance, rem: number)
+	creer("UICorner", parent, { CornerRadius = UDim.new(0, px(rem)) })
+end
+function Kit.contour(parent: Instance, rem: number?, couleur: Color3?): UIStroke
+	return creer("UIStroke", parent, {
+		Thickness = math.max(1, (rem or 0.17) * Kit.rem),
+		Color = couleur or Kit.ENCRE,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+	})
+end
+function Kit.marge(parent: Instance, g: number, h: number, d: number?, b: number?)
+	creer("UIPadding", parent, {
+		PaddingLeft = UDim.new(0, px(g)),
+		PaddingTop = UDim.new(0, px(h)),
+		PaddingRight = UDim.new(0, px(d or g)),
+		PaddingBottom = UDim.new(0, px(b or h)),
+	})
+end
+-- boîte transparente
+function Kit.zone(parent: Instance, p: Props?): Frame
+	local f = creer("Frame", nil, { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) })
+	for k, v in props(p) do
+		f[k] = v
+	end
+	f.Parent = parent
+	return f
+end
+export type Boite = { fond: Color3?, coin: number?, trait: number?, couleur: Color3?, [string]: any }
+-- panneau plein : fond, arrondi, trait
+function Kit.boite(parent: Instance, p: { [string]: any }, o: Props?): Frame
+	local f = creer("Frame", nil, p)
+	local b: Props = o or {}
+	f.BackgroundColor3 = b.fond or Kit.BLANC
+	if b.coin then
+		Kit.coin(f, b.coin)
+	end
+	if b.trait then
+		Kit.contour(f, b.trait, b.couleur)
+	end
+	f.Parent = parent
+	return f
+end
+function Kit.puits(parent: Instance, p: { [string]: any }): Frame
+	return Kit.boite(parent, p, { fond = Kit.PUITS, coin = 1.1, trait = 0.08, couleur = hex("b3c8de") })
+end
+
+local HAUT, GAUCHE = Enum.VerticalAlignment.Top, Enum.HorizontalAlignment.Left
+function Kit.ligne(
+	parent: Instance,
+	ecart: number,
+	h: Enum.HorizontalAlignment?,
+	v: Enum.VerticalAlignment?
+): UIListLayout
+	return creer("UIListLayout", parent, {
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalAlignment = h or GAUCHE,
+		VerticalAlignment = v or Enum.VerticalAlignment.Center,
+		Padding = UDim.new(0, px(ecart)),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	})
+end
+function Kit.pile(
+	parent: Instance,
+	ecart: number,
+	v: Enum.VerticalAlignment?,
+	h: Enum.HorizontalAlignment?
+): UIListLayout
+	return creer("UIListLayout", parent, {
+		HorizontalAlignment = h or GAUCHE,
+		VerticalAlignment = v or HAUT,
+		Padding = UDim.new(0, px(ecart)),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	})
+end
+-- occupe la place restante dans une ligne ou une pile
+function Kit.etire(o: Instance)
+	creer("UIFlexItem", o, { FlexMode = Enum.UIFlexMode.Fill })
+end
+function Kit.ressort(parent: Instance, ordre: number)
+	Kit.etire(Kit.zone(parent, { Size = UDim2.new(), LayoutOrder = ordre }))
+end
+
+-- ===== textes =====
+-- Téléphone : aucun texte sous 1,15 rem (lisibilité demandée par l'utilisateur).
+local POLICES = {
+	titre = Enum.Font.FredokaOne,
+	gras = Enum.Font.BuilderSansExtraBold,
+	texte = Enum.Font.BuilderSansBold,
+} :: { [string]: Enum.Font }
+function Kit.corps(rem: number): number
+	return px(if Kit.tel() then math.max(rem, 1.15) else math.max(rem, 0.9))
+end
+-- o : t (taille en rem), police, couleur, contour (texte blanc cerclé d'encre), l (largeur fixe : réduit si trop long), multi (retour à la ligne)
+function Kit.texte(parent: Instance, texte: string, o: Props?, p: Props?): TextLabel
+	local b: Props = o or {}
+	local h = Kit.corps(b.t or 1)
+	local l = creer("TextLabel", nil, {
+		BackgroundTransparency = 1,
+		Font = POLICES[b.police or "texte"],
+		TextSize = math.min(h, 100),
+		TextColor3 = b.couleur or (if b.contour then Kit.BLANC else Kit.ENCRE),
+		Text = texte,
+		TextXAlignment = b.x or Enum.TextXAlignment.Left,
+		TextYAlignment = if b.multi then Enum.TextYAlignment.Top else Enum.TextYAlignment.Center,
+		Size = UDim2.fromOffset(0, math.ceil(h * 1.22)),
+	})
+	if b.multi then
+		l.TextWrapped = true
+		l.Size = UDim2.fromScale(1, 0)
+		l.AutomaticSize = Enum.AutomaticSize.Y
+	elseif b.ajuste then -- une ligne, réduite jusqu'à tenir dans sa largeur
+		l.TextScaled = true
+		l.Size = UDim2.new(1, 0, 0, math.ceil(h * 1.22))
+		creer("UITextSizeConstraint", l, { MaxTextSize = math.min(h, 100), MinTextSize = 6 })
+	else
+		l.AutomaticSize = Enum.AutomaticSize.X
+	end
+	if b.contour then
+		creer("UIStroke", l, {
+			Thickness = math.max(1, (if type(b.contour) == "number" then b.contour else 0.13) * Kit.rem),
+			Color = Kit.ENCRE,
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
+			LineJoinMode = Enum.LineJoinMode.Round,
+		})
+	end
+	for k, v in props(p) do
+		l[k] = v
+	end
+	l.Parent = parent
+	return l
+end
+function Kit.titre(parent: Instance, texte: string, t: number, p: Props?, o: Props?): TextLabel
+	local b = table.clone(props(o))
+	b.t, b.police = t, "titre"
+	return Kit.texte(parent, texte, b, p)
+end
+
+-- ===== images =====
+function Kit.icone(parent: Instance, cle: string, rem: number, p: Props?): ImageLabel
+	local ic = Icons[cle]
+	local i = creer("ImageLabel", nil, {
+		Name = "Icone",
+		BackgroundTransparency = 1,
+		Size = dim(0, rem, 0, rem),
+		Image = if ic then ic.id else "",
+		ScaleType = Enum.ScaleType.Fit,
+	})
+	if ic and ic.rect then
+		i.ImageRectOffset = Vector2.new(ic.rect[1], ic.rect[2])
+		i.ImageRectSize = Vector2.new(ic.rect[3], ic.rect[3])
+	end
+	for k, v in props(p) do
+		i[k] = v
+	end
+	i.Parent = parent
+	return i
+end
+-- image du kit ou portrait (Shared/Config/Images)
+function Kit.image(parent: Instance, cle: string, p: Props?): ImageLabel
+	local r = Images.Rects[cle]
+	local i = creer("ImageLabel", nil, { Name = cle, BackgroundTransparency = 1 })
+	if r then
+		i.Image = Images.Ids[r[1]] or ""
+		i.ImageRectOffset = Vector2.new(r[2], r[3])
+		i.ImageRectSize = Vector2.new(r[4], r[4])
+	else
+		i.Image = Images.Ids[cle] or ""
+	end
+	for k, v in props(p) do
+		i[k] = v
+	end
+	i.Parent = parent
+	return i
+end
+function Kit.symbole(parent: Instance, nom: string, rem: number, couleur: Color3?, p: Props?): ImageLabel
+	local i = Kit.image(nil :: any, "P_" .. nom, { Size = dim(0, rem, 0, rem), ImageColor3 = couleur or Kit.ENCRE })
+	for k, v in props(p) do
+		(i :: any)[k] = v
+	end
+	i.Parent = parent
+	return i
+end
+-- pictogramme : icône en couleur du jeu si elle existe, sinon symbole au trait
+function Kit.picto(parent: Instance, nom: string, rem: number, couleur: Color3?, p: Props?): ImageLabel
+	if Icons[nom] then
+		return Kit.icone(parent, nom, rem, p)
+	end
+	return Kit.symbole(parent, nom, rem, couleur, p)
+end
+function Kit.ecailles(parent: Instance, coin: number?, opacite: number?): ImageLabel
+	local i = Kit.image(parent, "Ecailles", {
+		Size = UDim2.fromScale(1, 1),
+		ScaleType = Enum.ScaleType.Tile,
+		TileSize = UDim2.fromOffset(px(2.75), px(2.375)),
+		ImageTransparency = 1 - (opacite or 0.2),
+	})
+	if coin then
+		Kit.coin(i, coin)
+	end
+	return i
+end
+-- rayons de lumière derrière un sujet (carré centré, plus grand que le cadre : le parent doit couper)
+function Kit.rayons(parent: Instance, couleur: Color3, opacite: number?, p: Props?): ImageLabel
+	local i = Kit.image(nil :: any, "Rayons", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(1.5, 1.5),
+		SizeConstraint = Enum.SizeConstraint.RelativeXX,
+		ImageColor3 = couleur,
+		ImageTransparency = 1 - (opacite or 1),
+	})
+	for k, v in props(p) do
+		(i :: any)[k] = v
+	end
+	i.Parent = parent
+	return i
+end
+function Kit.lueur(parent: Instance, taille: number, opacite: number?, couleur: Color3?): ImageLabel
+	return Kit.image(parent, "lueur", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.45),
+		Size = UDim2.fromScale(taille, taille),
+		ImageTransparency = 1 - (opacite or 1),
+		ImageColor3 = couleur or Kit.BLANC,
+	})
+end
+function Kit.eclaircir(c: Color3, part: number): Color3 -- part de la couleur d'origine (color-mix avec du blanc)
+	return Kit.BLANC:Lerp(c, part)
+end
+function Kit.assombrir(c: Color3, part: number): Color3
+	return Kit.ENCRE:Lerp(c, part)
+end
+
+-- ===== animations =====
+function Kit.anime(
+	o: Instance,
+	duree: number,
+	but: { [string]: any },
+	style: Enum.EasingStyle?,
+	sens: Enum.EasingDirection?
+): Tween
+	local t = TweenService:Create(
+		o,
+		TweenInfo.new(
+			if Kit.reduit then 0.01 else duree,
+			style or Enum.EasingStyle.Quad,
+			sens or Enum.EasingDirection.Out
+		),
+		but
+	)
+	t:Play()
+	return t
+end
+
+-- ===== boutons =====
+export type Bouton = {
+	o: TextButton,
+	couleur: (string) -> (), -- vert, bleu, jaune, rouge, rose, blanc, gris
+	texte: (string) -> (),
+	prix: (string?) -> (), -- pièce + montant après le texte
+	icone: (string?) -> (),
+}
+local cles: { [string]: number } = {} -- une suite stable : la sélection manette survit à la reconstruction
+function Kit.nouvellesCles()
+	table.clear(cles)
+end
+local halo = Instance.new("Frame") -- sélection visible à la manette : blanc puis jaune
+halo.BackgroundTransparency = 1
+halo.Size = UDim2.new(1, 14, 1, 14)
+halo.Position = UDim2.fromOffset(-7, -7)
+do
+	local a = Instance.new("UIStroke")
+	a.Color, a.Thickness = hex("ffb300"), 6
+	a.Parent = halo
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 18)
+	c.Parent = halo
+	local f = Instance.new("Frame")
+	f.BackgroundTransparency = 1
+	f.Size = UDim2.new(1, -2, 1, -2)
+	f.Position = UDim2.fromOffset(1, 1)
+	f.Parent = halo
+	a = Instance.new("UIStroke")
+	a.Color, a.Thickness = Color3.new(1, 1, 1), 3
+	a.Parent = f
+	c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 17)
+	c.Parent = f
+end
+Kit.HALO = halo
+
+-- rend un objet cliquable (souris, doigt, manette) : retour visuel au survol et à l'appui
+function Kit.cliquable(b: GuiButton, cle: string, clic: () -> ())
+	cles[cle] = (cles[cle] or 0) + 1
+	b.Name = if cles[cle] > 1 then cle .. "_" .. cles[cle] else cle
+	b.Selectable = true
+	b.SelectionImageObject = halo
+	local s = creer("UIScale", b)
+	local function va(v: number)
+		Kit.anime(s, 0.09, { Scale = if Kit.reduit then 1 else v })
+	end
+	b.MouseEnter:Connect(function()
+		va(1.03)
+	end)
+	b.MouseLeave:Connect(function()
+		va(1)
+	end)
+	b.MouseButton1Down:Connect(function()
+		va(0.95)
+	end)
+	b.MouseButton1Up:Connect(function()
+		va(1)
+	end)
+	local dernier = 0
+	b.Activated:Connect(function()
+		if os.clock() - dernier < 0.15 then
+			return -- double clic involontaire
+		end
+		dernier = os.clock()
+		clic()
+	end)
+end
+
+-- o : cle, c (couleur), i (pictogramme), t (taille du texte), gros ; p : propriétés (Size, Position…)
+function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { [string]: any }, clic: () -> ()): Bouton
+	local gros = o.gros
+	local t = o.t or (if gros then 1.5 else 1.15)
+	local rayon = if gros then 1.2 else 1
+	local b = creer("TextButton", nil, { Text = "", Size = dim(0, 0, 0, if gros then 4.2 else 3.2) })
+	for k, v in p do
+		b[k] = v
+	end
+	Kit.coin(b, rayon)
+	Kit.contour(b, 0.17)
+	local face = creer("Frame", b, { Name = "Face", Size = dim(1, 0, 1, -0.34) })
+	Kit.coin(face, rayon)
+	local brillant = creer("UIGradient", face, { Rotation = 90 })
+	local contenu =
+		Kit.zone(face, { Name = "Contenu", Size = UDim2.new(1, -px(0.7), 1, 0), Position = dim(0, 0.35, 0, 0) })
+	Kit.ligne(contenu, 0.4, Enum.HorizontalAlignment.Center)
+	local ic: ImageLabel? = nil
+	local lab = Kit.titre(contenu, texte, t, { LayoutOrder = 2, Name = "Texte" }, { contour = 0.11 })
+	local trait = lab:FindFirstChildOfClass("UIStroke") :: UIStroke
+	local piece = Kit.icone(contenu, "coin", t * 1.3, { LayoutOrder = 3, Visible = false })
+	local montant = Kit.titre(contenu, "", t, { LayoutOrder = 4, Visible = false, Name = "Prix" }, { contour = 0.11 })
+	local trait2 = montant:FindFirstChildOfClass("UIStroke") :: UIStroke
+	local couleurTexte = Kit.BLANC
+	local self: Bouton = { o = b } :: any
+	-- le contenu se réduit s'il dépasse la largeur du bouton
+	local ech = creer("UIScale", contenu)
+	local liste = contenu:FindFirstChildOfClass("UIListLayout") :: UIListLayout
+	local function ajuster()
+		local dispo, besoin = face.AbsoluteSize.X - px(0.7), liste.AbsoluteContentSize.X / math.max(0.01, ech.Scale)
+		if dispo > 4 and b.AutomaticSize == Enum.AutomaticSize.None then
+			ech.Scale = math.clamp(dispo / math.max(1, besoin), 0.5, 1)
+		end
+	end
+	if b.Size.X.Scale == 0 and b.Size.X.Offset == 0 then -- largeur selon le contenu
+		local function large()
+			b.Size =
+				UDim2.new(0, liste.AbsoluteContentSize.X + px(if gros then 3 else 2), b.Size.Y.Scale, b.Size.Y.Offset)
+		end
+		liste:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(large)
+		task.defer(large)
+	else
+		liste:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(ajuster)
+		face:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajuster)
+	end
+	function self.couleur(nom: string)
+		local c = Kit.BOUTONS[nom]
+		b.BackgroundColor3 = c[2]
+		brillant.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, c[1]:Lerp(Kit.BLANC, 0.33)),
+			ColorSequenceKeypoint.new(0.45, c[1]),
+			ColorSequenceKeypoint.new(1, c[1]),
+		})
+		couleurTexte = c[3] or Kit.BLANC
+		lab.TextColor3, montant.TextColor3 = couleurTexte, couleurTexte
+		trait.Enabled, trait2.Enabled = c[3] == nil, c[3] == nil
+		if ic and not Icons[ic:GetAttribute("Cle") :: string] then
+			ic.ImageColor3 = couleurTexte
+		end
+	end
+	function self.texte(v: string)
+		lab.Text = v
+		lab.Visible = v ~= ""
+	end
+	function self.prix(v: string?)
+		piece.Visible, montant.Visible = v ~= nil, v ~= nil
+		montant.Text = v or ""
+	end
+	function self.icone(nom: string?)
+		if ic then
+			ic:Destroy()
+			ic = nil
+		end
+		if nom then
+			local n = Kit.picto(contenu, nom, t * (if Icons[nom] then 1.45 else 1.1), couleurTexte, { LayoutOrder = 1 })
+			n:SetAttribute("Cle", nom)
+			ic = n
+		end
+	end
+	self.couleur(o.c or "bleu")
+	self.texte(texte)
+	if o.i then
+		self.icone(o.i)
+	end
+	if o.prix then
+		self.prix(o.prix)
+	end
+	Kit.cliquable(b, o.cle or texte, clic)
+	b.Parent = parent
+	return self
+end
+
+-- ===== petits éléments =====
+-- étiquette ronde (o.actif : sur fond encre)
+function Kit.puce(parent: Instance, texte: string, picto: string?, o: Props?, p: Props?): (Frame, TextLabel)
+	local b: Props = o or {}
+	local t = b.t or 0.95
+	local h = Kit.corps(t) * 1.75
+	local f = creer(if b.clic then "TextButton" else "Frame", nil, {
+		BackgroundColor3 = if b.actif then Kit.ENCRE else (b.fond or Kit.BLANC),
+		Size = UDim2.fromOffset(0, h),
+		AutomaticSize = Enum.AutomaticSize.X,
+	})
+	if b.clic then
+		f.Text = ""
+	end
+	creer("UICorner", f, { CornerRadius = UDim.new(0.5, 0) })
+	Kit.contour(f, 0.12)
+	local int = Kit.zone(f, { Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X })
+	Kit.marge(int, if picto then 0.45 else 0.8, 0, 0.8, 0)
+	Kit.ligne(int, 0.35)
+	if picto then
+		Kit.picto(int, picto, t * 1.4, if b.actif then Kit.BLANC else nil, { LayoutOrder = 1 })
+	end
+	local l = Kit.texte(int, texte, {
+		t = t,
+		police = "gras",
+		couleur = if b.actif then Kit.BLANC else b.couleur,
+	}, { LayoutOrder = 2 })
+	for k, v in props(p) do
+		f[k] = v
+	end
+	if b.clic then
+		Kit.cliquable(f, b.cle or texte, b.clic)
+	end
+	f.Parent = parent
+	return f, l
+end
+-- petite plaque rectangulaire (niveau, rareté, mutation)
+function Kit.plaque(
+	parent: Instance,
+	texte: string,
+	fond: Color3,
+	couleur: Color3,
+	t: number?,
+	p: Props?
+): (Frame, TextLabel)
+	local ts = t or 0.8
+	local f = creer("Frame", nil, {
+		BackgroundColor3 = fond,
+		Size = UDim2.fromOffset(0, math.ceil(Kit.corps(ts) * 1.55)),
+		AutomaticSize = Enum.AutomaticSize.X,
+	})
+	Kit.coin(f, 0.5)
+	Kit.contour(f, 0.11)
+	local int = Kit.zone(f, { Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X })
+	Kit.marge(int, 0.5, 0)
+	Kit.ligne(int, 0.2)
+	local l = Kit.texte(int, texte, { t = ts, police = "gras", couleur = couleur })
+	for k, v in props(p) do
+		f[k] = v
+	end
+	f.Parent = parent
+	return f, l
+end
+function Kit.pieceMontant(parent: Instance, montant: string, t: number?, p: Props?): TextLabel
+	local ts = t or 1.1
+	local f = Kit.zone(parent, { Size = dim(0, 0, 0, ts * 1.4), AutomaticSize = Enum.AutomaticSize.X })
+	Kit.ligne(f, 0.25)
+	Kit.icone(f, "coin", ts * 1.3, { LayoutOrder = 1 })
+	local l = Kit.texte(f, montant, { t = ts, police = "gras" }, { LayoutOrder = 2 })
+	for k, v in props(p) do
+		(f :: any)[k] = v
+	end
+	return l
+end
+-- jauge ; renvoie la fonction qui change son remplissage (0 à 1)
+function Kit.jauge(parent: Instance, part: number, couleur: Color3?, p: Props?): (Frame, (number) -> ())
+	local f = creer("Frame", nil, { BackgroundColor3 = hex("c3d4e6"), Size = dim(1, 0, 0, 1.05) })
+	for k, v in props(p) do
+		f[k] = v
+	end
+	creer("UICorner", f, { CornerRadius = UDim.new(0.5, 0) })
+	Kit.contour(f, 0.13)
+	local i = creer("Frame", f, { Name = "Plein", BackgroundColor3 = couleur or Kit.BOUTONS.vert[1] })
+	creer("UICorner", i, { CornerRadius = UDim.new(0.5, 0) })
+	creer("UIGradient", i, {
+		Rotation = 90,
+		Color = ColorSequence.new(Kit.BLANC, Color3.fromRGB(205, 205, 215)),
+	})
+	local function remplir(v: number)
+		local x = math.clamp(if v == v then v else 0, 0, 1)
+		i.Visible = x > 0
+		i.Size = UDim2.fromScale(math.max(x, 0.04), 1)
+	end
+	remplir(part)
+	f.Parent = parent
+	return f, remplir
+end
+-- icône, nom, valeur à droite, jauge facultative
+function Kit.stat(
+	parent: Instance,
+	ordre: number,
+	picto: string,
+	nom: string,
+	valeur: string,
+	part: number?,
+	couleur: Color3?
+): TextLabel
+	local h = math.max(1.6, Kit.corps(1) * 1.3 / Kit.rem)
+	local f = Kit.zone(parent, { LayoutOrder = ordre, Size = dim(1, 0, 0, h + (if part then 0.85 else 0)) })
+	Kit.picto(f, picto, 1.55, nil, { Position = dim(0, 0, 0, (h - 1.55) / 2) })
+	local l = Kit.texte(
+		f,
+		nom,
+		{ t = 1, ajuste = true },
+		{ Position = dim(0, 2.1, 0, 0), Size = UDim2.new(0.6, -px(2.1), 0, px(h)) }
+	)
+	l.Name = "Nom"
+	local v = Kit.texte(f, valeur, { t = 1, police = "gras", ajuste = true, x = Enum.TextXAlignment.Right }, {
+		Position = UDim2.fromScale(0.6, 0),
+		Size = UDim2.new(0.4, 0, 0, px(h)),
+	})
+	if part then
+		Kit.jauge(f, part, couleur, { Position = dim(0, 2.2, 0, h + 0.1), Size = UDim2.new(1, -px(2.3), 0, px(0.6)) })
+	end
+	return v
+end
+-- pastille rouge d'alerte, en haut à droite
+function Kit.pastille(parent: Instance): (string?) -> ()
+	local f, l = Kit.plaque(parent, "", hex("f2404f"), Kit.BLANC, 0.95, {
+		Name = "Pastille",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(1, -px(0.3), 0, px(0.3)),
+		ZIndex = 5,
+		Visible = false,
+	})
+	return function(v: string?)
+		f.Visible = v ~= nil
+		l.Text = v or ""
+	end
+end
+function Kit.interrupteur(parent: Instance, cle: string, actif: boolean, p: { [string]: any }, clic: () -> ())
+	local b = creer("TextButton", nil, {
+		Text = "",
+		Size = dim(0, 4.6, 0, 2.4),
+		BackgroundColor3 = if actif then Kit.BOUTONS.vert[1] else hex("b6c5d6"),
+	})
+	for k, v in p do
+		b[k] = v
+	end
+	creer("UICorner", b, { CornerRadius = UDim.new(0.5, 0) })
+	Kit.contour(b, 0.16)
+	local r = creer("Frame", b, {
+		AnchorPoint = Vector2.new(0, 0.5),
+		Size = dim(0, 1.9, 0, 1.9),
+		Position = dim(0, if actif then 2.45 else 0.25, 0.5, 0),
+	})
+	creer("UICorner", r, { CornerRadius = UDim.new(0.5, 0) })
+	Kit.contour(r, 0.13)
+	b:SetAttribute("Actif", actif)
+	Kit.cliquable(b, cle, clic)
+	b.Parent = parent
+end
+-- choix côte à côte ; options : { { valeur, texte } }
+function Kit.segments(
+	parent: Instance,
+	cle: string,
+	options: { { any } },
+	choisi: any,
+	p: { [string]: any },
+	clic: (any) -> ()
+)
+	local f = Kit.boite(parent, { Size = dim(0, 0, 0, 2.6), AutomaticSize = Enum.AutomaticSize.X }, {
+		fond = Kit.PUITS,
+		coin = 0.9,
+		trait = 0.15,
+	})
+	for k, v in p do
+		(f :: any)[k] = v
+	end
+	Kit.ligne(f, 0)
+	for i, o in options do
+		local a = o[1] == choisi
+		local b = creer("TextButton", nil, {
+			Text = "",
+			LayoutOrder = i,
+			Size = UDim2.fromScale(0, 1),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundColor3 = Kit.BOUTONS.bleu[1],
+			BackgroundTransparency = if a then 0 else 1,
+		})
+		b:SetAttribute("Actif", a)
+		Kit.coin(b, 0.85)
+		Kit.marge(b, 0.95, 0)
+		Kit.ligne(b, 0)
+		Kit.texte(b, o[2], { t = 1, police = "gras", couleur = if a then Kit.BLANC else Kit.SOURD })
+		Kit.cliquable(b, cle .. "_" .. i, function()
+			clic(o[1])
+		end)
+		b.Parent = f
+	end
+end
+-- ligne blanche encadrée
+function Kit.bande(parent: Instance, p: { [string]: any }, fond: Color3?, couleur: Color3?): Frame
+	return Kit.boite(parent, p, { fond = fond, coin = 1, trait = 0.15, couleur = couleur or Kit.TRAIT })
+end
+-- liste déroulante ; la taille du contenu suit la disposition donnée
+function Kit.defile(parent: Instance, p: { [string]: any }): ScrollingFrame
+	local f = creer("ScrollingFrame", nil, {
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		ScrollBarThickness = px(0.5),
+		ScrollBarImageColor3 = Kit.ENCRE,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		CanvasSize = UDim2.new(),
+		VerticalScrollBarInset = Enum.ScrollBarInset.None,
+		Selectable = false,
+		ElasticBehavior = Enum.ElasticBehavior.WhenScrollable,
+	})
+	for k, v in p do
+		f[k] = v
+	end
+	f.Parent = parent
+	return f
+end
+-- grille à n colonnes de cases de même rapport (largeur / hauteur), dans une liste déroulante
+function Kit.grille(
+	parent: Instance,
+	p: { [string]: any },
+	largeur: number,
+	n: number,
+	rapport: number,
+	marge: number?
+): (ScrollingFrame, number)
+	local f = Kit.defile(parent, p)
+	local m, e = px(marge or 1), px(0.85)
+	local l = math.floor((largeur - 2 * m - (n - 1) * e) / n)
+	local g = creer("UIGridLayout", f, {
+		CellSize = UDim2.fromOffset(l, math.floor(l / rapport)),
+		CellPadding = UDim2.fromOffset(e, px(1)),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	})
+	Kit.marge(f, marge or 1, marge or 1)
+	local function canevas()
+		f.CanvasSize = UDim2.fromOffset(0, g.AbsoluteContentSize.Y + 2 * m)
+	end
+	g:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(canevas)
+	canevas()
+	return f, l
+end
+-- touche de manette dessinée (aide et invites)
+local TOUCHES = { A = "3fae1a", B = "e0303f", X = "1f7fe8", Y = "e09a00" } :: { [string]: string }
+function Kit.touche(parent: Instance, nom: string, ordre: number?, t: number?)
+	local s = t or 2
+	local f = creer("Frame", parent, {
+		LayoutOrder = ordre or 0,
+		BackgroundColor3 = hex(TOUCHES[nom] or "4f6484"),
+		Size = dim(0, if #nom > 1 then s * 1.3 else s, 0, s),
+	})
+	creer("UICorner", f, { CornerRadius = UDim.new(if #nom > 1 then 0.25 else 0.5, 0) })
+	Kit.contour(f, 0.13)
+	Kit.texte(f, nom, { t = s * 0.52, police = "gras", couleur = Kit.BLANC, x = Enum.TextXAlignment.Center }, {
+		Size = UDim2.fromScale(1, 1),
+		AutomaticSize = Enum.AutomaticSize.None,
+	})
+end
+
+return Kit

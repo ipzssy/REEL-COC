@@ -136,7 +136,13 @@ local function onLoaded(player: Player, profile: { [string]: any })
 	label.Text = "Base de " .. player.DisplayName
 	-- Dragon de départ (nouveau joueur)
 	if next(profile.dragons) == nil then
-		BaseService.createDragon(profile, GameConfig.StarterDragon, "Moyen", "Normal")
+		-- phase 8 : le joueur pose lui-même son premier dragon (étape 2 du tutoriel) et un lézard l'attend
+		local uid = BaseService.createDragon(profile, GameConfig.StarterDragon, "Moyen", "Normal")
+		if uid then
+			profile.dragons[uid].slot = nil
+		end
+		profile.lizards[DataService.newUid(profile)] = { species = GameConfig.StarterLizard, obtainedAt = os.time() }
+		Session.discover(profile, "lizards", GameConfig.StarterLizard)
 	end
 	local ls = Instance.new("Folder")
 	ls.Name = "leaderstats"
@@ -210,7 +216,16 @@ function BaseService.start()
 	Players.PlayerRemoving:Connect(onRemoving)
 
 	-- Préférences joueur : liste blanche stricte (clé -> validation de valeur). Aucune donnée personnelle.
+	local function oui(v: any): boolean
+		return type(v) == "boolean"
+	end
 	local SETTINGS: { [string]: (any) -> boolean } = {
+		reduceMotion = oui, -- phase 8
+		shake = oui,
+		skipCutscenes = oui,
+		effects = function(v)
+			return v == "aucun" or v == "legers" or v == "complets"
+		end,
 		hideOthers = function(v)
 			return type(v) == "boolean"
 		end,
@@ -287,10 +302,32 @@ function BaseService.start()
 			if d.slot then
 				d.role = nil -- un seul rôle : producteur
 				BaseService.RolesChanged:Fire(player)
+				Session.fact(player, "dragon_placed")
 			end
 			Session.sync(player)
 		end
 	)
+
+	-- Libérer un dragon (phase 8) : définitif, sans contrepartie. Jamais un dragon protégé, occupé ou le dernier.
+	Guard.on("ReleaseDragon", { { kind = "string", maxLen = 12 } }, function(player, uid: string)
+		local profile = Session.profile(player)
+		local d = profile and profile.dragons[uid]
+		if not profile or not d then
+			return
+		end
+		if d.locked then
+			Session.notify(player, "Error", "Ce dragon est protégé : ouvre d'abord son cadenas")
+			return
+		elseif d.role then
+			Session.notify(player, "Error", "Retire d'abord son rôle de monture ou de compagnon")
+			return
+		elseif next(profile.dragons, (next(profile.dragons))) == nil then
+			Session.notify(player, "Error", "Tu ne peux pas libérer ton dernier dragon")
+			return
+		end
+		profile.dragons[uid] = nil
+		Session.sync(player)
+	end)
 end
 
 function BaseService.slotPrice(profile: { [string]: any }): number

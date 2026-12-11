@@ -12,7 +12,7 @@ Net.Events = {
 	"Notify", -- S->C : notifications (œuf rare, erreurs, récompenses)
 	"OfflineSummary", -- S->C : récapitulatif de retour
 	"HatchReveal", -- S->C : affichage de l'éclosion (espèce, taille, mutation, stats) — résultat déjà acté serveur
-	"BuyUpgrade", -- C->S : (upgradeId: string)
+	"BuyUpgrade", -- C->S : (upgradeId: string, quantité: number?)
 	"BuySlot", -- C->S : ()
 	"Teleport", -- C->S : ("Home" | "Wild")
 	"RollLizard", -- C->S : (rollSlot: number)
@@ -30,6 +30,10 @@ Net.Events = {
 	"FuseDragons", -- C->S : (uidA, uidB, confirmé: boolean) — phase 7
 	"ToggleDragonLock", -- C->S : (uid) — phase 7, cadenas anti-suppression
 	"FusionReveal", -- S->C : résultat d'une fusion (affichage)
+	"ReleaseDragon", -- C->S : (uid) — phase 8, libère un dragon non protégé
+	"RestLizard", -- C->S : (uid, au repos: boolean) — phase 8
+	"Tutorial", -- C->S : ("pause" | "resume" | "skip") — phase 8
+	"IndexOpened", -- C->S : () dernière étape du tutoriel — phase 8
 	"UseMutationItem", -- C->S : (itemId, "dragon" | "egg", uid) — phase 7, fiole de mutation garantie
 }
 Net.Functions = {

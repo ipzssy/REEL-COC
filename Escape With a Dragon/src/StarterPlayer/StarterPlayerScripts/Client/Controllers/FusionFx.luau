@@ -21,7 +21,10 @@ local ModelFactory = require(Shared.Util.ModelFactory)
 local CreatureAnim = require(script.Parent.CreatureAnim)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
 local State = require(script.Parent.State)
-local Hud = require(script.Parent.Parent.UI.Hud)
+local UI = script.Parent.Parent.UI
+local Donnees = require(UI.Donnees)
+local Hud = require(UI.Hud)
+local Resultat = require(UI.Resultat)
 
 local FusionFx = {}
 local lp = Players.LocalPlayer
@@ -126,7 +129,7 @@ local function masquer(): (() -> (), () -> ())
 	end
 end
 
-type Ui = { gui: ScreenGui, title: TextLabel, sub: TextLabel, flash: Frame, skip: TextButton }
+type Ui = { gui: ScreenGui, title: TextLabel, sub: TextLabel, flash: Frame }
 local function buildGui(): Ui
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "FusionFx"
@@ -165,25 +168,8 @@ local function buildGui(): Ui
 	flash.BorderSizePixel = 0
 	flash.ZIndex = 3
 	flash.Parent = gui
-	local skip = Instance.new("TextButton")
-	skip.AnchorPoint = Vector2.new(1, 1)
-	skip.Position = UDim2.new(1, -24, 1, -24)
-	skip.Size = UDim2.fromOffset(150, 54)
-	skip.BackgroundColor3 = Color3.fromRGB(60, 40, 120)
-	skip.Font = Enum.Font.FredokaOne
-	skip.TextScaled = true
-	skip.TextColor3 = Color3.new(1, 1, 1)
-	skip.Text = "Passer ⏭"
-	skip.ZIndex = 6
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, 14)
-	c.Parent = skip
-	local pad = Instance.new("UIPadding")
-	pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 10), UDim.new(0, 10)
-	pad.Parent = skip
-	skip.Parent = gui
 	gui.Parent = lp:WaitForChild("PlayerGui")
-	return { gui = gui, title = texte(0.72, 0.1), sub = texte(0.825, 0.06), flash = flash, skip = skip }
+	return { gui = gui, title = texte(0.72, 0.1), sub = texte(0.825, 0.06), flash = flash }
 end
 
 local function station(base: number): Model?
@@ -193,6 +179,37 @@ local function station(base: number): Model?
 		end
 	end
 	return nil
+end
+
+-- carte spectaculaire : le dragon obtenu, ses statistiques qui montent depuis le meilleur des deux sacrifiés
+local function resultat(gui: ScreenGui, sp: any, data: { [string]: any })
+	local s = State.Current
+	if not s then
+		return
+	end
+	local a, b, r = data.dragons[1], data.dragons[2], data.dragons[3]
+	local va, vb, vr = Donnees.vue(s, a), Donnees.vue(s, b), Donnees.vue(s, r)
+	local m, z = Catalog.Mutations[data.mutation], Catalog.Sizes[data.size]
+	Resultat.montrer(gui, {
+		titre = "Fusion réussie !",
+		sous = string.format(
+			"Mutation %s · Taille %s",
+			if m then m.name else data.mutation,
+			if z then z.name else data.size
+		),
+		couleur = mutationColor(data.mutation),
+		sp = sp,
+		mutation = data.mutation,
+		niveau = r.level or 1,
+		taille = data.size,
+		stats = {
+			{ "coin", "Production", vr.parMin, math.max(va.parMin, vb.parMin), "/min" },
+			{ "orb", "Valeur d'une orbe", vr.orbe, math.max(va.orbe, vb.orbe) },
+			{ "strength", "Puissance", vr.puissance, math.max(va.puissance, vb.puissance) },
+		},
+		boutons = { { "Super !", "rose", "sparkle" } },
+		duree = 20,
+	})
 end
 
 local function play(data: { [string]: any })
@@ -295,7 +312,9 @@ local function play(data: { [string]: any })
 	local ui: Ui? = nil
 	local oldType, oldCF, oldFov = cam.CameraType, cam.CFrame, cam.FieldOfView
 	local hidden: { ScreenGui } = {}
-	local skipped = false
+	local skipped = mine and GraphicsProfile.passerCinematiques
+	local passer: GuiButton? = nil
+	local carte = 0 -- 0 : pas encore, 1 : affichée, 2 : refermée par le joueur
 	local cacher, montrer = function() end, function() end
 	if mine then
 		cacher, montrer = masquer()
@@ -311,7 +330,7 @@ local function play(data: { [string]: any })
 		local u = buildGui()
 		ui = u
 		u.title.Text = "FUSION…"
-		u.skip.Activated:Connect(function()
+		passer = Resultat.passer(u.gui, function()
 			skipped = true
 		end)
 		cam.CameraType = Enum.CameraType.Scriptable
@@ -339,7 +358,7 @@ local function play(data: { [string]: any })
 		local eye = Vector3.new(math.sin(ang) * dist, 7.5 - 2 * math.min(t / T_FLASH, 1) + lift, math.cos(ang) * dist)
 		local n = os.clock() * 22
 		local jitter = Vector3.new(math.noise(n, 1), math.noise(n, 2), math.noise(n, 3)) * shake
-		local look = Vector3.new(0, 3.4 + 5.4 * lift, 0)
+		local look = Vector3.new(if cam.ViewportSize.X > cam.ViewportSize.Y then 4.5 * lift else 0, 3.4 + 5.4 * lift, 0) -- place pour la carte à droite
 		cam.CFrame = CFrame.lookAt(origin:PointToWorldSpace(eye + jitter), origin:PointToWorldSpace(look))
 		cam.FieldOfView = 58
 	end
@@ -359,12 +378,33 @@ local function play(data: { [string]: any })
 	local t0 = os.clock()
 	local charged, revealed = false, false
 	local last = t0
-	while not skipped do
+	while true do
 		local now = os.clock()
+		if skipped and (now - t0) * speed < T_FLASH then
+			t0 = now - T_FLASH / speed -- « Passer » mène au résultat, jamais à une fin sans carte
+		end
 		local t = (now - t0) * speed
 		local dt = now - last
 		last = now
-		if t >= T_FIN then
+		if mine and carte == 0 and t >= T_FLASH + 0.5 and data.dragons then
+			carte = 1
+			if passer then
+				passer:Destroy()
+			end
+			if ui then
+				ui.title.Visible, ui.sub.Visible = false, false
+				task.spawn(function()
+					local ok, err = pcall(function()
+						resultat((ui :: Ui).gui, sp, data)
+					end)
+					if not ok then
+						warn("[Fusion] carte de résultat :", err)
+					end
+					carte = 2
+				end)
+			end
+		end
+		if carte == 2 or (carte == 0 and t >= T_FIN) then
 			break
 		end
 		local charge = math.clamp((t - T_CHARGE) / (T_FLASH - T_CHARGE), 0, 1)
@@ -440,7 +480,11 @@ local function play(data: { [string]: any })
 		end
 		camera(
 			t,
-			if t < T_FLASH then 0.25 * charge elseif t < T_FLASH + 0.6 then 0.9 * (1 - (t - T_FLASH) / 0.6) else 0
+			if not GraphicsProfile.secousses
+				then 0
+				elseif t < T_FLASH then 0.25 * charge
+				elseif t < T_FLASH + 0.6 then 0.9 * (1 - (t - T_FLASH) / 0.6)
+				else 0
 		)
 		RunService.RenderStepped:Wait()
 		if dt > 5 then

@@ -128,6 +128,7 @@ function Session.addMoney(player: Player, amount: number, _source: string)
 	if ls then
 		(ls:FindFirstChild("Argent") :: NumberValue).Value = profile.money
 	end
+	Session.fact(player, "money_changed")
 end
 
 -- Débit atomique : renvoie false sans rien modifier si les fonds manquent.
@@ -145,6 +146,15 @@ function Session.spend(player: Player, amount: number): boolean
 		(ls:FindFirstChild("Argent") :: NumberValue).Value = profile.money
 	end
 	return true
+end
+
+-- Faits utiles au tutoriel (branché par TutorialService) : aucune règle du jeu n'en dépend.
+Session.onFact = nil :: ((Player, string, number) -> ())?
+function Session.fact(player: Player, event: string, amount: number?)
+	local f = Session.onFact
+	if f then
+		f(player, event, amount or 1)
+	end
 end
 
 -- Vitesse de marche hors portage d'œuf et hors étourdissement (amélioration Vitesse + bonus d'Index).
@@ -187,6 +197,7 @@ function Session.sync(player: Player)
 			state = e.state,
 			incubator = e.incubator,
 			readyAt = e.readyAt,
+			startedAt = e.startedAt,
 			rarityHint = e.rarityHint,
 			guaranteedMutation = e.guaranteedMutation,
 		}
@@ -194,6 +205,7 @@ function Session.sync(player: Player)
 	Net.event("StateSync"):FireClient(player, {
 		money = profile.money,
 		backpack = profile.backpack,
+		backpackValue = math.floor(profile.backpackValue * Session.sellMultiplier(player, profile)),
 		backpackCapacity = GameConfig.Backpack.Capacity,
 		collector = profile.collector,
 		rebirths = profile.rebirths,
@@ -215,7 +227,7 @@ function Session.sync(player: Player)
 		indexProgress = (Session.index(profile)),
 		indexBonus = Session.indexBonus(profile),
 		baseIndex = v.baseIndex,
-		tutorialStep = profile.tutorialStep,
+		tutorial = profile.tutorial,
 		settings = profile.settings,
 		seasonXp = profile.seasonXp,
 		carryingEgg = v.carryingEgg ~= nil,

@@ -1,0 +1,228 @@
+--!strict
+-- Écran 10 : trois compagnons au plus, bonus réels et plafond.
+local UI = script.Parent.Parent
+local Shared = game.ReplicatedStorage.Shared
+local GameConfig = require(Shared.Config.GameConfig)
+local DragonRoles = require(Shared.Logic.DragonRoles)
+local Commun = require(UI.Commun)
+local Donnees = require(UI.Donnees)
+local Fenetre = require(UI.Fenetre)
+local Kit = require(UI.Kit)
+local px, dim, en, creer = Kit.px, Kit.dim, Kit.en, Kit.creer
+local hex = Color3.fromHex
+
+local Ecran = { titre = "Compagnons", icone = "friends", couleur = "compagnons", groupe = "dragons" }
+local MAX = GameConfig.Companions.Max
+
+function Ecran.signature(s: { [string]: any }, etat: { [string]: any }): string
+	local l = { etat.stat or "" }
+	for uid, d in s.dragons do
+		table.insert(l, uid .. d.mutation .. (d.role or "") .. (if d.slot then "P" else ""))
+	end
+	table.sort(l)
+	return table.concat(l, ";")
+end
+local function compagnons(s: { [string]: any }): { Donnees.Dragon }
+	local l = {}
+	for _, e in Donnees.dragons(s) do
+		if DragonRoles.roleOf(e.d) == "companion" then
+			table.insert(l, e)
+		end
+	end
+	table.sort(l, function(a, b)
+		return a.uid < b.uid
+	end)
+	return l
+end
+function Ecran.droite(ctx: Fenetre.Ctx, p: Frame)
+	Kit.puce(p, #compagnons(ctx.s) .. " / " .. MAX, "friends", { t = 1.2 })
+end
+local function bonus(d: { [string]: any }): (string, string)
+	local st, v = Donnees.compagnon(d)
+	local i = Donnees.STATS[st]
+	return i[1] .. " +" .. Donnees.pct(v), i[2]
+end
+
+-- l'équipe est complète : le joueur choisit lequel laisse sa place
+local function remplacer(ctx: Fenetre.Ctx, actifs: { Donnees.Dragon }, suivre: () -> ())
+	local d = Fenetre.dialogue(
+		ctx.gui,
+		{ titre = "Qui laisse sa place ?", couleur = "compagnons", l = 52, h = if Kit.tel() then 27 else 29 }
+	)
+	local z = Kit.zone(d.corps)
+	Kit.ligne(z, 1.2, Enum.HorizontalAlignment.Center)
+	for j, a in actifs do
+		local t, p = bonus(a.d)
+		Commun.carteDragon(z, px((d.h - 1) * 0.76), a, {
+			ordre = j,
+			sansNiveau = true,
+			valeur = t,
+			picto = p,
+			cle = "Remplacer_" .. j,
+			clic = function()
+				d.fermer()
+				ctx.envoyer("SetDragonRole", a.uid, "none")
+				suivre()
+			end,
+		})
+	end
+end
+
+function Ecran.construire(ctx: Fenetre.Ctx)
+	local s, etat, c = ctx.s, ctx.etat, ctx.corps
+	local tel = Kit.tel()
+	local actifs = compagnons(s)
+	local lf = if tel then 22 else 24
+	local lg = ctx.l - lf - 1.1
+	local ht = (ctx.h - 3.6) * (if tel then 0.52 else 0.6)
+	local scene = Kit.boite(c, en(0, 0, lg, ht), { coin = 1.4, trait = 0.2 })
+	local k = ColorSequenceKeypoint.new
+	creer("UIGradient", scene, {
+		Rotation = 90,
+		Color = ColorSequence.new({
+			k(0, hex("8fd8ff")),
+			k(0.62, hex("8fd8ff")),
+			k(0.625, hex("7fd35a")),
+			k(1, hex("7fd35a")),
+		}),
+	})
+	local rang = Kit.zone(scene)
+	Kit.ligne(rang, if tel then 1.5 else 3, Enum.HorizontalAlignment.Center)
+	local lc = math.min(15, (ht - 1.8) * 0.76)
+	for i = 1, MAX do
+		local e = actifs[i]
+		if e then
+			local t, p = bonus(e.d)
+			Commun.carteDragon(rang, px(lc), e, {
+				ordre = i,
+				sansNiveau = true,
+				valeur = t,
+				picto = p,
+				cle = "Compagnon_" .. i,
+				clic = function()
+					Commun.confirmer(
+						ctx,
+						"Rappeler " .. e.sp.name .. " ?",
+						"compagnons",
+						"Il arrête de te suivre et retourne dans ta collection.",
+						"Rappeler",
+						"jaune",
+						function()
+							ctx.envoyer("SetDragonRole", e.uid, "none")
+						end
+					)
+				end,
+			})
+		else
+			Commun.libre(rang, { LayoutOrder = i, Size = dim(0, lc, 0, lc / 0.76) }, "Place libre", "Choisis en bas")
+		end
+	end
+	local y = ht + 0.6
+	Kit.titre(
+		c,
+		if #actifs < MAX then "Choisir un compagnon" else "Remplacer par",
+		1.35,
+		{ Position = dim(0, 0.2, 0, y + 0.4) }
+	)
+	local noms =
+		{ [""] = "Toutes les statistiques", strength = "Force", speed = "Vitesse", luck = "Chance" } :: { [string]: string }
+	local ordre = { "", "strength", "speed", "luck" }
+	etat.stat = etat.stat or ""
+	local function filtreSuivant()
+		etat.stat = ordre[(table.find(ordre, etat.stat) or 1) % #ordre + 1]
+		ctx.refaire()
+	end
+	Commun.suivant(c, "FiltreStat", "filtre", noms[etat.stat], en(lg - 17, y, 17, 2.6), filtreSuivant)
+	ctx.action("X", filtreSuivant)
+	local libres = {}
+	for _, e in Donnees.dragons(s) do
+		local st = Donnees.compagnon(e.d)
+		if DragonRoles.roleOf(e.d) ~= "companion" and (etat.stat == "" or st == etat.stat) then
+			table.insert(libres, e)
+		end
+	end
+	table.sort(libres, function(a, b)
+		local _, va = Donnees.compagnon(a.d)
+		local _, vb = Donnees.compagnon(b.d)
+		return if va ~= vb then va > vb else a.uid < b.uid
+	end)
+	y += 3
+	local puits = Kit.puits(c, en(0, y, lg, ctx.h - y))
+	if #libres == 0 then
+		Commun.vide(puits, "dragon", "Aucun autre dragon disponible pour cette statistique.")
+	end
+	local g, lg2 = Kit.grille(puits, { Name = "Liste" }, px(lg), if tel then 5 else 6, 0.76)
+	for i, e in libres do
+		local t, p = bonus(e.d)
+		Commun.carteDragon(g, lg2, e, {
+			ordre = i,
+			sansNiveau = true,
+			valeur = t,
+			picto = p,
+			clic = function()
+				local function suivre()
+					ctx.envoyer("SetDragonRole", e.uid, "companion")
+				end
+				if #actifs >= MAX then
+					remplacer(ctx, actifs, suivre)
+				elseif e.d.slot or DragonRoles.roleOf(e.d) == "mount" then
+					Commun.confirmer(
+						ctx,
+						"Emmener " .. e.sp.name .. " ?",
+						"compagnons",
+						"Il quitte "
+							.. (if e.d.slot then "sa dalle et ne produira plus d'orbes" else "son rôle de monture")
+							.. " tant qu'il te suit.",
+						"Emmener",
+						"vert",
+						suivre
+					)
+				else
+					suivre()
+				end
+			end,
+		})
+	end
+	-- bonus
+	local f = Kit.boite(c, en(lg + 1.1, 0, lf, ctx.h), { coin = 1.3, trait = 0.17, couleur = Kit.TRAIT })
+	Kit.titre(f, "Bonus actifs", 1.55, { Position = dim(0, 1, 0, 0.8) })
+	local cap = GameConfig.Companions.CapPerStat
+	Kit.texte(
+		f,
+		"Plafond de " .. Donnees.pct(cap) .. " par statistique",
+		{ t = 0.95, couleur = Kit.SOURD },
+		{ Position = dim(0, 1, 0, 2.8) }
+	)
+	local b = s.companionBonus or { strength = 0, speed = 0, luck = 0 }
+	local hh = if tel then 4.3 else 5.4
+	for i, st in { "strength", "speed", "luck" } do
+		local inf = Donnees.STATS[st]
+		local p = Kit.puits(f, en(1, 4.8 + (i - 1) * (hh + 0.6), lf - 2, hh))
+		Kit.icone(p, inf[2], 2.4, { Position = dim(0, 0.8, 0, 0.5) })
+		Kit.titre(p, inf[1], 1.25, { Position = dim(0, 3.6, 0, 0.9) })
+		Kit.texte(
+			p,
+			"+" .. Donnees.pct(b[st]),
+			{ t = 1.4, police = "gras", x = Enum.TextXAlignment.Right, ajuste = true },
+			{ Name = "Bonus_" .. st, Position = dim(0.5, 0, 0, 0.7), Size = dim(0.5, -0.8, 0, 2) }
+		)
+		Kit.jauge(
+			p,
+			b[st] / cap,
+			inf[3],
+			{ Position = dim(0, 0.8, 1, if tel then -1.4 else -1.8), Size = dim(1, -1.6, 0, 1) }
+		)
+	end
+	if ctx.h - (5 + 3 * (hh + 0.6)) > 4.5 then
+		local n = Kit.bande(f, en(1, ctx.h - 5.6, lf - 2, 4.7), hex("fff3cf"), hex("ffb300"))
+		Kit.icone(n, "home", 2, { Position = dim(0, 0.7, 0, 0.7) })
+		Kit.texte(
+			n,
+			"Un compagnon ne produit pas d'orbes tant qu'il te suit.",
+			{ t = 1, multi = true },
+			{ Position = dim(0, 3.3, 0, 0.7), Size = dim(1, -4, 0, 0) }
+		)
+	end
+end
+
+return Ecran

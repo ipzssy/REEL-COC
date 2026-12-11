@@ -20,11 +20,12 @@ local StarterGui = game:GetService("StarterGui")
 local Shared = game.ReplicatedStorage.Shared
 local Catalog = require(Shared.Catalog)
 local Net = require(Shared.Net)
-local Economy = require(Shared.Logic.Economy)
 local ModelFactory = require(Shared.Util.ModelFactory)
 local EggFamilies = require(game.ReplicatedStorage.Shared.Logic.EggFamilies)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
-local Icons = require(Shared.Config.Icons)
+local State = require(script.Parent.State)
+local Donnees = require(script.Parent.Parent.UI.Donnees)
+local Resultat = require(script.Parent.Parent.UI.Resultat)
 
 local player = Players.LocalPlayer
 local HatchReveal = {}
@@ -53,17 +54,6 @@ local FAMILY_COLORS: { [string]: { shell: Color3, glow: Color3 } } = {
 	Cosmique = { shell = Color3.fromRGB(35, 35, 95), glow = Color3.fromRGB(185, 165, 255) },
 }
 
-local MUTATION_COLORS: { [string]: Color3 } = {
-	Normal = Color3.fromRGB(190, 190, 210),
-	Or = Color3.fromRGB(255, 200, 60),
-	Diamant = Color3.fromRGB(130, 230, 255),
-	ArcEnCiel = Color3.fromRGB(255, 120, 200),
-	Radioactif = Color3.fromRGB(120, 255, 90),
-	Galactique = Color3.fromRGB(160, 110, 255),
-	Spectral = Color3.fromRGB(200, 225, 255),
-	Astral = Color3.fromRGB(255, 240, 190),
-}
-
 local function sfx(parent: Instance, key: string, volume: number, pitch: number?)
 	local id = (SOUNDS :: any)[key] :: string
 	if string.find(id, "__") then
@@ -87,6 +77,9 @@ export type Reveal = {
 	power: number,
 	orbValue: number,
 	index: number?,
+	uid: string?,
+	slot: number?,
+	nouveau: boolean?,
 }
 
 local queue: { Reveal } = {}
@@ -191,7 +184,7 @@ local function tierOf(rarity: string): number
 end
 
 -- ---------- interface : bouton Passer, flash, fiche ----------
-local function buildGui(): (ScreenGui, TextButton, Frame)
+local function buildGui(): (ScreenGui, GuiButton, Frame)
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Eclosion"
 	gui.IgnoreGuiInset = true
@@ -204,196 +197,43 @@ local function buildGui(): (ScreenGui, TextButton, Frame)
 	flash.BackgroundTransparency = 1
 	flash.BorderSizePixel = 0
 	flash.Parent = gui
-	local skip = Instance.new("TextButton")
-	skip.Name = "Passer"
-	skip.AnchorPoint = Vector2.new(1, 1)
-	skip.Position = UDim2.new(1, -24, 1, -24)
-	skip.Size = UDim2.fromOffset(150, 54)
-	skip.BackgroundColor3 = Color3.fromRGB(30, 24, 48)
-	skip.BackgroundTransparency = 0.15
-	skip.Font = Enum.Font.FredokaOne
-	skip.TextScaled = true
-	skip.TextColor3 = Color3.new(1, 1, 1)
-	skip.Text = "Passer ⏭"
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, 14)
-	c.Parent = skip
-	local pad = Instance.new("UIPadding")
-	pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 10), UDim.new(0, 10)
-	pad.Parent = skip
-	skip.Parent = gui
 	gui.Parent = player:WaitForChild("PlayerGui")
+	local skip = Resultat.passer(gui, function()
+		skipRequested = true
+	end)
 	return gui, skip, flash
 end
 
-local function iconImage(parent: Instance, key: string, size: number): ImageLabel
-	local ic = Icons[key]
-	local im = Instance.new("ImageLabel")
-	im.Name = "Icone"
-	im.BackgroundTransparency = 1
-	im.Size = UDim2.fromOffset(size, size)
-	im.Image = ic and ic.id or ""
-	if ic and ic.rect then
-		im.ImageRectOffset = Vector2.new(ic.rect[1], ic.rect[2])
-		im.ImageRectSize = Vector2.new(ic.rect[3], ic.rect[3])
-	end
-	im.Parent = parent
-	return im
-end
-
--- ligne de statistique : icône réelle + libellé + valeur alignée à droite
-local function statLine(parent: Instance, order: number, icon: string, label: string, value: string)
-	local row = Instance.new("Frame")
-	row.Name = "Stat"
-	row.LayoutOrder = order
-	row.Size = UDim2.new(1, 0, 0, 30)
-	row.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	row.BackgroundTransparency = 0.94
-	local rc = Instance.new("UICorner")
-	rc.CornerRadius = UDim.new(0, 8)
-	rc.Parent = row
-	local im = iconImage(row, icon, 24)
-	im.Position = UDim2.new(0, 6, 0.5, -12)
-	local l = Instance.new("TextLabel")
-	l.BackgroundTransparency = 1
-	l.Position = UDim2.fromOffset(38, 3)
-	l.Size = UDim2.new(1, -46, 1, -6)
-	l.Font = Enum.Font.GothamBold
-	l.TextScaled = true
-	l.TextColor3 = Color3.fromRGB(200, 200, 225)
-	l.TextXAlignment = Enum.TextXAlignment.Left
-	l.Text = label
-	l.Parent = row
-	local v = l:Clone()
-	v.TextXAlignment = Enum.TextXAlignment.Right
-	v.TextColor3 = Color3.new(1, 1, 1)
-	v.Font = Enum.Font.FredokaOne
-	v.Text = value
-	v.Parent = row
-	row.Parent = parent
-end
-
--- puce colorée (taille, mutation)
-local function chip(parent: Instance, icon: string, text: string, color: Color3)
-	local c = Instance.new("Frame")
-	c.Name = "Puce"
-	c.AutomaticSize = Enum.AutomaticSize.X
-	c.Size = UDim2.fromOffset(0, 28)
-	c.BackgroundColor3 = color:Lerp(Color3.new(0, 0, 0), 0.55)
-	local cc = Instance.new("UICorner")
-	cc.CornerRadius = UDim.new(1, 0)
-	cc.Parent = c
-	local st = Instance.new("UIStroke")
-	st.Color = color
-	st.Thickness = 1.5
-	st.Parent = c
-	local lay = Instance.new("UIListLayout")
-	lay.FillDirection = Enum.FillDirection.Horizontal
-	lay.VerticalAlignment = Enum.VerticalAlignment.Center
-	lay.Padding = UDim.new(0, 4)
-	lay.Parent = c
-	local pad = Instance.new("UIPadding")
-	pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 6), UDim.new(0, 10)
-	pad.Parent = c
-	iconImage(c, icon, 20)
-	local t = Instance.new("TextLabel")
-	t.BackgroundTransparency = 1
-	t.AutomaticSize = Enum.AutomaticSize.X
-	t.Size = UDim2.fromOffset(0, 20)
-	t.Font = Enum.Font.FredokaOne
-	t.TextSize = 18
-	t.TextColor3 = Color3.new(1, 1, 1)
-	t.Text = text
-	t.Parent = c
-	c.Parent = parent
-end
-
+-- fiche à droite : le dragon révélé reste entièrement visible à côté
 local function showCard(gui: ScreenGui, r: Reveal, species: any, rarityColor: Color3)
-	local card = Instance.new("Frame")
-	card.Name = "Fiche"
-	-- fiche sur le côté droit : le dragon révélé reste entièrement visible au centre
-	card.AnchorPoint = Vector2.new(1, 0.5)
-	card.Position = UDim2.new(1.5, 0, 0.5, 0)
-	card.Size = UDim2.new(0.3, 0, 0, 0)
-	card.AutomaticSize = Enum.AutomaticSize.Y
-	card.BackgroundColor3 = Color3.new(1, 1, 1)
-	local cons = Instance.new("UISizeConstraint")
-	cons.MinSize = Vector2.new(290, 300)
-	cons.MaxSize = Vector2.new(420, 460)
-	cons.Parent = card
-	local grad = Instance.new("UIGradient")
-	grad.Color = ColorSequence.new(rarityColor:Lerp(Color3.fromRGB(18, 14, 32), 0.62), Color3.fromRGB(16, 12, 28))
-	grad.Rotation = 90
-	grad.Parent = card
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 18)
-	corner.Parent = card
-	local stroke = Instance.new("UIStroke")
-	stroke.Thickness = 3
-	stroke.Color = rarityColor
-	stroke.Parent = card
-	local list = Instance.new("UIListLayout")
-	list.Padding = UDim.new(0, 6)
-	list.SortOrder = Enum.SortOrder.LayoutOrder
-	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	list.Parent = card
-	local pad = Instance.new("UIPadding")
-	pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 16), UDim.new(0, 16)
-	pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 12), UDim.new(0, 12)
-	pad.Parent = card
-	-- bandeau de rareté
-	local rarity = Catalog.Rarities[species.rarity]
-	local band = Instance.new("TextLabel")
-	band.LayoutOrder = 1
-	band.Size = UDim2.new(0.8, 0, 0, 26)
-	band.BackgroundColor3 = rarityColor
-	band.Font = Enum.Font.FredokaOne
-	band.TextScaled = true
-	band.TextColor3 = Color3.fromRGB(20, 14, 30)
-	-- string.upper ne gère pas les lettres accentuées (UTF-8) : « LéGENDAIRE » -> corrigé
-	local up = string.upper(if rarity then rarity.name else species.rarity)
-	up = string.gsub(string.gsub(string.gsub(up, "é", "É"), "è", "È"), "ê", "Ê")
-	band.Text = `✦ {up} ✦`
-	local bc = Instance.new("UICorner")
-	bc.CornerRadius = UDim.new(1, 0)
-	bc.Parent = band
-	band.Parent = card
-	local name = Instance.new("TextLabel")
-	name.LayoutOrder = 2
-	name.Size = UDim2.new(1, 0, 0, 46)
-	name.BackgroundTransparency = 1
-	name.Font = Enum.Font.FredokaOne
-	name.TextScaled = true
-	name.TextColor3 = Color3.new(1, 1, 1)
-	name.Text = species.name
-	local ns = Instance.new("UIStroke")
-	ns.Thickness = 3
-	ns.Color = rarityColor:Lerp(Color3.new(0, 0, 0), 0.4)
-	ns.Parent = name
-	name.Parent = card
-	-- puces : taille et mutation
-	local chips = Instance.new("Frame")
-	chips.LayoutOrder = 3
-	chips.BackgroundTransparency = 1
-	chips.Size = UDim2.new(1, 0, 0, 28)
-	local cl = Instance.new("UIListLayout")
-	cl.FillDirection = Enum.FillDirection.Horizontal
-	cl.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	cl.Padding = UDim.new(0, 8)
-	cl.Parent = chips
-	chips.Parent = card
-	local size = Catalog.Sizes[r.size]
-	local mut = Catalog.Mutations[r.mutation]
-	chip(chips, "egg", if size then size.name else r.size, Color3.fromRGB(150, 200, 255))
-	local mutColor = MUTATION_COLORS[r.mutation] or Color3.fromRGB(190, 190, 210)
-	chip(chips, "sparkle", if mut then mut.name else r.mutation, mutColor)
-	statLine(card, 5, "strength", "Puissance", tostring(r.power))
-	statLine(card, 6, "orb", "Pièces par orbe (de base)", Economy.format(r.orbValue))
-	statLine(card, 7, "speed", "Vitesse de vol", tostring(species.baseStats.speed))
-	statLine(card, 8, "dragon", "Élément", tostring(species.element))
-	card.Parent = gui
-	tween(card, 0.5, { Position = UDim2.new(0.97, 0, 0.5, 0) }, Enum.EasingStyle.Back)
-	return card
+	local s = State.Current
+	local libre = if s and not r.slot then Donnees.placeLibre(s) else nil
+	local function poser()
+		if libre and r.uid then
+			Net.event("AssignDragon"):FireServer(r.uid, libre)
+		end
+	end
+	local choisi = Resultat.montrer(gui, {
+		titre = if r.nouveau then "Nouveau dragon !" else "Œuf éclos !",
+		sous = if r.nouveau then "Il rejoint ton Index" else "Tu connais déjà cette espèce",
+		couleur = rarityColor,
+		sp = species,
+		mutation = r.mutation,
+		niveau = 1,
+		taille = r.size,
+		stats = {
+			{ "strength", "Puissance", r.power },
+			{ "orb", "Valeur d'une orbe", r.orbValue },
+			{ "speed", "Vitesse de vol", species.baseStats.speed },
+		},
+		boutons = {
+			if libre then { "Poser sur une dalle", "vert", "home", poser } else { "Continuer", "vert", "ok" },
+		},
+		duree = if libre then 25 else 12,
+	})
+	if not choisi then
+		poser() -- sans réponse, il va quand même travailler
+	end
 end
 
 -- ---------- construction de la scène ----------
@@ -735,7 +575,7 @@ local function play(r: Reveal)
 	local family = EggFamilies.ofElement(species.element)
 	local fcol = FAMILY_COLORS[family] or FAMILY_COLORS.Nature
 	local rnd = Random.new()
-	skipRequested = false
+	skipRequested = GraphicsProfile.passerCinematiques -- réglage du joueur : directement le résultat
 
 	local cam = Workspace.CurrentCamera
 	local oldType, oldCF, oldFov = cam.CameraType, cam.CFrame, cam.FieldOfView
@@ -759,9 +599,6 @@ local function play(r: Reveal)
 	scene.Parent = Workspace
 	local gui, skip, flash = buildGui()
 	hideHud()
-	local skipConn = skip.Activated:Connect(function()
-		skipRequested = true
-	end)
 
 	-- 1. socle et œuf
 	buildPedestal(scene, rcol)
@@ -909,7 +746,7 @@ local function play(r: Reveal)
 				end
 			end
 		end
-		if tier >= 3 then
+		if tier >= 3 and GraphicsProfile.secousses then
 			cameraShake(cam, cam.CFrame, 0.25, 0.8 / speed)
 		end
 		ok = ok and wait_(0.35, speed)
@@ -1025,14 +862,8 @@ local function play(r: Reveal)
 
 	-- 11. fiche
 	skipRequested = false
-	skip.Text = "Continuer ▶"
+	skip:Destroy()
 	showCard(gui, r, species, rcol)
-	local t0 = os.clock()
-	while not skipRequested and os.clock() - t0 < 12 do
-		RunService.Heartbeat:Wait()
-	end
-
-	skipConn:Disconnect()
 	gui:Destroy()
 	scene:Destroy()
 	cc:Destroy()

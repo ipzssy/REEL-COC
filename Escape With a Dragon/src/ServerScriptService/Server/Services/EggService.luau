@@ -348,6 +348,7 @@ function EggService.pickUp(player: Player, n: NestState)
 	hum.WalkSpeed = carrySpeed(player, content)
 	player:SetAttribute("CarryingEgg", true)
 	Session.notify(player, "Warning", "Cours jusqu'au village ! Les gardiens te poursuivent.")
+	Session.fact(player, "egg_stolen")
 	Session.sync(player)
 end
 
@@ -357,6 +358,9 @@ local function release(player: Player, delivered: boolean)
 		return
 	end
 	carried[player] = nil
+	if not delivered then
+		Session.fact(player, "egg_lost")
+	end
 	local v = Session.Volatile[player]
 	if v then
 		v.carryingEgg = nil
@@ -420,6 +424,11 @@ local function setSecured(player: Player, secured: boolean)
 	c.secured = secured
 	player:SetAttribute("EggSecured", secured or nil)
 	if secured then
+		local p = Session.profile(player)
+		if p then
+			p.stats.eggsSecured = (p.stats.eggsSecured or 0) + 1
+		end
+		Session.fact(player, "egg_secured")
 		Session.notify(
 			player,
 			"Reward",
@@ -471,6 +480,7 @@ local function startIncubation(player: Player, e: any, i: number)
 	e.required = required
 	e.readyAt = Incubation.readyAt(now, required, effective)
 	EggService.refreshIncubators(player)
+	Session.fact(player, "egg_incubated")
 	Session.sync(player)
 end
 
@@ -610,12 +620,18 @@ function EggService.hatchReady(player: Player): number
 		if e.state == "incubating" then
 			local _, done = Incubation.progress(e.startedAt, now, e.required, effective)
 			if done then
+				local nouveau = not profile.index.dragons[e.species]
 				local dragonUid = BaseService.createDragon(profile, e.species, e.size, e.mutation)
 				if dragonUid then
 					profile.eggs[uid] = nil
 					hatched += 1
 					-- Cinématique d'éclosion côté client : uniquement de l'affichage, le dragon est déjà créé ici.
 					local rec = profile.dragons[dragonUid]
+					profile.stats.eggsHatched = (profile.stats.eggsHatched or 0) + 1
+					if profile.tutorial and profile.tutorial.step == 15 and not profile.tutorial.skipped then
+						rec.slot = nil -- tutoriel : le joueur pose lui-même ce dragon (bouton de la révélation)
+					end
+					Session.fact(player, "egg_hatched")
 					local ProductionService = require(script.Parent.ProductionService) :: any
 					Net.event("HatchReveal"):FireClient(player, {
 						species = e.species,
@@ -624,6 +640,9 @@ function EggService.hatchReady(player: Player): number
 						power = rec.power,
 						orbValue = ProductionService.orbValue(rec),
 						index = hatched,
+						uid = dragonUid,
+						slot = rec.slot,
+						nouveau = nouveau,
 					})
 					local d = Catalog.Dragons[e.species]
 					Session.notify(

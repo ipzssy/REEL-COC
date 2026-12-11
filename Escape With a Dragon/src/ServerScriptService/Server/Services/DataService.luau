@@ -95,7 +95,7 @@ local function template(): Profile
 		playtimeSeconds = 0,
 		playtimeClaimed = {},
 		daily = { streakIndex = 0, lastClaimDay = -1 },
-		tutorialStep = 1,
+		-- tutorial : état créé par TutorialService (phase 8), absent des anciennes sauvegardes
 		settings = {},
 		receipts = {},
 		receiptOrder = {},
@@ -145,7 +145,13 @@ local function update(key: string, fn: (any) -> any): (boolean, any)
 	end)
 end
 
+-- Studio uniquement : ServerStorage:SetAttribute("ProfilVierge", "nom") avant de lancer le test utilise une sauvegarde
+-- à part (joueur tout neuf la première fois). La vraie sauvegarde du testeur n'est ni lue ni écrite.
 local function keyFor(player: Player): string
+	local essai = if RunService:IsStudio() then game:GetService("ServerStorage"):GetAttribute("ProfilVierge") else nil
+	if typeof(essai) == "string" and essai ~= "" then
+		return "ESSAI_" .. essai .. "_" .. player.UserId
+	end
 	return "P_" .. player.UserId
 end
 

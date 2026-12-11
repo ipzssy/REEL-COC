@@ -1,4 +1,4 @@
--- Phase 8 : progression du tutoriel (logique pure, pas encore branchée au jeu).
+-- Phase 8 : progression du tutoriel (logique pure).
 local U = require("../src/ReplicatedStorage/Shared/Logic/Tutorial")
 return function(T)
 	local function facts(o)
@@ -66,14 +66,16 @@ return function(T)
 	T.eq(r.step, 9, "rattrapage jusqu'au roll")
 	T.eq(U.catchUp(U.new(1), facts({ hatched = 9, money = 1e9 })).step, 1, "l'accueil n'est jamais sauté")
 
-	-- pause : rien d'affiché, progression conservée ; passer : définitif
+	-- pause : rien d'affiché, progression conservée ; passer : étape gardée pour reprendre
 	local p = U.pause(U.new(1), true)
 	T.ok(U.current(p) == nil, "pause : rien à l'écran")
 	p = U.advance(p, "entered_base", 1, facts())
 	T.eq(p.step, 2, "progression pendant la pause")
 	T.ok(U.current(U.pause(p, false)) ~= nil, "reprise")
 	local k = U.skip(p)
-	T.ok(U.isFinished(k) and k.skipped, "passé")
+	T.ok(k.skipped and U.current(k) == nil, "passé : rien à l'écran")
+	T.eq(k.step, p.step, "passé : étape gardée")
+	T.ok(U.current(U.pause(k, false)) ~= nil, "reprise après avoir passé")
 	T.ok(not U.skip(s).skipped, "passer après la fin ne change rien")
 	-- pureté et valeurs anormales d'une sauvegarde
 	local before = U.new(1)

@@ -50,9 +50,7 @@ function RollService.start()
 			return
 		end
 		profile.rollSlots[tostring(slot)] = { lizard = id, rolledAt = now }
-		if profile.tutorialStep == 9 then
-			profile.tutorialStep = 10
-		end
+		Session.fact(player, "rolled")
 		Session.sync(player)
 	end)
 
@@ -74,9 +72,7 @@ function RollService.start()
 		profile.lizards[uid] = { species = species.id, obtainedAt = os.time() }
 		profile.rollSlots[tostring(slot)] = nil
 		Session.discover(profile, "lizards", species.id)
-		if profile.tutorialStep == 10 then
-			profile.tutorialStep = 11
-		end
+		Session.fact(player, "lizard_bought")
 		Session.notify(player, "Reward", "Nouveau lézard : " .. species.name)
 		Session.sync(player)
 	end, GameConfig.RateLimits.Purchase)

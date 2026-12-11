@@ -67,8 +67,15 @@ local PROFILES: { [string]: Profile } = {
 	},
 }
 
+local SANS = table.clone(PROFILES.Telephone)
+SANS.particles, SANS.cracks = 0, 4
+
 local GraphicsProfile = {}
-GraphicsProfile.reducedEffects = false -- réglage joueur « Réduire les effets »
+-- réglages du joueur (Réglages > Effets)
+GraphicsProfile.reducedEffects = false -- effets « Légers » ou « Aucun »
+GraphicsProfile.sansEffets = false -- effets « Aucun » : plus aucune particule d'effet
+GraphicsProfile.secousses = true -- secousses de caméra
+GraphicsProfile.passerCinematiques = false -- éclosion et fusion : directement le résultat
 
 function GraphicsProfile.device(): string
 	if GuiService:IsTenFootInterface() then
@@ -84,6 +91,9 @@ end
 
 function GraphicsProfile.get(): Profile
 	local base = PROFILES[GraphicsProfile.device()]
+	if GraphicsProfile.sansEffets then
+		return SANS
+	end
 	local ok, level = pcall(function()
 		return UserSettings().GameSettings.SavedQualityLevel.Value
 	end)
