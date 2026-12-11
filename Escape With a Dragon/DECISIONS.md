@@ -127,3 +127,9 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 - [V] Maquettes d'abord, direction graphique validée par l'utilisateur, puis intégration.
 - [P] Direction « Écailles & Or » (UI_DESIGN.md) et texte des 16 étapes du tutoriel : proposés, à valider.
 - [P] Fusion : −25 à −33 % sur la production cumulée, compensés par une place libérée ; affiché, non rééquilibré.
+
+## Marketing (2026-12-11)
+- [V] Vidéos 1080 × 1920, FR et EN, captures authentiques ; production après validation des interfaces de la phase 8.
+- [V] Mention « en développement » obligatoire avant la sortie ; aucune publication sans autorisation de l'utilisateur.
+- [P] Sous-titres un mot à la fois en Fredoka One, 205 mots/min, −14 LUFS ; première série : poursuites, éclosions, concept.
+- [À DÉCIDER] Voix française et anglaise ; source des musiques sous licence publicitaire.

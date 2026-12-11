@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## Marketing, préparation — 2026-12-11 (aucune publicité tournée ni publiée)
+- Dossier `MARKETING/` : analyse de la référence REF01, guide, 11 scénarios FR/EN, règles, textes de publication.
+- `05_montages/monter.py` (monteur vertical) et `06_audio/sons.py` (7 bruitages originaux) : essayés sur d'anciennes captures.
+- `09_tournage/tournage.luau` (caméras et lumières, Studio seulement, hors du jeu) : écrit, non testé en jeu.
+
 ## Phase 8, étape 1 — 2026-12-11 — maquettes (NON validées, rien d'intégré au jeu)
 - 20 planches + déclinaisons téléphone, tablette, console : `REFERENCES/maquettes_phase8/`, sources `tools/maquettes/`.
 - Portraits à fond transparent rendus depuis nos modèles (`blender/scripts/portraits.py`, `portraits_objets.py`).

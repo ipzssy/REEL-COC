@@ -423,3 +423,8 @@ de marche bloqué sur la clôture, joueur replacé dans sa base avec le même œ
 | Maquettes phase 8 : images manquantes et textes qui débordent | ✅ contrôle automatique (`tools/maquettes/rendre.mjs`) + relecture visuelle |
 
 Studio 16:01 : arrêt par manque de mémoire après 5 h (16,5 Go virtuels). Place sauvegardée avant (version 65).
+
+## Outils marketing (2026-12-11)
+- `monter.py` : montage technique de 6,2 s à partir de 4 captures → 1080 × 1920, 30 images/s, mention visible, crête −1,5 dB,
+  −15,1 LUFS (essai sans voix ni musique ; cible −14). À remesurer avec une vraie voix.
+- `tournage.luau` : types vérifiés (luau-lsp) ; **jamais exécuté dans Studio**.

@@ -1,0 +1,11 @@
+# Vidéos de tiers, rushs et rendus lourds : gardés en local, jamais envoyés sur GitHub
+*.mp4
+*.mov
+*.mkv
+*.webm
+06_audio/**/*.wav
+06_audio/**/*.mp3
+# images tirées de vidéos de tiers
+02_analyses/*.jpg
+02_analyses/*.png
+05_montages/tests/

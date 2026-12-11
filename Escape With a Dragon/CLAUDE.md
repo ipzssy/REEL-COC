@@ -52,6 +52,14 @@ Avant tout modèle 3D : lire `TRIPO_BLENDER_PIPELINE.md` et suivre sa chaîne en
 Blender pour tout retravailler. Crédits gratuits uniquement ; solde et coût vérifiés avant chaque génération. Modèles Tripo
 gratuits : test interne seulement tant que les droits ne sont pas confirmés. Ne remplacer aucun modèle validé sans accord.
 
+## Marketing et vidéos (demandé le 2026-12-11)
+Avant toute vidéo : lire `MARKETING/MARKETING_GUIDE.md` (méthode) et `MARKETING/REGLES_DE_PRODUCTION.md` (contrôles).
+- Production des publicités seulement après validation des interfaces de la phase 8. **Aucune publication sans autorisation écrite.**
+- Captures authentiques de notre jeu, 1080 × 1920, versions française et anglaise, sons aux droits commerciaux prouvés.
+- Avant la sortie : mention « Jeu en développement » / « Game in development » sur toute la vidéo. Jamais de fonctionnalité absente.
+- S'inspirer des techniques d'une référence, jamais de ses textes, sa voix, sa musique ou ses plans.
+- Filmer demande l'accord de l'utilisateur (son écran est occupé). Le marketing n'interrompt pas le développement.
+
 ## Outils
 - `tools/setup_toolchain.sh` (Linux) ou `rokit install` (Windows/Mac) : rojo, lune, stylua, luau-lsp.
 - `tools/check.sh` : StyLua + luau-lsp (types de l'API Roblox réelle) + tests Lune + `rojo build`.

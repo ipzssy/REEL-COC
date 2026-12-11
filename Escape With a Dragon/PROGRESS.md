@@ -4,6 +4,8 @@
 provisoire). PHASE 8 AUTORISÉE : interfaces et tutoriel. Étape en cours : maquettes réalisées, EN ATTENTE DE VALIDATION
 de la direction graphique ; rien n'est intégré au jeu. Phase 9 interdite avant validation. Rien n'est publié.**
 Maquettes : `REFERENCES/maquettes_phase8/`, sources `tools/maquettes/`, règles dans UI_DESIGN.md.
+Marketing (en parallèle, ne bloque rien) : stratégie et outils prêts dans `MARKETING/` ; production après validation des
+interfaces de la phase 8 ; restent à choisir la voix et les musiques ; plateau de tournage non testé en jeu.
 Corrections demandées avant la phase 8 (détail TESTS.md) :
 - fait et testé : un gardien par voleur dans le même biome ; bases accessibles à pied ; transactions, déconnexions et
   sauvegardes simulées ; trajet complet à pied base → biome 12 → base ;
