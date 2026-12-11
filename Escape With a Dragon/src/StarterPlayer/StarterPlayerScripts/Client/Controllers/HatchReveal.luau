@@ -719,7 +719,7 @@ local function play(r: Reveal)
 			end
 		end
 		if light then
-			tween(light, 1.4 / speed, { Brightness = 4 })
+			tween(light, 1.4 / speed, { Brightness = 2.8 })
 		end
 		tween(egg, 1.4 / speed, { CFrame = eggHome * CFrame.new(0, 0.6, 0) }, Enum.EasingStyle.Sine)
 		ok = wait_(if tier >= 3 then 1.8 else 1.3, speed)
@@ -755,8 +755,9 @@ local function play(r: Reveal)
 	-- 7. ouverture de la coquille + 8. explosion
 	attract.Enabled = false
 	if ok then
-		flash.BackgroundColor3 = Color3.new(1, 1, 1):Lerp(rcol, 0.15)
-		flash.BackgroundTransparency = if tier >= 3 then 0.2 else 0.45
+		-- flash adouci (contrôle qualité phase 8 : trop lumineux) : teinté par la rareté, jamais plein écran blanc
+		flash.BackgroundColor3 = Color3.new(1, 1, 1):Lerp(rcol, 0.35)
+		flash.BackgroundTransparency = if tier >= 3 then 0.6 else 0.75
 		tween(flash, 0.3 / speed, { BackgroundTransparency = 1 })
 		local center = egg.Position
 		sfx(gui, "eclat", 0.7)
@@ -796,7 +797,7 @@ local function play(r: Reveal)
 			cc.TintColor = Color3.fromRGB(235, 228, 255)
 		end
 		if light then
-			light.Brightness = 6
+			light.Brightness = 3.5
 			light.Color = fcol.glow
 			tween(light, 1.2 / speed, { Brightness = 0.8 })
 		end

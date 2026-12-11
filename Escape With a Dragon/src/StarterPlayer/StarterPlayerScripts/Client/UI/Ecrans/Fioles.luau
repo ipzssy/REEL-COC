@@ -50,7 +50,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	end
 	local fiole = Catalog.MutationItems[etat.fiole]
 	local lg = if tel then 23 else 25
-	local zone = Kit.defile(c, en(0, 0, lg, ctx.h))
+	-- sous la liste : ce que fait la fiole choisie (la colonne restait vide avec une seule fiole)
+	local hi = if tel then 11 else 13
+	local zone = Kit.defile(c, en(0, 0, lg, ctx.h - hi - 0.6))
 	zone.Name = "Fioles"
 	local liste = Kit.pile(zone, 0.6)
 	Kit.marge(zone, 0.25, 0.25)
@@ -109,6 +111,34 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	end
 	liste:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(canevas)
 	canevas()
+
+	do
+		local mu = Catalog.Mutations[fiole.applies]
+		local m = Kit.MUTATION[fiole.applies]
+		local f = Kit.boite(c, en(0, ctx.h - hi, lg, hi), {
+			fond = if m then Kit.eclaircir(m[1], 0.22) else Kit.BLANC,
+			coin = 1,
+			trait = 0.17,
+		})
+		f.Name = "EffetFiole"
+		Kit.titre(f, "Mutation " .. Donnees.mutation(fiole.applies), 1.3, { Position = dim(0, 1, 0, 0.7) })
+		local lignes = {
+			{ "coin", string.format("Production × %s", Donnees.net(MutationStats.productionMult(mu))) },
+			{
+				"speed",
+				string.format("Vitesse de vol + %d %%", math.floor((MutationStats.speed(1, mu) - 1) * 100 + 0.5)),
+			},
+			{ "strength", string.format("Puissance + %d", MutationStats.power(0, mu)) },
+		}
+		for i, l in lignes do
+			Kit.puce(f, l[2], l[1], { t = 1 }, { Position = dim(0, 1, 0, 1.4 + i * 2.2) })
+		end
+		Kit.texte(f, "Sur un dragon : tout de suite. Sur un œuf : à l'éclosion.", {
+			t = 0.9,
+			couleur = Kit.SOURD,
+			multi = true,
+		}, { Position = dim(0, 1, 1, -2.8), Size = dim(1, -2, 0, 0) })
+	end
 
 	-- cibles possibles
 	local x0, ld = lg + 1.1, ctx.l - lg - 1.1

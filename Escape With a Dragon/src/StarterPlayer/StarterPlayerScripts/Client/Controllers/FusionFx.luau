@@ -454,7 +454,7 @@ local function play(data: { [string]: any })
 			CreatureAnim.loop(result, "Vol", 0.8)
 			CreatureAnim.oneShot(result, "Rugissement")
 			if ui then
-				ui.flash.BackgroundTransparency = 0
+				ui.flash.BackgroundTransparency = 0.6 -- adouci (contrôle qualité phase 8)
 				TweenService:Create(ui.flash, TweenInfo.new(0.8), { BackgroundTransparency = 1 }):Play()
 				local m = Catalog.Mutations[data.mutation]
 				ui.title.Text = string.format("%s %s", sp.name, if m then m.name else data.mutation)

@@ -134,6 +134,38 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 - [P→V provisoire] Lézardeau gratuit au démarrage : validé provisoirement par l'utilisateur.
 - [P] Ordre du tutoriel : vol d'œuf avant les économies (13 min 33 s → 6 min 28 s mesurés) ; premier œuf plafonné à 30 s.
 
+## Validation de la phase 8 et extension majeure (2026-12-11, nuit)
+- [V] Phase 8 validée avec réserves techniques : 17 interfaces, 153 cartes de créatures, direction artistique « Grand Ciel »,
+  panneaux clairs, une couleur par menu, nouvelles cinématiques, NOUVEL ORDRE des 16 étapes du tutoriel, Lézardeau gratuit
+  au démarrage, première incubation limitée à 30 s (`GameConfig.Eggs.TutorialIncubationSeconds`).
+- [V] Ne pas recommencer les interfaces validées ; les nouvelles fonctions s'ajoutent dans la même charte.
+- [V] Ordre de travail imposé (section 18) : corrections phase 8 → décisions → maquettes carte + Admin Panel → architecture
+  admin sécurisée → spawn et outils de test → finalisation de la carte (phase 9) → vitesse et lézards explorateurs → saisons
+  et Noël → Chute Céleste et événements → studio de tournage et 1re publicité → boutique (phase 10, seulement après
+  validation de la phase 9). Plan détaillé : PLAN_DEVELOPPEMENT.md. Maquettes présentées avant chaque intégration majeure.
+- [V] Admin Panel : permissions vérifiées CÔTÉ SERVEUR par UserId (Propriétaire, Administrateur, Modérateur, Organisateur
+  d'événements, Créateur de contenu) ; jamais d'exécution de code arbitraire en production ; actions sensibles journalisées,
+  confirmées, réversibles ; refus testé pour un joueur non autorisé. Détail : ADMIN_*.md.
+- [V] Mode propriétaire (vol, caméra libre, argent de test, inventaire complet…) : environnements de test seulement ;
+  ne contamine jamais l'économie publique ni les classements. Récompenses de test (temporaires) ≠ récompenses persistantes.
+- [V] Sanctions : toujours un motif ; historique ; annulation possible. Aucune donnée personnelle inutile collectée.
+- [V] Économie réglable depuis l'Admin Panel : configurations versionnées, testées, réversibles (GameConfig reste la valeur par défaut).
+- [V] Événements gratuits, objectifs raisonnables, récompenses récupérables sans rester connecté longtemps.
+- [V] Thèmes saisonniers modulaires ; d'abord Normal et Noël. Un thème ne change ni progression, ni collisions essentielles,
+  ni chemins, ni mécaniques. Noël activable/désactivable depuis l'Admin Panel ; réglage pour réduire les effets.
+- [V] RÈGLE ABSOLUE DES VORTEX : ils représentent uniquement le stade de Rebirth ; même stade = même vortex ; jamais vendus
+  ni personnalisables avec des Robux ; une variante saisonnière globale garde les stades reconnaissables.
+- [V] Chute Céleste : récompenses équilibrées (surtout Rare ou Épique) ; récompense récupérable plus tard si le joueur part ;
+  jamais déclenchée par une tentative de déconnexion.
+- [V] Vitesse : analyser TOUTES les formules avant de changer quoi que ce soit ; un joueur gratuit doit atteindre les 12 biomes ;
+  les gardiens gardent leur intérêt ; simulations présentées AVANT de fixer les valeurs (SPEED_SYSTEM.md).
+- [V] Lézards : deux rôles exclusifs (Récolteur / Explorateur), améliorations individuelles payées en pièces (LIZARD_PROGRESSION.md).
+- [V] Dragon d'entraînement : plusieurs maquettes et comparaison avec les lézards explorateurs AVANT intégration définitive.
+- [V] Boutique : contenus identifiés et prix affichés, achats facultatifs, alternatives gratuites pour l'essentiel, pas de
+  fausses promotions, pas d'offres sur échec ou départ, aucun prix définitif avant validation, vortex jamais vendus,
+  mécanismes officiels Roblox (SHOP_DESIGN.md). Le bouton « ×2 Force » de la capture inspire seulement la fonction.
+- [V] Compte TikTok officiel : @escapewithadragon. Aucune vidéo publiée sans validation ; mention « en développement ».
+- [V] Corrections de fin de phase 8 faites le 2026-12-11 (CHANGELOG) ; tests sur vrais appareils, manette et multijoueur : restent ouverts (PROGRESS.md).
 ## Marketing (2026-12-11)
 - [V] Vidéos 1080 × 1920, FR et EN, captures authentiques ; production après validation des interfaces de la phase 8.
 - [V] Mention « en développement » obligatoire avant la sortie ; aucune publication sans autorisation de l'utilisateur.

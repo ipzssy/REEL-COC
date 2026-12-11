@@ -1,0 +1,22 @@
+# LIZARD_PROGRESSION.md : rôles et progression des lézards
+
+> Statut (2026-12-11) : **conception, rien n'est intégré au jeu.** Décisions : DECISIONS.md « Validation de la phase 8 et extension majeure ». Plan : PLAN_DEVELOPPEMENT.md.
+
+## Rôles (un seul à la fois par lézard)
+- **Récolteur** (rôle actuel) : travaille dans la base, récupère et vend les orbes.
+- **Explorateur** (nouveau) : accompagne le joueur dans les biomes, court derrière lui, augmente sa vitesse, participe
+  visuellement à l'exploration. Bonus selon espèce, rareté et niveau ; plusieurs emplacements à débloquer en pièces ;
+  cumul plafonné par l'équilibrage (SPEED_SYSTEM.md).
+- Suivi naturel : trajectoire lissée, évitement des obstacles, jamais devant la caméra, réduits sur appareils modestes.
+
+## Améliorations individuelles (payées en pièces)
+Niveau · vitesse de déplacement · bonus de vitesse en exploration · vitesse de récolte · capacité de transport des orbes.
+Les cartes et fiches validées affichent la valeur actuelle, la suivante et le prix (même présentation que les dragons).
+
+## À vérifier
+Sauvegarde (migration des lézards existants vers le rôle Récolteur, niveau 1) ; influence sur l'économie par simulation.
+
+## Dragon d'entraînement (à comparer avant intégration)
+Station magique : le joueur monte un dragon qui vole sur place (battements d'ailes, courants d'air, anneaux, particules,
+cavalier animé) ; objectifs courts et variés donnant une vitesse permanente ; interruption et reprise possibles.
+Plusieurs maquettes et une comparaison avec les explorateurs (intérêt, coût, risque d'inflation de vitesse) avant décision.

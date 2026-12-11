@@ -64,6 +64,13 @@ function Commun.recherche(ctx: Ctx, parent: Instance, invite: string, p: Props, 
 		ClearTextOnFocus = false,
 		Text = ctx.etat.cherche or "",
 	})
+	if ctx.etat.garderFocus then -- écran refait pendant la saisie : on continue à écrire
+		ctx.etat.garderFocus = nil
+		task.defer(function()
+			t:CaptureFocus()
+			t.CursorPosition = #t.Text + 1
+		end)
+	end
 	t:GetPropertyChangedSignal("Text"):Connect(function()
 		if #t.Text > 30 then
 			t.Text = string.sub(t.Text, 1, 30)
@@ -297,8 +304,13 @@ function Commun.confirmer(
 	illustration: ((Frame) -> ())?,
 	non: string?
 )
-	local d =
-		Fenetre.dialogue(ctx.gui, { titre = titre, couleur = couleur, l = 40, h = if illustration then 25 else 18 })
+	-- sans illustration, la hauteur suit le texte (un texte court laissait un grand vide au-dessus des boutons)
+	local h = 25
+	if not illustration then
+		local lignes = math.max(1, math.ceil((utf8.len(texte) or #texte) / 54))
+		h = math.clamp(6.45 + 0.3 + lignes * 1.6 + 1.2 + 3.5, 13, 18)
+	end
+	local d = Fenetre.dialogue(ctx.gui, { titre = titre, couleur = couleur, l = 40, h = h })
 	local x = if illustration then 11 else 0
 	if illustration then
 		illustration(Kit.zone(d.corps, en(0, 0, 10, d.h - 4.4)))

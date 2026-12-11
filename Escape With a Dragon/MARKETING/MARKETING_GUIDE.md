@@ -84,3 +84,10 @@ et les partages, une seule variable changée à la fois.
 ## Nouvelle référence reçue
 La déposer dans `01_references/` sous `REFnn_…`, écrire `02_analyses/REFnn_ANALYSE.md` sur le même plan que REF01, puis
 n'ajouter ici que les techniques réellement nouvelles.
+
+## Compte officiel et première présentation (2026-12-11)
+- Compte TikTok officiel : **@escapewithadragon**. Aucune publication sans validation écrite de l'utilisateur.
+- Première vidéo (étape 10 du PLAN_DEVELOPPEMENT.md) : vraies interfaces de la phase 8, accroche immédiate, gameplay dès
+  la 1re seconde, narration claire, sous-titres animés, plans cohérents, bruitages, musique, voix synchronisée ; FR et EN ;
+  1080 × 1920 ; « Jeu en développement » ; aucune fonctionnalité inexistante ; droits des voix et musiques vérifiés ;
+  aucun scénario confidentiel envoyé à un service externe sans accord.

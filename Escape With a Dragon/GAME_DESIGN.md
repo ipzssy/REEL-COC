@@ -258,3 +258,12 @@ numéros § ci-dessous suivent cette structure.
 | 11 | Nombre d'incubateurs (achetables ?) et leurs prix | 3 provisoires |
 | 12 | Effets de déplacement par biome (glace, sable, vent) | Listés « à faire », non validés |
 | 13 | Rebirth : existe-t-il un nombre maximal de Rebirth ? | Aucun plafond. Les coûts restent finis et précis jusqu'à R60 et plus (testé) |
+
+## Extension validée le 2026-12-11 (conception, non intégrée)
+- Centre de contrôle administrateur : ADMIN_CONTROL.md (+ PERMISSIONS, COMMANDS, SECURITY, TESTS).
+- Événements et Chute Céleste : EVENT_SYSTEM.md. Thèmes saisonniers : SEASON_SYSTEM.md ; Noël : CHRISTMAS_UPDATE.md.
+- Vortex : uniquement le stade de Rebirth, jamais vendus (DECISIONS.md).
+- Vitesse : SPEED_SYSTEM.md ; lézards Récolteur / Explorateur et améliorations individuelles : LIZARD_PROGRESSION.md.
+- Studio de tournage : CINEMATIC_STUDIO.md. Boutique (phase 10) : SHOP_DESIGN.md.
+- Phase 9 : finalisation de la carte (4 bases, 12 biomes reliés, village, classements, chemins, gardiens, nids,
+  incubateurs, stations, 21 emplacements conservés ; relief, végétation, transitions, repaires, éclairage améliorés).

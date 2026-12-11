@@ -717,11 +717,26 @@ local function image()
 		r = { x, y, w, h }
 		halo.Position, halo.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(w, h)
 		halo.Visible = true
-		-- la flèche se place où il y a de la place : dessus, dessous, sinon sur le côté
+		-- la flèche se place où elle ne cache rien d'utile :
+		-- boutons des colonnes du bord (Index, argent…) : sur le côté, sinon elle couvre l'argent au-dessus ;
+		-- dans un menu : dessous, sinon elle couvre le titre et l'effet de la carte ; ailleurs : dessus
 		local cx, cy = x + w / 2, y + h / 2
-		if y > 2.4 * tf then
+		local bord = cx < W * 0.2 or cx > W * 0.8
+		local dessous = menu ~= nil and H - y - h > 2.4 * tf and w < W / 3
+		if bord or dessous then
+			if bord then
+				local droite = cx < W / 2
+				fleche.Rotation = if droite then 90 else -90
+				fleche.Position = UDim2.fromOffset(if droite then x + w + tf - bat else x - tf + bat, cy)
+			else
+				fleche.Rotation = 180
+				fleche.Position = UDim2.fromOffset(math.clamp(cx, tf, W - tf), y + h + tf - bat)
+			end
+		elseif y > 2.4 * tf then
+			-- bouton très large (Lancer le Roll…) : la flèche vise son bout droit, pas le titre centré au-dessus
+			local fx = if w >= W / 3 then x + w - 3 * tf else cx
 			fleche.Rotation = 0
-			fleche.Position = UDim2.fromOffset(math.clamp(cx, tf, W - tf), y - tf + bat)
+			fleche.Position = UDim2.fromOffset(math.clamp(fx, tf, W - tf), y - tf + bat)
 		elseif H - y - h > 2.4 * tf and w < W / 3 then
 			fleche.Rotation = 180
 			fleche.Position = UDim2.fromOffset(math.clamp(cx, tf, W - tf), y + h + tf - bat)
@@ -762,7 +777,27 @@ local function image()
 					dx, dy = -dx, math.abs(dy) + H
 				end
 				local a = math.atan2(dy, dx)
-				local ex, ey = W / 2 - mx, H / 2 - Kit.px(13)
+				-- reste entre les colonnes de boutons du HUD (Index, Rebirth à gauche ; Monture, Réglages à droite)
+				local gauche, droite = 0, W
+				for _, nom in { "index", "rebirth" } do
+					local bt = Hud.cible(nom)
+					if bt and bt.AbsoluteSize.X > 2 then
+						gauche = math.max(gauche, bt.AbsolutePosition.X - g.AbsolutePosition.X + bt.AbsoluteSize.X)
+					end
+				end
+				for _, nom in { "monture", "reglages" } do
+					local bt = Hud.cible(nom)
+					if bt and bt.AbsoluteSize.X > 2 then
+						droite = math.min(droite, bt.AbsolutePosition.X - g.AbsolutePosition.X)
+					end
+				end
+				local marge = math.max(mx, gauche + tf, W - droite + tf)
+				local ex, ey = W / 2 - marge, H / 2 - Kit.px(13)
+				-- vers le bas : s'arrête au-dessus de la jauge du sac à dos
+				local sac = Hud.cible("sacados")
+				if sac and sac.AbsoluteSize.Y > 2 and math.sin(a) > 0 then
+					ey = math.min(ey, sac.AbsolutePosition.Y - g.AbsolutePosition.Y - tf - H / 2)
+				end
 				local k =
 					math.min(ex / math.max(1e-3, math.abs(math.cos(a))), ey / math.max(1e-3, math.abs(math.sin(a))))
 				fleche.Rotation = math.deg(a) - 90

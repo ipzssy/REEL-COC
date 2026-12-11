@@ -81,7 +81,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local t = hv * (if tel then 0.8 else 0.82)
 	local bas = if tel then -1 else -0.7
 	-- socle sous les pattes : les portraits ont leurs pattes vers le tiers bas de l'image
-	for i, x in { Kit.assombrir(couleur, 0.55), Kit.BLANC } do
+	-- (seulement sous un lézard : vide, il ressemblait à une barre de progression vide)
+	local socle: { Color3 } = if sp and cur then { Kit.assombrir(couleur, 0.55), Kit.BLANC } else {}
+	for i, x in socle do
 		local e = creer("Frame", v, {
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = dim(0.5, 0, 1, bas - t * 0.3 + (if i == 1 then 0.5 else 0)),

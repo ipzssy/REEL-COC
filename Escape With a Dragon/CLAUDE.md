@@ -70,3 +70,16 @@ Avant toute vidéo : lire `MARKETING/MARKETING_GUIDE.md` (méthode) et `MARKETIN
 
 ## Mettre à jour après chaque modification
 PROGRESS.md, CHANGELOG.md, TESTS.md, et le document du domaine concerné.
+
+## Extension validée le 2026-12-11 (après la phase 8)
+Plan et ordre de travail : `PLAN_DEVELOPPEMENT.md` (ne jamais tout commencer en même temps ; maquettes avant chaque
+intégration majeure ; phase 10 seulement après validation de la phase 9). Documents : ADMIN_CONTROL, ADMIN_PERMISSIONS,
+ADMIN_COMMANDS, ADMIN_SECURITY, ADMIN_TESTS, EVENT_SYSTEM, SEASON_SYSTEM, CHRISTMAS_UPDATE, SPEED_SYSTEM,
+LIZARD_PROGRESSION, CINEMATIC_STUDIO, SHOP_DESIGN.
+- Admin : rôles vérifiés côté serveur par UserId ; jamais de code arbitraire en production ; journal, confirmations,
+  anti-duplication ; mode propriétaire et récompenses de test seulement dans les places de test, hors classements.
+- **Vortex = stade de Rebirth uniquement** : identiques pour un même stade, jamais vendus ni personnalisables en Robux.
+- Thèmes saisonniers : décor seulement (progression, collisions essentielles, chemins, mécaniques inchangés).
+- Vitesse : analyser et simuler AVANT de fixer des valeurs ; un joueur gratuit doit atteindre les 12 biomes.
+- Boutique : prix affichés, achats facultatifs, alternatives gratuites, aucune offre déclenchée par l'échec ou le départ.
+- TikTok officiel : @escapewithadragon (aucune publication sans validation).

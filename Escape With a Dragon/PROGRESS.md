@@ -1,5 +1,15 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-11 (fin de nuit) — PHASE 8 VALIDÉE AVEC RÉSERVES par l'utilisateur. Dernières corrections faites (CHANGELOG).
+Extension majeure décidée : plan dans PLAN_DEVELOPPEMENT.md, étape suivante = maquettes de la carte et de l'Admin Panel
+(à valider avant intégration). Phase 9 non commencée ; phase 10 après validation de la phase 9. Rien n'est publié.**
+TESTS RESTANTS (non réalisables avec mes outils, à faire par l'utilisateur ou plus tard) :
+- vrais téléphones et tablettes (tactile réel, joystick, saut) ;
+- manette réelle (A, B, X, Y, L1, R1, sélection des boutons) : les outils de Studio ne l'émulent pas ;
+- multijoueur réel (4 joueurs, deux voleurs dans le même biome) ;
+- Rebirth n° 2 et suivants en jeu réel (texte « Rebirth n° » vérifié dans le code seulement) ;
+- flash de la fusion après adoucissement : non refilmé ; flèche du Roll pendant le tutoriel : corrigée, non revue en jeu.
+
 **2026-12-11 (nuit) — PHASE 8 INTÉGRÉE ET TESTÉE EN JEU, EN ATTENTE DE VALIDATION. Rapport : RAPPORT_PHASE8.md.**
 15 images envoyées, place privée version 85 (non publiée). 17 interfaces, 93 + 60 cartes, tutoriel complet deux fois
 (13 min 33 s avec l'ancien ordre, 6 min 28 s avec le nouvel ordre PROVISOIRE), éclosions, fusions, notifications, réglages,

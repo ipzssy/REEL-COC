@@ -173,3 +173,10 @@ Deux dragons identiques de mutation m donnent un dragon de mutation supérieure.
 avant l'effet de la vitesse et de la puissance de la mutation : toujours moins que la somme des deux, mais plus par
 place occupée. Perte sur la production cumulée : 25 % ou 33 % selon le palier. Gain : une place libérée. Intéressant quand les places
 manquent, défavorable quand elles sont libres. Réglages : `MUTATIONS.json` (généré) et `Fusion` dans `GameConfig`.
+
+## Extension du 2026-12-11 : à simuler avant de fixer des valeurs
+- Vitesse (permanente, force, explorateurs, compagnons, montures, selles, Index, Rebirth, poids des œufs) : inventaire des
+  formules actuelles dans SPEED_SYSTEM.md ; simulations à relancer et présenter avant tout changement.
+- Améliorations individuelles des lézards et emplacements d'explorateurs payés en pièces : impact à simuler.
+- Économie réglable depuis l'Admin Panel : versions enregistrées et réversibles ; GameConfig reste la valeur par défaut.
+- Boutique : aucun prix fixé avant validation (SHOP_DESIGN.md).

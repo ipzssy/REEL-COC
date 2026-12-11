@@ -1,5 +1,14 @@
 # CHANGELOG.md
 
+## Phase 8 validée avec réserves, dernières corrections — 2026-12-11 (place privée version 89)
+- Tutoriel : flèche sous les boutons dans les menus, sur le côté pour les boutons du bord, au bout des boutons très larges,
+  flèche de bord d'écran hors des colonnes du HUD et au-dessus du sac à dos.
+- Roll : plus de socle vide sans lézard. Fioles : fiche d'effet de la fiole ; dialogues de confirmation à la hauteur du texte.
+- Dragons : la fiche suit la recherche (sans perdre la saisie). Portraits teintés selon la mutation portée.
+- Éclosion et fusion : flashs adoucis (transparence 0,6 à 0,75, lumière réduite).
+- Décisions et 12 documents de l'extension (ADMIN_*, EVENT, SEASON, CHRISTMAS, SPEED, LIZARD_PROGRESSION, CINEMATIC, SHOP)
+  + PLAN_DEVELOPPEMENT.md. Rien de l'extension n'est intégré.
+
 ## Phase 8, tests en jeu et corrections — 2026-12-11 (place privée version 85, EN ATTENTE DE VALIDATION)
 - Tutoriel réordonné (PROVISOIRE) : vol d'œuf, abri, incubation, éclosion avant les économies ; `Tutorial.Index`.
 - Premier œuf du tutoriel plafonné à 30 s (`GameConfig.Eggs.TutorialIncubationSeconds`, PROVISOIRE).

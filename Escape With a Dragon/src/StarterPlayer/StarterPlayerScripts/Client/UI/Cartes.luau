@@ -112,6 +112,13 @@ function Cartes.vue(parent: Instance, l: number, h: number, o: { [string]: any }
 		lueur.Size = UDim2.fromScale(1, 1)
 		lueur.Position = UDim2.fromScale(0.5, 0.5)
 		Kit.coin(lueur, coin)
+		local m = o.mutation and Kit.MUTATION[o.mutation]
+		if m then -- halo de la mutation derrière la créature
+			local halo = Kit.lueur(f, 1, 0.55, if o.mutation == "ArcEnCiel" then nil else m[1])
+			halo.Size = UDim2.fromScale(1, 1)
+			halo.Position = UDim2.fromScale(0.5, 0.5)
+			Kit.coin(halo, coin)
+		end
 	end
 	local r = Images.Rects[o.cle]
 	if r then
@@ -148,6 +155,22 @@ function Cartes.vue(parent: Instance, l: number, h: number, o: { [string]: any }
 			)
 		elseif o.noir then
 			i.ImageColor3, i.ImageTransparency = Color3.new(), 0.58
+		elseif o.mutation and Kit.CADRE_MUTATION[o.mutation] then
+			-- le portrait prend la teinte de la mutation réellement portée (adoucie : les détails restent lisibles)
+			local pts = {}
+			for _, p in Kit.CADRE_MUTATION[o.mutation].Keypoints do
+				table.insert(
+					pts,
+					ColorSequenceKeypoint.new(
+						p.Time,
+						Kit.eclaircir(p.Value, if o.mutation == "Galactique" then 0.3 else 0.45)
+					)
+				)
+			end
+			creer("UIGradient", i, { Color = ColorSequence.new(pts), Rotation = 35 })
+			if o.mutation == "Spectral" then
+				i.ImageTransparency = 0.22
+			end
 		end
 	end
 	if not o.noir and (rang > 6 or (o.mutation and o.mutation ~= "Normal")) then

@@ -447,3 +447,14 @@ Studio 16:01 : arrêt par manque de mémoire après 5 h (16,5 Go virtuels). Plac
 - Téléphone et tablette (format forcé) : aucun texte sous 11 px. Manette : non émulable dans Studio, NON testée.
 - 60 images/s en base et dans la Prairie, 57 avec le menu Dragons ouvert. Console : aucune erreur du jeu.
 - `tools/check.sh` : TOUT EST VERT, 18 710 assertions. Détail : RAPPORT_PHASE8.md.
+
+## Dernières corrections de la phase 8 — 2026-12-11 (place privée version 89)
+- Tutoriel complet sur sauvegarde vierge `phase8e`, SANS commande de test (œuf réellement couvé 28 s) : 16 étapes,
+  « Tutoriel terminé ». Chronomètre brut 1 263 s, dont 3 gels de Studio de 5 min causés par mes outils (texte coupé au
+  milieu d'un caractère accentué) : **≈ 6 min 03 s réelles** ; l'étape « 200 pièces » a été franchie d'office (argent
+  gagné pendant un gel), ≈ 15 s de plus pour un vrai joueur.
+- Flèches : Améliorer (dessous, titre lisible), Index (côté, argent visible), bord d'écran (hors colonnes du HUD) : vus en jeu.
+- Roll sans lézard : plus de socle vide (vu). Fioles : fiche d'effet + dialogue ajusté au texte (vus).
+- Dragons : recherche « brin » laissait la fiche sur Bourdrake (défaut reproduit) ; corrigé, « zen » → fiche Zénith, saisie conservée.
+- Portraits : teinte de la mutation réellement portée (Diamant, Or vus) ; éclosion : flash adouci (vu).
+- `tools/check.sh` : TOUT EST VERT.

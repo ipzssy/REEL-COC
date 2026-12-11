@@ -94,6 +94,9 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 			choix = e
 		end
 	end
+	if choix and not Commun.contient(choix.sp.name, etat.cherche or "") then
+		choix = nil -- caché par la recherche : la fiche passe à un dragon visible
+	end
 	if not choix then -- d'abord un dragon visible avec la recherche en cours
 		for _, e in montres do
 			if not choix and Commun.contient(e.sp.name, etat.cherche or "") then
@@ -114,6 +117,17 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 			n += if ok then 1 else 0
 		end
 		vide.Visible = n == 0
+		-- la fiche ne doit jamais montrer un dragon que la recherche vient de cacher
+		if choix and not Commun.contient(choix.sp.name, t) and n > 0 then
+			for _, x in cartes do
+				if x[1].o.Visible then
+					etat.choix = x[3]
+					etat.garderFocus = true
+					task.defer(ctx.refaire)
+					break
+				end
+			end
+		end
 	end
 	Commun.recherche(ctx, c, "Chercher un dragon", en(0, 0, lg - 20, 2.8), filtrer)
 	Commun.suivant(c, "FiltreRarete", "filtre", if r then r.name else "Rareté", en(lg - 19.5, 0, 9.5, 2.8), function()
@@ -171,7 +185,7 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 				ctx.refaire()
 			end,
 		})
-		table.insert(cartes, { k, e.sp.name } :: { any })
+		table.insert(cartes, { k, e.sp.name, e.uid } :: { any })
 	end
 	filtrer(etat.cherche or "")
 
