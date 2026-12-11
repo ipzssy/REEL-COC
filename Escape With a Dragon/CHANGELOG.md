@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## Phase 8, maquettes 2e version « Grand Ciel » — 2026-12-11 (NON validées, rien d'intégré au jeu)
+- Anciens panneaux violets abandonnés. 17 écrans, cartes de collection (93 + 60), charte, états, 16 étapes du tutoriel ; PC, téléphone,
+  tablette, console. Sources `tools/maquettes/` (`composants.js`, `ecrans.js`, `tutoriel.js`) ; décors réels dans `scenes/`.
+- Voix : bascule de secours VoxCPM2 → Qwen dans `voix.py` ; droits et confidentialité dans `VOIX.md`.
+
 ## Voix et accroches publicitaires, logique du tutoriel — 2026-12-11
 - `MARKETING/06_audio/VOIX.md` et `voix.py` : outils comparés, voix maison originale FR/EN (VoxCPM2), jeu dirigé par réplique.
 - `monter.py` : coupe sur le mot, minutage par réplique, musique qui s'efface sous la voix, volume final en deux passes.

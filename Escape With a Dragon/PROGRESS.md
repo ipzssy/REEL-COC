@@ -1,8 +1,8 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
 **2026-12-11 (fin d'après-midi) — PHASE 7 VALIDÉE AVEC RÉSERVES par l'utilisateur (fonctionnel et artistique
-provisoire). PHASE 8 AUTORISÉE : interfaces et tutoriel. Étape en cours : maquettes réalisées, EN ATTENTE DE VALIDATION
-de la direction graphique ; rien n'est intégré au jeu. Phase 9 interdite avant validation. Rien n'est publié.**
+provisoire). PHASE 8 AUTORISÉE : interfaces et tutoriel. Portraits validés provisoirement. Étape en cours : 2e direction « Grand Ciel »
+(17 écrans, cartes de collection, 16 étapes du tutoriel), EN ATTENTE DE VALIDATION ; rien n'est intégré au jeu. Phase 9 interdite avant validation. Rien n'est publié.**
 Maquettes : `REFERENCES/maquettes_phase8/`, sources `tools/maquettes/`, règles dans UI_DESIGN.md.
 Marketing (en parallèle, ne bloque rien) : stratégie et outils prêts dans `MARKETING/` ; production après validation des
 interfaces de la phase 8 ; voix maison FR/EN proposée, à valider à l'écoute ; plateau de tournage non testé en jeu.

@@ -36,7 +36,8 @@ Un joueur, une menace, un ordre simple par plan : **un mot = une image = une rè
   coupe franche ailleurs. Éviter les clignotements : jamais plus de trois éclairs par seconde.
 
 ## Identité visuelle
-- Direction « Écailles & Or » (UI_DESIGN.md, à valider) : fond nuit `#150F3A`, violet `#4A36B8`, or `#FFC93C`.
+- Direction « Grand Ciel » (UI_DESIGN.md, à valider) : encre `#14233F`, blanc, orange `#FFB300`, couleurs des menus. `monter.py` utilise
+  encore l'ancien fond nuit `#150F3A` : à accorder après validation des interfaces.
 - Police des titres et sous-titres : Fredoka One, comme dans le jeu.
 - Sous-titres : un mot à la fois, minuscules, contour nuit, vers 60 % de la hauteur.
 - Mots clés, trois par phrase au plus : rouge = danger, or = récompense, bleu = œufs et magie, vert = lézards et argent,

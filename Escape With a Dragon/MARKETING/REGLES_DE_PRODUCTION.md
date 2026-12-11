@@ -15,6 +15,9 @@
 « JEU EN DÉVELOPPEMENT » / « GAME IN DEVELOPMENT » visible **du début à la fin** (posée par `monter.py`), répétée dans la voix ou
 le carton final et dans la description. On n'écrit jamais « joue maintenant ».
 
+**Première publicité** (exigence de l'utilisateur, 2026-12-11) : tournée avec les véritables nouvelles interfaces, donc après leur validation ET
+leur intégration ; jamais avec les maquettes ni les anciens menus ; mention de développement visible du début à la fin.
+
 ## Ce qu'on peut montrer (au 2026-12-11, à revérifier avant chaque tournage)
 | Sujet | Montrable ? |
 |---|---|

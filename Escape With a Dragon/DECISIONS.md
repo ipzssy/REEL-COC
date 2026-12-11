@@ -125,7 +125,8 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 - [V] Phase 7 validée avec réserves ; phase 8 autorisée ; phase 9 interdite avant validation.
 - [V] Tripo facultatif, Blender principal ; aucune génération sans solde vérifié, aucun modèle aux droits incertains vendu.
 - [V] Maquettes d'abord, direction graphique validée par l'utilisateur, puis intégration.
-- [P] Direction « Écailles & Or » (UI_DESIGN.md) et texte des 16 étapes du tutoriel : proposés, à valider.
+- [V] Portraits des 93 dragons et 60 lézards : validés provisoirement. Interfaces : vraie évolution, sans panneaux violets.
+- [P] Direction « Grand Ciel » (UI_DESIGN.md ; « Écailles & Or » abandonnée), cartes de collection et 16 étapes du tutoriel : à valider.
 - [P] Fusion : −25 à −33 % sur la production cumulée, compensés par une place libérée ; affiché, non rééquilibré.
 
 ## Marketing (2026-12-11)
@@ -133,4 +134,5 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 - [V] Mention « en développement » obligatoire avant la sortie ; aucune publication sans autorisation de l'utilisateur.
 - [P] Sous-titres un mot à la fois en Fredoka One, 205 mots/min, −14 LUFS ; première série : poursuites, éclosions, concept.
 - [V] Aucun clonage de voix sans autorisation ; aucune dépense ; plusieurs accroches par scénario.
+- [V] Première publicité : vraies nouvelles interfaces du jeu et mention « en développement ».
 - [P] Voix maison synthétique (VoxCPM2, Apache-2.0), même timbre en FR et EN : à valider à l'écoute. Musique originale synthétisée.

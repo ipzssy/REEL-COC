@@ -1,6 +1,6 @@
 """Atelier vocal : une voix ORIGINALE décrite par un texte (jamais clonée sur une personne), jouée phrase par phrase.
   python voix.py creer <fr|en> <sortie.wav> [essais] [qwen|voxcpm]  crée la voix maison à partir de PERSONNAGE (Qwen3-TTS, Apache-2.0)
-  python voix.py jouer <partition.json> <sortie.wav>   joue chaque réplique avec la voix maison, puis assemble et traite
+  python voix.py jouer <partition.json> <sortie.wav> [voxcpm|qwen]   (sans moteur : VoxCPM2, puis Qwen en secours) joue chaque réplique avec la voix maison, puis assemble et traite
 Moteur : démonstrations officielles Qwen et VoxCPM2 sur Hugging Face (gratuites, sans compte, quota variable). ATTENTION : le texte est
 envoyé à ce service : accord de l'utilisateur nécessaire pour un vrai scénario. Partition : voir exemple_partition_fr.json."""
 import json, pathlib, subprocess, sys, time, urllib.request as u, uuid
@@ -27,7 +27,7 @@ def appel(hote, fonction, data):
                     return u.urlopen(next(x for x in json.loads(l[5:]) if isinstance(x, dict) and x.get("url"))["url"], timeout=120).read()
         except Exception as e:
             print("  nouvel essai :", repr(e)[:120]); time.sleep(8)
-    sys.exit("service indisponible ou quota atteint : réessayer plus tard")
+    raise RuntimeError("service indisponible ou quota atteint : réessayer plus tard")
 
 def envoyer(hote, fichier):
     """Dépose la voix maison (synthétique) pour que le modèle garde le même timbre d'une réplique à l'autre."""
@@ -35,6 +35,20 @@ def envoyer(hote, fichier):
     corps = f'--{s}\r\nContent-Disposition: form-data; name="files"; filename="voix.wav"\r\nContent-Type: audio/wav\r\n\r\n'.encode() + f.read_bytes() + f"\r\n--{s}--\r\n".encode()
     p = json.load(u.urlopen(u.Request(f"https://{hote}.hf.space/gradio_api/upload", corps, {"Content-Type": f"multipart/form-data; boundary={s}"}), timeout=120))[0]
     return {"path": p, "meta": {"_type": "gradio.FileData"}}
+
+class Comedien:
+    """VoxCPM2 d'abord ; s'il ne répond plus, Qwen3-TTS reprend la même voix maison synthétique (jeu moins dirigé). Les deux : Apache-2.0."""
+    HOTE = {"voxcpm": "openbmb-voxcpm-demo", "qwen": "qwen-qwen3-tts"}
+    def __init__(self, voix, langue, cfg, moteurs): self.voix, self.langue, self.cfg, self.moteurs, self.ref = voix, langue, cfg, list(moteurs), {}
+    def dire(self, texte, jeu):
+        while self.moteurs:
+            m = self.moteurs[0]; h = self.HOTE[m]
+            try:
+                if m not in self.ref: self.ref[m] = envoyer(h, self.voix)
+                return (appel(h, "generate", [texte, jeu, self.ref[m], False, "", self.cfg, False, False]) if m == "voxcpm" else
+                        appel(h, "generate_voice_clone", [self.ref[m], "", texte, NOM[self.langue], True, "1.7B"]))
+            except Exception as e: print(f"  {m} abandonné : {str(e)[:90]}"); self.moteurs.pop(0)
+        sys.exit("aucun service vocal gratuit disponible : réessayer plus tard, ou installer la solution locale (VOIX.md)")
 
 def pcm(octets, filtre="anull"):
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", "-", "-af", filtre, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], input=octets, capture_output=True, check=True)
@@ -51,11 +65,11 @@ def wav(x): return subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar"
 TRAITEMENT = ("highpass=f=85,equalizer=f=300:t=q:w=1.1:g=-2,equalizer=f=3600:t=q:w=1.0:g=2.5,highshelf=f=10000:g=1.5,deesser=i=0.35,"
               "acompressor=threshold=-20dB:ratio=3:attack=6:release=90:makeup=2,alimiter=limit=0.89:level=false")
 
-def jouer(partition, sortie):
-    p = json.loads(pathlib.Path(partition).read_text("utf-8")); base = pathlib.Path(partition).parent; h = "openbmb-voxcpm-demo"
-    ref = envoyer(h, base / p["voix_maison"]); morceaux, reperes, t = [], [], 0.0
+def jouer(partition, sortie, moteur=""):
+    p = json.loads(pathlib.Path(partition).read_text("utf-8")); base = pathlib.Path(partition).parent
+    c = Comedien(base / p["voix_maison"], p["langue"], p.get("cfg", 2.0), [moteur] if moteur else ["voxcpm", "qwen"]); morceaux, reperes, t = [], [], 0.0
     for r in p["repliques"]:
-        x = rogner(pcm(appel(h, "generate", [r["texte"], r["jeu"], ref, False, "", p.get("cfg", 2.0), False, False])))
+        x = rogner(pcm(c.dire(r["texte"], r["jeu"])))
         x *= .12 / max(1e-4, np.sqrt((x ** 2).mean())) * 10 ** (r.get("energie", 0) / 20); d = len(x) / SR; v = r.get("vitesse", 1.0)
         if "duree" in r: v = min(1.15, max(.9, d / r["duree"]))          # caler sur l'image, sans jamais déformer la voix
         if abs(v - 1) > .01: x = pcm(wav(x), f"atempo={v:.3f}")

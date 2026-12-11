@@ -1,20 +1,23 @@
 # UI_DESIGN.md
 
-## Phase 8 — direction « Écailles & Or » (PROPOSÉE, NON intégrée)
-Planches : `REFERENCES/maquettes_phase8/`. Régénérer : `python tools/maquettes/donnees.py` puis
+## Phase 8 — direction « Grand Ciel » (PROPOSÉE, NON intégrée ; remplace « Écailles & Or », jugée trop violette)
+Planches : `REFERENCES/maquettes_phase8/` (3 PDF + images). Régénérer : `python tools/maquettes/donnees.py` puis
 `node tools/maquettes/rendre.mjs <dossier> [ecran:format …]`. Valeurs tirées des catalogues et des formules du jeu ;
-la collection montrée est un exemple.
-- Fenêtres nuit violette à motif d'écailles, cadre or épais. Titres Fredoka One, textes Builder Sans (polices Roblox).
-- Cartes : portrait Blender, fond et bord à la couleur de la rareté ET nom de la rareté écrit ; coin gauche = mutation,
-  coin droit = niveau, maison verte = en production.
-- La couleur du bouton dit l'action : vert acheter, bleu équiper, orange éclore, violet fusionner, rouge irréversible,
+la collection montrée est un exemple ; décors = captures de nos tests.
+- Panneaux clairs, texte et contours encre `#14233F`. Titres Fredoka One, textes Builder Sans (polices Roblox).
+- **Une couleur par menu**, la même sur le bouton du HUD et sur le bandeau : Sac brun, Dragons rouge, Lézards vert d'eau, Index bleu,
+  Roll orange, Fusion rose, Montures turquoise, Améliorations vert, Incubateurs jaune, Réglages ardoise. Violet = rareté Épique seulement.
+- Signature : bandeau à écailles terminé par une frange d'écailles.
+- **Carte de collection** : médaillon = élément (14 symboles) ; cadre et fond = rareté (nom toujours écrit) ; cadre doré, diamant,
+  arc-en-ciel… = mutation ; écailles → rayons (Légendaire) → reflet irisé (Divin) → carte sombre (Secret) ; numéro d'Index sur la grande carte.
+- La couleur du bouton dit l'action : vert acheter, bleu équiper, orange éclore, rose fusionner, rouge irréversible,
   gris indisponible avec la raison. Fusion et Rebirth : maintenir pour confirmer.
 - 5 menus en bas (Sac, Dragons, Lézards, Œufs, Améliorer) ; Fusion, Montures, Selles, Compagnons = onglets de Dragons ;
-  Roll = onglet de Lézards.
-- Aperçu 3D seulement dans la fiche, l'éclosion, la fusion et la monture ; portraits fixes dans les grilles.
+  Roll = onglet de Lézards. Aperçu 3D seulement dans la fiche, l'éclosion, la fusion et la monture.
 - Téléphone : joystick et saut libres. Console : marges de sécurité, barre d'aide, LB/RB = onglets, B = fermer.
 - Réglages : réduire les animations, effets Aucun / Légers / Complets, secousses, cinématiques, taille.
-- Tutoriel : 16 étapes PROPOSÉES (planche 18 ; le texte d'origine n'a jamais été transmis), « Plus tard » et « Passer ».
+- Tutoriel : 16 étapes dans l'ordre de `Logic/Tutorial.luau` : cible entourée, flèche, consigne, « pourquoi », avancement, « Plus tard » et
+  « Passer ». Statistiques et objectif cachés pendant le tutoriel. Texte d'origine jamais transmis : les 16 textes sont PROPOSÉS.
 
 ## Interface actuelle du jeu (avant phase 8)
 

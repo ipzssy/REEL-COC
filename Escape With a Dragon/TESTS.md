@@ -434,3 +434,8 @@ Studio 16:01 : arrêt par manque de mémoire après 5 h (16,5 Go virtuels). Plac
   « Attends » entendu « Athens » en FR. Naturel et accent : à juger par l'utilisateur.
 - Deux essais montés (11,4 s et 12,1 s) : 1080 × 1920, −14,0 LUFS, crête −1,5 dB, mention visible. Anciennes captures, pas des publicités.
 - `tutorial.spec` : parcours complet, œuf repris par le gardien, rattrapage, pause, passer, sauvegarde anormale. Hors du jeu seulement.
+
+## Maquettes « Grand Ciel » et secours vocal (2026-12-11)
+- 66 images rendues sans fenêtre : aucune image manquante ; débordements restants voulus (pastilles, œufs rognés) ; contrôle visuel des écrans.
+  Aucun test en jeu : ce sont des maquettes. Lisibilité sur un vrai téléphone : à juger par l'utilisateur.
+- `voix.py` : VoxCPM2 répond (1 réplique neutre) ; panne simulée : la bascule vers Qwen part ; Qwen refuse la synthèse, secours non prouvé.

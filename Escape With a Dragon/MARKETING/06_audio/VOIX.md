@@ -22,6 +22,24 @@ Nuances : la licence du **modèle** autorise l'usage commercial ; les **démonst
 disponibilité. Conserver la date, le modèle et la partition de chaque voix utilisée, et relire la licence le jour de la publication. Déclarer
 la voix artificielle si la plateforme le demande.
 
+## Droits de VoxCPM2 et solution de secours (vérifié le 2026-12-11)
+- **Modèle et code** : licence Apache-2.0, fiche annoncée « free for commercial use ». Conditions : pas d'usurpation, de fraude ni de
+  désinformation ; contenu créé par IA à signaler clairement.
+- **Démonstration en ligne** : code Apache-2.0, aucune condition commerciale propre trouvée, présentée comme expérimentale. Hugging Face peut la
+  modifier ou l'arrêter à tout moment, et le contenu est utilisé à nos risques. Absence d'interdiction trouvée ≠ garantie écrite.
+- **Confidentialité** : son code enregistre le texte, la consigne de voix et l'adresse internet dans un journal. Un scénario non publié ne part donc
+  qu'avec l'accord de l'utilisateur, sans nom ni donnée personnelle.
+
+| Secours, dans l'ordre | Coût | État |
+|---|---|---|
+| 1. Garder les prises validées dans `voix/` avec date, modèle et partition | 0 € | possible dès maintenant |
+| 2. Qwen3-TTS en ligne, même voix maison (bascule automatique de `voix.py jouer`) | 0 € | écrit ; panne de VoxCPM2 simulée : la bascule part bien, mais **Qwen a refusé toute synthèse le 2026-12-11** : son non prouvé |
+| 3. Qwen3-TTS 0,6B installé sur le PC (2,5 Go, Apache-2.0) : plus aucun service extérieur | 0 € | **non installé** : téléchargement à autoriser ; tenue en 6 Go à vérifier |
+| 4. Kokoro (0,36 Go, Apache-2.0) : anglais ; une seule voix française, féminine, issue de données CC-BY (crédit à prévoir) | 0 € | non installé |
+
+Sources : [licence du code](https://github.com/OpenBMB/VoxCPM) · [démonstration](https://huggingface.co/spaces/openbmb/VoxCPM-Demo) ·
+[conditions Hugging Face](https://huggingface.co/terms-of-service) · [Qwen3-TTS 0,6B](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base)
+
 ## Essais mesurés (phrases neutres, sans nom du jeu)
 | Extrait | Mots/min | Hauteur médiane | Étendue | Mots reconnus |
 |---|---|---|---|---|
