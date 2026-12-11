@@ -1,6 +1,6 @@
 --!strict
 -- Icônes originales de l'interface (blender/icones/icon_<clé>.png, générées par blender/scripts/icons.py).
--- Les 20 images sont importées (assets Image, 2026-12-10, voir blender/ASSET_IDS.md). Tant que `id` est vide, l'emoji de repli s'affiche. Après import dans Roblox (Studio > Asset Manager >
+-- Les 23 images sont importées (assets Image, 2026-12-10, voir blender/ASSET_IDS.md). Tant que `id` est vide, l'emoji de repli s'affiche. Après import dans Roblox (Studio > Asset Manager >
 -- Import > Images), coller l'identifiant "rbxassetid://<nombre>" dans `id` : toute étiquette dont le texte
 -- commence par l'emoji affiche alors l'image (Theme.iconize), sans autre modification du HUD.
 -- rect = { x, y, cote } : recadrage carre (pixels de l'image 512) calcule sur la zone opaque.
@@ -27,6 +27,9 @@ local Icons: { [string]: Icon } = {
 	speed = { emoji = "⚡", id = "rbxassetid://118438032161799", rect = { 107, 102, 298 } },
 	friends = { emoji = "👥", id = "rbxassetid://102290997271243", rect = { 126, 132, 260 } },
 	sparkle = { emoji = "✨", id = "rbxassetid://119429763135178", rect = { 119, 102, 292 } },
+	mount = { emoji = "🐎", id = "rbxassetid://74100474501140", rect = { 27, 45, 442 } },
+	lock = { emoji = "🔒", id = "rbxassetid://126492976964348", rect = { 77, 75, 357 } },
+	fusion = { emoji = "⚗", id = "rbxassetid://112576170449701", rect = { 39, 38, 434 } },
 }
 
 return Icons

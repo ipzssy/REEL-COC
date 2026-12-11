@@ -112,3 +112,11 @@ Pièges appris :
 
 Ressources Roblox privées de test : modèle 132367043571856, couleur 81755827686106, relief 71596634384399, Repos 74271205244775,
 Vol 85862686424524, Rugissement 71590229739847, Marche 124298399017922. Tripo : modèle 01a26474-9611-7c18-ab0d-0d3063944659.
+
+## 9. Essai n° 2 — à partir d'une image (préparé, NON lancé)
+- Image envoyée à Tripo : `blender/comparatif_tripo/reference/reference_trois_quarts.png` (1536 px). Une seule vue : le
+  mode plusieurs vues est réservé aux offres payantes.
+- Coût prévu : 15 (image → modèle HD v2.5) + 10 (texture) = 25 crédits, une seule génération autorisée.
+- Condition : lire le solde sur le compte connecté AVANT. Non rempli le 2026-12-11 (navigateur intégré non connecté).
+- Après : ailes remises au repos (relevées de 36° pour l'image), squelette quadrupède, 7 animations, selle, LOD, comparaison à trois.
+- Piège : pour décimer un modèle pondéré, appliquer SEULEMENT le modificateur Decimate (`L.decimate_to` perd les poids).

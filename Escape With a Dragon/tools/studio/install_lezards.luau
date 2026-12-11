@@ -6,7 +6,7 @@ local AS = game:GetService("AssetService")
 local RS = game:GetService("ReplicatedStorage")
 
 local LOTS = {
-	115749587844648, 88521740174157, 90154902159664, 136280903606243, 133979690219588, 85503415557389,
+	99281039545221, 107585555512952, 129735200305384, 101236586374900, 103001951220652, 87507873301365,
 }
 -- textures de 1024 px, 4 espèces chacune, dans l'ordre du catalogue
 local TEXTURES = {

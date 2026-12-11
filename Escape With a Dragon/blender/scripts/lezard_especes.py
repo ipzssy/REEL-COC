@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
 import bpy, bmesh
 from mathutils import Vector, Quaternion
+from mathutils.kdtree import KDTree
 from mathutils.bvhtree import BVHTree
 import lib_creature as L
 import lezard_identites as I
@@ -1020,6 +1021,60 @@ def cuire(o, chemin, taille=512):
     img.save()
 
 
+def alleger(corps, neon, cible=4400):
+    """Réduction APRÈS la cuisson : UV et textures inchangées ; poids limités à 4 os. Jamais plus de 42 % d'un corps.
+    Applique UNIQUEMENT la décimation : L.decimate_to applique aussi l'armature et perd les poids."""
+    n = L.tri_count(neon) if neon else 0
+    t = L.tri_count(corps)
+    bpy.ops.object.select_all(action="DESELECT")
+    corps.select_set(True)
+    bpy.context.view_layer.objects.active = corps
+    m = corps.modifiers.new("Dec", "DECIMATE")
+    m.ratio = min(1.0, max(cible - n, int(t * 0.58)) / t)
+    bpy.ops.object.modifier_move_to_index(modifier="Dec", index=0)
+    bpy.ops.object.modifier_apply(modifier="Dec")
+    bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
+    bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
+    assert corps.vertex_groups and all(v.groups for v in corps.data.vertices), "poids perdus : " + corps.name
+    assert any(x.type == "ARMATURE" for x in corps.modifiers), "armature perdue : " + corps.name
+    return (L.tri_count(corps), n)
+
+
+def lire_uv(fbx):
+    """UV (déjà rangées par quart d'atlas) d'un lot existant, par face : permet de refaire les maillages sans recuire."""
+    avant = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=fbx)
+    lot = {}
+    for o in set(bpy.data.objects) - avant:
+        if o.type == "MESH" and not o.name.endswith("_Neon"):
+            me, uv = o.data, o.data.uv_layers.active.data
+            co = [o.matrix_world @ v.co for v in me.vertices]
+            lot[o.name] = [[(co[me.loops[i].vertex_index], tuple(uv[i].uv)) for i in p.loop_indices] for p in me.polygons]
+    L.reset()
+    return lot
+
+
+def poser_uv(o, faces):
+    """Reporte les UV face par face, coin par coin, par POSITION (la numérotation des sommets varie d'une exécution à l'autre)."""
+    me = o.data
+    for couche in list(me.uv_layers):
+        me.uv_layers.remove(couche)
+    uv = me.uv_layers.new(name="UV").data
+    assert len(me.polygons) == len(faces), "maillage différent : " + o.name
+    centres = KDTree(len(faces))
+    for i, f in enumerate(faces):
+        centres.insert(sum((c for c, _ in f), V((0, 0, 0))) / len(f), i)
+    centres.balance()
+    for p, f in zip(me.polygons, faces):
+        pts = [me.vertices[me.loops[i].vertex_index].co for i in p.loop_indices]
+        ecart = lambda g: max(min((q - c).length for c, _ in g) for q in pts) if len(g) == len(pts) else 9
+        if ecart(f) > 2e-3:  # ordre des faces différent : on prend la voisine qui coïncide
+            f = min((faces[i] for _, i, _ in centres.find_n(sum(pts, V((0, 0, 0))) / len(pts), 6)), key=ecart)
+        assert ecart(f) < 2e-3, "face introuvable : " + o.name
+        for i, q in zip(p.loop_indices, pts):
+            uv[i].uv = min(f, key=lambda cu: (q - cu[0]).length)[1]
+
+
 def apercu(sc, objs, chemin, res):
     L.studio(sc, sky=(0.42, 0.52, 0.72), strength=0.9)
     sc.cycles.samples = int(os.environ.get("SAMPLES", "20"))
@@ -1057,6 +1112,8 @@ def main():
         conf = {}
         for k in range(0, len(ids), pack):
             L.reset()
+            lot = f"Lot_{k // pack + 1:02d}.fbx"
+            uvs = lire_uv(os.path.join(os.environ["UV_DEPUIS"], lot)) if os.environ.get("UV_DEPUIS") else {}
             objs = []
             for sid in ids[k:k + pack]:  # tous à l'origine (voir dragon_especes.py)
                 z = Lezard(sid)
@@ -1068,10 +1125,14 @@ def main():
                 arm.name, corps.name = "Os_" + sid, sid
                 if neon:
                     neon.name = sid + "_Neon"
-                cuire(corps, os.path.join(out, "textures", sid + ".png"))
-                q = I.IDS.index(sid) % 4
-                for li in corps.data.uv_layers.active.data:
-                    li.uv = (li.uv[0] / 2 + (q % 2) * 0.5, li.uv[1] / 2 + (0.5 if q < 2 else 0.0))
+                if sid in uvs:  # mêmes faces que le lot d'origine : UV reprises telles quelles
+                    poser_uv(corps, uvs[sid])
+                else:
+                    cuire(corps, os.path.join(out, "textures", sid + ".png"))
+                    q = I.IDS.index(sid) % 4
+                    for li in corps.data.uv_layers.active.data:
+                        li.uv = (li.uv[0] / 2 + (q % 2) * 0.5, li.uv[1] / 2 + (0.5 if q < 2 else 0.0))
+                tri = alleger(corps, neon)
                 m = bpy.data.materials.new("Cuit")
                 corps.data.materials.clear()
                 corps.data.materials.append(m)
@@ -1080,7 +1141,7 @@ def main():
                 objs += [o for o in (arm, corps, neon) if o]
                 bilan[sid] = tri
                 print("[lezard]", sid, tri, flush=True)
-            L.export_fbx(os.path.join(out, "packs", f"Lot_{k // pack + 1:02d}.fbx"), objs, actions=False)
+            L.export_fbx(os.path.join(out, "packs", lot), objs, actions=False)
             print("[lot]", k // pack + 1, flush=True)
         ecrire_config(conf)
         json.dump(bilan, open(os.path.join(out, "triangles.json"), "w"), indent=1)

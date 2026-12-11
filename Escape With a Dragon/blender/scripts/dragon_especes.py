@@ -1408,4 +1408,5 @@ def main():
     json.dump(bilan, open(os.path.join(out, "apercus", "triangles.json" if "tous" in a else "triangles_lot.json"), "w"), indent=1)
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -358,3 +358,14 @@ Défauts trouvés et corrigés pendant ce test :
 Limites : l'absence de 2 h est déclarée (pas 2 h réelles) ; le « crash » est simulé (serveur gelé + arrêt du Play),
 pas une panne d'infrastructure Roblox ; un seul compte testé. Problème restant : pendant l'attente du verrou
 (jusqu'à ~3 min après un crash), le joueur voit un HUD vide sans message « chargement de ta progression… ».
+
+## Corrections phase 7 — 2026-12-11 (place privée, version 51)
+| Vérification | Résultat |
+|---|---|
+| Menu ouvert avec E pendant « BON RETOUR ! » | ✅ reproduit (menu caché dessous), corrigé, revu en jeu : le menu Roll s'affiche seul |
+| Icône Monture en jeu | ✅ visible ; icônes Fusion et cadenas importées, ❌ pas encore regardées dans leur panneau |
+| 60 lézards allégés installés | ✅ 60/60, mêmes os (écart max 0,0014 stud), tailles et textures ; médiane 4 400 triangles |
+| Marche avant/après, 5 espèces | ✅ pas de déchirure visible (`blender/lezards_v7/captures/avant_apres_marche.jpg`) |
+| Base réelle | ✅ 10 lézards animés, transport d'orbe visible (`base_allegee.jpg`) |
+| Gain d'images par seconde | ❌ non mesuré (PC sans mémoire libre : 0,45 Go) |
+| `rbxassetid://203785492` | origine non trouvée parmi les objets visibles du client |

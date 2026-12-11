@@ -831,7 +831,7 @@ local function refreshDragons(s: { [string]: any })
 		leftAlign(
 			Theme.label(
 				r,
-				string.format("%s🐉 %s  · niv. %d", if d.locked then "🔒 " else "", sp.name, d.level or 1),
+				string.format("%s %s  · niv. %d", if d.locked then "🔒" else "🐉", sp.name, d.level or 1),
 				UDim2.fromScale(0.62, 0.27),
 				UDim2.fromScale(0.03, 0.04),
 				Catalog.rarityColor(sp.rarity)
@@ -1315,7 +1315,7 @@ local function refreshFusion(s: { [string]: any })
 		l.TextXAlignment = Enum.TextXAlignment.Left
 		Theme.button(
 			r,
-			if e.d.locked then "🔒 Protégé" else "🔓 Protéger",
+			if e.d.locked then "🔒 Protégé" else "Protéger",
 			if e.d.locked then C.Orange else C.Grey,
 			UDim2.fromScale(0.17, 0.8),
 			UDim2.fromScale(0.61, 0.1),
@@ -1721,6 +1721,8 @@ end)
 
 local function showOffline(summary: { [string]: any })
 	local f, body = Theme.panel(gui, "BON RETOUR !", UDim2.fromScale(0.42, 0.5))
+	-- suivi comme les autres menus : ouvrir un menu (touche E, HUD) ferme cette fenêtre au lieu de rester caché dessous
+	panels.BonRetour = f
 	vlist(body, 8)
 	local secs = summary.awaySeconds
 	local lines = {

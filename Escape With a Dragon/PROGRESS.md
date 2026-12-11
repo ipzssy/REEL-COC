@@ -12,8 +12,11 @@ compagnons sont en jeu ; sauvegarde vérifiée sur le vrai DataStore de l'expér
 - les nouveaux modèles sont installés dans la place de test privée, PAS dans la place principale ;
 - jusqu'à 10 gardiens en poursuite à partir du biome 12 ; marche économique entre les Rebirth 2 et 3 ;
 - sources des fioles de mutation (boutique, cadeaux, événements) : phases suivantes ;
-- un panneau ouvert bloque les invites (touche E) ; icône « Monture » = emoji ;
-- lézards : médiane 6 034 triangles pour une cible de 4 500.
+- CORRIGÉ (2026-12-11) : la fenêtre « BON RETOUR ! » restait au-dessus du menu ouvert avec E (l'invite marchait, le menu
+  était caché dessous) ; icônes Monture, Fusion et cadenas ; testé en jeu, place privée version 51 ;
+- CORRIGÉ (2026-12-11) : lézards à 4 400 triangles (médiane, cible 4 500 ; max 5 500), textures et os inchangés ;
+- Tripo, 2e essai : référence Blender prête (`blender/comparatif_tripo/reference/`), génération NON lancée : solde
+  illisible tant que le compte n'est pas connecté dans le navigateur intégré.
 
 **2026-12-10 — CQ phase 6, dernières corrections (CHANGELOG 0.6.2) : plancher ×1,15, 1er Rebirth 15 000, vrai
 DataStore testé (11 points ✅, expérience privée séparée). Phase 7 NON commencée. Jeu principal non publié ni

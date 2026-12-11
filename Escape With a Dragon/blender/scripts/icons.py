@@ -7,7 +7,8 @@ import bpy, bmesh
 from mathutils import Vector
 import lib_creature as L
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else "icons"
+ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]  # blender -b -P icons.py -- <dossier> [noms]
+OUT = os.path.abspath(ARGS[0]) if ARGS else "icons"
 os.makedirs(OUT, exist_ok=True)
 HERE = os.path.dirname(os.path.abspath(__file__))
 V = Vector
@@ -268,7 +269,60 @@ def i_lizard():
 DRAGON_HEAD = (0, -4.3, 6.2)
 LIZARD_HEAD = (0, -0.2, 2.6)
 
+def i_mount():
+    """Selle de dragon : assise creusée, pommeau et troussequin dorés, quartier, étrier."""
+    cuir, fonce, or_ = mat("Cuir", (0.42, 0.1, 0.02)), mat("Quartier", (0.12, 0.03, 0.01)), mat("Or", (1.0, 0.55, 0.04), rough=0.25, metal=0.3)
+    prof = [(-1.25, 1.02), (-1.05, 0.72), (-0.7, 0.28), (-0.25, 0.05), (0.25, 0.04), (0.65, 0.25), (0.92, 0.72), (1.0, 1.2)]
+    vs, fs, n = [], [], 9
+    for k, (x, z) in enumerate(prof):
+        w = (0.62, 0.72, 0.8, 0.78, 0.72, 0.6, 0.42, 0.28)[k]
+        for q in range(n):
+            t = -1 + 2 * q / (n - 1)
+            vs.append((x, t * w, z - 0.55 * abs(t) ** 2.4))
+    for k in range(len(prof) - 1):
+        for q in range(n - 1):
+            a = k * n + q
+            fs.append((a, a + 1, a + n + 1, a + n))
+    me = bpy.data.meshes.new("Assise")
+    me.from_pydata(vs, [], fs)
+    o = bpy.data.objects.new("Assise", me)
+    bpy.context.scene.collection.objects.link(o)
+    me.materials.append(cuir)
+    m = o.modifiers.new("e", "SOLIDIFY"); m.thickness = 0.2
+    m = o.modifiers.new("s", "SUBSURF"); m.levels = m.render_levels = 2
+    for f in me.polygons:
+        f.use_smooth = True
+    sphere((1.02, 0, 1.3), (0.23, 0.23, 0.23), or_)
+    cube((0.16, 1.2, 0.2), (-1.28, 0, 0.98), or_, bevel=0.08)
+    cube((1.15, 0.16, 0.95), (-0.05, -0.78, -0.55), fonce, bevel=0.18)
+    cube((0.17, 0.12, 0.8), (-0.05, -0.92, -0.75), cuir, bevel=0.05)
+    bpy.ops.mesh.primitive_torus_add(location=(-0.05, -0.92, -1.28), rotation=(math.radians(90), 0, 0), major_radius=0.27, minor_radius=0.09)
+    bpy.context.active_object.data.materials.append(or_)
+    return (-2.6, -6.4, 3.0), (-0.1, 0, -0.05), 62
+
+def i_lock():
+    """Cadenas doré fermé."""
+    or_, acier, noir = mat("Or", (1.0, 0.66, 0.08), rough=0.28), mat("Acier", (0.62, 0.7, 0.8), rough=0.2, metal=0.5), mat("Trou", (0.1, 0.05, 0.12))
+    cube((1.7, 0.7, 1.35), (0, 0, -0.35), or_, bevel=0.2)
+    bpy.ops.mesh.primitive_torus_add(location=(0, 0, 0.5), rotation=(math.radians(90), 0, 0), major_radius=0.56, minor_radius=0.15)
+    bpy.context.active_object.data.materials.append(acier)
+    cyl(0.2, 0.12, (0, -0.37, -0.2), noir, rot=(math.radians(90), 0, 0))
+    cube((0.17, 0.12, 0.42), (0, -0.37, -0.5), noir, bevel=0.04)
+    return (-1.6, -6.2, 1.7), (0, 0, 0.05), 66
+
+def i_fusion():
+    """Deux orbes, feu et glace, qui se rejoignent dans une étoile."""
+    feu, glace = mat("Feu", (1.0, 0.25, 0.06), emit=(1, 0.2, 0.02), es=0.3), mat("Glace", (0.1, 0.5, 1.0), emit=(0.05, 0.4, 1), es=0.3)
+    sphere((-0.72, 0, -0.25), (0.68, 0.68, 0.68), feu)
+    sphere((0.72, 0, -0.25), (0.68, 0.68, 0.68), glace)
+    et = mat("Etoile", (1.0, 0.85, 0.2), emit=(1, 0.8, 0.1), es=0.6)
+    for k in range(4):
+        a = math.pi / 2 * k
+        cyl(0.24, 0.85, (0.4 * math.cos(a), -0.6, 0.45 + 0.4 * math.sin(a)), et, verts=4, rot=(0, math.pi / 2 - a, 0), r2=0.0)
+    return (0, -6.4, 1.2), (0, 0, 0.0), 66
+
 ICONS = {
+    "mount": i_mount, "lock": i_lock, "fusion": i_fusion,
     "coin": i_coin, "egg": i_egg, "orb": i_orb, "upgrade": i_upgrade, "rebirth": i_rebirth, "index": i_book,
     "settings": i_gear, "stats": i_stats, "backpack": i_backpack, "day": i_sun, "night": i_moon, "home": i_home,
     "wild": i_wild, "roll": i_dice, "strength": i_strength, "speed": i_speed, "friends": i_friends, "sparkle": i_sparkle, "dragon": i_dragon, "lizard": i_lizard,
@@ -297,7 +351,7 @@ def outline_png(path, px=14, col=(28, 16, 48)):
     img.file_format = "PNG"
     img.save()
 
-only = sys.argv[2].split(",") if len(sys.argv) > 2 else list(ICONS)
+only = ARGS[1].split(",") if len(ARGS) > 1 else list(ICONS)
 for name in only:
     scene = setup()
     cam_loc, target, lens = ICONS[name]()

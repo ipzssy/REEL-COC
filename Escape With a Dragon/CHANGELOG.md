@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## Corrections phase 7 — 2026-12-11 (NON validées)
+- Lézards allégés : médiane 6 004 → 4 400 triangles, maximum 8 674 → 5 500 (`alleger` dans `lezard_especes.py`) ; UV,
+  textures, os et tailles identiques. Option `UV_DEPUIS=<packs>` : refait les maillages sans recuire les textures.
+- « BON RETOUR ! » se ferme quand un menu s'ouvre (`panels.BonRetour`).
+- Icônes originales selle, cadenas, fusion ; `icons.py` se lance avec `blender -b -P ... -- <dossier> [noms]`.
+- Référence haute qualité du Cryodrake Souverain pour Tripo (`reference_cryodrake.py`), 5 vues ; hors du jeu.
+
 ## Outils 3D — 2026-12-11 — Tripo + Blender (test, aucun modèle du jeu modifié)
 - Skill et MCP Tripo installés, Blender MCP réparé ; `TRIPO_BLENDER_PIPELINE.md` créé.
 - Scripts `comparatif_tripo.py`, `retouche_tripo.py`, `animer_tripo.py`, `tools/studio/comparatif_tripo.luau`.
