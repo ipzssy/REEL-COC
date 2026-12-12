@@ -54,3 +54,16 @@ Effet : le débutant garde les petits œufs des biomes 1 à 3 ; les gros œufs d
 l'occasionnel a une vraie raison de s'entraîner ; le joueur gratuit avancé réussit toujours les 12 biomes.
 Limite constatée : au-delà du biome 7, un joueur au maximum de ses améliorations garde une grande avance (marges de 28
 à 33 studs). Si tu veux plus de tension en fin de jeu, levier possible (à simuler) : gardiens + 1,8/biome au lieu de 1,6.
+
+### 4 bis. Balayage demandé le 2026-12-12 (poids +5/8/10/12/15 % × 4 progressions de gardiens) — À VALIDER
+Script : `tools/balayage_vitesse.py` ; résultats : `REFERENCES/maquettes_phase9/v3_simulations/balayage_vitesse.md/.png`.
+Ajout d'un profil « Gratuit intermédiaire » (vitesse 2b, force 3,6b, index 3 %, compagnons ≤ 6 %).
+Constats (simulation, pas mesure en jeu) :
+- L'occasionnel gratuit rapporte au moins le petit et le moyen œuf dans les 12 biomes dans TOUS les cas.
+- L'intermédiaire réussit des gros œufs (11 et 16 kg) dans les 12 biomes dans tous les cas : jamais systématiquement impossible.
+- Le poids +x %/biome change peu (70 → 60-68 nids de gros œufs pour l'intermédiaire) : la force achetée avec l'argent du jeu
+  progresse plus vite que le poids. Ce n'est pas le levier principal.
+- La vitesse des gardiens est le vrai levier : elle réduit la marge de l'avancé (33 → 26 studs au mieux) MAIS rend les bonus
+  moins perceptibles pour l'occasionnel (explorateurs : +26 nids à +1,6/biome, +10 à +2,0/biome).
+- Recommandation provisoire : gardiens +1,8/biome et poids +8 %/biome (explorateurs +18, entraînement +40, monture +24 nids ;
+  intermédiaire 68 nids de gros œufs). Non appliquée.

@@ -117,7 +117,10 @@ function Donnees.maintenant(): number
 end
 function Donnees.jourNuit(): (boolean, number, number) -- nuit ?, secondes restantes, part écoulée
 	local dn = GameConfig.DayNight
-	local st = DayNight.state(Donnees.maintenant(), dn.CycleSeconds, dn.DaySeconds)
+	local st = DayNight.forced( -- Admin (monde.cycle) : jour/nuit imposé
+		DayNight.state(Donnees.maintenant(), dn.CycleSeconds, dn.DaySeconds),
+		game.ReplicatedStorage:GetAttribute("AdminCycle")
+	)
 	local total = if st.isNight then dn.CycleSeconds - dn.DaySeconds else dn.DaySeconds
 	return st.isNight, st.timeLeft, 1 - st.timeLeft / total
 end

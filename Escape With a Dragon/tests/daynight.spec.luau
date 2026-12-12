@@ -15,4 +15,10 @@ return function(T)
 	T.eq(DN.nightOverlap(e, e + 3600, 360, 300), 600, "10 cycles")
 	T.eq(DN.effectiveSeconds(e, e + 360, 360, 300, 2), 420, "nuit x2")
 	T.eq(DN.nightOverlap(e + 10, e, 360, 300), 0, "intervalle inversé")
+	-- Admin (phase 9) : jour / nuit imposés
+	local base = DN.state(DN.EPOCH + 10, 600, 420)
+	T.eq(DN.forced(base, "nuit").isNight, true, "nuit imposée")
+	T.eq(DN.forced(base, "nuit").timeLeft, 0, "horloge figée")
+	T.eq(DN.forced(base, "auto"), base, "auto : cycle normal")
+	T.eq(DN.forced(base, nil), base, "sans forçage : cycle normal")
 end

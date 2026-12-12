@@ -156,6 +156,15 @@ local function setMoney(player: Player, profile: { [string]: any }, delta: numbe
 	Session.fact(player, "money_changed")
 end
 
+-- Rafraîchit tout ce que le joueur voit après une action de l'Admin : argent affiché, base (dragons posés),
+-- vitesse de marche, état du client.
+local function refresh(target: Player, profile: { [string]: any })
+	setMoney(target, profile, 0)
+	pcall(BaseService.refreshSlots, target)
+	Session.refreshWalkSpeed(target)
+	Session.sync(target)
+end
+
 local function eggContent(eggId: string, rarity: string, size: string, mutation: string): { [string]: any }?
 	local egg = Catalog.Eggs[eggId]
 	if not egg then
@@ -315,7 +324,7 @@ local function forTarget(admin: Player, a: { [string]: any }, fn: (Player, { [st
 	end
 	local r = fn(target, profile)
 	markGrant(profile, persistent)
-	Session.sync(target)
+	refresh(target, profile)
 	return true, r
 end
 
@@ -670,7 +679,7 @@ H["sauvegarde.restaurer"] = function(_admin, _, a)
 	for k, v in data do
 		profile[k] = v
 	end
-	Session.sync(p)
+	refresh(p, profile)
 	return true, `copie {a.copie} restaurée`
 end
 
@@ -708,12 +717,15 @@ H["test.profil"] = function(admin, _, a)
 		return false, "réservé aux sauvegardes d'essai (ESSAI_*)"
 	end
 	local preset = PROFILS[a.profil]
+	local v = Session.Volatile[admin] :: any
+	if v then
+		v.adminTestMoney = nil -- l'argent est remplacé : rien à retirer ensuite
+	end
 	profile.money = preset.money
 	profile.upgrades = table.clone(preset.upgrades)
 	profile.rebirths = (preset :: any).rebirths or 0
 	markGrant(profile, true)
-	Session.refreshWalkSpeed(admin)
-	Session.sync(admin)
+	refresh(admin, profile)
 	return true, `profil {a.profil} appliqué`
 end
 
@@ -803,6 +815,15 @@ function AdminService.handle(player: Player, cmd: string, args: any, token: stri
 	if not okExtra then
 		log(player, role, cmd, clean, `refus : {whyExtra}`, false)
 		reply(player, { kind = "result", cmd = cmd, ok = false, message = whyExtra })
+		return
+	end
+	if
+		cmd == "distribution" and not AdminRules.allowDistribution(distributionHistory[player.UserId] or {}, os.time())
+	then
+		reply(
+			player,
+			{ kind = "result", cmd = cmd, ok = false, message = "limite de distributions par heure atteinte" }
+		)
 		return
 	end
 	local level = AdminRules.confirmLevel(cmd, clean)

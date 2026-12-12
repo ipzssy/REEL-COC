@@ -39,13 +39,13 @@ local POLICE_G = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.Fon
 
 local CATEGORIES = {
 	{ id = "Accueil", label = "Accueil", icone = "⌂" },
-	{ id = "Spawn", label = "Spawn universel", icone = "✦" },
-	{ id = "Distribution", label = "Distribution", icone = "⬡" },
+	{ id = "Spawn", label = "Spawn universel", icone = "◆" },
+	{ id = "Distribution", label = "Distribution", icone = "▼" },
 	{ id = "Monde", label = "Contrôle du monde", icone = "◐" },
-	{ id = "Événements", label = "Événements", icone = "✺" },
+	{ id = "Événements", label = "Événements", icone = "●" },
 	{ id = "Joueurs", label = "Joueurs", icone = "☺" },
 	{ id = "Système", label = "Système", icone = "≡" },
-	{ id = "Propriétaire", label = "Mode propriétaire", icone = "♛" },
+	{ id = "Propriétaire", label = "Mode propriétaire", icone = "★" },
 	{ id = "Tournage", label = "Tournage", icone = "▶" },
 	{ id = "Raccourcis", label = "Raccourcis", icone = "⌘" },
 }
@@ -164,7 +164,7 @@ local function nomCommande(n: string): string
 end
 
 local function autorisee(n: string): boolean
-	return role ~= nil and (AdminRules.can(role, n, testPlace))
+	return role ~= nil and (AdminRules.visible(role, n, testPlace))
 end
 
 local function commandesDe(cat: string): { string }
@@ -202,7 +202,7 @@ local function ajouterSortie(t: string, ok: boolean)
 	for i, e in journalLocal do
 		local l = texte(
 			s,
-			(if e.ok then "✓ " else "✕ ") .. e.texte,
+			(if e.ok then "✓ " else "× ") .. e.texte,
 			if tel then 15 else 13,
 			if e.ok then C.texte else C.danger
 		)
@@ -530,10 +530,19 @@ function dessinerFormulaire()
 		AutomaticSize = Enum.AutomaticSize.None,
 		TextColor3 = C.alerte,
 	})
+	if cmd.planned then
+		texte(
+			cible,
+			`◆ Prévue : branchée au {cmd.planned}. Le serveur la refuse tant qu'elle n'est pas intégrée.`,
+			if tel then 14 else 12,
+			C.accent2,
+			{ LayoutOrder = 1 }
+		)
+	end
 	if cmd.testOnly then
 		texte(
 			cible,
-			"⛨ Commande de test : place privée uniquement · hors classements",
+			"▲ Commande de test : place privée uniquement · hors classements",
 			if tel then 14 else 12,
 			C.alerte,
 			{
@@ -551,7 +560,13 @@ function dessinerFormulaire()
 	})
 	pile(actions, 10, true)
 	local libelle = if cmd.confirm == "none" then "Exécuter" else "Préparer"
-	bouton(actions, libelle, C.accent, function()
+	if cmd.planned then
+		libelle = `Disponible au {cmd.planned}`
+	end
+	bouton(actions, libelle, if cmd.planned then C.ligne else C.accent, function()
+		if cmd.planned then
+			return -- identifiée, pas décorative : aucun envoi tant que le module n'est pas intégré
+		end
 		local args = {}
 		for _, p in cmd.params do
 			if valeurs[p.name] ~= nil then
@@ -583,7 +598,13 @@ local function tuileCommande(parent: Instance, n: string, ordre: number)
 	contour(b)
 	marge(b, 12, 8)
 	texte(b, nomCommande(n), if tel then 16 else 14, C.texte, { FontFace = POLICE_G })
-	local l = texte(b, n, if tel then 12 else 11, C.sous)
+	local prevue = AdminRules.Commands[n] and AdminRules.Commands[n].planned
+	local l = texte(
+		b,
+		if prevue then `Prévue · {prevue}` else n,
+		if tel then 12 else 11,
+		if prevue then C.accent2 else C.sous
+	)
 	l.Position = UDim2.new(0, 0, 1, -16)
 	l.AutomaticSize = Enum.AutomaticSize.None
 	l.Size = UDim2.new(1, 0, 0, 14)
@@ -668,7 +689,7 @@ local function dessinerRaccourcis(cible: Frame)
 			{ LayoutOrder = 2 }
 		)
 		if inverse[n] then
-			bouton(rang, "✕", nil, function()
+			bouton(rang, "×", nil, function()
 				prefs.raccourcis[inverse[n]] = nil
 				enregistrerPrefs()
 				dessinerCorps()
@@ -801,7 +822,7 @@ local function demanderConfirmation(r: { [string]: any })
 	pile(f, 10)
 	texte(
 		f,
-		(if r.level == "double" then "⚠ Action sensible · " else "Confirmer · ") .. nomCommande(r.cmd),
+		(if r.level == "double" then "▲ Action sensible · " else "Confirmer · ") .. nomCommande(r.cmd),
 		if tel then 20 else 17,
 		C.texte,
 		{
@@ -917,6 +938,12 @@ local function construire()
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = if tel then UDim2.fromScale(1, 1) else UDim2.new(0.9, 0, 0.88, 0),
 	})
+	-- Essai Studio (simulé, pas un vrai appareil) : surface d'un téléphone en paysage, Workspace.FormatEssai
+	local dims = Workspace:GetAttribute("TailleEssai")
+	if RunService:IsStudio() and essai == "Phone" then
+		racine.Size = if typeof(dims) == "Vector2" then UDim2.fromOffset(dims.X, dims.Y) else UDim2.fromOffset(844, 390)
+		creer("UIStroke", racine, { Color = C.accent2, Thickness = 2 })
+	end
 	if not tel then
 		coin(racine, 16)
 		contour(racine, C.ligne, 1)
@@ -930,8 +957,8 @@ local function construire()
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollBarThickness = 0,
 	})
-	marge(rail, if tel then 8 else 12, 12)
-	pile(rail, if tel then 8 else 4)
+	marge(rail, if tel then 8 else 12, if tel then 6 else 12)
+	pile(rail, if tel then 5 else 4)
 	if not tel then
 		texte(rail, "Ultimate Admin", 18, C.texte, { FontFace = POLICE_G, LayoutOrder = 0 })
 		texte(rail, "ESCAPE WITH A DRAGON", 11, C.sous, { LayoutOrder = 0 })
@@ -951,7 +978,7 @@ local function construire()
 			TextColor3 = if actif then C.accent else C.texte,
 			BackgroundColor3 = if actif then C.carte else C.panneau,
 			TextXAlignment = if tel then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left,
-			Size = UDim2.new(1, 0, 0, if tel then 64 else 34),
+			Size = UDim2.new(1, 0, 0, if tel then 54 else 34),
 			LayoutOrder = i,
 			AutoButtonColor = true,
 		})
@@ -970,7 +997,7 @@ local function construire()
 			FontFace = POLICE,
 			TextColor3 = C.texte,
 			BackgroundColor3 = C.panneau,
-			Size = UDim2.new(1, 0, 0, 64),
+			Size = UDim2.new(1, 0, 0, 54),
 			LayoutOrder = 99,
 		})
 		coin(plus, 10)
@@ -1030,7 +1057,7 @@ local function construire()
 		}
 	)
 	etiquette.TextWrapped = false
-	bouton(haut, "✕", nil, function()
+	bouton(haut, "×", nil, function()
 		AdminPanel.basculer(false)
 	end, {
 		LayoutOrder = 3,
@@ -1095,7 +1122,7 @@ local function construireLanceur()
 	})
 	lanceur = g
 	local b = creer("TextButton", g, {
-		Text = "♛",
+		Text = "★",
 		TextSize = 22,
 		FontFace = POLICE_G,
 		TextColor3 = C.accent,

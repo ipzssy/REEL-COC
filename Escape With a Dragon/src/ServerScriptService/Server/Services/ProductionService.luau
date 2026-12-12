@@ -42,7 +42,10 @@ ProductionService.ORB_COLORS = {
 
 function ProductionService.isNight(): boolean
 	local dn = GameConfig.DayNight
-	return DayNight.state(os.time(), dn.CycleSeconds, dn.DaySeconds).isNight
+	return DayNight.forced(
+		DayNight.state(os.time(), dn.CycleSeconds, dn.DaySeconds),
+		game.ReplicatedStorage:GetAttribute("AdminCycle")
+	).isNight
 end
 
 -- Valeur brute d'une orbe (hors multiplicateurs de vente/Rebirth/amis appliqués à la vente).

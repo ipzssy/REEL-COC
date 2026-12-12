@@ -28,6 +28,8 @@ export type Command = {
 	testOnly: boolean?, -- uniquement dans une place de test (liste serveur)
 	reversible: boolean?,
 	keywords: string?,
+	-- Déclarée mais branchée dans un lot suivant : visible et identifiée dans le panneau, refusée par le serveur.
+	planned: string?,
 }
 
 AdminRules.RoleList = { "Proprietaire", "Administrateur", "Organisateur", "Moderateur", "Createur" } :: { Role }
@@ -113,6 +115,7 @@ AdminRules.Commands = {
 	},
 	["spawn.gardien"] = {
 		label = "Faire apparaître un gardien (test)",
+		planned = "lot 3 (gardiens animés)",
 		category = "Spawn",
 		roles = ADMIN,
 		testOnly = true,
@@ -393,6 +396,39 @@ AdminRules.Commands = {
 		},
 		confirm = "double",
 	},
+	-- ===== Événements et saisons (lots 4 et 5 de la phase 9) =====
+	["evenement.chute"] = {
+		label = "Déclencher la Chute Céleste",
+		category = "Événements",
+		roles = { "Administrateur", "Organisateur" },
+		planned = "lot 5 (Chute Céleste)",
+		keywords = "chute celeste etoile evenement oeuf ciel",
+		params = {
+			{ name = "rarete", label = "Rareté de l'œuf", kind = "string", catalog = "rarity", optional = true },
+		},
+		confirm = "simple",
+	},
+	["evenement.programmer"] = {
+		label = "Programmer un événement",
+		category = "Événements",
+		roles = { "Administrateur", "Organisateur" },
+		planned = "lot 5 (événements programmés)",
+		keywords = "programmer planifier evenement horaire",
+		params = {
+			{ name = "evenement", label = "Événement", kind = "string", oneOf = { "chute", "annonce" } },
+			{ name = "minutes", label = "Dans (minutes)", kind = "number", min = 1, max = 10080, integer = true },
+		},
+		confirm = "double",
+	},
+	["saison.activer"] = {
+		label = "Thème saisonnier",
+		category = "Événements",
+		roles = { "Administrateur", "Organisateur" },
+		planned = "lot 4 (saisons et Noël)",
+		keywords = "saison noel halloween paques ete theme decor neige",
+		params = { { name = "saison", label = "Saison", kind = "string", oneOf = { "aucune", "noel" } } },
+		confirm = "simple",
+	},
 	-- ===== Préférences (favoris et raccourcis), propres à chaque membre de l'équipe =====
 	["prefs.enregistrer"] = {
 		label = "Enregistrer mes favoris et raccourcis",
@@ -426,6 +462,18 @@ function AdminRules.can(role: any, name: string, isTestPlace: boolean): (boolean
 	end
 	if not isRole(role) then
 		return false, "aucun rôle"
+	end
+	if cmd.planned then
+		return false, `prévue au {cmd.planned}`
+	end
+	return AdminRules.visible(role, name, isTestPlace)
+end
+
+-- Visible dans le panneau pour ce rôle (y compris les commandes prévues, affichées comme telles).
+function AdminRules.visible(role: any, name: string, isTestPlace: boolean): (boolean, string?)
+	local cmd = AdminRules.Commands[name]
+	if not cmd or not isRole(role) then
+		return false, if cmd then "aucun rôle" else "commande inconnue"
 	end
 	if cmd.testOnly and not isTestPlace then
 		return false, "réservée aux places de test"
@@ -560,7 +608,7 @@ function AdminRules.search(query: string, role: string, isTestPlace: boolean): {
 	end
 	local found = {}
 	for name, cmd in AdminRules.Commands do
-		if AdminRules.can(role, name, isTestPlace) then
+		if AdminRules.visible(role, name, isTestPlace) then
 			local hay = AdminRules.normalize(`{name} {cmd.label} {cmd.category} {cmd.keywords or ""}`)
 			local ok = true
 			for _, w in words do

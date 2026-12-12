@@ -18,6 +18,14 @@ function DayNight.state(t: number, cycle: number, day: number): State
 	return { isNight = isNight, phaseTime = phaseTime, timeLeft = timeLeft, cycleIndex = cycleIndex }
 end
 
+-- Admin (phase 9, monde.cycle) : « jour » / « nuit » imposés, sinon l'état du cycle normal. Temps restant figé à 0.
+function DayNight.forced(s: State, force: any): State
+	if force ~= "jour" and force ~= "nuit" then
+		return s
+	end
+	return { isNight = force == "nuit", phaseTime = s.phaseTime, timeLeft = 0, cycleIndex = s.cycleIndex }
+end
+
 -- Nombre de secondes de NUIT comprises dans [t0, t1].
 function DayNight.nightOverlap(t0: number, t1: number, cycle: number, day: number): number
 	if t1 <= t0 then

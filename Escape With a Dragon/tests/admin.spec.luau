@@ -120,4 +120,13 @@ return function(T)
 	T.eq(pr.raccourcis["x y"], nil, "touche invalide retirée")
 	T.eq(pr.raccourcis.F5, nil, "commande inexistante retirée")
 	T.eq(A.cleanPrefs("x"), nil, "préférences non-table refusées")
+	-- commandes prévues : visibles mais refusées par le serveur, avec le lot indiqué
+	local okP, whyP = A.can("Proprietaire", "evenement.chute", true)
+	T.eq(okP, false, "commande prévue refusée")
+	T.ok(string.find(whyP or "", "lot 5", 1, true) ~= nil, "lot indiqué")
+	T.eq((A.visible("Proprietaire", "evenement.chute", true)), true, "commande prévue visible")
+	T.eq((A.visible("Moderateur", "evenement.chute", true)), false, "pas visible sans le rôle")
+	for name, c in A.Commands do
+		T.ok(c.planned == nil or string.match(c.planned, "^lot %d") ~= nil, "lot lisible : " .. name)
+	end
 end

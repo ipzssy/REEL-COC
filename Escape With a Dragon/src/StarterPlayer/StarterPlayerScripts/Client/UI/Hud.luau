@@ -567,7 +567,10 @@ local function construireHud()
 	table.insert(vifsHud, function()
 		local nuit, reste, part = Donnees.jourNuit()
 		reste = math.ceil(reste)
-		mj.Text = string.format("%d:%02d", reste // 60, reste % 60)
+		local impose = game.ReplicatedStorage:GetAttribute("AdminCycle") -- Admin : jour/nuit imposé, horloge figée
+		mj.Text = if impose == "jour" or impose == "nuit"
+			then "figé"
+			else string.format("%d:%02d", reste // 60, reste % 60)
 		remplirJ(part)
 		if nuit ~= nuitAvant then
 			nuitAvant = nuit
