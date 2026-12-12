@@ -1,5 +1,7 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-12 (nuit) — Lot 3, gardiens V4 : 12 gardiens réinstallés (couleurs corrigées, tête et gueule articulées), 8 animations filmées pour les 12, poursuite à 3 voleurs et capture vérifiées en jeu. Place privée version 101, commit a873246. Restent : équilibrage +8 %/+1,8 (provisoire) en jeu, Admin (34 commandes, distribution de test), monde, saisons/Noël/Chute Céleste, performances. Phase 9 non validée.**
+
 **2026-12-12 (soir) — PHASE 9 : INTÉGRATION EN COURS DANS LA PLACE PRIVÉE (lots 1, 2 et 3 en partie ; rien n'est
 publié ; phase 10 interdite).** Place privée enregistrée en version 96, sauvegardes d'essai seulement (clé ESSAI_admin1).
 - Lots 1-2 (Ultimate Admin) : serveur, panneau PC et téléphone, 34 commandes déclarées, testées en jeu (ADMIN_TESTS).
