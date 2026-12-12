@@ -20,6 +20,7 @@ for _, name in
 		"tutorial",
 		"transactions",
 		"progression",
+		"admin",
 	}
 do
 	T.suite(name, require(`./{name}.spec`))

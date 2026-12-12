@@ -823,7 +823,10 @@ local function stepGuardian(g: GuardianState, dt: number)
 		end
 		local lp = g.part.CFrame:PointToObjectSpace(r.Position)
 		local h = g.part.Size / 2
-		if GuardianHit.distanceToBox(lp.X, lp.Y, lp.Z, h.X, h.Y, h.Z) <= GameConfig.Guardian.CatchDistance then
+		if
+			GuardianHit.distanceToBox(lp.X, lp.Y, lp.Z, h.X, h.Y, h.Z) <= GameConfig.Guardian.CatchDistance
+			and best:GetAttribute("AdminImmunite") ~= true -- Admin, places de test uniquement (test.immunite)
+		then
 			-- Rattrapé
 			release(best, false)
 			EggService.Caught:Fire(best) -- renversé : le joueur tombe de sa monture

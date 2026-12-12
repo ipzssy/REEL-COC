@@ -357,6 +357,11 @@ function DataService.studioRaw(key: string, mutate: ((any) -> any)?): string?
 	return if result ~= nil then HttpService:JSONEncode(result) else nil
 end
 
+-- Vrai si ce joueur joue sur une sauvegarde d'ESSAI (Studio + ProfilVierge) : jamais sa sauvegarde réelle.
+function DataService.isTrialKey(player: Player): boolean
+	return string.sub(keyFor(player), 1, 6) == "ESSAI_"
+end
+
 function DataService.usingRealStore(): boolean
 	return store ~= nil
 end

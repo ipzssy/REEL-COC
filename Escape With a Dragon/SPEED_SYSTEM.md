@@ -25,3 +25,32 @@
 ## 3. Contraintes validées
 Un joueur gratuit atteint les 12 biomes ; les gardiens gardent leur intérêt ; les joueurs avancés ne deviennent pas
 excessivement rapides ; achats jamais obligatoires.
+
+## 4. Simulation complète des poursuites (2026-12-12, phase 9, lot 1) — RÉSULTATS À VALIDER
+Outil : `tools/simulation_poursuite_v3.py` (poursuite 2D sur la vraie géométrie : nids à x = ±62 et z = −70/0/+70,
+gardien posé près du nid du milieu, réveil 1,4 s sans capture, capture à 4 studs de la face avant du corps, vitesse
+plafonnée à 0,9 × vitesse libre hors du biome, retour jusqu'à l'entrée du village). Sorties :
+`REFERENCES/maquettes_phase9/v3_simulations/` (carte de chaleur, tableaux Markdown, JSON). 7 profils × 12 biomes × 5 œufs × 3 nids.
+Les profils sont des **joueurs types (hypothèses)** : débutant (rien d'acheté), gratuit occasionnel (≈ 1,5 niveau de
+vitesse et 3 de force par biome), gratuit avancé (≈ 2,6 et 4,5 par biome, Index peu commun, compagnons), et ces profils
+avec explorateurs, entraînement, monture.
+
+Constats sur le **jeu actuel** :
+- Débutant : petit et moyen œuf faciles aux biomes 1 et 2 ; gros œufs impossibles (voulu).
+- Gratuit avancé : **dès le biome 3, le poids de l'œuf ne compte plus** (seuil de force > 16 kg) et la marge dépasse
+  22 studs partout : la difficulté disparaît trop tôt.
+- Gratuit occasionnel : bloqué en partie aux biomes 8 à 12 (1 ou 2 nids sur 3) ; explorateurs, entraînement ou
+  monture le débloquent avec les propositions V2.
+- Aucun profil n'est bloqué sur les 12 biomes sans achat : le joueur gratuit avancé réussit partout.
+
+**Nouvelle proposition (PROVISOIRE, non appliquée)** :
+1. Poids d'un œuf = poids de sa taille × (1 + 0,15 × (biome − 1)) : un Gros œuf du biome 12 pèse 42 kg (force max
+   105 → seuil 52 kg, donc toujours transportable au maximum de la progression).
+2. Explorateurs : 1 % + 0,27 %/rang de rareté + 0,15 %/niveau (niveau 20 max) par lézard, cumul plafonné à 12 %, moitié
+   avec un œuf ; 2 emplacements, 3e à 250 K.
+3. Entraînement : +0,25 stud/s par palier, plafond +3 studs/s (bonus plat, compté comme les améliorations).
+4. Inchangés : gardiens 14 + 1,6 × (biome − 1), réveil 1,4 s, monture × 0,2 avec un œuf, plafond 60.
+Effet : le débutant garde les petits œufs des biomes 1 à 3 ; les gros œufs demandent de la force dans tous les biomes ;
+l'occasionnel a une vraie raison de s'entraîner ; le joueur gratuit avancé réussit toujours les 12 biomes.
+Limite constatée : au-delà du biome 7, un joueur au maximum de ses améliorations garde une grande avance (marges de 28
+à 33 studs). Si tu veux plus de tension en fin de jeu, levier possible (à simuler) : gardiens + 1,8/biome au lieu de 1,6.

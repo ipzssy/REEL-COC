@@ -94,6 +94,12 @@ function DayNightService.start()
 	task.spawn(function()
 		while true do
 			local s = DayNight.state(os.time(), dn.CycleSeconds, dn.DaySeconds)
+			-- Admin (phase 9, monde.cycle) : jour ou nuit imposé, « auto » rend la main au cycle normal
+			local force = game.ReplicatedStorage:GetAttribute("AdminCycle")
+			if force == "jour" or force == "nuit" then
+				s = table.clone(s)
+				s.isNight = force == "nuit"
+			end
 			if s.isNight ~= last then
 				last = s.isNight
 				onPhase(s.isNight)

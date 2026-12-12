@@ -22,6 +22,7 @@ export type Volatile = {
 	inWildAtNightfall: boolean,
 	friendCount: number,
 	joinedAt: number,
+	adminSpeed: number?, -- Admin, places de test : vitesse imposée (commande test.vitesse)
 }
 
 local Session = {}
@@ -93,6 +94,9 @@ end
 -- Vitesse du joueur SANS le poids d'un œuf : base + améliorations + Index + compagnons, puis monture éventuelle.
 function Session.freeSpeed(player: Player): number
 	local profile, v = Session.profile(player), Session.Volatile[player]
+	if v and v.adminSpeed then
+		return v.adminSpeed
+	end
 	local base = GameConfig.Player.BaseWalkSpeed + (if profile then Session.speedBonus(profile) else 0)
 	if not v or not v.mount then
 		return base

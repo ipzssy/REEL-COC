@@ -9,6 +9,9 @@ local Net = {}
 
 Net.Events = {
 	"StateSync", -- S->C : état public du profil (argent, sac, niveaux...)
+	"AdminHello", -- C->S : () demande son rôle ; le serveur ne répond qu'aux membres de l'équipe (phase 9)
+	"AdminRequest", -- C->S : (commande: string, paramètres: table, jeton de confirmation: string?) revalidés serveur
+	"AdminReply", -- S->C : réponses de l'Admin (rôle, résultats, demandes de confirmation) — équipe seulement
 	"Notify", -- S->C : notifications (œuf rare, erreurs, récompenses)
 	"OfflineSummary", -- S->C : récapitulatif de retour
 	"HatchReveal", -- S->C : affichage de l'éclosion (espèce, taille, mutation, stats) — résultat déjà acté serveur

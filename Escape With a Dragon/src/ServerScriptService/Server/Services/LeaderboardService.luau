@@ -59,7 +59,8 @@ local function refresh()
 		local rows = {}
 		for _, player in Players:GetPlayers() do
 			local profile = Session.profile(player)
-			if profile then
+			-- Admin (phase 9) : un profil ayant reçu un don de l'Admin ne figure jamais dans les classements publics
+			if profile and not profile.adminGranted then
 				table.insert(rows, { name = player.DisplayName, value = metric(profile) })
 			end
 		end
