@@ -23,7 +23,24 @@ MAX_TRIS = 18000
 
 # ---- interception des ailes pendant build() : elles deviennent des maillages à part, côté par côté ----
 _wing0 = G9.wing
-_merge0 = A._merge
+_merge00 = A._merge
+
+
+def _merge0(m, sub, M):
+    """archi9._merge remet tous les matériaux à 0 (les yeux perdaient leur lueur) : on les conserve."""
+    idx = [f.material_index for f in sub.bm.faces]
+    before = set(m.bm.faces)
+    _merge00(m, sub, M)
+    new = [f for f in m.bm.faces if f not in before]
+    if len(new) != len(idx):
+        return
+    for f, k in zip(new, idx):
+        if k > 0 and k - 1 < len(sub.matlist):
+            mat = sub.matlist[k - 1]
+            if mat.name not in m.mats:
+                m.mats[mat.name] = len(m.matlist)
+                m.matlist.append(mat)
+            f.material_index = m.mats[mat.name] + 1
 CAP = {}
 
 
@@ -33,7 +50,33 @@ def _wing(G, spread):
     return m
 
 
+_head0 = G9.head
+HEAD = {"in": False}
+
+
+def _head(G, pose):
+    """La tête devient une pièce « Tete » et sa mâchoire une pièce « Machoire » (articulées en jeu)."""
+    HEAD["in"] = True
+    HEAD["jaw"] = None
+    try:
+        m = _head0(G, pose)
+    finally:
+        HEAD["in"] = False
+    m._tete = True
+    m._jaw = HEAD["jaw"]
+    return m
+
+
 def _merge(m, sub, M):
+    if HEAD["in"] and HEAD.get("jaw") is None:
+        HEAD["jaw"] = (sub, M.copy())  # première fusion dans head() : la mâchoire
+        return
+    if getattr(sub, "_tete", False):
+        _merge0(CAP.setdefault("Tete", L.Mesh()), sub, M)
+        if sub._jaw:
+            jm, JM = sub._jaw
+            _merge0(CAP.setdefault("Machoire", L.Mesh()), jm, M @ JM)
+        return
     if getattr(sub, "_aile", False):
         side = "AileG" if M[0][0] < 0 else "AileD"
         tgt = CAP.setdefault(side, L.Mesh())
@@ -44,6 +87,7 @@ def _merge(m, sub, M):
 
 
 G9.wing = _wing
+G9.head = _head
 A._merge = _merge
 
 
@@ -66,7 +110,7 @@ def hexof(c):
     return "".join(f"{int(max(0, min(1, x)) ** (1 / 2.2) * 255):02x}" for x in c)
 
 
-def split_emissive(o):
+def split_emissive(o, prefix="Lueur"):
     """Sépare les faces à matériau émissif en objets Lueur_<hex> (Neon en jeu)."""
     out = []
     groups = {}
@@ -91,7 +135,7 @@ def split_emissive(o):
         bpy.ops.mesh.separate(type="SELECTED")
         bpy.ops.object.mode_set(mode="OBJECT")
         new = [x for x in bpy.context.selected_objects if x != o][0]
-        new.name = "Lueur_" + hx
+        new.name = f"{prefix}_{hx}"
         out.append(new)
     return out
 
@@ -166,9 +210,13 @@ def export(i):
             w = CAP[side].obj(side)
             double_side(w, 0.05 * G["size"])
             parts.append(w)
+    for k in ("Tete", "Machoire"):
+        if k in CAP:
+            parts.append(CAP[k].obj(k))
     glow = []
     for p in list(parts):
-        glow += split_emissive(p)
+        # les lueurs de la tête (yeux) la suivent : préfixe LueurTete / LueurMachoire
+        glow += split_emissive(p, "Lueur" if p.name == "Corps" else "Lueur" + p.name)
     for p in parts + glow:
         bpy.context.view_layer.objects.active = p
         p.select_set(True)
@@ -182,9 +230,7 @@ def export(i):
         if h:
             info["hinges"][side] = [h[0], h[2], -h[1]]
     for p in glow:
-        mats = [emissive(mm) for mm in p.data.materials]
-        c = next((x for x in mats if x), (1, 1, 1))
-        info["parts"][p.name + "_couleur"] = hexof(c)
+        info["parts"][p.name + "_couleur"] = p.name.split("_")[1][:6]
     # boîte englobante du corps (longueur avant-arrière = axe Y Blender)
     import itertools
     pts = [p.matrix_world @ v.co for p in parts for v in p.data.vertices]
@@ -203,6 +249,7 @@ def export(i):
         axis_forward="-Z",
         axis_up="Y",
         mesh_smooth_type="FACE",
+        colors_type="NONE",  # Roblox multiplie la texture par les couleurs de sommets : sans cela, modèles 3 à 5 fois trop sombres
         path_mode="STRIP",
         embed_textures=False,
         bake_anim=False,

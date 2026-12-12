@@ -8,19 +8,21 @@
 local RS = game:GetService("ReplicatedStorage")
 
 -- export à l'échelle 0,25 : aucune pièce ne dépasse 2048 unités à l'import (sinon Roblox la réduit seule)
+-- V4 : sans couleurs de sommets (Roblox les multipliait par la texture : modèles 3 à 5 fois trop sombres), tête et
+-- mâchoire séparées (articulées), lueurs rattachées à leur pièce (LueurTete, LueurAileG...).
 local IDS: { { model: number, color: number } } = {
-	{ model = 139607495380419, color = 103948330539912 },
-	{ model = 88128411517179, color = 91088664626356 },
-	{ model = 139183279108129, color = 123400012856719 },
-	{ model = 130131304434354, color = 111631773934097 },
-	{ model = 102484599594010, color = 80852813831230 },
-	{ model = 72437128710141, color = 111575325161810 },
-	{ model = 72518203346181, color = 74968676321974 },
-	{ model = 102452957710342, color = 120656041206498 },
-	{ model = 130184429365173, color = 112213476078885 },
-	{ model = 73962469055451, color = 96848191781326 },
-	{ model = 133108484336904, color = 102316002504432 },
-	{ model = 99466479007415, color = 70945310258463 },
+	{ model = 98792655865764, color = 79011289147632 },
+	{ model = 114133539220348, color = 119436121519578 },
+	{ model = 120162760325886, color = 122752093617564 },
+	{ model = 102864780084012, color = 127106462888755 },
+	{ model = 92128396845930, color = 136930000435502 },
+	{ model = 129314355188768, color = 114495063466336 },
+	{ model = 71537261060207, color = 71579576536020 },
+	{ model = 115783597306014, color = 74222990372094 },
+	{ model = 92182206617756, color = 75090193550965 },
+	{ model = 138966488550817, color = 120151717721530 },
+	{ model = 84024641171034, color = 105388148786599 },
+	{ model = 75457768125355, color = 119035225228776 },
 }
 
 local assets = RS:FindFirstChild("Assets") or Instance.new("Folder")
@@ -43,6 +45,8 @@ for i, ids in IDS do
 	end
 	local corps: MeshPart? = nil
 	local wings = {}
+	local tete: MeshPart? = nil
+	local machoire: MeshPart? = nil
 	for _, d in m:GetDescendants() do
 		if d:IsA("MeshPart") then
 			d.Anchored = true
@@ -51,9 +55,9 @@ for i, ids in IDS do
 			d.CanTouch = false
 			d.CastShadow = true
 			d.DoubleSided = false
-			local hex = string.match(d.Name, "^Lueur_(%x%x%x%x%x%x)")
+			local owner, hex = string.match(d.Name, "^Lueur(%a*)_(%x%x%x%x%x%x)")
 			if hex then
-				d.Name = "Lueur"
+				d.Name = "Lueur" .. owner -- « Lueur » (corps) ou « LueurTete », « LueurAileG »...
 				d.TextureID = ""
 				d.Material = Enum.Material.Neon
 				d.Color = Color3.fromHex(hex)
@@ -66,6 +70,10 @@ for i, ids in IDS do
 					corps = d
 				elseif d.Name == "AileG" or d.Name == "AileD" then
 					table.insert(wings, d)
+				elseif d.Name == "Tete" then
+					tete = d
+				elseif d.Name == "Machoire" then
+					machoire = d
 				end
 			end
 		end
@@ -97,6 +105,17 @@ for i, ids in IDS do
 		a.Parent = w
 		a.WorldPosition = Vector3.new(inner, w.Position.Y - w.Size.Y * 0.25, w.Position.Z)
 	end
+	-- tête : pivote à l'arrière du crâne (jonction du cou), à mi-hauteur ; mâchoire : arrière, haut de la mâchoire
+	local function hingeAt(p: BasePart?, fy: number)
+		if p then
+			local a = Instance.new("Attachment")
+			a.Name = "Charniere"
+			a.Parent = p
+			a.WorldPosition = Vector3.new(p.Position.X, p.Position.Y + p.Size.Y * fy, p.Position.Z + p.Size.Z * 0.4)
+		end
+	end
+	hingeAt(tete, 0)
+	hingeAt(machoire, 0.45)
 	m:SetAttribute("Exclusif", true)
 	local old = folder:FindFirstChild(m.Name)
 	if old then
@@ -105,6 +124,18 @@ for i, ids in IDS do
 	m.Parent = folder
 	local l3, h3 = box()
 	local s3 = h3 - l3
-	table.insert(report, string.format("%s : %d parties, %d ailes, %.0fx%.0fx%.0f", m.Name, #m:GetChildren(), #wings, s3.X, s3.Y, s3.Z))
+	table.insert(
+		report,
+		string.format(
+			"%s : %d parties, %d ailes, tête %s, %.0fx%.0fx%.0f",
+			m.Name,
+			#m:GetChildren(),
+			#wings,
+			tostring(tete ~= nil),
+			s3.X,
+			s3.Y,
+			s3.Z
+		)
+	)
 end
 return table.concat(report, "\n")

@@ -139,7 +139,16 @@ local FX: { [string]: Fx } = {
 }
 GuardianFx.FX = FX
 
-type Wing = { part: BasePart, rest: CFrame, hinge: Vector3, side: number }
+-- pièce articulée d'un gardien exclusif : aile (AileG/AileD), Tete ou Machoire (suit la tête) ; « suiveurs » =
+-- lueurs Neon attachées à la pièce (LueurTete, LueurAileG...), déplacées avec elle
+type Wing = {
+	part: BasePart,
+	rest: CFrame,
+	hinge: Vector3,
+	side: number,
+	kind: string,
+	followers: { { part: BasePart, rest: CFrame } },
+}
 
 type Vis = {
 	model: Model,
@@ -281,18 +290,34 @@ local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmi
 	if exclusive then
 		local pv = m:GetPivot()
 		local list: { Wing } = {}
+		local byName: { [string]: Wing } = {}
 		for _, w in m:GetChildren() do
 			local hinge = w:FindFirstChild("Charniere")
 			if w:IsA("BasePart") and hinge and hinge:IsA("Attachment") then
 				local rest = pv:ToObjectSpace(w.CFrame)
-				table.insert(list, {
+				local j: Wing = {
 					part = w,
 					rest = rest,
 					hinge = pv:PointToObjectSpace(hinge.WorldPosition),
 					side = if rest.Position.X >= 0 then 1 else -1,
-				})
+					kind = if w.Name == "Tete" then "tete" elseif w.Name == "Machoire" then "machoire" else "aile",
+					followers = {},
+				}
+				byName[w.Name] = j
+				table.insert(list, j)
 			end
 		end
+		for _, d in m:GetChildren() do
+			local owner = d:IsA("BasePart") and string.match(d.Name, "^Lueur(%a+)$")
+			local j = owner and byName[owner]
+			if j then
+				table.insert(j.followers, { part = d :: BasePart, rest = pv:ToObjectSpace((d :: BasePart).CFrame) })
+			end
+		end
+		-- la tête d'abord (la mâchoire en dépend)
+		table.sort(list, function(a, b)
+			return (if a.kind == "tete" then 0 else 1) < (if b.kind == "tete" then 0 else 1)
+		end)
 		wings = list
 	end
 	m.Parent = Workspace:FindFirstChild("VisuelsLocaux") or Workspace
@@ -406,12 +431,25 @@ local function animateExclusive(v: Vis, part: BasePart, dt: number, chasing: boo
 		* CFrame.new(0, -part.Size.Y / 2 + v.foot + cur.hover, -cur.forward)
 		* CFrame.Angles(cur.pitch, cur.yaw, 0)
 	v.model:PivotTo(cf)
+	local headCf = cf
 	for _, w in v.wings :: { Wing } do
-		w.part.CFrame = cf
-			* CFrame.new(w.hinge)
-			* CFrame.Angles(0, 0, w.side * cur.wing)
-			* CFrame.new(-w.hinge)
-			* w.rest
+		local base: CFrame
+		if w.kind == "tete" then
+			base = cf
+				* CFrame.new(w.hinge)
+				* CFrame.Angles(0, cur.headYaw, 0)
+				* CFrame.Angles(cur.head, 0, 0)
+				* CFrame.new(-w.hinge)
+			headCf = base
+		elseif w.kind == "machoire" then
+			base = headCf * CFrame.new(w.hinge) * CFrame.Angles(-cur.jaw, 0, 0) * CFrame.new(-w.hinge)
+		else
+			base = cf * CFrame.new(w.hinge) * CFrame.Angles(0, 0, w.side * cur.wing) * CFrame.new(-w.hinge)
+		end
+		w.part.CFrame = base * w.rest
+		for _, f in w.followers do
+			f.part.CFrame = base * f.rest
+		end
 	end
 end
 

@@ -1,5 +1,16 @@
 # TESTS.md
 
+## Phase 9, gardiens V4 en jeu (2026-12-12 soir, place privée, profil ESSAI_admin1)
+- [OK] Les 12 gardiens installés avec tête et mâchoire ; captures individuelles `REFERENCES/captures_phase9/gardiens/`.
+- [OK] Cycle des 8 animations filmé pour les 12 (4 vidéos de 25 s, `REFERENCES/captures_phase9/videos/`).
+  Mesures (gardien 12) : tête de −0,31 (sommeil) à +0,54 rad (rugissement), gueule ouverte jusqu'à 0,73 rad
+  (rugissement, capture), lacet 0,25 au réveil et à l'abandon ; les yeux suivent la tête (écart 0).
+- [OK] 3 voleurs simultanés (biome 1) : poursuite d'un seul gardien, les 3 œufs arrivent au village, abandon puis
+  retour au repaire (vidéo `poursuite_3_voleurs_biome1.mp4`).
+- [OK] Capture (biome 2, voleur ralenti à 6 studs/s) : rattrapé en 7 s, « L'œuf retourne au nid », gardien de retour
+  au repaire en 7 s. Vidéo ratée (caméra masquée par un arbre), à refaire.
+- [NON TESTÉ] Vrais joueurs multiples (seulement des voleurs de test), 5 tailles × 12 biomes, valeurs +8 %/+1,8.
+
 ## Maquettes de la phase 9 V2 (2026-12-12)
 Contrôles faits (visuels, sur chaque image) : 12 emblèmes, 11 transitions, village (4 vues), 3 concepts d'entraînement,
 12 stades de Rebirth, 12 gardiens, 12 nids, 5 plans de la Chute Céleste, créatures et village de Noël, scène des

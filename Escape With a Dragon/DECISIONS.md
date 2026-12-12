@@ -208,5 +208,7 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
   1 % + 0,27 %/rang de rareté + 0,15 %/niveau (niveau 20 max), cumul plafonné à 12 %, réduit de moitié avec un œuf ;
   2 emplacements (3e à 250 K pièces) ; entraînement +0,25 stud/s par palier, plafond +3 studs/s ; profils graphiques
   PC 40 / console 30 / tablette 20 / téléphone 12 créatures animées (OPTIMIZATION.md).
+- [P] 2026-12-12 : validées PROVISOIREMENT par l'utilisateur, à vérifier en conditions réelles : poids des œufs
+  +8 % par biome, vitesse des gardiens +1,8 stud/s par biome.
 - [P] Admin téléphone : confirmation des actions sensibles par appui long de 2 s (au lieu d'un texte à taper sur PC),
   toujours journalisée et vérifiée côté serveur.

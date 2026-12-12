@@ -1,5 +1,13 @@
 # CHANGELOG.md
 
+## Phase 9, lot 3 suite : gardiens V4 (tête et gueule articulées) — 2026-12-12 (soir)
+- `export_gardiens.py` : FBX sans couleurs de sommets (correction des modèles trop sombres), pièces `Tete` et
+  `Machoire` séparées, matériaux conservés à la fusion (yeux lumineux), lueurs nommées par pièce.
+- `install_gardiens.luau` : identifiants V4, charnières de tête et de mâchoire.
+- `GuardianPose.luau` : champs `head`, `headYaw`, `jaw` pour les 8 modes (tests Lune étendus).
+- `GuardianFx.luau` : tête articulée sur le corps, mâchoire sur la tête, lueurs qui suivent leur pièce.
+- Valeurs PROVISOIRES validées par l'utilisateur à vérifier en jeu : poids des œufs +8 %/biome, gardiens +1,8 stud/s/biome.
+
 ## Phase 9, intégration lot 3 (gardiens, éclairage) — 2026-12-12
 - `blender/scripts/monde9/export_gardiens.py` (nouveau) : export des 12 gardiens V2 (Corps, AileG/AileD, Lueur_<hex>),
   texture de couleur cuite 1024 px, FBX à l'échelle 0,25 (au-delà de 2048 unités, Roblox réduit une pièce seule).

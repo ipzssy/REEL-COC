@@ -36,12 +36,30 @@ return function(T)
 			T.ok(math.abs(p.yaw) <= 0.25, "lacet borné " .. p.mode)
 			T.ok(p.hover >= 0 and p.hover <= 3.5, "hauteur bornée " .. p.mode)
 			T.ok(p.wing >= -0.5 and p.wing <= 0.8, "ailes bornées " .. p.mode)
+			T.ok(math.abs(p.head) <= 0.6, "tête bornée " .. p.mode)
+			T.ok(math.abs(p.headYaw) <= 0.5, "rotation de tête bornée " .. p.mode)
+			T.ok(p.jaw >= 0 and p.jaw <= 0.85, "gueule bornée (jamais à l'envers) " .. p.mode)
 		end
 	end
 	-- le rugissement culmine au milieu et retombe
 	local r0 = GP.compute({ t = 0, chasing = true, moving = false, near = true, sinceRoar = 0 })
 	local r1 = GP.compute({ t = 0, chasing = true, moving = false, near = true, sinceRoar = 0.7 })
 	T.ok(r1.pitch > r0.pitch + 0.2, "museau levé au milieu du rugissement")
+	T.ok(r1.jaw > 0.6 and r1.head > 0.4, "gueule grande ouverte et tête relevée pendant le rugissement")
+	local sl = GP.compute({ t = 0, chasing = false, moving = false, near = false })
+	T.ok(sl.head < -0.2 and sl.jaw < 0.1, "sommeil : tête basse, gueule fermée")
+	local cj = GP.compute({ t = 0, chasing = false, moving = false, near = false, sinceCatch = 0.25 })
+	T.ok(cj.jaw > 0.7, "capture : la gueule claque")
+	local ab = 0
+	for k = 0, 30 do
+		ab = math.max(
+			ab,
+			math.abs(
+				GP.compute({ t = k * 0.05, chasing = false, moving = true, near = false, sinceGiveUp = 0.1 }).headYaw
+			)
+		)
+	end
+	T.ok(ab > 0.3, "abandon : la tête se secoue")
 	-- la fente de capture avance puis revient
 	local c1 = GP.compute({ t = 0, chasing = false, moving = false, near = false, sinceCatch = 0.5 })
 	T.ok(c1.forward > 3, "fente vers l'avant")

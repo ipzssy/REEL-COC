@@ -107,7 +107,29 @@ Identifiants dans `src/ReplicatedStorage/Shared/Config/Animations.luau` (source 
 - Dragon_Serpentin : Repos, Nage, Rugissement, Presentation.
 - Lizard_* : Repos (respiration, regard, clignement), Marche, Course, Transport, Recolte, Vente.
 
-## Gardiens V2 exclusifs (phase 9, lot 3 — 2026-12-12)
+## Gardiens V4 exclusifs (phase 9, lot 3 — 2026-12-12, EN SERVICE)
+Export sans couleurs de sommets (`colors_type="NONE"` : Roblox multipliait la texture par elles, modèles 3 à 5 fois
+trop sombres), pièces Tete et Machoire articulées, lueurs par pièce (`Lueur<Piece>_<hex>`). Place privée version 101.
+
+| Biome | Modèle | Texture de couleur |
+|---|---|---|
+| 1 | 98792655865764 | 79011289147632 |
+| 2 | 114133539220348 | 119436121519578 |
+| 3 | 120162760325886 | 122752093617564 |
+| 4 | 102864780084012 | 127106462888755 |
+| 5 | 92128396845930 | 136930000435502 |
+| 6 | 129314355188768 | 114495063466336 |
+| 7 | 71537261060207 | 71579576536020 |
+| 8 | 115783597306014 | 74222990372094 |
+| 9 | 92182206617756 | 75090193550965 |
+| 10 | 138966488550817 | 120151717721530 |
+| 11 | 84024641171034 | 105388148786599 |
+| 12 | 75457768125355 | 119035225228776 |
+
+Essais abandonnés (sur le compte, utilisés nulle part) : Gardien2_V3 118587183028168, textures 93003107371337 et
+101087480751827.
+
+## Gardiens V2 (ABANDONNÉS : trop sombres, sans tête articulée)
 Export : `blender/scripts/monde9/export_gardiens.py` (échelle FBX 0,25 : aucune pièce > 2048 unités à l'import).
 Installation : `tools/studio/install_gardiens.luau` → `ReplicatedStorage.Assets.Gardiens.Gardien<n>`.
 Une première série (échelle 1) a été téléversée puis abandonnée ; elle n'est utilisée nulle part.
