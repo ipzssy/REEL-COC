@@ -516,6 +516,21 @@ Studio 16:01 : arrêt par manque de mémoire après 5 h (16,5 Go virtuels). Plac
 | 48 captures Studio V5.1 (trois quarts, face, profil, avec avatar) | ✅ plaques rectangulaires disparues ; restent quelques plaques sombres sur le dos de G6 et G8 |
 | 3 voleurs, biome 1, V5.1 (vidéo) | ✅ un seul gardien, cible VoleurTest1 puis abandon ; 3 œufs livrés ; jamais « !DOUBLE » ni « !DUPLIQUE » |
 | Vraie capture, biome 1, voleur ralenti à 8 studs/s (vidéo) | ✅ capture à 7 s, « Rattrapé ! L'œuf retourne au nid », nid vide puis plein ; capture visible, sans arbre devant |
-| Essais de taille ×1 ; ×1,15 ; ×1,30 (G1 dans son biome) | ⚠️ seule la queue s'allonge : le corps reste calé sur la zone de capture du serveur, la hauteur ne change presque pas |
+| Essais de taille ×1 ; ×1,15 ; ×1,30 (G1 dans son biome) | ❌ ESSAI INVALIDE (corrigé le 2026-12-12, nuit) : le modèle était gardé en cache, les 3 captures montraient la même taille. L'agrandissement est en réalité uniforme (`ScaleTo`). Voir « Taille V5.2 » ci-dessous |
 | Textures V5.1 au premier chargement | ⚠️ « Asset content representation is being generated » pendant le traitement Roblox, puis affichées |
 | Téléphone réel | ❌ NON TESTÉ (aucune mesure sur téléphone : rien n'est estimé à sa place) |
+
+## Gardiens V5.2, taille, optimisation, équilibrage (validation provisoire V5.1, 2026-12-12 nuit, place privée, profil admin1)
+| Test | Résultat |
+|---|---|
+| `tools/check.sh` | ✅ TOUT EST VERT |
+| G6 et G8 V5.2 (écailles en rangées, enfoncées, plus claires) : export, téléversement (modèles approuvés), installation, V5.1 archivés (`ArchivesGardiens.V5.1`) | ✅ installés en Studio ; ⚠️ Studio a été fermé avant l'enregistrement de la place : à réinstaller (`tools/studio/install_gardiens5.luau`) |
+| Taille : reconstruction des gardiens à chaque changement de l'attribut `EchelleGardiens` | ✅ (cause de l'essai invalide corrigée) |
+| Taille, 12 gardiens au repos, collisions avec le décor (GetPartsInPart, pièces collidables au-dessus du sol), 3 tailles | ancienne ×1,3 uniforme : B12 touche falaise + monolithe ; proposition ×1,3 → ×1,9 AVANT correction : queue de G7-G12 dans la falaise ; APRÈS correction : ✅ 0 contact sur 12 ; grande ×1,56 → ×2,28 : 2 pattes arrière dans le nid 2 (B2, B6) |
+| Pattes posées (rayon sous chaque patte) | AVANT : 2 à 3 studs au-dessus du sol (la boîte serveur repose sur le nid) ; APRÈS : ✅ −0,9 à +0,8 stud (respiration et posture comprises) |
+| Poursuites avec taille ×1,9 (B12) et ×1,6 (B7), voleur ralenti, contacts décor mesurés toutes les 0,3 s | ✅ 0 contact (52 mesures, 16 et 7 en poursuite) ; œufs : aucun « !DOUBLE » / « !DUPLIQUE » |
+| Profilage 4 bases pleines (structure, client) | 760 faisceaux actifs (vortex : 128 par vortex dans les anneaux), 170 lumières, ~110 émetteurs (~950 particules/s), 80 000 instances (Studio solo : client + serveur), 579 Mo |
+| Après optimisation (vortex par niveaux de détail, `DecorLod`) | ✅ lumières actives 170 → 92, faisceaux 760 → 632 depuis le village (vortex proches complets) |
+| FPS après optimisation | ❌ NON MESURÉ : Studio n'était pas affiché (rendu en arrière-plan, 60 FPS plafonné, non comparable aux 29 FPS) ; mesure à refaire fenêtre affichée |
+| Téléphone, tablette, console réels | ❌ NON TESTÉS |
+| Équilibrage : `tools/equilibrage_complet.py` (12 biomes × 3 nids × 5 œufs × niveaux 0-30, avec/sans monture + explorateurs + entraînement, 4 rythmes, 7 propositions) | SIMULATION (pas un test en jeu) : `REFERENCES/maquettes_phase9/v3_simulations/equilibrage_complet.md/.png` |

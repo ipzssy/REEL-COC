@@ -1,5 +1,7 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-12 (nuit, suite) — Gardiens V5.1 VALIDÉS PROVISOIREMENT. G6/G8 V5.2 ; taille uniforme par biome (1,3 → 1,9, PROPOSITION) testée par mesures (0 contact décor, pattes au sol) ; profilage 4 bases (vortex et lumières = premiers postes) et optimisations client ; 7 propositions d'équilibrage simulées (rien appliqué). FPS après optimisation NON mesurés (Studio non affiché). Studio fermé avant l'enregistrement : G6/G8 V5.2 et scripts à réinstaller dans la place privée. Ensuite : monde définitif (lots suivants du plan). Phase 9 non validée.**
+
 **2026-12-12 (fin de soirée) — Lot 3, CQ gardiens V3 : 12 gardiens V5.1 sculptés installés (place privée version 109), V5.0 et V4 archivés ; 48 captures, planche, avant/après, vidéos d'animations, d'Omega, de poursuite à 3 voleurs et d'une vraie capture ; sons originaux. En attente de la présentation à l'utilisateur. Taille (VisualScale 1,3) PROVISOIRE, téléphone non testé. Phase 9 non validée.**
 
 **2026-12-12 (nuit) — Lot 3, gardiens V4 : 12 gardiens réinstallés (couleurs corrigées, tête et gueule articulées), 8 animations filmées pour les 12, poursuite à 3 voleurs et capture vérifiées en jeu. Place privée version 101, commit a873246. Restent : équilibrage +8 %/+1,8 (provisoire) en jeu, Admin (34 commandes, distribution de test), monde, saisons/Noël/Chute Céleste, performances. Phase 9 non validée.**

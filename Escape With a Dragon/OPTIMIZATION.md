@@ -95,3 +95,18 @@ regroupés par biome, rayon cible 512 studs, nids, gardiens et chemin marqués `
 l'exige (gardien de la zone du joueur). Les décors d'ambiance (îles flottantes, cascades lointaines) sont `StreamingMode =
 Nonatomic` et sans collision.
 **Non mesuré** : téléphone, tablette, console réels ; ces chiffres sont des objectifs à vérifier en phase d'intégration.
+
+## Profilage phase 9 — 4 bases pleines (2026-12-12 nuit, Studio solo, structure mesurée côté client)
+- Instances 79 958 (client + serveur dans le même processus Studio), mémoire totale 579 Mo.
+- Faisceaux actifs : 760, dont 512 dans les anneaux de volume des 4 vortex (8 anneaux × 16 faisceaux) → plus gros poste d'effets.
+- Lumières : 170 PointLight actives (ZoneSauvage 78, Village 34, Bases 58), sans ombres, aucune gestion de distance.
+- Particules : ~110 émetteurs actifs (~950 particules/s : décor ~550/s, vortex ~390/s).
+- Dragons des bases : modèles légers (6 à 9 pièces), animés sous LOD (Champ.luau) — pas le premier poste.
+- Gardiens : désactivés au-delà de 300 studs ; 12 670 à 18 000 triangles chacun.
+Optimisations appliquées (client seulement) : `VortexFx` niveaux de détail (complet < 200 studs sur PC / 130 sur mobile,
+un anneau sur deux jusqu'à 420, filaments seuls au-delà ; téléphone et effets réduits : un anneau sur deux) ;
+`DecorLod` (lumières : PC 240, console 200, tablette 120, téléphone 70 studs ; particules : 300/260/200/160 studs, débit ×
+profil). Résultat structurel : lumières 170 → 92, faisceaux 760 → 632 depuis le village.
+**FPS non mesurés après optimisation** (Studio non affiché). À FAIRE fenêtre affichée : FPS médian/p95, MicroProfiler
+(CPU client, rendu), puis émulateur d'appareils ; vrais téléphones par l'utilisateur. Serveur : non séparable en Studio
+solo (un test « Serveur local + 2 clients » est possible avec accord).

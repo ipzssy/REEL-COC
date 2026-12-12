@@ -604,7 +604,10 @@ local function selecteurGardien(cible: Instance, ordre: number)
 		`Biome {choisi} · élément {info.fx}`,
 		`Vitesse {gc.BaseSpeed + gc.SpeedPerBiome * (choisi - 1)} studs/s (PROVISOIRE)`,
 		string.format("Zone de capture %.0f × %.0f × %.0f + %d studs", sx, sy, sz, gc.CatchDistance),
-		string.format("Taille visuelle × %.2f", gc.VisualScale),
+		string.format(
+			"Taille visuelle × %.2f (PROVISOIRE)",
+			(gc.VisualScaleByBiome and gc.VisualScaleByBiome[choisi]) or gc.VisualScale
+		),
 		(if ailes then "Ailé : poursuit en vol rasant" else "Terrestre : poursuit au sol")
 			.. (if tetes > 1 then ` · {tetes} têtes` else ""),
 	}

@@ -383,6 +383,7 @@ type Wing = {
 -- informations V5 supplémentaires d'un modèle exclusif
 type Extra = {
 	zoff: number, -- décalage avant/arrière (le museau arrive au bord de la zone de capture)
+	rear: number, -- extension du modèle derrière son pivot (queue), pour dégager les parois au repos
 	ground: boolean, -- terrestre : court au lieu de voler
 	stepLen: number, -- longueur d'un cycle de foulée (studs)
 	trace: { ParticleEmitter }, -- effets dont le débit suit la vitesse
@@ -392,6 +393,10 @@ type Extra = {
 type Vis = {
 	model: Model,
 	foot: number, -- hauteur du pivot au-dessus du bas du modèle (pieds posés au sol)
+	groundDy: number?, -- écart entre le bas de la hitbox serveur et le vrai sol (la hitbox repose sur le nid)
+	groundAt: number?,
+	shift: number?, -- recul évité au repos : avance vers le chemin si la queue toucherait une paroi
+	shiftGoal: number?,
 	hover: number,
 	lastPos: Vector3,
 	chasing: boolean,
@@ -463,9 +468,13 @@ local function emitter(parent: Instance, fx: Fx, rateMult: number): ParticleEmit
 	return e
 end
 
-local function visualScale(): number
-	local w = Workspace:GetAttribute("EchelleGardiens") -- essais en Studio (1 ; 1,15 ; 1,3…)
-	return if type(w) == "number" then w else GameConfig.Guardian.VisualScale
+-- échelle VISUELLE uniforme du biome (la zone de capture du serveur ne change pas) ; Workspace « EchelleGardiens »
+-- = multiplicateur d'essai (Studio), qui reconstruit les gardiens à chaque changement
+local function visualScale(biome: number): number
+	local g = GameConfig.Guardian
+	local base = (g.VisualScaleByBiome and g.VisualScaleByBiome[biome]) or g.VisualScale
+	local w = Workspace:GetAttribute("EchelleGardiens")
+	return base * (if type(w) == "number" then w else 1)
 end
 
 local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmitter }, { Wing }?, Extra?)
@@ -487,7 +496,7 @@ local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmi
 	end
 	-- CQ V5 : longueur du corps = longueur de la hitbox serveur (ce qu'on voit = ce qui attrape)
 	-- V5 : modèle exclusif agrandi (VisualScale, PROVISOIRE) ; le surplus part vers l'arrière (queue)
-	local scale = if exclusive then visualScale() else 1
+	local scale = if exclusive then visualScale(biome) else 1
 	m:ScaleTo(m:GetScale() * part.Size.Z * scale / bodyLength(m))
 	local root: BasePart? = if exclusive then m.PrimaryPart else nil
 	for _, d in m:GetDescendants() do
@@ -545,14 +554,17 @@ local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmi
 		local pv = m:GetPivot()
 		local p = GraphicsProfile.get()
 		-- museau au bord avant de la zone de capture (hitbox + CatchDistance/2) : la gueule « touche » quand on est pris
-		local front = math.huge
+		local front, rear = math.huge, -math.huge
 		for _, d in m:GetDescendants() do
 			if d:IsA("BasePart") then
-				front = math.min(front, pv:PointToObjectSpace(d.Position).Z - d.Size.Z / 2)
+				local z = pv:PointToObjectSpace(d.Position).Z
+				front = math.min(front, z - d.Size.Z / 2)
+				rear = math.max(rear, z + d.Size.Z / 2)
 			end
 		end
 		local ex: Extra = {
 			zoff = (-part.Size.Z / 2 - GameConfig.Guardian.CatchDistance / 2) - front,
+			rear = rear,
 			ground = m:GetAttribute("Terrestre") == true,
 			stepLen = part.Size.Z * scale * 0.45,
 			trace = {},
@@ -858,8 +870,37 @@ local function animateExclusive(v: Vis, part: BasePart, dt: number, chasing: boo
 		end
 	end
 	v.lastWing = cur.wing
+	-- sol réel et dégagement arrière (rayons 4 fois par seconde ; visuel seulement, la hitbox ne bouge pas)
+	if now > (v.groundAt or 0) then
+		v.groundAt = now + 0.25
+		local rp = RaycastParams.new()
+		rp.FilterType = Enum.RaycastFilterType.Exclude
+		local ignore: { Instance } = { v.model }
+		local loc = Workspace:FindFirstChild("VisuelsLocaux")
+		if loc then
+			table.insert(ignore, loc)
+		end
+		for _, pl in Players:GetPlayers() do
+			if pl.Character then
+				table.insert(ignore, pl.Character)
+			end
+		end
+		rp.FilterDescendantsInstances = ignore
+		local bottom = part.Position.Y - part.Size.Y / 2
+		local hit = Workspace:Raycast(part.Position, Vector3.new(0, -(part.Size.Y / 2 + 12), 0), rp)
+		v.groundDy = if hit then math.clamp(hit.Position.Y - bottom, -8, 1) else 0
+		local reach = ex.zoff + ex.rear + 2
+		local back = Workspace:Raycast(part.Position, part.CFrame.LookVector * -reach, rp)
+		v.shiftGoal = if back then reach - back.Distance else 0
+	end
+	local resting = not chasing and speed < 1 and not demo
+	v.shift = (v.shift or 0) + ((if resting then v.shiftGoal or 0 else 0) - (v.shift or 0)) * math.min(1, dt * 2)
 	local cf = part.CFrame
-		* CFrame.new(0, -part.Size.Y / 2 + v.foot + cur.hover + cur.breath * 0.5, -cur.forward + ex.zoff)
+		* CFrame.new(
+			0,
+			-part.Size.Y / 2 + (v.groundDy or 0) + v.foot + cur.hover + cur.breath * 0.5,
+			-cur.forward + ex.zoff - (v.shift :: number)
+		)
 		* CFrame.Angles(cur.pitch, cur.yaw, 0)
 	v.model:PivotTo(cf)
 	local heads: { [string]: CFrame } = {}
@@ -1003,6 +1044,15 @@ end
 
 function GuardianFx.start()
 	RunService.RenderStepped:Connect(update)
+	-- essais de taille : un changement d'échelle reconstruit tous les gardiens (sinon le modèle en cache resterait)
+	Workspace:GetAttributeChangedSignal("EchelleGardiens"):Connect(function()
+		for part, entry in vis do
+			if entry ~= false then
+				(entry :: Vis).model:Destroy()
+			end
+			vis[part] = nil
+		end
+	end)
 end
 
 -- Pour les tests : nombre de gardiens matérialisés

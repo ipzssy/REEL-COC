@@ -107,6 +107,13 @@ Identifiants dans `src/ReplicatedStorage/Shared/Config/Animations.luau` (source 
 - Dragon_Serpentin : Repos, Nage, Rugissement, Presentation.
 - Lizard_* : Repos (respiration, regard, clignement), Marche, Course, Transport, Recolte, Vente.
 
+## Gardiens V5.2 — G6 et G8 seulement (2026-12-12 nuit, écailles refaites ; les autres restent en V5.1)
+| Gardien | Model | Couleur |
+|---|---|---|
+| 6 Magmaroc | 92597218477775 | 77372808711632 |
+| 8 Prismaline | 89978837537223 | 96597014223746 |
+V5.1 de G6/G8 archivés dans `ServerStorage.ArchivesGardiens.V5.1` et `blender/exports/gardiens5_v51/`.
+
 ## Gardiens V5.1 (CQ gardiens V3, corrections — 2026-12-12, EN SERVICE dans la place privée version 109, à valider)
 Plaques de coude retirées, plaques biseautées, obsidienne (G6) et roche (G8) affinées, cœurs lumineux réduits (G5, G12).
 Installés par `tools/studio/install_gardiens5.luau` (VERSION « V5.1 ») ; les V5.0 sont archivés dans

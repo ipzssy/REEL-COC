@@ -12,6 +12,7 @@ local Debris = game:GetService("Debris")
 
 local Shared = game.ReplicatedStorage.Shared
 local Layout = require(Shared.Config.Layout)
+local GraphicsProfile = require(script.Parent.GraphicsProfile)
 local VortexStages = require(Shared.Config.VortexStages)
 
 local VortexFx = {}
@@ -30,6 +31,8 @@ type Fx = {
 	strands: { Attachment },
 	emitters: { ParticleEmitter },
 	orbiters: { BasePart },
+	rings: { { beam: Beam, k: number } }, -- anneaux de volume (128 faisceaux) : niveaux de détail
+	tier: number, -- 0 complet, 1 un anneau sur deux, 2 filaments seulement
 	nextBolt: number,
 	angle: number,
 	angle2: number,
@@ -100,6 +103,7 @@ local function build(baseIndex: number, rebirths: number, parent: Instance): Fx
 	local fixed = anchorPart("VortexFlux", parent, center)
 	local strands: { Attachment } = {}
 	local emitters: { ParticleEmitter } = {}
+	local rings: { { beam: Beam, k: number } } = {}
 
 	-- Filaments en spirale (moitié externes sur holder, moitié internes sur counter)
 	for s = 1, st.strands do
@@ -246,7 +250,7 @@ local function build(baseIndex: number, rebirths: number, parent: Instance): Fx
 		end
 		local c = if st.rainbow then Color3.fromHSV((k / RINGS) % 1, 0.6, 1) else st.core:Lerp(st.edge, t)
 		for q = 1, RPTS do
-			beam(atts[q], atts[q % RPTS + 1], host, {
+			local rb = beam(atts[q], atts[q % RPTS + 1], host, {
 				Color = seq(c, c:Lerp(st.spark, 0.3)),
 				Width0 = (1.6 + 4.5 * t) * st.scale,
 				Width1 = (1.6 + 4.5 * t) * st.scale,
@@ -261,6 +265,7 @@ local function build(baseIndex: number, rebirths: number, parent: Instance): Fx
 				CurveSize1 = -r * 0.1,
 				Segments = 8,
 			})
+			table.insert(rings, { beam = rb, k = k })
 		end
 	end
 	-- Traînées de fumée en spirale : émetteurs portés par le rotor, éjection tangentielle et montante
@@ -420,6 +425,8 @@ local function build(baseIndex: number, rebirths: number, parent: Instance): Fx
 		strands = strands,
 		emitters = emitters,
 		orbiters = orbiters,
+		rings = rings,
+		tier = 0,
 		nextBolt = 0,
 		angle = 0,
 		angle2 = 0,
@@ -495,6 +502,17 @@ function VortexFx.update(dt: number, now: number, camPos: Vector3, reduced: bool
 		local on = dist < 420 and not reduced
 		for _, pe in f.emitters do
 			pe.Enabled = on
+		end
+		-- Optimisation (profilage 4 bases pleines) : 760 faisceaux actifs, dont 512 dans les anneaux de volume.
+		-- Complet de près ; un anneau sur deux à distance moyenne (ou téléphone / effets réduits) ; au loin, filaments seuls.
+		local prof = GraphicsProfile.get().name
+		local near = if prof == "PC" or prof == "Console" then 200 else 130
+		local tier = if dist > 420 then 2 elseif dist > near or reduced or prof == "Telephone" then 1 else 0
+		if tier ~= f.tier then
+			f.tier = tier
+			for _, r in f.rings do
+				r.beam.Enabled = tier == 0 or (tier == 1 and r.k % 2 == 1)
+			end
 		end
 		local height = (Layout.Local.Vortex.Y + 8 - BOTTOM_Y) * st.scale
 		for _, o in f.orbiters do

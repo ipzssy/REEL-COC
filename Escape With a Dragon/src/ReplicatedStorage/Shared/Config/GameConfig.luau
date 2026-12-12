@@ -106,6 +106,11 @@ GameConfig.Guardian = {
 	-- PROVISOIRE (CQ gardiens V3) : taille VISUELLE des gardiens exclusifs par rapport à la hitbox ; le museau reste au
 	-- bord de la zone de capture, le surplus part vers l'arrière. Essais : Workspace attribut « EchelleGardiens ».
 	VisualScale = 1.3,
+	-- PROVISOIRE (validation provisoire V5.1) : taille visuelle UNIFORME (corps, pattes, tête, cou, ailes) par biome,
+	-- indépendante de la zone de capture du serveur (BodyLength, CatchDistance inchangés). Les derniers gardiens sont
+	-- les plus imposants. Essais : Workspace attribut « EchelleGardiens » = multiplicateur appliqué à cette table
+	-- (le changer reconstruit les gardiens à chaud, en Studio).
+	VisualScaleByBiome = { 1.3, 1.35, 1.4, 1.45, 1.5, 1.55, 1.6, 1.65, 1.7, 1.75, 1.8, 1.9 },
 	-- CQ gardiens V3 : false = UN SEUL gardien physique par biome (voleurs poursuivis l'un après l'autre, le plus
 	-- proche d'abord) ; true = ancienne règle CQ phase 7 (une copie « renfort » par voleur supplémentaire).
 	Reinforcements = false, -- PROVISOIRE

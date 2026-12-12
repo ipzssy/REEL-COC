@@ -822,14 +822,16 @@ def fx_magma_head(m, s, G):
 def fx_magma_body(P, body, chest, hips, br, s, G, rnd, spine):
     """G6 : plaques d'obsidienne séparées par des fissures de magma, cœur ardent, cheminées."""
     lava = L.mat_emit("LaveG6", H("ff6a1a"), 14)
-    obs = H("3a3034")
-    for q in range(46):
-        t = rnd.random()
-        a = rnd.uniform(-0.1, 1.1) * math.pi
+    obs = H("4a3c44")
+    # V5.2 : écailles d'obsidienne en rangées (petites, pointues, enfoncées dans le corps), plus de blocs sombres
+    for row in range(7):
+        a = (0.05 + row * 0.15) * math.pi
         n = V((math.cos(a), 0, math.sin(a)))
-        p = chest.lerp(hips, t) + n * br * 0.97
-        plate(body, p, n, V((rnd.uniform(-0.3, 0.3), 1, 0)), rnd.uniform(0.6, 1.0) * s, rnd.uniform(0.7, 1.2) * s, rnd.uniform(0.12, 0.24) * s,
-              sh(obs, rnd.uniform(0.9, 1.4)))
+        for q in range(7):
+            t = (q + 0.5 * (row % 2)) / 7
+            p = chest.lerp(hips, t) + n * br * 0.9
+            plate(body, p, n, V((0, 1, 0)), rnd.uniform(0.34, 0.46) * s, rnd.uniform(0.45, 0.6) * s, rnd.uniform(0.16, 0.22) * s,
+                  sh(obs, rnd.uniform(1.15, 1.45)), bevel=0.8)
     for q in range(34):
         t = rnd.random()
         a = rnd.uniform(-0.2, 1.2) * math.pi
@@ -894,12 +896,15 @@ def fx_crystal_head(m, s, G):
 def fx_geode_body(P, body, chest, hips, br, s, G, rnd, spine):
     """G8 : dos de géode (roche sombre éclatée, amas de cristaux colorés), facettes réfléchissantes."""
     cols = (H("ff9ae6"), H("9a8aff"), H("8fe6ff"), H("ffe27a"))
-    rock = H("3a2a4a")
-    for q in range(22):
-        t = rnd.random()
-        a = rnd.uniform(0.2, 0.8) * math.pi
+    rock = H("5a4870")
+    # V5.2 : croûte de géode en écailles facettées enfoncées (plus de plaques sombres)
+    for row in range(4):
+        a = (0.25 + row * 0.167) * math.pi
         n = V((math.cos(a), 0, math.sin(a)))
-        plate(body, chest.lerp(hips, t) + n * br * 0.95, n, V((0, 1, 0)), 0.9 * s, 1.0 * s, 0.18 * s, sh(rock, rnd.uniform(0.9, 1.3)))
+        for q in range(6):
+            t = (q + 0.5 * (row % 2)) / 6
+            plate(body, chest.lerp(hips, t) + n * br * 0.88, n, V((0, 1, 0)), 0.45 * s, 0.55 * s, 0.2 * s,
+                  sh(rock, rnd.uniform(1.1, 1.35)), bevel=0.8)
     for q in range(9):  # amas
         t = 0.08 + q / 9 * 0.9
         a = rnd.uniform(0.3, 0.7) * math.pi

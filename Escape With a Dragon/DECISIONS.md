@@ -217,10 +217,22 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
     (`GuardianChase.pickSingle` : garde sa cible tant qu'elle est poursuivable, sinon la plus proche). Remplace la copie
     par voleur du CQ phase 7, conservée derrière `Reinforcements = true` pour revenir en arrière.
   - Taille visuelle des gardiens `VisualScale = 1.3` (essais 1 / 1,15 / 1,3 via l'attribut Workspace « EchelleGardiens ») ;
-    constat en Studio (V5.1, G1 dans son biome) : le corps reste calé sur la zone de capture du serveur, seule la queue
-    s'allonge ; un gardien nettement plus grand demande d'agrandir aussi la zone de capture (gameplay : accord requis) ;
+    (le « constat » du 2026-12-12 soir était faux : le modèle restait en cache ; l'agrandissement est uniforme) ;
     le museau est aligné sur l'avant de la zone de capture, qui ne change pas.
   - Simulation « +8 % de poids / +1,8 stud/s par biome » : défavorable aux profils gratuits débutant et occasionnel
     (voir `REFERENCES/maquettes_phase9/v3_simulations/resultats_poursuites.md`). La configuration garde +1,6 stud/s.
   - Nom du gardien 12 : le document de CQ dit « Omega Draconis », le catalogue « Primordrake / Gardien Primordial ».
     Non renommé, en attente de décision.
+
+## [P] 2026-12-12 (nuit) — Validation PROVISOIRE des gardiens V5.1 (direction graphique)
+- Gardiens V5.1 validés provisoirement ; validation définitive dans leurs vrais biomes (animations, sons, effets actifs).
+- G6 et G8 : écailles refaites (V5.2) ; V5.1 conservés (`ArchivesGardiens.V5.1`, `blender/exports/gardiens5_v51/`).
+- Gardien 12 : NE PAS renommer (« Omega Draconis » dans les consignes, « Primordrake » dans le catalogue) sans accord.
+- Taille (PROPOSITION, `GameConfig.Guardian.VisualScaleByBiome`) : échelle visuelle UNIFORME 1,3 (biome 1) → 1,9 (biome 12),
+  séparée de la zone de capture du serveur (inchangée : aucune hausse de difficulté). Mesures : 0 contact avec le décor au
+  repos et en poursuite, pattes au sol. Au repos, le gardien avance vers le chemin si sa queue toucherait une paroi (visuel).
+- Équilibrage : rien n'est appliqué ; 7 propositions simulées (`tools/equilibrage_complet.py`). Constat principal : la force
+  annule entièrement le poids (force ≥ 2 × poids), donc les gros œufs ne demandent pas plus de progression en fin de jeu.
+  Propositions F et G : « charge incompressible » (ralentissement minimal par taille d'œuf). À choisir par l'utilisateur.
+- Optimisation : vortex par niveaux de détail (anneaux de volume), lumières et particules du décor éteintes au loin
+  (`DecorLod`, distances PROVISOIRES par appareil).

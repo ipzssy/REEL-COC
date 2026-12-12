@@ -168,7 +168,7 @@
  "6": {
   "id": 6,
   "parts": {
-   "Corps": 3036,
+   "Corps": 3072,
    "Tete": 1592,
    "Machoire": 472,
    "PatteAVG": 780,
@@ -189,7 +189,7 @@
    58.88,
    32.53
   ],
-  "triangles": 12735,
+  "triangles": 12771,
   "texture": "Gardien6_Couleur.png"
  },
  "7": {
@@ -219,7 +219,7 @@
  "8": {
   "id": 8,
   "parts": {
-   "Corps": 2676,
+   "Corps": 2700,
    "Tete": 824,
    "Machoire": 472,
    "PatteAVG": 780,
@@ -250,7 +250,7 @@
    54.25,
    29.65
   ],
-  "triangles": 14488,
+  "triangles": 14512,
   "texture": "Gardien8_Couleur.png"
  },
  "9": {

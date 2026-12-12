@@ -1,5 +1,14 @@
 # CHANGELOG.md
 
+## Phase 9, lot 3 : validation provisoire V5.1 — taille, optimisation, équilibrage — 2026-12-12 (nuit)
+- G6 / G8 V5.2 : écailles d'obsidienne et de géode en rangées, petites, enfoncées et plus claires (plus de blocs sombres).
+- `GameConfig.Guardian.VisualScaleByBiome` (PROVISOIRE) : taille visuelle uniforme 1,3 → 1,9 selon le biome ; zone de capture inchangée.
+- `GuardianFx` : reconstruction à chaque changement de `EchelleGardiens` ; pattes posées sur le vrai sol (la boîte serveur
+  repose sur le nid) ; au repos, dégagement de la queue face aux parois. Admin : taille du biome affichée.
+- `VortexFx` : niveaux de détail des anneaux de volume. `DecorLod` (nouveau) : lumières et particules du décor selon la distance.
+- `install_gardiens5.luau` : version par gardien (`v`), archivage par version, gardiens à jour ignorés.
+- `tools/equilibrage_complet.py` (nouveau) : 7 propositions d'équilibrage simulées.
+
 ## Phase 9, lot 3 : CQ gardiens V3 — gardiens V5.1 — 2026-12-12 (fin de soirée)
 - `gardiens5.py` V5.1 : plaques de coude/genou rectangulaires retirées, plaques biseautées (0,5), obsidienne (G6) et
   roche (G8) affinées, cœur et gemmes de G5 plus saturés, cœur d'Omega réduit.

@@ -12,16 +12,18 @@ local SS = game:GetService("ServerStorage")
 
 -- V5.1 (2026-12-12) : plaques de coude retirées, plaques biseautées, obsidienne/roche affinées, cœurs lumineux réduits.
 -- Les V5.0 sont archivés dans ServerStorage.ArchivesGardiens.V5 (identifiants dans blender/ASSET_IDS.md).
+-- V5.2 (G6, G8 : écailles refaites) : champ `v` ; les V5.1 remplacés vont dans ArchivesGardiens.V5.1.
+-- Un gardien déjà à la bonne version n'est pas réinstallé.
 local VERSION = "V5.1"
-local IDS: { { model: number, color: number } } = {
+local IDS: { { model: number, color: number, v: string? } } = {
 	{ model = 83774457093485, color = 88767007186936 },
 	{ model = 133886222097295, color = 133021291653998 },
 	{ model = 72454546312130, color = 140162534116120 },
 	{ model = 79304316621658, color = 79318296768734 },
 	{ model = 117699706844303, color = 110559674570469 },
-	{ model = 103172031828463, color = 90264880832768 },
+	{ model = 92597218477775, color = 77372808711632, v = "V5.2" }, -- V5.1 : 103172031828463 / 90264880832768
 	{ model = 135051970604743, color = 116219376432599 },
-	{ model = 114714420001842, color = 72617527622681 },
+	{ model = 89978837537223, color = 96597014223746, v = "V5.2" }, -- V5.1 : 114714420001842 / 72617527622681
 	{ model = 114665801552686, color = 104871869846913 },
 	{ model = 133703494698009, color = 93932982037354 },
 	{ model = 116193507666244, color = 103608759679951 },
@@ -39,9 +41,13 @@ folder.Parent = assets
 local arch = SS:FindFirstChild("ArchivesGardiens") or Instance.new("Folder")
 arch.Name = "ArchivesGardiens"
 arch.Parent = SS
+local function cible(name: string): string
+	local i = tonumber(string.match(name, "%d+"))
+	return (i and IDS[i] and IDS[i].v) or VERSION
+end
 for _, m in folder:GetChildren() do
 	local v = m:GetAttribute("Version") or "V4"
-	if v ~= VERSION then
+	if v ~= cible(m.Name) then
 		local dst = arch:FindFirstChild(v) or Instance.new("Folder")
 		dst.Name = v
 		dst.Parent = arch
@@ -60,6 +66,10 @@ end
 
 local report = {}
 for i, ids in IDS do
+	local cur = folder:FindFirstChild("Gardien" .. i)
+	if cur and cur:GetAttribute("Version") == (ids.v or VERSION) then
+		continue
+	end
 	local src = game:GetObjects("rbxassetid://" .. ids.model)[1]
 	assert(src and src:IsA("Model"), "gardien " .. i .. " : pas un Model")
 	local m = src :: Model
@@ -135,7 +145,7 @@ for i, ids in IDS do
 		end
 	end
 	m:SetAttribute("Exclusif", true)
-	m:SetAttribute("Version", VERSION)
+	m:SetAttribute("Version", ids.v or VERSION)
 	m:SetAttribute("Terrestre", parts.AileG == nil)
 	local old = folder:FindFirstChild(m.Name)
 	if old then
