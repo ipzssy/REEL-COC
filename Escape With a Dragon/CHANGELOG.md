@@ -1,5 +1,21 @@
 # CHANGELOG.md
 
+## Phase 9, CQ V4 : entraînement de vol, explorateurs, profils graphiques — 2026-12-12 (nuit)
+- `Shared/Logic/SpeedBonus.luau` (nouveau, test `speedbonus.spec`) : paliers d'entraînement, prix, séance interruptible,
+  bonus des explorateurs plafonné (moitié avec un œuf), emplacements, niveaux, rôle exclusif.
+- `GameConfig.Training` et `GameConfig.Explorers` (PROVISOIRES) ; `Layout.TrainingStation` (village, 80, 0, −120).
+- `TrainingService` (nouveau) : station construite au village, invite d'action, séance payée en pièces, cavalier ancré,
+  montée et descente progressives, progression enregistrée en continu, un cavalier à la fois.
+- `TrainingFx` (nouveau, client) : dragon de la station posé / décollage / vol sur place / descente / atterrissage,
+  battements accélérés avec la séance, vent et anneaux d'air progressifs, pose assise, panneau de progression.
+- `ExplorerFx` (nouveau, client) : explorateurs sur les côtés du joueur, sans collision, effacés près de la caméra.
+- `LizardService` : remotes `SetLizardRole`, `BuyExplorerSlot`, `UpgradeExplorer` ; un explorateur ne récolte jamais.
+- `Session` : vitesse = base + améliorations + entraînement, puis × (1 + bonus des explorateurs).
+- Écran des lézards : rangée « Explorateurs », boutons « Explorer avec moi », « Retour à la récolte », « Niveau ».
+- `GraphicsProfile` réécrit : Faible / Moyen / Élevé / Ultra, choix automatique selon l'appareil puis selon les FPS
+  mesurés ; réglage « Qualité graphique » ; `VortexFx`, `DecorLod`, `GuardianFx` lisent le profil.
+- `tools/equilibrage_F.py` (nouveau) : 6 variantes de la proposition F simulées.
+
 ## Phase 9, lot 3 : validation provisoire V5.1 — taille, optimisation, équilibrage — 2026-12-12 (nuit)
 - G6 / G8 V5.2 : écailles d'obsidienne et de géode en rangées, petites, enfoncées et plus claires (plus de blocs sombres).
 - `GameConfig.Guardian.VisualScaleByBiome` (PROVISOIRE) : taille visuelle uniforme 1,3 → 1,9 selon le biome ; zone de capture inchangée.

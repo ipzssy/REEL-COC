@@ -10,9 +10,11 @@ local GameConfig = require(Shared.Config.GameConfig)
 local Layout = require(Shared.Config.Layout)
 local Catalog = require(Shared.Catalog)
 local Tutorial = require(Shared.Logic.Tutorial)
+local SpeedBonus = require(Shared.Logic.SpeedBonus)
 local Session = require(script.Parent.Session)
 local BaseService = require(script.Parent.BaseService)
 local Guard = require(script.Parent.Guard)
+local DataService = require(script.Parent.DataService)
 local HarvestService = require(script.Parent.HarvestService)
 local ProductionService = require(script.Parent.ProductionService)
 
@@ -44,7 +46,7 @@ function LizardService.activeLizards(profile: { [string]: any }): { string }
 	local list = {}
 	for uid, l in profile.lizards do
 		local s = Catalog.Lizards[l.species]
-		if s and not l.rest then
+		if s and not l.rest and l.role ~= "explorer" then -- un explorateur ne récolte jamais
 			table.insert(list, { uid = uid, score = s.capacity * s.moveSpeed })
 		end
 	end
@@ -166,7 +168,7 @@ end
 function LizardService.setRest(player: Player, uid: string, rest: boolean)
 	local profile = Session.profile(player)
 	local l = profile and profile.lizards[uid]
-	if not profile or not l then
+	if not profile or not l or l.role == "explorer" then -- un explorateur n'est ni au travail ni au repos
 		return
 	end
 	if rest then
@@ -184,8 +186,109 @@ function LizardService.setRest(player: Player, uid: string, rest: boolean)
 	Session.sync(player)
 end
 
+-- ===== Phase 9 : lézards explorateurs (accompagnent le joueur, bonus de vitesse) =====
+local EXPLO = GameConfig.Explorers :: any
+
+-- Attribut lu par les clients (Controllers/ExplorerFx) : « uid|espèce;… », trié pour rester stable.
+function LizardService.publishExplorers(player: Player)
+	local profile = Session.profile(player)
+	if not profile then
+		return
+	end
+	local l = {}
+	for uid, x in profile.lizards do
+		if x.role == "explorer" then
+			table.insert(l, uid .. "|" .. x.species)
+		end
+	end
+	table.sort(l)
+	local text = table.concat(l, ";")
+	player:SetAttribute("Explorateurs", if text == "" then nil else text)
+end
+
+function LizardService.explorerSlots(profile: { [string]: any }): number
+	return SpeedBonus.explorerSlots(profile.explorerSlots or 0, EXPLO)
+end
+
+local function afterChange(player: Player)
+	LizardService.publishExplorers(player)
+	Session.refreshWalkSpeed(player)
+	Session.sync(player)
+end
+
+function LizardService.setRole(player: Player, uid: string, role: string): (boolean, string?)
+	local profile = Session.profile(player)
+	if not profile then
+		return false, nil
+	end
+	local ok, msg = SpeedBonus.setRole(profile.lizards, uid, role, LizardService.explorerSlots(profile))
+	if ok then
+		afterChange(player)
+	end
+	return ok, msg
+end
+
+function LizardService.buyExplorerSlot(player: Player): (boolean, string?)
+	local profile = Session.profile(player)
+	if not profile then
+		return false, nil
+	end
+	local bought = profile.explorerSlots or 0
+	local price = SpeedBonus.explorerSlotPrice(bought, EXPLO)
+	if not price then
+		return false, "Tous les emplacements d'explorateur sont débloqués."
+	end
+	if not Session.spend(player, price) then
+		return false, `Il te faut {price} pièces.`
+	end
+	profile.explorerSlots = bought + 1
+	afterChange(player)
+	return true, "Nouvel emplacement d'explorateur débloqué !"
+end
+
+function LizardService.upgradeExplorer(player: Player, uid: string): (boolean, string?)
+	local profile = Session.profile(player)
+	local l = profile and profile.lizards[uid]
+	local sp = l and Catalog.Lizards[l.species]
+	if not profile or not l or not sp then
+		return false, nil
+	end
+	local level = l.level or 0
+	local price = SpeedBonus.explorerUpgradePrice(Catalog.rarityRank(sp.rarity), level, EXPLO)
+	if not price then
+		return false, "Niveau maximum atteint."
+	end
+	if not Session.spend(player, price) then
+		return false, `Il te faut {price} pièces.`
+	end
+	l.level = level + 1
+	afterChange(player)
+	return true, nil
+end
+
 function LizardService.start()
 	Guard.on("RestLizard", { { kind = "string", maxLen = 40 }, { kind = "boolean" } }, LizardService.setRest)
+	local function report(player: Player, ok: boolean, msg: string?)
+		if msg then
+			Session.notify(player, if ok then "Reward" else "Error", msg)
+		end
+	end
+	Guard.on(
+		"SetLizardRole",
+		{ { kind = "string", maxLen = 40 }, { kind = "string", maxLen = 12 } } :: any,
+		function(player, uid: string, role: string)
+			report(player, LizardService.setRole(player, uid, role))
+		end
+	)
+	Guard.on("BuyExplorerSlot", {}, function(player)
+		report(player, LizardService.buyExplorerSlot(player))
+	end)
+	Guard.on("UpgradeExplorer", { { kind = "string", maxLen = 40 } } :: any, function(player, uid: string)
+		report(player, LizardService.upgradeExplorer(player, uid))
+	end)
+	DataService.Loaded.Event:Connect(function(player: Player)
+		LizardService.publishExplorers(player)
+	end)
 	Players.PlayerRemoving:Connect(function(p)
 		local mine = workers[p]
 		if mine then

@@ -21,6 +21,7 @@ local order = {
 	"MutationService",
 	"FusionService",
 	"MountService",
+	"TrainingService",
 	"TutorialService",
 	"OfflineService",
 	"LeaderboardService",

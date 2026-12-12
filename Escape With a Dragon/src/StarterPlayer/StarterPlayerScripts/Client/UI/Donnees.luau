@@ -6,6 +6,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
 local Catalog = require(Shared.Catalog)
+local SpeedBonus = require(game.ReplicatedStorage.Shared.Logic.SpeedBonus)
 local DayNight = require(Shared.Logic.DayNight)
 local DragonRoles = require(Shared.Logic.DragonRoles)
 local Economy = require(Shared.Logic.Economy)
@@ -277,11 +278,13 @@ function Donnees.bonusRecolte(s: { [string]: any }): number
 		+ (if s.indexBonus then s.indexBonus.harvest else 0)
 end
 -- même choix que le serveur : les meilleurs débits travaillent, sauf ceux mis au repos par le joueur
-function Donnees.lezards(s: { [string]: any }): ({ any }, { any })
-	local l = {}
+function Donnees.lezards(s: { [string]: any }): ({ any }, { any }, { any })
+	local l, explo = {}, {}
 	for uid, e in s.lizards do
 		local sp = Catalog.Lizards[e.species]
-		if sp then
+		if sp and e.role == "explorer" then -- phase 9 : explorateurs à part (jamais récolteurs)
+			table.insert(explo, { uid = uid, sp = sp, niveau = e.level or 0 })
+		elseif sp then
 			table.insert(l, { uid = uid, sp = sp, repos = e.rest == true, score = sp.capacity * sp.moveSpeed })
 		end
 	end
@@ -292,7 +295,18 @@ function Donnees.lezards(s: { [string]: any }): ({ any }, { any })
 	for _, e in l do
 		table.insert(if not e.repos and #actifs < n then actifs else repos, e)
 	end
-	return actifs, repos
+	table.sort(explo, function(a, b)
+		return a.uid < b.uid
+	end)
+	return actifs, repos, explo
+end
+
+-- Phase 9 : explorateurs (mêmes formules que le serveur, Shared/Logic/SpeedBonus)
+function Donnees.placesExplorateurs(s: { [string]: any }): number
+	return SpeedBonus.explorerSlots(s.explorerSlots or 0, GameConfig.Explorers :: any)
+end
+function Donnees.bonusExplorateur(e: any): number
+	return SpeedBonus.explorerValue(Catalog.rarityRank(e.sp.rarity), e.niveau, GameConfig.Explorers :: any)
 end
 
 -- ===== œufs =====

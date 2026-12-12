@@ -2,6 +2,13 @@
 
 Légende : **[V]** validé par le cahier des charges · **[P]** proposition provisoire de l'équipe technique, à valider.
 
+## Contrôle qualité V4 (2026-12-12 nuit) — PROPOSITIONS, en attente de validation
+- [P] Équilibrage F : variante recommandée **F4** (gardiens +1,5/biome ; plancher 0/4/8/13/18 % réduit par la force,
+  jamais sous 50 %) : 0 situation impossible sans bonus, écart petit/gros 9 %. NON appliquée.
+- [P] Entraînement : +0,25 stud/s par palier, 12 paliers (+3 max), séance 20 s, prix 1 500 × 1,6^palier.
+- [P] Explorateurs : +1 % + 0,27 %/rareté + 0,15 %/niveau (20 max), cumul 12 %, moitié avec un œuf ; 1 place gratuite,
+  puis 25 K et 250 K pièces ; niveau 400 × (1 + 0,35 × rareté) × 1,45^niveau.
+
 ## Monde
 - [V] 4 joueurs, 4 bases, 12 biomes collés en ligne (axe -Z), pas de portails autour du village.
 - [P] Biome = 260 × 200 studs, chemin central de 70 studs, falaises latérales infranchissables.

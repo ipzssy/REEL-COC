@@ -10,8 +10,11 @@ require(UI.AdminPanel).start() -- équipe seulement : rien n'est construit sans 
 require(Controllers.Visuals).start()
 require(Controllers.HatchReveal).start()
 require(Controllers.GuardianFx).start()
+task.spawn(require(Controllers.GraphicsProfile).start) -- niveau graphique automatique (FPS mesurés)
 task.spawn(require(Controllers.DecorLod).start) -- niveaux de détail du décor (attend Monde)
 require(Controllers.BiomeLightFx).start()
 require(Controllers.MutationFx).start()
 require(Controllers.FusionFx).start()
 require(Controllers.MountFx).start()
+require(Controllers.ExplorerFx).start() -- phase 9 : lézards explorateurs
+require(Controllers.TrainingFx).start() -- phase 9 : station d'entraînement de vol

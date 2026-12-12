@@ -505,9 +505,9 @@ function VortexFx.update(dt: number, now: number, camPos: Vector3, reduced: bool
 		end
 		-- Optimisation (profilage 4 bases pleines) : 760 faisceaux actifs, dont 512 dans les anneaux de volume.
 		-- Complet de près ; un anneau sur deux à distance moyenne (ou téléphone / effets réduits) ; au loin, filaments seuls.
-		local prof = GraphicsProfile.get().name
-		local near = if prof == "PC" or prof == "Console" then 200 else 130
-		local tier = if dist > 420 then 2 elseif dist > near or reduced or prof == "Telephone" then 1 else 0
+		local prof = GraphicsProfile.get()
+		local near = prof.vortexNear -- 0 (faible) … 320 (ultra) ; mesure « sans LOD » : toujours complet
+		local tier = if dist > math.max(420, near) then 2 elseif dist > near or reduced then 1 else 0
 		if tier ~= f.tier then
 			f.tier = tier
 			for _, r in f.rings do

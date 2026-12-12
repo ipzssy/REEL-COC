@@ -1,5 +1,16 @@
 # TESTS.md
 
+## Phase 9, CQ V4 (2026-12-12 nuit, place privée version 118, profil ESSAI_admin1)
+- [OK] Lune : 22 329 assertions (dont `speedbonus` : paliers, prix, interruption, plafonds, rôle exclusif).
+- [OK] Entraînement en jeu : 1 500 pièces payées, cavalier à 16 studs, panneau « encore 19 s », palier 1 gagné,
+  vitesse 24,00 → 24,25, atterrissage automatique ; arrêt à 7,7 s puis reprise sans nouveau paiement, palier 2 atteint.
+- [OK] Explorateurs en jeu : 2e explorateur refusé avec 1 place, accepté après achat ; 5 niveaux achetés ; les deux
+  lézards quittent la récolte ; bonus +5,18 % → vitesse 24,50 → 25,77 ; à 25 studs/s ils restent à ±4,5 studs sur les
+  côtés, 2,5 à 2,9 studs en retrait.
+- [NON VÉRIFIÉ À L'IMAGE] station, dragon en vol, vent, écran des lézards (rendu 3D suspendu, Studio réduit).
+- [NON TESTÉ] œuf porté avec explorateurs en vraie poursuite (logique testée par Lune), plusieurs joueurs à la station,
+  téléphone réel, FPS réels (plafond de 15 FPS sans focus, voir captures_phase9/cq_v4_gardiens/PERFORMANCES_CQ_V4.md).
+
 ## Phase 9, gardiens V4 en jeu (2026-12-12 soir, place privée, profil ESSAI_admin1)
 - [OK] Les 12 gardiens installés avec tête et mâchoire ; captures individuelles `REFERENCES/captures_phase9/gardiens/`.
 - [OK] Cycle des 8 animations filmé pour les 12 (4 vidéos de 25 s, `REFERENCES/captures_phase9/videos/`).

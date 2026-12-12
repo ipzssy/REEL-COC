@@ -1,5 +1,11 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-12 (nuit, CQ V4) — Entraînement de vol et lézards explorateurs INTÉGRÉS dans la place privée (valeurs
+PROVISOIRES), profils graphiques à 4 niveaux, variantes F simulées (rien d'appliqué à l'équilibrage).** Place privée
+version 118. Testé en jeu : séance payée, vol, palier gagné (+0,25 stud/s), interruption sans perte, rôle explorateur
+exclusif, emplacement acheté, niveau, bonus de vitesse, suivi à 25 studs/s. Non vérifié à l'image : rendu 3D de la
+station et de l'écran des lézards (Studio réduit en fin de séance). FPS réels non mesurables sans Studio au premier plan.
+
 **2026-12-12 (nuit, suite) — Gardiens V5.1 VALIDÉS PROVISOIREMENT. G6/G8 V5.2 ; taille uniforme par biome (1,3 → 1,9, PROPOSITION) testée par mesures (0 contact décor, pattes au sol) ; profilage 4 bases (vortex et lumières = premiers postes) et optimisations client ; 7 propositions d'équilibrage simulées (rien appliqué). FPS après optimisation NON mesurés (Studio non affiché). Studio fermé avant l'enregistrement : G6/G8 V5.2 et scripts à réinstaller dans la place privée. Ensuite : monde définitif (lots suivants du plan). Phase 9 non validée.**
 
 **2026-12-12 (fin de soirée) — Lot 3, CQ gardiens V3 : 12 gardiens V5.1 sculptés installés (place privée version 109), V5.0 et V4 archivés ; 48 captures, planche, avant/après, vidéos d'animations, d'Omega, de poursuite à 3 voleurs et d'une vraie capture ; sons originaux. En attente de la présentation à l'utilisateur. Taille (VisualScale 1,3) PROVISOIRE, téléphone non testé. Phase 9 non validée.**

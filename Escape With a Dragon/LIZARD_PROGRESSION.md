@@ -33,3 +33,9 @@ Résultat (œuf « Grand » 11 kg) : le joueur gratuit est un peu plus lent que 
 puis plus rapide de +1,0 (biome 3) à +9,7 studs/s (biome 12). Les explorateurs et l'entraînement **augmentent** la marge du
 joueur gratuit à chaque biome. Joueur avancé : 52,6 studs/s avec un œuf, 55,4 sans (sous le plafond des montures, 60).
 Graphique : `REFERENCES/maquettes_phase9/v2/jeu/equilibrage_vitesse.png`.
+
+## Intégration (2026-12-12 nuit, CQ V4, place privée, valeurs PROVISOIRES)
+Rôle `role = "explorer"` sur le lézard (absent = récolteur, migration automatique) ; `profile.explorerSlots` ; niveau
+`level`. Serveur : `LizardService.setRole / buyExplorerSlot / upgradeExplorer`, attribut joueur « Explorateurs ».
+Client : `Controllers/ExplorerFx` (suivi), écran des lézards (rangée Explorateurs). Dragon d'entraînement : `TrainingService`
++ `Controllers/TrainingFx`, station au village. Tests : TESTS.md « Phase 9, CQ V4 ».

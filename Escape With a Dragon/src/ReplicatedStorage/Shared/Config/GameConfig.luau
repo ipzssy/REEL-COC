@@ -41,6 +41,35 @@ GameConfig.Lizards = {
 	MaxActiveSlots = 10, -- PROVISOIRE
 }
 
+-- Phase 9 (CQ V4) : lézards EXPLORATEURS (accompagnent le joueur, bonus de vitesse). Valeurs V2 simulées
+-- (tools/simulation_poursuite_v3.py, tools/equilibrage_F.py) : PROVISOIRES, à valider par l'utilisateur.
+GameConfig.Explorers = {
+	Base = 0.01, -- +1 % par explorateur
+	PerRarity = 0.0027, -- +0,27 % par rang de rareté
+	PerLevel = 0.0015, -- +0,15 % par niveau
+	MaxLevel = 20,
+	Cap = 0.12, -- cumul plafonné à +12 %
+	WithEgg = 0.5, -- avec un œuf : moitié du bonus (la poursuite reste tendue)
+	StartingSlots = 1, -- 1 emplacement gratuit
+	MaxSlots = 3,
+	SlotPrices = { 25_000, 250_000 }, -- pièces du jeu
+	UpgradeBase = 400, -- prix du niveau 1 d'un commun ; × (1 + 0,35 × rang de rareté) × 1,45^niveau
+	UpgradeGrowth = 1.45,
+	FollowSpeedMin = 14, -- studs/s : vitesse de rattrapage minimale (visuel)
+}
+
+-- Phase 9 (CQ V4) : ENTRAÎNEMENT de vitesse (station du village, le joueur vole sur place sur un dragon).
+-- Chaque palier se paie en pièces puis se gagne par une courte séance ; interruption sans perte. PROVISOIRE.
+GameConfig.Training = {
+	PerLevel = 0.25, -- studs/s permanents par palier
+	MaxLevel = 12, -- plafond +3 studs/s
+	SessionSeconds = 20, -- durée d'une séance
+	PriceBase = 1_500,
+	PriceGrowth = 1.6,
+	Reach = 16, -- distance max (studs) pour commencer, vérifiée serveur
+	Species = "Braisillon", -- dragon de la station (modèle du catalogue, aucun achat)
+}
+
 GameConfig.Roll = {
 	StartingRollSlots = 1, -- validé
 	MaxRollSlots = 5, -- validé (ajustable)

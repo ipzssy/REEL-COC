@@ -9,6 +9,7 @@ local GameConfig = require(Shared.Config.GameConfig)
 local Catalog = require(Shared.Catalog)
 local Economy = require(Shared.Logic.Economy)
 local IndexBonus = require(Shared.Logic.IndexBonus)
+local SpeedBonus = require(Shared.Logic.SpeedBonus)
 local DragonRoles = require(Shared.Logic.DragonRoles)
 local Net = require(Shared.Net)
 local DataService = require(script.Parent.DataService)
@@ -23,6 +24,7 @@ export type Volatile = {
 	friendCount: number,
 	joinedAt: number,
 	adminSpeed: number?, -- Admin, places de test : vitesse imposée (commande test.vitesse)
+	training: { last: number }?, -- phase 9 : séance d'entraînement en cours (TrainingService)
 }
 
 local Session = {}
@@ -83,8 +85,23 @@ function Session.strength(profile: { [string]: any }): number
 		* (1 + Session.indexBonus(profile).strength + Session.companionBonus(profile).strength)
 end
 
+-- Phase 9 : bonus des lézards explorateurs (fraction), réduit de moitié avec un œuf. PROVISOIRE.
+function Session.explorerBonus(profile: { [string]: any }, carrying: boolean): number
+	local cfg = GameConfig.Explorers :: any
+	local values = {}
+	for _, l in profile.lizards do
+		local sp = Catalog.Lizards[l.species]
+		if sp and l.role == "explorer" then
+			table.insert(values, SpeedBonus.explorerValue(Catalog.rarityRank(sp.rarity), l.level or 0, cfg))
+		end
+	end
+	return SpeedBonus.explorerTotal(values, carrying, cfg)
+end
+
 function Session.speedBonus(profile: { [string]: any }): number
+	local t = profile.training
 	local flat = Session.upgradeLevel(profile, "Speed") * GameConfig.Upgrades.Speed.PerLevel
+		+ (if t then SpeedBonus.trainingFlat(t.level or 0, GameConfig.Training :: any) else 0)
 	-- bonus d'Index en % de la vitesse totale (base + améliorations)
 	return flat
 		+ (GameConfig.Player.BaseWalkSpeed + flat)
@@ -98,6 +115,9 @@ function Session.freeSpeed(player: Player): number
 		return v.adminSpeed
 	end
 	local base = GameConfig.Player.BaseWalkSpeed + (if profile then Session.speedBonus(profile) else 0)
+	if profile then
+		base *= 1 + Session.explorerBonus(profile, v ~= nil and v.carryingEgg ~= nil)
+	end
 	if not v or not v.mount then
 		return base
 	end
@@ -225,6 +245,9 @@ function Session.sync(player: Player)
 		friendBonus = Session.friendBonus(player),
 		dragons = profile.dragons,
 		lizards = profile.lizards,
+		explorerSlots = profile.explorerSlots or 0, -- phase 9
+		explorerBonus = Session.explorerBonus(profile, false),
+		training = profile.training,
 		eggs = eggs,
 		rollSlots = profile.rollSlots,
 		index = profile.index,

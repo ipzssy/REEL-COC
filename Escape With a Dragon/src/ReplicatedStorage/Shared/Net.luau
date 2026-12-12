@@ -35,6 +35,10 @@ Net.Events = {
 	"FusionReveal", -- S->C : résultat d'une fusion (affichage)
 	"ReleaseDragon", -- C->S : (uid) — phase 8, libère un dragon non protégé
 	"RestLizard", -- C->S : (uid, au repos: boolean) — phase 8
+	"SetLizardRole", -- C->S : (uid, "explorer" | "harvester") — phase 9
+	"BuyExplorerSlot", -- C->S : () — phase 9, emplacement d'explorateur en pièces
+	"UpgradeExplorer", -- C->S : (uid) — phase 9, niveau d'explorateur en pièces
+	"Training", -- C->S : ("buy" | "start" | "stop") — phase 9, station d'entraînement du village
 	"Tutorial", -- C->S : ("pause" | "resume" | "skip") — phase 8
 	"IndexOpened", -- C->S : () dernière étape du tutoriel — phase 8
 	"UseMutationItem", -- C->S : (itemId, "dragon" | "egg", uid) — phase 7, fiole de mutation garantie

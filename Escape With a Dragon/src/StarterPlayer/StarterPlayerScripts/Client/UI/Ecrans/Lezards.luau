@@ -1,8 +1,10 @@
 --!strict
--- Écran 4 : équipe de lézards (au travail, au repos). Le joueur peut mettre un lézard au repos ou le rappeler.
+-- Écran 4 : équipe de lézards (au travail, explorateurs, au repos). Le joueur peut mettre un lézard au repos, le
+-- rappeler, ou l'envoyer explorer avec lui (phase 9 : jamais récolteur et explorateur en même temps).
 local UI = script.Parent.Parent
 local Shared = game.ReplicatedStorage.Shared
 local Catalog = require(Shared.Catalog)
+local SpeedBonus = require(Shared.Logic.SpeedBonus)
 local GameConfig = require(Shared.Config.GameConfig)
 local Commun = require(UI.Commun)
 local Cartes = require(UI.Cartes)
@@ -17,12 +19,13 @@ local Ecran = { titre = "Lézards", icone = "lizard", couleur = "lezards", group
 function Ecran.signature(s: { [string]: any }, etat: { [string]: any }): string
 	local l = {}
 	for uid, e in s.lizards do
-		table.insert(l, uid .. e.species .. (if e.rest then "R" else ""))
+		table.insert(l, uid .. e.species .. (if e.rest then "R" else "") .. (e.role or "") .. (e.level or 0))
 	end
 	table.sort(l)
 	return table.concat({
 		etat.lezard or "",
 		Donnees.placesLezards(s),
+		Donnees.placesExplorateurs(s),
 		string.format("%.3f", Donnees.bonusRecolte(s)),
 		table.concat(l, ","),
 	}, "|")
@@ -31,20 +34,22 @@ end
 function Ecran.construire(ctx: Fenetre.Ctx)
 	local s, etat, c = ctx.s, ctx.etat, ctx.corps
 	local tel = Kit.tel()
-	local actifs, repos = Donnees.lezards(s)
+	local actifs, repos, explos = Donnees.lezards(s)
 	local places = Donnees.placesLezards(s)
+	local placesExplo = Donnees.placesExplorateurs(s)
+	local EX = GameConfig.Explorers :: any
 	local lf = 23
 	local lg = ctx.l - lf - 1.1
-	local choix, auTravail = actifs[1] or repos[1], #actifs > 0
-	for i, l in { actifs, repos } do
+	local choix, auTravail, explore = actifs[1] or explos[1] or repos[1], #actifs > 0, #actifs == 0 and #explos > 0
+	for i, l in { actifs, repos, explos } do
 		for _, e in l do
 			if e.uid == etat.lezard then
-				choix, auTravail = e, i == 1
+				choix, auTravail, explore = e, i == 1, i == 3
 			end
 		end
 	end
 	local rapport = if tel then 1.15 else 0.98
-	local function carte(g: Instance, l: number, e: any, ordre: number, travaille: boolean): Cartes.Carte
+	local function carte(g: Instance, l: number, e: any, ordre: number, travaille: boolean, ex: boolean?): Cartes.Carte
 		return Cartes.carte(g, l, e.sp, {
 			lezard = true,
 			hauteur = math.floor(l / rapport),
@@ -52,7 +57,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			choisi = choix ~= nil and choix.uid == e.uid,
 			production = travaille,
 			picto = "speed",
-			valeur = Donnees.net(e.sp.moveSpeed * Donnees.bonusRecolte(s)) .. " · ×" .. e.sp.capacity,
+			valeur = if ex
+				then "+" .. Donnees.pct(Donnees.bonusExplorateur(e)) .. " · niv. " .. e.niveau
+				else Donnees.net(e.sp.moveSpeed * Donnees.bonusRecolte(s)) .. " · ×" .. e.sp.capacity,
 			cle = "Lezard_" .. e.uid,
 			clic = function()
 				etat.lezard = e.uid
@@ -90,6 +97,38 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	end
 
 	local y = 2.3 + ha + 0.7
+	-- Phase 9 : explorateurs (courent avec le joueur dans les biomes, bonus de vitesse plafonné)
+	Kit.titre(c, "Explorateurs", 1.35, { Position = dim(0, 0.2, 0, y + 0.4) })
+	local total = 0
+	for _, e in explos do
+		total += Donnees.bonusExplorateur(e)
+	end
+	Kit.puce(
+		c,
+		string.format("%d sur %d · vitesse +%s", #explos, placesExplo, Donnees.pct(math.min(EX.Cap, total))),
+		nil,
+		{ t = 0.95 },
+		{ Position = dim(0, 9.8, 0, y) }
+	)
+	local prixPlace = SpeedBonus.explorerSlotPrice(s.explorerSlots or 0, EX)
+	if prixPlace then
+		Kit.puce(c, "Emplacement · " .. Donnees.fmt(prixPlace), "plus", {
+			cle = "PlaceExplorateur",
+			t = 0.95,
+			clic = function()
+				ctx.envoyer("BuyExplorerSlot")
+			end,
+		}, { AnchorPoint = Vector2.new(1, 0), Position = dim(0, lg, 0, y) })
+	end
+	y += 2.3
+	local ge, le = Kit.grille(Kit.zone(c, en(0, y, lg, hl + 0.3)), { Name = "Explorateurs" }, px(lg), 5, rapport, 0.5)
+	for i, e in explos do
+		carte(ge, le, e, i, false, true)
+	end
+	for i = #explos + 1, placesExplo do
+		Commun.libre(ge, { LayoutOrder = i }, "Place libre", "Explorateur")
+	end
+	y += hl + 1
 	Kit.titre(c, "Au repos", 1.35, { Position = dim(0, 0.2, 0, y + 0.4) })
 	local cartes: { any } = {} -- { carte, nom }
 	Commun.recherche(ctx, c, "Chercher un lézard", en(lg - 19, y, 19, 2.6), function(t)
@@ -148,17 +187,51 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	Kit.pile(p, 0.4)
 	Kit.stat(p, 1, "speed", "Vitesse", Donnees.net(vitesse), sp.moveSpeed / vmax, hex("f2c200"))
 	Kit.stat(p, 2, "orb", "Orbes portées", "× " .. sp.capacity, sp.capacity / cmax, hex("29b6f6"))
+	local demi = (li - 0.5) / 2
+	if explore then
+		local prix = SpeedBonus.explorerUpgradePrice(Catalog.rarityRank(sp.rarity), choix.niveau, EX)
+		Kit.bouton(
+			f,
+			if prix then "Niveau " .. (choix.niveau + 1) .. " · " .. Donnees.fmt(prix) else "Niveau maximum",
+			{ cle = "AmeliorerExplorateur", c = if prix then "vert" else "blanc", t = 1.05 },
+			en(m, ctx.h - m - 3.7, demi, 3.7),
+			function()
+				if prix then
+					ctx.envoyer("UpgradeExplorer", choix.uid)
+				end
+			end
+		)
+		Kit.bouton(
+			f,
+			"Retour à la récolte",
+			{ cle = "Recolte", c = "blanc", t = 1.05 },
+			en(m + demi + 0.5, ctx.h - m - 3.7, demi, 3.7),
+			function()
+				ctx.envoyer("SetLizardRole", choix.uid, "harvester")
+			end
+		)
+		return
+	end
 	Kit.bouton(
 		f,
 		if auTravail then "Mettre au repos" else "Mettre au travail",
 		{
 			cle = "Travail",
 			c = if auTravail then "blanc" else "vert",
-			t = 1.2,
+			t = 1.05,
 		},
-		en(m, ctx.h - m - 3.7, li, 3.7),
+		en(m, ctx.h - m - 3.7, demi, 3.7),
 		function()
 			ctx.envoyer("RestLizard", choix.uid, auTravail)
+		end
+	)
+	Kit.bouton(
+		f,
+		"Explorer avec moi",
+		{ cle = "Explorer", c = if #explos < placesExplo then "vert" else "blanc", t = 1.05 },
+		en(m + demi + 0.5, ctx.h - m - 3.7, demi, 3.7),
+		function()
+			ctx.envoyer("SetLizardRole", choix.uid, "explorer")
 		end
 	)
 	ctx.action("Y", function()

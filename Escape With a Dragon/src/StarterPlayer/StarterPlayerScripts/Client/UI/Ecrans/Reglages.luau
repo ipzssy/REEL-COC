@@ -29,6 +29,7 @@ function Ecran.lire(settings: { [string]: any }): { [string]: any }
 		skipCutscenes = settings.skipCutscenes == true,
 		hideOthers = settings.hideOthers == true,
 		uiScale = settings.uiScale or 1,
+		graphics = settings.graphics or "auto",
 	}
 end
 
@@ -118,6 +119,13 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			{ 0.85, "Petite" },
 			{ 1, "Normale" },
 			{ 1.15, "Grande" },
+		})
+		choix(3, "graphics", "Qualité graphique", "Auto : s'adapte à ton appareil et à la fluidité.", {
+			{ "auto", "Auto" },
+			{ "faible", "Faible" },
+			{ "moyen", "Moyen" },
+			{ "eleve", "Élevé" },
+			{ "ultra", "Ultra" },
 		})
 	elseif etat.page == "commandes" then
 		local console = Kit.manette or Kit.format == "Console"

@@ -235,6 +235,9 @@ function BaseService.start()
 		uiScale = function(v)
 			return v == 0.85 or v == 1 or v == 1.15
 		end,
+		graphics = function(v) -- CQ V4 phase 9 : qualité graphique locale
+			return v == "auto" or v == "faible" or v == "moyen" or v == "eleve" or v == "ultra"
+		end,
 	}
 	Guard.on(
 		"SetSetting",

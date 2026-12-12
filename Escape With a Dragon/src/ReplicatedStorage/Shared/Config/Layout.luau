@@ -68,6 +68,10 @@ function Layout.toWorld(baseIndex: number, localPos: Vector3): Vector3
 	return Layout.Bases[baseIndex]:PointToWorldSpace(localPos)
 end
 
+-- Phase 9 : station d'entraînement de vol, au village, à droite du chemin vers la zone sauvage (zone libre vérifiée).
+-- -Z local = le pupitre et l'invite, tournés vers la place centrale.
+Layout.TrainingStation = CFrame.new(80, 0, -120) * CFrame.Angles(0, math.pi, 0)
+
 -- Zone sauvage
 Layout.WildEntranceZ = -200 -- barrière
 Layout.WildSpawn = CFrame.new(0, 4, -185) * CFrame.Angles(0, 0, 0)

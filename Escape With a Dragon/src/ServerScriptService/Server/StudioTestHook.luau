@@ -387,6 +387,30 @@ function StudioTestHook.start()
 				rig:Destroy()
 			end)
 			return `{rig.Name} : œuf en main {tostring(rig:GetAttribute("CarryingEgg"))}`
+		elseif command == "vitesse" then
+			-- Invoke("vitesse") : état de l'entraînement et des explorateurs (phase 9), vitesse réelle calculée
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			if not profile then
+				return "aucun joueur"
+			end
+			local roles = {}
+			for uid, l in profile.lizards do
+				table.insert(roles, `{uid}:{l.species}:{l.role or "recolte"}:{l.level or 0}`)
+			end
+			table.sort(roles)
+			local t = profile.training or {}
+			return string.format(
+				"argent=%d palier=%s progres=%.1f paye=%s | places explo=%d bonus explo=%.4f | vitesse libre=%.2f | %s",
+				profile.money,
+				tostring(t.level),
+				t.progress or 0,
+				tostring(t.unlocked),
+				profile.explorerSlots or 0,
+				Session.explorerBonus(profile, false),
+				Session.freeSpeed(player),
+				table.concat(roles, " ")
+			)
 		elseif command == "oeufs" then
 			-- Invoke("oeufs", "2") : bilan des nids et des gardiens du biome 2 (aucun œuf dupliqué ni perdu)
 			local EggService = require(script.Parent.Services.EggService) :: any

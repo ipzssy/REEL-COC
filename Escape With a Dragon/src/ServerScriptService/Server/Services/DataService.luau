@@ -81,7 +81,9 @@ local function template(): Profile
 		saddles = {}, -- phase 7 : selles possédées (id -> true)
 		saddle = "", -- selle équipée
 		dragons = {},
-		lizards = {},
+		lizards = {}, -- phase 9 : role = "explorer" (absent = récolteur), level = niveau d'explorateur
+		explorerSlots = 0, -- phase 9 : emplacements d'explorateur achetés (pièces)
+		training = { level = 0, progress = 0, unlocked = 0 }, -- phase 9 : entraînement de vitesse
 		eggs = {},
 		nextUid = 1,
 		rollSlots = {},

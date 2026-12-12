@@ -110,3 +110,10 @@ profil). Résultat structurel : lumières 170 → 92, faisceaux 760 → 632 depu
 **FPS non mesurés après optimisation** (Studio non affiché). À FAIRE fenêtre affichée : FPS médian/p95, MicroProfiler
 (CPU client, rendu), puis émulateur d'appareils ; vrais téléphones par l'utilisateur. Serveur : non séparable en Studio
 solo (un test « Serveur local + 2 clients » est possible avec accord).
+
+## Profils graphiques (2026-12-12 nuit, CQ V4)
+`Controllers/GraphicsProfile` : Faible / Moyen / Élevé / Ultra. Choix automatique (téléphone → Faible, tablette → Moyen,
+PC → Élevé, plafonné par la qualité Roblox), puis descente d'un niveau si le FPS médian passe sous 85 % de l'objectif
+(30 mobile, 60 PC) et remontée après 3 mesures à 98 %. Réglage « Qualité graphique » (auto ou forcé).
+Mesures réelles et limites : `REFERENCES/captures_phase9/cq_v4_gardiens/PERFORMANCES_CQ_V4.md` (FPS bloqués à 15 par
+Studio sans focus : aucune conclusion de FPS possible).

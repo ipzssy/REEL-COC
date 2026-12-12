@@ -852,6 +852,7 @@ local function appliquerReglages(settings: { [string]: any })
 	GraphicsProfile.sansEffets = r.effects == "aucun"
 	GraphicsProfile.secousses = r.shake
 	GraphicsProfile.passerCinematiques = r.skipCutscenes
+	GraphicsProfile.choix = r.graphics
 	if r.uiScale ~= echelle then
 		echelle = r.uiScale
 		task.defer(toutRefaire)

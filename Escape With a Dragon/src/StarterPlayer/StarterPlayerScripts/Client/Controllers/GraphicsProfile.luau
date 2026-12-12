@@ -1,15 +1,23 @@
 --!strict
--- Profil graphique local (téléphone / tablette / PC / console) : borne le coût des effets et des créatures.
+-- Profils graphiques locaux (CQ V4 phase 9) : quatre niveaux FAIBLE, MOYEN, ÉLEVÉ, ULTRA. Côté client seulement :
+-- le serveur, les collisions et le gameplay ne changent jamais.
+-- Choix du joueur (Réglages > Affichage > Qualité) : « auto » ou un niveau fixe.
+-- Auto : niveau de départ selon l'appareil (téléphone = faible, tablette = moyen, PC / console = élevé), abaissé par
+-- la qualité graphique Roblox du joueur, puis ADAPTÉ aux FPS réellement mesurés (descend d'un niveau si la cadence
+-- reste sous l'objectif, remonte jusqu'au niveau de départ si elle est largement au-dessus). Ultra : choix manuel.
 -- Détection heuristique (pas d'API Roblox « type d'appareil ») : tactile + petit écran = téléphone, tactile = tablette,
--- interface 10 pieds = console, sinon PC. Le niveau de qualité choisi par le joueur abaisse encore le profil.
--- PROVISOIRE : seuils à mesurer en Studio (émulateur d'appareils + MicroProfiler), voir TESTS.md.
+-- interface 10 pieds = console, sinon PC.
+-- PROVISOIRE : seuils et distances à confirmer sur de vrais appareils (voir OPTIMIZATION.md).
 
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
 
 export type Profile = {
-	name: string,
+	name: string, -- Faible, Moyen, Eleve, Ultra (ou SansEffets)
+	device: string, -- Telephone, Tablette, PC, Console
 	particles: number, -- multiplicateur des taux/rafales de particules
 	beams: boolean, -- faisceaux décoratifs (rayons, liens runes → œuf)
 	cracks: number, -- segments de fissures lumineuses sur l'œuf
@@ -18,11 +26,20 @@ export type Profile = {
 	creatureFar: number, -- distance (studs) au-delà de laquelle les créatures sont masquées
 	animFar: number, -- distance (studs) au-delà de laquelle les squelettes ne sont plus animés (LOD)
 	lights: boolean, -- PointLight sur les effets
+	decorLights: number, -- distance des lumières du décor (DecorLod)
+	decorParticles: number, -- distance des particules du décor (DecorLod)
+	vortexNear: number, -- vortex complet en deçà (VortexFx) ; 0 = jamais complet
+	shadows: boolean, -- ombres globales (Lighting.GlobalShadows, réglage local)
+	guardianFar: number, -- gardiens masqués au-delà (GuardianFx)
+	fpsTarget: number, -- objectif de l'adaptation automatique
 }
 
-local PROFILES: { [string]: Profile } = {
-	Telephone = {
-		name = "Telephone",
+local LEVELS = { "Faible", "Moyen", "Eleve", "Ultra" }
+
+local BASE: { [string]: Profile } = {
+	Faible = {
+		name = "Faible",
+		device = "",
 		particles = 0.35,
 		beams = false,
 		cracks = 8,
@@ -31,9 +48,16 @@ local PROFILES: { [string]: Profile } = {
 		creatureFar = 200,
 		animFar = 90,
 		lights = false,
+		decorLights = 70,
+		decorParticles = 160,
+		vortexNear = 0,
+		shadows = false,
+		guardianFar = 220,
+		fpsTarget = 30,
 	},
-	Tablette = {
-		name = "Tablette",
+	Moyen = {
+		name = "Moyen",
+		device = "",
 		particles = 0.6,
 		beams = true,
 		cracks = 12,
@@ -42,20 +66,16 @@ local PROFILES: { [string]: Profile } = {
 		creatureFar = 260,
 		animFar = 120,
 		lights = false,
+		decorLights = 120,
+		decorParticles = 200,
+		vortexNear = 130,
+		shadows = true,
+		guardianFar = 260,
+		fpsTarget = 30,
 	},
-	Console = {
-		name = "Console",
-		particles = 0.8,
-		beams = true,
-		cracks = 16,
-		cutsceneSpeed = 1.0,
-		creatureFull = 30,
-		creatureFar = 320,
-		animFar = 150,
-		lights = true,
-	},
-	PC = {
-		name = "PC",
+	Eleve = {
+		name = "Eleve",
+		device = "",
 		particles = 1.0,
 		beams = true,
 		cracks = 18,
@@ -64,18 +84,50 @@ local PROFILES: { [string]: Profile } = {
 		creatureFar = 340,
 		animFar = 170,
 		lights = true,
+		decorLights = 240,
+		decorParticles = 300,
+		vortexNear = 200,
+		shadows = true,
+		guardianFar = 300,
+		fpsTarget = 60,
+	},
+	Ultra = {
+		name = "Ultra",
+		device = "",
+		particles = 1.0,
+		beams = true,
+		cracks = 22,
+		cutsceneSpeed = 1.0,
+		creatureFull = 60,
+		creatureFar = 420,
+		animFar = 240,
+		lights = true,
+		decorLights = 360,
+		decorParticles = 420,
+		vortexNear = 320,
+		shadows = true,
+		guardianFar = 380,
+		fpsTarget = 60,
 	},
 }
 
-local SANS = table.clone(PROFILES.Telephone)
-SANS.particles, SANS.cracks = 0, 4
+-- interrupteur de MESURE (Studio seulement) : Workspace « LodTest » = "off" rétablit l'état d'avant l'optimisation
+local SANS_LOD: Profile = table.clone(BASE.Ultra)
+SANS_LOD.name, SANS_LOD.decorLights, SANS_LOD.decorParticles, SANS_LOD.vortexNear = "SansLod", 1e9, 1e9, 1e9
+SANS_LOD.guardianFar, SANS_LOD.creatureFull, SANS_LOD.creatureFar, SANS_LOD.animFar = 300, 40, 340, 170
+
+local SANS = table.clone(BASE.Faible)
+SANS.name, SANS.particles, SANS.cracks = "SansEffets", 0, 4
 
 local GraphicsProfile = {}
--- réglages du joueur (Réglages > Effets)
+-- réglages du joueur
 GraphicsProfile.reducedEffects = false -- effets « Légers » ou « Aucun »
 GraphicsProfile.sansEffets = false -- effets « Aucun » : plus aucune particule d'effet
 GraphicsProfile.secousses = true -- secousses de caméra
 GraphicsProfile.passerCinematiques = false -- éclosion et fusion : directement le résultat
+GraphicsProfile.choix = "auto" -- auto, faible, moyen, eleve, ultra
+GraphicsProfile.adapte = 0 -- niveaux retirés par l'adaptation automatique (0 à 3)
+GraphicsProfile.fpsMedian = 0 -- dernière mesure (affichée dans l'Admin)
 
 function GraphicsProfile.device(): string
 	if GuiService:IsTenFootInterface() then
@@ -89,20 +141,107 @@ function GraphicsProfile.device(): string
 	return "PC"
 end
 
-function GraphicsProfile.get(): Profile
-	local base = PROFILES[GraphicsProfile.device()]
-	if GraphicsProfile.sansEffets then
-		return SANS
+local function indexOf(name: string): number
+	for i, n in LEVELS do
+		if n == name then
+			return i
+		end
 	end
+	return 3
+end
+
+-- niveau de départ du mode automatique (avant l'adaptation aux FPS)
+function GraphicsProfile.autoStart(): number
+	local dev = GraphicsProfile.device()
+	local i = if dev == "Telephone" then 1 elseif dev == "Tablette" then 2 else 3
 	local ok, level = pcall(function()
 		return UserSettings().GameSettings.SavedQualityLevel.Value
 	end)
-	-- qualité automatique = 0 ; 1..3 sur 10 : on descend d'un cran
-	local low = GraphicsProfile.reducedEffects or (ok and level > 0 and level <= 3)
-	if low and base.name ~= "Telephone" then
-		return PROFILES.Telephone
+	-- qualité Roblox : automatique = 0 ; 1..3 → faible ; 4..6 → moyen au plus
+	if ok and level > 0 then
+		i = math.min(i, if level <= 3 then 1 elseif level <= 6 then 2 else 3)
 	end
-	return base
+	return i
+end
+
+function GraphicsProfile.level(): string
+	local c = GraphicsProfile.choix
+	if c ~= "auto" then
+		return if c == "faible"
+			then "Faible"
+			elseif c == "moyen" then "Moyen"
+			elseif c == "ultra" then "Ultra"
+			else "Eleve"
+	end
+	local i = math.max(1, GraphicsProfile.autoStart() - GraphicsProfile.adapte)
+	if GraphicsProfile.reducedEffects then
+		i = math.min(i, 1)
+	end
+	return LEVELS[i]
+end
+
+local cache: { [string]: Profile } = {}
+function GraphicsProfile.get(): Profile
+	if GraphicsProfile.sansEffets then
+		return SANS
+	end
+	if Workspace:GetAttribute("LodTest") == "off" and RunService:IsStudio() then
+		return SANS_LOD
+	end
+	local name = GraphicsProfile.level()
+	local dev = GraphicsProfile.device()
+	local key = name .. dev
+	local found = cache[key]
+	if found then
+		return found
+	end
+	local p: Profile = table.clone(BASE[name] or BASE.Eleve)
+	p.device = dev
+	if dev == "Telephone" or dev == "Tablette" then
+		p.fpsTarget = 30 -- objectif mobile
+	end
+	cache[key] = p
+	return p
+end
+
+-- adaptation automatique : FPS médian sur 8 s ; descend si < 85 % de l'objectif, remonte si > 98 % pendant 3 mesures
+function GraphicsProfile.start()
+	local frames: { number } = {}
+	local good = 0
+	RunService.RenderStepped:Connect(function(dt)
+		table.insert(frames, dt)
+	end)
+	while true do
+		task.wait(8)
+		local n = #frames
+		if n > 10 then
+			table.sort(frames)
+			local fps = 1 / frames[math.ceil(n / 2)]
+			GraphicsProfile.fpsMedian = math.floor(fps + 0.5)
+			local p = GraphicsProfile.get()
+			if GraphicsProfile.choix == "auto" then
+				if fps < p.fpsTarget * 0.85 and GraphicsProfile.autoStart() - GraphicsProfile.adapte > 1 then
+					GraphicsProfile.adapte += 1
+					good = 0
+				elseif fps > p.fpsTarget * 0.98 and GraphicsProfile.adapte > 0 then
+					good += 1
+					if good >= 3 then
+						GraphicsProfile.adapte -= 1
+						good = 0
+					end
+				else
+					good = 0
+				end
+			end
+		end
+		frames = {}
+		-- ombres : réglage local (n'est jamais renvoyé au serveur)
+		local sh = GraphicsProfile.get().shadows
+		if Lighting.GlobalShadows ~= sh then
+			Lighting.GlobalShadows = sh
+		end
+		Workspace:SetAttribute("NiveauGraphique", GraphicsProfile.get().name)
+	end
 end
 
 return GraphicsProfile

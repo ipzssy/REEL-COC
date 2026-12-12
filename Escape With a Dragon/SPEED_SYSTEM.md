@@ -67,3 +67,16 @@ Constats (simulation, pas mesure en jeu) :
   moins perceptibles pour l'occasionnel (explorateurs : +26 nids à +1,6/biome, +10 à +2,0/biome).
 - Recommandation provisoire : gardiens +1,8/biome et poids +8 %/biome (explorateurs +18, entraînement +40, monture +24 nids ;
   intermédiaire 68 nids de gros œufs). Non appliquée.
+
+## 6. Contrôle qualité V4 (2026-12-12 nuit) — variantes F, puis intégration de l'entraînement et des explorateurs
+Outil : `tools/equilibrage_F.py`, résultats `REFERENCES/maquettes_phase9/v3_simulations/equilibrage_F.md` (+ `.png`, `_grille.png`).
+| Variante | Impossibles sans bonus | avec tous les bonus gratuits | Écart petit/gros au maximum |
+|---|---|---|---|
+| F0 (proposée) | 3 (B11 Gros, B12 Grand, B12 Gros) | 0 | 18 % |
+| F1 plancher adouci | 1 | 0 | 14 % |
+| F2 force → plancher ≥ 50 % | 0 | 0 | 9 % |
+| F3 gardiens +1,5 | 1 | 0 | 18 % |
+| **F4 = F2 + gardiens +1,5 (recommandée)** | **0** | **0** | **9 %** |
+| F5 = F4 + plancher adouci | 0 | 0 | 7 % |
+Rien n'est appliqué aux gardiens ni au poids des œufs. Intégré (PROVISOIRE) : `GameConfig.Training`, `GameConfig.Explorers`,
+calcul dans `Session.speedBonus` / `Session.freeSpeed` (explorateurs à moitié avec un œuf).

@@ -2,7 +2,7 @@
 -- Niveaux de détail du DÉCOR (profilage phase 9, 4 bases pleines) : 170 PointLight et ~70 émetteurs de particules
 -- du monde (Monde/ZoneSauvage, Village, Bases) restaient actifs quelle que soit la distance. Côté client seulement :
 -- le serveur, les collisions et le gameplay ne changent pas. Lumières et particules éteintes au-delà d'une distance
--- qui dépend de l'appareil (GraphicsProfile) ; débit des particules du décor réduit sur les profils modestes.
+-- qui dépend du niveau graphique (GraphicsProfile : faible 70/160 … ultra 360/420 studs) ; débit des particules du décor réduit sur les profils modestes.
 -- PROVISOIRE : distances à confirmer par des mesures sur de vrais appareils.
 
 local Workspace = game:GetService("Workspace")
@@ -11,14 +11,6 @@ local RunService = game:GetService("RunService")
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
 
 local DecorLod = {}
-
--- distances (studs) par profil : lumières, particules
-local RANGE: { [string]: { lights: number, particles: number } } = {
-	PC = { lights = 240, particles = 300 },
-	Console = { lights = 200, particles = 260 },
-	Tablette = { lights = 120, particles = 200 },
-	Telephone = { lights = 70, particles = 160 },
-}
 
 -- server : état voulu par le jeu (réplication) ; expect : dernière valeur écrite ici (pour distinguer nos écritures)
 type Entry = { inst: Light | ParticleEmitter, pos: () -> Vector3?, server: boolean, expect: boolean?, rate: number? }
@@ -112,7 +104,7 @@ function DecorLod.start()
 			return
 		end
 		local prof = GraphicsProfile.get()
-		local r = RANGE[prof.name] or RANGE.PC
+		local r = { lights = prof.decorLights, particles = prof.decorParticles } -- distances du niveau graphique
 		local camPos = cam.CFrame.Position
 		-- une partie de la liste à chaque passage (pas de pic sur une seule image)
 		for _ = 1, math.min(#list, 60) do

@@ -987,8 +987,8 @@ local function update(dt: number)
 			continue
 		end
 		local v = entry :: Vis
-		-- LOD : rien à animer au-delà de 300 studs (les biomes sont longs)
-		local far = (part.Position - camPos).Magnitude > 300
+		-- LOD : rien à animer au-delà de la distance du niveau graphique (220 à 380 studs ; les biomes sont longs)
+		local far = (part.Position - camPos).Magnitude > GraphicsProfile.get().guardianFar
 		if far then
 			if v.model.Parent then
 				v.model.Parent = nil
