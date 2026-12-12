@@ -5,10 +5,10 @@
    "Corps": 3672,
    "Tete": 1674,
    "Machoire": 472,
-   "PatteAVG": 792,
-   "PatteAVD": 792,
-   "PatteARG": 792,
-   "PatteARD": 792,
+   "PatteAVG": 780,
+   "PatteAVD": 780,
+   "PatteARG": 780,
+   "PatteARD": 780,
    "Queue1": 480,
    "Queue2": 634,
    "AileG": 2736,
@@ -33,7 +33,7 @@
    96.27,
    46.4
   ],
-  "triangles": 22628,
+  "triangles": 22580,
   "texture": "Gardien12_Couleur.png"
  },
  "1": {
@@ -42,10 +42,10 @@
    "Corps": 3144,
    "Tete": 1912,
    "Machoire": 472,
-   "PatteAVG": 792,
-   "PatteAVD": 792,
-   "PatteARG": 792,
-   "PatteARD": 792,
+   "PatteAVG": 780,
+   "PatteAVD": 780,
+   "PatteARG": 780,
+   "PatteARD": 780,
    "Queue1": 480,
    "Queue2": 592,
    "Lueur_ffc0e6": 180,
@@ -58,7 +58,7 @@
    57.37,
    32.3
   ],
-  "triangles": 10248,
+  "triangles": 10200,
   "texture": "Gardien1_Couleur.png"
  },
  "2": {
@@ -67,10 +67,10 @@
    "Corps": 4652,
    "Tete": 2084,
    "Machoire": 472,
-   "PatteAVG": 1292,
-   "PatteAVD": 1292,
-   "PatteARG": 1292,
-   "PatteARD": 1292,
+   "PatteAVG": 1280,
+   "PatteAVD": 1280,
+   "PatteARG": 1280,
+   "PatteARD": 1280,
    "Queue1": 480,
    "Queue2": 564,
    "Lueur_b7ff79": 320,
@@ -81,7 +81,7 @@
    56.81,
    45.67
   ],
-  "triangles": 13900,
+  "triangles": 13852,
   "texture": "Gardien2_Couleur.png"
  },
  "3": {
@@ -90,10 +90,10 @@
    "Corps": 4216,
    "Tete": 1446,
    "Machoire": 472,
-   "PatteAVG": 792,
-   "PatteAVD": 792,
-   "PatteARG": 792,
-   "PatteARD": 792,
+   "PatteAVG": 780,
+   "PatteAVD": 780,
+   "PatteARG": 780,
+   "PatteARD": 780,
    "Queue1": 480,
    "Queue2": 606,
    "AileG": 1232,
@@ -105,7 +105,7 @@
    57.59,
    27.65
   ],
-  "triangles": 13032,
+  "triangles": 12984,
   "texture": "Gardien3_Couleur.png"
  },
  "4": {
@@ -118,10 +118,10 @@
    "Machoire": 472,
    "Tete3": 1152,
    "Machoire3": 472,
-   "PatteAVG": 792,
-   "PatteAVD": 792,
-   "PatteARG": 792,
-   "PatteARD": 792,
+   "PatteAVG": 780,
+   "PatteAVD": 780,
+   "PatteARG": 780,
+   "PatteARD": 780,
    "Queue1": 480,
    "Queue2": 564,
    "Lueur_c7ff6a": 600,
@@ -135,7 +135,7 @@
    60.78,
    23.42
   ],
-  "triangles": 15716,
+  "triangles": 15668,
   "texture": "Gardien4_Couleur.png"
  },
  "5": {
@@ -144,10 +144,10 @@
    "Corps": 3252,
    "Tete": 1460,
    "Machoire": 472,
-   "PatteAVG": 792,
-   "PatteAVD": 792,
-   "PatteARG": 792,
-   "PatteARD": 792,
+   "PatteAVG": 780,
+   "PatteAVD": 780,
+   "PatteARG": 780,
+   "PatteARD": 780,
    "Queue1": 480,
    "Queue2": 744,
    "AileG": 1704,
@@ -162,7 +162,7 @@
    61.63,
    27.08
   ],
-  "triangles": 14232,
+  "triangles": 14184,
   "texture": "Gardien5_Couleur.png"
  },
  "6": {
@@ -171,10 +171,10 @@
    "Corps": 3036,
    "Tete": 1592,
    "Machoire": 472,
-   "PatteAVG": 792,
-   "PatteAVD": 792,
-   "PatteARG": 792,
-   "PatteARD": 792,
+   "PatteAVG": 780,
+   "PatteAVD": 780,
+   "PatteARG": 780,
+   "PatteARD": 780,
    "Queue1": 480,
    "Queue2": 564,
    "AileG": 1272,
@@ -189,7 +189,7 @@
    58.88,
    32.53
   ],
-  "triangles": 12783,
+  "triangles": 12735,
   "texture": "Gardien6_Couleur.png"
  },
  "7": {
@@ -222,10 +222,10 @@
    "Corps": 2676,
    "Tete": 824,
    "Machoire": 472,
-   "PatteAVG": 792,
-   "PatteAVD": 792,
-   "PatteARG": 792,
-   "PatteARD": 792,
+   "PatteAVG": 780,
+   "PatteAVD": 780,
+   "PatteARG": 780,
+   "PatteARD": 780,
    "Queue1": 480,
    "Queue2": 564,
    "AileG": 1272,
@@ -250,7 +250,7 @@
    54.25,
    29.65
   ],
-  "triangles": 14536,
+  "triangles": 14488,
   "texture": "Gardien8_Couleur.png"
  },
  "9": {
@@ -259,10 +259,10 @@
    "Corps": 3372,
    "Tete": 1308,
    "Machoire": 472,
-   "PatteAVG": 792,
-   "PatteAVD": 792,
-   "PatteARG": 792,
-   "PatteARD": 792,
+   "PatteAVG": 780,
+   "PatteAVD": 780,
+   "PatteARG": 780,
+   "PatteARD": 780,
    "Queue1": 480,
    "Queue2": 564,
    "AileG": 3696,
@@ -278,7 +278,7 @@
    56.17,
    33.61
   ],
-  "triangles": 18324,
+  "triangles": 18276,
   "texture": "Gardien9_Couleur.png"
  },
  "10": {
@@ -287,10 +287,10 @@
    "Corps": 3956,
    "Tete": 1244,
    "Machoire": 472,
-   "PatteAVG": 792,
-   "PatteAVD": 792,
-   "PatteARG": 792,
-   "PatteARD": 792,
+   "PatteAVG": 780,
+   "PatteAVD": 780,
+   "PatteARG": 780,
+   "PatteARD": 780,
    "Queue1": 480,
    "Queue2": 564,
    "AileG": 1272,
@@ -303,7 +303,7 @@
    57.92,
    29.46
   ],
-  "triangles": 13488,
+  "triangles": 13440,
   "texture": "Gardien10_Couleur.png"
  },
  "11": {
@@ -312,10 +312,10 @@
    "Corps": 2492,
    "Tete": 1356,
    "Machoire": 472,
-   "PatteAVG": 792,
-   "PatteAVD": 792,
-   "PatteARG": 792,
-   "PatteARD": 792,
+   "PatteAVG": 780,
+   "PatteAVD": 780,
+   "PatteARG": 780,
+   "PatteARD": 780,
    "Queue1": 480,
    "Queue2": 564,
    "AileG": 1184,
@@ -333,7 +333,7 @@
    61.12,
    32.75
   ],
-  "triangles": 14900,
+  "triangles": 14852,
   "texture": "Gardien11_Couleur.png"
  }
 }

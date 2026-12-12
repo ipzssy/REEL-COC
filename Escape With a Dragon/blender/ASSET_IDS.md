@@ -107,7 +107,26 @@ Identifiants dans `src/ReplicatedStorage/Shared/Config/Animations.luau` (source 
 - Dragon_Serpentin : Repos, Nage, Rugissement, Presentation.
 - Lizard_* : Repos (respiration, regard, clignement), Marche, Course, Transport, Recolte, Vente.
 
-## Gardiens V5 sculptés (CQ gardiens V3 — 2026-12-12, EN SERVICE dans la place privée, à valider)
+## Gardiens V5.1 (CQ gardiens V3, corrections — 2026-12-12, EN SERVICE dans la place privée version 109, à valider)
+Plaques de coude retirées, plaques biseautées, obsidienne (G6) et roche (G8) affinées, cœurs lumineux réduits (G5, G12).
+Installés par `tools/studio/install_gardiens5.luau` (VERSION « V5.1 ») ; les V5.0 sont archivés dans
+`ServerStorage.ArchivesGardiens.V5`, les V4 dans `ArchivesGardiens.V4`. Fichiers V5.0 : `blender/exports/gardiens5_v50/`.
+| Gardien | Model | Couleur |
+|---|---|---|
+| 1 Ronce-Pétale | 83774457093485 | 88767007186936 |
+| 2 Sylvécorce | 133886222097295 | 133021291653998 |
+| 3 Dunacier | 72454546312130 | 140162534116120 |
+| 4 Vasombre | 79304316621658 | 79318296768734 |
+| 5 Givrecroc | 117699706844303 | 110559674570469 |
+| 6 Magmaroc | 103172031828463 | 90264880832768 |
+| 7 Fulgurion | 135051970604743 | 116219376432599 |
+| 8 Prismaline | 114714420001842 | 72617527622681 |
+| 9 Auréon | 114665801552686 | 104871869846913 |
+| 10 Nécrospire | 133703494698009 | 93932982037354 |
+| 11 Abyssal | 116193507666244 | 103608759679951 |
+| 12 Primordrake | 135095395652279 | 78238819568492 |
+
+## Gardiens V5.0 sculptés (CQ gardiens V3 — 2026-12-12, ARCHIVÉS dans ServerStorage.ArchivesGardiens.V5, remplacés par V5.1)
 Générateur `blender/scripts/monde9/gardiens5.py`, export `export_gardiens5.py` -> `blender/exports/gardiens5/`,
 installation `tools/studio/install_gardiens5.luau` (les V4 sont archivés dans ServerStorage.ArchivesGardiens.V4).
 | Gardien | Model | Couleur |

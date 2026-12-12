@@ -1,5 +1,7 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-12 (fin de soirée) — Lot 3, CQ gardiens V3 : 12 gardiens V5.1 sculptés installés (place privée version 109), V5.0 et V4 archivés ; 48 captures, planche, avant/après, vidéos d'animations, d'Omega, de poursuite à 3 voleurs et d'une vraie capture ; sons originaux. En attente de la présentation à l'utilisateur. Taille (VisualScale 1,3) PROVISOIRE, téléphone non testé. Phase 9 non validée.**
+
 **2026-12-12 (nuit) — Lot 3, gardiens V4 : 12 gardiens réinstallés (couleurs corrigées, tête et gueule articulées), 8 animations filmées pour les 12, poursuite à 3 voleurs et capture vérifiées en jeu. Place privée version 101, commit a873246. Restent : équilibrage +8 %/+1,8 (provisoire) en jeu, Admin (34 commandes, distribution de test), monde, saisons/Noël/Chute Céleste, performances. Phase 9 non validée.**
 
 **2026-12-12 (soir) — PHASE 9 : INTÉGRATION EN COURS DANS LA PLACE PRIVÉE (lots 1, 2 et 3 en partie ; rien n'est

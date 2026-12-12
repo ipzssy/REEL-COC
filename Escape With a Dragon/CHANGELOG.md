@@ -1,5 +1,14 @@
 # CHANGELOG.md
 
+## Phase 9, lot 3 : CQ gardiens V3 — gardiens V5.1 — 2026-12-12 (fin de soirée)
+- `gardiens5.py` V5.1 : plaques de coude/genou rectangulaires retirées, plaques biseautées (0,5), obsidienne (G6) et
+  roche (G8) affinées, cœur et gemmes de G5 plus saturés, cœur d'Omega réduit.
+- `GuardianFx.luau` : lueurs Neon claires resaturées (plus de taches blanches) ; bruitages originaux synthétisés
+  (`tools/synth_guardian_sounds.py`) : rugissement, respiration au sommeil, battement d'ailes, claquement, pas.
+- `install_gardiens5.luau` : identifiants V5.1, archivage automatique de la version précédente (`ArchivesGardiens.V5`).
+- Preuves : `REFERENCES/captures_phase9/gardiens_v51_studio/` (48 vues, planche, avant/après V4, essais de taille),
+  vidéos `REFERENCES/captures_phase9/videos/` (Omega 8 animations, G2-G3, poursuite 3 voleurs, vraie capture).
+
 ## Phase 9, lot 3 suite : gardiens V4 (tête et gueule articulées) — 2026-12-12 (soir)
 - `export_gardiens.py` : FBX sans couleurs de sommets (correction des modèles trop sombres), pièces `Tete` et
   `Machoire` séparées, matériaux conservés à la fusion (yeux lumineux), lueurs nommées par pièce.

@@ -212,3 +212,15 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
   +8 % par biome, vitesse des gardiens +1,8 stud/s par biome.
 - [P] Admin téléphone : confirmation des actions sensibles par appui long de 2 s (au lieu d'un texte à taper sur PC),
   toujours journalisée et vérifiée côté serveur.
+- [P] 2026-12-12, CQ gardiens V3 (à valider, rien n'est fixé) :
+  - **Un seul gardien physique par biome** (`GameConfig.Guardian.Reinforcements = false`) : il poursuit un voleur à la fois
+    (`GuardianChase.pickSingle` : garde sa cible tant qu'elle est poursuivable, sinon la plus proche). Remplace la copie
+    par voleur du CQ phase 7, conservée derrière `Reinforcements = true` pour revenir en arrière.
+  - Taille visuelle des gardiens `VisualScale = 1.3` (essais 1 / 1,15 / 1,3 via l'attribut Workspace « EchelleGardiens ») ;
+    constat en Studio (V5.1, G1 dans son biome) : le corps reste calé sur la zone de capture du serveur, seule la queue
+    s'allonge ; un gardien nettement plus grand demande d'agrandir aussi la zone de capture (gameplay : accord requis) ;
+    le museau est aligné sur l'avant de la zone de capture, qui ne change pas.
+  - Simulation « +8 % de poids / +1,8 stud/s par biome » : défavorable aux profils gratuits débutant et occasionnel
+    (voir `REFERENCES/maquettes_phase9/v3_simulations/resultats_poursuites.md`). La configuration garde +1,6 stud/s.
+  - Nom du gardien 12 : le document de CQ dit « Omega Draconis », le catalogue « Primordrake / Gardien Primordial ».
+    Non renommé, en attente de décision.

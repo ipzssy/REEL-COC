@@ -644,6 +644,13 @@ local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmi
 			end
 		end
 		for _, d in m:GetChildren() do
+			-- un néon très clair sature en tache blanche à l'écran : on garde sa teinte, plus saturée et un peu moins vive
+			if d:IsA("BasePart") and d.Material == Enum.Material.Neon and string.match(d.Name, "^Lueur") then
+				local h, sat, val = d.Color:ToHSV()
+				if sat > 0.05 and sat < 0.6 then
+					d.Color = Color3.fromHSV(h, 0.6, math.min(val, 0.92))
+				end
+			end
 			local owner = d:IsA("BasePart") and string.match(d.Name, "^Lueur(%w+)$")
 			local j = owner and byName[owner]
 			if j then

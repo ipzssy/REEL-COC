@@ -497,3 +497,25 @@ Studio 16:01 : arrêt par manque de mémoire après 5 h (16,5 Go virtuels). Plac
   déplacement 38 studs, cycle des 8 animations.
 - Exposition mesurée : biome 11 = 0,45 ; frontière 3-4 = 0,175 ; village = 0.
 - Non testé : rendu visuel 3D (Studio réduit), poursuite réelle par un gardien exclusif avec capture, plusieurs voleurs.
+
+## CQ gardiens V3 — gardiens V5 sculptés (Studio, place de test privée 106636963352161, profil admin1, 2026-12-12)
+| Test | Résultat |
+|---|---|
+| `tools/check.sh` | ✅ TOUT EST VERT (22 298 assertions ; nouveaux tests `guardianpose` terrestres/regard/respiration, `guardianchase.pickSingle`) |
+| 12 modèles V5 importés, V4 archivés dans `ServerStorage.ArchivesGardiens.V4` | ✅ 11 à 25 pièces animables par gardien, aucune pièce > 18 000 triangles |
+| Construction client des 12 gardiens, sans erreur | ✅ (les gardiens à plus de 300 studs de la caméra restent masqués, comme prévu) |
+| Sons originaux (rugissement, respiration en boucle au sommeil, battement, claquement, pas) | ✅ présents sur les modèles ; audio en modération Roblox au moment du test |
+| 1 voleur, biome 2 | ✅ poursuite, œuf sécurisé au village, gardien revenu au repos |
+| 3 voleurs, biome 3 (dont 1 ralenti à 7 studs/s) | ✅ un seul gardien : il suit le premier jusqu'au village, passe au voleur ralenti et le capture ; œuf rendu au nid en 10 s |
+| 4 voleurs + déconnexion du voleur poursuivi, biome 4 | ✅ nid vide puis rempli 10 s après, cible changée, nouvelle capture ; les 3 nids redeviennent pleins |
+| 2 voleurs, biome 5 | ✅ |
+| Œufs dupliqués ou perdus (bilan `Invoke("oeufs", biome)` après chaque cas) | ✅ jamais de « !DOUBLE » ni « !DUPLIQUE » |
+| Performances, 4 bases pleines (84 dragons, 40 lézards), PC de développement | ⚠️ client 29,3 FPS médian, image 34,1 ms (p95 48,4 ms, max 68 ms), 17 images > 50 ms sur 569, 475 Mo. Serveur 29,4 Hz : en Studio solo, client et serveur tournent dans le même processus, la mesure serveur n'est donc pas indépendante. Explorateurs et compagnons pas encore intégrés. |
+| Performances, plateau avec gardiens animés et effets | ⚠️ 33,1 FPS médian, image 30,2 ms (p95 41,9 ms, un pic à 210 ms au chargement d'un modèle) |
+| Gardiens V5.1 réinstallés (place version 109), V5.0 et V4 archivés (12 + 12) | ✅ |
+| 48 captures Studio V5.1 (trois quarts, face, profil, avec avatar) | ✅ plaques rectangulaires disparues ; restent quelques plaques sombres sur le dos de G6 et G8 |
+| 3 voleurs, biome 1, V5.1 (vidéo) | ✅ un seul gardien, cible VoleurTest1 puis abandon ; 3 œufs livrés ; jamais « !DOUBLE » ni « !DUPLIQUE » |
+| Vraie capture, biome 1, voleur ralenti à 8 studs/s (vidéo) | ✅ capture à 7 s, « Rattrapé ! L'œuf retourne au nid », nid vide puis plein ; capture visible, sans arbre devant |
+| Essais de taille ×1 ; ×1,15 ; ×1,30 (G1 dans son biome) | ⚠️ seule la queue s'allonge : le corps reste calé sur la zone de capture du serveur, la hauteur ne change presque pas |
+| Textures V5.1 au premier chargement | ⚠️ « Asset content representation is being generated » pendant le traitement Roblox, puis affichées |
+| Téléphone réel | ❌ NON TESTÉ (aucune mesure sur téléphone : rien n'est estimé à sa place) |

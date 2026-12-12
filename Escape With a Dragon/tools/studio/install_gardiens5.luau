@@ -10,19 +10,22 @@
 local RS = game:GetService("ReplicatedStorage")
 local SS = game:GetService("ServerStorage")
 
+-- V5.1 (2026-12-12) : plaques de coude retirées, plaques biseautées, obsidienne/roche affinées, cœurs lumineux réduits.
+-- Les V5.0 sont archivés dans ServerStorage.ArchivesGardiens.V5 (identifiants dans blender/ASSET_IDS.md).
+local VERSION = "V5.1"
 local IDS: { { model: number, color: number } } = {
-	{ model = 136162313827727, color = 79088893515791 },
-	{ model = 101592638073036, color = 113310645835256 },
-	{ model = 120928473211459, color = 83266960285440 },
-	{ model = 111555633152782, color = 125569625403681 },
-	{ model = 113607151138548, color = 107903456067649 },
-	{ model = 105226689949172, color = 83527693333307 },
-	{ model = 124481244382747, color = 126576115268853 },
-	{ model = 126335367085496, color = 93431450118919 },
-	{ model = 124110756000343, color = 135634617094998 },
-	{ model = 77241641091296, color = 121636704176769 },
-	{ model = 117539022931558, color = 91192619495992 },
-	{ model = 125300545452722, color = 126622347253609 },
+	{ model = 83774457093485, color = 88767007186936 },
+	{ model = 133886222097295, color = 133021291653998 },
+	{ model = 72454546312130, color = 140162534116120 },
+	{ model = 79304316621658, color = 79318296768734 },
+	{ model = 117699706844303, color = 110559674570469 },
+	{ model = 103172031828463, color = 90264880832768 },
+	{ model = 135051970604743, color = 116219376432599 },
+	{ model = 114714420001842, color = 72617527622681 },
+	{ model = 114665801552686, color = 104871869846913 },
+	{ model = 133703494698009, color = 93932982037354 },
+	{ model = 116193507666244, color = 103608759679951 },
+	{ model = 135095395652279, color = 78238819568492 },
 }
 
 local assets = RS:FindFirstChild("Assets") or Instance.new("Folder")
@@ -38,7 +41,7 @@ arch.Name = "ArchivesGardiens"
 arch.Parent = SS
 for _, m in folder:GetChildren() do
 	local v = m:GetAttribute("Version") or "V4"
-	if v ~= "V5" then
+	if v ~= VERSION then
 		local dst = arch:FindFirstChild(v) or Instance.new("Folder")
 		dst.Name = v
 		dst.Parent = arch
@@ -132,7 +135,7 @@ for i, ids in IDS do
 		end
 	end
 	m:SetAttribute("Exclusif", true)
-	m:SetAttribute("Version", "V5")
+	m:SetAttribute("Version", VERSION)
 	m:SetAttribute("Terrestre", parts.AileG == nil)
 	local old = folder:FindFirstChild(m.Name)
 	if old then

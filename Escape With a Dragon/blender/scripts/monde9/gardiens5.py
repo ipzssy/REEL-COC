@@ -173,7 +173,7 @@ def horn(m, base, ctrl, r, col, n=7, mat=None, ridged=True):
          ref=V((1, 0, 0)), mat=mat)
 
 
-def plate(m, center, normal, along, w, l, th, col, mat=None, bevel=0.25):
+def plate(m, center, normal, along, w, l, th, col, mat=None, bevel=0.5):
     """Plaque d'armure biseautée (dessus plus petit que la base)."""
     nrm, al = V(normal).normalized(), V(along).normalized()
     sd = al.cross(nrm).normalized()
@@ -355,8 +355,6 @@ def build_leg(G, P, name, top, front, sd, sleep=False):
     loft(m, pts, rx, [r * 1.08 for r in rx], st, n=10, k=14, ref=V((0, -1, 0)), seed=hash(name) % 97, tip1=0.0)
     # plaque de coude / genou et ergot
     j = pts[1]
-    plate(m, j + V((sd * lr * 0.5, (0.5 if front else -0.6) * lr, 0)), V((sd * 0.6, 0.6 if front else -0.6, 0.2)),
-          V((0, 0, -1)), lr * 0.55, lr * 0.75, lr * 0.3, sh(G["acc"], 0.9))
     claw(m, j + V((0, (0.9 if front else -0.9) * lr, 0.1 * s)), V((0, 1 if front else -1, 0.4)), lr * 1.1, lr * 0.22, sh(G["acc"], 0.85), 0.4)
     # pied : paume + 4 doigts griffus
     pf = pts[-1]
@@ -790,7 +788,7 @@ def fx_frost_body(P, body, chest, hips, br, s, G, rnd, spine):
         a = rnd.uniform(0.1, 0.9) * math.pi
         p = chest.lerp(hips, t) + V((math.cos(a) * br, 0, math.sin(a) * br * 0.9))
         plate(body, p, V((math.cos(a), 0, math.sin(a))), V((0, 1, 0)), 0.5 * s, 0.6 * s, 0.12 * s, sh(H("e8f8ff"), rnd.uniform(0.92, 1.05)))
-    body.ico(chest + V((0, -br * 0.8, -br * 0.2)), br * 0.35, H("bff4ff"), 2, (1, 0.6, 1.2), mat=L.mat_emit("CoeurGlace", H("9ff0ff"), 4))
+    body.ico(chest + V((0, -br * 0.8, -br * 0.2)), br * 0.2, H("bff4ff"), 2, (1, 0.6, 1.2), mat=L.mat_emit("CoeurGlace", H("9ff0ff"), 4))
 
 
 def fx_ice_tail(m, tp, s, G, rnd):
@@ -806,7 +804,7 @@ def fx_ice_wing(m, sh0, elbow, wrist, tips, s, G):
     for t in (0.3, 0.7):
         gem(m, sh0.lerp(elbow, t) + V((0, 0, 0.5 * s)), 0.35 * s, H("cfefff"), ice, 3, 5, V((0, 0.3, 1)))
     for tip in tips:
-        gem(m, tip, 0.4 * s, H("e8f8ff"), ice, 3, 5, tip - wrist)
+        gem(m, tip, 0.4 * s, H("8fd2ff"), ice, 3, 5, tip - wrist)
 
 
 def fx_magma_head(m, s, G):
@@ -830,7 +828,7 @@ def fx_magma_body(P, body, chest, hips, br, s, G, rnd, spine):
         a = rnd.uniform(-0.1, 1.1) * math.pi
         n = V((math.cos(a), 0, math.sin(a)))
         p = chest.lerp(hips, t) + n * br * 0.97
-        plate(body, p, n, V((rnd.uniform(-0.3, 0.3), 1, 0)), rnd.uniform(0.6, 1.0) * s, rnd.uniform(0.7, 1.2) * s, rnd.uniform(0.3, 0.55) * s,
+        plate(body, p, n, V((rnd.uniform(-0.3, 0.3), 1, 0)), rnd.uniform(0.6, 1.0) * s, rnd.uniform(0.7, 1.2) * s, rnd.uniform(0.12, 0.24) * s,
               sh(obs, rnd.uniform(0.9, 1.4)))
     for q in range(34):
         t = rnd.random()
@@ -901,7 +899,7 @@ def fx_geode_body(P, body, chest, hips, br, s, G, rnd, spine):
         t = rnd.random()
         a = rnd.uniform(0.2, 0.8) * math.pi
         n = V((math.cos(a), 0, math.sin(a)))
-        plate(body, chest.lerp(hips, t) + n * br * 0.95, n, V((0, 1, 0)), 0.9 * s, 1.0 * s, 0.4 * s, sh(rock, rnd.uniform(0.9, 1.3)))
+        plate(body, chest.lerp(hips, t) + n * br * 0.95, n, V((0, 1, 0)), 0.9 * s, 1.0 * s, 0.18 * s, sh(rock, rnd.uniform(0.9, 1.3)))
     for q in range(9):  # amas
         t = 0.08 + q / 9 * 0.9
         a = rnd.uniform(0.3, 0.7) * math.pi
@@ -1078,7 +1076,7 @@ def fx_omega_body(P, body, chest, hips, br, s, G, rnd, spine):
         for q in range(3):
             plate(body, chest + V((math.sin(a) * br * 0.6, -br * 0.85, -br * 0.1 - q * br * 0.25)), n, V((0, 0, -1)), br * 0.13, br * 0.12, 0.3 * s,
                   gold if q == 0 else (ivory if (k + q) % 2 else sh(ivory, 0.92)))
-    body.ico(chest + V((0, -br * 0.95, 0)), 0.75 * s, H("a8f6ff"), 2, mat=L.mat_emit("CoeurOmega", H("bff8ff"), 7))
+    body.ico(chest + V((0, -br * 0.95, 0)), 0.42 * s, H("a8f6ff"), 2, mat=L.mat_emit("CoeurOmega", H("bff8ff"), 7))
     m = P("Anneaux")
     cc = chest.lerp(hips, 0.4) + V((0, 0, br * 0.35))
     cols = (H("a8f6ff"), H("ffe27a"), H("ff9ae6"))
