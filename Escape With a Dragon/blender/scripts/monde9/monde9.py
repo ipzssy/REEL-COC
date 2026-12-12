@@ -9,6 +9,7 @@ from mathutils import Vector as V
 import lib9 as L
 import biomes9 as B
 import village9 as VG
+import gardiens9 as GD
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = os.path.abspath(argv[0])
@@ -77,7 +78,7 @@ def vue_biome(i):
         if i == 12:
             cam = ((0, cy - 150, 60), (0, cy + 40, 30), 22)
         else:
-            cam = {2: ((-36, cy - 46, 30), (122, cy + 4, 52), 18), 9: ((-10, cy - 46, 60), (135, cy + 6, 34), 20)}.get(i, ((-4, cy - 46, 62), (130, cy + 8, 16), 20))
+            cam = {2: ((-10, cy - 20, 125), (128, cy + 6, 40), 22), 9: ((-10, cy - 46, 60), (135, cy + 6, 34), 20)}.get(i, ((-4, cy - 22, 64), (130, cy + 10, 14), 20))
         finish(sc, amb, f"embleme{i:02d}", cam)
 
 def vue_transition(i):
@@ -111,7 +112,11 @@ def vue_village():
     B.build_biome(1, detail=0.6, scatter=True)
     vue_biome_noel_extra(1)
     VG.village((0, 3, 7, 11), dragons=2, lizards=1)
-    finish(sc, amb_village(sc), "village", ((0, -590, 215), (0, 70, 10), 24))
+    amb = amb_village(sc)
+    finish(sc, amb, "village", ((0, -590, 215), (0, 70, 10), 24))
+    finish(sc, amb, "village_place", ((-46, -88, 46), (6, 70, 8), 22))
+    finish(sc, amb, "village_entree", ((52, 96, 22), (0, 182, 24), 24))
+    finish(sc, amb, "village_cascades", ((150, -150, 70), (300, -10, 30), 22))
 
 def vue_bases():
     sc = L.reset()
@@ -123,7 +128,9 @@ def vue_bases():
         cam = look(e, (26, 50, -98), (0, 30, 16))
         finish(sc, amb, f"base{k}", (*cam, 18))
 
-def vue_rebirth(stages=(0, 3, 7, 11)):
+RB = tuple(range(12))
+def vue_rebirth(stages=None):
+    stages = stages or RB
     for r in stages:
         sc = L.reset()
         cv = L.coll("Village")
@@ -136,7 +143,7 @@ def vue_rebirth(stages=(0, 3, 7, 11)):
                 continue
             VG.put(rr.choice(["Cerisier", "ArbreVert", "ArbreVert"]), (x, y, 0.2), rr.uniform(0, 6), rr.uniform(1, 1.5), None, cv)
         amb = amb_village(sc)
-        cam = look(e, (34, 98, -165), (0, 36, 12))
+        cam = look(e, (30, 62, -118), (0, 22, 8))
         finish(sc, amb, f"rebirth_R{r:02d}", (*cam, 24))
 
 def vue_repaire(i):
@@ -161,12 +168,13 @@ def vue_nids(i=1):
     z = B.ground_z(x, y)
     finish(sc, amb, f"nids{i:02d}", ((x - 34, y - 30, z + 20), (x + 2, y + 6, z + 2), 30))
 
+CONCEPT = "A"
 def vue_entrainement():
     sc = L.reset()
     c = L.coll("Village")
     B.build_terrain(-330, 0, 330, 5, "Village", c)
     rnd = random.Random(3)
-    VG.training(c, rnd, True)
+    VG.training_v2(c, rnd, CONCEPT, with_dragon=True)
     for q in range(30):
         x, y = rnd.uniform(-200, 200), rnd.uniform(-320, -80)
         if abs(x) < 105 and -275 < y < -150:
@@ -174,7 +182,8 @@ def vue_entrainement():
         VG.put(rnd.choice(["Cerisier", "ArbreVert", "ArbreVert"]), (x, y, 0.2), rnd.uniform(0, 6), rnd.uniform(1, 1.5), None, c)
     if NOEL:
         VG.snowfall(c, (-200, 200, -330, -80), 500, (3, 70))
-    finish(sc, amb_village(sc), "entrainement", ((96, -150, 42), (10, -222, 10), 24))
+    cams = {"A": ((70, -150, 40), (0, -205, 16), 24), "B": ((90, -140, 46), (10, -215, 14), 24), "C": ((90, -130, 64), (0, -195, 38), 24)}
+    finish(sc, amb_village(sc), "entrainement" + CONCEPT, cams[CONCEPT])
 
 def vue_explorateurs():
     sc = L.reset()
@@ -209,6 +218,45 @@ def vue_chute(i=3):
     VG.star(L.coll("Chute"), (x, y, B.ground_z(x, y) + 1), trail_from=(-150, y + 180, 260))
     finish(sc, B.ambiance(sc, i), "chute_celeste", ((-10, y - 120, 50), (50, y + 10, 22), 24))
 
+def vue_gardien(i):
+    """Planche de concept : repos, rugissement, sommeil + joueur pour l'échelle."""
+    sc = L.reset()
+    c = L.coll("Gardien")
+    pr = B.BIOMES[i]
+    gm = L.Mesh()
+    gm.disc((0, 0, 0), 900, pr["g1"], 64)
+    rnd = random.Random(i)
+    for q in range(60):
+        a, r = rnd.uniform(0, 6.28), rnd.uniform(70, 240)
+        gm.ico((math.cos(a) * r, math.sin(a) * r + 60, 0), rnd.uniform(3, 9), L.shade(pr["cliff"], rnd.uniform(0.8, 1.1)), 1, (1, 1, 0.6), 0.2, q)
+    gm.obj("Sol", c=c)
+    GD.spawn(i, (-50, 14, 0), 1.25, "repos", c)
+    GD.spawn(i, (2, 0, 0), -0.55, "rugissement", c)
+    GD.spawn(i, (52, 18, 0), 1.4, "sommeil", c)
+    VG.avatar_obj("Joueur", (-22, -26, 0), 2.6, "debout", c)
+    amb = B.ambiance(sc, 1)
+    L.gradient_sky(sc, L.shade(GD.get(i)["glow"], 0.55), L.hexc("e8f0ff"), 1.0)
+    amb.update(mist=0.02)
+    L.point((-30, -70, 70), 90000, (1, 0.95, 0.9), 40, c)
+    L.point((40, 40, 40), 30000, GD.get(i)["glow"], 20, c)
+    finish(sc, amb, f"gardien{i:02d}", ((0, -118, 32), (0, 8, 14), 30))
+
+def vue_nids12():
+    sc = L.reset()
+    c = L.coll("Nids")
+    gm = L.Mesh()
+    gm.disc((0, 0, 0), 900, L.hexc("8fbf6a"), 64)
+    for i in range(1, 13):
+        x, y = ((i - 1) % 4 - 1.5) * 26, (1 - (i - 1) // 4) * 26
+        gm.cyl((x, y, -0.4), (x, y, 0.1), 11.5, 11.5, L.shade(B.BIOMES[i]["g1"], 0.9), 24)
+        o = GD.nest9(i, B.EGG[i]).obj(f"Nid{i}", c=c)
+        o.location = (x, y, 0.1)
+        B.text3d(f"{i}. {B.BIOMES[i]['nom']}", (x, y - 13, 0.3), 1.6, (1, 1, 1), rot=(0, 0, 0), extrude=0.1, glow=1.5, c=c)
+    gm.obj("Sol", c=c)
+    amb = B.ambiance(sc, 1)
+    amb.update(mist=0.0)
+    finish(sc, amb, "nids_12", ((0, -96, 70), (0, -2, 0), 34))
+
 def vue_carte(top=False):
     sc = L.reset()
     for j in range(1, 13):
@@ -233,13 +281,16 @@ for v in VUES:
         vue_village()
     elif v == "bases":
         vue_bases()
-    elif v == "rebirth":
-        vue_rebirth()
+    elif v.startswith("rebirth"):
+        vue_rebirth(tuple(int(s) for s in v[7:].split("-")) if len(v) > 7 else None)
     elif v.startswith("repaire"):
         vue_repaire(int(v[7:]))
+    elif v == "nids12":
+        vue_nids12()
     elif v == "nids":
         vue_nids()
-    elif v == "entrainement":
+    elif v.startswith("entrainement"):
+        CONCEPT = v[12:] or "A"
         vue_entrainement()
     elif v == "explorateurs":
         vue_explorateurs()
@@ -247,6 +298,8 @@ for v in VUES:
         vue_evenements()
     elif v == "chute":
         vue_chute()
+    elif v.startswith("gardien"):
+        vue_gardien(int(v[7:]))
     elif v == "carte":
         vue_carte()
     elif v == "ciel":

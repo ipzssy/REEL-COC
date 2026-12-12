@@ -87,6 +87,8 @@ def falls_of(i):
     yc = (y0 + y1) / 2
     return [(s, yc + dy, w, t, k) for s, dy, w, t, k in FALLS.get(i, [])]
 
+VFALLS = [("x", -1, 70, 16), ("x", 1, -10, 14), ("y", -1, 120, 14), ("y", -1, -130, 12)]
+
 def height(x, y, pr):
     hh = _height(x, y, pr)
     b = biome_at(y)
@@ -113,7 +115,15 @@ def _height(x, y, pr):
     n2 = noise.noise(V((x * 0.006, y * 0.006, 4.1)))
     if y < Y0:  # village : plat, collines au-delà de 290 / derrière
         d = max(ax - 285, -(y + 255), 0)
-        hh = sstep(0, 70, d) * (pr["ch"] + 25 * n2) + 0.0
+        k = sstep(0, 70, d)
+        for (axis, s, u, w) in VFALLS:  # gorges des cascades du village (paroi presque verticale)
+            if axis == "x" and s * x > 0 and abs(y - u) < w / 2 + 10:
+                g = sstep(w / 2 + 10, w / 2 + 2, abs(y - u))
+                k = k * (1 - g) + sstep(12, 19, ax - 285) * g
+            elif axis == "y" and abs(x - u) < w / 2 + 10 and y < -235:
+                g = sstep(w / 2 + 10, w / 2 + 2, abs(x - u))
+                k = k * (1 - g) + sstep(12, 19, -(y + 255)) * g
+        hh = k * (pr["ch"] + 25 * n2) + 0.0
         return hh + (n * 2.5 * sstep(0, 20, d))
     meadow = sstep(36, 60, ax) * pr["amp"] * (1.2 + n) * 1.2
     cliff = _cliff_k(x, y, ax) * pr["ch"] * (0.75 + 0.5 * (n2 + 0.5))
@@ -384,10 +394,12 @@ def lair(i, c, side=1, with_dragon=True):
     return None
 
 def nests(i, c, eggs=True):
+    import gardiens9 as GD
     for k, (x, y) in enumerate(nests_of(i)):
-        key = f"nid{i}"
-        tpl(key, P.nest, egg=EGG[i], eggs=1 + (k % 2), glow=True)
-        place(key, x, y, k * 1.3, 1.25, c=c)
+        o = GD.nest9(i, EGG[i], random.Random(i * 10 + k)).obj(f"Nid{i}_{k}", c=c)
+        o.location = (x, y, ground_z(x, y) - 0.3)
+        o.rotation_euler.z = k * 1.3
+        o.scale = (1.25, 1.25, 1.25)
         L.point((x, y, ground_z(x, y) + 6), 600, EGG[i], 3, c)
 
 PROPKEYS = {}
@@ -691,7 +703,7 @@ def v2_extras(i, c, detail=1.0):
         E.EMBLEMS[12]((0, cy, ground_z(0, cy)), 0.0, c, rnd)
     else:
         E.EMBLEMS[i]((cx, cy, ground_z(cx, cy)), -math.pi / 2, c, rnd)
-        boost = {2: 4.0, 4: 4.0, 6: 3.0, 8: 2.0, 10: 5.0, 11: 3.0}.get(i, 1.2)
+        boost = {2: 5.0, 4: 4.0, 6: 7.0, 8: 2.0, 10: 2.5, 11: 3.0}.get(i, 1.2)
         for (dx, dy, dz) in ((-30, -30, 40), (-30, 30, 40), (10, 0, 70)):
             L.point((cx + dx, cy + dy, ground_z(cx, cy) + dz), 9000 * boost, L.lerp3(MOTES[i][0], (1, 1, 1), 0.5), 25, c)
     for s, fy, w, tiers, kind in falls_of(i):
@@ -760,11 +772,11 @@ def bleed(a, b, c):
     rnd = random.Random(a * 101)
     ya = biome_y(b)[0]
     for (src, sign) in ((a, 1), (b, -1)):
-        keys = [k for k in PROPKEYS.get(src, []) if k in TPL]
+        keys = [k for k in PROPKEYS.get(src, []) if k in TPL and not k.startswith("nuage")]
         if not keys:
             continue
         for k in range(18):
-            d = (rnd.random() ** 1.8) * 70
+            d = (rnd.random() ** 1.8) * 50
             y = ya + sign * d
             x = rnd.choice((-1, 1)) * rnd.uniform(44, 100)
             if any((V((x, y)) - V(n)).length < 16 for n in nests_of(biome_at(y) or 1)):

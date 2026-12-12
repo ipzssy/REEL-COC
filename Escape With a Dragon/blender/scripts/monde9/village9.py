@@ -165,6 +165,21 @@ def vortex(r, at):
                 cc.objects.unlink(o)
             c.objects.link(o)
 
+# 12 stades visuels de Rebirth, alignés sur VortexStages (R0..R11). Un même stade = même apparence pour tous.
+STG = [
+ dict(n="Améthyste", f1=H("5fbf3f"), f2=H("6fcf4a"), rim=H("8d8a96"), path=H("c9c3b6"), post=H("8a5a32"), cap=H("6d4428"), wall=H("b07a44"), glow=H("b07aff")),
+ dict(n="Azur", f1=H("5cba48"), f2=H("68c652"), rim=H("c9cfdc"), path=H("dfe4ec"), post=H("bfc6d4"), cap=H("3a6bc4"), wall=H("d4d9e4"), glow=H("4ab8ff")),
+ dict(n="Solaire", f1=H("8cc04a"), f2=H("9ccc54"), rim=H("e8c98a"), path=H("f0dcae"), post=H("e6c27a"), cap=H("ffcf4a"), wall=H("efd8a2"), glow=H("ffcf4a")),
+ dict(n="Émeraude", f1=H("3fae5a"), f2=H("4abd66"), rim=H("6a8a5a"), path=H("c8d8b0"), post=H("5a7a4a"), cap=H("2fd07a"), wall=H("7a9a6a"), glow=H("38f08a")),
+ dict(n="Écarlate", f1=H("6aa83e"), f2=H("78b648"), rim=H("5a2a2a"), path=H("c8a898"), post=H("7a2a2a"), cap=H("ffb030"), wall=H("8a3a30"), glow=H("ff4a3a")),
+ dict(n="Glacier", f1=H("cfe6f2"), f2=H("dff0fa"), rim=H("9ad8f0"), path=H("f2fbff"), post=H("b8e6f8"), cap=H("e8fbff"), wall=H("cdeefa"), glow=H("8ff0ff")),
+ dict(n="Abysses", f1=H("2a6a6a"), f2=H("32787a"), rim=H("1a3a4a"), path=H("4a8a8a"), post=H("1e4a5a"), cap=H("3affd8"), wall=H("24505e"), glow=H("3affd8")),
+ dict(n="Aurore", f1=H("6ac0a8"), f2=H("78ccb8"), rim=H("d8c8f0"), path=H("f0e8ff"), post=H("e6dcff"), cap=H("ff9ae0"), wall=H("efe6ff"), glow=H("7affc8")),
+ dict(n="Tempête", f1=H("4a5a7a"), f2=H("546684"), rim=H("2a3048"), path=H("8a94b0"), post=H("343c5a"), cap=H("ffe84a"), wall=H("3c4664"), glow=H("8ac8ff")),
+ dict(n="Céleste", f1=H("f4f0ff"), f2=H("fffaf0"), rim=H("ffd36a"), path=H("fff6dd"), post=H("fbf6ec"), cap=H("ffd36a"), wall=H("fffaf0"), glow=H("ffe27a")),
+ dict(n="Néant", f1=H("1a1430"), f2=H("221a3c"), rim=H("0e0a1c"), path=H("3a2a5a"), post=H("181030"), cap=H("c050ff"), wall=H("1e1638"), glow=H("c050ff")),
+ dict(n="Cosmique", f1=H("20184a"), f2=H("2a2058"), rim=H("ffd36a"), path=H("4a3a8a"), post=H("2a2060"), cap=H("ffd36a"), wall=H("30266a"), glow=H("ff7ae6")),
+]
 TIERS = ["Pierre et bois", "Bannières", "Cristaux", "Couronne céleste"]
 def tier_of(r):
     return 0 if r < 3 else 1 if r < 7 else 2 if r < 11 else 3
@@ -185,22 +200,23 @@ def base(k, r=0, dragons=3, lizards=2, detail=1.0):
     rnd = random.Random(k * 7 + r)
     m = L.Mesh()
     # plateau : dalles d'herbe en damier + bordure selon le palier
-    g1, g2 = (H("5fbf3f"), H("6fcf4a")) if not NOEL else (H("eef4ff"), H("dfe8f8"))
+    S = STG[r]
+    g1, g2 = (S["f1"], S["f2"]) if not NOEL else (H("eef4ff"), H("dfe8f8"))
     for ix in range(11):
         for iz in range(11):
             col = g1 if (ix + iz) % 2 else g2
             m.box(lb(-50 + ix * 10, 0.25, -50 + iz * 10), (9.9, 9.9, 0.7), L.shade(col, rnd.uniform(0.95, 1.05)))
-    rim = [H("8d8a96"), H("d9d2c4"), H("6d58a8"), H("f4f0ff")][t]
+    rim = S["rim"]
     for s in (-1, 1):
         m.box(lb(0, 0.5, s * 56), (114, 2.4, 1.2), rim)
         m.box(lb(s * 56, 0.5, 0), (2.4, 114, 1.2), rim)
     # allée de dalles : portail -> collecteur -> entonnoir ; aire de production pavée
-    path = [H("c9c3b6"), H("e3dccb"), H("b9a6e6"), H("fff6dd")][t]
+    path = S["path"]
     for z in range(-54, -6, 6):
         m.box(lb(0, 0.7, z), (12, 5.4, 0.3), L.shade(path, rnd.uniform(0.92, 1.04)))
     m.disc(lb(0, 0.66, 21), 30, L.shade(path, 0.9), 28)
     if t >= 2:  # cercle runique lumineux sous le vortex
-        m.torus(lb(0, 0.8, 22), 27, 0.45, acc, 40, 4, L.mat_emit("Rune", acc, 5))
+        m.torus(lb(0, 0.8, 22), 27, 0.45, S["glow"], 40, 4, L.mat_emit("RuneR%d" % r, S["glow"], 5))
     if t >= 3:
         m.torus(lb(0, 0.8, 22), 31, 0.6, H("ffd76a"), 48, 4, L.mat_emit("Or_lum", H("ffd76a"), 6))
     # clôture : bois (palier 0), muret de pierre + piliers (1), piliers à cristaux (2), or et marbre (3)
@@ -212,10 +228,10 @@ def base(k, r=0, dragons=3, lizards=2, detail=1.0):
             if t == 0:
                 m.box(p + V((0, 0, 2.6)), (1.0, 1.0, 5.2), H("8a5a32"))
             else:
-                m.box(p + V((0, 0, 3.4)), (2.2, 2.2, 6.8), [None, H("bdb6aa"), H("5d4b8c"), H("f6f2ea")][t])
-                m.box(p + V((0, 0, 7.0)), (2.8, 2.8, 0.7), [None, H("9a948a"), H("3f3260"), H("ffd36a")][t])
+                m.box(p + V((0, 0, 3.4)), (2.2, 2.2, 6.8), S["post"])
+                m.box(p + V((0, 0, 7.0)), (2.8, 2.8, 0.7), S["cap"])
                 if t >= 2:
-                    m.shard(p + V((0, 0, 7.3)), p + V((0, 0, 11.5)), 0.8, acc, 5, L.mat_emit("CristalBase", acc, 6))
+                    m.shard(p + V((0, 0, 7.3)), p + V((0, 0, 11.5)), 0.8, S["glow"], 5, L.mat_emit("CristalR%d" % r, S["glow"], 6))
             if q < n:
                 p2 = a.lerp(b, (q + 1) / n)
                 d = p2 - p
@@ -225,9 +241,9 @@ def base(k, r=0, dragons=3, lizards=2, detail=1.0):
                     for hh in (1.8, 3.8):
                         m.box(mid + V((0, 0, hh)), (d.length, 0.5, 0.6), H("b07a44"), rot)
                 else:
-                    m.box(mid + V((0, 0, 1.8)), (d.length, 1.4, 3.6), [None, H("cfc8bb"), H("6e5ca0"), H("fffaf0")][t], rot)
-                    if t == 3:
-                        m.box(mid + V((0, 0, 3.75)), (d.length, 1.6, 0.35), H("ffd36a"), rot)
+                    m.box(mid + V((0, 0, 1.8)), (d.length, 1.4, 3.6), S["wall"], rot)
+                    if t >= 2:
+                        m.box(mid + V((0, 0, 3.75)), (d.length, 1.6, 0.35), S["cap"], rot)
     G = 22
     fence(lb(-55, 0, 55), lb(55, 0, 55))
     fence(lb(-55, 0, -55), lb(-55, 0, 55))
@@ -242,12 +258,11 @@ def base(k, r=0, dragons=3, lizards=2, detail=1.0):
         a = q / 9 * math.tau
         m.ico(lb(math.cos(a) * 2.6, 4.9 + (q % 3) * 0.6, -10 + math.sin(a) * 2.6), 0.9, H("c99bff"), 1, mat=om)
     # portique « BASE k »
-    for s in (-1, 1):
-        m.box(lb(s * (G + 1), 7, -56), (2.6, 2.6, 14), [H("8a5a32"), H("bdb6aa"), H("5d4b8c"), H("f6f2ea")][t])
-    m.box(lb(0, 13.8, -56), (2 * G + 6, 2.4, 3.2), [H("6d4428"), H("9a948a"), H("3f3260"), H("ffd36a")][t])
+    hg = 14 + r * 1.4
+    m.box(lb(0, hg - 0.4, -56.4), (2 * G + 8, 2.4, 3.2), S["cap"] if r else H("6d4428"))
     o = m.obj(f"Plateau{k}", c=c)
     o.parent = e
-    tx = B.text3d(f"BASE {k}", lb(0, 15.6, -57.8) , 3.4, (1, 0.97, 0.9), extrude=0.3, glow=2.0, c=c)
+    tx = B.text3d(f"BASE {k}", lb(0, hg + 1.4, -58.2) , 3.4, (1, 0.97, 0.9), extrude=0.3, glow=2.0, c=c)
     tx.rotation_euler = (math.pi / 2, 0, math.pi)
     tx.parent = e
     # bannières (palier ≥ 1)
@@ -295,6 +310,7 @@ def base(k, r=0, dragons=3, lizards=2, detail=1.0):
             L.point(W(s * 50, 10, zz), 900, H("ffc070"), 2, c)
     L.point(W(0, 8, -10), 1500, acc, 4, c)
     vortex(r, W(0, 0, 26))
+    rebirth_v2(k, r, e, c, rnd, W, S, acc)
     # dragons sur les perchoirs, lézards porteurs d'orbes
     names = DRAGONS_BASE[k - 1]
     slots = [11, 4, 18, 9, 13, 2, 20][:dragons]
@@ -659,6 +675,8 @@ def village(r_stages=(0, 3, 7, 11), dragons=2, lizards=1, detail=1.0, bases=True
             if not NOEL:
                 L.inst(tpl_f, (x, y, 0.2), rnd.uniform(0, 6), rnd.uniform(1.0, 2.0), c)
     for y in range(60, int(B.Y0), 22):
+        if 92 < y < 124:
+            continue
         for s in (-1, 1):
             put("Lanterne", (s * 15, y, 0.3), 0, 1.0, None, c)
             L.point((s * 15, y, 9), 500, H("ffc070"), 1.5, c)
@@ -674,10 +692,15 @@ def village(r_stages=(0, 3, 7, 11), dragons=2, lizards=1, detail=1.0, bases=True
     for q, (x, y, z) in enumerate(((-230, 40, 150), (250, -120, 170), (-120, -280, 190), (180, 200, 160))):
         im = L.Mesh()
         P.float_island(im, rnd, 26 + 6 * (q % 2), fall=False)
+        if q % 2 == 0:  # cascade qui tombe de l'île et se dissout en embruns
+            sub = L.Mesh()
+            A.waterfall2(sub, rnd, h=60, w=7, pool=False, frozen=NOEL)
+            A._merge(im, sub, Matrix.Translation((0, -(26 + 6 * (q % 2)) * 0.9, -58)))
         io_ = im.obj("IleFlottante", c=c)
         io_.location = (x, y, z)
+    village_v2(c, rnd)
     if extras:
-        training(c, rnd, with_dragon=True)
+        training_v2(c, rnd, "A", with_dragon=True)
         event_zones(c, rnd, falling=False)
     if bases:
         for k in range(1, 5):
@@ -685,3 +708,344 @@ def village(r_stages=(0, 3, 7, 11), dragons=2, lizards=1, detail=1.0, bases=True
     if NOEL:
         snowfall(c)
     return ter
+
+# ======================================================================== V2 : village fantastique
+import archi9 as A
+shade = L.shade
+
+def _obj(m, name, loc, rot, c):
+    o = m.obj(name, c=c)
+    o.location = V(loc)
+    o.rotation_euler = (0, 0, rot)
+    return o
+
+def village_v2(c, rnd):
+    """Maisons à colombages, tours, ruisseau et pont, cascades des collines, îles à cascades, entrée monumentale."""
+    # maisons le long de l'allée nord (pignons sur rue) et autour de la place
+    spots = []
+    for y in (62, 82, 140, 158):
+        for s in (-1, 1):
+            spots.append(((s * 33, y), -s * math.pi / 2 if s > 0 else math.pi / 2))
+    for s in (-1, 1):
+        spots.append(((s * 102, 4), -s * math.pi / 2 if s > 0 else math.pi / 2))
+        for y in (-82, -108, -134):
+            spots.append(((s * 26, y), -s * math.pi / 2 if s > 0 else math.pi / 2))
+    signs = [H("ffd84a"), H("ff7ae6"), H("7fe7ff"), None, None, H("a45cf2")]
+    for q, ((x, y), rot) in enumerate(spots):
+        m = L.Mesh()
+        A.house(m, rnd, w=rnd.choice((12, 13, 14)), d=10, floors=rnd.choice((2, 2, 3)), shop=(q % 3 == 0), sign=signs[q % 6])
+        if NOEL:
+            _snow_roof(m, rnd)
+        _obj(m, "Maison", (x, y, 0.2), rot, c)
+        L.point((x, y, 6), 800, A.WARM, 3, c)
+    # tours de guet et tour du mage
+    for (x, y, h, roof, ban) in ((70, 45, 34, H("4a5fa8"), H("a45cf2")), (-70, 45, 34, H("4a5fa8"), H("3fd2ff")), (-118, 62, 46, H("8a4ab0"), H("ffd84a"))):
+        m = L.Mesh()
+        A.tower(m, rnd, r=6 if h < 40 else 7.5, h=h, roof=roof, banner=ban)
+        _obj(m, "Tour", (x, y, 0), 0, c)
+    # ruisseau d'est en ouest, bassins, pont de pierre sur l'allée nord
+    m = L.Mesh()
+    pts = [V((x, 108 + 5 * math.sin(x / 23), 0.25)) for x in range(-118, 122, 12)]
+    A.river(m, pts, 10, rnd=rnd, col=H("4ab8ff") if not NOEL else H("cfefff"), mat=None if not NOEL else L.mat_vc("GlaceRuisseau", 0.05, 0.15, 0, 0.8, 1.0))
+    for x in (-124, 128):
+        m.disc((x, 108, 0.28), 16, H("4ab8ff"), 24, A.mat_pool(H("4ab8ff"), NOEL))
+    _obj(m, "Ruisseau", (0, 0, 0), 0, c)
+    m = L.Mesh()
+    A.bridge(m, rnd, length=30, width=24, h=4.0, stone=H("cfc6d6"), arches=1)
+    _obj(m, "Pont", (0, 108, 0), 0, c)
+    # cascades des collines (gorges) et des îles flottantes
+    for (axis, s, u, w) in B.VFALLS:
+        m = L.Mesh()
+        if axis == "x":
+            base = B.ground_z(s * 290, u)
+            h = B.ground_z(s * 306, u) - base
+            A.waterfall2(m, rnd, h=max(24, h), w=w, tiers=2 if w > 14 else 1, frozen=NOEL)
+            _obj(m, "CascadeVillage", (s * 305, u, base), -s * math.pi / 2, c)
+        else:
+            base = B.ground_z(u, -262)
+            h = B.ground_z(u, -276) - base
+            A.waterfall2(m, rnd, h=max(24, h), w=w, frozen=NOEL)
+            _obj(m, "CascadeVillage", (u, -275, base), math.pi, c)
+    wild_gate(c, rnd)
+
+def _snow_roof(m, rnd):
+    pass
+
+def wild_gate(c, rnd):
+    """Entrée monumentale des zones sauvages : deux tours, corps de garde à créneaux, grande arche, herse levée,
+    dragon d'or au sommet, bannières et braseros."""
+    y = 176
+    m = L.Mesh()
+    stone = H("b9b0c6")
+    for s in (-1, 1):
+        sub = L.Mesh()
+        A.tower(sub, rnd, r=8, h=44, stone=stone, roof=H("8a4ab0"), banner=H("ffd84a"))
+        A._merge(m, sub, Matrix.Translation((s * 30, 0, 0)))
+    A.stone_wall(m, rnd, V((-24, 0, 0)), V((-15, 0, 0)), 34, 8, stone)
+    A.stone_wall(m, rnd, V((15, 0, 0)), V((24, 0, 0)), 34, 8, stone)
+    m.box((0, 0, 30), (32, 8, 8), shade(stone, 0.95))
+    A.ring_blocks(m, (0, -4.2, 18), 13, 2.2, 1.6, shade(stone, 1.15), 0, math.pi, 15, "y", rnd)
+    A.ring_blocks(m, (0, 4.2, 18), 13, 2.2, 1.6, shade(stone, 1.15), 0, math.pi, 15, "y", rnd)
+    for s in (-1, 1):
+        m.box((s * 14, 0, 9), (3, 8, 18), shade(stone, 1.0))
+    for k in range(9):  # créneaux
+        m.box((-16 + k * 4, -3, 36), (2.2, 2.2, 3), stone)
+        m.box((-16 + k * 4, 3, 36), (2.2, 2.2, 3), stone)
+    for k in range(9):  # herse levée
+        m.box((-12 + k * 3, 0, 28), (0.4, 0.6, 8), H("2a2430"))
+    m.box((0, -4.6, 30), (26, 0.6, 5.2), H("2a1f4a"))
+    m.box((0, -4.3, 30), (27.6, 0.5, 6.4), H("ffd84a"), mat=L.mat_emit("CadreEntree", H("ffd84a"), 2.5))
+    gold = L.mat_vc("Or", 0.25, 0, 0.9)
+    m.ico((0, 0, 44), 3.4, H("ffcf4a"), 1, (1.6, 1, 1), mat=gold)  # dragon d'or stylisé
+    m.ico((0, -4, 47), 1.8, H("ffcf4a"), 1, (1, 1.4, 1), mat=gold)
+    for s in (-1, 1):
+        m.box((s * 6, 0, 47), (9, 0.6, 5), H("ffcf4a"), 0, gold, (0, s * 0.5))
+        m.cyl((s * 18, -9, 0), (s * 18, -9, 4), 1.2, 1.6, H("2a2430"), 8)
+        m.ico((s * 18, -9, 5), 1.4, H("ffb030"), 1, mat=L.mat_emit("Brasero", H("ffb030"), 14))
+        for k in range(2):
+            bm = L.Mesh()
+            P.banner(bm, rnd, 24, H("ffd36a"), [H("a45cf2"), H("3fd2ff")][k], H("ffd36a"))
+            A._merge(m, bm, Matrix.Translation((s * (40 + k * 6), -6, 0)))
+    o = _obj(m, "EntreeMonumentale", (0, y, 0), 0, c)
+    B.text3d("ZONES SAUVAGES", (0, y - 5.2, 28.8), 3.0, (1, 0.97, 0.9), extrude=0.2, glow=2.0, c=c)
+    L.point((0, y - 14, 20), 6000, H("ffd84a"), 8, c)
+    for s in (-1, 1):
+        L.point((s * 18, y - 9, 8), 1500, H("ffb030"), 2, c)
+
+# ---------------- station d'entraînement V2 : le dragon vole sur place (3 concepts)
+def _rider_on(d, c, shirt=H("ff5a3a")):
+    bpy.context.view_layer.update()
+    pts = [ch.matrix_world @ V(cc) for ch in d.children_recursive if ch.type == "MESH" for cc in ch.bound_box]
+    if not pts:
+        return
+    top = max(q.z for q in pts)
+    ctr = sum(pts, V()) / len(pts)
+    av = avatar_obj("Cavalier", (ctr.x, ctr.y, top - 3.4), d.rotation_euler.z + math.pi / 2, "assis", c, shirt=shirt)
+    sm = L.Mesh()
+    sm.box((0, 0, 0), (3.4, 4.2, 0.8), H("7a3a1a"))
+    sm.box((0, 1.8, 0.9), (3.0, 0.6, 1.6), H("ffd36a"))
+    so = sm.obj("Selle", c=c)
+    so.location = (ctr.x, ctr.y, top - 3.6)
+    so.rotation_euler.z = av.rotation_euler.z
+
+def _hud_panel(c, at, rot, title, lines, pct, col):
+    """Indicateur de progression holographique (barre + objectifs)."""
+    m = L.Mesh()
+    m.box((0, 0, 0), (26, 0.6, 15), H("120c26"), 0, L.mat_emit("Holo", H("1a1240"), 1.0, 0.85))
+    m.box((0, -0.1, 0), (27, 0.4, 16), col, 0, L.mat_emit("HoloCadre", col, 3))
+    m.box((-12 + 24 * pct / 2, -0.5, -5.4), (24 * pct, 0.3, 1.6), col, 0, L.mat_emit("HoloBarre", col, 5))
+    m.box((0, -0.4, -5.4), (24.4, 0.2, 2.0), H("2a2450"))
+    o = _obj(m, "PanneauProgres", at, rot, c)
+    M = o.matrix_world.copy()
+    def tx(s, lz, size, colr):
+        t = B.text3d(s, M @ V((0, -0.8, lz)), size, colr, extrude=0.08, glow=2.4, c=c)
+        t.rotation_euler = (math.pi / 2, 0, rot)
+    tx(title, 5.2, 1.8, (1, 1, 1))
+    for q, s in enumerate(lines):
+        tx(s, 2.2 - q * 2.4, 1.3, (0.75, 0.95, 1.0))
+    tx(f"{int(pct * 100)} %", -7.6, 1.4, col)
+
+def training_v2(c, rnd, concept="A", at=(0, -215), with_dragon=True):
+    cx, cy = at
+    gm = lambda n, col, s=7: L.mat_emit(n, col, s)
+    m = L.Mesh()
+    stone = H("d9d2c4") if not NOEL else H("eef2f8")
+    if concept == "A":  # Tourbillon des vents : plateforme, anneau porté par 4 piliers, couloir de vent
+        m.cyl((cx, cy, 0), (cx, cy, 1.6), 34, 35, stone, 32)
+        m.cyl((cx, cy, 1.6), (cx, cy, 2.2), 30, 30, H("b9a6e6"), 32)
+        m.torus((cx, cy, 2.3), 24, 0.5, H("3de0ff"), 48, 4, gm("Socle", H("3de0ff"), 5))
+        for q in range(4):
+            a = q / 4 * math.tau + math.pi / 4
+            p = V((cx + math.cos(a) * 28, cy + math.sin(a) * 28, 0))
+            m.cyl(p, p + V((0, 0, 30)), 2.2, 1.8, shade(stone, 0.95), 10)
+            m.shard(p + V((0, 0, 30)), p + V((0, 0, 38)), 1.6, H("3de0ff"), 6, gm("CristalVent", H("3de0ff"), 6))
+        m.torus((cx, cy, 32), 28, 1.4, H("ffd36a"), 48, 6, L.mat_vc("Or", 0.25, 0, 0.9))
+        for q in range(3):  # rubans de vent en spirale
+            pts = [V((cx + math.cos(t * 0.35 + q * 2.1) * 15, cy + 44 - t * 2.4, 15 + math.sin(t * 0.35 + q * 2.1) * 9)) for t in range(34)]
+            for p0, p1 in zip(pts, pts[1:]):
+                m.cyl(p0, p1, 0.35, 0.35, H("dff8ff"), 4, gm("Vent", H("dff8ff"), 2.5))
+        for q in range(4):  # anneaux magiques qui défilent vers le dragon
+            ring_c = [H("3de0ff"), H("ff7ae6"), H("ffd84a"), H("7dff9a")][q]
+            m.torus((cx, cy + 20 + q * 22, 14 + q * 1.5), 7 - q * 0.6, 0.6, ring_c, 32, 5, gm("Anneau%d" % q, ring_c, 8), rot=Matrix.Rotation(math.pi / 2, 3, "X"))
+        for q in range(40):  # lignes de vitesse
+            x, z = rnd.uniform(-16, 16), rnd.uniform(4, 26)
+            y = cy + rnd.uniform(-30, 60)
+            m.box((cx + x, y, z), (0.15, rnd.uniform(4, 10), 0.15), (1, 1, 1), 0, gm("Vitesse", H("ffffff"), 3))
+        m.box((cx + 30, cy - 30, 1.5), (8, 8, 3), shade(stone, 0.9))
+        m.box((cx + 30, cy - 30, 3.2), (6.5, 6.5, 0.4), H("ffd84a"), 0, gm("Monture", H("ffd84a"), 4))
+        dpos, drot = V((cx, cy, 12)), math.pi
+        panel = ((cx - 40, cy - 6, 14), math.pi / 2 - 0.4)
+    elif concept == "B":  # Envol captif : pylône central, longe lumineuse, cercle d'anneaux
+        m.cyl((cx, cy, 0), (cx, cy, 1.2), 46, 47, stone, 40)
+        for q in range(12):
+            a = q / 12 * math.tau
+            ring_c = [H("3de0ff"), H("ff7ae6"), H("ffd84a")][q % 3]
+            m.torus((cx + math.cos(a) * 30, cy + math.sin(a) * 30, 15), 6, 0.5, ring_c, 28, 4, gm("AnneauB%d" % (q % 3), ring_c, 8), rot=Matrix.Rotation(a, 3, "Z") @ Matrix.Rotation(math.pi / 2, 3, "Y"))
+        for q in range(8):
+            m.cyl((cx, cy, q * 5), (cx, cy, q * 5 + 4.6), 4 - q * 0.3, 3.8 - q * 0.3, shade(stone, 1 - 0.05 * (q % 2)), 12)
+            m.torus((cx, cy, q * 5 + 4.8), 4.2 - q * 0.3, 0.3, H("ffd84a"), 20, 4)
+        m.ico((cx, cy, 42), 3, H("3de0ff"), 2, mat=gm("CoeurPylone", H("3de0ff"), 9))
+        dpos, drot = V((cx + 30, cy, 12)), 0.0
+        m.cyl((cx, cy, 40), dpos + V((0, 0, 6)), 0.25, 0.25, H("bff6ff"), 4, gm("Longe", H("bff6ff"), 6))
+        panel = ((cx - 30, cy - 30, 10), 0.8)
+    else:  # C : Île des courants : île flottante face à une turbine de cristal
+        P.float_island(m, rnd, 28, H("9be06a"), H("e8dcff"), trees=False, fall=False)
+        for v in m.bm.verts:
+            v.co += V((cx, cy, 30))
+        m.cyl((cx, cy + 46, 0), (cx, cy + 46, 48), 3, 2.4, H("6a5fc4"), 10)
+        for q in range(6):
+            a = q / 6 * math.tau
+            m.shard((cx, cy + 46, 40), (cx + math.cos(a) * 18, cy + 46, 40 + math.sin(a) * 18), 2.4, H("7fe7ff"), 5, gm("Pale", H("7fe7ff"), 5))
+        m.torus((cx, cy + 46, 40), 20, 0.8, H("ffd84a"), 48, 5, gm("Turbine", H("ffd84a"), 6), rot=Matrix.Rotation(math.pi / 2, 3, "X"))
+        for q in range(5):
+            ox, oz = (q - 2) * 4.5, ((q * 3) % 5 - 2) * 3.5
+            pts = [V((cx + ox + math.sin(t * 0.6 + q) * 1.5, cy + 42 - t * 3.2, 44 + oz + math.cos(t * 0.6 + q) * 1.5)) for t in range(12)]
+            for p0, p1 in zip(pts, pts[1:]):
+                m.cyl(p0, p1, 0.3, 0.3, H("dff8ff"), 4, gm("Vent", H("dff8ff"), 2.5))
+        for q in range(8):
+            m.ico((cx + rnd.uniform(-40, 40), cy + rnd.uniform(-30, 30), rnd.uniform(4, 20)), rnd.uniform(6, 10), (1, 1, 1), 1, (1.4, 1.2, 0.6))
+        dpos, drot = V((cx, cy + 6, 44)), math.pi
+        panel = ((cx - 34, cy + 10, 40), math.pi / 2 - 0.3)
+    _obj(m, "StationEntrainement" + concept, (0, 0, 0), 0, c)
+    L.point((cx, cy, 30), 9000, H("bff6ff"), 10, c)
+    titles = {"A": "TOURBILLON DES VENTS", "B": "ENVOL CAPTIF", "C": "ÎLE DES COURANTS"}
+    _hud_panel(c, panel[0], panel[1], titles[concept], ["Objectif : 5 anneaux en 30 s", "Vitesse permanente +2", "Arrêt et reprise libres"], 0.62, H("3de0ff"))
+    if with_dragon:
+        d = creature("PhenixDraconique", dpos, drot, 26, c)
+        if d:
+            d.location.z = dpos.z
+            _rider_on(d, c)
+
+
+# ---------------- V2 : habillage propre à chacun des 12 stades de Rebirth
+def rebirth_v2(k, r, e, c, rnd, W, S, acc):
+    """Socles de perchoirs, entrée, décor signature et effets du stade r. Les capacités restent identiques."""
+    gm = lambda n, col, s=6: L.mat_emit(n, col, s)
+    m = L.Mesh()
+    glow = S["glow"]
+    # socles des 21 perchoirs : dalle (R0), pierre taillée (R1+), anneau lumineux (R3+), cristal suspendu (R6+)
+    for i in range(1, 22):
+        p = lb(*slot_local(i)) - V((0, 0, 2.2))
+        m.cyl(p, p + V((0, 0, 0.8)), 4.2, 4.0, S["post"] if r else H("9a8a70"), 10)
+        if r >= 1:
+            m.cyl(p + V((0, 0, 0.8)), p + V((0, 0, 1.1)), 4.4, 4.4, S["cap"], 10)
+        if r >= 3:
+            m.torus(p + V((0, 0, 1.2)), 3.6, 0.18, glow, 24, 4, gm("SocleR%d" % r, glow, 5))
+        if r >= 6:
+            m.shard(p + V((-3.6, 0, 1)), p + V((-3.6, 0, 5 + r * 0.3)), 0.6, glow, 5, gm("SocleCr%d" % r, glow, 7))
+    # entrée : arche du stade (hauteur et ornement croissants)
+    h = 14 + r * 1.4
+    for s in (-1, 1):
+        base = lb(s * 24, 0, -57)
+        m.box(base + V((0, 0, h / 2)), (4.4, 4.4, h), S["post"])
+        m.box(base + V((0, 0, h + 0.6)), (5.6, 5.6, 1.2), S["cap"])
+        if r >= 2:
+            m.cyl(base + V((0, 0, h + 1.2)), base + V((0, 0, h + 6 + r * 0.4)), 2.4, 0.2, S["cap"], 8)
+        if r >= 4:
+            m.ico(base + V((0, 0, h + 7 + r * 0.4)), 1.3, glow, 1, mat=gm("Fanal%d" % r, glow, 10))
+    if r >= 5:
+        A.ring_blocks(m, lb(0, h - 2, -57), 24, 2.0, 3.0, S["cap"], 0, math.pi, 16, "y", rnd)
+    # décor signature
+    sig = SIG[r]
+    sig(m, rnd, S, gm, r)
+    o = m.obj(f"Rebirth{k}_R{r}", c=c)
+    o.parent = e
+    L.point(W(0, 30, 22), 3000 + r * 500, glow, 12, c)
+
+def _corner_pts(n=8, R=50):
+    for q in range(n):
+        a = q / n * math.tau + math.pi / n
+        yield math.cos(a) * R, math.sin(a) * R + 0
+
+def _sig0(m, rnd, S, gm, r):  # Améthyste : ferme de bois, bottes de foin, fleurs
+    for (x, z) in ((-48, -30), (48, -30), (-48, 44), (48, 44)):
+        m.box(lb(x, 1.4, z), (4, 2.8, 3), H("e8c95a"))
+    for q in range(30):
+        m.ico(lb(rnd.uniform(-52, 52), 0.8, rnd.choice((-1, 1)) * rnd.uniform(48, 53)), 0.6, rnd.choice((H("ff8fd0"), H("ffe27a"), H("c99bff"))), 0)
+def _sig1(m, rnd, S, gm, r):  # Azur : fontaines et bannières bleues
+    for s in (-1, 1):
+        p = lb(s * 30, 0.6, -34)
+        m.cyl(p, p + V((0, 0, 1.4)), 5, 5.2, S["post"], 16)
+        m.disc(p + V((0, 0, 1.45)), 4.4, H("4ab8ff"), 16, A.mat_pool(H("4ab8ff")))
+        m.cyl(p, p + V((0, 0, 5)), 0.8, 0.6, S["post"], 8)
+        m.ico(p + V((0, 0, 5.6)), 1.2, H("bfefff"), 1, mat=A.foam_mat())
+def _sig2(m, rnd, S, gm, r):  # Solaire : obélisques dorés et disques solaires
+    for (x, z) in ((-50, -50), (50, -50), (-50, 50), (50, 50)):
+        p = lb(x, 0, z)
+        m.box(p + V((0, 0, 9)), (3.2, 3.2, 18), S["post"])
+        m.cyl(p + V((0, 0, 18)), p + V((0, 0, 22)), 2.2, 0.1, S["cap"], 4)
+        m.torus(p + V((0, 0, 24)), 3, 0.4, S["glow"], 20, 4, gm("Soleil", S["glow"], 7), rot=Matrix.Rotation(math.pi / 2, 3, "X"))
+def _sig3(m, rnd, S, gm, r):  # Émeraude : jardin, haies et arbres fleuris
+    for q in range(8):
+        x = rnd.choice((-1, 1)) * rnd.uniform(46, 52); z = rnd.uniform(-40, 48)
+        sub = L.Mesh(); A.tree_rich(sub, rnd, h=12, crown=H("3fbf5a"), r=6, blossoms=H("ffe27a"))
+        A._merge(m, sub, Matrix.Translation(lb(x, 0, z)))
+    for s in (-1, 1):
+        m.box(lb(s * 38, 1.6, -52), (22, 3, 3.2), H("2f8a3a"))
+def _sig4(m, rnd, S, gm, r):  # Écarlate : statues de dragon, braseros, bannières rouges
+    for s in (-1, 1):
+        p = lb(s * 30, 0, -52)
+        m.box(p + V((0, 0, 2)), (6, 6, 4), S["wall"])
+        m.ico(p + V((0, 0, 7)), 2.6, H("3a2020"), 1, (1, 1.6, 1.2))
+        m.shard(p + V((0, -2, 8.5)), p + V((s * 3, -6, 12)), 0.9, H("3a2020"), 4)
+        m.cyl(p + V((s * 6, 0, 0)), p + V((s * 6, 0, 5)), 1.0, 1.4, H("2a2020"), 8)
+        m.ico(p + V((s * 6, 0, 6)), 1.4, H("ffb030"), 1, mat=gm("Brasier", H("ffb030"), 12))
+def _sig5(m, rnd, S, gm, r):  # Glacier : flèches de glace et sol givré
+    for q in range(16):
+        a = q / 16 * math.tau
+        p = lb(math.cos(a) * 56, 0, math.sin(a) * 56)
+        m.shard(p, p + V((0, 0, rnd.uniform(8, 16))), 1.6, H("cfefff"), 5, L.mat_vc("GlaceBase", 0.05, 0.25, 0, 0.8, 1.0))
+def _sig6(m, rnd, S, gm, r):  # Abysses : canaux lumineux et coraux
+    for s in (-1, 1):
+        m.box(lb(s * 44, 0.75, 0), (6, 100, 0.3), S["glow"], 0, gm("Canal", S["glow"], 2.5))
+    for q in range(14):
+        x = rnd.choice((-1, 1)) * rnd.uniform(48, 53); z = rnd.uniform(-50, 50)
+        for b in range(4):
+            m.shard(lb(x, 0, z), lb(x + rnd.uniform(-2, 2), 4 + b * 1.5, z + rnd.uniform(-2, 2)), 0.6, H("ff7ab0"), 4, gm("Corail", H("ff7ab0"), 3))
+def _sig7(m, rnd, S, gm, r):  # Aurore : rubans d'aurore au-dessus de la base
+    for q in range(3):
+        cols = [H("7affc8"), H("ff9ae0"), H("8ab8ff")][q]
+        mat = L.mat_emit("Aurore%d" % q, cols, 3, 0.35)
+        prev = None
+        for j in range(49):
+            x = -60 + j * 2.5
+            p = lb(x, 46 + q * 6 + 4 * math.sin(j * 0.25 + q), 30 + 14 * math.sin(j * 0.15 + q * 1.3))
+            top = p + V((0, 0, 11 - 2 * q))
+            if prev:
+                A.poly(m, [prev[0], p, top, prev[1]], cols, mat)
+            prev = (p, top)
+def _sig8(m, rnd, S, gm, r):  # Tempête : pylônes et arcs électriques
+    pts = [(-52, -52), (52, -52), (-52, 52), (52, 52)]
+    for (x, z) in pts:
+        p = lb(x, 0, z)
+        m.cyl(p, p + V((0, 0, 22)), 1.2, 0.6, S["post"], 6)
+        m.ico(p + V((0, 0, 23)), 1.8, S["glow"], 1, mat=gm("Pyl", S["glow"], 10))
+    for a, b in ((0, 1), (2, 3)):
+        p0 = lb(pts[a][0], 23, pts[a][1]); p1 = lb(pts[b][0], 23, pts[b][1])
+        prev = p0
+        for q in range(1, 12):
+            nx = p0.lerp(p1, q / 11) + V((0, rnd.uniform(-2, 2), rnd.uniform(-2, 2)))
+            m.cyl(prev, nx, 0.25, 0.25, H("dff4ff"), 4, gm("Arc", H("dff4ff"), 12)); prev = nx
+def _sig9(m, rnd, S, gm, r):  # Céleste : îlots flottants et colonnes de marbre
+    for q in range(4):
+        a = q / 4 * math.tau + 0.4
+        sub = L.Mesh(); P.float_island(sub, rnd, 7, fall=False, trees=True)
+        A._merge(m, sub, Matrix.Translation(lb(math.cos(a) * 62, 30 + q * 3, 20 + math.sin(a) * 62)))
+    for (x, z) in ((-50, -20), (50, -20), (-50, 30), (50, 30)):
+        m.cyl(lb(x, 0, z), lb(x, 16, z), 1.8, 1.8, S["post"], 12)
+        m.box(lb(x, 16.5, z), (4.6, 4.6, 1), S["cap"])
+def _sig10(m, rnd, S, gm, r):  # Néant : fragments en lévitation et étoiles au sol
+    for q in range(26):
+        p = lb(rnd.uniform(-60, 60), rnd.uniform(14, 40), rnd.uniform(-60, 60))
+        m.ico(p, rnd.uniform(1, 3), H("2a2040"), 0, (1, 1, 0.6), 0.3, q)
+    for q in range(80):
+        m.ico(lb(rnd.uniform(-55, 55), 0.8, rnd.uniform(-55, 55)), 0.25, H("ffffff"), 0, mat=gm("EtoileSol", H("e8d8ff"), 8))
+def _sig11(m, rnd, S, gm, r):  # Cosmique : anneaux planétaires, nébuleuse, couronne de cristaux
+    for q in range(3):
+        m.torus(lb(0, 50, 22), 44 + q * 6, 0.5, [H("ffd36a"), H("ff7ae6"), H("7fe7ff")][q], 64, 4, gm("AnneauCos%d" % q, [H("ffd36a"), H("ff7ae6"), H("7fe7ff")][q], 6), rot=Matrix.Rotation(0.3 * (q - 1), 3, "X"))
+    for q in range(12):
+        a = q / 12 * math.tau
+        p = lb(math.cos(a) * 58, 0, math.sin(a) * 58 + 0)
+        m.shard(p, p + V((0, 0, 14 + 6 * (q % 2))), 1.8, H("fff2b0"), 6, gm("CouronneCos", H("ffe27a"), 8))
+    m.ico(lb(-46, 46, 60), 8, H("8a5aff"), 2, mat=gm("Planete", H("8a5aff"), 1.5))
+SIG = [_sig0, _sig1, _sig2, _sig3, _sig4, _sig5, _sig6, _sig7, _sig8, _sig9, _sig10, _sig11]
