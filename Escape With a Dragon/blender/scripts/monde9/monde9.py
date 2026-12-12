@@ -15,6 +15,7 @@ OUT = os.path.abspath(argv[0])
 VUES = [a for a in argv[1:] if not a.startswith("--")]
 RAPIDE = "--rapide" in argv
 NOEL = "--noel" in argv
+EMBLEME = "--sans-embleme" not in argv
 B.NOEL = VG.NOEL = NOEL
 os.makedirs(OUT, exist_ok=True)
 RES = (960, 540) if RAPIDE else (1600, 900)
@@ -71,6 +72,13 @@ def vue_biome(i):
     amb = B.ambiance(sc, i)
     y0, y1 = B.biome_y(i)
     finish(sc, amb, f"biome{i:02d}", ((-42, y0 + 8, 74), (8, y0 + 200, 0), 22))
+    if EMBLEME:
+        cx, cy = B.emblem_spot(i)
+        if i == 12:
+            cam = ((0, cy - 150, 60), (0, cy + 40, 30), 22)
+        else:
+            cam = {2: ((-36, cy - 46, 30), (122, cy + 4, 52), 18), 9: ((-10, cy - 46, 60), (135, cy + 6, 34), 20)}.get(i, ((-4, cy - 46, 62), (130, cy + 8, 16), 20))
+        finish(sc, amb, f"embleme{i:02d}", cam)
 
 def vue_transition(i):
     sc = L.reset()

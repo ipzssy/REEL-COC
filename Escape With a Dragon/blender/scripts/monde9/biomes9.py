@@ -4,6 +4,7 @@ import math, random, bpy
 from mathutils import Vector as V, noise
 import lib9 as L
 import props9 as P
+import archi9 as A
 
 BLEN, Y0 = 260.0, 200.0  # le biome 1 commence à y Blender 200 (z Roblox -200)
 
@@ -43,11 +44,11 @@ def params(y):
             return mix(BIOMES[1], VILLAGE, 0.5 + edge / 60), 0
         return VILLAGE, 0
     y0, y1 = biome_y(b)
-    if y - y0 < 30:
+    if y - y0 < 45:
         prev = BIOMES.get(b - 1, VILLAGE)
-        return mix(prev, P0, 0.5 + (y - y0) / 60), b
-    if y1 - y < 30 and b < 12:
-        return mix(BIOMES[b + 1], P0, 0.5 + (y1 - y) / 60), b
+        return mix(prev, P0, 0.5 + (y - y0) / 90), b
+    if y1 - y < 45 and b < 12:
+        return mix(BIOMES[b + 1], P0, 0.5 + (y1 - y) / 90), b
     return P0, b
 
 def mix(a, b, t):
@@ -67,7 +68,46 @@ def sstep(a, b, x):
     t = max(0.0, min(1.0, (x - a) / (b - a)))
     return t * t * (3 - 2 * t)
 
+# V2 : clairière de la structure emblématique (côté +x, à yc - 75) et gorges des cascades
+EMB_R = 52
+def emblem_spot(i):
+    y0, y1 = biome_y(i)
+    yc = (y0 + y1) / 2
+    if i == 12:
+        return (0.0, yc)
+    return (122.0, yc - 75)
+
+# cascades : (côté, décalage depuis le centre du biome, largeur, paliers, sorte)
+FALLS = {1: [(-1, -12, 16, 3, "eau"), (1, 30, 9, 1, "eau")], 2: [(-1, 18, 14, 2, "eau"), (1, 40, 10, 1, "eau")],
+         4: [(1, 95, 9, 1, "eau")], 5: [(-1, 18, 14, 1, "gel")], 6: [(-1, 28, 10, 1, "lave")], 8: [(1, 90, 8, 1, "cristal")],
+         10: [(-1, -22, 9, 1, "poison")], 12: [(-1, -40, 10, 2, "prisme"), (1, -105, 10, 2, "prisme")]}
+
+def falls_of(i):
+    y0, y1 = biome_y(i)
+    yc = (y0 + y1) / 2
+    return [(s, yc + dy, w, t, k) for s, dy, w, t, k in FALLS.get(i, [])]
+
 def height(x, y, pr):
+    hh = _height(x, y, pr)
+    b = biome_at(y)
+    if 1 <= b <= 12 and b != 12:
+        cx, cy = emblem_spot(b)
+        d = math.hypot(x - cx, y - cy)
+        if d < EMB_R + 30:
+            k = sstep(EMB_R + 30, EMB_R, d)
+            hh = hh * (1 - k) + pr["amp"] * 0.6 * k
+    return hh
+
+def _cliff_k(x, y, ax):
+    b = biome_at(y)
+    if 1 <= b <= 12:
+        for s, fy, w, t, kind in falls_of(b):
+            if s * x > 0 and abs(y - fy) < w / 2 + 10:
+                g = sstep(w / 2 + 10, w / 2 + 2, abs(y - fy))
+                return sstep(102, 150, ax) * (1 - g) + sstep(124, 131, ax) * g
+    return sstep(102, 150, ax)
+
+def _height(x, y, pr):
     ax = abs(x)
     n = noise.noise(V((x * 0.02, y * 0.02, 0.3)))
     n2 = noise.noise(V((x * 0.006, y * 0.006, 4.1)))
@@ -76,7 +116,7 @@ def height(x, y, pr):
         hh = sstep(0, 70, d) * (pr["ch"] + 25 * n2) + 0.0
         return hh + (n * 2.5 * sstep(0, 20, d))
     meadow = sstep(36, 60, ax) * pr["amp"] * (1.2 + n) * 1.2
-    cliff = sstep(102, 150, ax) * pr["ch"] * (0.75 + 0.5 * (n2 + 0.5))
+    cliff = _cliff_k(x, y, ax) * pr["ch"] * (0.75 + 0.5 * (n2 + 0.5))
     if cliff > 6:  # strates (falaises en terrasses)
         t = pr["terr"]
         cliff = math.floor(cliff / t) * t + (cliff % t) * 0.25
@@ -350,8 +390,21 @@ def nests(i, c, eggs=True):
         place(key, x, y, k * 1.3, 1.25, c=c)
         L.point((x, y, ground_z(x, y) + 6), 600, EGG[i], 3, c)
 
+PROPKEYS = {}
+L.RESET_HOOKS.append(PROPKEYS.clear)
+
+def in_emblem(i, x, y, margin=10):
+    if i == 12 or not (1 <= i <= 12):
+        return False
+    cx, cy = emblem_spot(i)
+    return math.hypot(x - cx, y - cy) < EMB_R + margin
+
 def ring_props(rnd, i, keys, n, c, xmin=50, xmax=98, smin=0.8, smax=1.4, avoid=()):
     y0, y1 = biome_y(i)
+    PROPKEYS.setdefault(i, [])
+    PROPKEYS[i] += [k for k in keys if k not in PROPKEYS[i]]
+    if i != 12:
+        avoid = tuple(avoid) + ((emblem_spot(i), EMB_R + 8), ((62, emblem_spot(i)[1]), 30))
     for k in range(n):
         x, y = free_spot(rnd, y0, y1, xmin, xmax, avoid)
         place(rnd.choice(keys), x, y, s=rnd.uniform(smin, smax), rnd=rnd, c=c)
@@ -359,9 +412,11 @@ def ring_props(rnd, i, keys, n, c, xmin=50, xmax=98, smin=0.8, smax=1.4, avoid=(
 def cliff_props(rnd, i, keys, n, c, smin=1.0, smax=1.8):
     """Décors sur les hauteurs des falaises (silhouette de l'horizon)."""
     y0, y1 = biome_y(i)
-    for k in range(n):
-        x = rnd.choice((-1, 1)) * rnd.uniform(118, 260)
+    for k in range(int(n * 1.5)):
+        x = rnd.choice((-1, 1)) * rnd.uniform(118, 380)
         y = rnd.uniform(y0, y1)
+        if in_emblem(i, x, y, 25):
+            continue
         place(rnd.choice(keys), x, y, s=rnd.uniform(smin, smax), rnd=rnd, c=c)
 
 def dress(i, c, detail=1.0):
@@ -372,6 +427,9 @@ def dress(i, c, detail=1.0):
     nav = [((x, y), 16) for x, y in nests_of(i)]
     side = 1 if i % 2 else -1
     nav.append(((side * 95, y1 - 55), 38))
+    if i != 12:  # clairière de la structure emblématique + couloir de vue depuis le chemin
+        ex, ey = emblem_spot(i)
+        nav += [((ex, ey), EMB_R + 10), ((62, ey), 30), ((62, ey - 40), 24), ((62, ey + 40), 24)]
     n = lambda k: max(1, int(k * detail))
     if i == 1:
         tpl("cerisier", P.tree_round, h=13, crown=H("f7a6d4"), r=6.5, blossoms=H("ffd6ee"))
@@ -388,7 +446,6 @@ def dress(i, c, detail=1.0):
         for k in range(7):
             a = k / 7 * math.tau
             place("menhir", 78 + math.cos(a) * 13, yc - 10 + math.sin(a) * 13, a, 0.8, c=c)
-        wf = L.Mesh(); P.waterfall(wf, rnd, h=60, w=16); o = wf.obj("Cascade1", c=c); o.location = (-108, y0 + 60, 0); o.rotation_euler = (0, 0, -math.pi / 2)
     elif i == 2:
         tpl("geant", P.tree_giant, h=48)
         tpl("geant2", P.tree_giant, h=40, crown=H("2b7d3a"), bark=H("5a3d26"))
@@ -403,8 +460,6 @@ def dress(i, c, detail=1.0):
         ring_props(rnd, i, ["pin_foret", "champi_rouge", "ruine", "rocher_foret", "champi_rouge"], n(55), c, 44, 98, avoid=nav)
         cliff_props(rnd, i, ["pin_foret", "geant2"], n(70), c, 1.0, 1.6)
         place("champi_geant", 70, yc + 60, 0.3, 1.0, c=c)
-        for s, yy in ((-1, y0 + 80), (1, y0 + 190)):
-            wf = L.Mesh(); P.waterfall(wf, rnd, h=85, w=20); o = wf.obj("Cascade2", c=c); o.location = (s * 106, yy, 0); o.rotation_euler = (0, 0, s * math.pi / 2)
     elif i == 3:
         tpl("cactus", P.cactus, h=12)
         tpl("cactus2", P.cactus, h=8, col=H("3c7a2e"), flower=H("ffd23a"))
@@ -415,7 +470,6 @@ def dress(i, c, detail=1.0):
         tpl("rocher_rouge", P.rock, r=6, col=H("c97f4b"), sq=0.9)
         ring_props(rnd, i, ["cactus", "cactus2", "cactus", "rocher_rouge", "colonne_sable"], n(60), c, avoid=nav)
         place("arche_gres", -78, yc + 40, 0.3, 1.2, c=c)
-        place("arche_gres", 86, yc - 70, 1.8, 0.9, c=c)
         place("cotes", 72, yc + 40, 0.9, 1.0, c=c)
         place("obelisque", -84, yc - 50, 0.7, 1.0, c=c)
         cliff_props(rnd, i, ["rocher_rouge", "cactus"], n(40), c, 1.2, 2.2)
@@ -452,7 +506,7 @@ def dress(i, c, detail=1.0):
         place("cristal_glace_g", 84, yc + 30, 0.2, 1.0, c=c)
         place("cristal_glace_g", -88, yc - 80, 1.2, 0.8, c=c)
         place("arche_glace", -74, yc + 70, 0.4, 1.2, c=c)
-        lake = L.Mesh(); lake.disc((0, 0, 0.3), 26, H("bfe9ff"), 28, L.mat_vc("GlaceLac", 0.05, 0.15, 0, 0.8, 1.0)); o = lake.obj("LacGele", c=c); o.location = (78, yc - 60, ground_z(78, yc - 60))
+        lake = L.Mesh(); lake.disc((0, 0, 0.3), 26, H("bfe9ff"), 28, L.mat_vc("GlaceLac", 0.05, 0.15, 0, 0.8, 1.0)); o = lake.obj("LacGele", c=c); o.location = (-82, yc, ground_z(-82, yc))
         # aurore boréale
         au = L.Mesh()
         for k in range(3):
@@ -490,6 +544,8 @@ def dress(i, c, detail=1.0):
         for k in range(8):
             side = -1 if k % 2 else 1
             x, y = side * rnd.uniform(52, 90), y0 + 20 + k * 30
+            if in_emblem(i, x, y, 12):
+                x = -x
             place("pylone", x, y, rnd.uniform(0, 1), 1.0, c=c)
             poles.append(V((x, y, ground_z(x, y) + 38)))
         lm = L.Mesh()
@@ -609,12 +665,111 @@ KIND = {1: "prairie", 2: "foret", 3: "desert", 4: "marais", 5: "glace", 6: "volc
 def build_biome(i, c=None, detail=1.0, scatter=True, step=4.0):
     y0, y1 = biome_y(i)
     c = c or L.coll(f"Biome{i}")
-    ter = build_terrain(y0, y1, 300, step, f"Terrain{i}", c)
+    ter = build_terrain(y0, y1, 420, step, f"Terrain{i}", c)
     if scatter:
         scatter_small(ter, i, KIND[i], c)
     dress(i, c, detail)
-    gate(i, c)
+    v2_extras(i, c, detail)
+    import emble9 as E
+    E.threshold(i, y0, c, random.Random(i * 5), f"{i}. {BIOMES[i]['nom'].upper()}", text3d, GATE[i]["key"])
+    if i - 1 in PROPKEYS:
+        bleed(i - 1, i, c)
     return c
+
+MOTES = {1: [H("ffd6ee"), H("ffffff"), H("ff9ccf")], 2: [H("c8ff9a"), H("fff38a")], 3: [H("ffe2a0"), H("ffcf5a")], 4: [H("b6ff5a"), H("2fe0c8")],
+         5: [H("ffffff"), H("dff4ff")], 6: [H("ff8a2a"), H("ffc040")], 7: [H("9fe8ff"), H("fff06a")], 8: [H("ff7ae6"), H("7fe7ff")],
+         9: [H("fff0a0"), H("ffffff")], 10: [H("ff3ad0"), H("c43cff")], 11: [H("9a5cff"), H("ff5ae0")], 12: [H("ff5a8a"), H("6ad0ff"), H("fff06a"), H("6aff9a")]}
+
+def v2_extras(i, c, detail=1.0):
+    """V2 : structure emblématique, cascades dans leurs gorges, falaises en strates, particules d'ambiance."""
+    import emble9 as E
+    y0, y1 = biome_y(i)
+    pr = BIOMES[i]
+    rnd = random.Random(i * 97)
+    cx, cy = emblem_spot(i)
+    if i == 12:
+        E.EMBLEMS[12]((0, cy, ground_z(0, cy)), 0.0, c, rnd)
+    else:
+        E.EMBLEMS[i]((cx, cy, ground_z(cx, cy)), -math.pi / 2, c, rnd)
+        boost = {2: 4.0, 4: 4.0, 6: 3.0, 8: 2.0, 10: 5.0, 11: 3.0}.get(i, 1.2)
+        for (dx, dy, dz) in ((-30, -30, 40), (-30, 30, 40), (10, 0, 70)):
+            L.point((cx + dx, cy + dy, ground_z(cx, cy) + dz), 9000 * boost, L.lerp3(MOTES[i][0], (1, 1, 1), 0.5), 25, c)
+    for s, fy, w, tiers, kind in falls_of(i):
+        base = ground_z(s * 108, fy)
+        h = ground_z(s * 134, fy) - base
+        m = L.Mesh()
+        kw = dict(h=max(20, h), w=w, tiers=tiers)
+        if kind == "gel":
+            kw["frozen"] = True
+        elif kind == "lave":
+            kw.update(col=(1, 0.4, 0.1), mat=L.mat_lava())
+        elif kind == "cristal":
+            kw.update(col=H("7fe7ff"), mat=A.mat_cascade("CascadeCristal", H("7fe7ff"), H("ffd6ff")))
+        elif kind == "poison":
+            kw.update(col=H("c43cff"), mat=L.mat_water("PoisonChute", H("9a2fd0"), emit=1.4))
+        elif kind == "prisme":
+            kw.update(col=H("b07aff"), mat=A.mat_cascade("CascadePrisme", H("9a7aff"), H("ffd6ff")))
+        A.waterfall2(m, rnd, lip=L.shade(pr["cliff"], 0.9), **kw)
+        o = m.obj(f"Cascade{i}", c=c)
+        o.location = (s * 131, fy, base)
+        o.rotation_euler = (0, 0, -s * math.pi / 2)
+    # falaises en strates (rompent les pentes lisses, lecture « roche » de près comme de loin)
+    for k in range(3):
+        tpl(f"strate{i}_{k}", A.cliff_slab, w=26 + k * 4, h=pr["ch"] * (0.45 + 0.1 * k), d=10, col=L.shade(pr["cliff"], 0.95 + 0.06 * k), top=pr["top"])
+    side_lair = 1 if i % 2 else -1
+    for s in (-1, 1):
+        y = y0 + 14
+        while y < y1 - 14:
+            ok = not (s > 0 and in_emblem(i, 120, y, 18))
+            ok = ok and not (s == side_lair and abs(y - (y1 - 55)) < 38)
+            ok = ok and all(not (ss == s and abs(y - fy) < w / 2 + 16) for ss, fy, w, t_, k_ in falls_of(i))
+            if ok:
+                x = s * rnd.uniform(106, 114)
+                place(f"strate{i}_{rnd.randint(0, 2)}", x, y, -s * math.pi / 2 + rnd.uniform(-0.15, 0.15), rnd.uniform(0.85, 1.2), -2.5, c=c)
+            y += rnd.uniform(22, 30)
+    if i != 12:  # paroi de la clairière : strates en arc derrière la structure
+        for k in range(9):
+            a = -1.25 + k * 2.5 / 8
+            x, y = cx + math.cos(a) * (EMB_R + 12), cy + math.sin(a) * (EMB_R + 12)
+            place(f"strate{i}_{k % 3}", x, y, a + math.pi / 2, rnd.uniform(1.0, 1.3), -3, c=c)
+    motes(i, c, detail)
+
+def motes(i, c, detail=1.0):
+    """Particules d'ambiance (pétales, spores, braises, flocons...) qui débordent de 45 studs sur les voisins."""
+    y0, y1 = biome_y(i)
+    rnd = random.Random(i * 13)
+    cols = MOTES[i]
+    m = L.Mesh()
+    mats = [L.mat_emit(f"Particule{i}_{k}", col, 5 if i not in (5, 9) else 2.5) for k, col in enumerate(cols)]
+    for k in range(int(420 * detail)):
+        y = rnd.uniform(y0 - 45, y1 + 45)
+        w = sstep(y0 - 45, y0 + 45, y) * (1 - sstep(y1 - 45, y1 + 45, y))
+        if rnd.random() > w:
+            continue
+        x = rnd.uniform(-140, 140)
+        z = ground_z(x, y) + rnd.uniform(1, 40 if i in (5, 9, 11, 12) else 24)
+        j = rnd.randrange(len(cols))
+        if i in (1, 5):
+            m.box((x, y, z), (0.7, 0.5, 0.12), cols[j], rnd.uniform(0, 6), mats[j], (rnd.uniform(0, 1), rnd.uniform(0, 1)))
+        else:
+            m.ico((x, y, z), rnd.uniform(0.18, 0.42), cols[j], 0, mat=mats[j])
+    m.obj(f"Particules{i}", c=c)
+
+def bleed(a, b, c):
+    """Fondu de transition : quelques modèles de chaque biome débordent chez le voisin, de moins en moins loin."""
+    rnd = random.Random(a * 101)
+    ya = biome_y(b)[0]
+    for (src, sign) in ((a, 1), (b, -1)):
+        keys = [k for k in PROPKEYS.get(src, []) if k in TPL]
+        if not keys:
+            continue
+        for k in range(18):
+            d = (rnd.random() ** 1.8) * 70
+            y = ya + sign * d
+            x = rnd.choice((-1, 1)) * rnd.uniform(44, 100)
+            if any((V((x, y)) - V(n)).length < 16 for n in nests_of(biome_at(y) or 1)):
+                continue
+            place(rnd.choice(keys), x, y, s=rnd.uniform(0.6, 1.0) * (1 - d / 140), rnd=rnd, c=c)
 
 # ambiance (ciel / lumière / brume) par biome pour les vues individuelles
 def ambiance(sc, i):

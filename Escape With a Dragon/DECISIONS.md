@@ -173,3 +173,34 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 - [V] Aucun clonage de voix sans autorisation ; aucune dépense ; plusieurs accroches par scénario.
 - [V] Première publicité : vraies nouvelles interfaces du jeu et mention « en développement ».
 - [P] Voix maison synthétique (VoxCPM2, Apache-2.0), même timbre en FR et EN : à valider à l'écoute. Musique originale synthétisée.
+
+## Contrôle qualité des maquettes de la phase 9 (V2) — 2026-12-12
+- [V] Structure générale de la carte (village, 4 bases, 12 biomes consécutifs physiquement reliés) et direction sombre et
+  futuriste de l'Ultimate Admin Panel validées. Qualité graphique jugée insuffisante : refonte V2 avant toute intégration.
+- [V] Admin téléphone : vraie interface mobile (grands boutons, navigation au pouce, catégories, recherche, favoris,
+  aperçus 3D, confirmations) ; mêmes fonctions et mêmes contrôles de sécurité que sur PC.
+- [V] Admin PC : lisibilité, icônes, graphiques, animations, espacements, aperçus 3D, raccourcis personnalisables ;
+  17 modules + fonctions supplémentaires conservés ; données fictives remplacées par les vraies données à l'intégration.
+- [V] Carte : vrais éléments 3D détaillés (reliefs, falaises, bâtiments, ponts, cascades, rivières, ruines, îles), pas de
+  simple dispersion aléatoire ; une structure emblématique par biome ; derniers biomes particulièrement impressionnants ;
+  chemin clair pour les poursuites et le transport des œufs.
+- [V] Transitions progressives (sol, végétation, relief, éclairage, couleurs, particules, son), pas de portes identiques ;
+  aucune téléportation obligatoire.
+- [V] Village : bâtiments médiévaux fantastiques, tours, ponts, cascades, entrée monumentale vers les zones sauvages.
+- [V] Bases : vraie architecture (entrée à la couleur de la base, sol, perchoirs, incubateurs, Roll, fusion, entonnoir,
+  vortex, réceptacle, stand, circulation des lézards) ; mêmes capacités pour les 4 bases (21 emplacements).
+- [V] 12 stades visuels de Rebirth (un par stade de vortex) ; les derniers ressemblent à des royaumes magiques.
+  Règle absolue inchangée : vortex identique par stade, jamais vendu ni personnalisable en Robux.
+- [V] Cascades réintégrées (la suppression n'est pas validée).
+- [V] 12 gardiens exclusifs, différents des dragons ordinaires ; concepts présentés avant production ; règles de
+  poursuite déjà validées conservées.
+- [V] Nids propres à chaque biome ; repaires fantastiques ; aucun décor ne doit bloquer les poursuites.
+- [V] Station d'entraînement : le joueur monte un dragon qui vole sur place (pas de piste ovale) ; plusieurs concepts
+  avant intégration ; objectifs courts ; arrêt et reprise libres.
+- [V] Lézards explorateurs : amélioration individuelle avec l'argent du jeu, emplacements supplémentaires déblocables ;
+  un joueur gratuit doit atteindre les 12 biomes.
+- [V] Chute Céleste : vraie cinématique, configurable depuis l'Admin Panel, récompense récupérable plus tard.
+- [V] Noël : refonte festive complète (village, bases, 12 biomes avec identité conservée, créatures, effets),
+  activable depuis l'Admin Panel ; mêmes chemins, géométrie et collisions essentielles.
+- [V] Optimisation pensée dès la conception (LOD, streaming, profils graphiques ; 84 dragons, 40 lézards, 4 joueurs).
+- [V] Livrables : images individuelles en bonne résolution + comparaisons avant/après. Aucun fichier source du jeu modifié.
