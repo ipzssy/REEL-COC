@@ -6,9 +6,10 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 const ici = dirname(fileURLToPath(import.meta.url)), nav = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].find(existsSync);
-const TAILLE = { pc: [1600, 900, 1], tel: [844, 390, 2] }, NOM = { pc: "PC", tel: "Telephone" };
-const PC = "dashboard palette stats historique spawn distribution confirmation evenements saisons monde joueurs economie serveurs sauvegardes permissions securite console proprietaire studio developpeur".split(" ");
-const TOUT = [...PC.map(e => e + ":pc"), ..."dashboard spawn joueurs distribution monde console evenements".split(" ").map(e => e + ":tel")];
+const TAILLE = { pc: [1600, 900, 1], tel: [844, 390, 2], mob: [844, 390, 2] }, NOM = { pc: "PC", tel: "Telephone", mob: "Mobile" };
+const MOB = "accueil recherche spawn gardien confirmation joueurs monde evenements distribution modules".split(" ");
+const PC = "dashboard palette stats historique spawn distribution confirmation evenements saisons monde joueurs economie serveurs sauvegardes permissions securite console proprietaire studio developpeur raccourcis gardiens".split(" ");
+const TOUT = [...PC.map(e => e + ":pc"), ...MOB.map(e => e + ":mob")];
 const out = resolve(process.argv[2]); mkdirSync(out, { recursive: true });
 const port = 9334, p = spawn(nav, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--allow-file-access-from-files", `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), "mqa-"))}`, "about:blank"], { stdio: "ignore" });
 const dodo = ms => new Promise(r => setTimeout(r, ms));
@@ -27,7 +28,7 @@ for (const x of process.argv.slice(3).length ? process.argv.slice(3) : TOUT) {
     const c=[...document.querySelectorAll('.card,.body')].filter(q=>q.scrollHeight>q.clientHeight+3||q.scrollWidth>q.clientWidth+3).map(q=>(q.className||'')+' '+(q.scrollWidth-q.clientWidth)+'x'+(q.scrollHeight-q.clientHeight)+' '+q.textContent.trim().slice(0,30));
     return JSON.stringify({images:m.filter(Boolean),deborde:c.slice(0,6)})})` });
   const s = await cmd("Page.captureScreenshot", { format: "jpeg", quality: 92 });
-  writeFileSync(join(out, `${String(PC.indexOf(e) + 1).padStart(2, "0")}_${e}_${NOM[f]}.jpg`), Buffer.from(s.data, "base64"));
+  writeFileSync(join(out, f == "mob" ? `M${String(MOB.indexOf(e) + 1).padStart(2, "0")}_${e}_${NOM[f]}.jpg` : `${String(PC.indexOf(e) + 1).padStart(2, "0")}_${e}_${NOM[f]}.jpg`), Buffer.from(s.data, "base64"));
   console.log(x, r.result?.value ?? JSON.stringify(r));
 }
 await cmd("Browser.close"); p.kill(); process.exit(0);

@@ -55,6 +55,46 @@ def creature(name, loc, rot, length, c=None):
 def finish(sc, amb, path, cam, res=None, spp=None):
     L.compositor(sc, **amb)
     L.camera(sc, *cam)
+    if os.environ.get("DIAG_ZONE"):  # diagnostic : objets dont un sommet tombe dans la zone (x0,y0,x1,y1) de l'image
+        from bpy_extras.object_utils import world_to_camera_view
+        x0, y0, x1, y1 = map(float, os.environ["DIAG_ZONE"].split(","))
+        print("DIAG debut", len(sc.objects), flush=True)
+        cam_o = sc.camera
+        dg = bpy.context.evaluated_depsgraph_get()
+        fr = cam_o.data.view_frame(scene=sc)
+        for (u, v) in ((0.25, 0.9), (0.2, 0.92), (0.33, 0.88)):
+            tl, tr_, br, bl = [cam_o.matrix_world @ p for p in (fr[3], fr[0], fr[1], fr[2])]
+            pt = bl + (br - bl) * u + (tl - bl) * v
+            d = (pt - cam_o.matrix_world.translation).normalized()
+            hit, loc, nor, idx, ob, mw = sc.ray_cast(dg, cam_o.matrix_world.translation, d)
+            print("DIAG rayon", u, v, hit, ob.name if ob else None, tuple(round(x) for x in loc) if hit else None, [m.name for m in ob.data.materials][:3] if ob and hit else None, flush=True)
+        for o in sc.objects:
+            if o.type == "LIGHT" and o.data.type != "POINT":
+                print("DIAG lum", o.name, o.data.type, tuple(round(v) for v in o.location), getattr(o.data, "size", ""), tuple(round(v, 2) for v in world_to_camera_view(sc, sc.camera, o.location)))
+        for o in sc.objects:
+            if o.type == "EMPTY" and o.instance_collection:
+                import mathutils
+                cs = []
+                for so in o.instance_collection.all_objects:
+                    if so.type == "MESH":
+                        cs += [world_to_camera_view(sc, sc.camera, o.matrix_world @ so.matrix_world @ mathutils.Vector(cn)) for cn in so.bound_box]
+                cs = [p for p in cs if p.z > 0]
+                if cs and min(p.x for p in cs) <= x1 and max(p.x for p in cs) >= x0 and min(p.y for p in cs) <= y1 and max(p.y for p in cs) >= y0:
+                    print("DIAG inst", o.name, o.instance_collection.name, tuple(round(v) for v in o.location), round(min(p.z for p in cs)))
+                continue
+            if o.type != "MESH":
+                p = world_to_camera_view(sc, sc.camera, o.matrix_world.translation)
+                if p.z > 0 and -0.3 <= p.x <= 0.7 and p.y >= 0.6:
+                    print("DIAG", o.type, o.name, tuple(round(v, 2) for v in p), getattr(o.data, "type", ""), getattr(o.data, "size", ""))
+                continue
+            ps = [world_to_camera_view(sc, sc.camera, o.matrix_world @ __import__("mathutils").Vector(cn)) for cn in o.bound_box]
+            ps = [p for p in ps if p.z > 0]
+            if not ps:
+                continue
+            n = len(o.data.vertices)
+            if min(p.x for p in ps) <= x1 and max(p.x for p in ps) >= x0 and min(p.y for p in ps) <= y1 and max(p.y for p in ps) >= y0:
+                print("DIAG", o.name, n, [m.name for m in o.data.materials][:4])
+        return
     L.render(sc, os.path.join(OUT, path + ("_noel" if NOEL else "") + ".png"), res or RES, spp or SPP)
 
 def vue_biome(i):
@@ -194,14 +234,14 @@ def vue_explorateurs():
     y = y0 + 120
     z = B.ground_z(4, y)
     VG.avatar_obj("Joueur", (4, y, z), math.pi, "course", c, shirt=L.hexc("3a7bff"))
-    for q, (nm, dx, dy) in enumerate((("BasilicAstral", -7, -9), ("AnolisRubis", 8, -12), ("AnolisRose", -2, -20))):
+    for q, (nm, dx, dy) in enumerate((("BasilicVeloce", -6, -5), ("SalamandreArdente", 7, -7))):
         zz = B.ground_z(4 + dx, y + dy)
-        VG.creature(nm, (4 + dx, y + dy, zz), math.pi / 2, 9.5, c)
+        VG.creature(nm, (4 + dx, y + dy, zz), math.pi, 9.5, c)
         tm = L.Mesh()
         for k in range(6):
             tm.ico((4 + dx, y + dy - 3 - k * 2.2, zz + 1.2), 0.7 - k * 0.09, (0.6, 1, 0.9), 0, mat=L.mat_emit("Poussiere", (0.6, 1.0, 0.85), 4 - k * 0.5))
         tm.obj("Trace", c=c)
-    finish(sc, B.ambiance(sc, i), "explorateurs", ((20, y + 26, z + 8), (2, y - 9, z + 3), 30))
+    finish(sc, B.ambiance(sc, i), "explorateurs", ((12, y + 17, z + 4.5), (3, y - 5, z + 2), 26))
 
 def vue_evenements():
     sc = L.reset()
@@ -257,6 +297,57 @@ def vue_nids12():
     amb.update(mist=0.0)
     finish(sc, amb, "nids_12", ((0, -96, 70), (0, -2, 0), 34))
 
+def vue_chute_story():
+    """Storyboard de la Chute Céleste dans le village (site d'atterrissage de la place des événements)."""
+    sc = L.reset()
+    B.build_biome(1, detail=0.5, scatter=False)
+    VG.village(bases=False, extras=True)
+    if NOEL:
+        VG.snowfall(L.coll("Village"))
+    c = L.coll("Chute")
+    amb = amb_village(sc)
+    cams = {1: ((40, -40, 14), (60, 160, 150), 20), 2: ((90, 40, 20), (140, 130, 70), 22), 3: ((120, 40, 36), (175, 120, 10), 22),
+            4: ((150, 70, 18), (175, 120, 14), 26), 5: ((150, 74, 16), (172, 118, 10), 26)}
+    for k in range(1, 6):
+        objs = VG.chute_frame(c, k, (175, 120, 0.5), "Légendaire", NOEL)
+        finish(sc, amb, f"chute_plan{k}", cams[k])
+        for o in objs:
+            if o and o.name in bpy.data.objects:
+                bpy.data.objects.remove(o, do_unlink=True)
+
+def vue_noel_creatures():
+    sc = L.reset()
+    c = L.coll("NoelCreatures")
+    gm = L.Mesh()
+    gm.disc((0, 0, 0), 900, L.hexc("eef4ff"), 64)
+    rnd = random.Random(12)
+    for q in range(40):
+        a, r = rnd.uniform(0, 6.28), rnd.uniform(70, 220)
+        gm.ico((math.cos(a) * r, math.sin(a) * r + 60, 0), rnd.uniform(3, 8), L.hexc("ffffff"), 1, (1, 1, 0.5), 0.2, q)
+    gm.obj("Sol", c=c)
+    GD.spawn_noel("gardien", (-6, 26, 0), -0.4, "rugissement", c)
+    GD.spawn_noel("sucre", (-50, 0, 0), 0.9, "repos", c)
+    GD.spawn_noel("sapin", (36, 0, 0), -0.9, "repos", c)
+    GD.spawn_noel("etoile", (64, 30, 0), -1.2, "rugissement", c)
+    GD.spawn_noel("lezard1", (-22, -24, 0), 0.6, "repos", c)
+    GD.spawn_noel("lezard2", (14, -26, 0), -0.7, "repos", c)
+    em = L.Mesh()
+    for k in range(4):
+        GD.egg_noel(em, (-6 + k * 7, -38, 3.2), k)
+    em.obj("OeufsNoel", c=c)
+    VG.avatar_obj("Joueur", (-34, -30, 0), 2.4, "debout", c, shirt=L.hexc("e02030"))
+    tm = L.Mesh()
+    P_ = __import__("props9")
+    P_.xmas_tree(tm, rnd, 46)
+    tm.obj("Sapin", c=c).location = (-80, 70, 0)
+    VG.snowfall(c, (-140, 140, -60, 160), 700, (2, 80))
+    amb = B.ambiance(sc, 1)
+    L.gradient_sky(sc, L.hexc("1a2a6a"), L.hexc("c8d8ff"), 1.0)
+    amb.update(mist=0.03)
+    L.point((-30, -70, 70), 90000, (1, 0.92, 0.8), 40, c)
+    L.point((20, 60, 40), 40000, L.hexc("ffe27a"), 20, c)
+    finish(sc, amb, "noel_creatures", ((0, -118, 34), (0, 6, 14), 28))
+
 def vue_carte(top=False):
     sc = L.reset()
     for j in range(1, 13):
@@ -296,10 +387,14 @@ for v in VUES:
         vue_explorateurs()
     elif v == "evenements":
         vue_evenements()
+    elif v == "chute_story":
+        vue_chute_story()
     elif v == "chute":
         vue_chute()
     elif v.startswith("gardien"):
         vue_gardien(int(v[7:]))
+    elif v == "noel_creatures":
+        vue_noel_creatures()
     elif v == "carte":
         vue_carte()
     elif v == "ciel":

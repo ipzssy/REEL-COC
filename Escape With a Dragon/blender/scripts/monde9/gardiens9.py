@@ -517,3 +517,97 @@ def nest9(i, egg, rnd=None):
         m.ico((x, y, 3.0), 1.9 - 0.2 * k, egg, 2, (1, 1, 1.3), 0.0, k, em)
     m.torus((0, 0, 0.9), 4.0, 0.12, egg, 32, 4, gm("HaloOeuf", egg, 6))
     return m
+
+# ---------------- Noël : gardien événementiel, dragons, lézards et œufs festifs
+def fx_scarf(col=H("e02030"), col2=H("ffffff")):
+    def f(m, chest, hips, br, s, G, rnd, pose):
+        c0 = chest + V((0, -br * 0.3, br * 0.55))
+        for q in range(12):
+            a = q / 12 * math.tau
+            m.box(c0 + V((math.cos(a) * br * 0.95, math.sin(a) * br * 0.5, 0)), (br * 0.6, br * 0.4, br * 0.45), col if q % 2 else col2, a)
+        for q in range(4):
+            m.box(c0 + V((br * 0.6, -br * 0.5 - q * 0.2 * s, -q * br * 0.35)), (br * 0.45, 0.2 * s, br * 0.4), col if q % 2 else col2, 0, None, (0.2, 0))
+    return f
+
+def fx_bonnet(m, s, G):
+    m.cyl((0, 0.1 * s, 0.75 * s), (0, 0.1 * s, 1.0 * s), 1.05 * s, 1.05 * s, H("ffffff"), 12)
+    m.cyl((0, 0.1 * s, 1.0 * s), (0, 0.9 * s, 2.8 * s), 0.95 * s, 0.15 * s, H("e02030"), 10)
+    m.ico((0, 0.95 * s, 2.9 * s), 0.35 * s, H("ffffff"), 1)
+
+def fx_body_lights(m, chest, hips, br, s, G, rnd, pose):
+    cols = [H("ff3040"), H("ffe27a"), H("40ff80"), H("4ab8ff")]
+    for q in range(26):
+        t = q / 25
+        p = chest.lerp(hips, t) + V((math.sin(t * 9) * br * 0.95, 0, math.cos(t * 9) * br * 0.7 + br * 0.2))
+        cc = cols[q % 4]
+        m.ico(p, 0.28 * s, cc, 0, mat=L.mat_emit("LumCorps%d" % (q % 4), cc, 10))
+
+def fx_candy(m, chest, hips, br, s, G, rnd, pose):
+    for q in range(9):
+        p = chest.lerp(hips, q / 8)
+        m.torus(p, br * 1.02, 0.35 * s, H("ffffff") if q % 2 else H("e02030"), 20, 4, rot=Matrix.Rotation(math.pi / 2, 3, "X"))
+
+def fx_antler_lights(m, s, G):
+    fx_antlers(m, s, G)
+    cols = [H("ff3040"), H("ffe27a"), H("40ff80")]
+    for sd in (-1, 1):
+        for k in range(5):
+            m.ico((sd * (0.6 + 0.35 * k) * s, (0.3 + 0.15 * k) * s, (1.0 + 0.6 * k) * s), 0.16 * s, cols[k % 3], 0, mat=L.mat_emit("LumBois%d" % (k % 3), cols[k % 3], 12))
+    m.ico((0, -1.95 * s, -0.05 * s), 0.3 * s, H("ff2030"), 1, mat=L.mat_emit("NezRouge", H("ff2030"), 10))
+
+def _noel_defs():
+    return {
+        "gardien": dict(id="GN", nom="Renne-drake du Solstice", size=1.7, c=H("f4f0ea"), belly=H("ffffff"), acc=H("e02030"), glow=H("ffe27a"), mem=H("e02030"),
+                        head=1.5, neck=6.5, wing=1.4, wing_kind="membrane", legs=4, leg_h=6.5, body_len=9, tail=11, spikes=1.0, seed=31,
+                        head_fx=[fx_antler_lights, fx_crown(H("ffd36a"), H("ffe27a"), 5, 1.0)], body_fx=[fx_scarf(), fx_body_lights]),
+        "sucre": dict(id="DN1", nom="Dragon sucre d'orge", size=0.75, c=H("fff4f0"), belly=H("ffffff"), acc=H("e02030"), glow=H("ff4a5a"), mem=H("ff8a9a"),
+                      head=1.5, neck=5, wing=1.3, wing_kind="membrane", legs=4, leg_h=5, body_len=8, tail=11, spikes=1.2, seed=32,
+                      head_fx=[fx_bonnet], body_fx=[fx_candy]),
+        "sapin": dict(id="DN2", nom="Dragon des sapins", size=0.75, c=H("2a8a4a"), belly=H("bfe8c0"), acc=H("ffd36a"), glow=H("ffe27a"), mem=H("3aa060"),
+                      head=1.5, neck=5, wing=1.3, wing_kind="plumes", legs=4, leg_h=5, body_len=8, tail=10, spikes=1.6, seed=33,
+                      head_fx=[fx_crown(H("ffd36a"), H("ffe27a"), 5, 1.2)], body_fx=[fx_body_lights, fx_scarf(H("ffd36a"), H("e02030"))]),
+        "etoile": dict(id="DN3", nom="Dragon étoile d'or", size=0.75, c=H("ffd36a"), belly=H("fff4c8"), acc=H("ffffff"), glow=H("fff2b0"), mem=H("fff2b0"),
+                       head=1.5, neck=5, wing=1.3, wing_kind="cristal", legs=4, leg_h=5, body_len=8, tail=10, spikes=1.0, seed=34,
+                       head_fx=[fx_halo(H("fff2b0"), 1.4)], body_fx=[fx_scarf(H("3a6bff"), H("ffffff"))]),
+        "lezard1": dict(id="LN1", nom="Lézard lutin", size=0.4, c=H("4aba5a"), belly=H("dff0c0"), acc=H("e02030"), glow=H("ffe27a"), mem=H("4aba5a"),
+                        head=1.4, neck=2, legs=4, leg_h=2.5, body_r=2.6, body_len=8, tail=12, spikes=0.3, seed=35, wing_kind=None,
+                        head_fx=[fx_bonnet], body_fx=[fx_scarf()]),
+        "lezard2": dict(id="LN2", nom="Lézard flocon", size=0.4, c=H("bfe8ff"), belly=H("ffffff"), acc=H("4ab8ff"), glow=H("8ff0ff"), mem=H("bfe8ff"),
+                        head=1.4, neck=2, legs=4, leg_h=2.5, body_r=2.6, body_len=8, tail=12, spikes=0.6, seed=36, wing_kind=None,
+                        head_fx=[fx_crown(H("ffffff"), H("8ff0ff"), 5, 0.8)], body_fx=[fx_scarf(H("3a6bff"), H("ffffff"))]),
+    }
+
+NDEFS = None
+def _nclear():
+    global NDEFS
+    NDEFS = None
+L.RESET_HOOKS.append(_nclear)
+
+def spawn_noel(key, loc, rot, pose="repos", c=None):
+    global NDEFS
+    if NDEFS is None:
+        NDEFS = _noel_defs()
+    o = build(NDEFS[key], pose).obj("Noel_" + key, c=c)
+    o.location = V(loc)
+    o.rotation_euler = (0, 0, rot)
+    return o
+
+def egg_noel(m, at, kind, r=2.4):
+    at = V(at)
+    if kind == 0:  # sucre d'orge
+        m.ico(at, r, H("ffffff"), 2, (1, 1, 1.3), 0, 1)
+        for q in range(5):
+            m.torus(at + V((0, 0, (q - 2) * r * 0.45)), r * (1 - abs(q - 2) * 0.2) * 1.0, 0.18 * r, H("e02030"), 20, 4)
+    elif kind == 1:  # cadeau
+        m.ico(at, r, H("2a9d4a"), 2, (1, 1, 1.3), 0, 1)
+        m.torus(at, r * 1.01, 0.15 * r, H("ffd36a"), 24, 4, rot=Matrix.Rotation(math.pi / 2, 3, "X"))
+        m.torus(at, r * 1.01, 0.15 * r, H("ffd36a"), 24, 4, rot=Matrix.Rotation(math.pi / 2, 3, "Y"))
+        m.ico(at + V((0, 0, r * 1.3)), 0.4 * r, H("ffd36a"), 1, (1.6, 0.6, 0.8))
+    elif kind == 2:  # boule de sapin
+        m.ico(at, r, H("e02030"), 2, (1, 1, 1.3), 0, 1, mat=L.mat_vc("BouleOeuf", 0.08, 0.2, 0.8))
+        m.cyl(at + V((0, 0, r * 1.2)), at + V((0, 0, r * 1.55)), 0.35 * r, 0.35 * r, H("ffd36a"), 8)
+    else:  # givré lumineux
+        m.ico(at, r, H("bfe8ff"), 2, (1, 1, 1.3), 0, 1, mat=L.mat_emit("OeufGivre", H("bfe8ff"), 1.2))
+        for q in range(6):
+            a = q / 6 * math.tau
+            m.shard(at + V((math.cos(a) * r * 0.9, math.sin(a) * r * 0.9, 0)), at + V((math.cos(a) * r * 1.5, math.sin(a) * r * 1.5, 0.3 * r)), 0.15 * r, H("ffffff"), 4)

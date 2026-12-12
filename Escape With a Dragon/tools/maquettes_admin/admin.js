@@ -29,13 +29,13 @@ const P = {
 };
 const I = (k, c = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${c}><path d="${P[k] || P.grid}"/></svg>`;
 // ---------- composants ----------
-const NAV = [["PILOTAGE", [["dashboard", "dash", "Tableau de bord"], ["stats", "stats", "Statistiques"], ["historique", "hist", "Historique", "3"]]],
+const NAV = [["PILOTAGE", [["dashboard", "dash", "Tableau de bord"], ["stats", "stats", "Statistiques"], ["historique", "hist", "Historique", "3"], ["raccourcis", "sliders", "Raccourcis"]]],
 ["CONTENU", [["spawn", "spawn", "Spawn universel"], ["distribution", "gift", "Distribution"], ["evenements", "event", "Événements"], ["saisons", "season", "Thèmes saisonniers"], ["monde", "world", "Contrôle du monde"]]],
 ["JOUEURS & ÉCONOMIE", [["joueurs", "users", "Joueurs"], ["economie", "eco", "Économie"], ["boutique", "shop", "Boutique", "lock"]]],
 ["SYSTÈME", [["serveurs", "server", "Serveurs"], ["sauvegardes", "save", "Sauvegardes"], ["permissions", "key", "Permissions"], ["securite", "shield", "Sécurité", "2"], ["console", "term", "Console"]]],
 ["CRÉATION & TEST", [["proprietaire", "crown", "Mode propriétaire"], ["studio", "film", "Studio cinématique"], ["developpeur", "dev", "Mode développeur"]]]];
-const TITRES = { dashboard: "Tableau de bord", stats: "Statistiques", historique: "Historique", spawn: "Spawn universel", distribution: "Distribution de récompenses", evenements: "Créateur d'événements", saisons: "Thèmes saisonniers", monde: "Contrôle du monde", joueurs: "Gestion des joueurs", economie: "Économie", boutique: "Boutique", serveurs: "Serveurs", sauvegardes: "Sauvegardes", permissions: "Permissions", securite: "Sécurité", console: "Console", proprietaire: "Mode propriétaire privé", studio: "Studio cinématique", developpeur: "Mode développeur", palette: "Tableau de bord", confirmation: "Distribution de récompenses" };
-const ACT = { palette: "dashboard", confirmation: "distribution" };
+const TITRES = { dashboard: "Tableau de bord", stats: "Statistiques", historique: "Historique", spawn: "Spawn universel", distribution: "Distribution de récompenses", evenements: "Créateur d'événements", saisons: "Thèmes saisonniers", monde: "Contrôle du monde", joueurs: "Gestion des joueurs", economie: "Économie", boutique: "Boutique", serveurs: "Serveurs", sauvegardes: "Sauvegardes", permissions: "Permissions", securite: "Sécurité", console: "Console", proprietaire: "Mode propriétaire privé", studio: "Studio cinématique", developpeur: "Mode développeur", raccourcis: "Raccourcis et favoris", gardiens: "Spawn universel", palette: "Tableau de bord", confirmation: "Distribution de récompenses" };
+const ACT = { palette: "dashboard", confirmation: "distribution", gardiens: "spawn" };
 function side(a) {
   let h = `<div class="logo"><div class="m">${I("crown", 'style="width:20px;height:20px;color:#061024"')}</div><div><b>Ultimate Admin</b><small>ESCAPE WITH A DRAGON</small></div></div>
   <div class="srch">${I("search", 'style="width:14px"')}Rechercher un module…<kbd>Ctrl K</kbd></div>`;
@@ -299,9 +299,12 @@ T.console = () => [`grid-template-columns:1fr`, `<div class="card" style="backgr
 T.evenements = () => [`grid-template-columns:1fr 1fr`, card("Chute Céleste", "programmé 14:45", `<div style="display:flex;gap:2px;height:40px">${BCOL.map((c, i) => `<div style="flex:1;border-radius:4px;background:${c}${[3, 4, 5].includes(i) ? "" : "44"}"></div>`).join("")}</div><div class="muted mini" style="margin-top:6px">Biomes 4 à 6 · 20 min · toutes les 3 h</div>`, tag("PROG.", "tv")) +
 `<div class="card col" style="gap:7px">${seg(["Indiv.", "Serveur", "Global"], 2)}<div class="row">${btn("Tester", "gh sm", "play")}${btn("Lancer maintenant", "pri sm", "event")}</div>${btn("Arrêter / restaurer", "dan sm", "stop")}</div>`];
 // ---------- rendu ----------
+function rendre() {
+if (F == "mob") return rendreMobile();
 const scr = (F == "tel" ? T : S)[E] || S[E];
 const [grid, html] = scr();
 document.body.className = F;
 document.body.innerHTML = `<div class="app"><aside class="side">${side(ACT[E] || E)}</aside><main class="main"><header class="top">${barre(TITRES[E] || E)}</header><section class="body" style="${grid}">${html}</section></main></div><div class="watermark">MAQUETTE · DONNÉES FICTIVES · RIEN N'EST INTÉGRÉ</div>`;
 if (F == "tel") document.querySelectorAll(".pill").forEach((p, i) => i && p.remove());
 document.body.dataset.pret = 1;
+}

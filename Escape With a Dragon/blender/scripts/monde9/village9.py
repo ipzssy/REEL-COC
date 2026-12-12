@@ -321,13 +321,39 @@ def base(k, r=0, dragons=3, lizards=2, detail=1.0):
         loc = W(-6 + 12 * q, 0.7, -24 - 6 * q)
         creature(LEZ_BASE[(k + q) % 3], loc, e.rotation_euler.z + (math.pi / 2 if q else -math.pi / 2), 7.5, c)
     if NOEL:
-        noel_base(k, e, c, rnd)
+        noel_base(k, e, c, rnd, r)
     return e
 
 EGGC = [H("ff9fd8"), H("7dff8a"), H("ffcf5a"), H("8fe6ff"), H("ff6a2a"), H("c99bff")]
 
 # ---------------- Noël ----------------
-def noel_base(k, e, c, rnd):
+def noel_base(k, e, c, rnd, r=0):
+    """Noël dans une base. L'habillage festif évolue avec le stade : sapins (R0), guirlandes de la couleur du stade (R3+),
+    boules géantes autour du vortex (R6+), étoile monumentale et aurore festive au-dessus du vortex (R9+)."""
+    m = L.Mesh()
+    S = STG[r]
+    if r >= 3:
+        for q in range(10):
+            a = q / 10 * math.tau
+            p = lb(math.cos(a) * 34, 0.6, 22 + math.sin(a) * 34)
+            m.cyl(p, p + V((0, 0, 9)), 0.4, 0.4, H("ffffff") if q % 2 else H("e02030"), 6)
+            a2 = (q + 1) / 10 * math.tau
+            P.string_lights(m, rnd, p + V((0, 0, 9)), lb(math.cos(a2) * 34, 9.6, 22 + math.sin(a2) * 34), 1.5, 8, cols=[S["glow"], H("ffe27a"), H("ff3040")])
+    if r >= 6:
+        for q in range(6):
+            a = q / 6 * math.tau + 0.3
+            p = lb(math.cos(a) * 26, 3.2, 22 + math.sin(a) * 26)
+            m.ico(p, 2.8, [H("e02030"), H("ffd36a"), S["glow"]][q % 3], 2, mat=L.mat_vc("BouleNoel", 0.1, 0.2, 0.7))
+            m.cyl(p + V((0, 0, 2.6)), p + V((0, 0, 3.6)), 0.6, 0.6, H("ffd36a"), 8)
+    if r >= 9:
+        star = L.mat_emit("EtoileBase", H("ffe27a"), 14)
+        top = lb(0, 62, 22)
+        for q in range(5):
+            a = q / 5 * math.tau + math.pi / 2
+            m.shard(top, top + V((math.cos(a) * 7, 0, math.sin(a) * 7)), 2.0, H("ffe27a"), 4, star)
+        m.ico(top, 2.6, H("ffe27a"), 1, mat=star)
+    mo = m.obj("NoelStade", c=c)
+    mo.parent = e
     m = L.Mesh()
     for s in (-1, 1):
         for zz in (-48, 48):
@@ -390,6 +416,7 @@ def noel_biome(i, c):
                 P.string_lights(m, rnd, prev, p, 1.4, 8, cols=cols)
             prev = p
     m.obj(f"NoelPorte{i}", c=c)
+    noel_emblem(i, c, rnd)
     for (x, y) in B.nests_of(i):
         gm = L.Mesh()
         P.gift(gm, rnd, 2.4, [H("e0303a"), H("2a9d4a"), H("ffd04a")][i % 3])
@@ -636,10 +663,10 @@ def village(r_stages=(0, 3, 7, 11), dragons=2, lizards=1, detail=1.0, bases=True
         am = L.Mesh()
         P.arch(am, rnd, span=40, h=28, col=H("e02030"), thick=3.5, keystone=H("ffd36a"), n=16, glow=None)
         ao = am.obj("ArcheNoel", c=c)
-        ao.location = (0, 150, 0)
+        ao.location = (0, 72, 0)
         alm = L.Mesh()
-        P.string_lights(alm, rnd, (-20, 150, 20), (0, 150, 30), 1.5, 12)
-        P.string_lights(alm, rnd, (0, 150, 30), (20, 150, 20), 1.5, 12)
+        P.string_lights(alm, rnd, (-20, 72, 20), (0, 72, 30), 1.5, 12)
+        P.string_lights(alm, rnd, (0, 72, 30), (20, 72, 20), 1.5, 12)
         alm.obj("ArcheLumieres", c=c)
     else:
         statue(c)
@@ -736,12 +763,15 @@ def village_v2(c, rnd):
         A.house(m, rnd, w=rnd.choice((12, 13, 14)), d=10, floors=rnd.choice((2, 2, 3)), shop=(q % 3 == 0), sign=signs[q % 6])
         if NOEL:
             _snow_roof(m, rnd)
+            _house_garland(c, rnd, x, y, rot)
         _obj(m, "Maison", (x, y, 0.2), rot, c)
         L.point((x, y, 6), 800, A.WARM, 3, c)
     # tours de guet et tour du mage
     for (x, y, h, roof, ban) in ((70, 45, 34, H("4a5fa8"), H("a45cf2")), (-70, 45, 34, H("4a5fa8"), H("3fd2ff")), (-118, 62, 46, H("8a4ab0"), H("ffd84a"))):
         m = L.Mesh()
         A.tower(m, rnd, r=6 if h < 40 else 7.5, h=h, roof=roof, banner=ban)
+        if NOEL:
+            _snow_roof(m, rnd, 8, 0.3)
         _obj(m, "Tour", (x, y, 0), 0, c)
     # ruisseau d'est en ouest, bassins, pont de pierre sur l'allée nord
     m = L.Mesh()
@@ -768,8 +798,26 @@ def village_v2(c, rnd):
             _obj(m, "CascadeVillage", (u, -275, base), math.pi, c)
     wild_gate(c, rnd)
 
-def _snow_roof(m, rnd):
-    pass
+def _snow_roof(m, rnd, minz=3.0, k=0.45):
+    """Neige : toutes les faces orientées vers le ciel au-dessus de minz deviennent blanches (géométrie inchangée)."""
+    snow = (0.95, 0.97, 1.0, 1.0)
+    for f in m.bm.faces:
+        f.normal_update()
+        if f.normal.z > k and f.calc_center_median().z > minz:
+            for lp in f.loops:
+                lp[m.col] = snow
+
+def _house_garland(c, rnd, x, y, rot, w=13):
+    """Guirlande lumineuse sous l'avant-toit et couronne sur la porte (maison tournée de rot)."""
+    lm = L.Mesh()
+    Rm = Matrix.Rotation(rot, 3, "Z")
+    a = V((x, y, 0)) + Rm @ V((-w / 2, -5.6, 12.8))
+    b = V((x, y, 0)) + Rm @ V((w / 2, -5.6, 12.8))
+    P.string_lights(lm, rnd, a, b, 1.2, 10, cols=[H("ff3040"), H("ffe27a"), H("40ff80"), H("4ab8ff")])
+    door = V((x, y, 0)) + Rm @ V((0, -5.4, 6.2))
+    lm.torus(door, 1.2, 0.4, H("1f7a3a"), 16, 5, rot=Rm @ Matrix.Rotation(math.pi / 2, 3, "X"))
+    lm.box(door - V((0, 0, 1.2)), (0.9, 0.4, 0.6), H("e02030"))
+    lm.obj("GuirlandeMaison", c=c)
 
 def wild_gate(c, rnd):
     """Entrée monumentale des zones sauvages : deux tours, corps de garde à créneaux, grande arche, herse levée,
@@ -806,6 +854,15 @@ def wild_gate(c, rnd):
             bm = L.Mesh()
             P.banner(bm, rnd, 24, H("ffd36a"), [H("a45cf2"), H("3fd2ff")][k], H("ffd36a"))
             A._merge(m, bm, Matrix.Translation((s * (40 + k * 6), -6, 0)))
+    if NOEL:  # créneaux enneigés, couronne géante et guirlandes sur l'entrée monumentale
+        _snow_roof(m, rnd, 20, 0.5)
+        m.torus((0, -5.6, 38.5), 5, 1.4, H("1f7a3a"), 24, 6, rot=Matrix.Rotation(math.pi / 2, 3, "X"))
+        for q in range(8):
+            a = q / 8 * math.tau
+            m.ico((math.cos(a) * 5, -6.6, 38.5 + math.sin(a) * 5), 0.7, H("e02030"), 0, mat=L.mat_emit("Baie", H("ff2030"), 4))
+        m.box((0, -6.4, 32.8), (3, 0.6, 2), H("e02030"))
+        P.string_lights(m, rnd, V((-30, -9, 36)), V((0, -9, 27)), 2.5, 14, cols=[H("ff3040"), H("ffe27a"), H("40ff80")])
+        P.string_lights(m, rnd, V((0, -9, 27)), V((30, -9, 36)), 2.5, 14, cols=[H("ff3040"), H("ffe27a"), H("40ff80")])
     o = _obj(m, "EntreeMonumentale", (0, y, 0), 0, c)
     B.text3d("ZONES SAUVAGES", (0, y - 5.2, 28.8), 3.0, (1, 0.97, 0.9), extrude=0.2, glow=2.0, c=c)
     L.point((0, y - 14, 20), 6000, H("ffd84a"), 8, c)
@@ -1049,3 +1106,119 @@ def _sig11(m, rnd, S, gm, r):  # Cosmique : anneaux planétaires, nébuleuse, co
         m.shard(p, p + V((0, 0, 14 + 6 * (q % 2))), 1.8, H("fff2b0"), 6, gm("CouronneCos", H("ffe27a"), 8))
     m.ico(lb(-46, 46, 60), 8, H("8a5aff"), 2, mat=gm("Planete", H("8a5aff"), 1.5))
 SIG = [_sig0, _sig1, _sig2, _sig3, _sig4, _sig5, _sig6, _sig7, _sig8, _sig9, _sig10, _sig11]
+
+# ---------------- V2 : cinématique de la Chute Céleste (storyboard en 5 plans)
+RARETE = {"Commun": H("cfd6e0"), "Rare": H("4ab8ff"), "Épique": H("c050ff"), "Légendaire": H("ffcf4a"), "Mythique": H("ff4ad8")}
+
+def chute_frame(c, k, land=(175, 120, 0.5), rare="Légendaire", noel=False):
+    """Crée les objets du plan k (1..5). Renvoie la liste à supprimer après le rendu."""
+    land = V(land)
+    rc = RARETE[rare]
+    objs = []
+    m = L.Mesh()
+    gm = lambda n, col, s=8, a=1.0: L.mat_emit(n, col, s, a)
+    start = land + V((-260, 220, 300))
+    path = lambda t: start.lerp(land + V((0, 0, 4)), t) + V((0, 0, math.sin(t * math.pi) * 30))
+    head_t = {1: 0.12, 2: 0.7, 3: 1.0, 4: 1.0, 5: 1.0}[k]
+    if k <= 2:  # étoile filante : tête brillante, traînée en dégradé, étincelles
+        n = 40
+        for q in range(n):
+            t = head_t - q * 0.012
+            if t < 0:
+                break
+            p = path(t)
+            f = 1 - q / n
+            col = L.lerp3(H("7fe7ff"), rc, f)
+            m.ico(p, 0.4 + 4.2 * f, col, 1, mat=gm("TraineV2_%d" % (q // 8), col, 2 + 12 * f, 0.25 + 0.75 * f))
+        hp = path(head_t)
+        egg_col = H("fff6d0") if not noel else H("e02030")
+        m.ico(hp, 5.5, egg_col, 2, (1, 1, 1.3), 0, 1, mat=gm("OeufChute", H("fff2b0"), 16))
+        rnd = random.Random(k)
+        for q in range(40):
+            d = V((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))).normalized()
+            m.shard(hp + d * 6, hp + d * rnd.uniform(9, 16), 0.15, H("ffffff"), 4, gm("Etincelle", H("fff8e0"), 12))
+        if noel:
+            for q in range(30):
+                t = head_t - rnd.uniform(0.02, 0.3)
+                if t > 0:
+                    m.shard(path(t), path(t) + V((0, 0, 1.6)), 0.5, H("ffffff"), 6, gm("FloconChute", H("ffffff"), 6))
+        objs.append(L.point(hp, 200000, rc, 20, c))
+    if k == 3:  # impact : onde de choc, poussière, colonne d'éclat
+        for q, (r, w) in enumerate(((18, 1.4), (34, 0.9), (52, 0.5))):
+            m.torus(land + V((0, 0, 1 + q * 0.5)), r, w, rc, 64, 4, gm("Onde%d" % q, rc, 10 - q * 3, 0.9 - q * 0.25))
+        rnd = random.Random(3)
+        for q in range(36):
+            a = q / 36 * math.tau
+            r = rnd.uniform(14, 30)
+            m.ico(land + V((math.cos(a) * r, math.sin(a) * r, rnd.uniform(1, 6))), rnd.uniform(2, 4.5), H("e8dcc8"), 1, (1, 1, 0.7), 0.2, q)
+        m.cyl(land, land + V((0, 0, 160)), 7, 2, H("ffffff"), 16, gm("Eclat", H("fff8e8"), 20, 0.7))
+        m.ico(land + V((0, 0, 5)), 6, H("fff6d0"), 2, (1, 1, 1.3), 0, 1, mat=gm("OeufChute", H("fff2b0"), 20))
+        objs.append(L.point(land + V((0, 0, 12)), 400000, rc, 25, c))
+    if k >= 4:  # œuf dans le cratère, colonne de rareté, étiquette
+        egg = land + V((0, 0, 5.5))
+        m.ico(egg, 5, rc if not noel else H("e02030"), 2, (1, 1, 1.3), 0, 1, mat=L.mat_vc("OeufCelesteV2", 0.25, 0.6, 0.2, 0.6, 0.8))
+        if noel:
+            m.torus(egg, 5.05, 0.5, H("ffd36a"), 32, 4, rot=Matrix.Rotation(math.pi / 2, 3, "Y"))
+            m.torus(egg, 5.05, 0.5, H("ffd36a"), 32, 4, rot=Matrix.Rotation(math.pi / 2, 3, "X"))
+        m.cyl(land + V((0, 0, 12)), land + V((0, 0, 140)), 2.4, 3.4, rc, 24, gm("ColonneRarete", rc, 3, 0.18))
+        for q in range(3):
+            m.torus(land + V((0, 0, 14 + q * 10)), 8 - q, 0.25, rc, 32, 4, gm("AnneauRar", rc, 8))
+        objs.append(L.point(egg + V((0, 0, 8)), 60000, rc, 10, c))
+    if k == 4:
+        t1 = B.text3d(rare.upper(), egg + V((0, -2, 16)), 4.0, rc, extrude=0.3, glow=4, c=c)
+        t1.rotation_euler = (math.pi / 2, 0, -0.35)
+        objs.append(t1)
+        t2 = B.text3d("ŒUF CÉLESTE" if not noel else "ŒUF CÉLESTE DE NOËL", egg + V((0, -2, 11.5)), 2.2, (1, 1, 1), extrude=0.2, glow=2, c=c)
+        t2.rotation_euler = (math.pi / 2, 0, -0.35)
+        objs.append(t2)
+    if k == 5:  # récupération par le joueur
+        av = avatar_obj("Joueur", land + V((-9, -8, 0)), -0.9, "debout", c, shirt=H("3a7bff"))
+        objs.append(av)
+        for q in range(14):
+            a = q / 14 * math.tau
+            m.ico(land + V((math.cos(a) * 7, math.sin(a) * 7, 2 + q * 0.6)), 0.5, rc, 0, mat=gm("Aspiration", rc, 10))
+        t3 = B.text3d("+1 ŒUF CÉLESTE dans ta réserve", land + V((0, -10, 15)), 2.0, H("e8ffe8"), extrude=0.1, glow=2.5, c=c)
+        t3.rotation_euler = (math.pi / 2, 0, -0.35)
+        objs.append(t3)
+    objs.append(m.obj(f"ChutePlan{k}", c=c))
+    return objs
+
+
+# ---------------- V2 : Noël propre à chaque biome (l'identité élémentaire est conservée)
+NOEL_TREE = {  # (couleur des branches, neige, guirlandes) — un sapin festif « à la manière du biome »
+    1: (H("2a8a3a"), H("ffd0ea"), None), 2: (H("1f5a2a"), None, None), 3: (H("5a9a3a"), H("f0dcae"), None),
+    4: (H("3a6a3a"), None, None), 5: (H("2a6a5a"), H("f4fbff"), None), 6: (H("2a2224"), H("ff6a1a"), None),
+    7: (H("2a3a6a"), H("bfe8ff"), None), 8: (H("8a5ac0"), H("ffd0f4"), None), 9: (H("f4f0ff"), H("ffe27a"), None),
+    10: (H("3a1a4a"), H("c43cff"), None), 11: (H("140e24"), H("9a5cff"), None), 12: (H("e8e0ff"), H("a8f6ff"), None)}
+
+def noel_emblem(i, c, rnd):
+    """Grand sapin du biome dans la clairière de la structure emblématique, boules géantes aux couleurs du biome,
+    pile de cadeaux. Les couleurs de Noël s'ajoutent aux couleurs du biome au lieu de les remplacer."""
+    try:
+        ex, ey = B.emblem_spot(i)
+    except Exception:
+        return
+    key = B.GATE[i]["key"]
+    col, snow, _ = NOEL_TREE[i]
+    tx, ty = (ex - 40, ey - 30) if i != 12 else (60, ey - 60)
+    tm = L.Mesh()
+    P.xmas_tree(tm, rnd, 34, col, snow or (0.95, 0.97, 1.0))
+    to = tm.obj(f"SapinBiome{i}", c=c)
+    to.location = (tx, ty, B.ground_z(tx, ty) - 0.5)
+    L.point((tx, ty, B.ground_z(tx, ty) + 40), 9000, H("ffe9a0"), 6, c)
+    m = L.Mesh()
+    for q in range(7):
+        a = q / 7 * math.tau
+        x, y = tx + math.cos(a) * 16, ty + math.sin(a) * 16
+        z = B.ground_z(x, y)
+        cc = [H("e02030"), H("ffd36a"), key, H("2a9d4a")][q % 4]
+        m.ico((x, y, z + 2.8), 2.8, cc, 2, mat=L.mat_vc("BouleBiome%d" % (q % 4), 0.1, 0.25, 0.7))
+        m.cyl((x, y, z + 5.4), (x, y, z + 6.4), 0.6, 0.6, H("ffd36a"), 8)
+    m.obj(f"BoulesBiome{i}", c=c)
+    for q in range(5):
+        gm = L.Mesh()
+        P.gift(gm, rnd, rnd.uniform(2, 3.4), [H("e0303a"), key, H("ffd04a"), H("2a9d4a")][q % 4])
+        go = gm.obj("CadeauBiome", c=c)
+        x, y = tx + rnd.uniform(-7, 7), ty + rnd.uniform(-7, 7)
+        go.location = (x, y, B.ground_z(x, y))
+        go.rotation_euler.z = rnd.uniform(0, 3)

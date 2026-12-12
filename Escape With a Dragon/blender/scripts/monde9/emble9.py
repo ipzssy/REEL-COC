@@ -588,6 +588,7 @@ def threshold(i, y0, c, rnd, name_txt, text3d, key):
     pm = L.Mesh()
     pm.box((0, 0, 0), (46, 1.5, 7.6), (0.035, 0.03, 0.05))
     pm.box((0, 0.3, 0), (48, 1.0, 8.8), key, mat=L.mat_emit("Cadre", key, 2.5))
+    pm.box((0, 0.95, 0), (46, 0.4, 7.6), (0.035, 0.03, 0.05))  # dos sombre (vu en revenant vers le village)
     p = pm.obj(f"Panneau{i}", c=c)
     p.location = (0, y0 - 1.2, 31)
     text3d(name_txt, (0, y0 - 2.2, 29.6), 3.8, (1, 0.97, 0.9), extrude=0.25, glow=1.6, c=c)
