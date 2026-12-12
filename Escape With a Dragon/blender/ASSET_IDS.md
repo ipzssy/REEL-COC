@@ -106,3 +106,23 @@ Identifiants dans `src/ReplicatedStorage/Shared/Config/Animations.luau` (source 
   (Décollage/Atterrissage générés par `add_transitions.py`).
 - Dragon_Serpentin : Repos, Nage, Rugissement, Presentation.
 - Lizard_* : Repos (respiration, regard, clignement), Marche, Course, Transport, Recolte, Vente.
+
+## Gardiens V2 exclusifs (phase 9, lot 3 — 2026-12-12)
+Export : `blender/scripts/monde9/export_gardiens.py` (échelle FBX 0,25 : aucune pièce > 2048 unités à l'import).
+Installation : `tools/studio/install_gardiens.luau` → `ReplicatedStorage.Assets.Gardiens.Gardien<n>`.
+Une première série (échelle 1) a été téléversée puis abandonnée ; elle n'est utilisée nulle part.
+
+| Biome | Modèle | Texture de couleur |
+|---|---|---|
+| 1 | 139607495380419 | 103948330539912 |
+| 2 | 88128411517179 | 91088664626356 |
+| 3 | 139183279108129 | 123400012856719 |
+| 4 | 130131304434354 | 111631773934097 |
+| 5 | 102484599594010 | 80852813831230 |
+| 6 | 72437128710141 | 111575325161810 |
+| 7 | 72518203346181 | 74968676321974 |
+| 8 | 102452957710342 | 120656041206498 |
+| 9 | 130184429365173 | 112213476078885 |
+| 10 | 73962469055451 | 96848191781326 |
+| 11 | 133108484336904 | 102316002504432 |
+| 12 | 99466479007415 | 70945310258463 |

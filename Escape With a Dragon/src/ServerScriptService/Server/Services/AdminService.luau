@@ -17,12 +17,15 @@ local RunService = game:GetService("RunService")
 local MessagingService = game:GetService("MessagingService")
 local DataStoreService = game:GetService("DataStoreService")
 local Stats = game:GetService("Stats")
+local CollectionService = game:GetService("CollectionService")
+local Workspace = game:GetService("Workspace")
 
 local Shared = game.ReplicatedStorage.Shared
 local Catalog = require(Shared.Catalog)
 local GameConfig = require(Shared.Config.GameConfig)
 local AdminRules = require(Shared.Logic.AdminRules)
 local WeightedRoll = require(Shared.Logic.WeightedRoll)
+local GuardianHit = require(Shared.Logic.GuardianHit)
 local Net = require(Shared.Net)
 local AdminRoles = require(script.Parent.Parent.Config.AdminRoles)
 local Guard = require(script.Parent.Guard)
@@ -326,6 +329,57 @@ local function forTarget(admin: Player, a: { [string]: any }, fn: (Player, { [st
 	markGrant(profile, persistent)
 	refresh(target, profile)
 	return true, r
+end
+
+-- Gardien de démonstration (places de test) : même hitbox et même modèle exclusif qu'en jeu, SANS logique de
+-- poursuite (absent d'EggService) ; le client joue l'animation demandée (ou toutes à la suite). 3 au plus, 90 s.
+local demos: { BasePart } = {}
+local MOVING = { deplacement = true, poursuite = true, retour = true, cycle = true }
+H["spawn.gardien"] = function(admin, _, a)
+	local root = admin.Character and admin.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return false, "personnage absent"
+	end
+	local biome: number = a.biome
+	local anim: string = a.animation or "cycle"
+	local gc = GameConfig.Guardian
+	local sx, sy, sz = GuardianHit.bodySize(biome, gc.BodyLength, gc.BodyLengthPerBiome)
+	local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+	look = if look.Magnitude > 0.01 then look.Unit else Vector3.new(0, 0, -1)
+	local ground = root.Position.Y - 3 -- hauteur approximative des pieds
+	local at = Vector3.new(root.Position.X, ground + sy / 2, root.Position.Z) + look * (sz * 0.5 + 18)
+	local body = Instance.new("Part")
+	body.Name = "GardienDemo"
+	body.Size = Vector3.new(sx, sy, sz)
+	body.CFrame = CFrame.lookAt(at, Vector3.new(root.Position.X, at.Y, root.Position.Z))
+	body.Anchored = true
+	body.CanCollide = false
+	body.CanQuery = false
+	body.CanTouch = false
+	body.Transparency = 1
+	body:SetAttribute("Guardian", biome)
+	body:SetAttribute("Demo", anim)
+	CollectionService:AddTag(body, "Gardien")
+	body.Parent = Workspace
+	table.insert(demos, body)
+	while #demos > 3 do
+		local old = table.remove(demos, 1) :: BasePart
+		old:Destroy()
+	end
+	local home = body.CFrame
+	task.spawn(function()
+		local t0 = os.clock()
+		while body.Parent and os.clock() - t0 < 90 do
+			if MOVING[anim] then
+				-- aller-retour latéral de 24 studs : la hitbox se déplace, le client voit un vrai mouvement
+				local k = math.sin((os.clock() - t0) * (if anim == "poursuite" then 1.6 else 0.8))
+				body.CFrame = home * CFrame.new(k * 24, 0, 0) * CFrame.Angles(0, if k > 0 then 0.25 else -0.25, 0)
+			end
+			task.wait(1 / 20)
+		end
+		body:Destroy()
+	end)
+	return true, `gardien du biome {biome} ({anim}) pendant 90 s`
 end
 
 H["spawn.dragon"] = function(admin, _, a)

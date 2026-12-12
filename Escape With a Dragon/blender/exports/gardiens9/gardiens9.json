@@ -1,0 +1,385 @@
+{
+ "1": {
+  "id": 1,
+  "nom": "Seigneur des Saisons",
+  "parts": {
+   "Corps": 2884,
+   "Lueur_ffb2df": 72,
+   "Lueur_ffb2df_couleur": "ffb2df"
+  },
+  "hinges": {},
+  "bbox_roblox": {
+   "x": 15.137163639068604,
+   "y": 32.02011549472809,
+   "z": 46.083316802978516
+  },
+  "texture": "Gardien1_Couleur.png",
+  "corps_roblox_import": [
+   378.4,
+   1152.1,
+   800.5
+  ]
+ },
+ "2": {
+  "id": 2,
+  "nom": "Roi des Ronces",
+  "parts": {
+   "Corps": 2668,
+   "Lueur_9bff6a": 200,
+   "Lueur_9bff6a_couleur": "9bff6a"
+  },
+  "hinges": {},
+  "bbox_roblox": {
+   "x": 23.05622100830078,
+   "y": 44.668158173561096,
+   "z": 47.40312957763672
+  },
+  "texture": "Gardien2_Couleur.png",
+  "corps_roblox_import": [
+   576.4,
+   1185.1,
+   1116.7
+  ]
+ },
+ "3": {
+  "id": 3,
+  "nom": "Sphinx draconique",
+  "parts": {
+   "Corps": 1956,
+   "AileG": 904,
+   "AileD": 904
+  },
+  "hinges": {
+   "AileG": [
+    -2.890000104904175,
+    18.887001037597656,
+    6.034999847412109
+   ],
+   "AileD": [
+    2.890000104904175,
+    18.887001037597656,
+    6.034999847412109
+   ]
+  },
+  "bbox_roblox": {
+   "x": 37.097747802734375,
+   "y": 24.483211517333984,
+   "z": 45.651044845581055
+  },
+  "texture": "Gardien3_Couleur.png",
+  "corps_roblox_import": [
+   402.1,
+   1141.3,
+   604.7
+  ]
+ },
+ "4": {
+  "id": 4,
+  "nom": "Hydre des tourbières",
+  "parts": {
+   "Corps": 3196,
+   "Lueur_b6ff59": 240,
+   "Lueur_b6ff59_couleur": "b6ff59"
+  },
+  "hinges": {},
+  "bbox_roblox": {
+   "x": 16.353163242340088,
+   "y": 23.783419251441956,
+   "z": 51.743730545043945
+  },
+  "texture": "Gardien4_Couleur.png",
+  "corps_roblox_import": [
+   408.8,
+   1293.6,
+   594.6
+  ]
+ },
+ "5": {
+  "id": 5,
+  "nom": "Cryodrake souverain",
+  "parts": {
+   "Corps": 2224,
+   "AileG": 408,
+   "AileD": 408,
+   "Lueur_dff7ff": 400,
+   "Lueur_dff7ff_couleur": "dff7ff"
+  },
+  "hinges": {
+   "AileG": [
+    -2.7200000286102295,
+    17.7760009765625,
+    5.279999732971191
+   ],
+   "AileD": [
+    2.7200000286102295,
+    17.7760009765625,
+    5.279999732971191
+   ]
+  },
+  "bbox_roblox": {
+   "x": 42.23954391479492,
+   "y": 28.132832169532776,
+   "z": 54.09726905822754
+  },
+  "texture": "Gardien5_Couleur.png",
+  "corps_roblox_import": [
+   378.4,
+   1352.4,
+   703.3
+  ]
+ },
+ "6": {
+  "id": 6,
+  "nom": "Titan de magma",
+  "parts": {
+   "Corps": 2144,
+   "AileG": 408,
+   "AileD": 408,
+   "Lueur_ff6a19": 500,
+   "Lueur_ffaf3f": 360,
+   "Lueur_ff6a19_couleur": "ff6a19",
+   "Lueur_ffaf3f_couleur": "ff6a19"
+  },
+  "hinges": {
+   "AileG": [
+    -4.400000095367432,
+    24.520000457763672,
+    6.599999904632568
+   ],
+   "AileD": [
+    4.400000095367432,
+    24.520000457763672,
+    6.599999904632568
+   ]
+  },
+  "bbox_roblox": {
+   "x": 33.37961959838867,
+   "y": 34.07945489883423,
+   "z": 48.04689979553223
+  },
+  "texture": "Gardien6_Couleur.png",
+  "corps_roblox_import": [
+   648.8,
+   1201.2,
+   852.0
+  ]
+ },
+ "7": {
+  "id": 7,
+  "nom": "Wyrm de foudre",
+  "parts": {
+   "Corps": 1232,
+   "AileG": 396,
+   "AileD": 396,
+   "Lueur_dff3ff": 360,
+   "Lueur_6ad0ff": 112,
+   "Lueur_dff3ff_couleur": "dff3ff",
+   "Lueur_6ad0ff_couleur": "dff3ff"
+  },
+  "hinges": {
+   "AileG": [
+    -1.7999999523162842,
+    15.300000190734863,
+    8.699999809265137
+   ],
+   "AileD": [
+    1.7999999523162842,
+    15.300000190734863,
+    8.699999809265137
+   ]
+  },
+  "bbox_roblox": {
+   "x": 35.438846588134766,
+   "y": 22.646016597747803,
+   "z": 68.66328811645508
+  },
+  "texture": "Gardien7_Couleur.png",
+  "corps_roblox_import": [
+   242.0,
+   1716.6,
+   566.2
+  ]
+ },
+ "8": {
+  "id": 8,
+  "nom": "Colosse de cristal",
+  "parts": {
+   "Corps": 1874,
+   "AileG": 520,
+   "AileD": 520,
+   "Lueur_ff79e6": 504,
+   "Lueur_ff79e6_couleur": "ff79e6"
+  },
+  "hinges": {
+   "AileG": [
+    -3.2300000190734863,
+    20.858999252319336,
+    5.610000133514404
+   ],
+   "AileD": [
+    3.2300000190734863,
+    20.858999252319336,
+    5.610000133514404
+   ]
+  },
+  "bbox_roblox": {
+   "x": 40.614715576171875,
+   "y": 29.905805587768555,
+   "z": 45.246023178100586
+  },
+  "texture": "Gardien8_Couleur.png",
+  "corps_roblox_import": [
+   463.8,
+   1131.2,
+   747.6
+  ]
+ },
+ "9": {
+  "id": 9,
+  "nom": "Séraphin solaire",
+  "parts": {
+   "Corps": 2130,
+   "AileG": 2712,
+   "AileD": 2712,
+   "Lueur_fff2af": 224,
+   "Lueur_ffe179": 320,
+   "Lueur_fff2af_couleur": "fff2af",
+   "Lueur_ffe179_couleur": "fff2af"
+  },
+  "hinges": {
+   "AileG": [
+    -2.7200000286102295,
+    18.576000213623047,
+    5.279999732971191
+   ],
+   "AileD": [
+    2.7200000286102295,
+    18.576000213623047,
+    5.279999732971191
+   ]
+  },
+  "bbox_roblox": {
+   "x": 39.36058044433594,
+   "y": 30.10372793674469,
+   "z": 47.4679012298584
+  },
+  "texture": "Gardien9_Couleur.png",
+  "corps_roblox_import": [
+   378.4,
+   1186.7,
+   752.6
+  ]
+ },
+ "10": {
+  "id": 10,
+  "nom": "Béhémoth corrompu",
+  "parts": {
+   "Corps": 2824,
+   "AileG": 408,
+   "AileD": 408,
+   "Lueur_ff39d8": 600,
+   "Lueur_ff39d8_couleur": "ff39d8"
+  },
+  "hinges": {
+   "AileG": [
+    -4.179999828338623,
+    22.3439998626709,
+    7.220000267028809
+   ],
+   "AileD": [
+    4.179999828338623,
+    22.3439998626709,
+    7.220000267028809
+   ]
+  },
+  "bbox_roblox": {
+   "x": 45.22418403625488,
+   "y": 36.932373046875,
+   "z": 48.64480781555176
+  },
+  "texture": "Gardien10_Couleur.png",
+  "corps_roblox_import": [
+   1130.6,
+   1216.1,
+   923.3
+  ]
+ },
+ "11": {
+  "id": 11,
+  "nom": "Dévoreur du néant",
+  "parts": {
+   "Corps": 2600,
+   "AileG": 396,
+   "AileD": 396,
+   "Lueur_c04fff": 256,
+   "Lueur_995bff": 1152,
+   "Lueur_e8d8ff": 600,
+   "Lueur_c04fff_couleur": "c04fff",
+   "Lueur_995bff_couleur": "c04fff",
+   "Lueur_e8d8ff_couleur": "c04fff"
+  },
+  "hinges": {
+   "AileG": [
+    -2.890000104904175,
+    19.73699951171875,
+    5.610000133514404
+   ],
+   "AileD": [
+    2.890000104904175,
+    19.73699951171875,
+    5.610000133514404
+   ]
+  },
+  "bbox_roblox": {
+   "x": 47.184078216552734,
+   "y": 40.205278396606445,
+   "z": 52.33247184753418
+  },
+  "texture": "Gardien11_Couleur.png",
+  "corps_roblox_import": [
+   1152.7,
+   1308.3,
+   1005.1
+  ]
+ },
+ "12": {
+  "id": 12,
+  "nom": "Omega primordial",
+  "parts": {
+   "Corps": 2026,
+   "AileG": 1040,
+   "AileD": 1040,
+   "Lueur_ff79e6": 456,
+   "Lueur_7fe6ff": 456,
+   "Lueur_ffe179": 438,
+   "Lueur_89ff99": 54,
+   "Lueur_ff79e6_couleur": "ff79e6",
+   "Lueur_7fe6ff_couleur": "ff79e6",
+   "Lueur_ffe179_couleur": "ff79e6",
+   "Lueur_89ff99_couleur": "ff79e6"
+  },
+  "hinges": {
+   "AileG": [
+    -3.4000000953674316,
+    24.220001220703125,
+    7.599999904632568
+   ],
+   "AileD": [
+    3.4000000953674316,
+    24.220001220703125,
+    7.599999904632568
+   ]
+  },
+  "bbox_roblox": {
+   "x": 43.40006637573242,
+   "y": 37.62498891353607,
+   "z": 65.76175117492676
+  },
+  "texture": "Gardien12_Couleur.png",
+  "corps_roblox_import": [
+   473.0,
+   1644.0,
+   940.6
+  ]
+ }
+}

@@ -8,6 +8,9 @@
 --   * effet élémentaire permanent (aura) + yeux lumineux + lumière d'accent ;
 --   * présentation : à la première approche (70 studs), rugissement et titre à l'écran.
 -- Si le modèle n'existe pas (assets non installés), la boîte redevient visible : rien ne casse.
+-- Phase 9, lot 3 : modèles EXCLUSIFS (Assets.Gardiens, un par biome) animés de façon procédurale
+-- (Logic/GuardianPose : sommeil, éveil, rugissement, poursuite, capture, abandon, retour ; ailes articulées
+-- autour de leur attachement « Charniere »). Les anciens modèles partagés restent le repli.
 
 local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
@@ -19,6 +22,7 @@ local TweenService = game:GetService("TweenService")
 local Guardians = require(ReplicatedStorage.Shared.Config.Guardians)
 local CreatureAnim = require(script.Parent.CreatureAnim)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
+local GuardianPose = require(ReplicatedStorage.Shared.Logic.GuardianPose)
 
 local GuardianFx = {}
 
@@ -135,6 +139,8 @@ local FX: { [string]: Fx } = {
 }
 GuardianFx.FX = FX
 
+type Wing = { part: BasePart, rest: CFrame, hinge: Vector3, side: number }
+
 type Vis = {
 	model: Model,
 	foot: number, -- hauteur du pivot au-dessus du bas du modèle (pieds posés au sol)
@@ -145,6 +151,14 @@ type Vis = {
 	biome: number,
 	presented: boolean,
 	fx: { ParticleEmitter },
+	-- modèle exclusif : pose procédurale
+	wings: { Wing }?,
+	pose: GuardianPose.Pose?,
+	roarAt: number?,
+	catchAt: number?,
+	giveUpAt: number?,
+	capture: number?,
+	introAt: number?,
 }
 
 local vis: { [BasePart]: Vis | false } = {}
@@ -194,16 +208,23 @@ local function emitter(parent: Instance, fx: Fx, rateMult: number): ParticleEmit
 	return e
 end
 
-local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmitter })
+local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmitter }, { Wing }?)
 	local info = Guardians[biome] or Guardians[1]
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
-	local src = assets and assets:FindFirstChild(info.model)
+	local folder = assets and assets:FindFirstChild("Gardiens")
+	local src = info.exclusive and folder and folder:FindFirstChild(info.exclusive)
+	local exclusive = src ~= nil and src:IsA("Model")
+	if not exclusive then
+		src = assets and assets:FindFirstChild(info.model)
+	end
 	if not src or not src:IsA("Model") then
-		return nil, {}
+		return nil, {}, nil
 	end
 	local m = src:Clone()
 	m.Name = "Gardien_" .. info.name
-	m:SetAttribute("AnimSet", info.model)
+	if not exclusive then
+		m:SetAttribute("AnimSet", info.model)
+	end
 	-- CQ V5 : longueur du corps = longueur de la hitbox serveur (ce qu'on voit = ce qui attrape)
 	m:ScaleTo(m:GetScale() * part.Size.Z / bodyLength(m))
 	local root: BasePart? = nil
@@ -256,8 +277,26 @@ local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmi
 			light.Parent = root
 		end
 	end
+	local wings: { Wing }? = nil
+	if exclusive then
+		local pv = m:GetPivot()
+		local list: { Wing } = {}
+		for _, w in m:GetChildren() do
+			local hinge = w:FindFirstChild("Charniere")
+			if w:IsA("BasePart") and hinge and hinge:IsA("Attachment") then
+				local rest = pv:ToObjectSpace(w.CFrame)
+				table.insert(list, {
+					part = w,
+					rest = rest,
+					hinge = pv:PointToObjectSpace(hinge.WorldPosition),
+					side = if rest.Position.X >= 0 then 1 else -1,
+				})
+			end
+		end
+		wings = list
+	end
 	m.Parent = Workspace:FindFirstChild("VisuelsLocaux") or Workspace
-	return m, emitters
+	return m, emitters, wings
 end
 
 -- Présentation à la première rencontre : bandeau-titre discret en haut de l'écran
@@ -328,6 +367,54 @@ local function presentation(info: Guardians.Guardian)
 	end)
 end
 
+-- Modèle exclusif : pose procédurale (Logic/GuardianPose) + ailes articulées
+local function animateExclusive(v: Vis, part: BasePart, dt: number, chasing: boolean, speed: number, hrp: BasePart?)
+	local now = os.clock()
+	if chasing and not v.chasing then
+		v.roarAt = now
+		for _, e in v.fx do
+			e:Emit(25) -- éruption d'élément au départ de la poursuite
+		end
+	elseif v.chasing and not chasing then
+		v.giveUpAt = now
+	end
+	v.chasing = chasing
+	local cap = part:GetAttribute("Capture") :: number?
+	if cap and cap ~= v.capture then
+		if v.capture ~= nil or Workspace:GetServerTimeNow() - cap < 2 then
+			v.catchAt = now
+		end
+		v.capture = cap
+	end
+	local demo = part:GetAttribute("Demo") :: string?
+	local target = GuardianPose.compute(if demo
+		then GuardianPose.demo(demo, now)
+		else {
+			t = now,
+			chasing = chasing,
+			moving = speed > 1,
+			near = hrp ~= nil and (hrp.Position - part.Position).Magnitude < 80,
+			sinceRoar = v.roarAt and now - v.roarAt,
+			sinceCatch = v.catchAt and now - v.catchAt,
+			sinceGiveUp = v.giveUpAt and now - v.giveUpAt,
+			sinceIntro = v.introAt and now - v.introAt,
+		})
+	local cur = GuardianPose.blend(v.pose or target, target, dt)
+	v.pose = cur
+	v.state = cur.mode
+	local cf = part.CFrame
+		* CFrame.new(0, -part.Size.Y / 2 + v.foot + cur.hover, -cur.forward)
+		* CFrame.Angles(cur.pitch, cur.yaw, 0)
+	v.model:PivotTo(cf)
+	for _, w in v.wings :: { Wing } do
+		w.part.CFrame = cf
+			* CFrame.new(w.hinge)
+			* CFrame.Angles(0, 0, w.side * cur.wing)
+			* CFrame.new(-w.hinge)
+			* w.rest
+	end
+end
+
 local function update(dt: number)
 	local cam = Workspace.CurrentCamera
 	if not cam then
@@ -343,7 +430,7 @@ local function update(dt: number)
 		local entry = vis[part]
 		if entry == nil then
 			local biome = part:GetAttribute("Guardian") :: number? or 1
-			local m, emitters = buildModel(part, biome)
+			local m, emitters, wings = buildModel(part, biome)
 			if not m then
 				part.Transparency = 0 -- repli : la boîte provisoire reste visible
 				vis[part] = false
@@ -359,6 +446,7 @@ local function update(dt: number)
 				biome = biome,
 				presented = part.Name == "GardienRenfort", -- un renfort n'est pas présenté une 2e fois
 				fx = emitters,
+				wings = wings,
 			}
 			vis[part] = created
 			entry = created
@@ -380,12 +468,17 @@ local function update(dt: number)
 		-- présentation à la première approche
 		if not v.presented and hrp and (hrp.Position - part.Position).Magnitude < 70 then
 			v.presented = true
+			v.introAt = os.clock()
 			CreatureAnim.oneShot(v.model, "Rugissement")
 			presentation(Guardians[v.biome] or Guardians[1])
 		end
 		local chasing = part:GetAttribute("Chasing") == true
 		local speed = (part.Position - v.lastPos).Magnitude / math.max(dt, 1 / 240)
 		v.lastPos = part.Position
+		if v.wings then
+			animateExclusive(v, part, dt, chasing, speed, hrp)
+			continue
+		end
 		local state = if chasing then "Vol" elseif speed > 1 then "Plane" else "Repos"
 		if chasing and not v.chasing then
 			CreatureAnim.oneShot(v.model, "Rugissement")

@@ -115,7 +115,6 @@ AdminRules.Commands = {
 	},
 	["spawn.gardien"] = {
 		label = "Faire apparaître un gardien (test)",
-		planned = "lot 3 (gardiens animés)",
 		category = "Spawn",
 		roles = ADMIN,
 		testOnly = true,

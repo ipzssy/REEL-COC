@@ -830,6 +830,7 @@ local function stepGuardian(g: GuardianState, dt: number)
 			-- Rattrapé
 			release(best, false)
 			EggService.Caught:Fire(best) -- renversé : le joueur tombe de sa monture
+			g.part:SetAttribute("Capture", workspace:GetServerTimeNow()) -- le client joue la fente de capture
 			if v then
 				v.stunnedUntil = os.clock() + GameConfig.Eggs.CatchStunSeconds
 			end
