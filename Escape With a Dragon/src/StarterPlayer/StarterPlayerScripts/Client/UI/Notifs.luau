@@ -23,6 +23,7 @@ local GENRES = {
 	Error = { "f2404f", "al", "Impossible" },
 	Warning = { "ff8a1f", "al", "Attention" },
 	Info = { "2490ff", "index", "À savoir" },
+	Announce = { "8a3fe0", "sparkle", "Annonce" }, -- Admin (phase 9) : annonce de l'équipe
 	Night = { "4a35d8", "night", "La nuit tombe" },
 	Day = { "ffb300", "day", "Le jour se lève" },
 	Egg = { "45c21f", "egg", "Œuf prêt à éclore" },

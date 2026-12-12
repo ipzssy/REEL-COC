@@ -393,6 +393,15 @@ AdminRules.Commands = {
 		},
 		confirm = "double",
 	},
+	-- ===== Préférences (favoris et raccourcis), propres à chaque membre de l'équipe =====
+	["prefs.enregistrer"] = {
+		label = "Enregistrer mes favoris et raccourcis",
+		category = "Raccourcis",
+		roles = { "Administrateur", "Organisateur", "Moderateur", "Createur" },
+		keywords = "favoris raccourcis clavier preferences",
+		params = { { name = "donnees", label = "Données", kind = "string", maxLen = 1500 } },
+		confirm = "none",
+	},
 	-- ===== Tournage =====
 	["tournage.hud"] = {
 		label = "Mode tournage (sans HUD)",
@@ -567,6 +576,41 @@ function AdminRules.search(query: string, role: string, isTestPlace: boolean): {
 	end
 	table.sort(found)
 	return found
+end
+
+-- Préférences reçues du client (déjà décodées) : seulement des noms de commandes existantes et des touches simples.
+AdminRules.MaxFavorites = 12
+function AdminRules.cleanPrefs(raw: any): { favoris: { string }, raccourcis: { [string]: string } }?
+	if typeof(raw) ~= "table" then
+		return nil
+	end
+	local out = { favoris = {}, raccourcis = {} }
+	if typeof(raw.favoris) == "table" then
+		for _, n in raw.favoris do
+			if typeof(n) == "string" and AdminRules.Commands[n] and #out.favoris < AdminRules.MaxFavorites then
+				if not table.find(out.favoris, n) then
+					table.insert(out.favoris, n)
+				end
+			end
+		end
+	end
+	if typeof(raw.raccourcis) == "table" then
+		local n = 0
+		for key, cmd in raw.raccourcis do
+			if
+				typeof(key) == "string"
+				and #key <= 24
+				and string.match(key, "^[%w%+]+$")
+				and typeof(cmd) == "string"
+				and AdminRules.Commands[cmd]
+				and n < AdminRules.MaxFavorites
+			then
+				out.raccourcis[key] = cmd
+				n += 1
+			end
+		end
+	end
+	return out
 end
 
 -- Anti-duplication : une distribution n'est appliquée qu'une fois par joueur (clé de reçu dans sa sauvegarde).

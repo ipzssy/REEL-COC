@@ -110,4 +110,14 @@ return function(T)
 	end
 	T.ok(not A.allowDistribution(h, 1100), "limite horaire atteinte")
 	T.ok(A.allowDistribution(h, 1000 + 3600 + 10), "fenêtre glissante")
+	-- préférences : seulement des commandes existantes et des touches simples
+	local pr = A.cleanPrefs({
+		favoris = { "spawn.dragon", "loadstring", "spawn.dragon", 42 },
+		raccourcis = { ["Alt+1"] = "spawn.oeuf", ["x y"] = "spawn.oeuf", F5 = "os.execute" },
+	})
+	T.eq(#pr.favoris, 1, "favoris : inconnus et doublons retirés")
+	T.eq(pr.raccourcis["Alt+1"], "spawn.oeuf", "raccourci valide gardé")
+	T.eq(pr.raccourcis["x y"], nil, "touche invalide retirée")
+	T.eq(pr.raccourcis.F5, nil, "commande inexistante retirée")
+	T.eq(A.cleanPrefs("x"), nil, "préférences non-table refusées")
 end

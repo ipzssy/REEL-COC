@@ -1118,6 +1118,10 @@ function Hud.start()
 	gui:GetPropertyChangedSignal("Enabled"):Connect(function() -- masqué pendant les cinématiques
 		Fenetre.cinema(not gui.Enabled)
 	end)
+	-- Admin (phase 9) : mode tournage sans HUD (attribut posé par le serveur, rôle vérifié côté serveur)
+	player:GetAttributeChangedSignal("Tournage"):Connect(function()
+		gui.Enabled = player:GetAttribute("Tournage") ~= true
+	end)
 	t0 = os.clock()
 	while gui.AbsoluteSize.Y < 100 and os.clock() - t0 < 5 do
 		task.wait()

@@ -722,6 +722,17 @@ H["tournage.hud"] = function(admin, _, a)
 	return true, if a.actif then "HUD masqué" else "HUD affiché"
 end
 
+H["prefs.enregistrer"] = function(admin, _, a)
+	local profile = Session.profile(admin)
+	local ok, raw = pcall(HttpService.JSONDecode, HttpService, a.donnees)
+	local prefs = ok and AdminRules.cleanPrefs(raw)
+	if not profile or not prefs then
+		return false, "préférences invalides"
+	end
+	profile.adminPrefs = prefs
+	return true, prefs
+end
+
 AdminService.Handlers = H
 
 -- ===== Retrait des récompenses de test avant l'enregistrement =====
@@ -867,7 +878,14 @@ function AdminService.start()
 			return -- aucune réponse : l'interface d'administration n'est jamais envoyée à un joueur ordinaire
 		end
 		player:SetAttribute("AdminRole", role)
-		reply(player, { kind = "hello", role = role, testPlace = isTestPlace(), server = DataService.SERVER_ID })
+		local profile = Session.profile(player)
+		reply(player, {
+			kind = "hello",
+			role = role,
+			testPlace = isTestPlace(),
+			server = DataService.SERVER_ID,
+			prefs = profile and profile.adminPrefs or nil,
+		})
 	end, { Count = 2, Window = 5 })
 	Guard.on("AdminRequest", {
 		{ kind = "string", maxLen = 40 },

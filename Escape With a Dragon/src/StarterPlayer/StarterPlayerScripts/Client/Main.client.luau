@@ -6,6 +6,7 @@ local UI = script.Parent.UI
 require(Controllers.State).start()
 require(UI.Hud).start()
 require(UI.Tutoriel).start()
+require(UI.AdminPanel).start() -- équipe seulement : rien n'est construit sans réponse du serveur
 require(Controllers.Visuals).start()
 require(Controllers.HatchReveal).start()
 require(Controllers.GuardianFx).start()
