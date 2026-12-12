@@ -1,5 +1,10 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-12 — PHASE 9 V2 : MAQUETTES REFAITES APRÈS LE CONTRÔLE QUALITÉ, EN ATTENTE DE VALIDATION (rien n'est intégré,
+rien n'est publié, phase 10 interdite).** Rendus haute résolution : `REFERENCES/maquettes_phase9/v2/` (admin, biomes,
+emblemes, transitions, village, rebirth, gardiens, nids, entrainement, chute, jeu, noel, carte, optimisation,
+comparaisons, planches). Détails : CHANGELOG.md ; propositions chiffrées : DECISIONS.md (fin), LIZARD_PROGRESSION.md, OPTIMIZATION.md.
+
 **2026-12-12 — PHASE 9, MAQUETTES PRÊTES, EN ATTENTE DE VALIDATION (rien n'est intégré au jeu, rien n'est publié).**
 Carte : 55 rendus Blender (`REFERENCES/maquettes_phase9/carte/`) : 12 biomes, 11 transitions, carte vue du ciel et en
 perspective, village, 4 bases, évolution selon le Rebirth (R0, R3, R7, R11), nids, 6 repaires de gardiens, entraînement de

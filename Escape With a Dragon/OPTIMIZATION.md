@@ -59,3 +59,39 @@ même processus que l'éditeur, ce qui plafonne autour de 40 FPS / 40 Hz. Télé
 `Champ` n'anime complètement que les créatures à l'image (budget 12/20/30/40 selon le profil graphique).
 Gain d'images par seconde : **non démontré**, noyé dans la variation due aux autres programmes. Téléphone, tablette,
 console : **non mesurés**.
+
+## Phase 9 V2 : budgets des nouveaux éléments et profils graphiques (2026-12-12, PROPOSITION, rien n'est intégré)
+Triangles **mesurés** dans Blender (`monde9.py lod` → `budgets_mesures.json`, copie dans `REFERENCES/maquettes_phase9/v2/optimisation/`).
+| Élément (LOD 0) | Triangles |
+|---|---|
+| Gardiens 1 à 12 | 2 074 (Wyrm de foudre) à 5 386 (Séraphin solaire) ; moyenne ≈ 3 540 |
+| Nids 1 à 12 (avec œufs) | 822 à 1 396 |
+| Maison à colombages | 2 438 |
+| Tour | 1 640 |
+| Pont à arches | 2 368 |
+| Cascade (avec bassin, écume) | 1 530 |
+| Arbre détaillé | 524 |
+Démonstration LOD (`optimisation_lod.png`) : gardien 6 = 3 398 → 1 188 (LOD 1, 35 %) → 374 (LOD 2, 10 %) ; maison 2 438 → 852 → ~730.
+Production : chaque modèle est exporté en 3 niveaux (décimation du même script) ; Roblox choisit via `RenderFidelity =
+Automatic` pour les MeshPart, et notre `Champ` client masque ou fige au-delà des distances du profil.
+
+### Scène la plus lourde visée : 84 dragons + 40 lézards + 4 joueurs
+- Dragons : 84 × ~8 000 (LOD 0) serait ~670 000 triangles ; avec la répartition des distances d'une base vue depuis le
+  village (≈ 20 % proches, 40 % moyens, 40 % lointains) : ~16 × 8 000 + 34 × 2 800 + 34 × 800 ≈ **250 000**.
+- Lézards (40, ~3 000 chacun) : ~8 proches + 32 en LOD 1/2 ≈ **55 000**. Joueurs : négligeable.
+- Décor du village et d'un biome visible (streaming) : **≈ 350 000 à 450 000** en LOD mélangés (instances partagées).
+- Total visé : **≈ 0,7 million de triangles sur PC**, ≈ 0,35 million sur téléphone (profil Mobile ci-dessous). À mesurer en Studio.
+
+### Profils graphiques proposés (PROVISOIRES ; repris par `GraphicsProfile` et `Champ`)
+| Profil | Créatures animées | Masquage | Particules | Cascades / eau | Ombres | Cible |
+|---|---|---|---|---|---|---|
+| PC | 40 | 420 studs | 100 % | animées, écume, brume | oui | 60 i/s |
+| Console | 30 | 360 studs | 75 % | animées, écume | oui | 60 i/s |
+| Tablette | 20 | 300 studs | 50 % | animées, sans brume | légères | 30-60 i/s |
+| Téléphone | 12 | 260 studs | 25 % | texture défilante seule | non | 30 i/s |
+Textures : atlas de couleurs par biome (facettes colorées par sommet, pas de textures lourdes) ; 1 matériau partagé par
+famille ; néons en matériau Neon unique. Streaming : `StreamingEnabled` (déjà actif), biomes en modèles `Atomic`
+regroupés par biome, rayon cible 512 studs, nids, gardiens et chemin marqués `Persistent` seulement là où la poursuite
+l'exige (gardien de la zone du joueur). Les décors d'ambiance (îles flottantes, cascades lointaines) sont `StreamingMode =
+Nonatomic` et sans collision.
+**Non mesuré** : téléphone, tablette, console réels ; ces chiffres sont des objectifs à vérifier en phase d'intégration.

@@ -1,5 +1,23 @@
 # CHANGELOG.md
 
+## Phase 9 V2 : refonte des maquettes après contrôle qualité — 2026-12-12 (EN ATTENTE DE VALIDATION)
+- `blender/scripts/monde9/archi9.py` (nouveau) : architecture (maisons à colombages, tours, ponts, cascades à écume et
+  brume, rivières, ruines, falaises en dalles, arbres détaillés, lanternes).
+- `emble9.py` (nouveau) : 12 structures emblématiques et 12 seuils de transition propres à l'élément ; dos sombre des
+  panneaux de nom (le dos lumineux apparaissait comme un rectangle vert dans le ciel).
+- `gardiens9.py` (nouveau) : 12 gardiens exclusifs (repos, rugissement, sommeil), 12 nids, créatures et œufs de Noël.
+- `biomes9.py` : terrain élargi, strates, cascades dans des gorges, lumières d'appoint, nids propres.
+- `village9.py` : village fantastique, entrée monumentale, 3 concepts d'entraînement sur place, 12 stades de Rebirth
+  (`STG`, `rebirth_v2`), cinématique de la Chute Céleste (5 plans), Noël des bases selon le Rebirth et des biomes.
+- `monde9.py` : vues gardienN, nids12, chute_story, noel_creatures, entrainementA/B/C, lod (mesure des triangles,
+  `budgets_mesures.json`) ; scène des explorateurs refaite ; diagnostic `DIAG_ZONE` (objet visible dans une zone de l'image).
+- `tools/maquettes_admin/` : `mobile.js` + `mobile.css` (vraie interface tactile, 10 écrans), `pc_v2.js` (raccourcis
+  et favoris, spawn des gardiens avec aperçu 3D), lisibilité de `admin.css`, format `mob` dans `rendre_admin.mjs`.
+- `tools/maquettes/ecrans_v2.js` : écrans des lézards explorateurs (onglet, HUD).
+- `tools/simulation_vitesse_v2.py`, `tools/comparaisons_phase9_v2.py`, `tools/planches_phase9_v2.py` (nouveaux).
+- Documentation : WORLD_DESIGN, BASE_DESIGN, ADMIN_CONTROL, CHRISTMAS_UPDATE, LIZARD_PROGRESSION, OPTIMIZATION, DECISIONS.
+- Aucun fichier de `src/` modifié ; place privée inchangée ; rien n'est publié.
+
 ## Phase 9 : maquettes de la carte et de l'Ultimate Admin Control — 2026-12-12 (EN ATTENTE DE VALIDATION)
 - `blender/scripts/monde9/` : bibliothèque de rendu (matériaux à couleurs par face, dispersion par nœuds géométriques, ciel
   stylisé, brume colorée), décors à facettes, relief et habillage des 12 biomes, village, bases (décor par palier de Rebirth,

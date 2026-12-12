@@ -48,3 +48,15 @@ en 5 étapes), double confirmation, créateur d'événements, thèmes saisonnier
 (brouillon versionné, impact simulé, garde-fous), serveurs, sauvegardes (comparaison et restauration), permissions (matrice
 des rôles), sécurité, console (refus de `loadstring` montré), mode propriétaire privé, studio cinématique, mode développeur.
 La boutique est affichée verrouillée (phase 10). Téléphone : barre d'icônes, actions essentielles, mêmes contrôles serveur.
+
+## Maquettes V2 (2026-12-12, EN ATTENTE DE VALIDATION, rien n'est intégré)
+Captures : `REFERENCES/maquettes_phase9/v2/admin/`. Sources : `tools/maquettes_admin/` (`pc_v2.js`, `mobile.js`, `mobile.css`).
+- **PC** : style sombre conservé, lisibilité relevée (texte 13,5 px, titres 14,5 px, contraste des sous-titres), 17 modules
+  conservés + écran « Raccourcis et favoris » (raccourcis clavier réassignables avec détection de conflit, barre d'actions
+  rapides réordonnable, favoris, animations réglables) + spawn des 12 gardiens avec aperçu 3D, choix d'animation et
+  statistiques réelles de `GameConfig`. Les raccourcis ne donnent aucun droit : chaque commande reste vérifiée par rôle.
+- **Téléphone** (vraie interface tactile, paysage comme le jeu) : rail au pouce gauche (Accueil, Spawn, Joueurs, Monde,
+  Modules), grande recherche, favoris en tuiles, catégories, cibles ≥ 46 px, texte ≥ 14 px, action principale en bas à
+  droite, aperçu 3D (glisser, pincer), **confirmation des actions sensibles par appui long de 2 s dans une feuille du bas**
+  (résumé, identifiant, durée d'annulation). 10 écrans : accueil, recherche, spawn, aperçu 3D, confirmation, joueurs,
+  monde, événements, distribution, modules. Mêmes contrôles serveur que sur PC ; aucune fonction retirée.

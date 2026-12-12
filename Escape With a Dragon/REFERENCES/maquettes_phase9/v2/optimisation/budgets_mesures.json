@@ -1,0 +1,47 @@
+{
+ "lod_demo": {
+  "LOD 0": {
+   "gardien": 3398,
+   "maison": 2438
+  },
+  "LOD 1": {
+   "gardien": 1188,
+   "maison": 852
+  },
+  "LOD 2": {
+   "gardien": 374,
+   "maison": 730
+  }
+ },
+ "lod0": {
+  "gardien01": 2956,
+  "nid01": 1396,
+  "gardien02": 2868,
+  "nid02": 1296,
+  "gardien03": 2860,
+  "nid03": 928,
+  "gardien04": 3436,
+  "nid04": 1322,
+  "gardien05": 2998,
+  "nid05": 822,
+  "gardien06": 3378,
+  "nid06": 1036,
+  "gardien07": 2074,
+  "nid07": 1244,
+  "gardien08": 2898,
+  "nid08": 1080,
+  "gardien09": 5386,
+  "nid09": 1012,
+  "gardien10": 3798,
+  "nid10": 950,
+  "gardien11": 4978,
+  "nid11": 1170,
+  "gardien12": 4470,
+  "nid12": 1300,
+  "maison": 2438,
+  "tour": 1640,
+  "pont": 2368,
+  "cascade": 1530,
+  "arbre": 524
+ }
+}

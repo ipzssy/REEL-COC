@@ -53,7 +53,7 @@ def main(out):
     except OSError:
         f = fs = ImageFont.load_default()
     d.text((60, 30), "Équilibrage de vitesse avec un œuf Grand (11 kg) — simulation PROVISOIRE", fill=(232, 238, 255), font=f)
-    x0, y0, x1, y1 = 120, 110, 1180, 820
+    x0, y0, x1, y1 = 120, 110, 1090, 820
     vmin, vmax = 10, 60
     Y = lambda v: y1 - (v - vmin) / (vmax - vmin) * (y1 - y0)
     X = lambda i: x0 + (i - 1) / 11 * (x1 - x0)
@@ -71,15 +71,18 @@ def main(out):
         for p in pts:
             d.ellipse((p[0] - 6, p[1] - 6, p[0] + 6, p[1] + 6), fill=col)
     for n, (k, col, nom) in enumerate(series):
-        d.rectangle((1230, 150 + n * 50, 1260, 172 + n * 50), fill=col); d.text((1275, 146 + n * 50), nom, fill=(232, 238, 255), font=fs)
+        d.rectangle((1140, 150 + n * 50, 1170, 172 + n * 50), fill=col); d.text((1182, 146 + n * 50), nom, fill=(232, 238, 255), font=fs)
     marge = [r[3] - r[1] for r in rows]
-    d.text((1230, 430), "Avance du joueur gratuit (œuf) :", fill=(232, 238, 255), font=fs)
-    d.text((1230, 460), "min %+.1f studs/s (biome %d)" % (min(marge), marge.index(min(marge)) + 1), fill=(52, 211, 153) if min(marge) > 0 else (244, 63, 94), font=fs)
-    d.text((1230, 510), "Plafond avancé sans œuf : %.1f studs/s" % max(r[5] for r in rows), fill=(232, 238, 255), font=fs)
-    d.text((1230, 540), "(montures : plafond 60 inchangé)", fill=(122, 137, 178), font=fs)
-    d.text((1230, 600), "Hypothèses : niveaux gratuits", fill=(122, 137, 178), font=fs)
-    d.text((1230, 626), "≈ 2 par biome ; œuf Grand ; bonus", fill=(122, 137, 178), font=fs)
-    d.text((1230, 652), "explorateurs ×0,5 avec un œuf.", fill=(122, 137, 178), font=fs)
+    d.text((1140, 430), "Avance du joueur gratuit (œuf) :", fill=(232, 238, 255), font=fs)
+    d.text((1140, 460), ("min %+.1f studs/s (biome %d)" % (min(marge), marge.index(min(marge)) + 1)).replace(".", ","), fill=(52, 211, 153) if min(marge) > 0 else (244, 63, 94), font=fs)
+    d.text((1140, 510), ("Plafond avancé sans œuf : %.1f studs/s" % max(r[5] for r in rows)).replace(".", ","), fill=(232, 238, 255), font=fs)
+    d.text((1140, 540), "(montures : plafond 60 inchangé)", fill=(122, 137, 178), font=fs)
+    d.text((1140, 600), "Hypothèses : niveaux gratuits", fill=(122, 137, 178), font=fs)
+    d.text((1140, 626), "≈ 2 par biome ; œuf Grand ; bonus", fill=(122, 137, 178), font=fs)
+    d.text((1140, 652), "explorateurs ×0,5 avec un œuf.", fill=(122, 137, 178), font=fs)
+    d.text((1140, 710), "Biomes 1-2 : écart déjà présent sans", fill=(251, 191, 36), font=fs)
+    d.text((1140, 736), "explorateurs ; avec un œuf Petit (2 kg),", fill=(251, 191, 36), font=fs)
+    d.text((1140, 762), "marge de +4,5 et +5,6 studs/s.", fill=(251, 191, 36), font=fs)
     im.save(out)
 
 if __name__ == "__main__":

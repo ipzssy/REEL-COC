@@ -22,3 +22,14 @@ Chutes de neige, étoiles, flocons, éclosions festives, sons originaux, musique
 
 ## Contrôle
 Activer / désactiver depuis l'Admin Panel ; retour au thème Normal sans trace.
+
+## Maquettes V2 (2026-12-12, EN ATTENTE DE VALIDATION, rien n'est intégré)
+Rendus : `REFERENCES/maquettes_phase9/v2/noel/`. Activation par l'Admin Panel (écran « Thèmes saisonniers »).
+- Village : toits enneigés (faces tournées vers le ciel seulement), guirlandes de maisons, arche de Noël (y = 72, hors des
+  maisons), entrée monumentale enneigée avec couronne.
+- Bases : décor festif qui évolue avec le Rebirth (voir BASE_DESIGN.md) ; vortex inchangé.
+- Biomes : chacun garde sa palette ; un sapin propre à l'élément, 7 boules géantes et des cadeaux près de la clairière de
+  la structure emblématique. Chemin, collisions et nids inchangés.
+- Créatures (concepts) : gardien événementiel « Renne-drake du Solstice » ; dragons Sucre d'orge, Sapin et Étoile ;
+  2 lézards ; 4 motifs d'œufs.
+- Chute Céleste de Noël : même cinématique, étoile et traînée aux couleurs festives.

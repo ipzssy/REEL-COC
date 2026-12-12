@@ -241,6 +241,8 @@ def vue_explorateurs():
         for k in range(6):
             tm.ico((4 + dx, y + dy - 3 - k * 2.2, zz + 1.2), 0.7 - k * 0.09, (0.6, 1, 0.9), 0, mat=L.mat_emit("Poussiere", (0.6, 1.0, 0.85), 4 - k * 0.5))
         tm.obj("Trace", c=c)
+    for o in [o for o in bpy.data.objects if o.name.startswith("Panneau") or o.name.startswith("Txt")]:
+        bpy.data.objects.remove(o, do_unlink=True)
     finish(sc, B.ambiance(sc, i), "explorateurs", ((12, y + 17, z + 4.5), (3, y - 5, z + 2), 26))
 
 def vue_evenements():
@@ -280,6 +282,79 @@ def vue_gardien(i):
     L.point((-30, -70, 70), 90000, (1, 0.95, 0.9), 40, c)
     L.point((40, 40, 40), 30000, GD.get(i)["glow"], 20, c)
     finish(sc, amb, f"gardien{i:02d}", ((0, -118, 32), (0, 8, 14), 30))
+
+def _tris(objs):
+    dg = bpy.context.evaluated_depsgraph_get()
+    n = 0
+    for o in objs:
+        if o.type == "MESH":
+            e = o.evaluated_get(dg)
+            n += sum(len(p.vertices) - 2 for p in e.data.polygons)
+    return n
+
+def _decimer(objs, ratio):
+    for o in objs:
+        if o.type == "MESH" and ratio < 1.0:
+            md = o.modifiers.new("LOD", "DECIMATE")
+            md.ratio = ratio
+
+def vue_lod():
+    """Optimisation : 3 niveaux de détail (LOD) d'un gardien et d'une maison, triangles réels affichés.
+    Écrit aussi budgets_mesures.json (triangles de chaque élément produit en phase 9)."""
+    import json
+    import archi9 as A
+    sc = L.reset()
+    c = L.coll("LOD")
+    gm = L.Mesh()
+    gm.disc((0, 0, 0), 900, L.hexc("6a8a5a"), 64)
+    gm.obj("Sol", c=c)
+    mesures = {}
+    for k, (ratio, nom, dist) in enumerate(((1.0, "LOD 0", "0 à 60 studs"), (0.35, "LOD 1", "60 à 180 studs"), (0.1, "LOD 2", "au-delà de 180"))):
+        x = (k - 1) * 70
+        avant = set(bpy.data.objects)
+        GD.spawn(6, (x - 9, 22, 0), -0.4, "rugissement", c)
+        g = [o for o in bpy.data.objects if o not in avant]
+        _decimer(g, ratio)
+        tg = _tris(g)
+        hm = L.Mesh()
+        A.house(hm, random.Random(3), 12, 10, 7, 6, L.hexc("efe2c6"), L.hexc("b0442e"), L.hexc("8a8478"), L.hexc("5a3a22"), 2, True, None)
+        ho = hm.obj(f"Maison{k}", c=c)
+        ho.location = (x + 17, 0, 0)
+        _decimer([ho], max(ratio, 0.3))
+        th = _tris([ho])
+        mesures[nom] = {"gardien": tg, "maison": th}
+        inc = math.radians(62)
+        B.text3d(nom, (x, -16, 0.3), 5.0, (1, 1, 1), rot=(inc, 0, 0), extrude=0.15, glow=1.8, c=c)
+        B.text3d(dist, (x, -26, 0.3), 3.4, (0.75, 0.9, 1), rot=(inc, 0, 0), extrude=0.1, glow=1.6, c=c)
+        B.text3d(f"gardien {tg:,} tri.".replace(",", " "), (x, -34, 0.3), 3.0, (1, 0.9, 0.6), rot=(inc, 0, 0), extrude=0.1, glow=1.6, c=c)
+        B.text3d(f"maison {th:,} tri.".replace(",", " "), (x, -41, 0.3), 3.0, (1, 0.9, 0.6), rot=(inc, 0, 0), extrude=0.1, glow=1.6, c=c)
+    # relevé des éléments (LOD 0) : un par catégorie, hors scène
+    rel = {}
+    for i in range(1, 13):
+        avant = set(bpy.data.objects)
+        GD.spawn(i, (0, 3000 + i * 200, 0), 0, "repos", c)
+        g = [o for o in bpy.data.objects if o not in avant]
+        rel[f"gardien{i:02d}"] = _tris(g)
+        for o in g:
+            bpy.data.objects.remove(o, do_unlink=True)
+        nm = GD.nest9(i, B.EGG[i]).obj(f"NidMesure{i}", c=c)
+        rel[f"nid{i:02d}"] = _tris([nm])
+        bpy.data.objects.remove(nm, do_unlink=True)
+    for nom, fn in (("maison", lambda m: A.house(m, random.Random(3), 12, 10, 7, 6, L.hexc("efe2c6"), L.hexc("b0442e"), L.hexc("8a8478"), L.hexc("5a3a22"), 2, True, None)),
+                    ("tour", lambda m: A.tower(m, random.Random(4), 7, 34, L.hexc("8a8478"), L.hexc("3a5ab0"), L.hexc("ffd27a"), None, True)),
+                    ("pont", lambda m: A.bridge(m, random.Random(5), 30, 9, 6, L.hexc("8a8478"), 3, L.hexc("6a4a2a"), True)),
+                    ("cascade", lambda m: A.waterfall2(m, random.Random(6), 40, 10, L.hexc("8fd8ff"))),
+                    ("arbre", lambda m: A.tree_rich(m, random.Random(7), 20, L.hexc("5a3a22"), L.hexc("3f8a33")))):
+        try:
+            m = L.Mesh(); fn(m); o = m.obj("Mesure_" + nom, c=c)
+            rel[nom] = _tris([o]); bpy.data.objects.remove(o, do_unlink=True)
+        except Exception as e:
+            rel[nom] = f"non mesuré ({type(e).__name__}: {e})"
+    with open(os.path.join(OUT, "budgets_mesures.json"), "w", encoding="utf-8") as fh:
+        json.dump({"lod_demo": mesures, "lod0": rel}, fh, ensure_ascii=False, indent=1)
+    amb = B.ambiance(sc, 1)
+    amb.update(mist=0.0)
+    finish(sc, amb, "optimisation_lod", ((0, -148, 40), (0, -6, 10), 24))
 
 def vue_nids12():
     sc = L.reset()
@@ -376,6 +451,8 @@ for v in VUES:
         vue_rebirth(tuple(int(s) for s in v[7:].split("-")) if len(v) > 7 else None)
     elif v.startswith("repaire"):
         vue_repaire(int(v[7:]))
+    elif v == "lod":
+        vue_lod()
     elif v == "nids12":
         vue_nids12()
     elif v == "nids":

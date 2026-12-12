@@ -26,3 +26,13 @@ stand VENTE à auvent rayé rouge/blanc, 4 flèches dorées sur le chemin des l�
 
 ## Entrée (2026-12-11)
 Ouverture de clôture : `Layout.GateHalf` = 22 de chaque côté de l'axe (les joueurs se bloquaient dessus). 4 bases testées à pied.
+
+## 12 stades visuels de Rebirth (maquettes V2, 2026-12-12, EN ATTENTE DE VALIDATION)
+`blender/scripts/monde9/village9.py` : `STG` (12 palettes) et `rebirth_v2`. Rendus : `REFERENCES/maquettes_phase9/v2/rebirth/`.
+Capacité identique à tous les stades (21 emplacements, mêmes positions) ; seul l'habillage change :
+socles de pierre (R ≥ 1), anneaux lumineux (R ≥ 3), éclats de cristal (R ≥ 6) ; portique plus haut à chaque stade, flèches
+(R ≥ 2), fanal (R ≥ 4), arche (R ≥ 5) ; décor signature par stade : foin (R0), fontaines, obélisques, jardin, statues et
+braseros, flèches de glace, canaux et coraux, rubans d'aurore, pylônes et arcs, îlots flottants, fragments et étoiles,
+anneaux cosmiques et planète (R11). **Le vortex suit seulement `VortexStages` (Améthyste → Cosmique) : identique pour tous
+les joueurs d'un même stade, jamais vendu ni personnalisable en Robux.**
+Noël : guirlandes à la couleur du stade (R ≥ 3), boules géantes (R ≥ 6), étoile monumentale (R ≥ 9).

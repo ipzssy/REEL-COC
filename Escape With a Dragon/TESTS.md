@@ -1,5 +1,15 @@
 # TESTS.md
 
+## Maquettes de la phase 9 V2 (2026-12-12)
+Contrôles faits (visuels, sur chaque image) : 12 emblèmes, 11 transitions, village (4 vues), 3 concepts d'entraînement,
+12 stades de Rebirth, 12 gardiens, 12 nids, 5 plans de la Chute Céleste, créatures et village de Noël, scène des
+explorateurs, vue LOD ; 22 écrans Admin PC et 10 téléphone (aucun débordement détecté par `rendre_admin.mjs`), écrans des
+explorateurs PC et téléphone. Défauts trouvés et corrigés : lézards de profil puis cachés, rectangle vert (dos du panneau
+de nom), badge qui recouvrait le bouton Rebirth, boutons coupés sur téléphone, filigrane sur les boutons mobiles,
+légende du graphique coupée. Chemin des poursuites : seuil du biome 8 vérifié (base des éclats à |x| = 44, hors du chemin).
+Simulation de vitesse : `python tools/simulation_vitesse_v2.py` (tableau en sortie, graphique). Non testé : rien n'est
+intégré au jeu (aucun test Studio possible à ce stade).
+
 ## Test comparatif Tripo / Blender (2026-12-11, place privée)
 Import, échelle, 35 os, 4 animations et 30 copies animées vérifiés en mode Jeu : voir TRIPO_BLENDER_PIPELINE.md §8.
 Non testé : téléphone, 4 bases pleines.

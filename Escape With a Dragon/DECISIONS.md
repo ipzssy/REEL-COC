@@ -204,3 +204,9 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
   activable depuis l'Admin Panel ; mêmes chemins, géométrie et collisions essentielles.
 - [V] Optimisation pensée dès la conception (LOD, streaming, profils graphiques ; 84 dragons, 40 lézards, 4 joueurs).
 - [V] Livrables : images individuelles en bonne résolution + comparaisons avant/après. Aucun fichier source du jeu modifié.
+- [P] Propositions V2 à valider (PROVISOIRES, issues de `tools/simulation_vitesse_v2.py`) : bonus d'un explorateur
+  1 % + 0,27 %/rang de rareté + 0,15 %/niveau (niveau 20 max), cumul plafonné à 12 %, réduit de moitié avec un œuf ;
+  2 emplacements (3e à 250 K pièces) ; entraînement +0,25 stud/s par palier, plafond +3 studs/s ; profils graphiques
+  PC 40 / console 30 / tablette 20 / téléphone 12 créatures animées (OPTIMIZATION.md).
+- [P] Admin téléphone : confirmation des actions sensibles par appui long de 2 s (au lieu d'un texte à taper sur PC),
+  toujours journalisée et vérifiée côté serveur.

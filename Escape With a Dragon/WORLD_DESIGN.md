@@ -61,3 +61,21 @@ Commande : `blender -b --factory-startup -P blender/scripts/monde9/monde9.py -- 
   biomes : guirlandes et couronne sur la porte, cadeaux près des nids, lanternes aux couleurs de l'élément.
 Différences avec la maquette 02 : l'entrée sauvage montre la porte « 1. PRAIRIE ENCHANTÉE » (pas d'arche dorée séparée) ;
 classements au nord de la place et non sur les côtés ; cascades des collines retirées (illisibles vues de haut).
+
+## Maquettes de la phase 9, version 2 (2026-12-12, EN ATTENTE DE VALIDATION, rien n'est intégré)
+Réponse au contrôle qualité « Phase 9 V2 ». Rendus : `REFERENCES/maquettes_phase9/v2/` (comparaisons avant/après dans `v2/comparaisons/`).
+Nouveaux modules Blender : `archi9` (bibliothèque d'architecture : maisons à colombages, tours, ponts, cascades à écume et
+brume, rivières, ruines, falaises en dalles, arbres détaillés, lanternes), `emble9` (12 structures emblématiques et seuils),
+`gardiens9` (12 gardiens exclusifs, nids, créatures de Noël).
+- **12 structures emblématiques**, une par biome, dans une clairière à droite du chemin (x ≈ 122) : jamais sur le chemin.
+- **Transitions progressives** : plus de portes lumineuses identiques ; chaque seuil est un ouvrage propre à l'élément
+  (arche de branches, colonnes de grès, arche de glace, etc.) et le décor se mélange sur 60 studs.
+- **Relief** : terrain élargi à |x| 420, falaises en strates (`cliff_slab`) qui rompent les pentes lisses, particules
+  d'ambiance par biome, lumières d'appoint pour les biomes sombres (4, 6, 8, 10, 11).
+- **Cascades** réintégrées : 4 gorges presque verticales dans le relief du village (`VFALLS`), écume, brume, transparence,
+  bassins ; cascades sous les îles flottantes paires.
+- **Chemin des poursuites** : |x| < 36 laissé libre (aucun décor, nid ou structure dedans) ; nids à 1,25 × leur taille au bord.
+- **Village** : maisons et boutiques à colombages, 3 tours, ruisseau avec pont, entrée monumentale « ZONES SAUVAGES »
+  (tours, arche, herse, dragon d'or, braseros) au nord, station d'entraînement au sud, zone d'événements, routes des 4 bases.
+- Lumières et repères : panneau de nom de biome avec dos sombre (lisible dans les deux sens).
+Écarts restants (à corriger si demandé) : biome 2 vu de haut moyennement lisible ; biomes 4, 6, 10 un peu sombres.
