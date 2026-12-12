@@ -37,10 +37,37 @@ return function(T)
 			T.ok(p.hover >= 0 and p.hover <= 3.5, "hauteur bornée " .. p.mode)
 			T.ok(p.wing >= -0.5 and p.wing <= 0.8, "ailes bornées " .. p.mode)
 			T.ok(math.abs(p.head) <= 0.6, "tête bornée " .. p.mode)
-			T.ok(math.abs(p.headYaw) <= 0.5, "rotation de tête bornée " .. p.mode)
+			T.ok(math.abs(p.headYaw) <= GP.MaxLook, "rotation de tête bornée " .. p.mode)
+			T.ok(p.stride >= 0 and p.stride <= 0.6, "pas bornés " .. p.mode)
+			T.ok(p.legFold >= 0 and p.legFold <= 0.8, "pattes repliées bornées " .. p.mode)
+			T.ok(math.abs(p.tail) <= 0.35, "queue bornée " .. p.mode)
+			T.ok(math.abs(p.breath) <= 0.4, "respiration bornée " .. p.mode)
 			T.ok(p.jaw >= 0 and p.jaw <= 0.85, "gueule bornée (jamais à l'envers) " .. p.mode)
 		end
 	end
+	-- V5 : terrestres au sol, regard vers le joueur, respiration au sommeil
+	for k = 0, 40 do
+		local i = { t = k * 0.13, chasing = true, moving = true, near = true, sinceRoar = 3, ground = true, look = 2 }
+		local p = GP.compute(i)
+		T.eq(p.hover, 0, "un gardien terrestre ne vole pas en poursuite")
+		T.ok(p.stride > 0.4, "un gardien terrestre court (pattes)")
+		T.ok(math.abs(p.headYaw) <= 0.4, "regard borné pendant la course")
+		local f = GP.compute({ t = k * 0.13, chasing = true, moving = true, near = true, sinceRoar = 3 })
+		T.ok(f.hover > 1.5 and f.legFold > 0.5 and f.stride == 0, "un gardien ailé vole, pattes repliées")
+		local back = GP.compute({ t = k * 0.13, chasing = false, moving = true, near = false, ground = true })
+		T.ok(back.hover == 0 and back.stride > 0.3, "un terrestre rentre au nid en marchant")
+	end
+	local look = GP.compute({ t = 1, chasing = false, moving = false, near = true, look = 0.3 })
+	T.eq(look.headYaw, 0.3, "éveil : la tête suit le joueur")
+	local lookFar = GP.compute({ t = 1, chasing = false, moving = false, near = true, look = -3 })
+	T.eq(lookFar.headYaw, -GP.MaxLook, "regard limité (pas de cou cassé)")
+	local b0, b1 = math.huge, -math.huge
+	for k = 0, 60 do
+		local p = GP.compute({ t = k * 0.1, chasing = false, moving = false, near = false })
+		b0, b1 = math.min(b0, p.breath), math.max(b1, p.breath)
+	end
+	T.ok(b1 - b0 > 0.3, "sommeil : respiration visible")
+	T.eq(GP.demo("poursuite", 1, true).ground, true, "démo d'un terrestre")
 	-- le rugissement culmine au milieu et retombe
 	local r0 = GP.compute({ t = 0, chasing = true, moving = false, near = true, sinceRoar = 0 })
 	local r1 = GP.compute({ t = 0, chasing = true, moving = false, near = true, sinceRoar = 0.7 })

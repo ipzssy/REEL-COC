@@ -371,9 +371,12 @@ H["spawn.gardien"] = function(admin, _, a)
 		local t0 = os.clock()
 		while body.Parent and os.clock() - t0 < 90 do
 			if MOVING[anim] then
-				-- aller-retour latéral de 24 studs : la hitbox se déplace, le client voit un vrai mouvement
-				local k = math.sin((os.clock() - t0) * (if anim == "poursuite" then 1.6 else 0.8))
-				body.CFrame = home * CFrame.new(k * 24, 0, 0) * CFrame.Angles(0, if k > 0 then 0.25 else -0.25, 0)
+				-- CQ gardiens V3 : cercle de 26 studs, le gardien face à sa direction de marche (aucun glissement
+				-- latéral) ; vitesse proche du jeu (poursuite ≈ 21 studs/s, marche ≈ 10)
+				local w = (os.clock() - t0) * (if anim == "poursuite" then 0.8 else 0.4)
+				local pos = home * Vector3.new(math.sin(w) * 26, 0, math.cos(w) * 26 - 26)
+				local dir = home:VectorToWorldSpace(Vector3.new(math.cos(w), 0, -math.sin(w)))
+				body.CFrame = CFrame.lookAt(pos, pos + dir)
 			end
 			task.wait(1 / 20)
 		end

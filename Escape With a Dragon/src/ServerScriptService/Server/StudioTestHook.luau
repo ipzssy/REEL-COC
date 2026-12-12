@@ -325,6 +325,7 @@ function StudioTestHook.start()
 			local EggService = require(script.Parent.Services.EggService) :: any
 			local req = string.split(tostring(userId), "=")
 			local biome, index = tonumber(req[1]) or 1, tonumber(req[2]) or 1
+			local tag = tonumber(req[4]) or index -- 4e nombre : numéro du voleur (plusieurs voleurs d'un même nid)
 			local nest = EggService.nestAt(biome, index)
 			if not nest or not nest.model then
 				return "nid vide"
@@ -333,7 +334,7 @@ function StudioTestHook.start()
 				Instance.new("HumanoidDescription"),
 				Enum.HumanoidRigType.R15
 			)
-			rig.Name = "VoleurTest" .. index
+			rig.Name = "VoleurTest" .. tag
 			local hum = rig:FindFirstChildOfClass("Humanoid") :: Humanoid
 			hum.WalkSpeed = GameConfig.Player.BaseWalkSpeed
 			rig.Parent = workspace
@@ -344,7 +345,7 @@ function StudioTestHook.start()
 			-- faux joueur : mêmes champs que ceux lus par EggService, aucun profil ni sauvegarde
 			local fake = {
 				Name = rig.Name,
-				UserId = -index,
+				UserId = -tag,
 				Parent = Players,
 				Character = rig,
 				SetAttribute = function(_, k: string, v: any)
@@ -366,6 +367,12 @@ function StudioTestHook.start()
 			task.wait(0.5)
 			EggService.pickUp(fake, nest)
 			local stop = os.clock() + (tonumber(req[3]) or 120)
+			rig:GetAttributeChangedSignal("Deconnecter"):Connect(function()
+				-- déconnexion simulée : même traitement que PlayerRemoving, puis le personnage disparaît
+				EggService.simulateLeave(fake)
+				Session.Volatile[fake] = nil
+				rig:Destroy()
+			end)
 			task.spawn(function()
 				while os.clock() < stop and rig.Parent and root.Position.Z < -190 do
 					hum:MoveTo(Vector3.new(0, root.Position.Y, math.min(root.Position.Z + 30, -180)))
@@ -373,10 +380,17 @@ function StudioTestHook.start()
 				end
 				rig:SetAttribute("Arrive", root.Position.Z >= -200)
 				task.wait(8)
+				if rig.Parent then
+					EggService.finishTestThief(fake)
+				end
 				Session.Volatile[fake] = nil
 				rig:Destroy()
 			end)
 			return `{rig.Name} : œuf en main {tostring(rig:GetAttribute("CarryingEgg"))}`
+		elseif command == "oeufs" then
+			-- Invoke("oeufs", "2") : bilan des nids et des gardiens du biome 2 (aucun œuf dupliqué ni perdu)
+			local EggService = require(script.Parent.Services.EggService) :: any
+			return EggService.audit(tonumber(tostring(userId)) or 1)
 		elseif command == "fillOthers" then
 			return fillOthers()
 		elseif command == "stats" then

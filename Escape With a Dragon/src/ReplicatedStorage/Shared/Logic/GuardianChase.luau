@@ -55,4 +55,20 @@ function GuardianChase.assign(targets: { any }, thieves: { any }): ({ any }, { a
 	return out, waiting
 end
 
+-- CQ gardiens V3 (2026-12-12) : UN SEUL corps physique par biome (pas de copie du boss). Il garde sa cible tant
+-- qu'elle reste poursuivable ; sinon il prend le voleur le plus proche de lui. Les autres attendent leur tour.
+-- `dist[i]` : distance du gardien au voleur thieves[i].
+function GuardianChase.pickSingle(current: any, thieves: { any }, dist: { number }): any
+	if current and table.find(thieves, current) then
+		return current
+	end
+	local best, bestD = nil, math.huge
+	for i, t in thieves do
+		if dist[i] < bestD then
+			best, bestD = t, dist[i]
+		end
+	end
+	return best
+end
+
 return GuardianChase

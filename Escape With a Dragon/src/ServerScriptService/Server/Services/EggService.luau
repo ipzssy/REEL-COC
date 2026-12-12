@@ -782,6 +782,26 @@ local function assignGuardians()
 				table.insert(targets, g.target or false)
 			end
 		end
+		if not GameConfig.Guardian.Reinforcements then
+			-- un seul corps : le gardien principal du biome (les renforts éventuels rentrent au nid)
+			local main: GuardianState? = nil
+			for _, g in group do
+				if not g.extra then
+					main = g
+				else
+					setTarget(g, nil)
+				end
+			end
+			if main then
+				local dist = {}
+				for i, player in thieves do
+					local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+					dist[i] = if r then (r.Position - main.part.Position).Magnitude else math.huge
+				end
+				setTarget(main, GuardianChase.pickSingle(main.target, thieves, dist))
+			end
+			continue
+		end
 		local assigned, waiting = GuardianChase.assign(targets, thieves)
 		for i, g in group do
 			setTarget(g, assigned[i] or nil)
@@ -912,6 +932,48 @@ function EggService.nestAt(biome: number, index: number): NestState?
 		end
 	end
 	return nil
+end
+
+-- Bilan d'un biome pour les essais (StudioTestHook « oeufs ») : état de chaque nid et porteurs. Invariant : un nid
+-- est soit plein, soit porté par UN seul voleur, soit vide (œuf tombé qui revient, ou recharge) ; jamais deux à la fois.
+function EggService.audit(biome: number): string
+	local out = {}
+	for _, n in nests do
+		if n.biome == biome then
+			local holders = 0
+			for _, c in carried do
+				if c.nest == n then
+					holders += 1
+				end
+			end
+			local state = if n.model then "plein" elseif holders > 0 then "porté" else "vide"
+			table.insert(out, `nid{n.nest}={state}{if holders > 1 then "!DOUBLE" else ""}`)
+			if n.model and holders > 0 then
+				table.insert(out, "!DUPLIQUE")
+			end
+		end
+	end
+	local g = {}
+	for _, gs in guardians do
+		if gs.biome == biome then
+			table.insert(g, `{gs.part.Name}->{if gs.target then gs.target.Name else "repos"}`)
+		end
+	end
+	return table.concat(out, " ") .. " | gardiens " .. #g .. " : " .. table.concat(g, ", ")
+end
+
+-- Déconnexion simulée d'un voleur de test (même chemin que Players.PlayerRemoving).
+function EggService.simulateLeave(player: any)
+	dropOrKeep(player)
+end
+
+-- Fin d'un voleur de test (sans profil ni incubateur) : œuf sécurisé au village = livré (le nid se recharge),
+-- sinon il tombe et revient au nid. Évite qu'un faux voleur garde un nid « porté » pour toujours.
+function EggService.finishTestThief(player: any)
+	local c = carried[player]
+	if c then
+		release(player, c.secured)
+	end
 end
 
 -- ===== Démarrage =====

@@ -103,6 +103,12 @@ GameConfig.Guardian = {
 	WakeSeconds = 1.4, -- PROVISOIRE (CQ V5) : rugissement de réveil avant la poursuite (avance du voleur)
 	BodyLength = 28, -- PROVISOIRE (CQ V5) : longueur du corps du gardien du biome 1 (dragon de production ≈ 12)
 	BodyLengthPerBiome = 1.5, -- PROVISOIRE : +1,5 stud par biome (biome 12 ≈ 44)
+	-- PROVISOIRE (CQ gardiens V3) : taille VISUELLE des gardiens exclusifs par rapport à la hitbox ; le museau reste au
+	-- bord de la zone de capture, le surplus part vers l'arrière. Essais : Workspace attribut « EchelleGardiens ».
+	VisualScale = 1.3,
+	-- CQ gardiens V3 : false = UN SEUL gardien physique par biome (voleurs poursuivis l'un après l'autre, le plus
+	-- proche d'abord) ; true = ancienne règle CQ phase 7 (une copie « renfort » par voleur supplémentaire).
+	Reinforcements = false, -- PROVISOIRE
 }
 
 GameConfig.Player = {

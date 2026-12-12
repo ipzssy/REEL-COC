@@ -16,6 +16,8 @@ local Net = require(Shared.Net)
 local Catalog = require(Shared.Catalog)
 local GameConfig = require(Shared.Config.GameConfig)
 local AdminRules = require(Shared.Logic.AdminRules)
+local Guardians = require(Shared.Config.Guardians)
+local GuardianHit = require(Shared.Logic.GuardianHit)
 
 local player = Players.LocalPlayer
 local AdminPanel = {}
@@ -485,6 +487,147 @@ end
 
 local dessinerCorps: () -> ()
 
+-- CQ gardiens V3 : sélecteur des 12 gardiens (portrait 3D, aperçu 3D tournant, statistiques) pour spawn.gardien.
+-- Purement visuel : la commande envoyée reste { biome, animation }, revérifiée par le serveur.
+local function vueGardien(parent: Instance, b: number, p: { [string]: any }): ViewportFrame
+	local vf = creer("ViewportFrame", parent, p)
+	vf.BackgroundColor3 = C.fond
+	vf.Ambient = Color3.fromRGB(170, 170, 185)
+	vf.LightColor = Color3.new(1, 1, 1)
+	vf.LightDirection = Vector3.new(-0.4, -1, -0.6)
+	coin(vf, 8)
+	local assets = game.ReplicatedStorage:FindFirstChild("Assets")
+	local folder = assets and assets:FindFirstChild("Gardiens")
+	local info = Guardians[b]
+	local src = folder and info.exclusive and folder:FindFirstChild(info.exclusive)
+	if src and src:IsA("Model") then
+		local m = src:Clone()
+		m:PivotTo(CFrame.new())
+		m.Parent = vf
+		local cf, size = m:GetBoundingBox()
+		local cam = Instance.new("Camera")
+		local d = size.Magnitude * 0.85
+		-- trois quarts avant (tête vers -Z)
+		cam.CFrame = CFrame.lookAt(cf.Position + Vector3.new(d * 0.55, d * 0.3, -d * 0.75), cf.Position)
+		cam.FieldOfView = 40
+		cam.Parent = vf
+		vf.CurrentCamera = cam
+		vf:SetAttribute("Centre", cf.Position)
+		vf:SetAttribute("Distance", d)
+	else
+		texte(vf, "modèle absent", 12, C.sous)
+	end
+	return vf
+end
+
+local function selecteurGardien(cible: Instance, ordre: number)
+	local choisi = valeurs.biome or 1
+	local bloc = creer("Frame", cible, {
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		LayoutOrder = ordre,
+	})
+	pile(bloc, 8)
+	texte(bloc, "Gardien", if tel then 15 else 13, C.sous)
+	local grille_ = creer("Frame", bloc, {
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		LayoutOrder = 2,
+	})
+	creer("UIGridLayout", grille_, {
+		CellSize = UDim2.new(0, if tel then 96 else 84, 0, if tel then 112 else 100),
+		CellPadding = UDim2.new(0, 6, 0, 6),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	})
+	for b = 1, #Guardians do
+		local info = Guardians[b]
+		local tuile = creer("TextButton", grille_, {
+			Text = "",
+			AutoButtonColor = true,
+			BackgroundColor3 = if b == choisi then info.accent:Lerp(C.carte, 0.55) else C.carte,
+			LayoutOrder = b,
+		})
+		coin(tuile, 10)
+		contour(tuile, if b == choisi then info.accent else nil, if b == choisi then 2 else nil)
+		vueGardien(tuile, b, {
+			Size = UDim2.new(1, -8, 1, -26),
+			Position = UDim2.fromOffset(4, 4),
+		})
+		texte(tuile, `{b} · {info.name}`, if tel then 12 else 11, C.texte, {
+			Position = UDim2.new(0, 4, 1, -21),
+			Size = UDim2.new(1, -8, 0, 18),
+			AutomaticSize = Enum.AutomaticSize.None,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			TextXAlignment = Enum.TextXAlignment.Center,
+		})
+		tuile.Activated:Connect(function()
+			valeurs.biome = b
+			dessinerFormulaire()
+		end)
+	end
+	-- fiche du gardien choisi : grand aperçu qui tourne + statistiques (valeurs de GameConfig, PROVISOIRES)
+	local info = Guardians[choisi]
+	local gc = GameConfig.Guardian
+	local sx, sy, sz = GuardianHit.bodySize(choisi, gc.BodyLength, gc.BodyLengthPerBiome)
+	local fiche = creer("Frame", bloc, {
+		BackgroundColor3 = C.carte,
+		Size = UDim2.new(1, 0, 0, if tel then 200 else 180),
+		LayoutOrder = 3,
+	})
+	coin(fiche, 12)
+	contour(fiche, info.accent)
+	local grand = vueGardien(fiche, choisi, {
+		Size = UDim2.new(0.45, -12, 1, -12),
+		Position = UDim2.fromOffset(6, 6),
+	})
+	local stats = creer("Frame", fiche, {
+		BackgroundTransparency = 1,
+		Position = UDim2.new(0.45, 6, 0, 8),
+		Size = UDim2.new(0.55, -14, 1, -16),
+	})
+	pile(stats, 3)
+	local src = grand:FindFirstChildOfClass("Model")
+	local ailes = src ~= nil and src:FindFirstChild("AileG") ~= nil
+	local tetes = 0
+	if src then
+		for _, d in src:GetChildren() do
+			if string.match(d.Name, "^Tete%d*$") then
+				tetes += 1
+			end
+		end
+	end
+	texte(stats, info.name, if tel then 19 else 17, info.accent, { FontFace = POLICE_G, LayoutOrder = 1 })
+	texte(stats, info.title, if tel then 14 else 12, C.sous, { LayoutOrder = 2 })
+	local lignes = {
+		`Biome {choisi} · élément {info.fx}`,
+		`Vitesse {gc.BaseSpeed + gc.SpeedPerBiome * (choisi - 1)} studs/s (PROVISOIRE)`,
+		string.format("Zone de capture %.0f × %.0f × %.0f + %d studs", sx, sy, sz, gc.CatchDistance),
+		string.format("Taille visuelle × %.2f", gc.VisualScale),
+		(if ailes then "Ailé : poursuit en vol rasant" else "Terrestre : poursuit au sol")
+			.. (if tetes > 1 then ` · {tetes} têtes` else ""),
+	}
+	for i, l in lignes do
+		texte(stats, l, if tel then 13 else 12, C.texte, { LayoutOrder = 2 + i })
+	end
+	-- rotation lente de l'aperçu, tant que la fiche est affichée
+	local conn: RBXScriptConnection
+	conn = RunService.RenderStepped:Connect(function()
+		if not grand.Parent or not grand:IsDescendantOf(game) then
+			conn:Disconnect()
+			return
+		end
+		local cam = grand.CurrentCamera
+		local c = grand:GetAttribute("Centre")
+		local d = grand:GetAttribute("Distance")
+		if cam and typeof(c) == "Vector3" and type(d) == "number" then
+			local a = os.clock() * 0.5
+			cam.CFrame = CFrame.lookAt(c + Vector3.new(math.sin(a) * d, d * 0.3, math.cos(a) * d), c)
+		end
+	end)
+end
+
 function dessinerFormulaire()
 	local cible = corps
 	local n = commande
@@ -549,6 +692,10 @@ function dessinerFormulaire()
 				LayoutOrder = 1,
 			}
 		)
+	end
+	if n == "spawn.gardien" then
+		valeurs.biome = valeurs.biome or 1
+		selecteurGardien(cible, 5)
 	end
 	for i, p in cmd.params do
 		champ(cible, p, 10 + i)

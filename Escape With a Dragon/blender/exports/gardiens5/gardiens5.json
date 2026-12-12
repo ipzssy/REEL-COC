@@ -1,0 +1,339 @@
+{
+ "12": {
+  "id": 12,
+  "parts": {
+   "Corps": 3672,
+   "Tete": 1674,
+   "Machoire": 472,
+   "PatteAVG": 792,
+   "PatteAVD": 792,
+   "PatteARG": 792,
+   "PatteARD": 792,
+   "Queue1": 480,
+   "Queue2": 634,
+   "AileG": 2736,
+   "AileD": 2736,
+   "Anneaux": 1680,
+   "Lueur_dfe8ff": 1200,
+   "Lueur_a8f6ff": 220,
+   "Lueur_ff99e6": 88,
+   "Lueur_ffe179": 88,
+   "Lueur_bef7ff": 80,
+   "LueurTete_a8f6ff": 380,
+   "LueurTete_ff99e6": 44,
+   "LueurQueue2_a8f6ff": 44,
+   "LueurAileG_a8f6ff": 704,
+   "LueurAileD_a8f6ff": 704,
+   "LueurAnneaux_a8f6ff": 608,
+   "LueurAnneaux_ffe179": 608,
+   "LueurAnneaux_ff99e6": 608
+  },
+  "bbox_blender": [
+   95.32,
+   96.27,
+   46.4
+  ],
+  "triangles": 22628,
+  "texture": "Gardien12_Couleur.png"
+ },
+ "1": {
+  "id": 1,
+  "parts": {
+   "Corps": 3144,
+   "Tete": 1912,
+   "Machoire": 472,
+   "PatteAVG": 792,
+   "PatteAVD": 792,
+   "PatteARG": 792,
+   "PatteARD": 792,
+   "Queue1": 480,
+   "Queue2": 592,
+   "Lueur_ffc0e6": 180,
+   "LueurTete_ffe179": 160,
+   "LueurTete_ffc0e6": 80,
+   "LueurQueue2_ffc0e6": 60
+  },
+  "bbox_blender": [
+   15.49,
+   57.37,
+   32.3
+  ],
+  "triangles": 10248,
+  "texture": "Gardien1_Couleur.png"
+ },
+ "2": {
+  "id": 2,
+  "parts": {
+   "Corps": 4652,
+   "Tete": 2084,
+   "Machoire": 472,
+   "PatteAVG": 1292,
+   "PatteAVD": 1292,
+   "PatteARG": 1292,
+   "PatteARD": 1292,
+   "Queue1": 480,
+   "Queue2": 564,
+   "Lueur_b7ff79": 320,
+   "LueurTete_ffb749": 160
+  },
+  "bbox_blender": [
+   31.66,
+   56.81,
+   45.67
+  ],
+  "triangles": 13900,
+  "texture": "Gardien2_Couleur.png"
+ },
+ "3": {
+  "id": 3,
+  "parts": {
+   "Corps": 4216,
+   "Tete": 1446,
+   "Machoire": 472,
+   "PatteAVG": 792,
+   "PatteAVD": 792,
+   "PatteARG": 792,
+   "PatteARD": 792,
+   "Queue1": 480,
+   "Queue2": 606,
+   "AileG": 1232,
+   "AileD": 1232,
+   "LueurTete_49b7ff": 180
+  },
+  "bbox_blender": [
+   60.68,
+   57.59,
+   27.65
+  ],
+  "triangles": 13032,
+  "texture": "Gardien3_Couleur.png"
+ },
+ "4": {
+  "id": 4,
+  "parts": {
+   "Corps": 4932,
+   "Tete2": 1152,
+   "Machoire2": 472,
+   "Tete": 1152,
+   "Machoire": 472,
+   "Tete3": 1152,
+   "Machoire3": 472,
+   "PatteAVG": 792,
+   "PatteAVD": 792,
+   "PatteARG": 792,
+   "PatteARD": 792,
+   "Queue1": 480,
+   "Queue2": 564,
+   "Lueur_c7ff6a": 600,
+   "Lueur_89ff59": 200,
+   "LueurTete2_c7ff6a": 300,
+   "LueurTete_c7ff6a": 300,
+   "LueurTete3_c7ff6a": 300
+  },
+  "bbox_blender": [
+   18.19,
+   60.78,
+   23.42
+  ],
+  "triangles": 15716,
+  "texture": "Gardien4_Couleur.png"
+ },
+ "5": {
+  "id": 5,
+  "parts": {
+   "Corps": 3252,
+   "Tete": 1460,
+   "Machoire": 472,
+   "PatteAVG": 792,
+   "PatteAVD": 792,
+   "PatteARG": 792,
+   "PatteARD": 792,
+   "Queue1": 480,
+   "Queue2": 744,
+   "AileG": 1704,
+   "AileD": 1704,
+   "Lueur_9fefff": 80,
+   "LueurTete_8fefff": 160,
+   "LueurAileG_8fefff": 504,
+   "LueurAileD_8fefff": 504
+  },
+  "bbox_blender": [
+   62.77,
+   61.63,
+   27.08
+  ],
+  "triangles": 14232,
+  "texture": "Gardien5_Couleur.png"
+ },
+ "6": {
+  "id": 6,
+  "parts": {
+   "Corps": 3036,
+   "Tete": 1592,
+   "Machoire": 472,
+   "PatteAVG": 792,
+   "PatteAVD": 792,
+   "PatteARG": 792,
+   "PatteARD": 792,
+   "Queue1": 480,
+   "Queue2": 564,
+   "AileG": 1272,
+   "AileD": 1272,
+   "Lueur_ff6a19": 503,
+   "LueurTete_ff6a19": 232,
+   "LueurAileG_ff6a19": 96,
+   "LueurAileD_ff6a19": 96
+  },
+  "bbox_blender": [
+   58.97,
+   58.88,
+   32.53
+  ],
+  "triangles": 12783,
+  "texture": "Gardien6_Couleur.png"
+ },
+ "7": {
+  "id": 7,
+  "parts": {
+   "Corps": 2332,
+   "Tete": 1208,
+   "Machoire": 472,
+   "Queue1": 480,
+   "Queue2": 564,
+   "AileG": 1184,
+   "AileD": 1184,
+   "Lueur_beeeff": 384,
+   "LueurTete_6ad0ff": 160,
+   "LueurTete_beeeff": 72,
+   "LueurAileG_6ad0ff": 88,
+   "LueurAileD_6ad0ff": 88
+  },
+  "bbox_blender": [
+   56.34,
+   86.36,
+   29.39
+  ],
+  "triangles": 8216,
+  "texture": "Gardien7_Couleur.png"
+ },
+ "8": {
+  "id": 8,
+  "parts": {
+   "Corps": 2676,
+   "Tete": 824,
+   "Machoire": 472,
+   "PatteAVG": 792,
+   "PatteAVD": 792,
+   "PatteARG": 792,
+   "PatteARD": 792,
+   "Queue1": 480,
+   "Queue2": 564,
+   "AileG": 1272,
+   "AileD": 1272,
+   "Lueur_ff99e6": 660,
+   "Lueur_9989ff": 440,
+   "Lueur_8fe6ff": 440,
+   "Lueur_ffe179": 440,
+   "LueurTete_ff79e6": 160,
+   "LueurTete_ff99e6": 132,
+   "LueurTete_9989ff": 88,
+   "LueurTete_8fe6ff": 88,
+   "LueurTete_ffe179": 88,
+   "LueurQueue2_ff99e6": 88,
+   "LueurQueue2_9989ff": 88,
+   "LueurQueue2_8fe6ff": 88,
+   "LueurAileG_ff79e6": 504,
+   "LueurAileD_ff79e6": 504
+  },
+  "bbox_blender": [
+   60.5,
+   54.25,
+   29.65
+  ],
+  "triangles": 14536,
+  "texture": "Gardien8_Couleur.png"
+ },
+ "9": {
+  "id": 9,
+  "parts": {
+   "Corps": 3372,
+   "Tete": 1308,
+   "Machoire": 472,
+   "PatteAVG": 792,
+   "PatteAVD": 792,
+   "PatteARG": 792,
+   "PatteARD": 792,
+   "Queue1": 480,
+   "Queue2": 564,
+   "AileG": 3696,
+   "AileD": 3696,
+   "Anneaux": 648,
+   "Lueur_fff2af": 80,
+   "LueurTete_fff2af": 160,
+   "LueurTete_ffe179": 360,
+   "LueurAnneaux_fff2af": 320
+  },
+  "bbox_blender": [
+   54.82,
+   56.17,
+   33.61
+  ],
+  "triangles": 18324,
+  "texture": "Gardien9_Couleur.png"
+ },
+ "10": {
+  "id": 10,
+  "parts": {
+   "Corps": 3956,
+   "Tete": 1244,
+   "Machoire": 472,
+   "PatteAVG": 792,
+   "PatteAVD": 792,
+   "PatteARG": 792,
+   "PatteARD": 792,
+   "Queue1": 480,
+   "Queue2": 564,
+   "AileG": 1272,
+   "AileD": 1272,
+   "Lueur_ff39d8": 760,
+   "LueurTete_ff39d8": 300
+  },
+  "bbox_blender": [
+   53.83,
+   57.92,
+   29.46
+  ],
+  "triangles": 13488,
+  "texture": "Gardien10_Couleur.png"
+ },
+ "11": {
+  "id": 11,
+  "parts": {
+   "Corps": 2492,
+   "Tete": 1356,
+   "Machoire": 472,
+   "PatteAVG": 792,
+   "PatteAVD": 792,
+   "PatteARG": 792,
+   "PatteARD": 792,
+   "Queue1": 480,
+   "Queue2": 564,
+   "AileG": 1184,
+   "AileD": 1184,
+   "Anneaux": 1240,
+   "Lueur_e8d8ff": 1400,
+   "Lueur_c04fff": 256,
+   "LueurTete_c04fff": 160,
+   "LueurAileG_c04fff": 88,
+   "LueurAileD_c04fff": 88,
+   "LueurAnneaux_af79ff": 768
+  },
+  "bbox_blender": [
+   65.51,
+   61.12,
+   32.75
+  ],
+  "triangles": 14900,
+  "texture": "Gardien11_Couleur.png"
+ }
+}

@@ -27,12 +27,13 @@ def centre(b):
     return ENTREE - BIOME_LEN * (b - 0.5)
 
 
-def gardien(b):
-    return 14 + 1.6 * (b - 1), 28 + 1.5 * (b - 1)
+def gardien(b, F=None):
+    vb = (F or {}).get("vg_biome", 1.6)  # CQ gardiens V3 : +1,8 stud/s par biome à tester (PROVISOIRE)
+    return 14 + vb * (b - 1), 28 + 1.5 * (b - 1)
 
 
 # ---------- Profils types (hypothèses PROVISOIRES : joueurs types, pas des règles du jeu) ----------
-PROFILS = ["Débutant", "Gratuit occasionnel", "Gratuit avancé", "Occasionnel + explorateurs",
+PROFILS = ["Débutant", "Gratuit occasionnel", "Gratuit intermédiaire", "Gratuit avancé", "Occasionnel + explorateurs",
            "Occasionnel + entraînement", "Occasionnel + monture", "Avancé + tout (gratuit)"]
 
 
@@ -42,7 +43,9 @@ def construire(nom, b, F):
     av = dict(vit=min(30, round(2.6 * b)), force=min(50, round(4.5 * b)), index=0.05 if b >= 3 else 0.0,
               comp=min(0.10, 0.03 * (b // 3)))
     deb = dict(vit=0, force=0, index=0.0, comp=0.0)
-    s = {"Débutant": deb, "Gratuit occasionnel": occ, "Gratuit avancé": av}.get(nom)
+    mid = dict(vit=min(30, round(2.0 * b)), force=min(50, round(3.7 * b)), index=0.03 if b >= 3 else 0.0,
+               comp=min(0.06, 0.02 * (b // 3)))
+    s = {"Débutant": deb, "Gratuit occasionnel": occ, "Gratuit intermédiaire": mid, "Gratuit avancé": av}.get(nom)
     if s is None:
         s = dict(av if nom.startswith("Avancé") else occ)
     s = dict(s)
@@ -76,9 +79,9 @@ def vitesses(s, kg, F):
     return libre_avec * fac, libre_avec
 
 
-def poursuite(b, nid, v_porte, v_libre, dt=0.02):
+def poursuite(b, nid, v_porte, v_libre, dt=0.02, F=None):
     """Renvoie (échappé, écart_min_au_corps, secondes). Le joueur court vers le chemin puis vers le village."""
-    vg, L = gardien(b)
+    vg, L = gardien(b, F)
     cz = centre(b)
     px, pz = (62 if nid % 2 == 0 else -62), cz + (nid - 2) * 70
     nx, nz = 62, cz  # nid du milieu
@@ -119,9 +122,9 @@ def evaluer(F, profils=PROFILS):
             s = construire(nom, b, F)
             for o, kg in OEUFS:
                 vp, vl = vitesses(s, kg * (1 + F.get("poids_biome", 0.0) * (b - 1)), F)
-                fuites = [poursuite(b, n, vp, vl) for n in NIDS]
+                fuites = [poursuite(b, n, vp, vl, F=F) for n in NIDS]
                 ok = sum(1 for f in fuites if f[0])
-                res[(nom, b, o)] = dict(nids=ok, vp=round(vp, 1), vl=round(vl, 1), vg=round(gardien(b)[0], 1),
+                res[(nom, b, o)] = dict(nids=ok, vp=round(vp, 1), vl=round(vl, 1), vg=round(gardien(b, F)[0], 1),
                                         marge=round(min(f[1] for f in fuites), 1))
     return res
 
@@ -177,7 +180,8 @@ def carte_chaleur(res_par_jeu, chemin):
 
 
 if __name__ == "__main__":
-    jeux = {"Jeu actuel": evaluer(ACTUEL), "Propositions V2": evaluer(V2)}
+    V3 = dict(V2, poids_biome=0.08, vg_biome=1.8)  # valeurs provisoires du 2026-12-12 (+8 % / +1,8)
+    jeux = {"Jeu actuel": evaluer(ACTUEL), "Propositions V2": evaluer(V2), "V2 + 8 % / +1,8": evaluer(V3)}
     if len(sys.argv) > 1:
         PROP = json.loads(sys.argv[1])
         jeux["Nouvelle proposition"] = evaluer(PROP)

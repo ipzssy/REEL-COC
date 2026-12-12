@@ -20,6 +20,7 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 
 local Guardians = require(ReplicatedStorage.Shared.Config.Guardians)
+local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local CreatureAnim = require(script.Parent.CreatureAnim)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
 local GuardianPose = require(ReplicatedStorage.Shared.Logic.GuardianPose)
@@ -139,15 +140,253 @@ local FX: { [string]: Fx } = {
 }
 GuardianFx.FX = FX
 
+-- V5 : effet SIGNATURE propre à chaque élément (en plus de l'aura) : texture, point d'émission et comportement
+-- différents, pas une simple variation de couleur. « trace » : débit proportionnel à la vitesse (poussière,
+-- traînée) ; « arcs » : arcs électriques (Beam) entre pièces du corps. Tout est réduit par Réglages > Effets.
+type Signature = {
+	texture: string,
+	colors: { Color3 },
+	at: string, -- "sol" | "corps" | "tete"
+	size: number,
+	rate: number,
+	speed: number,
+	accel: Vector3,
+	life: number,
+	light: number,
+	alpha: number, -- transparence de départ (lisibilité du chemin)
+	trace: boolean?,
+	arcs: boolean?,
+}
+-- Bruitages ORIGINAUX (tools/synth_guardian_sounds.py, aucun échantillon externe) ; spatialisés sur le gardien,
+-- hauteur plus grave pour les gardiens des derniers biomes.
+local SONS = {
+	rugissement = "rbxassetid://77754742721854",
+	respiration = "rbxassetid://70787734735563",
+	battement = "rbxassetid://121157025402918",
+	claquement = "rbxassetid://133892718764747",
+	pas = "rbxassetid://111758387104647",
+}
+
+local function son(parent: Instance, key: string, volume: number, pitch: number, portee: number): Sound
+	local snd = Instance.new("Sound")
+	snd.SoundId = (SONS :: any)[key]
+	snd.Volume = volume
+	snd.PlaybackSpeed = pitch * (0.95 + math.random() * 0.1)
+	snd.RollOffMode = Enum.RollOffMode.InverseTapered
+	snd.RollOffMinDistance = 12
+	snd.RollOffMaxDistance = portee
+	snd.Parent = parent
+	snd:Play()
+	snd.Ended:Once(function()
+		snd:Destroy()
+	end)
+	return snd
+end
+
+local SPARK = "rbxasset://textures/particles/sparkles_main.dds"
+local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
+local FIRE = "rbxasset://textures/particles/fire_main.dds"
+local SIGNATURE: { [string]: Signature } = {
+	Petales = {
+		texture = SPARK,
+		colors = { C(255, 236, 150), C(255, 190, 230) },
+		at = "tete",
+		size = 0.35,
+		rate = 6,
+		speed = 1,
+		accel = Vector3.new(0, 0.6, 0),
+		life = 2.5,
+		light = 0.8,
+		alpha = 0.2,
+	},
+	Feuilles = {
+		texture = SMOKE,
+		colors = { C(120, 190, 90), C(70, 110, 50) },
+		at = "sol",
+		size = 4,
+		rate = 3,
+		speed = 1.5,
+		accel = Vector3.new(0, 0.3, 0),
+		life = 3,
+		light = 0,
+		alpha = 0.75,
+		trace = true,
+	},
+	Sable = {
+		texture = SMOKE,
+		colors = { C(225, 190, 130), C(190, 150, 100) },
+		at = "sol",
+		size = 5,
+		rate = 8,
+		speed = 4,
+		accel = Vector3.new(0, 1, 0),
+		life = 2,
+		light = 0,
+		alpha = 0.6,
+		trace = true,
+	},
+	Poison = {
+		texture = SMOKE,
+		colors = { C(120, 200, 80), C(60, 90, 40) },
+		at = "sol",
+		size = 6,
+		rate = 3,
+		speed = 0.6,
+		accel = Vector3.new(0, 0.2, 0),
+		life = 4,
+		light = 0.2,
+		alpha = 0.7,
+	},
+	Givre = {
+		texture = SMOKE,
+		colors = { C(230, 245, 255), C(180, 220, 255) },
+		at = "sol",
+		size = 5,
+		rate = 4,
+		speed = 1.2,
+		accel = Vector3.new(0, -0.3, 0),
+		life = 3,
+		light = 0.3,
+		alpha = 0.65,
+	},
+	Braises = {
+		texture = SMOKE,
+		colors = { C(70, 60, 60), C(30, 25, 25) },
+		at = "corps",
+		size = 5,
+		rate = 4,
+		speed = 2,
+		accel = Vector3.new(0, 4, 0),
+		life = 3.5,
+		light = 0,
+		alpha = 0.6,
+	},
+	Etincelles = {
+		texture = SPARK,
+		colors = { C(200, 240, 255), C(120, 200, 255) },
+		at = "corps",
+		size = 0.5,
+		rate = 10,
+		speed = 6,
+		accel = Vector3.zero,
+		life = 0.4,
+		light = 1,
+		alpha = 0,
+		arcs = true,
+	},
+	Cristaux = {
+		texture = SPARK,
+		colors = { C(255, 200, 255), C(140, 230, 255) },
+		at = "corps",
+		size = 0.8,
+		rate = 6,
+		speed = 0.4,
+		accel = Vector3.zero,
+		life = 1.2,
+		light = 1,
+		alpha = 0,
+	},
+	Lumiere = {
+		texture = SPARK,
+		colors = { C(255, 245, 200), C(255, 215, 110) },
+		at = "tete",
+		size = 0.9,
+		rate = 6,
+		speed = 0.8,
+		accel = Vector3.new(0, 1.5, 0),
+		life = 2,
+		light = 1,
+		alpha = 0.1,
+	},
+	Ombre = {
+		texture = SMOKE,
+		colors = { C(90, 30, 120), C(20, 5, 30) },
+		at = "corps",
+		size = 4,
+		rate = 4,
+		speed = 1,
+		accel = Vector3.new(0, 1.5, 0),
+		life = 3,
+		light = 0,
+		alpha = 0.55,
+	},
+	Neant = {
+		texture = SPARK,
+		colors = { C(170, 140, 255), C(60, 30, 140) },
+		at = "corps",
+		size = 0.6,
+		rate = 8,
+		speed = -3,
+		accel = Vector3.zero,
+		life = 1.6,
+		light = 1,
+		alpha = 0.1,
+	},
+	Etoiles = {
+		texture = SPARK,
+		colors = { C(255, 255, 255), C(255, 225, 150) },
+		at = "tete",
+		size = 0.7,
+		rate = 8,
+		speed = 0.6,
+		accel = Vector3.new(0, 0.8, 0),
+		life = 2.2,
+		light = 1,
+		alpha = 0,
+	},
+}
+GuardianFx.SIGNATURE = SIGNATURE
+
+local function signature(parent: Instance, sig: Signature, mult: number): ParticleEmitter
+	local e = Instance.new("ParticleEmitter")
+	e.Name = "Signature"
+	e.Texture = sig.texture
+	e.Color = ColorSequence.new(sig.colors[1], sig.colors[2] or sig.colors[1])
+	e.LightEmission = sig.light
+	e.LightInfluence = if sig.light > 0.5 then 0 else 0.8
+	e.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, sig.size * 0.4),
+		NumberSequenceKeypoint.new(0.3, sig.size),
+		NumberSequenceKeypoint.new(1, sig.size * 0.6),
+	})
+	e.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.2, sig.alpha),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	e.Lifetime = NumberRange.new(sig.life * 0.6, sig.life)
+	local v0, v1 = sig.speed * 0.5, sig.speed -- vitesse négative (Néant) : particules aspirées vers le corps
+	e.Speed = NumberRange.new(math.min(v0, v1), math.max(v0, v1))
+	e.SpreadAngle = Vector2.new(180, 180)
+	e.Acceleration = sig.accel
+	e.Rotation = NumberRange.new(0, 360)
+	e.RotSpeed = NumberRange.new(-40, 40)
+	e.Rate = sig.rate * mult
+	e.Parent = parent
+	return e
+end
+
 -- pièce articulée d'un gardien exclusif : aile (AileG/AileD), Tete ou Machoire (suit la tête) ; « suiveurs » =
 -- lueurs Neon attachées à la pièce (LueurTete, LueurAileG...), déplacées avec elle
+-- V5 : aussi Tete2/Tete3 (hydre), Machoire2/3, pattes (PatteAVG...), queue en 2 segments, Anneaux.
 type Wing = {
 	part: BasePart,
 	rest: CFrame,
 	hinge: Vector3,
 	side: number,
-	kind: string,
+	kind: string, -- "tete" | "machoire" | "aile" | "patte" | "queue1" | "queue2" | "anneau"
+	key: string, -- suffixe de la tête (hydre) : "", "2", "3"
+	phase: number, -- décalage du pas (trot en diagonale)
 	followers: { { part: BasePart, rest: CFrame } },
+}
+
+-- informations V5 supplémentaires d'un modèle exclusif
+type Extra = {
+	zoff: number, -- décalage avant/arrière (le museau arrive au bord de la zone de capture)
+	ground: boolean, -- terrestre : court au lieu de voler
+	stepLen: number, -- longueur d'un cycle de foulée (studs)
+	trace: { ParticleEmitter }, -- effets dont le débit suit la vitesse
+	arcs: { Beam },
 }
 
 type Vis = {
@@ -168,6 +407,13 @@ type Vis = {
 	giveUpAt: number?,
 	capture: number?,
 	introAt: number?,
+	gait: number,
+	extra: Extra?,
+	arcAt: number,
+	souffle: Sound?, -- respiration du sommeil (boucle)
+	lastWing: number,
+	lastStep: number,
+	lastStepIndex: number,
 }
 
 local vis: { [BasePart]: Vis | false } = {}
@@ -217,7 +463,12 @@ local function emitter(parent: Instance, fx: Fx, rateMult: number): ParticleEmit
 	return e
 end
 
-local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmitter }, { Wing }?)
+local function visualScale(): number
+	local w = Workspace:GetAttribute("EchelleGardiens") -- essais en Studio (1 ; 1,15 ; 1,3…)
+	return if type(w) == "number" then w else GameConfig.Guardian.VisualScale
+end
+
+local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmitter }, { Wing }?, Extra?)
 	local info = Guardians[biome] or Guardians[1]
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
 	local folder = assets and assets:FindFirstChild("Gardiens")
@@ -227,7 +478,7 @@ local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmi
 		src = assets and assets:FindFirstChild(info.model)
 	end
 	if not src or not src:IsA("Model") then
-		return nil, {}, nil
+		return nil, {}, nil, nil
 	end
 	local m = src:Clone()
 	m.Name = "Gardien_" .. info.name
@@ -235,8 +486,10 @@ local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmi
 		m:SetAttribute("AnimSet", info.model)
 	end
 	-- CQ V5 : longueur du corps = longueur de la hitbox serveur (ce qu'on voit = ce qui attrape)
-	m:ScaleTo(m:GetScale() * part.Size.Z / bodyLength(m))
-	local root: BasePart? = nil
+	-- V5 : modèle exclusif agrandi (VisualScale, PROVISOIRE) ; le surplus part vers l'arrière (queue)
+	local scale = if exclusive then visualScale() else 1
+	m:ScaleTo(m:GetScale() * part.Size.Z * scale / bodyLength(m))
+	local root: BasePart? = if exclusive then m.PrimaryPart else nil
 	for _, d in m:GetDescendants() do
 		if d:IsA("SurfaceAppearance") then
 			-- CQ V5 : la texture du dragon de production (rouge, verte…) masquait la teinte du biome ;
@@ -258,7 +511,7 @@ local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmi
 				d.Material = Enum.Material.Neon
 				d.Color = info.accent
 			end
-			if not root or d.Size.Magnitude > root.Size.Magnitude then
+			if not exclusive and (not root or d.Size.Magnitude > root.Size.Magnitude) then
 				root = d
 			end
 		end
@@ -287,20 +540,103 @@ local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmi
 		end
 	end
 	local wings: { Wing }? = nil
+	local extra: Extra? = nil
 	if exclusive then
 		local pv = m:GetPivot()
+		local p = GraphicsProfile.get()
+		-- museau au bord avant de la zone de capture (hitbox + CatchDistance/2) : la gueule « touche » quand on est pris
+		local front = math.huge
+		for _, d in m:GetDescendants() do
+			if d:IsA("BasePart") then
+				front = math.min(front, pv:PointToObjectSpace(d.Position).Z - d.Size.Z / 2)
+			end
+		end
+		local ex: Extra = {
+			zoff = (-part.Size.Z / 2 - GameConfig.Guardian.CatchDistance / 2) - front,
+			ground = m:GetAttribute("Terrestre") == true,
+			stepLen = part.Size.Z * scale * 0.45,
+			trace = {},
+			arcs = {},
+		}
+		local sig = SIGNATURE[info.fx]
+		local mult = p.particles * (if GraphicsProfile.reducedEffects then 0.5 else 1)
+		if sig and root and mult > 0 then
+			local host: BasePart = root
+			local head = m:FindFirstChild("Tete")
+			if sig.at == "tete" and head and head:IsA("BasePart") then
+				host = head
+			end
+			local at = Instance.new("Attachment")
+			at.Name = "Signature"
+			if sig.at == "sol" then
+				at.Position = host.CFrame:PointToObjectSpace(host.Position - Vector3.new(0, host.Size.Y / 2, 0))
+			end
+			at.Parent = host
+			local e = signature(at, sig, mult)
+			if sig.at == "corps" then
+				e.Parent = host -- émission dans tout le volume du corps
+				at:Destroy()
+			end
+			table.insert(emitters, e)
+			if sig.trace then
+				table.insert(ex.trace, e)
+			end
+			-- foudre : arcs entre la tête, les ailes et la queue (faisceaux qui changent de forme)
+			if sig.arcs and p.beams and not GraphicsProfile.reducedEffects then
+				local anchors = {}
+				for _, n in { "Tete", "AileG", "AileD", "Queue1", "Queue2", "Corps" } do
+					local q = m:FindFirstChild(n)
+					if q and q:IsA("BasePart") then
+						local a = Instance.new("Attachment")
+						a.Name = "Arc"
+						a.Parent = q
+						table.insert(anchors, a)
+					end
+				end
+				for k = 1, math.min(3, #anchors - 1) do
+					local b = Instance.new("Beam")
+					b.Attachment0 = anchors[k]
+					b.Attachment1 = anchors[#anchors]
+					b.Texture = SPARK
+					b.TextureSpeed = 4
+					b.LightEmission = 1
+					b.LightInfluence = 0
+					b.Color = ColorSequence.new(sig.colors[1], sig.colors[2])
+					b.Width0, b.Width1 = 0.6, 0.25
+					b.Segments = 12
+					b.FaceCamera = true
+					b.Transparency = NumberSequence.new(1)
+					b.Parent = anchors[k]
+					table.insert(ex.arcs, b)
+				end
+			end
+		end
+		extra = ex
 		local list: { Wing } = {}
 		local byName: { [string]: Wing } = {}
 		for _, w in m:GetChildren() do
 			local hinge = w:FindFirstChild("Charniere")
 			if w:IsA("BasePart") and hinge and hinge:IsA("Attachment") then
 				local rest = pv:ToObjectSpace(w.CFrame)
+				local n = w.Name
+				local kind = if string.match(n, "^Tete")
+					then "tete"
+					elseif string.match(n, "^Machoire") then "machoire"
+					elseif string.match(n, "^Patte") then "patte"
+					elseif n == "Queue1" then "queue1"
+					elseif n == "Queue2" then "queue2"
+					elseif n == "Anneaux" then "anneau"
+					else "aile"
+				-- trot en diagonale : avant gauche + arrière droit ensemble, puis l'autre diagonale
+				local phase = if n == "PatteAVG" or n == "PatteARD" then 0 else math.pi
 				local j: Wing = {
 					part = w,
 					rest = rest,
 					hinge = pv:PointToObjectSpace(hinge.WorldPosition),
 					side = if rest.Position.X >= 0 then 1 else -1,
-					kind = if w.Name == "Tete" then "tete" elseif w.Name == "Machoire" then "machoire" else "aile",
+					kind = kind,
+					key = string.match(n, "(%d)$") or "",
+					phase = phase,
 					followers = {},
 				}
 				byName[w.Name] = j
@@ -308,21 +644,43 @@ local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmi
 			end
 		end
 		for _, d in m:GetChildren() do
-			local owner = d:IsA("BasePart") and string.match(d.Name, "^Lueur(%a+)$")
+			local owner = d:IsA("BasePart") and string.match(d.Name, "^Lueur(%w+)$")
 			local j = owner and byName[owner]
 			if j then
 				table.insert(j.followers, { part = d :: BasePart, rest = pv:ToObjectSpace((d :: BasePart).CFrame) })
 			end
 		end
-		-- la tête d'abord (la mâchoire en dépend)
+		-- les têtes et la base de la queue d'abord (mâchoires et bout de queue en dépendent)
+		local function rank(j: Wing): number
+			return if j.kind == "tete" or j.kind == "queue1" then 0 else 1
+		end
 		table.sort(list, function(a, b)
-			return (if a.kind == "tete" then 0 else 1) < (if b.kind == "tete" then 0 else 1)
+			return rank(a) < rank(b)
 		end)
 		wings = list
 	end
 	m.Parent = Workspace:FindFirstChild("VisuelsLocaux") or Workspace
-	return m, emitters, wings
+	return m, emitters, wings, extra
 end
+
+-- secousse de caméra du rugissement (désactivable : Réglages > Secousses)
+local shakeUntil, shakePower = 0, 0
+local function shake(power: number, seconds: number)
+	if not GraphicsProfile.secousses or GraphicsProfile.reducedEffects then
+		return
+	end
+	shakeUntil = os.clock() + seconds
+	shakePower = power
+end
+RunService:BindToRenderStep("SecousseGardien", Enum.RenderPriority.Camera.Value + 1, function()
+	local left = shakeUntil - os.clock()
+	local cam = Workspace.CurrentCamera
+	if left > 0 and cam then
+		local a = shakePower * math.min(1, left * 2)
+		local t = os.clock() * 31
+		cam.CFrame *= CFrame.Angles(math.sin(t) * a, math.sin(t * 1.3) * a, 0)
+	end
+end)
 
 -- Présentation à la première rencontre : bandeau-titre discret en haut de l'écran
 local function presentation(info: Guardians.Guardian)
@@ -400,21 +758,43 @@ local function animateExclusive(v: Vis, part: BasePart, dt: number, chasing: boo
 		for _, e in v.fx do
 			e:Emit(25) -- éruption d'élément au départ de la poursuite
 		end
+		if hrp and (hrp.Position - part.Position).Magnitude < 70 then
+			shake(0.006, 0.9)
+		end
 	elseif v.chasing and not chasing then
 		v.giveUpAt = now
 	end
 	v.chasing = chasing
+	local pitch = 1.12 - 0.03 * (v.biome - 1) -- les gardiens des derniers biomes grondent plus grave
+	local root = v.model.PrimaryPart
+	if root and v.roarAt == now then
+		son(root, "rugissement", 0.9, pitch, 260)
+	end
 	local cap = part:GetAttribute("Capture") :: number?
 	if cap and cap ~= v.capture then
 		if v.capture ~= nil or Workspace:GetServerTimeNow() - cap < 2 then
 			v.catchAt = now
+			if root then
+				son(root, "claquement", 0.9, pitch, 120)
+			end
 		end
 		v.capture = cap
 	end
 	local demo = part:GetAttribute("Demo") :: string?
+	local ex = v.extra :: Extra
+	-- direction du joueur dans le repère du gardien (tête vers -Z ; positif = à gauche)
+	local look: number? = nil
+	if hrp then
+		local rel = part.CFrame:PointToObjectSpace(hrp.Position)
+		if rel.Magnitude < 90 then
+			look = math.atan2(-rel.X, -rel.Z)
+		end
+	end
 	local target = GuardianPose.compute(if demo
-		then GuardianPose.demo(demo, now)
+		then GuardianPose.demo(demo, now, ex.ground)
 		else {
+			ground = ex.ground,
+			look = look,
 			t = now,
 			chasing = chasing,
 			moving = speed > 1,
@@ -427,24 +807,80 @@ local function animateExclusive(v: Vis, part: BasePart, dt: number, chasing: boo
 	local cur = GuardianPose.blend(v.pose or target, target, dt)
 	v.pose = cur
 	v.state = cur.mode
+	-- foulées calées sur la distance réellement parcourue (aucun glissement) ; en démonstration, sur place
+	local pace = if demo then 22 else speed
+	v.gait = (v.gait + pace * dt / ex.stepLen * 2 * math.pi) % (2 * math.pi)
+	local stride = cur.stride * math.min(1, pace / 6)
+	for _, e in ex.trace do
+		e.Enabled = pace > 4
+	end
+	if #ex.arcs > 0 and now > v.arcAt then
+		-- arcs : visibles par éclats brefs, plus fréquents en poursuite (jamais de flash plein écran)
+		v.arcAt = now + (if cur.mode == "Poursuite" or cur.mode == "Rugissement" then 0.12 else 0.5)
+		for _, b in ex.arcs do
+			local on = math.random() < (if cur.mode == "Sommeil" then 0.15 else 0.5)
+			b.Transparency = NumberSequence.new(if on then 0.1 else 1)
+			b.CurveSize0 = (math.random() - 0.5) * 12
+			b.CurveSize1 = (math.random() - 0.5) * 12
+		end
+	end
+	if root then
+		-- respiration audible seulement pendant le sommeil (boucle douce)
+		if cur.mode == "Sommeil" and not v.souffle then
+			local s = son(root, "respiration", 0.35, pitch, 70)
+			s.Looped = true
+			v.souffle = s
+		elseif cur.mode ~= "Sommeil" and v.souffle then
+			v.souffle:Destroy()
+			v.souffle = nil
+		end
+		-- battement : quand les ailes repartent vers le bas en vol
+		if cur.hover > 0.8 and v.lastWing > cur.wing and v.lastWing - cur.wing > 0.004 and cur.wing > 0.55 then
+			if now - (v.lastStep :: number) > 0.25 then
+				son(root, "battement", 0.55, pitch, 140)
+				v.lastStep = now
+			end
+		end
+		-- pas lourds des terrestres : à chaque appui (demi-cycle de foulée)
+		if ex.ground and stride > 0.1 then
+			local step = math.floor(v.gait / math.pi)
+			if step ~= v.lastStepIndex then
+				v.lastStepIndex = step
+				son(root, "pas", 0.6, pitch, 120)
+			end
+		end
+	end
+	v.lastWing = cur.wing
 	local cf = part.CFrame
-		* CFrame.new(0, -part.Size.Y / 2 + v.foot + cur.hover, -cur.forward)
+		* CFrame.new(0, -part.Size.Y / 2 + v.foot + cur.hover + cur.breath * 0.5, -cur.forward + ex.zoff)
 		* CFrame.Angles(cur.pitch, cur.yaw, 0)
 	v.model:PivotTo(cf)
-	local headCf = cf
+	local heads: { [string]: CFrame } = {}
+	local tailCf = cf
 	for _, w in v.wings :: { Wing } do
 		local base: CFrame
+		local function rot(parent: CFrame, r: CFrame): CFrame
+			return parent * CFrame.new(w.hinge) * r * CFrame.new(-w.hinge)
+		end
 		if w.kind == "tete" then
-			base = cf
-				* CFrame.new(w.hinge)
-				* CFrame.Angles(0, cur.headYaw, 0)
-				* CFrame.Angles(cur.head, 0, 0)
-				* CFrame.new(-w.hinge)
-			headCf = base
+			-- hydre : chaque tête ondule un peu à son rythme
+			local sway = if w.key == "" then 0 else 0.12 * math.sin(now * 1.1 + tonumber(w.key) :: number)
+			base = rot(cf, CFrame.Angles(0, cur.headYaw + sway, 0) * CFrame.Angles(cur.head + sway * 0.5, 0, 0))
+			heads[w.key] = base
 		elseif w.kind == "machoire" then
-			base = headCf * CFrame.new(w.hinge) * CFrame.Angles(-cur.jaw, 0, 0) * CFrame.new(-w.hinge)
+			base = rot(heads[w.key] or cf, CFrame.Angles(-cur.jaw, 0, 0))
+		elseif w.kind == "patte" then
+			local a = if stride > 0.01 then stride * math.sin(v.gait + w.phase) else -cur.legFold
+			base = rot(cf, CFrame.Angles(a, 0, 0))
+		elseif w.kind == "queue1" then
+			base = rot(cf, CFrame.Angles(0, cur.tail, 0))
+			tailCf = base
+		elseif w.kind == "queue2" then
+			base = rot(tailCf, CFrame.Angles(0, cur.tail * 1.4, 0))
+		elseif w.kind == "anneau" then
+			base = rot(cf, CFrame.Angles(0, 0, now * 0.5))
 		else
-			base = cf * CFrame.new(w.hinge) * CFrame.Angles(0, 0, w.side * cur.wing) * CFrame.new(-w.hinge)
+			base = rot(cf, CFrame.Angles(0, 0, w.side * cur.wing))
 		end
 		w.part.CFrame = base * w.rest
 		for _, f in w.followers do
@@ -468,7 +904,11 @@ local function update(dt: number)
 		local entry = vis[part]
 		if entry == nil then
 			local biome = part:GetAttribute("Guardian") :: number? or 1
-			local m, emitters, wings = buildModel(part, biome)
+			local ok, m, emitters, wings, extra = pcall(buildModel, part, biome)
+			if not ok then
+				warn("GuardianFx : modèle du biome", biome, "non construit :", m)
+				m = nil
+			end
 			if not m then
 				part.Transparency = 0 -- repli : la boîte provisoire reste visible
 				vis[part] = false
@@ -485,6 +925,12 @@ local function update(dt: number)
 				presented = part.Name == "GardienRenfort", -- un renfort n'est pas présenté une 2e fois
 				fx = emitters,
 				wings = wings,
+				extra = extra,
+				gait = 0,
+				arcAt = 0,
+				lastWing = 0,
+				lastStep = 0,
+				lastStepIndex = 0,
 			}
 			vis[part] = created
 			entry = created
@@ -508,6 +954,9 @@ local function update(dt: number)
 			v.presented = true
 			v.introAt = os.clock()
 			CreatureAnim.oneShot(v.model, "Rugissement")
+			if v.extra and v.model.PrimaryPart then
+				son(v.model.PrimaryPart, "rugissement", 0.8, 1.12 - 0.03 * (v.biome - 1), 260)
+			end
 			presentation(Guardians[v.biome] or Guardians[1])
 		end
 		local chasing = part:GetAttribute("Chasing") == true

@@ -107,7 +107,34 @@ Identifiants dans `src/ReplicatedStorage/Shared/Config/Animations.luau` (source 
 - Dragon_Serpentin : Repos, Nage, Rugissement, Presentation.
 - Lizard_* : Repos (respiration, regard, clignement), Marche, Course, Transport, Recolte, Vente.
 
-## Gardiens V4 exclusifs (phase 9, lot 3 — 2026-12-12, EN SERVICE)
+## Gardiens V5 sculptés (CQ gardiens V3 — 2026-12-12, EN SERVICE dans la place privée, à valider)
+Générateur `blender/scripts/monde9/gardiens5.py`, export `export_gardiens5.py` -> `blender/exports/gardiens5/`,
+installation `tools/studio/install_gardiens5.luau` (les V4 sont archivés dans ServerStorage.ArchivesGardiens.V4).
+| Gardien | Model | Couleur |
+|---|---|---|
+| 1 Ronce-Pétale | 136162313827727 | 79088893515791 |
+| 2 Sylvécorce | 101592638073036 | 113310645835256 |
+| 3 Dunacier | 120928473211459 | 83266960285440 |
+| 4 Vasombre | 111555633152782 | 125569625403681 |
+| 5 Givrecroc | 113607151138548 | 107903456067649 |
+| 6 Magmaroc | 105226689949172 | 83527693333307 |
+| 7 Fulgurion | 124481244382747 | 126576115268853 |
+| 8 Prismaline | 126335367085496 | 93431450118919 |
+| 9 Auréon | 124110756000343 | 135634617094998 |
+| 10 Nécrospire | 77241641091296 | 121636704176769 |
+| 11 Abyssal | 117539022931558 | 91192619495992 |
+| 12 Primordrake | 125300545452722 | 126622347253609 |
+
+## Bruitages originaux des gardiens (`tools/synth_guardian_sounds.py` -> `blender/sons/gardien_*.wav`, assets Audio)
+| Son | Audio |
+|---|---|
+| rugissement | 77754742721854 |
+| respiration | 70787734735563 |
+| battement | 121157025402918 |
+| claquement | 133892718764747 |
+| pas | 111758387104647 |
+
+## Gardiens V4 exclusifs (phase 9, lot 3 — 2026-12-12, REMPLACÉS par la V5, conservés pour le retour arrière)
 Export sans couleurs de sommets (`colors_type="NONE"` : Roblox multipliait la texture par elles, modèles 3 à 5 fois
 trop sombres), pièces Tete et Machoire articulées, lueurs par pièce (`Lueur<Piece>_<hex>`). Place privée version 101.
 
