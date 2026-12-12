@@ -22,6 +22,7 @@ for _, name in
 		"progression",
 		"admin",
 		"guardianpose",
+		"biomelight",
 	}
 do
 	T.suite(name, require(`./{name}.spec`))

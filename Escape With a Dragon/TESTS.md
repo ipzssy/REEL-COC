@@ -477,3 +477,12 @@ Studio 16:01 : arrêt par manque de mémoire après 5 h (16,5 Go virtuels). Plac
 - Admin Panel : capture par Edge sans fenêtre (`rendre_admin.mjs`), contrôle automatique des images manquantes et des
   débordements (barre latérale et graphique du tableau de bord corrigés), aucune erreur JavaScript.
 - Non testé : rien n'est intégré au jeu (aucun test en jeu possible pour des maquettes).
+
+## Phase 9, lot 3 en jeu — 2026-12-12 (place privée version 96, clé ESSAI_admin1)
+- Lune : 20 051+ assertions (GuardianPose : modes, bornes, démonstration, lissage ; BiomeLight : continuité, valeurs).
+- Import : proportions du corps identiques à Blender au millième (gardiens 1, 6, 7) ; 12 modèles, ailes et charnières.
+- En jeu : gardien 1 affiché à la place de l'ancien modèle (28 × 20 studs, posé au sol) ; `spawn.gardien` biome 6
+  (cycle) et biome 12 (poursuite) via le vrai canal Admin avec confirmation ; mesures : ailes −0,26 à 0,56 rad,
+  déplacement 38 studs, cycle des 8 animations.
+- Exposition mesurée : biome 11 = 0,45 ; frontière 3-4 = 0,175 ; village = 0.
+- Non testé : rendu visuel 3D (Studio réduit), poursuite réelle par un gardien exclusif avec capture, plusieurs voleurs.

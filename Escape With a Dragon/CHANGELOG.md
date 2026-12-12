@@ -1,5 +1,24 @@
 # CHANGELOG.md
 
+## Phase 9, intégration lot 3 (gardiens, éclairage) — 2026-12-12
+- `blender/scripts/monde9/export_gardiens.py` (nouveau) : export des 12 gardiens V2 (Corps, AileG/AileD, Lueur_<hex>),
+  texture de couleur cuite 1024 px, FBX à l'échelle 0,25 (au-delà de 2048 unités, Roblox réduit une pièce seule).
+- `tools/studio/install_gardiens.luau` (nouveau) : `ReplicatedStorage.Assets.Gardiens` (pivot au sol, charnières).
+- `Shared/Logic/GuardianPose.luau` (nouveau, testé) : modes et poses ; `GuardianPose.demo` pour l'Admin.
+- `Controllers/GuardianFx.luau` : modèle exclusif prioritaire, ailes articulées, pose lissée ; ancien modèle en repli.
+- `Config/Guardians.luau` : champ `exclusive` ; `EggService` : attribut `Capture` (heure serveur) à chaque capture.
+- `AdminService` : `spawn.gardien` (hitbox de démonstration sans poursuite, 3 au plus, 90 s) ; `AdminRules` : retrait
+  de `planned`.
+- `Shared/Logic/BiomeLight.luau` + `Controllers/BiomeLightFx.luau` (nouveaux) : exposition par biome, fondu de 120 studs
+  aux frontières ; `WorldBuilder` : palettes des biomes 2, 4, 10, 11 éclaircies.
+- `blender/ASSET_IDS.md` : identifiants des 24 fichiers (modèles et textures).
+
+## Phase 9, intégration lots 1-2 (Ultimate Admin) — 2026-12-12
+- `AdminService`, `AdminRules`, `AdminPanel` (nouveaux), DayNight.forced, Hud (horloge figée, mode tournage),
+  DataService.isTrialKey, Session (vitesse de test), EggService (immunité de test), LeaderboardService (exclusion).
+- Commandes prévues signalées par lot ; `refresh` après toute modification d'un profil ; rail téléphone 54 px.
+
+
 ## Phase 9 V2 : refonte des maquettes après contrôle qualité — 2026-12-12 (EN ATTENTE DE VALIDATION)
 - `blender/scripts/monde9/archi9.py` (nouveau) : architecture (maisons à colombages, tours, ponts, cascades à écume et
   brume, rivières, ruines, falaises en dalles, arbres détaillés, lanternes).

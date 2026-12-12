@@ -1,5 +1,19 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-12 (soir) — PHASE 9 : INTÉGRATION EN COURS DANS LA PLACE PRIVÉE (lots 1, 2 et 3 en partie ; rien n'est
+publié ; phase 10 interdite).** Place privée enregistrée en version 96, sauvegardes d'essai seulement (clé ESSAI_admin1).
+- Lots 1-2 (Ultimate Admin) : serveur, panneau PC et téléphone, 34 commandes déclarées, testées en jeu (ADMIN_TESTS).
+  Commandes prévues pour un lot suivant clairement signalées : `evenement.chute` et `evenement.programmer` (lot 5),
+  `saison.activer` (lot 4) ; elles sont refusées par le serveur et affichées « Prévue · lot N ».
+- Lot 3 : 12 gardiens exclusifs V2 dans le jeu (modèles propres, texture cuite, lueurs Neon, ailes articulées) ;
+  8 animations procédurales (sommeil, éveil, rugissement, poursuite, capture, abandon, retour, déplacement) ; vérifiés
+  en jeu par mesures (battement mesuré 0,83 rad, déplacement réel) ; `spawn.gardien` branché (démonstration).
+  Biomes 2, 4, 10, 11 éclaircis (palettes + exposition locale avec fondu ; mesuré : +0,45 EV au biome 11).
+- NON vérifié visuellement : rendu 3D des gardiens et des biomes (Studio est réduit, les captures 3D demandent l'accord
+  de l'utilisateur pour afficher la fenêtre). Reste du lot 3 : nids propres, structures emblématiques, transitions.
+- Équilibrage de vitesse : balayage 5/8/10/12/15 % et 4 progressions des gardiens (SPEED_SYSTEM §4 bis) ;
+  recommandation provisoire non appliquée (gardiens +1,8/biome, poids +8 %/biome), en attente de validation.
+
 **2026-12-12 — PHASE 9 V2 : MAQUETTES REFAITES APRÈS LE CONTRÔLE QUALITÉ, EN ATTENTE DE VALIDATION (rien n'est intégré,
 rien n'est publié, phase 10 interdite).** Rendus haute résolution : `REFERENCES/maquettes_phase9/v2/` (admin, biomes,
 emblemes, transitions, village, rebirth, gardiens, nids, entrainement, chute, jeu, noel, carte, optimisation,

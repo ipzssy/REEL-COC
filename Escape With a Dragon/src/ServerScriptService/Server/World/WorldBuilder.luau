@@ -28,8 +28,8 @@ local THEMES: { BiomeTheme } = {
 		accent = Color3.fromRGB(255, 140, 210),
 	},
 	{
-		ground = Color3.fromRGB(56, 128, 64),
-		path = Color3.fromRGB(150, 112, 72),
+		ground = Color3.fromRGB(80, 160, 82), -- CQ V2 : éclairci
+		path = Color3.fromRGB(184, 146, 100),
 		mat = Enum.Material.LeafyGrass,
 		decor = "Arbres",
 		accent = Color3.fromRGB(120, 255, 160),
@@ -42,8 +42,8 @@ local THEMES: { BiomeTheme } = {
 		accent = Color3.fromRGB(255, 190, 60),
 	},
 	{
-		ground = Color3.fromRGB(70, 96, 64),
-		path = Color3.fromRGB(96, 84, 60),
+		ground = Color3.fromRGB(100, 134, 86), -- CQ V2 : éclairci
+		path = Color3.fromRGB(140, 122, 90),
 		mat = Enum.Material.Mud,
 		decor = "Champignons",
 		accent = Color3.fromRGB(160, 255, 90),
@@ -84,15 +84,15 @@ local THEMES: { BiomeTheme } = {
 		accent = Color3.fromRGB(255, 220, 120),
 	},
 	{
-		ground = Color3.fromRGB(60, 30, 60),
-		path = Color3.fromRGB(90, 40, 70),
+		ground = Color3.fromRGB(96, 58, 96), -- CQ V2 : éclairci
+		path = Color3.fromRGB(138, 78, 112),
 		mat = Enum.Material.CrackedLava,
 		decor = "Ronces",
 		accent = Color3.fromRGB(200, 40, 255),
 	},
 	{
-		ground = Color3.fromRGB(20, 18, 30),
-		path = Color3.fromRGB(45, 40, 70),
+		ground = Color3.fromRGB(48, 44, 72), -- CQ V2 : éclairci
+		path = Color3.fromRGB(92, 84, 136),
 		mat = Enum.Material.Glass,
 		decor = "Fragments",
 		accent = Color3.fromRGB(140, 110, 255),
