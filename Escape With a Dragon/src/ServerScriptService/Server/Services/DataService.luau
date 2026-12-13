@@ -87,6 +87,7 @@ local function template(): Profile
 		eggs = {},
 		nextUid = 1,
 		rollSlots = {},
+		tutoRollGaranti = false, -- CQ V10 : premier Roll du tutoriel garanti Commun déjà utilisé
 		backpack = 0,
 		backpackValue = 0,
 		collector = 0,

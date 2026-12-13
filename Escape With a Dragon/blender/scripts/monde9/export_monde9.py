@@ -20,6 +20,7 @@ import bpy, bmesh
 from mathutils import Vector as V, Matrix
 import lib9 as L
 import biomes9 as B
+import cq10
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 WHICH = [int(a) for a in argv if a.isdigit()] or [1, 2, 3]
@@ -42,6 +43,7 @@ def _flat_height(x, y, pr):
     h = _orig_height(x, y, pr)
     if y >= B.Y0:
         h *= B.sstep(FLAT_IN, FLAT_OUT, abs(x))
+        h += cq10.creuse(x, y)  # CQ V10 : creux réels sous l'eau du marais et les rivières de lave
     return h
 
 
@@ -53,6 +55,8 @@ def mat_class(m):
     """'vc' (couleur par sommet), ('glow', hex) ou ('water', hex, alpha)."""
     if not m or not m.use_nodes:
         return ("vc",)
+    if m.name.startswith("VerreVC"):  # CQ V10 : verre à facettes multicolore (couleurs par sommet conservées)
+        return ("verre",)
     if m.name.startswith("Lave"):  # CQ V8 : lave lumineuse (Néon) ; l'émission liée à une texture n'était pas reconnue
         return ("glow", "ff5a14")
     for n in m.node_tree.nodes:

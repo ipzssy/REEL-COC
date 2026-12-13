@@ -1,0 +1,54 @@
+{
+ "name": "SyncV10",
+ "tree": {
+  "$className": "Folder",
+  "Monde9": {
+   "$path": "../../src/ServerScriptService/Server/World/Monde9.luau"
+  },
+  "Monde9Assets": {
+   "$path": "../../src/ServerScriptService/Server/World/Monde9Assets.luau"
+  },
+  "RollService": {
+   "$path": "../../src/ServerScriptService/Server/Services/RollService.luau"
+  },
+  "DataService": {
+   "$path": "../../src/ServerScriptService/Server/Services/DataService.luau"
+  },
+  "Tutorial": {
+   "$path": "../../src/ReplicatedStorage/Shared/Logic/Tutorial.luau"
+  },
+  "Tutoriel": {
+   "$path": "../../src/StarterPlayer/StarterPlayerScripts/Client/UI/Tutoriel.luau"
+  },
+  "Ambiance": {
+   "$path": "../../src/StarterPlayer/StarterPlayerScripts/Client/Controllers/Ambiance.luau"
+  },
+  "Biome01": {
+   "$path": "../../src/ServerScriptService/Server/World/Monde9Data/Biome01.luau"
+  },
+  "Biome02": {
+   "$path": "../../src/ServerScriptService/Server/World/Monde9Data/Biome02.luau"
+  },
+  "Biome03": {
+   "$path": "../../src/ServerScriptService/Server/World/Monde9Data/Biome03.luau"
+  },
+  "Biome04": {
+   "$path": "../../src/ServerScriptService/Server/World/Monde9Data/Biome04.luau"
+  },
+  "Biome05": {
+   "$path": "../../src/ServerScriptService/Server/World/Monde9Data/Biome05.luau"
+  },
+  "Biome06": {
+   "$path": "../../src/ServerScriptService/Server/World/Monde9Data/Biome06.luau"
+  },
+  "Biome07": {
+   "$path": "../../src/ServerScriptService/Server/World/Monde9Data/Biome07.luau"
+  },
+  "Biome08": {
+   "$path": "../../src/ServerScriptService/Server/World/Monde9Data/Biome08.luau"
+  },
+  "Biome09": {
+   "$path": "../../src/ServerScriptService/Server/World/Monde9Data/Biome09.luau"
+  }
+ }
+}

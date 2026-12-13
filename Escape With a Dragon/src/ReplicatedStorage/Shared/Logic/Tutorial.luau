@@ -177,6 +177,26 @@ function Tutorial.advance(s: State, event: string, amount: number, facts: Facts)
 	return n, n.step > s.step
 end
 
+-- CQ V10 (validé) : le PREMIER Roll fait à l'étape « roll » donne un lézard Commun (adoption 250 pièces), une seule fois
+-- par profil (`used` = drapeau enregistré dans la sauvegarde). Hors tutoriel, en pause ou après : tirage normal.
+function Tutorial.guaranteedRoll(s: State?, used: boolean?): boolean
+	if not s or used then
+		return false
+	end
+	local step = Tutorial.current(s)
+	return step ~= nil and step.id == "roll"
+end
+
+-- Choix déterministe d'un Commun parmi `ids` (triés) avec un nombre r dans [0, 1[.
+function Tutorial.pickCommon(ids: { string }, r: number): string?
+	if #ids == 0 then
+		return nil
+	end
+	local sorted = table.clone(ids)
+	table.sort(sorted)
+	return sorted[math.clamp(math.floor(r * #sorted) + 1, 1, #sorted)]
+end
+
 -- « Plus tard » (vrai) ou « Reprendre » (faux, aussi après « Passer »)
 function Tutorial.pause(s: State, paused: boolean): State
 	local n = table.clone(s)

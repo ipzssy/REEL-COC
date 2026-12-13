@@ -357,7 +357,7 @@ def cloud_bank(m, rnd, r=10):
 
 
 # ------------------------------------------------------------------ 4. Marais
-MARSH_Z = 0.28  # niveau de l'eau (le sol de jeu reste à 0 : eau à la cheville, purement visuelle)
+MARSH_Z = 0.35  # niveau de l'eau (le sol de jeu reste à 0 : eau à la cheville). CQ V10 : relief creusé dessous (cq10.creuse)
 
 
 def mat_marsh():
@@ -442,8 +442,8 @@ def boardwalk(i, c, rnd):
             if rnd.random() > 0.04:  # quelques planches manquantes
                 ww = w + rnd.uniform(-2.5, 2.5)
                 col = rnd.choice(wood) if rnd.random() > 0.08 else H("c8a070")  # planches de réparation
-                m.box((off + rnd.uniform(-1, 1) + (yy - y) * math.sin(rot) * 0, yy + pw / 2, 0.1 + rnd.uniform(-0.05, 0.08)),
-                      (ww, pw - 0.45, 0.5), L.shade(col, rnd.uniform(0.85, 1.15)), rot + rnd.uniform(-0.03, 0.03), None, (rnd.uniform(-0.03, 0.03), 0))
+                m.box((off + rnd.uniform(-1, 1) + (yy - y) * math.sin(rot) * 0, yy + pw / 2, 0.25 + rnd.uniform(-0.05, 0.08)),
+                      (ww, pw - 0.45, 0.8), L.shade(col, rnd.uniform(0.85, 1.15)), rot + rnd.uniform(-0.03, 0.03), None, (rnd.uniform(-0.03, 0.03), 0))
                 if rnd.random() < 0.12:  # mousse sur les planches
                     m.ico((off + rnd.uniform(-w / 2.5, w / 2.5), yy + pw / 2, 0.38), rnd.uniform(0.8, 1.6), H("5a7a30"), 0, (1.4, 1, 0.25))
             yy += pw
@@ -621,7 +621,7 @@ def lava_river(m, pts, w, rnd):
         m.box((a + b) / 2, (w, (b - a).length + 1.2, 0.6), (1, 0.42, 0.1), ang, lava)
         for s in (-1, 1):  # croûte refroidie des berges
             d = V((math.cos(ang), math.sin(ang), 0)) * s * (w / 2 + 0.8)
-            m.ico((a + b) / 2 + d, rnd.uniform(1.1, 1.9), L.shade(H("2a1f1e"), rnd.uniform(0.8, 1.2)), 0, (1.3, 1.3, 0.45), 0.3, rnd.randint(0, 999))
+            m.ico((a + b) / 2 + d + V((0, 0, max(0.0, 0.3 - a.z))), rnd.uniform(1.1, 1.9), L.shade(H("2a1f1e"), rnd.uniform(0.8, 1.2)), 0, (1.3, 1.3, 0.45), 0.3, rnd.randint(0, 999))
 
 
 def dress6(i, c, rnd, n):
@@ -638,10 +638,10 @@ def dress6(i, c, rnd, n):
             x = s * (54 + 16 * math.sin(t * 0.33 + s) + 6 * math.sin(t * 0.9))
             if not clear_of(i, x, y, nest_r=14):
                 x = s * 92
-            pts.append(V((x, y, 0.35)))
+            pts.append(V((x, y, -0.2)))  # CQ V10 : lit creusé (cq10.creuse), surface de la lave à +0,1
         lava_river(rv, pts, rnd.uniform(7, 9), rnd)
         lx, ly = pts[-1].x, pts[-1].y
-        rv.disc((lx, ly, 0.38), 11, (1, 0.42, 0.1), 16, L.mat_lava())  # lac de lave au bout de la coulée
+        rv.disc((lx, ly, 0.1), 11, (1, 0.42, 0.1), 16, L.mat_lava())  # lac de lave au bout de la coulée
     rv.obj("RiviereLave", c=c)
     for s in (-1, 1):
         L.point((s * 70, yc + (40 if s < 0 else -50), 6), 3500, (1, 0.4, 0.1), 10, c)
@@ -701,6 +701,21 @@ def dress6(i, c, rnd, n):
 
 
 # ------------------------------------------------------------------ 7. Électrique
+def _arc_libre(i, a, b, r=20):
+    """CQ V10 : un arc ne passe jamais au-dessus d'un nid ni du gardien (œufs et gardien toujours lisibles)."""
+    B = _B()
+    y0, y1 = B.biome_y(i)
+    yc = (y0 + y1) / 2
+    pa, pb = V((a[0], a[1], 0)), V((b[0], b[1], 0))
+    for nx, ny in list(B.nests_of(i)) + [(62, yc + 19), (62, yc - 19), (-62, yc + 19), (-62, yc - 19)]:
+        p = V((nx, ny, 0))
+        ab = pb - pa
+        t = max(0.0, min(1.0, (p - pa).dot(ab) / max(ab.length_squared, 1e-6)))
+        if (pa + ab * t - p).length < r:
+            return False
+    return True
+
+
 def dress7(i, c, rnd, n):
     B = _B()
     y0, y1 = B.biome_y(i)
@@ -718,8 +733,21 @@ def dress7(i, c, rnd, n):
     for s in (-1, 1):
         side = sorted([p for p in cond if p[0] * s > 0], key=lambda p: p[1])
         for a, b in zip(side, side[1:]):
-            if abs(a[1] - b[1]) < 60:
+            if abs(a[1] - b[1]) < 60 and _arc_libre(i, a, b):
                 P.lightning(arcs, rnd, V((a[0], a[1], 22)), V((b[0], b[1], 22)), H("c9f2ff"), 0.22, 2.5, 9)
+    # CQ V10 : sources électriques intégrées au décor (socle de roche conductrice, câble de cuivre au sol)
+    sk = L.Mesh()
+    for x, y in cond:
+        for k in range(5):
+            a = k / 5 * math.tau + rnd.uniform(-0.3, 0.3)
+            sk.ico((x + math.cos(a) * 3.2, y + math.sin(a) * 3.2, 0.2), rnd.uniform(1.4, 2.4), L.shade(H("3c4268"), rnd.uniform(0.85, 1.15)), 0, (1.2, 1.2, 0.6), 0.25, k)
+        sk.disc((x, y, 0.06), 5.5, H("2c3156"), 12)
+    for s in (-1, 1):
+        side = sorted([p for p in cond if p[0] * s > 0], key=lambda p: p[1])
+        for a, b in zip(side, side[1:]):
+            if abs(a[1] - b[1]) < 60:
+                sk.cyl((a[0], a[1], 0.15), (b[0], b[1], 0.15), 0.28, 0.28, H("b8743a"), 5, L.mat_vc("Cuivre", 0.3, 0, 0.9))
+    sk.obj("SoclesConducteurs", c=c)
     arcs.obj("ArcsConducteurs", c=c)
     for x, y in spots(rnd, i, n(5), 60, 100):
         B.place("orgue_magnetite", x, y, s=rnd.uniform(0.9, 1.3), rnd=rnd, c=c)
@@ -783,22 +811,26 @@ def dress8(i, c, rnd, n):
     cols = [H("ff7ae6"), H("7fe7ff"), H("b47aff")]
     for k, yy in enumerate((yc - 30, yc + 40)):
         m = L.Mesh()
-        pts = [V((math.cos(math.pi * j / 16) * 52, 0, (math.sin(math.pi * j / 16) * 30 + 34) if 0 < j < 16 else 0)) for j in range(17)]
+        R_, H_ = (52, 30) if k == 0 else (47, 40)  # CQ V10 : deux arches de proportions différentes
+        cols = [H("ff7ae6"), H("7fe7ff"), H("b47aff")] if k == 0 else [H("b47aff"), H("ffb0f0"), H("7fe7ff")]
+        pts = [V((math.cos(math.pi * j / 16) * R_, 0, (math.sin(math.pi * j / 16) * H_ + 34) if 0 < j < 16 else 0)) for j in range(17)]
         pts[0].z = pts[16].z = 0
-        pts.insert(1, V((52, 0, 34)))
-        pts.insert(len(pts) - 1, V((-52, 0, 34)))
+        pts.insert(1, V((R_, 0, 34)))
+        pts.insert(len(pts) - 1, V((-R_, 0, 34)))
         for j, (a_, b_) in enumerate(zip(pts, pts[1:])):  # prismes hexagonaux jointifs (arche continue)
             col = cols[j % 3]
             m.cyl(a_, b_, 3.0, 2.6, col, 6, L.mat_emit("Prisme", col, 2.0, 0.9))
         for j in range(1, 16):
             a = math.pi * j / 16
-            q = V((math.cos(a) * 52, 0, math.sin(a) * 30 + 34))
+            q = V((math.cos(a) * R_, 0, math.sin(a) * H_ + 34))
+            if k == 1 and j % 3 == 0:
+                continue  # rythme irrégulier des éclats sur la seconde arche
             col = cols[(j + 1) % 3]
             m.shard(q, q + V((math.cos(a) * 6, rnd.uniform(-2, 2), math.sin(a) * 7 + 2)), 1.8, col, 6, L.mat_emit("Prisme", col, 2.0, 0.9))
             if j % 2:
                 m.ico(q + V((0, 0, -2.5)), 2.6, H("4a3c5a"), 1, (1, 1, 1), 0.2, j)
         for s_ in (-1, 1):  # socles de géode aux pieds
-            m.ico((s_ * 52, 0, 1), 5, H("4a3c5a"), 1, (1, 1, 0.6), 0.25, k)
+            m.ico((s_ * R_, 0, 1), 5 + k, H("4a3c5a"), 1, (1, 1, 0.6), 0.25, k)
         o = m.obj(f"ArcheCristal{i}_{k}", c=c)
         o.location = (0, yy, 0)
     # bassins-miroirs aux reflets colorés
@@ -853,7 +885,7 @@ def dress9(i, c, rnd, n):
         B.place("banc_nuages", x, y, s=rnd.uniform(0.6, 1.1), dz=-1.5, rnd=rnd, c=c)
     high_props(rnd, i, ["colonne_monumentale", "ruine_celeste"], n(24), c, 1.2, 2.0)
     # îles flottantes à cascades aériennes, plus grandes et plus hautes vers le fond du biome (montée en puissance)
-    B.tpl("ile_grande", P.float_island, r=30, top=H("9be06a"), rock_=H("e8dcff"), crown=H("ffd84a"))
+    B.tpl("ile_grande", P.float_island, r=30, top=H("bcd9a4"), rock_=H("ece4ff"), crown=H("ffd84a"))  # CQ V10 : vert doux
     for k in range(n(8)):
         t = k / 7
         x = rnd.choice((-1, 1)) * rnd.uniform(70, 220)

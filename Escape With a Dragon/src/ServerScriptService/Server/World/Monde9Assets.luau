@@ -5,17 +5,19 @@
 -- MeshParts importés avec CollisionFidelity = Box (décor sans collision). Orientation : FBX pré-inversé en X, faces du terrain retournées (blender/scripts/monde9/miroir_fbx_roblox.py).
 -- Trace seulement : ces ids servent à réimporter (InsertService:LoadAsset) si le dossier est perdu.
 local Monde9Assets: { [string]: number } = {
-	-- CQ V7 : avec versions allégées « L_… » (niveaux de détail) ; versions V6 archivées dans ServerStorage.ArchivesMonde9
-	Biome01 = 82399290936214,
-	Biome02 = 106048116060111,
-	Biome03 = 106469475403982,
-	-- CQ V8 : biomes 4-6 corrigés (eau du marais, aurore en voiles, lave lumineuse), biomes 7-9 construits.
-	-- Versions V7 des biomes 4-6 : 80546842852645, 93523711960112, 102369186448424 (archivées dans ServerStorage.ArchivesMonde9).
-	Biome04 = 87197643666432,
-	Biome05 = 109975367804097,
-	Biome06 = 134742340238974,
-	Biome07 = 74334462288515,
-	Biome08 = 92726542008314,
-	Biome09 = 87255524702893,
+	-- CQ V10 : sols de chemin propres à chaque biome, relief creusé sous l'eau (4) et la lave (6), glace en verre (5),
+	-- nuages d'orage (7), arches variées (8), vert doux et palais agrandi (9). Versions précédentes archivées dans
+	-- ServerStorage.ArchivesMonde9 (Biome0X_avantCQ10). Ids CQ V8 : B1 82399290936214, B2 106048116060111,
+	-- B3 106469475403982, B4 87197643666432, B5 109975367804097, B6 134742340238974, B7 74334462288515,
+	-- B8 92726542008314, B9 87255524702893.
+	Biome01 = 127262277725669,
+	Biome02 = 96219233966698,
+	Biome03 = 100081998952608,
+	Biome04 = 102290023243891,
+	Biome05 = 106759446865809,
+	Biome06 = 85762603171444,
+	Biome07 = 119350491570345,
+	Biome08 = 133288731419857,
+	Biome09 = 109202182399692,
 }
 return Monde9Assets

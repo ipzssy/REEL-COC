@@ -6,6 +6,7 @@ local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
 local Catalog = require(Shared.Catalog)
 local WeightedRoll = require(Shared.Logic.WeightedRoll)
+local Tutorial = require(Shared.Logic.Tutorial)
 local Net = require(Shared.Net)
 local Session = require(script.Parent.Session)
 local Guard = require(script.Parent.Guard)
@@ -45,7 +46,20 @@ function RollService.start()
 			Session.notify(player, "Info", "Patiente avant de relancer")
 			return
 		end
-		local id = WeightedRoll.pick(RollService.entries(profile), rng:NextNumber())
+		local id
+		if Tutorial.guaranteedRoll(profile.tutorial, profile.tutoRollGaranti) then
+			-- CQ V10 : premier Roll du tutoriel garanti Commun (250 pièces), une seule fois par profil
+			local communs = {}
+			for _, l in Catalog.LizardList do
+				if l.rarity == "Commun" then
+					table.insert(communs, l.id)
+				end
+			end
+			id = Tutorial.pickCommon(communs, rng:NextNumber())
+			profile.tutoRollGaranti = true
+		else
+			id = WeightedRoll.pick(RollService.entries(profile), rng:NextNumber())
+		end
 		if not id then
 			return
 		end

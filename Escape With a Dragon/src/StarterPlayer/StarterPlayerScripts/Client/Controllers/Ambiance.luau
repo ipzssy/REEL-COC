@@ -15,17 +15,18 @@ local State = require(script.Parent.State)
 
 local Ambiance = {}
 
--- PROVISOIRE : niveau de chaque boucle avant le volume du joueur
+-- PROVISOIRE : niveau de chaque boucle avant le volume du joueur. CQ V10 : gains égalisés à -21 LUFS mesurés
+-- (ffmpeg ebur128 : de -17,6 à -23,9 LUFS avant correction, soit 6,3 dB d'écart entre biomes)
 Ambiance.Sons = {
-	[1] = { id = "rbxassetid://113256747359204", gain = 0.5 },
-	[2] = { id = "rbxassetid://135360156313321", gain = 0.5 },
-	[3] = { id = "rbxassetid://139665770868670", gain = 0.45 },
+	[1] = { id = "rbxassetid://113256747359204", gain = 0.45 },
+	[2] = { id = "rbxassetid://135360156313321", gain = 0.41 },
+	[3] = { id = "rbxassetid://139665770868670", gain = 0.34 },
 	[4] = { id = "rbxassetid://87329013308251", gain = 0.5 },
-	[5] = { id = "rbxassetid://101112226853596", gain = 0.5 },
-	[6] = { id = "rbxassetid://128818260241424", gain = 0.45 },
-	[7] = { id = "rbxassetid://75707893453168", gain = 0.5 },
-	[8] = { id = "rbxassetid://129047004158350", gain = 0.5 },
-	[9] = { id = "rbxassetid://98060756724155", gain = 0.5 },
+	[5] = { id = "rbxassetid://101112226853596", gain = 0.36 },
+	[6] = { id = "rbxassetid://128818260241424", gain = 0.55 },
+	[7] = { id = "rbxassetid://75707893453168", gain = 0.7 },
+	[8] = { id = "rbxassetid://129047004158350", gain = 0.51 },
+	[9] = { id = "rbxassetid://98060756724155", gain = 0.36 },
 } :: { [number]: { id: string, gain: number } }
 Ambiance.Blend = 60 -- studs de fondu de part et d'autre d'une frontière
 Ambiance.Lissage = 1.5 -- secondes pour atteindre le volume visé (pas de saut brutal)

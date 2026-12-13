@@ -358,7 +358,7 @@ def e9(at, rot, c, rnd):
     for k in range(14):
         a = k / 14 * math.tau
         m.shard((math.cos(a) * 22, 20 + math.sin(a) * 22, 21), (math.cos(a) * 10, 20 + math.sin(a) * 10, rnd.uniform(-20, 4)), rnd.uniform(5, 9), shade(H("e8dcff"), rnd.uniform(0.85, 1.05)), 6)
-    m.cyl((0, 20, 26), (0, 20, 27.5), 30, 30, H("9be06a"), 18)
+    m.cyl((0, 20, 26), (0, 20, 27.5), 30, 30, H("bcd9a4"), 18)  # CQ V10 : vert doux
     # palais : colonnade circulaire, tambour, coupole d'or, lanternon
     for k in range(16):
         a = k / 16 * math.tau

@@ -107,14 +107,14 @@ local ETAPES = {
 	{
 		t = "Un Roll gratuit",
 		x = "Ouvre Lézards, puis Roll, et lance les dés.",
-		q = "Le Roll est toujours gratuit : un lancer toutes les 12 secondes.",
+		q = "Le Roll est gratuit. Ton premier lancer donne un lézard Commun, adoptable pour 250 pièces.",
 		puce = "Menu Lézards",
 		interface = true,
 	},
 	{
 		t = "Adopte un lézard",
-		x = "Touche Adopter : il rejoint ton équipe.",
-		q = "Lancer est gratuit, adopter coûte des pièces. Pas assez ? Vends quelques orbes.",
+		x = "Touche Adopter : il rejoint ton équipe et transporte tes orbes.",
+		q = "Lancer ne coûte rien ; adopter coûte le prix affiché sous le lézard.",
 		puce = "Menu Lézards",
 		interface = true,
 	},
@@ -268,6 +268,13 @@ local function viser(n: number, s: { [string]: any }, pos: Vector3): Cible?
 	return { ui = Hud.cible("index") }
 end
 
+-- prix du lézard tiré dans le premier emplacement de Roll (nil : rien de tiré)
+local function prixRoll(s: { [string]: any }): number?
+	local r = s.rollSlots and s.rollSlots["1"]
+	local l = r and Catalog.Lizards[r.lizard]
+	return l and l.price or nil
+end
+
 -- progression montrée sous la consigne : part, texte
 local function avance(n: number, s: { [string]: any }): (number?, string?)
 	if n == ID.ramasser_orbes then
@@ -280,6 +287,11 @@ local function avance(n: number, s: { [string]: any }): (number?, string?)
 		local i, reste, part = couve(s)
 		if i and reste > 0 then
 			return part, "Prêt dans " .. Donnees.duree(reste)
+		end
+	elseif n == ID.adopter_lezard then
+		local prix = prixRoll(s)
+		if prix then
+			return s.money / prix, Donnees.fmt(math.min(s.money, prix)) .. " / " .. Donnees.fmt(prix) .. " pièces"
 		end
 	end
 	return nil, nil
@@ -295,6 +307,13 @@ local function consigne(n: number, s: { [string]: any }): string
 		local i, reste = couve(s)
 		if i and reste > 0 then
 			return "Ton œuf couve. Continue à vendre des orbes en l'attendant."
+		end
+	elseif n == ID.adopter_lezard then
+		local prix = prixRoll(s)
+		if prix and s.money < prix then
+			return "Il te manque "
+				.. Donnees.fmt(prix - s.money)
+				.. " pièces : tes dragons les produisent. Vends tes orbes pour aller plus vite."
 		end
 	end
 	return ETAPES[n].x
@@ -685,10 +704,29 @@ local function sol(b: number, de: Vector3, cible: Vector3?)
 	end
 end
 
+-- CQ V10 : à la fin (ou en pause, ou passé), rien du tutoriel ne doit rester dans le monde. Avant, image() s'arrêtait
+-- sans ranger les flèches au sol : la dernière restait près du collecteur. Terminé : les pièces sont détruites.
+local function rangerSol()
+	local st = State.Current
+	local fini = st and st.tutorial and Tutorial.isFinished(st.tutorial)
+	for i, p in pas do
+		if fini then
+			p:Destroy()
+			pas[i] = nil
+		else
+			p.Parent = nil
+		end
+	end
+end
+
 local function image()
 	local v, b = vue, bulle
 	local n, s = etape()
-	if not v or not b or not n or not s then
+	if not n or not s then
+		rangerSol()
+		return
+	end
+	if not v or not b then
 		return
 	end
 	local g = Hud.gui()

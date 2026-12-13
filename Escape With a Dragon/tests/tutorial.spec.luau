@@ -91,4 +91,16 @@ return function(T)
 	T.eq(U.new(99).step, 17, "étape trop grande")
 	T.eq(U.new(-3).step, 1, "étape négative")
 	T.eq(U.advance(U.new(5), "orb_picked", -4, facts()).count, 0, "quantité négative ignorée")
+	-- CQ V10 : premier Roll du tutoriel garanti Commun, une seule fois
+	local roll = U.Index.roll
+	T.ok(U.guaranteedRoll(U.new(roll), false), "Roll garanti à l'étape Roll")
+	T.ok(not U.guaranteedRoll(U.new(roll), true), "une seule fois par profil")
+	T.ok(not U.guaranteedRoll(U.new(roll - 1), false), "pas avant l'étape Roll")
+	T.ok(not U.guaranteedRoll(U.new(roll + 1), false), "pas après (relances normales)")
+	T.ok(not U.guaranteedRoll(U.pause(U.new(roll), true), false), "pas en pause")
+	T.ok(not U.guaranteedRoll(U.skip(U.new(roll)), false), "pas si le tutoriel est passé")
+	T.ok(not U.guaranteedRoll(nil, false), "pas sans tutoriel")
+	T.eq(U.pickCommon({ "B", "A", "C" }, 0), "A", "choix trié, début")
+	T.eq(U.pickCommon({ "B", "A", "C" }, 0.999), "C", "choix trié, fin")
+	T.eq(U.pickCommon({}, 0.5), nil, "liste vide")
 end

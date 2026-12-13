@@ -151,7 +151,8 @@ def _ground_color(x, y, z, pr, rnd):
     ax = abs(x)
     n = noise.noise(V((x * 0.05, y * 0.05, 1.7)))
     if ax < 37 and y >= Y0 - 2:
-        c = L.shade(pr["path"], 0.92 + 0.12 * n)
+        n2 = noise.noise(V((x * 0.17, y * 0.17, 6.1)))  # CQ V10 : grain plus fin, chemin moins uniforme
+        c = L.shade(pr["path"], 0.88 + 0.14 * n + 0.08 * n2)
         return L.lerp3(c, pr["g1"], sstep(31, 38, ax))
     base = L.lerp3(pr["g1"], pr["g2"], 0.5 + 0.5 * n)
     bb = biome_at(y)
@@ -159,6 +160,8 @@ def _ground_color(x, y, z, pr, rnd):
         col, k = GROUND_VAR[bb]
         w = sstep(-0.15, 0.35, noise.noise(V((x * 0.03, y * 0.03, 4.4)))) * k * sstep(37, 46, ax)
         base = L.lerp3(base, col, w)
+    if y >= Y0 and z < -0.05 and ax < 108:  # CQ V10 : fond et berges des creux (eau du marais, lit de lave)
+        base = L.lerp3(base, H("1f2318") if bb == 4 else H("1a1210"), min(1.0, -z / 1.4))
     if z > 5 and ax > 96:
         t = pr["terr"]
         band = 0.82 + 0.22 * ((int(z / t * 2)) % 3) / 2
@@ -507,8 +510,10 @@ def dress(i, c, detail=1.0):
         cliff_props(rnd, i, ["arbre_mort", "rocher_marais"], n(50), c)
     elif i == 5:
         tpl("sapin_neige", P.tree_pine, h=24, col=H("1c5a4a"), snow=H("f2f8ff"))
-        tpl("cristal_glace", P.crystal_cluster, h=16, col=H("8fe6ff"), base=H("d8ecff"), glow=2.5)
-        tpl("cristal_glace_g", P.crystal_cluster, h=40, col=H("a8eeff"), base=H("e6f3ff"), glow=2.0, n=9)
+        # CQ V10 : verre à facettes en plusieurs tons (bleu, blanc, cyan) au lieu d'un Néon uni sans facettes
+        ice = [H("8fe6ff"), H("dff6ff"), H("b8e6ff"), H("ffffff"), H("6fcdf5")]
+        tpl("cristal_glace", P.crystal_cluster, h=16, col=H("8fe6ff"), base=H("d8ecff"), glow=0, tones=ice)
+        tpl("cristal_glace_g", P.crystal_cluster, h=40, col=H("a8eeff"), base=H("e6f3ff"), glow=0, n=11, tones=ice)
         tpl("arche_glace", P.arch, span=34, h=32, col=H("bfe6ff"), thick=6, keystone=H("7ee0ff"))
         tpl("rocher_glace", P.rock, r=5, col=H("b9d8ef"), moss=H("f4f9ff"))
         ring_props(rnd, i, ["sapin_neige", "sapin_neige", "cristal_glace", "rocher_glace"], n(65), c, avoid=nav)
@@ -553,9 +558,10 @@ def dress(i, c, detail=1.0):
         for k in range(3):
             P.pylon(tc, rnd, 60, H("4a4f66"), H("ffe96a"))
         o = tc.obj("Tour_tesla", c=c); o.location = (-88, yc + 80, ground_z(-88, yc + 80))
-        tpl("nuage_orage", P.cloud, r=26, col=H("3a3f5a"), n=7, flat=0.45)
-        for k in range(n(26)):
-            L.inst(TPL["nuage_orage"], (rnd.uniform(-280, 280), rnd.uniform(y0 - 40, y1 + 40), rnd.uniform(150, 190)), rnd.uniform(0, 6), rnd.uniform(1.5, 2.6), c)
+        # CQ V10 : les nuages débordaient de 40 studs sur le Volcan et devenaient de grandes dalles sombres
+        tpl("nuage_orage", P.cloud, r=26, col=H("626b96"), n=11, flat=0.7)
+        for k in range(n(22)):
+            L.inst(TPL["nuage_orage"], (rnd.choice((-1, 1)) * rnd.uniform(60, 280), rnd.uniform(y0 + 30, y1 - 30), rnd.uniform(160, 200)), rnd.uniform(0, 6), rnd.uniform(1.3, 2.2), c)
     elif i == 8:
         tpl("geode_rose", P.crystal_cluster, h=26, col=H("ff7ae6"), base=H("3a2d55"), glow=4, n=9)
         tpl("geode_cyan", P.crystal_cluster, h=20, col=H("7fe7ff"), base=H("3a2d55"), glow=4, n=8)
@@ -567,16 +573,20 @@ def dress(i, c, detail=1.0):
         # côtes de la grotte au-dessus du chemin
         for k in range(5):
             rbm = L.Mesh()
-            P.arch(rbm, rnd, span=230, h=150, col=H("3a2d55"), thick=14, n=22)
-            for kk in range(10):
-                a = math.pi * (kk + 0.5) / 10
-                rbm.shard((math.cos(a) * 115, 0, math.sin(a) * 120 + 18), (math.cos(a) * 105, 0, math.sin(a) * 110 + 4), 3, H("ff7ae6") if kk % 2 else H("7fe7ff"), 5, L.mat_emit("Stalactite", H("ff7ae6") if kk % 2 else H("7fe7ff"), 5))
+            sp, hh = 230 + (k % 3 - 1) * 26, 150 + ((k * 2) % 3 - 1) * 18  # CQ V10 : côtes de tailles variées
+            P.arch(rbm, rnd, span=sp, h=hh, col=L.shade(H("3a2d55"), 0.9 + 0.1 * (k % 2)), thick=12 + 2 * (k % 3), n=22)
+            cc = [H("ff7ae6"), H("7fe7ff"), H("c49aff")]
+            for kk in range(rnd.randint(7, 12)):
+                a = math.pi * (kk + 0.5) / 11 + rnd.uniform(-0.05, 0.05)
+                col = cc[(kk + k) % 3]
+                r0 = sp / 2
+                rbm.shard((math.cos(a) * r0, 0, math.sin(a) * hh * 0.8 + 18), (math.cos(a) * (r0 - rnd.uniform(6, 16)), 0, math.sin(a) * hh * 0.8 + 18 - rnd.uniform(8, 18)), rnd.uniform(2, 3.6), col, 5, L.mat_emit("Stalactite", col, 5))
             o = rbm.obj("CoteGrotte", c=c); o.location = (0, y0 + 30 + k * 50, 0)
     elif i == 9:
         tpl("nuage", P.cloud, r=14)
         tpl("colonne_or", P.column, h=26, col=H("fff4e0"), gold=H("ffcf4a"))
         tpl("colonne_or_b", P.column, h=20, col=H("fff4e0"), broken=True)
-        tpl("ile", P.float_island, r=20, top=H("9be06a"), rock_=H("e8dcff"), crown=H("ffd84a"))
+        tpl("ile", P.float_island, r=20, top=H("bcd9a4"), rock_=H("ece4ff"), crown=H("ffd84a"))  # CQ V10 : vert doux
         ring_props(rnd, i, ["nuage", "nuage", "colonne_or", "colonne_or_b"], n(50), c, avoid=nav)
         for k in range(n(10)):
             x = rnd.choice((-1, 1)) * rnd.uniform(110, 260)
@@ -651,6 +661,9 @@ def dress(i, c, detail=1.0):
     if 4 <= i <= 9:  # CQ V8 : corrections 4-6, construction 7-9 (cq8.py)
         import cq8
         cq8.DRESS[i](i, c, random.Random(i * 811), n)
+    if i <= 9:  # CQ V10 : sols de chemin propres au biome, palais céleste agrandi (cq10.py)
+        import cq10
+        cq10.dress(i, c)
     # ambiance de chaque biome : lumière d'appoint colorée
     nests(i, c)
 

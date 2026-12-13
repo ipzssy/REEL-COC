@@ -162,6 +162,8 @@ function Sim.run(opts)
 	local friendBonus = math.min(GC.Friends.MaxBonus, (strat.friends or 0) * GC.Friends.BonusPerFriend)
 	local st = {
 		money = 0,
+		spentBuy = 0, -- CQ V10 : pièces dépensées en achats (mesure seulement)
+		spentRebirth = 0, -- CQ V10 : pièces dépensées en Renaissances
 		slots = GC.Base.StartingProductionSlots,
 		rebirths = 0,
 		up = {},
@@ -569,6 +571,7 @@ function Sim.run(opts)
 			local best = opts2[1]
 			local wantsMore = best and best.payback <= horizon
 			if saving and st.money >= rCost and not wantsMore then
+				st.spentRebirth += rCost
 				st.money = 0
 				st.slots = GC.Base.StartingProductionSlots
 				st.rebirths += 1
@@ -583,6 +586,7 @@ function Sim.run(opts)
 				)
 			elseif wantsMore and st.money >= best.cost then
 				st.money -= best.cost
+				st.spentBuy += best.cost
 				best.apply()
 				dirty = true
 				sortLizards()
@@ -662,6 +666,9 @@ function Sim.run(opts)
 		indexCount = st.indexCount,
 		indexCategoriesDone = st.indexDone,
 		indexMoneyMult = st.indexMult,
+		rebirths = st.rebirths,
+		spentBuy = st.spentBuy,
+		spentRebirth = st.spentRebirth,
 		offlineEarned = st.offlineEarned,
 	}
 end

@@ -113,6 +113,8 @@ local function style(p: MeshPart, class: { any }, size: Vector3)
 	p.Color = Color3.new(1, 1, 1) -- couleurs par sommet du maillage
 	-- ombres seulement pour les grands éléments (coût de rendu)
 	p.CastShadow = size.Magnitude > 12
+	-- CQ V10 : les pièces fines (U_Passerelle, U_SolChemin*) ont RenderFidelity = Precise, réglé à l'import en mode
+	-- Édition dans ServerStorage.Monde9Meshes (propriété non modifiable par un script en jeu).
 	local kind = class[1]
 	if kind == "glow" and isCrystal(p.Name) then
 		-- CQ V9 : un cristal entier en Néon devenait une silhouette lumineuse sans facettes. Verre coloré : facettes
@@ -135,6 +137,14 @@ local function style(p: MeshPart, class: { any }, size: Vector3)
 		elseif p.Name:find("U_PalaisSolaire_glow_fff2c0", 1, true) then
 			p.Transparency = 0.65 -- CQ V9 : faisceau jaune du palais surexposé
 		end
+	elseif kind == "verre" then
+		-- CQ V10 : cristaux de glace à facettes (couleurs par sommet : bleus, blancs, cyan) en verre légèrement
+		-- transparent. PROVISOIRE : si Roblox n'affiche pas les couleurs par sommet sur le verre, repasser en
+		-- SmoothPlastic + Transparency (réglé à l'image dans Studio).
+		p.Material = Enum.Material.Glass
+		p.Transparency = 0.18
+		p.Reflectance = 0.12
+		p.CastShadow = false
 	elseif kind == "water" then
 		p.Material = Enum.Material.Glass
 		p.Color = Color3.fromHex(class[2] :: string)
@@ -146,10 +156,9 @@ end
 -- CQ V9 : l'eau du marais (biome 4) et la rivière de lave (biome 6) étaient sous le relief des bords (mesuré dans
 -- Studio : relief à 1,9-2,3 studs, eau à 0,3). Relevées au-dessus, en attendant de creuser le relief dans Blender.
 -- Visuel seulement (pièces sans collision). PROVISOIRE.
-local LIFT: { [string]: number } = {
-	U_EauMarais = 2.3,
-	U_RiviereLave = 2.0,
-}
+-- CQ V10 : vide. Le relief est désormais creusé dans Blender sous l'eau et la lave (cq10.creuse) ; le relèvement
+-- provisoire du CQ V9 (eau +2,3, lave +2,0) n'a plus lieu d'être. Table gardée pour d'éventuels réglages à l'image.
+local LIFT: { [string]: number } = {}
 local function lift(name: string): number
 	for prefix, dy in LIFT do
 		if name:sub(1, #prefix) == prefix then

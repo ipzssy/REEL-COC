@@ -101,15 +101,18 @@ def rock(m, rnd, r=5, col=(0.5, 0.48, 0.5), sq=0.7, moss=None, n=3):
     if moss:
         m.ico((0, 0, r * 0.6), r * 0.6, moss, 1, (1, 1, 0.3), 0.2)
 
-def crystal_cluster(m, rnd, h=14, col=(0.4, 0.8, 1.0), base=(0.3, 0.3, 0.4), glow=5.0, n=7):
-    gm = mat_emit("Cristal", col, glow, 0.85) if glow else mat_vc("Verre", 0.05, 0, 0, 0.8, 1.0)
+def crystal_cluster(m, rnd, h=14, col=(0.4, 0.8, 1.0), base=(0.3, 0.3, 0.4), glow=5.0, n=7, tones=None):
+    # CQ V10 : tones = verre à facettes multicolore (classe « verre » à l'export : couleurs par sommet + Glass)
+    gm = mat_emit("Cristal", col, glow, 0.85) if glow else mat_vc("VerreVC" if tones else "Verre", 0.05, 0, 0, 0.8, 1.0)
     m.ico((0, 0, 0), h * 0.22, base, 1, (1, 1, 0.45))
     for k in range(n):
         a = k / n * math.tau + rnd.uniform(-0.3, 0.3)
         lean = 0 if k == 0 else rnd.uniform(0.25, 0.6)
         hh = h * (1.0 if k == 0 else rnd.uniform(0.35, 0.75))
         tip = V((math.cos(a) * lean * hh, math.sin(a) * lean * hh, hh))
-        m.shard((math.cos(a) * h * 0.06 * (k > 0), math.sin(a) * h * 0.06 * (k > 0), 0), tip, h * (0.12 if k == 0 else 0.08), shade(col, rnd.uniform(0.8, 1.2)), 6, gm, rnd.uniform(0, 1))
+        cc = rnd.choice(tones) if tones else shade(col, rnd.uniform(0.8, 1.2))
+        nn = rnd.choice((5, 6, 7)) if tones else 6
+        m.shard((math.cos(a) * h * 0.06 * (k > 0), math.sin(a) * h * 0.06 * (k > 0), 0), tip, h * (0.12 if k == 0 else 0.08) * (rnd.uniform(0.8, 1.25) if tones else 1), cc, nn, gm, rnd.uniform(0, 1))
 
 def column(m, rnd, h=16, col=(0.85, 0.78, 0.62), broken=False, gold=None):
     hh = h * (rnd.uniform(0.4, 0.75) if broken else 1)
@@ -190,7 +193,9 @@ def float_island(m, rnd, r=22, top=(0.3, 0.65, 0.2), rock_=(0.45, 0.38, 0.4), tr
         a = rnd.uniform(0, math.tau)
         p = V((math.cos(a) * r * 0.95, math.sin(a) * r * 0.95, 1.5))
         wm = mat_water("Chute", (0.55, 0.85, 1.0), emit=0.6)
-        m.box(p + V((0, 0, -r * 1.5)), (4, 4, r * 3), (0.6, 0.85, 1.0), math.atan2(p.y, p.x), wm)
+        m.box(p + V((0, 0, -r * 1.5)), (7, 2.5, r * 3), (0.6, 0.85, 1.0), math.atan2(p.y, p.x) + math.pi / 2, wm)  # CQ V10 : rideau plus large
+        for k in range(4):
+            m.ico(p + V((rnd.uniform(-2.5, 2.5), rnd.uniform(-1, 1), 0.6)), rnd.uniform(1.2, 2.0), (1, 1, 1), 1, (1, 1, 0.6), 0.2, k)
 
 def waterfall(m, rnd, h=40, w=12, col=(0.55, 0.85, 1.0)):
     """Cascade : rideau d'eau en marches + écume + bassin."""

@@ -2,6 +2,13 @@
 
 Légende : **[V]** validé par le cahier des charges · **[P]** proposition provisoire de l'équipe technique, à valider.
 
+## Contrôle qualité V10 (2026-12-13) — détail : CQ_V10_INSTRUCTIONS.md
+- [V] Progrès techniques et direction artistique générale des biomes 1 à 9 validés.
+- [V] Premier Roll du tutoriel garanti Commun (250 pièces), une seule fois par profil.
+- [V] Construction des biomes 10 à 12 autorisée après les corrections bloquantes des biomes 1-9 vérifiées.
+- [V] F4 conservée provisoirement ; aucune hausse artificielle des prix ; progression complète gratuite.
+- [V] Studio au premier plan : demander l'autorisation avant chaque séance.
+
 ## Contrôle qualité V9 (2026-12-13)
 - [P] Direction artistique des biomes 4-9 validée PROVISOIREMENT (Cristal jugé en net progrès).
 - [V] Explication du profil de test à 199 milliards acceptée.
