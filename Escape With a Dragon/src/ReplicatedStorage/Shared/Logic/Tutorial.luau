@@ -17,6 +17,8 @@ export type Facts = {
 	eggsSecured: number,
 	incubating: number,
 	hatched: number,
+	eggsHeld: number?, -- œufs gardés dans l'inventaire (hors œuf porté) ; CQ V10 final
+	eggExposed: number?, -- 1 : un œuf est porté HORS du village (pas encore à l'abri) ; CQ V10 final
 }
 type Step = { id: string, event: string, count: number, done: ((Facts) -> boolean)? }
 
@@ -55,8 +57,10 @@ Tutorial.Steps = {
 		id = "oeuf_a_l_abri",
 		event = "egg_secured",
 		count = 1,
+		-- CQ V10 final (mesuré : 8 -> 10 alors que l'œuf volé était encore dans la Prairie) : un ancien œuf mis à l'abri
+		-- ne valide pas l'étape tant que l'œuf porté est exposé.
 		done = function(f: Facts)
-			return f.eggsSecured >= 1
+			return f.eggsSecured >= 1 and (f.eggExposed or 0) == 0
 		end,
 	},
 	{
@@ -149,6 +153,17 @@ function Tutorial.catchUp(s: State, facts: Facts): State
 	return n
 end
 
+-- CQ V10 final (mesuré dans Studio) : à l'étape « pose l'œuf », un joueur qui n'a plus aucun œuf (œuf porté repris par
+-- le gardien, ou perdu à la déconnexion dans la zone sauvage) restait bloqué devant une consigne impossible.
+-- Il revient à « vole un œuf ». Appelé à la perte d'un œuf et au chargement de la sauvegarde. Renvoie un NOUVEL état.
+function Tutorial.sansOeuf(s: State, facts: Facts): State
+	local n = table.clone(s)
+	if n.step == Tutorial.Index.incuber and (facts.eggsHeld or 0) + facts.incubating + facts.hatched == 0 then
+		n.step, n.count = STEAL, 0
+	end
+	return n
+end
+
 -- Un fait vient de se produire. Renvoie le nouvel état et vrai si une étape vient d'être terminée.
 -- En pause, la progression continue : le joueur qui reprend n'a rien à refaire.
 function Tutorial.advance(s: State, event: string, amount: number, facts: Facts): (State, boolean)
@@ -160,7 +175,7 @@ function Tutorial.advance(s: State, event: string, amount: number, facts: Facts)
 		if n.step == SECURE then
 			n.step, n.count = STEAL, 0
 		end
-		return n, false
+		return Tutorial.sansOeuf(n, facts), false
 	end
 	local step = Tutorial.Steps[n.step]
 	-- une étape à condition attend la condition, pas seulement le signal (« money_changed » à 12 pièces ne suffit pas)

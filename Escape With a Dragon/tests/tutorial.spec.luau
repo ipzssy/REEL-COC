@@ -50,8 +50,21 @@ return function(T)
 	T.eq(s.step, U.Index.voler_oeuf, "retour au vol d'œuf")
 	go("egg_stolen", 1)
 	T.ok(go("egg_secured", 1, { eggsSecured = 1 }), "à l'abri")
-	T.ok(not go("egg_lost", 1), "perte sans effet une fois à l'abri")
+	T.ok(not go("egg_lost", 1, { eggsHeld = 1 }), "perte sans effet une fois à l'abri si un œuf reste")
 	T.eq(s.step, U.Index.incuber, "incubation")
+	-- CQ V10 final : un ancien œuf à l'abri ne saute pas l'étape tant que l'œuf volé est exposé
+	local e9 = U.advance(U.new(U.Index.voler_oeuf), "egg_stolen", 1, facts({ eggsSecured = 1, eggExposed = 1 }))
+	T.eq(e9.step, U.Index.oeuf_a_l_abri, "œuf exposé : on reste à « mets-le à l'abri »")
+	T.eq(
+		U.advance(e9, "egg_secured", 1, facts({ eggsSecured = 2 })).step,
+		U.Index.incuber,
+		"à l'abri : étape suivante"
+	)
+	-- CQ V10 final : plus aucun œuf à l'étape « pose l'œuf » -> retour au vol
+	local sv = U.sansOeuf(s, facts())
+	T.eq(sv.step, U.Index.voler_oeuf, "sans aucun œuf : retour au vol")
+	T.eq(U.sansOeuf(s, facts({ incubating = 1 })).step, U.Index.incuber, "un œuf en incubation : on reste")
+	T.eq(U.sansOeuf(U.new(12), facts()).step, 12, "ailleurs : aucun effet")
 	go("egg_incubated", 1, { incubating = 1 })
 	T.ok(go("egg_hatched", 1, { incubating = 0, hatched = 1, money = 150 }), "éclosion")
 	T.eq(s.step, U.Index.economies, "économies")

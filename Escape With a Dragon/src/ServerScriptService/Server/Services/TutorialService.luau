@@ -23,7 +23,10 @@ local function compter(t: { [string]: any }, f: ((any) -> boolean)?): number
 	return n
 end
 
-function TutorialService.facts(p: { [string]: any }): Tutorial.Facts
+function TutorialService.facts(p: { [string]: any }, player: Player?): Tutorial.Facts
+	local expose = player ~= nil
+		and player:GetAttribute("CarryingEgg") == true
+		and not player:GetAttribute("EggSecured")
 	return {
 		placedDragons = compter(p.dragons, function(d)
 			return d.slot ~= nil
@@ -37,6 +40,10 @@ function TutorialService.facts(p: { [string]: any }): Tutorial.Facts
 			return e.state == "incubating"
 		end),
 		hatched = p.stats.eggsHatched or 0,
+		eggsHeld = compter(p.eggs, function(e)
+			return e.state == "inventory"
+		end),
+		eggExposed = if expose then 1 else 0,
 	}
 end
 
@@ -52,7 +59,7 @@ function TutorialService.fact(player: Player, event: string, amount: number)
 	if not p or not t or Tutorial.isFinished(t) then
 		return
 	end
-	local n, fait = Tutorial.advance(t, event, amount, TutorialService.facts(p))
+	local n, fait = Tutorial.advance(t, event, amount, TutorialService.facts(p, player))
 	p.tutorial = n
 	if n.step ~= t.step or n.count ~= t.count then
 		Session.sync(player)
@@ -67,7 +74,8 @@ function TutorialService.start()
 	Session.onFact = TutorialService.fact
 	DataService.Loaded.Event:Connect(function(player: Player, p)
 		local t = p.tutorial or TutorialService.migrer(p)
-		p.tutorial = Tutorial.catchUp(t, TutorialService.facts(p))
+		local f = TutorialService.facts(p)
+		p.tutorial = Tutorial.sansOeuf(Tutorial.catchUp(t, f), f)
 		p.tutorialStep = nil -- ancien compteur, jamais affiché
 		Session.sync(player)
 	end)
