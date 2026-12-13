@@ -28,27 +28,55 @@ local CASES = {
 	{ key = "soir_30jours_30hJeu", strat = "soir", R = 50, H = 720, jeu = 30 },
 	{ key = "soir_60jours_60hJeu", strat = "soir", R = 50, H = 1440, jeu = 60 },
 }
-local csv = { "profil,graines,heures_reelles,heures_de_jeu,biome_med,biome_min,biome_max,renaissances_med,force_med,vitesse_med,pct_b8,pct_b10,pct_b12,acces_b10_med_h_reussis,n_b10" }
+local csv = {
+	"profil,graines,heures_reelles,heures_de_jeu,biome_med,biome_min,biome_max,renaissances_med,force_med,vitesse_med,pct_b8,pct_b10,pct_b12,acces_b10_med_h_reussis,n_b10",
+}
 for _, c in CASES do
 	local b, r, f, v, a10 = {}, {}, {}, {}, {}
 	local n8, n10, n12 = 0, 0, 0
 	for seed = 1, N do
-		local x = Sim.run({ seed = seed, strategy = Sim.STRATEGIES[c.strat], targetRebirths = c.R, maxHours = c.H, noTrain = c.noTrain })
+		local x = Sim.run({
+			seed = seed,
+			strategy = Sim.STRATEGIES[c.strat],
+			targetRebirths = c.R,
+			maxHours = c.H,
+			noTrain = c.noTrain,
+		})
 		table.insert(b, x.biome)
 		table.insert(r, x.rebirths)
 		table.insert(f, x.upgrades.Strength or 0)
 		table.insert(v, x.upgrades.Speed or 0)
-		if x.milestones.acces_8 then n8 += 1 end
+		if x.milestones.acces_8 then
+			n8 += 1
+		end
 		if x.milestones.acces_10 then
 			n10 += 1
 			table.insert(a10, x.milestones.acces_10 / 3600)
 		end
-		if x.milestones.acces_12 then n12 += 1 end
+		if x.milestones.acces_12 then
+			n12 += 1
+		end
 	end
 	local bm, bmin, bmax = med(b)
 	local a = if #a10 > 0 then string.format("%.1f", (med(a10))) else ""
-	local line = string.format("%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s,%d", c.key, N, c.H, c.jeu, bm, bmin, bmax, (med(r)), (med(f)), (med(v)),
-		math.floor(100 * n8 / N + 0.5), math.floor(100 * n10 / N + 0.5), math.floor(100 * n12 / N + 0.5), a, n10)
+	local line = string.format(
+		"%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s,%d",
+		c.key,
+		N,
+		c.H,
+		c.jeu,
+		bm,
+		bmin,
+		bmax,
+		(med(r)),
+		(med(f)),
+		(med(v)),
+		math.floor(100 * n8 / N + 0.5),
+		math.floor(100 * n10 / N + 0.5),
+		math.floor(100 * n12 / N + 0.5),
+		a,
+		n10
+	)
 	print(line)
 	table.insert(csv, line)
 end

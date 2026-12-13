@@ -668,3 +668,7 @@ Studio 16:01 : arrêt par manque de mémoire après 5 h (16,5 Go virtuels). Plac
 | FPS après optimisation | ❌ NON MESURÉ : Studio n'était pas affiché (rendu en arrière-plan, 60 FPS plafonné, non comparable aux 29 FPS) ; mesure à refaire fenêtre affichée |
 | Téléphone, tablette, console réels | ❌ NON TESTÉS |
 | Équilibrage : `tools/equilibrage_complet.py` (12 biomes × 3 nids × 5 œufs × niveaux 0-30, avec/sans monture + explorateurs + entraînement, 4 rythmes, 7 propositions) | SIMULATION (pas un test en jeu) : `REFERENCES/maquettes_phase9/v3_simulations/equilibrage_complet.md/.png` |
+
+## 2026-12-13 — CQ V10 final
+- tools/check.sh : TOUT EST VERT après le correctif Monde9 et la poursuite du simulateur.
+- 63 vues extraites des vidéos Studio (jour et nuit). Gardiens après correctif : NON VÉRIFIÉ (Studio réduit).

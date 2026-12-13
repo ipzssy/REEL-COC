@@ -14,7 +14,15 @@
 local RS = game:GetService("ReplicatedStorage")
 
 -- image : id d'asset Image (prioritaire sur color) — textures « bleed » des lézards (CQ V4, tools/bleed_texture.py)
-type Creature = { name: string, body: number, neon: number?, color: number, image: number?, neonColor: Color3?, len: number }
+type Creature = {
+	name: string,
+	body: number,
+	neon: number?,
+	color: number,
+	image: number?,
+	neonColor: Color3?,
+	len: number,
+}
 type Decor = { name: string, id: number, color: number }
 -- CQ V5 : œufs de collection (blender/scripts/eggs_v5.py) ; color/normal = assets Image (textures « bleed »)
 type Egg = { name: string, id: number, color: number, normal: number }
@@ -32,18 +40,42 @@ local EGGS: { Egg } = {
 local IDS: { creatures: { Creature }, decor: { Decor } } = {
 	creatures = {
 		-- Dragons de référence v2 (noms = champ `model` du catalogue : Dragon_<Archetype>)
-		{ name = "Dragon_Quadrupede", body = 139282779869407, neon = 104123251442405, color = 71940668094987,
-			neonColor = Color3.fromRGB(255, 120, 30), len = 9 }, -- Braisillon
-		{ name = "Dragon_Wyverne", body = 72952120064073, neon = 87839305794859, color = 128296190067344,
-			neonColor = Color3.fromRGB(70, 220, 255), len = 9 }, -- Orageante
-		{ name = "Dragon_Serpentin", body = 78541003894938, neon = 102963324763323, color = 84633502476691,
-			neonColor = Color3.fromRGB(170, 140, 255), len = 10 }, -- Astreon
+		{
+			name = "Dragon_Quadrupede",
+			body = 139282779869407,
+			neon = 104123251442405,
+			color = 71940668094987,
+			neonColor = Color3.fromRGB(255, 120, 30),
+			len = 9,
+		}, -- Braisillon
+		{
+			name = "Dragon_Wyverne",
+			body = 72952120064073,
+			neon = 87839305794859,
+			color = 128296190067344,
+			neonColor = Color3.fromRGB(70, 220, 255),
+			len = 9,
+		}, -- Orageante
+		{
+			name = "Dragon_Serpentin",
+			body = 78541003894938,
+			neon = 102963324763323,
+			color = 84633502476691,
+			neonColor = Color3.fromRGB(170, 140, 255),
+			len = 10,
+		}, -- Astreon
 		-- Lézards transporteurs quadrupèdes (Lizard_<Archetype> ; les autres archétypes s'y rattachent, voir ModelFactory)
 		-- v4 (2026-12-10) : 4 morphologies, os pondérés (pattes, queue, tête, paupières), animations dans Config/Animations
 		{ name = "Lizard_Gecko", body = 121934428218889, color = 125007141557934, image = 102686695447726, len = 3.8 },
 		{ name = "Lizard_Varan", body = 108296938420831, color = 132857516509759, image = 76381500757837, len = 4.8 },
 		{ name = "Lizard_Basilic", body = 105584929494625, color = 117816775685488, image = 73736881321660, len = 4.4 },
-		{ name = "Lizard_Collerette", body = 133785264555758, color = 126698756354180, image = 110389018912234, len = 4.4 },
+		{
+			name = "Lizard_Collerette",
+			body = 133785264555758,
+			color = 126698756354180,
+			image = 110389018912234,
+			len = 4.4,
+		},
 	},
 	decor = {
 		{ name = "ArbreVert", id = 114575596106598, color = 92343993697125 },

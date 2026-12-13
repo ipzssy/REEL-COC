@@ -10,22 +10,31 @@ end
 for _, base in workspace:WaitForChild("Monde"):GetChildren() do
 	if base.Name:match("^Base%d$") then
 		local function watch(folder)
-			table.insert(conns, folder.ChildAdded:Connect(function(o)
-				log("%s : orbe créée (%s)", base.Name, o.Name)
-			end))
-			table.insert(conns, folder.ChildRemoved:Connect(function(o)
-				log("%s : orbe retirée (%s)", base.Name, o.Name)
-			end))
+			table.insert(
+				conns,
+				folder.ChildAdded:Connect(function(o)
+					log("%s : orbe créée (%s)", base.Name, o.Name)
+				end)
+			)
+			table.insert(
+				conns,
+				folder.ChildRemoved:Connect(function(o)
+					log("%s : orbe retirée (%s)", base.Name, o.Name)
+				end)
+			)
 		end
 		local f = base:FindFirstChild("Orbes")
 		if f then
 			watch(f)
 		end
-		table.insert(conns, base.ChildAdded:Connect(function(c)
-			if c.Name == "Orbes" then
-				watch(c)
-			end
-		end))
+		table.insert(
+			conns,
+			base.ChildAdded:Connect(function(c)
+				if c.Name == "Orbes" then
+					watch(c)
+				end
+			end)
+		)
 	end
 end
 for _, p in Players:GetPlayers() do
@@ -33,10 +42,13 @@ for _, p in Players:GetPlayers() do
 	local a = ls and ls:FindFirstChild("Argent")
 	if a then
 		local last = a.Value
-		table.insert(conns, a.Changed:Connect(function(v)
-			log("%s : argent %d -> %d (%+d)", p.Name, last, v, v - last)
-			last = v
-		end))
+		table.insert(
+			conns,
+			a.Changed:Connect(function(v)
+				log("%s : argent %d -> %d (%+d)", p.Name, last, v, v - last)
+				last = v
+			end)
+		)
 	end
 end
 task.delay(90, function()

@@ -324,3 +324,6 @@ Instructions complètes : `CQ_V6_INSTRUCTIONS.md`.
   Propositions F et G : « charge incompressible » (ralentissement minimal par taille d'œuf). À choisir par l'utilisateur.
 - Optimisation : vortex par niveaux de détail (anneaux de volume), lumières et particules du décor éteintes au loin
   (`DecorLod`, distances PROVISOIRES par appareil).
+
+## 2026-12-13 — Décor devant les nids et les gardiens (PROVISOIRE)
+Les grands décors Monde9 posés devant un nid ou la place du gardien ne sont plus posés (règle `hidesSpot`) : la lisibilité du gameplay prime sur la fidélité exacte à la maquette. À confirmer à l'image.

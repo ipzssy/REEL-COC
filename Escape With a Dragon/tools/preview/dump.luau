@@ -28,15 +28,46 @@ end
 
 local cache = {}
 local function makeEnv(scriptInst)
-	local env = setmetatable({}, { __index = function(_, k)
-		local v = roblox[k]
-		if v ~= nil then return v end
-		return _G[k] or getfenv(0)[k]
-	end })
+	local env = setmetatable({}, {
+		__index = function(_, k)
+			local v = roblox[k]
+			if v ~= nil then
+				return v
+			end
+			return _G[k] or getfenv(0)[k]
+		end,
+	})
 	for k, v in roblox do
 		env[k] = v
 	end
-	for _, k in { "math", "string", "table", "print", "pairs", "ipairs", "tostring", "tonumber", "type", "setmetatable", "getmetatable", "pcall", "xpcall", "error", "select", "next", "rawget", "rawset", "assert", "utf8", "bit32", "os", "buffer", "unpack" } do
+	for _, k in
+		{
+			"math",
+			"string",
+			"table",
+			"print",
+			"pairs",
+			"ipairs",
+			"tostring",
+			"tonumber",
+			"type",
+			"setmetatable",
+			"getmetatable",
+			"pcall",
+			"xpcall",
+			"error",
+			"select",
+			"next",
+			"rawget",
+			"rawset",
+			"assert",
+			"utf8",
+			"bit32",
+			"os",
+			"buffer",
+			"unpack",
+		}
+	do
 		env[k] = _G[k] or getfenv(1)[k]
 	end
 	env.game = game
@@ -44,9 +75,18 @@ local function makeEnv(scriptInst)
 	env.script = scriptInst
 	env.Random = Random
 	env.typeof = roblox.typeof or typeof
-	env.task = { spawn = function(f, ...) end, delay = function() end, wait = function() return 0 end, defer = function() end }
+	env.task = {
+		spawn = function(f, ...) end,
+		delay = function() end,
+		wait = function()
+			return 0
+		end,
+		defer = function() end,
+	}
 	env.require = function(m)
-		if cache[m] then return cache[m] end
+		if cache[m] then
+			return cache[m]
+		end
 		local fn = luau.load(luau.compile(m.Source), { debugName = m:GetFullName(), environment = makeEnv(m) })
 		local r = fn()
 		cache[m] = r
@@ -65,11 +105,19 @@ for _, d in game.Workspace:GetDescendants() do
 	if d:IsA("BasePart") and d.Transparency < 0.95 then
 		local cf = d.CFrame
 		local x, y, z, r00, r01, r02, r10, r11, r12, r20, r21, r22 = cf:GetComponents()
-		local shape = if d.ClassName == "WedgePart" then "Wedge" elseif d.ClassName == "Part" then d.Shape.Name else "Block"
+		local shape = if d.ClassName == "WedgePart"
+			then "Wedge"
+			elseif d.ClassName == "Part" then d.Shape.Name
+			else "Block"
 		table.insert(parts, {
-			n = d.Name, s = shape, sz = { d.Size.X, d.Size.Y, d.Size.Z },
-			p = { x, y, z }, r = { r00, r01, r02, r10, r11, r12, r20, r21, r22 },
-			c = { d.Color.R, d.Color.G, d.Color.B }, t = d.Transparency, m = d.Material.Name,
+			n = d.Name,
+			s = shape,
+			sz = { d.Size.X, d.Size.Y, d.Size.Z },
+			p = { x, y, z },
+			r = { r00, r01, r02, r10, r11, r12, r20, r21, r22 },
+			c = { d.Color.R, d.Color.G, d.Color.B },
+			t = d.Transparency,
+			m = d.Material.Name,
 		})
 	end
 end

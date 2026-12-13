@@ -1,0 +1,4 @@
+profil,heures_de_jeu,graines,acces_p10,acces_p50,acces_p90,acces_min,acces_max,vole_p50,vole_max,pct_acces_b8,pct_acces_b10,pct_acces_b12,renaissances_p50,force_p50,force_p90,vitesse_p50,vitesse_p90,captures_pct,part_grand_gros_pct,acces_b10_h_p50_reussis,n_b10
+occasionnel,10,100,12,12,12,12,12,12,12,100,100,100,5,18,18,22,23,7.7,0.0,24.2,100
+occasionnel,30,100,12,12,12,12,12,12,12,100,100,100,19,22,23,25,27,6.4,0.0,24.2,100
+occasionnel,60,100,12,12,12,12,12,12,12,100,100,100,56,24,24,27,27,5.6,0.1,24.2,100

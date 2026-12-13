@@ -60,8 +60,8 @@ end
 local function attach(p: BasePart, pos: Vector3)
 	local a = p:FindFirstChild("Charniere") or Instance.new("Attachment")
 	a.Name = "Charniere"
-	a.Parent = p
-	;(a :: Attachment).WorldPosition = pos
+	a.Parent = p;
+	(a :: Attachment).WorldPosition = pos
 end
 
 local report = {}

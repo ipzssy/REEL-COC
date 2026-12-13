@@ -338,8 +338,8 @@ function Sim.run(opts)
 	-- sa chance de réussite (vitesse de portage / vitesse du gardien) et la durée du vol. Hypothèses CALIBRABLES
 	-- (opts.calib, mesurées dans Studio) : distance village→nid, temps fixe, courbe de réussite.
 	local CAL = opts.calib or {}
-	local D0 = CAL.d0 or 200 -- studs du point de départ jusqu'à l'entrée du biome 1
-	local BIOME_LEN = CAL.biomeLen or 260
+	local D0 = CAL.d0 or 340 -- studs base -> entrée du biome 1 (mesuré dans Studio : nid central B1 à 483 studs)
+	local BIOME_LEN = CAL.biomeLen or 259 -- mesuré : +259 studs par biome
 	local FIXE = CAL.fixe or 8 -- s : prise de l'œuf (0,6 s), recherche du nid, dépôt
 	local function walkSpeed()
 		local w = GC.Player.BaseWalkSpeed + lvl("Speed") * U.Speed.PerLevel
@@ -362,10 +362,37 @@ function Sim.run(opts)
 			BAL.FloorStrengthRelief
 		)
 	end
-	-- réussite selon la marge m = vitesse de portage / vitesse du gardien (m = 0,9 : 70 %, m >= 1 : 97 %)
-	local function pSucc(m)
-		local a, sl = CAL.pAt09 or 0.7, CAL.pente or 4
-		return math.clamp(a + (m - 0.9) * sl, 0.03, 0.97)
+	-- CQ V10 final : poursuite calculée avec les règles du jeu (GameConfig.Guardian) et la géométrie mesurée dans Studio
+	-- (nids à ±70 studs du centre, gardien au repos à (62, centre − 19)). Le voleur court à u = v × facteur ; le gardien
+	-- part après WakeSeconds, court à g dans son biome, puis à min(g, 0,9 × v) hors de son biome jusqu'au village.
+	-- Capture si l'écart tombe à CatchDistance. Incertitude ±10 % sur u (détours, sauts) -> probabilité de réussite.
+	local GG = GC.Guardian
+	local NIDS = { -- distance gardien -> nid, distance à courir dans le biome jusqu'à sa sortie côté village
+		{ gap = 152.6, l1 = 60 },
+		{ gap = 19, l1 = 130 },
+		{ gap = 134, l1 = 200 },
+	}
+	local function echappe(bb, nest, u, v)
+		local g = E.guardianSpeed(GC.Guardian.BaseSpeed, BAL.GuardianSpeedPerBiome, bb)
+		local n = NIDS[nest]
+		local gap = n.gap + u * GG.WakeSeconds
+		gap += (u - g) * (n.l1 / u)
+		if gap <= GG.CatchDistance then
+			return false
+		end
+		local gout = math.min(g, GG.OutsideBiomeSpeedFactor * v)
+		local l2 = BIOME_LEN * (bb - 1)
+		return gap + (u - gout) * (l2 / u) > GG.CatchDistance
+	end
+	local Q = { 0.86, 0.9, 0.94, 0.98, 1.0, 1.02, 1.06, 1.1, 1.14 }
+	local function pSuccNid(bb, nest, v, k)
+		local ok = 0
+		for _, q in Q do
+			if echappe(bb, nest, v * k * q, v) then
+				ok += 1
+			end
+		end
+		return math.clamp(ok / #Q, 0.03, 0.97)
 	end
 	local QB = {}
 	for bb = 1, 12 do
@@ -394,16 +421,15 @@ function Sim.run(opts)
 		return d / v + d / (v * k) + FIXE
 	end
 	-- note d'un œuf (taille si) dans le biome bb pour ce joueur ; nil si le joueur le refuse (risque trop grand)
-	local function eggScore(bb, si, v)
+	local function eggScore(bb, si, v, nest)
 		local k = sizeFactor(si)
-		local g = E.guardianSpeed(GC.Guardian.BaseSpeed, BAL.GuardianSpeedPerBiome, bb)
-		local ps = pSucc(v * k / g)
+		local ps = pSuccNid(bb, nest or 1, v, k)
 		local minS = strat.minSucc or 0.5
 		if ps < minS then
 			return nil, ps, 0
 		end
 		local val = QB[bb] * SIZES[si].powerMult
-		local tt = tripTime(bb, v, k)
+		local tt = tripTime(bb, v, k) + (NIDS[nest or 1].l1 - 130) * (1 / v + 1 / (v * k))
 		-- les couveuses sont le goulot : un œuf rare les occupe longtemps (temps moyen du biome, partagé)
 		local occ = IB_INC[bb][si] / GC.Eggs.MaxIncubators
 		local score = ps * val / (tt + occ) * (1 + (strat.curiosite or 0) * bb)
@@ -416,7 +442,10 @@ function Sim.run(opts)
 		for bb = 1, 12 do
 			local tot, wsum = 0, 0
 			for si, z in SIZES do
-				local sc = eggScore(bb, si, v)
+				local sc = 0
+				for nest = 1, 3 do
+					sc += (eggScore(bb, si, v, nest) or 0) / 3
+				end
 				-- 3 nids : la meilleure taille présente ; approximation : chaque taille pondérée par sa présence
 				local pres = 1 - (1 - z.spawnPercent / 100) ^ 3
 				tot += (sc or 0) * pres
@@ -495,9 +524,9 @@ function Sim.run(opts)
 				end
 				local bestP, bestSc = nil, -1
 				for bb = 1, 12 do
-					for _ = 1, 3 do
+					for nest = 1, 3 do
 						local si = pickWeighted(sw, rand())
-						local sc, ps, tt = eggScore(bb, si, v)
+						local sc, ps, tt = eggScore(bb, si, v, nest)
 						if sc and sc > bestSc then
 							bestSc, bestP = sc, { b = bb, si = si, ps = ps, tt = tt }
 						end

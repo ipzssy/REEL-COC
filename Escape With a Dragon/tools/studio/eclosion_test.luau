@@ -8,7 +8,10 @@ local wanted = { "Commun", "Rare", "Legendaire", "Cosmique" }
 for _, rar in wanted do
 	for _, d in Catalog.DragonList do
 		if d.rarity == rar then
-			remote:FireClient(plr, { species = d.id, size = "Moyen", mutation = "Normal", power = d.baseStats.power, orbValue = 42 })
+			remote:FireClient(
+				plr,
+				{ species = d.id, size = "Moyen", mutation = "Normal", power = d.baseStats.power, orbValue = 42 }
+			)
 			print("[test éclosion] envoyé :", d.name, rar)
 			break
 		end

@@ -173,7 +173,42 @@ end
 
 -- CQ V9 : colonnes décoratives qui traversaient le gardien ou un nid (biome 9). Une colonne posée à moins de
 -- 16 studs (horizontalement) d'un nid ou de la place du gardien n'est pas posée.
-local function blocksGameplay(name: string, pos: Vector3, index: number): boolean
+-- CQ V10 final : un grand décor (≥ 10 studs de haut) posé entre le chemin et un nid ou la place du gardien
+-- (même côté, à moins de 14 studs en profondeur) cachait le gardien (géodes du biome 8, nuage du biome 9).
+-- Le sol, le chemin, l'eau, la lave, les nids et les falaises restent toujours posés.
+local GARDER =
+	{ "terrain", "sol", "chemin", "passerelle", "nid", "eau", "lave", "cote", "falaise", "bordure", "palais" }
+local function hidesSpot(name: string, pos: Vector3, size: Vector3, index: number): boolean
+	if size.Y < 10 then
+		return false
+	end
+	local low = name:lower()
+	for _, k in GARDER do
+		if low:find(k, 1, true) then
+			return false
+		end
+	end
+	local c = Layout.biomeCenter(index)
+	for _, s in
+		{
+			Vector3.new(-62, 0, c.Z + 70),
+			Vector3.new(62, 0, c.Z),
+			Vector3.new(-62, 0, c.Z - 70),
+			Vector3.new(62, 0, c.Z - 19),
+		}
+	do
+		local memeCote = pos.X * s.X > 0
+		if memeCote and math.abs(pos.X) >= 20 and math.abs(pos.X) <= 70 and math.abs(pos.Z - s.Z) < 14 then
+			return true
+		end
+	end
+	return false
+end
+
+local function blocksGameplay(name: string, pos: Vector3, index: number, size: Vector3?): boolean
+	if size and hidesSpot(name, pos, size, index) then
+		return true
+	end
 	if not name:lower():find("colonne", 1, true) then
 		return false
 	end
@@ -260,10 +295,11 @@ function Monde9.apply(model: Model, index: number): boolean
 	local f = meshFolder(index) :: Instance
 	local folder = Instance.new("Folder")
 	folder.Name = "Monde9"
-	local count = 0
+	local count, retires = 0, 0
 	for _, p in d.parts do
 		local n = d.names[p.k]
-		if blocksGameplay(n[1], p.cf.Position, index) then
+		if blocksGameplay(n[1], p.cf.Position, index, p.size) then
+			retires += 1
 			continue
 		end
 		local src = f:FindFirstChild(n[1], true) :: MeshPart
@@ -311,6 +347,7 @@ function Monde9.apply(model: Model, index: number): boolean
 		pl.Parent = a
 	end
 	retire(model, index)
+	folder:SetAttribute("DecorRetire", retires) -- CQ V10 final : décors non posés devant nids et gardien
 	folder.Parent = model
 	model:SetAttribute("Monde9", count)
 	return true

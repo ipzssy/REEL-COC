@@ -504,3 +504,18 @@
   production d'orbes, récolte/sac/vente, lézards, améliorations, Roll, Rebirth, jour/nuit + barrière, œufs/gardiens/incubation, hors ligne.
 - Client : HUD, 6 menus, animation locale des dragons/lézards/vortex, LOD.
 - Blender : script de génération + 4 premiers FBX et aperçus.
+
+## CQ V10 final — séance Studio du 2026-12-13 (en cours)
+- 63 vues filmées dans Roblox (jour 54 + nuit 9, biomes 1 à 9) : `CAPTURES/cq_v10_final/biomes/{jour,nuit}/`, planches
+  `planche_63_vues_1-5.jpg` et `_6-9.jpg`. Vidéos sources compressées dans `CAPTURES/cq_v10_final/videos/`.
+- Défauts vus à l'image : vues aériennes des biomes 6, 8 et 9 bouchées (caméra dans le relief du biome voisin, réglage de
+  prise de vue et non défaut du jeu) ; gardiens des biomes 8 et 9 cachés par des géodes et un nuage du décor.
+- Correctif `Monde9.luau` : un grand décor (≥ 10 studs de haut) placé entre le chemin et un nid ou la place du gardien
+  n'est plus posé (sol, chemin, eau, lave, nids, falaises et palais toujours posés). Nombre retiré dans l'attribut
+  `DecorRetire` du dossier Monde9 : 5/0/2/2/6/4/4/2/7 pour les biomes 1 à 9. Place v145, empreinte 1129004308.
+  **Non revérifié à l'image** : Studio a été réduit pendant la reprise des vues des gardiens (images grises, écartées).
+- Distances réelles mesurées par PathfindingService (base 1 → nids) : 381/483/537 studs au biome 1, +259 studs par biome.
+- Simulateur F4 (`tests/progression_sim.luau`, modèle v10) : la réussite d'un vol ne vient plus d'une courbe arbitraire,
+  mais d'une poursuite calculée avec les règles du jeu (réveil 1,4 s, distance de capture 4, vitesse du gardien hors
+  biome plafonnée à 0,9 × vitesse du joueur sans œuf), la géométrie mesurée des 3 nids et ±14 % d'imprécision.
+  Relance des 100 graines × 11 profils en cours. Aucun prix ni valeur économique modifié.
