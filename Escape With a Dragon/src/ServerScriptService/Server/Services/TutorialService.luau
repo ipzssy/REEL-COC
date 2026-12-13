@@ -94,7 +94,10 @@ function TutorialService.start()
 			task.wait(0.4)
 			for _, player in Players:GetPlayers() do
 				local p, v = Session.profile(player), Session.Volatile[player]
-				local etape = if p and p.tutorial then Tutorial.current(p.tutorial) else nil
+				-- CQ V10 final : en pause (« Plus tard »), la progression continue aussi pour les étapes de position
+				-- (mesuré : l'étape 1 restait bloquée en pause et le joueur refaisait les étapes suivantes en reprenant).
+				local t = p and p.tutorial
+				local etape = if t and not t.skipped and not Tutorial.isFinished(t) then Tutorial.Steps[t.step] else nil
 				local char = player.Character
 				local r = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
 				if etape and v and r then
