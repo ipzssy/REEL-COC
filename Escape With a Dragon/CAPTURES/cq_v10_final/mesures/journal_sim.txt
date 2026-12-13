@@ -2,3 +2,15 @@ relance après portée de capture réelle
 actif,10,100,12,12,12,12,12,12,12,100,100,100,16,21,21,19,19,13.6,0.0,4.1,100
 100
 ,4.0,100
+relance finale 19:02 : 11 profils x 100 graines, 6 en parallèle, portée de capture réelle
+sansForceVitesse fini 19:14
+renaissanceTardive fini 20:24
+prudent fini 20:29
+actif fini 20:40
+craintif fini 20:41
+audacieux fini 20:53
+sansRenaissance fini 20:57
+soir fini 21:27
+explorateur fini 21:31
+occasionnel fini 21:31
+equipe fini 21:35

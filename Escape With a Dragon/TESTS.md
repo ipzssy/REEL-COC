@@ -673,3 +673,9 @@ Studio 16:01 : arrêt par manque de mémoire après 5 h (16,5 Go virtuels). Plac
 - tools/check.sh : TOUT EST VERT après le correctif Monde9 et la poursuite du simulateur.
 - 63 vues extraites des vidéos Studio (jour et nuit). Gardiens après correctif : NON VÉRIFIÉ (Studio réduit).
 - Gardiens après correctif : VÉRIFIÉ à l'image (9/9 visibles). Bandeau du gardien : vérifié dans la traversée. 6 vols chronométrés (CSV).
+- Tutoriel, 5 profils neufs (A à E) dans Roblox : 3 défauts corrigés puis retestés (pause, œuf perdu, saut 8 → 10). Tests Lune ajoutés (sansOeuf, œuf exposé).
+- Animations filmées (base, poursuite, monture + compagnon) : aucun bond de position à l'écran.
+- Charge 4 bases (83 dragons, 40 lézards, 12 gardiens) : 60 FPS médians Faible/Moyen/Élevé ; Ultra 50 entre les bases ; serveur 59,5 Hz. Un seul vrai client.
+- Audio : 9 ambiances, 9 bruitages, réglages indépendants et sauvegardés : vérifiés techniquement (non écoutés).
+- HUD cycle imposé : « Jour imposé » vérifié ; cycle normal rétabli dans la place (v157).
+- F4, 11 profils × 100 graines : biome 12 à 10 h pour presque tous ; le profil sans amélioration vole au biome 12 → défaut d'équilibrage du gardien hors biome (calculé, NON vérifié dans Roblox). Aucune valeur modifiée.

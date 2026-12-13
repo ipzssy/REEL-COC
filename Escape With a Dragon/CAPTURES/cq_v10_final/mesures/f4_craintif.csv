@@ -1,0 +1,4 @@
+profil,heures_de_jeu,graines,acces_p10,acces_p50,acces_p90,acces_min,acces_max,vole_p50,vole_max,pct_acces_b8,pct_acces_b10,pct_acces_b12,renaissances_p50,force_p50,force_p90,vitesse_p50,vitesse_p90,captures_pct,part_grand_gros_pct,acces_b10_h_p50_reussis,n_b10
+craintif,10,100,12,12,12,12,12,12,12,100,100,100,16,7,11,21,28,8.3,0.0,4.1,100
+craintif,30,100,12,12,12,12,12,12,12,100,100,100,33,12,25,29,30,6.3,0.0,4.1,100
+craintif,60,100,12,12,12,12,12,12,12,100,100,100,53,25,25,30,30,5.0,0.0,4.1,100

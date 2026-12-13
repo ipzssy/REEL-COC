@@ -316,6 +316,12 @@ Non importés dans Roblox.
 - Le robot de test se bloque parfois dans le village (pathfinding, rayon 2) : ses temps d'aller ne servent pas au calibrage ; seule la vitesse sur chemin droit (18,0) est retenue.
 - Audio : `rbxassetid://203785492` échoue en Studio (« Asset type does not match requested type », 6 fois au lancement). Non modifié, en attente de la confirmation de son origine.
 
+### F4 final (2026-12-13, 21 h 35) — résultat à corriger
+11 profils × 100 graines : biome 12 dès 10 h de jeu pour presque tous les profils ; le profil SANS force ni vitesse vole
+au biome 12 (accès officiel 4). Cause calculée : gardien hors biome plafonné à 0,9 × vitesse du joueur SANS œuf
+(EggService.luau:919) + nid lointain (152 studs). Non vérifié dans Roblox ; aucune valeur modifiée ; décision demandée.
+Rapport : CAPTURES/cq_v10_final/RAPPORT_FINAL.md.
+
 ### Fin de la séance du 2026-12-13 (places v152 à v154, commits 0db1f00 et b232955)
 - Tutoriel, 5 profils neufs sans commande admin (`CAPTURES/cq_v10_final/tutoriel/tutoriel_5_profils.csv`) : A 16/16 ;
   B ordre inattendu ; C « Passer » puis reprise ; D « Plus tard » ; E déconnexion et capture. **3 défauts trouvés et
