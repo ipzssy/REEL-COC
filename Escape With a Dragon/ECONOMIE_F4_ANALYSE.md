@@ -99,3 +99,16 @@ Coûts : entraînement complet 701 187 pièces ; 2e place d'explorateur + 2 expl
 1. Corriger la règle d'achat du simulateur (valeur d'un nouveau biome) : changement de modèle, pas de seuil.
 2. Revoir la croissance des prix de vitesse et de force en fin de partie, ou ajouter des activités de fin de partie.
 3. Ajouter au simulateur économique la distribution réelle des tailles d'œufs, pour mesurer l'utilité de la force.
+
+
+## CQ V8 : les 3 décisions et leurs conséquences par type de joueur (rien n'est appliqué)
+Rappel : simulations sans aucun achat Robux ; toute la progression reste accessible gratuitement dans chaque option.
+
+| Décision | Débutant (premières heures) | Occasionnel (sessions courtes, hors ligne) | Avancé (Renaissances, fin de partie) |
+|---|---|---|---|
+| 1. Règle d'achat du simulateur (médiane de 8 graines + valeur réelle d'un biome) | Aucun effet sur le jeu. | Aucun effet sur le jeu ; ses temps d'accès sont recalculés (aujourd'hui il stagne au biome 4 dans la simulation). | Aucun effet sur le jeu ; le test « biome 8 » est jugé sur une méthode plus juste (médiane actuelle : 8). |
+| 2. Fin de partie : prix de vitesse et force plus forts, OU activités de fin de partie | Aucun effet (prix des premiers niveaux inchangés). | Prix plus forts : biomes 9-12 plus lents, risque de ne pas tous les atteindre sans Robux (contraire à la règle). Activités : aucun frein. | Prix plus forts : les améliorations gardent un sens (aujourd'hui un gros œuf du biome 12 ≈ 30 s de revenu à 40 h). Activités : objectifs nouveaux sans ralentir. |
+| 3. Vraies tailles d'œufs dans le simulateur | Aucun effet sur le jeu. | Aucun effet ; mesure l'utilité de la force pour les gros œufs. | Aucun effet ; pourrait justifier plus tard un ajustement de la force (nouvelle validation). |
+
+Recommandation : 1 et 3 (méthode de mesure seulement) ; pour 2, des activités de fin de partie plutôt qu'une hausse
+des prix, qui menacerait l'accès gratuit aux 12 biomes.

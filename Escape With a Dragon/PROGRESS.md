@@ -1,5 +1,12 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-13 (CQ V8) — Biomes 4-6 corrigés, biomes 7-9 construits et posés dans la place privée (version 132,
+commit 4f9d31b puis documentation). Vérifié en jeu, Studio en ARRIÈRE-PLAN : 9 biomes appliqués, 0 maillage manquant,
+eau du marais en verre, aurore en 4 voiles animés, lave en néon, braises flottantes supprimées, brume et particules
+actives. NON vérifié à l'image : rendu réel des biomes 4-9 dans Studio, jour/nuit, gros plans des gardiens, vidéos,
+FPS sans flou (Studio doit être affiché : accord demandé). Test « biome 8 » : toujours ouvert. Phase 9 non validée.**
+
+
 **2026-12-13 (suite) — Studio affiché avec accord : FPS mesurés (60 FPS plafond sur ce PC, avec et sans niveaux de
 détail ; triangles −25 à −40 %), biomes 4-6 vus à l'image et capturés, aurore du biome 5 corrigée. Place version 131.**
 

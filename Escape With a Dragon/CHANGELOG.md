@@ -1,5 +1,45 @@
 # CHANGELOG.md
 
+## CQ V8 : corrections des biomes 4-6, biomes 7-9 construits — 2026-12-13
+- `CQ_V8_INSTRUCTIONS.md` (consigne), DECISIONS.
+- Nouveau module Blender `blender/scripts/monde9/cq8.py` (appelé par `biomes9.dress` pour les biomes 4 à 9).
+- **Marais (4)** : vraies nappes d'eau marécageuse (2 maillages, rive organique, îlots de vase ; verre semi-transparent
+  dans Roblox, sol de jeu inchangé à 0 : eau à la cheville, purement visuelle) ; cause de l'aspect « prairie » trouvée :
+  les anciennes mares étaient exportées en NÉON vert opaque. Racines géantes en arches, palétuviers sur échasses avec
+  mousse pendante, roselières et massettes, nénuphars fleuris, champignons lumineux de tailles variées (petits, moyens,
+  géants), sol de vase. Passerelle refaite : tronçons décalés et légèrement tournés, planches claires de largeurs et
+  teintes variées, planches de réparation et manquantes, longerons, pieux, lanternes, mousse, pierres de gué.
+  Îlots de vase et racines basses autour des nids ; racines géantes, mousse et champignon géant autour du repaire.
+- **Glace (5)** : aurore refaite en 4 voiles de bandes étroites séparées (plus de surface plate), animés côté client ;
+  aiguilles de givre en éventail, vagues gelées, corniches à stalactites sur les pentes, congères, pics enneigés
+  lointains, seconde cascade gelée, creux de neige et cristaux autour des nids, stalactites et aiguilles au repaire.
+- **Volcan (6)** : débris rouges flottants = 20 braises figées en l'air (« Braises », bloc de 346 × 50 × 226) :
+  supprimées, remplacées par des cendres en particules (client). Lave exportée en NÉON (elle sortait en plastique
+  orange : émission liée à une texture non reconnue) ; cascade de lave sans écume blanche ; rivières de lave sinueuses
+  avec croûte, lacs de lave ; fissures incandescentes ramifiées ; obsidienne ; fumerolles ; rocs veinés de lave ;
+  nids dans des couronnes de basalte et d'obsidienne ; flèches d'obsidienne et coulées autour du repaire.
+- **Électrique (7)** : cristaux conducteurs cerclés de cuivre, arcs entre conducteurs, orgues de magnétite, roches
+  flottantes (≥ 34 studs au-dessus du sol jouable), porte Tesla monumentale (2 tours de 62 studs, roche suspendue),
+  socles de cuivre aux nids ; éclairs du ciel séparés des arcs (apparitions brèves seulement).
+- **Cristal (8)** : géodes d'améthyste, prismes hexagonaux (formes plates, pas les aiguilles de la glace), éclats au
+  sol, 2 arches cristallines au-dessus du chemin (≥ 34 studs), bassins-miroirs, grottes-géodes illuminées dans les
+  parois, nids dans des coupes de géode.
+- **Céleste (9)** : ruines blanches et dorées, allée de colonnes monumentales, îles flottantes à cascades de plus en
+  plus hautes vers le palais, bancs de nuages, porte solaire (anneau d'or à 46-74 studs), socles de marbre aux nids.
+- Sol propre à chaque biome (`GROUND_VAR`) : vase, neige bleutée, cendres, sable magnétique, violet, or pâle.
+- Export : classe « lave » → Néon (`export_monde9.py`) ; `archi9.waterfall2(lava=True)`.
+- Aperçus Blender : `monde9.py --plat` (relief du jeu), vues `aerienN` et `joueurN`.
+- **Client `Controllers/Monde9Fx` (nouveau)** : brume légère par biome (Atmosphere fondue aux frontières, aucune pièce),
+  un seul émetteur de particules qui suit la caméra (spores, flocons, cendres montantes, étincelles, éclats,
+  poussière dorée ; taux × profil graphique), aurore animée, arcs qui palpitent, éclairs occasionnels (0,12 s toutes
+  les 5 à 11 s, sans flash d'écran ni lumière). Réglages > Effets visuels : « Légers » = sans éclair, particules
+  ÷ 2 ; « Aucun » = tout figé, aucune particule.
+- **Tutoriel** : bulle plus étroite (26 / 24 rem dépliée au lieu de 29), repliée après 5 s au lieu de 8, jamais au
+  centre de l'écran au doigt ; pendant une poursuite (œuf porté), aucune flèche sauf celle qui ramène l'œuf.
+- Modèles téléversés (Open Cloud, gratuit) : biomes 4-9 ; versions V7 des biomes 4-6 archivées
+  (`ServerStorage.ArchivesMonde9.Biome0X_V7`). `GameConfig.Monde9.Biomes = {1..9}`. Place privée version 132.
+
+
 ## CQ V7 (suite) — 2026-12-13
 - Mesures FPS avec Studio affiché ; captures des biomes 4-6 (`CAPTURES/cq_v7/`).
 - Correctif : aurore du biome 5 translucide (0,7) au lieu d'une plaque Neon opaque. Place privée version 131.

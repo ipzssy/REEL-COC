@@ -1,5 +1,24 @@
 # TESTS.md
 
+## Phase 9, CQ V8 (2026-12-13, place privée version 132, Studio en ARRIÈRE-PLAN, profil ESSAI_admin1)
+- `tools/check.sh` : 22 363 assertions OK ; seul échec, connu et laissé ouvert (consigne CQ V8 §11) :
+  `progression.spec:25` biome 8 (le joueur simulé atteint le biome 7). Build OK.
+- Export Blender (`export_monde9.py -- 4 5 6 7 8 9`) : relief de la zone jouable = 0 dans les 6 biomes. Triangles
+  affichés (tout le biome, avant niveaux de détail) : B4 107 k, B5 89 k, B6 83 k, B7 92 k, B8 96 k, B9 82 k.
+- Studio, mode Édition : MeshParts importés 74 / 60 / 58 / 63 / 137 / 53 (= nombre de FBX de l'export).
+- Empreintes des 16 scripts touchés : dépôt = Studio (Monde9Assets, Monde9, Monde9Fx, Monde9Lod, Tutoriel, Main,
+  GameConfig, Monde9Data/Biome01-09).
+- Partie de test (serveur) : `Monde9.missing(b)` = 0 pour b = 1..9 ; pièces posées par biome 447 / 390 / 263 /
+  579 / 565 / 510 / 571 / 959 / 389. `U_EauMarais*` : Glass 0,35 ; `U_Aurore0-3` : Neon 0,70 ; `U_RiviereLave` :
+  Neon ; aucune pièce « Braises ».
+- Partie de test (client, personnage posé sur place) : marais → émetteur actif, Atmosphere densité 0,40 / brume 2,19 ;
+  biome 7 → densité 0,33, éclairs cachés entre deux apparitions ; aurore : transparences 0,67-0,76 (animées). Profil
+  « Faible » (adaptation automatique : Studio en arrière-plan), d'où des taux de particules réduits.
+- Console : seulement l'avertissement déjà connu « rbxassetid://203785492 … Asset type does not match » (origine non
+  identifiée, antérieure au CQ V8).
+- Non testé : rendu à l'image (couleurs réelles, lisibilité de l'eau, densité de la brume, aurore de nuit), éclair vu
+  à l'écran, FPS / temps d'image / mémoire sans flou, scénarios chargés (§9), téléphone réel, tutoriel à l'image.
+
 ## Phase 9, CQ V7 (2026-12-13, place privée version 130, Studio en ARRIÈRE-PLAN, profil ESSAI_admin1)
 - Synchronisation Studio = dépôt vérifiée par empreintes (11 scripts modifiés, identiques).
 - En jeu (serveur) : biomes 1-6 posés (449 / 389 / 262 / 449 / 434 / 297 pièces), 2 103 pièces étiquetées `M9Lod`.

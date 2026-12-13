@@ -7,6 +7,13 @@ Légende : **[V]** validé par le cahier des charges · **[P]** proposition prov
 - [V] Biomes 7 à 9 autorisés après corrections ; arrêt après 7-9 pour le contrôle suivant.
 - [V] F4 conservée provisoirement ; aucune valeur économique modifiée sans validation ; test biome 8 = problème ouvert.
 - [V] Ne pas changer la fenêtre active sans autorisation (en plus des règles précédentes).
+- [P] Eau du marais purement visuelle (verre à 0,28 stud au-dessus du sol de jeu) : trajectoires et collisions inchangées.
+- [P] Effets d'ambiance des biomes côté client (Monde9Fx) ; « Effets visuels : Légers » coupe les éclairs, « Aucun »
+  fige tout. Aucun flash d'écran.
+- [P] Tutoriel : bulle plus petite, repliée après 5 s ; aucune flèche pendant une poursuite sauf le retour de l'œuf.
+- [?] Profil ESSAI_admin1 (199 milliards, étape 5/16) : profil de TEST, argent reçu par commandes d'essai sans faire
+  les actions du tutoriel (l'étape 5 exige 3 orbes ramassées à la main). Pas un défaut du jeu ; proposition : commande
+  d'essai « terminer / remettre le tutoriel » (non faite).
 
 ## Contrôle qualité V7 (2026-12-13) — détail : CQ_V7_INSTRUCTIONS.md
 - [V] Direction artistique générale des biomes 1 à 3 (Prairie, Forêt, Désert) ; améliorations demandées (§2).
