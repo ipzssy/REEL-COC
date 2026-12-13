@@ -1,5 +1,27 @@
 # TESTS.md
 
+## Phase 9, CQ V6 (2026-12-13, place privée, Studio affiché avec accord, profil ESSAI_admin1)
+Tests automatisés en jeu (scripts dans Studio, voleurs de test et avatar de test) ; AUCUN test avec de vrais joueurs.
+- Vitesse des gardiens en poursuite (Heartbeat, après le rugissement de 1,4 s, dans leur biome) : biomes 1-12 =
+  14,0 / 15,5 / 17,0 / 18,5 / 20,0 / 21,5 / 23,31 / 24,5 / 26,0 / 27,5 / 29,0 / 30,5 (attendu 14 + 1,5 × (b − 1)).
+  Une première mesure à 0,25 s d'intervalle était faussée (réveil compté, voleur rattrapé) : non retenue.
+- Ralentissement en portant (vraie invite « Voler l'œuf », vitesse imposée / parcourue sur 1 s), Force 0 :
+  Petit 25,13 / 25,21 ; Moyen 23,92 / 23,91 ; Demi-grand 21,29 / 21,41 ; Grand 17,77 / 17,81 ; Gros 13,37 / 13,39
+  (libre 25,77). = formule F4 × 0,975 (bonus d'explorateur 5,18 % réduit de moitié avec un œuf, voulu).
+  Force 50 : Petit ×0,975, Moyen ×0,956, Demi-grand ×0,936, Grand ×0,912 (formule × 0,975).
+- Déconnexion simulée d'un voleur portant un œuf : nid « vide » puis plein après 10 s (DropReturnSeconds) ;
+  36/36 œufs posés ; bilan des 12 biomes sans doublon ni perte.
+- Sons des gardiens (création des Sound côté client pendant une vraie poursuite) : rugissement, pas (terrestres,
+  biomes 1-2), battement (volant, biome 3), claquement à la capture, respiration au sommeil. Écoute humaine non faite.
+  Défaut trouvé : 342 respirations en 12 s → corrigé (2 après correction).
+- Zone de capture / visuel : B1 zone 12×9×28 (+4) contre visuel 12×21×37 ; B2 12×9×30 / 22×32×41 ; B3 13×10×31 /
+  44×30×44 (ailes et ramure exclues). Zone inchangée.
+- 8 animations : modes de GuardianPose (Sommeil, Éveil, Rugissement, Déplacement, Poursuite, Capture, Abandon,
+  Retour) déduits des sons et d'une capture en poursuite ; chaque animation n'a pas été filmée une à une.
+- FPS, vue fixe (0,70,−160) → (0,0,−330), 10 s : avant 60,0 médian, 1 % lent 18,7 ms, 242 508 triangles ;
+  après 61,4 / 57,5 / 47,7 (charge du PC variable). Alterné même session (8 s) : avec V2 51,4 / 42,5 / 48,6 ;
+  sans V2 50,8 / 46,9 ; triangles 577 k / 247 k. Mobile non mesuré.
+
 ## Phase 9, CQ V4 (2026-12-12 nuit, place privée version 118, profil ESSAI_admin1)
 - [OK] Lune : 22 329 assertions (dont `speedbonus` : paliers, prix, interruption, plafonds, rôle exclusif).
 - [OK] Entraînement en jeu : 1 500 pièces payées, cavalier à 16 studs, panneau « encore 19 s », palier 1 gagné,

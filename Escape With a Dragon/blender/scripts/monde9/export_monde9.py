@@ -150,8 +150,7 @@ def write_fbx(bm, path, name):
         embed_textures=False, use_mesh_modifiers=True, bake_anim=False,
     )
     t = tris_of(me)
-    bpy.data.objects.remove(o)
-    bpy.data.meshes.remove(me)
+    KEEP.append(o)  # gardé pour le FBX groupé du biome (un seul téléversement Roblox par biome)
     return c, mx - mn, t
 
 
@@ -165,6 +164,27 @@ def roblox_cf(center_b, rot_b):
 def roblox_size(size_b, scale_b=(1, 1, 1)):
     s = V((size_b.x * scale_b[0], size_b.y * scale_b[1], size_b.z * scale_b[2]))
     return [round(abs(s.x), 3), round(abs(s.z), 3), round(abs(s.y), 3)]
+
+
+KEEP = []
+
+
+def export_all(path):
+    """Un FBX par biome contenant toutes les pièces (chacune centrée sur l'origine, nommée comme son FBX seul)."""
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in KEEP:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = KEEP[0]
+    bpy.ops.export_scene.fbx(
+        filepath=path, use_selection=True, object_types={"MESH"}, apply_unit_scale=True, global_scale=1.0,
+        axis_forward="-Z", axis_up="Y", mesh_smooth_type="FACE", colors_type="SRGB", path_mode="STRIP",
+        embed_textures=False, use_mesh_modifiers=True, bake_anim=False,
+    )
+    for o in KEEP:
+        me = o.data
+        bpy.data.objects.remove(o)
+        bpy.data.meshes.remove(me)
+    KEEP.clear()
 
 
 # ---------- export d'un biome ----------
@@ -235,6 +255,7 @@ def export_biome(i):
             p = P @ o.matrix_world.translation
             info["lights"].append({"pos": [round(p.x, 2), round(p.y, 2), round(p.z, 2)],
                                    "color": hexof(o.data.color), "energy": round(o.data.energy, 1)})
+    export_all(d + f"Biome{i:02d}_Tout.fbx")
     info["stats"] = {"triangles_affiches": total_tris, "pieces": n_parts, "fbx": len(info["templates"]) + len(info["uniques"])}
     # contrôle : hauteur du relief sur le chemin et aux nids (doit rester 0 dans la zone jouable)
     y0, y1 = B.biome_y(i)

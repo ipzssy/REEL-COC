@@ -240,6 +240,19 @@ Non importés dans Roblox.
 ## CQ V6 (2026-12-13) — en cours
 - Lot 1 (F4) : vérifications et simulations faites (`ECONOMIE_F4_ANALYSE.md`) ; essais réels dans Studio NON faits
   (affichage de Studio non autorisé). Test « biome 8 » en échec sous F4 (écart connu, décision demandée).
-- Lot 2 (carte) : export Blender des biomes 1-3 prêt et chargeur écrit, **non testé en jeu** (téléversement des
-  maillages et captures nécessitent Studio ouvert).
+- Lot 2 (carte) : biomes 1-3 des maquettes V2 **intégrés et vus en jeu** (place privée, Studio affiché avec accord).
+  Modèles téléversés (Open Cloud, gratuit) : 124944798463842 / 98539706212970 / 80330081354501. Import Roblox : axe X
+  inversé et sol du relief tourné vers le bas, corrigés par `blender/scripts/monde9/miroir_fbx_roblox.py`.
+  Ancien Terrain du biome effacé, ancien titre flottant des portes masqué. Captures avant/après prises.
+  Reste visible : l'ancienne porte jaune « ZONES SAUVAGES » du village (hors biome). Biomes 4-12 : ancien décor.
+- Lot 1, essais réels (2026-12-13, Studio) : vitesse des gardiens = 14 + 1,5 × (biome − 1) mesurée dans les 12 biomes
+  (écart max +0,31) ; ralentissement des 5 tailles mesuré avec le vrai ramassage (Force 0 : Petit ×0,975, Moyen
+  ×0,928, Demi-grand ×0,826, Grand ×0,689, Gros ×0,519 = formule F4 × 0,975, demi-bonus d'explorateur avec œuf) ;
+  déconnexion en portant : œuf rendu au nid après 10 s, 36/36 nids pleins ; 5 bruitages entendus (déclenchés) en jeu.
+  **Défaut corrigé** : respiration du gardien recréée ~28 fois/s au retour (vitesse client non lissée, `GuardianFx`).
+  Tests réalisés par voleurs de test et par l'avatar de test, PAS par de vrais joueurs.
+- Performances : avant (ancien décor) 60,0 FPS médian ; après : mesures instables (61 / 57 / 48 FPS) selon la charge
+  du PC. Comparaison alternée dans la même session (TESTS.md) : avec décor V2 51,4 / 42,5 / 48,6, sans 50,8 / 46,9 FPS
+  médians : écart (~3 %) inférieur au bruit ; triangles ×2,3 (577 k contre 247 k). Objectifs 60 FPS PC / 30 mobile NON
+  vérifiés (PC chargé, aucun essai mobile). Place privée enregistrée : version 127. `GameConfig.Monde9.Biomes = {1,2,3}`.
 

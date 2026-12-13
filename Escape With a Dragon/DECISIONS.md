@@ -10,6 +10,18 @@ Instructions complètes : `CQ_V6_INSTRUCTIONS.md`.
   CQ V5 est **rétabli à 8** ; sous F4 ce test échoue (biome 7) : écart connu, analysé dans `ECONOMIE_F4_ANALYSE.md`.
 - Index de départ des gardiens : biome 1 = 14 studs/s (14 + 1,5 × (biome − 1)), biome 12 = 30,5 (inchangé depuis
   l'ancien réglage, même convention).
+- [P] Décor des maquettes V2 dans le jeu (lot 2) : un Model Roblox par biome (FBX groupé, téléversé gratuitement par
+  Open Cloud), maillages importés dans `ServerStorage.Monde9Meshes` et placés par `World/Monde9` depuis
+  `World/Monde9Data` ; visuel seulement (sol, murs et nids de jeu inchangés, rendus invisibles). Retour arrière :
+  `GameConfig.Monde9.Biomes = {}`.
+- Constat technique 2026-12-13 : l'import Roblox de nos FBX inverse l'axe X (vérifié par lancers de rayons sur le
+  terrain). Les FBX envoyés à Roblox sont donc pré-inversés (`blender/scripts/monde9/miroir_fbx_roblox.py`,
+  fichiers `*_Tout_RBX.fbx`) ; les premiers téléversements (inversés) restent sur le compte, inutilisés.
+  Le même script retourne les faces des maillages « U_Terrain* » (sol vu seulement par en dessous après import) ;
+  modèles en usage : 124944798463842 / 98539706212970 / 80330081354501 (versions précédentes inutilisées).
+- [P] `GameConfig.Monde9.Biomes = {1, 2, 3}` dans le dépôt comme dans la place privée (biomes vus en jeu, non validés).
+- [P] Correctif `GuardianFx` : vitesse des gardiens lissée côté client (mode Retour/Sommeil qui basculait à chaque
+  image, respiration recréée ~28 fois/s). Comportement serveur et zone de capture inchangés.
 - Ordre des lots : F4 → carte et biomes → village → bases/Rebirth/vortex → entraînement/explorateurs → optimisation →
   Admin → Chute Céleste → saisons et Noël → contrôle qualité global.
 

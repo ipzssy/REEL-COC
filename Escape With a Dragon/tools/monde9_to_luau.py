@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
-"""CQ V6 lot 2 : convertit blender/exports/monde9/biome<i>/biome<i>.json en module Luau de placements
-(src/ServerScriptService/Server/World/Monde9Data/Biome<ii>.luau). Usage : python tools/monde9_to_luau.py 1 2 3"""
+"""CQ V6 lot 2 : convertit blender/exports/monde9/biome<i>/biome<i>.json en module Luau COMPACT
+(src/ServerScriptService/Server/World/Monde9Data/Biome<ii>.luau), décodé par World/Monde9.
+Format : names = { {nom, classe...} } ; parts = lignes « index x y z R00..R22 sx sy sz » ; lights = « x y z hex énergie ».
+Usage : python tools/monde9_to_luau.py 1 2 3"""
 import json, os, sys
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -8,39 +10,44 @@ ROOT = os.path.dirname(ICI)
 OUT = os.path.join(ROOT, "src", "ServerScriptService", "Server", "World", "Monde9Data")
 
 
-def num(x):
-    s = f"{x:.4f}".rstrip("0").rstrip(".")
-    return "0" if s in ("-0", "") else s
-
-
-def cls(c):
-    return "{" + ", ".join(f'"{x}"' if isinstance(x, str) else num(x) for x in c) + "}"
+def n(x, d):
+    s = f"{x:.{d}f}".rstrip("0").rstrip(".")
+    return "0" if s in ("-0", "", "-") else s
 
 
 def main(which):
     os.makedirs(OUT, exist_ok=True)
     for i in which:
         d = json.load(open(os.path.join(ROOT, "blender", "exports", "monde9", f"biome{i}", f"biome{i}.json"), encoding="utf-8"))
-        L = [f"-- GÉNÉRÉ par tools/monde9_to_luau.py depuis blender/exports/monde9/biome{i}/biome{i}.json : ne pas modifier.",
-             f"-- {d['stats']}", "return {", "\ttemplates = {"]
-        for n, t in sorted(d["templates"].items()):
-            L.append(f'\t\t["{n}"] = {{ class = {cls(t["class"])}, tris = {t["tris"]} }},')
-        L.append("\t},")
-        L.append("\tplacements = {")
+        names, idx = [], {}
+        def ix(name, cls):
+            if name not in idx:
+                idx[name] = len(names) + 1
+                names.append((name, cls))
+            return idx[name]
+        rows = []
         for p in d["placements"]:
-            L.append(f'\t\t{{ t = "{p["t"]}", cf = {{ {", ".join(num(x) for x in p["cf"])} }}, size = {{ {", ".join(num(x) for x in p["size"])} }} }},')
-        L.append("\t},")
-        L.append("\tuniques = {")
+            k = ix(p["t"], d["templates"][p["t"]]["class"])
+            rows.append((k, p["cf"], p["size"]))
         for u in d["uniques"]:
-            L.append(f'\t\t{{ t = "{u["t"]}", class = {cls(u["class"])}, cf = {{ {", ".join(num(x) for x in u["cf"])} }}, size = {{ {", ".join(num(x) for x in u["size"])} }} }},')
+            rows.append((ix(u["t"], u["class"]), u["cf"], u["size"]))
+        def line(k, cf, sz):
+            return " ".join([str(k)] + [n(x, 2) for x in cf[:3]] + [n(x, 4) for x in cf[3:]] + [n(x, 2) for x in sz])
+        L = [f"-- GÉNÉRÉ par tools/monde9_to_luau.py (blender/exports/monde9/biome{i}/biome{i}.json) : ne pas modifier.",
+             f"-- {d['stats']}", "return {", "\tnames = {"]
+        for name, cls in names:
+            c = ", ".join(f'"{x}"' if isinstance(x, str) else n(x, 2) for x in cls)
+            L.append(f'\t\t{{ "{name}", {c} }},')
         L.append("\t},")
-        L.append("\tlights = {")
-        for l in d["lights"]:
-            L.append(f'\t\t{{ pos = {{ {", ".join(num(x) for x in l["pos"])} }}, color = "{l["color"]}", energy = {num(l["energy"])} }},')
-        L.append("\t},")
+        L.append("\tparts = [[")
+        L += [line(*r) for r in rows]
+        L.append("]],")
+        L.append("\tlights = [[")
+        L += [" ".join([n(x, 2) for x in l["pos"]] + [l["color"], n(l["energy"], 1)]) for l in d["lights"]]
+        L.append("]],")
         L.append("}")
         open(os.path.join(OUT, f"Biome{i:02d}.luau"), "w", encoding="utf-8", newline="\n").write("\n".join(L) + "\n")
-        print(f"Biome{i:02d}.luau : {len(d['placements'])} placements, {len(d['uniques'])} pièces uniques, {len(d['lights'])} lumières")
+        print(f"Biome{i:02d}.luau : {len(rows)} pièces, {len(names)} maillages, {len(d['lights'])} lumières")
 
 
 if __name__ == "__main__":

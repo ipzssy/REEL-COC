@@ -1,5 +1,14 @@
 # CHANGELOG.md
 
+## Phase 9, CQ V6 : carte des biomes 1-3 en jeu, essais réels de F4 — 2026-12-13
+- Biomes 1-3 des maquettes V2 intégrés (place privée, version 127) : `export_monde9.py` exporte aussi un FBX unique
+  par biome ; `miroir_fbx_roblox.py` (nouveau) corrige l'import Roblox (axe X inversé, sol du relief retourné) ;
+  `monde9_to_luau.py` au format compact ; `World/Monde9` lit `ServerStorage.Monde9Meshes`, efface le Terrain de
+  l'ancien décor du biome et masque les anciens titres de porte. `GameConfig.Monde9.Biomes = {1, 2, 3}` (PROVISOIRE).
+- Correctif `GuardianFx` : vitesse des gardiens lissée côté client (la respiration était recréée ~28 fois/s au retour
+  au nid ; mode qui alternait Retour/Sommeil à chaque image).
+- Essais réels de F4 (vitesses, tailles d'œufs, déconnexion, sons, zone de capture) et mesures FPS : TESTS.md.
+
 ## Phase 9, CQ V6 : vérification de F4, analyse économique, préparation de la carte — 2026-12-13
 - `CQ_V6_INSTRUCTIONS.md` ; DECISIONS, PLAN (ordre des 10 lots).
 - Test de progression : seuil d'origine « biome 8 » RÉTABLI (abaissé à 7 au lot précédent sans justification

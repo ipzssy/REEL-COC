@@ -399,6 +399,7 @@ type Vis = {
 	shiftGoal: number?,
 	hover: number,
 	lastPos: Vector3,
+	speed: number, -- vitesse lissée (studs/s)
 	chasing: boolean,
 	state: string?,
 	biome: number,
@@ -967,6 +968,7 @@ local function update(dt: number)
 				foot = footOffset(m),
 				hover = 0,
 				lastPos = part.Position,
+				speed = 0,
 				chasing = false,
 				state = nil,
 				biome = biome,
@@ -1008,8 +1010,12 @@ local function update(dt: number)
 			presentation(Guardians[v.biome] or Guardians[1])
 		end
 		local chasing = part:GetAttribute("Chasing") == true
-		local speed = (part.Position - v.lastPos).Magnitude / math.max(dt, 1 / 240)
+		-- CQ V6 : vitesse lissée. Les positions répliquées arrivent moins souvent que les images : la vitesse brute
+		-- alternait 0 / double, le mode basculait Retour/Sommeil à chaque image (respiration recréée ~28 fois/s).
+		local raw = (part.Position - v.lastPos).Magnitude / math.max(dt, 1 / 240)
 		v.lastPos = part.Position
+		v.speed += (raw - v.speed) * math.min(1, dt * 6)
+		local speed = v.speed
 		if v.wings then
 			animateExclusive(v, part, dt, chasing, speed, hrp)
 			continue
