@@ -23,7 +23,7 @@ majeure.** Jamais : publication, dépense, sauvegarde personnelle touchée, cont
 2. Carte et biomes (priorité) : présenter d'abord les premières zones réellement intégrées, puis généraliser.
 3. Village central. 4. Bases, Rebirth et vortex. 5. Entraînement et explorateurs. 6. Optimisation mesurée.
 7. Ultimate Admin Control. 8. Chute Céleste. 9. Saisons et Noël. 10. Contrôle qualité global de la phase 9.
-Détail : `CQ_V6_INSTRUCTIONS.md`. Pas de phase 10 avant validation complète.
+Détail : `CQ_V6_INSTRUCTIONS.md`, puis `CQ_V7_INSTRUCTIONS.md` (carte : optimisation, biomes 4-6, 7-9, 10-12 avec mesures intermédiaires, puis améliorations 1-3 et preuves). Pas de phase 10 avant validation complète.
 
 ## Suite de la phase 9 après le contrôle qualité V5 (2026-12-13)
 Ordre des lots restants : (A) F4 et vérification des gardiens → (B) carte complète et qualité graphique des 12 biomes

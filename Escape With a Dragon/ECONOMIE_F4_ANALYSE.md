@@ -44,6 +44,20 @@ avancé 60 partout. (Ancienne version : 12 / 14 / 14 / 16 / 24 · 17 / 21 / 20 /
   n'était pas justifié) : sous F4 il **échoue** (biome 7). Corriger le modèle de décision du simulateur serait un
   changement de méthode : il n'est pas fait sans votre accord.
 
+### CQ V7 : analyse du test « biome 8 » et correction proposée (seuil inchangé, rien d'appliqué)
+- Simulation, joueur actif, 10 Renaissances, 8 graines : règle actuelle → biome 8, 8, 10, 8, 8, 8, **7, 7**. Six
+  graines sur huit passent ; le test ne regarde que la graine 7, qui est l'une des deux à 7.
+- Cause : dans la règle d'achat, l'ouverture d'un biome vaut 1/1 800 du revenu par seconde, quel que soit le biome.
+  Avec cette valeur fixe, les 2 niveaux de vitesse demandés en plus par F4 restent juste derrière l'économie pour la
+  Renaissance. Avec 20 min, les 8 graines atteignent le biome 8 (accès à 9,5 h, graine 7).
+- Correction proposée (deux changements de méthode, seuil « biome 8 » conservé) :
+  1. Juger le critère sur la **médiane des 8 graines**, comme le critère des paliers depuis la phase 7 (une seule
+     graine dépend trop du hasard). Médiane actuelle : 8 → le test passerait sans rien changer au jeu.
+  2. Remplacer la valeur fixe d'un biome par le **gain réel estimé** (revenu moyen des dragons des œufs du biome suivant
+     comparé à celui du biome actuel), au lieu de 30 « minutes de biome » arbitraires.
+  Conséquences : 1 ne change ni le jeu ni les autres résultats ; 2 change les temps d'accès de toutes les analyses
+  (probablement plus tôt) et doit être refait pour les profils occasionnel et soir (stagnation au biome 4).
+
 ## 2. Coûts de la force et de la vitesse
 - Vitesse : 250 × 1,6^n ; force : 250 × 1,55^n. Pour un même niveau, la force coûte moins, mais il en faut
   beaucoup plus : le couplage 1,7 × rendait la force hors de prix en fin de partie.

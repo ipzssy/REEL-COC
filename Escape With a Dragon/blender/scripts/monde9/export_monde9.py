@@ -25,6 +25,11 @@ argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 WHICH = [int(a) for a in argv if a.isdigit()] or [1, 2, 3]
 OUT = L.BL + "exports/monde9/"
 MAX_TRIS = 18000
+# CQ V7 (optimisation, mesures dans TESTS.md) : relief à grille de 6 (au lieu de 4 : 27 300 triangles par biome) et
+# version allégée « L_… » des modèles répétés coûteux, affichée de loin par Monde9Lod (client).
+TERRAIN_STEP = 6.0
+LOD_MIN_TRIS = 120  # modèles répétés plus légers : pas de version allégée (masqués de loin, niveau 3)
+LOD_RATIO = 0.3
 FLAT_IN, FLAT_OUT = 92.0, 106.0
 P = Matrix(((1, 0, 0), (0, 0, 1), (0, -1, 0)))  # Blender -> Roblox (x, z, -y)
 PI = P.inverted()
@@ -154,6 +159,24 @@ def write_fbx(bm, path, name):
     return c, mx - mn, t
 
 
+def decimated(bm, ratio):
+    """Copie allégée d'un bmesh (modificateur Decimate, couleurs par sommet interpolées)."""
+    me = bpy.data.meshes.new("_lod_tmp")
+    bm.to_mesh(me)
+    o = bpy.data.objects.new("_lod_tmp", me)
+    bpy.context.scene.collection.objects.link(o)
+    mod = o.modifiers.new("dec", "DECIMATE")
+    mod.ratio = ratio
+    mod.use_collapse_triangulate = True
+    me2 = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    out = bmesh.new()
+    out.from_mesh(me2)
+    bpy.data.objects.remove(o)
+    bpy.data.meshes.remove(me)
+    bpy.data.meshes.remove(me2)
+    return out
+
+
 def roblox_cf(center_b, rot_b):
     """CFrame Roblox [x, y, z, R00..R22] depuis un centre et une rotation Blender."""
     p = P @ center_b
@@ -190,7 +213,7 @@ def export_all(path):
 # ---------- export d'un biome ----------
 def export_biome(i):
     L.reset()
-    c = B.build_biome(i, scatter=False, detail=1.0)
+    c = B.build_biome(i, scatter=False, detail=1.0, step=TERRAIN_STEP)
     # repaire du gardien creusé dans la falaise, SANS gardien figé (un seul gardien physique par biome)
     B.lair(i, c, side=1, with_dragon=False)
     d = OUT + f"biome{i}/"
@@ -227,13 +250,21 @@ def export_biome(i):
             parts = split_bm(bm)
             for k, part in enumerate(parts):
                 tname = f"M_{safe}_{key_of(cls)}" + (f"_{k}" if len(parts) > 1 else "")
+                full_tris = sum(len(f.verts) - 2 for f in part.faces)
+                low = decimated(part, max(LOD_RATIO, 40 / full_tris)) if full_tris >= LOD_MIN_TRIS else None
                 cb, sb, t = write_fbx(part, d + tname + ".fbx", tname)
                 info["templates"][tname] = {"fbx": tname + ".fbx", "tris": t, "class": list(cls), "count": len(mats)}
+                variants = [(tname, cb, sb, 1 if low else 3)]
+                if low:
+                    lname = "L_" + tname[2:]
+                    lcb, lsb, lt = write_fbx(low, d + lname + ".fbx", lname)
+                    info["templates"][lname] = {"fbx": lname + ".fbx", "tris": lt, "class": list(cls), "count": len(mats), "lodOf": tname}
+                    variants.append((lname, lcb, lsb, 2))
                 for M in mats:
                     loc, rot, sca = M.decompose()
                     R = rot.to_matrix()
-                    center = M @ cb
-                    info["placements"].append({"t": tname, "cf": roblox_cf(center, R), "size": roblox_size(sb, sca)})
+                    for vname, vcb, vsb, lvl in variants:
+                        info["placements"].append({"t": vname, "cf": roblox_cf(M @ vcb, R), "size": roblox_size(vsb, sca), "lod": lvl})
                     total_tris += t
                     n_parts += 1
     # pièces uniques (relief, structures) : transformées dans le monde puis découpées

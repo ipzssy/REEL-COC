@@ -1,5 +1,17 @@
 # CHANGELOG.md
 
+## Phase 9, CQ V7 : optimisation du décor, biomes 4-6 intégrés (essai) — 2026-12-13
+- `CQ_V7_INSTRUCTIONS.md` (consigne V7) ; DECISIONS, PLAN.
+- Export (`export_monde9.py`) : relief à grille de 6 (12 040 triangles par biome au lieu de 27 300) ; version allégée
+  « L_… » (Decimate, ~30 %) de chaque modèle répété de 120 triangles ou plus.
+- `monde9_to_luau.py` : colonne « lod » (1 complet, 2 allégé, 3 petit répété, 4 structure unique ; relief sans niveau).
+- `World/Monde9` : étiquette `M9Lod` + attribut, pas d'ombre pour les versions allégées ; correctif de type ligne 122.
+- `Controllers/Monde9Lod` (nouveau, client) : affiche complet / allégé / rien selon la distance horizontale à la
+  caméra (400 pièces par image) ; distances `decorNear/decorFar/smallFar/uniqueFar` dans `GraphicsProfile`
+  (PROVISOIRES) ; `Workspace.LodTest = "off"` (Studio) rétablit tout en complet pour les mesures.
+- Biomes 1-6 réexportés et téléversés (Open Cloud, gratuit) ; MeshParts en CollisionFidelity Box ; anciens dossiers
+  archivés (`ServerStorage.ArchivesMonde9`). `GameConfig.Monde9.Biomes = {1..6}` (4-6 en essai). Place version 130.
+
 ## Phase 9, CQ V6 : carte des biomes 1-3 en jeu, essais réels de F4 — 2026-12-13
 - Biomes 1-3 des maquettes V2 intégrés (place privée, version 127) : `export_monde9.py` exporte aussi un FBX unique
   par biome ; `miroir_fbx_roblox.py` (nouveau) corrige l'import Roblox (axe X inversé, sol du relief retourné) ;

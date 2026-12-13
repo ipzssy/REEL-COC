@@ -2,6 +2,19 @@
 
 Légende : **[V]** validé par le cahier des charges · **[P]** proposition provisoire de l'équipe technique, à valider.
 
+## Contrôle qualité V7 (2026-12-13) — détail : CQ_V7_INSTRUCTIONS.md
+- [V] Direction artistique générale des biomes 1 à 3 (Prairie, Forêt, Désert) ; améliorations demandées (§2).
+- [V] Construction des biomes 4 à 12 autorisée, d'après les maquettes V2, avec optimisation AVANT généralisation.
+- [V] Conservés : gardiens et animations, F4 actif (expérimental), 36 nids, 1 gardien par biome, retour arrière.
+- Exigé : plus aucune barre jaune flottante ni titre en doublon ; titres dans les portes ; transitions progressives.
+- Mesures intermédiaires après les biomes 4-6, 7-9, 10-12, dans des conditions identiques.
+- [P] Niveaux de détail du décor (Monde9Lod) : complet < decorNear, allégé jusqu'à decorFar, petits répétés < smallFar,
+  structures uniques < uniqueFar, relief toujours visible. Distances PROVISOIRES par profil (Élevé 200/520/360/700).
+- [P] Relief à grille de 6 ; versions allégées à 30 % pour les modèles répétés de 120 triangles et plus.
+- [P] Biomes 4-6 intégrés en ESSAI (`GameConfig.Monde9.Biomes`), non vus à l'image.
+- [?] Test « biome 8 » : correction proposée dans ECONOMIE_F4_ANALYSE.md (médiane de 8 graines ; valeur réelle d'un
+  biome). En attente de votre décision. Seuil inchangé.
+
 ## Contrôle qualité V6 (2026-12-13)
 Instructions complètes : `CQ_V6_INSTRUCTIONS.md`.
 - F4 validée **provisoirement** comme base expérimentale (économie et phase 9 non validées).

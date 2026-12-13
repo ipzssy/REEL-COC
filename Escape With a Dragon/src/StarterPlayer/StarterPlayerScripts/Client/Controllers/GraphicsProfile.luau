@@ -28,6 +28,12 @@ export type Profile = {
 	lights: boolean, -- PointLight sur les effets
 	decorLights: number, -- distance des lumières du décor (DecorLod)
 	decorParticles: number, -- distance des particules du décor (DecorLod)
+	-- CQ V7 : décor des maquettes (Monde9Lod). Modèle complet en deçà de decorNear, version allégée jusqu'à decorFar,
+	-- masqué au-delà ; petits éléments sans version allégée masqués au-delà de smallFar. PROVISOIRE (à mesurer).
+	decorNear: number,
+	decorFar: number,
+	smallFar: number,
+	uniqueFar: number, -- structures uniques des biomes éloignés (Monde9Lod, niveau 4)
 	vortexNear: number, -- vortex complet en deçà (VortexFx) ; 0 = jamais complet
 	shadows: boolean, -- ombres globales (Lighting.GlobalShadows, réglage local)
 	guardianFar: number, -- gardiens masqués au-delà (GuardianFx)
@@ -50,6 +56,10 @@ local BASE: { [string]: Profile } = {
 		lights = false,
 		decorLights = 70,
 		decorParticles = 160,
+		decorNear = 110,
+		decorFar = 300,
+		smallFar = 200,
+		uniqueFar = 520,
 		vortexNear = 0,
 		shadows = false,
 		guardianFar = 220,
@@ -68,6 +78,10 @@ local BASE: { [string]: Profile } = {
 		lights = false,
 		decorLights = 120,
 		decorParticles = 200,
+		decorNear = 150,
+		decorFar = 400,
+		smallFar = 280,
+		uniqueFar = 600,
 		vortexNear = 130,
 		shadows = true,
 		guardianFar = 260,
@@ -86,6 +100,10 @@ local BASE: { [string]: Profile } = {
 		lights = true,
 		decorLights = 240,
 		decorParticles = 300,
+		decorNear = 200,
+		decorFar = 520,
+		smallFar = 360,
+		uniqueFar = 700,
 		vortexNear = 200,
 		shadows = true,
 		guardianFar = 300,
@@ -104,6 +122,10 @@ local BASE: { [string]: Profile } = {
 		lights = true,
 		decorLights = 360,
 		decorParticles = 420,
+		decorNear = 280,
+		decorFar = 700,
+		smallFar = 480,
+		uniqueFar = 900,
 		vortexNear = 320,
 		shadows = true,
 		guardianFar = 380,
@@ -114,6 +136,7 @@ local BASE: { [string]: Profile } = {
 -- interrupteur de MESURE (Studio seulement) : Workspace « LodTest » = "off" rétablit l'état d'avant l'optimisation
 local SANS_LOD: Profile = table.clone(BASE.Ultra)
 SANS_LOD.name, SANS_LOD.decorLights, SANS_LOD.decorParticles, SANS_LOD.vortexNear = "SansLod", 1e9, 1e9, 1e9
+SANS_LOD.decorNear, SANS_LOD.decorFar, SANS_LOD.smallFar, SANS_LOD.uniqueFar = 1e9, 1e9, 1e9, 1e9 -- modèles complets partout
 SANS_LOD.guardianFar, SANS_LOD.creatureFull, SANS_LOD.creatureFar, SANS_LOD.animFar = 300, 40, 340, 170
 
 local SANS = table.clone(BASE.Faible)

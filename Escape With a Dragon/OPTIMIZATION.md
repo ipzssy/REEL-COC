@@ -117,3 +117,10 @@ PC → Élevé, plafonné par la qualité Roblox), puis descente d'un niveau si 
 (30 mobile, 60 PC) et remontée après 3 mesures à 98 %. Réglage « Qualité graphique » (auto ou forcé).
 Mesures réelles et limites : `REFERENCES/captures_phase9/cq_v4_gardiens/PERFORMANCES_CQ_V4.md` (FPS bloqués à 15 par
 Studio sans focus : aucune conclusion de FPS possible).
+
+## Décor des maquettes (CQ V7, 2026-12-13)
+`Controllers/Monde9Lod` (client) : chaque pièce de `World/Monde9` porte l'étiquette `M9Lod` et un niveau (1 complet,
+2 allégé, 3 petit répété, 4 structure unique ; relief sans niveau, toujours affiché). Masquage par
+`LocalTransparencyModifier` selon la distance horizontale à la caméra, 400 pièces examinées par image. Distances dans
+`GraphicsProfile`. Mesure A/B : `Workspace.LodTest = "off"` (Studio). Triangles envoyés au rendu (calcul) : 476 k → 140 à
+300 k pour 6 biomes. Collisions du décor : aucune (CanCollide false, CollisionFidelity Box). FPS : voir TESTS.md.

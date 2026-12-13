@@ -1,5 +1,26 @@
 # TESTS.md
 
+## Phase 9, CQ V7 (2026-12-13, place privée version 130, Studio en ARRIÈRE-PLAN, profil ESSAI_admin1)
+- Synchronisation Studio = dépôt vérifiée par empreintes (11 scripts modifiés, identiques).
+- En jeu (serveur) : biomes 1-6 posés (449 / 389 / 262 / 449 / 434 / 297 pièces), 2 103 pièces étiquetées `M9Lod`.
+- En jeu (client, profil Élevé), caméra à l'entrée du biome 1 : niveau 1 (complet) 79/494 affichés, niveau 2 (allégé)
+  276/494, niveau 3 25/103, niveau 4 61/78 ; `LodTest = off` : 494/494, 0/494, 103/103, 78/78 (attendu). Le client
+  n'a reçu que 1 169 pièces sur 2 103 (StreamingEnabled, autour du personnage) : normal.
+- FPS : **mesure impossible** dans cet état (Studio non affiché : 15 images/s plafonnées, 0 triangle dessiné, identique
+  avec et sans niveaux de détail). Objectifs 60 FPS PC / 30 et 60 mobile NON vérifiés.
+- Calcul (données d'export, pas une mesure) des triangles envoyés au rendu, 6 biomes, caméra à l'entrée du biome :
+
+  | Vue | Sans LOD | Faible | Moyen | Élevé | Ultra |
+  |---|---|---|---|---|---|
+  | B1 | 476 k | 140 k | 165 k | 193 k | 231 k |
+  | B3 | 476 k | 170 k | 207 k | 238 k | 302 k |
+  | B5 | 476 k | 152 k | 174 k | 199 k | 247 k |
+  | B6 | 476 k | 142 k | 159 k | 177 k | 209 k |
+
+- `check.sh` : 22 363 assertions OK ; seul échec : « progression : biome 8 (biome 7) » (connu) ; build OK.
+- Test « biome 8 », sensibilité (simulation, joueur actif, R10, graines 1 à 8) : règle actuelle (30 min) 8,8,10,8,8,8,7,7 ;
+  20 min : 8 partout ; 10 min : 8 à 10 ; 5 min : 10 à 11. Le test n'utilise que la graine 7 (une des deux à 7).
+
 ## Phase 9, CQ V6 (2026-12-13, place privée, Studio affiché avec accord, profil ESSAI_admin1)
 Tests automatisés en jeu (scripts dans Studio, voleurs de test et avatar de test) ; AUCUN test avec de vrais joueurs.
 - Vitesse des gardiens en poursuite (Heartbeat, après le rugissement de 1,4 s, dans leur biome) : biomes 1-12 =

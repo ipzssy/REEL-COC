@@ -1,5 +1,11 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-13 — CQ V7, lot « optimisation + biomes 4-6 » : niveaux de détail du décor écrits et vérifiés en jeu
+(étiquettes, tri par distance, mode de mesure) ; biomes 1-6 posés dans la place privée (version 130). Triangles
+envoyés au rendu, calculés sur les données : 140-300 k selon le profil au lieu de 476 k. FPS réels NON mesurés
+(Studio en arrière-plan : 15 images/s plafonnées, rien n'est dessiné ; l'afficher demande votre accord). Biomes 4-6 :
+NON vus à l'image. Test « biome 8 » : analysé, correction proposée, rien d'appliqué. Phase 9 non validée.**
+
 **2026-12-12 (nuit, CQ V4) — Entraînement de vol et lézards explorateurs INTÉGRÉS dans la place privée (valeurs
 PROVISOIRES), profils graphiques à 4 niveaux, variantes F simulées (rien d'appliqué à l'équilibrage).** Place privée
 version 118. Testé en jeu : séance payée, vol, palier gagné (+0,25 stud/s), interruption sans perte, rôle explorateur

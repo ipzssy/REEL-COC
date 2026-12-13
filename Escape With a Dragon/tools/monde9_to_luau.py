@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """CQ V6 lot 2 : convertit blender/exports/monde9/biome<i>/biome<i>.json en module Luau COMPACT
 (src/ServerScriptService/Server/World/Monde9Data/Biome<ii>.luau), décodé par World/Monde9.
-Format : names = { {nom, classe...} } ; parts = lignes « index x y z R00..R22 sx sy sz » ; lights = « x y z hex énergie ».
+Format : names = { {nom, classe...} } ; parts = lignes « index x y z R00..R22 sx sy sz [lod] » (lod : Monde9Lod) ; lights = « x y z hex énergie ».
 Usage : python tools/monde9_to_luau.py 1 2 3"""
 import json, os, sys
 
@@ -28,11 +28,13 @@ def main(which):
         rows = []
         for p in d["placements"]:
             k = ix(p["t"], d["templates"][p["t"]]["class"])
-            rows.append((k, p["cf"], p["size"]))
+            rows.append((k, p["cf"], p["size"], p.get("lod", 0)))
         for u in d["uniques"]:
-            rows.append((ix(u["t"], u["class"]), u["cf"], u["size"]))
-        def line(k, cf, sz):
-            return " ".join([str(k)] + [n(x, 2) for x in cf[:3]] + [n(x, 4) for x in cf[3:]] + [n(x, 2) for x in sz])
+            # CQ V7 : structures uniques masquées de très loin (niveau 4) ; le relief reste toujours visible (horizon)
+            rows.append((ix(u["t"], u["class"]), u["cf"], u["size"], 0 if u["t"].startswith("U_Terrain") else 4))
+        def line(k, cf, sz, lod):
+            return " ".join([str(k)] + [n(x, 2) for x in cf[:3]] + [n(x, 4) for x in cf[3:]] + [n(x, 2) for x in sz]
+                            + ([str(lod)] if lod else []))
         L = [f"-- GÉNÉRÉ par tools/monde9_to_luau.py (blender/exports/monde9/biome{i}/biome{i}.json) : ne pas modifier.",
              f"-- {d['stats']}", "return {", "\tnames = {"]
         for name, cls in names:

@@ -1,0 +1,8 @@
+{ "name": "SyncV7", "tree": { "$className": "Folder",
+  "Monde9": { "$path": "../../src/ServerScriptService/Server/World/Monde9.luau" },
+  "Monde9Assets": { "$path": "../../src/ServerScriptService/Server/World/Monde9Assets.luau" },
+  "Monde9Lod": { "$path": "../../src/StarterPlayer/StarterPlayerScripts/Client/Controllers/Monde9Lod.luau" },
+  "GraphicsProfile": { "$path": "../../src/StarterPlayer/StarterPlayerScripts/Client/Controllers/GraphicsProfile.luau" },
+  "GameConfig": { "$path": "../../src/ReplicatedStorage/Shared/Config/GameConfig.luau" },
+  "Monde9Data": { "$path": "../../src/ServerScriptService/Server/World/Monde9Data" }
+} }

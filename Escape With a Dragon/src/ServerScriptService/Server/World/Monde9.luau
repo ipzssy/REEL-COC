@@ -3,6 +3,7 @@
 -- VISUEL UNIQUEMENT : ancré, sans collision, sans requête, sans contact. Le sol, les murs et les nids de jeu restent
 -- ceux de WorldBuilder (rendus invisibles, collisions conservées) : aucune trajectoire de joueur ni de gardien changée.
 -- Retour arrière : retirer le biome de GameConfig.Monde9.Biomes (l'ancien habillage est archivé, pas supprimé).
+local CollectionService = game:GetService("CollectionService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Shared = game.ReplicatedStorage.Shared
@@ -13,7 +14,8 @@ local Monde9 = {}
 
 -- Maillages : un Model par biome téléversé une fois (Biome<ii>_Tout.fbx, ids dans World/Monde9Assets), importé dans
 -- ServerStorage.Monde9Meshes.Biome<ii> (MeshParts nommés comme les pièces) et enregistré avec la place.
-type Part = { k: number, cf: CFrame, size: Vector3 }
+-- lod : 0 jamais masqué ; 1 modèle complet ; 2 version allégée ; 3 petit modèle (Monde9Lod, côté client)
+type Part = { k: number, cf: CFrame, size: Vector3, lod: number }
 type Light = { pos: Vector3, color: string, energy: number }
 type BiomeData = { names: { { any } }, parts: { Part }, lights: { Light } }
 
@@ -35,11 +37,12 @@ local function dataOf(index: number): BiomeData?
 	local parts: { Part } = {}
 	for line in (raw.parts :: string):gmatch("[^\n]+") do
 		local t = numbers(line)
-		if #t == 16 then
+		if #t == 16 or #t == 17 then
 			table.insert(parts, {
 				k = t[1],
 				cf = CFrame.new(t[2], t[3], t[4], t[5], t[6], t[7], t[8], t[9], t[10], t[11], t[12], t[13]),
 				size = Vector3.new(t[14], t[15], t[16]),
+				lod = t[17] or 0,
 			})
 		end
 	end
@@ -116,7 +119,7 @@ local function retire(model: Model, index: number)
 				-- l'ancien titre flottant de la porte doublerait le panneau sculpté de la maquette
 				for _, g in p:GetChildren() do
 					if g:IsA("BillboardGui") or g:IsA("SurfaceGui") then
-						g.Enabled = false
+						(g :: any).Enabled = false
 					end
 				end
 			end
@@ -168,6 +171,13 @@ function Monde9.apply(model: Model, index: number): boolean
 		part.Size = p.size
 		part.CFrame = p.cf
 		style(part, { n[2], n[3], n[4] }, p.size)
+		if p.lod > 0 then
+			part:SetAttribute("M9Lod", p.lod)
+			CollectionService:AddTag(part, "M9Lod")
+			if p.lod == 2 then
+				part.CastShadow = false -- version lointaine : ombre invisible à cette distance
+			end
+		end
 		part.Parent = folder
 		count += 1
 		if count % 200 == 0 then
