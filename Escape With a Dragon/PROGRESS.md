@@ -236,3 +236,10 @@ Non importés dans Roblox.
 | Dragons (01/06) | Premier dragon Blender de qualité (candidat) ; les 92 autres espèces restent à produire après validation |
 | Lézards chibis (06) | Premier lézard Blender (candidat) |
 | Bâtiments-menus, portails (02) | Écartés volontairement (cahier des charges) |
+
+## CQ V6 (2026-12-13) — en cours
+- Lot 1 (F4) : vérifications et simulations faites (`ECONOMIE_F4_ANALYSE.md`) ; essais réels dans Studio NON faits
+  (affichage de Studio non autorisé). Test « biome 8 » en échec sous F4 (écart connu, décision demandée).
+- Lot 2 (carte) : export Blender des biomes 1-3 prêt et chargeur écrit, **non testé en jeu** (téléversement des
+  maillages et captures nécessitent Studio ouvert).
+

@@ -14,6 +14,7 @@ local DecorKit = require(Shared.Util.DecorKit)
 local CollectionService = game:GetService("CollectionService")
 local WorldAmbience = require(script.Parent.WorldAmbience)
 local BiomeDressing = require(script.Parent.BiomeDressing)
+local Monde9 = require(script.Parent.Monde9)
 local VortexStages = require(Shared.Config.VortexStages)
 
 local WorldBuilder = {}
@@ -1709,6 +1710,13 @@ local function buildBiome(root: Instance, index: number): BiomeRefs
 		nests[n] = nest
 	end
 	BiomeDressing.dress(model, index, nests)
+	-- CQ V6 lot 2 : décor des maquettes V2 si activé et téléversé (visuel seulement, chargé sans bloquer le démarrage)
+	task.spawn(function()
+		local ok, err = pcall(Monde9.apply, model, index)
+		if not ok then
+			warn("[Monde9] biome " .. index .. " : " .. tostring(err))
+		end
+	end)
 	local refs: BiomeRefs = { index = index, model = model, nests = nests }
 	return refs
 end

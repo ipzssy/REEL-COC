@@ -349,9 +349,13 @@ function Sim.run(opts)
 	end
 
 	local log, milestones = {}, {}
+	local trace = opts.trace -- CQ V6 : journal facultatif des événements (analyse des périodes creuses)
 	local function mark(key, t)
 		if not milestones[key] then
 			milestones[key] = t
+			if trace then
+				table.insert(trace.events, { t = t, kind = "jalon", name = key })
+			end
 		end
 	end
 	local rebirthTimes = {}
@@ -427,6 +431,11 @@ function Sim.run(opts)
 			)
 			local rCost = E.rebirthCost(st.rebirths, cost.base, cost.growth, cost.minGrowth, cost.decay)
 			local base = avgIncome()
+			-- CQ V6 : accès réel (vitesse de portage suffisante), distinct du premier œuf volé (« biome_b »),
+			-- qui attend aussi une couveuse libre et le minuteur de vol
+			for ab = 1, bestBiome() do
+				mark("acces_" .. ab, t)
+			end
 			local opts2 = {}
 			local function option(name, c, gain, apply)
 				if c and gain and gain > 0 and c > 0 then
@@ -551,6 +560,9 @@ function Sim.run(opts)
 				st.rebirths += 1
 				dirty = true
 				table.insert(rebirthTimes, t)
+				if trace then
+					table.insert(trace.events, { t = t, kind = "renaissance", name = "R" .. st.rebirths, cost = rCost })
+				end
 				table.insert(
 					log,
 					string.format("%7.1f h  RENAISSANCE %d (coût %s)", t / 3600, st.rebirths, E.format(rCost))
@@ -560,12 +572,28 @@ function Sim.run(opts)
 				best.apply()
 				dirty = true
 				sortLizards()
+				if trace then
+					table.insert(trace.events, { t = t, kind = "achat", name = best.name, cost = best.cost })
+				end
 				mark("achat_1", t)
 				mark(best.name, t)
 			end
 		end
 		if st.slots >= 5 then
 			mark("5_emplacements", t)
+		end
+		if trace and t >= (trace.nextSample or 0) then
+			trace.nextSample = t + 1800
+			table.insert(trace.samples, {
+				t = t,
+				income = avgIncome(),
+				rebirths = st.rebirths,
+				biome = bestBiome(),
+				speed = lvl("Speed"),
+				strength = lvl("Strength"),
+				dragons = #st.dragons,
+				offline = st.offlineEarned,
+			})
 		end
 		t += dt
 		playedSeconds += dt

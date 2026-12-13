@@ -1,5 +1,18 @@
 # CHANGELOG.md
 
+## Phase 9, CQ V6 : vérification de F4, analyse économique, préparation de la carte — 2026-12-13
+- `CQ_V6_INSTRUCTIONS.md` ; DECISIONS, PLAN (ordre des 10 lots).
+- Test de progression : seuil d'origine « biome 8 » RÉTABLI (abaissé à 7 au lot précédent sans justification
+  suffisante) ; il échoue sous F4 (biome 7), écart documenté dans `ECONOMIE_F4_ANALYSE.md`.
+- Simulateur économique : jalon `acces_b` (accès réel) et journal facultatif (`opts.trace`).
+- `tools/equilibrage_F4_profils.py` corrigé : arrondi classique, niveau de départ par profil, totaux vérifiés et
+  affichés, chemin le moins cher (vitesse et force libres). Ancien rapport conservé (`_v1`).
+- `tools/analyse_economie_f4.luau` (revenus, Renaissances, hors ligne, périodes creuses) ; `ECONOMIE_F4_ANALYSE.md`.
+- Carte : `blender/scripts/monde9/export_monde9.py` exporte les biomes des maquettes V2 (biomes 1-3 faits :
+  modèles répétés exportés une fois, relief aplati dans la zone jouable, repaires sans gardien figé, lumières) ;
+  `tools/monde9_to_luau.py` -> `World/Monde9Data` ; chargeur `World/Monde9` (visuel seulement, désactivé tant que
+  `GameConfig.Monde9.Biomes` est vide et que les maillages ne sont pas téléversés).
+
 ## Phase 9, CQ V5 lot A : équilibrage F4 expérimental — 2026-12-13
 - `GameConfig.Balance` : profils « Ancien » (retour arrière exact) et « F4 » (actif) ; gardiens +1,5/biome,
   ralentissement minimal 0/4/8/13/18 % par taille, réduit par la force jusqu'à la moitié au plus.

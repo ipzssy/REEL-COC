@@ -136,6 +136,13 @@ GameConfig.Balance = {
 	},
 }
 
+-- CQ V6 lot 2 : décor des maquettes V2 (World/Monde9). Biomes activés ; vide = ancien décor partout (retour
+-- arrière). Un biome n'est remplacé que si TOUS ses maillages sont téléversés (World/Monde9Assets).
+GameConfig.Monde9 = {
+	Biomes = {} :: { number },
+	MaxLightsPerBiome = 10, -- PROVISOIRE : à mesurer (FPS) dans Studio
+}
+
 GameConfig.Guardian = {
 	BaseSpeed = 14, -- biome 1
 	SpeedPerBiome = 1.6, -- ANCIEN réglage (avant F4) : utilisé seulement si GameConfig.Balance.Active = "Ancien"

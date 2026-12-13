@@ -1,7 +1,6 @@
 --!nocheck
 -- Phase 6 (simulation v2) : la courbe d'un joueur gratuit reste dans les cibles (simulation déterministe).
 local Sim = require("./progression_sim")
-local GC = require("../src/ReplicatedStorage/Shared/Config/GameConfig")
 return function(T)
 	local r = Sim.run({ seed = 7, strategy = Sim.STRATEGIES.actif, targetRebirths = 10, maxHours = 30 })
 	local m, rt = r.milestones, r.rebirthTimes
@@ -21,11 +20,9 @@ return function(T)
 	T.ok(median <= 2.5, string.format("aucun palier brutal (médiane du pire écart x%.2f sur 8 graines)", median))
 	T.ok(jumps[8] <= 4, string.format("même la graine la moins chanceuse reste sous x4 (x%.2f)", jumps[8]))
 	T.ok(r.gaps[10] > r.gaps[2], "la 10e Renaissance demande plus de temps que la 2e")
-	-- CQ V5 (F4 expérimental) : avec l'ancien réglage, biome 8 au bout de 10 Renaissances ; avec F4, biome 7 (le
-	-- biome 8 s'ouvre à 14,8 h au lieu de 8,1 h, le biome 12 à 41,8 h au lieu de 51,5 h : tools/compare_f4_progression).
-	-- Écart signalé à l'utilisateur ; l'exigence reste : chaque biome est atteignable sans achat.
-	local mini = if GC.Balance.Active == "F4" then 7 else 8
-	T.ok(r.biome >= mini, "le joueur atteint au moins le biome " .. mini .. " en jouant (biome " .. r.biome .. ")")
+	-- Critère d'origine conservé (CQ V6 : ne jamais abaisser un seuil pour faire passer un test). Sous F4, la
+	-- simulation donne le biome 7 : écart connu, analysé dans ECONOMIE_F4_ANALYSE.md, décision de l'utilisateur.
+	T.ok(r.biome >= 8, "le joueur atteint au moins le biome 8 en jouant (biome " .. r.biome .. ")")
 	local long = Sim.run({ seed = 7, strategy = Sim.STRATEGIES.actif, targetRebirths = 50, maxHours = 120 })
 	T.eq(long.biome, 12, "les 12 biomes sont atteints sans achat (jeu actif, 120 h simulées)")
 	T.ok(m.mutation_Or ~= nil, "les mutations naturelles apparaissent")

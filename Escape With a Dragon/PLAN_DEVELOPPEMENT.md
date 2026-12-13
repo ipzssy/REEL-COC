@@ -18,6 +18,13 @@ majeure.** Jamais : publication, dépense, sauvegarde personnelle touchée, cont
 | 10 | Tournage et 1re publicité | studio de tournage, vidéo FR + EN 1080 × 1920 avec vraies interfaces, mention « en développement » | oui, aucune publication sans accord |
 | 11 | Boutique (phase 10) | seulement après validation de la phase 9 | oui |
 
+## Ordre après le contrôle qualité V6 (2026-12-13) — fait foi
+1. Vérification de F4 (simulations, puis essais réels dans Studio après autorisation d'affichage).
+2. Carte et biomes (priorité) : présenter d'abord les premières zones réellement intégrées, puis généraliser.
+3. Village central. 4. Bases, Rebirth et vortex. 5. Entraînement et explorateurs. 6. Optimisation mesurée.
+7. Ultimate Admin Control. 8. Chute Céleste. 9. Saisons et Noël. 10. Contrôle qualité global de la phase 9.
+Détail : `CQ_V6_INSTRUCTIONS.md`. Pas de phase 10 avant validation complète.
+
 ## Suite de la phase 9 après le contrôle qualité V5 (2026-12-13)
 Ordre des lots restants : (A) F4 et vérification des gardiens → (B) carte complète et qualité graphique des 12 biomes
 → (C) village et 4 bases → (D) Rebirth et vortex → (E) entraînement et explorateurs aux maquettes → (F) optimisation

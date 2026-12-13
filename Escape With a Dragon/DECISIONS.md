@@ -2,6 +2,17 @@
 
 Légende : **[V]** validé par le cahier des charges · **[P]** proposition provisoire de l'équipe technique, à valider.
 
+## Contrôle qualité V6 (2026-12-13)
+Instructions complètes : `CQ_V6_INSTRUCTIONS.md`.
+- F4 validée **provisoirement** comme base expérimentale (économie et phase 9 non validées).
+- Règle de méthode : ne jamais abaisser un seuil de test pour le faire passer ; justifier tout changement de critère et
+  garder les anciens résultats. En conséquence, le seuil « biome 8 après 10 Renaissances » abaissé à 7 au lot A du
+  CQ V5 est **rétabli à 8** ; sous F4 ce test échoue (biome 7) : écart connu, analysé dans `ECONOMIE_F4_ANALYSE.md`.
+- Index de départ des gardiens : biome 1 = 14 studs/s (14 + 1,5 × (biome − 1)), biome 12 = 30,5 (inchangé depuis
+  l'ancien réglage, même convention).
+- Ordre des lots : F4 → carte et biomes → village → bases/Rebirth/vortex → entraînement/explorateurs → optimisation →
+  Admin → Chute Céleste → saisons et Noël → contrôle qualité global.
+
 ## Contrôle qualité V5 (2026-12-13) — détail : CQ_V5_INSTRUCTIONS.md
 - [V provisoire] Design des 12 gardiens (G6/G8 V5.2), 8 animations, bruitages ; 1 gardien par biome, 36 nids.
 - [V base de test] Taille visuelle ×1,3 → ×1,9 uniforme ; zone de capture inchangée.

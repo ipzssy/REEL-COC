@@ -65,8 +65,37 @@ def requis_seul(b, o, bonus, quoi):
 PROFILS = {"Débutant": 0.5, "Occasionnel": 1.0, "Intermédiaire": 1.6, "Avancé": 2.2}
 
 
+# CQ V6 : arrondi classique (round() de Python arrondit au pair : 0,5 → 0, 2,5 → 2, d'où un débutant plus faible au
+# biome 2 qu'au biome 1 dans la version précédente) et niveau de départ propre au profil (avant : tous à 0 au biome 1,
+# donc un joueur « avancé » échouait au gros œuf du biome 1, ce qui contredisait le reste du rapport).
+DEPART = {"Débutant": 0, "Occasionnel": 1, "Intermédiaire": 2, "Avancé": 4}
+
+
 def niveau(profil, b):
-    return min(LMAX, round(PROFILS[profil] * (b - 1)))
+    return min(LMAX, DEPART[profil] + math.floor(PROFILS[profil] * (b - 1) + 0.5))
+
+
+def cout(v, f):
+    return prix_vit(v) + prix_force(f)
+
+
+def moins_cher(b, o, bonus):
+    """Combinaison (vitesse, force) la moins chère qui réussit 2 nids sur 3 (la force est cherchée par dichotomie)."""
+    best = None
+    for v in range(LMAX + 1):
+        if ok(b, KG[o], v, FMAX, bonus, o) < 2:
+            continue
+        lo, hi = 0, FMAX
+        while lo < hi:
+            m = (lo + hi) // 2
+            if ok(b, KG[o], v, m, bonus, o) >= 2:
+                hi = m
+            else:
+                lo = m + 1
+        c = cout(v, lo)
+        if best is None or c < best[0]:
+            best = (c, v, lo)
+    return best
 
 
 def run():
@@ -112,8 +141,13 @@ def run():
         md.append("")
     # 3. profils
     md += ["## 3. Profils : œufs réussis par biome (sur 5 tailles)", "",
-           "Rythme (hypothèse PROVISOIRE) : niveau L à l'arrivée au biome b = facteur × (b − 1) ; débutant 0,5, "
-           "occasionnel 1,0, intermédiaire 1,6, avancé 2,2.", ""]
+           "Rythme (hypothèse PROVISOIRE) : niveau L à l'arrivée au biome b = départ + facteur × (b − 1), arrondi "
+           "classique ; débutant 0 + 0,5, occasionnel 1 + 1,0, intermédiaire 2 + 1,6, avancé 4 + 2,2. "
+           "Chaque total est la somme de sa ligne (vérifié par le script).", "",
+           "| Profil | " + " | ".join(f"B{b}" for b in range(1, 13)) + " |", "|---|" + "---|" * 12]
+    for pn in PROFILS:
+        md.append(f"| niveau L {pn} | " + " | ".join(str(niveau(pn, b)) for b in range(1, 13)) + " |")
+    md.append("")
     prof = {}
     for pn in PROFILS:
         for bn, bonus in BONUS.items():
@@ -122,6 +156,7 @@ def run():
                 L = niveau(pn, b)
                 row.append(sum(1 for o in NOMS if ok(b, KG[o], L, round(1.7 * L), bonus, o) >= 2))
             prof[(pn, bn)] = row
+            assert len(row) == 12 and all(0 <= x <= 5 for x in row)
     md += ["| Profil | Bonus | " + " | ".join(f"B{b}" for b in range(1, 13)) + " | total /60 |",
            "|---|---|" + "---|" * 13]
     for pn in PROFILS:
@@ -133,6 +168,18 @@ def run():
     for b in range(1, 13):
         md.append(f"| B{b} | {prix_entr(min(12, b)):,.0f} ({min(12, b)} paliers) | {prix_explo(b):,.0f} |".replace(",", " "))
     md += ["", "Monture : un dragon déjà possédé + une selle (prix de GameConfig.Saddles) ; aucun Robux.", ""]
+    md += ["## 5. Chemin le moins cher (vitesse et force choisies librement)", "",
+           "Section 1 impose force = 1,7 × vitesse : c'est ce couplage qui produit le coût de 108 milliards (la force 44 "
+           "coûte 1 000 fois plus que la vitesse 26). Ici, la combinaison la moins chère qui réussit 2 nids sur 3.", ""]
+    for bn in ("aucun", "tous"):
+        md += [f"### Bonus : {bn}", "", "| Biome | " + " | ".join(NOMS) + " |", "|---|" + "---|" * len(NOMS)]
+        for b in range(1, 13):
+            cells = []
+            for o in NOMS:
+                m = moins_cher(b, o, BONUS[bn])
+                cells.append("impossible" if m is None else f"{m[0]:,.0f} (v{m[1]} f{m[2]})".replace(",", " "))
+            md.append(f"| B{b} | " + " | ".join(cells) + " |")
+        md.append("")
     path = os.path.join(S.OUT, "equilibrage_F4_profils.md")
     open(path, "w", encoding="utf-8").write("\n".join(md) + "\n")
     image(prof, req, os.path.join(S.OUT, "equilibrage_F4_profils.png"))
@@ -145,7 +192,7 @@ def run():
 def image(prof, req, chemin):
     cw, ch = 34, 22
     rows = [(pn, bn) for pn in PROFILS for bn in BONUS]
-    W = 280 + 12 * cw + 20
+    W = 280 + 13 * cw + 40
     H = 70 + len(rows) * ch + 30
     img = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(img)
@@ -158,9 +205,11 @@ def image(prof, req, chemin):
     d.text((10, 28), "vert = 5 · jaune = 3-4 · orange = 1-2 · rouge = 0", fill=(90, 90, 90), font=f)
     for b in range(12):
         d.text((280 + b * cw + 8, 48), f"B{b + 1}", fill="black", font=f)
+    d.text((280 + 12 * cw + 6, 48), "total", fill="black", font=f)
     for i, (pn, bn) in enumerate(rows):
         y = 70 + i * ch
         d.text((10, y + 3), f"{pn} · {bn}", fill="black", font=f)
+        d.text((280 + 12 * cw + 10, y + 3), f"{sum(prof[(pn, bn)])}/60", fill="black", font=fb)
         for b, n in enumerate(prof[(pn, bn)]):
             c = (76, 175, 80) if n == 5 else (240, 200, 60) if n >= 3 else (240, 150, 50) if n >= 1 else (220, 70, 60)
             d.rectangle([280 + b * cw, y, 280 + b * cw + cw - 2, y + ch - 2], fill=c)

@@ -139,30 +139,37 @@ Niveau requis ; « — » = impossible avec une seule des deux améliorations.
 
 ## 3. Profils : œufs réussis par biome (sur 5 tailles)
 
-Rythme (hypothèse PROVISOIRE) : niveau L à l'arrivée au biome b = facteur × (b − 1) ; débutant 0,5, occasionnel 1,0, intermédiaire 1,6, avancé 2,2.
+Rythme (hypothèse PROVISOIRE) : niveau L à l'arrivée au biome b = départ + facteur × (b − 1), arrondi classique ; débutant 0 + 0,5, occasionnel 1 + 1,0, intermédiaire 2 + 1,6, avancé 4 + 2,2. Chaque total est la somme de sa ligne (vérifié par le script).
+
+| Profil | B1 | B2 | B3 | B4 | B5 | B6 | B7 | B8 | B9 | B10 | B11 | B12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| niveau L Débutant | 0 | 1 | 1 | 2 | 2 | 3 | 3 | 4 | 4 | 5 | 5 | 6 |
+| niveau L Occasionnel | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+| niveau L Intermédiaire | 2 | 4 | 5 | 7 | 8 | 10 | 12 | 13 | 15 | 16 | 18 | 20 |
+| niveau L Avancé | 4 | 6 | 8 | 11 | 13 | 15 | 17 | 19 | 22 | 24 | 26 | 28 |
 
 | Profil | Bonus | B1 | B2 | B3 | B4 | B5 | B6 | B7 | B8 | B9 | B10 | B11 | B12 | total /60 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Débutant | aucun | 3 | 2 | 3 | 3 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 12 |
-| Débutant | monture | 3 | 3 | 3 | 3 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 14 |
-| Débutant | explorateurs | 3 | 3 | 3 | 3 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 14 |
-| Débutant | entraînement | 3 | 3 | 3 | 3 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 16 |
-| Débutant | tous | 4 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 1 | 0 | 0 | 0 | 24 |
-| Occasionnel | aucun | 3 | 3 | 3 | 3 | 2 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 17 |
-| Occasionnel | monture | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 21 |
-| Occasionnel | explorateurs | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 1 | 0 | 0 | 0 | 0 | 20 |
-| Occasionnel | entraînement | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 1 | 1 | 1 | 28 |
-| Occasionnel | tous | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 41 |
-| Intermédiaire | aucun | 3 | 4 | 4 | 4 | 3 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 36 |
-| Intermédiaire | monture | 3 | 4 | 4 | 4 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 39 |
-| Intermédiaire | explorateurs | 3 | 4 | 4 | 4 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 3 | 39 |
-| Intermédiaire | entraînement | 3 | 4 | 4 | 4 | 4 | 4 | 4 | 3 | 4 | 4 | 4 | 4 | 46 |
-| Intermédiaire | tous | 4 | 4 | 4 | 5 | 5 | 5 | 5 | 5 | 5 | 4 | 4 | 4 | 54 |
-| Avancé | aucun | 3 | 4 | 4 | 5 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 48 |
-| Avancé | monture | 3 | 4 | 4 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 4 | 4 | 54 |
-| Avancé | explorateurs | 3 | 4 | 4 | 5 | 5 | 5 | 5 | 4 | 5 | 5 | 5 | 4 | 54 |
-| Avancé | entraînement | 3 | 4 | 4 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 56 |
-| Avancé | tous | 4 | 4 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 58 |
+| Débutant | aucun | 3 | 3 | 3 | 3 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 13 |
+| Débutant | monture | 3 | 3 | 3 | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 15 |
+| Débutant | explorateurs | 3 | 3 | 3 | 3 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 15 |
+| Débutant | entraînement | 3 | 3 | 3 | 3 | 2 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 17 |
+| Débutant | tous | 4 | 4 | 3 | 3 | 3 | 3 | 2 | 2 | 1 | 1 | 0 | 0 | 26 |
+| Occasionnel | aucun | 4 | 4 | 4 | 3 | 3 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 22 |
+| Occasionnel | monture | 4 | 4 | 4 | 4 | 3 | 3 | 2 | 2 | 1 | 0 | 0 | 0 | 27 |
+| Occasionnel | explorateurs | 4 | 4 | 4 | 4 | 3 | 3 | 2 | 2 | 1 | 0 | 0 | 0 | 27 |
+| Occasionnel | entraînement | 4 | 4 | 4 | 4 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 1 | 35 |
+| Occasionnel | tous | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 3 | 3 | 3 | 43 |
+| Intermédiaire | aucun | 4 | 5 | 5 | 5 | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 3 | 48 |
+| Intermédiaire | monture | 4 | 5 | 5 | 5 | 5 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 52 |
+| Intermédiaire | explorateurs | 4 | 5 | 5 | 5 | 5 | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 52 |
+| Intermédiaire | entraînement | 4 | 5 | 5 | 5 | 5 | 5 | 5 | 4 | 4 | 4 | 4 | 4 | 54 |
+| Intermédiaire | tous | 4 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 59 |
+| Avancé | aucun | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 60 |
+| Avancé | monture | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 60 |
+| Avancé | explorateurs | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 60 |
+| Avancé | entraînement | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 60 |
+| Avancé | tous | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 60 |
 
 ## 4. Coût des bonus gratuits (pièces du jeu, valeurs PROVISOIRES)
 
@@ -182,4 +189,42 @@ Rythme (hypothèse PROVISOIRE) : niveau L à l'arrivée au biome b = facteur × 
 | B12 | 701 187 (12 paliers) | 5 123 343 |
 
 Monture : un dragon déjà possédé + une selle (prix de GameConfig.Saddles) ; aucun Robux.
+
+## 5. Chemin le moins cher (vitesse et force choisies librement)
+
+Section 1 impose force = 1,7 × vitesse : c'est ce couplage qui produit le coût de 108 milliards (la force 44 coûte 1 000 fois plus que la vitesse 26). Ici, la combinaison la moins chère qui réussit 2 nids sur 3.
+
+### Bonus : aucun
+
+| Biome | Petit | Moyen | Demi-grand | Grand | Gros |
+|---|---|---|---|---|---|
+| B1 | 0 (v0 f0) | 0 (v0 f0) | 0 (v0 f0) | 500 (v1 f1) | 4 262 (v2 f5) |
+| B2 | 0 (v0 f0) | 0 (v0 f0) | 250 (v0 f1) | 1 888 (v2 f3) | 9 801 (v5 f6) |
+| B3 | 0 (v0 f0) | 0 (v0 f0) | 638 (v0 f2) | 4 262 (v2 f5) | 18 642 (v5 f8) |
+| B4 | 0 (v0 f0) | 500 (v1 f1) | 1 888 (v2 f3) | 7 564 (v5 f5) | 32 168 (v8 f8) |
+| B5 | 650 (v2 f0) | 1 540 (v3 f1) | 4 590 (v5 f2) | 21 091 (v8 f5) | 68 414 (v10 f9) |
+| B6 | 2 314 (v4 f0) | 6 574 (v6 f0) | 11 406 (v7 f2) | 76 496 (v11 f5) | 210 251 (v13 f9) |
+| B7 | 6 574 (v6 f0) | 17 479 (v8 f0) | 29 455 (v9 f3) | 274 188 (v13 f12) | 791 216 (v16 f9) |
+| B8 | 17 479 (v8 f0) | 45 396 (v10 f0) | 76 496 (v11 f5) | 804 126 (v16 f10) | 2 176 782 (v18 f14) |
+| B9 | 45 396 (v10 f0) | 117 115 (v12 f1) | 274 188 (v13 f12) | 3 157 143 (v19 f7) | 8 268 635 (v21 f14) |
+| B10 | 116 865 (v12 f0) | 300 073 (v14 f1) | 768 835 (v16 f2) | 7 661 180 (v19 f21) | 27 627 864 (v23 f22) |
+| B11 | 299 823 (v14 f0) | 768 448 (v16 f1) | 1 968 474 (v18 f3) | 13 991 794 (v19 f23) | 89 022 976 (v26 f21) |
+| B12 | 768 198 (v16 f0) | 1 967 486 (v18 f1) | 5 038 012 (v20 f3) | 23 738 759 (v22 f23) | 350 666 060 (v29 f21) |
+
+### Bonus : tous
+
+| Biome | Petit | Moyen | Demi-grand | Grand | Gros |
+|---|---|---|---|---|---|
+| B1 | 0 (v0 f0) | 0 (v0 f0) | 0 (v0 f0) | 0 (v0 f0) | 2 419 (v1 f4) |
+| B2 | 0 (v0 f0) | 0 (v0 f0) | 0 (v0 f0) | 638 (v0 f2) | 4 902 (v3 f5) |
+| B3 | 0 (v0 f0) | 0 (v0 f0) | 0 (v0 f0) | 1 488 (v1 f3) | 8 163 (v4 f6) |
+| B4 | 0 (v0 f0) | 0 (v0 f0) | 500 (v1 f1) | 2 819 (v2 f4) | 13 268 (v5 f7) |
+| B5 | 0 (v0 f0) | 0 (v0 f0) | 638 (v0 f2) | 5 926 (v4 f5) | 21 263 (v6 f8) |
+| B6 | 0 (v0 f0) | 250 (v1 f0) | 1 288 (v2 f2) | 10 186 (v6 f5) | 32 168 (v8 f8) |
+| B7 | 250 (v1 f0) | 650 (v2 f0) | 2 952 (v4 f2) | 21 091 (v8 f5) | 60 085 (v10 f8) |
+| B8 | 650 (v2 f0) | 2 314 (v4 f0) | 4 590 (v5 f2) | 49 008 (v10 f5) | 139 883 (v12 f9) |
+| B9 | 2 314 (v4 f0) | 3 952 (v5 f0) | 11 406 (v7 f2) | 120 477 (v12 f5) | 322 841 (v14 f9) |
+| B10 | 3 952 (v5 f0) | 7 812 (v6 f3) | 18 117 (v8 f2) | 303 435 (v14 f5) | 791 216 (v16 f9) |
+| B11 | 6 574 (v6 f0) | 17 479 (v8 f0) | 46 034 (v10 f2) | 771 810 (v16 f5) | 2 054 191 (v18 f12) |
+| B12 | 17 479 (v8 f0) | 28 466 (v9 f1) | 73 522 (v11 f2) | 1 973 085 (v18 f6) | 5 246 321 (v20 f14) |
 
