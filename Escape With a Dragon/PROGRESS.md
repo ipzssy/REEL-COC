@@ -1,5 +1,13 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-13 (CQ V10, lot 1) — Studio en ARRIÈRE-PLAN. Tutoriel : premier Roll garanti Commun (250 pièces, une
+fois par profil), textes du Roll et de l'adoption réécrits, barre « il te manque X pièces », flèches au sol retirées à
+la fin. Biomes 1-9 : sol de chemin propre à chaque biome, relief creusé sous l'eau (marais, −2,2) et la lave (−1,6),
+glace en verre à facettes, nuages d'orage déplacés (cause des « dalles sombres » du volcan), socles et câbles des
+sources électriques, arches cristal variées, vert céleste adouci, palais ×1,3. Sons égalisés à −21 LUFS, 3 extraits
+à écouter. F4 simulée sur 100 graines. Place version 138, commit 89c6679. NON vérifié à l'image : tout le décor
+(accord Studio demandé). Biomes 10-12 : pas commencés (attendent la vérification des biomes 1-9).**
+
 **2026-12-13 (CQ V9) — Séance Studio au premier plan (13 h 44-14 h 10, autorisée) : vues des biomes 4-9, FPS des
 9 biomes × 4 profils et test de charge (84 dragons : 60 FPS, serveur 58,8 Hz), 6 vidéos, tutoriel complet avec un
 VRAI profil débutant (16/16, reprise après déconnexion OK). Corrections : aurore, eau, lave, fissures, palais,

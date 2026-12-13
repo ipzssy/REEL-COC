@@ -1,5 +1,20 @@
 # TESTS.md
 
+## Phase 9, CQ V10 lot 1 (2026-12-13, place privée version 138, Studio en arrière-plan)
+- `tools/check.sh` : **TOUT EST VERT**, 22 377 assertions (dont 10 nouvelles sur le Roll garanti).
+- Empreintes dépôt = Studio pour 16 scripts (Monde9, Monde9Assets, RollService, DataService, Tutorial, Tutoriel,
+  Ambiance, Monde9Data/Biome01-09).
+- Partie de test (profil `mesure_cq10b`) : 9 sols de chemin présents ; eau du marais y 0,35 (verre 0,35) ; lave y −0,2
+  (néon) ; cristaux de glace en verre (0,18). Aucune erreur de script ; avertissement préexistant
+  `rbxassetid://203785492` (type d'asset, introuvable dans le dépôt, à identifier dans Studio).
+- Sons (fichiers) : écart de volume ramené de 6,3 dB à 0 par les gains ; raccords propres ; 2 boucles au plus à la fois.
+  Mémoire des sons dans Studio : NON mesurée. Qualité artistique : NON validée (à écouter).
+- F4, 100 graines (`decisions_f4_v10.json`) : actif 30 h → biome médian 8 (P10 7, P90 8, min 6, max 10, 10 Renaissances) ;
+  occasionnel 60 h → 5 (4-6) ; soir 60 h → 4 ; prudent 60 h → 12 pour les 100 graines (biome 12 à 15,1 h médiane).
+  Simulation seulement : non comparée à des actions réelles dans Studio.
+- NON fait : vérification à l'image des biomes 1-9, tutoriel en jeu avec plusieurs profils, gardiens, compagnons,
+  performances multi-clients (séance Studio au premier plan à autoriser).
+
 ## Phase 9, CQ V9 (2026-12-13, place privée version 135) — détail et statuts : CQ_V9_RAPPORT.md
 - `tools/check.sh` : **TOUT EST VERT**, 22 368 assertions (le test « biome 8 » passe sur la médiane : 8, extrêmes 7 et 10).
 - Empreintes dépôt = Studio pour les 12 scripts V9 (Monde9, Biome04, WorldBuilder, Ambiance, GuardianFx,

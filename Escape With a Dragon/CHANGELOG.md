@@ -1,5 +1,17 @@
 # CHANGELOG.md
 
+## CQ V10, lot 1 — 2026-12-13
+- `CQ_V10_INSTRUCTIONS.md`, DECISIONS (section CQ V10).
+- Tutoriel : `Tutorial.guaranteedRoll` / `pickCommon`, `RollService` (Commun garanti au premier Roll, champ de profil
+  `tutoRollGaranti`), `UI/Tutoriel` (`rangerSol`, nouveaux textes, barre de progression vers le prix d'adoption).
+- Blender : nouveau `blender/scripts/monde9/cq10.py` (sols `SolChemin1-9`, relief creusé eau/lave, palais ×1,3) ;
+  `cq8.py`, `biomes9.py`, `props9.py`, `emble9.py`, `export_monde9.py` (verre « VerreVC », nuages, arches, couleurs).
+- Monde9 : relèvement V9 de l'eau et de la lave retiré (le relief est creusé à la place) ; classe « verre »
+  (PROVISOIRE). Modèles des 9 biomes re-téléversés (`Monde9Assets`, anciens ids en commentaire ; anciens dossiers
+  dans `ServerStorage.ArchivesMonde9`, suffixe `_avantCQ10`) ; RenderFidelity Precise sur passerelles et sols.
+- Ambiance : gains égalisés à −21 LUFS. `tools/extraits_audio.py` → `CAPTURES/cq_v10/audio/`.
+- Simulation : `progression_sim` (dépenses suivies), `tools/decisions_f4_v10.luau` (100 graines, 4 profils).
+
 ## CQ V9 : vérifications Studio, sons, corrections — 2026-12-13
 - `CQ_V9_INSTRUCTIONS.md`, `CQ_V9_RAPPORT.md` (preuves et statuts), DECISIONS.
 - Cristaux des biomes 7-8 en verre coloré (Monde9 `style`).
