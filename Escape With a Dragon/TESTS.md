@@ -672,3 +672,4 @@ Studio 16:01 : arrêt par manque de mémoire après 5 h (16,5 Go virtuels). Plac
 ## 2026-12-13 — CQ V10 final
 - tools/check.sh : TOUT EST VERT après le correctif Monde9 et la poursuite du simulateur.
 - 63 vues extraites des vidéos Studio (jour et nuit). Gardiens après correctif : NON VÉRIFIÉ (Studio réduit).
+- Gardiens après correctif : VÉRIFIÉ à l'image (9/9 visibles). Bandeau du gardien : vérifié dans la traversée. 6 vols chronométrés (CSV).

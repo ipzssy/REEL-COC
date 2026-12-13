@@ -1,0 +1,8 @@
+essai;biome;nid;aller_s;aller_longueur_studs;blocages_aller;vitesse_avec_oeuf;retour_s;retour_longueur_studs;gardien_au_plus_pres;capture;remarque
+1;1;1 (z=-260);26.9;-;-;15.2;50.6;-;147;non mesuré;premier essai, retour ralenti (cause non établie)
+2;1;2 (central);36.6;486;1;17.1;55.0;506;19;probable;retour 6 blocages, 1322 images à l'arrêt
+3;1;2 (central);36.2;451;3;12.6;30.2;471;21;oui (1);immobilisé 1,5 s, l'œuf retourne au nid
+4;1;3 (z=-400);32.7;486;1;17.1;29.2;506;63;non;poursuivi sans être rattrapé
+5;1;1 (z=-260);31.4;346;3;15.2;20.0;365;24;oui (1);gardien encore hors de sa place après l'essai précédent
+6;1;2 (central);60.0;486;14;18.0;3.5;67;397;non;robot bloqué dans le village : essai non valable
+traversee;1-2;-;29.0;522;0;18.0 (sans œuf);-;-;-;-;chemin droit, vitesse réelle 17,9 à 18,0 pour 18

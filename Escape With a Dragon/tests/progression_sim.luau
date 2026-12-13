@@ -375,14 +375,17 @@ function Sim.run(opts)
 	local function echappe(bb, nest, u, v)
 		local g = E.guardianSpeed(GC.Guardian.BaseSpeed, BAL.GuardianSpeedPerBiome, bb)
 		local n = NIDS[nest]
+		-- CQ V10 final (mesuré dans Studio) : la capture se mesure depuis la BOÎTE du corps (GuardianHit.distanceToBox),
+		-- portée réelle = CatchDistance + demi-longueur du corps (≈ 18 studs au biome 1), pas 4 studs depuis le centre.
+		local reach = GG.CatchDistance + (GG.BodyLength + GG.BodyLengthPerBiome * (bb - 1)) / 2
 		local gap = n.gap + u * GG.WakeSeconds
 		gap += (u - g) * (n.l1 / u)
-		if gap <= GG.CatchDistance then
+		if gap <= reach then
 			return false
 		end
 		local gout = math.min(g, GG.OutsideBiomeSpeedFactor * v)
 		local l2 = BIOME_LEN * (bb - 1)
-		return gap + (u - gout) * (l2 / u) > GG.CatchDistance
+		return gap + (u - gout) * (l2 / u) > reach
 	end
 	local Q = { 0.86, 0.9, 0.94, 0.98, 1.0, 1.02, 1.06, 1.1, 1.14 }
 	local function pSuccNid(bb, nest, v, k)

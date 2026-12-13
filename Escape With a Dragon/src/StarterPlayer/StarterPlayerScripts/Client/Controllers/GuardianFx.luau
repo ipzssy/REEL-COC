@@ -709,6 +709,19 @@ local function presentation(info: Guardians.Guardian)
 	if not pg then
 		return
 	end
+	-- CQ V10 final : le bandeau passait par-dessus une fenêtre ouverte (retour hors ligne, menus). On attend qu'elle
+	-- soit fermée (20 s au plus) ; si elle reste ouverte, la présentation est simplement sautée.
+	local hud = pg:FindFirstChild("HUD")
+	local fen = hud and hud:FindFirstChild("Fenetre")
+	if fen and fen:IsA("GuiObject") then
+		local t0 = os.clock()
+		while fen.Visible and os.clock() - t0 < 20 do
+			task.wait(0.25)
+		end
+		if fen.Visible then
+			return
+		end
+	end
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "PresentationGardien"
 	gui.ResetOnSpawn = false
@@ -1008,7 +1021,7 @@ local function update(dt: number)
 			if v.extra and v.model.PrimaryPart then
 				son(v.model.PrimaryPart, "rugissement", 0.8, 1.12 - 0.03 * (v.biome - 1), 260)
 			end
-			presentation(Guardians[v.biome] or Guardians[1])
+			task.spawn(presentation, Guardians[v.biome] or Guardians[1]) -- peut attendre la fermeture d'une fenêtre
 		end
 		local chasing = part:GetAttribute("Chasing") == true
 		-- CQ V6 : vitesse lissée. Les positions répliquées arrivent moins souvent que les images : la vitesse brute

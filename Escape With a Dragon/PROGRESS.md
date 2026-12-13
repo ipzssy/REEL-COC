@@ -307,3 +307,11 @@ Non importés dans Roblox.
   mais d'une poursuite calculée avec les règles du jeu (réveil 1,4 s, distance de capture 4, vitesse du gardien hors
   biome plafonnée à 0,9 × vitesse du joueur sans œuf), la géométrie mesurée des 3 nids et ±14 % d'imprécision.
   Relance des 100 graines × 11 profils en cours. Aucun prix ni valeur économique modifié.
+
+### Suite de la séance du 2026-12-13 (place v146)
+- Gardiens des 9 biomes refilmés après le correctif Monde9 : tous visibles depuis le chemin (`CAPTURES/cq_v10_final/gardiens/`). **Vérifié dans Roblox.**
+- Traversée filmée biomes 1 → 2 : 522 studs en 29 s, vitesse réelle 18,0 pour 18 (aucun blocage sur le chemin).
+- Correctif `GuardianFx.luau` : le bandeau de présentation du gardien passait par-dessus une fenêtre ouverte (retour hors ligne) ; il attend désormais sa fermeture (20 s au plus) ou est sauté. Vérifié : plus de superposition dans la traversée refilmée.
+- 6 vols réels chronométrés au biome 1 (`mesures/chronometrages_studio.csv`) : 2 à 3 captures sur 5 essais valables. Cause de l'écart avec le simulateur : la capture se mesure depuis la boîte du corps du gardien (portée réelle ≈ 4 + demi-longueur du corps = 18 studs au biome 1), et non depuis son centre. Simulateur corrigé avec cette règle, 100 graines relancées.
+- Le robot de test se bloque parfois dans le village (pathfinding, rayon 2) : ses temps d'aller ne servent pas au calibrage ; seule la vitesse sur chemin droit (18,0) est retenue.
+- Audio : `rbxassetid://203785492` échoue en Studio (« Asset type does not match requested type », 6 fois au lancement). Non modifié, en attente de la confirmation de son origine.
