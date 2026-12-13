@@ -22,7 +22,10 @@ if "--plat" in argv:  # CQ V8 : aperçu fidèle au jeu (relief aplati dans la zo
     _h = B.height
     def _plat(x, y, pr):
         h = _h(x, y, pr)
-        return h * B.sstep(92.0, 106.0, abs(x)) if y >= B.Y0 else h
+        if y < B.Y0:
+            return h
+        import cq10  # CQ V10 : mêmes creux que l'export (eau du marais, rivières de lave)
+        return h * B.sstep(92.0, 106.0, abs(x)) + cq10.creuse(x, y)
     B.height = _plat
 os.makedirs(OUT, exist_ok=True)
 RES = (960, 540) if RAPIDE else (1600, 900)
