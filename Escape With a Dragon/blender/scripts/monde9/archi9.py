@@ -302,11 +302,15 @@ def foam_mat():
 def mist_mat():
     return L.mat_emit("Embrun", (0.92, 0.96, 1.0), 0.8, 0.28)
 
-def waterfall2(m, rnd, h=40, w=12, col=(0.55, 0.88, 1.0), tiers=1, pool=True, lip=H("8f8798"), frozen=False, mat=None):
+def waterfall2(m, rnd, h=40, w=12, col=(0.55, 0.88, 1.0), tiers=1, pool=True, lip=H("8f8798"), frozen=False, mat=None, lava=False):
     """Cascade : lèvre rocheuse, rideau courbe en bandes, voile d'embrun, écume, bassin à ondes, rochers.
     tiers > 1 : chutes en paliers avec vasques intermédiaires."""
     wm = mat or mat_cascade("CascadeGel" if frozen else "CascadeV2", H("bfeaff") if frozen else col)
     fm, mm = foam_mat(), mist_mat()
+    if lava:  # CQ V8 : coulée de lave sans écume ni embrun blancs, bassin de lave
+        frozen_fx = True
+    else:
+        frozen_fx = frozen
     th = h / tiers
     out = 0.0
     for t in range(tiers):
@@ -326,24 +330,24 @@ def waterfall2(m, rnd, h=40, w=12, col=(0.55, 0.88, 1.0), tiers=1, pool=True, li
             yy1 = y0 - ((k + 1) / nb) ** 2 * th * 0.18
             ww = w * (1 + 0.12 * k / nb)
             m.box((0, (yy0 + yy1) / 2 - 0.6, (z0 + z1) / 2), (ww, 1.0, z0 - z1 + 0.3), col, 0, wm, (math.atan2(yy0 - yy1, z0 - z1), 0))
-            if not frozen and k % 2:
+            if not frozen_fx and k % 2:
                 for j in range(3):  # filets d'écume sur le rideau
                     m.box((rnd.uniform(-ww / 2.4, ww / 2.4), (yy0 + yy1) / 2 - 1.3, (z0 + z1) / 2), (rnd.uniform(0.6, 1.4), 0.3, th / nb * 1.2), (1, 1, 1), 0, fm)
         out += th * 0.18 + 1
         yb = -out
         if t < tiers - 1:  # vasque intermédiaire
             m.cyl((0, yb - 3, zbot - 2.5), (0, yb - 3, zbot + 0.4), w * 0.75, w * 0.8, shade(lip, 0.9), 12)
-            m.disc((0, yb - 3, zbot + 0.45), w * 0.7, col, 16, mat_pool(col))
+            m.disc((0, yb - 3, zbot + 0.45), w * 0.7, col, 16, wm if lava else mat_pool(col))
             out += 4
-        if not frozen:
+        if not frozen_fx:
             for k in range(12):  # écume au pied
                 m.ico((rnd.uniform(-w / 2, w / 2), yb - rnd.uniform(0, 4), zbot + rnd.uniform(0, 1.6)), rnd.uniform(1.0, 2.4), (1, 1, 1), 1, (1, 1, 0.55), 0.2, k + t * 20, fm)
             for k in range(5):  # embrun
                 m.ico((rnd.uniform(-w / 2.5, w / 2.5), yb - 2 - rnd.uniform(0, 3), zbot + rnd.uniform(2, 6)), rnd.uniform(2.5, 4.5), (1, 1, 1), 1, (1.3, 1, 1), 0.2, k + 50, mm)
     if pool:
         yb = -out - w * 0.6
-        m.disc((0, yb, 0.2), w * 1.05, col, 28, mat_pool(col, frozen))
-        for k in range(3):
+        m.disc((0, yb, 0.2), w * 1.05, col, 28, wm if lava else mat_pool(col, frozen))
+        for k in range(3 if not lava else 0):
             m.torus((0, yb + w * 0.4, 0.3), w * (0.35 + 0.22 * k), 0.12, (1, 1, 1), 28, 3, L.mat_emit("Onde", (0.9, 0.97, 1.0), 1.2, 0.5))
         for k in range(14):
             a = k / 14 * math.tau

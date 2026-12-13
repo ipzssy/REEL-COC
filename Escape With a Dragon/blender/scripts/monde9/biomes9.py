@@ -22,7 +22,7 @@ BIOMES = {
     1: dict(nom="Prairie enchantée", g1=H("5fc23e"), g2=H("93dc4f"), path=H("e8c486"), cliff=H("9c8fa3"), top=H("62b84a"), amp=3.0, ch=70, terr=10),
     2: dict(nom="Forêt ancestrale", g1=H("2f7a33"), g2=H("4e9a3c"), path=H("8c6a45"), cliff=H("6e6b58"), top=H("2f6e2c"), amp=4.0, ch=95, terr=12),
     3: dict(nom="Désert oublié", g1=H("e7bd72"), g2=H("f3d494"), path=H("c49559"), cliff=H("c97f4b"), top=H("e6b56a"), amp=7.0, ch=80, terr=9),
-    4: dict(nom="Marais mystérieux", g1=H("4a7038"), g2=H("678a42"), path=H("7a6040"), cliff=H("5a5650"), top=H("4d7038"), amp=1.6, ch=60, terr=14),
+    4: dict(nom="Marais mystérieux", g1=H("3d5a30"), g2=H("526c38"), path=H("7a6040"), cliff=H("5a5650"), top=H("4d7038"), amp=1.6, ch=60, terr=14),
     5: dict(nom="Royaume glacé", g1=H("e8f2ff"), g2=H("cfe6fb"), path=H("9fd2ef"), cliff=H("86bfe6"), top=H("f5faff"), amp=2.5, ch=105, terr=10),
     6: dict(nom="Terres volcaniques", g1=H("5a3a30"), g2=H("7a4a34"), path=H("8a5a3a"), cliff=H("3d2a26"), top=H("6a3a2c"), amp=4.0, ch=100, terr=8),
     7: dict(nom="Vallée électrique", g1=H("4a5290"), g2=H("5f6ab0"), path=H("8a92b8"), cliff=H("3a4070"), top=H("5c74c8"), amp=3.0, ch=90, terr=11),
@@ -79,7 +79,7 @@ def emblem_spot(i):
 
 # cascades : (côté, décalage depuis le centre du biome, largeur, paliers, sorte)
 FALLS = {1: [(-1, -12, 16, 3, "eau"), (1, 30, 9, 1, "eau")], 2: [(-1, 18, 14, 2, "eau"), (1, 40, 10, 1, "eau")],
-         4: [(1, 95, 9, 1, "eau")], 5: [(-1, 18, 14, 1, "gel")], 6: [(-1, 28, 10, 1, "lave")], 8: [(1, 90, 8, 1, "cristal")],
+         4: [(1, 95, 9, 1, "eau")], 5: [(-1, 18, 14, 1, "gel"), (-1, -82, 10, 2, "gel")], 6: [(-1, 28, 10, 1, "lave")], 8: [(1, 90, 8, 1, "cristal")],
          10: [(-1, -22, 9, 1, "poison")], 12: [(-1, -40, 10, 2, "prisme"), (1, -105, 10, 2, "prisme")]}
 
 def falls_of(i):
@@ -144,6 +144,9 @@ def ground_color(x, y, z, pr, rnd):
         c = L.lerp3(c, (0.86, 0.9, 0.98), 0.72 + 0.12 * n)
     return c
 
+GROUND_VAR = {4: (H("3e3424"), 0.85), 5: (H("a9d4f2"), 0.45), 6: (H("2a2020"), 0.7), 7: (H("2c3260"), 0.5),
+              8: (H("3a2a60"), 0.5), 9: (H("ffe9b8"), 0.35)}
+
 def _ground_color(x, y, z, pr, rnd):
     ax = abs(x)
     n = noise.noise(V((x * 0.05, y * 0.05, 1.7)))
@@ -151,6 +154,11 @@ def _ground_color(x, y, z, pr, rnd):
         c = L.shade(pr["path"], 0.92 + 0.12 * n)
         return L.lerp3(c, pr["g1"], sstep(31, 38, ax))
     base = L.lerp3(pr["g1"], pr["g2"], 0.5 + 0.5 * n)
+    bb = biome_at(y)
+    if 37 < ax < 112 and bb in GROUND_VAR:  # CQ V8 : variations du sol propres au biome (vase, neige, cendres)
+        col, k = GROUND_VAR[bb]
+        w = sstep(-0.15, 0.35, noise.noise(V((x * 0.03, y * 0.03, 4.4)))) * k * sstep(37, 46, ax)
+        base = L.lerp3(base, col, w)
     if z > 5 and ax > 96:
         t = pr["terr"]
         band = 0.82 + 0.22 * ((int(z / t * 2)) % 3) / 2
@@ -495,18 +503,8 @@ def dress(i, c, detail=1.0):
         tpl("champi_lumi", P.mushroom, h=6, cap=H("2fe0c8"), stem=H("c9f5ea"), glow=H("2fe0c8"))
         tpl("champi_violet", P.mushroom, h=4, cap=H("b45aff"), stem=H("e6d0ff"), glow=H("b45aff"))
         tpl("rocher_marais", P.rock, r=4, col=H("4d4a44"), moss=H("5a7a2e"))
-        for k in range(n(9)):
-            x, y = free_spot(rnd, y0, y1, 45, 96, nav)
-            pool = L.Mesh(); r = rnd.uniform(9, 18); pool.disc((0, 0, 0.5), r, H("49c46a"), 18, L.mat_water("Vase", H("3a9a40"), emit=0.6)); o = pool.obj("Mare", c=c); o.location = (x, y, ground_z(x, y)); o.scale = (1, rnd.uniform(0.6, 1.3), 1)
-            for kk in range(3):
-                lp = L.Mesh(); lp.disc((0, 0, 0.6), 1.6, H("3f8a2e"), 8); oo = lp.obj("Nenuphar", c=c); oo.location = (x + rnd.uniform(-r, r) * 0.6, y + rnd.uniform(-r, r) * 0.6, ground_z(x, y))
-        ring_props(rnd, i, ["arbre_mort", "champi_lumi", "champi_violet", "rocher_marais", "champi_lumi"], n(65), c, avoid=nav)
+        ring_props(rnd, i, ["arbre_mort", "champi_violet", "rocher_marais", "arbre_mort"], n(34), c, avoid=nav)  # CQ V8 : moins de champignons identiques
         cliff_props(rnd, i, ["arbre_mort", "rocher_marais"], n(50), c)
-        # passerelle de planches sur le chemin
-        bw = L.Mesh()
-        for k in range(60):
-            bw.box((0, k * 4.3 - 128, 0.5), (30 + rnd.uniform(-2, 2), 3.6, 0.6), L.shade(H("6b5238"), rnd.uniform(0.8, 1.15)), rnd.uniform(-0.04, 0.04))
-        o = bw.obj("Passerelle", c=c); o.location = (0, yc, 0)
     elif i == 5:
         tpl("sapin_neige", P.tree_pine, h=24, col=H("1c5a4a"), snow=H("f2f8ff"))
         tpl("cristal_glace", P.crystal_cluster, h=16, col=H("8fe6ff"), base=H("d8ecff"), glow=2.5)
@@ -519,13 +517,6 @@ def dress(i, c, detail=1.0):
         place("cristal_glace_g", -88, yc - 80, 1.2, 0.8, c=c)
         place("arche_glace", -74, yc + 70, 0.4, 1.2, c=c)
         lake = L.Mesh(); lake.disc((0, 0, 0.3), 26, H("bfe9ff"), 28, L.mat_vc("GlaceLac", 0.05, 0.15, 0, 0.8, 1.0)); o = lake.obj("LacGele", c=c); o.location = (-82, yc, ground_z(-82, yc))
-        # aurore boréale
-        au = L.Mesh()
-        for k in range(3):
-            pts = [V((-260 + t * 52, 160 + k * 25 + 30 * math.sin(t * 0.9 + k), 150 + k * 20)) for t in range(11)]
-            for a, b in zip(pts, pts[1:]):
-                au.box(((a + b) / 2) + V((0, 0, 18)), ((b - a).length, 1, 36), H("6affc8"), math.atan2(b.y - a.y, b.x - a.x), L.mat_emit("Aurore", H("6affc8") if k != 1 else H("b07aff"), 3.0, 0.35))
-        o = au.obj("Aurore", c=c); o.location = (0, y0, 0)
     elif i == 6:
         tpl("basalte", P.basalt)
         tpl("rocher_lave", P.rock, r=6, col=H("2a1f1e"))
@@ -534,20 +525,6 @@ def dress(i, c, detail=1.0):
         cliff_props(rnd, i, ["basalte", "rocher_lave"], n(60), c, 1.4, 2.4)
         v = L.Mesh(); P.volcano(v, rnd, r=70, h=95); o = v.obj("Volcan", c=c); o.location = (-190, yc + 40, 60)
         v2 = L.Mesh(); P.volcano(v2, rnd, r=45, h=60); o = v2.obj("Volcan2", c=c); o.location = (200, yc - 70, 70)
-        lm = L.mat_lava()
-        for s in (-1, 1):  # rivières de lave le long du chemin
-            rv = L.Mesh()
-            pts = [V((s * (48 + 10 * math.sin(t * 0.7)), y0 + t * 13, 0)) for t in range(21)]
-            pts = [V((p.x, p.y, ground_z(p.x, p.y) + 0.5)) for p in pts]
-            for a, b in zip(pts, pts[1:]):
-                rv.box(((a + b) / 2), (7, (b - a).length + 1, 0.8), (1, 0.4, 0.1), math.atan2(b.y - a.y, b.x - a.x) - math.pi / 2, lm)
-            o = rv.obj("Riviere", c=c)
-            for p in pts[::4]:
-                L.point((p.x, p.y, p.z + 4), 2500, (1, 0.35, 0.08), 4, c)
-        sm = L.Mesh()
-        for k in range(20):
-            sm.ico((rnd.uniform(-200, 200), rnd.uniform(y0, y1), rnd.uniform(5, 60)), rnd.uniform(0.4, 0.9), (1, 0.6, 0.2), 0, mat=L.mat_emit("Braise", (1, 0.5, 0.15), 18))
-        sm.obj("Braises", c=c)
     elif i == 7:
         tpl("pylone", P.pylon, h=36)
         tpl("roc_metal", P.rock, r=5, col=H("5a5f7a"), sq=0.9)
@@ -564,6 +541,8 @@ def dress(i, c, detail=1.0):
         for ch in (poles[::2], poles[1::2]):  # arcs entre pylônes d'un même côté (jamais au-dessus du chemin)
             for a, b in zip(ch, ch[1:]):
                 P.lightning(lm, rnd, a, b, H("9fe8ff"), 0.25, 3.0, 10)
+        lm.obj("ArcsPylones", c=c)  # CQ V8 : arcs permanents (palpitent côté client)
+        lm = L.Mesh()  # éclairs du ciel : apparitions brèves et occasionnelles (Monde9Fx), jamais de flash d'écran
         for k in range(6):
             p = V((rnd.uniform(-220, 220), rnd.uniform(y0, y1), 140))
             P.lightning(lm, rnd, p, p + V((rnd.uniform(-30, 30), rnd.uniform(-30, 30), -rnd.uniform(60, 120))), H("c9f2ff"), 0.6, 9, 12)
@@ -669,6 +648,9 @@ def dress(i, c, detail=1.0):
         fin.disc((0, 0, 0), 42, H("6a5fc4"), 40, L.mat_emit("Voile", H("9a7aff"), 3, 0.6))
         o = fin.obj("PortePrimordiale", c=c); o.location = (0, y1 - 25, ground_z(0, y1 - 25))
         L.point((0, y1 - 40, 70), 60000, H("b8a0ff"), 20, c)
+    if 4 <= i <= 9:  # CQ V8 : corrections 4-6, construction 7-9 (cq8.py)
+        import cq8
+        cq8.DRESS[i](i, c, random.Random(i * 811), n)
     # ambiance de chaque biome : lumière d'appoint colorée
     nests(i, c)
 
@@ -714,7 +696,7 @@ def v2_extras(i, c, detail=1.0):
         if kind == "gel":
             kw["frozen"] = True
         elif kind == "lave":
-            kw.update(col=(1, 0.4, 0.1), mat=L.mat_lava())
+            kw.update(col=(1, 0.4, 0.1), mat=L.mat_lava(), lava=True)
         elif kind == "cristal":
             kw.update(col=H("7fe7ff"), mat=A.mat_cascade("CascadeCristal", H("7fe7ff"), H("ffd6ff")))
         elif kind == "poison":

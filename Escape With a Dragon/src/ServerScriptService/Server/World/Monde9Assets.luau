@@ -9,8 +9,13 @@ local Monde9Assets: { [string]: number } = {
 	Biome01 = 82399290936214,
 	Biome02 = 106048116060111,
 	Biome03 = 106469475403982,
-	Biome04 = 80546842852645,
-	Biome05 = 93523711960112,
-	Biome06 = 102369186448424,
+	-- CQ V8 : biomes 4-6 corrigés (eau du marais, aurore en voiles, lave lumineuse), biomes 7-9 construits.
+	-- Versions V7 des biomes 4-6 : 80546842852645, 93523711960112, 102369186448424 (archivées dans ServerStorage.ArchivesMonde9).
+	Biome04 = 87197643666432,
+	Biome05 = 109975367804097,
+	Biome06 = 134742340238974,
+	Biome07 = 74334462288515,
+	Biome08 = 92726542008314,
+	Biome09 = 87255524702893,
 }
 return Monde9Assets

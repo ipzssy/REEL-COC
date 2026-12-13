@@ -13,6 +13,7 @@ require(Controllers.GuardianFx).start()
 task.spawn(require(Controllers.GraphicsProfile).start) -- niveau graphique automatique (FPS mesurés)
 task.spawn(require(Controllers.DecorLod).start) -- niveaux de détail du décor (attend Monde)
 require(Controllers.Monde9Lod).start() -- CQ V7 : niveaux de détail du décor des maquettes
+require(Controllers.Monde9Fx).start() -- CQ V8 : brume, particules, aurore et éclairs des biomes (réductibles)
 require(Controllers.BiomeLightFx).start()
 require(Controllers.MutationFx).start()
 require(Controllers.FusionFx).start()

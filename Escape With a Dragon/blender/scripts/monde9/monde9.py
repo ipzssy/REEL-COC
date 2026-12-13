@@ -18,6 +18,12 @@ RAPIDE = "--rapide" in argv
 NOEL = "--noel" in argv
 EMBLEME = "--sans-embleme" not in argv
 B.NOEL = VG.NOEL = NOEL
+if "--plat" in argv:  # CQ V8 : aperçu fidèle au jeu (relief aplati dans la zone jouable, comme export_monde9)
+    _h = B.height
+    def _plat(x, y, pr):
+        h = _h(x, y, pr)
+        return h * B.sstep(92.0, 106.0, abs(x)) if y >= B.Y0 else h
+    B.height = _plat
 os.makedirs(OUT, exist_ok=True)
 RES = (960, 540) if RAPIDE else (1600, 900)
 SPP = 20 if RAPIDE else 56
@@ -120,6 +126,28 @@ def vue_biome(i):
         else:
             cam = {2: ((-10, cy - 20, 125), (128, cy + 6, 40), 22), 9: ((-10, cy - 46, 60), (135, cy + 6, 34), 20)}.get(i, ((-4, cy - 22, 64), (130, cy + 10, 14), 20))
         finish(sc, amb, f"embleme{i:02d}", cam)
+
+def _un_biome(i):
+    sc = L.reset()
+    for j in (i - 1, i, i + 1):
+        if 1 <= j <= 12:
+            B.build_biome(j, detail=1.0 if j == i else 0.4, scatter=(j == i))
+    B.lair(i, L.coll(f"Biome{i}"), 1, with_dragon=False)
+    return sc, B.ambiance(sc, i)
+
+def vue_aerien(i):
+    """CQ V8 : vue aérienne d'un biome (nids, eau, structures, chemin)."""
+    sc, amb = _un_biome(i)
+    y0, y1 = B.biome_y(i)
+    yc = (y0 + y1) / 2
+    finish(sc, amb, f"aerien{i:02d}", ((-210, yc - 230, 210), (10, yc + 10, 0), 24))
+
+def vue_joueur(i):
+    """CQ V8 : hauteur du joueur au milieu du biome, regard vers le fond (nid central à droite)."""
+    sc, amb = _un_biome(i)
+    y0, y1 = B.biome_y(i)
+    yc = (y0 + y1) / 2
+    finish(sc, amb, f"joueur{i:02d}", ((-14, yc - 70, 7), (30, yc + 60, 4), 20))
 
 def vue_transition(i):
     sc = L.reset()
@@ -472,6 +500,10 @@ for v in VUES:
         vue_gardien(int(v[7:]))
     elif v == "noel_creatures":
         vue_noel_creatures()
+    elif v.startswith("aerien"):
+        vue_aerien(int(v[6:]))
+    elif v.startswith("joueur"):
+        vue_joueur(int(v[6:]))
     elif v == "carte":
         vue_carte()
     elif v == "ciel":

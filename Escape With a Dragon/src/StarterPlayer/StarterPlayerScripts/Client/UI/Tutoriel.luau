@@ -28,7 +28,7 @@ local Tutoriel = {}
 local ID = Tutorial.Index
 local lp = Players.LocalPlayer
 local JAUNE, GRIS = Color3.fromHex("ffb300"), Color3.fromHex("cfdcea")
-local DUREE_DEPLIEE = 8 -- secondes avant que la bulle se replie pendant le jeu
+local DUREE_DEPLIEE = 5 -- secondes avant que la bulle se replie pendant le jeu (CQ V8 : 8 -> 5, moins de place à l'écran)
 
 -- t : titre · x : consigne · q : pourquoi · puce : étiquette à côté du numéro · interface : la cible est un bouton
 type Etape = { t: string, x: string, q: string, puce: string?, interface: boolean?, pan: string? }
@@ -218,6 +218,10 @@ local function viser(n: number, s: { [string]: any }, pos: Vector3): Cible?
 		end
 		return nil
 	end
+	-- CQ V8 : pendant une poursuite (œuf porté), aucune flèche sauf celle qui ramène l'œuf à la base
+	if lp:GetAttribute("CarryingEgg") and n ~= ID.oeuf_a_l_abri then
+		return nil
+	end
 	local b = s.baseIndex
 	local function base(p: Vector3): Cible
 		return { monde = Layout.toWorld(b, p), sol = true }
@@ -343,7 +347,7 @@ end
 local function construireBulle(n: number, s: { [string]: any })
 	local e = ETAPES[n]
 	local tel = Kit.tel()
-	local l = if depliee then 29 elseif tel then 26 else 25
+	local l = if depliee then (if tel then 24 else 26) elseif tel then 22 else 23 -- CQ V8 : bulle plus étroite
 	local b = creer("TextButton", vue, {
 		Name = "Bulle",
 		Text = "",
@@ -587,9 +591,7 @@ local function placer(b: GuiObject, g: ScreenGui, r: { number }?, menu: boolean)
 		-- dans le jeu : en bas à gauche sur grand écran, en haut au centre au doigt (pouces et vue libres)
 		if Kit.format == "PC" or Kit.format == "Console" then
 			b.Position = UDim2.fromOffset(m, H - h - bas)
-		elseif Kit.tel() and depliee then
-			b.Position = UDim2.fromOffset(Kit.px(9), math.max(haut, (H - h) / 2 + Kit.px(2)))
-		else
+		else -- CQ V8 : jamais au centre de l'écran (vue de jeu libre), même dépliée au doigt
 			b.Position = UDim2.fromOffset((W - w) / 2, Kit.px(5) + haut)
 		end
 		return

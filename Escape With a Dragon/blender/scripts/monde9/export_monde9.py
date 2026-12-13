@@ -53,6 +53,8 @@ def mat_class(m):
     """'vc' (couleur par sommet), ('glow', hex) ou ('water', hex, alpha)."""
     if not m or not m.use_nodes:
         return ("vc",)
+    if m.name.startswith("Lave"):  # CQ V8 : lave lumineuse (Néon) ; l'émission liée à une texture n'était pas reconnue
+        return ("glow", "ff5a14")
     for n in m.node_tree.nodes:
         if n.type == "EMISSION" and n.inputs["Strength"].default_value > 0.5:
             return ("glow", hexof(n.inputs["Color"].default_value[:3]))
