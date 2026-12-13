@@ -1,6 +1,6 @@
 # Relief continu de la carte (village + 12 biomes collés) et habillage de chaque biome.
 # Dimensions réelles (Layout.luau) : biome 260 (long) × 200 (large), chemin 70, nids à x ±62.
-import math, random, bpy
+import math, random, zlib, bpy
 from mathutils import Vector as V, noise
 import lib9 as L
 import props9 as P
@@ -240,7 +240,7 @@ def tpl(key, fn, **kw):
     if key in TPL:
         return TPL[key]
     m = L.Mesh()
-    fn(m, random.Random(hash(key) % 9999), **kw)
+    fn(m, random.Random(zlib.crc32(key.encode()) % 9999), **kw)  # CQ V10 lot 2 : graine stable (hash() change à chaque lancement)
     o = m.obj(key, c=L.coll("Modeles", hide=True))
     TPL[key] = o
     return o
@@ -309,10 +309,12 @@ def scatter_small(ter, i, kind, c):
         mk(f"poussiere{i}", P.crystal_cluster, h=2.2, col=H("fff0a0"), base=H("1d1847"), glow=6, n=3)
     if small:
         L.scatter(ter, small, 0.05 if kind not in ("cristal", "cosmos") else 0.012, seed=i, scale=(0.7, 1.5), name=f"Disp{i}")
-    dalle = [tpl(f"dalle{i}_{k}", P.pebble, col=L.shade(pr["path"], 0.95 + 0.1 * k), r=2.6) for k in range(2)]
-    L.scatter(ter, dalle, 0.005, seed=i + 60, scale=(0.7, 1.4), name=f"Dalle{i}", attr="pathd")
+    # CQ V10 lot 2 : Céleste, cailloux du chemin blanc-or pâle et deux fois moins nombreux (étaient orange vif sur le pavage)
+    dcol = H("f4ead2") if i == 9 else pr["path"]
+    dalle = [tpl(f"dalle{i}_{k}", P.pebble, col=L.shade(dcol, 0.95 + 0.1 * k), r=2.6) for k in range(2)]
+    L.scatter(ter, dalle, 0.0025 if i == 9 else 0.005, seed=i + 60, scale=(0.7, 1.4), name=f"Dalle{i}", attr="pathd")
     # bordure du chemin (pierres) et rochers accrochés aux parois
-    bord = [tpl(f"bord{i}_{k}", P.pebble, col=L.shade(pr["path"], 0.75 + 0.1 * k), r=1.6) for k in range(2)]
+    bord = [tpl(f"bord{i}_{k}", P.pebble, col=L.shade(H("e8dcc0") if i == 9 else pr["path"], 0.75 + 0.1 * k), r=1.6) for k in range(2)]  # CQ V10 lot 2 : Céleste sans pierres orange
     L.scatter(ter, bord, 0.22, seed=i + 50, scale=(0.8, 1.6), name=f"Bord{i}", attr="edge")
     paroi = [tpl(f"paroi{i}_{k}", P.rock, r=5, col=L.shade(pr["cliff"], 0.85 + 0.15 * k), sq=0.8, n=2) for k in range(2)]
     L.scatter(ter, paroi, 0.0016, seed=i + 80, scale=(0.5, 1.4), name=f"Paroi{i}", attr="roc")
@@ -677,6 +679,9 @@ def build_biome(i, c=None, detail=1.0, scatter=True, step=4.0):
         scatter_small(ter, i, KIND[i], c)
     dress(i, c, detail)
     v2_extras(i, c, detail)
+    if i <= 9:  # CQ V10 lot 2 : retouches APRÈS la structure emblématique (le palais n'existait pas encore dans dress)
+        import cq10
+        cq10.post(i, c)
     import emble9 as E
     E.threshold(i, y0, c, random.Random(i * 5), f"{i}. {BIOMES[i]['nom'].upper()}", text3d, GATE[i]["key"])
     if i - 1 in PROPKEYS:

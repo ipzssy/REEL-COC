@@ -122,9 +122,11 @@ local function style(p: MeshPart, class: { any }, size: Vector3)
 		local c = Color3.fromHex(class[2] :: string)
 		local h, sat, v = c:ToHSV()
 		p.Material = Enum.Material.Glass
-		p.Color = Color3.fromHSV(h, math.min(1, sat * 1.15 + 0.1), v * 0.8)
+		-- CQ V10 lot 2 : moins de surexposition (cristaux du biome 8 presque blancs) : teinte plus saturée, plus sombre,
+		-- reflet réduit pour que les facettes et les nuances se lisent.
+		p.Color = Color3.fromHSV(h, math.min(1, sat * 1.25 + 0.12), v * 0.72)
 		p.Transparency = 0.12
-		p.Reflectance = 0.15
+		p.Reflectance = 0.08
 		p.CastShadow = false
 	elseif kind == "glow" then
 		p.Material = Enum.Material.Neon
@@ -148,7 +150,8 @@ local function style(p: MeshPart, class: { any }, size: Vector3)
 	elseif kind == "water" then
 		p.Material = Enum.Material.Glass
 		p.Color = Color3.fromHex(class[2] :: string)
-		p.Transparency = 0.35
+		p.Transparency = 0.22 -- CQ V10 lot 2 : eau du marais plus présente (était 0,35). PROVISOIRE (à l'image)
+		p.Reflectance = 0.18
 		p.CastShadow = false
 	end
 end

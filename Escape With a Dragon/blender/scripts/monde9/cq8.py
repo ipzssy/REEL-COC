@@ -361,7 +361,7 @@ MARSH_Z = 0.35  # niveau de l'eau (le sol de jeu reste à 0 : eau à la cheville
 
 
 def mat_marsh():
-    m = L.mat_water("EauMarais", H("3a7566"))
+    m = L.mat_water("EauMarais", H("3f8a74"))  # CQ V10 lot 2 : teinte plus présente
     b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
     b.inputs["Alpha"].default_value = 0.6  # classe « eau » à l'export : verre semi-transparent côté Roblox
     return m
@@ -375,7 +375,7 @@ def marsh_wet(i, x, y):
     if not (y0 + 30 < y < y1 - 30):
         return False
     n = noise.noise(V((x * 0.045, y * 0.045, 7.7)))
-    if ax < 42 + 5 * (n + 0.5) or ax > 101 - 4 * n:
+    if ax < 37 + 4 * (n + 0.5) or ax > 101 - 4 * n:  # CQ V10 lot 2 : eau jusqu'au bord du chemin (était 42)
         return False
     if noise.noise(V((x * 0.07, y * 0.07, 2.2))) > 0.42:  # îlots de vase
         return False
@@ -409,7 +409,7 @@ def marsh_water(i, c):
                     if s < 0:
                         q.reverse()
                     faces.append(bm.faces.new(q))
-        m._paint(faces, H("3a7566"), mat_marsh())
+        m._paint(faces, H("3f8a74"), mat_marsh())
         m.obj(f"EauMarais{'G' if s < 0 else 'D'}", c=c)
 
 
@@ -485,7 +485,7 @@ def dress4(i, c, rnd, n):
     B.tpl("champi_geant_b", giant_shroom, h=14, cap=H("b45aff"))
     wet = lambda x, y: marsh_wet(i, x, y)
     dry = lambda x, y: not marsh_wet(i, x, y)
-    for x, y in spots(rnd, i, n(26), 50, 98, cond=wet):
+    for x, y in spots(rnd, i, n(40), 39, 98, cond=wet):  # CQ V10 lot 2 : plus de végétation aquatique, près du chemin
         B.place("nenuphars", x, y, s=rnd.uniform(0.8, 1.4), dz=MARSH_Z + 0.04, rnd=rnd, c=c)
     for x, y in spots(rnd, i, n(10), 55, 98, cond=wet):
         B.place(rnd.choice(["racine_geante", "racine_geante_b"]), x, y, s=rnd.uniform(0.8, 1.2), rnd=rnd, c=c)
@@ -638,7 +638,7 @@ def dress6(i, c, rnd, n):
             x = s * (54 + 16 * math.sin(t * 0.33 + s) + 6 * math.sin(t * 0.9))
             if not clear_of(i, x, y, nest_r=14):
                 x = s * 92
-            pts.append(V((x, y, -0.2)))  # CQ V10 : lit creusé (cq10.creuse), surface de la lave à +0,1
+            pts.append(V((x, y, -0.05)))  # CQ V10 : lit creusé (cq10.creuse), surface de la lave à +0,1
         lava_river(rv, pts, rnd.uniform(7, 9), rnd)
         lx, ly = pts[-1].x, pts[-1].y
         rv.disc((lx, ly, 0.1), 11, (1, 0.42, 0.1), 16, L.mat_lava())  # lac de lave au bout de la coulée

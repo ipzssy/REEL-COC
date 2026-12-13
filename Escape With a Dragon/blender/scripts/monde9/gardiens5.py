@@ -10,7 +10,7 @@ Différences avec gardiens9 (V2/V4, conservé pour revenir en arrière) :
 - pièces animables séparées : Corps, Tete(n), Machoire(n), AileG/AileD, PatteAVG/AVD/ARG/ARD, Queue1/Queue2, Anneaux.
 Face vers -Y, sol à z = 0. Aucune génération payante.
 """
-import math, random
+import math, random, zlib
 import bmesh
 from mathutils import Vector as V, Matrix
 import lib9 as L
@@ -352,7 +352,7 @@ def build_leg(G, P, name, top, front, sd, sleep=False):
         foot = V((top.x + out * 1.4, top.y + 0.3 * s, 0.35 * s))
         pts = [top + V((0, 0, 0.6 * s)), knee, hock, foot]
         rx = [lr * 1.75, lr * 1.15, lr * 0.7, lr * 0.85]
-    loft(m, pts, rx, [r * 1.08 for r in rx], st, n=10, k=14, ref=V((0, -1, 0)), seed=hash(name) % 97, tip1=0.0)
+    loft(m, pts, rx, [r * 1.08 for r in rx], st, n=10, k=14, ref=V((0, -1, 0)), seed=zlib.crc32(name.encode()) % 97, tip1=0.0)
     # plaque de coude / genou et ergot
     j = pts[1]
     claw(m, j + V((0, (0.9 if front else -0.9) * lr, 0.1 * s)), V((0, 1 if front else -1, 0.4)), lr * 1.1, lr * 0.22, sh(G["acc"], 0.85), 0.4)

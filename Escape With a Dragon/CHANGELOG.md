@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## CQ V10, lot 2 — 2026-12-13
+- `CQ_V10_LOT2_INSTRUCTIONS.md` ; dossier `CAPTURES/cq_v10_lot2/` (rapport, défauts restants, mesures CSV, graphiques,
+  comparaisons, sons).
+- Blender : graines stables `zlib.crc32` (`biomes9.py`, `gardiens5.py`) ; `cq10.post` (retouches après la structure
+  emblématique) ; `fix6` orgues basaltiques et roches en strates ; `fix9` palais ×1,3 + 4 flèches ; sols 6 et 8 éclaircis ;
+  Céleste : cailloux et bordures pâles ; marais : eau jusqu'à 37 studs, teinte 3f8a74, 40 nénuphars ; lave à −0,05 ;
+  `monde9.py --plat` applique les creux.
+- Monde9 : eau 0,22 / reflet 0,18 ; cristaux en verre ×0,72, reflet 0,08. Modèles 4-9 re-téléversés (`Monde9Assets`).
+- Simulateur : option `noTrain` ; `tools/analyse_f4_lot2.luau` ; `tools/doc_word.py` (lot 1).
+
 ## CQ V10, lot 1 — 2026-12-13
 - `CQ_V10_INSTRUCTIONS.md`, DECISIONS (section CQ V10).
 - Tutoriel : `Tutorial.guaranteedRoll` / `pickCommon`, `RollService` (Commun garanti au premier Roll, champ de profil

@@ -1,5 +1,14 @@
 # TESTS.md
 
+## Phase 9, CQ V10 lot 2 (2026-12-13, place v139) — détail : CAPTURES/cq_v10_lot2/RAPPORT_CQ_V10_LOT2.md
+- `tools/check.sh` : TOUT EST VERT (22 377). Empreintes GitHub = Studio : 8/8 (`mesures/empreintes_scripts.csv`).
+- Export reproductible : Volcan exporté 2 fois, JSON identiques (391 pièces).
+- F4, 20 graines × 11 profils (`mesures/f4_strategies.csv`) : à 30 h de jeu actif 10, occasionnel 10, soir 10, prudent 12 ;
+  à 60 h de jeu occasionnel et soir 12 ; sans Renaissance ou sans force/vitesse : 4.
+- Mémoire (Studio en arrière-plan, solo) : 1 658 Mo, sons 37,8 Mo, 75 652 instances client ; serveur 59,1 Hz.
+- `203785492` : son « Pop Close Sound » d'un autre créateur, absent de la place et des scripts.
+- NON fait : vues et vidéos Roblox, gardiens, compagnons, œufs, tutoriel 5 profils, FPS, 4 joueurs.
+
 ## Phase 9, CQ V10 lot 1 (2026-12-13, place privée version 138, Studio en arrière-plan)
 - `tools/check.sh` : **TOUT EST VERT**, 22 377 assertions (dont 10 nouvelles sur le Roll garanti).
 - Empreintes dépôt = Studio pour 16 scripts (Monde9, Monde9Assets, RollService, DataService, Tutorial, Tutoriel,

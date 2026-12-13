@@ -528,7 +528,8 @@ function Sim.run(opts)
 				end
 			end
 			-- force / vitesse : paquet de niveaux nécessaire pour atteindre le biome suivant
-			for _, id in { "Strength", "Speed" } do
+			-- CQ V10 lot 2 : opts.noTrain = true -> le joueur n'achète jamais force ni vitesse (analyse seulement)
+			for _, id in (if opts.noTrain then {} else { "Strength", "Speed" }) do
 				local u = U[id]
 				local before, lv0 = bestBiome(), lvl(id)
 				local c, k = 0, 0

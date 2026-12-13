@@ -129,3 +129,8 @@ Studio sans focus : aucune conclusion de FPS possible).
 `LocalTransparencyModifier` selon la distance horizontale à la caméra, 400 pièces examinées par image. Distances dans
 `GraphicsProfile`. Mesure A/B : `Workspace.LodTest = "off"` (Studio). Triangles envoyés au rendu (calcul) : 476 k → 140 à
 300 k pour 6 biomes. Collisions du décor : aucune (CanCollide false, CollisionFidelity Box). FPS : voir TESTS.md.
+
+## CQ V10 lot 2 (2026-12-13) — mesures en arrière-plan seulement
+Triangles des exports 4-9 : 111 k, 92 k, 88 k, 95 k, 99 k, 93 k. Mémoire solo Studio 1 658 Mo (client = serveur, même
+processus), sons 37,8 Mo, textures 138,5 Mo, 75 652 instances. FPS, 4 joueurs, bases pleines : NON mesurés (Studio à
+afficher, accord demandé). Aucun appareil réel testé.

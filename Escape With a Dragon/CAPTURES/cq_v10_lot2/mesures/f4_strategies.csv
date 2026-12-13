@@ -1,0 +1,12 @@
+profil,graines,heures_reelles,heures_de_jeu,biome_med,biome_min,biome_max,renaissances_med,force_med,vitesse_med,pct_b8,pct_b10,pct_b12,acces_b10_med_h_reussis,n_b10
+actif_30hJeu,20,30,30,10,8,11,15,1,13,100,80,0,23.8,16
+actif_sansRenaissance_30hJeu,20,30,30,4,4,4,0,0,0,0,0,0,,0
+actif_sansForceVitesse_30hJeu,20,30,30,4,4,4,10,0,0,0,0,0,,0
+prudent_30hJeu,20,30,30,12,12,12,23,1,18,100,100,100,8.3,20
+explorateur_30hJeu,20,30,30,7,6,8,12,0,8,25,0,0,,0
+equipe_30hJeu,20,30,30,10,10,12,16,0,13,100,100,5,21.4,20
+occasionnel_60hReel_5hJeu,20,60,5,4,4,5,5,0,0,0,0,0,,0
+occasionnel_15jours_30hJeu,20,360,30,10,8,12,13,1,13,100,85,5,289.9,17
+occasionnel_30jours_60hJeu,20,720,60,12,12,12,32,1,18,100,100,100,312.0,20
+soir_30jours_30hJeu,20,720,30,10,8,12,11,1,13,100,95,5,600.8,19
+soir_60jours_60hJeu,20,1440,60,12,12,12,30,1,18,100,100,100,600.8,20

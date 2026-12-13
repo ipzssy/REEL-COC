@@ -2,6 +2,13 @@
 
 Légende : **[V]** validé par le cahier des charges · **[P]** proposition provisoire de l'équipe technique, à valider.
 
+## Contrôle qualité V10, lot 2 (2026-12-13)
+- [V provisoire] Direction artistique des biomes 1-9 ; premier Roll garanti Commun (principe).
+- [P] Corrections ciblées 4-9 (pas de refonte) ; décor sans collision (inchangé).
+- [P] F4 conservé, AUCUN prix modifié ; solutions présentées avant tout changement (rapport §3.6).
+- [P] Les rendus Blender ne sont jamais des preuves Roblox.
+- Interdits jusqu'à validation : biomes 10-12, phase 10.
+
 ## Contrôle qualité V10 (2026-12-13) — détail : CQ_V10_INSTRUCTIONS.md
 - [V] Progrès techniques et direction artistique générale des biomes 1 à 9 validés.
 - [V] Premier Roll du tutoriel garanti Commun (250 pièces), une seule fois par profil.

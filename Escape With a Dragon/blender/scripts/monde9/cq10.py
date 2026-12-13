@@ -191,17 +191,18 @@ def sol5(m, rnd, y0, y1):  # Glace : neige, givre, fissures gelées
 
 
 def sol6(m, rnd, y0, y1):  # Volcan : roche sombre, cendres, fissures
-    for x, y in _along(rnd, y0, y1, 80):  # dalles de basalte polygonales
-        _patch(m, x, y, rnd.uniform(1.6, 3.2), L.shade(H("3a2a26"), rnd.uniform(0.8, 1.15)), 0.04, 6, (1, 1), rnd.uniform(0, 1), rnd)
-    for x, y in _along(rnd, y0, y1, 45):  # cendres grises
-        _patch(m, x, y, rnd.uniform(3, 6), L.shade(H("6e6460"), rnd.uniform(0.9, 1.1)), 0.03, 9, (1.6, 1), rnd.uniform(0, 3), rnd)
+    # CQ V10 lot 2 : dalles plus CLAIRES que le chemin (les dalles sombres faisaient des « trous » et brouillaient la lecture)
+    for x, y in _along(rnd, y0, y1, 60):  # dalles de basalte polygonales
+        _patch(m, x, y, rnd.uniform(1.4, 2.6), L.shade(H("9a6a4c"), rnd.uniform(0.9, 1.1)), 0.04, 6, (1, 1), rnd.uniform(0, 1), rnd)
+    for x, y in _along(rnd, y0, y1, 45):  # cendres claires
+        _patch(m, x, y, rnd.uniform(3, 6), L.shade(H("a89a90"), rnd.uniform(0.92, 1.06)), 0.03, 9, (1.6, 1), rnd.uniform(0, 3), rnd)
     for k in range(40):  # fissures sombres (les fissures lumineuses restent hors du chemin)
         x, y = rnd.uniform(-32, 32), rnd.uniform(y0 + 4, y1 - 4)
         a = rnd.uniform(0, math.tau)
         for j in range(rnd.randint(2, 4)):
             a += rnd.uniform(-0.8, 0.8)
             l = rnd.uniform(1.2, 3)
-            _strip(m, x, y, l, 0.18, H("1c1414"), a, 0.06)
+            _strip(m, x, y, l, 0.14, H("3a2620"), a, 0.06)
             x, y = x + math.cos(a) * l, y + math.sin(a) * l
 
 
@@ -225,8 +226,9 @@ def sol7(m, rnd, y0, y1):  # Électrique : roche conductrice, motifs énergétiq
 
 
 def sol8(m, rnd, y0, y1):  # Cristal : fragments minéraux, variations violettes
-    for x, y in _along(rnd, y0, y1, 70):
-        _patch(m, x, y, rnd.uniform(2.5, 6), L.shade(rnd.choice((H("8f7ac8"), H("a48ad8"), H("7a68b8"))), rnd.uniform(0.9, 1.1)), 0.03, 7, (1.4, 1), rnd.uniform(0, 3), rnd)
+    # CQ V10 lot 2 : dalles plus claires que le chemin (les violets sombres faisaient des trous)
+    for x, y in _along(rnd, y0, y1, 45):
+        _patch(m, x, y, rnd.uniform(1.8, 4), L.shade(rnd.choice((H("cdbdf2"), H("d9c6f5"), H("c3c9f4"))), rnd.uniform(0.95, 1.04)), 0.03, 7, (1.4, 1), rnd.uniform(0, 3), rnd)
     cols = [H("ff9cf0"), H("9cefff"), H("d4b4ff"), H("ffffff")]
     for x, y in _along(rnd, y0, y1, 160):  # éclats couchés à plat (facettes)
         m.shard((x, y, 0.02), (x + rnd.uniform(-0.9, 0.9), y + rnd.uniform(-0.9, 0.9), 0.22), rnd.uniform(0.15, 0.3), rnd.choice(cols), 4)
@@ -270,18 +272,70 @@ def sol_chemin(i, c):
 
 
 # ------------------------------------------------------------------ retouches par biome
+def basalt_organs(m, rnd, h=12):
+    """CQ V10 lot 2 : orgues basaltiques (colonnes hexagonales serrées, sommets plus clairs)."""
+    for k in range(rnd.randint(8, 13)):
+        a, r = rnd.uniform(0, math.tau), rnd.uniform(0, 3.2)
+        p = (math.cos(a) * r, math.sin(a) * r, 0)
+        hh = h * rnd.uniform(0.45, 1.0) * (1.15 - r / 5)
+        m.cyl(p, (p[0], p[1], hh), 1.05, 1.0, L.shade(H("4a3a34"), rnd.uniform(0.85, 1.15)), 6)
+        m.cyl((p[0], p[1], hh), (p[0], p[1], hh + 0.25), 1.0, 0.9, L.shade(H("7a5a48"), rnd.uniform(0.9, 1.1)), 6)
+
+
+def strata_rock(m, rnd, r=6):
+    """CQ V10 lot 2 : roche en strates (couches ocre, brun, rouille)."""
+    cols = [H("6b4a3a"), H("4a3630"), H("8a5a3a"), H("5e3e30")]
+    z = 0.0
+    for k in range(rnd.randint(3, 5)):
+        hh = r * rnd.uniform(0.25, 0.4)
+        rr = r * (1 - k * 0.14) * rnd.uniform(0.9, 1.05)
+        m.ico((rnd.uniform(-0.6, 0.6), rnd.uniform(-0.6, 0.6), z + hh / 2), rr, cols[k % 4], 1, (1.25, 1.0, hh / rr), 0.18, rnd.randint(0, 99))
+        z += hh * 0.8
+
+
+def fix6(i, c):
+    """Volcan : formations rocheuses variées hors du chemin (orgues basaltiques, roches en strates)."""
+    import cq8
+    B = _B()
+    B.tpl("orgues_basalte", basalt_organs)
+    B.tpl("orgues_basalte_g", basalt_organs, h=20)
+    B.tpl("roc_strates", strata_rock)
+    B.tpl("roc_strates_g", strata_rock, r=10)
+    rnd = random.Random(6 * 977)
+    hors = lambda x, y: not B.in_emblem(i, x, y, 10)
+    for x, y in cq8.spots(rnd, i, 9, 48, 100, cond=hors):
+        B.place(rnd.choice(["orgues_basalte", "orgues_basalte_g"]), x, y, s=rnd.uniform(0.8, 1.2), rnd=rnd, c=c)
+    for x, y in cq8.spots(rnd, i, 8, 50, 100, cond=hors):
+        B.place(rnd.choice(["roc_strates", "roc_strates_g"]), x, y, s=rnd.uniform(0.8, 1.2), rnd=rnd, c=c)
+
+
 def fix9(i, c):
-    """Céleste : palais plus grand et plus présent (clairière de 52 studs : rayon du palais ×1,3 = 47)."""
+    """Céleste : palais plus grand (×1,3) et plus majestueux : quatre flèches élancées à pointe dorée autour de lui."""
     import bpy
-    for o in bpy.data.objects:
-        if o.name.startswith("PalaisSolaire"):
+    gold = L.mat_vc("Or", 0.25, 0, 0.9)
+    for o in list(bpy.data.objects):
+        if o.name.startswith("PalaisSolaire") and o.parent is None:
             o.scale = (1.3, 1.3, 1.3)
+            m = L.Mesh()
+            for k in range(4):
+                a = math.pi / 4 + k * math.pi / 2
+                x, y = math.cos(a) * 36, math.sin(a) * 36
+                m.cyl((x, y, 0), (x, y, 46), 2.6, 2.0, H("fbf7ee"), 12)
+                for z in (14, 30):
+                    m.torus((x, y, z), 2.5, 0.25, H("ffcf4a"), 16, 4, gold)
+                m.cyl((x, y, 46), (x, y, 60), 2.4, 0.15, H("ffd96a"), 12, gold)
+            t = m.obj("FlechesPalais", c=c)
+            t.location = o.location.copy()
 
 
-FIX = {9: fix9}
+FIX = {6: fix6, 9: fix9}
 
 
 def dress(i, c):
     sol_chemin(i, c)
+
+
+def post(i, c):
+    """Appelé après la structure emblématique (biomes9.build_biome)."""
     if i in FIX:
         FIX[i](i, c)

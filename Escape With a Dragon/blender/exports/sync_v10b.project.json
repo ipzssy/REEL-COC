@@ -1,0 +1,30 @@
+{
+ "name": "SyncV10b",
+ "tree": {
+  "$className": "Folder",
+  "Monde9": {
+   "$path": "../../src/ServerScriptService/Server/World/Monde9.luau"
+  },
+  "Monde9Assets": {
+   "$path": "../../src/ServerScriptService/Server/World/Monde9Assets.luau"
+  },
+  "Biome04": {
+   "$path": "../../src/ServerScriptService/Server/World/Monde9Data/Biome04.luau"
+  },
+  "Biome05": {
+   "$path": "../../src/ServerScriptService/Server/World/Monde9Data/Biome05.luau"
+  },
+  "Biome06": {
+   "$path": "../../src/ServerScriptService/Server/World/Monde9Data/Biome06.luau"
+  },
+  "Biome07": {
+   "$path": "../../src/ServerScriptService/Server/World/Monde9Data/Biome07.luau"
+  },
+  "Biome08": {
+   "$path": "../../src/ServerScriptService/Server/World/Monde9Data/Biome08.luau"
+  },
+  "Biome09": {
+   "$path": "../../src/ServerScriptService/Server/World/Monde9Data/Biome09.luau"
+  }
+ }
+}

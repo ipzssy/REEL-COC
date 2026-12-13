@@ -1,5 +1,11 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-13 (CQ V10, lot 2, partie hors écran) — Corrections ciblées biomes 4-9 (eau du marais, chemins du volcan et
+du cristal, roches variées, Céleste sans pierres orange, flèches du palais), exports reproductibles (crc32), analyse F4
+par stratégie à temps de jeu égal (aucun prix changé), mémoire mesurée en arrière-plan, `203785492` identifié (son d'un
+autre créateur, hors projet). Erreur du lot 1 corrigée : le palais ×1,3 n'était pas appliqué. Place v139. NON fait :
+toutes les preuves à l'image (accord Studio demandé). Rapport : CAPTURES/cq_v10_lot2/. Biomes 10-12 interdits.**
+
 **2026-12-13 (CQ V10, lot 1) — Studio en ARRIÈRE-PLAN. Tutoriel : premier Roll garanti Commun (250 pièces, une
 fois par profil), textes du Roll et de l'adoption réécrits, barre « il te manque X pièces », flèches au sol retirées à
 la fin. Biomes 1-9 : sol de chemin propre à chaque biome, relief creusé sous l'eau (marais, −2,2) et la lave (−1,6),
