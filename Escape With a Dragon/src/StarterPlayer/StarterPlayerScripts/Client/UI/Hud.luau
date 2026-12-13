@@ -579,6 +579,13 @@ local function construireHud()
 			plein.BackgroundColor3 = if nuit then hex("6a5cff") else hex("ffb300")
 			sauvage.couleur(if nuit then "gris" else "vert") -- la zone sauvage est fermée la nuit
 		end
+		-- CQ V10 final : cycle imposé par un admin, « Jour imposé » au lieu de « Nuit dans figé » (mesuré dans Studio)
+		if impose == "jour" or impose == "nuit" then
+			lj.Text = if impose == "jour" then "Jour" else "Nuit"
+			mj.Text = "imposé"
+		elseif lj.Text == "Jour" or lj.Text == "Nuit" then
+			lj.Text = if nuit then "Jour dans" else "Nuit dans"
+		end
 	end)
 
 	-- colonnes ; sur ordinateur, à droite, sous la liste des joueurs de Roblox

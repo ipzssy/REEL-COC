@@ -1,0 +1,18 @@
+contexte;niveau;lieu;FPS_moyen;FPS_median;p99_ms;pire_ms;images_sup_33ms;memoire_client_Mo;remarque
+charge 83 dragons 40 lezards;Eleve (auto);Place du village;47.7;54.0;46;51;32;1995;mesure prise juste apres le remplissage (chargement en cours)
+charge 83 dragons 40 lezards;Eleve (auto);Entre les 4 bases;54.2;62.5;36;38;20;1992;idem
+charge 83 dragons 40 lezards;Eleve (auto);Dans la base 1 pleine;56.0;62.1;35;40;8;1975;idem
+charge 83 dragons 40 lezards;Eleve (auto);Entree zone sauvage;59.7;61.2;34;41;4;1842;idem
+charge 83 dragons 40 lezards;Eleve;Entre les 4 bases;60.2;60.0;20;25;0;1361;apres stabilisation
+charge 83 dragons 40 lezards;Eleve;Biome 1 Prairie;60.2;60.0;19;20;0;1375;
+charge 83 dragons 40 lezards;Eleve;Biome 6;60.2;60.7;20;21;0;1244;
+charge 83 dragons 40 lezards;Faible;Entre les 4 bases;60.0;60.8;22;26;0;1257;
+charge 83 dragons 40 lezards;Faible;Biome 1 Prairie;60.0;60.1;19;19;0;1270;
+charge 83 dragons 40 lezards;Faible;Biome 6;60.0;59.9;18;19;0;1278;
+charge 83 dragons 40 lezards;Moyen;Entre les 4 bases;59.2;59.3;20;22;0;1309;
+charge 83 dragons 40 lezards;Moyen;Biome 1 Prairie;60.2;60.2;19;19;0;1310;
+charge 83 dragons 40 lezards;Moyen;Biome 6;60.2;60.1;19;20;0;1313;
+charge 83 dragons 40 lezards;Ultra;Entre les 4 bases;49.7;50.0;26;27;0;1332;seul lieu sous 60
+charge 83 dragons 40 lezards;Ultra;Biome 1 Prairie;60.0;60.1;20;20;0;1333;
+charge 83 dragons 40 lezards;Ultra;Biome 6;59.8;59.8;21;22;0;1334;
+charge 83 dragons 40 lezards;Ultra;Poursuite biome 1 (oeuf porte, gardien actif);-;60.7;28;31;0;1351;moyenne non valable (duree mal comptee), mediane et pics valables

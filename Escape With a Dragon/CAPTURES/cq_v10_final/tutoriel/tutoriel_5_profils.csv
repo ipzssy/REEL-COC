@@ -1,0 +1,6 @@
+profil;scenario;resultat;defaut_trouve;statut
+A cq10tuto_A;parcours normal 16 etapes;16/16 en ~13 min, Roll Commun garanti (Brindeflamme), eclosion Ventelot, adoption RayeDesSables 250, Index ouvert;aucun;teste
+B cq10tuto_B;ordre inattendu : vol avant la base, deconnexion oeuf porte a l'abri;etape 1 validee a l'entree de la base ; oeuf conserve dans l'inventaire ; 14 pieces hors ligne;8 -> 10 alors que l'oeuf est encore dans la Prairie;corrige (b232955) et reteste avec E
+C cq10tuto_C;Passer le tutoriel, reconnexion, reprise depuis Reglages;confirmation affichee ; skipped conserve apres reconnexion ; reprise -> etape 1 puis rattrapage jusqu'a 4 en rejoignant la base;aucun;teste
+D cq10tuto_D / D2;Plus tard (pause), progression pendant la pause, reprise;D : etape 1 restait bloquee en pause. D2 apres correctif : 4 etapes faites en pause (Reglages : Tutoriel en pause 4/16), reprise a l'etape 5 puis 7;les etapes de position (base, zone sauvage) n'avancaient pas en pause;corrige (0db1f00) et reteste
+E cq10tuto_E;deconnexion pendant le portage dans la Prairie, puis capture a l'etape 9;deconnexion : oeuf perdu (regle du jeu) et etape bloquee a 10 sans oeuf. Apres correctif : reconnexion -> etape 8 ; capture -> retour a 8 ; vol suivant reste a 9 puis 10 a l'entree du village (z=-196);blocage a l'etape 10 sans oeuf;corrige (b232955) et reteste

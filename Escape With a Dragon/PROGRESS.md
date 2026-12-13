@@ -315,3 +315,16 @@ Non importés dans Roblox.
 - 6 vols réels chronométrés au biome 1 (`mesures/chronometrages_studio.csv`) : 2 à 3 captures sur 5 essais valables. Cause de l'écart avec le simulateur : la capture se mesure depuis la boîte du corps du gardien (portée réelle ≈ 4 + demi-longueur du corps = 18 studs au biome 1), et non depuis son centre. Simulateur corrigé avec cette règle, 100 graines relancées.
 - Le robot de test se bloque parfois dans le village (pathfinding, rayon 2) : ses temps d'aller ne servent pas au calibrage ; seule la vitesse sur chemin droit (18,0) est retenue.
 - Audio : `rbxassetid://203785492` échoue en Studio (« Asset type does not match requested type », 6 fois au lancement). Non modifié, en attente de la confirmation de son origine.
+
+### Fin de la séance du 2026-12-13 (places v152 à v154, commits 0db1f00 et b232955)
+- Tutoriel, 5 profils neufs sans commande admin (`CAPTURES/cq_v10_final/tutoriel/tutoriel_5_profils.csv`) : A 16/16 ;
+  B ordre inattendu ; C « Passer » puis reprise ; D « Plus tard » ; E déconnexion et capture. **3 défauts trouvés et
+  corrigés, puis retestés dans Roblox** : étapes de position bloquées en pause ; étape 10 impossible sans œuf ;
+  saut 8 → 10 alors que l'œuf volé était encore exposé.
+- Animations en jeu (`CAPTURES/cq_v10_final/animations/`) : dragons de base, lézards, poursuite et portage, monture et
+  compagnon. Aucun bond de position à l'écran (mesuré image par image).
+- Charge (83 dragons, 40 lézards, 4 bases, 12 gardiens) : 60 FPS médians en Faible, Moyen et Élevé ; Ultra 50 entre
+  les bases ; serveur 59,5 Hz pendant une poursuite. Un seul vrai client (bases 2 à 4 remplies visuellement).
+- Audio : 9 ambiances chargées et en fondu, 9 bruitages chargés, réglages indépendants et conservés. `203785492`
+  absent de la place (origine extérieure), non modifié.
+- F4 : relance finale des 11 profils × 100 graines en cours.

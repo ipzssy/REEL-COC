@@ -327,3 +327,8 @@ Instructions complètes : `CQ_V6_INSTRUCTIONS.md`.
 
 ## 2026-12-13 — Décor devant les nids et les gardiens (PROVISOIRE)
 Les grands décors Monde9 posés devant un nid ou la place du gardien ne sont plus posés (règle `hidesSpot`) : la lisibilité du gameplay prime sur la fidélité exacte à la maquette. À confirmer à l'image.
+
+## 2026-12-13 — Tutoriel : œuf perdu (CQ V10 final, PROVISOIRE)
+- Un joueur sans aucun œuf (inventaire, incubation, éclos) à l'étape « pose l'œuf » revient à « vole un œuf » ;
+  un ancien œuf mis à l'abri ne valide pas l'étape « mets-le à l'abri » tant que l'œuf porté est exposé.
+- Œuf porté perdu à la déconnexion dans la zone sauvage : règle du jeu inchangée (l'œuf retourne au nid).

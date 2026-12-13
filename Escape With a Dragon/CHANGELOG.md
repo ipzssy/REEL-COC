@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## CQ V10 final — 2026-12-13
+- `Tutorial.luau` : `Tutorial.sansOeuf` (retour à « vole un œuf » si plus aucun œuf à l'étape « pose l'œuf ») ; faits
+  `eggsHeld` et `eggExposed` ; l'étape « mets-le à l'abri » attend que l'œuf porté soit à l'abri.
+- `TutorialService.luau` : étapes de position (base, zone sauvage) suivies aussi en pause ; `facts(p, player)` ;
+  `sansOeuf` au chargement. Tests Lune ajoutés (`tests/tutorial.spec.luau`).
+- `Monde9.luau` : règle `hidesSpot` (grands décors devant un nid ou un gardien non posés, attribut `DecorRetire`).
+- `GuardianFx.luau` : le bandeau du gardien attend la fermeture d'une fenêtre ouverte.
+- Simulateur : modèle v10 (poursuite calculée, portée de capture réelle) ; `tools/analyse_f4_final.luau`.
+- `CAPTURES/cq_v10_final/` : vues, vidéos, gardiens, tutoriel, animations, perf, audio, mesures, rapport final.
+
 ## CQ V10, lot 2 — 2026-12-13
 - `CQ_V10_LOT2_INSTRUCTIONS.md` ; dossier `CAPTURES/cq_v10_lot2/` (rapport, défauts restants, mesures CSV, graphiques,
   comparaisons, sons).

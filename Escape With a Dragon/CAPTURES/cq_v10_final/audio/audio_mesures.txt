@@ -1,0 +1,10 @@
+Audio (Studio, profil cq10_charge, 2026-12-13) — Claude ne peut pas écouter : vérifications techniques seulement.
+- 9 ambiances (une par biome) : toutes chargées (IsLoaded), 36 s chacune, en boucle ; une seule à plein volume à la fois.
+  Volumes cibles mesurés (groupe Ambiance à 0,50) : B1 0,42 · B2 0,38 · B3 0,32 · B4 0,47 · B5 0,34 · B6 0,51 · B7 0,65 · B8 0,48 · B9 0,34.
+- Village : aucune ambiance de biome.
+- Transition B1 -> B2 : volumes égaux à 1,0 s, ancienne ambiance à 0,03 au bout de 4 s (fondu progressif, aucune coupure).
+- 9 bruitages (gardien, fusion, éclosion) : préchargement « Success » pour les 9 (0,3 à 3,2 s).
+- Réglages indépendants : Ambiance 0 -> groupe Ambiance 0,00, Effets 1,00 ; Effets 25 -> Effets 0,25, Ambiance inchangée.
+  Conservés après reconnexion (0,00 / 0,25). Remis à 50 / 100.
+- rbxassetid://203785492 : absent des scripts, absent des 11 779 objets de la place (Edit) et des objets du jeu en cours.
+  Origine extérieure à la place (plugin ou interface de Studio probable). NON modifié, comme demandé.

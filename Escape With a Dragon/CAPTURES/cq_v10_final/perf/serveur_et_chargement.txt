@@ -1,0 +1,8 @@
+Serveur (même processus que Studio et le client) :
+- Pendant le remplissage des bases (profil A) : 53,8 Hz, pire pas 120 ms, 1 175 Mo.
+- Poursuite au biome 1 avec 4 bases pleines (83 dragons, 40 lézards), 12 gardiens présents : 59,5 Hz, pas médian 16,9 ms, pire 42 ms, 1 347 Mo.
+- Instances dans workspace : 9 312 à 9 385 (Base1 518, Base2 576, Base3 627, Base4 642).
+Chargement (Studio, fichiers locaux) : script client, personnage et premier état serveur reçus à 1,0 s du lancement du client.
+Changement de qualité graphique : appliqué en moins de 1,5 s (attribut NiveauGraphique), aucun à-coup mesuré après.
+LIMITES : un seul client réel (les bases 2 à 4 sont remplies visuellement par la commande de test fillOthers, sans 3 vrais joueurs) ;
+mémoire Studio = éditeur + serveur + client ; téléphone, tablette, console et vrai réseau NON mesurés.

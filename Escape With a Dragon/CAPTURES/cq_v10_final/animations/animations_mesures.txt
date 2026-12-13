@@ -1,0 +1,15 @@
+Animations en situation réelle (profil A, 2026-12-13)
+- Base : 2 dragons (Brindeflamme, Ventelot) décollent, volent vers le vortex, planent et se reposent sur leur perchoir ;
+  ombre au sol ; lézard sur son chemin. Vidéo : base_dragons_lezards.mp4, planche_base_dragons_lezards.jpg.
+- Fluidité : 1 777 images en 30 s ; AUCUN bond de position à l'écran ; 30 bonds hors champ (mise à jour volontairement
+  limitée à 4 par seconde hors champ, invisible) ; vitesse maximale à l'écran 63 studs/s.
+- Poursuite : vol au nid central du biome 1, retour au village avec l'œuf ; gardien derrière le joueur, au plus près
+  21 studs, arrêt à l'entrée du village ; alerte « Cours jusqu'au village ». Vidéo : poursuite_portage_oeuf.mp4.
+- Capture (profil E) : œuf repris en 0,8 s, joueur rendu à la vitesse 18 ensuite ; retour du tutoriel à l'étape 8.
+- Monture + compagnon (profil de test cq10_charge, monture AlphaDraconis Grand par la commande de test « ride »,
+  compagnon Brindeflamme par la vraie remote SetDragonRole) : trajet village -> Prairie avec virage, demi-tour et arrêt,
+  921 images en 18,5 s, AUCUN bond de position (monture ni compagnon) ; compagnon entre 12 et 19 studs du joueur, 17 à
+  l'arrêt ; écart horizontal monture/joueur au plus 5,6 studs ; étiquette « Chance +2 % ». Vidéo : monture_compagnon.mp4.
+  (Braisillon Grand refusé : « trop petit ou trop léger pour être monté », règle du jeu.)
+- NON vérifié : collisions fines des pattes avec le relief, tremblements visibles à l'œil (contrôle par mesure de position
+  seulement) ; la bulle du tutoriel est restée dépliée pendant tout le trajet (18 s) sur ce profil.
