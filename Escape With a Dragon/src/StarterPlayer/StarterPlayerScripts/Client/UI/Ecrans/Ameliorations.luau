@@ -2,6 +2,9 @@
 -- Écran 12 : les huit améliorations, par 1, par 5 ou au maximum. Le serveur recalcule chaque prix.
 local UI = script.Parent.Parent
 local GameConfig = require(game.ReplicatedStorage.Shared.Config.GameConfig)
+local Catalog = require(game.ReplicatedStorage.Shared.Catalog)
+local ProgressionInfo = require(game.ReplicatedStorage.Shared.Logic.ProgressionInfo)
+local SpeedBonus = require(game.ReplicatedStorage.Shared.Logic.SpeedBonus)
 local Commun = require(UI.Commun)
 local Donnees = require(UI.Donnees)
 local Fenetre = require(UI.Fenetre)
@@ -62,8 +65,114 @@ local function avantage(id: string, n: number, s: any): string
 	return "Un Roll de plus en même temps"
 end
 
+-- CQ V10 final : progression (même règle que le simulateur F4 ; à pied, sans monture). ESTIMATION affichée comme telle.
+local BAL = GameConfig.Balance.Profiles[GameConfig.Balance.Active] or GameConfig.Balance.Profiles.Ancien
+local CFG: ProgressionInfo.Cfg = {
+	PenaltyPerKg = GameConfig.Eggs.CarrySpeedPenaltyPerKg,
+	MinFactor = GameConfig.Eggs.MinCarrySpeedFactor,
+	MaxStrengthLevel = GameConfig.Upgrades.Strength.Max,
+	Relief = BAL.FloorStrengthRelief,
+	GuardianBase = GameConfig.Guardian.BaseSpeed,
+	GuardianPerBiome = BAL.GuardianSpeedPerBiome,
+	Marge = 0.9,
+	Biomes = 12,
+}
+local COURT = { Petit = "Petit", Moyen = "Moyen", DemiGrand = "Demi", Grand = "Grand", Gros = "Gros" }
+
+-- vitesse à pied AVEC un œuf (hors poids) et force, avec dv / df niveaux de plus
+local function mesures(s: any, dv: number, df: number): (number, number, number)
+	local function bonus(stat: string): number
+		return ((s.indexBonus or {})[stat] or 0) + ((s.companionBonus or {})[stat] or 0)
+	end
+	local nv = (Donnees.amelioration(s, "Speed")) + dv
+	local nf = (Donnees.amelioration(s, "Strength")) + df
+	local t = s.training
+	local flat = nv * GameConfig.Upgrades.Speed.PerLevel
+		+ (if t then SpeedBonus.trainingFlat(t.level or 0, GameConfig.Training :: any) else 0)
+	local v = (GameConfig.Player.BaseWalkSpeed + flat) * (1 + bonus("speed"))
+	v *= 1 + (s.explorerBonus or 0) * (GameConfig.Explorers :: any).WithEgg
+	local f = (5 + nf * GameConfig.Upgrades.Strength.PerLevel) * (1 + bonus("strength"))
+	return v, f, nf
+end
+
+local function biomeTaille(v: number, f: number, nf: number, taille: string): number
+	local sz = Catalog.Sizes[taille]
+	local k = ProgressionInfo.facteur(sz.weightKg, BAL.CarryFloor[taille] or 0, f, nf, CFG)
+	return ProgressionInfo.biomeMax(v * k, CFG)
+end
+
+local function txtBiome(b: number): string
+	return if b <= 0 then "aucun" else "biome " .. b
+end
+
+local function progression(s: any): { string }
+	local v, f, nf = mesures(s, 0, 0)
+	local moyen = biomeTaille(v, f, nf, "Moyen")
+	local l1: string
+	if moyen >= CFG.Biomes then
+		l1 = "Avec un œuf Moyen, tu distances les gardiens jusqu'au biome 12."
+	else
+		local sz = Catalog.Sizes.Moyen
+		local k = ProgressionInfo.facteur(sz.weightKg, BAL.CarryFloor.Moyen or 0, f, nf, CFG)
+		local besoin = ProgressionInfo.vitesseRequise(moyen + 1, k, CFG)
+		l1 = string.format(
+			"Avec un œuf Moyen : %s. Biome %d : il faut %s de vitesse (tu as %s).",
+			if moyen <= 0 then "aucun biome sûr" else "jusqu'au biome " .. moyen,
+			moyen + 1,
+			Donnees.net(besoin),
+			Donnees.net(v)
+		)
+	end
+	local parts = {}
+	for _, sz in Catalog.SizeList do
+		table.insert(
+			parts,
+			(COURT[sz.id] or sz.name) .. " " .. sz.weightKg .. " kg → " .. txtBiome(biomeTaille(v, f, nf, sz.id))
+		)
+	end
+	local l2 = "Œufs : "
+		.. table.concat(parts, " · ")
+		.. " · sans ralentir ≤ "
+		.. Donnees.net(ProgressionInfo.poidsSansRalentir(f))
+		.. " kg"
+	-- Vitesse : combien de niveaux pour le biome suivant (œuf Moyen)
+	local nv = Donnees.amelioration(s, "Speed")
+	local restant = GameConfig.Upgrades.Speed.Max - nv
+	local lv: string
+	if moyen >= CFG.Biomes then
+		lv = "Vitesse : tous les biomes sont accessibles"
+	else
+		lv = "Vitesse : niveau max insuffisant pour le biome " .. (moyen + 1) .. " (force ou entraînement aident)"
+		for k = 1, restant do
+			local a, b2, c2 = mesures(s, k, 0)
+			if biomeTaille(a, b2, c2, "Moyen") > moyen then
+				lv = string.format(
+					"Vitesse : encore %d niveau%s pour le biome %d",
+					k,
+					if k > 1 then "x" else "",
+					moyen + 1
+				)
+				break
+			end
+		end
+	end
+	local lf: string
+	if Donnees.amelioration(s, "Strength") >= GameConfig.Upgrades.Strength.Max then
+		lf = "Force : niveau maximal"
+	else
+		local v3, f3, nf3 = mesures(s, 0, 1)
+		local g0, g1 = biomeTaille(v, f, nf, "Gros"), biomeTaille(v3, f3, nf3, "Gros")
+		lf = "Force +1 : +"
+			.. Donnees.net(ProgressionInfo.poidsSansRalentir(f3 - f))
+			.. " kg sans ralentir, œuf Gros "
+			.. (if g1 > g0 then txtBiome(g0) .. " → " .. txtBiome(g1) else "toujours " .. txtBiome(g0))
+	end
+	local l3 = lv .. "  ·  " .. lf
+	return { l1, l2, l3 }
+end
+
 function Ecran.signature(s: { [string]: any }, etat: { [string]: any }): string
-	local l = { tostring(etat.quantite or 1), tostring(s.rebirths) }
+	local l = { tostring(etat.quantite or 1), tostring(s.rebirths), tostring(s.training and s.training.level or 0) }
 	for _, x in LISTE do
 		table.insert(l, tostring((Donnees.amelioration(s, x[1]))))
 	end
@@ -89,7 +198,25 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local s, etat, c = ctx.s, ctx.etat, ctx.corps
 	local tel = Kit.tel()
 	local e = if tel then 0.6 else 0.9
-	local l, h = (ctx.l - 3 * e) / 4, (ctx.h - e) / 2
+	local nb = 3 -- lignes du bandeau de progression
+	local bande = nb * (if tel then 1.45 else 1.6) + 1.2
+	local l, h = (ctx.l - 3 * e) / 4, (ctx.h - 2 * e - bande) / 2
+	local lignes = progression(s)
+	local bp = Kit.boite(c, en(0, ctx.h - bande, ctx.l, bande), { coin = 1, trait = 0.15, fond = hex("eef5ff") })
+	bp.Name = "Progression"
+	for k = 1, nb do
+		local txt = lignes[k]
+		Kit.texte(bp, txt, {
+			t = if tel then 0.8 else 0.95,
+			police = if k == 1 then "gras" else nil,
+			couleur = if k == 1 then Kit.ENCRE else Kit.SOURD,
+			ajuste = true,
+		}, {
+			Name = "Ligne" .. k,
+			Position = dim(0, 0.6, 0, 0.6 + (k - 1) * (if tel then 1.45 else 1.6)),
+			Size = dim(1, -1.2, 0, if tel then 1.3 else 1.45),
+		})
+	end
 	local hb = if tel then 8.1 else 11.3
 	for i, x in LISTE do
 		local id = x[1]

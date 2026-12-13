@@ -333,6 +333,101 @@ function Sim.run(opts)
 		end
 		return best
 	end
+	-- ===== CQ V10 final : modèle d'œufs à 5 tailles (opts.eggModel = "v10") =====
+	-- Le joueur choisit un biome ET un œuf parmi les 3 nids disponibles selon sa valeur (rareté du biome × taille),
+	-- sa chance de réussite (vitesse de portage / vitesse du gardien) et la durée du vol. Hypothèses CALIBRABLES
+	-- (opts.calib, mesurées dans Studio) : distance village→nid, temps fixe, courbe de réussite.
+	local CAL = opts.calib or {}
+	local D0 = CAL.d0 or 200 -- studs du point de départ jusqu'à l'entrée du biome 1
+	local BIOME_LEN = CAL.biomeLen or 260
+	local FIXE = CAL.fixe or 8 -- s : prise de l'œuf (0,6 s), recherche du nid, dépôt
+	local function walkSpeed()
+		local w = GC.Player.BaseWalkSpeed + lvl("Speed") * U.Speed.PerLevel
+		if strat.team and st.rebirths >= 1 then
+			w *= 1 + strat.team.mountSpeed * GC.Mounts.CarryFactor
+		end
+		return w
+	end
+	local BAL = GC.Balance.Profiles[GC.Balance.Active] or GC.Balance.Profiles.Ancien
+	local function sizeFactor(si)
+		local z = SIZES[si]
+		return E.carrySpeedFactorF(
+			z.weightKg,
+			strength(),
+			GC.Eggs.CarrySpeedPenaltyPerKg,
+			GC.Eggs.MinCarrySpeedFactor,
+			BAL.CarryFloor[z.id] or 0,
+			lvl("Strength"),
+			U.Strength.Max,
+			BAL.FloorStrengthRelief
+		)
+	end
+	-- réussite selon la marge m = vitesse de portage / vitesse du gardien (m = 0,9 : 70 %, m >= 1 : 97 %)
+	local function pSucc(m)
+		local a, sl = CAL.pAt09 or 0.7, CAL.pente or 4
+		return math.clamp(a + (m - 0.9) * sl, 0.03, 0.97)
+	end
+	local QB = {}
+	for bb = 1, 12 do
+		local w, s2 = 0, 0
+		for r, wt in EG.eggs[bb].rarityWeights do
+			w += wt
+			s2 += wt * RAR[r].mult
+		end
+		QB[bb] = s2 / w
+	end
+	local IB_INC = {}
+	for bb = 1, 12 do
+		IB_INC[bb] = {}
+		for si = 1, #SIZES do
+			local w, s2 = 0, 0
+			for r, wt in EG.eggs[bb].rarityWeights do
+				w += wt
+				local tq = EG.incubationSeconds[r]
+				s2 += wt * tq.small * (tq.big / tq.small) ^ SIZES[si].incubationT * 6 / 7
+			end
+			IB_INC[bb][si] = s2 / w
+		end
+	end
+	local function tripTime(bb, v, k)
+		local d = D0 + BIOME_LEN * (bb - 1) + BIOME_LEN * 0.5
+		return d / v + d / (v * k) + FIXE
+	end
+	-- note d'un œuf (taille si) dans le biome bb pour ce joueur ; nil si le joueur le refuse (risque trop grand)
+	local function eggScore(bb, si, v)
+		local k = sizeFactor(si)
+		local g = E.guardianSpeed(GC.Guardian.BaseSpeed, BAL.GuardianSpeedPerBiome, bb)
+		local ps = pSucc(v * k / g)
+		local minS = strat.minSucc or 0.5
+		if ps < minS then
+			return nil, ps, 0
+		end
+		local val = QB[bb] * SIZES[si].powerMult
+		local tt = tripTime(bb, v, k)
+		-- les couveuses sont le goulot : un œuf rare les occupe longtemps (temps moyen du biome, partagé)
+		local occ = IB_INC[bb][si] / GC.Eggs.MaxIncubators
+		local score = ps * val / (tt + occ) * (1 + (strat.curiosite or 0) * bb)
+		return score, ps, tt
+	end
+	-- potentiel moyen de vol (tailles selon leurs probabilités d'apparition) : sert à valoriser force et vitesse
+	local function potential()
+		local v = walkSpeed()
+		local best = 0
+		for bb = 1, 12 do
+			local tot, wsum = 0, 0
+			for si, z in SIZES do
+				local sc = eggScore(bb, si, v)
+				-- 3 nids : la meilleure taille présente ; approximation : chaque taille pondérée par sa présence
+				local pres = 1 - (1 - z.spawnPercent / 100) ^ 3
+				tot += (sc or 0) * pres
+				wsum += pres
+			end
+			best = math.max(best, tot / wsum)
+		end
+		return best
+	end
+	st.v10 = { vols = 0, captures = 0, tailles = {}, biomeMaxVole = 0, plan = nil }
+
 	local function incubSeconds(rarity, sizeIdx)
 		local t = EG.incubationSeconds[rarity]
 		local k = SIZES[sizeIdx].incubationT
@@ -366,6 +461,7 @@ function Sim.run(opts)
 	local nextBuy = 0
 	local playSeconds = if strat.session then strat.session.playHours * 3600 else math.huge
 	local playedSeconds = 0
+	local totalPlayed = 0
 	while t < maxT and st.rebirths < targetRebirths do
 		local dt = if t < 2 * 3600 then 2 elseif t < 12 * 3600 then 5 else 15
 		local night = (t % DN.CycleSeconds) >= DN.DaySeconds
@@ -388,7 +484,58 @@ function Sim.run(opts)
 			end
 		end
 		-- vol d'œufs (jour uniquement : la nuit, l'entrée des biomes est fermée)
-		if not night and #st.incub < GC.Eggs.MaxIncubators then
+		if opts.eggModel == "v10" and not night and #st.incub < GC.Eggs.MaxIncubators then
+			local V = st.v10
+			if not V.plan then
+				-- 3 nids par biome, taille tirée selon les probabilités réelles ; le joueur choisit le meilleur œuf
+				local v = walkSpeed()
+				local sw = {}
+				for i, z in SIZES do
+					sw[i] = z.spawnPercent
+				end
+				local bestP, bestSc = nil, -1
+				for bb = 1, 12 do
+					for _ = 1, 3 do
+						local si = pickWeighted(sw, rand())
+						local sc, ps, tt = eggScore(bb, si, v)
+						if sc and sc > bestSc then
+							bestSc, bestP = sc, { b = bb, si = si, ps = ps, tt = tt }
+						end
+					end
+				end
+				V.plan = bestP or { b = 1, si = 1, ps = 0.97, tt = tripTime(1, v, 1) }
+				st.eggTimer = 0
+			end
+			st.eggTimer += dt
+			local P = V.plan
+			if st.eggTimer >= P.tt then
+				V.plan = nil
+				V.vols += 1
+				if rand() < P.ps then
+					local egg = EG.eggs[P.b]
+					local rarity = pickWeighted(egg.rarityWeights, rand())
+					local pool, fallback = {}, SPECIES[rarity]
+					for _, d in fallback do
+						if d.homeBiome == egg.biome then
+							table.insert(pool, d)
+						end
+					end
+					local list = if #pool > 0 then pool else fallback
+					local sp = list[math.clamp(math.floor(rand() * #list) + 1, 1, #list)]
+					table.insert(st.incub, {
+						species = sp,
+						size = P.si,
+						mutation = rollMutation(),
+						done = t + incubSeconds(rarity, P.si),
+					})
+					V.tailles[SIZES[P.si].id] = (V.tailles[SIZES[P.si].id] or 0) + 1
+					V.biomeMaxVole = math.max(V.biomeMaxVole, P.b)
+					mark("biome_" .. P.b, t)
+				else
+					V.captures += 1
+				end
+			end
+		elseif opts.eggModel ~= "v10" and not night and #st.incub < GC.Eggs.MaxIncubators then
 			st.eggTimer += dt
 			local b = bestBiome()
 			if st.eggTimer >= 30 + 22 * b then
@@ -529,7 +676,36 @@ function Sim.run(opts)
 			end
 			-- force / vitesse : paquet de niveaux nécessaire pour atteindre le biome suivant
 			-- CQ V10 lot 2 : opts.noTrain = true -> le joueur n'achète jamais force ni vitesse (analyse seulement)
-			for _, id in (if opts.noTrain then {} else { "Strength", "Speed" }) do
+			if opts.eggModel == "v10" and not opts.noTrain then
+				local pot0 = potential()
+				for _, id in { "Strength", "Speed" } do
+					local u = U[id]
+					local lv0 = lvl(id)
+					local c, bestK, bestR, bestC, bestV = 0, 0, 0, 0, 0
+					for k = 1, 8 do
+						if lv0 + k > u.Max then
+							break
+						end
+						c += E.upgradeCost(u.Base, u.Growth, lv0 + k - 1)
+						st.up[id] = lv0 + k
+						local gainFrac = if pot0 > 0 then potential() / pot0 - 1 else 0
+						-- un meilleur potentiel de vol ne relève le revenu qu'au fil des éclosions : part réalisée
+						-- dans l'horizon d'achat = CAL.realisation (hypothèse, 0,3 par défaut ; sensibilité testée)
+						local value = math.max(base, 0.2) * gainFrac * (CAL.realisation or 0.3)
+						if value / c > bestR then
+							bestR, bestK, bestC, bestV = value / c, k, c, value
+						end
+					end
+					st.up[id] = lv0
+					if bestK > 0 then
+						local kk = bestK
+						option(id .. " ×" .. kk, bestC, bestV, function()
+							st.up[id] = lvl(id) + kk
+						end)
+					end
+				end
+			end
+			for _, id in (if opts.noTrain or opts.eggModel == "v10" then {} else { "Strength", "Speed" }) do
 				local u = U[id]
 				local before, lv0 = bestBiome(), lvl(id)
 				local c, k = 0, 0
@@ -571,7 +747,7 @@ function Sim.run(opts)
 			local horizon = if saving then strat.saveHorizon else 3600
 			local best = opts2[1]
 			local wantsMore = best and best.payback <= horizon
-			if saving and st.money >= rCost and not wantsMore then
+			if saving and st.money >= rCost and not wantsMore and not strat.noRebirth then
 				st.spentRebirth += rCost
 				st.money = 0
 				st.slots = GC.Base.StartingProductionSlots
@@ -616,6 +792,10 @@ function Sim.run(opts)
 		end
 		t += dt
 		playedSeconds += dt
+		totalPlayed += dt
+		if opts.maxPlayHours and totalPlayed >= opts.maxPlayHours * 3600 then
+			break
+		end
 		-- fin de session : le joueur se déconnecte, la progression hors ligne est rejouée par OfflineProgress
 		if playedSeconds >= playSeconds then
 			local away = 24 * 3600 - playSeconds
@@ -671,6 +851,8 @@ function Sim.run(opts)
 		spentBuy = st.spentBuy,
 		spentRebirth = st.spentRebirth,
 		offlineEarned = st.offlineEarned,
+		v10 = st.v10, -- CQ V10 final : vols, captures, tailles volées, biome maximal volé
+		playHours = totalPlayed / 3600,
 	}
 end
 

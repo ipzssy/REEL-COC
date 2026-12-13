@@ -24,6 +24,7 @@ for _, name in
 		"guardianpose",
 		"biomelight",
 		"speedbonus",
+		"progressioninfo",
 		"balancef4",
 	}
 do
