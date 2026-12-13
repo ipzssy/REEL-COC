@@ -1,5 +1,9 @@
 # CHANGELOG.md
 
+## CQ V7 (suite) — 2026-12-13
+- Mesures FPS avec Studio affiché ; captures des biomes 4-6 (`CAPTURES/cq_v7/`).
+- Correctif : aurore du biome 5 translucide (0,7) au lieu d'une plaque Neon opaque. Place privée version 131.
+
 ## Phase 9, CQ V7 : optimisation du décor, biomes 4-6 intégrés (essai) — 2026-12-13
 - `CQ_V7_INSTRUCTIONS.md` (consigne V7) ; DECISIONS, PLAN.
 - Export (`export_monde9.py`) : relief à grille de 6 (12 040 triangles par biome au lieu de 27 300) ; version allégée

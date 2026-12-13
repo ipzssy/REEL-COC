@@ -97,6 +97,9 @@ local function style(p: MeshPart, class: { any }, size: Vector3)
 		p.Material = Enum.Material.Neon
 		p.Color = Color3.fromHex(class[2] :: string)
 		p.CastShadow = false
+		if p.Name:find("Aurore", 1, true) then
+			p.Transparency = 0.7 -- CQ V7 : opaque, l'aurore du biome 5 paraissait une plaque plate vue des biomes voisins
+		end
 	elseif kind == "water" then
 		p.Material = Enum.Material.Glass
 		p.Color = Color3.fromHex(class[2] :: string)

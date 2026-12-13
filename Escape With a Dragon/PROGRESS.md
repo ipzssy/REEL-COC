@@ -1,5 +1,8 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-13 (suite) — Studio affiché avec accord : FPS mesurés (60 FPS plafond sur ce PC, avec et sans niveaux de
+détail ; triangles −25 à −40 %), biomes 4-6 vus à l'image et capturés, aurore du biome 5 corrigée. Place version 131.**
+
 **2026-12-13 — CQ V7, lot « optimisation + biomes 4-6 » : niveaux de détail du décor écrits et vérifiés en jeu
 (étiquettes, tri par distance, mode de mesure) ; biomes 1-6 posés dans la place privée (version 130). Triangles
 envoyés au rendu, calculés sur les données : 140-300 k selon le profil au lieu de 476 k. FPS réels NON mesurés

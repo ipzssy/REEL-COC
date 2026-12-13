@@ -21,6 +21,29 @@
 - Test « biome 8 », sensibilité (simulation, joueur actif, R10, graines 1 à 8) : règle actuelle (30 min) 8,8,10,8,8,8,7,7 ;
   20 min : 8 partout ; 10 min : 8 à 10 ; 5 min : 10 à 11. Le test n'utilise que la graine 7 (une des deux à 7).
 
+## Phase 9, CQ V7 — mesures avec Studio AFFICHÉ (accord de l'utilisateur, place version 131)
+Profil Élevé, personnage posé à l'entrée du biome, caméra fixe à hauteur de joueur, 5 s par mesure, alternance
+niveaux de détail actifs (on) / coupés (off). Fenêtre « Content de te revoir » ouverte pendant ces mesures (flou de menu
+actif : conditions identiques entre on et off, mais plus lourdes qu'en jeu). Plafond de l'écran : 60 images/s.
+
+| Vue | Mode | FPS médian | 1 % le plus lent | Triangles dessinés | Appels de dessin |
+|---|---|---|---|---|---|
+| B1 | on | 60,3 | 18,6 ms | 254 k | 156 |
+| B1 | off | 60,1 | 18,6 ms | 426 k | 245 |
+| B1 | off | 60,1 | 19,4 ms | 334 k | 151 |
+| B4 | on | 60,1 / 59,8 | 18,9 / 20,9 ms | 203 k / 207 k | 200 / 205 |
+| B4 | off | 59,6 / 59,6 | 22,1 / 24,5 ms | 271 k / 278 k | 231 / 233 |
+| B6 | on | 59,9 | 19,6 ms | 149 k | 149 |
+| B6 | off | 59,3 | 54,0 ms | 154 k | 164 |
+
+- Trois mesures à 15 FPS écartées : Studio avait perdu le premier plan (valeurs de Studio sans focus).
+- Mémoire du client : 1 100 à 1 730 Mo selon la vue (baisse continue pendant la séance : libération des biomes quittés).
+- Lecture : sur ce PC, 60 FPS (plafond) avec ou sans niveaux de détail ; le gain se voit sur les triangles (−25 à −40 %),
+  les appels de dessin et les ralentissements ponctuels (1 % le plus lent). Téléphone : NON testé (aucun appareil).
+- Captures `CAPTURES/cq_v7/` : B4 Marais, B5 Glacé, B6 Volcanique à hauteur de joueur ; vue aérienne B4-B6.
+- **Défaut trouvé et corrigé** : l'aurore du biome 5 (`U_Aurore`, Neon opaque de 520 studs) paraissait une plaque cyan
+  plate depuis le Marais et du ciel → Transparency 0,7 (`Monde9.style`). Avant/après dans `CAPTURES/cq_v7/`.
+
 ## Phase 9, CQ V6 (2026-12-13, place privée, Studio affiché avec accord, profil ESSAI_admin1)
 Tests automatisés en jeu (scripts dans Studio, voleurs de test et avatar de test) ; AUCUN test avec de vrais joueurs.
 - Vitesse des gardiens en poursuite (Heartbeat, après le rugissement de 1,4 s, dans leur biome) : biomes 1-12 =
