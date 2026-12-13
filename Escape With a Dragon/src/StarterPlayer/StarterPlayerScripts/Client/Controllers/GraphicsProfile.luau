@@ -164,7 +164,7 @@ function GraphicsProfile.device(): string
 	return "PC"
 end
 
-local function indexOf(name: string): number
+local function _indexOf(name: string): number
 	for i, n in LEVELS do
 		if n == name then
 			return i

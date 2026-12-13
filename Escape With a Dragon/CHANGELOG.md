@@ -1,5 +1,20 @@
 # CHANGELOG.md
 
+## CQ V9 : vérifications Studio, sons, corrections — 2026-12-13
+- `CQ_V9_INSTRUCTIONS.md`, `CQ_V9_RAPPORT.md` (preuves et statuts), DECISIONS.
+- Cristaux des biomes 7-8 en verre coloré (Monde9 `style`).
+- Ambiances sonores : `tools/sons_biomes.py` (synthèse originale), `Controllers/Ambiance.luau` (fondus 60 studs,
+  groupes « Ambiance » et « Effets »), page Réglages → Son, volumes enregistrés (`BaseService` : volAmbiance,
+  volEffets) ; effets des gardiens, fusions et éclosions dans le groupe « Effets ».
+- Monde9 : eau du marais +2,3 et rivière de lave +2,0 (étaient sous le relief) ; fissures 0,45 ; faisceau du palais
+  0,65 ; colonnes à moins de 16 studs d'un nid ou du gardien non posées ; blocs prototypes « Cristal » archivés
+  (`ServerStorage.ArchivesDecor`).
+- Monde9Fx : aurore effacée hors du biome 5, voile 0,80-0,88 dedans.
+- Test « biome 8 » sur la médiane de 8 graines + contrôle de la pire graine (seuil 8 inchangé).
+- `tools/decisions_f4_v9.luau` + option `biomeRule = "reel"` du simulateur (mesure seulement).
+- Générateur `monde9_to_luau.py` : classes écrites en texte (erreur de types du biome 4) ; 3 avertissements
+  d'analyse corrigés (WorldBuilder, GraphicsProfile, GuardianFx).
+
 ## CQ V8 : corrections des biomes 4-6, biomes 7-9 construits — 2026-12-13
 - `CQ_V8_INSTRUCTIONS.md` (consigne), DECISIONS.
 - Nouveau module Blender `blender/scripts/monde9/cq8.py` (appelé par `biomes9.dress` pour les biomes 4 à 9).

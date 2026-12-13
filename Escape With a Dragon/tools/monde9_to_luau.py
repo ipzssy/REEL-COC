@@ -38,7 +38,7 @@ def main(which):
         L = [f"-- GÉNÉRÉ par tools/monde9_to_luau.py (blender/exports/monde9/biome{i}/biome{i}.json) : ne pas modifier.",
              f"-- {d['stats']}", "return {", "\tnames = {"]
         for name, cls in names:
-            c = ", ".join(f'"{x}"' if isinstance(x, str) else n(x, 2) for x in cls)
+            c = ", ".join(f'"{x}"' if isinstance(x, str) else f'"{n(x, 2)}"' for x in cls)  # tout en texte (types Luau homogènes)
             L.append(f'\t\t{{ "{name}", {c} }},')
         L.append("\t},")
         L.append("\tparts = [[")

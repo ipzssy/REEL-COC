@@ -1,5 +1,12 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-13 (CQ V9) — Séance Studio au premier plan (13 h 44-14 h 10, autorisée) : vues des biomes 4-9, FPS des
+9 biomes × 4 profils et test de charge (84 dragons : 60 FPS, serveur 58,8 Hz), 6 vidéos, tutoriel complet avec un
+VRAI profil débutant (16/16, reprise après déconnexion OK). Corrections : aurore, eau, lave, fissures, palais,
+colonnes, blocs prototypes ; ambiances sonores des 9 biomes (approuvées, non écoutées) ; test « biome 8 » jugé sur
+la médiane de 8 graines (passe). Place version 135. Restes : CQ_V9_RAPPORT.md §11. Phase 9 non validée ; attente
+du CQ V10.**
+
 **2026-12-13 (CQ V8) — Biomes 4-6 corrigés, biomes 7-9 construits et posés dans la place privée (version 132,
 commit 4f9d31b puis documentation). Vérifié en jeu, Studio en ARRIÈRE-PLAN : 9 biomes appliqués, 0 maillage manquant,
 eau du marais en verre, aurore en 4 voiles animés, lave en néon, braises flottantes supprimées, brume et particules

@@ -49,6 +49,7 @@ local function son(parent: Instance, id: string, volume: number)
 	local s = Instance.new("Sound")
 	s.SoundId = id
 	s.Volume = volume
+	s.SoundGroup = game:GetService("SoundService"):FindFirstChild("Effets") :: SoundGroup? -- CQ V9 : volume « Effets sonores »
 	s.RollOffMaxDistance = 120
 	s.Parent = parent
 	s:Play()

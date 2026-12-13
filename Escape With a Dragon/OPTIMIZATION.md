@@ -1,5 +1,10 @@
 # OPTIMIZATION.md
 
+## Mesures CQ V9 (2026-12-13) — voir TESTS.md
+60 FPS (plafond du PC) dans les 9 biomes en Faible, Moyen et Élevé ; Ultra 55-58 FPS dans les biomes 6-8. Niveaux de
+détail : triangles divisés par 1,1 à 2,7. Charge à 84 dragons : 60 FPS, serveur 58,8 Hz. Non mesuré : chargement,
+appareil faible réel.
+
 ## En place
 - StreamingEnabled activé (default.project.json).
 - Dragons et lézards : aucune physique ni réplication de position ; le serveur écrit 4 attributs par trajet,

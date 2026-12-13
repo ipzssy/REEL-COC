@@ -82,6 +82,27 @@ function Monde9.missing(index: number): { string }
 	return miss
 end
 
+-- Cristaux (biomes 7-8) rendus en verre coloré au lieu du Néon : voir style().
+local CRYSTAL = {
+	"geode",
+	"prismes",
+	"cristal_titan",
+	"ArcheCristal",
+	"GeodeNid",
+	"GrotteGeode",
+	"Cathedrale",
+	"CoteGrotte",
+	"Miroir8",
+}
+local function isCrystal(name: string): boolean
+	for _, k in CRYSTAL do
+		if name:find(k, 1, true) then
+			return true
+		end
+	end
+	return false
+end
+
 local function style(p: MeshPart, class: { any }, size: Vector3)
 	p.Anchored = true
 	p.CanCollide = false
@@ -93,12 +114,26 @@ local function style(p: MeshPart, class: { any }, size: Vector3)
 	-- ombres seulement pour les grands éléments (coût de rendu)
 	p.CastShadow = size.Magnitude > 12
 	local kind = class[1]
-	if kind == "glow" then
+	if kind == "glow" and isCrystal(p.Name) then
+		-- CQ V9 : un cristal entier en Néon devenait une silhouette lumineuse sans facettes. Verre coloré : facettes
+		-- ombrées et reflets conservés ; la lueur vient des lumières ponctuelles du biome. PROVISOIRE (réglé à l'image).
+		local c = Color3.fromHex(class[2] :: string)
+		local h, sat, v = c:ToHSV()
+		p.Material = Enum.Material.Glass
+		p.Color = Color3.fromHSV(h, math.min(1, sat * 1.15 + 0.1), v * 0.8)
+		p.Transparency = 0.12
+		p.Reflectance = 0.15
+		p.CastShadow = false
+	elseif kind == "glow" then
 		p.Material = Enum.Material.Neon
 		p.Color = Color3.fromHex(class[2] :: string)
 		p.CastShadow = false
 		if p.Name:find("Aurore", 1, true) then
-			p.Transparency = 0.7 -- CQ V7 : opaque, l'aurore du biome 5 paraissait une plaque plate vue des biomes voisins
+			p.Transparency = 0.85 -- CQ V9 : voile léger (Monde9Fx l'efface hors du biome 5)
+		elseif p.Name:find("U_Fissures", 1, true) then
+			p.Transparency = 0.45 -- CQ V9 : fissures du biome 6 trop agressives (traits rouges vifs)
+		elseif p.Name:find("U_PalaisSolaire_glow_fff2c0", 1, true) then
+			p.Transparency = 0.65 -- CQ V9 : faisceau jaune du palais surexposé
 		end
 	elseif kind == "water" then
 		p.Material = Enum.Material.Glass
@@ -106,6 +141,43 @@ local function style(p: MeshPart, class: { any }, size: Vector3)
 		p.Transparency = 0.35
 		p.CastShadow = false
 	end
+end
+
+-- CQ V9 : l'eau du marais (biome 4) et la rivière de lave (biome 6) étaient sous le relief des bords (mesuré dans
+-- Studio : relief à 1,9-2,3 studs, eau à 0,3). Relevées au-dessus, en attendant de creuser le relief dans Blender.
+-- Visuel seulement (pièces sans collision). PROVISOIRE.
+local LIFT: { [string]: number } = {
+	U_EauMarais = 2.3,
+	U_RiviereLave = 2.0,
+}
+local function lift(name: string): number
+	for prefix, dy in LIFT do
+		if name:sub(1, #prefix) == prefix then
+			return dy
+		end
+	end
+	return 0
+end
+
+-- CQ V9 : colonnes décoratives qui traversaient le gardien ou un nid (biome 9). Une colonne posée à moins de
+-- 16 studs (horizontalement) d'un nid ou de la place du gardien n'est pas posée.
+local function blocksGameplay(name: string, pos: Vector3, index: number): boolean
+	if not name:lower():find("colonne", 1, true) then
+		return false
+	end
+	local c = Layout.biomeCenter(index)
+	local spots = {
+		Vector3.new(-62, 0, c.Z + 70),
+		Vector3.new(62, 0, c.Z),
+		Vector3.new(-62, 0, c.Z - 70),
+		Vector3.new(62, 0, c.Z - 19), -- gardien au repos
+	}
+	for _, s in spots do
+		if Vector3.new(pos.X - s.X, 0, pos.Z - s.Z).Magnitude < 16 then
+			return true
+		end
+	end
+	return false
 end
 
 -- Range d'une PointLight depuis l'énergie Blender (W) : approximation PROVISOIRE, à régler à l'image dans Studio.
@@ -126,6 +198,17 @@ local function retire(model: Model, index: number)
 					end
 				end
 			end
+		end
+	end
+	-- CQ V9 : blocs prototypes « Cristal » (pylônes jaunes du biome 7, cristaux des biomes 5 et 8) encore visibles
+	-- au milieu du décor de la maquette : archivés (pas supprimés), comme l'ancien habillage.
+	for _, p in model:GetChildren() do
+		if p:IsA("BasePart") and p.Name == "Cristal" then
+			local arch = ServerStorage:FindFirstChild("ArchivesDecor") or Instance.new("Folder")
+			arch.Name = "ArchivesDecor"
+			arch.Parent = ServerStorage
+			p.Name = string.format("Biome%02d_Cristal", index)
+			p.Parent = arch
 		end
 	end
 	for _, p in model:GetChildren() do
@@ -168,11 +251,14 @@ function Monde9.apply(model: Model, index: number): boolean
 	local count = 0
 	for _, p in d.parts do
 		local n = d.names[p.k]
+		if blocksGameplay(n[1], p.cf.Position, index) then
+			continue
+		end
 		local src = f:FindFirstChild(n[1], true) :: MeshPart
 		local part = src:Clone()
 		part.Name = n[1]
 		part.Size = p.size
-		part.CFrame = p.cf
+		part.CFrame = p.cf + Vector3.new(0, lift(n[1]), 0)
 		style(part, { n[2], n[3], n[4] }, p.size)
 		if p.lod > 0 then
 			part:SetAttribute("M9Lod", p.lod)

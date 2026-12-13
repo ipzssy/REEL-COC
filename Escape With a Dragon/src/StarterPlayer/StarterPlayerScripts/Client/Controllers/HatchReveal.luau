@@ -62,6 +62,7 @@ local function sfx(parent: Instance, key: string, volume: number, pitch: number?
 	local snd = Instance.new("Sound")
 	snd.SoundId = id
 	snd.Volume = volume
+	snd.SoundGroup = game:GetService("SoundService"):FindFirstChild("Effets") :: SoundGroup? -- CQ V9 : volume « Effets sonores »
 	snd.PlaybackSpeed = pitch or 1
 	snd.Parent = parent
 	snd:Play()

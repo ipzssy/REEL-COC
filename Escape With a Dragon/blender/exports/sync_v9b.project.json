@@ -1,0 +1,9 @@
+{ "name": "SyncV9b", "tree": { "$className": "Folder",
+  "Monde9": { "$path": "../../src/ServerScriptService/Server/World/Monde9.luau" },
+  "Biome04": { "$path": "../../src/ServerScriptService/Server/World/Monde9Data/Biome04.luau" },
+  "WorldBuilder": { "$path": "../../src/ServerScriptService/Server/World/WorldBuilder.luau" },
+  "Ambiance": { "$path": "../../src/StarterPlayer/StarterPlayerScripts/Client/Controllers/Ambiance.luau" },
+  "GuardianFx": { "$path": "../../src/StarterPlayer/StarterPlayerScripts/Client/Controllers/GuardianFx.luau" },
+  "GraphicsProfile": { "$path": "../../src/StarterPlayer/StarterPlayerScripts/Client/Controllers/GraphicsProfile.luau" },
+  "Monde9Fx": { "$path": "../../src/StarterPlayer/StarterPlayerScripts/Client/Controllers/Monde9Fx.luau" }
+} }

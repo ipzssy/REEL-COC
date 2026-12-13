@@ -542,7 +542,21 @@ function Sim.run(opts)
 				st.up[id] = lv0
 				if after > before and before < 12 then
 					local kk = k
-					option(id .. " ×" .. kk, c, math.max(base, 0.2) / (strat.biomeMinutes * 60), function()
+					-- CQ V9 : opts.biomeRule = "reel" -> valeur d'un biome = gain de revenu attendu si les dragons
+					-- produisaient au niveau moyen des œufs du nouveau biome (remplacement immédiat : estimation haute).
+					local value = math.max(base, 0.2) / (strat.biomeMinutes * 60)
+					if opts.biomeRule == "reel" then
+						local function q(bb)
+							local w, s2 = 0, 0
+							for r, wt in EG.eggs[bb].rarityWeights do
+								w += wt
+								s2 += wt * RAR[r].mult
+							end
+							return s2 / w
+						end
+						value = math.max(base, 0.2) * math.max(0, q(after) / q(before) - 1)
+					end
+					option(id .. " ×" .. kk, c, value, function()
 						st.up[id] = lvl(id) + kk
 					end)
 				end

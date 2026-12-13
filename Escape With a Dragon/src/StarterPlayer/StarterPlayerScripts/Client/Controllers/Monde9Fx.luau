@@ -272,14 +272,24 @@ function Monde9Fx.start()
 		end
 
 		-- aurore : lente respiration et ondulation (figée si effets « Aucun »)
+		-- CQ V9 : vue des biomes 4 et 6, l'aurore formait des barres opaques (« code-barres »). Elle s'efface
+		-- entièrement hors du biome 5 (fondu sur 50 studs après la frontière) et reste un voile léger dedans.
+		-- PROVISOIRE (réglé à l'image).
+		local camZ = workspace.CurrentCamera.CFrame.Position.Z
+		local z5a = Layout.WildEntranceZ - Layout.BiomeLength * 4
+		local z5b = z5a - Layout.BiomeLength
+		local outside = math.max(0, camZ - z5a, z5b - camZ)
+		local presence = math.clamp(1 - outside / 50, 0, 1)
 		for p, info in auroras do
+			local base
 			if none then
-				p.Transparency = 0.72
+				base = 0.84
 			else
 				local t = now * 0.35 + info.k * 1.7
-				p.Transparency = 0.66 + 0.1 * (0.5 + 0.5 * math.sin(t))
+				base = 0.8 + 0.08 * (0.5 + 0.5 * math.sin(t))
 				p.CFrame = info.cf * CFrame.new(math.sin(t * 0.7) * 3, math.sin(t * 0.5) * 1.5, 0)
 			end
+			p.Transparency = 1 - (1 - base) * presence
 		end
 
 		-- arcs entre conducteurs : palpitation douce

@@ -1,0 +1,10 @@
+{ "name": "SyncV9", "tree": { "$className": "Folder",
+  "Monde9": { "$path": "../../src/ServerScriptService/Server/World/Monde9.luau" },
+  "BaseService": { "$path": "../../src/ServerScriptService/Server/Services/BaseService.luau" },
+  "Ambiance": { "$path": "../../src/StarterPlayer/StarterPlayerScripts/Client/Controllers/Ambiance.luau" },
+  "FusionFx": { "$path": "../../src/StarterPlayer/StarterPlayerScripts/Client/Controllers/FusionFx.luau" },
+  "GuardianFx": { "$path": "../../src/StarterPlayer/StarterPlayerScripts/Client/Controllers/GuardianFx.luau" },
+  "HatchReveal": { "$path": "../../src/StarterPlayer/StarterPlayerScripts/Client/Controllers/HatchReveal.luau" },
+  "Reglages": { "$path": "../../src/StarterPlayer/StarterPlayerScripts/Client/UI/Ecrans/Reglages.luau" },
+  "Main": { "$path": "../../src/StarterPlayer/StarterPlayerScripts/Client/Main.client.luau" }
+} }

@@ -235,6 +235,12 @@ function BaseService.start()
 		uiScale = function(v)
 			return v == 0.85 or v == 1 or v == 1.15
 		end,
+		volAmbiance = function(v) -- CQ V9 : volume des ambiances de biome (0, 25, 50, 75, 100 %)
+			return v == 0 or v == 0.25 or v == 0.5 or v == 0.75 or v == 1
+		end,
+		volEffets = function(v) -- CQ V9 : volume des effets sonores (gardiens, éclosion, fusion)
+			return v == 0 or v == 0.25 or v == 0.5 or v == 0.75 or v == 1
+		end,
 		graphics = function(v) -- CQ V4 phase 9 : qualité graphique locale
 			return v == "auto" or v == "faible" or v == "moyen" or v == "eleve" or v == "ultra"
 		end,

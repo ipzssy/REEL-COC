@@ -16,6 +16,7 @@ local Ecran = {
 local PAGES = {
 	{ "effets", "sparkle", "Effets" },
 	{ "affichage", "day", "Affichage" },
+	{ "son", "sparkle", "Son" },
 	{ "commandes", "mount", "Commandes" },
 	{ "tutoriel", "index", "Tutoriel" },
 } :: { { string } }
@@ -30,6 +31,8 @@ function Ecran.lire(settings: { [string]: any }): { [string]: any }
 		hideOthers = settings.hideOthers == true,
 		uiScale = settings.uiScale or 1,
 		graphics = settings.graphics or "auto",
+		volAmbiance = settings.volAmbiance or 0.5,
+		volEffets = settings.volEffets or 1,
 	}
 end
 
@@ -127,6 +130,21 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			{ "eleve", "Élevé" },
 			{ "ultra", "Ultra" },
 		})
+	elseif etat.page == "son" then
+		choix(
+			1,
+			"volAmbiance",
+			"Ambiance des biomes",
+			"Vent, eau, lave, résonances… (%).",
+			{ { 0, "0" }, { 0.25, "25" }, { 0.5, "50" }, { 0.75, "75" }, { 1, "100" } }
+		)
+		choix(
+			2,
+			"volEffets",
+			"Effets sonores",
+			"Gardiens, éclosion, fusion (%).",
+			{ { 0, "0" }, { 0.25, "25" }, { 0.5, "50" }, { 0.75, "75" }, { 1, "100" } }
+		)
 	elseif etat.page == "commandes" then
 		local console = Kit.manette or Kit.format == "Console"
 		local aide: { { string } } = if console

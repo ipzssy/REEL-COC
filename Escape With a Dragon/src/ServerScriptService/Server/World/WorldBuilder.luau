@@ -623,12 +623,12 @@ local function buildVillage(root: Instance)
 			PAL.BlossomDeep,
 			Enum.Material.WoodPlanks
 		)
-		for side = -1, 1, 2 do
+		for cote = -1, 1, 2 do
 			Build.part(
 				village,
 				"ClassementPoteau",
 				Vector3.new(1.2, 26, 1.2),
-				cf * CFrame.new(side * 10.6, -1, 0.4),
+				cf * CFrame.new(cote * 10.6, -1, 0.4),
 				PAL.Bark,
 				Enum.Material.Wood
 			)

@@ -1,5 +1,19 @@
 # TESTS.md
 
+## Phase 9, CQ V9 (2026-12-13, place privée version 135) — détail et statuts : CQ_V9_RAPPORT.md
+- `tools/check.sh` : **TOUT EST VERT**, 22 368 assertions (le test « biome 8 » passe sur la médiane : 8, extrêmes 7 et 10).
+- Empreintes dépôt = Studio pour les 12 scripts V9 (Monde9, Biome04, WorldBuilder, Ambiance, GuardianFx,
+  GraphicsProfile, Monde9Fx, BaseService, FusionFx, HatchReveal, Reglages, Main).
+- Sons : 9 Audio, modération « Approved » (vérifié par Open Cloud). Non écoutés.
+- FPS (Studio au premier plan, plafond 60) — Élevé : B1 60 (362 k tri, 168 rendus, 1 416 Mo), B2 60 (320 k), B3 60
+  (298 k), B4 59,8 (333 k), B5 60 (275 k), B6 58,8 (p99 21 ms, 246 k), B7 59,5 (242 k), B8 60,1 (189 k), B9 60 (152 k).
+  Faible / Moyen : 60 partout. Ultra : B6 55, B7 57, B8 58, reste 60. Sans niveaux de détail : 60 partout, B1 969 k tri.
+- Charge (4 bases pleines, 84 dragons, 40 lézards) : 60,0 FPS place / base / entrée ; serveur 58,8 Hz ; 9 443 instances.
+- Tutoriel, profil neuf `ESSAI_debutant_cq9`, sans commande admin : 16/16 ; reprise après déconnexion à l'étape 11 OK.
+  Défaut : Roll Rare à 4 410 pièces à l'étape 15 (relance nécessaire).
+- Corrections mesurées en jeu : eau B4 y 2,58 ; lave B6 y 2,35 ; aurore transparence 1,00 en B4 et B6, 0,88 en B5 ;
+  0 bloc « Cristal » restant (48 archivés) ; 0 colonne près des nids et du gardien B9. Non revues à l'image.
+
 ## Phase 9, CQ V8 (2026-12-13, place privée version 132, Studio en ARRIÈRE-PLAN, profil ESSAI_admin1)
 - `tools/check.sh` : 22 363 assertions OK ; seul échec, connu et laissé ouvert (consigne CQ V8 §11) :
   `progression.spec:25` biome 8 (le joueur simulé atteint le biome 7). Build OK.

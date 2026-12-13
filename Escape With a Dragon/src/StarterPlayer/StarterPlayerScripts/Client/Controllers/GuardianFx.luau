@@ -171,6 +171,7 @@ local function son(parent: Instance, key: string, volume: number, pitch: number,
 	local snd = Instance.new("Sound")
 	snd.SoundId = (SONS :: any)[key]
 	snd.Volume = volume
+	snd.SoundGroup = game:GetService("SoundService"):FindFirstChild("Effets") :: SoundGroup? -- CQ V9 : volume « Effets sonores »
 	snd.PlaybackSpeed = pitch * (0.95 + math.random() * 0.1)
 	snd.RollOffMode = Enum.RollOffMode.InverseTapered
 	snd.RollOffMinDistance = 12
@@ -185,7 +186,7 @@ end
 
 local SPARK = "rbxasset://textures/particles/sparkles_main.dds"
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
-local FIRE = "rbxasset://textures/particles/fire_main.dds"
+local _FIRE = "rbxasset://textures/particles/fire_main.dds"
 local SIGNATURE: { [string]: Signature } = {
 	Petales = {
 		texture = SPARK,

@@ -112,3 +112,37 @@ Rappel : simulations sans aucun achat Robux ; toute la progression reste accessi
 
 Recommandation : 1 et 3 (méthode de mesure seulement) ; pour 2, des activités de fin de partie plutôt qu'une hausse
 des prix, qui menacerait l'accès gratuit aux 12 biomes.
+
+## CQ V9 : contenu chiffré des 3 décisions (F4 conservée, 8 graines, SIMULATION)
+Script : `lune run tools/decisions_f4_v9` (résultats : `REFERENCES/maquettes_phase9/v3_simulations/decisions_f4_v9.json`).
+Accès = vitesse de portage suffisante (jalon `acces_b`, aucun biome sauté). « 61 h » ou « 31 h » = non atteint.
+
+### Décision 1 : méthode de mesure (aucun effet sur le jeu)
+| Profil (durée simulée) | Règle actuelle « 30 min de revenu par biome » | Règle « gain réel » (borne haute) |
+|---|---|---|
+| Actif, 10 Renaissances (30 h) | biome final méd 8 (min 7, max 10, é.-t. 0,87) ; accès B8 méd 13,4 h (10,2 à non atteint) | biome 12 pour les 8 graines ; B8 0,8 h, B10 1,3 h |
+| Occasionnel (60 h) | biome 4 (4 à 5) ; B8 jamais | biome 12 ; B8 0,8 h |
+| Soir (60 h) | biome 4 (8 graines) ; B8 jamais | biome 12 ; B10 méd 24,1 h (1,0 à 24,3) |
+| Prudent (60 h) | biome 12 ; B8 méd 5,3 h (4,3 à 7,8) ; B10 8,1 h (7,0 à 10,4) | biome 12 ; B8 0,7 h, B10 1,1 h |
+
+Lecture :
+- Options : **A** garder la règle actuelle et juger sur la médiane (appliqué, méthode validée) ; **B** règle « gain
+  réel » ; **C** valeur intermédiaire (ex. 10 min de revenu : B8 vers 7,2 h d'après la sensibilité du CQ V6).
+- La règle « gain réel » suppose que tous les dragons sont remplacés aussitôt par ceux du biome suivant : c'est une
+  borne haute, trop optimiste. Elle montre pourtant une chose importante : **le prix des niveaux de vitesse ne freine
+  presque pas l'accès aux biomes** ; c'est le choix d'économiser pour la Renaissance qui le freine. Le rythme réel
+  dépend donc surtout du comportement du joueur et de la réussite des poursuites (non modélisée ici).
+- Stabilité : avec la règle actuelle, l'accès au biome 8 du profil actif varie beaucoup d'une graine à l'autre
+  (écart-type 8 h) ; la médiane est le bon indicateur, les extrêmes sont toujours affichés.
+- Test « biome 8 » : médiane 8, extrêmes 7 et 10 → passe ; contrôle ajouté : la pire graine atteint le biome 7.
+
+### Décision 2 : fin de partie (votre choix validé : activités, pas de hausse des prix)
+Chiffres de départ (graine 7, actif F4) : revenus 7 M/min à 10 h, 28 M/min à 20 h, 646 M/min à 40 h ; un gros œuf
+du biome 12 vaut ~30 s de revenu à 40 h ; 27 périodes creuses de plus de 20 min, la plus longue 94 min.
+Options d'activités (aucune n'est construite, phase 10 interdite) : objectifs de collection (Index, mutations,
+tailles), défis de poursuite chronométrés, Chute Céleste plus fréquente en fin de partie, objectifs de Renaissance.
+Toutes gratuites et sans effet sur l'accès aux 12 biomes.
+
+### Décision 3 : vraies tailles d'œufs dans le simulateur
+Non simulé dans ce lot (le simulateur garde un œuf moyen de 4,6 kg). Effet attendu : mesurer l'utilité réelle de
+la force (gros œufs). Aucun effet sur le jeu. Reste à faire si vous le confirmez.

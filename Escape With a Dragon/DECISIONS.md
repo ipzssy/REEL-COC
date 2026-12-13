@@ -2,6 +2,18 @@
 
 Légende : **[V]** validé par le cahier des charges · **[P]** proposition provisoire de l'équipe technique, à valider.
 
+## Contrôle qualité V9 (2026-12-13)
+- [P] Direction artistique des biomes 4-9 validée PROVISOIREMENT (Cristal jugé en net progrès).
+- [V] Explication du profil de test à 199 milliards acceptée.
+- [V] Studio au premier plan ~40 min autorisé pour cette séance de vérification uniquement (place privée).
+- [V] Fin de partie : privilégier de nouvelles activités plutôt qu'une hausse artificielle des prix.
+- [V] Médiane de 8 graines acceptée comme première méthode, avec extrêmes et stabilité.
+- [V] Biomes 10-12 et phase 10 interdits avant le CQ V10.
+- [P] Test « biome 8 » jugé sur la médiane des 8 graines (+ pire graine ≥ 7), seuil inchangé : appliqué.
+- [P] Corrections visuelles par code en attendant Blender : eau +2,3, lave +2,0, colonnes écartées des nids,
+  blocs prototypes archivés (leurs collisions décoratives partent avec eux). PROVISOIRE.
+- [P] À décider : premier Roll du tutoriel garanti Commun ? Porte prototype « 10 » visible au bout du biome 9 ?
+
 ## Contrôle qualité V8 (2026-12-13) — détail : CQ_V8_INSTRUCTIONS.md
 - [P] Direction artistique des biomes 4 à 6 validée PROVISOIREMENT (corrections demandées avant 7-9).
 - [V] Biomes 7 à 9 autorisés après corrections ; arrêt après 7-9 pour le contrôle suivant.
