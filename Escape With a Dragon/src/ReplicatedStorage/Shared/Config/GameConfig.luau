@@ -120,9 +120,25 @@ GameConfig.Eggs = {
 	IncubatorReach = 14, -- distance max (studs) pour poser un œuf dans un incubateur de SA base (vérifiée serveur)
 }
 
+-- CQ V5 (2026-12-13) : équilibrage EXPÉRIMENTAL F4 retenu par l'utilisateur (tools/equilibrage_F.py). Les anciens
+-- paramètres restent ici : Active = "Ancien" rétablit exactement le comportement d'avant (retour arrière).
+GameConfig.Balance = {
+	Active = "F4",
+	Profiles = {
+		Ancien = { GuardianSpeedPerBiome = 1.6, CarryFloor = {} :: { [string]: number }, FloorStrengthRelief = 0 },
+		F4 = {
+			GuardianSpeedPerBiome = 1.5, -- gardiens : 14 + 1,5 × (biome − 1) ; biome 12 = 30,5 studs/s
+			-- ralentissement de référence par taille d'œuf, que la force ne fait pas disparaître
+			CarryFloor = { Petit = 0, Moyen = 0.04, DemiGrand = 0.08, Grand = 0.13, Gros = 0.18 },
+			-- la force (niveau d'amélioration / maximum) réduit ce ralentissement, au plus de moitié
+			FloorStrengthRelief = 0.5,
+		},
+	},
+}
+
 GameConfig.Guardian = {
 	BaseSpeed = 14, -- biome 1
-	SpeedPerBiome = 1.6, -- PROVISOIRE
+	SpeedPerBiome = 1.6, -- ANCIEN réglage (avant F4) : utilisé seulement si GameConfig.Balance.Active = "Ancien"
 	-- Phase 7 (correction validée) : un gardien qui a pris un voleur en chasse le poursuit jusqu'à l'ENTRÉE DU VILLAGE,
 	-- à travers les biomes précédents. Hors de son biome, sa vitesse est plafonnée à ce facteur × la vitesse du joueur
 	-- SANS œuf : un joueur assez fort (œuf non ralentissant) le distance lentement, un joueur trop chargé est rattrapé.

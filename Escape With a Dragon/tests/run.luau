@@ -24,6 +24,7 @@ for _, name in
 		"guardianpose",
 		"biomelight",
 		"speedbonus",
+		"balancef4",
 	}
 do
 	T.suite(name, require(`./{name}.spec`))

@@ -127,6 +127,32 @@ function Economy.carrySpeedFactor(
 	return math.max(minFactor, 1 - excess * penaltyPerKg)
 end
 
+-- CQ V5 (F4) : ralentissement minimal d'un œuf selon sa taille, réduit par la force (niveau 0..maxLevel) sans
+-- jamais descendre sous (1 − relief) × sa valeur. Le facteur final ne dépasse jamais 1 − ce minimum.
+function Economy.carryFloor(floor: number, strengthLevel: number, maxLevel: number, relief: number): number
+	local f = math.clamp(strengthLevel / math.max(1, maxLevel), 0, 1)
+	return floor * (1 - relief * f)
+end
+
+function Economy.carrySpeedFactorF(
+	eggWeightKg: number,
+	strength: number,
+	penaltyPerKg: number,
+	minFactor: number,
+	floor: number,
+	strengthLevel: number,
+	maxLevel: number,
+	relief: number
+): number
+	local base = Economy.carrySpeedFactor(eggWeightKg, strength, penaltyPerKg, minFactor)
+	return math.min(base, 1 - Economy.carryFloor(floor, strengthLevel, maxLevel, relief))
+end
+
+-- Vitesse d'un gardien dans son biome, selon le profil d'équilibrage actif.
+function Economy.guardianSpeed(baseSpeed: number, perBiome: number, biome: number): number
+	return baseSpeed + perBiome * (biome - 1)
+end
+
 local SUFFIXES = {
 	"",
 	"K",

@@ -18,6 +18,11 @@ majeure.** Jamais : publication, dépense, sauvegarde personnelle touchée, cont
 | 10 | Tournage et 1re publicité | studio de tournage, vidéo FR + EN 1080 × 1920 avec vraies interfaces, mention « en développement » | oui, aucune publication sans accord |
 | 11 | Boutique (phase 10) | seulement après validation de la phase 9 | oui |
 
+## Suite de la phase 9 après le contrôle qualité V5 (2026-12-13)
+Ordre des lots restants : (A) F4 et vérification des gardiens → (B) carte complète et qualité graphique des 12 biomes
+→ (C) village et 4 bases → (D) Rebirth et vortex → (E) entraînement et explorateurs aux maquettes → (F) optimisation
+mesurée → (G) Ultimate Admin complet → (H) Chute Céleste → (I) Noël et saisons. Détail : CQ_V5_INSTRUCTIONS.md.
+
 ## Risques identifiés
 - PC de 8 Go : Studio sature avec de grosses scènes ; travailler par zone, mesurer les performances à chaque biome.
 - Outils de test : une lecture de texte coupée au milieu d'un caractère accentué a figé Studio 5 minutes (corrigé de mon côté).

@@ -1,0 +1,517 @@
+{
+  "Ancien": {
+    "actif": {
+      "biome": 12,
+      "biomes": {
+        "B10": 25.645833333333332,
+        "B11": 40.65,
+        "B12": 51.458333333333336,
+        "B3": 0.026111111111111113,
+        "B4": 2.629166666666667,
+        "B5": 5.3180555555555555,
+        "B6": 6.504166666666666,
+        "B7": 7.501388888888889,
+        "B8": 8.056944444444444,
+        "B9": 19.15
+      },
+      "levels": {
+        "B10": {
+          "force": 2,
+          "vitesse": 13
+        },
+        "B11": {
+          "force": 2,
+          "vitesse": 16
+        },
+        "B12": {
+          "force": 2,
+          "vitesse": 18
+        },
+        "B3": {
+          "force": 0,
+          "vitesse": 0
+        },
+        "B4": {
+          "force": 0,
+          "vitesse": 1
+        },
+        "B5": {
+          "force": 2,
+          "vitesse": 1
+        },
+        "B6": {
+          "force": 2,
+          "vitesse": 4
+        },
+        "B7": {
+          "force": 2,
+          "vitesse": 6
+        },
+        "B8": {
+          "force": 2,
+          "vitesse": 8
+        },
+        "B9": {
+          "force": 2,
+          "vitesse": 11
+        }
+      },
+      "name": "Actif, Renaissance dès que possible"
+    },
+    "equipe": {
+      "biome": 12,
+      "biomes": {
+        "B10": 19.9125,
+        "B11": 22.575,
+        "B12": 37.15833333333333,
+        "B3": 0.026111111111111113,
+        "B4": 0.47333333333333333,
+        "B5": 4.658333333333333,
+        "B6": 5.011111111111111,
+        "B7": 7.252777777777778,
+        "B8": 11.531944444444445,
+        "B9": 15.654166666666667
+      },
+      "levels": {
+        "B10": {
+          "force": 2,
+          "vitesse": 12
+        },
+        "B11": {
+          "force": 2,
+          "vitesse": 14
+        },
+        "B12": {
+          "force": 2,
+          "vitesse": 17
+        },
+        "B3": {
+          "force": 0,
+          "vitesse": 0
+        },
+        "B4": {
+          "force": 0,
+          "vitesse": 0
+        },
+        "B5": {
+          "force": 2,
+          "vitesse": 0
+        },
+        "B6": {
+          "force": 2,
+          "vitesse": 3
+        },
+        "B7": {
+          "force": 2,
+          "vitesse": 5
+        },
+        "B8": {
+          "force": 2,
+          "vitesse": 7
+        },
+        "B9": {
+          "force": 2,
+          "vitesse": 10
+        }
+      },
+      "name": "Actif avec monture (selle de Cuir) et 3 compagnons Rares"
+    },
+    "explorateur": {
+      "biome": 12,
+      "biomes": {
+        "B10": 47.63333333333333,
+        "B11": 68.3375,
+        "B12": 77.4625,
+        "B3": 0.026111111111111113,
+        "B4": 4.1625,
+        "B5": 4.618055555555555,
+        "B6": 6.35,
+        "B7": 7.533333333333333,
+        "B8": 11.245833333333334,
+        "B9": 33.7625
+      },
+      "levels": {
+        "B10": {
+          "force": 2,
+          "vitesse": 13
+        },
+        "B11": {
+          "force": 2,
+          "vitesse": 16
+        },
+        "B12": {
+          "force": 2,
+          "vitesse": 18
+        },
+        "B3": {
+          "force": 0,
+          "vitesse": 0
+        },
+        "B4": {
+          "force": 0,
+          "vitesse": 1
+        },
+        "B5": {
+          "force": 2,
+          "vitesse": 1
+        },
+        "B6": {
+          "force": 2,
+          "vitesse": 4
+        },
+        "B7": {
+          "force": 2,
+          "vitesse": 6
+        },
+        "B8": {
+          "force": 2,
+          "vitesse": 8
+        },
+        "B9": {
+          "force": 2,
+          "vitesse": 11
+        }
+      },
+      "name": "Explorateur (priorité force/vitesse)"
+    },
+    "occasionnel": {
+      "biome": 6,
+      "biomes": {
+        "B3": 0.026111111111111113,
+        "B4": 25.554166666666667,
+        "B5": 49.2125,
+        "B6": 73.04166666666667
+      },
+      "levels": {
+        "B3": {
+          "force": 0,
+          "vitesse": 0
+        },
+        "B4": {
+          "force": 0,
+          "vitesse": 1
+        },
+        "B5": {
+          "force": 2,
+          "vitesse": 1
+        },
+        "B6": {
+          "force": 2,
+          "vitesse": 4
+        }
+      },
+      "name": "Occasionnel 2 h/jour + hors ligne"
+    },
+    "prudent": {
+      "biome": 12,
+      "biomes": {
+        "B10": 9.819444444444445,
+        "B11": 13.970833333333333,
+        "B12": 19.133333333333333,
+        "B3": 0.026111111111111113,
+        "B4": 0.8333333333333334,
+        "B5": 1.8,
+        "B6": 4.043055555555555,
+        "B7": 5.055555555555555,
+        "B8": 6.358333333333333,
+        "B9": 8.936111111111112
+      },
+      "levels": {
+        "B10": {
+          "force": 2,
+          "vitesse": 13
+        },
+        "B11": {
+          "force": 2,
+          "vitesse": 16
+        },
+        "B12": {
+          "force": 2,
+          "vitesse": 18
+        },
+        "B3": {
+          "force": 0,
+          "vitesse": 0
+        },
+        "B4": {
+          "force": 0,
+          "vitesse": 1
+        },
+        "B5": {
+          "force": 2,
+          "vitesse": 1
+        },
+        "B6": {
+          "force": 2,
+          "vitesse": 4
+        },
+        "B7": {
+          "force": 2,
+          "vitesse": 6
+        },
+        "B8": {
+          "force": 2,
+          "vitesse": 8
+        },
+        "B9": {
+          "force": 2,
+          "vitesse": 11
+        }
+      },
+      "name": "Actif, achète tout avant de renaître"
+    },
+    "soir": {
+      "biome": 4,
+      "biomes": {
+        "B3": 0.026111111111111113,
+        "B4": 96.05833333333334
+      },
+      "levels": {
+        "B3": {
+          "force": 0,
+          "vitesse": 0
+        },
+        "B4": {
+          "force": 0,
+          "vitesse": 1
+        }
+      },
+      "name": "Soirée 1 h/jour + hors ligne"
+    }
+  },
+  "F4": {
+    "actif": {
+      "biome": 12,
+      "biomes": {
+        "B10": 21.366666666666667,
+        "B11": 32.775,
+        "B12": 41.75416666666667,
+        "B4": 0.03222222222222222,
+        "B5": 3.326388888888889,
+        "B6": 5.311111111111111,
+        "B7": 8.65,
+        "B8": 14.8
+      },
+      "levels": {
+        "B10": {
+          "force": 1,
+          "vitesse": 13
+        },
+        "B11": {
+          "force": 1,
+          "vitesse": 16
+        },
+        "B12": {
+          "force": 1,
+          "vitesse": 18
+        },
+        "B4": {
+          "force": 0,
+          "vitesse": 0
+        },
+        "B5": {
+          "force": 0,
+          "vitesse": 3
+        },
+        "B6": {
+          "force": 0,
+          "vitesse": 5
+        },
+        "B7": {
+          "force": 0,
+          "vitesse": 8
+        },
+        "B8": {
+          "force": 0,
+          "vitesse": 10
+        }
+      },
+      "name": "Actif, Renaissance dès que possible"
+    },
+    "equipe": {
+      "biome": 12,
+      "biomes": {
+        "B10": 21.520833333333332,
+        "B11": 31.325,
+        "B12": 39.2625,
+        "B4": 0.03222222222222222,
+        "B5": 3.0527777777777776,
+        "B6": 4.654166666666667,
+        "B7": 5.870833333333334,
+        "B8": 11.354166666666666,
+        "B9": 12.275
+      },
+      "levels": {
+        "B10": {
+          "force": 0,
+          "vitesse": 13
+        },
+        "B11": {
+          "force": 0,
+          "vitesse": 16
+        },
+        "B12": {
+          "force": 0,
+          "vitesse": 18
+        },
+        "B4": {
+          "force": 0,
+          "vitesse": 0
+        },
+        "B5": {
+          "force": 0,
+          "vitesse": 2
+        },
+        "B6": {
+          "force": 0,
+          "vitesse": 4
+        },
+        "B7": {
+          "force": 0,
+          "vitesse": 6
+        },
+        "B8": {
+          "force": 0,
+          "vitesse": 9
+        },
+        "B9": {
+          "force": 0,
+          "vitesse": 11
+        }
+      },
+      "name": "Actif avec monture (selle de Cuir) et 3 compagnons Rares"
+    },
+    "explorateur": {
+      "biome": 12,
+      "biomes": {
+        "B10": 47.166666666666664,
+        "B11": 67.225,
+        "B12": 78.175,
+        "B4": 0.03222222222222222,
+        "B5": 7.159722222222222,
+        "B6": 7.638888888888889,
+        "B7": 11.623611111111112,
+        "B8": 15.8
+      },
+      "levels": {
+        "B10": {
+          "force": 1,
+          "vitesse": 13
+        },
+        "B11": {
+          "force": 1,
+          "vitesse": 16
+        },
+        "B12": {
+          "force": 1,
+          "vitesse": 18
+        },
+        "B4": {
+          "force": 0,
+          "vitesse": 0
+        },
+        "B5": {
+          "force": 0,
+          "vitesse": 3
+        },
+        "B6": {
+          "force": 0,
+          "vitesse": 5
+        },
+        "B7": {
+          "force": 0,
+          "vitesse": 8
+        },
+        "B8": {
+          "force": 0,
+          "vitesse": 10
+        }
+      },
+      "name": "Explorateur (priorité force/vitesse)"
+    },
+    "occasionnel": {
+      "biome": 6,
+      "biomes": {
+        "B4": 0.03222222222222222,
+        "B5": 72.64166666666667,
+        "B6": 96.74166666666666
+      },
+      "levels": {
+        "B4": {
+          "force": 0,
+          "vitesse": 0
+        },
+        "B5": {
+          "force": 0,
+          "vitesse": 3
+        },
+        "B6": {
+          "force": 0,
+          "vitesse": 5
+        }
+      },
+      "name": "Occasionnel 2 h/jour + hors ligne"
+    },
+    "prudent": {
+      "biome": 12,
+      "biomes": {
+        "B10": 8.452777777777778,
+        "B11": 10.801388888888889,
+        "B12": 15.179166666666667,
+        "B4": 0.03222222222222222,
+        "B5": 1.4605555555555556,
+        "B6": 1.935,
+        "B7": 4.3277777777777775,
+        "B8": 4.638888888888889
+      },
+      "levels": {
+        "B10": {
+          "force": 1,
+          "vitesse": 13
+        },
+        "B11": {
+          "force": 1,
+          "vitesse": 16
+        },
+        "B12": {
+          "force": 1,
+          "vitesse": 18
+        },
+        "B4": {
+          "force": 0,
+          "vitesse": 0
+        },
+        "B5": {
+          "force": 0,
+          "vitesse": 3
+        },
+        "B6": {
+          "force": 0,
+          "vitesse": 5
+        },
+        "B7": {
+          "force": 0,
+          "vitesse": 8
+        },
+        "B8": {
+          "force": 0,
+          "vitesse": 10
+        }
+      },
+      "name": "Actif, achète tout avant de renaître"
+    },
+    "soir": {
+      "biome": 4,
+      "biomes": {
+        "B4": 0.03222222222222222
+      },
+      "levels": {
+        "B4": {
+          "force": 0,
+          "vitesse": 0
+        }
+      },
+      "name": "Soirée 1 h/jour + hors ligne"
+    }
+  }
+}

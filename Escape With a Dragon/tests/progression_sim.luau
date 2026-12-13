@@ -310,10 +310,21 @@ function Sim.run(opts)
 		if strat.team and st.rebirths >= 1 then
 			walk *= 1 + strat.team.mountSpeed * GC.Mounts.CarryFactor
 		end
-		local f = E.carrySpeedFactor(4.6, strength(), GC.Eggs.CarrySpeedPenaltyPerKg, GC.Eggs.MinCarrySpeedFactor)
+		-- CQ V5 : profil d'équilibrage actif (F4 : ralentissement minimal d'un œuf moyen, réduit par la force)
+		local bal = GC.Balance.Profiles[GC.Balance.Active] or GC.Balance.Profiles.Ancien
+		local f = E.carrySpeedFactorF(
+			4.6,
+			strength(),
+			GC.Eggs.CarrySpeedPenaltyPerKg,
+			GC.Eggs.MinCarrySpeedFactor,
+			bal.CarryFloor.Moyen or 0,
+			lvl("Strength"),
+			U.Strength.Max,
+			bal.FloorStrengthRelief
+		)
 		local best = 1
 		for b = 1, 12 do
-			local g = GC.Guardian.BaseSpeed + GC.Guardian.SpeedPerBiome * (b - 1)
+			local g = E.guardianSpeed(GC.Guardian.BaseSpeed, bal.GuardianSpeedPerBiome, b)
 			if walk * f >= g * 0.9 then
 				best = b
 			end
@@ -398,6 +409,9 @@ function Sim.run(opts)
 					done = t + incubSeconds(rarity, size),
 				})
 				mark("biome_" .. b, t)
+				mark(string.format("niv_b%d", b), t) -- CQ V5 : niveaux atteints à l'ouverture du biome
+				milestones["niveaux_b" .. b] = milestones["niveaux_b" .. b]
+					or { speed = lvl("Speed"), strength = lvl("Strength"), t = t }
 			end
 		end
 		local inc = income(night, true)

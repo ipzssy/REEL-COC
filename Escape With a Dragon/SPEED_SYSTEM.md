@@ -80,3 +80,17 @@ Outil : `tools/equilibrage_F.py`, résultats `REFERENCES/maquettes_phase9/v3_sim
 | F5 = F4 + plancher adouci | 0 | 0 | 7 % |
 Rien n'est appliqué aux gardiens ni au poids des œufs. Intégré (PROVISOIRE) : `GameConfig.Training`, `GameConfig.Explorers`,
 calcul dans `Session.speedBonus` / `Session.freeSpeed` (explorateurs à moitié avec un œuf).
+
+## 7. F4 appliquée à titre EXPÉRIMENTAL (CQ V5, 2026-12-13)
+`GameConfig.Balance.Active = "F4"` ; `"Ancien"` rétablit exactement l'ancien comportement (test `balancef4.spec`).
+Simulation de poursuite (`tools/equilibrage_F4_profils.py`, résultats `equilibrage_F4_profils.md/.png`) :
+- 0 situation impossible (12 biomes × 5 tailles, 3 nids) sans bonus, avec chaque bonus, avec tous.
+- Œufs réussis sur 60 (sans bonus / tous bonus gratuits) : débutant 12 / 24, occasionnel 17 / 41, intermédiaire 36 / 54,
+  avancé 48 / 58.
+- Force SEULE : utile seulement jusqu'au biome 4-6 ; vitesse SEULE : suffit pour petits et moyens œufs partout,
+  jamais pour un Gros au-delà du biome 4 (sans bonus) : les deux améliorations sont nécessaires.
+- Coût du niveau requis pour un œuf Gros (sans bonus) : 4 902 pièces (B1) → 97 723 (B4) → 3,0 M (B6) → 152 M (B8)
+  → 108 B (B12). Entraînement complet : 701 187 pièces ; 2 explorateurs au niveau 20 : 5,1 M.
+Simulation économique (`tools/compare_f4_progression.luau`, modèle de portage simplifié, joueur actif) : biome 6 à 5,3 h
+(ancien 6,5 h), biome 8 à 14,8 h (ancien 8,1 h), biome 12 à 41,8 h (ancien 51,5 h). Joueur 2 h/jour : biome 6 en
+96,7 h simulées (ancien 73,0 h). Aucune de ces valeurs n'est une mesure : essais réels nécessaires.

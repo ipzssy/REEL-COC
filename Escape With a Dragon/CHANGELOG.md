@@ -1,5 +1,14 @@
 # CHANGELOG.md
 
+## Phase 9, CQ V5 lot A : équilibrage F4 expérimental — 2026-12-13
+- `GameConfig.Balance` : profils « Ancien » (retour arrière exact) et « F4 » (actif) ; gardiens +1,5/biome,
+  ralentissement minimal 0/4/8/13/18 % par taille, réduit par la force jusqu'à la moitié au plus.
+- `Economy.carryFloor`, `carrySpeedFactorF`, `guardianSpeed` ; `EggService` (portage, vitesse des gardiens) et
+  panneau Admin lisent le profil actif. Test `balancef4.spec` (dont l'identité exacte de l'ancien réglage).
+- Simulateur économique aligné sur le profil actif ; `tools/compare_f4_progression.luau` (temps Ancien / F4) ;
+  `tools/equilibrage_F4_profils.py` (profils, force et vitesse séparées, coûts).
+- `CQ_V5_INSTRUCTIONS.md` : instructions du contrôle qualité V5 enregistrées.
+
 ## Phase 9, CQ V4 : entraînement de vol, explorateurs, profils graphiques — 2026-12-12 (nuit)
 - `Shared/Logic/SpeedBonus.luau` (nouveau, test `speedbonus.spec`) : paliers d'entraînement, prix, séance interruptible,
   bonus des explorateurs plafonné (moitié avec un œuf), emplacements, niveaux, rôle exclusif.

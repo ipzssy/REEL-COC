@@ -2,6 +2,12 @@
 
 Légende : **[V]** validé par le cahier des charges · **[P]** proposition provisoire de l'équipe technique, à valider.
 
+## Contrôle qualité V5 (2026-12-13) — détail : CQ_V5_INSTRUCTIONS.md
+- [V provisoire] Design des 12 gardiens (G6/G8 V5.2), 8 animations, bruitages ; 1 gardien par biome, 36 nids.
+- [V base de test] Taille visuelle ×1,3 → ×1,9 uniforme ; zone de capture inchangée.
+- [V expérimental] Équilibrage F4 (gardiens +1,5/biome ; 0/4/8/13/18 % réduits par la force, jamais sous 50 %),
+  anciens paramètres conservés pour retour arrière ; essais réels exigés.
+
 ## Contrôle qualité V4 (2026-12-12 nuit) — PROPOSITIONS, en attente de validation
 - [P] Équilibrage F : variante recommandée **F4** (gardiens +1,5/biome ; plancher 0/4/8/13/18 % réduit par la force,
   jamais sous 50 %) : 0 situation impossible sans bonus, écart petit/gros 9 %. NON appliquée.

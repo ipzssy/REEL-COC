@@ -297,11 +297,16 @@ local function carrySpeed(player: Player, content: EggContent): number
 	local v = Session.Volatile[player]
 	local size = Catalog.Sizes[content.size]
 	local e = GameConfig.Eggs
-	local factor = Economy.carrySpeedFactor(
+	local bal = GameConfig.Balance.Profiles[GameConfig.Balance.Active] or GameConfig.Balance.Profiles.Ancien
+	local factor = Economy.carrySpeedFactorF(
 		size.weightKg,
 		Session.strength(profile) * (1 + (if v and v.mount then v.mount.strength else 0)),
 		e.CarrySpeedPenaltyPerKg,
-		e.MinCarrySpeedFactor
+		e.MinCarrySpeedFactor,
+		bal.CarryFloor[content.size] or 0, -- CQ V5 (F4) : ralentissement minimal selon la taille
+		Session.upgradeLevel(profile, "Strength"),
+		GameConfig.Upgrades.Strength.Max,
+		bal.FloorStrengthRelief
 	)
 	return Session.freeSpeed(player) * factor -- monture comprise (bonus réduit avec un œuf)
 end
@@ -730,7 +735,11 @@ local function newGuardian(biome: number, part: BasePart, extra: boolean): Guard
 		path = {},
 		pathAt = 0,
 		wakeUntil = 0,
-		speed = GameConfig.Guardian.BaseSpeed + GameConfig.Guardian.SpeedPerBiome * (biome - 1),
+		speed = Economy.guardianSpeed(
+			GameConfig.Guardian.BaseSpeed,
+			(GameConfig.Balance.Profiles[GameConfig.Balance.Active] or GameConfig.Balance.Profiles.Ancien).GuardianSpeedPerBiome,
+			biome
+		),
 	}
 end
 

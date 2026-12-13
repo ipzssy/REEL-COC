@@ -29,4 +29,12 @@ for i, l in gaps do
 	table.sort(l)
 	med[i] = string.format("%.2f", l[(#l + 1) // 2])
 end
-print(table.concat(a, " "), "| médianes", table.concat(med, " "), "| pire", table.concat(worst, " "), "| fin h", table.concat(ends, " "))
+print(
+	table.concat(a, " "),
+	"| médianes",
+	table.concat(med, " "),
+	"| pire",
+	table.concat(worst, " "),
+	"| fin h",
+	table.concat(ends, " ")
+)

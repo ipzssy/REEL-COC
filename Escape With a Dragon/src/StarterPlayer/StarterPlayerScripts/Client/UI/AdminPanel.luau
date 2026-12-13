@@ -602,7 +602,9 @@ local function selecteurGardien(cible: Instance, ordre: number)
 	texte(stats, info.title, if tel then 14 else 12, C.sous, { LayoutOrder = 2 })
 	local lignes = {
 		`Biome {choisi} · élément {info.fx}`,
-		`Vitesse {gc.BaseSpeed + gc.SpeedPerBiome * (choisi - 1)} studs/s (PROVISOIRE)`,
+		`Vitesse {gc.BaseSpeed + (
+			GameConfig.Balance.Profiles[GameConfig.Balance.Active] or GameConfig.Balance.Profiles.Ancien
+		).GuardianSpeedPerBiome * (choisi - 1)} studs/s ({GameConfig.Balance.Active}, PROVISOIRE)`,
 		string.format("Zone de capture %.0f × %.0f × %.0f + %d studs", sx, sy, sz, gc.CatchDistance),
 		string.format(
 			"Taille visuelle × %.2f (PROVISOIRE)",
