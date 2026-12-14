@@ -509,6 +509,19 @@ local function construireHud()
 		{ t = 0.98, police = "gras", couleur = Kit.PLUS, ajuste = true },
 		{ Name = "Gain", Position = dim(0, 3.9, 0, 2.3), Size = dim(1, -4.6, 0, 1.4) }
 	)
+	-- CQ final phase 1 : les lézards ne suivent plus la production (les orbes s'accumulent au collecteur)
+	local alerteLezards = Kit.boite(pa, {
+		Name = "AlerteLezards",
+		Position = dim(0, 0, 1, 0.4),
+		Size = dim(1, 0, 0, 2.2),
+		Visible = false,
+	}, { fond = hex("ff8a1f"), coin = 0.8, trait = 0.15 })
+	local texteAlerte = Kit.texte(
+		alerteLezards,
+		"Lézards débordés",
+		{ t = 0.95, police = "gras", couleur = Kit.BLANC, ajuste = true },
+		{ Position = dim(0, 0.6, 0, 0.2), Size = dim(1, -1.2, 1, -0.4) }
+	)
 
 	-- Accueil / Sauvage
 	local nav = Kit.zone(coque, {
@@ -729,6 +742,10 @@ local function construireHud()
 		end
 		dernier = s.money
 		gain.Text = "+" .. Donnees.fmt((Donnees.production(s))) .. " /min"
+		local etat = Donnees.transport(s)
+		alerteLezards.Visible = etat ~= "ok"
+		alerteLezards.BackgroundColor3 = if etat == "deborde" then hex("f2404f") else hex("ff8a1f")
+		texteAlerte.Text = if etat == "deborde" then "Lézards débordés" else "Lézards presque saturés"
 		local n, max = s.backpack, s.backpackCapacity
 		nsac.Text = n .. " / " .. max
 		nsac.TextColor3 = if n >= max then Kit.MOINS else Kit.ENCRE

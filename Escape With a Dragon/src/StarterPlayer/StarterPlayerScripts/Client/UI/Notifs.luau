@@ -48,16 +48,32 @@ function Notifs.monter(parent: Frame, bas: number)
 	Kit.pile(zone, 0.6, if tel then Enum.VerticalAlignment.Top else Enum.VerticalAlignment.Bottom)
 end
 
--- menu ouvert : en bas à gauche, loin des boutons d'action qui sont tous à droite
+-- CQ final phase 1 : menu ouvert. Avant, les notifications passaient en bas à gauche et cachaient « Adopter » ou
+-- « Lancer le Roll ». Désormais : seules les réponses aux actions du joueur (vente, réussite, erreur) s'affichent,
+-- une à la fois, en haut au centre de l'écran (au-dessus de la barre de titre des fenêtres, loin des boutons) ;
+-- les annonces du monde (jour, nuit, œuf prêt, nouveau lézard…) attendent la fermeture du menu.
+local menuOuvert = false
+type Attente = { genre: string, titre: string?, texte: string, o: Kit.Props? }
+local enAttente: { Attente } = {}
+local ACTIONS = { Money = true, Reward = true, Success = true, Error = true }
+
 function Notifs.menu(ouvert: boolean)
+	menuOuvert = ouvert
 	if zone then
-		zone.AnchorPoint = if ouvert then Vector2.new(0, 1) else ancre
-		zone.Position = if ouvert then dim(0, 1.4, 1, if Kit.manette then -4.8 else -1.4) else place
+		zone.AnchorPoint = if ouvert then Vector2.new(0.5, 0) else ancre
+		zone.Position = if ouvert then dim(0.5, 0, 0, 0.3) else place
 		local l = zone:FindFirstChildOfClass("UIListLayout")
 		if l then
-			l.VerticalAlignment = if ouvert or ancre.Y == 1
-				then Enum.VerticalAlignment.Bottom
-				else Enum.VerticalAlignment.Top
+			l.VerticalAlignment = if ouvert or ancre.Y == 0
+				then Enum.VerticalAlignment.Top
+				else Enum.VerticalAlignment.Bottom
+		end
+	end
+	if not ouvert and #enAttente > 0 then
+		local a = enAttente
+		enAttente = {}
+		for i = math.max(1, #a - 2), #a do -- les 3 plus récentes, sans submerger
+			Notifs.toast(a[i].genre, a[i].titre, a[i].texte, a[i].o)
 		end
 	end
 end
@@ -94,6 +110,10 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 	local op: Kit.Props = o or {}
 	local g = GENRES[genre] or GENRES.Info
 	local cle = genre .. (titre or "") .. texte
+	if menuOuvert and not ACTIONS[genre] then
+		table.insert(enAttente, { genre = genre, titre = titre, texte = texte, o = o })
+		return
+	end
 	for _, t in liste do
 		if t.cle == cle then -- même message : on compte au lieu d'empiler
 			t.n += 1
@@ -102,7 +122,7 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 			return
 		end
 	end
-	local max = if Kit.tel() then 1 else 3
+	local max = if Kit.tel() or menuOuvert then 1 else 3
 	while #liste >= max do
 		retirer(liste[1])
 	end
@@ -216,7 +236,10 @@ function Notifs.sacPlein()
 end
 
 -- petit mot au centre haut, une seconde et demie (étape du tutoriel réussie)
+-- CQ final phase 1 : pendant la bannière « Bien joué », la bulle de conseil se retire (elle se chevauchaient)
+Notifs.finReussite = 0
 function Notifs.reussite(texte: string)
+	Notifs.finReussite = os.clock() + 2.2
 	local parent = zone and zone.Parent :: Frame?
 	if not parent then
 		return

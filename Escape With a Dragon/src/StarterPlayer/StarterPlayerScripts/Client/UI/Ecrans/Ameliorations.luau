@@ -4,7 +4,6 @@ local UI = script.Parent.Parent
 local GameConfig = require(game.ReplicatedStorage.Shared.Config.GameConfig)
 local Catalog = require(game.ReplicatedStorage.Shared.Catalog)
 local ProgressionInfo = require(game.ReplicatedStorage.Shared.Logic.ProgressionInfo)
-local SpeedBonus = require(game.ReplicatedStorage.Shared.Logic.SpeedBonus)
 local Commun = require(UI.Commun)
 local Donnees = require(UI.Donnees)
 local Fenetre = require(UI.Fenetre)
@@ -79,20 +78,8 @@ local CFG: ProgressionInfo.Cfg = {
 }
 local COURT = { Petit = "Petit", Moyen = "Moyen", DemiGrand = "Demi", Grand = "Grand", Gros = "Gros" }
 
--- vitesse à pied AVEC un œuf (hors poids) et force, avec dv / df niveaux de plus
 local function mesures(s: any, dv: number, df: number): (number, number, number)
-	local function bonus(stat: string): number
-		return ((s.indexBonus or {})[stat] or 0) + ((s.companionBonus or {})[stat] or 0)
-	end
-	local nv = (Donnees.amelioration(s, "Speed")) + dv
-	local nf = (Donnees.amelioration(s, "Strength")) + df
-	local t = s.training
-	local flat = nv * GameConfig.Upgrades.Speed.PerLevel
-		+ (if t then SpeedBonus.trainingFlat(t.level or 0, GameConfig.Training :: any) else 0)
-	local v = (GameConfig.Player.BaseWalkSpeed + flat) * (1 + bonus("speed"))
-	v *= 1 + (s.explorerBonus or 0) * (GameConfig.Explorers :: any).WithEgg
-	local f = (5 + nf * GameConfig.Upgrades.Strength.PerLevel) * (1 + bonus("strength"))
-	return v, f, nf
+	return Donnees.mesuresPortage(s, dv, df)
 end
 
 local function biomeTaille(v: number, f: number, nf: number, taille: string): number

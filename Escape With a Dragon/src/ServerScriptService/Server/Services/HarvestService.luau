@@ -83,7 +83,13 @@ function HarvestService.sellRaw(player: Player, count: number, rawValue: number)
 	if not profile or count <= 0 then
 		return 0
 	end
-	local money = math.floor(rawValue * Session.sellMultiplier(player, profile))
+	-- CQ final phase 1 : les décimales des orbes ne sont plus perdues ; le reste (< 1 pièce) passe à la vente suivante
+	local v = Session.Volatile[player] :: any
+	local brut = rawValue * Session.sellMultiplier(player, profile) + (if v then v.resteVente or 0 else 0)
+	local money = math.floor(brut + 1e-9)
+	if v then
+		v.resteVente = math.clamp(brut - money, 0, 1)
+	end
 	Session.addMoney(player, money, "OrbSale")
 	profile.orbsSold += count
 	return money

@@ -24,6 +24,7 @@ for _, name in
 		"guardianpose",
 		"biomelight",
 		"speedbonus",
+		"transport",
 		"progressioninfo",
 		"balancef4",
 		"profileschema",

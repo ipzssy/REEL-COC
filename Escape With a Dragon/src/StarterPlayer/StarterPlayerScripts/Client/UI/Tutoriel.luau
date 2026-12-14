@@ -358,10 +358,6 @@ local function effacer()
 	end
 	Hud.aideTutoriel = nil
 	Hud.touches = {}
-	if invite then
-		invite:Destroy()
-		invite = nil
-	end
 end
 
 local function etape(): (number?, { [string]: any }?)
@@ -374,18 +370,15 @@ local function etape(): (number?, { [string]: any }?)
 	return n, s
 end
 
--- étape 2 (et dragon éclos non posé) : invite « Poser » directement sur la dalle libre
-local function majInvite(n: number, s: { [string]: any })
+-- Invite « Poser » directement sur la dalle libre dès qu'un dragon attend d'être posé.
+-- CQ final phase 1 : TOUJOURS présente, que l'aide soit active, ignorée, retirée ou masquée (avant, elle disparaissait
+-- avec le conseil « Pose ton premier dragon » au bout de 60 s : une action essentielle ne dépend plus d'un conseil).
+local function majInvite(s: { [string]: any })
 	local i = dalleLibre(s)
 	local uid, sp = aPoser(s)
 	local monde = Workspace:FindFirstChild("Monde")
-	local base = monde and monde:FindFirstChild("Base" .. s.baseIndex)
-	local dalle = if (n == ID.poser_dragon or n == ID.ouvrir_index)
-			and i
-			and uid
-			and base
-		then base:FindFirstChild("Perchoir" .. i)
-		else nil
+	local base = monde and monde:FindFirstChild("Base" .. tostring(s.baseIndex))
+	local dalle = if i and uid and base then base:FindFirstChild("Perchoir" .. i) else nil
 	if not dalle or not uid or not i then
 		if invite then
 			invite:Destroy()
@@ -481,7 +474,6 @@ function dessiner()
 			warn(err)
 		end
 	end)
-	majInvite(n, s)
 end
 
 -- ===== à chaque image =====
@@ -624,6 +616,31 @@ local function image()
 	end
 	local menu = Hud.menu()
 	local c = viser(n, s, racine.Position)
+	-- CQ final phase 1 : menu ouvert = ni bulle ni flèche (elles cachaient « Adopter », des cartes et des titres).
+	-- Seul un contour lumineux, posé AUTOUR du bouton visé, reste visible ; la bulle revient à la fermeture du menu.
+	b.Visible = menu == nil and os.clock() > Notifs.finReussite
+	if menu then
+		fleche.Visible, pan.Visible = false, false
+		if carte then
+			carte.Visible = false
+		end
+		cacherVoiles()
+		sol(s.baseIndex, Vector3.zero, nil)
+		local ui = c and c.ui
+		if niveau(s) == "complet" and ui and ui.AbsoluteSize.X > 2 then
+			local m = Kit.px(0.6)
+			local p = ui.AbsolutePosition - g.AbsolutePosition
+			halo.Position = UDim2.fromOffset(p.X - m, p.Y - m)
+			halo.Size = UDim2.fromOffset(ui.AbsoluteSize.X + 2 * m, ui.AbsoluteSize.Y + 2 * m)
+			halo.Visible = true
+		else
+			halo.Visible = false
+		end
+		v.Visible = halo.Visible
+		Hud.aideTutoriel = nil
+		Hud.touches = {}
+		return
+	end
 	if niveau(s) == "discret" then
 		-- discret : seulement la bulle (repliée par défaut), ni flèche, ni halo, ni chemin
 		v.Visible = true
@@ -772,6 +789,9 @@ function Tutoriel.start()
 	creerPas()
 	local signature = ""
 	local function changer()
+		if State.Current then
+			majInvite(State.Current)
+		end
 		local n, s = etape()
 		local sig = tostring(n)
 		if n == nil or not s then
@@ -795,7 +815,6 @@ function Tutoriel.start()
 			if majBulle then
 				majBulle(s)
 			end
-			majInvite(n, s)
 		end
 	end
 	State.Changed.Event:Connect(changer)
@@ -812,7 +831,9 @@ function Tutoriel.start()
 				if majBulle then
 					majBulle(s)
 				end
-				majInvite(n, s)
+			end
+			if State.Current then
+				majInvite(State.Current)
 			end
 			task.wait(1)
 		end

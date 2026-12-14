@@ -17,7 +17,22 @@ return function(T)
 	ctx.mutationMult = 2
 	ctx.friendBonus = 0.15
 	ctx.rebirths = 2
-	T.eq(E.orbValue(d, ctx), math.floor(5 * 2 * 1.15 * 2 + 0.5), "multiplicateurs cumulés")
+	T.ok(math.abs(E.orbValue(d, ctx) - 5 * 2 * 1.15 * 2) < 1e-9, "multiplicateurs cumulés")
+	-- CQ final phase 1 : plus d'arrondi prématuré, chaque taille compte (Commun, production de base 6)
+	do
+		local c = table.clone(ctx)
+		c.baseProduction, c.mutationMult, c.friendBonus, c.rebirths = 6, 1, 0, 0
+		local vals = {}
+		for _, m in { 1, 1.15, 1.25, 1.5, 1.8 } do
+			local dd = table.clone(d)
+			dd.sizeMult = m
+			table.insert(vals, E.orbValue(dd, c))
+		end
+		for i = 2, #vals do
+			T.ok(vals[i] > vals[i - 1], "taille " .. i .. " strictement plus rentable")
+		end
+		T.ok(math.abs(vals[5] / vals[1] - 1.8) < 1e-9, "Gros : exactement ×1,8")
+	end
 	T.eq(E.slotPrice(2, 2, 150, 1.55, 0, 0.1), 0, "slots de départ gratuits")
 	T.eq(E.slotPrice(3, 2, 150, 1.55, 0, 0.1), 150, "premier slot payant")
 	T.eq(E.slotPrice(3, 2, 150, 1.55, 3, 0.1), 195, "slot plus cher après 3 Rebirth")

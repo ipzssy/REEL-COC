@@ -216,4 +216,53 @@ return function(t)
 	end
 	t.eq(A.bubbleScale(20, false, 1920, 26), 1, "ordinateur : inchangé")
 	t.eq(A.bubbleScale(20, true, 1920, 24), 1, "grand téléphone : inchangé")
+
+	-- CQ final phase 1 : ordre des conseils d'achat et cohérence après le Roll
+	do
+		local st = A.new()
+		for _, id in
+			{
+				"rejoindre_base",
+				"poser_dragon",
+				"premiere_orbe",
+				"lezard_transporte",
+				"ramasser_orbes",
+				"vendre",
+				"zone_sauvage",
+				"voler_oeuf",
+				"oeuf_a_l_abri",
+				"incuber",
+				"eclosion",
+			}
+		do
+			st.done[id] = true
+		end
+		local base = { placedDragons = 1, unplacedDragons = 0, orbsSold = 1, hatched = 1, money = 210 }
+		-- 210 pièces : l'amélioration (200) est payable, mais bloquerait l'adoption du lézard à 250
+		local f1 = facts(base)
+		f1.upgradeAffordable, f1.upgradeBlocksAdopt = true, true
+		t.eq(A.pick(st, f1, JOUR), "roll", "le Roll passe avant l'amélioration")
+		st.done.roll = true
+		-- lézard tiré, pas assez pour l'adopter : ni amélioration, ni « À toi de jouer ! »
+		local f2 = facts(base)
+		f2.upgradeAffordable, f2.upgradeBlocksAdopt, f2.adoptPending = true, true, true
+		t.eq(A.pick(st, f2, JOUR), nil, "lézard en attente : silence plutôt qu'un conseil incohérent")
+		-- assez pour adopter : on propose l'adoption
+		local f3 = facts(base)
+		f3.adoptPending, f3.rollAffordable, f3.money = true, true, 260
+		t.eq(A.pick(st, f3, JOUR), "adopter_lezard", "adoption proposée dès qu'elle est payable")
+		-- adopté : l'amélioration devient le conseil suivant
+		local f4 = facts(base)
+		f4.lizards, f4.upgradeAffordable = 2, true
+		t.eq(A.pick(st, f4, JOUR), "ameliorer_lezards", "puis l'amélioration")
+		-- action importante en cours : silence
+		t.eq(A.pick(st, f4, ctx({ busy = true })), nil, "silence pendant une action importante")
+		-- l'ordre de proposition contient chaque indication une seule fois
+		local vu = {}
+		for _, k in A.Ordre do
+			t.ok(not vu[k], "pas de doublon dans l'ordre")
+			vu[k] = true
+		end
+		t.eq(#A.Ordre, #A.Hints, "ordre complet")
+	end
 end

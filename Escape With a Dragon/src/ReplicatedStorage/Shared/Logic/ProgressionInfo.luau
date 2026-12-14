@@ -50,4 +50,24 @@ function P.poidsSansRalentir(force: number): number
 	return force * 0.5
 end
 
+-- CQ final phase 1 : indicateur affiché AVANT de voler un œuf (règle « porte ×1,2 » appliquée). Seuils tirés des
+-- 516 poursuites réelles (COMPARATIF_POURSUITES.md) : on s'échappe quand la vitesse EN PORTANT atteint environ
+-- « vitesse du gardien − 1,5 ». Le nid 1, juste à côté du gardien, demande environ 1,5 de vitesse de plus.
+-- PROVISOIRE : seuils réglables dans GameConfig.Guardian.RiskThresholds.
+export type Risque = "Accessible" | "Risque" | "TresDifficile"
+function P.risque(vitessePortage: number, biome: number, nid: number, cfg: Cfg, seuils: { [string]: number }): Risque
+	local ecart = vitessePortage - P.gardien(biome, cfg)
+	if nid == 1 then
+		ecart -= seuils.Nid1Malus
+	end
+	if ecart >= seuils.Accessible - 1e-9 then
+		return "Accessible"
+	elseif ecart >= seuils.Risque - 1e-9 then
+		return "Risque"
+	end
+	return "TresDifficile"
+end
+
+P.LibelleRisque = { Accessible = "Accessible", Risque = "Risqué", TresDifficile = "Très difficile" }
+
 return P

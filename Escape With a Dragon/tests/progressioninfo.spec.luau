@@ -40,4 +40,25 @@ return function(T)
 		)
 	end
 	T.eq(P.gardien(7, cfg), E.guardianSpeed(14, 1.5, 7), "gardien identique au jeu")
+	-- CQ final phase 1 : indicateur avant le vol (écart = portage − gardien ; nid 1 plus dur)
+	local seuils = { Accessible = 0, Risque = -1.5, Nid1Malus = 1.5 }
+	T.eq(P.risque(14, 1, 3, cfg, seuils), "Accessible", "portage = gardien : accessible")
+	T.eq(P.risque(13, 1, 3, cfg, seuils), "Risque", "1 de moins : risqué")
+	T.eq(P.risque(12.5, 1, 3, cfg, seuils), "Risque", "gardien − 1,5 : encore risqué (échappée mesurée)")
+	T.eq(P.risque(12.4, 1, 3, cfg, seuils), "TresDifficile", "au-delà : très difficile")
+	T.eq(P.risque(14, 1, 1, cfg, seuils), "Risque", "nid 1 : un cran plus dur")
+	T.eq(P.risque(12.5, 1, 1, cfg, seuils), "TresDifficile", "nid 1 à gardien − 1,5 : très difficile")
+	-- plus de vitesse ne rend jamais l'œuf plus dangereux
+	local rang = { Accessible = 3, Risque = 2, TresDifficile = 1 }
+	for b = 1, 12 do
+		for nid = 1, 3 do
+			local prev = 0
+			for v = 8, 40 do
+				local r = rang[P.risque(v, b, nid, cfg, seuils)]
+				T.ok(r >= prev, "monotone en vitesse")
+				prev = r
+			end
+		end
+	end
+	T.eq(P.LibelleRisque.TresDifficile, "Très difficile", "libellé affiché")
 end

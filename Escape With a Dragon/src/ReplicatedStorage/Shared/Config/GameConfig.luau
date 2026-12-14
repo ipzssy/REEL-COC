@@ -150,11 +150,14 @@ GameConfig.Guardian = {
 	-- à travers les biomes précédents. Hors de son biome, sa vitesse est plafonnée à ce facteur × la vitesse du joueur
 	-- SANS œuf : un joueur assez fort (œuf non ralentissant) le distance lentement, un joueur trop chargé est rattrapé.
 	OutsideBiomeSpeedFactor = 0.9, -- PROVISOIRE
-	-- Refonte V2, phase 1 : règle hors biome (Shared/Logic/GuardianChase.outsideSpeed). "actuelle" = inchangée.
-	-- Variantes À L'ESSAI seulement (simulations + Studio, attribut workspace « RegleGardien ») : rien n'est appliqué
-	-- sans l'accord de l'utilisateur.
-	OutsideRule = "actuelle", -- PROVISOIRE : "actuelle" | "porte" | "degressif" | "endurance"
-	OutsideCarryFactor = 1.2, -- PROVISOIRE (variante « porte »)
+	-- Refonte V2, phase 1 : règle hors biome (Shared/Logic/GuardianChase.outsideSpeed).
+	-- CQ final phase 1 (2026-12-14) : règle « porte » VALIDÉE pour la place privée de test (516 poursuites réelles).
+	-- Hors de son biome, le gardien court à min(sa vitesse ; 1,2 × la vitesse RÉELLE du porteur avec l'œuf).
+	-- Les autres variantes restent essayables dans Studio (attribut workspace « RegleGardien »).
+	OutsideRule = "porte", -- VALIDÉ (place privée) : "actuelle" | "porte" | "degressif" | "endurance"
+	OutsideCarryFactor = 1.2, -- VALIDÉ (place privée de test), valeur encore ajustable
+	-- CQ final phase 1 : indicateur avant le vol (écart = vitesse en portant − vitesse du gardien). PROVISOIRE.
+	RiskThresholds = { Accessible = 0, Risque = -1.5, Nid1Malus = 1.5 },
 	OutsideEnduranceSeconds = 40, -- PROVISOIRE (variante « endurance »)
 	PathRecomputeSeconds = 0.4,
 	CatchDistance = 4, -- distance au CORPS (boîte orientée) du gardien, CQ V5

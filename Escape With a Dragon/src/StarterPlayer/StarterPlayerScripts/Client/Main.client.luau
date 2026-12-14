@@ -21,3 +21,5 @@ require(Controllers.FusionFx).start()
 require(Controllers.MountFx).start()
 require(Controllers.ExplorerFx).start() -- phase 9 : lézards explorateurs
 require(Controllers.TrainingFx).start() -- phase 9 : station d'entraînement de vol
+require(Controllers.RisqueOeuf).start() -- CQ final phase 1 : Accessible / Risqué / Très difficile avant le vol
+require(Controllers.Mobilite).start() -- CQ final phase 1 : jamais immobilisé après une capture

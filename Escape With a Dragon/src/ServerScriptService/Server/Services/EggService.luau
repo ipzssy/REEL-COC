@@ -294,6 +294,11 @@ local function spawnNest(n: NestState)
 	prompt.HoldDuration = 0.6
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
+	-- CQ final phase 1 : de quoi calculer, CÔTÉ JOUEUR, l'indicateur Accessible / Risqué / Très difficile
+	prompt:SetAttribute("OeufBiome", n.biome)
+	prompt:SetAttribute("OeufNid", n.nest)
+	prompt:SetAttribute("OeufTaille", content.size)
+	prompt:SetAttribute("OeufTexte", prompt.ObjectText)
 	prompt.Parent = model
 	prompt.Triggered:Connect(function(player)
 		EggService.pickUp(player, n)
@@ -906,13 +911,17 @@ local function stepGuardian(g: GuardianState, dt: number)
 			if v then
 				v.stunnedUntil = os.clock() + GameConfig.Eggs.CatchStunSeconds
 			end
+			-- CQ final phase 1 : fin de l'étourdissement connue du joueur (filet de sécurité de mobilité côté client)
+			best:SetAttribute("EtourdiFin", workspace:GetServerTimeNow() + GameConfig.Eggs.CatchStunSeconds)
 			local hum = (best.Character :: Model):FindFirstChildOfClass("Humanoid")
 			if hum then
 				hum.WalkSpeed = 0
 				task.delay(GameConfig.Eggs.CatchStunSeconds, function()
 					local profile = Session.profile(best)
 					if hum.Parent and profile then
+						-- s'il porte de nouveau un œuf (impossible en principe), vitesse de portage ; sinon vitesse libre
 						hum.WalkSpeed = Session.freeSpeed(best)
+						EggService.refreshCarrySpeed(best)
 					end
 				end)
 			end

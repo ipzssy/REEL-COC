@@ -18,9 +18,9 @@ function GuardianChase.speed(
 end
 
 -- Refonte V2, phase 1 : variantes de la règle HORS DU BIOME du gardien, comparées en simulation et dans Studio.
--- AUCUNE n'est appliquée par défaut : GameConfig.Guardian.OutsideRule = "actuelle" (règle ci-dessus).
---  * "actuelle"  : min(g, facteur × vitesse du joueur SANS œuf)                       (défaut, défaut mesuré)
---  * "porte"     : min(g, OutsideCarryFactor × vitesse AVEC l'œuf) : l'œuf ralentit vraiment le voleur
+-- Règle appliquée : GameConfig.Guardian.OutsideRule = "porte" (validée au CQ final de la phase 1).
+--  * "actuelle"  : min(g, facteur × vitesse du joueur SANS œuf)                       (ancienne règle)
+--  * "porte"     : min(g, OutsideCarryFactor × vitesse AVEC l'œuf) : l'œuf ralentit vraiment le voleur (APPLIQUÉE)
 --  * "degressif" : min(g, vitesse du gardien du biome traversé) : il faiblit en s'éloignant de son territoire
 --  * "endurance" : pleine vitesse pendant OutsideEnduranceSeconds hors de son biome, puis il abandonne (0)
 export type OutsideParams = {

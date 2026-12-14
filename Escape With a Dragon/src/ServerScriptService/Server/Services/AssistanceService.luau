@@ -38,12 +38,28 @@ function AssistanceService.facts(p: { [string]: any }): Assistance.Facts
 	local U = GameConfig.Upgrades.LizardHarvestSpeed
 	local lv = p.upgrades.LizardHarvestSpeed or 0
 	local rollOk = false
+	local prixAttente: number? = nil -- lézard tiré, pas encore adopté (le moins cher)
 	for _, r in p.rollSlots or {} do
 		local l = r and Catalog.Lizards[r.lizard]
 		if l and l.price and p.money >= l.price then
 			rollOk = true
 		end
+		if l and l.price and (not prixAttente or l.price < prixAttente) then
+			prixAttente = l.price
+		end
 	end
+	-- CQ final phase 1 : ne pas conseiller une amélioration qui empêcherait l'adoption recommandée juste après
+	-- (capture longue : 200 dépensés, puis lézard à 250 inadoptable). Premier lézard : prix du Commun garanti.
+	local nbLezards = compter(p.lizards)
+	local coutAdoption = prixAttente
+	if not coutAdoption and nbLezards <= 1 then
+		for _, l in Catalog.LizardList do -- le premier Roll donne un Commun : son prix le plus bas
+			if l.rarity == "Commun" and l.price and (not coutAdoption or l.price < coutAdoption) then
+				coutAdoption = l.price
+			end
+		end
+	end
+	local coutAmelioration = Economy.upgradeCost(U.Base, U.Growth, lv)
 	return {
 		placedDragons = compter(p.dragons, function(d)
 			return d.slot ~= nil
@@ -67,6 +83,8 @@ function AssistanceService.facts(p: { [string]: any }): Assistance.Facts
 		backpack = p.backpack or 0,
 		upgradeAffordable = lv < U.Max and p.money >= Economy.upgradeCost(U.Base, U.Growth, lv),
 		rollAffordable = rollOk,
+		adoptPending = prixAttente ~= nil,
+		upgradeBlocksAdopt = coutAdoption ~= nil and nbLezards <= 1 and p.money - coutAmelioration < coutAdoption,
 	}
 end
 

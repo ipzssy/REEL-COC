@@ -32,11 +32,14 @@ export type Facts = {
 	backpack: number,
 	upgradeAffordable: boolean,
 	rollAffordable: boolean,
+	adoptPending: boolean?, -- un lézard tiré au Roll attend d'être adopté
+	upgradeBlocksAdopt: boolean?, -- l'amélioration conseillée empêcherait l'adoption recommandée juste après
 }
 export type Context = {
 	carryingEgg: boolean, -- vol en cours (le gardien poursuit le porteur) : silence
 	duel: boolean, -- duel (phases suivantes) : silence
 	mounted: boolean?, -- sur une monture (vol, course) : silence
+	busy: boolean?, -- CQ final phase 1 : action importante en cours (cinématique d'éclosion, combat…) : silence
 	night: boolean, -- arche fermée : pas d'indication vers la zone sauvage
 	now: number,
 	snoozed: { [string]: number }?, -- « Plus tard » : identifiant -> fin du report (non sauvegardé)
@@ -170,8 +173,9 @@ Assistance.Hints = {
 		known = function(f)
 			return f.lizardUpgrades >= 1
 		end,
+		-- CQ final phase 1 : après le Roll et l'adoption, et jamais si la dépense bloque l'adoption suivante
 		can = function(f)
-			return f.upgradeAffordable
+			return f.upgradeAffordable and not f.upgradeBlocksAdopt
 		end,
 	},
 	{
@@ -196,8 +200,9 @@ Assistance.Hints = {
 	{
 		id = "ouvrir_index",
 		event = "index_opened",
+		-- CQ final phase 1 : pas de « À toi de jouer ! » tant qu'un lézard tiré attend son adoption
 		can = function(f)
-			return f.hatched >= 1
+			return f.hatched >= 1 and not f.adoptPending
 		end,
 	},
 } :: { Hint }
@@ -237,12 +242,28 @@ function Assistance.event(s: State, event: string, f: Facts): boolean
 	return Assistance.learn(s, f) or changed
 end
 
+-- CQ final phase 1 : ordre de PROPOSITION (l'ordre de Hints reste celui de l'ancien tutoriel : il sert aux textes
+-- et à la conversion des anciennes sauvegardes). Le Roll et l'adoption passent avant la première amélioration.
+Assistance.Ordre = {} :: { number }
+do
+	local avant = { ameliorer_lezards = true }
+	for i, h in Assistance.Hints do
+		if not avant[h.id] then
+			table.insert(Assistance.Ordre, i)
+		end
+		if h.id == "adopter_lezard" then
+			table.insert(Assistance.Ordre, Assistance.Index.ameliorer_lezards)
+		end
+	end
+end
+
 -- L'indication à montrer maintenant (nil : rien). Ne modifie pas l'état.
 function Assistance.pick(s: State, f: Facts, c: Context): string?
-	if s.level == "aucun" or c.carryingEgg or c.duel or c.mounted then
+	if s.level == "aucun" or c.carryingEgg or c.duel or c.mounted or c.busy then
 		return nil
 	end
-	for _, h in Assistance.Hints do
+	for _, i in Assistance.Ordre do
+		local h = Assistance.Hints[i]
 		if not h.hidden and not s.done[h.id] and not (h.known and h.known(f)) then
 			local report = c.snoozed and c.snoozed[h.id]
 			if (not report or report <= c.now) and (not h.can or h.can(f, c)) then

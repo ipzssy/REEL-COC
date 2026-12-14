@@ -12,6 +12,8 @@ local DragonRoles = require(Shared.Logic.DragonRoles)
 local Economy = require(Shared.Logic.Economy)
 local EggFamilies = require(Shared.Logic.EggFamilies)
 local MutationStats = require(Shared.Logic.MutationStats)
+local Transport = require(Shared.Logic.Transport)
+local Layout = require(Shared.Config.Layout)
 
 local Donnees = {}
 
@@ -401,6 +403,38 @@ function Donnees.objectif(s: { [string]: any }): any
 		end
 	end
 	return mieux
+end
+
+-- vitesse à pied AVEC un œuf (hors poids) et force, avec dv / df niveaux de plus (menu Améliorer, indicateur de vol)
+function Donnees.mesuresPortage(s: any, dv: number, df: number): (number, number, number)
+	local function bonus(stat: string): number
+		return ((s.indexBonus or {})[stat] or 0) + ((s.companionBonus or {})[stat] or 0)
+	end
+	local nv = Donnees.amelioration(s, "Speed") + dv
+	local nf = Donnees.amelioration(s, "Strength") + df
+	local t = s.training
+	local flat = nv * GameConfig.Upgrades.Speed.PerLevel
+		+ (if t then SpeedBonus.trainingFlat(t.level or 0, GameConfig.Training :: any) else 0)
+	local v = (GameConfig.Player.BaseWalkSpeed + flat) * (1 + bonus("speed"))
+	v *= 1 + (s.explorerBonus or 0) * (GameConfig.Explorers :: any).WithEgg
+	local f = (5 + nf * GameConfig.Upgrades.Strength.PerLevel) * (1 + bonus("strength"))
+	return v, f, nf
+end
+
+-- CQ final phase 1 : production (orbes/min, nuit comprise) et débit des lézards actifs (orbes/min) ; état du transport
+local LONGUEUR = (Layout.Local.Collector - Layout.Local.SellZone).Magnitude
+function Donnees.transport(s: { [string]: any }): (string, number, number)
+	local _, orbes = Donnees.production(s)
+	if Donnees.jourNuit() then
+		orbes *= GameConfig.DayNight.NightProductionMult
+	end
+	local actifs = Donnees.lezards(s)
+	local bonus = Donnees.bonusRecolte(s)
+	local debit = 0
+	for _, e in actifs do
+		debit += Transport.debitMin(e.sp.capacity, e.sp.moveSpeed, bonus, LONGUEUR)
+	end
+	return Transport.etat(orbes, debit), orbes, debit
 end
 
 return Donnees

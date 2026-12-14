@@ -25,7 +25,10 @@ export type Context = {
 	indexBonus: number, -- bonus permanent d'Index, 0 par défaut
 }
 
--- Valeur d'UNE orbe rapportée par un dragon (en pièces).
+-- Valeur d'UNE orbe rapportée par un dragon (en pièces), AVEC ses décimales.
+-- CQ final phase 1 : plus d'arrondi ici (il écrasait la taille chez les petites raretés : Moyen et Demi-grand
+-- valaient tous deux ×1,17 chez un Commun, Gros ×1,67 au lieu de ×1,8). Seul le crédit versé au joueur est arrondi
+-- (HarvestService.sellRaw, qui garde le reste pour la vente suivante).
 function Economy.orbValue(dragon: DragonInstance, ctx: Context): number
 	local powerFactor = 1 + dragon.power / 100
 	local levelFactor = 1 + (dragon.level - 1) * 0.12
@@ -40,7 +43,7 @@ function Economy.orbValue(dragon: DragonInstance, ctx: Context): number
 		* (1 + ctx.friendBonus)
 		* (1 + ctx.indexBonus)
 		* ctx.boostMult
-	return math.floor(value + 0.5)
+	return value
 end
 
 -- Durée d'un aller-retour vortex (secondes).
