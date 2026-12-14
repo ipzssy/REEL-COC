@@ -559,6 +559,34 @@ function StudioTestHook.start()
 				tostring(DataService.usingRealStore()),
 				DataService.LOCK_STALE_SECONDS
 			)
+		elseif command == "schema" then
+			-- Refonte V2 (phase 1) : version de la sauvegarde chargée, empreinte d'inventaire, incohérences, lecture seule
+			local player = Players:GetPlayers()[1]
+			local p = player and Session.profile(player)
+			if not p then
+				return "pas de profil"
+			end
+			local ProfileSchema = require(game.ReplicatedStorage.Shared.Logic.ProfileSchema)
+			local fp = ProfileSchema.fingerprint(p)
+			local bonus = {}
+			for k, v in p.econBonuses or {} do
+				table.insert(bonus, k .. "=" .. tostring(v))
+			end
+			table.sort(bonus)
+			return ("schema=%s argent=%s rebirths=%d dragons=%d lezards=%d oeufs=%d nextUid=%s assistance=%s bonus[%s] incoherences=%d lectureSeule=%s essai=%s"):format(
+				tostring(p.schema),
+				tostring(p.money),
+				fp.rebirths,
+				fp.dragons,
+				fp.lizards,
+				fp.eggs,
+				tostring(p.nextUid),
+				tostring(p.assistance and p.assistance.level),
+				table.concat(bonus, ","),
+				#ProfileSchema.check(p, false),
+				tostring(DataService.readOnly[player.UserId] == true),
+				tostring(DataService.isTrialKey(player))
+			)
 		elseif command == "saveNow" then
 			local player = Players:GetPlayers()[1]
 			return if player then tostring(DataService.save(player, false)) else "aucun joueur"

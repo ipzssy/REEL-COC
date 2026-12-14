@@ -17,8 +17,11 @@ local RunService = game:GetService("RunService")
 local HttpService = game:GetService("HttpService")
 
 local GameConfig = require(game.ReplicatedStorage.Shared.Config.GameConfig)
+local ProfileSchema = require(game.ReplicatedStorage.Shared.Logic.ProfileSchema)
 
-local SCHEMA = 1
+-- Refonte V2 (phase 1) : schéma versionné. Les sauvegardes v1 sont migrées au chargement (ProfileSchema.migrate,
+-- sans aucune suppression) ; une sauvegarde d'une version FUTURE est chargée en lecture seule et jamais réécrite.
+local SCHEMA = ProfileSchema.CURRENT
 local STORE_NAME = "EWAD_Profiles_v1"
 local AUTOSAVE_SECONDS = 60
 local LOCK_STALE_SECONDS = 180 -- PROVISOIRE (DataStore réel, CQ phase 6) : 3 autosaves manquées
@@ -59,6 +62,10 @@ DataService.Releasing = newSignal() -- (player, profile) juste avant sauvegarde 
 -- Comptes dont la sauvegarde finale est en cours sur CE serveur. Sans cette attente, un joueur qui revient aussitôt
 -- relirait l'ancienne sauvegarde (même serveur, donc même verrou) et perdrait ses dernières actions (CQ phase 7).
 local releasing: { [number]: boolean } = {}
+-- Joueurs dont la sauvegarde vient d'une version plus récente du jeu : aucune écriture de données (seul le verrou
+-- de session est libéré au départ), pour ne jamais perdre des champs que ce serveur ne connaît pas.
+local readOnly: { [number]: boolean? } = {}
+DataService.readOnly = readOnly
 
 local store: DataStore? = nil
 local memoryStore: { [string]: string } = {} -- clé -> JSON
@@ -68,7 +75,7 @@ DataService.SERVER_ID = SERVER_ID
 DataService.LOCK_STALE_SECONDS = LOCK_STALE_SECONDS
 
 local function template(): Profile
-	return {
+	local t: Profile = {
 		schema = SCHEMA,
 		money = 0,
 		totalEarned = 0,
@@ -105,6 +112,10 @@ local function template(): Profile
 		stats = { eggsStolen = 0, guardianEscapes = 0, robuxSpentBuckets = 0 },
 		seasonXp = 0,
 	}
+	for k, v in ProfileSchema.defaultsV2() do -- structures v2 (combat, favoris, médailles, assistance...)
+		t[k] = v
+	end
+	return t
 end
 
 local function reconcile(data: Profile)
@@ -119,7 +130,9 @@ local function reconcile(data: Profile)
 			data.index[kind] = v
 		end
 	end
-	data.schema = SCHEMA
+	if ProfileSchema.versionOf(data) <= SCHEMA then
+		data.schema = SCHEMA
+	end
 end
 
 function DataService.newUid(profile: Profile): string
@@ -202,7 +215,38 @@ function DataService.load(player: Player): Profile?
 		end)
 		if ok and result and not lockedByOther then
 			local data = result.data
+			local report = ProfileSchema.migrate(data)
+			readOnly[player.UserId] = if report.future then true else nil
+			if report.future then
+				warn(
+					"[DataService] sauvegarde de version future",
+					report.from,
+					"> ",
+					SCHEMA,
+					": lecture seule",
+					player.UserId
+				)
+			elseif #report.applied > 0 then
+				print(
+					"[DataService] migration",
+					report.from,
+					"->",
+					report.to,
+					player.UserId,
+					table.concat(report.applied, " | ")
+				)
+			end
 			reconcile(data)
+			if not report.future then
+				local issues = ProfileSchema.check(data, true)
+				if #issues > 0 then
+					warn(
+						"[DataService] incohérences corrigées sans perte",
+						player.UserId,
+						table.concat(issues, " | ")
+					)
+				end
+			end
 			studioDeclareAbsence(data)
 			return data
 		end
@@ -232,6 +276,20 @@ function DataService.save(player: Player, release: boolean): boolean
 	end
 	if DataService.debug.frozen then
 		return false -- Studio : serveur « planté », plus aucune écriture (test de fermeture inattendue)
+	end
+	if readOnly[player.UserId] then
+		-- Version future : on ne réécrit jamais les données, on libère seulement notre verrou au départ.
+		if release then
+			update(keyFor(player), function(stored)
+				if stored and stored.lock and stored.lock.jobId == SERVER_ID then
+					stored.lock = nil
+					return stored
+				end
+				return nil
+			end)
+			readOnly[player.UserId] = nil
+		end
+		return true
 	end
 	profile.lastSeen = os.time()
 	local attempts = if release then RELEASE_RETRIES else 1

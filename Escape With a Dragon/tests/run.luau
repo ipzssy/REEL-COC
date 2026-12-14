@@ -26,6 +26,8 @@ for _, name in
 		"speedbonus",
 		"progressioninfo",
 		"balancef4",
+		"profileschema",
+		"movecheck",
 	}
 do
 	T.suite(name, require(`./{name}.spec`))

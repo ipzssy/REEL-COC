@@ -32,6 +32,8 @@ local Build = require(Shared.Util.Build)
 local Net = require(Shared.Net)
 local Session = require(script.Parent.Session)
 local Guard = require(script.Parent.Guard)
+local MoveWatchService = require(script.Parent.MoveWatchService)
+local MoveCheck = require(Shared.Logic.MoveCheck)
 local BaseService = require(script.Parent.BaseService)
 local DataService = require(script.Parent.DataService)
 local DayNightService = require(script.Parent.DayNightService)
@@ -64,7 +66,18 @@ type GuardianState = {
 
 local nests: { NestState } = {}
 local guardians: { GuardianState } = {}
-local carried: { [Player]: { content: EggContent, nest: NestState, model: BasePart, secured: boolean } } = {}
+local carried: {
+	[Player]: {
+		content: EggContent,
+		nest: NestState,
+		model: BasePart,
+		secured: boolean,
+		pickedAt: number?,
+		fromZ: number?,
+		checked: boolean?,
+	},
+} =
+	{}
 
 -- Tirage complet du contenu d'un œuf de biome.
 function EggService.rollContent(eggId: string): EggContent?
@@ -349,7 +362,14 @@ function EggService.pickUp(player: Player, n: NestState)
 	weld.Part1 = model
 	weld.Parent = model
 	model.Parent = char
-	carried[player] = { content = content, nest = n, model = model, secured = false }
+	carried[player] = {
+		content = content,
+		nest = n,
+		model = model,
+		secured = false,
+		pickedAt = os.clock(), -- refonte V2 : contrôle serveur du temps de retour (MoveCheck)
+		fromZ = n.part.Position.Z,
+	}
 	v.carryingEgg = content :: any
 	hum.WalkSpeed = carrySpeed(player, content)
 	player:SetAttribute("CarryingEgg", true)
@@ -426,6 +446,34 @@ local function setSecured(player: Player, secured: boolean)
 	local c = carried[player]
 	if not c or c.secured == secured then
 		return
+	end
+	if secured and not c.checked then
+		-- Refonte V2 (phase 1) : un œuf rapporté plus vite que la vitesse maximale ne le permet (téléportation,
+		-- vitesse modifiée) n'est pas accordé. Il retourne au nid ; aucune autre conséquence pour le joueur.
+		c.checked = true
+		local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if c.pickedAt and c.fromZ and root then
+			local maxSpeed = math.max(carrySpeed(player, c.content), if hum then hum.WalkSpeed else 0)
+			local distance = math.abs(root.Position.Z - c.fromZ)
+			local elapsed = os.clock() - c.pickedAt
+			if not MoveCheck.eggPlausible(distance, elapsed, maxSpeed) then
+				MoveWatchService.report(
+					player,
+					"œuf rapporté trop vite",
+					string.format(
+						"%.0f studs en %.1f s (minimum %.1f s à %.1f studs/s)",
+						distance,
+						elapsed,
+						MoveCheck.minEggSeconds(distance, maxSpeed),
+						maxSpeed
+					)
+				)
+				Session.notify(player, "Warning", "L'œuf n'a pas pu être mis en sécurité : il retourne à son nid.")
+				release(player, false)
+				return
+			end
+		end
 	end
 	c.secured = secured
 	player:SetAttribute("EggSecured", secured or nil)
