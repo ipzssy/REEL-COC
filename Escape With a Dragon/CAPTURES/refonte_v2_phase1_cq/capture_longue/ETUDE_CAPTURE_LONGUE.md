@@ -36,3 +36,12 @@ phase 1 sont donc des extraits, pas une session continue.
 - L'image de Studio caché derrière d'autres fenêtres : rendu continu ou ralenti ?
 - La charge de l'ordinateur (encodage x264 à 30 images/s) : à mesurer pendant l'essai.
 - Le son du jeu : `gfxcapture` ne capture pas le son. Il faudrait une capture audio de l'application, non étudiée ici.
+
+## Essai du 2026-12-14, 15 h 50 (avec votre accord)
+- Studio mis au premier plan, profil neuf `cq_capture_longue`, Play lancé. Aucune commande de test, aucune ressource ajoutée.
+- ffmpeg trouve bien la fenêtre de Studio (1920 × 1032), mais **ne reçoit aucune image** en 20 s.
+- Cause trouvée : la session Windows était **verrouillée** (écran de verrouillage actif ; l'image de l'écran était figée à
+  14 h 48 alors qu'il était 15 h 53). Windows ne fournit alors plus l'image des fenêtres.
+- Correction de la commande pour la prochaine fois : ajouter `-vf "hwdownload,format=bgra"` (le filtre fournit des images
+  au format de la carte graphique).
+- Play arrêté, profil de test retiré, fichiers vides supprimés. **Capture longue toujours à faire, session déverrouillée.**

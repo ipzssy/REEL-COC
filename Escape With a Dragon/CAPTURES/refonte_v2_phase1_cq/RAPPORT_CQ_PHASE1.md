@@ -16,7 +16,7 @@ Place privée de test : **version 172** (106636963352161). Le jeu principal n'a 
 | 4 | Assistance | 5 corrections faites et testées ; plan graphique de phase 2 décrit, non commencé. | `assistance/CORRECTIONS_ASSISTANCE.md` |
 | 5 | Sécurité | 7/7 tests réels dans Studio ; latence simulée : 0 faux positif. | `securite/RAPPORT_SECURITE.md` |
 | 6 | Sauvegarde | Sauvegarde complète hors dépôt, vérifiée, avec procédure de restauration. | `sauvegarde/` |
-| 7 | Capture longue | Méthode prête (ffmpeg, seulement la fenêtre de Studio). **Non lancée : votre accord est nécessaire.** | `capture_longue/ETUDE_CAPTURE_LONGUE.md` |
+| 7 | Capture longue | Essai fait avec votre accord : aucune image, car la session Windows était verrouillée. **À refaire session déverrouillée.** | `capture_longue/ETUDE_CAPTURE_LONGUE.md` |
 
 ## Fichiers du jeu modifiés
 `Logic/Assistance.luau`, `Services/AssistanceService.luau`, `UI/Tutoriel.luau`, `UI/Ecrans/Reglages.luau`,
