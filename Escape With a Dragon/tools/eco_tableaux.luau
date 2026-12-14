@@ -11,7 +11,8 @@ local OUT = "CAPTURES/refonte_v2_phase1_cq/economie"
 local function load(f)
 	return serde.decode("json", fs.readFile(f))
 end
-local D, L, EG, MU = load("DRAGON_DATABASE.json"), load("LIZARD_DATABASE.json"), load("EGG_DATABASE.json"), load("MUTATIONS.json")
+local D, L, EG, MU =
+	load("DRAGON_DATABASE.json"), load("LIZARD_DATABASE.json"), load("EGG_DATABASE.json"), load("MUTATIONS.json")
 local RAR, RORDER, RNAME = {}, {}, {}
 for i, r in D.rarities do
 	RAR[r.id] = r.productionMult
@@ -36,13 +37,34 @@ local function perMin(sp, o)
 	o = o or {}
 	local mut = MUT[o.mut or "Normal"]
 	local v = E.orbValue(
-		{ species = sp.id, level = o.level or 1, sizeMult = SIZE[o.size or "Petit"].powerMult, mutation = "", power = MS.power(sp.baseStats.power, mut) },
-		{ rarityMult = RAR[sp.rarity], mutationMult = MS.productionMult(mut), baseProduction = sp.baseStats.baseProduction,
-			sellUpgradeLevel = o.sell or 0, sellPerLevel = U.OrbSellValue.PerLevel, rebirths = o.rb or 0,
-			rebirthPerLevel = GC.Rebirth.MultiplierPerRebirth, friendBonus = 0, boostMult = 1, indexBonus = 0 }
+		{
+			species = sp.id,
+			level = o.level or 1,
+			sizeMult = SIZE[o.size or "Petit"].powerMult,
+			mutation = "",
+			power = MS.power(sp.baseStats.power, mut),
+		},
+		{
+			rarityMult = RAR[sp.rarity],
+			mutationMult = MS.productionMult(mut),
+			baseProduction = sp.baseStats.baseProduction,
+			sellUpgradeLevel = o.sell or 0,
+			sellPerLevel = U.OrbSellValue.PerLevel,
+			rebirths = o.rb or 0,
+			rebirthPerLevel = GC.Rebirth.MultiplierPerRebirth,
+			friendBonus = 0,
+			boostMult = 1,
+			indexBonus = 0,
+		}
 	)
 	local speed = E.dragonSpeed(MS.speed(sp.baseStats.speed, mut), o.speedLevel or 0, DU.Speed.PerLevel)
-	local t = E.tripSeconds(sp.baseStats.tripSeconds, speed, P.ReferenceSpeed, o.night == true, GC.DayNight.NightProductionMult)
+	local t = E.tripSeconds(
+		sp.baseStats.tripSeconds,
+		speed,
+		P.ReferenceSpeed,
+		o.night == true,
+		GC.DayNight.NightProductionMult
+	)
 	return v / t * 60, v, t
 end
 local function upCost(kind, idx, sp, size)
@@ -67,18 +89,40 @@ for _, egg in EG.eggs do
 end
 
 -- 1. par espèce
-local csv = { "espece,rarete,biome_origine,production_base,trajet_s,puissance,orbe_niv1,pieces_min_niv1,pieces_min_niv30_vit12,cout_niv30,cout_vit12" }
+local csv = {
+	"espece,rarete,biome_origine,production_base,trajet_s,puissance,orbe_niv1,pieces_min_niv1,pieces_min_niv30_vit12,cout_niv30,cout_vit12",
+}
 for _, sp in D.dragons do
 	local m1, v1, t1 = perMin(sp)
 	local m30 = perMin(sp, { level = 30, speedLevel = 12 })
-	table.insert(csv, string.format("%s,%s,%s,%.2f,%.1f,%d,%d,%.0f,%.0f,%d,%d", sp.id, sp.rarity, sp.homeBiome, sp.baseStats.baseProduction,
-		t1, sp.baseStats.power, v1, m1, m30, totalUp("Level", 29, sp), totalUp("Speed", 12, sp)))
+	table.insert(
+		csv,
+		string.format(
+			"%s,%s,%s,%.2f,%.1f,%d,%d,%.0f,%.0f,%d,%d",
+			sp.id,
+			sp.rarity,
+			sp.homeBiome,
+			sp.baseStats.baseProduction,
+			t1,
+			sp.baseStats.power,
+			v1,
+			m1,
+			m30,
+			totalUp("Level", 29, sp),
+			totalUp("Speed", 12, sp)
+		)
+	)
 end
 fs.writeFile(OUT .. "/revenus_par_espece.csv", table.concat(csv, "\n") .. "\n")
 
-local md = { "# Tableaux économiques (CQ phase 1) — valeurs actuelles, toutes PROVISOIRES", "",
-	"Calculés par `tools/eco_tableaux.luau` avec les formules du jeu. Revenus **de jour** (la nuit, les trajets sont 2 fois plus courts : revenu ×2), **avant** les bonus globaux (valeur de vente, Renaissance, amis, Index), sauf mention.", "",
-	"**Emplacement :** la position d'un dragon dans la base n'a aucun effet sur son revenu (la durée du trajet dépend de l'espèce et de sa vitesse, pas de la dalle). Seul le **nombre** d'emplacements compte : 21 au maximum produisent.", "" }
+local md = {
+	"# Tableaux économiques (CQ phase 1) — valeurs actuelles, toutes PROVISOIRES",
+	"",
+	"Calculés par `tools/eco_tableaux.luau` avec les formules du jeu. Revenus **de jour** (la nuit, les trajets sont 2 fois plus courts : revenu ×2), **avant** les bonus globaux (valeur de vente, Renaissance, amis, Index), sauf mention.",
+	"",
+	"**Emplacement :** la position d'un dragon dans la base n'a aucun effet sur son revenu (la durée du trajet dépend de l'espèce et de sa vitesse, pas de la dalle). Seul le **nombre** d'emplacements compte : 21 au maximum produisent.",
+	"",
+}
 local function T(head, rows)
 	table.insert(md, "| " .. table.concat(head, " | ") .. " |")
 	local sep = {}
@@ -111,13 +155,46 @@ for _, r in RORDER do
 	end
 	if n > 0 then
 		local w = where[r] or {}
-		table.insert(rows, { RNAME[r], tostring(n), "×" .. RAR[r], string.format("%.1f s", tr / n), fmt(a / n), fmt(b / n),
-			string.format("×%.1f", (b / n) / (a / n)), fmt(c1 / n), fmt(c2 / n),
-			string.format("%.0f min", (c1 + c2) / n / ((b - a) / n)), (#w > 0 and (w[1] .. "–" .. w[#w]) or "—") })
+		table.insert(
+			rows,
+			{
+				RNAME[r],
+				tostring(n),
+				"×" .. RAR[r],
+				string.format("%.1f s", tr / n),
+				fmt(a / n),
+				fmt(b / n),
+				string.format("×%.1f", (b / n) / (a / n)),
+				fmt(c1 / n),
+				fmt(c2 / n),
+				string.format("%.0f min", (c1 + c2) / n / ((b - a) / n)),
+				(#w > 0 and (w[1] .. "–" .. w[#w]) or "—"),
+			}
+		)
 	end
 end
-T({ "Rareté", "Espèces", "Mult.", "Trajet", "Pièces/min niv. 1", "Niv. 30 + vitesse 12", "Gain", "Coût niv. 30", "Coût vitesse 12", "Rentabilité des améliorations", "Biomes (œufs)" }, rows)
-table.insert(md, "Les améliorations individuelles coûtent proportionnellement à la rareté : leur durée de rentabilité est **la même pour toutes les raretés**. Un dragon Commun amélioré (×" .. string.format("%.1f", (perMin(D.dragons[1], { level = 30, speedLevel = 12 })) / perMin(D.dragons[1])) .. ") reste loin d'un dragon de rareté supérieure non amélioré (×2,5 à ×40 par rang).")
+T(
+	{
+		"Rareté",
+		"Espèces",
+		"Mult.",
+		"Trajet",
+		"Pièces/min niv. 1",
+		"Niv. 30 + vitesse 12",
+		"Gain",
+		"Coût niv. 30",
+		"Coût vitesse 12",
+		"Rentabilité des améliorations",
+		"Biomes (œufs)",
+	},
+	rows
+)
+table.insert(
+	md,
+	"Les améliorations individuelles coûtent proportionnellement à la rareté : leur durée de rentabilité est **la même pour toutes les raretés**. Un dragon Commun amélioré (×"
+		.. string.format("%.1f", (perMin(D.dragons[1], { level = 30, speedLevel = 12 })) / perMin(D.dragons[1]))
+		.. ") reste loin d'un dragon de rareté supérieure non amélioré (×2,5 à ×40 par rang)."
+)
 table.insert(md, "")
 
 -- 3. multiplicateurs
@@ -127,23 +204,62 @@ table.insert(md, "## 2. Multiplicateurs (dragon de référence : " .. ref.name .
 table.insert(md, "")
 rows = {}
 for _, s in EG.sizes do
-	table.insert(rows, { "Taille " .. s.id, string.format("×%.2f", perMin(ref, { size = s.id }) / base), s.spawnPercent .. " % des œufs" })
+	table.insert(
+		rows,
+		{
+			"Taille " .. s.id,
+			string.format("×%.2f", perMin(ref, { size = s.id }) / base),
+			s.spawnPercent .. " % des œufs",
+		}
+	)
 end
 for _, m in MU.mutations do
-	table.insert(rows, { "Mutation " .. m.id, string.format("×%.2f", perMin(ref, { mut = m.id }) / base),
-		string.format("prod ×%s, vol ×%s, puissance +%s ; %s %%", m.mult, m.speedMult or 1, m.powerBonus or 0, m.naturalChancePercent or "—") })
+	table.insert(
+		rows,
+		{
+			"Mutation " .. m.id,
+			string.format("×%.2f", perMin(ref, { mut = m.id }) / base),
+			string.format(
+				"prod ×%s, vol ×%s, puissance +%s ; %s %%",
+				m.mult,
+				m.speedMult or 1,
+				m.powerBonus or 0,
+				m.naturalChancePercent or "—"
+			),
+		}
+	)
 end
 for _, lv in { 5, 10, 20, 30 } do
-	table.insert(rows, { "Niveau " .. lv, string.format("×%.2f", perMin(ref, { level = lv }) / base), "coût cumulé " .. fmt(totalUp("Level", lv - 1, ref)) .. " (Commun Petit)" })
+	table.insert(
+		rows,
+		{
+			"Niveau " .. lv,
+			string.format("×%.2f", perMin(ref, { level = lv }) / base),
+			"coût cumulé " .. fmt(totalUp("Level", lv - 1, ref)) .. " (Commun Petit)",
+		}
+	)
 end
 for _, lv in { 4, 8, 12 } do
-	table.insert(rows, { "Vitesse de vol " .. lv, string.format("×%.2f", perMin(ref, { speedLevel = lv }) / base), "coût cumulé " .. fmt(totalUp("Speed", lv, ref)) })
+	table.insert(
+		rows,
+		{
+			"Vitesse de vol " .. lv,
+			string.format("×%.2f", perMin(ref, { speedLevel = lv }) / base),
+			"coût cumulé " .. fmt(totalUp("Speed", lv, ref)),
+		}
+	)
 end
 for _, lv in { 10, 20, 40 } do
-	table.insert(rows, { "Valeur des orbes niv. " .. lv, string.format("×%.2f", perMin(ref, { sell = lv }) / base), "global" })
+	table.insert(
+		rows,
+		{ "Valeur des orbes niv. " .. lv, string.format("×%.2f", perMin(ref, { sell = lv }) / base), "global" }
+	)
 end
 for _, rb in { 1, 5, 12, 24, 46 } do
-	table.insert(rows, { "Renaissance " .. rb, string.format("×%.2f", perMin(ref, { rb = rb }) / base), "global, permanent" })
+	table.insert(
+		rows,
+		{ "Renaissance " .. rb, string.format("×%.2f", perMin(ref, { rb = rb }) / base), "global, permanent" }
+	)
 end
 table.insert(rows, { "Nuit", string.format("×%.2f", perMin(ref, { night = true }) / base), "1 min sur 6" })
 table.insert(rows, { "Amis (3)", string.format("×%.2f", 1 + GC.Friends.MaxBonus), "global" })
@@ -175,12 +291,40 @@ for _, r in RORDER do
 		local sp, cap = s.sp / s.n, s.cap / s.n
 		local rate = cap / (2 * PATH / sp + 0.5) * 60
 		local dragonsServis = rate / (60 / ref.baseStats.tripSeconds)
-		table.insert(rows, { RNAME[r], tostring(s.n), string.format("%.1f", sp), string.format("%.1f", cap), string.format("%.0f orbes/min", rate),
-			string.format("%.1f", dragonsServis), fmt(s.price / s.n), string.format("%.3g %%", 100 * s.w / totalW) })
+		table.insert(
+			rows,
+			{
+				RNAME[r],
+				tostring(s.n),
+				string.format("%.1f", sp),
+				string.format("%.1f", cap),
+				string.format("%.0f orbes/min", rate),
+				string.format("%.1f", dragonsServis),
+				fmt(s.price / s.n),
+				string.format("%.3g %%", 100 * s.w / totalW),
+			}
+		)
 	end
 end
-T({ "Rareté", "Espèces", "Vitesse", "Capacité", "Débit (sans amélioration)", "Dragons servis (trajet 9 s)", "Prix moyen", "Chance au Roll (niv. 0)" }, rows)
-table.insert(md, "Le revenu réel est **le plus petit** entre la production des dragons et le débit des lézards (plus la vente à la main). Débit ×(1 + 8 % × niveau « Vitesse des lézards », max " .. U.LizardHarvestSpeed.Max .. ").")
+T(
+	{
+		"Rareté",
+		"Espèces",
+		"Vitesse",
+		"Capacité",
+		"Débit (sans amélioration)",
+		"Dragons servis (trajet 9 s)",
+		"Prix moyen",
+		"Chance au Roll (niv. 0)",
+	},
+	rows
+)
+table.insert(
+	md,
+	"Le revenu réel est **le plus petit** entre la production des dragons et le débit des lézards (plus la vente à la main). Débit ×(1 + 8 % × niveau « Vitesse des lézards », max "
+		.. U.LizardHarvestSpeed.Max
+		.. ")."
+)
 table.insert(md, "")
 
 -- 5. coûts
@@ -190,7 +334,19 @@ rows = {}
 for n = 3, GC.Base.MaxProductionSlots, 3 do
 	local r = { "Emplacement " .. n }
 	for _, rb in { 0, 5, 10, 20 } do
-		table.insert(r, fmt(E.slotPrice(n, GC.Base.StartingProductionSlots, GC.Base.SlotBasePrice, GC.Base.SlotPriceGrowth, rb, GC.Base.SlotRebirthPriceIncrease)))
+		table.insert(
+			r,
+			fmt(
+				E.slotPrice(
+					n,
+					GC.Base.StartingProductionSlots,
+					GC.Base.SlotBasePrice,
+					GC.Base.SlotPriceGrowth,
+					rb,
+					GC.Base.SlotRebirthPriceIncrease
+				)
+			)
+		)
 	end
 	table.insert(rows, r)
 end
@@ -202,8 +358,18 @@ for id, u in U do
 		for i = 0, u.Max - 1 do
 			tot += E.upgradeCost(u.Base, u.Growth, i)
 		end
-		table.insert(rows, { u.Name or id, fmt(E.upgradeCost(u.Base, u.Growth, 0)), fmt(E.upgradeCost(u.Base, u.Growth, math.min(9, u.Max - 1))) .. (if u.Max < 10 then " (niv. " .. u.Max .. ")" else ""),
-			fmt(E.upgradeCost(u.Base, u.Growth, u.Max - 1)), tostring(u.Max), fmt(tot) })
+		table.insert(
+			rows,
+			{
+				u.Name or id,
+				fmt(E.upgradeCost(u.Base, u.Growth, 0)),
+				fmt(E.upgradeCost(u.Base, u.Growth, math.min(9, u.Max - 1)))
+					.. (if u.Max < 10 then " (niv. " .. u.Max .. ")" else ""),
+				fmt(E.upgradeCost(u.Base, u.Growth, u.Max - 1)),
+				tostring(u.Max),
+				fmt(tot),
+			}
+		)
 	end
 end
 table.sort(rows, function(a, b)
@@ -217,8 +383,23 @@ for r = 0, 24 do
 	local c = E.rebirthCost(r, RB.BaseCost, RB.CostGrowth, RB.MinCostGrowth, RB.CostGrowthDecay)
 	cum += c
 	if r < 12 or r % 4 == 3 then
-		table.insert(rows, { "R" .. (r + 1), fmt(c), fmt(cum), tostring(E.rebirthRequiredSlots(r, RB.RequiredSlotsBase, RB.RequiredSlotsPerRebirth, GC.Base.MaxProductionSlots)),
-			string.format("×%.1f", 1 + (r + 1) * RB.MultiplierPerRebirth) })
+		table.insert(
+			rows,
+			{
+				"R" .. (r + 1),
+				fmt(c),
+				fmt(cum),
+				tostring(
+					E.rebirthRequiredSlots(
+						r,
+						RB.RequiredSlotsBase,
+						RB.RequiredSlotsPerRebirth,
+						GC.Base.MaxProductionSlots
+					)
+				),
+				string.format("×%.1f", 1 + (r + 1) * RB.MultiplierPerRebirth),
+			}
+		)
 	end
 end
 T({ "Renaissance", "Coût", "Cumul", "Emplacements exigés", "Multiplicateur après" }, rows)

@@ -9,7 +9,7 @@ local process = require("@lune/process")
 GC.Balance.Active = "F4"
 
 local S = Sim.STRATEGIES
-local OUT = "CAPTURES/refonte_v2_phase1_cq/economie/sim"
+local OUT = process.env.SIM_OUT or "CAPTURES/refonte_v2_phase1_cq/economie/sim"
 fs.writeDir(OUT)
 
 -- temps de JEU demandés : 1, 5, 10, 15, 30 min, 1, 2, 5, 10, 25, 50 h
@@ -34,16 +34,59 @@ local CONFIGS = {
 	-- M3 : 12 stades « longs » (croissance minimale ×3) : chaque Renaissance est un vrai palier
 	{ id = "M3_stades_x3", rule = "porte", extra = { chaseFactor = 1.2 }, eco = "E3" },
 	-- M4 : prix actuels, bonus de Renaissance réduit de moitié (+25 % au lieu de +50 %) et emplacements plus chers
-	{ id = "M4_bonus_reduit", rule = "porte", extra = { chaseFactor = 1.2 }, eco = "E1", gc = function()
-		GC.Rebirth.MultiplierPerRebirth = 0.25
-		GC.Base.SlotPriceGrowth = 1.75
-	end },
+	{
+		id = "M4_bonus_reduit",
+		rule = "porte",
+		extra = { chaseFactor = 1.2 },
+		eco = "E1",
+		gc = function()
+			GC.Rebirth.MultiplierPerRebirth = 0.25
+			GC.Base.SlotPriceGrowth = 1.75
+		end,
+	},
 	-- M5 : PROPOSITION « 12 stades = 12 biomes » : la Renaissance r+1 exige un œuf du biome r+2 ; prix E1 ;
 	-- après le stade 12, « étoiles » : bonus réduit (×0,2) et prix ×2,5 par étoile
-	{ id = "M5_stades_biomes", rule = "porte", extra = { chaseFactor = 1.2, biomeGate = true,
-		stars = { from = 11, share = 0.2 }, costAfter = { from = 11, growth = 2.5 } }, eco = "E1" },
+	{
+		id = "M5_stades_biomes",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			costAfter = { from = 11, growth = 2.5 },
+		},
+		eco = "E1",
+	},
 	-- M6 : la même condition de biome avec les prix actuels (effet de la seule condition)
 	{ id = "M6_biomes_prix_actuels", rule = "porte", extra = { chaseFactor = 1.2, biomeGate = true }, eco = "E0" },
+	-- CQ final phase 1 : M7 = M6 (stades 1 à 12 = biome conquis, prix actuels) + objectif de biome (3 espèces du biome
+	-- dans la collection) + fusions des doublons + bonus de collection complète (+5 %) ; après le stade 12, étoiles de
+	-- prestige : bonus ×0,2 par étoile et un objectif de MAÎTRISE de plus par étoile (collection, mutation, fusions,
+	-- amélioration au maximum). Prix inchangés (E0). PROVISOIRE, simulation seulement.
+	{
+		id = "M7_objectifs",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 3, collectionBonus = 0.05, fusion = true },
+		},
+		eco = "E0",
+	},
+	-- M7b : même chose avec des étoiles plus chères (×1,6 par étoile après le stade 12)
+	{
+		id = "M7b_objectifs_etoiles_x1_6",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			costAfter = { from = 11, growth = 1.6 },
+			m7 = { collectionNeed = 3, collectionBonus = 0.05, fusion = true },
+		},
+		eco = "E0",
+	},
 }
 -- générateur déterministe pour le hasard PAR JOUEUR (indépendant de celui de la partie)
 local function lcg(seed)
@@ -115,6 +158,9 @@ local FIELDS = {
 	"goalMinutes",
 	"stagCount",
 	"stagMax",
+	"colComplete",
+	"fusions",
+	"mutations",
 }
 
 for _, C in CONFIGS do
@@ -125,8 +171,9 @@ for _, C in CONFIGS do
 		local t0 = os.clock()
 		local per = {} -- [point][field] = { valeurs }
 		local goals = {} -- [point][nom] = nombre
-		local seedsCsv =
-			{ "config,profil,graine,habilete,point,biome,biome_vole,renaissances,dragons,gagne,stagnation_max_min,revenu_min,emplacements,ameliorations,objectif,objectif_min,nb_stagnations" }
+		local seedsCsv = {
+			"config,profil,graine,habilete,point,biome,biome_vole,renaissances,dragons,gagne,stagnation_max_min,revenu_min,emplacements,ameliorations,objectif,objectif_min,nb_stagnations",
+		}
 		for i = 1, #POINTS do
 			per[i], goals[i] = {}, {}
 			for _, f in FIELDS do

@@ -66,6 +66,14 @@ for _, id in LORDER do
 end
 
 local PATH = 34 -- studs entre collecteur et vente (Layout)
+-- CQ final phase 1 (M7) : fusion = deux dragons de même espèce et même mutation -> mutation suivante (MUTATIONS.json)
+local NEXTMUT, MUTMULT = {}, {}
+for _, r in MU.fusionRecipes do
+	NEXTMUT[r.inputs[1]] = r.result
+end
+for _, m in MU.mutations do
+	MUTMULT[m.id] = m.mult
+end
 local SIZES = EG.sizes
 local DN = GC.DayNight
 
@@ -183,7 +191,21 @@ function Sim.run(opts)
 		stagCount = 0,
 		stagMax = 0,
 		goal = nil :: any,
+		-- CQ final phase 1 (modèle M7, SIMULATION) : collections par biome, mutations vues, fusions, maîtrise
+		col = {} :: { [string]: { [string]: boolean } },
+		colN = {} :: { [string]: number },
+		mutSeen = {} :: { [string]: boolean },
+		fusions = 0,
+		hatchedFrom = {} :: { [number]: number }, -- M7 : dragons éclos par biome d'origine de l'œuf
+		colComplete = 0,
+		m0 = nil :: number?,
+		stars = 0,
 	}
+	local M7 = opts.m7 -- nil hors M7
+	local BIOME_SPECIES = {} -- biome -> nombre d'espèces qui y vivent
+	for _, d in D.dragons do
+		BIOME_SPECIES[d.homeBiome] = (BIOME_SPECIES[d.homeBiome] or 0) + 1
+	end
 	local function lvl(id)
 		return st.up[id] or 0
 	end
@@ -226,7 +248,22 @@ function Sim.run(opts)
 	end
 	local function newDragon(sp, sizeIdx, mut)
 		discover(sp.id, SIZES[sizeIdx].id, mut.id)
+		if mut.id ~= "Normal" then
+			st.mutSeen[mut.id] = true
+		end
+		local hb = sp.homeBiome
+		if hb then
+			st.col[hb] = st.col[hb] or {}
+			if not st.col[hb][sp.id] then
+				st.col[hb][sp.id] = true
+				st.colN[hb] = (st.colN[hb] or 0) + 1
+				if st.colN[hb] == BIOME_SPECIES[hb] then
+					st.colComplete += 1
+				end
+			end
+		end
 		return {
+			mutId = mut.id,
 			species = sp.id,
 			rarity = sp.rarity,
 			size = SIZES[sizeIdx].powerMult,
@@ -267,7 +304,7 @@ function Sim.run(opts)
 			rebirthPerLevel = RB.MultiplierPerRebirth,
 			friendBonus = friendBonus,
 			boostMult = 1,
-			indexBonus = st.indexMult - 1,
+			indexBonus = st.indexMult * (1 + (if M7 then M7.collectionBonus * st.colComplete else 0)) - 1,
 		})
 	end
 	local function tripOf(d, night)
@@ -582,9 +619,37 @@ function Sim.run(opts)
 			local e = st.incub[i]
 			if e.done <= t then
 				table.insert(st.dragons, newDragon(e.species, e.size, e.mutation))
+				if e.b then
+					st.hatchedFrom[e.b] = (st.hatchedFrom[e.b] or 0) + 1
+				end
 				dirty = true
 				progress()
 				table.remove(st.incub, i)
+				-- M7 : le joueur fusionne ses doublons tant qu'il a du surplus (aucun dragon posé n'est perdu)
+				if M7 and M7.fusion then
+					local fused = true
+					while fused and #st.dragons > st.slots do
+						fused = false
+						local seen = {}
+						for k, d in st.dragons do
+							local key = d.species .. "|" .. d.mutId
+							local j = seen[key]
+							if j and NEXTMUT[d.mutId] then
+								local a = st.dragons[j]
+								local nm = NEXTMUT[d.mutId]
+								a.mutId, a.mutMult = nm, MUTMULT[nm]
+								a.level = math.max(a.level, d.level)
+								a.size = math.max(a.size, d.size)
+								st.mutSeen[nm] = true
+								table.remove(st.dragons, k)
+								st.fusions += 1
+								fused, dirty = true, true
+								break
+							end
+							seen[key] = k
+						end
+					end
+				end
 				-- le joueur garde ses meilleurs dragons (au-delà de 24, le surplus ne produit jamais)
 				if #st.dragons > 24 then
 					placed()
@@ -612,7 +677,22 @@ function Sim.run(opts)
 						local si = pickWeighted(sw, rand())
 						local sc, ps, tt = eggScore(bb, si, v, nest)
 						-- condition de biome de la Renaissance : le joueur vise le biome exigé dès qu'il le peut
-						if sc and opts.biomeGate and bb >= math.min(12, st.rebirths + 2) and V.biomeMaxVole < bb then
+						local colOk = true
+						if M7 and bb == math.min(12, st.rebirths + 2) then
+							local enCours = 0
+							for _, e in st.incub do
+								if e.b == bb then
+									enCours += 1
+								end
+							end
+							colOk = (st.hatchedFrom[bb] or 0) + enCours >= M7.collectionNeed
+						end
+						if
+							sc
+							and opts.biomeGate
+							and bb >= math.min(12, st.rebirths + 2)
+							and (V.biomeMaxVole < bb or (bb == math.min(12, st.rebirths + 2) and not colOk))
+						then
 							sc *= 1000
 						end
 						if sc and sc > bestSc then
@@ -640,6 +720,7 @@ function Sim.run(opts)
 					local list = if #pool > 0 then pool else fallback
 					local sp = list[math.clamp(math.floor(rand() * #list) + 1, 1, #list)]
 					table.insert(st.incub, {
+						b = P.b,
 						species = sp,
 						size = P.si,
 						mutation = rollMutation(),
@@ -706,6 +787,32 @@ function Sim.run(opts)
 			-- CQ phase 1 (SIMULATION) : opts.biomeGate -> la Renaissance r+1 exige un œuf volé dans le biome r+2 (stade = biome)
 			local needB = math.min(12, st.rebirths + 2)
 			local gateBlocked = opts.biomeGate and st.v10 and st.v10.biomeMaxVole < needB
+			local gateWhy = "biome " .. needB
+			-- M7 : stades 1 à 12 = biome conquis ET 3 espèces de ce biome dans la collection (objectif de biome)
+			if M7 and not gateBlocked and st.rebirths < 11 then
+				if (st.hatchedFrom[needB] or 0) < M7.collectionNeed then
+					gateBlocked, gateWhy = true, "3 dragons du biome " .. needB
+				end
+			end
+			-- M7 : après le stade 12, chaque étoile de prestige demande un objectif de maîtrise de plus
+			-- (collection de biome complète, nouvelle mutation, 5 fusions, amélioration au maximum)
+			if M7 and st.rebirths >= 11 then
+				local maxed = 0
+				for id, u in U do
+					if type(u) == "table" and u.Max and lvl(id) >= u.Max then
+						maxed += 1
+					end
+				end
+				local nm = 0
+				for _ in st.mutSeen do
+					nm += 1
+				end
+				local mastery = st.colComplete + nm + maxed + math.floor(st.fusions / 5)
+				st.m0 = st.m0 or mastery
+				if mastery < st.m0 + (st.rebirths - 10) then
+					gateBlocked, gateWhy = true, "maîtrise"
+				end
+			end
 			local base = avgIncome()
 			-- CQ V6 : accès réel (vitesse de portage suffisante), distinct du premier œuf volé (« biome_b »),
 			-- qui attend aussi une couveuse libre et le minuteur de vol
@@ -879,7 +986,7 @@ function Sim.run(opts)
 			local best = opts2[1]
 			local wantsMore = best and best.payback <= horizon
 			if saving and gateBlocked then
-				st.goal = { name = "biome " .. needB .. " pour la Renaissance", cost = 0 }
+				st.goal = { name = gateWhy .. " pour la Renaissance", cost = 0 }
 			elseif saving and not wantsMore and not strat.noRebirth then
 				st.goal = { name = "Renaissance " .. (st.rebirths + 1), cost = rCost }
 			elseif best then
@@ -983,6 +1090,15 @@ function Sim.run(opts)
 					goalMinutes = wait,
 					stagCount = st.stagCount,
 					stagMax = math.max(st.stagMax, totalPlayed - st.lastProgress),
+					colComplete = st.colComplete,
+					fusions = st.fusions,
+					mutations = (function()
+						local n = 0
+						for _ in st.mutSeen do
+							n += 1
+						end
+						return n
+					end)(),
 				})
 				snapIdx += 1
 			end

@@ -63,6 +63,7 @@ for _, n in order do
 		string.format("%s,%s,%d,%.1f,%.4g,%.1f", r.kind, n, #r.played, med(r.played) / 60, med(r.cost), med(r.minutes))
 	)
 end
-local path = `CAPTURES/refonte_v2_phase1/simulations/prix_{rule}{(rule == "porte" and factor == 1.2) and "12" or ""}_E0_base.csv`
+local path =
+	`CAPTURES/refonte_v2_phase1/simulations/prix_{rule}{(rule == "porte" and factor == 1.2) and "12" or ""}_E0_base.csv`
 fs.writeFile(path, table.concat(out, "\n") .. "\n")
 print(path, #order, "lignes")
