@@ -1,0 +1,205 @@
+--!strict
+-- Refonte V2, phase 1 : assistance contextuelle non bloquante (remplace TutorialService et son ordre imposé).
+-- Relie les faits réels du jeu à la logique pure (Shared/Logic/Assistance). Le client affiche l'indication choisie
+-- ici (State.assist) ; il peut seulement changer le niveau, le chemin lumineux, ou repousser l'indication.
+-- Aucun blocage : aucune règle du jeu ne dépend de l'assistance.
+
+local Players = game:GetService("Players")
+
+local Shared = game.ReplicatedStorage.Shared
+local Catalog = require(Shared.Catalog)
+local GameConfig = require(Shared.Config.GameConfig)
+local Layout = require(Shared.Config.Layout)
+local Assistance = require(Shared.Logic.Assistance)
+local Economy = require(Shared.Logic.Economy)
+local DataService = require(script.Parent.DataService)
+local Session = require(script.Parent.Session)
+local Guard = require(script.Parent.Guard)
+local DayNightService = require(script.Parent.DayNightService)
+
+local AssistanceService = {}
+
+local snoozes: { [Player]: { [string]: number } } = {}
+local shown: { [Player]: string? } = {}
+
+local function compter(t: { [string]: any }, f: ((any) -> boolean)?): number
+	local n = 0
+	for _, v in t do
+		if not f or f(v) then
+			n += 1
+		end
+	end
+	return n
+end
+
+function AssistanceService.facts(p: { [string]: any }): Assistance.Facts
+	local U = GameConfig.Upgrades.LizardHarvestSpeed
+	local lv = p.upgrades.LizardHarvestSpeed or 0
+	local rollOk = false
+	for _, r in p.rollSlots or {} do
+		local l = r and Catalog.Lizards[r.lizard]
+		if l and l.price and p.money >= l.price then
+			rollOk = true
+		end
+	end
+	return {
+		placedDragons = compter(p.dragons, function(d)
+			return d.slot ~= nil
+		end),
+		unplacedDragons = compter(p.dragons, function(d)
+			return d.slot == nil
+		end),
+		orbsSold = p.stats.soldByHand or 0,
+		money = p.money,
+		lizardUpgrades = lv,
+		lizards = compter(p.lizards),
+		eggsSecured = p.stats.eggsSecured or p.stats.eggsStolen or 0,
+		incubating = compter(p.eggs, function(e)
+			return e.state == "incubating"
+		end),
+		hatched = p.stats.eggsHatched or 0,
+		eggsHeld = compter(p.eggs, function(e)
+			return e.state == "inventory"
+		end),
+		collector = p.collector or 0,
+		backpack = p.backpack or 0,
+		upgradeAffordable = lv < U.Max and p.money >= Economy.upgradeCost(U.Base, U.Growth, lv),
+		rollAffordable = rollOk,
+	}
+end
+
+local function state(p: { [string]: any }): Assistance.State
+	local a = p.assistance
+	if type(a) ~= "table" then
+		a = Assistance.new()
+		p.assistance = a
+	end
+	a.done = a.done or {}
+	a.grimoire = a.grimoire or {}
+	if not Assistance.validLevel(a.level) then
+		a.level = "complet"
+	end
+	a.path = a.path == true
+	return a
+end
+
+-- Calcule l'indication du moment ; renvoie vrai si elle a changé (le client est alors resynchronisé).
+function AssistanceService.refresh(player: Player): boolean
+	local p = Session.profile(player)
+	local v = Session.Volatile[player]
+	if not p or not v then
+		return false
+	end
+	local a = state(p)
+	local f = AssistanceService.facts(p)
+	local learned = Assistance.learn(a, f)
+	local hint = Assistance.pick(a, f, {
+		carryingEgg = v.carryingEgg ~= nil,
+		duel = player:GetAttribute("EnDuel") == true,
+		night = DayNightService.IsNight,
+		now = os.clock(),
+		snoozed = snoozes[player],
+	})
+	if hint then
+		a.grimoire[hint] = true -- page ouverte dès que l'indication a été montrée
+	end
+	local changed = learned or hint ~= shown[player]
+	shown[player] = hint
+	return changed
+end
+
+-- Vue envoyée au client (Session.sync)
+function AssistanceService.view(player: Player): { [string]: any }?
+	local p = Session.profile(player)
+	if not p then
+		return nil
+	end
+	local a = state(p)
+	return { hint = shown[player], level = a.level, path = a.path, grimoire = a.grimoire, done = a.done }
+end
+
+function AssistanceService.fact(player: Player, event: string, _amount: number)
+	local p = Session.profile(player)
+	if not p then
+		return
+	end
+	local a = state(p)
+	local learned = Assistance.event(a, event, AssistanceService.facts(p))
+	if AssistanceService.refresh(player) or learned then
+		Session.sync(player)
+	end
+end
+
+function AssistanceService.start()
+	Session.onFact = AssistanceService.fact
+	Session.assistView = AssistanceService.view
+	DataService.Loaded.Event:Connect(function(player: Player, p)
+		local a = state(p)
+		-- ancien tutoriel : les étapes déjà passées deviennent des connaissances (ajout seulement, jamais de perte)
+		local t = p.tutorial
+		if type(t) == "table" then
+			Assistance.fromTutorial(a, tonumber(t.step))
+		end
+		AssistanceService.refresh(player)
+		Session.sync(player)
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		snoozes[player] = nil
+		shown[player] = nil
+	end)
+	Guard.on(
+		"Assistance",
+		{ { kind = "string", oneOf = { "complet", "discret", "aucun", "chemin_on", "chemin_off", "plus_tard" } } },
+		function(player, action: string)
+			local p = Session.profile(player)
+			if not p then
+				return
+			end
+			local a = state(p)
+			if Assistance.validLevel(action) then
+				a.level = action
+			elseif action == "chemin_on" or action == "chemin_off" then
+				a.path = action == "chemin_on"
+			elseif action == "plus_tard" then
+				local h = shown[player]
+				if h then
+					local reports = snoozes[player] or {}
+					reports[h] = os.clock() + Assistance.SnoozeSeconds
+					snoozes[player] = reports
+				end
+			end
+			AssistanceService.refresh(player)
+			Session.sync(player)
+		end
+	)
+	Guard.on("IndexOpened", {}, function(player)
+		AssistanceService.fact(player, "index_opened", 1)
+	end)
+	-- faits de position et conditions qui changent sans événement (argent, nuit, collecteur, œuf porté)
+	task.spawn(function()
+		while true do
+			task.wait(0.5)
+			for _, player in Players:GetPlayers() do
+				local p, v = Session.profile(player), Session.Volatile[player]
+				local char = player.Character
+				local r = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+				if p and v and r then
+					local a = state(p)
+					if not a.done.rejoindre_base then
+						if (Layout.toWorld(v.baseIndex, Vector3.new(0, 3, 4)) - r.Position).Magnitude < 24 then
+							AssistanceService.fact(player, "entered_base", 1)
+						end
+					end
+					if not a.done.zone_sauvage and Layout.biomeAt(r.Position) > 0 then
+						AssistanceService.fact(player, "entered_wild", 1)
+					end
+					if AssistanceService.refresh(player) then
+						Session.sync(player)
+					end
+				end
+			end
+		end
+	end)
+end
+
+return AssistanceService

@@ -40,7 +40,8 @@ Net.Events = {
 	"UpgradeExplorer", -- C->S : (uid) — phase 9, niveau d'explorateur en pièces
 	"Training", -- C->S : ("buy" | "start" | "stop") — phase 9, station d'entraînement du village
 	"Tutorial", -- C->S : ("pause" | "resume" | "skip") — phase 8
-	"IndexOpened", -- C->S : () dernière étape du tutoriel — phase 8
+	"IndexOpened", -- C->S : () ouverture de l'Index (assistance) — phase 8
+	"Assistance", -- C->S : ("complet" | "discret" | "aucun" | "chemin_on" | "chemin_off" | "plus_tard") — refonte V2
 	"UseMutationItem", -- C->S : (itemId, "dragon" | "egg", uid) — phase 7, fiole de mutation garantie
 }
 Net.Functions = {

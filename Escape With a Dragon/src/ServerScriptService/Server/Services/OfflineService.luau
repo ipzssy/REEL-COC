@@ -64,6 +64,11 @@ local function onLoaded(player: Player, profile: { [string]: any })
 				end
 			end
 		end
+		-- refonte V2 : rien à annoncer (aucun gain, aucun œuf prêt) -> aucun message
+		if earned <= 0 and ready == 0 then
+			Session.sync(player)
+			return
+		end
 		Net.event("OfflineSummary"):FireClient(player, {
 			awaySeconds = r.realElapsed,
 			countedSeconds = r.elapsed,

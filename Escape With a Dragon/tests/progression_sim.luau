@@ -177,9 +177,25 @@ function Sim.run(opts)
 		indexMult = 1,
 		indexDone = 0,
 		offlineEarned = 0,
+		-- refonte V2 (relevés) : argent gagné au total, dernier progrès (temps de JEU), stagnations, prochain objectif
+		earned = 0,
+		lastProgress = 0,
+		stagCount = 0,
+		stagMax = 0,
+		goal = nil :: any,
 	}
 	local function lvl(id)
 		return st.up[id] or 0
+	end
+	local playedForProgress = 0 -- mis à jour par la boucle (temps de jeu cumulé)
+	local STAG = opts.stagnationSeconds or 600 -- PROVISOIRE : 10 min de jeu sans aucun progrès = stagnation
+	local function progress()
+		local gap = playedForProgress - st.lastProgress
+		if gap > STAG then
+			st.stagCount += 1
+		end
+		st.stagMax = math.max(st.stagMax, gap)
+		st.lastProgress = playedForProgress
 	end
 	local function discover(sp, sizeId, mutId)
 		local changed = false
@@ -307,7 +323,11 @@ function Sim.run(opts)
 		local mul = if team and st.rebirths >= 1 then 1 + team.companionStat else 1
 		return (5 + lvl("Strength") * U.Strength.PerLevel) * mul
 	end
+	local unifiedBest: (() -> number)? = nil -- refonte V2 : opts.unified -> même poursuite que les vols
 	local function bestBiome()
+		if unifiedBest then
+			return unifiedBest()
+		end
 		local walk = GC.Player.BaseWalkSpeed + lvl("Speed") * U.Speed.PerLevel
 		if strat.team and st.rebirths >= 1 then
 			walk *= 1 + strat.team.mountSpeed * GC.Mounts.CarryFactor
@@ -383,19 +403,68 @@ function Sim.run(opts)
 		if gap <= reach then
 			return false
 		end
-		local gout = math.min(g, GG.OutsideBiomeSpeedFactor * v)
 		local l2 = BIOME_LEN * (bb - 1)
-		return gap + (u - gout) * (l2 / u) > reach
+		local rule = opts.chaseRule or "actuelle"
+		if rule == "actuelle" then
+			-- règle du jeu actuel (EggService) : hors de son biome, min(g, 0,9 × vitesse SANS œuf)
+			local gout = math.min(g, GG.OutsideBiomeSpeedFactor * v)
+			return gap + (u - gout) * (l2 / u) > reach
+		elseif rule == "porte" then
+			-- variante A : plafond hors biome basé sur la vitesse AVEC œuf : min(g, f × u), f = opts.chaseFactor
+			local gout = math.min(g, (opts.chaseFactor or 1.1) * u)
+			return gap + (u - gout) * (l2 / u) > reach
+		elseif rule == "degressif" then
+			-- variante B : hors de son biome, le gardien court à la vitesse du gardien du biome TRAVERSÉ (il faiblit
+			-- en s'éloignant de son territoire) ; vérifié à la sortie de chaque biome
+			for k = bb - 1, 1, -1 do
+				local gk = math.min(g, E.guardianSpeed(GC.Guardian.BaseSpeed, BAL.GuardianSpeedPerBiome, k))
+				gap += (u - gk) * (BIOME_LEN / u)
+				if gap <= reach then
+					return false
+				end
+			end
+			return true
+		elseif rule == "endurance" then
+			-- variante C : hors de son biome, le gardien garde sa pleine vitesse pendant E secondes puis abandonne
+			local E2 = opts.enduranceSeconds or 25
+			local tOut = math.min(E2, l2 / u)
+			return gap + (u - g) * tOut > reach
+		end
+		error("règle de poursuite inconnue : " .. tostring(rule))
 	end
 	local Q = { 0.86, 0.9, 0.94, 0.98, 1.0, 1.02, 1.06, 1.1, 1.14 }
 	local function pSuccNid(bb, nest, v, k)
 		local ok = 0
 		for _, q in Q do
-			if echappe(bb, nest, v * k * q, v) then
+			if echappe(bb, nest, v * k * q * (opts.skill or 1), v) then
 				ok += 1
 			end
 		end
 		return math.clamp(ok / #Q, 0.03, 0.97)
+	end
+	if opts.unified then
+		-- biome ACCESSIBLE = le plus lointain où un œuf Moyen du meilleur nid réussit au moins une fois sur deux,
+		-- avec la même règle de poursuite que les vols (plus de seconde règle « 90 % du gardien »)
+		local moyen = 1
+		for i, z in SIZES do
+			if z.id == "Moyen" then
+				moyen = i
+			end
+		end
+		unifiedBest = function()
+			local v, k = walkSpeed(), sizeFactor(moyen)
+			local best = 1
+			for bb = 1, 12 do
+				local p = 0
+				for nest = 1, 3 do
+					p = math.max(p, pSuccNid(bb, nest, v, k))
+				end
+				if p >= 0.5 then
+					best = bb
+				end
+			end
+			return best
+		end
 	end
 	local QB = {}
 	for bb = 1, 12 do
@@ -488,6 +557,8 @@ function Sim.run(opts)
 		end
 	end
 	local rebirthTimes = {}
+	local snapIdx: number? = nil
+	local snapOut = {}
 	local t = 0
 	local maxT = maxHours * 3600
 	local nextBuy = 0
@@ -503,6 +574,7 @@ function Sim.run(opts)
 			if e.done <= t then
 				table.insert(st.dragons, newDragon(e.species, e.size, e.mutation))
 				dirty = true
+				progress()
 				table.remove(st.incub, i)
 				-- le joueur garde ses meilleurs dragons (au-delà de 24, le surplus ne produit jamais)
 				if #st.dragons > 24 then
@@ -562,6 +634,7 @@ function Sim.run(opts)
 					})
 					V.tailles[SIZES[P.si].id] = (V.tailles[SIZES[P.si].id] or 0) + 1
 					V.biomeMaxVole = math.max(V.biomeMaxVole, P.b)
+					progress()
 					mark("biome_" .. P.b, t)
 				else
 					V.captures += 1
@@ -601,6 +674,7 @@ function Sim.run(opts)
 		end
 		local inc = income(night, true)
 		st.money += inc * dt
+		st.earned += inc * dt
 		-- achats
 		if t >= nextBuy then
 			nextBuy = t + (if t < 2 * 3600 then 20 elseif t < 12 * 3600 then 40 else 90)
@@ -779,15 +853,30 @@ function Sim.run(opts)
 			local horizon = if saving then strat.saveHorizon else 3600
 			local best = opts2[1]
 			local wantsMore = best and best.payback <= horizon
+			if saving and not wantsMore and not strat.noRebirth then
+				st.goal = { name = "Renaissance " .. (st.rebirths + 1), cost = rCost }
+			elseif best then
+				st.goal = { name = best.name, cost = best.cost }
+			elseif not saving then
+				st.goal = { name = "emplacements pour la Renaissance (" .. reqSlots .. ")", cost = 0 }
+			end
 			if saving and st.money >= rCost and not wantsMore and not strat.noRebirth then
 				st.spentRebirth += rCost
 				st.money = 0
 				st.slots = GC.Base.StartingProductionSlots
 				st.rebirths += 1
 				dirty = true
+				progress()
 				table.insert(rebirthTimes, t)
 				if trace then
-					table.insert(trace.events, { t = t, kind = "renaissance", name = "R" .. st.rebirths, cost = rCost })
+					table.insert(trace.events, {
+						t = t,
+						played = totalPlayed,
+						kind = "renaissance",
+						name = "R" .. st.rebirths,
+						cost = rCost,
+						incomePerMin = avgIncome() * 60,
+					})
 				end
 				table.insert(
 					log,
@@ -798,9 +887,17 @@ function Sim.run(opts)
 				st.spentBuy += best.cost
 				best.apply()
 				dirty = true
+				progress()
 				sortLizards()
 				if trace then
-					table.insert(trace.events, { t = t, kind = "achat", name = best.name, cost = best.cost })
+					table.insert(trace.events, {
+						t = t,
+						played = totalPlayed,
+						kind = "achat",
+						name = best.name,
+						cost = best.cost,
+						incomePerMin = avgIncome() * 60,
+					})
 				end
 				mark("achat_1", t)
 				mark(best.name, t)
@@ -825,6 +922,47 @@ function Sim.run(opts)
 		t += dt
 		playedSeconds += dt
 		totalPlayed += dt
+		playedForProgress = totalPlayed
+		if opts.snapshots then
+			local snaps = opts.snapshots
+			snapIdx = snapIdx or 1
+			while snaps[snapIdx] and totalPlayed >= snaps[snapIdx] do
+				local ups = 0
+				for _, lv in st.up do
+					ups += lv
+				end
+				local inc60 = avgIncome() * 60
+				local g = st.goal
+				local wait = if g and g.cost > st.money and inc60 > 0 then (g.cost - st.money) / inc60 else 0
+				table.insert(snapOut, {
+					played = snaps[snapIdx],
+					realHours = t / 3600,
+					earned = st.earned,
+					money = st.money,
+					incomePerMin = inc60,
+					dragons = #st.dragons,
+					placed = math.min(#st.dragons, st.slots),
+					upgrades = ups,
+					speed = lvl("Speed"),
+					strength = lvl("Strength"),
+					lizards = #st.lizards,
+					slots = st.slots,
+					biome = bestBiome(),
+					biomeVole = st.v10.biomeMaxVole,
+					rebirths = st.rebirths,
+					vols = st.v10.vols,
+					captures = st.v10.captures,
+					goal = if g then g.name else "-",
+					goalMinutes = wait,
+					stagCount = st.stagCount,
+					stagMax = math.max(st.stagMax, totalPlayed - st.lastProgress),
+				})
+				snapIdx += 1
+			end
+			if not snaps[snapIdx] then
+				break
+			end
+		end
 		if opts.maxPlayHours and totalPlayed >= opts.maxPlayHours * 3600 then
 			break
 		end
@@ -849,6 +987,7 @@ function Sim.run(opts)
 				end,
 			})
 			st.money += r.moneyEarned
+			st.earned += r.moneyEarned
 			st.offlineEarned += r.moneyEarned
 			t += away
 			playedSeconds = 0
@@ -885,6 +1024,7 @@ function Sim.run(opts)
 		offlineEarned = st.offlineEarned,
 		v10 = st.v10, -- CQ V10 final : vols, captures, tailles volées, biome maximal volé
 		playHours = totalPlayed / 3600,
+		snapshots = snapOut, -- refonte V2 : relevés aux temps de jeu demandés (opts.snapshots, en secondes)
 	}
 end
 

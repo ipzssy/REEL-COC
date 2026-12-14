@@ -1,6 +1,9 @@
 --!strict
--- Tutoriel interactif (phase 8) : bulle de Lézardeau, zone mise en évidence, flèche et flèches au sol.
--- Il montre l'étape envoyée par le serveur (TutorialService) et ne valide jamais rien lui-même.
+-- Assistance contextuelle (refonte V2, phase 1 ; ancien tutoriel interactif de la phase 8) : bulle de Lézardeau,
+-- zone mise en évidence, flèche et, si le joueur l'active, chemin lumineux au sol.
+-- Il montre l'indication choisie par le serveur (AssistanceService, State.assist) et ne valide jamais rien lui-même.
+-- Aucun ordre, aucun blocage, aucun assombrissement : le joueur fait ce qu'il veut, l'aide suit.
+-- Niveaux : « complet » (bulle + flèche), « discret » (bulle repliée seule), « aucun » (rien ; grimoire dans Réglages).
 -- Dans le jeu, la bulle se replie après quelques secondes ; un menu ouvert sans rapport la cache : la vue reste libre.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -10,121 +13,27 @@ local Shared = game.ReplicatedStorage.Shared
 local Catalog = require(Shared.Catalog)
 local GameConfig = require(Shared.Config.GameConfig)
 local Layout = require(Shared.Config.Layout)
-local Tutorial = require(Shared.Logic.Tutorial)
+local Assistance = require(Shared.Logic.Assistance)
 local Net = require(Shared.Net)
 
 local UI = script.Parent
 local State = require(UI.Parent.Controllers.State)
 local Cartes = require(UI.Cartes)
-local Commun = require(UI.Commun)
 local Donnees = require(UI.Donnees)
 local Fenetre = require(UI.Fenetre)
 local Hud = require(UI.Hud)
 local Kit = require(UI.Kit)
 local Notifs = require(UI.Notifs)
+local AideTextes = require(UI.AideTextes)
 
 local dim, creer = Kit.dim, Kit.creer
 local Tutoriel = {}
-local ID = Tutorial.Index
+local ID = Assistance.Index
 local lp = Players.LocalPlayer
-local JAUNE, GRIS = Color3.fromHex("ffb300"), Color3.fromHex("cfdcea")
+local JAUNE = Color3.fromHex("ffb300")
 local DUREE_DEPLIEE = 5 -- secondes avant que la bulle se replie pendant le jeu (CQ V8 : 8 -> 5, moins de place à l'écran)
 
--- t : titre · x : consigne · q : pourquoi · puce : étiquette à côté du numéro · interface : la cible est un bouton
-type Etape = { t: string, x: string, q: string, puce: string?, interface: boolean?, pan: string? }
--- même ordre que Tutorial.Steps ; ailleurs, toujours ID.<identifiant>, jamais un numéro
-local ETAPES = {
-	{
-		t = "Bienvenue !",
-		x = "Suis les flèches au sol jusqu'à ta base.",
-		q = "Perdu ? Le bouton Accueil t'y ramène à tout moment.",
-		pan = "Ta base",
-	},
-	{
-		t = "Ton premier dragon",
-		x = "Pose Brindeflamme sur une dalle vide de ta base.",
-		q = "Un dragon posé travaille tout seul, même quand tu es loin.",
-	},
-	{
-		t = "La première orbe",
-		x = "Regarde ton dragon voler jusqu'au vortex et rapporter une orbe.",
-		q = "Les orbes glissent ensuite dans le bassin de collecte.",
-		puce = "Observe",
-	},
-	{
-		t = "Un lézard au travail",
-		x = "Ton lézard prend l'orbe et la porte au comptoir VENTE.",
-		q = "Plus tes lézards sont rapides, plus tu gagnes vite.",
-		puce = "Observe",
-	},
-	{
-		t = "Aide-le !",
-		x = "Approche-toi du bassin Collecte et récolte 3 orbes.",
-		q = "Ton sac en transporte 15 au maximum.",
-	},
-	{
-		t = "Vends tes orbes",
-		x = "Marche devant le comptoir VENTE pour vider ton sac.",
-		q = "La vente est automatique : aucun bouton à toucher.",
-	},
-	{
-		t = "La zone sauvage",
-		x = "Passe l'arche et entre dans la Prairie, le premier biome.",
-		q = "Le bouton Sauvage t'emmène devant l'arche.",
-	},
-	{
-		t = "Vole un œuf",
-		x = "Approche-toi du nid et vole l'œuf. Le gardien va se réveiller !",
-		q = "Dès que tu tiens l'œuf, ne t'arrête plus.",
-	},
-	{
-		t = "Cours jusqu'au village !",
-		x = "Passe l'arche avant que le gardien ne te rattrape.",
-		q = "S'il te touche, l'œuf est perdu : tu pourras réessayer.",
-	},
-	{
-		t = "Fais couver ton œuf",
-		x = "Rentre à ta base et pose l'œuf dans un incubateur libre.",
-		q = "La nuit, l'incubation va deux fois plus vite.",
-	},
-	{
-		t = "L'éclosion",
-		x = "Ton œuf est prêt : fais-le éclore et pose ton dragon sur une 2ᵉ dalle.",
-		q = "Chaque dragon découvert rejoint ton Index.",
-	},
-	{
-		t = "Premières économies",
-		x = "Continue à vendre jusqu'à 200 pièces.",
-		q = "Tes lézards vendent aussi pour toi, même si tu ne fais rien.",
-	},
-	{
-		t = "Ta première amélioration",
-		x = "Ouvre Améliorer, puis achète « Vitesse des lézards ».",
-		q = "Chaque niveau rend tous tes lézards 8 % plus rapides.",
-		puce = "Menu Améliorer",
-		interface = true,
-	},
-	{
-		t = "Un Roll gratuit",
-		x = "Ouvre Lézards, puis Roll, et lance les dés.",
-		q = "Le Roll est gratuit. Ton premier lancer donne un lézard Commun, adoptable pour 250 pièces.",
-		puce = "Menu Lézards",
-		interface = true,
-	},
-	{
-		t = "Adopte un lézard",
-		x = "Touche Adopter : il rejoint ton équipe et transporte tes orbes.",
-		q = "Lancer ne coûte rien ; adopter coûte le prix affiché sous le lézard.",
-		puce = "Menu Lézards",
-		interface = true,
-	},
-	{
-		t = "À toi de jouer !",
-		x = "Ouvre l'Index et choisis ton prochain objectif.",
-		q = "Compléter une rareté donne un bonus permanent.",
-		interface = true,
-	},
-} :: { Etape }
+local ETAPES = AideTextes
 
 -- ===== cibles =====
 type Cible = { ui: GuiObject?, monde: Vector3?, sol: boolean? } -- sol : flèches au sol jusqu'à elle
@@ -277,13 +186,7 @@ end
 
 -- progression montrée sous la consigne : part, texte
 local function avance(n: number, s: { [string]: any }): (number?, string?)
-	if n == ID.ramasser_orbes then
-		local c = math.min(s.tutorial.count, Tutorial.Steps[ID.ramasser_orbes].count)
-		return c / Tutorial.Steps[ID.ramasser_orbes].count, c .. " / " .. Tutorial.Steps[ID.ramasser_orbes].count
-	elseif n == ID.economies then
-		local but = Tutorial.SavingsGoal
-		return s.money / but, Donnees.fmt(math.min(s.money, but)) .. " / " .. but .. " pièces"
-	elseif n == ID.eclosion then
+	if n == ID.eclosion then
 		local i, reste, part = couve(s)
 		if i and reste > 0 then
 			return part, "Prêt dans " .. Donnees.duree(reste)
@@ -333,27 +236,19 @@ local majBulle: (({ [string]: any }) -> ())? = nil
 local invite: ProximityPrompt? = nil
 
 local function envoyer(action: string)
-	Net.event("Tutorial"):FireServer(action)
+	Net.event("Assistance"):FireServer(action)
 end
-local function plusTard()
-	envoyer("pause")
-	Hud.notify("Info", "Tutoriel en pause : reprends-le dans Réglages")
+local function plusTard() -- ce conseil revient plus tard ; un autre peut apparaître
+	envoyer("plus_tard")
 end
-local function passer()
-	Hud.avec(function()
-		Commun.confirmer(
-			{ gui = Hud.gui() } :: any,
-			"Passer le tutoriel ?",
-			"parametres",
-			"Les flèches disparaissent. Tu pourras le reprendre dans Réglages, à la même étape.",
-			"Passer",
-			"jaune",
-			function()
-				envoyer("skip")
-			end
-		)
-	end)
+local function passer() -- sans confirmation : l'aide se réactive dans Réglages, rien n'est perdu
+	envoyer("aucun")
+	Hud.notify("Info", "Aide masquée : réactive-la dans Réglages. Le grimoire y reste consultable.")
 	Hud.aide()
+end
+local function niveau(s: { [string]: any }?): string
+	local a = s and s.assist
+	return if a and Assistance.validLevel(a.level) then a.level else "complet"
 end
 
 local dessiner: () -> ()
@@ -394,14 +289,7 @@ local function construireBulle(n: number, s: { [string]: any })
 	local tete = Kit.zone(c, { LayoutOrder = 1, Size = dim(1, 0, 0, 1.9) })
 	Kit.marge(tete, if depliee then 6.4 else 3.6, 0, 0, 0)
 	Kit.ligne(tete, 0.5)
-	Kit.plaque(
-		tete,
-		if depliee then "Étape " .. n .. " sur " .. #ETAPES else n .. " / " .. #ETAPES,
-		Kit.ENCRE,
-		Kit.BLANC,
-		1,
-		{ LayoutOrder = 1 }
-	)
+	Kit.plaque(tete, "Conseil", Kit.ENCRE, Kit.BLANC, 1, { LayoutOrder = 1 })
 	if depliee then
 		if e.puce then
 			Kit.puce(tete, e.puce, nil, { t = 0.9 }, { LayoutOrder = 2 })
@@ -432,17 +320,6 @@ local function construireBulle(n: number, s: { [string]: any })
 		Kit.marge(q, 0.8, 0.5)
 		Kit.texte(q, e.q, { t = 1.05, multi = true, couleur = Color3.fromHex("33496c") })
 	end
-	local prog = Kit.zone(c, { LayoutOrder = 6, Size = dim(1, 0, 0, if depliee then 0.65 else 0.5) })
-	Kit.ligne(prog, 0.2)
-	for i = 1, #ETAPES do
-		local seg = creer("Frame", prog, {
-			LayoutOrder = i,
-			Size = UDim2.fromScale(0, 1),
-			BackgroundColor3 = if i < n then Kit.BOUTONS.vert[1] elseif i == n then JAUNE else GRIS,
-		})
-		Kit.etire(seg)
-		Kit.coin(seg, 0.3)
-	end
 	if depliee then
 		local bas = Kit.zone(c, { LayoutOrder = 7, Size = dim(1, 0, 0, if tel then 3.2 else 2.9) })
 		Kit.bouton(
@@ -452,7 +329,7 @@ local function construireBulle(n: number, s: { [string]: any })
 			{ Size = UDim2.new(0.42, -Kit.px(0.3), 1, 0) },
 			plusTard
 		)
-		Kit.bouton(bas, "Passer le tutoriel", { cle = "PasserTutoriel", c = "blanc", t = 1.05 }, {
+		Kit.bouton(bas, "Masquer l'aide", { cle = "PasserTutoriel", c = "blanc", t = 1.05 }, {
 			Position = UDim2.new(0.42, Kit.px(0.3), 0, 0),
 			Size = UDim2.new(0.58, -Kit.px(0.3), 1, 0),
 		}, passer)
@@ -489,11 +366,12 @@ end
 
 local function etape(): (number?, { [string]: any }?)
 	local s = State.Current
-	local t = s and s.tutorial
-	if not s or not t or not Tutorial.current(t) then
+	local a = s and s.assist
+	local n = a and a.hint and ID[a.hint]
+	if not s or not n or niveau(s) == "aucun" then
 		return nil, nil
 	end
-	return t.step, s
+	return n, s
 end
 
 -- étape 2 (et dragon éclos non posé) : invite « Poser » directement sur la dalle libre
@@ -537,14 +415,14 @@ end
 function dessiner()
 	effacer()
 	local n, s = etape()
-	Hud.enTutoriel(n ~= nil)
+	Hud.enTutoriel(n ~= nil and niveau(s) == "complet")
 	if not n or not s then
 		montree = 0
 		return
 	end
 	if n ~= montree then
 		montree = n
-		depliee = true
+		depliee = niveau(s) == "complet" -- discret : la bulle reste repliée (le joueur peut la déplier)
 		finDepliee = os.clock() + DUREE_DEPLIEE
 	end
 	Hud.avec(function()
@@ -704,18 +582,11 @@ local function sol(b: number, de: Vector3, cible: Vector3?)
 	end
 end
 
--- CQ V10 : à la fin (ou en pause, ou passé), rien du tutoriel ne doit rester dans le monde. Avant, image() s'arrêtait
--- sans ranger les flèches au sol : la dernière restait près du collecteur. Terminé : les pièces sont détruites.
+-- CQ V10 : sans indication, rien de l'aide ne doit rester dans le monde (la dernière flèche au sol restait près du
+-- collecteur). Les pièces sont seulement retirées : une nouvelle indication peut revenir à tout moment.
 local function rangerSol()
-	local st = State.Current
-	local fini = st and st.tutorial and Tutorial.isFinished(st.tutorial)
-	for i, p in pas do
-		if fini then
-			p:Destroy()
-			pas[i] = nil
-		else
-			p.Parent = nil
-		end
+	for _, p in pas do
+		p.Parent = nil
 	end
 end
 
@@ -740,6 +611,20 @@ local function image()
 	end
 	local menu = Hud.menu()
 	local c = viser(n, s, racine.Position)
+	if niveau(s) == "discret" then
+		-- discret : seulement la bulle (repliée par défaut), ni flèche, ni halo, ni chemin
+		v.Visible = true
+		halo.Visible, fleche.Visible, pan.Visible = false, false, false
+		if carte then
+			carte.Visible = false
+		end
+		cacherVoiles()
+		sol(s.baseIndex, Vector3.zero, nil)
+		placer(b, g, nil, menu ~= nil)
+		Hud.aideTutoriel = nil
+		Hud.touches = {}
+		return
+	end
 	v.Visible = c ~= nil
 	if not c then
 		sol(s.baseIndex, Vector3.zero, nil)
@@ -787,17 +672,8 @@ local function image()
 		end
 		fleche.Visible = true
 		pan.Visible = false
-		-- zone sombre autour : menus, ou bulle dépliée (jamais pendant qu'on joue)
-		if menu or (depliee and ETAPES[n].interface) then
-			local zs = { { 0, 0, W, y }, { 0, y + h, W, H - y - h }, { 0, y, x, h }, { x + w, y, W - x - w, h } }
-			for i, z in zs do
-				voiles[i].Position = UDim2.fromOffset(z[1], z[2])
-				voiles[i].Size = UDim2.fromOffset(math.max(0, z[3]), math.max(0, z[4]))
-				voiles[i].Visible = true
-			end
-		else
-			cacherVoiles()
-		end
+		-- refonte V2 : plus de zone assombrie autour de la cible (rien n'est imposé)
+		cacherVoiles()
 		sol(s.baseIndex, Vector3.zero, nil)
 	else
 		halo.Visible = false
@@ -852,7 +728,7 @@ local function image()
 				carte.Visible = dedans and depliee
 				carte.Position = UDim2.fromOffset(x - tf - Kit.px(0.6), y - tf)
 			end
-			sol(s.baseIndex, racine.Position, if c.sol then w else nil)
+			sol(s.baseIndex, racine.Position, if c.sol and s.assist and s.assist.path then w else nil)
 		end
 	end
 	placer(b, g, r, menu ~= nil)
@@ -861,7 +737,7 @@ local function image()
 		return
 	end
 	if depliee and not menu then
-		Hud.aideTutoriel = { { "Y", "Plus tard" }, { "B", "Passer le tutoriel" } }
+		Hud.aideTutoriel = { { "Y", "Plus tard" }, { "B", "Masquer l'aide" } }
 		Hud.touches = {
 			Y = function()
 				plusTard()
@@ -893,9 +769,11 @@ function Tutoriel.start()
 			return
 		end
 		if sig ~= signature then
-			if signature ~= "" and tonumber(signature) == n - 1 and not Kit.reduit then
+			local avant = tonumber(signature)
+			local a = s.assist
+			if avant and a and a.done and a.done[Assistance.Hints[avant].id] and not Kit.reduit then
 				Hud.avec(function()
-					Notifs.reussite("Étape " .. (n - 1) .. " réussie")
+					Notifs.reussite("Bien joué : " .. ETAPES[avant].t)
 				end)
 			end
 			signature = sig

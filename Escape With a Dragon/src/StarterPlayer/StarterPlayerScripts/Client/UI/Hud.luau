@@ -1155,13 +1155,22 @@ function Hud.start()
 	touches()
 	State.Changed.Event:Connect(Hud.refresh)
 	Net.event("Notify").OnClientEvent:Connect(Hud.notify)
+	-- Refonte V2 (assistance non bloquante) : le récapitulatif d'absence n'ouvre plus de menu à la connexion (il
+	-- désactivait toutes les invites) ; simple notification. L'écran « Content de te revoir » reste dans le code.
 	Net.event("OfflineSummary").OnClientEvent:Connect(function(resume)
 		etats.BonRetour = { resume = resume }
-		while not State.Current do
-			task.wait(0.1)
+		local morceaux = {}
+		if (resume.money or 0) > 0 then
+			table.insert(morceaux, "+" .. Donnees.fmt(resume.money) .. " pièces")
 		end
-		if not courant then
-			ouvrir("BonRetour")
+		if (resume.eggsReady or 0) > 0 then
+			table.insert(
+				morceaux,
+				resume.eggsReady .. (if resume.eggsReady > 1 then " œufs prêts" else " œuf prêt") .. " à éclore"
+			)
+		end
+		if #morceaux > 0 then
+			Hud.notify("Reward", "Pendant ton absence : " .. table.concat(morceaux, " · "))
 		end
 	end)
 	task.spawn(function()

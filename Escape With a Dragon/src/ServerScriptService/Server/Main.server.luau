@@ -22,7 +22,7 @@ local order = {
 	"FusionService",
 	"MountService",
 	"TrainingService",
-	"TutorialService",
+	"AssistanceService", -- refonte V2 : remplace TutorialService (ordre imposé)
 	"OfflineService",
 	"LeaderboardService",
 	"AdminService",

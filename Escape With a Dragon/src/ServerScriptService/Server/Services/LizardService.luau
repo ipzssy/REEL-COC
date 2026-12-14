@@ -9,7 +9,6 @@ local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
 local Layout = require(Shared.Config.Layout)
 local Catalog = require(Shared.Catalog)
-local Tutorial = require(Shared.Logic.Tutorial)
 local SpeedBonus = require(Shared.Logic.SpeedBonus)
 local Session = require(script.Parent.Session)
 local BaseService = require(script.Parent.BaseService)
@@ -132,11 +131,8 @@ local function tick()
 				continue
 			end
 			if worker.phase == "ToCollector" or worker.phase == "Waiting" then
-				local t = profile.tutorial
-				local etape = if t then Tutorial.current(t) else nil
-				if etape and etape.id == "ramasser_orbes" then
-					setPhase(worker, "Waiting", now, 1) -- il laisse les orbes au joueur qui apprend à récolter
-				elseif profile.collector > 0 then
+				-- refonte V2 : le lézard ne laisse plus les orbes au joueur (ancienne étape imposée du tutoriel)
+				if profile.collector > 0 then
 					local cap = Catalog.Lizards[l.species].capacity
 					local take = math.min(cap, profile.collector)
 					local avg = profile.collectorValue / profile.collector

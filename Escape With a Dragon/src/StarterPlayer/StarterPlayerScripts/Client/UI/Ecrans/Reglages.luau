@@ -1,8 +1,9 @@
 --!strict
--- Écran 14 : réglages (effets, affichage, commandes, tutoriel). Chaque choix est validé et gardé par le serveur.
+-- Écran 14 : réglages (effets, affichage, commandes, aide). Chaque choix est validé et gardé par le serveur.
+-- Refonte V2 : la page « Tutoriel » devient « Aide » (niveau d'assistance, chemin lumineux, grimoire permanent).
 local UI = script.Parent.Parent
-local Tutorial = require(game.ReplicatedStorage.Shared.Logic.Tutorial)
-local Commun = require(UI.Commun)
+local Assistance = require(game.ReplicatedStorage.Shared.Logic.Assistance)
+local AideTextes = require(UI.AideTextes)
 local Fenetre = require(UI.Fenetre)
 local Kit = require(UI.Kit)
 local dim, en, creer = Kit.dim, Kit.en, Kit.creer
@@ -18,7 +19,7 @@ local PAGES = {
 	{ "affichage", "day", "Affichage" },
 	{ "son", "sparkle", "Son" },
 	{ "commandes", "mount", "Commandes" },
-	{ "tutoriel", "index", "Tutoriel" },
+	{ "tutoriel", "index", "Aide" },
 } :: { { string } }
 
 -- réglages lus au même endroit partout ; l'ancien « Réduire les effets » devient « Légers »
@@ -44,8 +45,12 @@ function Ecran.signature(s: { [string]: any }, etat: { [string]: any }): string
 		table.insert(l, k .. tostring(v))
 	end
 	table.sort(l)
-	local t = s.tutorial
-	return table.concat(l, "|") .. (if t then t.step .. tostring(t.paused) .. tostring(t.skipped) else "")
+	local a = s.assist
+	local g = 0
+	for _ in (a and a.grimoire) or {} do
+		g += 1
+	end
+	return table.concat(l, "|") .. (if a then tostring(a.level) .. tostring(a.path) .. g else "")
 end
 
 function Ecran.construire(ctx: Fenetre.Ctx)
@@ -186,83 +191,67 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			Kit.texte(f, a[2], { t = 1.15, ajuste = true }, { Position = dim(0, x, 0, 0), Size = dim(1, -x - 1, 1, 0) })
 		end
 	else
-		local t = s.tutorial or { step = Tutorial.Finished, count = 0, paused = false, skipped = false }
-		local n = #Tutorial.Steps
-		local fini = Tutorial.isFinished(t)
-		local faites = math.min(n, t.step - 1)
-		local f = Kit.bande(c, en(x0, 0, ld, 8.4))
-		Kit.titre(
-			f,
-			if fini
-				then "Tutoriel terminé"
-				elseif t.skipped then "Tutoriel passé"
-				elseif t.paused then "Tutoriel en pause"
-				else "Tutoriel en cours",
-			1.5,
-			{ Name = "EtatTutoriel", Position = dim(0, 1.1, 0, 0.8) }
-		)
-		Kit.texte(
-			f,
-			string.format(
-				"%d étape%s faite%s sur %d",
-				faites,
-				if faites > 1 then "s" else "",
-				if faites > 1 then "s" else "",
-				n
-			),
-			{ t = 1.05, couleur = Kit.SOURD },
-			{ Position = dim(0, 1.1, 0, 3) }
-		)
-		Kit.jauge(f, faites / n, Kit.BOUTONS.vert[1], { Position = dim(0, 1.1, 0, 5.6), Size = dim(1, -2.2, 0, 1.1) })
-		local y = 9.3
-		if fini then
-			Kit.texte(
-				c,
-				"Tu connais toutes les bases. L'Index te propose toujours un prochain objectif.",
-				{ t = 1.15, multi = true },
-				{ Position = dim(0, x0, 0, y), Size = dim(0, ld, 0, 0) }
-			)
-			return
-		end
-		local arrete = t.paused or t.skipped
-		Kit.bouton(
-			c,
-			if arrete then "Reprendre le tutoriel" else "Mettre en pause",
-			{
-				cle = "Reprendre",
-				c = if arrete then "vert" else "bleu",
-				gros = true,
-				t = 1.35,
-			},
-			en(x0, y, ld, 4.2),
-			function()
-				ctx.envoyer("Tutorial", if arrete then "resume" else "pause")
-				if arrete then
-					ctx.fermer()
-				end
-			end
-		)
-		if not t.skipped then
+		local a = s.assist or { level = "complet", path = false, grimoire = {} }
+		local NOMS = { complet = "Complète", discret = "Discrète", aucun = "Aucune" }
+		Kit.titre(c, "Aide du jeu", 1.5, { Position = dim(0, x0, 0, 0), Size = dim(0, ld, 0, 2.2) }, { ajuste = true })
+		local lb = (ld - 1.2) / 3
+		for i, niv in Assistance.Levels do
+			local actif = a.level == niv
 			Kit.bouton(
 				c,
-				"Passer le tutoriel",
-				{ cle = "Passer", c = "blanc", t = 1.2 },
-				en(x0, y + 5, ld, 3.6),
+				NOMS[niv],
+				{ cle = "Aide_" .. niv, c = if actif then "vert" else "blanc", t = 1.2 },
+				en(x0 + (i - 1) * (lb + 0.6), 2.6, lb, 3.4),
 				function()
-					Commun.confirmer(
-						ctx,
-						"Passer le tutoriel ?",
-						"parametres",
-						"Les flèches disparaissent. Tu pourras le reprendre ici, à la même étape.",
-						"Passer",
-						"jaune",
-						function()
-							ctx.envoyer("Tutorial", "skip")
-						end
-					)
+					ctx.envoyer("Assistance", niv)
 				end
 			)
 		end
+		Kit.texte(
+			c,
+			if a.level == "complet"
+				then "Un conseil à la fois, avec une flèche. Il disparaît dès que c'est fait."
+				elseif a.level == "discret" then "Un petit conseil replié dans un coin, sans flèche."
+				else "Aucun conseil. Le grimoire ci-dessous reste disponible.",
+			{ t = 1.05, multi = true, couleur = Kit.SOURD },
+			{ Position = dim(0, x0, 0, 6.4), Size = dim(0, ld, 0, 2.4) }
+		)
+		Kit.bouton(
+			c,
+			if a.path then "Chemin lumineux : activé" else "Chemin lumineux : désactivé",
+			{ cle = "Chemin", c = if a.path then "bleu" else "blanc", t = 1.15 },
+			en(x0, 9, ld, 3.2),
+			function()
+				ctx.envoyer("Assistance", if a.path then "chemin_off" else "chemin_on")
+			end
+		)
+		-- grimoire : toutes les pages déjà vues ou apprises, toujours consultables
+		local y = 12.8
+		Kit.titre(c, "Grimoire", 1.35, { Position = dim(0, x0, 0, y), Size = dim(0, ld, 0, 2) }, { ajuste = true })
+		local liste =
+			Kit.defile(c, { Name = "Grimoire", Position = dim(0, x0, 0, y + 2.3), Size = dim(0, ld, 1, -(y + 2.3)) })
+		local pile = Kit.pile(liste, 0.5)
+		local n = 0
+		for i, conseil in Assistance.Hints do
+			local e = AideTextes[i]
+			if e and a.grimoire and a.grimoire[conseil.id] then
+				n += 1
+				local f =
+					Kit.bande(liste, { LayoutOrder = i, Size = dim(1, -1, 0, 0), AutomaticSize = Enum.AutomaticSize.Y })
+				Kit.marge(f, 1, 0.6)
+				Kit.pile(f, 0.2)
+				Kit.titre(f, e.t, 1.15, { LayoutOrder = 1, Size = dim(1, 0, 0, 1.7) }, { ajuste = true })
+				Kit.texte(f, e.x .. " " .. e.q, { t = 1, multi = true, couleur = Kit.SOURD }, { LayoutOrder = 2 })
+			end
+		end
+		if n == 0 then
+			Kit.texte(liste, "Les conseils que tu découvres s'ajoutent ici.", { t = 1.05, multi = true }, {})
+		end
+		local function canevas()
+			liste.CanvasSize = UDim2.fromOffset(0, pile.AbsoluteContentSize.Y + 8)
+		end
+		pile:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(canevas)
+		canevas()
 	end
 end
 

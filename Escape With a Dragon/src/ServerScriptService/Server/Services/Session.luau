@@ -172,8 +172,9 @@ function Session.spend(player: Player, amount: number): boolean
 	return true
 end
 
--- Faits utiles au tutoriel (branché par TutorialService) : aucune règle du jeu n'en dépend.
+-- Faits utiles à l'assistance (branché par AssistanceService) : aucune règle du jeu n'en dépend.
 Session.onFact = nil :: ((Player, string, number) -> ())?
+Session.assistView = nil :: ((Player) -> { [string]: any }?)? -- branché par AssistanceService (refonte V2)
 function Session.fact(player: Player, event: string, amount: number?)
 	local f = Session.onFact
 	if f then
@@ -254,7 +255,8 @@ function Session.sync(player: Player)
 		indexProgress = (Session.index(profile)),
 		indexBonus = Session.indexBonus(profile),
 		baseIndex = v.baseIndex,
-		tutorial = profile.tutorial,
+		tutorial = profile.tutorial, -- ancien tutoriel : conservé dans la sauvegarde, plus affiché (refonte V2)
+		assist = if Session.assistView then Session.assistView(player) else nil,
 		settings = profile.settings,
 		seasonXp = profile.seasonXp,
 		carryingEgg = v.carryingEgg ~= nil,

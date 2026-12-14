@@ -7,6 +7,7 @@ local GameConfig = require(Shared.Config.GameConfig)
 local Catalog = require(Shared.Catalog)
 local WeightedRoll = require(Shared.Logic.WeightedRoll)
 local Tutorial = require(Shared.Logic.Tutorial)
+local Assistance = require(Shared.Logic.Assistance)
 local Net = require(Shared.Net)
 local Session = require(script.Parent.Session)
 local Guard = require(script.Parent.Guard)
@@ -47,8 +48,13 @@ function RollService.start()
 			return
 		end
 		local id
-		if Tutorial.guaranteedRoll(profile.tutorial, profile.tutoRollGaranti) then
-			-- CQ V10 : premier Roll du tutoriel garanti Commun (250 pièces), une seule fois par profil
+		local nLizards = 0
+		for _ in profile.lizards do
+			nLizards += 1
+		end
+		if Assistance.guaranteedRoll(profile.tutoRollGaranti, nLizards) then
+			-- CQ V10 : premier Roll garanti Commun (250 pièces), une seule fois par profil. Refonte V2 : premier Roll
+			-- d'un joueur qui n'a que son lézard de départ, sans dépendre d'une étape du tutoriel.
 			local communs = {}
 			for _, l in Catalog.LizardList do
 				if l.rarity == "Commun" then

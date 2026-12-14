@@ -28,6 +28,7 @@ for _, name in
 		"balancef4",
 		"profileschema",
 		"movecheck",
+		"assistance",
 	}
 do
 	T.suite(name, require(`./{name}.spec`))

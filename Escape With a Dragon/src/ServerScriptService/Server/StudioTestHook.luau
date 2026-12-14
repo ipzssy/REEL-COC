@@ -587,6 +587,39 @@ function StudioTestHook.start()
 				tostring(DataService.readOnly[player.UserId] == true),
 				tostring(DataService.isTrialKey(player))
 			)
+		elseif command == "assist" then
+			-- Refonte V2 (phase 1) : état de l'assistance ; arg facultatif « fait=<événement> », « niveau=<niveau> »,
+			-- « chemin=on|off », « plus_tard » ou « argent=<n> » (profils d'essai seulement pour l'argent)
+			local player = Players:GetPlayers()[1]
+			local p = player and Session.profile(player)
+			if not p then
+				return "pas de profil"
+			end
+			local AssistanceService = require(script.Parent.Services.AssistanceService) :: any
+			local a = tostring((userId :: any) or "")
+			local cle, val = a:match("^(%w+)=(.+)$")
+			if cle == "fait" then
+				AssistanceService.fact(player, val, 1)
+			elseif cle == "niveau" then
+				p.assistance.level = val
+			elseif cle == "chemin" then
+				p.assistance.path = val == "on"
+			elseif cle == "argent" and DataService.isTrialKey(player) then
+				p.money = tonumber(val) or p.money
+			end
+			AssistanceService.refresh(player)
+			Session.sync(player)
+			local v: { [string]: any } = (Session.assistView and Session.assistView(player)) or {}
+			local done, gr = sortedKeys(v.done or {}), sortedKeys(v.grimoire or {})
+			return ("conseil=%s niveau=%s chemin=%s porteOeuf=%s appris[%d]=%s grimoire=%d"):format(
+				tostring(v.hint),
+				tostring(v.level),
+				tostring(v.path),
+				tostring(Session.Volatile[player] and Session.Volatile[player].carryingEgg ~= nil),
+				#done,
+				table.concat(done, ","),
+				#gr
+			)
 		elseif command == "saveNow" then
 			local player = Players:GetPlayers()[1]
 			return if player then tostring(DataService.save(player, false)) else "aucun joueur"

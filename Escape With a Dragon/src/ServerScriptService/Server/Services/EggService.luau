@@ -22,7 +22,7 @@ local Catalog = require(Shared.Catalog)
 local WeightedRoll = require(Shared.Logic.WeightedRoll)
 local Economy = require(Shared.Logic.Economy)
 local Incubation = require(Shared.Logic.Incubation)
-local Tutorial = require(Shared.Logic.Tutorial)
+local Assistance = require(Shared.Logic.Assistance)
 local EggFamilies = require(Shared.Logic.EggFamilies)
 local GuardianHit = require(Shared.Logic.GuardianHit)
 local GuardianChase = require(Shared.Logic.GuardianChase)
@@ -528,9 +528,9 @@ local function startIncubation(player: Player, e: any, i: number)
 	-- bonus d'Index « vitesse d'incubation »
 	local profile = Session.profile(player) :: any
 	required = math.max(1, math.floor(required / (1 + Session.indexBonus(profile).incubation)))
-	-- tutoriel : le premier œuf n'attend jamais plus que la durée prévue (PROVISOIRE, GameConfig)
-	local t = profile.tutorial
-	if t and not t.skipped and t.step <= Tutorial.Index.eclosion and (profile.stats.eggsHatched or 0) == 0 then
+	-- premier œuf du profil : il n'attend jamais plus que la durée prévue (PROVISOIRE, GameConfig). Refonte V2 : ne
+	-- dépend plus d'une étape du tutoriel (valable aussi pour un joueur qui ignore l'aide).
+	if Assistance.firstEggFast(profile.stats.eggsHatched or 0) then
 		required = math.min(required, GameConfig.Eggs.TutorialIncubationSeconds)
 	end
 	local now = os.time()
@@ -688,13 +688,6 @@ function EggService.hatchReady(player: Player): number
 					-- Cinématique d'éclosion côté client : uniquement de l'affichage, le dragon est déjà créé ici.
 					local rec = profile.dragons[dragonUid]
 					profile.stats.eggsHatched = (profile.stats.eggsHatched or 0) + 1
-					if
-						profile.tutorial
-						and profile.tutorial.step == Tutorial.Index.eclosion
-						and not profile.tutorial.skipped
-					then
-						rec.slot = nil -- tutoriel : le joueur pose lui-même ce dragon (bouton de la révélation)
-					end
 					Session.fact(player, "egg_hatched")
 					local ProductionService = require(script.Parent.ProductionService) :: any
 					Net.event("HatchReveal"):FireClient(player, {

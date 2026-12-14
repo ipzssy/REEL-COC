@@ -1,0 +1,274 @@
+--!strict
+-- Refonte V2, phase 1 : assistance contextuelle NON BLOQUANTE (remplace l'ordre imposé du tutoriel en 16 étapes).
+-- Logique pure, testée avec Lune (tests/assistance.spec.luau), branchée par AssistanceService.
+--  * Tout est permis dès la 1re connexion : l'assistance ne bloque, ne force, ne déplace rien.
+--  * Une seule indication à la fois : la première, dans l'ordre naturel, qui n'est pas encore connue ET qui est
+--    faisable maintenant (on ne montre jamais une consigne impossible). Un joueur qui fait les choses dans un autre
+--    ordre valide automatiquement les indications correspondantes.
+--  * Connaissances SAUVEGARDÉES (profile.assistance.done) : une indication validée ne revient jamais.
+--  * Silence pendant un vol ou une poursuite (œuf porté) et pendant un duel.
+--  * 3 niveaux : « complet » (bulle + mise en évidence), « discret » (bulle repliée seule), « aucun » (rien).
+--  * Chemin lumineux au sol : réglage séparé, désactivé par défaut (profile.assistance.path).
+--  * Grimoire : toute indication vue ou validée y reste consultable (profile.assistance.grimoire).
+-- Les identifiants sont ceux de l'ancien tutoriel (Shared/Logic/Tutorial) : les textes et les cibles d'affichage
+-- existants sont réutilisés et les anciennes sauvegardes se convertissent sans perte.
+
+local Assistance = {}
+
+export type Facts = {
+	placedDragons: number,
+	unplacedDragons: number,
+	orbsSold: number,
+	money: number,
+	lizardUpgrades: number,
+	lizards: number,
+	eggsSecured: number,
+	incubating: number,
+	hatched: number,
+	eggsHeld: number,
+	collector: number,
+	backpack: number,
+	upgradeAffordable: boolean,
+	rollAffordable: boolean,
+}
+export type Context = {
+	carryingEgg: boolean, -- vol en cours (le gardien poursuit le porteur) : silence
+	duel: boolean, -- duel (phases suivantes) : silence
+	night: boolean, -- arche fermée : pas d'indication vers la zone sauvage
+	now: number,
+	snoozed: { [string]: number }?, -- « Plus tard » : identifiant -> fin du report (non sauvegardé)
+}
+export type State = {
+	level: string,
+	path: boolean,
+	done: { [string]: boolean },
+	grimoire: { [string]: boolean },
+}
+type Hint = {
+	id: string,
+	event: string?, -- fait réel qui valide l'indication
+	known: ((Facts) -> boolean)?, -- validation automatique par la sauvegarde
+	can: ((Facts, Context) -> boolean)?, -- faisable maintenant ?
+	hidden: boolean?, -- jamais affichée (silence), seulement apprise et rangée dans le grimoire
+}
+
+Assistance.Levels = { "complet", "discret", "aucun" }
+Assistance.SnoozeSeconds = 300 -- PROVISOIRE : « Plus tard » repousse l'indication de 5 minutes
+
+local function oeufFait(f: Facts): boolean
+	return f.eggsSecured >= 1 or f.incubating + f.hatched >= 1
+end
+
+-- ordre naturel (celui de l'ancien tutoriel), mais aucune indication n'attend la précédente
+Assistance.Hints = {
+	{
+		id = "rejoindre_base",
+		event = "entered_base",
+		known = function(f)
+			return f.placedDragons >= 1
+		end,
+	},
+	{
+		id = "poser_dragon",
+		known = function(f)
+			return f.placedDragons >= 1
+		end,
+		can = function(f)
+			return f.unplacedDragons >= 1
+		end,
+	},
+	{
+		id = "premiere_orbe",
+		event = "orb_produced",
+		known = function(f)
+			return f.orbsSold >= 1
+		end,
+		can = function(f)
+			return f.placedDragons >= 1
+		end,
+	},
+	{
+		id = "lezard_transporte",
+		event = "lizard_delivered",
+		known = function(f)
+			return f.orbsSold >= 1
+		end,
+		can = function(f)
+			return f.placedDragons >= 1 and f.lizards >= 1
+		end,
+	},
+	{
+		id = "ramasser_orbes",
+		event = "orb_picked",
+		known = function(f)
+			return f.orbsSold >= 1 or f.backpack >= 1
+		end,
+		can = function(f)
+			return f.collector >= 1
+		end,
+	},
+	{
+		id = "vendre",
+		known = function(f)
+			return f.orbsSold >= 1
+		end,
+		can = function(f)
+			return f.backpack >= 1
+		end,
+	},
+	{
+		id = "zone_sauvage",
+		event = "entered_wild",
+		known = oeufFait,
+		can = function(f, c)
+			return not c.night and f.placedDragons >= 1
+		end,
+	},
+	{
+		id = "voler_oeuf",
+		event = "egg_stolen",
+		known = oeufFait,
+		can = function(f, c)
+			return not c.night and f.placedDragons >= 1
+		end,
+	},
+	{ id = "oeuf_a_l_abri", event = "egg_secured", known = oeufFait, hidden = true }, -- pendant le vol : silence
+	{
+		id = "incuber",
+		known = function(f)
+			return f.incubating + f.hatched >= 1
+		end,
+		can = function(f)
+			return f.eggsHeld >= 1
+		end,
+	},
+	{
+		id = "eclosion",
+		known = function(f)
+			return f.hatched >= 1
+		end,
+		can = function(f)
+			return f.incubating >= 1
+		end,
+	},
+	{ -- l'ancien objectif « économiser 200 pièces » n'est plus une consigne : seulement une page du grimoire
+		id = "economies",
+		known = function(f)
+			return f.money >= 200
+		end,
+		hidden = true,
+	},
+	{
+		id = "ameliorer_lezards",
+		known = function(f)
+			return f.lizardUpgrades >= 1
+		end,
+		can = function(f)
+			return f.upgradeAffordable
+		end,
+	},
+	{
+		id = "roll",
+		event = "rolled",
+		known = function(f)
+			return f.lizards >= 2
+		end,
+		can = function(f)
+			return f.placedDragons >= 1
+		end,
+	},
+	{
+		id = "adopter_lezard",
+		known = function(f)
+			return f.lizards >= 2
+		end,
+		can = function(f)
+			return f.rollAffordable
+		end,
+	},
+	{
+		id = "ouvrir_index",
+		event = "index_opened",
+		can = function(f)
+			return f.hatched >= 1
+		end,
+	},
+} :: { Hint }
+
+Assistance.Index = {} :: { [string]: number }
+for i, h in Assistance.Hints do
+	Assistance.Index[h.id] = i
+end
+
+function Assistance.new(level: string?): State
+	return { level = level or "complet", path = false, done = {}, grimoire = {} }
+end
+
+-- Valide automatiquement tout ce que la sauvegarde prouve déjà. Modifie `s` ; renvoie vrai si quelque chose a changé.
+function Assistance.learn(s: State, f: Facts): boolean
+	local changed = false
+	for _, h in Assistance.Hints do
+		if not s.done[h.id] and h.known and h.known(f) then
+			s.done[h.id] = true
+			s.grimoire[h.id] = true
+			changed = true
+		end
+	end
+	return changed
+end
+
+-- Un fait réel vient de se produire (validation automatique). Renvoie vrai si une indication a été apprise.
+function Assistance.event(s: State, event: string, f: Facts): boolean
+	local changed = false
+	for _, h in Assistance.Hints do
+		if h.event == event and not s.done[h.id] then
+			s.done[h.id] = true
+			s.grimoire[h.id] = true
+			changed = true
+		end
+	end
+	return Assistance.learn(s, f) or changed
+end
+
+-- L'indication à montrer maintenant (nil : rien). Ne modifie pas l'état.
+function Assistance.pick(s: State, f: Facts, c: Context): string?
+	if s.level == "aucun" or c.carryingEgg or c.duel then
+		return nil
+	end
+	for _, h in Assistance.Hints do
+		if not h.hidden and not s.done[h.id] and not (h.known and h.known(f)) then
+			local report = c.snoozed and c.snoozed[h.id]
+			if (not report or report <= c.now) and (not h.can or h.can(f, c)) then
+				return h.id
+			end
+		end
+	end
+	return nil
+end
+
+-- Ancien tutoriel -> connaissances : toutes les étapes déjà passées sont connues (rien n'est perdu ni refait).
+function Assistance.fromTutorial(s: State, step: number?)
+	for i, h in Assistance.Hints do
+		if step and i < step then
+			s.done[h.id] = true
+			s.grimoire[h.id] = true
+		end
+	end
+end
+
+-- Premier Roll d'un joueur qui n'a que son lézard de départ : un Commun (adoptable pour 250 pièces), une seule fois
+-- par profil (`used` = drapeau enregistré). Ne dépend plus d'une étape : valable que l'aide soit active ou non.
+function Assistance.guaranteedRoll(used: boolean?, lizards: number): boolean
+	return not used and lizards <= 1
+end
+
+-- Premier œuf du profil : incubation plafonnée (GameConfig.Eggs.TutorialIncubationSeconds), aide ou pas.
+function Assistance.firstEggFast(hatched: number): boolean
+	return hatched == 0
+end
+
+function Assistance.validLevel(level: any): boolean
+	return level == "complet" or level == "discret" or level == "aucun"
+end
+
+return Assistance
