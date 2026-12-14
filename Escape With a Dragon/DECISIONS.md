@@ -1,5 +1,11 @@
 # DECISIONS.md
 
+## Refonte globale V2 (2026-12-14) — détail : REFONTE_V2_INSTRUCTIONS.md, AUDIT_REFONTE_V2.md
+- [V] Nouvelle consigne maîtresse en 10 phases (0 à 9) ; une phase à la fois ; validation utilisateur + ChatGPT.
+- [?] À arbitrer (AUDIT §4) : remplacement de « Grand Ciel » et du tutoriel linéaire ; biomes 10-12 en phase 5 ;
+  boutique en maquettes seulement ; événements, saisons, Noël en phase 7.
+
+
 Légende : **[V]** validé par le cahier des charges · **[P]** proposition provisoire de l'équipe technique, à valider.
 
 ## Contrôle qualité V10, lot 2 (2026-12-13)

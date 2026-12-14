@@ -5,6 +5,11 @@ Brief maître (37 sections, textes d'origine) : CAHIER_DES_CHARGES_ORIGINAL.md. 
 GAME_DESIGN.md. Décisions validées/provisoires : DECISIONS.md (les contrôles qualité récents priment sur le brief).
 Plan des 15 phases : section 36 du brief (montures et selles en phase 7).
 
+## REFONTE GLOBALE V2 (2026-12-14) — PRIORITAIRE
+Consigne maîtresse : `REFONTE_V2_INSTRUCTIONS.md` ; audit et plan : `AUDIT_REFONTE_V2.md`. Phases 0 à 9,
+une à la fois, validation de l'utilisateur ET de ChatGPT à chaque fin de phase. Point de restauration : tag
+`refonte-v2-point-de-restauration`.
+
 ## PROTOCOLE DE VALIDATION (obligatoire, demandé par l'utilisateur le 2026-12-09)
 1. À la fin de CHAQUE phase, s'arrêter AVANT de commencer la suivante.
 2. Présenter : fonctionnalités réalisées · modifications effectuées · résultats des tests · problèmes restants ·

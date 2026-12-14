@@ -1,5 +1,11 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-14 — REFONTE GLOBALE V2 : PHASE 0 (audit) FAITE, EN ATTENTE D'AUTORISATION. Aucune modification du jeu.**
+Consigne : `REFONTE_V2_INSTRUCTIONS.md`. Audit, problèmes, dépendances, plan : `AUDIT_REFONTE_V2.md`. Point de
+restauration : tag Git `refonte-v2-point-de-restauration` (6e61818) + place privée v157. Phase 1 interdite avant
+l'accord de l'utilisateur et de ChatGPT.
+
+
 **2026-12-13 (CQ V10, lot 2, partie hors écran) — Corrections ciblées biomes 4-9 (eau du marais, chemins du volcan et
 du cristal, roches variées, Céleste sans pierres orange, flèches du palais), exports reproductibles (crc32), analyse F4
 par stratégie à temps de jeu égal (aucun prix changé), mémoire mesurée en arrière-plan, `203785492` identifié (son d'un
