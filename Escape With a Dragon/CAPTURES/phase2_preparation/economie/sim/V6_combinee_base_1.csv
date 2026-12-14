@@ -1,0 +1,276 @@
+config,profil,graine,habilete,point,biome,biome_vole,renaissances,dragons,gagne,stagnation_max_min,revenu_min,emplacements,ameliorations,objectif,objectif_min,nb_stagnations
+V6_combinee,base,1,0.997,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,1,0.997,5 min,4,3,0,2,391.1,1.4,155.5,2,0,"Level dragon",0.0,0
+V6_combinee,base,1,0.997,10 min,4,5,0,4,1609,1.4,297.8,3,1,"LizardHarvestSpeed",0.0,0
+V6_combinee,base,1,0.997,15 min,4,5,0,7,5409,1.4,1117,5,4,"Level dragon",0.0,0
+V6_combinee,base,1,0.997,30 min,4,5,0,13,3.605e+04,3.6,2186,6,7,"Renaissance 1",0.0,0
+V6_combinee,base,1,0.997,1 h,6,6,1,16,2.035e+05,8.4,6850,8,16,"Renaissance 2",4.4,0
+V6_combinee,base,1,0.997,2 h,8,9,2,20,1.336e+06,8.4,4.427e+04,10,31,"Renaissance 3",2.2,0
+V6_combinee,base,1,0.997,5 h,11,10,5,24,1.274e+08,24.3,1.669e+06,16,52,"Level dragon",0.0,1
+V6_combinee,base,1,0.997,10 h,12,12,9,24,6.881e+09,24.3,3.945e+07,2,96,"Speed ×5",2.6,1
+V6_combinee,base,1,0.997,25 h,12,12,11,24,6.671e+11,178.0,2.118e+09,21,137,"maîtrise pour la Renaissance",0.0,9
+V6_combinee,base,1,0.997,50 h,12,12,15,22,5.568e+12,230.0,3.976e+09,15,141,"emplacement 15",0.0,20
+V6_combinee,base,2,0.900,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,2,0.900,5 min,3,2,0,2,225.1,1.7,81.88,2,0,"Speed ×1",0.3,0
+V6_combinee,base,2,0.900,10 min,4,4,0,5,676.9,2.1,119.1,2,1,"Speed ×1",0.0,0
+V6_combinee,base,2,0.900,15 min,4,4,0,9,1535,2.1,299.6,2,2,"Speed ×4",16.8,0
+V6_combinee,base,2,0.900,30 min,5,5,0,15,1.765e+04,2.1,3082,5,12,"Level dragon",0.0,0
+V6_combinee,base,2,0.900,1 h,5,5,1,21,2.165e+05,4.0,1.225e+04,8,18,"Renaissance 2",2.3,0
+V6_combinee,base,2,0.900,2 h,6,6,3,24,1.831e+06,9.6,4.756e+04,2,37,"Renaissance 3",20.1,0
+V6_combinee,base,2,0.900,5 h,8,9,5,24,1.289e+08,9.6,1.622e+06,14,59,"Speed dragon",0.0,0
+V6_combinee,base,2,0.900,10 h,12,11,8,24,2.156e+09,26.7,8.053e+06,2,113,"Strength ×2",28.8,4
+V6_combinee,base,2,0.900,25 h,12,12,11,23,2.884e+11,141.8,8.462e+08,21,135,"maîtrise pour la Renaissance",0.0,10
+V6_combinee,base,2,0.900,50 h,12,12,14,22,3.469e+12,141.8,3.097e+09,21,140,"maîtrise pour la Renaissance",0.0,24
+V6_combinee,base,3,1.004,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,3,1.004,5 min,4,2,0,2,255.9,2.6,79.21,2,0,"Speed ×6",79.7,0
+V6_combinee,base,3,1.004,10 min,5,5,0,3,775,5.7,170.1,2,1,"Speed ×5",34.1,0
+V6_combinee,base,3,1.004,15 min,5,5,0,7,2171,5.7,306.6,3,2,"lézard actif",2.0,0
+V6_combinee,base,3,1.004,30 min,5,5,0,11,1.631e+04,5.7,1762,6,8,"Renaissance 1",11.1,0
+V6_combinee,base,3,1.004,1 h,5,5,1,18,9.82e+04,5.7,5363,8,15,"Level dragon",0.0,0
+V6_combinee,base,3,1.004,2 h,8,8,2,22,9.494e+05,7.7,3.77e+04,10,30,"Renaissance 3",10.7,0
+V6_combinee,base,3,1.004,5 h,11,11,4,24,1.014e+08,41.2,8.616e+05,2,58,"Speed ×7",29.6,2
+V6_combinee,base,3,1.004,10 h,12,12,7,24,5.619e+09,44.7,6.996e+07,15,86,"emplacement 15",0.0,7
+V6_combinee,base,3,1.004,25 h,12,12,12,24,7.349e+11,44.7,2.521e+09,21,142,"maîtrise pour la Renaissance",0.0,10
+V6_combinee,base,3,1.004,50 h,12,12,16,24,1.002e+13,149.5,9.536e+09,21,144,"maîtrise pour la Renaissance",0.0,20
+V6_combinee,base,4,0.908,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,4,0.908,5 min,3,2,0,2,354.3,1.5,145.9,2,0,"Level dragon",0.0,0
+V6_combinee,base,4,0.908,10 min,3,4,0,5,1298,1.5,204.8,3,0,"OrbSellValue",0.3,0
+V6_combinee,base,4,0.908,15 min,3,4,0,8,2732,1.5,457.6,3,2,"lézard actif",1.5,0
+V6_combinee,base,4,0.908,30 min,3,4,0,12,2.694e+04,1.5,2391,6,7,"Renaissance 1",4.1,0
+V6_combinee,base,4,0.908,1 h,4,4,1,19,2.012e+05,3.6,1.093e+04,8,21,"Renaissance 2",4.8,0
+V6_combinee,base,4,0.908,2 h,6,6,3,24,1.597e+06,9.0,5.717e+04,7,31,"Speed dragon",0.0,0
+V6_combinee,base,4,0.908,5 h,9,10,5,24,1.03e+08,9.0,1.668e+06,16,57,"Speed dragon",0.0,0
+V6_combinee,base,4,0.908,10 h,12,12,7,24,2.209e+09,48.0,9.744e+06,2,111,"Strength ×3",3.0,5
+V6_combinee,base,4,0.908,25 h,12,12,11,24,4.131e+11,68.8,1.038e+09,16,136,"emplacement 16",0.0,10
+V6_combinee,base,4,0.908,50 h,12,12,13,24,3.717e+12,170.5,3.351e+09,21,141,"maîtrise pour la Renaissance",0.0,22
+V6_combinee,base,5,1.011,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,5,1.011,5 min,4,4,0,3,345.6,2.3,183.7,2,0,"Speed ×4",10.7,0
+V6_combinee,base,5,1.011,10 min,4,5,0,4,1302,3.4,205.8,2,0,"Level dragon",0.0,0
+V6_combinee,base,5,1.011,15 min,4,5,0,8,2968,3.4,576.3,3,2,"Level dragon",0.0,0
+V6_combinee,base,5,1.011,30 min,4,5,0,11,2.474e+04,3.4,2514,6,7,"Renaissance 1",4.5,0
+V6_combinee,base,5,1.011,1 h,8,8,1,17,1.86e+05,5.5,1.294e+04,5,20,"Level dragon",0.0,0
+V6_combinee,base,5,1.011,2 h,9,9,2,21,4.018e+06,5.7,2.309e+05,10,49,"Speed dragon",0.0,0
+V6_combinee,base,5,1.011,5 h,12,12,3,23,1.095e+08,60.0,1.062e+06,2,74,"Speed ×1",35.2,3
+V6_combinee,base,5,1.011,10 h,12,12,5,24,1.037e+10,60.0,8.667e+07,16,123,"3 dragons du biome 7 pour la Renaissance",0.0,7
+V6_combinee,base,5,1.011,25 h,12,12,10,24,1.604e+12,124.5,3.124e+09,6,140,"emplacement 6",0.0,11
+V6_combinee,base,5,1.011,50 h,12,12,14,24,9.26e+12,215.5,6.491e+09,21,144,"maîtrise pour la Renaissance",0.0,16
+V6_combinee,base,6,0.915,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,6,0.915,5 min,4,3,0,3,308.9,1.5,189.4,2,1,"Speed ×1",1.0,0
+V6_combinee,base,6,0.915,10 min,4,4,0,4,1500,1.9,273.6,2,1,"Strength ×3",0.0,0
+V6_combinee,base,6,0.915,15 min,4,4,0,8,4368,1.9,700.2,2,5,"Speed ×3",1.2,0
+V6_combinee,base,6,0.915,30 min,5,6,0,13,1.991e+04,2.0,991.7,2,9,"Strength ×6",9.8,0
+V6_combinee,base,6,0.915,1 h,7,7,1,15,2.552e+05,5.7,1.133e+04,2,24,"Speed ×5",53.4,0
+V6_combinee,base,6,0.915,2 h,10,11,2,19,1.399e+07,5.7,4.496e+05,2,57,"Speed ×5",168.2,0
+V6_combinee,base,6,0.915,5 h,10,11,5,23,2.624e+08,7.6,4.365e+06,16,69,"Level dragon",0.0,0
+V6_combinee,base,6,0.915,10 h,12,12,7,24,2.183e+10,36.2,2.423e+08,15,126,"Level dragon",0.0,3
+V6_combinee,base,6,0.915,25 h,12,12,11,24,8.912e+11,77.5,1.968e+09,21,138,"maîtrise pour la Renaissance",0.0,6
+V6_combinee,base,6,0.915,50 h,12,12,14,21,6.165e+12,195.2,4.547e+09,21,141,"maîtrise pour la Renaissance",0.0,17
+V6_combinee,base,7,1.019,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,7,1.019,5 min,4,2,0,2,369.2,1.5,156.5,2,0,"Level dragon",0.4,0
+V6_combinee,base,7,1.019,10 min,4,5,0,4,1359,1.7,316.9,2,1,"Level dragon",0.0,0
+V6_combinee,base,7,1.019,15 min,4,5,0,5,2962,1.7,322,3,1,"lézard actif",0.2,0
+V6_combinee,base,7,1.019,30 min,4,5,0,15,2.626e+04,1.7,2548,6,7,"Renaissance 1",4.0,0
+V6_combinee,base,7,1.019,1 h,7,8,1,17,1.802e+05,4.4,1.06e+04,7,22,"Speed dragon",0.0,0
+V6_combinee,base,7,1.019,2 h,10,10,2,21,3.609e+06,9.7,2.131e+05,10,38,"Level dragon",0.0,0
+V6_combinee,base,7,1.019,5 h,12,12,4,24,1.249e+08,37.2,1.648e+06,9,72,"Level dragon",0.0,4
+V6_combinee,base,7,1.019,10 h,12,12,5,24,2.008e+09,38.6,1.16e+07,11,106,"Level dragon",0.0,12
+V6_combinee,base,7,1.019,25 h,12,12,9,24,2.539e+12,54.0,4.835e+09,21,140,"3 dragons du biome 11 pour la Renaissance",0.0,13
+V6_combinee,base,7,1.019,50 h,12,12,15,24,1.268e+13,236.8,8.27e+09,21,144,"maîtrise pour la Renaissance",0.0,23
+V6_combinee,base,8,0.922,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,8,0.922,5 min,4,3,0,3,473.2,1.3,262.3,2,0,"Level dragon",0.0,0
+V6_combinee,base,8,0.922,10 min,4,4,0,5,2033,1.3,280.2,3,2,"lézard actif",2.7,0
+V6_combinee,base,8,0.922,15 min,4,4,0,9,4374,1.3,675.1,4,4,"OrbSellValue",0.2,0
+V6_combinee,base,8,0.922,30 min,4,4,0,13,2.071e+04,1.3,1213,6,6,"Renaissance 1",11.7,0
+V6_combinee,base,8,0.922,1 h,4,4,1,17,1.268e+05,5.0,6101,8,12,"Renaissance 2",16.6,0
+V6_combinee,base,8,0.922,2 h,6,6,3,24,1.628e+06,5.0,6.647e+04,8,29,"Speed dragon",0.0,0
+V6_combinee,base,8,0.922,5 h,11,11,5,24,6.562e+07,26.6,8.66e+05,10,59,"emplacement 10",0.0,1
+V6_combinee,base,8,0.922,10 h,12,12,7,24,2.732e+09,26.6,3.195e+07,2,116,"Strength ×2",18.6,8
+V6_combinee,base,8,0.922,25 h,12,12,12,24,6.29e+11,49.8,1.51e+09,21,138,"maîtrise pour la Renaissance",0.0,14
+V6_combinee,base,8,0.922,50 h,12,12,15,23,4.964e+12,151.2,4.135e+09,21,142,"maîtrise pour la Renaissance",0.0,26
+V6_combinee,base,9,1.026,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,9,1.026,5 min,4,5,0,2,349.2,2.8,529.6,2,0,"Speed ×1",0.0,0
+V6_combinee,base,9,1.026,10 min,6,6,0,3,2837,2.8,477.9,2,4,"Speed ×1",2.3,0
+V6_combinee,base,9,1.026,15 min,6,6,0,4,5745,2.8,991.1,3,6,"lézard actif",0.9,0
+V6_combinee,base,9,1.026,30 min,6,7,0,5,3.529e+04,8.1,2197,6,12,"Renaissance 1",1.1,0
+V6_combinee,base,9,1.026,1 h,9,7,2,8,3.95e+05,8.1,2.692e+04,2,27,"Speed ×2",2.9,0
+V6_combinee,base,9,1.026,2 h,11,10,2,10,2.357e+06,18.7,5.848e+04,2,37,"Speed ×4",102.5,2
+V6_combinee,base,9,1.026,5 h,12,12,4,14,1.642e+08,31.8,2.288e+06,2,64,"Speed ×3",36.1,4
+V6_combinee,base,9,1.026,10 h,12,12,7,18,1.95e+10,34.4,1.968e+08,14,126,"Level dragon",0.0,7
+V6_combinee,base,9,1.026,25 h,12,12,9,23,7.45e+11,120.3,1.675e+09,21,138,"3 dragons du biome 11 pour la Renaissance",0.0,11
+V6_combinee,base,9,1.026,50 h,12,12,14,24,5.073e+12,135.0,4.049e+09,21,141,"maîtrise pour la Renaissance",0.0,22
+V6_combinee,base,10,0.929,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,10,0.929,5 min,4,3,0,4,314.5,1.4,121.2,3,0,"Level dragon",0.0,0
+V6_combinee,base,10,0.929,10 min,4,4,0,6,1074,1.4,205.5,3,0,"Level dragon",0.1,0
+V6_combinee,base,10,0.929,15 min,4,4,0,10,2337,1.4,297.6,3,1,"Level dragon",0.0,0
+V6_combinee,base,10,0.929,30 min,4,4,0,14,1.517e+04,1.4,1466,6,6,"Renaissance 1",14.2,0
+V6_combinee,base,10,0.929,1 h,5,5,1,20,9.649e+04,1.6,5813,8,14,"Level dragon",0.0,0
+V6_combinee,base,10,0.929,2 h,7,7,2,24,1.725e+06,4.0,7.583e+04,10,29,"Level dragon",0.0,0
+V6_combinee,base,10,0.929,5 h,8,9,5,24,9.228e+07,24.0,1.018e+06,16,51,"Renaissance 6",6.3,0
+V6_combinee,base,10,0.929,10 h,12,12,8,24,2.222e+09,75.3,1.342e+07,2,113,"Strength ×1",17.6,5
+V6_combinee,base,10,0.929,25 h,12,12,10,23,3.658e+11,114.2,1.166e+09,15,136,"emplacement 15",0.0,12
+V6_combinee,base,10,0.929,50 h,12,12,14,24,3.552e+12,126.2,3.32e+09,21,140,"maîtrise pour la Renaissance",0.0,26
+V6_combinee,base,11,1.033,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,11,1.033,5 min,5,4,0,2,271,2.2,74.94,2,0,"Speed ×2",5.1,0
+V6_combinee,base,11,1.033,10 min,5,4,0,5,2225,2.3,660.5,3,2,"lézard actif",1.5,0
+V6_combinee,base,11,1.033,15 min,5,5,0,8,7222,2.3,1275,5,5,"lézard PeuCommun",0.0,0
+V6_combinee,base,11,1.033,30 min,5,5,0,12,3.222e+04,2.3,1796,6,7,"Renaissance 1",1.3,0
+V6_combinee,base,11,1.033,1 h,7,8,1,13,1.607e+05,10.0,5685,8,18,"Renaissance 2",13.5,0
+V6_combinee,base,11,1.033,2 h,9,10,2,15,4.614e+06,23.7,2.578e+05,10,34,"Level dragon",0.0,1
+V6_combinee,base,11,1.033,5 h,12,12,3,18,2.078e+08,61.5,3.492e+06,12,76,"Level dragon",0.0,3
+V6_combinee,base,11,1.033,10 h,12,12,4,23,1.766e+10,61.5,2.337e+08,14,118,"Speed dragon",0.0,8
+V6_combinee,base,11,1.033,25 h,12,12,9,24,7.62e+11,66.1,1.676e+09,21,140,"3 dragons du biome 11 pour la Renaissance",0.0,11
+V6_combinee,base,11,1.033,50 h,12,12,14,23,5.933e+12,147.8,5.999e+09,21,144,"maîtrise pour la Renaissance",0.0,21
+V6_combinee,base,12,0.937,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,12,0.937,5 min,4,3,0,2,339.3,1.6,139.3,2,0,"Level dragon",0.0,0
+V6_combinee,base,12,0.937,10 min,4,3,0,3,2283,1.6,522.5,3,1,"lézard actif",0.4,0
+V6_combinee,base,12,0.937,15 min,4,3,0,5,7790,1.6,1607,5,5,"lézard PeuCommun",0.3,0
+V6_combinee,base,12,0.937,30 min,4,4,1,13,3.953e+04,1.6,2814,2,10,"Strength ×3",0.0,0
+V6_combinee,base,12,0.937,1 h,6,4,2,18,2.677e+05,1.6,6408,2,26,"Speed ×3",4.2,0
+V6_combinee,base,12,0.937,2 h,7,7,3,22,1.714e+06,10.0,2.126e+04,2,36,"Speed ×8",134.1,0
+V6_combinee,base,12,0.937,5 h,10,9,6,24,2.208e+08,10.0,3.335e+06,14,62,"Level dragon",0.0,0
+V6_combinee,base,12,0.937,10 h,12,12,8,24,1.712e+09,38.0,7.44e+06,2,111,"Strength ×1",18.6,7
+V6_combinee,base,12,0.937,25 h,12,12,10,24,3.828e+11,91.0,1.274e+09,19,137,"OrbSellValue",0.0,11
+V6_combinee,base,12,0.937,50 h,12,12,14,23,5.72e+12,165.2,4.918e+09,21,141,"maîtrise pour la Renaissance",0.0,21
+V6_combinee,base,13,1.040,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,13,1.040,5 min,5,5,0,1,167.7,3.1,39.13,2,0,"Strength ×2",12.0,0
+V6_combinee,base,13,1.040,10 min,5,5,0,4,636.8,3.1,128.1,3,0,"Level dragon",0.0,0
+V6_combinee,base,13,1.040,15 min,5,5,0,7,2274,3.1,432.8,4,2,"Level dragon",0.0,0
+V6_combinee,base,13,1.040,30 min,5,5,0,11,3.149e+04,3.1,2699,6,7,"Renaissance 1",1.4,0
+V6_combinee,base,13,1.040,1 h,8,9,1,14,1.358e+05,13.0,4924,5,16,"Speed dragon",0.0,1
+V6_combinee,base,13,1.040,2 h,10,11,2,17,1.168e+06,20.2,3.773e+04,2,41,"Speed ×1",0.0,3
+V6_combinee,base,13,1.040,5 h,12,11,4,20,7.752e+07,38.6,8.305e+05,2,61,"Speed ×5",130.9,4
+V6_combinee,base,13,1.040,10 h,12,12,5,24,1.337e+10,38.6,1.092e+08,16,123,"Level dragon",0.0,9
+V6_combinee,base,13,1.040,25 h,12,12,11,24,1.265e+12,79.2,5.773e+09,11,144,"emplacement 11",0.0,12
+V6_combinee,base,13,1.040,50 h,12,12,15,23,1.61e+13,153.0,1.196e+10,21,144,"maîtrise pour la Renaissance",0.0,21
+V6_combinee,base,14,0.944,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,14,0.944,5 min,4,3,0,3,693.7,1.4,315.2,2,0,"Level dragon",0.0,0
+V6_combinee,base,14,0.944,10 min,4,3,0,4,2673,3.3,566.9,3,2,"Level dragon",0.0,0
+V6_combinee,base,14,0.944,15 min,4,4,0,6,6061,3.3,773,5,5,"Level dragon",0.0,0
+V6_combinee,base,14,0.944,30 min,4,4,0,10,2.392e+04,3.3,1519,6,7,"Level dragon",0.0,0
+V6_combinee,base,14,0.944,1 h,4,5,1,24,1.912e+05,3.3,1.441e+04,8,20,"Level dragon",0.0,0
+V6_combinee,base,14,0.944,2 h,8,8,3,24,1.7e+06,10.1,3.456e+04,2,37,"Speed ×1",0.0,1
+V6_combinee,base,14,0.944,5 h,12,11,5,24,1.51e+08,30.7,1.294e+06,2,79,"Speed ×4",210.8,2
+V6_combinee,base,14,0.944,10 h,12,12,5,24,2.381e+09,158.2,2.117e+07,2,106,"Strength ×1",12.8,8
+V6_combinee,base,14,0.944,25 h,12,12,10,24,8.727e+11,158.2,1.965e+09,19,137,"Speed dragon",0.0,10
+V6_combinee,base,14,0.944,50 h,12,12,14,24,6.795e+12,205.8,5.514e+09,21,140,"maîtrise pour la Renaissance",0.0,19
+V6_combinee,base,15,1.047,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,15,1.047,5 min,5,0,0,1,167.7,5.0,39.13,2,0,"Strength ×2",12.0,0
+V6_combinee,base,15,1.047,10 min,5,5,0,3,665.9,6.8,198.7,2,0,"Strength ×7",43.5,0
+V6_combinee,base,15,1.047,15 min,5,5,0,4,2426,6.8,480.2,3,2,"Level dragon",0.0,0
+V6_combinee,base,15,1.047,30 min,5,5,0,10,1.796e+04,6.8,1561,6,7,"Renaissance 1",11.3,0
+V6_combinee,base,15,1.047,1 h,7,7,1,17,7.633e+04,6.8,2003,2,20,"Speed ×3",5.3,0
+V6_combinee,base,15,1.047,2 h,10,10,1,21,1.027e+06,9.5,5.968e+04,8,34,"Level dragon",0.0,0
+V6_combinee,base,15,1.047,5 h,12,12,3,24,8.901e+07,28.0,1.443e+06,12,58,"Speed dragon",0.0,2
+V6_combinee,base,15,1.047,10 h,12,12,5,24,1.796e+10,52.7,1.385e+08,16,124,"3 dragons du biome 7 pour la Renaissance",0.0,6
+V6_combinee,base,15,1.047,25 h,12,12,9,24,2.865e+12,92.1,6.582e+09,21,143,"3 dragons du biome 11 pour la Renaissance",0.0,11
+V6_combinee,base,15,1.047,50 h,12,12,14,23,1.69e+13,168.2,1.077e+10,21,143,"maîtrise pour la Renaissance",0.0,19
+V6_combinee,base,16,0.951,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,16,0.951,5 min,4,2,0,3,321.8,1.3,119.7,3,0,"Level dragon",0.0,0
+V6_combinee,base,16,0.951,10 min,4,3,0,4,1078,1.3,175.1,3,0,"Level dragon",0.2,0
+V6_combinee,base,16,0.951,15 min,4,4,0,6,2112,1.7,243,3,1,"Level dragon",0.0,0
+V6_combinee,base,16,0.951,30 min,4,4,0,13,1.595e+04,2.6,2120,5,7,"LizardHarvestSpeed",0.0,0
+V6_combinee,base,16,0.951,1 h,5,6,1,20,1.278e+05,2.6,7617,8,21,"Level dragon",0.0,0
+V6_combinee,base,16,0.951,2 h,7,8,3,24,4.056e+06,2.6,1.531e+05,12,37,"Renaissance 4",16.1,0
+V6_combinee,base,16,0.951,5 h,10,10,6,24,3.295e+08,4.7,5.387e+06,18,69,"Speed dragon",0.0,0
+V6_combinee,base,16,0.951,10 h,12,12,9,24,6.504e+09,53.3,5.292e+07,2,126,"Speed ×1",2.4,3
+V6_combinee,base,16,0.951,25 h,12,12,12,24,1.657e+12,122.0,4.337e+09,21,143,"maîtrise pour la Renaissance",0.0,9
+V6_combinee,base,16,0.951,50 h,12,12,15,23,1.007e+13,163.5,6.784e+09,21,144,"maîtrise pour la Renaissance",0.0,19
+V6_combinee,base,17,1.055,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,17,1.055,5 min,5,0,0,1,167.7,5.0,39.13,2,0,"Strength ×2",12.0,0
+V6_combinee,base,17,1.055,10 min,5,5,0,2,969.1,6.8,529.6,2,1,"Speed ×4",5.6,0
+V6_combinee,base,17,1.055,15 min,5,5,0,5,6247,6.8,1127,5,6,"LizardHarvestSpeed",0.0,0
+V6_combinee,base,17,1.055,30 min,5,6,0,9,1.217e+05,6.8,2.374e+04,6,13,"Speed ×1",0.0,0
+V6_combinee,base,17,1.055,1 h,8,9,1,14,1.659e+06,9.3,6.127e+04,8,27,"Level dragon",0.0,0
+V6_combinee,base,17,1.055,2 h,11,11,2,15,7.489e+06,33.3,1.024e+05,2,38,"Speed ×8",467.5,0
+V6_combinee,base,17,1.055,5 h,12,12,3,19,2.213e+08,123.0,4.178e+06,12,62,"Speed dragon",0.0,1
+V6_combinee,base,17,1.055,10 h,12,12,5,24,1.913e+10,123.0,2.104e+08,16,125,"Level dragon",0.0,4
+V6_combinee,base,17,1.055,25 h,12,12,9,24,7.882e+11,123.0,1.712e+09,16,138,"Level dragon",0.0,7
+V6_combinee,base,17,1.055,50 h,12,12,14,24,5.674e+12,146.8,5.141e+09,21,144,"maîtrise pour la Renaissance",0.0,20
+V6_combinee,base,18,0.958,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,18,0.958,5 min,4,3,0,3,908,1.4,431.5,2,0,"Level dragon",0.0,0
+V6_combinee,base,18,0.958,10 min,4,4,0,5,4042,1.4,783.2,4,3,"LizardHarvestSpeed",0.0,0
+V6_combinee,base,18,0.958,15 min,4,4,0,7,8816,1.4,1010,5,5,"Level dragon",0.0,0
+V6_combinee,base,18,0.958,30 min,4,4,0,13,3.062e+04,1.7,1526,6,7,"Renaissance 1",3.1,0
+V6_combinee,base,18,0.958,1 h,5,6,1,17,1.947e+05,2.4,1.222e+04,8,16,"Renaissance 2",4.0,0
+V6_combinee,base,18,0.958,2 h,7,7,3,24,4.21e+06,2.4,1.549e+05,9,38,"Level dragon",0.0,0
+V6_combinee,base,18,0.958,5 h,11,11,5,23,3.283e+08,28.5,7.273e+06,16,63,"Level dragon",0.0,2
+V6_combinee,base,18,0.958,10 h,12,12,8,24,3.584e+09,80.7,1.226e+07,2,115,"Strength ×4",26.1,5
+V6_combinee,base,18,0.958,25 h,12,12,13,24,8.767e+11,86.2,3.74e+09,10,142,"emplacement 10",0.0,9
+V6_combinee,base,18,0.958,50 h,12,12,15,23,8.843e+12,235.0,7.332e+09,21,143,"Speed dragon",0.0,19
+V6_combinee,base,19,1.062,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,19,1.062,5 min,5,5,0,3,315.4,2.9,275,2,0,"Speed ×7",38.0,0
+V6_combinee,base,19,1.062,10 min,6,5,0,3,1732,2.9,275,2,3,"Speed ×5",57.3,0
+V6_combinee,base,19,1.062,15 min,6,6,0,5,3591,2.9,450.9,3,5,"lézard actif",1.2,0
+V6_combinee,base,19,1.062,30 min,6,6,0,5,1.831e+04,5.7,1177,6,11,"Renaissance 1",14.8,0
+V6_combinee,base,19,1.062,1 h,6,7,1,7,7.655e+04,8.1,3838,8,13,"emplacement 8",0.0,0
+V6_combinee,base,19,1.062,2 h,9,9,3,11,2.017e+06,8.1,7.492e+04,12,36,"Level dragon",0.0,0
+V6_combinee,base,19,1.062,5 h,12,10,6,13,1.698e+08,12.0,1.627e+06,2,64,"Speed ×1",9.0,1
+V6_combinee,base,19,1.062,10 h,12,12,9,16,1.137e+10,41.6,9.052e+07,2,122,"Strength ×2",3.3,5
+V6_combinee,base,19,1.062,25 h,12,12,11,24,9.178e+11,119.8,2.243e+09,21,141,"maîtrise pour la Renaissance",0.0,10
+V6_combinee,base,19,1.062,50 h,12,12,15,24,6.601e+12,138.8,5.332e+09,21,145,"maîtrise pour la Renaissance",0.0,19
+V6_combinee,base,20,0.966,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,20,0.966,5 min,4,2,0,3,692.8,1.7,520.6,2,0,"Level dragon",0.0,0
+V6_combinee,base,20,0.966,10 min,4,4,0,7,4140,1.7,1045,4,4,"Level dragon",0.0,0
+V6_combinee,base,20,0.966,15 min,4,4,0,10,9847,1.7,1383,5,5,"Level dragon",0.0,0
+V6_combinee,base,20,0.966,30 min,4,4,0,15,3.405e+04,1.8,1660,6,7,"Renaissance 1",0.6,0
+V6_combinee,base,20,0.966,1 h,5,6,1,22,1.743e+05,3.4,1.053e+04,8,17,"Level dragon",0.0,0
+V6_combinee,base,20,0.966,2 h,7,7,3,24,4.019e+06,5.7,1.532e+05,12,36,"Level dragon",0.0,0
+V6_combinee,base,20,0.966,5 h,10,10,5,24,2.46e+08,9.6,4.256e+06,16,60,"Level dragon",0.0,0
+V6_combinee,base,20,0.966,10 h,12,12,6,24,1.243e+09,70.4,1.094e+07,2,106,"Strength ×2",12.6,6
+V6_combinee,base,20,0.966,25 h,12,12,10,24,3.983e+11,75.2,1.334e+09,19,135,"Level dragon",0.0,10
+V6_combinee,base,20,0.966,50 h,12,12,13,24,4.85e+12,166.2,4.154e+09,21,139,"maîtrise pour la Renaissance",0.0,23
+V6_combinee,base,21,1.069,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,21,1.069,5 min,5,5,0,3,372.8,2.7,171.2,2,1,"Speed ×1",0.7,0
+V6_combinee,base,21,1.069,10 min,5,6,0,4,1514,2.7,314.2,3,2,"OrbSellValue",0.5,0
+V6_combinee,base,21,1.069,15 min,5,6,0,5,3116,3.3,425.5,3,3,"lézard actif",2.6,0
+V6_combinee,base,21,1.069,30 min,5,6,0,7,1.535e+04,3.3,1101,6,8,"Renaissance 1",17.3,0
+V6_combinee,base,21,1.069,1 h,8,8,1,8,1.13e+05,12.7,6416,2,16,"Speed ×4",6.0,1
+V6_combinee,base,21,1.069,2 h,11,11,1,9,7.401e+05,30.0,1.685e+04,2,31,"Speed ×1",5.1,2
+V6_combinee,base,21,1.069,5 h,12,12,2,12,4.667e+07,40.5,6.711e+05,2,50,"Speed ×6",87.4,6
+V6_combinee,base,21,1.069,10 h,12,12,5,17,1.293e+10,48.2,1.556e+08,10,121,"Level dragon",0.0,10
+V6_combinee,base,21,1.069,25 h,12,12,9,24,7.264e+11,70.0,1.258e+09,2,136,"Renaissance 9",0.0,15
+V6_combinee,base,21,1.069,50 h,12,12,14,23,6.134e+12,159.8,5.045e+09,21,142,"maîtrise pour la Renaissance",0.0,24
+V6_combinee,base,22,0.973,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,22,0.973,5 min,4,3,0,4,325.4,1.4,206.5,3,0,"Level dragon",0.0,0
+V6_combinee,base,22,0.973,10 min,4,3,0,4,1910,1.4,418,3,2,"LizardHarvestSpeed",0.2,0
+V6_combinee,base,22,0.973,15 min,4,5,0,7,5035,2.0,1481,4,3,"Level dragon",0.0,0
+V6_combinee,base,22,0.973,30 min,6,5,1,16,8.868e+04,2.0,9925,2,15,"Speed ×5",0.7,0
+V6_combinee,base,22,0.973,1 h,9,9,2,19,5.742e+05,3.0,2.037e+04,2,34,"Speed ×1",0.6,0
+V6_combinee,base,22,0.973,2 h,9,9,3,21,2.427e+06,32.4,4.422e+04,2,41,"Speed ×4",28.9,1
+V6_combinee,base,22,0.973,5 h,11,12,3,24,3.217e+08,52.2,1.216e+07,12,62,"Speed ×1",0.0,4
+V6_combinee,base,22,0.973,10 h,12,12,6,24,1.607e+10,52.2,1.593e+08,18,124,"3 dragons du biome 8 pour la Renaissance",0.0,7
+V6_combinee,base,22,0.973,25 h,12,12,11,24,9.522e+11,52.2,4.167e+09,20,142,"OrbSellValue",0.0,8
+V6_combinee,base,22,0.973,50 h,12,12,15,22,1.403e+13,143.0,1.462e+10,13,146,"emplacement 13",0.0,17
+V6_combinee,base,23,1.076,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,23,1.076,5 min,5,5,0,3,375.7,2.7,176.6,2,0,"Speed ×3",5.2,0
+V6_combinee,base,23,1.076,10 min,5,5,0,3,1284,5.6,176.6,2,0,"Speed ×3",0.0,0
+V6_combinee,base,23,1.076,15 min,6,5,0,3,2192,5.9,176.6,2,3,"Speed ×7",244.6,0
+V6_combinee,base,23,1.076,30 min,6,7,0,4,8790,6.0,780.1,5,9,"OrbSellValue",0.2,0
+V6_combinee,base,23,1.076,1 h,7,7,1,6,8.457e+04,12.8,6566,2,21,"Strength ×8",52.3,1
+V6_combinee,base,23,1.076,2 h,11,8,2,9,9.565e+05,21.0,1.695e+04,2,41,"Speed ×1",12.9,2
+V6_combinee,base,23,1.076,5 h,12,12,3,14,7.925e+07,21.0,8.133e+05,2,61,"Speed ×6",380.9,4
+V6_combinee,base,23,1.076,10 h,12,12,4,17,1.004e+10,107.2,2.346e+08,14,120,"3 dragons du biome 6 pour la Renaissance",0.0,7
+V6_combinee,base,23,1.076,25 h,12,12,9,24,3.01e+12,107.2,5.279e+09,19,140,"Level dragon",0.0,10
+V6_combinee,base,23,1.076,50 h,12,12,15,23,1.498e+13,154.8,9.685e+09,21,146,"maîtrise pour la Renaissance",0.0,22
+V6_combinee,base,24,0.980,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,24,0.980,5 min,4,2,0,2,309.1,3.4,87.67,2,0,"Speed ×3",11.2,0
+V6_combinee,base,24,0.980,10 min,4,2,0,3,781.2,6.6,116,2,0,"Level dragon",0.0,0
+V6_combinee,base,24,0.980,15 min,4,4,0,6,1582,6.6,196.7,3,0,"lézard actif",4.9,0
+V6_combinee,base,24,0.980,30 min,4,5,0,11,1.116e+04,6.6,1708,5,6,"Level dragon",0.0,0
+V6_combinee,base,24,0.980,1 h,7,7,1,17,6.924e+04,6.6,3257,6,16,"Level dragon",0.0,0
+V6_combinee,base,24,0.980,2 h,7,7,2,21,3.294e+06,11.3,4.097e+05,10,40,"Level dragon",0.0,1
+V6_combinee,base,24,0.980,5 h,12,10,6,24,3.687e+08,11.3,3.637e+06,2,70,"Speed ×5",7.1,1
+V6_combinee,base,24,0.980,10 h,12,12,6,24,8.6e+09,55.3,1.338e+08,18,119,"Speed dragon",0.0,5
+V6_combinee,base,24,0.980,25 h,12,12,11,24,5.901e+11,55.3,1.267e+09,7,139,"emplacement 7",0.0,7
+V6_combinee,base,24,0.980,50 h,12,12,15,24,4.357e+12,163.2,3.666e+09,21,143,"maîtrise pour la Renaissance",0.0,17
+V6_combinee,base,25,0.884,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V6_combinee,base,25,0.884,5 min,3,3,0,4,296.9,1.4,106,3,0,"Level dragon",0.0,0
+V6_combinee,base,25,0.884,10 min,3,3,0,6,1043,1.4,205.1,3,0,"lézard actif",5.4,0
+V6_combinee,base,25,0.884,15 min,3,4,0,8,2099,3.7,205.1,3,0,"lézard actif",0.2,0
+V6_combinee,base,25,0.884,30 min,3,4,0,14,2.199e+04,3.7,2679,6,7,"Renaissance 1",5.3,0
+V6_combinee,base,25,0.884,1 h,5,5,1,22,2.005e+05,3.7,1.208e+04,8,19,"OrbSellValue",0.0,0
+V6_combinee,base,25,0.884,2 h,6,7,3,24,2.315e+06,6.0,1.062e+05,11,29,"Speed dragon",0.0,0
+V6_combinee,base,25,0.884,5 h,9,9,5,24,2.698e+08,6.0,4.406e+06,16,66,"Level dragon",0.0,0
+V6_combinee,base,25,0.884,10 h,12,12,8,24,4.646e+09,37.3,2.991e+07,2,117,"Strength ×1",4.4,3
+V6_combinee,base,25,0.884,25 h,12,12,9,24,3.462e+11,162.0,7.627e+08,21,135,"Speed dragon",0.0,9
+V6_combinee,base,25,0.884,50 h,12,12,14,24,3.467e+12,169.0,3.996e+09,21,142,"maîtrise pour la Renaissance",0.0,20

@@ -1,5 +1,16 @@
 # TESTS.md
 
+## Préparation phase 2 (2026-12-14) — détail : CAPTURES/phase2_preparation/
+- `tools/check.sh` : 27 777 vérifications, TOUT EST VERT (dont la cohérence aide ↔ indicateur sur 33 vitesses × 12 biomes).
+- RÉEL (Studio, Play, profil vierge « Phase2_prep_c ») : 18/18 —
+  nuit avec œuf porté (œuf gardé après le délai, pas de renvoi forcé, retour au village sans perte, entrée de nuit
+  refusée) ; capture à pied (vitesse 0 puis 18 rendue) ; monture (24,3 en selle, 18,49 avec l'œuf, rattrapée,
+  chute de selle, vitesse rendue).
+- NON TESTÉ : notifications avec menus ouverts ; indicateur à l'écran (Studio en arrière-plan) ; téléphone réel ;
+  multijoueur ; coupure réseau ; restauration réelle du .rbxl (demande d'ouvrir Studio). Console non relue (panne).
+- Studio fermé par OutOfMemory pendant la campagne de simulations (10 en parallèle) : campagne relancée à 5.
+- Maquettes : 24 écrans rendus, contrôle automatique sans défaut (hors rubans décoratifs D2).
+
 ## Refonte V2, contrôle qualité final phase 1 (2026-12-14, place v181) — détail : CAPTURES/refonte_v2_phase1_final/
 - `tools/check.sh` : 23 922 assertions, 0 échec, TOUT EST VERT.
 - RÉEL (Studio, Play, profil vierge) : 36 invites d'œuf portent biome / nid / taille ; règle « porte » active côté serveur ;

@@ -1,5 +1,13 @@
 # DECISIONS.md
 
+## Préparation phase 2 (2026-12-14) — en attente de validation
+- [V] Aide de progression = même règle que l'indicateur « Accessible » (correction d'une incohérence, pas un équilibrage).
+- [P] Direction artistique : 3 propositions ; recommandation D1 « Forge royale » commune + emprunts Grimoire
+  (Index, aide) et Cristal (Œufs, Rebirth). À choisir par l'utilisateur et ChatGPT.
+- [P] Variantes V1–V7 simulées : aucune appliquée, aucun prix fixé (voir COMPARAISON_VARIANTES.md).
+- [P] Hypothèse de simulation : « Force après le biome 6 » ≈ au-delà du niveau 12 de Force.
+- [V] Ressources 3D sauvegardées hors du .rbxl (dépôt privé ipzssy/ewad-sauvegardes).
+
 ## Refonte V2, contrôle qualité final phase 1 (2026-12-14)
 - [V] « Porte ×1,2 » VALIDÉE pour la place privée : appliquée.
 - [V] Rebirth : un stade visuel = un biome conquis, 12 stades ; plus de tutoriel obligatoire ; sauvegarde `.rbxl` (principe).

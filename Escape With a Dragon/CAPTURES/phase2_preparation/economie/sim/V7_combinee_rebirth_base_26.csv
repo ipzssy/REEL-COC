@@ -1,0 +1,276 @@
+config,profil,graine,habilete,point,biome,biome_vole,renaissances,dragons,gagne,stagnation_max_min,revenu_min,emplacements,ameliorations,objectif,objectif_min,nb_stagnations
+V7_combinee_rebirth,base,26,0.987,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,26,0.987,5 min,4,2,0,2,585.7,1.5,417.6,2,0,"Level dragon",0.0,0
+V7_combinee_rebirth,base,26,0.987,10 min,4,4,0,3,3346,2.6,789.1,3,2,"Level dragon",0.0,0
+V7_combinee_rebirth,base,26,0.987,15 min,4,5,0,4,8691,2.6,1557,5,4,"Level dragon",0.0,0
+V7_combinee_rebirth,base,26,0.987,30 min,6,5,1,9,7.135e+04,2.6,6322,2,19,"Strength ×3",0.0,0
+V7_combinee_rebirth,base,26,0.987,1 h,8,8,2,13,3.84e+05,3.3,1.417e+04,2,34,"Speed ×2",6.6,0
+V7_combinee_rebirth,base,26,0.987,2 h,9,10,3,16,1.971e+06,19.6,2.997e+04,2,43,"Speed ×2",23.0,1
+V7_combinee_rebirth,base,26,0.987,5 h,12,12,4,22,1.938e+08,26.7,3.59e+06,14,65,"Level dragon",0.0,4
+V7_combinee_rebirth,base,26,0.987,10 h,12,12,5,24,1.032e+10,26.7,1.41e+08,16,121,"Speed dragon",0.0,12
+V7_combinee_rebirth,base,26,0.987,25 h,12,12,9,24,7.746e+11,74.5,1.92e+09,21,138,"Level dragon",0.0,16
+V7_combinee_rebirth,base,26,0.987,50 h,12,12,18,24,6.666e+12,74.5,7.54e+09,21,143,"maîtrise pour la Renaissance",0.0,26
+V7_combinee_rebirth,base,27,0.891,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,27,0.891,5 min,3,3,0,4,553.4,1.3,543.9,2,0,"Level dragon",0.0,0
+V7_combinee_rebirth,base,27,0.891,10 min,3,3,0,6,4982,1.3,1117,4,3,"LizardHarvestSpeed",0.0,0
+V7_combinee_rebirth,base,27,0.891,15 min,3,3,0,8,1.34e+04,1.3,1792,6,7,"emplacement 6",0.0,0
+V7_combinee_rebirth,base,27,0.891,30 min,5,4,1,15,5.306e+04,3.1,4346,4,12,"Level dragon",0.0,0
+V7_combinee_rebirth,base,27,0.891,1 h,5,5,2,24,3.221e+05,3.1,1.57e+04,5,18,"Level dragon",0.0,0
+V7_combinee_rebirth,base,27,0.891,2 h,5,5,3,24,3.132e+06,3.1,9.573e+04,11,29,"Level dragon",0.0,0
+V7_combinee_rebirth,base,27,0.891,5 h,8,9,5,24,7.458e+07,3.1,1.073e+06,14,53,"Level dragon",0.0,0
+V7_combinee_rebirth,base,27,0.891,10 h,12,12,8,24,2.36e+09,52.8,1.68e+07,14,109,"Level dragon",0.0,4
+V7_combinee_rebirth,base,27,0.891,25 h,12,12,12,24,7.012e+11,52.8,1.855e+09,21,139,"maîtrise pour la Renaissance",0.0,5
+V7_combinee_rebirth,base,27,0.891,50 h,12,12,19,24,1.308e+13,101.5,1.952e+10,15,145,"emplacement 15",0.0,11
+V7_combinee_rebirth,base,28,0.995,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,28,0.995,5 min,4,5,0,2,186,2.8,81.88,2,0,"Speed ×1",0.8,0
+V7_combinee_rebirth,base,28,0.995,10 min,5,5,0,5,693.7,2.8,127.2,3,1,"Level dragon",0.2,0
+V7_combinee_rebirth,base,28,0.995,15 min,5,5,0,7,1802,2.8,278.9,3,1,"lézard actif",1.6,0
+V7_combinee_rebirth,base,28,0.995,30 min,5,5,0,11,3.032e+04,2.8,2601,6,8,"Renaissance 1",1.6,0
+V7_combinee_rebirth,base,28,0.995,1 h,7,7,1,13,2.286e+05,2.8,1.21e+04,8,22,"Renaissance 2",3.4,0
+V7_combinee_rebirth,base,28,0.995,2 h,8,9,3,18,4.684e+06,8.0,2.17e+05,12,43,"Level dragon",0.0,0
+V7_combinee_rebirth,base,28,0.995,5 h,11,11,5,24,2.022e+08,13.1,3.448e+06,14,63,"emplacement 14",0.0,1
+V7_combinee_rebirth,base,28,0.995,10 h,12,12,8,24,1.408e+10,16.0,1.395e+08,17,127,"Speed dragon",0.0,3
+V7_combinee_rebirth,base,28,0.995,25 h,12,12,14,23,2.764e+12,27.5,1.131e+10,9,143,"emplacement 9",0.0,7
+V7_combinee_rebirth,base,28,0.995,50 h,12,12,21,22,3.075e+13,60.5,2.695e+10,21,146,"emplacement 21",0.0,18
+V7_combinee_rebirth,base,29,0.898,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,29,0.898,5 min,3,3,0,3,257,1.8,79.21,2,0,"Speed ×6",79.7,0
+V7_combinee_rebirth,base,29,0.898,10 min,4,3,0,4,719.6,2.2,101.4,2,2,"Speed ×6",165.2,0
+V7_combinee_rebirth,base,29,0.898,15 min,4,4,0,7,1420,3.0,262.4,2,3,"Strength ×1",0.0,0
+V7_combinee_rebirth,base,29,0.898,30 min,4,4,0,13,6734,3.0,469.4,2,3,"Speed ×5",9.1,0
+V7_combinee_rebirth,base,29,0.898,1 h,5,5,1,24,1.789e+05,3.0,1.152e+04,8,22,"Level dragon",0.0,0
+V7_combinee_rebirth,base,29,0.898,2 h,5,6,3,24,3.403e+06,3.0,1.478e+05,11,33,"Level dragon",0.0,0
+V7_combinee_rebirth,base,29,0.898,5 h,10,10,6,24,1.95e+08,12.7,3.828e+06,14,59,"Level dragon",0.0,1
+V7_combinee_rebirth,base,29,0.898,10 h,12,12,7,24,7.632e+09,27.2,8.539e+07,20,101,"Speed dragon",0.0,5
+V7_combinee_rebirth,base,29,0.898,25 h,12,12,12,24,1.348e+12,59.0,4.111e+09,21,140,"maîtrise pour la Renaissance",0.0,9
+V7_combinee_rebirth,base,29,0.898,50 h,12,12,20,24,1.852e+13,76.0,2.062e+10,21,145,"maîtrise pour la Renaissance",0.0,21
+V7_combinee_rebirth,base,30,1.002,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,30,1.002,5 min,4,5,0,2,360.9,2.8,169.2,2,0,"Speed ×6",36.7,0
+V7_combinee_rebirth,base,30,1.002,10 min,5,5,0,3,2003,2.8,405.1,3,2,"lézard actif",1.2,0
+V7_combinee_rebirth,base,30,1.002,15 min,5,5,0,5,5132,2.8,879.7,4,7,"LizardHarvestSpeed",0.0,0
+V7_combinee_rebirth,base,30,1.002,30 min,5,5,0,10,2.472e+04,2.8,1486,6,9,"Renaissance 1",7.8,0
+V7_combinee_rebirth,base,30,1.002,1 h,7,7,1,14,1.184e+05,3.5,7118,7,20,"Level dragon",0.0,0
+V7_combinee_rebirth,base,30,1.002,2 h,8,8,2,19,1.706e+06,7.3,6.083e+04,10,42,"Level dragon",0.0,0
+V7_combinee_rebirth,base,30,1.002,5 h,12,12,4,24,5.277e+07,30.2,3.834e+05,2,70,"Speed ×2",58.7,2
+V7_combinee_rebirth,base,30,1.002,10 h,12,12,8,24,8.276e+09,38.6,1.065e+08,2,121,"Strength ×1",0.0,3
+V7_combinee_rebirth,base,30,1.002,25 h,12,12,12,24,1.134e+12,62.8,2.684e+09,21,138,"maîtrise pour la Renaissance",0.0,7
+V7_combinee_rebirth,base,30,1.002,50 h,12,12,19,21,1.085e+13,159.8,9.808e+09,21,144,"Speed dragon",0.0,16
+V7_combinee_rebirth,base,31,0.905,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,31,0.905,5 min,3,3,0,3,314.1,1.4,118.2,3,0,"Level dragon",0.2,0
+V7_combinee_rebirth,base,31,0.905,10 min,3,3,0,5,1476,1.7,343.1,3,1,"Level dragon",0.0,0
+V7_combinee_rebirth,base,31,0.905,15 min,3,4,0,7,3866,2.5,612.9,4,3,"LizardHarvestSpeed",0.0,0
+V7_combinee_rebirth,base,31,0.905,30 min,3,4,0,12,2.167e+04,2.5,1587,6,7,"Renaissance 1",8.7,0
+V7_combinee_rebirth,base,31,0.905,1 h,4,4,1,18,1.097e+05,2.5,6011,8,13,"Renaissance 2",19.9,0
+V7_combinee_rebirth,base,31,0.905,2 h,6,6,2,24,1.307e+06,3.6,4.832e+04,10,26,"Renaissance 3",0.8,0
+V7_combinee_rebirth,base,31,0.905,5 h,9,9,4,24,9.387e+07,4.6,1.674e+06,14,53,"Level dragon",0.0,0
+V7_combinee_rebirth,base,31,0.905,10 h,12,12,8,24,8.795e+09,6.7,8.867e+07,19,119,"Level dragon",0.0,0
+V7_combinee_rebirth,base,31,0.905,25 h,12,12,12,24,1.035e+12,109.2,3.17e+09,21,138,"maîtrise pour la Renaissance",0.0,6
+V7_combinee_rebirth,base,31,0.905,50 h,12,12,19,21,1.485e+13,109.5,1.165e+10,21,144,"maîtrise pour la Renaissance",0.0,15
+V7_combinee_rebirth,base,32,1.009,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,32,1.009,5 min,4,2,0,3,322.9,1.4,118.2,3,0,"Level dragon",0.1,0
+V7_combinee_rebirth,base,32,1.009,10 min,4,5,0,3,1036,1.4,155.5,3,0,"OrbSellValue",0.6,0
+V7_combinee_rebirth,base,32,1.009,15 min,4,5,0,5,1976,1.4,222.9,3,1,"Level dragon",0.1,0
+V7_combinee_rebirth,base,32,1.009,30 min,4,5,0,11,1.809e+04,3.0,2864,6,7,"Renaissance 1",6.3,0
+V7_combinee_rebirth,base,32,1.009,1 h,8,8,1,16,1.421e+05,3.0,6062,6,23,"Level dragon",0.0,0
+V7_combinee_rebirth,base,32,1.009,2 h,9,10,2,18,1.003e+06,18.0,1.806e+04,2,35,"Speed ×2",1.8,1
+V7_combinee_rebirth,base,32,1.009,5 h,12,12,2,23,4.804e+07,30.2,1.832e+06,10,61,"OrbSellValue",0.0,6
+V7_combinee_rebirth,base,32,1.009,10 h,12,12,5,24,7.129e+09,30.2,6.397e+07,2,111,"Strength ×7",1.7,10
+V7_combinee_rebirth,base,32,1.009,25 h,12,12,11,24,1.092e+12,57.0,2.597e+09,21,139,"maîtrise pour la Renaissance",0.0,12
+V7_combinee_rebirth,base,32,1.009,50 h,12,12,19,21,9.621e+12,116.5,8.425e+09,21,144,"maîtrise pour la Renaissance",0.0,20
+V7_combinee_rebirth,base,33,0.913,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,33,0.913,5 min,3,2,0,3,329.3,1.5,122.6,2,0,"Level dragon",0.0,0
+V7_combinee_rebirth,base,33,0.913,10 min,3,3,0,4,1199,1.5,246.1,2,0,"Level dragon",0.1,0
+V7_combinee_rebirth,base,33,0.913,15 min,3,4,0,6,2551,1.5,262.1,3,1,"lézard actif",1.6,0
+V7_combinee_rebirth,base,33,0.913,30 min,3,4,0,16,2.422e+04,1.5,2427,6,7,"Renaissance 1",5.1,0
+V7_combinee_rebirth,base,33,0.913,1 h,5,5,1,21,1.556e+05,5.3,8397,8,17,"Renaissance 2",9.9,0
+V7_combinee_rebirth,base,33,0.913,2 h,7,7,3,24,2.611e+06,5.3,9.998e+04,12,33,"Speed dragon",0.0,0
+V7_combinee_rebirth,base,33,0.913,5 h,11,11,6,24,1.195e+08,12.2,9.958e+05,2,61,"Speed ×1",0.5,1
+V7_combinee_rebirth,base,33,0.913,10 h,12,12,8,24,2.974e+09,56.0,1.882e+07,2,116,"Strength ×2",14.0,4
+V7_combinee_rebirth,base,33,0.913,25 h,12,12,11,24,1.081e+12,56.0,3.403e+09,21,138,"maîtrise pour la Renaissance",0.0,8
+V7_combinee_rebirth,base,33,0.913,50 h,12,12,18,24,1.017e+13,95.8,1.004e+10,21,143,"maîtrise pour la Renaissance",0.0,19
+V7_combinee_rebirth,base,34,1.016,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,34,1.016,5 min,5,4,0,3,617.7,2.4,279.9,2,1,"Speed ×1",0.1,0
+V7_combinee_rebirth,base,34,1.016,10 min,5,5,0,4,2202,2.4,602.4,2,3,"Speed ×1",0.2,0
+V7_combinee_rebirth,base,34,1.016,15 min,6,6,0,6,5476,2.4,827.4,2,8,"OrbSellValue",0.0,0
+V7_combinee_rebirth,base,34,1.016,30 min,6,7,0,6,2.819e+04,4.7,1873,6,13,"Renaissance 1",5.6,0
+V7_combinee_rebirth,base,34,1.016,1 h,7,7,1,9,2.165e+05,8.5,1.619e+04,8,20,"lézard PeuCommun",0.0,0
+V7_combinee_rebirth,base,34,1.016,2 h,11,11,2,14,4.938e+06,13.0,1.401e+05,10,41,"Level dragon",0.0,1
+V7_combinee_rebirth,base,34,1.016,5 h,12,12,5,16,2.793e+08,13.0,5.889e+06,16,69,"Level dragon",0.0,1
+V7_combinee_rebirth,base,34,1.016,10 h,12,12,7,22,4.043e+10,37.3,4.537e+08,2,126,"Strength ×2",1.8,8
+V7_combinee_rebirth,base,34,1.016,25 h,12,12,11,23,1.508e+12,37.3,3.052e+09,21,138,"Level dragon",0.0,12
+V7_combinee_rebirth,base,34,1.016,50 h,12,12,20,23,1.013e+13,73.5,9.059e+09,19,144,"Level dragon",0.0,20
+V7_combinee_rebirth,base,35,0.920,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,35,0.920,5 min,4,2,0,2,234.4,2.9,81.58,2,0,"Speed ×5",45.6,0
+V7_combinee_rebirth,base,35,0.920,10 min,4,4,0,4,1336,2.9,276.6,3,1,"lézard actif",3.3,0
+V7_combinee_rebirth,base,35,0.920,15 min,4,4,0,7,3567,2.9,602.9,3,2,"Level dragon",0.0,0
+V7_combinee_rebirth,base,35,0.920,30 min,4,4,0,16,8.785e+04,2.9,1.092e+04,6,12,"Level dragon",0.0,0
+V7_combinee_rebirth,base,35,0.920,1 h,7,7,2,20,8.116e+05,2.9,3.514e+04,2,28,"Speed ×6",51.5,0
+V7_combinee_rebirth,base,35,0.920,2 h,9,9,3,24,7.562e+06,3.9,2.905e+05,12,44,"Level dragon",0.0,0
+V7_combinee_rebirth,base,35,0.920,5 h,11,11,6,24,2.815e+08,14.2,4.849e+06,11,61,"Level dragon",0.0,1
+V7_combinee_rebirth,base,35,0.920,10 h,12,12,7,24,2.064e+10,31.0,3.407e+08,20,123,"Level dragon",0.0,5
+V7_combinee_rebirth,base,35,0.920,25 h,12,12,13,24,1.435e+12,41.2,3.214e+09,15,142,"emplacement 15",0.0,9
+V7_combinee_rebirth,base,35,0.920,50 h,12,12,19,23,8.848e+12,85.5,7.167e+09,21,143,"maîtrise pour la Renaissance",0.0,21
+V7_combinee_rebirth,base,36,1.023,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,36,1.023,5 min,4,5,0,3,357.8,2.9,175,2,0,"Speed ×6",35.5,0
+V7_combinee_rebirth,base,36,1.023,10 min,4,5,0,6,1571,2.9,387.6,3,1,"lézard actif",2.0,0
+V7_combinee_rebirth,base,36,1.023,15 min,4,5,0,9,5008,2.9,1020,4,3,"LizardHarvestSpeed",0.0,0
+V7_combinee_rebirth,base,36,1.023,30 min,4,5,0,16,3.032e+04,2.9,2140,6,7,"Renaissance 1",2.2,0
+V7_combinee_rebirth,base,36,1.023,1 h,5,6,1,22,2.433e+05,2.9,1.584e+04,8,16,"Renaissance 2",0.8,0
+V7_combinee_rebirth,base,36,1.023,2 h,10,10,2,24,1.091e+06,14.9,4.496e+04,6,40,"OrbSellValue",0.0,3
+V7_combinee_rebirth,base,36,1.023,5 h,12,12,4,24,8.358e+07,32.5,8.278e+05,2,61,"Speed ×2",81.7,5
+V7_combinee_rebirth,base,36,1.023,10 h,12,12,5,24,7.005e+09,41.3,1.012e+08,16,116,"Level dragon",0.0,8
+V7_combinee_rebirth,base,36,1.023,25 h,12,12,9,22,7.635e+11,56.0,2.64e+09,8,137,"emplacement 8",0.0,14
+V7_combinee_rebirth,base,36,1.023,50 h,12,12,17,22,8.152e+12,65.0,7.891e+09,21,143,"maîtrise pour la Renaissance",0.0,21
+V7_combinee_rebirth,base,37,0.927,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,37,0.927,5 min,4,3,0,3,368.2,1.4,175.7,2,0,"Level dragon",0.0,0
+V7_combinee_rebirth,base,37,0.927,10 min,4,4,0,5,1551,1.4,272.1,3,1,"Level dragon",0.0,0
+V7_combinee_rebirth,base,37,0.927,15 min,4,4,0,8,3347,1.4,351,4,2,"lézard actif",0.4,0
+V7_combinee_rebirth,base,37,0.927,30 min,4,4,0,16,2.786e+04,1.4,3045,6,7,"Renaissance 1",3.0,0
+V7_combinee_rebirth,base,37,0.927,1 h,6,6,2,22,2.736e+05,2.9,9298,2,26,"Strength ×2",0.4,0
+V7_combinee_rebirth,base,37,0.927,2 h,7,7,3,24,4.089e+06,2.9,1.6e+05,12,43,"Level dragon",0.0,0
+V7_combinee_rebirth,base,37,0.927,5 h,9,10,6,24,1.863e+08,6.3,2.265e+06,18,61,"Level dragon",0.0,0
+V7_combinee_rebirth,base,37,0.927,10 h,12,12,9,24,1.106e+10,53.9,1.612e+08,8,94,"emplacement 8",0.0,3
+V7_combinee_rebirth,base,37,0.927,25 h,12,12,15,23,1.04e+12,54.5,2.207e+09,12,138,"emplacement 12",0.0,5
+V7_combinee_rebirth,base,37,0.927,50 h,12,12,23,21,5.873e+12,74.0,2.641e+09,4,142,"emplacement 4",0.0,10
+V7_combinee_rebirth,base,38,1.031,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,38,1.031,5 min,5,0,0,1,167.7,5.0,39.13,2,0,"Strength ×2",12.0,0
+V7_combinee_rebirth,base,38,1.031,10 min,5,5,0,2,707.9,6.8,302.8,2,0,"Speed ×5",10.7,0
+V7_combinee_rebirth,base,38,1.031,15 min,6,5,0,4,2296,6.8,320.3,2,3,"Speed ×3",13.4,0
+V7_combinee_rebirth,base,38,1.031,30 min,6,6,0,8,2.695e+04,6.8,2241,6,11,"Renaissance 1",4.1,0
+V7_combinee_rebirth,base,38,1.031,1 h,6,7,2,11,2.562e+05,7.2,1.392e+04,2,17,"Renaissance 2",12.1,0
+V7_combinee_rebirth,base,38,1.031,2 h,10,10,2,16,1.553e+06,11.2,5.473e+04,10,33,"Level dragon",0.0,1
+V7_combinee_rebirth,base,38,1.031,5 h,12,12,5,18,2.254e+08,11.2,3.526e+06,16,60,"Level dragon",0.0,1
+V7_combinee_rebirth,base,38,1.031,10 h,12,12,7,24,1.666e+10,19.8,1.996e+08,14,125,"Level dragon",0.0,4
+V7_combinee_rebirth,base,38,1.031,25 h,12,12,13,24,1.307e+12,19.8,2.917e+09,20,141,"Speed dragon",0.0,4
+V7_combinee_rebirth,base,38,1.031,50 h,12,12,22,21,8.682e+12,93.2,6.926e+09,12,143,"emplacement 12",0.0,14
+V7_combinee_rebirth,base,39,0.934,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,39,0.934,5 min,4,3,0,3,352,1.4,135,2,0,"Level dragon",0.1,0
+V7_combinee_rebirth,base,39,0.934,10 min,4,4,0,6,1205,1.4,267.1,2,0,"Level dragon",0.0,0
+V7_combinee_rebirth,base,39,0.934,15 min,4,4,0,8,2801,1.4,309.7,3,1,"lézard actif",0.9,0
+V7_combinee_rebirth,base,39,0.934,30 min,4,4,0,13,2.474e+04,1.5,1720,6,6,"Renaissance 1",6.1,0
+V7_combinee_rebirth,base,39,0.934,1 h,6,6,1,21,2.478e+05,1.9,1.373e+04,8,19,"Level dragon",0.0,0
+V7_combinee_rebirth,base,39,0.934,2 h,8,8,3,24,3.075e+06,4.4,1.27e+05,10,37,"Speed dragon",0.0,0
+V7_combinee_rebirth,base,39,0.934,5 h,10,10,5,23,5.03e+08,8.7,6.332e+06,16,67,"Level dragon",0.0,0
+V7_combinee_rebirth,base,39,0.934,10 h,12,12,9,24,1.658e+10,14.0,1.846e+08,15,130,"Level dragon",0.0,1
+V7_combinee_rebirth,base,39,0.934,25 h,12,12,15,24,1.261e+12,54.0,2.434e+09,21,140,"Speed dragon",0.0,5
+V7_combinee_rebirth,base,39,0.934,50 h,12,12,22,24,1.081e+13,115.0,1.025e+10,21,145,"Speed dragon",0.0,15
+V7_combinee_rebirth,base,40,1.038,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,40,1.038,5 min,5,5,0,2,194.3,2.8,85.67,2,0,"Strength ×6",66.0,0
+V7_combinee_rebirth,base,40,1.038,10 min,5,5,0,6,1377,2.8,476.4,2,0,"Level dragon",0.0,0
+V7_combinee_rebirth,base,40,1.038,15 min,5,5,0,7,4142,2.8,867.9,3,2,"Level dragon",0.0,0
+V7_combinee_rebirth,base,40,1.038,30 min,7,5,1,13,8.192e+04,2.8,9535,2,17,"Speed ×6",9.1,0
+V7_combinee_rebirth,base,40,1.038,1 h,10,9,1,16,3.96e+05,7.1,1.164e+04,2,28,"Speed ×1",11.8,0
+V7_combinee_rebirth,base,40,1.038,2 h,11,11,2,21,1.954e+06,10.3,7.485e+04,4,35,"emplacement 4",0.0,1
+V7_combinee_rebirth,base,40,1.038,5 h,12,12,4,24,1.362e+08,25.2,5.189e+06,8,57,"OrbSellValue",0.0,5
+V7_combinee_rebirth,base,40,1.038,10 h,12,12,5,23,1.894e+10,26.0,1.894e+08,16,125,"Level dragon",0.0,8
+V7_combinee_rebirth,base,40,1.038,25 h,12,12,12,21,1.718e+12,66.2,4.147e+09,19,141,"Level dragon",0.0,10
+V7_combinee_rebirth,base,40,1.038,50 h,12,12,21,23,1.203e+13,75.0,9.09e+09,13,143,"emplacement 13",0.0,18
+V7_combinee_rebirth,base,41,0.942,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,41,0.942,5 min,4,3,0,2,361.2,1.9,124.8,2,1,"Strength ×1",1.1,0
+V7_combinee_rebirth,base,41,0.942,10 min,4,4,0,4,1386,1.9,366.9,2,2,"Level dragon",0.0,0
+V7_combinee_rebirth,base,41,0.942,15 min,4,4,0,5,4937,1.9,990.9,4,6,"Level dragon",0.0,0
+V7_combinee_rebirth,base,41,0.942,30 min,4,5,0,10,2.494e+04,1.9,1461,6,9,"Renaissance 1",6.7,0
+V7_combinee_rebirth,base,41,0.942,1 h,5,5,1,17,1.852e+05,2.3,1.985e+04,8,18,"Level dragon",0.0,0
+V7_combinee_rebirth,base,41,0.942,2 h,7,8,3,21,3.916e+06,3.3,1.153e+05,12,38,"Renaissance 4",18.3,0
+V7_combinee_rebirth,base,41,0.942,5 h,10,11,5,24,2.556e+08,12.4,4.384e+06,16,62,"Level dragon",0.0,1
+V7_combinee_rebirth,base,41,0.942,10 h,12,12,7,24,2.94e+09,49.3,4.158e+07,16,109,"Level dragon",0.0,6
+V7_combinee_rebirth,base,41,0.942,25 h,12,12,13,22,1.043e+12,49.3,2.882e+09,21,141,"maîtrise pour la Renaissance",0.0,7
+V7_combinee_rebirth,base,41,0.942,50 h,12,12,18,22,1.616e+13,145.0,2.175e+10,21,145,"Level dragon",0.0,13
+V7_combinee_rebirth,base,42,1.045,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,42,1.045,5 min,5,5,0,2,338.6,3.0,169.2,2,0,"Speed ×6",36.8,0
+V7_combinee_rebirth,base,42,1.045,10 min,5,5,0,6,2345,3.0,662.1,3,2,"Level dragon",0.0,0
+V7_combinee_rebirth,base,42,1.045,15 min,5,5,0,8,6778,3.0,973,5,5,"Level dragon",0.0,0
+V7_combinee_rebirth,base,42,1.045,30 min,5,5,0,10,2.96e+04,3.3,1927,6,6,"Renaissance 1",2.6,0
+V7_combinee_rebirth,base,42,1.045,1 h,7,7,1,16,1.361e+05,7.9,5180,8,18,"Renaissance 2",18.8,0
+V7_combinee_rebirth,base,42,1.045,2 h,10,10,3,20,2.202e+06,17.2,9.995e+04,9,35,"Speed dragon",0.0,1
+V7_combinee_rebirth,base,42,1.045,5 h,12,12,5,23,1.07e+08,23.3,1.122e+06,2,60,"Speed ×2",54.0,4
+V7_combinee_rebirth,base,42,1.045,10 h,12,12,6,24,1.153e+10,39.8,1.155e+08,18,120,"Level dragon",0.0,9
+V7_combinee_rebirth,base,42,1.045,25 h,12,12,10,23,1.216e+12,39.8,3.621e+09,20,141,"Level dragon",0.0,9
+V7_combinee_rebirth,base,42,1.045,50 h,12,12,19,23,1.156e+13,174.5,9.303e+09,21,145,"maîtrise pour la Renaissance",0.0,19
+V7_combinee_rebirth,base,43,0.949,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,43,0.949,5 min,4,3,0,3,303.1,1.5,119.4,3,0,"Level dragon",0.0,0
+V7_combinee_rebirth,base,43,0.949,10 min,4,4,0,3,1217,1.5,219.3,3,1,"OrbSellValue",1.0,0
+V7_combinee_rebirth,base,43,0.949,15 min,4,4,0,6,2903,1.5,353.5,4,2,"lézard actif",2.4,0
+V7_combinee_rebirth,base,43,0.949,30 min,4,4,0,10,1.582e+04,1.5,1106,6,6,"Level dragon",0.0,0
+V7_combinee_rebirth,base,43,0.949,1 h,6,6,1,18,3.135e+05,1.7,2.904e+04,8,20,"Speed dragon",0.0,0
+V7_combinee_rebirth,base,43,0.949,2 h,9,9,3,23,4.359e+06,3.9,1.224e+05,12,39,"Level dragon",0.0,0
+V7_combinee_rebirth,base,43,0.949,5 h,12,12,5,24,1.612e+08,38.1,1.038e+06,2,68,"Speed ×1",46.3,2
+V7_combinee_rebirth,base,43,0.949,10 h,12,12,8,24,7.933e+09,38.1,1.096e+08,2,124,"Strength ×2",0.0,3
+V7_combinee_rebirth,base,43,0.949,25 h,12,12,11,21,9.895e+11,86.0,4.011e+09,12,138,"emplacement 12",0.0,8
+V7_combinee_rebirth,base,43,0.949,50 h,12,12,19,22,1.071e+13,99.2,9.004e+09,13,144,"emplacement 13",0.0,20
+V7_combinee_rebirth,base,44,1.052,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,44,1.052,5 min,5,5,0,2,435.2,1.8,130,2,1,"Speed ×1",1.7,0
+V7_combinee_rebirth,base,44,1.052,10 min,5,5,0,4,2304,1.8,617.4,3,3,"lézard actif",0.2,0
+V7_combinee_rebirth,base,44,1.052,15 min,5,5,0,4,7581,2.0,1245,5,6,"LizardHarvestSpeed",0.0,0
+V7_combinee_rebirth,base,44,1.052,30 min,5,6,0,6,2.708e+04,3.7,1433,6,8,"Renaissance 1",4.0,0
+V7_combinee_rebirth,base,44,1.052,1 h,8,9,1,11,2.137e+05,4.6,1.33e+04,7,26,"Level dragon",0.0,0
+V7_combinee_rebirth,base,44,1.052,2 h,10,10,2,15,6.309e+06,4.6,3.64e+05,10,48,"Level dragon",0.0,0
+V7_combinee_rebirth,base,44,1.052,5 h,12,12,5,20,2.592e+08,16.2,4.591e+06,10,75,"emplacement 10",0.0,2
+V7_combinee_rebirth,base,44,1.052,10 h,12,12,6,23,4.42e+09,46.1,2.694e+07,2,116,"Strength ×2",11.3,8
+V7_combinee_rebirth,base,44,1.052,25 h,12,12,12,23,9.756e+11,52.0,3.412e+09,21,138,"maîtrise pour la Renaissance",0.0,12
+V7_combinee_rebirth,base,44,1.052,50 h,12,12,21,24,1.843e+13,96.0,1.998e+10,21,145,"maîtrise pour la Renaissance",0.0,19
+V7_combinee_rebirth,base,45,0.956,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,45,0.956,5 min,4,3,0,3,329.2,1.5,133,3,0,"Level dragon",0.0,0
+V7_combinee_rebirth,base,45,0.956,10 min,4,3,0,4,1109,1.7,168.6,3,0,"OrbSellValue",0.2,0
+V7_combinee_rebirth,base,45,0.956,15 min,4,4,0,6,2538,2.0,343.8,3,1,"lézard actif",1.6,0
+V7_combinee_rebirth,base,45,0.956,30 min,4,4,0,16,2.202e+04,2.0,1805,6,6,"Renaissance 1",7.5,0
+V7_combinee_rebirth,base,45,0.956,1 h,5,6,1,21,2.086e+05,3.9,1.092e+04,8,18,"Level dragon",0.0,0
+V7_combinee_rebirth,base,45,0.956,2 h,7,8,3,24,2.49e+06,5.0,7.625e+04,12,34,"Renaissance 4",47.6,0
+V7_combinee_rebirth,base,45,0.956,5 h,11,10,6,24,2.613e+08,21.1,1.203e+07,12,61,"Level dragon",0.0,1
+V7_combinee_rebirth,base,45,0.956,10 h,12,12,8,24,1.615e+10,21.1,1.034e+08,18,119,"Level dragon",0.0,1
+V7_combinee_rebirth,base,45,0.956,25 h,12,12,13,24,1.089e+12,61.2,2.452e+09,17,138,"Level dragon",0.0,11
+V7_combinee_rebirth,base,45,0.956,50 h,12,12,20,23,1.053e+13,67.5,1.259e+10,20,144,"emplacement 20",0.0,22
+V7_combinee_rebirth,base,46,1.060,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,46,1.060,5 min,5,0,0,1,167.7,5.0,39.13,2,0,"Strength ×2",12.0,0
+V7_combinee_rebirth,base,46,1.060,10 min,5,5,0,1,368.9,9.4,39.13,2,0,"Strength ×2",6.9,0
+V7_combinee_rebirth,base,46,1.060,15 min,5,5,0,1,570.2,9.4,39.13,2,0,"Strength ×2",1.7,0
+V7_combinee_rebirth,base,46,1.060,30 min,5,5,0,8,1.328e+04,9.4,2808,4,11,"OrbSellValue",0.0,0
+V7_combinee_rebirth,base,46,1.060,1 h,8,8,1,12,2.302e+05,9.4,1.57e+04,8,26,"Level dragon",0.0,0
+V7_combinee_rebirth,base,46,1.060,2 h,10,11,2,15,2.044e+06,12.6,9.813e+04,10,38,"Level dragon",0.0,1
+V7_combinee_rebirth,base,46,1.060,5 h,12,12,4,16,3.922e+07,82.4,1.529e+06,2,52,"Speed ×4",36.7,4
+V7_combinee_rebirth,base,46,1.060,10 h,12,12,5,21,7.272e+09,82.4,5.229e+07,3,120,"emplacement 3",0.0,9
+V7_combinee_rebirth,base,46,1.060,25 h,12,12,8,24,7.631e+11,96.2,1.933e+09,21,137,"Level dragon",0.0,14
+V7_combinee_rebirth,base,46,1.060,50 h,12,12,16,20,9.447e+12,96.2,7.394e+09,21,143,"Level dragon",0.0,22
+V7_combinee_rebirth,base,47,0.963,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,47,0.963,5 min,4,3,0,3,628.7,1.4,241.9,2,1,"Level dragon",0.0,0
+V7_combinee_rebirth,base,47,0.963,10 min,4,3,0,4,2085,1.4,313,3,2,"LizardHarvestSpeed",0.0,0
+V7_combinee_rebirth,base,47,0.963,15 min,4,5,0,5,3780,3.1,698.5,4,4,"lézard actif",1.4,0
+V7_combinee_rebirth,base,47,0.963,30 min,4,5,0,14,2.866e+04,3.1,2115,6,8,"Renaissance 1",3.2,0
+V7_combinee_rebirth,base,47,0.963,1 h,5,6,1,21,1.619e+05,3.7,8142,8,16,"Renaissance 2",8.9,0
+V7_combinee_rebirth,base,47,0.963,2 h,8,8,3,22,2.026e+06,14.3,6.265e+04,8,31,"Speed dragon",0.0,1
+V7_combinee_rebirth,base,47,0.963,5 h,11,11,5,24,1.843e+08,14.3,4.06e+06,16,63,"Speed dragon",0.0,1
+V7_combinee_rebirth,base,47,0.963,10 h,12,12,8,24,6.081e+09,35.9,7.262e+07,13,91,"emplacement 13",0.0,4
+V7_combinee_rebirth,base,47,0.963,25 h,12,12,14,23,1.134e+12,35.9,3.088e+09,18,142,"Speed dragon",0.0,4
+V7_combinee_rebirth,base,47,0.963,50 h,12,12,22,24,8.168e+12,100.8,6.675e+09,21,143,"maîtrise pour la Renaissance",0.0,13
+V7_combinee_rebirth,base,48,1.067,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,48,1.067,5 min,5,5,0,2,338.6,3.0,169.2,2,0,"Speed ×6",36.8,0
+V7_combinee_rebirth,base,48,1.067,10 min,5,5,0,5,1431,3.0,262.5,3,1,"emplacement 3",0.0,0
+V7_combinee_rebirth,base,48,1.067,15 min,5,5,0,7,3904,3.0,1865,3,2,"Level dragon",0.0,0
+V7_combinee_rebirth,base,48,1.067,30 min,8,5,1,12,9.838e+04,3.0,1.098e+04,2,19,"Speed ×1",0.1,0
+V7_combinee_rebirth,base,48,1.067,1 h,10,9,2,13,5.47e+05,6.2,2.006e+04,2,28,"Speed ×1",3.3,0
+V7_combinee_rebirth,base,48,1.067,2 h,12,12,2,14,2.21e+06,15.0,4.287e+04,2,35,"Speed ×4",143.8,2
+V7_combinee_rebirth,base,48,1.067,5 h,12,12,4,19,4.775e+08,33.9,1.62e+07,14,69,"Speed dragon",0.0,3
+V7_combinee_rebirth,base,48,1.067,10 h,12,12,5,24,2.856e+10,33.9,2.469e+08,16,126,"3 dragons du biome 7 pour la Renaissance",0.0,6
+V7_combinee_rebirth,base,48,1.067,25 h,12,12,9,21,9.229e+11,62.5,1.897e+09,21,141,"3 dragons du biome 11 pour la Renaissance",0.0,11
+V7_combinee_rebirth,base,48,1.067,50 h,12,12,16,21,7.754e+12,90.8,6.315e+09,21,143,"Level dragon",0.0,16
+V7_combinee_rebirth,base,49,0.970,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,49,0.970,5 min,4,2,0,3,338.5,1.5,126.8,3,0,"Level dragon",0.1,0
+V7_combinee_rebirth,base,49,0.970,10 min,4,4,0,4,1089,1.5,153,3,0,"Level dragon",0.0,0
+V7_combinee_rebirth,base,49,0.970,15 min,4,4,0,6,2058,1.5,216.9,3,1,"lézard actif",4.1,0
+V7_combinee_rebirth,base,49,0.970,30 min,4,4,0,14,2.27e+04,1.5,2525,6,7,"Renaissance 1",5.2,0
+V7_combinee_rebirth,base,49,0.970,1 h,4,4,1,18,1.779e+05,3.3,8646,8,18,"Renaissance 2",7.4,0
+V7_combinee_rebirth,base,49,0.970,2 h,8,7,3,24,1.512e+06,10.0,3.699e+04,3,31,"emplacement 3",0.0,0
+V7_combinee_rebirth,base,49,0.970,5 h,12,11,4,24,7.383e+07,24.0,5.442e+05,2,68,"Speed ×1",18.9,3
+V7_combinee_rebirth,base,49,0.970,10 h,12,12,7,24,8.003e+09,24.0,1.364e+08,16,91,"Speed dragon",0.0,8
+V7_combinee_rebirth,base,49,0.970,25 h,12,12,12,24,1.098e+12,71.2,2.462e+09,4,138,"emplacement 4",0.0,12
+V7_combinee_rebirth,base,49,0.970,50 h,12,12,20,21,9.665e+12,87.5,8.025e+09,21,143,"maîtrise pour la Renaissance",0.0,16
+V7_combinee_rebirth,base,50,1.074,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V7_combinee_rebirth,base,50,1.074,5 min,5,0,0,1,167.7,5.0,39.13,2,0,"Strength ×2",12.0,0
+V7_combinee_rebirth,base,50,1.074,10 min,5,5,0,2,413.6,7.2,94.95,2,1,"Speed ×5",64.9,0
+V7_combinee_rebirth,base,50,1.074,15 min,5,6,0,4,2430,7.2,385.2,4,3,"lézard actif",1.9,0
+V7_combinee_rebirth,base,50,1.074,30 min,5,6,0,6,1.831e+04,8.3,1168,6,8,"Renaissance 1",12.2,0
+V7_combinee_rebirth,base,50,1.074,1 h,7,6,1,9,9.47e+04,13.0,4651,8,18,"Renaissance 2",29.5,1
+V7_combinee_rebirth,base,50,1.074,2 h,10,9,2,10,5.224e+05,21.5,5.08e+04,2,34,"Speed ×2",1.8,3
+V7_combinee_rebirth,base,50,1.074,5 h,12,12,2,14,6.134e+07,70.4,2.815e+06,10,56,"Level dragon",0.0,8
+V7_combinee_rebirth,base,50,1.074,10 h,12,12,5,19,6.844e+10,70.4,1.362e+09,16,127,"Level dragon",0.0,10
+V7_combinee_rebirth,base,50,1.074,25 h,12,12,11,24,4.128e+12,70.4,7.186e+09,4,141,"emplacement 4",0.0,11
+V7_combinee_rebirth,base,50,1.074,50 h,12,12,19,24,3.041e+13,102.2,2.423e+10,21,146,"Level dragon",0.0,16

@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## Préparation phase 2 (validation conditionnelle) — 2026-12-14
+- `ProgressionInfo` : champ `Seuils` et `seuilAccessible` ; `biomeMax` / `vitesseRequise` suivent la règle de
+  l'indicateur de risque (avant : 0,9 × gardien dans le menu, 1,0 × gardien dans l'indicateur). Textes du menu
+  Améliorer et de `RisqueOeuf` mis à jour. Test de cohérence ajouté (`progressioninfo.spec`).
+- `StudioTestHook` : commande `phase2` (nuit avec œuf, capture à pied, monture).
+- Simulateur : options `strengthSoft`, `dragonGrowth`, `levelProg`, `rbBonus`, `m7.anySize` (inactives par défaut) ;
+  configurations V1–V7 (`tools/analyse_cq_eco.luau`), `tools/campagne_phase2.sh`, `tools/agrege_phase2.py`.
+- Maquettes : `tools/maquettes_p2/` (3 directions, rendu sans fenêtre + contrôle automatique des textes coupés).
+- Aucune valeur de jeu modifiée ; aucun prix fixé.
+
 ## Refonte V2, contrôle qualité final phase 1 — 2026-12-14
 - Poursuite : `Guardian.OutsideRule = "porte"` (×1,2), seuils `RiskThresholds` ; indicateur avant le vol
   (`Controllers/RisqueOeuf`, `ProgressionInfo.risque`) ; filet de mobilité (`Controllers/Mobilite`, attribut `EtourdiFin`).

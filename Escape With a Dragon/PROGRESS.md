@@ -1,5 +1,13 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-14 (nuit) — VALIDATION CONDITIONNELLE PHASE 1 : PRÉPARATION DE LA PHASE 2 (aucune intégration graphique).**
+Consigne : `PHASE2_PREPARATION_INSTRUCTIONS.md`. Fait : 3 directions artistiques en maquettes (24 écrans + planches,
+`CAPTURES/phase2_preparation/maquettes/`, comparaison `PROPOSITIONS_DIRECTIONS.md`) ; liste des interfaces v2 ;
+aide de progression alignée sur l'indicateur de risque (code + test) ; 18 tests réels (nuit avec œuf, capture à pied,
+monture) ; variantes économiques V1–V7 dans le simulateur (campagne en cours / résultats : `economie/`) ; ressources
+3D complètes copiées dans le dépôt privé. **Studio s'est fermé (manque de mémoire) : les reports dans la place sont
+perdus, la place reste en v181** (le code est dans le dépôt). En attente : sélection d'une direction + validation.
+
 **2026-12-14 (soir) — CONTRÔLE QUALITÉ FINAL PHASE 1 TRAITÉ, EN ATTENTE DE VALIDATION (utilisateur + ChatGPT).
 Phase 2 interdite.** Rapport : `CAPTURES/refonte_v2_phase1_final/RAPPORT_FINAL.md`. Règle « porte ×1,2 » APPLIQUÉE
 (place privée) ; indicateur Accessible / Risqué / Très difficile ; filet de mobilité ; assistance sans tutoriel

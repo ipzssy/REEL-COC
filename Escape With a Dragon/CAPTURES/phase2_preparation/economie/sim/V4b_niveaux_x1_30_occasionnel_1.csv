@@ -1,0 +1,276 @@
+config,profil,graine,habilete,point,biome,biome_vole,renaissances,dragons,gagne,stagnation_max_min,revenu_min,emplacements,ameliorations,objectif,objectif_min,nb_stagnations
+V4b_niveaux_x1_30,occasionnel,1,0.974,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,1,0.974,5 min,4,2,0,2,335.3,1.5,108.9,2,1,"Speed ×1",2.9,0
+V4b_niveaux_x1_30,occasionnel,1,0.974,10 min,4,4,0,5,1772,1.5,366,3,2,"lézard actif",2.2,0
+V4b_niveaux_x1_30,occasionnel,1,0.974,15 min,4,4,0,7,5437,1.5,1101,4,6,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,1,0.974,30 min,4,4,0,13,3.025e+04,2.1,1735,6,7,"Renaissance 1",2.2,0
+V4b_niveaux_x1_30,occasionnel,1,0.974,1 h,6,6,1,19,1.367e+05,3.1,8353,8,18,"Speed dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,1,0.974,2 h,7,7,2,24,2.281e+07,3.4,6.593e+04,10,32,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,1,0.974,5 h,9,9,3,24,2.21e+08,3.4,1.948e+06,12,49,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,1,0.974,10 h,12,10,4,23,9.231e+09,3.4,1.485e+07,14,66,"Speed dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,1,0.974,25 h,12,12,9,24,2.003e+12,3.4,4.046e+09,21,100,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,1,0.974,50 h,12,12,19,22,5.321e+13,85.5,9.582e+09,21,144,"maîtrise pour la Renaissance",0.0,6
+V4b_niveaux_x1_30,occasionnel,2,0.881,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,2,0.881,5 min,3,2,0,2,227.5,1.7,81.88,2,0,"Speed ×1",0.3,0
+V4b_niveaux_x1_30,occasionnel,2,0.881,10 min,4,3,0,4,742.8,2.5,139.6,2,2,"Speed ×2",11.3,0
+V4b_niveaux_x1_30,occasionnel,2,0.881,15 min,4,3,0,5,1678,3.5,203.1,2,2,"Speed ×4",24.1,0
+V4b_niveaux_x1_30,occasionnel,2,0.881,30 min,4,4,0,11,1.355e+04,3.6,2310,5,11,"OrbSellValue",0.0,0
+V4b_niveaux_x1_30,occasionnel,2,0.881,1 h,5,5,1,20,1.286e+05,3.6,7596,8,26,"OrbSellValue",0.0,0
+V4b_niveaux_x1_30,occasionnel,2,0.881,2 h,5,5,1,24,6.625e+06,3.6,6.332e+04,8,31,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,2,0.881,5 h,11,11,2,24,2.261e+08,31.0,2.014e+06,10,63,"Level dragon",0.0,2
+V4b_niveaux_x1_30,occasionnel,2,0.881,10 h,11,11,2,24,3.355e+10,31.0,4.063e+07,10,76,"Level dragon",0.0,2
+V4b_niveaux_x1_30,occasionnel,2,0.881,25 h,12,12,6,21,2.69e+12,35.2,9.501e+08,19,122,"Level dragon",0.0,5
+V4b_niveaux_x1_30,occasionnel,2,0.881,50 h,12,12,17,21,4.71e+13,35.2,7.45e+09,6,144,"emplacement 6",0.0,9
+V4b_niveaux_x1_30,occasionnel,3,0.957,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,3,0.957,5 min,4,2,0,4,263.8,1.5,111.5,3,0,"emplacement 3",0.3,0
+V4b_niveaux_x1_30,occasionnel,3,0.957,10 min,4,3,0,4,971.2,2.0,152.4,3,0,"OrbSellValue",0.0,0
+V4b_niveaux_x1_30,occasionnel,3,0.957,15 min,4,3,0,5,2694,2.3,617.2,3,2,"lézard actif",0.5,0
+V4b_niveaux_x1_30,occasionnel,3,0.957,30 min,4,4,0,13,3.391e+04,2.3,2888,6,7,"Renaissance 1",0.8,0
+V4b_niveaux_x1_30,occasionnel,3,0.957,1 h,7,7,1,15,1.352e+05,11.7,5115,2,18,"Speed ×1",3.6,1
+V4b_niveaux_x1_30,occasionnel,3,0.957,2 h,11,9,2,19,1.256e+07,17.0,3.807e+05,2,37,"Speed ×1",1.6,3
+V4b_niveaux_x1_30,occasionnel,3,0.957,5 h,12,12,2,24,1.305e+09,84.8,2.117e+07,10,55,"Speed dragon",0.0,4
+V4b_niveaux_x1_30,occasionnel,3,0.957,10 h,12,12,3,24,8.523e+10,84.8,1.522e+08,12,110,"Speed dragon",0.0,4
+V4b_niveaux_x1_30,occasionnel,3,0.957,25 h,12,12,6,24,2.038e+12,100.2,2.117e+09,18,128,"Level dragon",0.0,9
+V4b_niveaux_x1_30,occasionnel,3,0.957,50 h,12,12,12,21,3.667e+13,100.2,9.905e+09,21,144,"Level dragon",0.0,15
+V4b_niveaux_x1_30,occasionnel,4,0.864,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,4,0.864,5 min,3,2,0,2,324.3,1.5,112.9,2,0,"Speed ×2",2.9,0
+V4b_niveaux_x1_30,occasionnel,4,0.864,10 min,3,3,0,4,1200,1.5,240.9,3,1,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,4,0.864,15 min,3,3,0,7,2695,1.5,436,3,1,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,4,0.864,30 min,3,3,0,12,2.566e+04,1.5,2206,6,7,"Renaissance 1",4.5,0
+V4b_niveaux_x1_30,occasionnel,4,0.864,1 h,5,5,1,19,1.414e+05,2.5,7474,8,19,"Renaissance 2",13.6,0
+V4b_niveaux_x1_30,occasionnel,4,0.864,2 h,8,8,2,21,2.869e+06,4.0,1.521e+04,7,32,"Speed dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,4,0.864,5 h,8,8,3,23,9.232e+08,4.0,1.562e+06,9,50,"emplacement 9",0.0,0
+V4b_niveaux_x1_30,occasionnel,4,0.864,10 h,9,9,3,24,1.507e+10,4.0,1.422e+07,12,70,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,4,0.864,25 h,12,12,6,24,1.647e+12,59.0,7.122e+08,18,119,"Speed dragon",0.0,1
+V4b_niveaux_x1_30,occasionnel,4,0.864,50 h,12,12,10,24,2.975e+13,63.2,5.563e+09,21,136,"Level dragon",0.0,5
+V4b_niveaux_x1_30,occasionnel,5,0.940,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,5,0.940,5 min,4,2,0,4,446.5,1.5,194.8,2,0,"Speed ×7",53.0,0
+V4b_niveaux_x1_30,occasionnel,5,0.940,10 min,4,3,0,5,1705,1.5,281.3,3,1,"lézard actif",2.3,0
+V4b_niveaux_x1_30,occasionnel,5,0.940,15 min,4,4,0,7,4126,1.9,742,4,4,"OrbSellValue",0.2,0
+V4b_niveaux_x1_30,occasionnel,5,0.940,30 min,4,4,0,11,2.06e+04,2.0,1274,6,6,"Renaissance 1",10.9,0
+V4b_niveaux_x1_30,occasionnel,5,0.940,1 h,6,6,1,19,1.355e+05,2.3,8670,8,24,"Renaissance 2",12.5,0
+V4b_niveaux_x1_30,occasionnel,5,0.940,2 h,8,8,2,24,2.88e+07,7.1,5.537e+05,10,37,"lézard actif",0.0,0
+V4b_niveaux_x1_30,occasionnel,5,0.940,5 h,10,10,2,24,1.112e+09,7.1,2.697e+06,10,56,"Speed dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,5,0.940,10 h,12,12,4,24,1.58e+10,15.2,4.987e+07,15,97,"Level dragon",0.0,1
+V4b_niveaux_x1_30,occasionnel,5,0.940,25 h,12,12,8,22,2.433e+12,30.0,1.424e+09,21,126,"Level dragon",0.0,5
+V4b_niveaux_x1_30,occasionnel,5,0.940,50 h,12,12,17,24,3.245e+13,101.0,1.264e+10,21,140,"Level dragon",0.0,11
+V4b_niveaux_x1_30,occasionnel,6,1.017,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,6,1.017,5 min,5,4,0,3,497.2,2.4,300.1,2,1,"Speed ×8",92.4,0
+V4b_niveaux_x1_30,occasionnel,6,1.017,10 min,5,5,0,3,2043,2.4,300.1,2,3,"Speed ×1",0.9,0
+V4b_niveaux_x1_30,occasionnel,6,1.017,15 min,6,6,0,4,3599,2.4,337.4,2,4,"Strength ×8",39.7,0
+V4b_niveaux_x1_30,occasionnel,6,1.017,30 min,6,6,0,7,2.488e+04,4.6,1733,6,12,"Renaissance 1",6.8,0
+V4b_niveaux_x1_30,occasionnel,6,1.017,1 h,7,6,1,14,4.485e+05,6.3,6.899e+04,8,32,"OrbSellValue",0.0,0
+V4b_niveaux_x1_30,occasionnel,6,1.017,2 h,11,10,2,17,7.571e+07,7.5,1.787e+05,2,51,"Speed ×4",89.8,0
+V4b_niveaux_x1_30,occasionnel,6,1.017,5 h,12,12,2,24,4.035e+09,40.8,3.046e+07,10,69,"Level dragon",0.0,2
+V4b_niveaux_x1_30,occasionnel,6,1.017,10 h,12,12,3,24,5.35e+11,40.8,7.909e+08,14,87,"Speed ×2",0.0,2
+V4b_niveaux_x1_30,occasionnel,6,1.017,25 h,12,12,7,20,1.162e+13,40.8,3.182e+09,20,137,"3 dragons du biome 9 pour la Renaissance",0.0,5
+V4b_niveaux_x1_30,occasionnel,6,1.017,50 h,12,12,12,23,6.861e+13,40.8,7.84e+09,21,143,"Level dragon",0.0,5
+V4b_niveaux_x1_30,occasionnel,7,0.923,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,7,0.923,5 min,4,2,0,2,324.3,1.7,112.9,2,0,"Speed ×2",2.9,0
+V4b_niveaux_x1_30,occasionnel,7,0.923,10 min,4,3,0,4,1167,1.7,226.1,2,1,"Level dragon",0.2,0
+V4b_niveaux_x1_30,occasionnel,7,0.923,15 min,4,4,0,6,2301,1.7,221.8,3,1,"lézard actif",1.6,0
+V4b_niveaux_x1_30,occasionnel,7,0.923,30 min,4,4,0,14,2.264e+04,1.7,2452,6,7,"Renaissance 1",5.5,0
+V4b_niveaux_x1_30,occasionnel,7,0.923,1 h,6,7,1,20,1.513e+05,3.7,8167,8,20,"Renaissance 2",13.1,0
+V4b_niveaux_x1_30,occasionnel,7,0.923,2 h,8,8,2,24,3.143e+07,17.2,1.319e+05,10,39,"Level dragon",0.0,1
+V4b_niveaux_x1_30,occasionnel,7,0.923,5 h,9,9,2,24,4.236e+08,17.2,1.757e+06,10,52,"Speed dragon",0.0,1
+V4b_niveaux_x1_30,occasionnel,7,0.923,10 h,12,12,3,24,3.444e+10,17.2,2.084e+08,14,97,"Speed dragon",0.0,1
+V4b_niveaux_x1_30,occasionnel,7,0.923,25 h,12,12,8,22,7.874e+12,74.2,4.305e+09,18,140,"Level dragon",0.0,2
+V4b_niveaux_x1_30,occasionnel,7,0.923,50 h,12,12,17,23,5.705e+13,74.2,9.318e+09,21,144,"maîtrise pour la Renaissance",0.0,5
+V4b_niveaux_x1_30,occasionnel,8,0.999,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,8,0.999,5 min,4,5,0,2,368.4,2.8,169.2,2,0,"Speed ×6",36.7,0
+V4b_niveaux_x1_30,occasionnel,8,0.999,10 min,5,5,0,5,1812,2.8,278.5,3,2,"lézard actif",2.2,0
+V4b_niveaux_x1_30,occasionnel,8,0.999,15 min,5,5,0,8,4813,2.8,984,4,6,"OrbSellValue",0.0,0
+V4b_niveaux_x1_30,occasionnel,8,0.999,30 min,5,5,0,13,2.605e+04,2.8,1568,6,9,"Renaissance 1",5.6,0
+V4b_niveaux_x1_30,occasionnel,8,0.999,1 h,6,6,1,19,1.242e+05,3.6,6892,8,16,"Renaissance 2",15.4,0
+V4b_niveaux_x1_30,occasionnel,8,0.999,2 h,10,10,2,24,5.638e+06,11.6,6.751e+04,10,32,"Level dragon",0.0,1
+V4b_niveaux_x1_30,occasionnel,8,0.999,5 h,12,11,2,24,1.894e+09,11.6,2.735e+07,10,57,"Speed dragon",0.0,1
+V4b_niveaux_x1_30,occasionnel,8,0.999,10 h,12,12,2,24,1.919e+11,11.6,2.565e+08,12,71,"Level dragon",0.0,1
+V4b_niveaux_x1_30,occasionnel,8,0.999,25 h,12,12,5,24,6.203e+12,44.5,2.491e+09,20,132,"Level dragon",0.0,3
+V4b_niveaux_x1_30,occasionnel,8,0.999,50 h,12,12,11,24,5.303e+13,44.5,9.936e+09,21,144,"maîtrise pour la Renaissance",0.0,7
+V4b_niveaux_x1_30,occasionnel,9,0.906,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,9,0.906,5 min,3,2,0,3,300.1,1.5,106.7,2,0,"Speed ×2",3.3,0
+V4b_niveaux_x1_30,occasionnel,9,0.906,10 min,4,3,0,4,850.7,3.0,109,2,2,"Speed ×5",91.0,0
+V4b_niveaux_x1_30,occasionnel,9,0.906,15 min,4,4,0,7,3648,3.0,884.5,4,5,"LizardHarvestSpeed",0.0,0
+V4b_niveaux_x1_30,occasionnel,9,0.906,30 min,4,4,0,15,4.802e+04,3.0,5841,6,11,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,9,0.906,1 h,7,7,1,21,2.746e+05,5.3,1.266e+04,8,26,"LizardHarvestSpeed",0.0,0
+V4b_niveaux_x1_30,occasionnel,9,0.906,2 h,8,8,2,24,2.963e+07,10.0,4.702e+05,10,37,"Strength ×3",0.0,1
+V4b_niveaux_x1_30,occasionnel,9,0.906,5 h,9,9,3,24,1.046e+09,10.0,2.188e+06,2,58,"Speed ×5",3.7,1
+V4b_niveaux_x1_30,occasionnel,9,0.906,10 h,12,12,4,24,6.126e+10,10.0,1.184e+08,14,77,"Level dragon",0.0,1
+V4b_niveaux_x1_30,occasionnel,9,0.906,25 h,12,12,9,23,2.756e+12,48.0,1.455e+09,19,128,"emplacement 19",0.0,5
+V4b_niveaux_x1_30,occasionnel,9,0.906,50 h,12,12,16,23,1.266e+13,106.0,3.323e+09,21,140,"Level dragon",0.0,12
+V4b_niveaux_x1_30,occasionnel,10,0.982,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,10,0.982,5 min,4,2,0,4,273.7,1.5,105.1,2,1,"Speed ×1",2.2,0
+V4b_niveaux_x1_30,occasionnel,10,0.982,10 min,4,3,0,4,952.7,1.5,164.2,3,1,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,10,0.982,15 min,4,4,0,5,2186,3.7,249,3,1,"lézard actif",1.0,0
+V4b_niveaux_x1_30,occasionnel,10,0.982,30 min,4,5,0,13,1.61e+04,5.0,1559,6,8,"Renaissance 1",12.3,0
+V4b_niveaux_x1_30,occasionnel,10,0.982,1 h,6,6,1,20,9.913e+04,5.0,5353,8,16,"Renaissance 2",24.9,0
+V4b_niveaux_x1_30,occasionnel,10,0.982,2 h,8,9,2,24,1.137e+07,5.0,4.136e+04,10,38,"Speed dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,10,0.982,5 h,10,10,2,24,6.178e+08,5.0,4.401e+06,10,57,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,10,0.982,10 h,12,12,3,24,5.661e+10,9.0,9.278e+07,13,84,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,10,0.982,25 h,12,12,7,22,3.819e+12,38.8,1.51e+09,20,130,"Level dragon",0.0,2
+V4b_niveaux_x1_30,occasionnel,10,0.982,50 h,12,12,12,23,4.709e+13,41.5,9.487e+09,21,142,"Speed dragon",0.0,4
+V4b_niveaux_x1_30,occasionnel,11,0.889,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,11,0.889,5 min,4,2,0,3,468.9,1.4,272.4,2,1,"Speed ×1",0.7,0
+V4b_niveaux_x1_30,occasionnel,11,0.889,10 min,4,3,0,6,2240,1.4,368.6,3,2,"lézard actif",0.9,0
+V4b_niveaux_x1_30,occasionnel,11,0.889,15 min,4,3,0,8,5277,1.4,765.2,4,6,"LizardHarvestSpeed",0.0,0
+V4b_niveaux_x1_30,occasionnel,11,0.889,30 min,4,4,0,12,2.202e+04,3.3,1208,6,8,"Renaissance 1",10.6,0
+V4b_niveaux_x1_30,occasionnel,11,0.889,1 h,4,4,1,19,9.318e+05,3.3,3269,4,9,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,11,0.889,2 h,4,4,1,24,4.081e+06,3.3,1.188e+04,8,15,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,11,0.889,5 h,7,7,2,24,6.874e+07,3.3,9.356e+04,9,34,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,11,0.889,10 h,12,12,3,24,3.282e+09,11.2,1.174e+07,12,69,"Level dragon",0.0,1
+V4b_niveaux_x1_30,occasionnel,11,0.889,25 h,12,12,3,24,3.871e+12,11.2,1.079e+09,19,101,"Level dragon",0.0,1
+V4b_niveaux_x1_30,occasionnel,11,0.889,50 h,12,12,3,21,5.854e+13,11.2,4.836e+09,21,108,"Level dragon",0.0,1
+V4b_niveaux_x1_30,occasionnel,12,0.965,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,12,0.965,5 min,4,2,0,2,309,1.6,104.5,2,0,"Speed ×4",19.2,0
+V4b_niveaux_x1_30,occasionnel,12,0.965,10 min,4,3,0,3,2237,1.7,566.3,4,2,"OrbSellValue",0.0,0
+V4b_niveaux_x1_30,occasionnel,12,0.965,15 min,4,3,0,4,6532,1.7,1121,5,5,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,12,0.965,30 min,4,4,0,11,2.409e+04,1.7,1627,6,6,"Renaissance 1",5.1,0
+V4b_niveaux_x1_30,occasionnel,12,0.965,1 h,4,4,1,19,1.736e+05,1.7,8475,8,14,"Renaissance 2",6.9,0
+V4b_niveaux_x1_30,occasionnel,12,0.965,2 h,6,6,2,24,7.075e+06,3.0,2.937e+04,10,22,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,12,0.965,5 h,8,7,2,24,1.48e+08,3.0,2.825e+05,10,38,"Speed dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,12,0.965,10 h,9,9,3,24,3.178e+09,3.0,2.029e+07,13,59,"lézard actif",0.0,0
+V4b_niveaux_x1_30,occasionnel,12,0.965,25 h,12,12,7,23,2.212e+12,3.0,1.496e+09,7,94,"emplacement 7",0.0,0
+V4b_niveaux_x1_30,occasionnel,12,0.965,50 h,12,12,15,24,2.833e+13,74.2,5.822e+09,21,144,"maîtrise pour la Renaissance",0.0,3
+V4b_niveaux_x1_30,occasionnel,13,0.872,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,13,0.872,5 min,3,2,0,3,294.6,1.8,92.65,2,1,"Speed ×1",2.2,0
+V4b_niveaux_x1_30,occasionnel,13,0.872,10 min,3,3,0,6,997.3,1.8,365.2,3,1,"lézard actif",2.9,0
+V4b_niveaux_x1_30,occasionnel,13,0.872,15 min,3,3,0,9,4209,1.8,883.8,4,4,"LizardHarvestSpeed",0.0,0
+V4b_niveaux_x1_30,occasionnel,13,0.872,30 min,3,4,0,12,2.427e+04,1.8,1492,6,8,"Renaissance 1",7.3,0
+V4b_niveaux_x1_30,occasionnel,13,0.872,1 h,5,5,1,22,2.344e+06,1.8,6775,7,16,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,13,0.872,2 h,5,6,2,24,1.076e+07,3.0,4.414e+04,6,21,"emplacement 6",0.0,0
+V4b_niveaux_x1_30,occasionnel,13,0.872,5 h,5,6,2,24,2.82e+08,3.0,2.645e+05,10,34,"Speed dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,13,0.872,10 h,8,8,4,24,3.783e+09,3.0,2.886e+06,15,55,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,13,0.872,25 h,12,12,5,24,2.386e+12,3.0,1.399e+09,18,90,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,13,0.872,50 h,12,12,10,21,6.299e+13,3.0,1.019e+10,21,105,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,14,0.948,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,14,0.948,5 min,4,2,0,3,620.8,1.5,305.5,2,0,"Speed ×7",33.2,0
+V4b_niveaux_x1_30,occasionnel,14,0.948,10 min,4,3,0,4,2709,1.5,607.8,3,2,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,14,0.948,15 min,4,3,0,6,8403,1.5,1473,5,6,"OrbSellValue",0.1,0
+V4b_niveaux_x1_30,occasionnel,14,0.948,30 min,4,4,0,11,2.969e+04,4.2,1414,6,6,"Renaissance 1",2.9,0
+V4b_niveaux_x1_30,occasionnel,14,0.948,1 h,6,5,1,16,1.491e+05,4.2,7743,8,20,"Renaissance 2",11.4,0
+V4b_niveaux_x1_30,occasionnel,14,0.948,2 h,8,8,2,24,9.351e+06,6.0,5.33e+04,6,29,"lézard Rare",0.0,0
+V4b_niveaux_x1_30,occasionnel,14,0.948,5 h,8,8,2,24,2.8e+08,6.0,7.59e+05,11,44,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,14,0.948,10 h,12,12,3,24,7.198e+10,6.0,1.122e+08,14,72,"Speed dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,14,0.948,25 h,12,12,7,24,4.486e+12,68.2,1.896e+09,20,133,"Level dragon",0.0,1
+V4b_niveaux_x1_30,occasionnel,14,0.948,50 h,12,12,17,23,6.304e+13,68.2,1.476e+10,20,145,"Level dragon",0.0,2
+V4b_niveaux_x1_30,occasionnel,15,0.855,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,15,0.855,5 min,3,2,0,3,315.2,1.4,208.7,2,0,"Speed ×2",1.6,0
+V4b_niveaux_x1_30,occasionnel,15,0.855,10 min,3,3,0,5,1695,1.4,282.9,3,1,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,15,0.855,15 min,3,3,0,6,3500,2.1,539.4,4,3,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,15,0.855,30 min,3,3,0,11,1.695e+04,2.1,1308,6,6,"Renaissance 1",12.6,0
+V4b_niveaux_x1_30,occasionnel,15,0.855,1 h,3,3,1,17,2.621e+06,2.1,7047,8,18,"emplacement 8",0.0,0
+V4b_niveaux_x1_30,occasionnel,15,0.855,2 h,4,4,2,24,9.278e+06,2.1,1.225e+04,2,23,"Renaissance 2",13.4,0
+V4b_niveaux_x1_30,occasionnel,15,0.855,5 h,10,10,3,24,6.24e+07,4.2,7.642e+04,9,52,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,15,0.855,10 h,10,10,3,24,1.533e+10,4.2,1.488e+07,12,68,"Speed dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,15,0.855,25 h,12,12,4,24,1.871e+12,17.2,1.325e+09,20,120,"Level dragon",0.0,1
+V4b_niveaux_x1_30,occasionnel,15,0.855,50 h,12,12,8,24,5.23e+13,18.5,9.261e+09,21,144,"Level dragon",0.0,3
+V4b_niveaux_x1_30,occasionnel,16,0.931,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,16,0.931,5 min,4,2,0,4,305.1,1.4,111.2,3,0,"emplacement 3",0.0,0
+V4b_niveaux_x1_30,occasionnel,16,0.931,10 min,4,3,0,6,1012,1.4,157.7,3,0,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,16,0.931,15 min,4,4,0,9,3168,1.4,969.5,3,2,"lézard actif",1.0,0
+V4b_niveaux_x1_30,occasionnel,16,0.931,30 min,4,4,0,15,2.525e+04,1.7,1631,6,6,"Renaissance 1",5.3,0
+V4b_niveaux_x1_30,occasionnel,16,0.931,1 h,6,5,1,22,1.931e+05,3.4,1.221e+04,8,20,"Renaissance 2",4.7,0
+V4b_niveaux_x1_30,occasionnel,16,0.931,2 h,6,6,2,24,1.898e+07,3.4,7.185e+04,9,26,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,16,0.931,5 h,7,6,2,23,2.083e+08,3.4,2.642e+05,10,34,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,16,0.931,10 h,10,9,3,24,1.314e+09,3.4,3.407e+06,12,57,"OrbSellValue",0.0,0
+V4b_niveaux_x1_30,occasionnel,16,0.931,25 h,12,12,8,24,4.295e+11,3.4,4.419e+08,21,88,"Speed dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,16,0.931,50 h,12,12,12,24,2.56e+13,78.2,6.831e+09,21,142,"Speed dragon",0.0,3
+V4b_niveaux_x1_30,occasionnel,17,1.007,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,17,1.007,5 min,5,5,0,2,580.9,1.5,194.6,2,1,"Speed ×1",0.4,0
+V4b_niveaux_x1_30,occasionnel,17,1.007,10 min,5,5,0,3,1582,1.6,201.3,2,2,"Speed ×4",24.8,0
+V4b_niveaux_x1_30,occasionnel,17,1.007,15 min,5,5,0,6,3477,3.2,863.1,3,5,"OrbSellValue",0.0,0
+V4b_niveaux_x1_30,occasionnel,17,1.007,30 min,5,6,0,10,3.447e+04,4.9,2799,6,10,"Renaissance 1",0.4,0
+V4b_niveaux_x1_30,occasionnel,17,1.007,1 h,8,8,1,16,5.439e+06,5.6,5.25e+04,8,26,"lézard Rare",0.0,0
+V4b_niveaux_x1_30,occasionnel,17,1.007,2 h,8,8,1,18,5.991e+07,5.6,2.11e+05,8,34,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,17,1.007,5 h,12,12,2,24,8.869e+09,6.0,4.047e+07,10,75,"Speed dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,17,1.007,10 h,12,12,2,22,3.918e+11,6.0,2.227e+08,10,82,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,17,1.007,25 h,12,12,4,24,1.343e+13,27.0,3.058e+09,18,132,"Speed dragon",0.0,1
+V4b_niveaux_x1_30,occasionnel,17,1.007,50 h,12,12,8,21,1.147e+14,27.0,1.391e+10,21,145,"3 dragons du biome 10 pour la Renaissance",0.0,2
+V4b_niveaux_x1_30,occasionnel,18,0.914,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,18,0.914,5 min,4,2,0,2,719.3,1.5,249,2,2,"Speed ×2",2.3,0
+V4b_niveaux_x1_30,occasionnel,18,0.914,10 min,4,5,0,5,2860,1.5,583,3,3,"lézard actif",1.7,0
+V4b_niveaux_x1_30,occasionnel,18,0.914,15 min,4,5,0,8,8367,1.5,1254,5,7,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,18,0.914,30 min,4,5,0,14,3.404e+04,1.7,1784,6,9,"Renaissance 1",0.7,0
+V4b_niveaux_x1_30,occasionnel,18,0.914,1 h,5,6,1,18,1.766e+05,5.2,1.22e+04,8,20,"OrbSellValue",0.0,0
+V4b_niveaux_x1_30,occasionnel,18,0.914,2 h,10,10,2,24,8.95e+06,9.1,5.248e+04,7,34,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,18,0.914,5 h,10,11,2,24,6.997e+09,9.1,1.548e+07,10,51,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,18,0.914,10 h,12,12,2,24,9.015e+10,9.1,9.349e+07,13,77,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,18,0.914,25 h,12,12,6,24,3.544e+12,54.5,1.517e+09,20,133,"Level dragon",0.0,4
+V4b_niveaux_x1_30,occasionnel,18,0.914,50 h,12,12,17,21,2.983e+13,61.5,6.199e+09,21,143,"Level dragon",0.0,8
+V4b_niveaux_x1_30,occasionnel,19,0.990,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,19,0.990,5 min,4,4,0,3,330,1.5,210.9,2,1,"Speed ×1",0.8,0
+V4b_niveaux_x1_30,occasionnel,19,0.990,10 min,5,5,0,3,1414,4.5,210.9,2,3,"Speed ×2",12.0,0
+V4b_niveaux_x1_30,occasionnel,19,0.990,15 min,5,5,0,6,3488,4.5,454.9,2,4,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,19,0.990,30 min,5,6,0,9,1.613e+04,4.5,1187,6,10,"Renaissance 1",15.9,0
+V4b_niveaux_x1_30,occasionnel,19,0.990,1 h,6,7,1,12,9.39e+05,6.3,2749,5,14,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,19,0.990,2 h,7,7,1,18,1.112e+07,6.3,5.017e+04,8,24,"lézard Rare",0.0,0
+V4b_niveaux_x1_30,occasionnel,19,0.990,5 h,9,9,2,24,3.823e+08,6.3,1.318e+06,11,51,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,19,0.990,10 h,12,12,2,24,3.131e+10,6.3,4.414e+07,12,74,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,19,0.990,25 h,12,12,4,24,6.34e+12,6.3,1.64e+09,16,99,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,19,0.990,50 h,12,12,6,22,6.491e+13,46.0,8.209e+09,21,135,"Level dragon",0.0,1
+V4b_niveaux_x1_30,occasionnel,20,0.897,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,20,0.897,5 min,3,2,0,4,690.9,1.4,520.6,2,0,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,20,0.897,10 min,3,4,0,6,3891,1.7,950.4,4,4,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,20,0.897,15 min,3,4,0,9,1.001e+04,1.7,1320,6,7,"Renaissance 1",17.7,0
+V4b_niveaux_x1_30,occasionnel,20,0.897,30 min,3,4,0,15,2.985e+04,1.7,1372,6,7,"Renaissance 1",2.7,0
+V4b_niveaux_x1_30,occasionnel,20,0.897,1 h,5,5,1,24,1.815e+05,1.9,8242,8,18,"Renaissance 2",7.4,0
+V4b_niveaux_x1_30,occasionnel,20,0.897,2 h,7,7,2,24,1.795e+07,4.2,3.456e+05,10,36,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,20,0.897,5 h,8,8,2,24,8.112e+08,4.2,1.168e+06,10,50,"Speed dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,20,0.897,10 h,10,10,5,24,8.192e+09,4.2,1.058e+07,13,67,"Speed dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,20,0.897,25 h,12,12,10,22,7.836e+11,4.2,7.386e+08,16,97,"emplacement 16",0.0,0
+V4b_niveaux_x1_30,occasionnel,20,0.897,50 h,12,12,20,24,2.748e+13,83.8,9.009e+09,21,139,"Level dragon",0.0,2
+V4b_niveaux_x1_30,occasionnel,21,0.973,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,21,0.973,5 min,4,2,0,3,277.9,1.5,80.31,2,0,"Speed ×3",12.6,0
+V4b_niveaux_x1_30,occasionnel,21,0.973,10 min,4,4,0,5,1162,1.5,190.7,3,0,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,21,0.973,15 min,4,4,0,8,2219,1.5,207.5,3,0,"lézard actif",0.7,0
+V4b_niveaux_x1_30,occasionnel,21,0.973,30 min,4,4,0,13,1.956e+04,1.6,2289,6,7,"Renaissance 1",7.0,0
+V4b_niveaux_x1_30,occasionnel,21,0.973,1 h,8,7,1,19,1.523e+06,3.5,4919,2,20,"Speed ×1",0.0,0
+V4b_niveaux_x1_30,occasionnel,21,0.973,2 h,10,10,1,22,4.548e+06,38.0,5.718e+05,2,27,"Speed ×2",0.0,1
+V4b_niveaux_x1_30,occasionnel,21,0.973,5 h,11,11,1,24,7.488e+09,38.0,1.152e+07,9,59,"Level dragon",0.0,1
+V4b_niveaux_x1_30,occasionnel,21,0.973,10 h,12,12,1,24,1.456e+11,38.0,1.176e+08,13,80,"Level dragon",0.0,1
+V4b_niveaux_x1_30,occasionnel,21,0.973,25 h,12,12,3,23,4.609e+12,38.0,1.118e+09,21,128,"Level dragon",0.0,2
+V4b_niveaux_x1_30,occasionnel,21,0.973,50 h,12,12,12,23,8.99e+13,38.0,1.501e+10,7,146,"emplacement 7",0.0,3
+V4b_niveaux_x1_30,occasionnel,22,0.880,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,22,0.880,5 min,3,2,0,4,292.4,1.4,235.5,2,1,"Speed ×1",0.9,0
+V4b_niveaux_x1_30,occasionnel,22,0.880,10 min,3,4,0,4,2167,1.4,467.5,3,3,"LizardHarvestSpeed",0.1,0
+V4b_niveaux_x1_30,occasionnel,22,0.880,15 min,3,4,0,7,7240,1.4,1510,5,6,"lézard PeuCommun",0.2,0
+V4b_niveaux_x1_30,occasionnel,22,0.880,30 min,3,4,1,12,3.688e+04,1.6,2407,2,8,"Renaissance 1",9.9,0
+V4b_niveaux_x1_30,occasionnel,22,0.880,1 h,5,5,2,21,3.428e+05,4.6,2.637e+04,2,21,"Speed ×3",0.0,0
+V4b_niveaux_x1_30,occasionnel,22,0.880,2 h,8,8,2,24,3.819e+07,6.2,2.828e+05,10,44,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,22,0.880,5 h,8,8,3,23,9.611e+08,6.2,1.161e+06,12,52,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,22,0.880,10 h,11,12,4,24,2.871e+11,6.2,3.372e+08,14,80,"Speed dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,22,0.880,25 h,12,12,7,24,6.865e+12,13.0,2.116e+09,2,138,"Strength ×1",220.3,1
+V4b_niveaux_x1_30,occasionnel,22,0.880,50 h,12,12,17,19,6.972e+13,62.5,1.305e+10,21,145,"Level dragon",0.0,6
+V4b_niveaux_x1_30,occasionnel,23,0.956,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,23,0.956,5 min,4,2,0,3,283.9,1.5,92.65,2,1,"Speed ×1",2.3,0
+V4b_niveaux_x1_30,occasionnel,23,0.956,10 min,4,3,0,5,1643,3.0,551.7,3,2,"LizardHarvestSpeed",0.0,0
+V4b_niveaux_x1_30,occasionnel,23,0.956,15 min,4,4,0,9,5134,3.0,842.6,4,6,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,23,0.956,30 min,4,4,0,13,2.45e+04,3.0,1590,6,8,"Renaissance 1",6.6,0
+V4b_niveaux_x1_30,occasionnel,23,0.956,1 h,6,7,1,18,1.084e+05,3.0,5613,8,18,"Renaissance 2",23.9,0
+V4b_niveaux_x1_30,occasionnel,23,0.956,2 h,7,7,1,24,6.534e+06,3.2,1.119e+05,8,29,"Speed dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,23,0.956,5 h,12,12,2,24,5.588e+08,7.8,8.74e+06,10,56,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,23,0.956,10 h,12,12,2,24,1.52e+11,7.8,1.327e+08,14,76,"Speed dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,23,0.956,25 h,12,12,4,24,1.148e+13,7.8,3.228e+09,19,120,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,23,0.956,50 h,12,12,9,24,9.601e+13,20.2,1.443e+10,21,145,"Level dragon",0.0,1
+V4b_niveaux_x1_30,occasionnel,24,0.863,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,24,0.863,5 min,3,2,0,2,353.4,1.5,122.9,2,0,"Strength ×2",2.3,0
+V4b_niveaux_x1_30,occasionnel,24,0.863,10 min,3,3,0,6,1164,1.5,181.1,3,0,"OrbSellValue",0.2,0
+V4b_niveaux_x1_30,occasionnel,24,0.863,15 min,3,3,0,10,2712,1.5,625.4,3,1,"OrbSellValue",0.0,0
+V4b_niveaux_x1_30,occasionnel,24,0.863,30 min,3,3,0,15,2.304e+04,1.8,1752,6,6,"Renaissance 1",6.7,0
+V4b_niveaux_x1_30,occasionnel,24,0.863,1 h,5,5,1,19,1.297e+05,1.8,5867,8,17,"Renaissance 2",18.2,0
+V4b_niveaux_x1_30,occasionnel,24,0.863,2 h,5,5,2,24,1.018e+07,3.1,3.109e+04,10,23,"Speed dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,24,0.863,5 h,5,5,3,24,5.87e+07,3.1,1.4e+05,11,32,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,24,0.863,10 h,9,9,4,23,1.187e+09,11.0,3.299e+06,14,61,"Level dragon",0.0,2
+V4b_niveaux_x1_30,occasionnel,24,0.863,25 h,12,12,6,24,5.801e+11,29.0,6.808e+08,12,118,"emplacement 12",0.0,5
+V4b_niveaux_x1_30,occasionnel,24,0.863,50 h,12,12,15,23,2.101e+13,89.2,5.732e+09,21,143,"Level dragon",0.0,9
+V4b_niveaux_x1_30,occasionnel,25,0.939,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+V4b_niveaux_x1_30,occasionnel,25,0.939,5 min,4,2,0,3,253.7,1.6,81.26,2,0,"Speed ×4",25.4,0
+V4b_niveaux_x1_30,occasionnel,25,0.939,10 min,4,3,0,4,1023,1.7,178.1,3,0,"OrbSellValue",0.0,0
+V4b_niveaux_x1_30,occasionnel,25,0.939,15 min,4,4,0,7,2497,1.7,431.4,4,2,"lézard actif",2.1,0
+V4b_niveaux_x1_30,occasionnel,25,0.939,30 min,4,4,0,13,1.785e+04,1.7,1688,6,7,"Renaissance 1",9.1,0
+V4b_niveaux_x1_30,occasionnel,25,0.939,1 h,5,6,1,20,1.359e+05,2.0,7613,8,16,"Renaissance 2",13.1,0
+V4b_niveaux_x1_30,occasionnel,25,0.939,2 h,7,7,2,24,4.583e+06,6.1,4.107e+04,6,27,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,25,0.939,5 h,8,8,2,24,3.7e+08,6.1,5.617e+05,11,46,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,25,0.939,10 h,10,10,3,24,6.729e+09,6.1,8.085e+06,13,62,"Level dragon",0.0,0
+V4b_niveaux_x1_30,occasionnel,25,0.939,25 h,12,12,6,24,2.496e+12,6.1,1.114e+09,7,103,"emplacement 7",0.0,0
+V4b_niveaux_x1_30,occasionnel,25,0.939,50 h,12,12,14,24,4.043e+13,35.0,7.134e+09,21,133,"Level dragon",0.0,2

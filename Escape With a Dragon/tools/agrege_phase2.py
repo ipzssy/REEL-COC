@@ -19,7 +19,7 @@ def med(c, p, t, k):
 def m(v, n=0):
     return "–" if not v else (f"{st.median(v):.{n}f}".replace(".", ","))
 ORDRE = ["M7_objectifs", "V1_toutes_tailles", "V2_force_adoucie", "V3_deux_dragons", "V4a_niveaux_x1_25",
-         "V4b_niveaux_x1_30", "V5_niveaux_progressifs", "V6_combinee", "V7_combinee_rebirth"]
+         "V4b_niveaux_x1_30", "V5_niveaux_progressifs", "V6_combinee", "V7_combinee_rebirth", "V8_sans_niveaux"]
 profils = ["base", "prudent", "occasionnel", "explorateur"]
 print("# Variantes économiques : médianes par profil (simulation, aucune valeur du jeu modifiée)\n")
 print("Rb = Renaissances (stades) atteintes. « Attente max » = plus longue période sans progrès (min), médiane [P90].\n")

@@ -194,6 +194,20 @@ local CONFIGS = {
 		},
 		eco = "E0",
 	},
+	-- V1 + V2 + V3 + récompenses de Rebirth, SANS V4 / V5 (qui retardent la Renaissance du joueur occasionnel)
+	{
+		id = "V8_sans_niveaux",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 2, collectionBonus = 0.05, fusion = true, anySize = true },
+			strengthSoft = { from = 12, growth = 1.3 },
+			rbBonus = true,
+		},
+		eco = "E0",
+	},
 }
 -- générateur déterministe pour le hasard PAR JOUEUR (indépendant de celui de la partie)
 local function lcg(seed)
