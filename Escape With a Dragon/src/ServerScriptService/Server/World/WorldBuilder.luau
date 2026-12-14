@@ -205,7 +205,9 @@ local function decor(parent: Instance, kind: string, at: Vector3, accent: Color3
 			"Roche",
 			Enum.PartType.Ball,
 			Vector3.one * 7 * s,
-			CFrame.new(at + Vector3.new(6, 2, 0)),
+			-- CQ phase 1 : décalée VERS L'EXTÉRIEUR du chemin (avant : toujours +X, donc vers le chemin côté gauche ;
+			-- Biome06.Roche en x = -38,6 bloquait un joueur qui coupait en diagonale)
+			CFrame.new(at + Vector3.new(if at.X < 0 then -6 else 6, 2, 0)),
 			Color3.fromRGB(40, 30, 30),
 			Enum.Material.Basalt
 		)

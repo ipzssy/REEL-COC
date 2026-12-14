@@ -247,6 +247,15 @@ function Sim.run(opts)
 	end
 	table.insert(st.dragons, newDragon(starter, 1, { id = "Normal", mult = 1 }))
 
+	-- CQ phase 1 (proposition Rebirth, SIMULATION) : opts.stars = { from = 11, share = 0.2 } -> au-delà de `from`
+	-- Renaissances, chacune ne compte que pour `share` dans le multiplicateur (« étoiles »)
+	local function effRebirths()
+		local S = opts.stars
+		if S and st.rebirths > S.from then
+			return S.from + (st.rebirths - S.from) * S.share
+		end
+		return st.rebirths
+	end
 	local function orbValue(d)
 		return E.orbValue({ species = "", level = d.level, sizeMult = d.size, mutation = "", power = d.power }, {
 			rarityMult = RAR[d.rarity].mult,
@@ -254,7 +263,7 @@ function Sim.run(opts)
 			baseProduction = d.prod,
 			sellUpgradeLevel = lvl("OrbSellValue"),
 			sellPerLevel = U.OrbSellValue.PerLevel,
-			rebirths = st.rebirths,
+			rebirths = effRebirths(),
 			rebirthPerLevel = RB.MultiplierPerRebirth,
 			friendBonus = friendBonus,
 			boostMult = 1,
@@ -602,6 +611,10 @@ function Sim.run(opts)
 					for nest = 1, 3 do
 						local si = pickWeighted(sw, rand())
 						local sc, ps, tt = eggScore(bb, si, v, nest)
+						-- condition de biome de la Renaissance : le joueur vise le biome exigé dès qu'il le peut
+						if sc and opts.biomeGate and bb >= math.min(12, st.rebirths + 2) and V.biomeMaxVole < bb then
+							sc *= 1000
+						end
 						if sc and sc > bestSc then
 							bestSc, bestP = sc, { b = bb, si = si, ps = ps, tt = tt }
 						end
@@ -685,6 +698,14 @@ function Sim.run(opts)
 				GC.Base.MaxProductionSlots
 			)
 			local rCost = E.rebirthCost(st.rebirths, cost.base, cost.growth, cost.minGrowth, cost.decay)
+			-- CQ phase 1 (SIMULATION) : opts.costAfter = { from = 11, growth = 2.5 } -> au-delà, ×growth par Renaissance
+			if opts.costAfter and st.rebirths > opts.costAfter.from then
+				rCost = E.rebirthCost(opts.costAfter.from, cost.base, cost.growth, cost.minGrowth, cost.decay)
+					* opts.costAfter.growth ^ (st.rebirths - opts.costAfter.from)
+			end
+			-- CQ phase 1 (SIMULATION) : opts.biomeGate -> la Renaissance r+1 exige un œuf volé dans le biome r+2 (stade = biome)
+			local needB = math.min(12, st.rebirths + 2)
+			local gateBlocked = opts.biomeGate and st.v10 and st.v10.biomeMaxVole < needB
 			local base = avgIncome()
 			-- CQ V6 : accès réel (vitesse de portage suffisante), distinct du premier œuf volé (« biome_b »),
 			-- qui attend aussi une couveuse libre et le minuteur de vol
@@ -798,6 +819,10 @@ function Sim.run(opts)
 						-- un meilleur potentiel de vol ne relève le revenu qu'au fil des éclosions : part réalisée
 						-- dans l'horizon d'achat = CAL.realisation (hypothèse, 0,3 par défaut ; sensibilité testée)
 						local value = math.max(base, 0.2) * gainFrac * (CAL.realisation or 0.3)
+						-- condition de biome de la Renaissance : la force/vitesse qui ouvre le biome exigé vaut cher
+						if gateBlocked and bestBiome() >= needB then
+							value = math.max(value, math.max(base, 0.2) * c / 120)
+						end
 						if value / c > bestR then
 							bestR, bestK, bestC, bestV = value / c, k, c, value
 						end
@@ -853,14 +878,16 @@ function Sim.run(opts)
 			local horizon = if saving then strat.saveHorizon else 3600
 			local best = opts2[1]
 			local wantsMore = best and best.payback <= horizon
-			if saving and not wantsMore and not strat.noRebirth then
+			if saving and gateBlocked then
+				st.goal = { name = "biome " .. needB .. " pour la Renaissance", cost = 0 }
+			elseif saving and not wantsMore and not strat.noRebirth then
 				st.goal = { name = "Renaissance " .. (st.rebirths + 1), cost = rCost }
 			elseif best then
 				st.goal = { name = best.name, cost = best.cost }
 			elseif not saving then
 				st.goal = { name = "emplacements pour la Renaissance (" .. reqSlots .. ")", cost = 0 }
 			end
-			if saving and st.money >= rCost and not wantsMore and not strat.noRebirth then
+			if saving and not gateBlocked and st.money >= rCost and not wantsMore and not strat.noRebirth then
 				st.spentRebirth += rCost
 				st.money = 0
 				st.slots = GC.Base.StartingProductionSlots

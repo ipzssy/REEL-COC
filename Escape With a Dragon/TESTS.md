@@ -1,5 +1,13 @@
 # TESTS.md
 
+## Refonte V2, contrôle qualité phase 1 (2026-12-14, place v172) — détail : CAPTURES/refonte_v2_phase1_cq/
+- `tools/check.sh` : 22 693 assertions, 0 échec (mise en forme corrigée ensuite). Studio = dépôt (8 sommes de contrôle).
+- RÉEL : 516 poursuites (campagnes A et B), 0 blocage ; vitesses mesurées = formule au centième.
+- RÉEL : sécurité 7/7 (prise simultanée, déconnexion avec œuf, reconnexion rapide, double départ, 7 téléportations,
+  60 studs/s sans signalement) ; roche en x = −50,6 ; nouvelle bulle affichée, 0 erreur console.
+- SIMULATION : réseau (0 faux positif, tricheurs ×2/×3 signalés, ×1,4 non détecté) ; économie M0–M6 (`economie/sim/`).
+- NON fait : téléphone réel, plusieurs joueurs réels, capture longue, grimoire vu à l'image.
+
 ## Refonte V2, phase 1 (2026-12-14, place v168) — détail : CAPTURES/refonte_v2_phase1/RAPPORT_PHASE1.md
 - `tools/check.sh` : TOUT EST VERT (22 595 assertions). Studio = dépôt (sommes de contrôle).
 - RÉEL (Studio, arrière-plan) : défaut reproduit (biome 10, joueur neuf échappé en 135 s, règle actuelle) ;

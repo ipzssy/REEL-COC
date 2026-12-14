@@ -1,5 +1,12 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-14 (nuit) — CONTRÔLE QUALITÉ PHASE 1 TRAITÉ, EN ATTENTE DE VALIDATION (utilisateur + ChatGPT). Phase 2 interdite.**
+Rapport : `CAPTURES/refonte_v2_phase1_cq/RAPPORT_CQ_PHASE1.md`. 516 poursuites réelles (règle « porte ×1,2 » toujours
+NON appliquée) ; roche du biome 6 déplacée ; ×0,975 expliqué (explorateur) ; économie diagnostiquée et 6 modèles simulés
+(M0 100 graines × 4 profils, autres 50 × 3) ; proposition Rebirth « 1 stade = 1 biome » ; assistance corrigée (monture,
+conseil ignoré, téléphone, grimoire complet, textes courts) ; sécurité 7/7 réelle. Aucune valeur d'équilibrage changée.
+Place privée v172. Capture longue NON faite (accord requis).
+
 **2026-12-14 — REFONTE V2 : PHASE 1 TERMINÉE, EN ATTENTE DE VALIDATION (utilisateur + ChatGPT). Phase 2 interdite.**
 Rapport : `CAPTURES/refonte_v2_phase1/RAPPORT_PHASE1.md`. Défaut des poursuites reproduit DANS Roblox et variantes
 rejouées (porte ×1,2 / dégressif / endurance : le joueur neuf ne ramène plus un œuf du biome 10). Simulateur unifié :

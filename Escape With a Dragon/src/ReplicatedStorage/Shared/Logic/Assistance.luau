@@ -6,10 +6,12 @@
 --    faisable maintenant (on ne montre jamais une consigne impossible). Un joueur qui fait les choses dans un autre
 --    ordre valide automatiquement les indications correspondantes.
 --  * Connaissances SAUVEGARDÉES (profile.assistance.done) : une indication validée ne revient jamais.
---  * Silence pendant un vol ou une poursuite (œuf porté) et pendant un duel.
+--  * Silence pendant un vol ou une poursuite (œuf porté), sur une monture et pendant un duel.
+--  * CQ phase 1 : un conseil ignoré se retire seul après DisplaySeconds, puis revient de plus en plus rarement.
 --  * 3 niveaux : « complet » (bulle + mise en évidence), « discret » (bulle repliée seule), « aucun » (rien).
 --  * Chemin lumineux au sol : réglage séparé, désactivé par défaut (profile.assistance.path).
---  * Grimoire : toute indication vue ou validée y reste consultable (profile.assistance.grimoire).
+--  * Grimoire : toutes les pages sont consultables (CQ phase 1) ; celles vues ou validées sont marquées
+--    découvertes (profile.assistance.grimoire).
 -- Les identifiants sont ceux de l'ancien tutoriel (Shared/Logic/Tutorial) : les textes et les cibles d'affichage
 -- existants sont réutilisés et les anciennes sauvegardes se convertissent sans perte.
 
@@ -34,6 +36,7 @@ export type Facts = {
 export type Context = {
 	carryingEgg: boolean, -- vol en cours (le gardien poursuit le porteur) : silence
 	duel: boolean, -- duel (phases suivantes) : silence
+	mounted: boolean?, -- sur une monture (vol, course) : silence
 	night: boolean, -- arche fermée : pas d'indication vers la zone sauvage
 	now: number,
 	snoozed: { [string]: number }?, -- « Plus tard » : identifiant -> fin du report (non sauvegardé)
@@ -54,6 +57,10 @@ type Hint = {
 
 Assistance.Levels = { "complet", "discret", "aucun" }
 Assistance.SnoozeSeconds = 300 -- PROVISOIRE : « Plus tard » repousse l'indication de 5 minutes
+-- CQ phase 1 : un conseil affiché sans être suivi se retire seul au bout de DisplaySeconds, puis revient après
+-- IgnoreDelays[n] secondes (n = nombre de fois où il a été ignoré pendant la session). PROVISOIRE.
+Assistance.DisplaySeconds = 60
+Assistance.IgnoreDelays = { 120, 600, 1800 }
 
 local function oeufFait(f: Facts): boolean
 	return f.eggsSecured >= 1 or f.incubating + f.hatched >= 1
@@ -232,7 +239,7 @@ end
 
 -- L'indication à montrer maintenant (nil : rien). Ne modifie pas l'état.
 function Assistance.pick(s: State, f: Facts, c: Context): string?
-	if s.level == "aucun" or c.carryingEgg or c.duel then
+	if s.level == "aucun" or c.carryingEgg or c.duel or c.mounted then
 		return nil
 	end
 	for _, h in Assistance.Hints do
@@ -265,6 +272,25 @@ end
 -- Premier œuf du profil : incubation plafonnée (GameConfig.Eggs.TutorialIncubationSeconds), aide ou pas.
 function Assistance.firstEggFast(hatched: number): boolean
 	return hatched == 0
+end
+
+-- Délai avant le retour d'un conseil ignoré pour la n-ième fois (n ≥ 1) : de plus en plus long, plafonné.
+function Assistance.ignoreDelay(n: number): number
+	local d = Assistance.IgnoreDelays
+	return d[math.clamp(math.floor(n), 1, #d)]
+end
+
+-- CQ phase 1 (petits écrans) : facteur appliqué à toute la bulle sur téléphone pour que la consigne (1,2 rem) fasse au
+-- moins MinTextPx pixels, sans que la bulle dépasse MaxWidthShare de la largeur de l'écran. 1 hors téléphone.
+Assistance.MinTextPx = 12
+Assistance.MaxWidthShare = 0.5
+function Assistance.bubbleScale(rem: number, phone: boolean, screenWidth: number, widthRem: number): number
+	if not phone or rem <= 0 then
+		return 1
+	end
+	local wanted = Assistance.MinTextPx / (1.2 * rem)
+	local cap = Assistance.MaxWidthShare * screenWidth / (widthRem * rem)
+	return math.max(1, math.min(wanted, cap))
 end
 
 function Assistance.validLevel(level: any): boolean

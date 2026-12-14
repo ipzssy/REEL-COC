@@ -466,7 +466,20 @@ function dessiner()
 				}).o
 			end
 		end
-		construireBulle(n, s)
+		-- CQ phase 1 (petits écrans) : toute la bulle est agrandie sur téléphone pour garder une consigne lisible
+		-- (Assistance.bubbleScale : au moins 12 px, au plus la moitié de la largeur de l'écran)
+		local remAvant = Kit.rem
+		local cam = workspace.CurrentCamera
+		local largeur = if depliee then (if Kit.tel() then 24 else 26) elseif Kit.tel() then 22 else 23
+		Kit.rem = remAvant
+			* Assistance.bubbleScale(remAvant, Kit.tel(), if cam then cam.ViewportSize.X else 800, largeur)
+		local ok, err: any = pcall(function()
+			construireBulle(n, s)
+		end)
+		Kit.rem = remAvant
+		if not ok then
+			warn(err)
+		end
 	end)
 	majInvite(n, s)
 end

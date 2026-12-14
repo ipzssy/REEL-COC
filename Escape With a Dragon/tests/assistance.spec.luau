@@ -176,4 +176,44 @@ return function(t)
 		t.eq(impossibles, 0, "graine " .. graine .. " : aucune indication impossible ou déjà prouvée")
 		t.eq(A.pick(st, fx, JOUR), nil, "graine " .. graine .. " : tout appris en jouant, sans suivre l'aide")
 	end
+
+	-- CQ phase 1 : silence sur une monture
+	do
+		local st = A.new()
+		t.eq(A.pick(st, facts(), ctx({ mounted = true })), nil, "monture : aucun conseil")
+		t.eq(A.pick(st, facts(), ctx({ mounted = false })), "rejoindre_base", "à pied : le conseil revient")
+	end
+	-- CQ phase 1 : un conseil ignoré revient de plus en plus tard (plafonné)
+	t.eq(A.ignoreDelay(1), A.IgnoreDelays[1], "1re fois ignoré")
+	t.ok(A.ignoreDelay(2) > A.ignoreDelay(1), "2e fois : plus tard")
+	t.ok(A.ignoreDelay(3) > A.ignoreDelay(2), "3e fois : encore plus tard")
+	t.eq(A.ignoreDelay(9), A.IgnoreDelays[#A.IgnoreDelays], "plafond")
+	do
+		local st = A.new()
+		local snooze = { rejoindre_base = 100 + A.ignoreDelay(1) }
+		t.eq(
+			A.pick(st, facts(), ctx({ now = 100, snoozed = snooze })),
+			"poser_dragon",
+			"conseil ignoré retiré : le suivant passe"
+		)
+		t.eq(
+			A.pick(st, facts(), ctx({ now = 100 + A.ignoreDelay(1) + 1, snoozed = snooze })),
+			"rejoindre_base",
+			"il revient après le délai"
+		)
+	end
+	-- CQ phase 1 : lisibilité sur petits écrans (format téléphone du Kit : 79,6 × 36,8 rem)
+	for _, ecran in { { 568, 320 }, { 667, 375 }, { 740, 360 }, { 812, 375 }, { 896, 414 } } do
+		local rem = math.min(ecran[1] / 79.6, ecran[2] / 36.8)
+		for _, largeur in { 22, 24 } do
+			local k = A.bubbleScale(rem, true, ecran[1], largeur)
+			t.ok(1.2 * rem * k >= A.MinTextPx - 1e-9, `{ecran[1]}×{ecran[2]} : consigne ≥ {A.MinTextPx} px`)
+			t.ok(
+				largeur * rem * k <= A.MaxWidthShare * ecran[1] + 1e-9,
+				`{ecran[1]}×{ecran[2]} : bulle ≤ moitié de l'écran`
+			)
+		end
+	end
+	t.eq(A.bubbleScale(20, false, 1920, 26), 1, "ordinateur : inchangé")
+	t.eq(A.bubbleScale(20, true, 1920, 24), 1, "grand téléphone : inchangé")
 end

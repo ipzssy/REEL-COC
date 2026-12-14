@@ -21,6 +21,8 @@ local AssistanceService = {}
 
 local snoozes: { [Player]: { [string]: number } } = {}
 local shown: { [Player]: string? } = {}
+local shownSince: { [Player]: number } = {} -- début d'affichage du conseil courant
+local ignored: { [Player]: { [string]: number } } = {} -- conseils retirés faute d'être suivis (session)
 
 local function compter(t: { [string]: any }, f: ((any) -> boolean)?): number
 	local n = 0
@@ -93,17 +95,37 @@ function AssistanceService.refresh(player: Player): boolean
 	local a = state(p)
 	local f = AssistanceService.facts(p)
 	local learned = Assistance.learn(a, f)
-	local hint = Assistance.pick(a, f, {
+	local ctx = {
 		carryingEgg = v.carryingEgg ~= nil,
 		duel = player:GetAttribute("EnDuel") == true,
+		mounted = v.mount ~= nil,
 		night = DayNightService.IsNight,
 		now = os.clock(),
 		snoozed = snoozes[player],
-	})
+	}
+	local hint = Assistance.pick(a, f, ctx)
+	-- CQ phase 1 : un conseil resté affiché sans être suivi se retire seul, puis revient de plus en plus tard
+	if
+		hint
+		and hint == shown[player]
+		and os.clock() - (shownSince[player] or os.clock()) > Assistance.DisplaySeconds
+	then
+		local counts = ignored[player] or {}
+		counts[hint] = (counts[hint] or 0) + 1
+		ignored[player] = counts
+		local reports = snoozes[player] or {}
+		reports[hint] = os.clock() + Assistance.ignoreDelay(counts[hint])
+		snoozes[player] = reports
+		ctx.snoozed = reports
+		hint = Assistance.pick(a, f, ctx)
+	end
 	if hint then
 		a.grimoire[hint] = true -- page ouverte dès que l'indication a été montrée
 	end
 	local changed = learned or hint ~= shown[player]
+	if hint ~= shown[player] then
+		shownSince[player] = os.clock()
+	end
 	shown[player] = hint
 	return changed
 end
@@ -146,6 +168,8 @@ function AssistanceService.start()
 	Players.PlayerRemoving:Connect(function(player)
 		snoozes[player] = nil
 		shown[player] = nil
+		shownSince[player] = nil
+		ignored[player] = nil
 	end)
 	Guard.on(
 		"Assistance",

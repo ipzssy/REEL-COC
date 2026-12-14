@@ -225,27 +225,44 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				ctx.envoyer("Assistance", if a.path then "chemin_off" else "chemin_on")
 			end
 		)
-		-- grimoire : toutes les pages déjà vues ou apprises, toujours consultables
+		-- grimoire (CQ phase 1) : TOUTES les pages sont consultables, même celles pas encore découvertes
 		local y = 12.8
-		Kit.titre(c, "Grimoire", 1.35, { Position = dim(0, x0, 0, y), Size = dim(0, ld, 0, 2) }, { ajuste = true })
+		local total, vues = 0, 0
+		for i, conseil in Assistance.Hints do
+			if AideTextes[i] then
+				total += 1
+				if a.grimoire and a.grimoire[conseil.id] then
+					vues += 1
+				end
+			end
+		end
+		Kit.titre(
+			c,
+			`Grimoire · {vues}/{total} découvertes`,
+			1.35,
+			{ Position = dim(0, x0, 0, y), Size = dim(0, ld, 0, 2) },
+			{ ajuste = true }
+		)
 		local liste =
 			Kit.defile(c, { Name = "Grimoire", Position = dim(0, x0, 0, y + 2.3), Size = dim(0, ld, 1, -(y + 2.3)) })
 		local pile = Kit.pile(liste, 0.5)
-		local n = 0
 		for i, conseil in Assistance.Hints do
 			local e = AideTextes[i]
-			if e and a.grimoire and a.grimoire[conseil.id] then
-				n += 1
+			if e then
+				local vue = a.grimoire and a.grimoire[conseil.id] == true
 				local f =
 					Kit.bande(liste, { LayoutOrder = i, Size = dim(1, -1, 0, 0), AutomaticSize = Enum.AutomaticSize.Y })
 				Kit.marge(f, 1, 0.6)
 				Kit.pile(f, 0.2)
-				Kit.titre(f, e.t, 1.15, { LayoutOrder = 1, Size = dim(1, 0, 0, 1.7) }, { ajuste = true })
+				Kit.titre(
+					f,
+					if vue then e.t else e.t .. " · à découvrir",
+					1.15,
+					{ LayoutOrder = 1, Size = dim(1, 0, 0, 1.7) },
+					{ ajuste = true, couleur = if vue then nil else Kit.SOURD }
+				)
 				Kit.texte(f, e.x .. " " .. e.q, { t = 1, multi = true, couleur = Kit.SOURD }, { LayoutOrder = 2 })
 			end
-		end
-		if n == 0 then
-			Kit.texte(liste, "Les conseils que tu découvres s'ajoutent ici.", { t = 1.05, multi = true }, {})
 		end
 		local function canevas()
 			liste.CanvasSize = UDim2.fromOffset(0, pile.AbsoluteContentSize.Y + 8)

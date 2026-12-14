@@ -1,5 +1,14 @@
 # CHANGELOG.md
 
+## Refonte V2, contrôle qualité phase 1 — 2026-12-14
+- Assistance : silence sur une monture ; conseil ignoré retiré après 60 s puis de retour après 2 / 10 / 30 min ;
+  bulle agrandie sur téléphone (`Assistance.bubbleScale`) ; grimoire avec toutes les pages (« à découvrir ») ;
+  27 textes raccourcis (`AideTextes`).
+- Monde : la roche du décor « Lave » est décalée vers l'extérieur du chemin (`WorldBuilder`).
+- Studio seulement : commandes `campagne` et `securite` (`StudioTestHook`), `testReset` / `testGuardianPart` (`EggService`).
+- Outils : `tools/eco_tableaux.luau`, `tools/analyse_cq_eco.luau`, `tools/agreger_eco.py` ; options d'essai du
+  simulateur (`biomeGate`, `stars`, `costAfter`). Test nouveau : `tests/securite_reseau.spec.luau`.
+
 ## Refonte V2, phase 1 — 2026-12-14
 - Sauvegarde versionnée schéma 2 (`ProfileSchema`, migration sans perte, lecture seule des versions futures) ;
   structures futures vides (bonus à 0 %) ; `MoveCheck` / `MoveWatchService` (signalements sans sanction) ; œuf

@@ -1,0 +1,1676 @@
+type,fichier,etat,detail
+blend,Escape With a Dragon/blender/comparatif_tripo/modele/Cryodrake_tripo_anime.blend,ok,objets 3 maillages 2 squelettes 1 os 35 actions 4 images 2 manquantes 0
+blend,Escape With a Dragon/blender/dragon/Dragon_Brindeflamme.blend,ok,objets 2 maillages 1 squelettes 1 os 37 actions 5 images 0 manquantes 0
+blend,Escape With a Dragon/blender/dragons_v2/astreon/Astreon.blend,ok,objets 3 maillages 2 squelettes 1 os 14 actions 4 images 0 manquantes 0
+blend,Escape With a Dragon/blender/dragons_v2/braisillon/Braisillon.blend,ok,objets 3 maillages 2 squelettes 1 os 37 actions 7 images 0 manquantes 0
+blend,Escape With a Dragon/blender/dragons_v2/orageante/Orageante.blend,ok,objets 3 maillages 2 squelettes 1 os 31 actions 7 images 0 manquantes 0
+blend,Escape With a Dragon/blender/dragons_v3/Anims_Amphiptere.blend,ok,objets 3 maillages 2 squelettes 1 os 25 actions 7 images 1 manquantes 0
+blend,Escape With a Dragon/blender/dragons_v3/Anims_Hydre.blend,ok,objets 3 maillages 2 squelettes 1 os 45 actions 7 images 1 manquantes 0
+blend,Escape With a Dragon/blender/dragons_v3/Anims_Raie.blend,ok,objets 3 maillages 2 squelettes 1 os 19 actions 7 images 1 manquantes 0
+blend,Escape With a Dragon/blender/lezard4/Lezard4_Basilic.blend,ok,objets 2 maillages 1 squelettes 1 os 16 actions 0 images 0 manquantes 0
+blend,Escape With a Dragon/blender/lezard4/Lezard4_Gecko.blend,ok,objets 2 maillages 1 squelettes 1 os 16 actions 0 images 0 manquantes 0
+blend,Escape With a Dragon/blender/lezard4/Lezard4_Varan.blend,ok,objets 2 maillages 1 squelettes 1 os 16 actions 0 images 0 manquantes 0
+blend,Escape With a Dragon/blender/lezard5/Lezard5_Braise.blend,ok,objets 2 maillages 1 squelettes 1 os 15 actions 0 images 0 manquantes 0
+blend,Escape With a Dragon/blender/lezard5/Lezard5_Jade.blend,ok,objets 2 maillages 1 squelettes 1 os 15 actions 0 images 0 manquantes 0
+blend,Escape With a Dragon/blender/lezard5/Lezard5_Nacre.blend,ok,objets 2 maillages 1 squelettes 1 os 15 actions 0 images 0 manquantes 0
+blend,Escape With a Dragon/blender/lezard5/Lezard5_Onyx.blend,ok,objets 2 maillages 1 squelettes 1 os 15 actions 0 images 0 manquantes 0
+blend,Escape With a Dragon/blender/lezard6/Lezard_Basilic_Azur.blend,ok,objets 2 maillages 1 squelettes 1 os 18 actions 6 images 0 manquantes 0
+blend,Escape With a Dragon/blender/lezard6/Lezard_Collerette_Onyx.blend,ok,objets 2 maillages 1 squelettes 1 os 18 actions 6 images 0 manquantes 0
+blend,Escape With a Dragon/blender/lezard6/Lezard_Gecko_Jade.blend,ok,objets 2 maillages 1 squelettes 1 os 18 actions 6 images 0 manquantes 0
+blend,Escape With a Dragon/blender/lezard6/Lezard_Varan_Braise.blend,ok,objets 2 maillages 1 squelettes 1 os 18 actions 6 images 0 manquantes 0
+blend,Escape With a Dragon/blender/lezard/Lezard_Transporteur.blend,ok,objets 2 maillages 1 squelettes 1 os 20 actions 5 images 0 manquantes 0
+fbx,Escape With a Dragon/blender/base/fbx/ArbreVert.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/base/fbx/Buisson.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/base/fbx/Cerisier.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/base/fbx/Cloture.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/base/fbx/Cristaux.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/base/fbx/Entonnoir.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/base/fbx/Incubateur.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/base/fbx/Lanterne.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/base/fbx/Orbe.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/base/fbx/PanneauAmeliorations.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/base/fbx/Perchoir.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/base/fbx/Rocher.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/base/fbx/StandVente.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/base/fbx/StationRoll.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/comparatif_tripo/modele/Cryodrake_tripo.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/dragon/Dragon_Brindeflamme.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/dragons_v2/astreon/Astreon.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/dragons_v2/astreon/Astreon_Neon.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/dragons_v2/braisillon/Braisillon.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/dragons_v2/braisillon/Braisillon_Neon.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/dragons_v2/orageante/Orageante.fbx,ok,en-tête valide ; importé : maillages 1 os 31
+fbx,Escape With a Dragon/blender/dragons_v2/orageante/Orageante_Neon.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/dragons_v3/packs/Lot_01.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/dragons_v3/packs/Lot_02.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/dragons_v3/packs/Lot_03.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/dragons_v3/packs/Lot_04.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/dragons_v3/packs/Lot_05.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/dragons_v3/packs/Lot_06.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/dragons_v3/packs/Lot_07.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/dragons_v3/packs/Lot_08.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/dragons_v3/packs/Lot_09.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/dragons_v3/packs/Lot_10.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/Dragon_Quadrupede.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/Entonnoir.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/Oeuf_Base.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/Orbe.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5/Gardien1.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5/Gardien10.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5/Gardien11.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5/Gardien12.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5/Gardien2.fbx,ok,en-tête valide ; importé : maillages 11 os 0
+fbx,Escape With a Dragon/blender/exports/gardiens5/Gardien3.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5/Gardien4.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5/Gardien5.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5/Gardien6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5/Gardien7.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5/Gardien8.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5/Gardien9.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien1.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien10.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien11.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien12.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien2.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien3.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien4.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien5.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien7.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien8.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien9.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens5_v51/Gardien6.fbx,ok,en-tête valide ; importé : maillages 15 os 0
+fbx,Escape With a Dragon/blender/exports/gardiens5_v51/Gardien8.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens9/Gardien1.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens9/Gardien10.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens9/Gardien11.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens9/Gardien12.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens9/Gardien2.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens9/Gardien3.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens9/Gardien4.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens9/Gardien5.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens9/Gardien6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens9/Gardien7.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens9/Gardien8.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/gardiens9/Gardien9.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/Biome01_Tout.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/Biome01_Tout_RBX.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/L_arbre_clair_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/L_arbre_vert_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/L_cerisier_geant_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/L_cerisier_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/L_strate1_0_vc.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/L_strate1_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/L_strate1_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/M_arbre_clair_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/M_arbre_vert_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/M_cerisier_geant_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/M_cerisier_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/M_menhir_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/M_rocher_mousse_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/M_strate1_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/M_strate1_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/M_strate1_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Cascade1_001_glow_f3fbff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Cascade1_001_glow_f5faff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Cascade1_001_glow_f9fcff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Cascade1_001_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Cascade1_glow_f3fbff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Cascade1_glow_f5faff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Cascade1_glow_f9fcff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Cascade1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Nid1_0_glow_ff9fd8.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Nid1_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Nid1_1_glow_ff9fd8.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Nid1_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Nid1_2_glow_ff9fd8.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Nid1_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Panneau1_glow_ff8fd0.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Panneau1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Repaire1_glow_ff9fd8.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Repaire1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Sanctuaire_glow_ffe69f.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Sanctuaire_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Seuil1_glow_ff8fd0.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Seuil1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_SolChemin1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Terrain1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome1/U_Txt_glow_fffbf3.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/Biome02_Tout.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/Biome02_Tout_RBX.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/L_champi_geant_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/L_champi_rouge_vc.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/L_geant2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/L_geant_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/L_pin_foret_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/L_ruine_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/L_strate2_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/L_strate2_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/L_strate2_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/M_champi_geant_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/M_champi_rouge_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/M_geant2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/M_geant_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/M_pin_foret_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/M_rocher_foret_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/M_ruine_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/M_strate2_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/M_strate2_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/M_strate2_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_ArbreMere_glow_7dff99.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_ArbreMere_glow_c7ff99.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_ArbreMere_vc.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Cascade2_001_glow_f3fbff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Cascade2_001_glow_f5faff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Cascade2_001_glow_f9fcff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Cascade2_001_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Cascade2_glow_f3fbff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Cascade2_glow_f5faff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Cascade2_glow_f9fcff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Cascade2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Nid2_0_glow_7dff89.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Nid2_0_glow_9bff6a.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Nid2_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Nid2_1_glow_7dff89.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Nid2_1_glow_9bff6a.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Nid2_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Nid2_2_glow_7dff89.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Nid2_2_glow_9bff6a.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Nid2_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Panneau2_glow_7dff99.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Panneau2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Repaire2_glow_7dff89.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Repaire2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Seuil2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_SolChemin2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Terrain2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome2/U_Txt_glow_fffbf3.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/Biome03_Tout.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/Biome03_Tout_RBX.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/L_arche_gres_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/L_cactus2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/L_cactus_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/L_colonne_sable_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/L_cotes_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/L_obelisque_glow_ffcf39.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/L_palme_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/L_strate3_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/L_strate3_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/L_strate3_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/M_arche_gres_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/M_cactus2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/M_cactus_vc.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/M_colonne_sable_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/M_cotes_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/M_obelisque_glow_ffcf39.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/M_obelisque_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/M_palme_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/M_rocher_rouge_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/M_strate3_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/M_strate3_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/M_strate3_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/U_Nid3_0_glow_ffcf59.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/U_Nid3_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/U_Nid3_1_glow_ffcf59.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/U_Nid3_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/U_Nid3_2_glow_ffcf59.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/U_Nid3_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/U_Oasis_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/U_Panneau3_glow_ffc139.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/U_Panneau3_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/U_Repaire3_glow_ffcf59.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/U_Repaire3_vc.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/U_Seuil3_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/U_SolChemin3_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/U_TempleSphinx_glow_ff492a.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/U_TempleSphinx_glow_ffcf39.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/U_TempleSphinx_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/U_Terrain3_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome3/U_Txt_glow_fffbf3.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/Biome04_Tout.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/Biome04_Tout_RBX.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/L_arbre_mort_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/L_champi_geant_b_glow_b459ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/L_champi_geant_b_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/L_champi_geant_glow_b459ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/L_champi_geant_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/L_champi_violet_glow_ffffff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/L_champis_lumi_b_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/L_champis_lumi_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/L_nenuphars_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/L_paletuvier_b_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/L_paletuvier_vc.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/L_racine_geante_b_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/L_racine_geante_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/L_roseliere_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/L_strate4_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/L_strate4_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/L_strate4_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_arbre_mort_glow_b6ff59.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_arbre_mort_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_champi_geant_b_glow_b459ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_champi_geant_b_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_champi_geant_glow_2fdfc7.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_champi_geant_glow_b459ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_champi_geant_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_champi_violet_glow_b459ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_champi_violet_glow_ffffff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_champi_violet_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_champis_lumi_b_glow_2fdfc7.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_champis_lumi_b_glow_7dff99.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_champis_lumi_b_glow_b459ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_champis_lumi_b_vc.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_champis_lumi_glow_2fdfc7.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_champis_lumi_glow_7dff99.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_champis_lumi_glow_b459ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_champis_lumi_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_nenuphars_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_paletuvier_b_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_paletuvier_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_racine_geante_b_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_racine_geante_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_rocher_marais_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_roseliere_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_strate4_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_strate4_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/M_strate4_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_Cascade4_glow_f3fbff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_Cascade4_glow_f5faff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_Cascade4_glow_f9fcff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_Cascade4_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_EauMaraisD_water_3f8974_0.6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_EauMaraisG_water_3f8974_0.6.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_IlotNid4_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_IlotNid4_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_IlotNid4_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_Nid4_0_glow_b6ff59.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_Nid4_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_Nid4_1_glow_b6ff59.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_Nid4_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_Nid4_2_glow_b6ff59.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_Nid4_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_Panneau4_glow_a8ff59.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_Panneau4_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_Passerelle_glow_ffd179.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_Passerelle_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_Repaire4_glow_b6ff59.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_Repaire4_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_RepaireRacines4_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_SanctuaireEngloutit_glow_b6ff59.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_SanctuaireEngloutit_glow_ffdba0.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_SanctuaireEngloutit_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_Seuil4_glow_b6ff59.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_Seuil4_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_SolChemin4_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_Terrain4_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome4/U_Txt_glow_fffbf3.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/Biome05_Tout.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/Biome05_Tout_RBX.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/L_aiguilles_givre_g_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/L_aiguilles_givre_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/L_arche_glace_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/L_corniche_glacons_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/L_cristal_glace_g_verre.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/L_cristal_glace_verre.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/L_pic_neige_b_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/L_pic_neige_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/L_sapin_neige_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/L_strate5_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/L_strate5_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/L_strate5_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/L_vague_gelee_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/M_aiguilles_givre_g_vc.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/M_aiguilles_givre_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/M_arche_glace_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/M_congere_b_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/M_congere_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/M_corniche_glacons_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/M_cristal_glace_g_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/M_cristal_glace_g_verre.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/M_cristal_glace_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/M_cristal_glace_verre.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/M_pic_neige_b_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/M_pic_neige_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/M_rocher_glace_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/M_sapin_neige_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/M_strate5_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/M_strate5_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/M_strate5_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/M_vague_gelee_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Aurore0_glow_6affc7.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Aurore1_glow_7fe8ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Aurore2_glow_af79ff.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Aurore3_glow_6affc7.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Cascade5_001_glow_f3fbff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Cascade5_001_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Cascade5_glow_f3fbff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Cascade5_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_CreuxNid5_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_CreuxNid5_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_CreuxNid5_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_LacGele_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Nid5_0_glow_8fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Nid5_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Nid5_1_glow_8fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Nid5_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Nid5_2_glow_8fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Nid5_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_PalaisGlace_glow_8fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_PalaisGlace_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Panneau5_glow_7edfff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Panneau5_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Repaire5_glow_8fe6ff.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Repaire5_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_RepaireGlace5_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Seuil5_glow_7edfff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Seuil5_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_SolChemin5_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Terrain5_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome5/U_Txt_glow_fffbf3.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/Biome06_Tout.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/Biome06_Tout_RBX.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/L_arbre_calcine_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/L_basalte_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/L_fumerolle_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/L_orgues_basalte_g_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/L_orgues_basalte_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/L_strate6_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/L_strate6_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/L_strate6_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/M_arbre_calcine_glow_ff6a19.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/M_arbre_calcine_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/M_basalte_glow_ff5a14.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/M_basalte_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/M_fumerolle_glow_ff5a14.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/M_fumerolle_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/M_obsidienne_g_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/M_obsidienne_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/M_orgues_basalte_g_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/M_orgues_basalte_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/M_roc_lave_g_glow_ff5a14.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/M_roc_lave_g_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/M_roc_lave_glow_ff5a14.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/M_roc_lave_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/M_roc_strates_g_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/M_roc_strates_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/M_rocher_lave_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/M_strate6_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/M_strate6_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/M_strate6_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Cascade6_glow_ff5a14.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Cascade6_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Fissures_glow_ff5a14.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Forteresse_glow_ff5a14.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Forteresse_glow_ff6a19.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Forteresse_glow_ffaf30.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Forteresse_glow_ffba6b.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Forteresse_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Nid6_0_glow_ff5a14.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Nid6_0_glow_ff6a2a.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Nid6_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Nid6_1_glow_ff5a14.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Nid6_1_glow_ff6a2a.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Nid6_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Nid6_2_glow_ff5a14.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Nid6_2_glow_ff6a2a.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Nid6_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Panneau6_glow_ff6a19.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Panneau6_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Repaire6_glow_ff6a2a.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Repaire6_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_RepaireLave6_glow_ff5a14.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_RepaireLave6_vc.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_RiviereLave_glow_ff5a14.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_RiviereLave_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_RocheNid6_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_RocheNid6_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_RocheNid6_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Seuil6_glow_ffaf30.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Seuil6_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_SolChemin6_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Terrain6_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Txt_glow_fffbf3.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Volcan2_glow_ff5a14.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Volcan2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Volcan_glow_ff5a14.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome6/U_Volcan_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/Biome07_Tout.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/Biome07_Tout_RBX.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/L_conducteur_g_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/L_conducteur_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/L_cristal_bleu_glow_6ad0ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/L_nuage_orage_vc.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/L_orgue_magnetite_glow_6ad0ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/L_orgue_magnetite_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/L_pylone_glow_9ee6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/L_pylone_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/L_strate7_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/L_strate7_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/L_strate7_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_conducteur_g_glow_6ad0ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_conducteur_g_glow_9fdfff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_conducteur_g_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_conducteur_glow_6ad0ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_conducteur_glow_9fdfff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_conducteur_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_cristal_bleu_glow_6ad0ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_cristal_bleu_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_nuage_orage_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_orgue_magnetite_glow_6ad0ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_orgue_magnetite_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_pylone_glow_9ee6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_pylone_vc.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_roc_flottant_g_glow_6ad0ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_roc_flottant_g_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_roc_flottant_glow_6ad0ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_roc_flottant_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_roc_metal_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_strate7_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_strate7_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/M_strate7_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_ArcsConducteurs_glow_c9f2ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_ArcsPylones_glow_9fe8ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_CitadelleTesla_glow_6ad0ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_CitadelleTesla_glow_9fe8ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_CitadelleTesla_glow_c9f2ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_CitadelleTesla_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_Eclairs_glow_c9f2ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_Nid7_0_glow_6ad0ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_Nid7_0_glow_dff3ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_Nid7_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_Nid7_1_glow_6ad0ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_Nid7_1_glow_dff3ff.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_Nid7_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_Nid7_2_glow_6ad0ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_Nid7_2_glow_dff3ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_Nid7_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_Panneau7_glow_6ad0ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_Panneau7_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_PorteTesla7_glow_c9f2ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_PorteTesla7_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_Repaire7_glow_6ad0ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_Repaire7_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_Seuil7_glow_c9f2ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_Seuil7_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_SocleNid7_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_SocleNid7_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_SocleNid7_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_SoclesConducteurs_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_SolChemin7_glow_7fdfff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_SolChemin7_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_Terrain7_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_Tour_tesla_glow_ffe86a.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_Tour_tesla_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome7/U_Txt_glow_fffbf3.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/Biome08_Tout.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/Biome08_Tout_RBX.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/L_cristal_titan_glow_c399ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/L_geode_amethyste_g_glow_7939df.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/L_geode_amethyste_g_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/L_geode_amethyste_glow_d5afff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/L_geode_amethyste_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/L_geode_cyan_glow_7fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/L_geode_or_glow_ffd26a.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/L_geode_rose_glow_ff79e6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/L_strate8_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/L_strate8_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/L_strate8_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_cristal_titan_glow_c399ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_cristal_titan_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_eclats_sol_glow_7fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_eclats_sol_glow_ff79e6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_eclats_sol_glow_ffd26a.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_geode_amethyste_g_glow_7939df.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_geode_amethyste_g_glow_995bff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_geode_amethyste_g_glow_b479ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_geode_amethyste_g_glow_d5afff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_geode_amethyste_g_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_geode_amethyste_glow_7939df.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_geode_amethyste_glow_995bff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_geode_amethyste_glow_b479ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_geode_amethyste_glow_d5afff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_geode_amethyste_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_geode_cyan_glow_7fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_geode_cyan_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_geode_or_glow_ffd26a.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_geode_or_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_geode_rose_glow_ff79e6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_geode_rose_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_prismes_g_glow_7fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_prismes_g_glow_c399ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_prismes_g_glow_ff79e6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_prismes_glow_7fe6ff.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_prismes_glow_c399ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_prismes_glow_ff79e6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_strate8_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_strate8_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/M_strate8_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_ArcheCristal8_0_glow_7fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_ArcheCristal8_0_glow_b479ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_ArcheCristal8_0_glow_ff79e6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_ArcheCristal8_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_ArcheCristal8_1_glow_7fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_ArcheCristal8_1_glow_b479ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_ArcheCristal8_1_glow_ffafef.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_ArcheCristal8_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Cascade8_glow_f3fbff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Cascade8_glow_f5faff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Cascade8_glow_f9fcff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Cascade8_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Cathedrale_glow_7fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Cathedrale_glow_af79ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Cathedrale_glow_ff79e6.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Cathedrale_glow_ffd26a.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Cathedrale_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_CoteGrotte_001_glow_7fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_CoteGrotte_001_glow_c399ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_CoteGrotte_001_glow_ff79e6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_CoteGrotte_001_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_CoteGrotte_002_glow_7fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_CoteGrotte_002_glow_c399ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_CoteGrotte_002_glow_ff79e6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_CoteGrotte_002_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_CoteGrotte_003_glow_7fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_CoteGrotte_003_glow_c399ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_CoteGrotte_003_glow_ff79e6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_CoteGrotte_003_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_CoteGrotte_004_glow_7fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_CoteGrotte_004_glow_c399ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_CoteGrotte_004_glow_ff79e6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_CoteGrotte_004_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_CoteGrotte_glow_7fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_CoteGrotte_glow_c399ff.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_CoteGrotte_glow_ff79e6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_CoteGrotte_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GeodeNid8_0_glow_7939df.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GeodeNid8_0_glow_995bff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GeodeNid8_0_glow_b479ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GeodeNid8_0_glow_d5afff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GeodeNid8_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GeodeNid8_1_glow_7939df.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GeodeNid8_1_glow_995bff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GeodeNid8_1_glow_b479ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GeodeNid8_1_glow_d5afff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GeodeNid8_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GeodeNid8_2_glow_7939df.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GeodeNid8_2_glow_995bff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GeodeNid8_2_glow_b479ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GeodeNid8_2_glow_d5afff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GeodeNid8_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GrotteGeode8_0_glow_7939df.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GrotteGeode8_0_glow_995bff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GrotteGeode8_0_glow_b479ff.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GrotteGeode8_0_glow_d5afff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GrotteGeode8_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GrotteGeode8_1_glow_7939df.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GrotteGeode8_1_glow_995bff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GrotteGeode8_1_glow_b479ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GrotteGeode8_1_glow_d5afff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GrotteGeode8_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GrotteGeode8_2_glow_7939df.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GrotteGeode8_2_glow_995bff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GrotteGeode8_2_glow_b479ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GrotteGeode8_2_glow_d5afff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_GrotteGeode8_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Miroir8_0_glow_7fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Miroir8_0_glow_b479ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Miroir8_0_glow_ffafef.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Miroir8_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Miroir8_1_glow_7fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Miroir8_1_glow_b479ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Miroir8_1_glow_ffafef.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Miroir8_1_vc.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Miroir8_2_glow_7fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Miroir8_2_glow_b479ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Miroir8_2_glow_ffafef.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Miroir8_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Miroir8_3_glow_7fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Miroir8_3_glow_b479ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Miroir8_3_glow_ffafef.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Miroir8_3_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Nid8_0_glow_ff79e6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Nid8_0_glow_ff99e6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Nid8_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Nid8_1_glow_ff79e6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Nid8_1_glow_ff99e6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Nid8_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Nid8_2_glow_ff79e6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Nid8_2_glow_ff99e6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Nid8_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Panneau8_glow_ff79e6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Panneau8_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Repaire8_glow_ff79e6.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Repaire8_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Seuil8_glow_7fe6ff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Seuil8_glow_ff79e6.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Seuil8_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_SolChemin8_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Terrain8_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome8/U_Txt_glow_fffbf3.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/Biome09_Tout.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/Biome09_Tout_RBX.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/L_banc_nuages_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/L_colonne_monumentale_b_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/L_colonne_monumentale_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/L_colonne_or_b_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/L_ile_grande_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/L_ile_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/L_nuage_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/L_ruine_celeste_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/L_strate9_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/L_strate9_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/L_strate9_2_vc.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/M_banc_nuages_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/M_colonne_monumentale_b_glow_ffef9f.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/M_colonne_monumentale_b_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/M_colonne_monumentale_glow_ffef9f.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/M_colonne_monumentale_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/M_colonne_or_b_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/M_colonne_or_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/M_ile_glow_c2ecff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/M_ile_grande_glow_c2ecff.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/M_ile_grande_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/M_ile_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/M_nuage_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/M_ruine_celeste_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/M_strate9_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/M_strate9_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/M_strate9_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_FlechesPalais_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_Nid9_0_glow_ffe179.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_Nid9_0_glow_ffef9f.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_Nid9_0_vc.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_Nid9_1_glow_ffe179.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_Nid9_1_glow_ffef9f.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_Nid9_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_Nid9_2_glow_ffe179.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_Nid9_2_glow_ffef9f.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_Nid9_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_PalaisSolaire_glow_ffe69f.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_PalaisSolaire_glow_fff2c0.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_PalaisSolaire_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_Panneau9_glow_ffd849.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_Panneau9_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_PorteSolaire9_glow_ffef9f.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_PorteSolaire9_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_Repaire9_glow_ffef9f.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_Repaire9_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_Seuil9_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_SocleNid9_0_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_SocleNid9_1_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_SocleNid9_2_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_SolChemin9_vc.fbx,ok,en-tête valide ; importé : maillages 1 os 0
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_Temple_glow_ffe69f.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_Temple_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_Terrain9_vc.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/exports/monde9/biome9/U_Txt_glow_fffbf3.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/lezard4/Lezard4_Basilic.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/lezard4/Lezard4_Gecko.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/lezard4/Lezard4_Varan.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/lezard5/Lezard5_Braise.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/lezard5/Lezard5_Jade.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/lezard5/Lezard5_Nacre.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/lezard5/Lezard5_Onyx.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/lezard6/Lezard_Basilic_Azur.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/lezard6/Lezard_Collerette_Onyx.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/lezard6/Lezard_Gecko_Jade.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/lezard6/Lezard_Varan_Braise.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/lezard/Lezard_Transporteur.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/lezards_v7/packs/Lot_01.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/lezards_v7/packs/Lot_02.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/lezards_v7/packs/Lot_03.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/lezards_v7/packs/Lot_04.fbx,ok,en-tête valide ; importé : maillages 19 os 180
+fbx,Escape With a Dragon/blender/lezards_v7/packs/Lot_05.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/lezards_v7/packs/Lot_06.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/objets_v7/Objets.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/oeufs/Cosmique/Oeuf_Cosmique.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/oeufs/Cristal/Oeuf_Cristal.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/oeufs/Electricite/Oeuf_Electricite.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/oeufs/Feu/Oeuf_Feu.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/oeufs/Glace/Oeuf_Glace.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/oeufs/Lumiere/Oeuf_Lumiere.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/oeufs/Nature/Oeuf_Nature.fbx,ok,en-tête valide
+fbx,Escape With a Dragon/blender/oeufs/Tenebres/Oeuf_Tenebres.fbx,ok,en-tête valide
+png,Escape With a Dragon/blender/base/Base_complete_34.png,ok,1920x1080
+png,Escape With a Dragon/blender/base/Base_complete_face.png,ok,1920x1080
+png,Escape With a Dragon/blender/base/Base_vue_joueur.png,ok,1920x1080
+png,Escape With a Dragon/blender/base/fbx/ArbreVert_Color.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/ArbreVert_Normal.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/ArbreVert_Roughness.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Buisson_Color.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Buisson_Normal.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Buisson_Roughness.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Cerisier_Color.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Cerisier_Normal.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Cerisier_Roughness.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Cloture_Color.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Cloture_Normal.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Cloture_Roughness.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Cristaux_Color.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Cristaux_Normal.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Cristaux_Roughness.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Entonnoir_Color.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Entonnoir_Normal.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Entonnoir_Roughness.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Incubateur_Color.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Incubateur_Normal.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Incubateur_Roughness.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Lanterne_Color.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Lanterne_Normal.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Lanterne_Roughness.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Orbe_Color.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Orbe_Normal.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Orbe_Roughness.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/PanneauAmeliorations_Color.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/PanneauAmeliorations_Normal.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/PanneauAmeliorations_Roughness.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Perchoir_Color.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Perchoir_Normal.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Perchoir_Roughness.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Rocher_Color.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Rocher_Normal.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/Rocher_Roughness.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/StandVente_Color.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/StandVente_Normal.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/StandVente_Roughness.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/StationRoll_Color.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/StationRoll_Normal.png,ok,512x512
+png,Escape With a Dragon/blender/base/fbx/StationRoll_Roughness.png,ok,512x512
+png,Escape With a Dragon/blender/comparatif_tripo/blender_seul_dessus.png,ok,640x640
+png,Escape With a Dragon/blender/comparatif_tripo/blender_seul_dos34.png,ok,640x640
+png,Escape With a Dragon/blender/comparatif_tripo/blender_seul_face.png,ok,640x640
+png,Escape With a Dragon/blender/comparatif_tripo/blender_seul_face34.png,ok,640x640
+png,Escape With a Dragon/blender/comparatif_tripo/blender_seul_profil.png,ok,640x640
+png,Escape With a Dragon/blender/comparatif_tripo/modele/Cryodrake_tripo_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/comparatif_tripo/modele/Cryodrake_tripo_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/comparatif_tripo/planche_comparative.png,ok,1680x920
+png,Escape With a Dragon/blender/comparatif_tripo/poses_tripo_blender.png,ok,1440x1440
+png,Escape With a Dragon/blender/comparatif_tripo/reference/reference_dos.png,ok,900x900
+png,Escape With a Dragon/blender/comparatif_tripo/reference/reference_droite.png,ok,900x900
+png,Escape With a Dragon/blender/comparatif_tripo/reference/reference_face.png,ok,900x900
+png,Escape With a Dragon/blender/comparatif_tripo/reference/reference_gauche.png,ok,900x900
+png,Escape With a Dragon/blender/comparatif_tripo/reference/reference_trois_quarts.png,ok,1536x1536
+png,Escape With a Dragon/blender/comparatif_tripo/reference_v2/reference_dos.png,ok,1536x1536
+png,Escape With a Dragon/blender/comparatif_tripo/reference_v2/reference_droite.png,ok,1536x1536
+png,Escape With a Dragon/blender/comparatif_tripo/reference_v2/reference_face.png,ok,1536x1536
+png,Escape With a Dragon/blender/comparatif_tripo/reference_v2/reference_gauche.png,ok,1536x1536
+png,Escape With a Dragon/blender/comparatif_tripo/reference_v2/reference_tq40.png,ok,1536x1536
+png,Escape With a Dragon/blender/comparatif_tripo/reference_v2/reference_trois_quarts.png,ok,1536x1536
+png,Escape With a Dragon/blender/comparatif_tripo/tripo_blender_dessus.png,ok,640x640
+png,Escape With a Dragon/blender/comparatif_tripo/tripo_blender_dos34.png,ok,640x640
+png,Escape With a Dragon/blender/comparatif_tripo/tripo_blender_face.png,ok,640x640
+png,Escape With a Dragon/blender/comparatif_tripo/tripo_blender_face34.png,ok,640x640
+png,Escape With a Dragon/blender/comparatif_tripo/tripo_blender_profil.png,ok,640x640
+png,Escape With a Dragon/blender/dragon/Dragon_Brindeflamme_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragon/Dragon_Brindeflamme_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragon/Dragon_Brindeflamme_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragon/Dragon_dessus.png,ok,900x900
+png,Escape With a Dragon/blender/dragon/Dragon_dos_34.png,ok,900x900
+png,Escape With a Dragon/blender/dragon/Dragon_face_34.png,ok,900x900
+png,Escape With a Dragon/blender/dragon/Dragon_profil.png,ok,900x900
+png,Escape With a Dragon/blender/dragon/Dragon_souffle.png,ok,1200x900
+png,Escape With a Dragon/blender/dragon/Dragon_tete.png,ok,900x900
+png,Escape With a Dragon/blender/dragon/Dragon_vol.png,ok,1200x900
+png,Escape With a Dragon/blender/dragons_v2/Planche_Astreon.png,ok,1680x490
+png,Escape With a Dragon/blender/dragons_v2/Planche_Braisillon.png,ok,2100x490
+png,Escape With a Dragon/blender/dragons_v2/Planche_Orageante.png,ok,2100x490
+png,Escape With a Dragon/blender/dragons_v2/astreon/Astreon_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v2/astreon/Astreon_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v2/astreon/Astreon_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v2/astreon/Astreon_dos_34.png,ok,1000x1250
+png,Escape With a Dragon/blender/dragons_v2/astreon/Astreon_face_34.png,ok,1000x1250
+png,Escape With a Dragon/blender/dragons_v2/astreon/Astreon_presentation.png,ok,1000x1250
+png,Escape With a Dragon/blender/dragons_v2/astreon/Astreon_profil.png,ok,1000x1250
+png,Escape With a Dragon/blender/dragons_v2/astreon/Astreon_tete.png,ok,1000x1250
+png,Escape With a Dragon/blender/dragons_v2/base/Base_complete_34_v2.png,ok,1920x1080
+png,Escape With a Dragon/blender/dragons_v2/base/Base_complete_face_v2.png,ok,1920x1080
+png,Escape With a Dragon/blender/dragons_v2/base/Base_vue_joueur_v2.png,ok,1920x1080
+png,Escape With a Dragon/blender/dragons_v2/braisillon/Braisillon_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v2/braisillon/Braisillon_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v2/braisillon/Braisillon_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v2/braisillon/Braisillon_dos_34.png,ok,1000x1000
+png,Escape With a Dragon/blender/dragons_v2/braisillon/Braisillon_face_34.png,ok,1000x1000
+png,Escape With a Dragon/blender/dragons_v2/braisillon/Braisillon_presentation.png,ok,1000x1000
+png,Escape With a Dragon/blender/dragons_v2/braisillon/Braisillon_profil.png,ok,1000x1000
+png,Escape With a Dragon/blender/dragons_v2/braisillon/Braisillon_tete.png,ok,1000x1000
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Astreon_000.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Astreon_030.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Astreon_060.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Astreon_090.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Astreon_100.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Astreon_104.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Astreon_124.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Astreon_160.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Braisillon_000.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Braisillon_030.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Braisillon_060.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Braisillon_090.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Braisillon_100.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Braisillon_104.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Braisillon_124.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Braisillon_160.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Orageante_000.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Orageante_030.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Orageante_060.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Orageante_090.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Orageante_100.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Orageante_104.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Orageante_124.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/eclosion/Eclosion_Orageante_160.png,ok,600x600
+png,Escape With a Dragon/blender/dragons_v2/orageante/Orageante_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v2/orageante/Orageante_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v2/orageante/Orageante_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v2/orageante/Orageante_dos_34.png,ok,1000x1000
+png,Escape With a Dragon/blender/dragons_v2/orageante/Orageante_face_34.png,ok,1000x1000
+png,Escape With a Dragon/blender/dragons_v2/orageante/Orageante_presentation.png,ok,1000x1000
+png,Escape With a Dragon/blender/dragons_v2/orageante/Orageante_profil.png,ok,1000x1000
+png,Escape With a Dragon/blender/dragons_v2/orageante/Orageante_tete.png,ok,1000x1000
+png,Escape With a Dragon/blender/dragons_v3/Abyssea.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/AlphaDraconis.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/ArcTonnerre.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/ArchangeEcaille.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/ArdentEternel.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Ascendrake.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Aurelion.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/AurorePolaire.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Banquise.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Blizzardion.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Bourdrake.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Braisillon.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Brindeflamme.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Bulleron.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Cendrillon.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/CheneAncien.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Chronodrake.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Clapotin.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/CometeRugissante.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/ConstellationVivante.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Corrupteur.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/CrocVenin.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/CryodrakeSouverain.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/CurDeGlacier.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/DragonOublie.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Dunerodeur.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/EclipseAbsolue.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/EtincelleFouet.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/FaucheurPale.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Ferrailleur.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Forgeron.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/FrimousseGivree.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Fulgurion.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/GaletDos.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/GalopinDesBrises.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/GardienDesEtoiles.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/GardienSylvestre.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/GeodeImperiale.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Glitch.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Grelon.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/HaloEternel.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/HydreDesTourbieres.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Infernus.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Kaleidra.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/LOrigineFelee.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/LeviathanGele.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Lucioline.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Magmaroc.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Marecageon.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/MirageDore.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Mottard.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Mousseron.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Nebulor.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Necrodrake.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/NenupharRoyal.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/NueeBlanche.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/OmbreGriffe.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/OmegaDraconis.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Omniscient.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/OrionDraconis.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Palette_Metalness.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Palette_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Petillant.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/PharaonEcarlate.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/PhenixDraconique.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/PousseEcaille.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/PrismeVivant.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Pulsar.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Pyroclaste.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Quartzelle.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/ReineDesBrumes.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Rocaille.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/RoiDesRonces.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Ronceflamme.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/SabreSable.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Scarabrule.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/SeigneurDesSaisons.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/SeraphinDesNues.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/SiffleTempete.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Solaris.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/SpectreInfini.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/SphinxDraconique.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Supernova.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Sylvecroc.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Tempestas.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/TitanDeFer.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Tonnerrebec.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/TrefleAile.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/TrouNoir.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Vasebrume.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Ventelot.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/VoidlingAncien.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Voltrave.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Yggdrake.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/Zenith.fbm/Palette_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/dragons_v3/apercus/Abyssea.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/AlphaDraconis.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/ArcTonnerre.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/ArchangeEcaille.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/ArdentEternel.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Ascendrake.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Aurelion.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/AurorePolaire.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Banquise.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Blizzardion.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Bourdrake.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Braisillon.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Brindeflamme.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Bulleron.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Cendrillon.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/CheneAncien.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Chronodrake.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Clapotin.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/CometeRugissante.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/ConstellationVivante.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Corrupteur.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/CrocVenin.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/CryodrakeSouverain.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/CurDeGlacier.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/DragonOublie.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Dunerodeur.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/EclipseAbsolue.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/EtincelleFouet.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/FaucheurPale.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Ferrailleur.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Forgeron.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/FrimousseGivree.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Fulgurion.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/GaletDos.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/GalopinDesBrises.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/GardienDesEtoiles.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/GardienSylvestre.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/GeodeImperiale.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Glitch.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Grelon.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/HaloEternel.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/HydreDesTourbieres.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Infernus.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Kaleidra.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/LOrigineFelee.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/LeviathanGele.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Lucioline.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Magmaroc.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Marecageon.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/MirageDore.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Mottard.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Mousseron.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Nebulor.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Necrodrake.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/NenupharRoyal.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/NueeBlanche.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/OmbreGriffe.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/OmegaDraconis.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Omniscient.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/OrionDraconis.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Petillant.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/PharaonEcarlate.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/PhenixDraconique.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/PousseEcaille.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/PrismeVivant.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Pulsar.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Pyroclaste.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Quartzelle.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/ReineDesBrumes.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Rocaille.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/RoiDesRonces.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Ronceflamme.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/SabreSable.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Scarabrule.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/SeigneurDesSaisons.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/SeraphinDesNues.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/SiffleTempete.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Solaris.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/SpectreInfini.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/SphinxDraconique.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Supernova.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Sylvecroc.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Tempestas.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/TitanDeFer.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Tonnerrebec.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/TrefleAile.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/TrouNoir.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Vasebrume.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Ventelot.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/VoidlingAncien.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Voltrave.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Yggdrake.png,ok,420x420
+png,Escape With a Dragon/blender/dragons_v3/apercus/Zenith.png,ok,420x420
+png,Escape With a Dragon/blender/exports/gardiens5/Gardien10_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5/Gardien11_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5/Gardien12_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5/Gardien1_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5/Gardien2_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5/Gardien3_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5/Gardien4_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5/Gardien5_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5/Gardien6_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5/Gardien7_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5/Gardien8_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5/Gardien9_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien10_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien11_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien12_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien1_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien2_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien3_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien4_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien5_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien6_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien7_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien8_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5_v50/Gardien9_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5_v51/Gardien6_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens5_v51/Gardien8_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens9/Gardien10_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens9/Gardien11_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens9/Gardien12_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens9/Gardien1_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens9/Gardien2_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens9/Gardien3_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens9/Gardien4_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens9/Gardien5_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens9/Gardien6_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens9/Gardien7_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens9/Gardien8_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/exports/gardiens9/Gardien9_Couleur.png,ok,1024x1024
+png,Escape With a Dragon/blender/icones/icon_backpack.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_coin.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_day.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_dragon.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_egg.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_friends.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_fusion.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_home.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_index.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_lizard.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_lock.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_mount.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_night.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_orb.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_rebirth.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_roll.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_settings.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_sparkle.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_speed.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_stats.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_strength.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_upgrade.png,ok,512x512
+png,Escape With a Dragon/blender/icones/icon_wild.png,ok,512x512
+png,Escape With a Dragon/blender/icones/planche_icones.png,ok,1600x370
+png,Escape With a Dragon/blender/interface/Ecailles.png,ok,176x152
+png,Escape With a Dragon/blender/interface/Frange.png,ok,128x64
+png,Escape With a Dragon/blender/interface/Portraits01.png,ok,1024x1024
+png,Escape With a Dragon/blender/interface/Portraits02.png,ok,1024x1024
+png,Escape With a Dragon/blender/interface/Portraits03.png,ok,1024x1024
+png,Escape With a Dragon/blender/interface/Portraits04.png,ok,1024x1024
+png,Escape With a Dragon/blender/interface/Portraits05.png,ok,1024x1024
+png,Escape With a Dragon/blender/interface/Portraits06.png,ok,1024x1024
+png,Escape With a Dragon/blender/interface/Portraits07.png,ok,1024x1024
+png,Escape With a Dragon/blender/interface/Portraits08.png,ok,1024x1024
+png,Escape With a Dragon/blender/interface/Portraits09.png,ok,1024x1024
+png,Escape With a Dragon/blender/interface/Portraits10.png,ok,1024x1024
+png,Escape With a Dragon/blender/interface/Portraits11.png,ok,1024x1024
+png,Escape With a Dragon/blender/interface/Rayons.png,ok,1024x1024
+png,Escape With a Dragon/blender/interface/Symboles.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard4/Lezard4_Basilic_Color.png,ok,512x512
+png,Escape With a Dragon/blender/lezard4/Lezard4_Basilic_Normal.png,ok,512x512
+png,Escape With a Dragon/blender/lezard4/Lezard4_Basilic_Roughness.png,ok,512x512
+png,Escape With a Dragon/blender/lezard4/Lezard4_Basilic_face_34.png,ok,700x700
+png,Escape With a Dragon/blender/lezard4/Lezard4_Basilic_profil.png,ok,700x700
+png,Escape With a Dragon/blender/lezard4/Lezard4_Gecko_Color.png,ok,512x512
+png,Escape With a Dragon/blender/lezard4/Lezard4_Gecko_Normal.png,ok,512x512
+png,Escape With a Dragon/blender/lezard4/Lezard4_Gecko_Roughness.png,ok,512x512
+png,Escape With a Dragon/blender/lezard4/Lezard4_Gecko_face_34.png,ok,700x700
+png,Escape With a Dragon/blender/lezard4/Lezard4_Gecko_profil.png,ok,700x700
+png,Escape With a Dragon/blender/lezard4/Lezard4_Varan_Color.png,ok,512x512
+png,Escape With a Dragon/blender/lezard4/Lezard4_Varan_Normal.png,ok,512x512
+png,Escape With a Dragon/blender/lezard4/Lezard4_Varan_Roughness.png,ok,512x512
+png,Escape With a Dragon/blender/lezard4/Lezard4_Varan_face_34.png,ok,700x700
+png,Escape With a Dragon/blender/lezard4/Lezard4_Varan_profil.png,ok,700x700
+png,Escape With a Dragon/blender/lezard4_planche.png,ok,1260x840
+png,Escape With a Dragon/blender/lezard5/Lezard5_Braise_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard5/Lezard5_Braise_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard5/Lezard5_Braise_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard5/Lezard5_Braise_dessus.png,ok,700x700
+png,Escape With a Dragon/blender/lezard5/Lezard5_Braise_face_34.png,ok,700x700
+png,Escape With a Dragon/blender/lezard5/Lezard5_Braise_profil.png,ok,700x700
+png,Escape With a Dragon/blender/lezard5/Lezard5_Jade_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard5/Lezard5_Jade_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard5/Lezard5_Jade_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard5/Lezard5_Jade_dessus.png,ok,700x700
+png,Escape With a Dragon/blender/lezard5/Lezard5_Jade_face_34.png,ok,700x700
+png,Escape With a Dragon/blender/lezard5/Lezard5_Jade_profil.png,ok,700x700
+png,Escape With a Dragon/blender/lezard5/Lezard5_Nacre_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard5/Lezard5_Nacre_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard5/Lezard5_Nacre_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard5/Lezard5_Nacre_dessus.png,ok,700x700
+png,Escape With a Dragon/blender/lezard5/Lezard5_Nacre_face_34.png,ok,700x700
+png,Escape With a Dragon/blender/lezard5/Lezard5_Nacre_profil.png,ok,700x700
+png,Escape With a Dragon/blender/lezard5/Lezard5_Onyx_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard5/Lezard5_Onyx_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard5/Lezard5_Onyx_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard5/Lezard5_Onyx_dessus.png,ok,700x700
+png,Escape With a Dragon/blender/lezard5/Lezard5_Onyx_face_34.png,ok,700x700
+png,Escape With a Dragon/blender/lezard5/Lezard5_Onyx_profil.png,ok,700x700
+png,Escape With a Dragon/blender/lezard6/Lezard_Basilic_Azur_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard6/Lezard_Basilic_Azur_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard6/Lezard_Basilic_Azur_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard6/Lezard_Basilic_Azur_face_34.png,ok,640x640
+png,Escape With a Dragon/blender/lezard6/Lezard_Basilic_Azur_profil.png,ok,640x640
+png,Escape With a Dragon/blender/lezard6/Lezard_Collerette_Onyx_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard6/Lezard_Collerette_Onyx_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard6/Lezard_Collerette_Onyx_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard6/Lezard_Collerette_Onyx_face_34.png,ok,640x640
+png,Escape With a Dragon/blender/lezard6/Lezard_Collerette_Onyx_profil.png,ok,640x640
+png,Escape With a Dragon/blender/lezard6/Lezard_Gecko_Jade_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard6/Lezard_Gecko_Jade_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard6/Lezard_Gecko_Jade_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard6/Lezard_Gecko_Jade_face_34.png,ok,640x640
+png,Escape With a Dragon/blender/lezard6/Lezard_Gecko_Jade_profil.png,ok,640x640
+png,Escape With a Dragon/blender/lezard6/Lezard_Varan_Braise_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard6/Lezard_Varan_Braise_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard6/Lezard_Varan_Braise_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard6/Lezard_Varan_Braise_face_34.png,ok,640x640
+png,Escape With a Dragon/blender/lezard6/Lezard_Varan_Braise_profil.png,ok,640x640
+png,Escape With a Dragon/blender/lezard6/apercu_4_morphologies.png,ok,2000x500
+png,Escape With a Dragon/blender/lezard6/bleed/Lezard_Basilic_Azur_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard6/bleed/Lezard_Collerette_Onyx_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard6/bleed/Lezard_Gecko_Jade_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard6/bleed/Lezard_Varan_Braise_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezard/Lezard_Transporteur_Color.png,ok,512x512
+png,Escape With a Dragon/blender/lezard/Lezard_Transporteur_Normal.png,ok,512x512
+png,Escape With a Dragon/blender/lezard/Lezard_Transporteur_Roughness.png,ok,512x512
+png,Escape With a Dragon/blender/lezard/Lezard_dos_34.png,ok,900x900
+png,Escape With a Dragon/blender/lezard/Lezard_face.png,ok,900x900
+png,Escape With a Dragon/blender/lezard/Lezard_face_34.png,ok,900x900
+png,Escape With a Dragon/blender/lezard/Lezard_profil.png,ok,900x900
+png,Escape With a Dragon/blender/lezard/Lezard_transport.png,ok,900x900
+png,Escape With a Dragon/blender/lezards_v7/apercus/AnolisRose.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/AnolisRubis.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/BasilicAstral.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/BasilicCeleste.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/BasilicJunior.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/BasilicSolaire.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/BasilicTonnerre.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/BasilicVeloce.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/Caillouteux.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/CameleonArc.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/CameleonDuNeant.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/CameleonInfini.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/CameleonOracle.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/CameleonPrisme.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/CameleonRieur.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/CameleonSpectral.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/ColleretteImperiale.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/ColleretteOrange.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/ColleretteRoyale.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/CoureurDesDunes.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/GeckoBavard.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/GeckoCristal.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/GeckoDesAbysses.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/GeckoGalactique.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/GeckoLunaire.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/GeckoNocturne.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/GeckoQuasar.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/GeckoSeraphin.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/Grimpeur.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/HelodermePerle.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/HelodermeVenimeux.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/IguaneBougon.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/IguaneDeJade.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/IguaneGlaciaire.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/IguaneTitan.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/Lezard.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/LezardDoreSacre.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/Lezardeau.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/MolochCuivre.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/MolochDObsidienne.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/MolochPiquant.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/Moussu.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/PattesVertes.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/PetitVaran.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/RayeDesSables.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/RoiVaran.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/SalamandreArdente.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/SalamandreDuPhenix.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/SalamandreTachetee.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/ScinqueBleu.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/ScinqueComete.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/Scinquet.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/TacheDos.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/UromastyxDivin.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/UromastyxDore.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/VaranAntique.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/VaranCuirasse.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/VaranDesRives.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/VaranNebuleuse.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/apercus/VaranRodeur.png,ok,420x420
+png,Escape With a Dragon/blender/lezards_v7/atlas/Lezards_01.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezards_v7/atlas/Lezards_02.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezards_v7/atlas/Lezards_03.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezards_v7/atlas/Lezards_04.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezards_v7/atlas/Lezards_05.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezards_v7/atlas/Lezards_06.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezards_v7/atlas/Lezards_07.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezards_v7/atlas/Lezards_08.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezards_v7/atlas/Lezards_09.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezards_v7/atlas/Lezards_10.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezards_v7/atlas/Lezards_11.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezards_v7/atlas/Lezards_12.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezards_v7/atlas/Lezards_13.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezards_v7/atlas/Lezards_14.png,ok,1024x1024
+png,Escape With a Dragon/blender/lezards_v7/atlas/Lezards_15.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/Objets.fbm/Palette_Color.png,ok,128x128
+png,Escape With a Dragon/blender/objets_v7/Objets.fbm/Palette_Metalness.png,ok,128x128
+png,Escape With a Dragon/blender/objets_v7/Objets.fbm/Palette_Roughness.png,ok,128x128
+png,Escape With a Dragon/blender/objets_v7/Palette_Color.png,ok,128x128
+png,Escape With a Dragon/blender/objets_v7/Palette_Metalness.png,ok,128x128
+png,Escape With a Dragon/blender/objets_v7/Palette_Roughness.png,ok,128x128
+png,Escape With a Dragon/blender/objets_v7/apercus/Ornements.png,ok,640x640
+png,Escape With a Dragon/blender/objets_v7/apercus/Ornements_arr.png,ok,640x640
+png,Escape With a Dragon/blender/objets_v7/apercus/Selle_Course.png,ok,640x640
+png,Escape With a Dragon/blender/objets_v7/apercus/Selle_Course_arr.png,ok,640x640
+png,Escape With a Dragon/blender/objets_v7/apercus/Selle_Cuir.png,ok,640x640
+png,Escape With a Dragon/blender/objets_v7/apercus/Selle_Cuir_arr.png,ok,640x640
+png,Escape With a Dragon/blender/objets_v7/apercus/Selle_Ondine.png,ok,640x640
+png,Escape With a Dragon/blender/objets_v7/apercus/Selle_Ondine_arr.png,ok,640x640
+png,Escape With a Dragon/blender/objets_v7/apercus/Selle_Royale.png,ok,640x640
+png,Escape With a Dragon/blender/objets_v7/apercus/Selle_Royale_arr.png,ok,640x640
+png,Escape With a Dragon/blender/objets_v7/apercus/Selle_Voltige.png,ok,640x640
+png,Escape With a Dragon/blender/objets_v7/apercus/Selle_Voltige_arr.png,ok,640x640
+png,Escape With a Dragon/blender/objets_v7/apercus/Station.png,ok,640x640
+png,Escape With a Dragon/blender/objets_v7/apercus/Station_arr.png,ok,640x640
+png,Escape With a Dragon/blender/objets_v7/mutations/ArcEnCiel_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/ArcEnCiel_Metalness.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/ArcEnCiel_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Astral_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Astral_Emissive.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Astral_Metalness.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Astral_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Braisillon_ArcEnCiel.png,ok,512x512
+png,Escape With a Dragon/blender/objets_v7/mutations/Braisillon_Astral.png,ok,512x512
+png,Escape With a Dragon/blender/objets_v7/mutations/Braisillon_Diamant.png,ok,512x512
+png,Escape With a Dragon/blender/objets_v7/mutations/Braisillon_Galactique.png,ok,512x512
+png,Escape With a Dragon/blender/objets_v7/mutations/Braisillon_Or.png,ok,512x512
+png,Escape With a Dragon/blender/objets_v7/mutations/Braisillon_Radioactif.png,ok,512x512
+png,Escape With a Dragon/blender/objets_v7/mutations/Braisillon_Spectral.png,ok,512x512
+png,Escape With a Dragon/blender/objets_v7/mutations/Diamant_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Diamant_Metalness.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Diamant_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Galactique_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Galactique_Emissive.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Galactique_Metalness.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Galactique_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Or_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Or_Metalness.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Or_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Radioactif_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Radioactif_Emissive.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Radioactif_Metalness.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Radioactif_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Spectral_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Spectral_Emissive.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Spectral_Metalness.png,ok,1024x1024
+png,Escape With a Dragon/blender/objets_v7/mutations/Spectral_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Cosmique/Oeuf_Cosmique_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Cosmique/Oeuf_Cosmique_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Cosmique/Oeuf_Cosmique_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Cristal/Oeuf_Cristal_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Cristal/Oeuf_Cristal_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Cristal/Oeuf_Cristal_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Electricite/Oeuf_Electricite_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Electricite/Oeuf_Electricite_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Electricite/Oeuf_Electricite_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Feu/Oeuf_Feu_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Feu/Oeuf_Feu_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Feu/Oeuf_Feu_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Glace/Oeuf_Glace_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Glace/Oeuf_Glace_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Glace/Oeuf_Glace_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Lumiere/Oeuf_Lumiere_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Lumiere/Oeuf_Lumiere_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Lumiere/Oeuf_Lumiere_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Nature/Oeuf_Nature_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Nature/Oeuf_Nature_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Nature/Oeuf_Nature_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Tenebres/Oeuf_Tenebres_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Tenebres/Oeuf_Tenebres_Normal.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/Tenebres/Oeuf_Tenebres_Roughness.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/bleed/Oeuf_Cosmique_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/bleed/Oeuf_Cristal_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/bleed/Oeuf_Electricite_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/bleed/Oeuf_Feu_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/bleed/Oeuf_Glace_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/bleed/Oeuf_Lumiere_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/bleed/Oeuf_Nature_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/bleed/Oeuf_Tenebres_Color.png,ok,1024x1024
+png,Escape With a Dragon/blender/oeufs/planche_oeufs.png,ok,1600x900
+png,Escape With a Dragon/blender/portraits/dragons/Abyssea.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/AlphaDraconis.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/ArcTonnerre.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/ArchangeEcaille.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/ArdentEternel.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Ascendrake.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Aurelion.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/AurorePolaire.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Banquise.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Blizzardion.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Bourdrake.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Braisillon.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Brindeflamme.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Bulleron.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Cendrillon.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/CheneAncien.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Chronodrake.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Clapotin.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/CometeRugissante.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/ConstellationVivante.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Corrupteur.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/CrocVenin.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/CryodrakeSouverain.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/CurDeGlacier.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/DragonOublie.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Dunerodeur.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/EclipseAbsolue.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/EtincelleFouet.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/FaucheurPale.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Ferrailleur.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Forgeron.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/FrimousseGivree.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Fulgurion.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/GaletDos.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/GalopinDesBrises.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/GardienDesEtoiles.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/GardienSylvestre.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/GeodeImperiale.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Glitch.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Grelon.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/HaloEternel.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/HydreDesTourbieres.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Infernus.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Kaleidra.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/LOrigineFelee.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/LeviathanGele.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Lucioline.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Magmaroc.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Marecageon.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/MirageDore.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Mottard.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Mousseron.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Nebulor.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Necrodrake.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/NenupharRoyal.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/NueeBlanche.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/OmbreGriffe.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/OmegaDraconis.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Omniscient.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/OrionDraconis.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Petillant.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/PharaonEcarlate.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/PhenixDraconique.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/PousseEcaille.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/PrismeVivant.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Pulsar.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Pyroclaste.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Quartzelle.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/ReineDesBrumes.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Rocaille.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/RoiDesRonces.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Ronceflamme.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/SabreSable.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Scarabrule.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/SeigneurDesSaisons.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/SeraphinDesNues.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/SiffleTempete.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Solaris.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/SpectreInfini.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/SphinxDraconique.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Supernova.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Sylvecroc.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Tempestas.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/TitanDeFer.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Tonnerrebec.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/TrefleAile.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/TrouNoir.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Vasebrume.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Ventelot.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/VoidlingAncien.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Voltrave.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Yggdrake.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/dragons/Zenith.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/AnolisRose.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/AnolisRubis.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/BasilicAstral.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/BasilicCeleste.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/BasilicJunior.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/BasilicSolaire.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/BasilicTonnerre.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/BasilicVeloce.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/Caillouteux.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/CameleonArc.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/CameleonDuNeant.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/CameleonInfini.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/CameleonOracle.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/CameleonPrisme.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/CameleonRieur.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/CameleonSpectral.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/ColleretteImperiale.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/ColleretteOrange.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/ColleretteRoyale.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/CoureurDesDunes.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/GeckoBavard.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/GeckoCristal.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/GeckoDesAbysses.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/GeckoGalactique.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/GeckoLunaire.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/GeckoNocturne.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/GeckoQuasar.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/GeckoSeraphin.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/Grimpeur.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/HelodermePerle.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/HelodermeVenimeux.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/IguaneBougon.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/IguaneDeJade.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/IguaneGlaciaire.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/IguaneTitan.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/Lezard.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/LezardDoreSacre.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/Lezardeau.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/MolochCuivre.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/MolochDObsidienne.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/MolochPiquant.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/Moussu.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/PattesVertes.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/PetitVaran.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/RayeDesSables.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/RoiVaran.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/SalamandreArdente.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/SalamandreDuPhenix.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/SalamandreTachetee.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/ScinqueBleu.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/ScinqueComete.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/Scinquet.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/TacheDos.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/UromastyxDivin.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/UromastyxDore.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/VaranAntique.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/VaranCuirasse.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/VaranDesRives.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/VaranNebuleuse.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/lezards/VaranRodeur.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Oeuf_Cosmique.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Oeuf_Cristal.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Oeuf_Electricite.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Oeuf_Feu.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Oeuf_Glace.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Oeuf_Lumiere.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Oeuf_Nature.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Oeuf_Tenebres.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Ornements.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Ornements_arr.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Selle_Course.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Selle_Course_arr.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Selle_Cuir.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Selle_Cuir_arr.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Selle_Ondine.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Selle_Ondine_arr.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Selle_Royale.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Selle_Royale_arr.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Selle_Voltige.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Selle_Voltige_arr.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Station.png,ok,448x448
+png,Escape With a Dragon/blender/portraits/objets/Station_arr.png,ok,448x448
+png,Escape With a Dragon/blender/previews/Dragon_Quadrupede.png,ok,900x700
+png,Escape With a Dragon/blender/previews/Entonnoir.png,ok,700x600
+png,Escape With a Dragon/blender/previews/Oeuf_Base.png,ok,600x600
+png,Escape With a Dragon/blender/vortex/Vortex_stade00.png,ok,600x900
+png,Escape With a Dragon/blender/vortex/Vortex_stade03.png,ok,600x900
+png,Escape With a Dragon/blender/vortex/Vortex_stade07.png,ok,600x900
+png,Escape With a Dragon/blender/vortex/Vortex_stade11.png,ok,600x900
+png,Escape With a Dragon/blender/vortex/Vortex_stades.png,ok,2400x900
+png,blender/lezards_v7/textures/AnolisRose.png,ok,512x512
+png,blender/lezards_v7/textures/AnolisRubis.png,ok,512x512
+png,blender/lezards_v7/textures/BasilicAstral.png,ok,512x512
+png,blender/lezards_v7/textures/BasilicCeleste.png,ok,512x512
+png,blender/lezards_v7/textures/BasilicJunior.png,ok,512x512
+png,blender/lezards_v7/textures/BasilicSolaire.png,ok,512x512
+png,blender/lezards_v7/textures/BasilicTonnerre.png,ok,512x512
+png,blender/lezards_v7/textures/BasilicVeloce.png,ok,512x512
+png,blender/lezards_v7/textures/Caillouteux.png,ok,512x512
+png,blender/lezards_v7/textures/CameleonArc.png,ok,512x512
+png,blender/lezards_v7/textures/CameleonDuNeant.png,ok,512x512
+png,blender/lezards_v7/textures/CameleonInfini.png,ok,512x512
+png,blender/lezards_v7/textures/CameleonOracle.png,ok,512x512
+png,blender/lezards_v7/textures/CameleonPrisme.png,ok,512x512
+png,blender/lezards_v7/textures/CameleonRieur.png,ok,512x512
+png,blender/lezards_v7/textures/CameleonSpectral.png,ok,512x512
+png,blender/lezards_v7/textures/ColleretteImperiale.png,ok,512x512
+png,blender/lezards_v7/textures/ColleretteOrange.png,ok,512x512
+png,blender/lezards_v7/textures/ColleretteRoyale.png,ok,512x512
+png,blender/lezards_v7/textures/CoureurDesDunes.png,ok,512x512
+png,blender/lezards_v7/textures/GeckoBavard.png,ok,512x512
+png,blender/lezards_v7/textures/GeckoCristal.png,ok,512x512
+png,blender/lezards_v7/textures/GeckoDesAbysses.png,ok,512x512
+png,blender/lezards_v7/textures/GeckoGalactique.png,ok,512x512
+png,blender/lezards_v7/textures/GeckoLunaire.png,ok,512x512
+png,blender/lezards_v7/textures/GeckoNocturne.png,ok,512x512
+png,blender/lezards_v7/textures/GeckoQuasar.png,ok,512x512
+png,blender/lezards_v7/textures/GeckoSeraphin.png,ok,512x512
+png,blender/lezards_v7/textures/Grimpeur.png,ok,512x512
+png,blender/lezards_v7/textures/HelodermePerle.png,ok,512x512
+png,blender/lezards_v7/textures/HelodermeVenimeux.png,ok,512x512
+png,blender/lezards_v7/textures/IguaneBougon.png,ok,512x512
+png,blender/lezards_v7/textures/IguaneDeJade.png,ok,512x512
+png,blender/lezards_v7/textures/IguaneGlaciaire.png,ok,512x512
+png,blender/lezards_v7/textures/IguaneTitan.png,ok,512x512
+png,blender/lezards_v7/textures/Lezard.png,ok,512x512
+png,blender/lezards_v7/textures/LezardDoreSacre.png,ok,512x512
+png,blender/lezards_v7/textures/Lezardeau.png,ok,512x512
+png,blender/lezards_v7/textures/MolochCuivre.png,ok,512x512
+png,blender/lezards_v7/textures/MolochDObsidienne.png,ok,512x512
+png,blender/lezards_v7/textures/MolochPiquant.png,ok,512x512
+png,blender/lezards_v7/textures/Moussu.png,ok,512x512
+png,blender/lezards_v7/textures/PattesVertes.png,ok,512x512
+png,blender/lezards_v7/textures/PetitVaran.png,ok,512x512
+png,blender/lezards_v7/textures/RayeDesSables.png,ok,512x512
+png,blender/lezards_v7/textures/RoiVaran.png,ok,512x512
+png,blender/lezards_v7/textures/SalamandreArdente.png,ok,512x512
+png,blender/lezards_v7/textures/SalamandreDuPhenix.png,ok,512x512
+png,blender/lezards_v7/textures/SalamandreTachetee.png,ok,512x512
+png,blender/lezards_v7/textures/ScinqueBleu.png,ok,512x512
+png,blender/lezards_v7/textures/ScinqueComete.png,ok,512x512
+png,blender/lezards_v7/textures/Scinquet.png,ok,512x512
+png,blender/lezards_v7/textures/TacheDos.png,ok,512x512
+png,blender/lezards_v7/textures/UromastyxDivin.png,ok,512x512
+png,blender/lezards_v7/textures/UromastyxDore.png,ok,512x512
+png,blender/lezards_v7/textures/VaranAntique.png,ok,512x512
+png,blender/lezards_v7/textures/VaranCuirasse.png,ok,512x512
+png,blender/lezards_v7/textures/VaranDesRives.png,ok,512x512
+png,blender/lezards_v7/textures/VaranNebuleuse.png,ok,512x512
+png,blender/lezards_v7/textures/VaranRodeur.png,ok,512x512
+rbxmx,Escape With a Dragon/blender/comparatif_tripo/modele/anims/Marche.rbxmx,ok,poses 13
+rbxmx,Escape With a Dragon/blender/comparatif_tripo/modele/anims/Repos.rbxmx,ok,poses 25
+rbxmx,Escape With a Dragon/blender/comparatif_tripo/modele/anims/Rugissement.rbxmx,ok,poses 21
+rbxmx,Escape With a Dragon/blender/comparatif_tripo/modele/anims/Vol.rbxmx,ok,poses 13
+rbxmx,Escape With a Dragon/blender/dragons_v2/astreon/anims/Nage.rbxmx,ok,poses 19
+rbxmx,Escape With a Dragon/blender/dragons_v2/astreon/anims/Presentation.rbxmx,ok,poses 37
+rbxmx,Escape With a Dragon/blender/dragons_v2/astreon/anims/Repos.rbxmx,ok,poses 37
+rbxmx,Escape With a Dragon/blender/dragons_v2/astreon/anims/Rugissement.rbxmx,ok,poses 21
+rbxmx,Escape With a Dragon/blender/dragons_v2/braisillon/anims/Atterrissage.rbxmx,ok,poses 16
+rbxmx,Escape With a Dragon/blender/dragons_v2/braisillon/anims/Decollage.rbxmx,ok,poses 19
+rbxmx,Escape With a Dragon/blender/dragons_v2/braisillon/anims/Plane.rbxmx,ok,poses 25
+rbxmx,Escape With a Dragon/blender/dragons_v2/braisillon/anims/Presentation.rbxmx,ok,poses 37
+rbxmx,Escape With a Dragon/blender/dragons_v2/braisillon/anims/Repos.rbxmx,ok,poses 25
+rbxmx,Escape With a Dragon/blender/dragons_v2/braisillon/anims/Rugissement.rbxmx,ok,poses 21
+rbxmx,Escape With a Dragon/blender/dragons_v2/braisillon/anims/Vol.rbxmx,ok,poses 13
+rbxmx,Escape With a Dragon/blender/dragons_v2/orageante/anims/Atterrissage.rbxmx,ok,poses 16
+rbxmx,Escape With a Dragon/blender/dragons_v2/orageante/anims/Decollage.rbxmx,ok,poses 19
+rbxmx,Escape With a Dragon/blender/dragons_v2/orageante/anims/Plane.rbxmx,ok,poses 25
+rbxmx,Escape With a Dragon/blender/dragons_v2/orageante/anims/Presentation.rbxmx,ok,poses 37
+rbxmx,Escape With a Dragon/blender/dragons_v2/orageante/anims/Repos.rbxmx,ok,poses 25
+rbxmx,Escape With a Dragon/blender/dragons_v2/orageante/anims/Rugissement.rbxmx,ok,poses 21
+rbxmx,Escape With a Dragon/blender/dragons_v2/orageante/anims/Vol.rbxmx,ok,poses 13
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Amphiptere/Atterrissage.rbxmx,ok,poses 16
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Amphiptere/Decollage.rbxmx,ok,poses 19
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Amphiptere/Plane.rbxmx,ok,poses 25
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Amphiptere/Presentation.rbxmx,ok,poses 37
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Amphiptere/Repos.rbxmx,ok,poses 25
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Amphiptere/Rugissement.rbxmx,ok,poses 21
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Amphiptere/Vol.rbxmx,ok,poses 13
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Hydre/Atterrissage.rbxmx,ok,poses 16
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Hydre/Decollage.rbxmx,ok,poses 19
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Hydre/Plane.rbxmx,ok,poses 25
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Hydre/Presentation.rbxmx,ok,poses 37
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Hydre/Repos.rbxmx,ok,poses 25
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Hydre/Rugissement.rbxmx,ok,poses 21
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Hydre/Vol.rbxmx,ok,poses 13
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Raie/Atterrissage.rbxmx,ok,poses 16
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Raie/Decollage.rbxmx,ok,poses 19
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Raie/Plane.rbxmx,ok,poses 25
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Raie/Presentation.rbxmx,ok,poses 37
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Raie/Repos.rbxmx,ok,poses 25
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Raie/Rugissement.rbxmx,ok,poses 21
+rbxmx,Escape With a Dragon/blender/dragons_v3/anims_Raie/Vol.rbxmx,ok,poses 17
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Basilic_Azur/Course.rbxmx,ok,poses 8
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Basilic_Azur/Marche.rbxmx,ok,poses 13
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Basilic_Azur/Recolte.rbxmx,ok,poses 19
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Basilic_Azur/Repos.rbxmx,ok,poses 37
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Basilic_Azur/Transport.rbxmx,ok,poses 13
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Basilic_Azur/Vente.rbxmx,ok,poses 19
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Collerette_Onyx/Course.rbxmx,ok,poses 8
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Collerette_Onyx/Marche.rbxmx,ok,poses 13
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Collerette_Onyx/Recolte.rbxmx,ok,poses 19
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Collerette_Onyx/Repos.rbxmx,ok,poses 37
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Collerette_Onyx/Transport.rbxmx,ok,poses 13
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Collerette_Onyx/Vente.rbxmx,ok,poses 19
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Gecko_Jade/Course.rbxmx,ok,poses 8
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Gecko_Jade/Marche.rbxmx,ok,poses 13
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Gecko_Jade/Recolte.rbxmx,ok,poses 19
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Gecko_Jade/Repos.rbxmx,ok,poses 37
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Gecko_Jade/Transport.rbxmx,ok,poses 13
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Gecko_Jade/Vente.rbxmx,ok,poses 19
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Varan_Braise/Course.rbxmx,ok,poses 8
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Varan_Braise/Marche.rbxmx,ok,poses 13
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Varan_Braise/Recolte.rbxmx,ok,poses 19
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Varan_Braise/Repos.rbxmx,ok,poses 37
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Varan_Braise/Transport.rbxmx,ok,poses 13
+rbxmx,Escape With a Dragon/blender/lezard6/anims_Lezard_Varan_Braise/Vente.rbxmx,ok,poses 19

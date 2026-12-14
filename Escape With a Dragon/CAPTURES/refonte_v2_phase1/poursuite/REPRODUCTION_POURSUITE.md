@@ -31,9 +31,9 @@ Vidéo : `poursuite_reproduction_4_essais.mp4`. L'outil de capture de Studio s'a
 - La seule protection est le début, dans le biome : le gardien est à 27,5 studs/s, mais il doit d'abord se réveiller (1,4 s) et parcourir 150 studs. Le nid éloigné du gardien est aussi le plus proche du village, et il est donc sans danger.
 
 ### Constats secondaires (mesurés)
-- Avec un petit œuf, la vitesse affichée reste **18,0** : aucun ralentissement visible, au lieu du ×0,975 prévu.
+- Avec un petit œuf, la vitesse affichée reste **18,0**. **Corrigé au contrôle qualité (2026-12-14) : c'est la valeur attendue.** Un petit œuf pèse 2 kg, et la force de départ (5) en compense 5 × 0,5 = 2,5 kg ; le plancher F4 d'un petit œuf est 0. Le « ×0,975 » de PROGRESS/TESTS avait été mesuré **avec un lézard explorateur** (bonus de 5,18 %, réduit de moitié quand on porte un œuf : 1,0259 / 1,0518 = 0,975). Sans explorateur, les vitesses mesurées dans la campagne A suivent la formule au centième près (Moyen 17,055 = 18 × (1 − 1,5 × 0,035) ; Gros 9,495).
 - Le gardien d'un biome **quitte son biome** et suit le joueur jusqu'aux portes du village. Il n'y a pas de limite de distance ; seule sa vitesse change.
-- La roche `Biome06.Roche` en (-38,6 ; -1600) est **dans** la largeur du chemin, qui fait 70 studs, soit |x| < 35 en comptant le bord. Elle peut bloquer un joueur réel qui coupe en diagonale. C'est à vérifier ; elle reste en place pour l'instant.
+- La roche `Biome06.Roche` en (-38,6 ; -1600) est **dans** la largeur du chemin, qui fait 70 studs, soit |x| < 35 en comptant le bord. Elle peut bloquer un joueur réel qui coupe en diagonale. C'est à vérifier ; elle reste en place pour l'instant. **Corrigée au contrôle qualité : la roche est maintenant poussée vers l'extérieur du chemin (x ≈ −50,6, à vérifier en jeu).**
 
 ## Conclusion
 - La règle actuelle permet à un joueur neuf de vider les biomes avancés avec les petits œufs. Le défaut vu dans le simulateur F4 existe bel et bien dans le jeu réel.

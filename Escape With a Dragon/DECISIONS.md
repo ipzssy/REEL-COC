@@ -1,5 +1,12 @@
 # DECISIONS.md
 
+## Refonte V2, contrôle qualité phase 1 (2026-12-14) — propositions en attente de validation
+- [P] « Porte ×1,2 » toujours recommandée (516 essais réels) ; nid 1 très dangereux : à garder ou adoucir.
+- [P] Économie : les hausses de prix seules (M1, M3, M4, M5) créent des attentes de près de 3 h → écartées ; proposé :
+  condition « biome R+2 conquis » (M6) pour les 12 stades + objectifs de collection pour les étoiles (non simulé).
+- [P] Corriger l'arrondi de la valeur d'orbe ; plafond d'inventaire des dragons.
+- [P] Assistance : DisplaySeconds 60, IgnoreDelays {120, 600, 1800}, MinTextPx 12, MaxWidthShare 0,5 (PROVISOIRES).
+
 ## Refonte V2, phase 1 (2026-12-14) — propositions en attente de validation
 - [P] Poursuite hors biome : « porte ×1,2 » recommandée (1,2 × vitesse réelle du porteur, plafonnée à la vitesse du
   gardien). NON appliquée : `OutsideRule = "actuelle"`.

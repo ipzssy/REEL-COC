@@ -1039,6 +1039,39 @@ function EggService.audit(biome: number): string
 	return table.concat(out, " ") .. " | gardiens " .. #g .. " : " .. table.concat(g, ", ")
 end
 
+-- Essais Studio (refonte V2, CQ phase 1) : remet le gardien du biome à son repaire, sans cible, et fait recharger tout
+-- de suite les nids vides du biome. Appelé uniquement par StudioTestHook (jamais en jeu publié).
+function EggService.testReset(biome: number)
+	for _, g in guardians do
+		if g.biome == biome then
+			setTarget(g, nil)
+			g.part.CFrame = CFrame.lookAt(g.home, Vector3.new(0, g.home.Y, g.home.Z))
+		end
+	end
+	for _, n in nests do
+		if n.biome == biome and not n.model then
+			local held = false
+			for _, c in carried do
+				held = held or c.nest == n
+			end
+			if not held then
+				n.content = nil
+				n.respawnAt = 0
+			end
+		end
+	end
+end
+
+-- Corps du gardien principal d'un biome (essais Studio : distance au voleur).
+function EggService.testGuardianPart(biome: number): BasePart?
+	for _, g in guardians do
+		if g.biome == biome and not g.extra then
+			return g.part
+		end
+	end
+	return nil
+end
+
 -- Déconnexion simulée d'un voleur de test (même chemin que Players.PlayerRemoving).
 function EggService.simulateLeave(player: any)
 	dropOrKeep(player)
