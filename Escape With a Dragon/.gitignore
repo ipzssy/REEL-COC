@@ -15,3 +15,6 @@ __pycache__/
 
 # textures de lézards avant regroupement (régénérables ; les atlas sont conservés)
 blender/lezards_v7/textures/
+
+# capture longue du CQ phase 1 : original pleine qualité conservé en local (141 Mo, trop lourd pour GitHub)
+CAPTURES/refonte_v2_phase1_cq/capture_longue/*_ORIGINAL_*.mp4

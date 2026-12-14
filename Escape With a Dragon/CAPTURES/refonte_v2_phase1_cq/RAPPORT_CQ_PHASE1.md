@@ -16,7 +16,7 @@ Place privée de test : **version 172** (106636963352161). Le jeu principal n'a 
 | 4 | Assistance | 5 corrections faites et testées ; plan graphique de phase 2 décrit, non commencé. | `assistance/CORRECTIONS_ASSISTANCE.md` |
 | 5 | Sécurité | 7/7 tests réels dans Studio ; latence simulée : 0 faux positif. | `securite/RAPPORT_SECURITE.md` |
 | 6 | Sauvegarde | Sauvegarde complète hors dépôt, vérifiée, avec procédure de restauration. | `sauvegarde/` |
-| 7 | Capture longue | Essai fait avec votre accord : aucune image, car la session Windows était verrouillée. **À refaire session déverrouillée.** | `capture_longue/ETUDE_CAPTURE_LONGUE.md` |
+| 7 | Capture longue | **Faite** : 17 min 25 s réelles, profil neuf, aucune commande d'administration. 7 défauts d'affichage et de tutoriel relevés (notifications et bulle sur les boutons, ordre du tutoriel). | `capture_longue/session_debut_de_jeu.mp4`, `CONSTATS_CAPTURE_LONGUE.md` |
 
 ## Fichiers du jeu modifiés
 `Logic/Assistance.luau`, `Services/AssistanceService.luau`, `UI/Tutoriel.luau`, `UI/Ecrans/Reglages.luau`,
@@ -31,7 +31,7 @@ Outils : `tools/eco_tableaux.luau`, `tools/analyse_cq_eco.luau`, `tools/agreger_
 2. Modèle économique (voir le comparatif) et correction de l'arrondi de la valeur des orbes.
 3. Système de Renaissance « 1 stade = 1 biome » et ses récompenses.
 4. Plafond d'inventaire des dragons.
-5. Capture longue d'une vraie session : accord pour afficher Studio et l'enregistrer.
+5. Capture longue : faite (accord donné). Reste à décider quels défauts relevés corriger en phase 2.
 
 ## Limitations restantes (signalées)
 - Les poursuites sont jouées par un personnage déplacé par le serveur, pas par un humain. Pas de monture, de nuit,
@@ -41,4 +41,4 @@ Outils : `tools/eco_tableaux.luau`, `tools/analyse_cq_eco.luau`, `tools/agreger_
 - Un tricheur à ×1,4 n'est pas détecté par le contrôle des déplacements.
 - `PlaceVersion` lu dans Studio (Edit) vaut 158 alors que l'enregistrement a créé la version 172 : écart d'affichage
   de Studio, la version 172 fait foi.
-- La capture longue n'est pas faite.
+- Capture longue : pas de son, un seul joueur, personnage déplacé par l'outil de Studio ; vitesse bloquée à 0 après une capture à vérifier sur un vrai client.

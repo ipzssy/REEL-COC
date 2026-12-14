@@ -1,5 +1,9 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-14 (17 h) — Capture longue du CQ phase 1 faite** (accord donné) : 17 min 25 s d'une vraie session de début
+de jeu, profil neuf, aucune commande d'administration. Constats : `CAPTURES/refonte_v2_phase1_cq/capture_longue/CONSTATS_CAPTURE_LONGUE.md`.
+Aucun code modifié. Toujours en attente de validation ; phase 2 interdite.
+
 **2026-12-14 (nuit) — CONTRÔLE QUALITÉ PHASE 1 TRAITÉ, EN ATTENTE DE VALIDATION (utilisateur + ChatGPT). Phase 2 interdite.**
 Rapport : `CAPTURES/refonte_v2_phase1_cq/RAPPORT_CQ_PHASE1.md`. 516 poursuites réelles (règle « porte ×1,2 » toujours
 NON appliquée) ; roche du biome 6 déplacée ; ×0,975 expliqué (explorateur) ; économie diagnostiquée et 6 modèles simulés

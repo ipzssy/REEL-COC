@@ -1,5 +1,9 @@
 # TESTS.md
 
+- RÉEL (2026-12-14, 17 h) : capture longue de 17 min 25 s (place v172, profil neuf, sans commande d'administration) :
+  tutoriel, vol d'œuf, poursuite, incubation, éclosion, Roll et adoption, améliorations, nuit. 0 erreur du jeu.
+  7 défauts relevés (CONSTATS_CAPTURE_LONGUE.md). Vitesse bloquée à 0 après une capture : probablement l'outil, à confirmer.
+
 ## Refonte V2, contrôle qualité phase 1 (2026-12-14, place v172) — détail : CAPTURES/refonte_v2_phase1_cq/
 - `tools/check.sh` : 22 693 assertions, 0 échec (mise en forme corrigée ensuite). Studio = dépôt (8 sommes de contrôle).
 - RÉEL : 516 poursuites (campagnes A et B), 0 blocage ; vitesses mesurées = formule au centième.
