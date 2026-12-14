@@ -1,0 +1,276 @@
+config,profil,graine,habilete,point,biome,biome_vole,renaissances,dragons,gagne,stagnation_max_min,revenu_min,emplacements,ameliorations,objectif,objectif_min,nb_stagnations
+M0_actuel,prudent,76,1.046,1 min,5,1,0,1,33.54,0.9,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,76,1.046,5 min,5,5,0,3,459.3,0.9,147.3,2,0,"Level dragon",0.1,0
+M0_actuel,prudent,76,1.046,10 min,5,5,0,8,2481,0.9,577.3,3,1,"lézard actif",0.1,0
+M0_actuel,prudent,76,1.046,15 min,5,5,0,12,7368,0.9,1496,5,5,"Level dragon",0.0,0
+M0_actuel,prudent,76,1.046,30 min,5,5,0,24,6.53e+04,0.9,5975,6,14,"Speed ×1",0.0,0
+M0_actuel,prudent,76,1.046,1 h,9,8,0,24,3.834e+05,0.9,1.509e+04,10,31,"Speed dragon",0.0,0
+M0_actuel,prudent,76,1.046,2 h,12,11,1,24,4.94e+06,6.3,1.926e+05,12,57,"OrbSellValue",0.0,0
+M0_actuel,prudent,76,1.046,5 h,12,12,5,24,4.822e+08,6.3,1.324e+07,16,82,"OrbSellValue",0.0,0
+M0_actuel,prudent,76,1.046,10 h,12,12,9,24,3.076e+10,44.7,1.798e+08,20,107,"Speed dragon",0.0,1
+M0_actuel,prudent,76,1.046,25 h,12,12,18,24,1.48e+12,136.0,3.936e+09,18,120,"Level dragon",0.0,2
+M0_actuel,prudent,76,1.046,50 h,12,12,46,24,1.662e+13,136.0,2.171e+10,21,124,"Renaissance 47",17.1,3
+M0_actuel,prudent,77,0.964,1 min,4,1,0,1,33.54,1.0,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,77,0.964,5 min,4,1,0,5,480.1,1.0,245.8,2,0,"Level dragon",0.1,0
+M0_actuel,prudent,77,0.964,10 min,4,1,0,9,1781,1.0,246.7,3,1,"lézard actif",2.1,0
+M0_actuel,prudent,77,0.964,15 min,4,1,0,13,3509,1.4,415.8,4,3,"OrbSellValue",0.3,0
+M0_actuel,prudent,77,0.964,30 min,4,1,0,24,1.611e+04,1.4,1375,6,9,"OrbSellValue",0.0,0
+M0_actuel,prudent,77,0.964,1 h,5,1,0,24,1.031e+05,1.4,4936,9,18,"lézard Rare",0.0,0
+M0_actuel,prudent,77,0.964,2 h,9,8,1,24,1.289e+06,2.6,5.627e+04,12,43,"Level dragon",0.0,0
+M0_actuel,prudent,77,0.964,5 h,12,11,5,24,1.716e+08,2.7,3.291e+06,16,82,"Level dragon",0.0,0
+M0_actuel,prudent,77,0.964,10 h,12,12,11,24,1.384e+10,8.8,1.256e+08,21,107,"Level dragon",0.0,0
+M0_actuel,prudent,77,0.964,25 h,12,12,23,24,8.552e+11,22.7,2.128e+09,21,124,"Speed dragon",0.0,3
+M0_actuel,prudent,77,0.964,50 h,12,12,45,24,9.522e+12,42.0,1.101e+10,21,128,"Renaissance 46",7.2,14
+M0_actuel,prudent,78,0.882,1 min,3,1,0,1,33.54,0.9,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,78,0.882,5 min,3,1,0,4,1009,0.9,399.3,3,1,"lézard actif",2.4,0
+M0_actuel,prudent,78,0.882,10 min,3,1,0,9,5322,0.9,943.4,5,5,"Level dragon",0.0,0
+M0_actuel,prudent,78,0.882,15 min,3,1,0,13,1.205e+04,0.9,1859,6,8,"LizardHarvestSpeed",0.0,0
+M0_actuel,prudent,78,0.882,30 min,4,1,0,24,7.008e+04,0.9,5550,7,16,"Speed dragon",0.0,0
+M0_actuel,prudent,78,0.882,1 h,5,1,0,24,3.819e+05,0.9,1.469e+04,10,26,"Speed dragon",0.0,0
+M0_actuel,prudent,78,0.882,2 h,7,6,1,24,2.234e+06,0.9,7.644e+04,13,50,"Speed dragon",0.0,0
+M0_actuel,prudent,78,0.882,5 h,10,10,2,24,9.061e+07,0.9,1.121e+06,15,70,"Level dragon",0.0,0
+M0_actuel,prudent,78,0.882,10 h,12,12,9,24,3.861e+09,20.0,3.108e+07,21,98,"Renaissance 10",0.7,0
+M0_actuel,prudent,78,0.882,25 h,12,12,22,24,1.09e+12,35.3,3.261e+09,16,125,"emplacement 16",0.0,3
+M0_actuel,prudent,78,0.882,50 h,12,12,45,24,2.201e+13,35.3,2.814e+10,21,140,"Renaissance 46",2.7,3
+M0_actuel,prudent,79,0.970,1 min,4,1,0,1,33.54,1.0,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,79,0.970,5 min,4,1,0,5,411.4,1.0,136.8,2,0,"Level dragon",0.1,0
+M0_actuel,prudent,79,0.970,10 min,4,1,0,9,1143,1.0,143.1,3,0,"lézard actif",6.3,0
+M0_actuel,prudent,79,0.970,15 min,4,1,0,13,2082,1.8,274.4,3,0,"Level dragon",0.0,0
+M0_actuel,prudent,79,0.970,30 min,4,1,0,23,1.513e+04,1.8,1812,6,10,"Speed ×1",0.0,0
+M0_actuel,prudent,79,0.970,1 h,5,1,0,24,1.43e+05,1.8,6559,9,18,"Level dragon",0.0,0
+M0_actuel,prudent,79,0.970,2 h,9,8,2,24,1.591e+06,8.0,4.732e+04,8,44,"emplacement 8",0.0,0
+M0_actuel,prudent,79,0.970,5 h,12,12,5,24,1.98e+08,8.0,4.152e+06,16,65,"Level dragon",0.0,0
+M0_actuel,prudent,79,0.970,10 h,12,12,11,24,6.051e+09,20.0,9.602e+07,14,100,"Speed dragon",0.0,2
+M0_actuel,prudent,79,0.970,25 h,12,12,23,24,3.112e+12,20.0,5.489e+09,21,124,"Level dragon",0.0,2
+M0_actuel,prudent,79,0.970,50 h,12,12,49,24,2.089e+13,37.5,2.178e+10,21,135,"Renaissance 50",24.9,6
+M0_actuel,prudent,80,0.888,1 min,3,1,0,1,33.54,0.9,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,80,0.888,5 min,3,1,0,6,465.7,0.9,155.5,2,0,"Level dragon",0.1,0
+M0_actuel,prudent,80,0.888,10 min,3,1,0,9,1260,0.9,154,3,0,"lézard actif",4.9,0
+M0_actuel,prudent,80,0.888,15 min,3,1,0,12,3385,1.0,731.1,3,3,"OrbSellValue",0.4,0
+M0_actuel,prudent,80,0.888,30 min,4,1,0,24,3.101e+04,1.0,2967,6,12,"Level dragon",0.0,0
+M0_actuel,prudent,80,0.888,1 h,5,5,0,24,2.908e+05,1.0,1.842e+04,9,26,"Level dragon",0.0,0
+M0_actuel,prudent,80,0.888,2 h,7,8,2,24,3.045e+06,1.0,1.02e+05,10,46,"emplacement 10",0.0,0
+M0_actuel,prudent,80,0.888,5 h,10,10,4,24,2.277e+08,12.0,3.448e+06,14,75,"Level dragon",0.0,1
+M0_actuel,prudent,80,0.888,10 h,12,12,10,24,6.32e+09,12.0,6.853e+07,21,105,"Renaissance 11",0.0,1
+M0_actuel,prudent,80,0.888,25 h,12,12,22,24,1.203e+12,48.7,3.116e+09,20,127,"Speed dragon",0.0,4
+M0_actuel,prudent,80,0.888,50 h,12,12,47,24,1.502e+13,48.7,1.587e+10,5,132,"emplacement 5",0.0,5
+M0_actuel,prudent,81,0.976,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,81,0.976,5 min,4,1,0,5,555,1.0,224.3,2,0,"Level dragon",0.0,0
+M0_actuel,prudent,81,0.976,10 min,4,1,0,9,2276,1.0,603.4,3,1,"Level dragon",0.0,0
+M0_actuel,prudent,81,0.976,15 min,4,1,0,12,8261,1.0,1361,5,5,"Level dragon",0.0,0
+M0_actuel,prudent,81,0.976,30 min,4,1,0,23,5.013e+04,1.0,3791,6,12,"Level dragon",0.0,0
+M0_actuel,prudent,81,0.976,1 h,7,6,0,24,2.373e+05,1.0,8416,9,29,"Level dragon",0.0,0
+M0_actuel,prudent,81,0.976,2 h,10,9,1,24,2.874e+06,6.3,1.172e+05,11,52,"Level dragon",0.0,0
+M0_actuel,prudent,81,0.976,5 h,12,12,5,24,2.951e+08,6.3,5.932e+06,16,82,"Level dragon",0.0,0
+M0_actuel,prudent,81,0.976,10 h,12,12,10,24,1.375e+10,24.0,1.488e+08,20,111,"Level dragon",0.0,1
+M0_actuel,prudent,81,0.976,25 h,12,12,18,24,7.654e+11,117.8,1.808e+09,19,122,"Speed dragon",0.0,3
+M0_actuel,prudent,81,0.976,50 h,12,12,42,24,7.25e+12,117.8,9.349e+09,21,132,"Level dragon",0.0,8
+M0_actuel,prudent,82,0.894,1 min,3,1,0,1,33.54,0.9,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,82,0.894,5 min,3,1,0,5,656,0.9,236.2,2,0,"OrbSellValue",0.3,0
+M0_actuel,prudent,82,0.894,10 min,3,1,0,9,2133,1.0,350.5,3,1,"lézard actif",1.0,0
+M0_actuel,prudent,82,0.894,15 min,3,1,0,14,5685,1.0,1034,5,5,"Level dragon",0.0,0
+M0_actuel,prudent,82,0.894,30 min,4,1,0,24,3.475e+04,1.0,2908,6,16,"lézard actif",0.4,0
+M0_actuel,prudent,82,0.894,1 h,5,1,0,24,2.086e+05,1.0,8629,10,22,"Speed dragon",0.0,0
+M0_actuel,prudent,82,0.894,2 h,7,7,1,24,1.665e+06,1.0,5.804e+04,13,44,"Level dragon",0.0,0
+M0_actuel,prudent,82,0.894,5 h,10,10,3,24,6.986e+07,1.0,1.225e+06,15,71,"Speed dragon",0.0,0
+M0_actuel,prudent,82,0.894,10 h,12,12,9,24,6.184e+09,20.8,5.381e+07,18,104,"Speed dragon",0.0,2
+M0_actuel,prudent,82,0.894,25 h,12,12,20,24,5.493e+11,24.7,1.637e+09,21,120,"Level dragon",0.0,6
+M0_actuel,prudent,82,0.894,50 h,12,12,43,24,8.668e+12,25.5,1.177e+10,16,126,"emplacement 16",0.0,9
+M0_actuel,prudent,83,0.982,1 min,4,1,0,1,33.54,0.9,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,83,0.982,5 min,4,1,0,5,434.5,0.9,143.6,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,83,0.982,10 min,4,1,0,9,1246,1.0,213.5,3,0,"Level dragon",0.0,0
+M0_actuel,prudent,83,0.982,15 min,4,1,0,12,3183,1.0,637.6,3,2,"OrbSellValue",0.1,0
+M0_actuel,prudent,83,0.982,30 min,4,1,0,24,1.982e+04,1.0,2063,6,8,"Speed dragon",0.0,0
+M0_actuel,prudent,83,0.982,1 h,5,5,0,24,1.966e+05,1.0,9785,9,21,"Speed dragon",0.0,0
+M0_actuel,prudent,83,0.982,2 h,9,8,1,24,2.294e+06,6.7,1.218e+05,11,46,"Level dragon",0.0,0
+M0_actuel,prudent,83,0.982,5 h,12,12,4,24,3.647e+08,6.7,6.792e+06,14,81,"Level dragon",0.0,0
+M0_actuel,prudent,83,0.982,10 h,12,12,10,24,2.856e+10,33.8,4.753e+08,7,116,"emplacement 7",0.0,1
+M0_actuel,prudent,83,0.982,25 h,12,12,27,24,3.049e+12,33.8,6.904e+09,18,126,"emplacement 18",0.0,1
+M0_actuel,prudent,83,0.982,50 h,12,12,49,24,1.984e+13,45.0,1.812e+10,21,137,"Renaissance 50",6.5,9
+M0_actuel,prudent,84,0.900,1 min,3,1,0,1,33.54,0.9,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,84,0.900,5 min,3,1,0,4,1232,0.9,527.8,3,1,"lézard actif",1.4,0
+M0_actuel,prudent,84,0.900,10 min,3,1,0,9,5494,0.9,1010,5,5,"Level dragon",0.0,0
+M0_actuel,prudent,84,0.900,15 min,3,1,0,13,1.261e+04,0.9,1667,6,8,"Level dragon",0.0,0
+M0_actuel,prudent,84,0.900,30 min,4,1,0,24,5.206e+04,0.9,3453,7,16,"Speed dragon",0.0,0
+M0_actuel,prudent,84,0.900,1 h,5,1,0,24,2.314e+05,0.9,8627,11,22,"Level dragon",0.0,0
+M0_actuel,prudent,84,0.900,2 h,7,8,1,24,1.511e+06,0.9,4.647e+04,14,43,"Level dragon",0.0,0
+M0_actuel,prudent,84,0.900,5 h,10,11,3,24,7.763e+07,0.9,1.878e+06,15,74,"Speed dragon",0.0,0
+M0_actuel,prudent,84,0.900,10 h,12,12,10,24,6.212e+09,12.4,1.505e+08,12,97,"Speed dragon",0.0,1
+M0_actuel,prudent,84,0.900,25 h,12,12,24,24,1.27e+12,12.4,2.612e+09,7,125,"emplacement 7",0.0,1
+M0_actuel,prudent,84,0.900,50 h,12,12,45,24,1.167e+13,21.0,1.775e+10,21,138,"Renaissance 46",7.5,9
+M0_actuel,prudent,85,0.988,1 min,4,1,0,1,33.54,0.9,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,85,0.988,5 min,4,1,0,6,453.1,0.9,149.6,2,0,"Level dragon",0.0,0
+M0_actuel,prudent,85,0.988,10 min,4,1,0,10,1602,0.9,365.4,3,0,"lézard actif",2.0,0
+M0_actuel,prudent,85,0.988,15 min,4,1,0,14,4745,1.0,875.3,4,5,"LizardHarvestSpeed",0.0,0
+M0_actuel,prudent,85,0.988,30 min,4,1,0,24,2.661e+04,1.0,2673,6,10,"Level dragon",0.0,0
+M0_actuel,prudent,85,0.988,1 h,8,6,0,24,3.142e+05,1.0,2.28e+04,8,31,"Speed dragon",0.0,0
+M0_actuel,prudent,85,0.988,2 h,10,10,2,24,3.888e+06,3.3,1.633e+05,10,51,"Speed dragon",0.0,0
+M0_actuel,prudent,85,0.988,5 h,12,12,5,24,3.087e+08,8.7,3.798e+06,16,73,"Level dragon",0.0,0
+M0_actuel,prudent,85,0.988,10 h,12,12,10,24,2.016e+10,40.7,1.676e+08,21,110,"lézard PeuCommun",0.0,2
+M0_actuel,prudent,85,0.988,25 h,12,12,18,24,2.041e+12,105.1,3.898e+09,9,128,"emplacement 9",0.0,3
+M0_actuel,prudent,85,0.988,50 h,12,12,46,24,1.653e+13,105.1,2.371e+10,15,131,"emplacement 15",0.0,4
+M0_actuel,prudent,86,0.906,1 min,3,1,0,1,33.54,0.9,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,86,0.906,5 min,3,1,0,5,374.3,0.9,118.3,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,86,0.906,10 min,3,1,0,9,1212,1.0,204.4,3,0,"lézard actif",4.6,0
+M0_actuel,prudent,86,0.906,15 min,3,1,0,12,3590,1.1,843.5,4,3,"Level dragon",0.0,0
+M0_actuel,prudent,86,0.906,30 min,4,1,0,24,3.334e+04,1.1,3589,6,12,"Level dragon",0.0,0
+M0_actuel,prudent,86,0.906,1 h,5,1,0,24,2.721e+05,1.1,1.276e+04,9,25,"Level dragon",0.0,0
+M0_actuel,prudent,86,0.906,2 h,8,8,1,24,2.806e+06,1.1,7.788e+04,13,48,"Level dragon",0.0,0
+M0_actuel,prudent,86,0.906,5 h,10,10,4,24,1.518e+08,1.1,2.228e+06,14,74,"emplacement 14",0.0,0
+M0_actuel,prudent,86,0.906,10 h,12,12,12,24,1.348e+10,12.0,1.456e+08,7,110,"emplacement 7",0.0,1
+M0_actuel,prudent,86,0.906,25 h,12,12,23,24,3.926e+12,20.7,1.121e+10,21,134,"Level dragon",0.0,3
+M0_actuel,prudent,86,0.906,50 h,12,12,49,24,3.587e+13,20.7,4.503e+10,15,139,"emplacement 15",0.0,3
+M0_actuel,prudent,87,0.995,1 min,4,1,0,1,33.54,0.9,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,87,0.995,5 min,4,1,0,5,591.5,0.9,263.8,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,87,0.995,10 min,4,1,0,10,2067,0.9,338.6,4,2,"lézard actif",2.8,0
+M0_actuel,prudent,87,0.995,15 min,4,1,0,14,4429,1.0,628.5,4,4,"emplacement 5",0.0,0
+M0_actuel,prudent,87,0.995,30 min,4,1,0,24,1.991e+04,1.0,1864,6,10,"Level dragon",0.0,0
+M0_actuel,prudent,87,0.995,1 h,5,5,0,24,1.613e+05,1.0,8242,9,20,"OrbSellValue",0.0,0
+M0_actuel,prudent,87,0.995,2 h,9,9,1,24,1.769e+06,2.7,1.065e+05,12,43,"Speed dragon",0.0,0
+M0_actuel,prudent,87,0.995,5 h,12,12,5,24,1.765e+08,3.8,6.592e+06,16,78,"lézard Rare",0.0,0
+M0_actuel,prudent,87,0.995,10 h,12,12,11,24,2.018e+10,3.8,2.12e+08,21,107,"Level dragon",0.0,0
+M0_actuel,prudent,87,0.995,25 h,12,12,24,24,9.215e+11,16.8,1.966e+09,9,122,"emplacement 9",0.0,2
+M0_actuel,prudent,87,0.995,50 h,12,12,46,24,9.95e+12,54.0,1.049e+10,21,131,"Renaissance 47",38.0,11
+M0_actuel,prudent,88,0.913,1 min,3,1,0,1,33.54,0.9,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,88,0.913,5 min,3,1,0,5,577.6,0.9,195.5,2,0,"OrbSellValue",0.7,0
+M0_actuel,prudent,88,0.913,10 min,3,1,0,8,1915,1.0,288.8,3,1,"lézard actif",1.6,0
+M0_actuel,prudent,88,0.913,15 min,3,1,0,13,5762,1.0,1044,5,5,"Level dragon",0.0,0
+M0_actuel,prudent,88,0.913,30 min,4,1,0,24,3.788e+04,1.0,3205,7,13,"Level dragon",0.0,0
+M0_actuel,prudent,88,0.913,1 h,5,1,0,24,2.108e+05,1.0,8517,10,22,"Speed dragon",0.0,0
+M0_actuel,prudent,88,0.913,2 h,7,7,1,24,1.506e+06,1.0,6.146e+04,13,45,"Level dragon",0.0,0
+M0_actuel,prudent,88,0.913,5 h,10,11,5,24,8.519e+07,5.3,1.9e+06,16,74,"lézard actif",0.0,0
+M0_actuel,prudent,88,0.913,10 h,12,12,11,24,1.112e+10,14.7,6.995e+07,21,107,"Speed dragon",0.0,1
+M0_actuel,prudent,88,0.913,25 h,12,12,23,24,8.73e+11,38.0,2.293e+09,18,124,"Level dragon",0.0,2
+M0_actuel,prudent,88,0.913,50 h,12,12,46,24,1.026e+13,38.0,1.013e+10,10,137,"emplacement 10",0.0,9
+M0_actuel,prudent,89,1.001,1 min,4,1,0,1,33.54,0.9,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,89,1.001,5 min,4,1,0,3,542.4,0.9,254.3,2,0,"Level dragon",0.4,0
+M0_actuel,prudent,89,1.001,10 min,4,1,0,9,4272,0.9,1325,4,5,"LizardHarvestSpeed",0.0,0
+M0_actuel,prudent,89,1.001,15 min,4,1,0,14,1.296e+04,0.9,2060,6,8,"LizardHarvestSpeed",0.0,0
+M0_actuel,prudent,89,1.001,30 min,5,1,0,24,6.86e+04,0.9,5299,7,15,"Level dragon",0.0,0
+M0_actuel,prudent,89,1.001,1 h,9,8,0,24,3.712e+05,0.9,1.633e+04,10,35,"Level dragon",0.0,0
+M0_actuel,prudent,89,1.001,2 h,10,10,1,24,5.241e+06,4.7,2.569e+05,11,53,"Level dragon",0.0,0
+M0_actuel,prudent,89,1.001,5 h,12,12,6,24,4.367e+08,4.7,7.681e+06,9,83,"emplacement 9",0.0,0
+M0_actuel,prudent,89,1.001,10 h,12,12,13,24,4.152e+10,4.7,3.749e+08,8,114,"emplacement 8",0.0,0
+M0_actuel,prudent,89,1.001,25 h,12,12,28,24,1.802e+12,11.3,3.941e+09,20,124,"Level dragon",0.0,1
+M0_actuel,prudent,89,1.001,50 h,12,12,50,24,1.674e+13,49.5,1.606e+10,12,134,"emplacement 12",0.0,11
+M0_actuel,prudent,90,0.919,1 min,4,1,0,1,33.54,0.9,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,90,0.919,5 min,4,1,0,5,1143,1.0,658,2,1,"OrbSellValue",0.0,0
+M0_actuel,prudent,90,0.919,10 min,4,1,0,9,5151,1.1,1287,4,5,"LizardHarvestSpeed",0.0,0
+M0_actuel,prudent,90,0.919,15 min,4,1,0,12,1.265e+04,1.1,1579,6,7,"lézard actif",0.1,0
+M0_actuel,prudent,90,0.919,30 min,4,1,0,24,5.731e+04,1.1,3866,6,13,"Speed dragon",0.0,0
+M0_actuel,prudent,90,0.919,1 h,5,1,0,24,2.676e+05,1.1,1.024e+04,10,24,"Speed dragon",0.0,0
+M0_actuel,prudent,90,0.919,2 h,9,8,1,24,2.679e+06,2.3,8.945e+04,12,50,"Level dragon",0.0,0
+M0_actuel,prudent,90,0.919,5 h,11,11,5,24,2.587e+08,7.2,5.372e+06,16,74,"Level dragon",0.0,0
+M0_actuel,prudent,90,0.919,10 h,12,12,11,24,8.18e+09,35.3,4.151e+07,21,89,"Renaissance 12",17.5,2
+M0_actuel,prudent,90,0.919,25 h,12,12,26,24,1.005e+12,37.8,2.889e+09,14,129,"emplacement 14",0.0,3
+M0_actuel,prudent,90,0.919,50 h,12,12,48,24,1.668e+13,40.5,1.022e+10,5,134,"emplacement 5",0.0,9
+M0_actuel,prudent,91,1.007,1 min,4,1,0,1,33.54,0.9,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,91,1.007,5 min,4,1,0,4,404.6,0.9,192.8,2,0,"Level dragon",0.1,0
+M0_actuel,prudent,91,1.007,10 min,4,1,0,9,1920,1.0,377.1,3,1,"lézard actif",1.9,0
+M0_actuel,prudent,91,1.007,15 min,4,1,0,12,5545,1.0,1336,4,4,"OrbSellValue",0.0,0
+M0_actuel,prudent,91,1.007,30 min,5,1,0,24,5.07e+04,1.0,4476,6,13,"Level dragon",0.0,0
+M0_actuel,prudent,91,1.007,1 h,8,6,0,24,2.894e+05,1.0,1.486e+04,9,30,"lézard PeuCommun",0.0,0
+M0_actuel,prudent,91,1.007,2 h,11,10,0,24,4.029e+06,11.3,1.342e+05,10,53,"Speed dragon",0.0,1
+M0_actuel,prudent,91,1.007,5 h,12,12,5,24,2.718e+08,11.3,3.829e+06,16,75,"Level dragon",0.0,1
+M0_actuel,prudent,91,1.007,10 h,12,12,11,24,2.706e+10,28.2,2.862e+08,11,109,"emplacement 11",0.0,2
+M0_actuel,prudent,91,1.007,25 h,12,12,24,24,4.692e+12,37.0,8.355e+09,21,121,"emplacement 21",0.0,3
+M0_actuel,prudent,91,1.007,50 h,12,12,51,24,3.992e+13,37.0,5.598e+10,15,126,"emplacement 15",0.0,3
+M0_actuel,prudent,92,0.925,1 min,4,1,0,1,33.54,0.9,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,92,0.925,5 min,4,1,0,4,739.4,0.9,313.6,3,0,"OrbSellValue",0.3,0
+M0_actuel,prudent,92,0.925,10 min,4,1,0,9,2504,1.0,313.4,4,2,"lézard actif",1.4,0
+M0_actuel,prudent,92,0.925,15 min,4,1,0,13,5803,1.2,1151,5,5,"Level dragon",0.0,0
+M0_actuel,prudent,92,0.925,30 min,4,1,0,24,3.769e+04,1.2,3043,7,15,"emplacement 7",0.0,0
+M0_actuel,prudent,92,0.925,1 h,5,1,0,24,2.292e+05,1.2,9635,10,24,"Speed ×1",0.0,0
+M0_actuel,prudent,92,0.925,2 h,7,8,0,24,1.546e+06,1.2,3.885e+04,12,43,"Level dragon",0.0,0
+M0_actuel,prudent,92,0.925,5 h,11,10,5,24,1.639e+08,1.2,2.688e+06,16,77,"Level dragon",0.0,0
+M0_actuel,prudent,92,0.925,10 h,12,12,11,24,1.233e+10,20.9,1.302e+08,18,109,"Speed dragon",0.0,1
+M0_actuel,prudent,92,0.925,25 h,12,12,23,24,1.347e+12,20.9,3.33e+09,21,127,"OrbSellValue",0.0,3
+M0_actuel,prudent,92,0.925,50 h,12,12,48,24,1.615e+13,31.5,1.81e+10,16,131,"emplacement 16",0.0,9
+M0_actuel,prudent,93,1.013,1 min,4,1,0,1,33.54,1.0,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,93,1.013,5 min,4,1,0,5,370.5,1.0,127.5,2,0,"Level dragon",0.0,0
+M0_actuel,prudent,93,1.013,10 min,4,1,0,9,1456,1.0,313.5,3,0,"lézard actif",2.3,0
+M0_actuel,prudent,93,1.013,15 min,4,1,0,14,4486,1.0,841,4,4,"Level dragon",0.0,0
+M0_actuel,prudent,93,1.013,30 min,4,1,0,24,2.661e+04,1.0,2431,7,11,"OrbSellValue",0.0,0
+M0_actuel,prudent,93,1.013,1 h,7,1,0,24,1.856e+05,1.0,7993,10,27,"Level dragon",0.0,0
+M0_actuel,prudent,93,1.013,2 h,9,9,1,24,1.503e+06,7.7,7.123e+04,12,44,"emplacement 12",0.0,0
+M0_actuel,prudent,93,1.013,5 h,12,12,5,24,1.273e+08,7.7,3.662e+06,16,76,"Level dragon",0.0,0
+M0_actuel,prudent,93,1.013,10 h,12,12,9,24,6.274e+09,51.4,9.527e+07,20,97,"Speed dragon",0.0,2
+M0_actuel,prudent,93,1.013,25 h,12,12,17,24,2.795e+12,97.4,6.773e+09,21,120,"Speed dragon",0.0,4
+M0_actuel,prudent,93,1.013,50 h,12,12,45,24,2.237e+13,97.4,2.319e+10,13,125,"emplacement 13",0.0,4
+M0_actuel,prudent,94,0.931,1 min,4,1,0,1,33.54,1.0,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,94,0.931,5 min,4,1,0,5,377,1.0,121.1,2,0,"Level dragon",0.0,0
+M0_actuel,prudent,94,0.931,10 min,4,2,0,8,1293,1.0,226.4,3,0,"lézard actif",4.6,0
+M0_actuel,prudent,94,0.931,15 min,4,2,0,13,2634,1.8,462.7,3,1,"Level dragon",0.0,0
+M0_actuel,prudent,94,0.931,30 min,4,2,0,23,1.764e+04,1.8,1602,6,9,"lézard actif",0.4,0
+M0_actuel,prudent,94,0.931,1 h,5,2,0,24,1.284e+05,1.8,6613,10,17,"Level dragon",0.0,0
+M0_actuel,prudent,94,0.931,2 h,7,8,0,24,1.149e+06,1.8,3.649e+04,14,41,"Speed dragon",0.0,0
+M0_actuel,prudent,94,0.931,5 h,11,11,2,24,1.346e+08,1.8,2.591e+06,14,66,"Speed dragon",0.0,0
+M0_actuel,prudent,94,0.931,10 h,12,12,11,24,8.694e+09,6.0,8.22e+07,21,104,"emplacement 21",0.0,0
+M0_actuel,prudent,94,0.931,25 h,12,12,25,24,1.424e+12,27.3,3.286e+09,19,123,"Speed dragon",0.0,4
+M0_actuel,prudent,94,0.931,50 h,12,12,48,24,1.876e+13,27.3,2.353e+10,18,138,"emplacement 18",0.0,6
+M0_actuel,prudent,95,1.019,1 min,4,1,0,1,33.54,1.0,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,95,1.019,5 min,4,1,0,5,699.4,1.0,457.8,2,0,"Level dragon",0.0,0
+M0_actuel,prudent,95,1.019,10 min,4,1,0,9,3988,1.2,1095,4,4,"Level dragon",0.0,0
+M0_actuel,prudent,95,1.019,15 min,4,1,0,13,1.106e+04,1.2,1593,6,7,"Level dragon",0.0,0
+M0_actuel,prudent,95,1.019,30 min,5,1,0,24,5.36e+04,1.2,4010,7,14,"lézard Rare",0.0,0
+M0_actuel,prudent,95,1.019,1 h,8,8,0,24,2.908e+05,1.2,1.144e+04,10,34,"lézard actif",0.0,0
+M0_actuel,prudent,95,1.019,2 h,10,10,2,24,3.805e+06,3.3,2.364e+05,12,56,"Level dragon",0.0,0
+M0_actuel,prudent,95,1.019,5 h,12,12,5,24,7.247e+08,3.3,2.718e+07,16,91,"Speed dragon",0.0,0
+M0_actuel,prudent,95,1.019,10 h,12,12,12,24,4.311e+10,3.3,4.561e+08,20,114,"emplacement 20",0.0,0
+M0_actuel,prudent,95,1.019,25 h,12,12,27,24,1.437e+12,6.0,3.062e+09,17,125,"emplacement 17",0.0,0
+M0_actuel,prudent,95,1.019,50 h,12,12,48,24,1.325e+13,52.5,1.509e+10,21,134,"emplacement 21",0.0,9
+M0_actuel,prudent,96,0.937,1 min,4,1,0,1,33.54,1.0,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,96,0.937,5 min,4,1,0,5,709.9,1.0,411.3,2,0,"Level dragon",0.0,0
+M0_actuel,prudent,96,0.937,10 min,4,1,0,7,3172,1.0,672.9,3,2,"Speed dragon",0.0,0
+M0_actuel,prudent,96,0.937,15 min,4,1,0,12,1.074e+04,1.0,2254,5,7,"Level dragon",0.0,0
+M0_actuel,prudent,96,0.937,30 min,4,1,0,23,6.875e+04,1.0,5209,6,14,"Level dragon",0.0,0
+M0_actuel,prudent,96,0.937,1 h,5,5,0,24,3.483e+05,1.0,1.375e+04,9,27,"Speed dragon",0.0,0
+M0_actuel,prudent,96,0.937,2 h,9,7,2,24,2.413e+06,1.0,9.609e+04,11,47,"Level dragon",0.0,0
+M0_actuel,prudent,96,0.937,5 h,12,12,5,24,2.914e+08,1.0,4.077e+06,16,76,"Level dragon",0.0,0
+M0_actuel,prudent,96,0.937,10 h,12,12,10,24,1.214e+10,74.7,7.342e+07,20,99,"emplacement 21",0.0,0
+M0_actuel,prudent,96,0.937,25 h,12,12,19,24,8.356e+11,141.9,2.181e+09,21,119,"Level dragon",0.0,1
+M0_actuel,prudent,96,0.937,50 h,12,12,44,24,9.697e+12,141.9,1.244e+10,21,133,"Renaissance 45",11.3,5
+M0_actuel,prudent,97,1.025,1 min,4,1,0,1,33.54,1.0,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,97,1.025,5 min,4,1,0,5,420.3,1.0,156.1,2,0,"Level dragon",0.3,0
+M0_actuel,prudent,97,1.025,10 min,4,1,0,9,1624,1.0,254.1,3,0,"lézard actif",3.0,0
+M0_actuel,prudent,97,1.025,15 min,4,1,0,13,3335,1.7,473.5,3,2,"emplacement 4",0.0,0
+M0_actuel,prudent,97,1.025,30 min,4,5,0,24,2.072e+04,1.7,2369,6,9,"Speed dragon",0.0,0
+M0_actuel,prudent,97,1.025,1 h,7,8,0,24,2.038e+05,1.7,1.012e+04,9,29,"Level dragon",0.0,0
+M0_actuel,prudent,97,1.025,2 h,10,10,2,24,2.872e+06,5.3,2.138e+05,10,47,"OrbSellValue",0.0,0
+M0_actuel,prudent,97,1.025,5 h,12,12,5,24,3.71e+08,16.7,5.314e+06,16,82,"lézard actif",0.0,1
+M0_actuel,prudent,97,1.025,10 h,12,12,9,24,2.467e+10,59.5,4.721e+08,21,106,"Speed dragon",0.0,2
+M0_actuel,prudent,97,1.025,25 h,12,12,17,24,2.081e+12,134.8,3.753e+09,19,119,"emplacement 19",0.0,3
+M0_actuel,prudent,97,1.025,50 h,12,12,45,24,1.399e+13,134.8,1.628e+10,20,123,"emplacement 20",0.0,7
+M0_actuel,prudent,98,0.943,1 min,4,1,0,1,33.54,1.0,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,98,0.943,5 min,4,1,0,5,884.7,1.0,489.4,2,0,"Level dragon",0.0,0
+M0_actuel,prudent,98,0.943,10 min,4,1,0,9,3999,1.0,691.1,4,2,"emplacement 4",0.0,0
+M0_actuel,prudent,98,0.943,15 min,4,1,0,12,8376,1.0,978.2,5,5,"OrbSellValue",0.0,0
+M0_actuel,prudent,98,0.943,30 min,4,1,0,24,3.899e+04,1.1,2824,6,11,"Level dragon",0.0,0
+M0_actuel,prudent,98,0.943,1 h,5,5,0,24,2.208e+05,1.1,9940,10,22,"Level dragon",0.0,0
+M0_actuel,prudent,98,0.943,2 h,8,8,1,24,1.529e+06,1.1,5.315e+04,13,46,"Level dragon",0.0,0
+M0_actuel,prudent,98,0.943,5 h,11,12,2,24,1.275e+08,1.1,2.766e+06,14,72,"Speed dragon",0.0,0
+M0_actuel,prudent,98,0.943,10 h,12,12,11,24,1.102e+10,9.8,1.659e+08,10,111,"emplacement 10",0.0,0
+M0_actuel,prudent,98,0.943,25 h,12,12,22,24,1.217e+12,20.0,3.088e+09,21,127,"Level dragon",0.0,2
+M0_actuel,prudent,98,0.943,50 h,12,12,45,24,1.172e+13,37.5,1.412e+10,21,132,"Speed dragon",0.0,8
+M0_actuel,prudent,99,1.031,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,99,1.031,5 min,5,1,0,4,613,1.3,351.6,2,0,"OrbSellValue",0.3,0
+M0_actuel,prudent,99,1.031,10 min,5,1,0,8,2520,1.3,553,3,2,"Level dragon",0.0,0
+M0_actuel,prudent,99,1.031,15 min,5,1,0,9,6162,1.3,863.9,4,5,"LizardHarvestSpeed",0.0,0
+M0_actuel,prudent,99,1.031,30 min,5,5,0,20,2.849e+04,1.3,2182,7,12,"Level dragon",0.0,0
+M0_actuel,prudent,99,1.031,1 h,9,7,0,24,1.945e+05,3.0,8368,10,32,"Speed ×4",6.6,0
+M0_actuel,prudent,99,1.031,2 h,11,10,1,24,3.036e+06,7.3,1.723e+05,10,49,"OrbSellValue",0.0,0
+M0_actuel,prudent,99,1.031,5 h,12,12,5,24,2.604e+08,7.3,8.812e+06,16,66,"Level dragon",0.0,0
+M0_actuel,prudent,99,1.031,10 h,12,12,11,24,2.045e+10,7.3,2.996e+08,14,110,"emplacement 14",0.0,0
+M0_actuel,prudent,99,1.031,25 h,12,12,24,24,1.209e+12,13.3,2.659e+09,19,119,"Speed dragon",0.0,1
+M0_actuel,prudent,99,1.031,50 h,12,12,45,24,1.15e+13,43.5,1.847e+10,21,124,"Renaissance 46",2.8,8
+M0_actuel,prudent,100,0.949,1 min,4,1,0,1,33.54,0.8,39.13,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,100,0.949,5 min,4,1,0,5,530.3,0.8,213.5,2,0,"Level dragon",0.2,0
+M0_actuel,prudent,100,0.949,10 min,4,1,0,10,2114,0.9,327.3,3,1,"lézard actif",1.2,0
+M0_actuel,prudent,100,0.949,15 min,4,1,0,13,4586,1.0,623.8,4,5,"Level dragon",0.0,0
+M0_actuel,prudent,100,0.949,30 min,4,1,0,24,2.237e+04,1.0,1914,6,11,"Level dragon",0.0,0
+M0_actuel,prudent,100,0.949,1 h,5,5,0,24,1.735e+05,1.0,1.01e+04,9,21,"Level dragon",0.0,0
+M0_actuel,prudent,100,0.949,2 h,9,8,1,24,1.953e+06,1.3,8.675e+04,9,49,"emplacement 9",0.0,0
+M0_actuel,prudent,100,0.949,5 h,12,12,4,24,3.186e+08,2.7,6.498e+06,14,83,"OrbSellValue",0.0,0
+M0_actuel,prudent,100,0.949,10 h,12,12,10,24,2.107e+10,24.6,2.592e+08,21,108,"Level dragon",0.0,2
+M0_actuel,prudent,100,0.949,25 h,12,12,26,24,1.189e+12,24.6,8.032e+08,2,124,"Renaissance 26",61.3,2
+M0_actuel,prudent,100,0.949,50 h,12,12,51,24,2.95e+13,25.5,3.63e+10,21,137,"Renaissance 52",17.3,5

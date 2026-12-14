@@ -1,5 +1,16 @@
 # CHANGELOG.md
 
+## Refonte V2, contrôle qualité final phase 1 — 2026-12-14
+- Poursuite : `Guardian.OutsideRule = "porte"` (×1,2), seuils `RiskThresholds` ; indicateur avant le vol
+  (`Controllers/RisqueOeuf`, `ProgressionInfo.risque`) ; filet de mobilité (`Controllers/Mobilite`, attribut `EtourdiFin`).
+- Assistance : ordre de proposition `Assistance.Ordre` ; pas d'amélioration conseillée si elle bloque l'adoption ;
+  pas d'« À toi de jouer » avec un lézard en attente ; invite « Poser » toujours présente ; ni bulle ni flèche sur un
+  menu ouvert ; notifications des menus en haut au centre, une à la fois, annonces différées.
+- Économie : `Economy.orbValue` sans arrondi, reste de vente reporté (`HarvestService.sellRaw`) ; `Shared/Logic/Transport`
+  + pastille « Lézards débordés » (`Hud`).
+- Outils : simulateur M7 (`m7`), `tools/agrege_m7.py`, `tools/mesure_sauvegarde.luau`. Tests : `transport.spec`, ajouts
+  `progressioninfo`, `assistance`, `economy`.
+
 ## Refonte V2, contrôle qualité phase 1 — 2026-12-14
 - Assistance : silence sur une monture ; conseil ignoré retiré après 60 s puis de retour après 2 / 10 / 30 min ;
   bulle agrandie sur téléphone (`Assistance.bubbleScale`) ; grimoire avec toutes les pages (« à découvrir ») ;

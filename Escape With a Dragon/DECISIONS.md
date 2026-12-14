@@ -1,5 +1,13 @@
 # DECISIONS.md
 
+## Refonte V2, contrôle qualité final phase 1 (2026-12-14)
+- [V] « Porte ×1,2 » VALIDÉE pour la place privée : appliquée.
+- [V] Rebirth : un stade visuel = un biome conquis, 12 stades ; plus de tutoriel obligatoire ; sauvegarde `.rbxl` (principe).
+- [P] Indicateur de risque : seuils 0 / −1,5, malus nid 1 = 1,5.
+- [P] M7 : objectif « 3 dragons éclos d'œufs du biome » par stade, étoiles de maîtrise après R12, bonus de collection +5 %.
+- [P] Inventaire : capacité 200 (étude ; 41 Ko de sauvegarde), aucune suppression automatique.
+- [P] Améliorations individuelles : courbe ×1,42 trop raide au-delà du niveau 10 (à simuler).
+
 ## Refonte V2, contrôle qualité phase 1 (2026-12-14) — propositions en attente de validation
 - [P] « Porte ×1,2 » toujours recommandée (516 essais réels) ; nid 1 très dangereux : à garder ou adoucir.
 - [P] Économie : les hausses de prix seules (M1, M3, M4, M5) créent des attentes de près de 3 h → écartées ; proposé :

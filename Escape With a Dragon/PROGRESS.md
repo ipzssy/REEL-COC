@@ -1,5 +1,12 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-14 (soir) — CONTRÔLE QUALITÉ FINAL PHASE 1 TRAITÉ, EN ATTENTE DE VALIDATION (utilisateur + ChatGPT).
+Phase 2 interdite.** Rapport : `CAPTURES/refonte_v2_phase1_final/RAPPORT_FINAL.md`. Règle « porte ×1,2 » APPLIQUÉE
+(place privée) ; indicateur Accessible / Risqué / Très difficile ; filet de mobilité ; assistance sans tutoriel
+obligatoire (ordre Roll → adoption → amélioration, rien par-dessus un menu) ; orbes sans arrondi ; alerte « Lézards
+débordés » ; simulateur M7 (collections, fusions, maîtrise) 100 graines × 4 profils ; études dragons, inventaire 200,
+Rebirth définitif ; liste des interfaces de la phase 2. Place privée v181.
+
 **2026-12-14 (17 h) — Capture longue du CQ phase 1 faite** (accord donné) : 17 min 25 s d'une vraie session de début
 de jeu, profil neuf, aucune commande d'administration. Constats : `CAPTURES/refonte_v2_phase1_cq/capture_longue/CONSTATS_CAPTURE_LONGUE.md`.
 Aucun code modifié. Toujours en attente de validation ; phase 2 interdite.

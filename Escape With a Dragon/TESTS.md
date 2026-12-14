@@ -1,5 +1,14 @@
 # TESTS.md
 
+## Refonte V2, contrôle qualité final phase 1 (2026-12-14, place v181) — détail : CAPTURES/refonte_v2_phase1_final/
+- `tools/check.sh` : 23 922 assertions, 0 échec, TOUT EST VERT.
+- RÉEL (Studio, Play, profil vierge) : 36 invites d'œuf portent biome / nid / taille ; règle « porte » active côté serveur ;
+  son 203785492 absent (Edit, client et serveur) ; filet de mobilité : vitesse forcée à 0 → remise à 18 en < 3 s.
+- NON VU : le mot de risque dans l'invite (Studio en arrière-plan ne déclenche pas PromptShown ; logique testée en Lune) ;
+  notifications et bulle avec un menu ouvert ; nuit avec un œuf porté (vérifié dans le code seulement) ; monture ;
+  multijoueur réel ; téléphone.
+- SIMULATION : M0 / M6 / M7 / M7b, 100 graines × 4 profils (`economie_m7/`).
+
 - RÉEL (2026-12-14, 17 h) : capture longue de 17 min 25 s (place v172, profil neuf, sans commande d'administration) :
   tutoriel, vol d'œuf, poursuite, incubation, éclosion, Roll et adoption, améliorations, nuit. 0 erreur du jeu.
   7 défauts relevés (CONSTATS_CAPTURE_LONGUE.md). Vitesse bloquée à 0 après une capture : probablement l'outil, à confirmer.
