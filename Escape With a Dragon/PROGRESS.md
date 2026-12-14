@@ -5,7 +5,7 @@ Phase 2 interdite.** Rapport : `CAPTURES/refonte_v2_phase1_final/RAPPORT_FINAL.m
 (place privée) ; indicateur Accessible / Risqué / Très difficile ; filet de mobilité ; assistance sans tutoriel
 obligatoire (ordre Roll → adoption → amélioration, rien par-dessus un menu) ; orbes sans arrondi ; alerte « Lézards
 débordés » ; simulateur M7 (collections, fusions, maîtrise) 100 graines × 4 profils ; études dragons, inventaire 200,
-Rebirth définitif ; liste des interfaces de la phase 2. Place privée v181.
+Rebirth définitif ; liste des interfaces de la phase 2. Place privée v181. Sauvegarde .rbxl v181 faite (PC + Google Drive).
 
 **2026-12-14 (17 h) — Capture longue du CQ phase 1 faite** (accord donné) : 17 min 25 s d'une vraie session de début
 de jeu, profil neuf, aucune commande d'administration. Constats : `CAPTURES/refonte_v2_phase1_cq/capture_longue/CONSTATS_CAPTURE_LONGUE.md`.

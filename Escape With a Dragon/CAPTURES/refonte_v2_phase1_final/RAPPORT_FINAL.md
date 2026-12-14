@@ -51,7 +51,11 @@ Place privée de test : version **181**. Consignes reçues : `../../PHASE1_CQ_FI
   4 vrais joueurs, téléphone, vraie coupure de réseau. Aucune sanction automatique n'existe (signalements seulement).
 - L'aide « jusqu'au biome N » du menu Améliorer (marge 0,9) peut dire « accessible » là où l'indicateur dit « Risqué ».
 - Le report vers Studio s'est fait par script : quelques commentaires y sont abrégés (code identique au dépôt).
-- **Sauvegarde `.rbxl`** de la place privée et **seconde copie hors du PC** : pas faites, elles demandent votre accord.
+- Sauvegarde FAITE (accord donné) : `EWAD_place_privee_v181.rbxl` (14 965 162 octets, SHA-256 0216953847ad…7fd9) +
+  `projet_bc699c3.zip` dans `sauvegardes_refonte_v2/cq_final_v181/` ; seconde copie sur Google Drive (dossier
+  « EWAD sauvegarde v181 ») en 3 morceaux de 5 Mo (limite de 7 Mo du connecteur) avec empreintes, commande de
+  réassemblage et notice. Le ZIP de 399 Mo reste sur le PC (le code est sur GitHub). Réouverture du .rbxl dans Studio
+  non faite (en-tête et structure vérifiés seulement).
 
 ## 7. Git
 Commits de ce contrôle : 0ebf0a9, 40fb7dd et le commit de livraison (voir PROGRESS.md).
