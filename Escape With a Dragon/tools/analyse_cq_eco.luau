@@ -87,6 +87,113 @@ local CONFIGS = {
 		},
 		eco = "E0",
 	},
+	-- Validation conditionnelle : un petit œuf du biome exigé compte pour la conquête
+	{
+		id = "V1_toutes_tailles",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 3, collectionBonus = 0.05, fusion = true, anySize = true },
+		},
+		eco = "E0",
+	},
+	-- prix de la Force ×1,3 par niveau au-delà du niveau 12 (au lieu de ×1,55)
+	{
+		id = "V2_force_adoucie",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 3, collectionBonus = 0.05, fusion = true },
+			strengthSoft = { from = 12, growth = 1.3 },
+		},
+		eco = "E0",
+	},
+	-- 2 dragons éclos par biome au lieu de 3
+	{
+		id = "V3_deux_dragons",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 2, collectionBonus = 0.05, fusion = true },
+		},
+		eco = "E0",
+	},
+	-- améliorations individuelles ×1,25 au lieu de ×1,42
+	{
+		id = "V4a_niveaux_x1_25",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 3, collectionBonus = 0.05, fusion = true },
+			dragonGrowth = 1.25,
+		},
+		eco = "E0",
+	},
+	-- améliorations individuelles ×1,30
+	{
+		id = "V4b_niveaux_x1_30",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 3, collectionBonus = 0.05, fusion = true },
+			dragonGrowth = 1.30,
+		},
+		eco = "E0",
+	},
+	-- gain d'un niveau croissant : +0,12 × (1 + (niveau − 1)/15)
+	{
+		id = "V5_niveaux_progressifs",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 3, collectionBonus = 0.05, fusion = true },
+			levelProg = 15,
+		},
+		eco = "E0",
+	},
+	-- V1 + V2 + V3 + V4b + V5 ensemble
+	{
+		id = "V6_combinee",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 2, collectionBonus = 0.05, fusion = true, anySize = true },
+			strengthSoft = { from = 12, growth = 1.3 },
+			dragonGrowth = 1.30,
+			levelProg = 15,
+		},
+		eco = "E0",
+	},
+	-- V6 + récompenses de Rebirth (couveuses 3/6/9, lézards 2/5/8/11, vol +2 % 4/7/10)
+	{
+		id = "V7_combinee_rebirth",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 2, collectionBonus = 0.05, fusion = true, anySize = true },
+			strengthSoft = { from = 12, growth = 1.3 },
+			dragonGrowth = 1.30,
+			levelProg = 15,
+			rbBonus = true,
+		},
+		eco = "E0",
+	},
 }
 -- générateur déterministe pour le hasard PAR JOUEUR (indépendant de celui de la partie)
 local function lcg(seed)

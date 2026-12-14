@@ -24,6 +24,7 @@ local CFG: ProgressionInfo.Cfg = {
 	GuardianPerBiome = BAL.GuardianSpeedPerBiome,
 	Marge = 0.9,
 	Biomes = 12,
+	Seuils = GameConfig.Guardian.RiskThresholds, -- même règle que le mot affiché sur l'œuf
 }
 
 -- mot affiché pour cette invite (nil si ce n'est pas un œuf de nid ou si l'état n'est pas encore reçu)

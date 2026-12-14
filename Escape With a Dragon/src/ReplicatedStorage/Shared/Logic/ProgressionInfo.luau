@@ -13,6 +13,9 @@ export type Cfg = {
 	GuardianPerBiome: number,
 	Marge: number,
 	Biomes: number,
+	-- Validation conditionnelle phase 1 : si présents, le menu Améliorer applique la MÊME règle que l'indicateur
+	-- affiché sur l'œuf (« Accessible » aux nids 2 et 3) au lieu de Marge × gardien. Une seule vérité pour le joueur.
+	Seuils: { [string]: number }?,
 }
 
 local P = {}
@@ -29,11 +32,19 @@ function P.gardien(b: number, cfg: Cfg): number
 	return cfg.GuardianBase + cfg.GuardianPerBiome * (b - 1)
 end
 
+-- vitesse de portage minimale pour qu'un œuf de ce biome soit « Accessible » (nids 2 et 3)
+function P.seuilAccessible(b: number, cfg: Cfg): number
+	if cfg.Seuils then
+		return P.gardien(b, cfg) + cfg.Seuils.Accessible
+	end
+	return P.gardien(b, cfg) * cfg.Marge
+end
+
 -- dernier biome accessible avec cette vitesse de portage (0 si aucun)
 function P.biomeMax(vitessePortage: number, cfg: Cfg): number
 	local best = 0
 	for b = 1, cfg.Biomes do
-		if vitessePortage >= P.gardien(b, cfg) * cfg.Marge - 1e-9 then
+		if vitessePortage >= P.seuilAccessible(b, cfg) - 1e-9 then
 			best = b
 		end
 	end
@@ -42,7 +53,7 @@ end
 
 -- vitesse à pied (sans œuf) nécessaire pour le biome b avec ce facteur de portage
 function P.vitesseRequise(b: number, facteur: number, cfg: Cfg): number
-	return P.gardien(b, cfg) * cfg.Marge / math.max(1e-6, facteur)
+	return P.seuilAccessible(b, cfg) / math.max(1e-6, facteur)
 end
 
 -- poids porté sans aucun ralentissement dû au poids (le plancher de taille reste)

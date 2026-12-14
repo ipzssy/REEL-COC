@@ -75,6 +75,7 @@ local CFG: ProgressionInfo.Cfg = {
 	GuardianPerBiome = BAL.GuardianSpeedPerBiome,
 	Marge = 0.9,
 	Biomes = 12,
+	Seuils = GameConfig.Guardian.RiskThresholds, -- même règle que le mot affiché sur l'œuf
 }
 local COURT = { Petit = "Petit", Moyen = "Moyen", DemiGrand = "Demi", Grand = "Grand", Gros = "Gros" }
 
@@ -97,14 +98,14 @@ local function progression(s: any): { string }
 	local moyen = biomeTaille(v, f, nf, "Moyen")
 	local l1: string
 	if moyen >= CFG.Biomes then
-		l1 = "Avec un œuf Moyen, tu distances les gardiens jusqu'au biome 12."
+		l1 = "Avec un œuf Moyen, les œufs sont « Accessibles » jusqu'au biome 12 (nids 2 et 3)."
 	else
 		local sz = Catalog.Sizes.Moyen
 		local k = ProgressionInfo.facteur(sz.weightKg, BAL.CarryFloor.Moyen or 0, f, nf, CFG)
 		local besoin = ProgressionInfo.vitesseRequise(moyen + 1, k, CFG)
 		l1 = string.format(
-			"Avec un œuf Moyen : %s. Biome %d : il faut %s de vitesse (tu as %s).",
-			if moyen <= 0 then "aucun biome sûr" else "jusqu'au biome " .. moyen,
+			"Œuf Moyen « Accessible » (nids 2 et 3) : %s. Biome %d : il faut %s de vitesse (tu as %s).",
+			if moyen <= 0 then "aucun biome" else "jusqu'au biome " .. moyen,
 			moyen + 1,
 			Donnees.net(besoin),
 			Donnees.net(v)

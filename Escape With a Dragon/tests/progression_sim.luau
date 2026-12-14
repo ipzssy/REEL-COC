@@ -202,6 +202,46 @@ function Sim.run(opts)
 		stars = 0,
 	}
 	local M7 = opts.m7 -- nil hors M7
+	-- Validation conditionnelle phase 1 (SIMULATION seulement, aucune valeur du jeu modifiée) :
+	--  opts.strengthSoft = { from = niveau, growth = g } : prix de la Force ×g par niveau au-delà de « from »
+	--  opts.dragonGrowth = g : croissance du prix des niveaux individuels (jeu : 1,42)
+	--  opts.levelProg = k : le gain d'un niveau grandit (+0,12 × (1 + (niveau−1)/k)) au lieu de +0,12 constant
+	--  opts.rbBonus = true : couveuses +1 aux stades 3/6/9, lézards actifs +1 aux stades 2/5/8/11, vol +2 % aux 4/7/10
+	--  M7.anySize = true : pour le biome exigé, un petit œuf (toujours portable) compte aussi
+	local function rbCount(stades: { number }): number
+		if not opts.rbBonus then
+			return 0
+		end
+		local n = 0
+		for _, k in stades do
+			if st.rebirths >= k then
+				n += 1
+			end
+		end
+		return n
+	end
+	local function maxIncub(): number
+		return GC.Eggs.MaxIncubators + rbCount({ 3, 6, 9 })
+	end
+	local function flightMult(): number
+		return 1 + 0.02 * rbCount({ 4, 7, 10 })
+	end
+	local function upCost(id: string, lv: number): number
+		local u = GC.Upgrades[id]
+		local soft = opts.strengthSoft
+		if id == "Strength" and soft and lv >= soft.from then
+			return E.upgradeCost(u.Base, u.Growth, soft.from) * soft.growth ^ (lv - soft.from)
+		end
+		return E.upgradeCost(u.Base, u.Growth, lv)
+	end
+	local function effLevel(level: number): number
+		local k = opts.levelProg
+		if not k then
+			return level
+		end
+		local n = level - 1
+		return 1 + n * (1 + (n - 1) / (2 * k)) -- somme de 1 + (i−1)/k pour i = 1..n
+	end
 	local BIOME_SPECIES = {} -- biome -> nombre d'espèces qui y vivent
 	for _, d in D.dragons do
 		BIOME_SPECIES[d.homeBiome] = (BIOME_SPECIES[d.homeBiome] or 0) + 1
@@ -294,18 +334,21 @@ function Sim.run(opts)
 		return st.rebirths
 	end
 	local function orbValue(d)
-		return E.orbValue({ species = "", level = d.level, sizeMult = d.size, mutation = "", power = d.power }, {
-			rarityMult = RAR[d.rarity].mult,
-			mutationMult = d.mutMult,
-			baseProduction = d.prod,
-			sellUpgradeLevel = lvl("OrbSellValue"),
-			sellPerLevel = U.OrbSellValue.PerLevel,
-			rebirths = effRebirths(),
-			rebirthPerLevel = RB.MultiplierPerRebirth,
-			friendBonus = friendBonus,
-			boostMult = 1,
-			indexBonus = st.indexMult * (1 + (if M7 then M7.collectionBonus * st.colComplete else 0)) - 1,
-		})
+		return E.orbValue(
+			{ species = "", level = effLevel(d.level), sizeMult = d.size, mutation = "", power = d.power },
+			{
+				rarityMult = RAR[d.rarity].mult,
+				mutationMult = d.mutMult,
+				baseProduction = d.prod,
+				sellUpgradeLevel = lvl("OrbSellValue"),
+				sellPerLevel = U.OrbSellValue.PerLevel,
+				rebirths = effRebirths(),
+				rebirthPerLevel = RB.MultiplierPerRebirth,
+				friendBonus = friendBonus,
+				boostMult = 1,
+				indexBonus = st.indexMult * (1 + (if M7 then M7.collectionBonus * st.colComplete else 0)) - 1,
+			}
+		)
 	end
 	local function tripOf(d, night)
 		local sp = E.dragonSpeed(d.speed, d.speedLevel, GC.DragonUpgrades.Speed.PerLevel)
@@ -330,7 +373,8 @@ function Sim.run(opts)
 	end
 	local function lizardRate()
 		local bonus = 1 + lvl("LizardHarvestSpeed") * U.LizardHarvestSpeed.PerLevel
-		local active = math.min(#st.lizards, GC.Lizards.StartingActiveSlots + lvl("LizardSlots"))
+		local active =
+			math.min(#st.lizards, GC.Lizards.StartingActiveSlots + lvl("LizardSlots") + rbCount({ 2, 5, 8, 11 }))
 		local total = 0
 		for i = 1, active do
 			local s = LSTAT[st.lizards[i].rarity]
@@ -351,7 +395,7 @@ function Sim.run(opts)
 			prod += 1 / t
 			valueRate += orbValue(d) / t
 		end
-		local hunting = #st.incub < GC.Eggs.MaxIncubators and not night
+		local hunting = #st.incub < maxIncub() and not night
 		-- vente manuelle : sac de 15 en ~45 s quand le joueur reste à la base, ~1/5 quand il chasse
 		local manual = if not online then 0 elseif hunting then 15 / 45 / 5 else 15 / 45
 		local delivered = math.min(prod, lizardRate() + manual)
@@ -374,7 +418,7 @@ function Sim.run(opts)
 		if unifiedBest then
 			return unifiedBest()
 		end
-		local walk = GC.Player.BaseWalkSpeed + lvl("Speed") * U.Speed.PerLevel
+		local walk = (GC.Player.BaseWalkSpeed + lvl("Speed") * U.Speed.PerLevel) * flightMult()
 		if strat.team and st.rebirths >= 1 then
 			walk *= 1 + strat.team.mountSpeed * GC.Mounts.CarryFactor
 		end
@@ -408,7 +452,7 @@ function Sim.run(opts)
 	local BIOME_LEN = CAL.biomeLen or 259 -- mesuré : +259 studs par biome
 	local FIXE = CAL.fixe or 8 -- s : prise de l'œuf (0,6 s), recherche du nid, dépôt
 	local function walkSpeed()
-		local w = GC.Player.BaseWalkSpeed + lvl("Speed") * U.Speed.PerLevel
+		local w = (GC.Player.BaseWalkSpeed + lvl("Speed") * U.Speed.PerLevel) * flightMult()
 		if strat.team and st.rebirths >= 1 then
 			w *= 1 + strat.team.mountSpeed * GC.Mounts.CarryFactor
 		end
@@ -549,7 +593,7 @@ function Sim.run(opts)
 		local val = QB[bb] * SIZES[si].powerMult
 		local tt = tripTime(bb, v, k) + (NIDS[nest or 1].l1 - 130) * (1 / v + 1 / (v * k))
 		-- les couveuses sont le goulot : un œuf rare les occupe longtemps (temps moyen du biome, partagé)
-		local occ = IB_INC[bb][si] / GC.Eggs.MaxIncubators
+		local occ = IB_INC[bb][si] / maxIncub()
 		local score = ps * val / (tt + occ) * (1 + (strat.curiosite or 0) * bb)
 		return score, ps, tt
 	end
@@ -662,7 +706,7 @@ function Sim.run(opts)
 			end
 		end
 		-- vol d'œufs (jour uniquement : la nuit, l'entrée des biomes est fermée)
-		if opts.eggModel == "v10" and not night and #st.incub < GC.Eggs.MaxIncubators then
+		if opts.eggModel == "v10" and not night and #st.incub < maxIncub() then
 			local V = st.v10
 			if not V.plan then
 				-- 3 nids par biome, taille tirée selon les probabilités réelles ; le joueur choisit le meilleur œuf
@@ -676,6 +720,10 @@ function Sim.run(opts)
 					for nest = 1, 3 do
 						local si = pickWeighted(sw, rand())
 						local sc, ps, tt = eggScore(bb, si, v, nest)
+						if M7 and M7.anySize and bb == math.min(12, st.rebirths + 2) and not sc then
+							si = 1 -- un petit œuf de ce biome compte aussi pour la conquête
+							sc, ps, tt = eggScore(bb, si, v, nest)
+						end
 						-- condition de biome de la Renaissance : le joueur vise le biome exigé dès qu'il le peut
 						local colOk = true
 						if M7 and bb == math.min(12, st.rebirths + 2) then
@@ -734,7 +782,7 @@ function Sim.run(opts)
 					V.captures += 1
 				end
 			end
-		elseif opts.eggModel ~= "v10" and not night and #st.incub < GC.Eggs.MaxIncubators then
+		elseif opts.eggModel ~= "v10" and not night and #st.incub < maxIncub() then
 			st.eggTimer += dt
 			local b = bestBiome()
 			if st.eggTimer >= 30 + 22 * b then
@@ -854,7 +902,7 @@ function Sim.run(opts)
 				if lvl(id) >= u.Max then
 					return
 				end
-				local c = E.upgradeCost(u.Base, u.Growth, lvl(id))
+				local c = upCost(id, lvl(id))
 				st.up[id] = lvl(id) + 1
 				local gain = avgIncome() - base
 				st.up[id] -= 1
@@ -897,7 +945,8 @@ function Sim.run(opts)
 					local u = GC.DragonUpgrades[kind]
 					local idx = if kind == "Level" then d.level - 1 else d.speedLevel
 					if idx < u.Max then
-						local c = E.dragonUpgradeCost(u.Base, u.Growth, idx, RAR[d.rarity].mult, d.size)
+						local g = if kind == "Level" and opts.dragonGrowth then opts.dragonGrowth else u.Growth
+						local c = E.dragonUpgradeCost(u.Base, g, idx, RAR[d.rarity].mult, d.size)
 						local key = if kind == "Level" then "level" else "speedLevel"
 						d[key] += 1
 						local gain = avgIncome() - base
@@ -920,7 +969,7 @@ function Sim.run(opts)
 						if lv0 + k > u.Max then
 							break
 						end
-						c += E.upgradeCost(u.Base, u.Growth, lv0 + k - 1)
+						c += upCost(id, lv0 + k - 1)
 						st.up[id] = lv0 + k
 						local gainFrac = if pot0 > 0 then potential() / pot0 - 1 else 0
 						-- un meilleur potentiel de vol ne relève le revenu qu'au fil des éclosions : part réalisée
@@ -948,7 +997,7 @@ function Sim.run(opts)
 				local before, lv0 = bestBiome(), lvl(id)
 				local c, k = 0, 0
 				while lv0 + k < u.Max and k < 8 do
-					c += E.upgradeCost(u.Base, u.Growth, lv0 + k)
+					c += upCost(id, lv0 + k)
 					k += 1
 					st.up[id] = lv0 + k
 					if bestBiome() > before then

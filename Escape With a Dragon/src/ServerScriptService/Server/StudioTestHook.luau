@@ -901,6 +901,153 @@ function StudioTestHook.start()
 				p:Kick("Test : fermeture inattendue du serveur (Studio)")
 			end
 			return "serveur gelé, joueurs expulsés sans sauvegarde"
+		elseif command == "phase2" then
+			-- Validation conditionnelle phase 1 : vérifications RÉELLES sur les vrais services, avec le joueur de Studio
+			-- (profil de test « ProfilVierge » uniquement) : nuit avec un œuf porté, capture normale puis mobilité,
+			-- monture (vitesse, œuf, capture). Renvoie un rapport ligne par ligne.
+			local EggService = require(script.Parent.Services.EggService) :: any
+			local Layout = require(Shared.Config.Layout)
+			local RS = game.ReplicatedStorage
+			local lignes: { string } = {}
+			local function note(ok: boolean, txt: string)
+				table.insert(lignes, (if ok then "OK   " else "ÉCHEC ") .. txt)
+			end
+			local player = Players:GetPlayers()[1]
+			local v = player and Session.Volatile[player] :: any
+			local char = player and player.Character
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
+			local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if not (v and hum and root and char) then
+				return "aucun joueur prêt"
+			end
+			local function attendreNid(b: number, i: number): any
+				for _ = 1, 40 do
+					local nest = EggService.nestAt(b, i)
+					if nest and nest.model then
+						return nest
+					end
+					task.wait(0.5)
+				end
+				return nil
+			end
+			local function ramasser(b: number, i: number): boolean
+				EggService.testReset(b)
+				local nest = attendreNid(b, i)
+				if not nest then
+					return false
+				end
+				char:PivotTo(CFrame.new(nest.part.Position + Vector3.new(0, 4, 0)))
+				task.wait(0.4)
+				EggService.pickUp(player, nest)
+				task.wait(0.2)
+				return v.carryingEgg ~= nil
+			end
+			-- se faire rattraper : se poser contre le gardien du biome
+			local function seFaireAttraper(b: number): boolean
+				local g = EggService.testGuardianPart(b)
+				if not g then
+					return false
+				end
+				for _ = 1, 30 do
+					char:PivotTo(g.CFrame * CFrame.new(0, 0, -(g.Size.Z / 2 + 1)))
+					task.wait(0.2)
+					if not v.carryingEgg then
+						return true
+					end
+				end
+				return false
+			end
+			local function mobilite(etiquette: string)
+				local fin = (player:GetAttribute("EtourdiFin") :: number?) or 0
+				local attente = math.max(0, fin - workspace:GetServerTimeNow()) + 1.5
+				note(hum.WalkSpeed == 0, `{etiquette} : immobilisé juste après la capture ({hum.WalkSpeed})`)
+				task.wait(attente)
+				local libre = Session.freeSpeed(player)
+				note(
+					hum.WalkSpeed > 0 and math.abs(hum.WalkSpeed - libre) < 0.01,
+					`{etiquette} : vitesse rendue après l'étourdissement ({hum.WalkSpeed}, attendu {libre})`
+				)
+			end
+			local cycleAvant = RS:GetAttribute("AdminCycle")
+			local ok, err = pcall(function()
+				-- A. Nuit avec un œuf porté
+				RS:SetAttribute("AdminCycle", "jour")
+				task.wait(1.5)
+				note(ramasser(2, 3), "nuit : œuf ramassé de jour (biome 2, nid 3)")
+				-- à l'abri des gardiens : entrée du biome 1, côté village
+				char:PivotTo(CFrame.new(0, 5, Layout.WildEntranceZ - 15))
+				RS:SetAttribute("AdminCycle", "nuit")
+				task.wait(1.5)
+				note(
+					v.inWildAtNightfall == true,
+					"nuit : le joueur est noté « dans la zone sauvage à la tombée de la nuit »"
+				)
+				task.wait(GameConfig.DayNight.WildEvacuationGraceSeconds + 2)
+				local z = root.Position.Z
+				note(v.carryingEgg ~= nil, "nuit : l'œuf est toujours porté après le délai d'évacuation")
+				note(
+					Layout.biomeAt(root.Position) > 0,
+					`nuit : le porteur n'est pas renvoyé de force (Z = {math.floor(z)})`
+				)
+				-- retour au village : l'œuf est mis à l'abri (déposé/sécurisé), pas perdu
+				char:PivotTo(CFrame.new(0, 5, Layout.WildEntranceZ + 30))
+				task.wait(2)
+				local p = Session.profile(player) :: any
+				local enSac = 0
+				for _, e in p.eggs do
+					if e.state ~= "incubating" then
+						enSac += 1
+					end
+				end
+				note(
+					v.carryingEgg == nil or player:GetAttribute("CarryingEgg") ~= nil,
+					`nuit : retour au village sans perte (œufs non couvés : {enSac}, porte encore : {v.carryingEgg ~= nil})`
+				)
+				-- entrer la nuit est refusé
+				if v.carryingEgg then
+					EggService.simulateLeave(player)
+				end
+				v.inWildAtNightfall = false
+				char:PivotTo(CFrame.new(0, 5, Layout.WildEntranceZ - 30))
+				task.wait(1.5)
+				note(Layout.biomeAt(root.Position) == 0, "nuit : entrer dans la zone sauvage renvoie au village")
+				RS:SetAttribute("AdminCycle", "jour")
+				task.wait(1.5)
+				-- B. Capture normale à pied puis mobilité
+				note(ramasser(1, 2), "capture : œuf ramassé (biome 1, nid 2)")
+				note(seFaireAttraper(1), "capture : le gardien du biome 1 rattrape le porteur")
+				mobilite("capture à pied")
+				-- C. Monture
+				local profil = Session.profile(player) :: any
+				for _, zz in GameConfig.Saddles do
+					profil.saddles[zz.id] = true
+				end
+				profil.saddle = "Royale"
+				local uidM = BaseService.createDragon(profil, "Magmaroc", "Grand", "Normal")
+				local Mount = require(script.Parent.Services.MountService) :: any
+				local okM, whyM = Mount.setRole(player, uidM, "mount")
+				if okM then
+					okM, whyM = Mount.mount(player)
+				end
+				local r = `{okM} {whyM or ""}`
+				note(v.mount ~= nil, `monture : en selle ({r})`)
+				local sansOeuf = hum.WalkSpeed
+				note(sansOeuf > GameConfig.Player.BaseWalkSpeed, `monture : plus rapide qu'à pied ({sansOeuf})`)
+				note(ramasser(1, 3), "monture : œuf ramassé en selle")
+				note(hum.WalkSpeed < sansOeuf, `monture : ralentie avec l'œuf ({hum.WalkSpeed} < {sansOeuf})`)
+				note(seFaireAttraper(1), "monture : rattrapée par le gardien")
+				task.wait(0.3)
+				note(v.mount == nil, "monture : le joueur tombe de sa monture à la capture")
+				mobilite("capture en selle")
+			end)
+			if not ok then
+				note(false, "erreur : " .. tostring(err))
+			end
+			RS:SetAttribute("AdminCycle", cycleAvant)
+			pcall(function()
+				char:PivotTo(CFrame.new(0, 5, Layout.WildEntranceZ + 40))
+			end)
+			return table.concat(lignes, "\n")
 		elseif command == "info" then
 			return ("serveur=%s DataStore réel=%s verrou mort après %ds"):format(
 				DataService.SERVER_ID,

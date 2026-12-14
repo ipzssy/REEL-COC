@@ -61,4 +61,19 @@ return function(T)
 		end
 	end
 	T.eq(P.LibelleRisque.TresDifficile, "Très difficile", "libellé affiché")
+	-- Validation conditionnelle phase 1 : le menu Améliorer et le mot sur l'œuf disent la même chose
+	local cfgJeu = table.clone(cfg)
+	cfgJeu.Seuils = seuils
+	for v10 = 80, 400 do
+		local v = v10 / 10
+		local bm = P.biomeMax(v, cfgJeu)
+		for b = 1, 12 do
+			local acc = P.risque(v, b, 2, cfgJeu, seuils) == "Accessible"
+			T.ok(acc == (b <= bm), "menu et indicateur cohérents (biome " .. b .. ", vitesse " .. v .. ")")
+		end
+	end
+	local fj = P.facteur(4, 0.04, 5, 0, cfgJeu)
+	local vj = P.vitesseRequise(10, fj, cfgJeu)
+	T.ok(P.risque(vj * fj, 10, 2, cfgJeu, seuils) == "Accessible", "vitesse requise affichée = Accessible")
+	T.ok(P.risque((vj - 0.1) * fj, 10, 2, cfgJeu, seuils) ~= "Accessible", "juste en dessous : pas Accessible")
 end
