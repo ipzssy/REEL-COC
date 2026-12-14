@@ -1,5 +1,18 @@
 # TESTS.md
 
+## Refonte V2, phase 1 (2026-12-14, place v168) — détail : CAPTURES/refonte_v2_phase1/RAPPORT_PHASE1.md
+- `tools/check.sh` : TOUT EST VERT (22 595 assertions). Studio = dépôt (sommes de contrôle).
+- RÉEL (Studio, arrière-plan) : défaut reproduit (biome 10, joueur neuf échappé en 135 s, règle actuelle) ;
+  porte ×1,2, dégressif, endurance 40 s : attrapé au biome 9 ; porte : échappé biomes 3 et 4, attrapé biome 5.
+  1 course par cas, petit œuf.
+- RÉEL : schéma 2 (création, migration v1 réelle sans perte, reconnexion, version future en lecture seule), contrôle
+  des déplacements (vitesse ×3 signalée, téléportation avec œuf refusée).
+- RÉEL : assistance sur profil neuf (conseil, validation hors ordre, niveaux, plus tard, chemin, Roll Commun 250,
+  reconnexion sans perte, pas d'écran imposé, invites actives, 0 erreur).
+- SIMULATION : 6 configurations × 3 profils × 15 joueurs × 11 points (`simulations/`).
+- NON fait : vidéos (Studio au premier plan : accord demandé), téléphone, plusieurs joueurs réels.
+
+
 ## Phase 9, CQ V10 lot 2 (2026-12-13, place v139) — détail : CAPTURES/cq_v10_lot2/RAPPORT_CQ_V10_LOT2.md
 - `tools/check.sh` : TOUT EST VERT (22 377). Empreintes GitHub = Studio : 8/8 (`mesures/empreintes_scripts.csv`).
 - Export reproductible : Volcan exporté 2 fois, JSON identiques (391 pièces).

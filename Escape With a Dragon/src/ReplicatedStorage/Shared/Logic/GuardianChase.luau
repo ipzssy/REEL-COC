@@ -17,6 +17,41 @@ function GuardianChase.speed(
 	return math.min(guardianSpeed, playerFreeSpeed * outsideFactor)
 end
 
+-- Refonte V2, phase 1 : variantes de la règle HORS DU BIOME du gardien, comparées en simulation et dans Studio.
+-- AUCUNE n'est appliquée par défaut : GameConfig.Guardian.OutsideRule = "actuelle" (règle ci-dessus).
+--  * "actuelle"  : min(g, facteur × vitesse du joueur SANS œuf)                       (défaut, défaut mesuré)
+--  * "porte"     : min(g, OutsideCarryFactor × vitesse AVEC l'œuf) : l'œuf ralentit vraiment le voleur
+--  * "degressif" : min(g, vitesse du gardien du biome traversé) : il faiblit en s'éloignant de son territoire
+--  * "endurance" : pleine vitesse pendant OutsideEnduranceSeconds hors de son biome, puis il abandonne (0)
+export type OutsideParams = {
+	rule: string,
+	freeSpeed: number, -- vitesse du joueur sans œuf
+	carrySpeed: number, -- vitesse réelle du porteur (avec l'œuf)
+	outsideFactor: number,
+	carryFactor: number,
+	enduranceSeconds: number,
+	secondsOutside: number,
+	speedOfBiome: (number) -> number, -- vitesse du gardien d'un biome donné
+}
+function GuardianChase.outsideSpeed(
+	guardianSpeed: number,
+	biomeOfGuardian: number,
+	biomeAtPos: number,
+	o: OutsideParams
+): number
+	if biomeAtPos == biomeOfGuardian then
+		return guardianSpeed
+	end
+	if o.rule == "porte" then
+		return math.min(guardianSpeed, o.carryFactor * o.carrySpeed)
+	elseif o.rule == "degressif" then
+		return math.min(guardianSpeed, o.speedOfBiome(math.max(1, biomeAtPos)))
+	elseif o.rule == "endurance" then
+		return if o.secondsOutside < o.enduranceSeconds then guardianSpeed else 0
+	end
+	return math.min(guardianSpeed, o.freeSpeed * o.outsideFactor)
+end
+
 -- La poursuite continue tant que la cible porte l'œuf hors du village (biome ~= 0).
 function GuardianChase.keepsTarget(targetCarrying: boolean, targetBiome: number): boolean
 	return targetCarrying and targetBiome ~= 0

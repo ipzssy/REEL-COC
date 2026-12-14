@@ -44,4 +44,32 @@ return function(T)
 	T.eq(G.pickSingle("A", { "A", "B" }, { 30, 12 }), "A", "ne change jamais de cible en cours de poursuite")
 	T.eq(G.pickSingle("A", { "B", "C" }, { 50, 20 }), "C", "cible perdue (capturée, village) : voleur suivant")
 	T.eq(G.pickSingle("A", {}, {}), nil, "plus de voleur : retour au repaire")
+
+	-- Refonte V2 : variantes hors biome (aucune appliquée par défaut)
+	local function o(rule, extra)
+		local t = {
+			rule = rule,
+			freeSpeed = 18,
+			carrySpeed = 17.55,
+			outsideFactor = 0.9,
+			carryFactor = 1.2,
+			enduranceSeconds = 40,
+			secondsOutside = 0,
+			speedOfBiome = function(k)
+				return 14 + 1.5 * (k - 1)
+			end,
+		}
+		for k, v in extra or {} do
+			t[k] = v
+		end
+		return t
+	end
+	T.eq(G.outsideSpeed(27.5, 10, 10, o("porte")), 27.5, "dans son biome : pleine vitesse, toutes règles")
+	T.eq(G.outsideSpeed(27.5, 10, 5, o("actuelle")), 16.2, "actuelle : 0,9 × vitesse sans œuf")
+	T.eq(G.outsideSpeed(27.5, 10, 5, o("actuelle")), G.speed(27.5, 10, 5, 18, 0.9), "actuelle = ancienne fonction")
+	T.near(G.outsideSpeed(27.5, 10, 5, o("porte")), 21.06, 1e-9, "porte : 1,2 × vitesse avec l'œuf")
+	T.eq(G.outsideSpeed(27.5, 10, 5, o("degressif")), 20, "dégressif : vitesse du gardien du biome 5")
+	T.eq(G.outsideSpeed(27.5, 10, 5, o("endurance", { secondsOutside = 10 })), 27.5, "endurance : pleine vitesse")
+	T.eq(G.outsideSpeed(27.5, 10, 5, o("endurance", { secondsOutside = 41 })), 0, "endurance : abandon après 40 s")
+	T.eq(G.outsideSpeed(27.5, 10, 5, o("inconnue")), 16.2, "règle inconnue : règle actuelle")
 end

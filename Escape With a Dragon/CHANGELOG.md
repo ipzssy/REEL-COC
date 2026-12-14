@@ -1,5 +1,20 @@
 # CHANGELOG.md
 
+## Refonte V2, phase 1 — 2026-12-14
+- Sauvegarde versionnée schéma 2 (`ProfileSchema`, migration sans perte, lecture seule des versions futures) ;
+  structures futures vides (bonus à 0 %) ; `MoveCheck` / `MoveWatchService` (signalements sans sanction) ; œuf
+  rapporté trop vite refusé (`EggService`).
+- Assistance contextuelle : `Shared/Logic/Assistance`, `AssistanceService` (remplace `TutorialService`, supprimé),
+  bulle « Conseil » (`UI/Tutoriel`, `UI/AideTextes`), Réglages → Aide (niveaux, chemin, grimoire), remote
+  `Assistance`. « Content de te revoir » remplacé par une notification, seulement s'il y a des gains.
+- Poursuite : `GuardianChase.outsideSpeed` + `GameConfig.Guardian.OutsideRule` (défaut "actuelle", inchangé),
+  essai dans Studio par `workspace.RegleGardien`.
+- Simulateur unifié (`progression_sim` : `unified`, `chaseRule`, relevés, stagnations, objectifs) ;
+  `tools/analyse_phase1.luau`, `tools/prix_phase1.luau` ; commandes Studio `schema`, `assist`.
+- Tests : `profileschema.spec`, `movecheck.spec`, `assistance.spec`, variantes dans `guardianchase.spec`.
+- `CAPTURES/refonte_v2_phase1/` : rapport, poursuite, sauvegarde, assistance, simulations (CSV + synthèses).
+
+
 ## CQ V10 final — 2026-12-13
 - `Tutorial.luau` : `Tutorial.sansOeuf` (retour à « vole un œuf » si plus aucun œuf à l'étape « pose l'œuf ») ; faits
   `eggsHeld` et `eggExposed` ; l'étape « mets-le à l'abri » attend que l'œuf porté soit à l'abri.

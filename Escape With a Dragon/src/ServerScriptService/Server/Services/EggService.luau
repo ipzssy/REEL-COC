@@ -62,6 +62,7 @@ type GuardianState = {
 	pathAt: number,
 	speed: number,
 	wakeUntil: number, -- CQ V5 : rugissement de réveil, immobile et inoffensif (avance laissée au voleur)
+	outsideSince: number?, -- refonte V2 : début de la poursuite hors de son biome (variante « endurance »)
 }
 
 local nests: { NestState } = {}
@@ -789,6 +790,7 @@ local function setTarget(g: GuardianState, player: Player?)
 	if old == player then
 		return
 	end
+	g.outsideSince = nil
 	if old then
 		local v = Session.Volatile[old]
 		if v and v.chasedBy == g.biome then
@@ -957,10 +959,35 @@ local function stepGuardian(g: GuardianState, dt: number)
 	end
 	local speed = if best then g.speed else g.speed * 0.6
 	if best then
-		-- hors de son biome : vitesse plafonnée selon la vitesse du joueur sans œuf (GameConfig, PROVISOIRE)
-		local free = Session.freeSpeed(best)
-		speed =
-			GuardianChase.speed(speed, g.biome, Layout.biomeAt(pos), free, GameConfig.Guardian.OutsideBiomeSpeedFactor)
+		-- hors de son biome : règle GameConfig.Guardian.OutsideRule (PROVISOIRE ; « actuelle » par défaut). Refonte V2 :
+		-- les variantes ne s'essaient que dans Studio (attribut workspace « RegleGardien »), jamais appliquées seules.
+		local GG = GameConfig.Guardian
+		local here = Layout.biomeAt(pos)
+		local rule = GG.OutsideRule
+		local essai = workspace:GetAttribute("RegleGardien")
+		if RunService:IsStudio() and type(essai) == "string" then
+			rule = essai
+		end
+		if here == g.biome then
+			g.outsideSince = nil
+		elseif not g.outsideSince then
+			g.outsideSince = os.clock()
+		end
+		local char = (best :: any).Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		local bal = GameConfig.Balance.Profiles[GameConfig.Balance.Active] or GameConfig.Balance.Profiles.Ancien
+		speed = GuardianChase.outsideSpeed(speed, g.biome, here, {
+			rule = rule,
+			freeSpeed = Session.freeSpeed(best),
+			carrySpeed = if hum then hum.WalkSpeed else Session.freeSpeed(best),
+			outsideFactor = GG.OutsideBiomeSpeedFactor,
+			carryFactor = GG.OutsideCarryFactor,
+			enduranceSeconds = GG.OutsideEnduranceSeconds,
+			secondsOutside = if g.outsideSince then os.clock() - g.outsideSince else 0,
+			speedOfBiome = function(k: number): number
+				return Economy.guardianSpeed(GG.BaseSpeed, bal.GuardianSpeedPerBiome, k)
+			end,
+		})
 	end
 	local step = flat.Unit * math.min(flat.Magnitude, speed * dt)
 	local nextPos = pos + step

@@ -1,3 +1,6 @@
 actuelle_E0 explorateur : 15 graines en 254 s
 porte12_E0 explorateur : 15 graines en 297 s
 endurance40_E0 explorateur : 15 graines en 279 s
+degressif_E0 explorateur : 15 graines en 626 s
+porte12_E1 explorateur : 15 graines en 272 s
+porte12_E2 explorateur : 15 graines en 237 s

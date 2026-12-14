@@ -2,3 +2,5 @@ actuelle_E0 occasionnel : 15 graines en 188 s
 porte12_E0 occasionnel : 15 graines en 243 s
 endurance40_E0 occasionnel : 15 graines en 219 s
 degressif_E0 occasionnel : 15 graines en 433 s
+porte12_E1 occasionnel : 15 graines en 250 s
+porte12_E2 occasionnel : 15 graines en 236 s

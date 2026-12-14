@@ -1,5 +1,14 @@
 # DECISIONS.md
 
+## Refonte V2, phase 1 (2026-12-14) — propositions en attente de validation
+- [P] Poursuite hors biome : « porte ×1,2 » recommandée (1,2 × vitesse réelle du porteur, plafonnée à la vitesse du
+  gardien). NON appliquée : `OutsideRule = "actuelle"`.
+- [P] Coût des Renaissances inchangé (les courbes ×1,6 / ×2,0 créent des stagnations de près de 3 h).
+- [P] Tutoriel linéaire remplacé par l'assistance contextuelle (une indication faisable à la fois, désactivable).
+- [P] « Content de te revoir » : notification seulement s'il y a des gains (l'écran bloquait les invites).
+- [P] Tolérances du contrôle des déplacements (×1,5 ; +6 studs/s ; 3 mesures) et report de l'aide (5 min) PROVISOIRES.
+
+
 ## Refonte globale V2 (2026-12-14) — détail : REFONTE_V2_INSTRUCTIONS.md, AUDIT_REFONTE_V2.md
 - [V] Nouvelle consigne maîtresse en 10 phases (0 à 9) ; une phase à la fois ; validation utilisateur + ChatGPT.
 - [?] À arbitrer (AUDIT §4) : remplacement de « Grand Ciel » et du tutoriel linéaire ; biomes 10-12 en phase 5 ;

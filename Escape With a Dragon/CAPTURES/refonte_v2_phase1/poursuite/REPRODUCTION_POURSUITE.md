@@ -38,3 +38,31 @@ Vidéo : `poursuite_reproduction_4_essais.mp4`. L'outil de capture de Studio s'a
 ## Conclusion
 - La règle actuelle permet à un joueur neuf de vider les biomes avancés avec les petits œufs. Le défaut vu dans le simulateur F4 existe bel et bien dans le jeu réel.
 - Les variantes de correction seront simulées, puis rejouées dans Roblox **avant** toute application définitive.
+
+## Comparaison des règles DANS ROBLOX (2026-12-14, après-midi)
+
+Test réel dans Roblox Studio, mode Play, place privée, profil `ESSAI_p1_regles_<id>`, Studio en ARRIÈRE-PLAN (pas d'image).
+- Variantes ajoutées au jeu sans changer le comportement : `GuardianChase.outsideSpeed` + `GameConfig.Guardian.OutsideRule`
+  (défaut **"actuelle"**). Une variante ne s'essaie que dans Studio, par l'attribut `workspace.RegleGardien`.
+- Voleur de test du jeu (vrai `EggService.pickUp`, course au centre du chemin), **sans aucune amélioration** :
+  vitesse 18 avec l'œuf (petit œuf, aucun ralentissement), nid 3 (le plus proche du village), jour imposé.
+- Avant chaque course : gardien immobile dans son repaire depuis 3 s et nid plein. Un premier essai « porte » a été
+  **écarté** : le gardien revenait encore de la course précédente et se trouvait entre le voleur et le village.
+
+| Biome | Gardien | Règle | Résultat | Durée | Distance mini | Distances relevées (s : studs) |
+|---|---|---|---|---|---|---|
+| 10 | 27,5 | actuelle | **ÉCHAPPÉ** (village) | 135 s | 60 | 0:144 10:65 20:82 … 130:278 |
+| 10 | 27,5 | porte ×1,2 | attrapé au biome 9 | 18 s | 25 | 0:144 10:53 |
+| 10 | 27,5 | dégressif | attrapé au biome 9 | 12 s | 25 | 0:144 10:42 |
+| 10 | 27,5 | endurance 40 s | attrapé au biome 9 | 12 s | 26 | 0:144 10:39 |
+| 3 | 17 | porte ×1,2 | **ÉCHAPPÉ** | 34 s | 110 | 0:143 5:110 … 30:133 (s'éloigne) |
+| 4 | 18,5 | porte ×1,2 | **ÉCHAPPÉ** (de justesse) | 49 s | 82 | 0:143 5:109 … 45:84 (se rapproche de 0,5/s) |
+| 5 | 20 | porte ×1,2 | attrapé au biome 2 | 44 s | 21 | 0:143 5:104 … 40:29 |
+
+Lecture :
+- Les trois variantes ferment la faille : un joueur neuf ne ramène plus un œuf du biome 10.
+- Avec « porte », un joueur neuf réussit jusqu'au biome 4 et échoue au biome 5 : c'est exactement la frontière donnée
+  par la simulation (« 4 biomes accessibles au début »). Plus loin, il faut de la vitesse (améliorations, Renaissances).
+- Une seule course par cas, un seul type d'œuf (petit) : ce sont des preuves de principe, pas des statistiques.
+- Pas de vidéo de ces courses : Studio n'était pas au premier plan (accord demandé dans le rapport).
+- Rien n'est appliqué : `OutsideRule` reste "actuelle" tant que l'utilisateur et ChatGPT n'ont pas choisi.

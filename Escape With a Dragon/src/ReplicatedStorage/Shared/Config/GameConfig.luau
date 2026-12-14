@@ -150,6 +150,12 @@ GameConfig.Guardian = {
 	-- à travers les biomes précédents. Hors de son biome, sa vitesse est plafonnée à ce facteur × la vitesse du joueur
 	-- SANS œuf : un joueur assez fort (œuf non ralentissant) le distance lentement, un joueur trop chargé est rattrapé.
 	OutsideBiomeSpeedFactor = 0.9, -- PROVISOIRE
+	-- Refonte V2, phase 1 : règle hors biome (Shared/Logic/GuardianChase.outsideSpeed). "actuelle" = inchangée.
+	-- Variantes À L'ESSAI seulement (simulations + Studio, attribut workspace « RegleGardien ») : rien n'est appliqué
+	-- sans l'accord de l'utilisateur.
+	OutsideRule = "actuelle", -- PROVISOIRE : "actuelle" | "porte" | "degressif" | "endurance"
+	OutsideCarryFactor = 1.2, -- PROVISOIRE (variante « porte »)
+	OutsideEnduranceSeconds = 40, -- PROVISOIRE (variante « endurance »)
 	PathRecomputeSeconds = 0.4,
 	CatchDistance = 4, -- distance au CORPS (boîte orientée) du gardien, CQ V5
 	WakeSeconds = 1.4, -- PROVISOIRE (CQ V5) : rugissement de réveil avant la poursuite (avance du voleur)

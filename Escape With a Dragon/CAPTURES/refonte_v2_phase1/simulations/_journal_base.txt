@@ -1,3 +1,6 @@
 actuelle_E0 base : 15 graines en 237 s
 porte12_E0 base : 15 graines en 305 s
 endurance40_E0 base : 15 graines en 281 s
+degressif_E0 base : 15 graines en 578 s
+porte12_E1 base : 15 graines en 278 s
+porte12_E2 base : 15 graines en 249 s

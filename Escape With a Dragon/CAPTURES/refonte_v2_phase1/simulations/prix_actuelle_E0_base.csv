@@ -1,0 +1,92 @@
+type,nom,parties,temps_de_jeu_median_min,cout_median,minutes_de_revenu_median
+achat,Speed dragon,5,2.0,60,1.4
+achat,emplacement 3,5,7.3,150,3.3
+achat,OrbSellValue,5,211.3,300,0.0
+achat,emplacement 4,5,212.0,232,0.0
+achat,Speed ×2,5,212.7,650,0.0
+achat,LizardHarvestSpeed,5,213.3,200,0.0
+achat,emplacement 5,5,214.7,360,0.0
+achat,Speed ×1,5,216.0,640,0.0
+achat,emplacement 6,5,216.7,558,0.0
+achat,Strength ×2,5,218.0,637,0.0
+achat,lézard PeuCommun,5,220.7,1050,0.0
+achat,Strength ×1,5,222.0,600,0.0
+achat,Level dragon,5,227.3,7.2e+04,0.1
+achat,Speed ×6,5,233.3,4.308e+04,0.0
+achat,Strength ×5,5,234.0,1.345e+04,0.0
+achat,Speed ×3,5,234.7,1.418e+05,0.1
+renaissance,R1,5,238.0,2.5e+04,0.0
+achat,emplacement 7,5,241.3,952,0.0
+achat,emplacement 8,5,242.0,1476,0.0
+achat,lézard actif,5,244.7,1250,0.0
+renaissance,R2,5,247.3,1.75e+05,0.1
+achat,emplacement 9,5,252.0,2496,0.0
+achat,emplacement 10,5,252.7,3868,0.0
+renaissance,R3,5,256.7,9.793e+05,0.3
+achat,emplacement 11,5,262.7,6496,0.0
+achat,emplacement 12,5,263.3,1.007e+04,0.0
+renaissance,R4,5,266.0,4.435e+06,0.9
+achat,emplacement 13,5,274.7,1.681e+04,0.0
+achat,emplacement 14,5,275.3,2.605e+04,0.0
+achat,Strength ×3,5,287.3,4.125e+04,0.0
+renaissance,R5,5,300.0,1.649e+07,1.3
+achat,emplacement 15,5,308.7,4.327e+04,0.0
+achat,emplacement 16,5,309.3,6.706e+04,0.0
+renaissance,R6,5,314.7,5.115e+07,3.2
+achat,emplacement 17,5,324.7,1.109e+05,0.0
+achat,emplacement 18,5,325.3,1.719e+05,0.0
+renaissance,R7,5,331.3,1.347e+08,3.0
+achat,emplacement 19,5,342.7,2.83e+05,0.0
+achat,emplacement 20,5,343.3,4.387e+05,0.0
+renaissance,R8,5,347.3,3.067e+08,6.1
+achat,emplacement 21,5,360.0,7.2e+05,0.0
+renaissance,R9,5,366.7,6.155e+08,10.6
+achat,lézard Rare,5,372.7,4410,0.0
+renaissance,R10,5,404.0,1.109e+09,16.5
+renaissance,R11,5,436.0,1.823e+09,24.8
+renaissance,R12,5,450.0,2.783e+09,33.7
+renaissance,R13,5,475.3,3.996e+09,42.8
+renaissance,R14,5,508.0,5.463e+09,52.5
+renaissance,R15,5,559.3,7.184e+09,41.7
+renaissance,R16,5,594.0,9.163e+09,46.6
+renaissance,R17,5,634.0,1.141e+10,41.0
+renaissance,R18,5,678.7,1.395e+10,47.7
+renaissance,R19,5,738.0,1.681e+10,53.2
+renaissance,R20,5,793.5,2.004e+10,58.7
+renaissance,R21,5,855.0,2.368e+10,65.0
+achat,Speed ×4,5,889.5,1.748e+07,0.0
+renaissance,R22,5,901.5,2.78e+10,73.1
+renaissance,R23,5,954.0,3.249e+10,79.7
+renaissance,R24,5,1011.0,3.781e+10,67.9
+renaissance,R25,5,1167.0,4.389e+10,45.9
+renaissance,R26,5,1210.5,5.082e+10,46.5
+renaissance,R27,5,1273.5,5.876e+10,45.5
+renaissance,R28,5,1306.5,6.784e+10,44.1
+renaissance,R29,5,1468.5,7.826e+10,25.5
+renaissance,R30,5,1519.5,9.021e+10,28.4
+renaissance,R31,5,1554.0,1.039e+11,31.6
+renaissance,R32,5,1638.0,1.197e+11,28.4
+renaissance,R33,5,1761.0,1.378e+11,31.8
+renaissance,R34,5,1797.0,1.586e+11,35.6
+renaissance,R35,5,1950.0,1.825e+11,36.7
+renaissance,R36,5,1980.0,2.099e+11,38.4
+renaissance,R37,5,2067.0,2.415e+11,39.1
+renaissance,R38,5,2178.0,2.778e+11,43.9
+renaissance,R39,5,2208.0,3.195e+11,49.3
+renaissance,R40,5,2238.0,3.675e+11,55.3
+renaissance,R41,5,2310.0,4.227e+11,62.1
+renaissance,R42,5,2346.0,4.861e+11,69.8
+renaissance,R43,5,2385.0,5.591e+11,78.5
+renaissance,R44,5,2455.5,6.43e+11,88.4
+renaissance,R47,4,2458.5,9.779e+11,105.1
+renaissance,R45,5,2502.0,7.394e+11,99.5
+renaissance,R48,4,2532.0,1.125e+12,118.5
+renaissance,R46,5,2554.5,8.504e+11,112.0
+renaissance,R49,4,2611.5,1.293e+12,133.6
+renaissance,R50,4,2700.0,1.487e+12,150.7
+renaissance,R52,2,2704.5,1.967e+12,54.8
+renaissance,R53,1,2754.0,2.262e+12,61.9
+renaissance,R51,3,2797.5,1.711e+12,204.0
+renaissance,R54,1,2809.5,2.601e+12,69.9
+renaissance,R55,1,2872.5,2.992e+12,78.9
+renaissance,R56,1,2943.0,3.44e+12,89.2

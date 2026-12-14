@@ -1,5 +1,14 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-14 — REFONTE V2 : PHASE 1 TERMINÉE, EN ATTENTE DE VALIDATION (utilisateur + ChatGPT). Phase 2 interdite.**
+Rapport : `CAPTURES/refonte_v2_phase1/RAPPORT_PHASE1.md`. Défaut des poursuites reproduit DANS Roblox et variantes
+rejouées (porte ×1,2 / dégressif / endurance : le joueur neuf ne ramène plus un œuf du biome 10). Simulateur unifié :
+6 configurations × 3 profils × 15 joueurs, 11 points. Recommandation « porte ×1,2 », coût des Renaissances inchangé :
+NON appliquée (`OutsideRule = "actuelle"`). Assistance contextuelle non bloquante (TutorialService supprimé), testée en
+jeu. Sauvegarde schéma 2 et contrôle des déplacements testés en jeu. Place v168. Manquent : vidéos (accord Studio
+au premier plan demandé). Animations : phase 3.
+
+
 **2026-12-14 — REFONTE GLOBALE V2 : PHASE 0 (audit) FAITE, EN ATTENTE D'AUTORISATION. Aucune modification du jeu.**
 Consigne : `REFONTE_V2_INSTRUCTIONS.md`. Audit, problèmes, dépendances, plan : `AUDIT_REFONTE_V2.md`. Point de
 restauration : tag Git `refonte-v2-point-de-restauration` (6e61818) + place privée v157. Phase 1 interdite avant
