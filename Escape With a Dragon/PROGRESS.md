@@ -5,8 +5,7 @@ Rapport : `CAPTURES/refonte_v2_phase1/RAPPORT_PHASE1.md`. Défaut des poursuites
 rejouées (porte ×1,2 / dégressif / endurance : le joueur neuf ne ramène plus un œuf du biome 10). Simulateur unifié :
 6 configurations × 3 profils × 15 joueurs, 11 points. Recommandation « porte ×1,2 », coût des Renaissances inchangé :
 NON appliquée (`OutsideRule = "actuelle"`). Assistance contextuelle non bloquante (TutorialService supprimé), testée en
-jeu. Sauvegarde schéma 2 et contrôle des déplacements testés en jeu. Place v168. Manquent : vidéos (accord Studio
-au premier plan demandé). Animations : phase 3.
+jeu. Sauvegarde schéma 2 et contrôle des déplacements testés en jeu. Place v168. 6 vidéos filmées (Studio au premier plan, accord donné). Animations : phase 3.
 
 
 **2026-12-14 — REFONTE GLOBALE V2 : PHASE 0 (audit) FAITE, EN ATTENTE D'AUTORISATION. Aucune modification du jeu.**

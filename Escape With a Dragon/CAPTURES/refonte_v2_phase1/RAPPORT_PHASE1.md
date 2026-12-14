@@ -18,7 +18,7 @@ Point de restauration : tag `refonte-v2-point-de-restauration` (6e61818) + place
 | 4. Structures de données (schéma 2) | fait, testé en jeu | `sauvegarde/SAUVEGARDE_SCHEMA_V2.md` |
 | 5. Animations (une famille d'abord) | **non commencé** | prévu en phase 3 par la consigne |
 | 6. Sécurité (migration sans perte, contrôle des déplacements) | fait, testé en jeu | `sauvegarde/SAUVEGARDE_SCHEMA_V2.md` |
-| 7. Preuves vidéo (connexions, vols, progression, assistance, ancienne/nouvelle règle) | **en partie** | seule la reproduction du défaut est filmée (voir §5) |
+| 7. Preuves vidéo (connexions, vols, assistance, ancienne/nouvelle règle) | **fait** (6 clips + reproduction) | `videos/VIDEOS.md` ; progression sur plusieurs heures : simulée seulement |
 
 ## 2. Le défaut des poursuites (réel) et la correction proposée
 - **Défaut mesuré dans Roblox** : un joueur neuf, sans amélioration, ramène un œuf Céleste du biome 10 (gardien 27,5)
@@ -72,8 +72,8 @@ Avec la règle actuelle : dès la première minute pour tous.
 - Tests réels : voir les 3 rapports (sauvegarde, poursuite, assistance). Aucune erreur dans la sortie serveur.
 
 ## 6. Problèmes restants (signalés)
-- **Preuves vidéo manquantes** : premières connexions, vols d'œufs, progression naturelle, assistance, comparaison
-  ancienne/nouvelle règle à l'image. Elles exigent Studio au premier plan (~15 min) : **accord demandé**.
+- Vidéos : clips de 30 s au plus, courses pilotées par script ; la progression sur plusieurs heures n'est pas filmable
+  ainsi (simulée seulement).
 - Courses Studio : une seule par cas, petit œuf seulement ; pas de vrai joueur humain.
 - Simulateur : achète seulement ce qui se rembourse en moins d'1 h ; le creux de la règle actuelle (183 min) est
   probablement exagéré. Il ne modélise pas plusieurs joueurs ni les vols entre joueurs.
@@ -83,7 +83,7 @@ Avec la règle actuelle : dès la première minute pour tous.
 - Animations : non commencées (phase 3).
 
 ## 7. À vérifier dans Roblox Studio par l'utilisateur
-1. Nouveau profil : rien d'imposé, bulle « Conseil » en bas, « Plus tard », « Masquer l'aide ».
+1. Nouveau profil : rien d'imposé, bulle « Conseil » en haut, « Plus tard », « Masquer l'aide ».
 2. Réglages → Aide : niveaux, chemin lumineux, grimoire.
 3. Porter un œuf : la bulle disparaît.
 4. Variante de poursuite : en Play, `workspace:SetAttribute("RegleGardien","porte")` (Studio seulement), puis voler

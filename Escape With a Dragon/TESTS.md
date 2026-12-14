@@ -10,7 +10,7 @@
 - RÉEL : assistance sur profil neuf (conseil, validation hors ordre, niveaux, plus tard, chemin, Roll Commun 250,
   reconnexion sans perte, pas d'écran imposé, invites actives, 0 erreur).
 - SIMULATION : 6 configurations × 3 profils × 15 joueurs × 11 points (`simulations/`).
-- NON fait : vidéos (Studio au premier plan : accord demandé), téléphone, plusieurs joueurs réels.
+- Vidéos (réelles) : `videos/` (6 clips). NON fait : téléphone, plusieurs joueurs réels.
 
 
 ## Phase 9, CQ V10 lot 2 (2026-12-13, place v139) — détail : CAPTURES/cq_v10_lot2/RAPPORT_CQ_V10_LOT2.md

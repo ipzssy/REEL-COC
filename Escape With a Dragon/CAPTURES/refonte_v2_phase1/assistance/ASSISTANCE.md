@@ -3,7 +3,7 @@
 ## Ce qui change pour le joueur
 - **Plus de tutoriel imposé.** Tout est permis dès la première connexion : invites, menus, zone sauvage, Roll, vente.
   Aucun ordre, aucune caméra imposée, aucune zone assombrie, aucun menu ouvert d'office.
-- **Une seule indication à la fois**, courte, en bas de l'écran (bulle « Conseil »). C'est toujours la première
+- **Une seule indication à la fois**, courte, en haut de l'écran (bulle « Conseil »). C'est toujours la première
   indication **pas encore connue** ET **faisable maintenant** (ex. pas « vends tes orbes » sans orbe).
 - **Validation automatique** : l'indication disparaît dès que le joueur fait l'action, même sans l'avoir lue, même
   dans le désordre (« Bien joué : … »). Une action faite avant l'indication la valide aussi.
@@ -45,7 +45,7 @@ pendant un vol. `tools/check.sh` : TOUT EST VERT (22 595 assertions).
 | Sortie serveur | aucune erreur |
 
 ## Limites (signalées)
-- **Pas de vidéo** de l'assistance : Studio n'était pas au premier plan (accord demandé).
+- Vidéos : `videos/01` à `03` et `06` (silence pendant le vol).
 - Un passage très court dans la zone sauvage (moins de 0,5 s, ex. renvoyé par la nuit) n'est pas compté : sans
   conséquence (le conseil reste affiché, rien n'est bloqué).
 - Les textes sont ceux de l'ancien tutoriel, raccourcis pour 4 d'entre eux : relecture souhaitée.
