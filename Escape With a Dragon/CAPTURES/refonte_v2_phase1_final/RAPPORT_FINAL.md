@@ -55,7 +55,8 @@ Place privée de test : version **181**. Consignes reçues : `../../PHASE1_CQ_FI
   `projet_bc699c3.zip` dans `sauvegardes_refonte_v2/cq_final_v181/` ; seconde copie sur Google Drive (dossier
   « EWAD sauvegarde v181 ») en 3 morceaux de 5 Mo (limite de 7 Mo du connecteur) avec empreintes, commande de
   réassemblage et notice. Le ZIP de 399 Mo reste sur le PC (le code est sur GitHub). Réouverture du .rbxl dans Studio
-  non faite (en-tête et structure vérifiés seulement).
+  non faite (en-tête et structure vérifiés seulement). Troisième copie : dépôt GitHub PRIVÉ `ipzssy/ewad-sauvegardes`
+  (`place_v181/`), retéléchargé, empreinte identique.
 
 ## 7. Git
 Commits de ce contrôle : 0ebf0a9, 40fb7dd et le commit de livraison (voir PROGRESS.md).
