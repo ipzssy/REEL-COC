@@ -45,3 +45,10 @@ phase 1 sont donc des extraits, pas une session continue.
 - Correction de la commande pour la prochaine fois : ajouter `-vf "hwdownload,format=bgra"` (le filtre fournit des images
   au format de la carte graphique).
 - Play arrêté, profil de test retiré, fichiers vides supprimés. **Capture longue toujours à faire, session déverrouillée.**
+
+## Second essai, 2026-12-14 vers 16 h (vous étiez absent du PC, accord donné)
+- ffmpeg : de nouveau aucune image en 25 s.
+- Enregistrement interne de Studio (`video_capture`) : délai dépassé, aucun fichier. Dans le jeu, la fenêtre de rendu
+  mesurait **1 × 1 pixel** : Studio ne dessine plus rien quand la session Windows est verrouillée ou inactive.
+- Conclusion : **aucune capture vidéo n'est possible pendant votre absence.** Il faut une session ouverte et l'écran
+  allumé. Play arrêté, profil de test `cq_capture_longue2` retiré, aucun fichier gardé.
