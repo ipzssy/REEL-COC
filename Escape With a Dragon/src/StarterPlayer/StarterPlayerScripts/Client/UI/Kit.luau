@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local Shared = game.ReplicatedStorage.Shared
 local Icons = require(Shared.Config.Icons)
 local Images = require(Shared.Config.Images)
+local InterfaceV2 = require(Shared.Config.InterfaceV2)
 
 local Kit = {}
 
@@ -301,15 +302,72 @@ function Kit.titre(parent: Instance, texte: string, t: number, p: Props?, o: Pro
 end
 
 -- ===== images =====
+-- CQ intégration V2 : dans le thème « Royaume », les 36 icônes ORIGINALES des maquettes (InterfaceV2) remplacent
+-- les icônes « Grand Ciel ». Clé du Kit → nom de l'icône V2 ; une clé V2 directe (« favori », « bouclier »…) marche aussi.
+local ICONES_V2: { [string]: string } = {
+	coin = "piece",
+	egg = "oeuf",
+	dragon = "dragon",
+	lizard = "lezard",
+	upgrade = "ameliorer",
+	rebirth = "rebirth",
+	index = "grimoire",
+	settings = "reglages",
+	stats = "quete",
+	backpack = "sac",
+	day = "jour",
+	night = "nuit",
+	home = "bases",
+	wild = "sauvage",
+	roll = "de",
+	orb = "orbe",
+	strength = "force",
+	speed = "vitesse",
+	friends = "amis",
+	sparkle = "etoile",
+	mount = "monture",
+	lock = "cadenas",
+	fusion = "fusion",
+}
+function Kit.iconeV2(cle: string): string?
+	local r = InterfaceV2["icone_" .. (ICONES_V2[cle] or cle)]
+	return if r then r.id else nil
+end
+-- image redimensionnable sans déformation (9 tranches) ; ech = pixels d'écran par pixel de l'image
+function Kit.tranches(parent: Instance?, nom: string, ech: number, p: Props?): ImageLabel
+	local r = InterfaceV2[nom]
+	local i = creer("ImageLabel", nil, {
+		Name = nom,
+		BackgroundTransparency = 1,
+		Image = if r then r.id else "",
+		ScaleType = if r and r.tranche then Enum.ScaleType.Slice else Enum.ScaleType.Stretch,
+		Size = UDim2.fromScale(1, 1),
+	})
+	if r and r.tranche then
+		local t = r.tranche
+		i.SliceCenter = Rect.new(t[1], t[2], t[3], t[4])
+		i.SliceScale = ech
+	end
+	for k, v in props(p) do
+		i[k] = v
+	end
+	i.Parent = parent
+	return i
+end
+Kit.InterfaceV2 = InterfaceV2
 function Kit.icone(parent: Instance, cle: string, rem: number, p: Props?): ImageLabel
-	local ic = Icons[cle]
+	local ic: Icons.Icon? = Icons[cle]
+	local v2 = if Kit.theme == "royaume" then Kit.iconeV2(cle) else nil
 	local i = creer("ImageLabel", nil, {
 		Name = "Icone",
 		BackgroundTransparency = 1,
 		Size = dim(0, rem, 0, rem),
-		Image = if ic then ic.id else "",
+		Image = v2 or (if ic then ic.id else ""),
 		ScaleType = Enum.ScaleType.Fit,
 	})
+	if v2 then
+		ic = nil -- image entière, sans recadrage
+	end
 	if ic and ic.rect then
 		i.ImageRectOffset = Vector2.new(ic.rect[1], ic.rect[2])
 		i.ImageRectSize = Vector2.new(ic.rect[3], ic.rect[3])
@@ -352,7 +410,7 @@ function Kit.symbole(parent: Instance, nom: string, rem: number, couleur: Color3
 end
 -- pictogramme : icône en couleur du jeu si elle existe, sinon symbole au trait
 function Kit.picto(parent: Instance, nom: string, rem: number, couleur: Color3?, p: Props?): ImageLabel
-	if Icons[nom] then
+	if Icons[nom] or (Kit.theme == "royaume" and Kit.iconeV2(nom)) then
 		return Kit.icone(parent, nom, rem, p)
 	end
 	return Kit.symbole(parent, nom, rem, couleur, p)
@@ -362,7 +420,9 @@ function Kit.ecailles(parent: Instance, coin: number?, opacite: number?): ImageL
 		Size = UDim2.fromScale(1, 1),
 		ScaleType = Enum.ScaleType.Tile,
 		TileSize = UDim2.fromOffset(px(2.75), px(2.375)),
-		ImageTransparency = 1 - (opacite or 0.2),
+		-- CQ intégration V2 : plus d'écailles blanches répétitives dans le thème « Royaume »
+		ImageTransparency = if Kit.theme == "royaume" then 1 else 1 - (opacite or 0.2),
+		Visible = Kit.theme ~= "royaume",
 	})
 	if coin then
 		Kit.coin(i, coin)
@@ -509,27 +569,43 @@ function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { 
 		b[k] = v
 	end
 	Kit.coin(b, rayon)
-	Kit.contour(b, 0.17)
+	local traitB = Kit.contour(b, 0.17)
 	local royal = Kit.theme == "royaume"
 	local levre = if royal then 0.42 else 0.34
 	local face = creer("Frame", b, { Name = "Face", Size = dim(1, 0, 1, -levre) })
 	Kit.coin(face, rayon)
 	local brillant = creer("UIGradient", face, { Rotation = 90 })
+	local relief: ImageLabel? = nil
+	local reflet: Frame? = nil
+	if royal then
+		-- CQ intégration V2 : le vrai bouton en relief des maquettes (image 9 tranches : face, lèvre, contour)
+		-- ZIndex -1 : sous la face et le texte (superposition « Sibling » : à égalité, le dernier créé passerait dessus)
+		local r = Kit.tranches(b, "bouton_vert", 1, { Name = "Relief", ZIndex = -1, Visible = false })
+		local function echelle()
+			r.SliceScale = math.max(0.05, b.AbsoluteSize.Y / 150)
+		end
+		b:GetPropertyChangedSignal("AbsoluteSize"):Connect(echelle)
+		task.defer(echelle)
+		relief = r
+	end
 	if royal then
 		-- maquettes V2 : reflet en haut de la face, et la face s'enfonce à l'appui (état « appuyé »)
-		local reflet = creer("Frame", face, {
+		reflet = creer("Frame", face, {
 			Name = "Reflet",
 			Position = dim(0, 0.6, 0, 0.25),
 			Size = dim(1, -1.2, 0.38, 0),
 			BackgroundTransparency = 0.45,
 		})
-		Kit.coin(reflet, rayon * 0.8)
-		creer("UIGradient", reflet, {
+		Kit.coin(reflet :: Frame, rayon * 0.8)
+		creer("UIGradient", reflet :: Frame, {
 			Rotation = 90,
 			Transparency = NumberSequence.new(0.1, 1),
 		})
 		local function enfonce(v: boolean)
 			face.Position = if v then dim(0, 0, 0, levre * 0.8) else UDim2.new()
+			if relief then
+				relief.Position = if v then dim(0, 0, 0, levre * 0.6) else UDim2.new()
+			end
 		end
 		b.MouseButton1Down:Connect(function()
 			enfonce(true)
@@ -572,8 +648,23 @@ function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { 
 		liste:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(ajuster)
 		face:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajuster)
 	end
+	local RELIEFS = { vert = "vert", bleu = "bleu", jaune = "or", rouge = "rouge", violet = "violet", gris = "off" }
 	function self.couleur(nom: string)
 		local c = Kit.BOUTONS[nom] or Kit.BOUTONS.bleu
+		if relief then -- image si la couleur existe dans les maquettes ; sinon (blanc, rose) le dessin du Kit
+			local img = RELIEFS[nom]
+			local r = img and InterfaceV2["bouton_" .. img]
+			relief.Visible = r ~= nil
+			if r then
+				relief.Image = r.id
+			end
+			b.BackgroundTransparency = if r then 1 else 0
+			face.BackgroundTransparency = if r then 1 else 0
+			traitB.Enabled = r == nil
+			if reflet then
+				reflet.Visible = r == nil
+			end
+		end
 		b.BackgroundColor3 = c[2]
 		brillant.Color = if c[4] -- palette à trois teintes (Royaume) : haut, milieu, bas
 			then ColorSequence.new({
@@ -589,7 +680,8 @@ function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { 
 		couleurTexte = c[3] or Kit.BLANC -- false (palette Royaume) : texte blanc cerclé, comme nil
 		lab.TextColor3, montant.TextColor3 = couleurTexte, couleurTexte
 		trait.Enabled, trait2.Enabled = not c[3], not c[3]
-		if ic and not Icons[ic:GetAttribute("Cle") :: string] then
+		local cle: string = if ic then (ic:GetAttribute("Cle") :: string?) or "" else ""
+		if ic and not Icons[cle] and not (royal and Kit.iconeV2(cle)) then
 			ic.ImageColor3 = couleurTexte
 		end
 	end
@@ -607,7 +699,8 @@ function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { 
 			ic = nil
 		end
 		if nom then
-			local n = Kit.picto(contenu, nom, t * (if Icons[nom] then 1.45 else 1.1), couleurTexte, { LayoutOrder = 1 })
+			local image = Icons[nom] or (royal and Kit.iconeV2(nom))
+			local n = Kit.picto(contenu, nom, t * (if image then 1.45 else 1.1), couleurTexte, { LayoutOrder = 1 })
 			n:SetAttribute("Cle", nom)
 			ic = n
 		end
@@ -624,7 +717,7 @@ function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { 
 	-- en superposition « Global », un bouton placé au-dessus (ZIndex) recouvrirait son propre texte
 	if b.ZIndex > 1 then
 		local function monter(d: Instance)
-			if d:IsA("GuiObject") and d.ZIndex < b.ZIndex then
+			if d:IsA("GuiObject") and d.ZIndex < b.ZIndex and d.Name ~= "Relief" then
 				d.ZIndex = b.ZIndex
 			end
 		end

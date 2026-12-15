@@ -142,7 +142,84 @@ end
 
 -- Habille un panneau existant : anneau de pierre, rivets d'or aux coins, intérieur de la matière (renvoyé).
 -- marge : épaisseur de l'anneau (rem) ; haut : place gardée en haut pour le titre (rem).
+local V2 = Kit.InterfaceV2
+-- CQ intégration V2 : vrai cadre des maquettes (anneau de pierre sculptée, liseré d'or, intérieur de la matière),
+-- en image 9 tranches, avec les quatre coins en aile de dragon et la pointe sertie d'une gemme.
+-- f = pixels d'écran par pixel CSS de la maquette (l'anneau de 14 px CSS mesure « marge » rem).
+local function cadreV2(p: Frame, matiere: string, marge: number, haut: number): Frame?
+	local nom = "panneau_" .. matiere
+	if not V2[nom] then
+		nom = "panneau_parchemin"
+	end
+	if not V2[nom] then
+		return nil
+	end
+	local f = px(marge) / 14
+	p.BackgroundTransparency = 1
+	p.ClipsDescendants = false
+	local trait = p:FindFirstChildOfClass("UIStroke")
+	if trait then
+		trait.Enabled = false
+	end
+	Kit.tranches(p, nom, f / 2, {
+		Name = "CadreV2",
+		Position = UDim2.fromOffset(-4 * f, -4 * f),
+		Size = UDim2.new(1, 8 * f, 1, 20 * f),
+		ZIndex = 1,
+	})
+	local int = creer("Frame", p, {
+		Name = "Interieur",
+		BackgroundTransparency = 1,
+		Position = dim(0, marge, 0, haut),
+		Size = dim(1, -2 * marge, 1, -haut - marge),
+		ZIndex = 1,
+	})
+	local c = 92 * f
+	local COINS: { { any } } = {
+		{ "hg", Vector2.new(0, 0) },
+		{ "hd", Vector2.new(1, 0) },
+		{ "bg", Vector2.new(0, 1) },
+		{ "bd", Vector2.new(1, 1) },
+	}
+	for _, x in COINS do
+		local nomC: string, pos: Vector2 = x[1], x[2]
+		local r = V2["coin_" .. nomC]
+		if r then
+			creer("ImageLabel", p, {
+				Name = "Coin_" .. nomC,
+				BackgroundTransparency = 1,
+				Image = r.id,
+				AnchorPoint = pos,
+				Position = UDim2.new(
+					pos.X,
+					if pos.X == 0 then -22 * f else 22 * f,
+					pos.Y,
+					if pos.Y == 0 then -22 * f else 22 * f
+				),
+				Size = UDim2.fromOffset(c, c),
+				ZIndex = 4,
+			})
+		end
+	end
+	if V2.pointe then
+		creer("ImageLabel", p, {
+			Name = "Pointe",
+			BackgroundTransparency = 1,
+			Image = V2.pointe.id,
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 1, -36 * f),
+			Size = UDim2.fromOffset(110 * f, 70 * f),
+			ZIndex = 4,
+		})
+	end
+	return int
+end
+
 function Royaume.habiller(p: Frame, matiere: string, marge: number, haut: number): Frame
+	local v2 = cadreV2(p, matiere, marge, haut)
+	if v2 then
+		return v2
+	end
 	Royaume.pierre(p)
 	local trait = p:FindFirstChildOfClass("UIStroke")
 	if trait then
@@ -204,7 +281,46 @@ end
 
 -- Ruban de titre : couleur du menu, liseré d'or, pointes aux deux bouts, gemme. Largeur selon le texte.
 -- Disposition : [pointe][bande][pointe] dans une ligne ; chaque pointe est un losange sombre glissé sous la bande.
+local function cleMenu(couleur: Color3): string?
+	for c, v in Kit.MENU do
+		if v == couleur then
+			return c
+		end
+	end
+	return nil
+end
 function Royaume.ruban(parent: Instance, titre: string, couleur: Color3, t: number, h: number, p: Kit.Props?): Frame
+	local cle = cleMenu(couleur)
+	local res = if cle then V2["ruban_" .. cle] else nil
+	if res then -- CQ intégration V2 : le vrai ruban des maquettes, têtes de dragon aux deux bouts
+		local hp = px(h * 1.25)
+		local css = hp / 96 -- pixels d'écran par pixel CSS
+		local r = Kit.zone(nil :: any, {
+			Name = "Ruban",
+			Size = UDim2.fromOffset(0, hp),
+			AutomaticSize = Enum.AutomaticSize.X,
+			ZIndex = 3,
+		})
+		Kit.tranches(r, "ruban_" .. (cle :: string), hp / 192, { Name = "Bande", ZIndex = 3 })
+		local contenu = Kit.zone(r, {
+			Name = "Contenu",
+			Size = UDim2.new(0, 0, 0.75, 0),
+			AutomaticSize = Enum.AutomaticSize.X,
+			ZIndex = 4,
+		})
+		creer("UIPadding", contenu, {
+			PaddingLeft = UDim.new(0, 118 * css),
+			PaddingRight = UDim.new(0, 118 * css),
+			PaddingTop = UDim.new(0, 6 * css),
+		})
+		Kit.ligne(contenu, 0.5, Enum.HorizontalAlignment.Center)
+		Kit.titre(contenu, titre, t, { Name = "Titre", LayoutOrder = 2, ZIndex = 4 }, { contour = 0.13 })
+		for c, v in Kit.props(p) do
+			(r :: any)[c] = v
+		end
+		r.Parent = parent
+		return r
+	end
 	local r = Kit.zone(nil :: any, {
 		Name = "Ruban",
 		Size = dim(0, 0, 0, h),
@@ -276,6 +392,17 @@ function Royaume.plaque(parent: Instance, p: Kit.Props, rayon: number): Frame
 	local f = creer("Frame", nil, {})
 	for c, v in p do
 		(f :: any)[c] = v
+	end
+	if V2.plaque then -- CQ intégration V2 : plaque de bois violet à liseré d'or des maquettes (9 tranches)
+		f.BackgroundTransparency = 1
+		local img = Kit.tranches(f, "plaque", 1, { Name = "PlaqueV2", Size = UDim2.new(1, 0, 1, px(0.3)), ZIndex = -1 })
+		local function ech()
+			img.SliceScale = math.max(0.05, f.AbsoluteSize.Y / 108)
+		end
+		f:GetPropertyChangedSignal("AbsoluteSize"):Connect(ech)
+		task.defer(ech)
+		f.Parent = parent
+		return f
 	end
 	Kit.coin(f, rayon)
 	degrade(f, 90, 0, hex("5a4872"), 0.5, hex("3a2c50"), 1, hex("2a1e3a"))
@@ -390,6 +517,41 @@ function Royaume.cadre(rarete: string): (ColorSequence?, number)
 end
 
 -- Ornements selon le rang (1 à 12) : gemme au sommet (4+), gemmes aux coins (7+), cimier à trois pointes (10+).
+-- CQ intégration V2 : cadre de rareté et cimier ORIGINAUX des maquettes (images) ; renvoie false sans image
+function Royaume.cadreImage(f: GuiObject, rarete: string, largeur: number): boolean
+	local cadre, cimier = V2["cadre_" .. rarete], V2["cimier_" .. rarete]
+	if not cadre then
+		return false
+	end
+	local e = largeur / 158 -- pixels d'écran par pixel CSS de la carte des maquettes
+	f.BackgroundTransparency = 1
+	local trait = f:FindFirstChildOfClass("UIStroke")
+	if trait then
+		trait.Enabled = false
+	end
+	local g = f:FindFirstChildOfClass("UIGradient")
+	if g then
+		g.Enabled = false
+	end
+	Kit.tranches(f, "cadre_" .. rarete, e / 2, {
+		Name = "CadreRarete",
+		Size = UDim2.new(1, 0, 1, 6 * e),
+		ZIndex = f.ZIndex,
+	})
+	if cimier then
+		creer("ImageLabel", f, {
+			Name = "Cimier",
+			BackgroundTransparency = 1,
+			Image = cimier.id,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0.5, 0, 0, 0),
+			Size = UDim2.fromOffset(84 * e * 0.8, 54 * e * 0.8),
+			ZIndex = 6,
+		})
+	end
+	return true
+end
+
 function Royaume.ornements(f: GuiObject, rang: number, couleur: Color3)
 	if rang >= 4 then
 		Royaume.losange(f, 1.15, couleur, {

@@ -382,26 +382,46 @@ function BaseService.start()
 		end
 		local choix, changes = MeilleursDragons.choisir(liste, profile.productionSlots, mode :: MeilleursDragons.Mode)
 		if changes == 0 then
-			Session.notify(player, "Info", "Tes meilleurs dragons sont déjà posés")
+			Session.notify(player, "Equip", "Tes meilleurs dragons sont déjà posés")
 			return
 		end
+		-- CQ intégration V2 : résultat compréhensible (« 2 dragons équipés, 2 retirés ») au lieu de « 4 déplacés »
+		local equipes, retires, ranges = 0, 0, 0
 		for _, e in liste do
 			if not e.role then
-				profile.dragons[e.uid].slot = choix[e.uid]
+				local avant, apres = e.slot, choix[e.uid]
+				if avant == nil and apres ~= nil then
+					equipes += 1
+				elseif avant ~= nil and apres == nil then
+					retires += 1
+				elseif avant ~= apres then
+					ranges += 1
+				end
+				profile.dragons[e.uid].slot = apres
 			end
 		end
 		BaseService.RolesChanged:Fire(player)
 		Session.fact(player, "dragon_placed")
-		Session.notify(
-			player,
-			"Info",
-			string.format(
-				"%d dragon%s déplacé%s",
-				changes,
-				if changes > 1 then "s" else "",
-				if changes > 1 then "s" else ""
+		local morceaux = {}
+		if equipes > 0 then
+			table.insert(
+				morceaux,
+				string.format(
+					"%d dragon%s équipé%s",
+					equipes,
+					if equipes > 1 then "s" else "",
+					if equipes > 1 then "s" else ""
+				)
 			)
-		)
+		end
+		if retires > 0 then
+			table.insert(morceaux, string.format("%d retiré%s", retires, if retires > 1 then "s" else ""))
+		end
+		if ranges > 0 then
+			table.insert(morceaux, string.format("%d changé%s d'emplacement", ranges, if ranges > 1 then "s" else ""))
+		end
+		-- « Equip » : réponse à l'action du joueur, affichée même menu ouvert (« Info » attendait la fermeture)
+		Session.notify(player, "Equip", table.concat(morceaux, ", "))
 		Session.sync(player)
 	end, { Count = 2, Window = 2 })
 

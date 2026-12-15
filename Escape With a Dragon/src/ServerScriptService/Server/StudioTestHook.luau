@@ -19,6 +19,8 @@
 --   Invoke("upgrade", "Strength=10") : niveau d'amélioration ; Invoke("chase") : état des poursuites.
 --   Invoke("info")              : identifiant du serveur, DataStore réel ou mémoire.
 --   Invoke("campagne", json)    : campagne d'essais de poursuite (CQ phase 1), voir plus bas.
+--   Invoke("limiterDragons", n) : CQ intégration V2, mesure de l'Antre avec n dragons. Met de côté EN MÉMOIRE les
+--                                  dragons non posés au-delà de n ; n = 0 les restitue. Clé d'essai seulement.
 --   Invoke("securite")          : tests de sécurité réels (CQ phase 1) : prise simultanée, déconnexion et reconnexion
 --                                  avec un œuf, téléportations du jeu et grande vitesse donnée par le serveur.
 
@@ -131,11 +133,48 @@ local function stats(): string
 	return table.concat(out, " ")
 end
 
+local misDeCote: { [string]: any } = {} -- dragons retirés temporairement par « limiterDragons »
+
 function StudioTestHook.start()
 	local fn = Instance.new("BindableFunction")
 	fn.Name = "StudioTest"
 	fn.OnInvoke = function(command: string, userId: number?)
-		if command == "fillBase" then
+		if command == "limiterDragons" then
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			if not profile or not DataService.isTrialKey(player) then
+				return "refusé : profil d'essai requis"
+			end
+			for uid, d in misDeCote do -- toujours restituer d'abord
+				profile.dragons[uid] = d
+			end
+			table.clear(misDeCote)
+			local n = tonumber(userId) or 0
+			if n > 0 then
+				local libres = {}
+				local total = 0
+				for uid, d in profile.dragons do
+					total += 1
+					if d.slot == nil then
+						table.insert(libres, uid)
+					end
+				end
+				table.sort(libres)
+				local i = 1
+				while total > n and i <= #libres do
+					misDeCote[libres[i]] = profile.dragons[libres[i]]
+					profile.dragons[libres[i]] = nil
+					total -= 1
+					i += 1
+				end
+			end
+			Session.sync(player)
+			local reste = 0
+			for _ in profile.dragons do
+				reste += 1
+			end
+			return `{reste} dragons dans le profil`
+		elseif command == "fillBase" then
 			local player = if userId then Players:GetPlayerByUserId(userId) else Players:GetPlayers()[1]
 			return if player then fillBase(player) else "aucun joueur"
 		elseif command == "upgrade" then

@@ -1,0 +1,866 @@
+{
+ "icone_piece": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://99702567255056"
+ },
+ "icone_orbe": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://110478465336454"
+ },
+ "icone_oeuf": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://132047555902314"
+ },
+ "icone_dragon": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://125246758621977"
+ },
+ "icone_lezard": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://122975578846963"
+ },
+ "icone_ameliorer": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://111915785602532"
+ },
+ "icone_grimoire": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://78982879660074"
+ },
+ "icone_rebirth": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://115310445032110"
+ },
+ "icone_boutique": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://139775137988467"
+ },
+ "icone_bases": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://100888301298248"
+ },
+ "icone_monture": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://103620308167859"
+ },
+ "icone_jour": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://116256776566975"
+ },
+ "icone_nuit": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://92230497879838"
+ },
+ "icone_force": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://92186799020663"
+ },
+ "icone_vitesse": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://98544381295439"
+ },
+ "icone_chance": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://92005587857010"
+ },
+ "icone_amis": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://133503616815401"
+ },
+ "icone_reglages": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://95649039594825"
+ },
+ "icone_sac": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://117532599485256"
+ },
+ "icone_incubateur": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://101556100169184"
+ },
+ "icone_fusion": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://110842564932751"
+ },
+ "icone_mutation": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://120689618107531"
+ },
+ "icone_vortex": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://87102080643714"
+ },
+ "icone_entonnoir": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://100496979878373"
+ },
+ "icone_cadeau": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://95915305014134"
+ },
+ "icone_quete": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://109552272412507"
+ },
+ "icone_etoile": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://110475698798469"
+ },
+ "icone_cadenas": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://93721091967183"
+ },
+ "icone_favori": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://135684836578174"
+ },
+ "icone_de": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://87453098388601"
+ },
+ "icone_sauvage": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://75733713794122"
+ },
+ "icone_couronne": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://80774102675527"
+ },
+ "icone_bouclier": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://104365017847162"
+ },
+ "icone_eclair": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://125719505832652"
+ },
+ "icone_potion": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://90845710917482"
+ },
+ "icone_fermer": {
+  "taille": [
+   264,
+   264
+  ],
+  "id": "rbxassetid://100516116317275"
+ },
+ "embleme_01": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://87864687864926"
+ },
+ "embleme_02": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://98057507535137"
+ },
+ "embleme_03": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://109731928336217"
+ },
+ "embleme_04": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://117965126535662"
+ },
+ "embleme_05": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://126343998910057"
+ },
+ "embleme_06": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://93789469942124"
+ },
+ "embleme_07": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://127920940597477"
+ },
+ "embleme_08": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://78301227220532"
+ },
+ "embleme_09": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://101667944481507"
+ },
+ "embleme_10": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://74537381547639"
+ },
+ "embleme_11": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://128461919679446"
+ },
+ "embleme_12": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://89981074346320"
+ },
+ "embleme_01_verrou": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://85367236694711"
+ },
+ "embleme_02_verrou": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://86802114513765"
+ },
+ "embleme_03_verrou": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://109620438399063"
+ },
+ "embleme_04_verrou": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://106216855122826"
+ },
+ "embleme_05_verrou": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://136376252007169"
+ },
+ "embleme_06_verrou": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://114348601626020"
+ },
+ "embleme_07_verrou": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://137432648959797"
+ },
+ "embleme_08_verrou": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://107871337874572"
+ },
+ "embleme_09_verrou": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://110711035773201"
+ },
+ "embleme_10_verrou": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://128003043085801"
+ },
+ "embleme_11_verrou": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://88616198578205"
+ },
+ "embleme_12_verrou": {
+  "taille": [
+   260,
+   260
+  ],
+  "id": "rbxassetid://110947645896176"
+ },
+ "cimier_Commun": {
+  "taille": [
+   168,
+   108
+  ],
+  "id": "rbxassetid://80129681618301"
+ },
+ "cimier_PeuCommun": {
+  "taille": [
+   168,
+   108
+  ],
+  "id": "rbxassetid://102380615709479"
+ },
+ "cimier_Rare": {
+  "taille": [
+   168,
+   108
+  ],
+  "id": "rbxassetid://117284321469107"
+ },
+ "cimier_Epique": {
+  "taille": [
+   168,
+   108
+  ],
+  "id": "rbxassetid://130986500990667"
+ },
+ "cimier_Legendaire": {
+  "taille": [
+   168,
+   108
+  ],
+  "id": "rbxassetid://97960059795705"
+ },
+ "cimier_Mythique": {
+  "taille": [
+   168,
+   108
+  ],
+  "id": "rbxassetid://128438269930743"
+ },
+ "cimier_Divin": {
+  "taille": [
+   168,
+   108
+  ],
+  "id": "rbxassetid://90601680863177"
+ },
+ "cimier_Cosmique": {
+  "taille": [
+   168,
+   108
+  ],
+  "id": "rbxassetid://115691677448695"
+ },
+ "cimier_Celeste": {
+  "taille": [
+   168,
+   108
+  ],
+  "id": "rbxassetid://103537584500109"
+ },
+ "cimier_Transcendant": {
+  "taille": [
+   168,
+   108
+  ],
+  "id": "rbxassetid://80633280706850"
+ },
+ "cimier_Secret": {
+  "taille": [
+   168,
+   108
+  ],
+  "id": "rbxassetid://87562798877232"
+ },
+ "cimier_Primordial": {
+  "taille": [
+   168,
+   108
+  ],
+  "id": "rbxassetid://103246065314447"
+ },
+ "coin_hg": {
+  "taille": [
+   184,
+   184
+  ],
+  "id": "rbxassetid://134219504027473"
+ },
+ "coin_hd": {
+  "taille": [
+   184,
+   184
+  ],
+  "id": "rbxassetid://107540290397622"
+ },
+ "coin_bg": {
+  "taille": [
+   184,
+   184
+  ],
+  "id": "rbxassetid://130317208024474"
+ },
+ "coin_bd": {
+  "taille": [
+   184,
+   184
+  ],
+  "id": "rbxassetid://109433022266761"
+ },
+ "panneau_parchemin": {
+  "taille": [
+   616,
+   640
+  ],
+  "tranche": [
+   128,
+   128,
+   488,
+   464
+  ],
+  "id": "rbxassetid://125671547273989"
+ },
+ "panneau_antre": {
+  "taille": [
+   616,
+   640
+  ],
+  "tranche": [
+   128,
+   128,
+   488,
+   464
+  ],
+  "id": "rbxassetid://122866566802504"
+ },
+ "panneau_forge": {
+  "taille": [
+   616,
+   640
+  ],
+  "tranche": [
+   128,
+   128,
+   488,
+   464
+  ],
+  "id": "rbxassetid://90807261625449"
+ },
+ "panneau_marche": {
+  "taille": [
+   616,
+   640
+  ],
+  "tranche": [
+   128,
+   128,
+   488,
+   464
+  ],
+  "id": "rbxassetid://91646934376451"
+ },
+ "panneau_autel": {
+  "taille": [
+   616,
+   640
+  ],
+  "tranche": [
+   128,
+   128,
+   488,
+   464
+  ],
+  "id": "rbxassetid://139652881074832"
+ },
+ "bouton_or": {
+  "taille": [
+   416,
+   150
+  ],
+  "tranche": [
+   60,
+   52,
+   356,
+   60
+  ],
+  "id": "rbxassetid://115225958724363"
+ },
+ "bouton_vert": {
+  "taille": [
+   416,
+   150
+  ],
+  "tranche": [
+   60,
+   52,
+   356,
+   60
+  ],
+  "id": "rbxassetid://118806687759696"
+ },
+ "bouton_bleu": {
+  "taille": [
+   416,
+   150
+  ],
+  "tranche": [
+   60,
+   52,
+   356,
+   60
+  ],
+  "id": "rbxassetid://138282733474892"
+ },
+ "bouton_rouge": {
+  "taille": [
+   416,
+   150
+  ],
+  "tranche": [
+   60,
+   52,
+   356,
+   60
+  ],
+  "id": "rbxassetid://93777700071366"
+ },
+ "bouton_violet": {
+  "taille": [
+   416,
+   150
+  ],
+  "tranche": [
+   60,
+   52,
+   356,
+   60
+  ],
+  "id": "rbxassetid://78628817831821"
+ },
+ "bouton_off": {
+  "taille": [
+   416,
+   150
+  ],
+  "tranche": [
+   60,
+   52,
+   356,
+   60
+  ],
+  "id": "rbxassetid://102645874751275"
+ },
+ "plaque": {
+  "taille": [
+   440,
+   120
+  ],
+  "tranche": [
+   60,
+   52,
+   380,
+   44
+  ],
+  "id": "rbxassetid://130349223826562"
+ },
+ "cadre_Commun": {
+  "taille": [
+   316,
+   432
+  ],
+  "tranche": [
+   48,
+   48,
+   268,
+   360
+  ],
+  "id": "rbxassetid://123229097395253"
+ },
+ "cadre_PeuCommun": {
+  "taille": [
+   316,
+   432
+  ],
+  "tranche": [
+   48,
+   48,
+   268,
+   360
+  ],
+  "id": "rbxassetid://85426099787159"
+ },
+ "cadre_Rare": {
+  "taille": [
+   316,
+   432
+  ],
+  "tranche": [
+   48,
+   48,
+   268,
+   360
+  ],
+  "id": "rbxassetid://100681257398114"
+ },
+ "cadre_Epique": {
+  "taille": [
+   316,
+   432
+  ],
+  "tranche": [
+   48,
+   48,
+   268,
+   360
+  ],
+  "id": "rbxassetid://120542269152098"
+ },
+ "cadre_Legendaire": {
+  "taille": [
+   316,
+   432
+  ],
+  "tranche": [
+   48,
+   48,
+   268,
+   360
+  ],
+  "id": "rbxassetid://132235820456960"
+ },
+ "cadre_Mythique": {
+  "taille": [
+   316,
+   432
+  ],
+  "tranche": [
+   48,
+   48,
+   268,
+   360
+  ],
+  "id": "rbxassetid://136169953527914"
+ },
+ "cadre_Divin": {
+  "taille": [
+   316,
+   432
+  ],
+  "tranche": [
+   48,
+   48,
+   268,
+   360
+  ],
+  "id": "rbxassetid://90072293415439"
+ },
+ "cadre_Cosmique": {
+  "taille": [
+   316,
+   432
+  ],
+  "tranche": [
+   48,
+   48,
+   268,
+   360
+  ],
+  "id": "rbxassetid://127438945565812"
+ },
+ "cadre_Celeste": {
+  "taille": [
+   316,
+   432
+  ],
+  "tranche": [
+   48,
+   48,
+   268,
+   360
+  ],
+  "id": "rbxassetid://131641553670545"
+ },
+ "cadre_Transcendant": {
+  "taille": [
+   316,
+   432
+  ],
+  "tranche": [
+   48,
+   48,
+   268,
+   360
+  ],
+  "id": "rbxassetid://100497474880121"
+ },
+ "cadre_Secret": {
+  "taille": [
+   316,
+   432
+  ],
+  "tranche": [
+   48,
+   48,
+   268,
+   360
+  ],
+  "id": "rbxassetid://92491025953706"
+ },
+ "cadre_Primordial": {
+  "taille": [
+   316,
+   432
+  ],
+  "tranche": [
+   48,
+   48,
+   268,
+   360
+  ],
+  "id": "rbxassetid://120630762198813"
+ },
+ "ruban": {
+  "taille": [
+   1240,
+   192
+  ],
+  "tranche": [
+   300,
+   0,
+   940,
+   192
+  ],
+  "id": "rbxassetid://101701270395086"
+ },
+ "pointe": {
+  "taille": [
+   220,
+   140
+  ],
+  "id": "rbxassetid://124412492019019"
+ }
+}

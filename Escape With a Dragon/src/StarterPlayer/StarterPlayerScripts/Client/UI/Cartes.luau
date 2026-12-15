@@ -233,8 +233,11 @@ function Cartes.carte(parent: Instance, l: number, sp: any, o: { [string]: any }
 		Color = if noir or o.gris then ColorSequence.new(hex("9fb3c9")) else seq,
 		Rotation = rot,
 	})
-	if Kit.theme == "royaume" and not noir then -- gemmes et cimier selon le rang : chaque cadre se reconnaît
-		Royaume.ornements(f, Donnees.ordre(sp.rarity), Kit.RARETE[sp.rarity] or Kit.RARETE.Commun)
+	if Kit.theme == "royaume" and not noir and not o.gris then
+		-- CQ intégration V2 : vrai cadre de rareté et cimier des maquettes ; sinon gemmes dessinées par le Kit
+		if not Royaume.cadreImage(f, sp.rarity, l) then
+			Royaume.ornements(f, Donnees.ordre(sp.rarity), Kit.RARETE[sp.rarity] or Kit.RARETE.Commun)
+		end
 	end
 	local m = px(0.3)
 	local tn = math.clamp(lr * 0.115, if Kit.tel() then 1.05 else 0.8, 2)

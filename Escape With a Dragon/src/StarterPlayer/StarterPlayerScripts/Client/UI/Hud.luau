@@ -581,18 +581,43 @@ local function construireHud()
 		contour = if royal then 0.1 else nil,
 	}, { Name = "Gain", Position = dim(0, 3.9, 0, 2.3), Size = dim(1, -4.6, 0, 1.4) })
 	-- CQ final phase 1 : les lézards ne suivent plus la production (les orbes s'accumulent au collecteur)
+	local dernierEtat: any = {}
+	-- CQ intégration V2 : pastille compacte (icône lézard + débit) au lieu d'une grande barre rouge ; un clic explique
 	local alerteLezards = Kit.boite(pa, {
 		Name = "AlerteLezards",
-		Position = dim(0, 0, 1, 0.4),
-		Size = dim(1, 0, 0, 2.2),
+		Position = dim(0, 0.4, 1, 0.4),
+		Size = dim(0, 0, 0, 1.9),
+		AutomaticSize = Enum.AutomaticSize.X,
 		Visible = false,
-	}, { fond = hex("ff8a1f"), coin = 0.8, trait = 0.15 })
+	}, { fond = hex("ff8a1f"), coin = 0.95, trait = 0.13 })
+	Kit.marge(alerteLezards, 0.25, 0, 0.7, 0)
+	Kit.ligne(alerteLezards, 0.3)
+	Kit.icone(alerteLezards, "lizard", 1.6, { LayoutOrder = 1 })
 	local texteAlerte = Kit.texte(
 		alerteLezards,
 		"Lézards débordés",
-		{ t = 0.95, police = "gras", couleur = Kit.BLANC, ajuste = true },
-		{ Position = dim(0, 0.6, 0, 0.2), Size = dim(1, -1.2, 1, -0.4) }
+		{ t = 0.85, police = "gras", couleur = Kit.BLANC },
+		{ LayoutOrder = 2, Size = dim(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X }
 	)
+	alerteLezards.Active = true
+	alerteLezards.InputBegan:Connect(function(entree: InputObject)
+		if
+			entree.UserInputType ~= Enum.UserInputType.MouseButton1
+			and entree.UserInputType ~= Enum.UserInputType.Touch
+		then
+			return
+		end
+		local etat, orbes, debit = Donnees.transport(dernierEtat)
+		Hud.notify(
+			"Warning",
+			string.format(
+				"Tes lézards transportent %s orbes/min sur %s produites%s. Améliore la Vitesse des lézards ou ajoute un lézard actif (Forge).",
+				Donnees.fmt(debit),
+				Donnees.fmt(orbes),
+				if etat == "deborde" then " : le surplus attend au collecteur" else ""
+			)
+		)
+	end)
 
 	-- Accueil / Sauvage
 	local nav = Kit.zone(coque, {
@@ -912,7 +937,8 @@ local function construireHud()
 		local etat = Donnees.transport(s)
 		alerteLezards.Visible = etat ~= "ok"
 		alerteLezards.BackgroundColor3 = if etat == "deborde" then hex("f2404f") else hex("ff8a1f")
-		texteAlerte.Text = if etat == "deborde" then "Lézards débordés" else "Lézards presque saturés"
+		dernierEtat = s
+		texteAlerte.Text = if etat == "deborde" then "Lézards débordés" else "Lézards presque pleins"
 		local n, max = s.backpack, s.backpackCapacity
 		nsac.Text = n .. " / " .. max
 		nsac.TextColor3 = if n >= max then Kit.MOINS else Kit.ENCRE

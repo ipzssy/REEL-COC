@@ -127,6 +127,7 @@ local function progression(s: any): { string }
 	local nv = Donnees.amelioration(s, "Speed")
 	local restant = GameConfig.Upgrades.Speed.Max - nv
 	local lv: string
+	local niveauxVitesse: number? = nil -- niveaux de Vitesse du joueur qui ouvrent le biome suivant (conseil)
 	if moyen >= CFG.Biomes then
 		lv = "Vitesse : tous les biomes sont accessibles"
 	else
@@ -134,6 +135,7 @@ local function progression(s: any): { string }
 		for k = 1, restant do
 			local a, b2, c2 = mesures(s, k, 0)
 			if biomeTaille(a, b2, c2, "Moyen") > moyen then
+				niveauxVitesse = k
 				lv = string.format(
 					"Vitesse : encore %d niveau%s pour le biome %d",
 					k,
@@ -156,7 +158,21 @@ local function progression(s: any): { string }
 			.. (if g1 > g0 then txtBiome(g0) .. " → " .. txtBiome(g1) else "toujours " .. txtBiome(g0))
 	end
 	local l3 = lv .. "  ·  " .. lf
-	return { l1, l2, l3 }
+	-- CQ intégration V2 : un conseil court pour le débutant ; les calculs restent dans « Détails »
+	local conseil: string
+	if moyen >= CFG.Biomes then
+		conseil = "Conseil : tous les biomes sont à ta portée avec un œuf Moyen. Vise la Valeur des orbes."
+	elseif niveauxVitesse then
+		conseil = string.format(
+			"Conseil : encore %d niveau%s de Vitesse du joueur pour atteindre le biome %d avec un œuf Moyen.",
+			niveauxVitesse,
+			if niveauxVitesse > 1 then "x" else "",
+			moyen + 1
+		)
+	else
+		conseil = string.format("Conseil : la Force et l'entraînement t'aideront à atteindre le biome %d.", moyen + 1)
+	end
+	return { l1, l2, l3, conseil }
 end
 
 function Ecran.signature(s: { [string]: any }, etat: { [string]: any }): string
@@ -186,8 +202,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local s, etat, c = ctx.s, ctx.etat, ctx.corps
 	local tel = Kit.tel()
 	local e = if tel then 0.6 else 0.9
-	local nb = 3 -- lignes du bandeau de progression
-	local bande = nb * (if tel then 1.45 else 1.6) + 1.2
+	-- CQ intégration V2 : une seule ligne de conseil ; les calculs détaillés sont facultatifs (bouton « Détails »)
+	local bande = if tel then 2.9 else 3.2
 	local l, h = (ctx.l - 3 * e) / 4, (ctx.h - 2 * e - bande) / 2
 	local lignes = progression(s)
 	local bp = Kit.boite(c, en(0, ctx.h - bande, ctx.l, bande), {
@@ -196,19 +212,43 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		fond = if Kit.theme == "royaume" then Kit.PAPIER else hex("eef5ff"),
 	})
 	bp.Name = "Progression"
-	for k = 1, nb do
-		local txt = lignes[k]
-		Kit.texte(bp, txt, {
-			t = if tel then 0.8 else 0.95,
-			police = if k == 1 then "gras" else nil,
-			couleur = if k == 1 then Kit.ENCRE else Kit.SOURD,
-			ajuste = true,
-		}, {
-			Name = "Ligne" .. k,
-			Position = dim(0, 0.6, 0, 0.6 + (k - 1) * (if tel then 1.45 else 1.6)),
-			Size = dim(1, -1.2, 0, if tel then 1.3 else 1.45),
+	local lb = if tel then 7.5 else 8.5
+	Kit.texte(bp, lignes[4], {
+		t = if tel then 0.9 else 1.05,
+		police = "gras",
+		couleur = Kit.ENCRE,
+		ajuste = true,
+	}, {
+		Name = "Conseil",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = dim(0, 0.8, 0.5, 0),
+		Size = dim(1, -lb - 1.6, 0, 1.6),
+	})
+	Kit.bouton(bp, "Détails", { cle = "DetailsForge", c = "blanc", i = "stats", t = 0.95 }, {
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = dim(1, -0.4, 0.5, 0),
+		Size = dim(0, lb, 0, bande - 0.7),
+	}, function()
+		local d =
+			Fenetre.dialogue(ctx.gui, { titre = "Tes œufs et tes biomes", couleur = "ameliorations", l = 52, h = 24 })
+		local pu = Kit.puits(d.corps, en(0, 0, d.l, d.h - 4))
+		Kit.marge(pu, 0.8, 0.6)
+		Kit.pile(pu, 0.6)
+		for k = 1, 3 do
+			Kit.texte(pu, lignes[k], { t = 1, multi = true, couleur = if k == 1 then Kit.ENCRE else Kit.SOURD }, {
+				LayoutOrder = k,
+				Size = dim(1, 0, 0, 0),
+			})
+		end
+		Kit.texte(pu, "Estimation, à pied, sans monture.", { t = 0.9, couleur = Kit.SOURD }, {
+			LayoutOrder = 4,
+			Size = dim(1, 0, 0, 1.4),
 		})
-	end
+		Kit.bouton(d.corps, "Fermer", { cle = "FermerDetailsForge", c = "blanc" }, {
+			Position = dim(0, 0, 1, -3.4),
+			Size = dim(1, 0, 0, 3.4),
+		}, d.fermer)
+	end)
 	local hb = if tel then 8.1 else 11.3
 	for i, x in LISTE do
 		local id = x[1]

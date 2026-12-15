@@ -8,12 +8,23 @@ local hex = Color3.fromHex
 
 local Notifs = {}
 
-type Toast = { o: Frame, cle: string, n: number, sous: TextLabel, fin: number }
+type Toast = {
+	o: Frame,
+	cle: string,
+	n: number,
+	sous: TextLabel,
+	fin: number,
+	genre: string,
+	titre: string?,
+	texte: string,
+	opt: Kit.Props?,
+}
 local zone: Frame
 local bandeau: Frame? = nil
 local plein: Frame? = nil
 local liste: { Toast } = {}
 local ancre, place = Vector2.one, UDim2.new()
+local taille0 = UDim2.new() -- taille de la zone hors menu
 
 -- couleur du bord, image, titre ; la phrase du serveur vient dessous
 local GENRES = {
@@ -29,6 +40,7 @@ local GENRES = {
 	Egg = { "45c21f", "egg", "Œuf prêt à éclore" },
 	Lizard = { "12a474", "lizard", "Nouveau lézard" },
 	Dragon = { "ee4a2f", "dragon", "Nouveau dragon" },
+	Equip = { "45c21f", "dragon", "Équipement" }, -- CQ V2 : résultat de « Équiper les meilleurs »
 } :: { [string]: { string } }
 
 -- place les notifications dans l'interface reconstruite
@@ -45,6 +57,7 @@ function Notifs.monter(parent: Frame, bas: number)
 		Size = dim(0, if tel then 24 else 26, 0, 17),
 		ZIndex = 5,
 	})
+	taille0 = zone.Size
 	Kit.pile(zone, 0.6, if tel then Enum.VerticalAlignment.Top else Enum.VerticalAlignment.Bottom)
 end
 
@@ -55,20 +68,66 @@ end
 local menuOuvert = false
 type Attente = { genre: string, titre: string?, texte: string, o: Kit.Props? }
 local enAttente: { Attente } = {}
-local ACTIONS = { Money = true, Reward = true, Success = true, Error = true }
+local ACTIONS = { Money = true, Reward = true, Success = true, Error = true, Equip = true }
+
+-- CQ intégration V2 : gestionnaire central. Menu ouvert, la notification va dans la bande libre à côté de la
+-- fenêtre (en bas, sous Index/Rebirth ou sous Monture/Réglages), jamais sur un titre, un prix, un bouton ou une
+-- confirmation. Sans bande assez large (téléphone), elle se met en haut au centre, au-dessus de la fenêtre.
+local function placer()
+	if not zone then
+		return
+	end
+	local l = zone:FindFirstChildOfClass("UIListLayout")
+	if not menuOuvert then
+		zone.AnchorPoint, zone.Position, zone.Size = ancre, place, taille0
+		if l then
+			l.VerticalAlignment = if ancre.Y == 0 then Enum.VerticalAlignment.Top else Enum.VerticalAlignment.Bottom
+		end
+		return
+	end
+	local gui = zone:FindFirstAncestorWhichIsA("ScreenGui")
+	local fen = gui and gui:FindFirstChild("Fenetre")
+	local pan = fen and fen:FindFirstChild("Panneau", true) :: GuiObject?
+	local ecran = gui and gui.AbsoluteSize or Vector2.new(1920, 1080)
+	local minimum = 13 * Kit.rem
+	if pan and pan:IsA("GuiObject") and pan.AbsoluteSize.X > 0 then
+		local gaucheL = pan.AbsolutePosition.X
+		local droiteL = ecran.X - (pan.AbsolutePosition.X + pan.AbsoluteSize.X)
+		local largeur = math.max(gaucheL, droiteL) - Kit.rem
+		if largeur >= minimum then
+			local aGauche = gaucheL >= droiteL
+			local bas = pan.AbsolutePosition.Y + pan.AbsoluteSize.Y
+			zone.AnchorPoint = Vector2.new(if aGauche then 0 else 1, 1)
+			zone.Position = if aGauche
+				then UDim2.fromOffset(Kit.rem * 0.5, bas)
+				else UDim2.new(1, -Kit.rem * 0.5, 0, bas)
+			zone.Size = UDim2.fromOffset(math.min(largeur, 26 * Kit.rem), 17 * Kit.rem)
+			if l then
+				l.VerticalAlignment = Enum.VerticalAlignment.Bottom
+			end
+			return
+		end
+	end
+	zone.AnchorPoint, zone.Position, zone.Size = Vector2.new(0.5, 0), dim(0.5, 0, 0, 0.3), taille0
+	if l then
+		l.VerticalAlignment = Enum.VerticalAlignment.Top
+	end
+end
 
 function Notifs.menu(ouvert: boolean)
 	menuOuvert = ouvert
-	if zone then
-		zone.AnchorPoint = if ouvert then Vector2.new(0.5, 0) else ancre
-		zone.Position = if ouvert then dim(0.5, 0, 0, 0.3) else place
-		local l = zone:FindFirstChildOfClass("UIListLayout")
-		if l then
-			l.VerticalAlignment = if ouvert or ancre.Y == 0
-				then Enum.VerticalAlignment.Top
-				else Enum.VerticalAlignment.Bottom
+	if ouvert then -- les annonces déjà affichées (nuit, jour…) attendent la fermeture au lieu de suivre le menu
+		for i = #liste, 1, -1 do
+			local t = liste[i]
+			if not ACTIONS[t.genre] then
+				table.insert(enAttente, { genre = t.genre, titre = t.titre, texte = t.texte, o = t.opt })
+				table.remove(liste, i)
+				t.o:Destroy()
+			end
 		end
 	end
+	placer()
+	task.defer(placer) -- la fenêtre vient d'être construite : sa taille est connue au tour suivant
 	if not ouvert and #enAttente > 0 then
 		local a = enAttente
 		enAttente = {}
@@ -114,6 +173,9 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 		table.insert(enAttente, { genre = genre, titre = titre, texte = texte, o = o })
 		return
 	end
+	if menuOuvert then
+		placer()
+	end
 	for _, t in liste do
 		if t.cle == cle then -- même message : on compte au lieu d'empiler
 			t.n += 1
@@ -157,7 +219,17 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 		}, op.bouton[2])
 	end
 	entrer(f)
-	local t: Toast = { o = f, cle = cle, n = 1, sous = sous, fin = os.clock() + (op.duree or 3.8) }
+	local t: Toast = {
+		o = f,
+		cle = cle,
+		n = 1,
+		sous = sous,
+		fin = os.clock() + (op.duree or 3.8),
+		genre = genre,
+		titre = titre,
+		texte = texte,
+		opt = o,
+	}
 	table.insert(liste, t)
 	task.spawn(function()
 		while os.clock() < t.fin do

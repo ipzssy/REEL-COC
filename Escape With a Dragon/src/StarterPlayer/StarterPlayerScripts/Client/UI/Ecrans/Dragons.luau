@@ -7,8 +7,9 @@ local MeilleursDragons = require(game.ReplicatedStorage.Shared.Logic.MeilleursDr
 local Commun = require(UI.Commun)
 local Donnees = require(UI.Donnees)
 local Fenetre = require(UI.Fenetre)
+local RunService = game:GetService("RunService")
 local Kit = require(UI.Kit)
-local dim, en = Kit.dim, Kit.en
+local dim, en, creer = Kit.dim, Kit.en, Kit.creer
 
 local Dragons =
 	{ titre = "Dragons", titreRoyaume = "Antre des dragons", icone = "dragon", couleur = "dragons", groupe = "dragons" }
@@ -53,7 +54,7 @@ end
 
 -- « Équiper les meilleurs » : le joueur choisit le critère ; le serveur classe et pose (favoris et rôles intacts)
 function Dragons.meilleurs(ctx: Fenetre.Ctx)
-	local d = Fenetre.dialogue(ctx.gui, { titre = "Équiper les meilleurs", couleur = "dragons", l = 44, h = 23 })
+	local d = Fenetre.dialogue(ctx.gui, { titre = "Équiper les meilleurs", couleur = "dragons", l = 44, h = 25 })
 	Kit.texte(
 		d.corps,
 		"Choisis ce qui compte le plus. Tes favoris (cadenas) déjà posés restent en place ; montures et compagnons ne bougent pas. Aucun dragon n'est supprimé.",
@@ -271,36 +272,131 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 		{ "fav", "Favoris" },
 	}, en(0, 3.4, lg, 2))
 	local _, _, poses = Donnees.production(s)
-	local compte = Kit.zone(c, en(lg - 26, 3.4, 26, 2))
+	local compte = Kit.zone(c, en(lg - 40, 3.4, 40, 2))
 	Kit.ligne(compte, 0.5, Enum.HorizontalAlignment.Right)
 	Kit.puce(
 		compte,
-		string.format("%d / %d", poses, s.productionSlots) .. (if tel then "" else " en production"),
+		string.format("%d / %d", poses, s.productionSlots) .. (if tel then "" else " posés"), -- court : ne recouvre plus le filtre « Favoris » sur PC
 		"home",
 		{ t = 0.95 }
 	)
 	if Kit.format == "PC" or Kit.format == "Console" then
+		-- CQ V2 : possédés (aucune limite d'inventaire dans le jeu), espèces découvertes, favoris protégés
+		local especes, favoris = {}, 0
+		for _, e in tous do
+			especes[e.sp.id] = true
+			favoris += if e.d.locked then 1 else 0
+		end
+		local nEsp, nCat = 0, 0
+		for _ in especes do
+			nEsp += 1
+		end
+		for _ in Catalog.Dragons do
+			nCat += 1
+		end
 		Kit.puce(compte, Donnees.pluriel(#tous, "dragon"), "dragon", { t = 0.95 }, { LayoutOrder = 2 })
+		Kit.puce(compte, string.format("%d / %d espèces", nEsp, nCat), "index", { t = 0.95 }, { LayoutOrder = 3 })
+		Kit.puce(compte, Donnees.pluriel(favoris, "favori"), "lock", { t = 0.95 }, { LayoutOrder = 4 })
 	end
 	local puits = Kit.puits(c, en(0, 6, lg, ctx.h - 6))
-	local grille, lc = Kit.grille(puits, { Name = "Liste" }, Kit.px(lg), if tel then 4 else 5, 0.76)
+	-- CQ intégration V2 : 6 colonnes sur PC (cartes un peu plus petites), 5 sur tablette et console, 4 sur téléphone
+	local colonnes = if tel then 4 elseif Kit.format == "PC" then 6 else 5
+	local grille, lc = Kit.grille(puits, { Name = "Liste" }, Kit.px(lg), colonnes, 0.76)
 	vide = Commun.vide(puits, "egg", "Aucun dragon ne correspond à ces filtres.")
-	for i, e in montres do
-		local k
-		k = Commun.carteDragon(grille, lc, e, {
-			ordre = i,
-			choisi = choix ~= nil and choix.uid == e.uid,
-			clic = function()
-				if etat.choix == e.uid then
-					Commun.grandeCarte(ctx, Commun.sujetDragon(e))
-				end
-				etat.choix = e.uid
-				ctx.refaire()
-			end,
-		})
-		table.insert(cartes, { k, cleRecherche(e), e.uid } :: { any })
+	-- Grille « à la demande » : une case vide par dragon (la grille garde sa hauteur, la recherche masque des cases),
+	-- la carte n'est construite que près de la zone visible et détruite quand elle s'en éloigne beaucoup. Avec 200
+	-- dragons, l'ouverture construisait ~5 200 éléments et chargeait 200 portraits ; seules ~30 cartes existent ici.
+	local remC, themeC = Kit.rem, Kit.theme
+	local function dansContexte(f: () -> ()) -- même taille de texte et même palette qu'à la construction du menu
+		local r0 = Kit.rem
+		Kit.rem = remC
+		if themeC == "royaume" and Kit.portee then
+			Kit.portee(f)
+		else
+			f()
+		end
+		Kit.rem = r0
 	end
+	local cases: { { case: Frame, e: Donnees.Dragon, i: number, carte: GuiObject? } } = {}
+	for i, e in montres do
+		local case = creer("Frame", grille, { Name = "Case_" .. e.uid, LayoutOrder = i, BackgroundTransparency = 1 })
+		table.insert(cases, { case = case, e = e, i = i })
+		table.insert(cartes, { { o = case }, cleRecherche(e), e.uid } :: { any })
+	end
+	local function construireCase(x: { case: Frame, e: Donnees.Dragon, i: number, carte: GuiObject? })
+		local e = x.e
+		dansContexte(function()
+			local k = Commun.carteDragon(x.case, lc, e, {
+				ordre = x.i,
+				choisi = choix ~= nil and choix.uid == e.uid,
+				clic = function()
+					if etat.choix == e.uid then
+						Commun.grandeCarte(ctx, Commun.sujetDragon(e))
+					end
+					etat.choix = e.uid
+					ctx.refaire()
+				end,
+			})
+			x.carte = k.o
+		end)
+	end
+	local prevu = false
+	local plusTard: () -> ()
+	-- Au défilement, 6 cartes au plus par image (mesure CQ V2 : une image de 221 ms quand tout se construisait d'un
+	-- coup) ; les cartes visibles passent avant celles d'avance. L'ouverture construit tout l'écran d'un coup.
+	local function remplir(limite: number?)
+		prevu = false
+		if not grille.Parent then
+			return
+		end
+		local haut, hv = grille.AbsolutePosition.Y, grille.AbsoluteSize.Y
+		local proche, loin = hv, hv * 3 -- construit jusqu'à un écran au-delà, libère au-delà de trois
+		local function distance(x: { case: Frame }): number
+			local y = x.case.AbsolutePosition.Y - haut
+			return if y < 0 then -y - x.case.AbsoluteSize.Y else y - hv
+		end
+		local reste, encore = limite or math.huge, false
+		for passe = 1, 2 do
+			for _, x in cases do
+				local d = distance(x)
+				if x.case.Visible and not x.carte and (if passe == 1 then d <= 0 else d < proche) then
+					if reste > 0 then
+						construireCase(x)
+						reste -= 1
+					else
+						encore = true
+					end
+				end
+			end
+		end
+		for _, x in cases do
+			if x.carte and (not x.case.Visible or distance(x) > loin) then
+				x.carte:Destroy()
+				x.carte = nil
+			end
+		end
+		if encore then
+			RunService.Heartbeat:Once(plusTard)
+		end
+	end
+	function plusTard()
+		if not prevu then
+			prevu = true
+			task.defer(remplir, 6)
+		end
+	end
+	grille:GetPropertyChangedSignal("CanvasPosition"):Connect(plusTard)
+	grille:GetPropertyChangedSignal("AbsoluteSize"):Connect(plusTard)
+	local disposition = grille:FindFirstChildOfClass("UIGridLayout")
+	if disposition then -- les cases ne sont placées qu'au calcul de la grille
+		disposition:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(plusTard)
+	end
+	task.delay(0.1, plusTard)
 	filtrer(etat.cherche or "")
+	remplir()
+	for _, x in cases do -- la recherche masque ou montre des cases : on remplit ce qui devient visible
+		x.case:GetPropertyChangedSignal("Visible"):Connect(plusTard)
+	end
 
 	-- fiche
 	local f = Kit.boite(c, en(lg + 1.1, 0, lf, ctx.h), { coin = 1.3, trait = 0.17, couleur = Kit.TRAIT })
@@ -336,8 +432,12 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 	)
 	Kit.texte(
 		f,
+		-- CQ V2 : chaque information est nommée (la famille « Astral » se confondait avec la mutation Astral)
 		string.format(
-			"%s · %s · Taille : %s",
+			"%s · Élément %s · Famille %s · Taille %s",
+			if (e.d.mutation or "Normal") == "Normal"
+				then "Sans mutation"
+				else "Mutation " .. Donnees.mutation(e.d.mutation),
 			Donnees.nom(e.sp.element),
 			Donnees.nom(e.sp.archetype),
 			Donnees.taille(e.d.size)

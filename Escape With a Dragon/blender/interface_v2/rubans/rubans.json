@@ -1,0 +1,171 @@
+{
+ "ruban_sac": {
+  "taille": [
+   1240,
+   192
+  ],
+  "tranche": [
+   300,
+   0,
+   940,
+   192
+  ],
+  "id": "rbxassetid://115593837278081"
+ },
+ "ruban_dragons": {
+  "taille": [
+   1240,
+   192
+  ],
+  "tranche": [
+   300,
+   0,
+   940,
+   192
+  ],
+  "id": "rbxassetid://118784520328174"
+ },
+ "ruban_lezards": {
+  "taille": [
+   1240,
+   192
+  ],
+  "tranche": [
+   300,
+   0,
+   940,
+   192
+  ],
+  "id": "rbxassetid://81303201683627"
+ },
+ "ruban_index": {
+  "taille": [
+   1240,
+   192
+  ],
+  "tranche": [
+   300,
+   0,
+   940,
+   192
+  ],
+  "id": "rbxassetid://107661726936154"
+ },
+ "ruban_roll": {
+  "taille": [
+   1240,
+   192
+  ],
+  "tranche": [
+   300,
+   0,
+   940,
+   192
+  ],
+  "id": "rbxassetid://91514933578526"
+ },
+ "ruban_fusion": {
+  "taille": [
+   1240,
+   192
+  ],
+  "tranche": [
+   300,
+   0,
+   940,
+   192
+  ],
+  "id": "rbxassetid://126290754375207"
+ },
+ "ruban_montures": {
+  "taille": [
+   1240,
+   192
+  ],
+  "tranche": [
+   300,
+   0,
+   940,
+   192
+  ],
+  "id": "rbxassetid://108134517343151"
+ },
+ "ruban_selles": {
+  "taille": [
+   1240,
+   192
+  ],
+  "tranche": [
+   300,
+   0,
+   940,
+   192
+  ],
+  "id": "rbxassetid://81309690566940"
+ },
+ "ruban_compagnons": {
+  "taille": [
+   1240,
+   192
+  ],
+  "tranche": [
+   300,
+   0,
+   940,
+   192
+  ],
+  "id": "rbxassetid://109222202852189"
+ },
+ "ruban_rebirth": {
+  "taille": [
+   1240,
+   192
+  ],
+  "tranche": [
+   300,
+   0,
+   940,
+   192
+  ],
+  "id": "rbxassetid://138211498343079"
+ },
+ "ruban_ameliorations": {
+  "taille": [
+   1240,
+   192
+  ],
+  "tranche": [
+   300,
+   0,
+   940,
+   192
+  ],
+  "id": "rbxassetid://118597369558588"
+ },
+ "ruban_incubateurs": {
+  "taille": [
+   1240,
+   192
+  ],
+  "tranche": [
+   300,
+   0,
+   940,
+   192
+  ],
+  "id": "rbxassetid://84276612066024"
+ },
+ "ruban_parametres": {
+  "taille": [
+   1240,
+   192
+  ],
+  "tranche": [
+   300,
+   0,
+   940,
+   192
+  ],
+  "id": "rbxassetid://136270803832110"
+ }
+}
