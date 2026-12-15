@@ -182,14 +182,14 @@ function Cartes.vue(parent: Instance, l: number, h: number, o: { [string]: any }
 			local LISERES = { Galactique = hex("ff7de0"), Astral = hex("e6b94a"), Spectral = hex("7f95e0") }
 			local lc = LISERES[o.mutation]
 			if lc then
-				local l = creer("Frame", f, {
+				local lis = creer("Frame", f, {
 					Name = "LisereMutation",
 					BackgroundTransparency = 1,
 					Size = UDim2.fromScale(1, 1),
 					ZIndex = 2,
 				})
-				Kit.coin(l, coin)
-				Kit.contour(l, 0.2, lc).ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+				Kit.coin(lis, coin)
+				Kit.contour(lis, 0.2, lc).ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 			end
 		end
 	end

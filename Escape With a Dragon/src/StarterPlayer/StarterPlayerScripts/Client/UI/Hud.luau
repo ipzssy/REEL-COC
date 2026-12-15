@@ -417,26 +417,52 @@ local function plaque(p: Kit.Props, rayon: number, violet: boolean?): Frame
 	Kit.coin(ombre, rayon)
 	q.ZIndex = 2
 	local f: Frame
+	local cadre: Frame? = nil
 	if Kit.theme == "royaume" and violet then
 		f = Royaume.plaque(coque, q, rayon)
 	else
 		f = Kit.boite(coque, q, { coin = rayon, trait = 0.2 })
 		if Kit.theme == "royaume" then -- parchemin cerclé d'or
-			local l = creer("Frame", f, {
+			-- liseré posé PAR-DESSUS la plaque (cadre frère qui la suit) : un enfant serait rangé par la disposition
+			-- automatique de la plaque et repousserait son contenu hors de l'écran (jour/nuit vide, vu le 2026-12-15)
+			local c = creer("Frame", coque, {
+				Name = (q.Name or "Plaque") .. "_Lisere",
+				AnchorPoint = f.AnchorPoint,
+				Position = f.Position,
+				Size = f.Size,
+				BackgroundTransparency = 1,
+				ZIndex = 3,
+			})
+			local l = creer("Frame", c, {
 				Name = "Lisere",
 				BackgroundTransparency = 1,
 				Position = dim(0, 0.2, 0, 0.2),
 				Size = dim(1, -0.4, 1, -0.4),
-				ZIndex = 2,
+				ZIndex = 3,
 			})
 			Kit.coin(l, math.max(0.3, rayon - 0.2))
 			Kit.contour(l, 0.14, Royaume.LISERE)
+			for _, prop in { "Position", "Size", "AnchorPoint" } do
+				f:GetPropertyChangedSignal(prop):Connect(function()
+					(c :: any)[prop] = (f :: any)[prop]
+				end)
+			end
+			cadre = c
 		end
 	end
-	f:GetPropertyChangedSignal("Visible"):Connect(function()
+	local function suivre()
 		ombre.Visible = f.Visible
+		if cadre then
+			cadre.Visible = f.Visible
+		end
+	end
+	f:GetPropertyChangedSignal("Visible"):Connect(suivre)
+	f.Destroying:Connect(function()
+		if cadre then
+			cadre:Destroy()
+		end
 	end)
-	ombre.Visible = f.Visible
+	suivre()
 	return f
 end
 
@@ -588,7 +614,7 @@ local function construireHud()
 		},
 		function()
 			if player:GetAttribute("CarryingEgg") then -- le serveur refuse aussi : on explique sans attendre
-				Hud.notify("Error", "Impossible pendant le transport d'un œuf : rapporte-le d'abord")
+				Hud.notify("Error", "Pas pendant le transport d'un œuf : rapporte-le d'abord")
 				return
 			end
 			envoyer("Teleport", "Home")
@@ -601,7 +627,7 @@ local function construireHud()
 		{ LayoutOrder = 2, Size = tb },
 		function()
 			if player:GetAttribute("CarryingEgg") then
-				Hud.notify("Error", "Impossible pendant le transport d'un œuf : rapporte-le d'abord")
+				Hud.notify("Error", "Pas pendant le transport d'un œuf : rapporte-le d'abord")
 				return
 			end
 			envoyer("Teleport", "Wild")
@@ -657,7 +683,8 @@ local function construireHud()
 	end)
 
 	-- colonnes ; sur ordinateur, à droite, sous la liste des joueurs de Roblox
-	local gauche = colonne(1.4, false, if tel then 6 else ya + 5.8)
+	-- sous l'alerte des lézards (ya + 4,4 à ya + 6,6) : en tablette, elle passait sous l'écusson Index
+	local gauche = colonne(1.4, false, if tel then 6 else ya + 7)
 	local yd = if tel then 6 elseif touche then 7 else math.max(7, hautR + 175 / Kit.rem)
 	local droite = colonne(1.4, true, yd)
 	local pIndex = carre(gauche, "index", "index", "Index", "index", 1, function()
@@ -667,11 +694,11 @@ local function construireHud()
 		Hud.open("Rebirth")
 	end)
 	local _, bMonture = carre(droite, "monture", "mount", "Monture", "montures", 1, monter)
-	-- phase 2 : état de la monture sous l'écusson (montée, à pied, aucune)
+	-- phase 2 : état de la monture à gauche de l'écusson (montée, à pied, aucune) ; dessous, il cachait le nom
 	local etatMonture = Kit.plaque(bMonture, "", Kit.ENCRE, Kit.BLANC, 0.78, {
 		Name = "EtatMonture",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 1, Kit.px(0.15)),
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(0, -Kit.px(0.3), 0.4, 0),
 		ZIndex = 6,
 	})
 	local texteMonture = etatMonture:FindFirstChildWhichIsA("TextLabel", true)

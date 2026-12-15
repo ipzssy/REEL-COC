@@ -1238,8 +1238,7 @@ function Sim.run(opts)
 						then math.max(st.sansRbMax12, totalPlayed - st.lastRb)
 						else st.sansRbMax12,
 					sigMax = math.max(st.sigMax, totalPlayed - st.lastSig),
-					sigTotal = st.sigTotal
-						+ (if totalPlayed - st.lastSig > STAG then totalPlayed - st.lastSig else 0),
+					sigTotal = st.sigTotal + (if totalPlayed - st.lastSig > STAG then totalPlayed - st.lastSig else 0),
 					sigCount = st.sigCount,
 					colComplete = st.colComplete,
 					fusions = st.fusions,

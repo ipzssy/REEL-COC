@@ -1,5 +1,13 @@
 # TESTS.md
 
+## Intégration phase 2 — test dans Studio (2026-12-15, place privée v193, profil d'essai ESSAI_phase2integ)
+- OK : démarrage serveur sans erreur ; Antre à 202 dragons ; « Équiper les meilleurs » (Production) vérifié côté serveur ;
+  Forge ×10 et Max avec confirmation du coût total, niveaux vérifiés côté serveur ; HUD en transport (verrouillage, message).
+- Émulation seulement (FormatEssai) : téléphone, tablette, console. Aucun vrai appareil ; manette non émulable.
+- Non valables : images par seconde (~15, plafond de Studio en arrière-plan) ; vidéo en échec.
+- Non testés : favoris, recherche, difficulté de l'œuf regardé, objectif replié, avant/après « Grand Ciel » dans cette séance.
+- `tools/check.sh` : TOUT EST VERT après corrections (27 798 assertions).
+
 ## Intégration phase 2 (2026-12-15) — AUTOMATIQUE seulement
 - `tools/check.sh` : TOUT EST VERT (27 798 assertions), dont `meilleursdragons` : 4 critères, favoris, monture,
   critère invalide, aucun mouvement inutile, 200 dragons / 21 dalles / 5 favoris, cas limites.

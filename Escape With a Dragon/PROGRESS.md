@@ -1,5 +1,11 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-15 (fin de nuit) — INTÉGRATION PHASE 2 TESTÉE DANS STUDIO (place privée v193), NON VALIDÉE.**
+HUD, Antre (202 dragons, « Équiper les meilleurs ») et Forge (×10, Max, coût confirmé) fonctionnent sur un profil
+d'essai ; 5 défauts trouvés et corrigés (titre des fenêtres absent, jour/nuit vide, pastille monture, colonne gauche en
+tablette, message). Restent : portrait « Chargement », formulations, images par seconde et vidéo non mesurables (Studio
+en arrière-plan). Détail : `CAPTURES/phase2_integration/INTEGRATION_PHASE2.md` §4. Rien de publié, phase 3 non commencée.
+
 **2026-12-15 (nuit) — INTÉGRATION PHASE 2 « ROYAUME DRACONIQUE » COMMENCÉE (direction validée 8,2/10).**
 Consigne : `PHASE2_INTEGRATION_INSTRUCTIONS.md` ; état détaillé : `CAPTURES/phase2_integration/INTEGRATION_PHASE2.md`.
 Dans le DÉPÔT (commit 04f89b3, check vert) : composants Royaume réutilisables ; HUD, Antre des dragons (« Équiper les

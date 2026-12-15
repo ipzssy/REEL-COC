@@ -245,16 +245,24 @@ function Royaume.ruban(parent: Instance, titre: string, couleur: Color3, t: numb
 	})
 	Kit.coin(l, 0.7)
 	Kit.contour(l, 0.13, Royaume.LISERE)
-	Kit.marge(bande, 1.4, 0)
-	Kit.ligne(bande, 0.5, Enum.HorizontalAlignment.Center)
-	Royaume.losange(bande, 1.1, Royaume.LISERE, {
+	-- la gemme et le titre vivent dans leur propre rangée : un UIListLayout placé sur la bande rangerait aussi le
+	-- liseré (cadre à l'échelle) et repousserait le titre hors de l'écran (défaut vu dans Studio le 2026-12-15)
+	local contenu = Kit.zone(bande, {
+		Name = "Contenu",
+		Size = dim(0, 0, 1, 0),
+		AutomaticSize = Enum.AutomaticSize.X,
+		ZIndex = 4,
+	})
+	Kit.marge(contenu, 1.4, 0)
+	Kit.ligne(contenu, 0.5, Enum.HorizontalAlignment.Center)
+	Royaume.losange(contenu, 1.1, Royaume.LISERE, {
 		Name = "Gemme",
 		LayoutOrder = 1,
 		AnchorPoint = Vector2.new(0, 0),
 		Position = UDim2.new(),
 		ZIndex = 4,
 	})
-	Kit.titre(bande, titre, t, { Name = "Titre", LayoutOrder = 2, ZIndex = 4 }, { contour = 0.13 })
+	Kit.titre(contenu, titre, t, { Name = "Titre", LayoutOrder = 2, ZIndex = 4 }, { contour = 0.13 })
 	pointe(3, false)
 	for c, v in Kit.props(p) do
 		(r :: any)[c] = v

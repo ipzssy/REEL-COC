@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## Intégration phase 2 — corrections après le test dans Studio (2026-12-15)
+- `Royaume.ruban` : gemme et titre dans un conteneur à part (le titre des fenêtres sortait de l'écran).
+- `Hud` : liseré des plaques parchemin posé par-dessus la plaque (jour/nuit vide) ; pastille de monture à gauche de
+  l'écusson ; colonne gauche sous l'alerte des lézards ; message de transport reformulé.
+- `Cartes` : variable renommée ; `tests/progression_sim.luau` reformaté (check de nouveau vert).
+- Place privée synchronisée et enregistrée (v188 puis v193).
+
 ## Intégration phase 2 « Royaume draconique » — 2026-12-15 (dépôt seulement, non testé en jeu)
 - `UI/Royaume.luau` (nouveau) : palette, habillage par matière, ruban, plaque, écusson, 12 cadres de rareté, ornements.
 - `Kit` : boutons en relief, thème capturé au clic (`Kit.portee`) ; `Fenetre` : option `matiere`, dialogues habillés.
