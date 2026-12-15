@@ -890,7 +890,7 @@ function Sim.run(opts)
 			-- M7 : stades 1 à 12 = biome conquis ET 3 espèces de ce biome dans la collection (objectif de biome)
 			if M7 and not gateBlocked and st.rebirths < 11 then
 				if (st.hatchedFrom[needB] or 0) < M7.collectionNeed then
-					gateBlocked, gateWhy = true, "3 dragons du biome " .. needB
+					gateBlocked, gateWhy = true, M7.collectionNeed .. " dragons du biome " .. needB
 				end
 			end
 			-- M7 : après le stade 12, chaque étoile de prestige demande un objectif de maîtrise de plus

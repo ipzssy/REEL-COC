@@ -1,0 +1,276 @@
+config,profil,graine,habilete,point,biome,biome_vole,renaissances,dragons,gagne,stagnation_max_min,revenu_min,emplacements,ameliorations,objectif,objectif_min,nb_stagnations
+P2_K_C_etoiles_variees,occasionnel,26,1.016,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,26,1.016,5 min,4,5,0,2,321.2,2.9,529.6,2,0,"Speed ×1",0.0,0
+P2_K_C_etoiles_variees,occasionnel,26,1.016,10 min,5,5,0,4,3609,2.9,863.3,4,5,"OrbSellValue",0.5,0
+P2_K_C_etoiles_variees,occasionnel,26,1.016,15 min,5,5,0,7,8730,2.9,1252,5,7,"LizardHarvestSpeed",0.0,0
+P2_K_C_etoiles_variees,occasionnel,26,1.016,30 min,5,5,0,11,3.061e+04,6.4,1764,6,8,"Renaissance 1",2.2,0
+P2_K_C_etoiles_variees,occasionnel,26,1.016,1 h,7,7,1,15,1.305e+05,6.4,5749,8,18,"Renaissance 2",17.4,0
+P2_K_C_etoiles_variees,occasionnel,26,1.016,2 h,9,9,3,21,2.32e+07,8.8,4.51e+05,12,46,"lézard actif",0.0,0
+P2_K_C_etoiles_variees,occasionnel,26,1.016,5 h,12,12,7,24,3.228e+09,31.8,3.265e+07,2,117,"Speed ×1",0.8,3
+P2_K_C_etoiles_variees,occasionnel,26,1.016,10 h,12,12,9,24,4.329e+11,78.2,1.294e+09,21,135,"3 dragons du biome 11 pour la Renaissance",0.0,5
+P2_K_C_etoiles_variees,occasionnel,26,1.016,25 h,12,12,23,24,1.64e+13,84.8,5.043e+09,21,143,"maîtrise variée pour la Renaissance",0.0,14
+P2_K_C_etoiles_variees,occasionnel,26,1.016,50 h,12,12,46,24,1.228e+14,84.8,2.136e+10,21,146,"maîtrise variée pour la Renaissance",0.0,32
+P2_K_C_etoiles_variees,occasionnel,27,0.922,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,27,0.922,5 min,4,3,0,3,468.9,1.4,216,2,0,"Level dragon",0.7,0
+P2_K_C_etoiles_variees,occasionnel,27,0.922,10 min,4,3,0,5,4710,1.4,1127,4,5,"Level dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,27,0.922,15 min,4,3,0,10,1.162e+04,1.4,1525,6,7,"Renaissance 1",14.2,0
+P2_K_C_etoiles_variees,occasionnel,27,0.922,30 min,5,3,1,12,3.8e+04,1.7,2090,2,12,"Speed ×1",0.6,0
+P2_K_C_etoiles_variees,occasionnel,27,0.922,1 h,5,5,1,16,2.244e+05,3.1,1.03e+04,8,18,"Renaissance 2",1.5,0
+P2_K_C_etoiles_variees,occasionnel,27,0.922,2 h,7,7,3,21,6.121e+06,11.2,8.004e+04,12,36,"Renaissance 4",36.6,1
+P2_K_C_etoiles_variees,occasionnel,27,0.922,5 h,10,10,7,24,8.666e+08,23.8,2.635e+06,2,70,"Speed ×3",2.7,3
+P2_K_C_etoiles_variees,occasionnel,27,0.922,10 h,12,12,11,24,2.888e+11,52.5,1.798e+09,21,137,"maîtrise variée pour la Renaissance",0.0,9
+P2_K_C_etoiles_variees,occasionnel,27,0.922,25 h,12,12,29,21,5.368e+13,52.5,1.158e+10,21,144,"Speed dragon",0.0,23
+P2_K_C_etoiles_variees,occasionnel,27,0.922,50 h,12,12,56,21,2.9e+14,52.5,3.113e+10,21,147,"Renaissance 57",117.8,48
+P2_K_C_etoiles_variees,occasionnel,28,0.998,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,28,0.998,5 min,4,5,0,2,188.5,2.8,81.88,2,0,"Speed ×1",0.8,0
+P2_K_C_etoiles_variees,occasionnel,28,0.998,10 min,5,5,0,5,693.2,2.8,126.6,3,1,"Level dragon",0.1,0
+P2_K_C_etoiles_variees,occasionnel,28,0.998,15 min,5,5,0,7,1844,2.8,284.3,3,1,"lézard actif",1.1,0
+P2_K_C_etoiles_variees,occasionnel,28,0.998,30 min,5,5,0,11,3.014e+04,2.8,2667,6,8,"Renaissance 1",1.6,0
+P2_K_C_etoiles_variees,occasionnel,28,0.998,1 h,8,7,1,15,1.816e+05,10.3,8929,8,26,"Renaissance 2",14.7,1
+P2_K_C_etoiles_variees,occasionnel,28,0.998,2 h,12,12,2,21,8.352e+06,32.2,1.017e+05,2,42,"Speed ×6",751.9,2
+P2_K_C_etoiles_variees,occasionnel,28,0.998,5 h,12,12,5,24,2.999e+09,32.2,3.159e+07,2,114,"Strength ×1",8.9,5
+P2_K_C_etoiles_variees,occasionnel,28,0.998,10 h,12,12,8,23,2.565e+11,91.0,4.188e+08,21,135,"3 dragons du biome 10 pour la Renaissance",0.0,8
+P2_K_C_etoiles_variees,occasionnel,28,0.998,25 h,12,12,18,21,1.054e+13,91.0,3.962e+09,21,143,"Level dragon",0.0,17
+P2_K_C_etoiles_variees,occasionnel,28,0.998,50 h,12,12,39,21,8.43e+13,91.0,1.417e+10,21,145,"maîtrise variée pour la Renaissance",0.0,35
+P2_K_C_etoiles_variees,occasionnel,29,0.905,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,29,0.905,5 min,3,2,0,2,251.3,1.8,79.21,2,0,"Speed ×6",79.8,0
+P2_K_C_etoiles_variees,occasionnel,29,0.905,10 min,4,3,0,4,701.2,3.0,101.4,2,2,"Speed ×6",165.4,0
+P2_K_C_etoiles_variees,occasionnel,29,0.905,15 min,4,4,0,6,1580,3.0,177.2,2,2,"Speed ×3",13.4,0
+P2_K_C_etoiles_variees,occasionnel,29,0.905,30 min,5,4,0,12,9870,5.0,570.6,2,5,"Speed ×4",32.2,0
+P2_K_C_etoiles_variees,occasionnel,29,0.905,1 h,6,5,1,17,2.449e+05,6.0,1.317e+04,8,21,"Renaissance 2",0.8,0
+P2_K_C_etoiles_variees,occasionnel,29,0.905,2 h,7,6,3,23,1.391e+07,8.8,1.468e+05,12,38,"Renaissance 4",2.5,0
+P2_K_C_etoiles_variees,occasionnel,29,0.905,5 h,12,12,8,24,1.798e+10,13.8,4.307e+07,17,89,"Level dragon",0.0,1
+P2_K_C_etoiles_variees,occasionnel,29,0.905,10 h,12,12,12,24,8.949e+11,43.0,1.555e+09,21,138,"maîtrise variée pour la Renaissance",0.0,5
+P2_K_C_etoiles_variees,occasionnel,29,0.905,25 h,12,12,32,21,2.412e+13,50.8,7.546e+09,17,143,"emplacement 17",0.0,19
+P2_K_C_etoiles_variees,occasionnel,29,0.905,50 h,12,12,56,23,1.616e+14,51.0,2.756e+10,21,147,"Renaissance 57",96.5,45
+P2_K_C_etoiles_variees,occasionnel,30,0.981,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,30,0.981,5 min,4,2,0,3,448.4,1.5,277.7,2,0,"OrbSellValue",0.9,0
+P2_K_C_etoiles_variees,occasionnel,30,0.981,10 min,4,4,0,6,1968,1.9,361.2,3,1,"lézard actif",0.4,0
+P2_K_C_etoiles_variees,occasionnel,30,0.981,15 min,4,4,0,7,5159,1.9,723.5,5,5,"lézard PeuCommun",0.6,0
+P2_K_C_etoiles_variees,occasionnel,30,0.981,30 min,4,4,0,15,2.409e+04,1.9,1427,6,7,"Renaissance 1",7.0,0
+P2_K_C_etoiles_variees,occasionnel,30,0.981,1 h,4,5,1,18,1.345e+05,7.2,5079,8,11,"Renaissance 2",17.8,0
+P2_K_C_etoiles_variees,occasionnel,30,0.981,2 h,7,6,3,21,1.325e+07,7.2,4.507e+04,9,29,"Speed dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,30,0.981,5 h,12,12,5,24,4.073e+08,33.0,2.552e+06,2,64,"Speed ×2",18.0,4
+P2_K_C_etoiles_variees,occasionnel,30,0.981,10 h,12,12,11,24,3.232e+11,89.8,4.423e+08,2,138,"Renaissance 11",2.4,6
+P2_K_C_etoiles_variees,occasionnel,30,0.981,25 h,12,12,22,24,1.084e+13,89.8,5.142e+09,21,143,"maîtrise variée pour la Renaissance",0.0,14
+P2_K_C_etoiles_variees,occasionnel,30,0.981,50 h,12,12,46,22,9.751e+13,89.8,1.934e+10,21,146,"Renaissance 47",28.2,32
+P2_K_C_etoiles_variees,occasionnel,31,0.888,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,31,0.888,5 min,3,3,0,3,308.5,1.5,117.4,3,0,"Level dragon",0.2,0
+P2_K_C_etoiles_variees,occasionnel,31,0.888,10 min,3,3,0,7,1401,1.5,311.9,3,1,"lézard actif",3.0,0
+P2_K_C_etoiles_variees,occasionnel,31,0.888,15 min,3,3,0,8,3862,1.5,705.5,4,4,"LizardHarvestSpeed",0.3,0
+P2_K_C_etoiles_variees,occasionnel,31,0.888,30 min,3,3,0,11,1.951e+04,1.9,1371,6,7,"Renaissance 1",11.0,0
+P2_K_C_etoiles_variees,occasionnel,31,0.888,1 h,5,5,1,19,9.754e+04,3.0,4964,8,15,"Renaissance 2",26.5,0
+P2_K_C_etoiles_variees,occasionnel,31,0.888,2 h,5,5,2,23,2.887e+06,3.8,2.541e+04,10,21,"Renaissance 3",13.6,0
+P2_K_C_etoiles_variees,occasionnel,31,0.888,5 h,12,9,6,24,7.885e+08,13.5,1.102e+06,2,75,"Speed ×1",39.5,1
+P2_K_C_etoiles_variees,occasionnel,31,0.888,10 h,12,12,8,24,3.585e+11,54.2,5.081e+08,21,133,"Speed dragon",0.0,6
+P2_K_C_etoiles_variees,occasionnel,31,0.888,25 h,12,12,27,23,1.368e+13,54.2,3.328e+09,8,140,"emplacement 8",0.0,19
+P2_K_C_etoiles_variees,occasionnel,31,0.888,50 h,12,12,52,21,1.716e+14,54.2,1.973e+10,21,145,"Speed dragon",0.0,44
+P2_K_C_etoiles_variees,occasionnel,32,0.964,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,32,0.964,5 min,4,3,0,4,324.3,1.4,117.4,3,0,"Level dragon",0.1,0
+P2_K_C_etoiles_variees,occasionnel,32,0.964,10 min,4,4,0,6,1007,1.4,185.5,3,0,"Level dragon",0.2,0
+P2_K_C_etoiles_variees,occasionnel,32,0.964,15 min,4,4,0,10,2250,1.4,506.7,3,0,"lézard actif",1.0,0
+P2_K_C_etoiles_variees,occasionnel,32,0.964,30 min,4,4,0,16,2.491e+04,2.0,2194,6,7,"Renaissance 1",4.7,0
+P2_K_C_etoiles_variees,occasionnel,32,0.964,1 h,6,6,1,21,1.78e+05,6.6,7019,8,17,"Renaissance 2",8.1,0
+P2_K_C_etoiles_variees,occasionnel,32,0.964,2 h,9,7,3,24,3.595e+07,7.9,1.537e+05,10,44,"Speed dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,32,0.964,5 h,12,11,7,24,8.53e+08,30.2,8.999e+06,20,70,"Renaissance 8",6.7,4
+P2_K_C_etoiles_variees,occasionnel,32,0.964,10 h,12,12,12,23,8.823e+11,43.0,1.804e+09,21,141,"maîtrise variée pour la Renaissance",0.0,9
+P2_K_C_etoiles_variees,occasionnel,32,0.964,25 h,12,12,25,21,1.355e+13,93.0,4.043e+09,21,143,"maîtrise variée pour la Renaissance",0.0,17
+P2_K_C_etoiles_variees,occasionnel,32,0.964,50 h,12,12,47,24,7.241e+13,93.0,2.381e+10,21,147,"maîtrise variée pour la Renaissance",0.0,39
+P2_K_C_etoiles_variees,occasionnel,33,0.871,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,33,0.871,5 min,3,2,0,3,340.8,1.4,128.5,2,0,"Level dragon",0.3,0
+P2_K_C_etoiles_variees,occasionnel,33,0.871,10 min,3,3,0,6,1516,1.4,629.8,2,1,"emplacement 3",0.0,0
+P2_K_C_etoiles_variees,occasionnel,33,0.871,15 min,3,3,0,9,5434,1.4,1004,5,5,"lézard PeuCommun",0.4,0
+P2_K_C_etoiles_variees,occasionnel,33,0.871,30 min,3,3,0,12,3.354e+04,1.7,2533,6,7,"Renaissance 1",0.9,0
+P2_K_C_etoiles_variees,occasionnel,33,0.871,1 h,4,4,2,19,2.555e+05,2.9,7704,2,22,"Strength ×1",0.0,0
+P2_K_C_etoiles_variees,occasionnel,33,0.871,2 h,6,5,3,24,1.208e+07,2.9,9.793e+04,12,41,"Renaissance 4",29.8,0
+P2_K_C_etoiles_variees,occasionnel,33,0.871,5 h,11,11,6,24,3.811e+08,28.2,2.819e+06,2,95,"Speed ×1",7.2,2
+P2_K_C_etoiles_variees,occasionnel,33,0.871,10 h,12,12,12,24,1.591e+12,39.8,3.678e+09,21,139,"maîtrise variée pour la Renaissance",0.0,5
+P2_K_C_etoiles_variees,occasionnel,33,0.871,25 h,12,12,31,21,4.255e+13,53.5,1.054e+10,21,143,"maîtrise variée pour la Renaissance",0.0,17
+P2_K_C_etoiles_variees,occasionnel,33,0.871,50 h,12,12,55,24,2.526e+14,53.5,3.094e+10,21,147,"Renaissance 56",76.0,42
+P2_K_C_etoiles_variees,occasionnel,34,0.947,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,34,0.947,5 min,4,2,0,3,454.3,1.5,167.1,2,0,"Level dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,34,0.947,10 min,4,4,0,4,1354,1.5,171.9,3,0,"lézard actif",5.0,0
+P2_K_C_etoiles_variees,occasionnel,34,0.947,15 min,4,4,0,8,3688,1.5,841,4,3,"OrbSellValue",0.3,0
+P2_K_C_etoiles_variees,occasionnel,34,0.947,30 min,4,4,0,13,2.31e+04,1.6,1510,6,6,"Renaissance 1",7.5,0
+P2_K_C_etoiles_variees,occasionnel,34,0.947,1 h,5,5,1,21,1.374e+05,5.9,5126,8,13,"Renaissance 2",17.3,0
+P2_K_C_etoiles_variees,occasionnel,34,0.947,2 h,7,8,2,24,2.036e+07,11.7,9.207e+04,10,36,"Level dragon",0.0,1
+P2_K_C_etoiles_variees,occasionnel,34,0.947,5 h,10,10,6,24,5.152e+08,31.8,2.539e+06,18,62,"Renaissance 7",5.0,4
+P2_K_C_etoiles_variees,occasionnel,34,0.947,10 h,12,12,12,24,1.763e+11,35.2,5.244e+08,17,134,"emplacement 17",0.0,8
+P2_K_C_etoiles_variees,occasionnel,34,0.947,25 h,12,12,23,23,2.26e+13,95.0,7.775e+09,21,142,"Speed dragon",0.0,16
+P2_K_C_etoiles_variees,occasionnel,34,0.947,50 h,12,12,42,21,1.183e+14,95.0,1.904e+10,17,145,"emplacement 17",0.0,31
+P2_K_C_etoiles_variees,occasionnel,35,0.854,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,35,0.854,5 min,3,2,0,2,224.7,3.2,81.58,2,0,"Speed ×5",45.7,0
+P2_K_C_etoiles_variees,occasionnel,35,0.854,10 min,3,3,0,5,1122,3.2,277.9,3,0,"lézard actif",2.6,0
+P2_K_C_etoiles_variees,occasionnel,35,0.854,15 min,3,3,0,7,3168,3.2,554.1,4,3,"OrbSellValue",0.7,0
+P2_K_C_etoiles_variees,occasionnel,35,0.854,30 min,4,3,1,13,1.207e+05,3.2,1.408e+04,8,20,"Renaissance 2",9.2,0
+P2_K_C_etoiles_variees,occasionnel,35,0.854,1 h,6,6,2,17,7.815e+05,5.3,2.692e+04,10,32,"Renaissance 3",20.2,0
+P2_K_C_etoiles_variees,occasionnel,35,0.854,2 h,6,6,4,23,4.371e+07,7.7,1.913e+05,14,39,"Level dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,35,0.854,5 h,11,10,6,24,6.006e+08,24.0,1.531e+06,2,70,"Speed ×2",29.9,4
+P2_K_C_etoiles_variees,occasionnel,35,0.854,10 h,12,12,11,24,2.884e+11,51.5,1.015e+09,21,136,"maîtrise variée pour la Renaissance",0.0,9
+P2_K_C_etoiles_variees,occasionnel,35,0.854,25 h,12,12,27,24,1.87e+13,59.0,7.875e+09,21,143,"Speed dragon",0.0,23
+P2_K_C_etoiles_variees,occasionnel,35,0.854,50 h,12,12,53,24,1.714e+14,59.0,2.533e+10,21,147,"maîtrise variée pour la Renaissance",0.0,47
+P2_K_C_etoiles_variees,occasionnel,36,0.930,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,36,0.930,5 min,4,2,0,3,304.3,1.6,117.7,2,0,"Level dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,36,0.930,10 min,4,4,0,6,1351,1.6,302.3,3,0,"lézard actif",3.8,0
+P2_K_C_etoiles_variees,occasionnel,36,0.930,15 min,4,4,0,9,3860,1.7,981.1,4,2,"LizardHarvestSpeed",0.0,0
+P2_K_C_etoiles_variees,occasionnel,36,0.930,30 min,4,4,0,16,2.729e+04,1.7,2030,6,7,"Renaissance 1",3.9,0
+P2_K_C_etoiles_variees,occasionnel,36,0.930,1 h,5,5,1,24,2.192e+05,3.7,9960,8,16,"Renaissance 2",1.5,0
+P2_K_C_etoiles_variees,occasionnel,36,0.930,2 h,7,8,3,24,5.893e+07,3.7,4.417e+05,12,42,"Speed dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,36,0.930,5 h,12,12,7,24,1.072e+09,21.0,1.769e+07,2,78,"Speed ×3",15.5,5
+P2_K_C_etoiles_variees,occasionnel,36,0.930,10 h,12,12,9,24,4.147e+11,86.5,7.004e+08,20,136,"Level dragon",0.0,10
+P2_K_C_etoiles_variees,occasionnel,36,0.930,25 h,12,12,21,22,7.862e+12,97.8,3.377e+09,21,140,"maîtrise variée pour la Renaissance",0.0,17
+P2_K_C_etoiles_variees,occasionnel,36,0.930,50 h,12,12,41,21,7.773e+13,98.2,1.727e+10,21,145,"maîtrise variée pour la Renaissance",0.0,33
+P2_K_C_etoiles_variees,occasionnel,37,1.007,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,37,1.007,5 min,4,2,0,2,292.6,3.4,81.58,2,0,"Speed ×5",44.9,0
+P2_K_C_etoiles_variees,occasionnel,37,1.007,10 min,4,5,0,2,891.9,5.0,152.2,3,0,"OrbSellValue",0.6,0
+P2_K_C_etoiles_variees,occasionnel,37,1.007,15 min,4,5,0,5,1850,5.0,277.3,3,1,"lézard actif",4.0,0
+P2_K_C_etoiles_variees,occasionnel,37,1.007,30 min,4,5,0,9,1.489e+04,5.0,1252,6,6,"Renaissance 1",15.6,0
+P2_K_C_etoiles_variees,occasionnel,37,1.007,1 h,8,8,1,18,1.699e+05,5.0,1.372e+04,8,24,"Renaissance 2",6.9,0
+P2_K_C_etoiles_variees,occasionnel,37,1.007,2 h,12,12,2,21,9.958e+06,20.0,6.877e+04,2,39,"Speed ×3",158.8,0
+P2_K_C_etoiles_variees,occasionnel,37,1.007,5 h,12,12,5,24,4.183e+10,62.2,2.369e+08,16,125,"3 dragons du biome 7 pour la Renaissance",0.0,1
+P2_K_C_etoiles_variees,occasionnel,37,1.007,10 h,12,12,9,22,1.275e+12,62.8,1.117e+09,18,137,"Level dragon",0.0,6
+P2_K_C_etoiles_variees,occasionnel,37,1.007,25 h,12,12,29,21,1.507e+13,62.8,3.584e+09,19,144,"emplacement 19",0.0,19
+P2_K_C_etoiles_variees,occasionnel,37,1.007,50 h,12,12,49,21,6.289e+13,62.8,6.62e+09,21,145,"Renaissance 50",165.7,40
+P2_K_C_etoiles_variees,occasionnel,38,0.913,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,38,0.913,5 min,3,2,0,3,332.4,1.5,127.5,3,0,"Level dragon",0.1,0
+P2_K_C_etoiles_variees,occasionnel,38,0.913,10 min,3,3,0,6,1143,1.5,172.7,3,0,"OrbSellValue",0.0,0
+P2_K_C_etoiles_variees,occasionnel,38,0.913,15 min,3,4,0,8,2207,1.6,267.7,3,1,"lézard actif",2.4,0
+P2_K_C_etoiles_variees,occasionnel,38,0.913,30 min,3,4,0,12,2.382e+04,1.6,1887,6,6,"Renaissance 1",5.8,0
+P2_K_C_etoiles_variees,occasionnel,38,0.913,1 h,5,6,1,21,2.065e+05,3.3,9220,8,18,"Renaissance 2",3.9,0
+P2_K_C_etoiles_variees,occasionnel,38,0.913,2 h,7,7,3,24,5.344e+07,17.2,2.814e+05,12,35,"Level dragon",0.0,2
+P2_K_C_etoiles_variees,occasionnel,38,0.913,5 h,12,12,8,24,5.062e+09,17.2,8.119e+07,2,123,"Strength ×2",10.0,2
+P2_K_C_etoiles_variees,occasionnel,38,0.913,10 h,12,12,11,23,6.044e+11,89.0,9.054e+08,21,136,"maîtrise variée pour la Renaissance",0.0,6
+P2_K_C_etoiles_variees,occasionnel,38,0.913,25 h,12,12,22,22,8.269e+12,100.8,3.078e+09,21,142,"maîtrise variée pour la Renaissance",0.0,13
+P2_K_C_etoiles_variees,occasionnel,38,0.913,50 h,12,12,41,21,4.921e+13,100.8,8.27e+09,21,144,"maîtrise variée pour la Renaissance",0.0,34
+P2_K_C_etoiles_variees,occasionnel,39,0.989,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,39,0.989,5 min,4,3,0,3,347,1.5,133.3,2,0,"Level dragon",0.5,0
+P2_K_C_etoiles_variees,occasionnel,39,0.989,10 min,4,4,0,6,1108,1.5,219.7,3,0,"OrbSellValue",0.3,0
+P2_K_C_etoiles_variees,occasionnel,39,0.989,15 min,4,4,0,8,2465,1.5,271.8,3,1,"lézard actif",0.7,0
+P2_K_C_etoiles_variees,occasionnel,39,0.989,30 min,4,4,0,13,2.082e+04,1.8,1413,6,7,"Renaissance 1",9.1,0
+P2_K_C_etoiles_variees,occasionnel,39,0.989,1 h,7,7,1,19,1.375e+05,4.2,8664,8,22,"Renaissance 2",12.9,0
+P2_K_C_etoiles_variees,occasionnel,39,0.989,2 h,9,10,3,24,2.842e+07,9.8,4.071e+05,12,47,"Level dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,39,0.989,5 h,12,12,6,24,7.147e+09,47.0,8.948e+07,9,112,"emplacement 9",0.0,3
+P2_K_C_etoiles_variees,occasionnel,39,0.989,10 h,12,12,9,22,2.852e+12,64.8,5.201e+09,21,139,"Speed dragon",0.0,7
+P2_K_C_etoiles_variees,occasionnel,39,0.989,25 h,12,12,28,21,6.243e+13,65.0,1.394e+10,21,145,"maîtrise variée pour la Renaissance",0.0,17
+P2_K_C_etoiles_variees,occasionnel,39,0.989,50 h,12,12,53,21,2.882e+14,65.0,3.462e+10,21,147,"maîtrise variée pour la Renaissance",0.0,41
+P2_K_C_etoiles_variees,occasionnel,40,0.896,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,40,0.896,5 min,3,3,0,4,373.9,1.4,217.2,3,0,"Level dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,40,0.896,10 min,3,4,0,6,1881,1.9,322.2,3,1,"lézard actif",1.5,0
+P2_K_C_etoiles_variees,occasionnel,40,0.896,15 min,3,4,0,9,4190,1.9,665.9,4,3,"OrbSellValue",0.1,0
+P2_K_C_etoiles_variees,occasionnel,40,0.896,30 min,3,4,0,13,2.216e+04,2.1,1416,6,7,"Renaissance 1",8.9,0
+P2_K_C_etoiles_variees,occasionnel,40,0.896,1 h,5,5,2,21,2.233e+06,3.8,1.128e+04,9,19,"OrbSellValue",0.0,0
+P2_K_C_etoiles_variees,occasionnel,40,0.896,2 h,5,5,3,23,1.58e+07,4.5,1.462e+05,12,31,"Renaissance 4",13.6,0
+P2_K_C_etoiles_variees,occasionnel,40,0.896,5 h,12,12,6,24,3.761e+10,17.5,3.234e+08,18,127,"3 dragons du biome 8 pour la Renaissance",0.0,1
+P2_K_C_etoiles_variees,occasionnel,40,0.896,10 h,12,12,16,22,3.029e+12,28.8,1.871e+09,21,139,"Renaissance 17",0.0,6
+P2_K_C_etoiles_variees,occasionnel,40,0.896,25 h,12,12,45,24,1.036e+14,28.8,2.078e+10,21,146,"Renaissance 46",31.5,24
+P2_K_C_etoiles_variees,occasionnel,40,0.896,50 h,12,12,72,24,6.376e+14,28.8,5.033e+10,21,148,"Renaissance 73",219.0,55
+P2_K_C_etoiles_variees,occasionnel,41,0.972,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,41,0.972,5 min,4,2,0,3,386.4,2.7,165.9,2,0,"Level dragon",0.4,0
+P2_K_C_etoiles_variees,occasionnel,41,0.972,10 min,4,4,0,6,1816,2.7,455.5,3,1,"lézard actif",2.0,0
+P2_K_C_etoiles_variees,occasionnel,41,0.972,15 min,4,4,0,7,4919,2.7,794.1,4,5,"emplacement 5",0.0,0
+P2_K_C_etoiles_variees,occasionnel,41,0.972,30 min,4,4,0,11,2.678e+04,2.7,1845,6,6,"Renaissance 1",4.3,0
+P2_K_C_etoiles_variees,occasionnel,41,0.972,1 h,7,7,1,17,1.139e+05,3.7,5356,8,21,"Renaissance 2",25.9,0
+P2_K_C_etoiles_variees,occasionnel,41,0.972,2 h,11,11,2,21,6.269e+06,24.2,3.347e+04,2,36,"Speed ×1",60.7,0
+P2_K_C_etoiles_variees,occasionnel,41,0.972,5 h,12,12,6,24,6.897e+10,32.5,6.024e+08,18,127,"3 dragons du biome 8 pour la Renaissance",0.0,3
+P2_K_C_etoiles_variees,occasionnel,41,0.972,10 h,12,12,11,24,1.634e+12,70.8,2.095e+09,21,140,"maîtrise variée pour la Renaissance",0.0,7
+P2_K_C_etoiles_variees,occasionnel,41,0.972,25 h,12,12,25,22,2.215e+13,70.8,5.589e+09,21,143,"maîtrise variée pour la Renaissance",0.0,18
+P2_K_C_etoiles_variees,occasionnel,41,0.972,50 h,12,12,49,22,9.852e+13,70.8,1.903e+10,21,146,"Renaissance 50",53.9,40
+P2_K_C_etoiles_variees,occasionnel,42,0.879,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,42,0.879,5 min,3,2,0,3,383.2,1.5,406.6,2,1,"Speed ×5",15.2,0
+P2_K_C_etoiles_variees,occasionnel,42,0.879,10 min,3,4,0,6,2403,1.5,603.8,3,3,"Level dragon",0.4,0
+P2_K_C_etoiles_variees,occasionnel,42,0.879,15 min,3,4,0,8,6093,1.5,873.7,5,6,"Level dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,42,0.879,30 min,3,4,0,15,2.452e+04,1.9,1358,6,7,"Renaissance 1",6.7,0
+P2_K_C_etoiles_variees,occasionnel,42,0.879,1 h,5,5,2,23,2.125e+06,1.9,8651,7,17,"Level dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,42,0.879,2 h,5,5,3,24,1.002e+07,2.8,4.216e+04,12,24,"Level dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,42,0.879,5 h,11,11,7,24,2.808e+09,20.5,5.259e+06,2,73,"Speed ×4",68.0,0
+P2_K_C_etoiles_variees,occasionnel,42,0.879,10 h,12,12,15,23,1.498e+12,23.2,1.674e+09,21,140,"maîtrise variée pour la Renaissance",0.0,5
+P2_K_C_etoiles_variees,occasionnel,42,0.879,25 h,12,12,41,22,5.78e+13,27.0,1.583e+10,21,146,"Renaissance 42",16.8,22
+P2_K_C_etoiles_variees,occasionnel,42,0.879,50 h,12,12,71,23,5.723e+14,31.0,5.216e+10,21,148,"Renaissance 72",604.0,52
+P2_K_C_etoiles_variees,occasionnel,43,0.955,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,43,0.955,5 min,4,2,0,3,299.8,1.6,119.4,3,0,"Level dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,43,0.955,10 min,4,4,0,3,1132,1.6,205.1,3,1,"Level dragon",0.2,0
+P2_K_C_etoiles_variees,occasionnel,43,0.955,15 min,4,4,0,6,2672,1.6,328,4,2,"lézard actif",2.7,0
+P2_K_C_etoiles_variees,occasionnel,43,0.955,30 min,4,4,0,10,1.398e+04,1.7,934.6,6,6,"Renaissance 1",20.6,0
+P2_K_C_etoiles_variees,occasionnel,43,0.955,1 h,7,6,1,19,2.435e+05,4.8,1.798e+04,8,25,"Renaissance 2",1.2,0
+P2_K_C_etoiles_variees,occasionnel,43,0.955,2 h,9,9,3,24,3.025e+07,7.3,3.268e+05,12,48,"Speed dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,43,0.955,5 h,12,12,7,24,7.299e+09,42.2,9.683e+07,16,89,"emplacement 16",0.0,3
+P2_K_C_etoiles_variees,occasionnel,43,0.955,10 h,12,12,11,24,1.012e+12,70.0,1.509e+09,21,135,"maîtrise variée pour la Renaissance",0.0,6
+P2_K_C_etoiles_variees,occasionnel,43,0.955,25 h,12,12,28,21,1.577e+13,70.0,4.268e+09,21,142,"maîtrise variée pour la Renaissance",0.0,18
+P2_K_C_etoiles_variees,occasionnel,43,0.955,50 h,12,12,51,21,1.25e+14,70.0,1.771e+10,21,145,"Renaissance 52",85.8,40
+P2_K_C_etoiles_variees,occasionnel,44,0.862,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,44,0.862,5 min,3,3,0,3,707.2,1.4,453,2,1,"emplacement 3",0.1,0
+P2_K_C_etoiles_variees,occasionnel,44,0.862,10 min,3,3,0,7,3359,1.6,768.8,4,4,"Level dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,44,0.862,15 min,3,3,0,8,8165,1.6,1248,5,7,"Level dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,44,0.862,30 min,3,3,0,12,2.829e+04,1.7,1542,6,7,"Renaissance 1",3.9,0
+P2_K_C_etoiles_variees,occasionnel,44,0.862,1 h,5,4,2,18,3.259e+06,1.8,1.123e+04,7,19,"Speed dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,44,0.862,2 h,5,5,3,22,1.425e+07,3.0,3.027e+04,10,24,"Level dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,44,0.862,5 h,10,9,6,24,5.623e+08,21.8,4.692e+05,2,56,"Speed ×1",12.7,3
+P2_K_C_etoiles_variees,occasionnel,44,0.862,10 h,12,12,13,24,1.69e+12,29.8,9.464e+08,2,138,"Renaissance 13",3.3,7
+P2_K_C_etoiles_variees,occasionnel,44,0.862,25 h,12,12,35,22,5.362e+13,30.5,1.11e+10,21,144,"maîtrise variée pour la Renaissance",0.0,24
+P2_K_C_etoiles_variees,occasionnel,44,0.862,50 h,12,12,66,24,3.733e+14,34.2,3.491e+10,21,147,"Renaissance 67",442.7,54
+P2_K_C_etoiles_variees,occasionnel,45,0.938,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,45,0.938,5 min,4,3,0,3,330.2,1.5,133,3,0,"Level dragon",0.2,0
+P2_K_C_etoiles_variees,occasionnel,45,0.938,10 min,4,3,0,4,1092,2.4,171.6,3,1,"Level dragon",0.1,0
+P2_K_C_etoiles_variees,occasionnel,45,0.938,15 min,4,4,0,6,2452,2.4,307.6,3,1,"lézard actif",0.8,0
+P2_K_C_etoiles_variees,occasionnel,45,0.938,30 min,4,4,0,17,2.16e+04,2.4,2106,6,7,"Renaissance 1",6.5,0
+P2_K_C_etoiles_variees,occasionnel,45,0.938,1 h,6,6,1,21,1.647e+05,4.4,7471,8,19,"Renaissance 2",10.1,0
+P2_K_C_etoiles_variees,occasionnel,45,0.938,2 h,7,8,4,24,2.838e+07,16.2,1.893e+05,2,39,"Renaissance 4",23.4,1
+P2_K_C_etoiles_variees,occasionnel,45,0.938,5 h,11,11,8,24,1.841e+09,24.2,1.007e+07,16,68,"Speed dragon",0.0,4
+P2_K_C_etoiles_variees,occasionnel,45,0.938,10 h,12,12,13,24,2.815e+11,64.0,5.06e+08,21,135,"maîtrise variée pour la Renaissance",0.0,7
+P2_K_C_etoiles_variees,occasionnel,45,0.938,25 h,12,12,29,21,1.823e+13,73.0,6.71e+09,21,142,"Renaissance 30",8.3,17
+P2_K_C_etoiles_variees,occasionnel,45,0.938,50 h,12,12,52,21,1.303e+14,73.0,2.111e+10,21,145,"Renaissance 53",68.3,40
+P2_K_C_etoiles_variees,occasionnel,46,1.015,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,46,1.015,5 min,5,4,0,2,576.4,1.5,194.6,2,1,"Speed ×1",0.4,0
+P2_K_C_etoiles_variees,occasionnel,46,1.015,10 min,5,5,0,3,2672,3.6,474.7,2,2,"Speed ×3",2.7,0
+P2_K_C_etoiles_variees,occasionnel,46,1.015,15 min,5,5,0,3,6972,3.6,1165,6,6,"Renaissance 1",21.3,0
+P2_K_C_etoiles_variees,occasionnel,46,1.015,30 min,5,5,0,11,3.395e+04,3.6,4240,6,10,"Renaissance 1",1.7,0
+P2_K_C_etoiles_variees,occasionnel,46,1.015,1 h,8,8,2,16,4.14e+06,6.4,2.745e+04,2,28,"Renaissance 2",6.4,0
+P2_K_C_etoiles_variees,occasionnel,46,1.015,2 h,10,8,3,21,6.234e+07,10.2,3.594e+05,12,44,"OrbSellValue",0.0,1
+P2_K_C_etoiles_variees,occasionnel,46,1.015,5 h,12,12,8,24,2.462e+10,21.5,2.172e+08,17,76,"Level dragon",0.0,3
+P2_K_C_etoiles_variees,occasionnel,46,1.015,10 h,12,12,15,24,3.727e+12,36.2,2.761e+09,21,140,"maîtrise variée pour la Renaissance",0.0,7
+P2_K_C_etoiles_variees,occasionnel,46,1.015,25 h,12,12,41,23,5.126e+13,36.2,1.186e+10,21,145,"Renaissance 42",12.5,24
+P2_K_C_etoiles_variees,occasionnel,46,1.015,50 h,12,12,68,24,3.698e+14,37.0,3.245e+10,21,147,"Renaissance 69",628.0,51
+P2_K_C_etoiles_variees,occasionnel,47,0.921,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,47,0.921,5 min,4,2,0,3,621.3,1.4,240.7,2,1,"Level dragon",0.5,0
+P2_K_C_etoiles_variees,occasionnel,47,0.921,10 min,4,3,0,4,1927,3.0,248,3,2,"lézard actif",2.4,0
+P2_K_C_etoiles_variees,occasionnel,47,0.921,15 min,4,4,0,4,3567,5.0,414.6,4,4,"Level dragon",0.4,0
+P2_K_C_etoiles_variees,occasionnel,47,0.921,30 min,4,4,0,12,1.704e+04,5.0,1475,6,7,"Renaissance 1",12.2,0
+P2_K_C_etoiles_variees,occasionnel,47,0.921,1 h,4,4,1,18,1.346e+05,5.0,6782,8,14,"Renaissance 2",14.0,0
+P2_K_C_etoiles_variees,occasionnel,47,0.921,2 h,8,8,3,24,7.879e+06,7.8,1.315e+04,2,36,"Strength ×3",1.1,0
+P2_K_C_etoiles_variees,occasionnel,47,0.921,5 h,10,10,7,24,7.312e+08,60.2,2.731e+06,2,78,"Renaissance 7",48.9,2
+P2_K_C_etoiles_variees,occasionnel,47,0.921,10 h,12,12,10,24,3.314e+10,75.2,3.083e+08,19,131,"Speed dragon",0.0,7
+P2_K_C_etoiles_variees,occasionnel,47,0.921,25 h,12,12,24,24,8.927e+12,75.2,3.966e+09,21,142,"maîtrise variée pour la Renaissance",0.0,16
+P2_K_C_etoiles_variees,occasionnel,47,0.921,50 h,12,12,46,21,9.248e+13,75.5,2.173e+10,21,145,"Renaissance 47",5.1,40
+P2_K_C_etoiles_variees,occasionnel,48,0.998,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,48,0.998,5 min,4,3,0,3,338.3,1.4,127.4,2,0,"Level dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,48,0.998,10 min,4,4,0,6,1091,1.4,158.8,3,0,"OrbSellValue",0.7,0
+P2_K_C_etoiles_variees,occasionnel,48,0.998,15 min,4,4,0,8,2227,1.6,229.1,3,0,"lézard actif",0.9,0
+P2_K_C_etoiles_variees,occasionnel,48,0.998,30 min,4,4,0,13,3e+04,2.5,2276,6,7,"Renaissance 1",2.0,0
+P2_K_C_etoiles_variees,occasionnel,48,0.998,1 h,6,6,1,21,5.155e+06,3.5,1.92e+04,8,19,"Speed dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,48,0.998,2 h,10,9,3,24,4.807e+07,9.0,5.187e+05,12,36,"lézard Rare",0.0,0
+P2_K_C_etoiles_variees,occasionnel,48,0.998,5 h,12,12,8,24,6.747e+10,22.5,2.214e+08,15,129,"emplacement 15",0.0,1
+P2_K_C_etoiles_variees,occasionnel,48,0.998,10 h,12,12,14,23,2.678e+12,40.0,2.121e+09,21,140,"Level dragon",0.0,6
+P2_K_C_etoiles_variees,occasionnel,48,0.998,25 h,12,12,40,21,7.765e+13,40.0,1.668e+10,21,146,"Renaissance 41",9.2,20
+P2_K_C_etoiles_variees,occasionnel,48,0.998,50 h,12,12,67,24,4.07e+14,40.0,3.585e+10,21,147,"Level dragon",0.0,47
+P2_K_C_etoiles_variees,occasionnel,49,0.904,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,49,0.904,5 min,3,3,0,3,341,1.4,124.4,3,0,"Level dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,49,0.904,10 min,3,4,0,6,2068,1.4,510.8,3,0,"lézard actif",0.0,0
+P2_K_C_etoiles_variees,occasionnel,49,0.904,15 min,3,4,0,9,7202,1.4,1391,5,6,"LizardHarvestSpeed",0.1,0
+P2_K_C_etoiles_variees,occasionnel,49,0.904,30 min,3,4,0,15,3.378e+04,1.8,2101,6,7,"Renaissance 1",0.4,0
+P2_K_C_etoiles_variees,occasionnel,49,0.904,1 h,6,5,1,24,9.748e+04,2.6,2609,2,15,"Speed ×4",20.7,0
+P2_K_C_etoiles_variees,occasionnel,49,0.904,2 h,8,9,3,24,5.165e+07,3.1,1.715e+06,12,52,"Level dragon",0.0,0
+P2_K_C_etoiles_variees,occasionnel,49,0.904,5 h,12,12,8,24,7.957e+09,30.2,3.557e+07,12,123,"Level dragon",0.0,3
+P2_K_C_etoiles_variees,occasionnel,49,0.904,10 h,12,12,12,24,5.643e+11,65.5,4.468e+08,2,137,"Renaissance 12",6.2,6
+P2_K_C_etoiles_variees,occasionnel,49,0.904,25 h,12,12,26,24,2.09e+13,78.2,8.63e+09,21,144,"maîtrise variée pour la Renaissance",0.0,15
+P2_K_C_etoiles_variees,occasionnel,49,0.904,50 h,12,12,47,22,1.325e+14,78.5,2.373e+10,21,147,"maîtrise variée pour la Renaissance",0.0,38
+P2_K_C_etoiles_variees,occasionnel,50,0.980,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_K_C_etoiles_variees,occasionnel,50,0.980,5 min,4,2,0,3,327.9,1.5,119,2,0,"emplacement 3",0.3,0
+P2_K_C_etoiles_variees,occasionnel,50,0.980,10 min,4,4,0,5,1312,2.0,508.1,3,1,"lézard actif",1.7,0
+P2_K_C_etoiles_variees,occasionnel,50,0.980,15 min,4,5,0,6,5024,2.0,874.7,5,5,"lézard PeuCommun",0.9,0
+P2_K_C_etoiles_variees,occasionnel,50,0.980,30 min,4,5,0,12,3.28e+04,2.0,2143,6,7,"Renaissance 1",0.8,0
+P2_K_C_etoiles_variees,occasionnel,50,0.980,1 h,4,5,1,19,2.11e+05,3.2,8770,8,13,"Renaissance 2",2.4,0
+P2_K_C_etoiles_variees,occasionnel,50,0.980,2 h,9,6,3,24,6.137e+06,13.0,1.5e+05,11,40,"Level dragon",0.0,1
+P2_K_C_etoiles_variees,occasionnel,50,0.980,5 h,12,12,7,24,9.468e+08,29.8,1.222e+07,16,66,"Level dragon",0.0,3
+P2_K_C_etoiles_variees,occasionnel,50,0.980,10 h,12,12,15,21,6.565e+12,32.8,5.206e+09,21,143,"maîtrise variée pour la Renaissance",0.0,6
+P2_K_C_etoiles_variees,occasionnel,50,0.980,25 h,12,12,38,24,1.064e+14,41.8,1.997e+10,21,145,"maîtrise variée pour la Renaissance",0.0,21
+P2_K_C_etoiles_variees,occasionnel,50,0.980,50 h,12,12,65,22,4.888e+14,41.8,4.512e+10,21,148,"Renaissance 66",259.4,47

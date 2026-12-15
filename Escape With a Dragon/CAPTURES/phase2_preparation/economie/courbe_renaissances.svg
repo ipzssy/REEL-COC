@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="380" font-family="Segoe UI,Arial" font-size="12"><rect width="100%" height="100%" fill="#fffaf0"/>
+<text x="70" y="22" font-size="15" font-weight="bold" fill="#2a1406">Prix proposés des Renaissances (pièces, échelle log)</text>
+<line x1="70" x2="740" y1="340.0" y2="340.0" stroke="#e6d6b8"/><text x="64" y="344.0" text-anchor="end" fill="#6b5a44">1e4</text>
+<line x1="70" x2="740" y1="290.0" y2="290.0" stroke="#e6d6b8"/><text x="64" y="294.0" text-anchor="end" fill="#6b5a44">1e5</text>
+<line x1="70" x2="740" y1="240.0" y2="240.0" stroke="#e6d6b8"/><text x="64" y="244.0" text-anchor="end" fill="#6b5a44">1e6</text>
+<line x1="70" x2="740" y1="190.0" y2="190.0" stroke="#e6d6b8"/><text x="64" y="194.0" text-anchor="end" fill="#6b5a44">1e7</text>
+<line x1="70" x2="740" y1="140.0" y2="140.0" stroke="#e6d6b8"/><text x="64" y="144.0" text-anchor="end" fill="#6b5a44">1e8</text>
+<line x1="70" x2="740" y1="90.0" y2="90.0" stroke="#e6d6b8"/><text x="64" y="94.0" text-anchor="end" fill="#6b5a44">1e9</text>
+<line x1="70" x2="740" y1="40.0" y2="40.0" stroke="#e6d6b8"/><text x="64" y="44.0" text-anchor="end" fill="#6b5a44">1e10</text>
+<text x="415.0" y="372" text-anchor="middle" fill="#6b5a44">Renaissance n°</text>
+<polyline fill="none" stroke-width="2.2" stroke="#b5651d" points="70.0,320.1 117.9,277.8 165.7,240.5 213.6,207.7 261.4,179.1 309.3,154.6 357.1,133.5 405.0,115.7 452.9,100.5 500.7,87.8 548.6,77.0 596.4,67.8 644.3,59.9 692.1,53.1 740.0,47.2"/>
+<text x="80" y="44" fill="#b5651d" font-weight="bold">— Prix de la Renaissance</text>
+<text x="740" y="372" text-anchor="end" fill="#c0392b" font-size="11">PROVISOIRE — rien n'est validé</text></svg>
