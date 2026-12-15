@@ -281,6 +281,22 @@ local CONFIGS = {
 		},
 		eco = "E0",
 	},
+	-- Phase 2 intégration (2026-12-15) : C retenue + étoiles de maîtrise fondées sur des activités variées
+	{
+		id = "P2_K_C_etoiles_variees",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 2, collectionBonus = 0.05, fusion = true, anySize = true },
+			m8 = { exploration = 10, captures = 40, fusions = 5, dragons = 2, niveau = 10 },
+			strengthSoft = { from = 12, growth = 1.3 },
+			rapidBuy = true,
+			rbBonus = { incub = { 4, 8 }, liz = { 3, 6, 9 }, vol = { 5, 10 }, volPct = 0.01 },
+		},
+		eco = "E0",
+	},
 	-- CQ graphique phase 2 (2026-12-15) : avance du profil occasionnel = gains hors ligne (12 h à 60 %).
 	-- C + absence comptée 4 h au plus (60 %)
 	{
@@ -455,6 +471,11 @@ local FIELDS = {
 	"colComplete",
 	"fusions",
 	"mutations",
+	"sansRbMax",
+	"sansRbMax12",
+	"sigMax",
+	"sigTotal",
+	"sigCount",
 }
 
 for _, C in CONFIGS do

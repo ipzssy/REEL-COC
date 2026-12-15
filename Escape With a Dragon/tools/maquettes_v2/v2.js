@@ -314,5 +314,5 @@ function charte() {
   ${pied("Charte · boutons, cadres de rareté, mutations, plaques, onglets, typographie")}`;
 }
 
-E.innerHTML = { hud, inventaire, boutique, ameliorations, rebirth, icones, charte, structures }[ECR]();
+E.innerHTML = { hud, inventaire, boutique, ameliorations, rebirth, icones, charte, structures, ...(window.ECRANS_SUP || {}) }[ECR](); // + écrans complémentaires (complementaires.js)
 Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))).then(() => document.fonts.ready).then(() => { document.body.dataset.pret = 1; });

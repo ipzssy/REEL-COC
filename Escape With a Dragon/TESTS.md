@@ -1,5 +1,10 @@
 # TESTS.md
 
+## Intégration phase 2 (2026-12-15) — AUTOMATIQUE seulement
+- `tools/check.sh` : TOUT EST VERT (27 798 assertions), dont `meilleursdragons` : 4 critères, favoris, monture,
+  critère invalide, aucun mouvement inutile, 200 dragons / 21 dalles / 5 favoris, cas limites.
+- NON testé : rien dans Studio (HUD, Antre, Forge, EquipBest en réseau), aucun émulateur, aucun vrai appareil.
+
 ## Maquettes V2 (2026-12-15) — rendu sans fenêtre, contrôle AUTOMATIQUE (pas un test en jeu)
 - 13 images, 0 texte coupé, 0 élément hors cadre, 0 image manquante, 0 exception JavaScript ; chaque image regardée.
 - NON testé : rien dans Roblox, aucune animation, aucun son, aucun vrai téléphone.

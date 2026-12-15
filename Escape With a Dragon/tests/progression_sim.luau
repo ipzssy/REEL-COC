@@ -201,6 +201,19 @@ function Sim.run(opts)
 		m0 = nil :: number?,
 		stars = 0,
 		stagLog = {} :: { any },
+		-- Phase 2 intégration (mesures séparées, SIMULATION) :
+		--  temps de jeu sans Renaissance (max, et max avant les 12 biomes) ;
+		--  temps de jeu sans progrès SIGNIFICATIF (Renaissance, nouveau biome volé, nouvelle entrée d'Index,
+		--  collection complétée ; les achats et les doublons éclos ne comptent pas)
+		lastRb = 0,
+		sansRbMax = 0,
+		sansRbMax12 = 0,
+		lastSig = 0,
+		sigMax = 0,
+		sigTotal = 0,
+		sigCount = 0,
+		hautsVols = 0, -- œufs volés avec succès dans les biomes 10 à 12 (exploration, étoiles variées)
+		m8base = nil :: { [string]: number }?,
 	}
 	local M7 = opts.m7 -- nil hors M7
 	-- Validation conditionnelle phase 1 (SIMULATION seulement, aucune valeur du jeu modifiée) :
@@ -279,6 +292,15 @@ function Sim.run(opts)
 		st.stagMax = math.max(st.stagMax, gap)
 		st.lastProgress = playedForProgress
 	end
+	local function progressSig()
+		local gap = playedForProgress - st.lastSig
+		if gap > STAG then
+			st.sigCount += 1
+			st.sigTotal += gap
+		end
+		st.sigMax = math.max(st.sigMax, gap)
+		st.lastSig = playedForProgress
+	end
 	local function discover(sp, sizeId, mutId)
 		local changed = false
 		if not st.index[sp] then
@@ -295,6 +317,9 @@ function Sim.run(opts)
 			changed = true
 		end
 		st.ix.dragons = st.index
+		if changed then
+			progressSig()
+		end
 		if changed and not strat.noIndex then
 			local progress, totals = IB.evaluate(st.ix, Sim.INDEX_CATEGORIES)
 			st.indexMult = (1 + totals.money) * (1 + totals.production)
@@ -319,6 +344,7 @@ function Sim.run(opts)
 				st.colN[hb] = (st.colN[hb] or 0) + 1
 				if st.colN[hb] == BIOME_SPECIES[hb] then
 					st.colComplete += 1
+					progressSig()
 				end
 			end
 		end
@@ -794,6 +820,12 @@ function Sim.run(opts)
 						done = t + incubSeconds(rarity, P.si),
 					})
 					V.tailles[SIZES[P.si].id] = (V.tailles[SIZES[P.si].id] or 0) + 1
+					if P.b > V.biomeMaxVole then
+						progressSig()
+					end
+					if P.b >= 10 then
+						st.hautsVols += 1
+					end
 					V.biomeMaxVole = math.max(V.biomeMaxVole, P.b)
 					progress()
 					mark("biome_" .. P.b, t)
@@ -876,7 +908,37 @@ function Sim.run(opts)
 				end
 				local mastery = st.colComplete + nm + maxed + math.floor(st.fusions / 5)
 				st.m0 = st.m0 or mastery
-				if mastery < st.m0 + (opts.masteryStep or 1) * (st.rebirths - 10) then
+				if opts.m8 then
+					-- Phase 2 (SIMULATION) : étoiles fondées sur des activités VARIÉES. Cinq familles de points :
+					-- exploration (vols réussis en biomes 10-12 / 10), captures (œufs volés / 40), fusions (/ 5),
+					-- collections (collections complètes + mutations vues), maîtrise des dragons (dragons niveau 10+ / 2).
+					-- L'étoile k exige k points nouveaux, mais une même famille compte au plus 1 + ⌊k/2⌋ points :
+					-- impossible de tout faire avec une seule activité.
+					local m8 = opts.m8
+					local niv10 = 0
+					for _, d in st.dragons do
+						if (d.level or 1) >= (m8.niveau or 10) then
+							niv10 += 1
+						end
+					end
+					local pts = {
+						exploration = math.floor(st.hautsVols / (m8.exploration or 10)),
+						captures = math.floor((st.v10.vols - st.v10.captures) / (m8.captures or 40)),
+						fusions = math.floor(st.fusions / (m8.fusions or 5)),
+						collections = st.colComplete + nm,
+						dragons = math.floor(niv10 / (m8.dragons or 2)),
+					}
+					st.m8base = st.m8base or table.clone(pts)
+					local k = st.rebirths - 10
+					local cap = 1 + math.floor(k / 2)
+					local total = 0
+					for c, v in pts do
+						total += math.min(cap, math.max(0, v - (st.m8base :: any)[c]))
+					end
+					if total < k then
+						gateBlocked, gateWhy = true, "maîtrise variée"
+					end
+				elseif mastery < st.m0 + (opts.masteryStep or 1) * (st.rebirths - 10) then
 					gateBlocked, gateWhy = true, "maîtrise"
 				end
 			end
@@ -1069,6 +1131,13 @@ function Sim.run(opts)
 				st.rebirths += 1
 				dirty = true
 				progress()
+				progressSig()
+				local gapRb = totalPlayed - st.lastRb
+				st.sansRbMax = math.max(st.sansRbMax, gapRb)
+				if st.rebirths <= 11 then
+					st.sansRbMax12 = math.max(st.sansRbMax12, gapRb)
+				end
+				st.lastRb = totalPlayed
 				table.insert(rebirthTimes, t)
 				if trace then
 					table.insert(trace.events, {
@@ -1164,6 +1233,14 @@ function Sim.run(opts)
 					goalMinutes = wait,
 					stagCount = st.stagCount,
 					stagMax = math.max(st.stagMax, totalPlayed - st.lastProgress),
+					sansRbMax = math.max(st.sansRbMax, totalPlayed - st.lastRb),
+					sansRbMax12 = if st.rebirths < 11
+						then math.max(st.sansRbMax12, totalPlayed - st.lastRb)
+						else st.sansRbMax12,
+					sigMax = math.max(st.sigMax, totalPlayed - st.lastSig),
+					sigTotal = st.sigTotal
+						+ (if totalPlayed - st.lastSig > STAG then totalPlayed - st.lastSig else 0),
+					sigCount = st.sigCount,
 					colComplete = st.colComplete,
 					fusions = st.fusions,
 					mutations = (function()

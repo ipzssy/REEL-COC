@@ -385,3 +385,11 @@ Les grands décors Monde9 posés devant un nid ou la place du gardien ne sont pl
 - Structures physiques : concepts 2D seulement ; elles entourent les panneaux existants (règle « pas de bâtiment pour
   les menus » conservée). « Entraînement des dragons » : aucune mécanique existante, fonction à décider.
 - Aucun prix fixé, aucune intégration, rien de publié.
+
+## [P] 2026-12-15 — Intégration phase 2 : choix techniques (à valider avec les tests Studio)
+- Thème appliqué écran par écran (`GameConfig.UI.EcransRoyaume`) pour tester HUD, Antre et Forge avant de généraliser ;
+  l'ancien style reste disponible par un seul réglage (retour arrière sans perte).
+- « Équiper les meilleurs » ne déplace jamais un favori déjà posé, ni la monture, ni le compagnon ; ne supprime rien.
+- Économie : configuration C retenue (consigne). Mesures séparées : temps sans Renaissance et temps sans progrès
+  SIGNIFICATIF (Renaissance, nouveau biome volé, nouvelle entrée d'Index, collection complète ; les achats ne comptent
+  pas). Étoiles de maîtrise : proposition « activités variées » simulée (P2_K), non intégrée, aucun prix fixé.

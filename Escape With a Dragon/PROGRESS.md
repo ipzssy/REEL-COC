@@ -1,5 +1,13 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-15 (nuit) — INTÉGRATION PHASE 2 « ROYAUME DRACONIQUE » COMMENCÉE (direction validée 8,2/10).**
+Consigne : `PHASE2_INTEGRATION_INSTRUCTIONS.md` ; état détaillé : `CAPTURES/phase2_integration/INTEGRATION_PHASE2.md`.
+Dans le DÉPÔT (commit 04f89b3, check vert) : composants Royaume réutilisables ; HUD, Antre des dragons (« Équiper les
+meilleurs », favoris, recherche, tri, détails sur téléphone) et Forge (×10, coût total confirmé). **Écrit, non testé en
+jeu** : Studio fermé, place privée toujours en v186 sans ces changements. Économie : mesures séparées (temps sans
+Renaissance / sans progrès significatif) et étoiles de maîtrise variées ajoutées au simulateur, campagne 3 en cours.
+Maquettes complémentaires (17 écrans) en cours de rendu. Rien de publié, aucun prix fixé, phase 3 non commencée.
+
 **2026-12-15 (soir) — CQ GRAPHIQUE PHASE 2 : MAQUETTES V2 « ROYAUME DRACONIQUE » LIVRÉES, EN ATTENTE DE VALIDATION
 (utilisateur + ChatGPT).** Consigne : `CAPTURES/phase2_preparation/CQ_GRAPHIQUE_MAQUETTES_V2_INSTRUCTIONS.md`.
 13 images (HUD, inventaire, boutique, améliorations, Rebirth en PC + téléphone ; planche de 36 icônes + 12 emblèmes ;

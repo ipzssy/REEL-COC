@@ -1,5 +1,18 @@
 # CHANGELOG.md
 
+## Intégration phase 2 « Royaume draconique » — 2026-12-15 (dépôt seulement, non testé en jeu)
+- `UI/Royaume.luau` (nouveau) : palette, habillage par matière, ruban, plaque, écusson, 12 cadres de rareté, ornements.
+- `Kit` : boutons en relief, thème capturé au clic (`Kit.portee`) ; `Fenetre` : option `matiere`, dialogues habillés.
+- `Hud` : Accueil/Sauvage verrouillés pendant le transport, état de la monture, difficulté de l'œuf
+  (`RisqueOeuf.Change`), objectif rétractable, HUD allégé.
+- `Logic/MeilleursDragons.luau` + `tests/meilleursdragons.spec.luau` ; remote `EquipBest` (BaseService, Guard.on).
+- `Ecrans/Dragons` : Équiper les meilleurs, filtre Favoris, tri mutation, recherche étendue, Détails sur téléphone.
+- `Ecrans/Ameliorations` : ×10, confirmation du coût total ; `Donnees.achats` : « Max » s'arrête si l'argent manque.
+- `Cartes` : cadres Royaume, liseré des mutations Galactique/Astral/Spectral ; `Apercu` : respiration.
+- `GameConfig.UI` PROVISOIRE.
+- Simulateur : mesures `sansRbMax`, `sansRbMax12`, `sigMax`, `sigTotal`, `sigCount` ; option `m8` (étoiles de maîtrise
+  par activités variées) ; configuration `P2_K_C_etoiles_variees` ; `tools/prix_proposes.luau`.
+
 ## Maquettes V2 « Royaume draconique » + économie — 2026-12-15 (aucune intégration)
 - `tools/maquettes_v2/` : icones.js (36 icônes + 12 emblèmes), ornements.js (coins, bannière, cimiers de rareté),
   structures.js (5 concepts de structures), v2.css, v2.js (8 écrans), rendre.mjs (rendu sans fenêtre + contrôles).

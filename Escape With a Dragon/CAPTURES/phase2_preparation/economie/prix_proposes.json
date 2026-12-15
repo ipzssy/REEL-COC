@@ -1,0 +1,1516 @@
+{
+  "ameliorations": {
+    "LizardHarvestSpeed": {
+      "liste": [
+        {
+          "cumul": 200,
+          "niveau": 1,
+          "prix": 200
+        },
+        {
+          "cumul": 520,
+          "niveau": 2,
+          "prix": 320
+        },
+        {
+          "cumul": 1032,
+          "niveau": 3,
+          "prix": 512
+        },
+        {
+          "cumul": 1851,
+          "niveau": 4,
+          "prix": 819
+        },
+        {
+          "cumul": 3161,
+          "niveau": 5,
+          "prix": 1310
+        },
+        {
+          "cumul": 5258,
+          "niveau": 6,
+          "prix": 2097
+        },
+        {
+          "cumul": 8613,
+          "niveau": 7,
+          "prix": 3355
+        },
+        {
+          "cumul": 13981,
+          "niveau": 8,
+          "prix": 5368
+        },
+        {
+          "cumul": 22570,
+          "niveau": 9,
+          "prix": 8589
+        },
+        {
+          "cumul": 36313,
+          "niveau": 10,
+          "prix": 13743
+        },
+        {
+          "cumul": 58303,
+          "niveau": 11,
+          "prix": 21990
+        },
+        {
+          "cumul": 93487,
+          "niveau": 12,
+          "prix": 35184
+        },
+        {
+          "cumul": 149781,
+          "niveau": 13,
+          "prix": 56294
+        },
+        {
+          "cumul": 239852,
+          "niveau": 14,
+          "prix": 90071
+        },
+        {
+          "cumul": 383967,
+          "niveau": 15,
+          "prix": 144115
+        },
+        {
+          "cumul": 614551,
+          "niveau": 16,
+          "prix": 230584
+        },
+        {
+          "cumul": 983485,
+          "niveau": 17,
+          "prix": 368934
+        },
+        {
+          "cumul": 1573780,
+          "niveau": 18,
+          "prix": 590295
+        },
+        {
+          "cumul": 2518253,
+          "niveau": 19,
+          "prix": 944473
+        },
+        {
+          "cumul": 4029410,
+          "niveau": 20,
+          "prix": 1511157
+        },
+        {
+          "cumul": 6447261,
+          "niveau": 21,
+          "prix": 2417851
+        },
+        {
+          "cumul": 10315823,
+          "niveau": 22,
+          "prix": 3868562
+        },
+        {
+          "cumul": 16505523,
+          "niveau": 23,
+          "prix": 6189700
+        },
+        {
+          "cumul": 26409043,
+          "niveau": 24,
+          "prix": 9903520
+        },
+        {
+          "cumul": 42254675,
+          "niveau": 25,
+          "prix": 15845632
+        }
+      ],
+      "max": 25,
+      "nom": "Vitesse des lézards",
+      "parNiveau": 0.08,
+      "unite": "%"
+    },
+    "LizardSlots": {
+      "liste": [
+        {
+          "cumul": 1000,
+          "niveau": 1,
+          "prix": 1000
+        },
+        {
+          "cumul": 4200,
+          "niveau": 2,
+          "prix": 3200
+        },
+        {
+          "cumul": 14440,
+          "niveau": 3,
+          "prix": 10240
+        },
+        {
+          "cumul": 47208,
+          "niveau": 4,
+          "prix": 32768
+        },
+        {
+          "cumul": 152065,
+          "niveau": 5,
+          "prix": 104857
+        },
+        {
+          "cumul": 487609,
+          "niveau": 6,
+          "prix": 335544
+        },
+        {
+          "cumul": 1561350,
+          "niveau": 7,
+          "prix": 1073741
+        },
+        {
+          "cumul": 4997323,
+          "niveau": 8,
+          "prix": 3435973
+        },
+        {
+          "cumul": 15992439,
+          "niveau": 9,
+          "prix": 10995116
+        }
+      ],
+      "max": 9,
+      "nom": "Lézards actifs",
+      "parNiveau": 1,
+      "unite": ""
+    },
+    "OrbSellValue": {
+      "liste": [
+        {
+          "cumul": 300,
+          "niveau": 1,
+          "prix": 300
+        },
+        {
+          "cumul": 795,
+          "niveau": 2,
+          "prix": 495
+        },
+        {
+          "cumul": 1611,
+          "niveau": 3,
+          "prix": 816
+        },
+        {
+          "cumul": 2958,
+          "niveau": 4,
+          "prix": 1347
+        },
+        {
+          "cumul": 5181,
+          "niveau": 5,
+          "prix": 2223
+        },
+        {
+          "cumul": 8849,
+          "niveau": 6,
+          "prix": 3668
+        },
+        {
+          "cumul": 14902,
+          "niveau": 7,
+          "prix": 6053
+        },
+        {
+          "cumul": 24890,
+          "niveau": 8,
+          "prix": 9988
+        },
+        {
+          "cumul": 41371,
+          "niveau": 9,
+          "prix": 16481
+        },
+        {
+          "cumul": 68565,
+          "niveau": 10,
+          "prix": 27194
+        },
+        {
+          "cumul": 113435,
+          "niveau": 11,
+          "prix": 44870
+        },
+        {
+          "cumul": 187471,
+          "niveau": 12,
+          "prix": 74036
+        },
+        {
+          "cumul": 309630,
+          "niveau": 13,
+          "prix": 122159
+        },
+        {
+          "cumul": 511193,
+          "niveau": 14,
+          "prix": 201563
+        },
+        {
+          "cumul": 843773,
+          "niveau": 15,
+          "prix": 332580
+        },
+        {
+          "cumul": 1392530,
+          "niveau": 16,
+          "prix": 548757
+        },
+        {
+          "cumul": 2297979,
+          "niveau": 17,
+          "prix": 905449
+        },
+        {
+          "cumul": 3791971,
+          "niveau": 18,
+          "prix": 1493992
+        },
+        {
+          "cumul": 6257057,
+          "niveau": 19,
+          "prix": 2465086
+        },
+        {
+          "cumul": 10324450,
+          "niveau": 20,
+          "prix": 4067393
+        },
+        {
+          "cumul": 17035649,
+          "niveau": 21,
+          "prix": 6711199
+        },
+        {
+          "cumul": 28109127,
+          "niveau": 22,
+          "prix": 11073478
+        },
+        {
+          "cumul": 46380367,
+          "niveau": 23,
+          "prix": 18271240
+        },
+        {
+          "cumul": 76527913,
+          "niveau": 24,
+          "prix": 30147546
+        },
+        {
+          "cumul": 126271364,
+          "niveau": 25,
+          "prix": 49743451
+        },
+        {
+          "cumul": 208348058,
+          "niveau": 26,
+          "prix": 82076694
+        },
+        {
+          "cumul": 343774604,
+          "niveau": 27,
+          "prix": 135426546
+        },
+        {
+          "cumul": 567228406,
+          "niveau": 28,
+          "prix": 223453802
+        },
+        {
+          "cumul": 935927179,
+          "niveau": 29,
+          "prix": 368698773
+        },
+        {
+          "cumul": 1544280155,
+          "niveau": 30,
+          "prix": 608352976
+        },
+        {
+          "cumul": 2548062565,
+          "niveau": 31,
+          "prix": 1003782410
+        },
+        {
+          "cumul": 4204303542,
+          "niveau": 32,
+          "prix": 1656240977
+        },
+        {
+          "cumul": 6937101154,
+          "niveau": 33,
+          "prix": 2732797612
+        },
+        {
+          "cumul": 11446217214,
+          "niveau": 34,
+          "prix": 4509116060
+        },
+        {
+          "cumul": 18886258713,
+          "niveau": 35,
+          "prix": 7440041499
+        },
+        {
+          "cumul": 31162327187,
+          "niveau": 36,
+          "prix": 12276068474
+        },
+        {
+          "cumul": 51417840169,
+          "niveau": 37,
+          "prix": 20255512982
+        },
+        {
+          "cumul": 84839436590,
+          "niveau": 38,
+          "prix": 33421596421
+        },
+        {
+          "cumul": 139985070685,
+          "niveau": 39,
+          "prix": 55145634095
+        },
+        {
+          "cumul": 230975366942,
+          "niveau": 40,
+          "prix": 90990296257
+        }
+      ],
+      "max": 40,
+      "nom": "Valeur des orbes",
+      "parNiveau": 0.1,
+      "unite": "%"
+    },
+    "RollLuck": {
+      "liste": [
+        {
+          "cumul": 500,
+          "niveau": 1,
+          "prix": 500
+        },
+        {
+          "cumul": 1400,
+          "niveau": 2,
+          "prix": 900
+        },
+        {
+          "cumul": 3020,
+          "niveau": 3,
+          "prix": 1620
+        },
+        {
+          "cumul": 5936,
+          "niveau": 4,
+          "prix": 2916
+        },
+        {
+          "cumul": 11184,
+          "niveau": 5,
+          "prix": 5248
+        },
+        {
+          "cumul": 20631,
+          "niveau": 6,
+          "prix": 9447
+        },
+        {
+          "cumul": 37637,
+          "niveau": 7,
+          "prix": 17006
+        },
+        {
+          "cumul": 68248,
+          "niveau": 8,
+          "prix": 30611
+        },
+        {
+          "cumul": 123347,
+          "niveau": 9,
+          "prix": 55099
+        },
+        {
+          "cumul": 222526,
+          "niveau": 10,
+          "prix": 99179
+        },
+        {
+          "cumul": 401049,
+          "niveau": 11,
+          "prix": 178523
+        },
+        {
+          "cumul": 722391,
+          "niveau": 12,
+          "prix": 321342
+        },
+        {
+          "cumul": 1300806,
+          "niveau": 13,
+          "prix": 578415
+        },
+        {
+          "cumul": 2341954,
+          "niveau": 14,
+          "prix": 1041148
+        },
+        {
+          "cumul": 4216020,
+          "niveau": 15,
+          "prix": 1874066
+        },
+        {
+          "cumul": 7589340,
+          "niveau": 16,
+          "prix": 3373320
+        },
+        {
+          "cumul": 13661316,
+          "niveau": 17,
+          "prix": 6071976
+        },
+        {
+          "cumul": 24590873,
+          "niveau": 18,
+          "prix": 10929557
+        },
+        {
+          "cumul": 44264077,
+          "niveau": 19,
+          "prix": 19673204
+        },
+        {
+          "cumul": 79675844,
+          "niveau": 20,
+          "prix": 35411767
+        },
+        {
+          "cumul": 143417025,
+          "niveau": 21,
+          "prix": 63741181
+        },
+        {
+          "cumul": 258151150,
+          "niveau": 22,
+          "prix": 114734125
+        },
+        {
+          "cumul": 464672576,
+          "niveau": 23,
+          "prix": 206521426
+        },
+        {
+          "cumul": 836411144,
+          "niveau": 24,
+          "prix": 371738568
+        },
+        {
+          "cumul": 1505540566,
+          "niveau": 25,
+          "prix": 669129422
+        },
+        {
+          "cumul": 2709973526,
+          "niveau": 26,
+          "prix": 1204432960
+        },
+        {
+          "cumul": 4877952854,
+          "niveau": 27,
+          "prix": 2167979328
+        },
+        {
+          "cumul": 8780315646,
+          "niveau": 28,
+          "prix": 3902362792
+        },
+        {
+          "cumul": 15804568671,
+          "niveau": 29,
+          "prix": 7024253025
+        },
+        {
+          "cumul": 28448224117,
+          "niveau": 30,
+          "prix": 12643655446
+        }
+      ],
+      "max": 30,
+      "nom": "Chance de Roll",
+      "parNiveau": 1,
+      "unite": "niv."
+    },
+    "RollSlots": {
+      "liste": [
+        {
+          "cumul": 5000,
+          "niveau": 1,
+          "prix": 5000
+        },
+        {
+          "cumul": 45000,
+          "niveau": 2,
+          "prix": 40000
+        },
+        {
+          "cumul": 365000,
+          "niveau": 3,
+          "prix": 320000
+        },
+        {
+          "cumul": 2925000,
+          "niveau": 4,
+          "prix": 2560000
+        }
+      ],
+      "max": 4,
+      "nom": "Emplacements de Roll",
+      "parNiveau": 1,
+      "unite": ""
+    },
+    "Speed": {
+      "liste": [
+        {
+          "cumul": 250,
+          "niveau": 1,
+          "prix": 250
+        },
+        {
+          "cumul": 650,
+          "niveau": 2,
+          "prix": 400
+        },
+        {
+          "cumul": 1290,
+          "niveau": 3,
+          "prix": 640
+        },
+        {
+          "cumul": 2314,
+          "niveau": 4,
+          "prix": 1024
+        },
+        {
+          "cumul": 3952,
+          "niveau": 5,
+          "prix": 1638
+        },
+        {
+          "cumul": 6573,
+          "niveau": 6,
+          "prix": 2621
+        },
+        {
+          "cumul": 10767,
+          "niveau": 7,
+          "prix": 4194
+        },
+        {
+          "cumul": 17477,
+          "niveau": 8,
+          "prix": 6710
+        },
+        {
+          "cumul": 28214,
+          "niveau": 9,
+          "prix": 10737
+        },
+        {
+          "cumul": 45393,
+          "niveau": 10,
+          "prix": 17179
+        },
+        {
+          "cumul": 72880,
+          "niveau": 11,
+          "prix": 27487
+        },
+        {
+          "cumul": 116860,
+          "niveau": 12,
+          "prix": 43980
+        },
+        {
+          "cumul": 187228,
+          "niveau": 13,
+          "prix": 70368
+        },
+        {
+          "cumul": 299817,
+          "niveau": 14,
+          "prix": 112589
+        },
+        {
+          "cumul": 479960,
+          "niveau": 15,
+          "prix": 180143
+        },
+        {
+          "cumul": 768190,
+          "niveau": 16,
+          "prix": 288230
+        },
+        {
+          "cumul": 1229358,
+          "niveau": 17,
+          "prix": 461168
+        },
+        {
+          "cumul": 1967227,
+          "niveau": 18,
+          "prix": 737869
+        },
+        {
+          "cumul": 3147818,
+          "niveau": 19,
+          "prix": 1180591
+        },
+        {
+          "cumul": 5036764,
+          "niveau": 20,
+          "prix": 1888946
+        },
+        {
+          "cumul": 8059078,
+          "niveau": 21,
+          "prix": 3022314
+        },
+        {
+          "cumul": 12894781,
+          "niveau": 22,
+          "prix": 4835703
+        },
+        {
+          "cumul": 20631906,
+          "niveau": 23,
+          "prix": 7737125
+        },
+        {
+          "cumul": 33011306,
+          "niveau": 24,
+          "prix": 12379400
+        },
+        {
+          "cumul": 52818346,
+          "niveau": 25,
+          "prix": 19807040
+        },
+        {
+          "cumul": 84509611,
+          "niveau": 26,
+          "prix": 31691265
+        },
+        {
+          "cumul": 135215635,
+          "niveau": 27,
+          "prix": 50706024
+        },
+        {
+          "cumul": 216345273,
+          "niveau": 28,
+          "prix": 81129638
+        },
+        {
+          "cumul": 346152694,
+          "niveau": 29,
+          "prix": 129807421
+        },
+        {
+          "cumul": 553844568,
+          "niveau": 30,
+          "prix": 207691874
+        }
+      ],
+      "max": 30,
+      "nom": "Vitesse",
+      "parNiveau": 0.6,
+      "unite": ""
+    },
+    "Strength": {
+      "liste": [
+        {
+          "cumul": 250,
+          "niveau": 1,
+          "prix": 250
+        },
+        {
+          "cumul": 637,
+          "niveau": 2,
+          "prix": 387
+        },
+        {
+          "cumul": 1237,
+          "niveau": 3,
+          "prix": 600
+        },
+        {
+          "cumul": 2167,
+          "niveau": 4,
+          "prix": 930
+        },
+        {
+          "cumul": 3610,
+          "niveau": 5,
+          "prix": 1443
+        },
+        {
+          "cumul": 5846,
+          "niveau": 6,
+          "prix": 2236
+        },
+        {
+          "cumul": 9312,
+          "niveau": 7,
+          "prix": 3466
+        },
+        {
+          "cumul": 14685,
+          "niveau": 8,
+          "prix": 5373
+        },
+        {
+          "cumul": 23014,
+          "niveau": 9,
+          "prix": 8329
+        },
+        {
+          "cumul": 35923,
+          "niveau": 10,
+          "prix": 12909
+        },
+        {
+          "cumul": 55933,
+          "niveau": 11,
+          "prix": 20010
+        },
+        {
+          "cumul": 86949,
+          "niveau": 12,
+          "prix": 31016
+        },
+        {
+          "cumul": 135024,
+          "niveau": 13,
+          "prix": 48075
+        },
+        {
+          "cumul": 209540,
+          "niveau": 14,
+          "prix": 74516
+        },
+        {
+          "cumul": 325040,
+          "niveau": 15,
+          "prix": 115500
+        },
+        {
+          "cumul": 504065,
+          "niveau": 16,
+          "prix": 179025
+        },
+        {
+          "cumul": 781554,
+          "niveau": 17,
+          "prix": 277489
+        },
+        {
+          "cumul": 1211663,
+          "niveau": 18,
+          "prix": 430109
+        },
+        {
+          "cumul": 1878332,
+          "niveau": 19,
+          "prix": 666669
+        },
+        {
+          "cumul": 2911669,
+          "niveau": 20,
+          "prix": 1033337
+        },
+        {
+          "cumul": 4513342,
+          "niveau": 21,
+          "prix": 1601673
+        },
+        {
+          "cumul": 6995935,
+          "niveau": 22,
+          "prix": 2482593
+        },
+        {
+          "cumul": 10843955,
+          "niveau": 23,
+          "prix": 3848020
+        },
+        {
+          "cumul": 16808386,
+          "niveau": 24,
+          "prix": 5964431
+        },
+        {
+          "cumul": 26053255,
+          "niveau": 25,
+          "prix": 9244869
+        },
+        {
+          "cumul": 40382802,
+          "niveau": 26,
+          "prix": 14329547
+        },
+        {
+          "cumul": 62593599,
+          "niveau": 27,
+          "prix": 22210797
+        },
+        {
+          "cumul": 97020335,
+          "niveau": 28,
+          "prix": 34426736
+        },
+        {
+          "cumul": 150381777,
+          "niveau": 29,
+          "prix": 53361442
+        },
+        {
+          "cumul": 233092012,
+          "niveau": 30,
+          "prix": 82710235
+        },
+        {
+          "cumul": 361292876,
+          "niveau": 31,
+          "prix": 128200864
+        },
+        {
+          "cumul": 560004215,
+          "niveau": 32,
+          "prix": 198711339
+        },
+        {
+          "cumul": 868006791,
+          "niveau": 33,
+          "prix": 308002576
+        },
+        {
+          "cumul": 1345410785,
+          "niveau": 34,
+          "prix": 477403994
+        },
+        {
+          "cumul": 2085386976,
+          "niveau": 35,
+          "prix": 739976191
+        },
+        {
+          "cumul": 3232350072,
+          "niveau": 36,
+          "prix": 1146963096
+        },
+        {
+          "cumul": 5010142871,
+          "niveau": 37,
+          "prix": 1777792799
+        },
+        {
+          "cumul": 7765721709,
+          "niveau": 38,
+          "prix": 2755578838
+        },
+        {
+          "cumul": 12036868909,
+          "niveau": 39,
+          "prix": 4271147200
+        },
+        {
+          "cumul": 18657147069,
+          "niveau": 40,
+          "prix": 6620278160
+        },
+        {
+          "cumul": 28918578217,
+          "niveau": 41,
+          "prix": 10261431148
+        },
+        {
+          "cumul": 44823796497,
+          "niveau": 42,
+          "prix": 15905218280
+        },
+        {
+          "cumul": 69476884831,
+          "niveau": 43,
+          "prix": 24653088334
+        },
+        {
+          "cumul": 107689171748,
+          "niveau": 44,
+          "prix": 38212286917
+        },
+        {
+          "cumul": 166918216470,
+          "niveau": 45,
+          "prix": 59229044722
+        },
+        {
+          "cumul": 258723235789,
+          "niveau": 46,
+          "prix": 91805019319
+        },
+        {
+          "cumul": 401021015734,
+          "niveau": 47,
+          "prix": 142297779945
+        },
+        {
+          "cumul": 621582574649,
+          "niveau": 48,
+          "prix": 220561558915
+        },
+        {
+          "cumul": 963452990968,
+          "niveau": 49,
+          "prix": 341870416319
+        },
+        {
+          "cumul": 1493352136263,
+          "niveau": 50,
+          "prix": 529899145295
+        }
+      ],
+      "max": 50,
+      "nom": "Force",
+      "parNiveau": 2,
+      "unite": ""
+    }
+  },
+  "emplacements": {
+    "R0": [
+      {
+        "emplacement": 3,
+        "prix": 150
+      },
+      {
+        "emplacement": 4,
+        "prix": 232
+      },
+      {
+        "emplacement": 5,
+        "prix": 360
+      },
+      {
+        "emplacement": 6,
+        "prix": 558
+      },
+      {
+        "emplacement": 7,
+        "prix": 865
+      },
+      {
+        "emplacement": 8,
+        "prix": 1341
+      },
+      {
+        "emplacement": 9,
+        "prix": 2080
+      },
+      {
+        "emplacement": 10,
+        "prix": 3224
+      },
+      {
+        "emplacement": 11,
+        "prix": 4997
+      },
+      {
+        "emplacement": 12,
+        "prix": 7745
+      },
+      {
+        "emplacement": 13,
+        "prix": 12006
+      },
+      {
+        "emplacement": 14,
+        "prix": 18609
+      },
+      {
+        "emplacement": 15,
+        "prix": 28845
+      },
+      {
+        "emplacement": 16,
+        "prix": 44709
+      },
+      {
+        "emplacement": 17,
+        "prix": 69300
+      },
+      {
+        "emplacement": 18,
+        "prix": 107415
+      },
+      {
+        "emplacement": 19,
+        "prix": 166493
+      },
+      {
+        "emplacement": 20,
+        "prix": 258065
+      },
+      {
+        "emplacement": 21,
+        "prix": 400001
+      }
+    ],
+    "R10": [
+      {
+        "emplacement": 3,
+        "prix": 300
+      },
+      {
+        "emplacement": 4,
+        "prix": 465
+      },
+      {
+        "emplacement": 5,
+        "prix": 720
+      },
+      {
+        "emplacement": 6,
+        "prix": 1117
+      },
+      {
+        "emplacement": 7,
+        "prix": 1731
+      },
+      {
+        "emplacement": 8,
+        "prix": 2683
+      },
+      {
+        "emplacement": 9,
+        "prix": 4160
+      },
+      {
+        "emplacement": 10,
+        "prix": 6448
+      },
+      {
+        "emplacement": 11,
+        "prix": 9994
+      },
+      {
+        "emplacement": 12,
+        "prix": 15491
+      },
+      {
+        "emplacement": 13,
+        "prix": 24012
+      },
+      {
+        "emplacement": 14,
+        "prix": 37219
+      },
+      {
+        "emplacement": 15,
+        "prix": 57690
+      },
+      {
+        "emplacement": 16,
+        "prix": 89419
+      },
+      {
+        "emplacement": 17,
+        "prix": 138600
+      },
+      {
+        "emplacement": 18,
+        "prix": 214830
+      },
+      {
+        "emplacement": 19,
+        "prix": 332987
+      },
+      {
+        "emplacement": 20,
+        "prix": 516131
+      },
+      {
+        "emplacement": 21,
+        "prix": 800003
+      }
+    ],
+    "R5": [
+      {
+        "emplacement": 3,
+        "prix": 225
+      },
+      {
+        "emplacement": 4,
+        "prix": 348
+      },
+      {
+        "emplacement": 5,
+        "prix": 540
+      },
+      {
+        "emplacement": 6,
+        "prix": 837
+      },
+      {
+        "emplacement": 7,
+        "prix": 1298
+      },
+      {
+        "emplacement": 8,
+        "prix": 2012
+      },
+      {
+        "emplacement": 9,
+        "prix": 3120
+      },
+      {
+        "emplacement": 10,
+        "prix": 4836
+      },
+      {
+        "emplacement": 11,
+        "prix": 7496
+      },
+      {
+        "emplacement": 12,
+        "prix": 11618
+      },
+      {
+        "emplacement": 13,
+        "prix": 18009
+      },
+      {
+        "emplacement": 14,
+        "prix": 27914
+      },
+      {
+        "emplacement": 15,
+        "prix": 43267
+      },
+      {
+        "emplacement": 16,
+        "prix": 67064
+      },
+      {
+        "emplacement": 17,
+        "prix": 103950
+      },
+      {
+        "emplacement": 18,
+        "prix": 161123
+      },
+      {
+        "emplacement": 19,
+        "prix": 249740
+      },
+      {
+        "emplacement": 20,
+        "prix": 387098
+      },
+      {
+        "emplacement": 21,
+        "prix": 600002
+      }
+    ]
+  },
+  "niveaux": [
+    {
+      "gain": 0.12,
+      "niveau": 2,
+      "prix": 40
+    },
+    {
+      "gain": 0.12,
+      "niveau": 3,
+      "prix": 57
+    },
+    {
+      "gain": 0.12,
+      "niveau": 4,
+      "prix": 81
+    },
+    {
+      "gain": 0.12,
+      "niveau": 5,
+      "prix": 115
+    },
+    {
+      "gain": 0.12,
+      "niveau": 6,
+      "prix": 163
+    },
+    {
+      "gain": 0.12,
+      "niveau": 7,
+      "prix": 231
+    },
+    {
+      "gain": 0.12,
+      "niveau": 8,
+      "prix": 328
+    },
+    {
+      "gain": 0.12,
+      "niveau": 9,
+      "prix": 466
+    },
+    {
+      "gain": 0.12,
+      "niveau": 10,
+      "prix": 661
+    },
+    {
+      "gain": 0.12,
+      "niveau": 11,
+      "prix": 939
+    },
+    {
+      "gain": 0.12,
+      "niveau": 12,
+      "prix": 1333
+    },
+    {
+      "gain": 0.12,
+      "niveau": 13,
+      "prix": 1893
+    },
+    {
+      "gain": 0.12,
+      "niveau": 14,
+      "prix": 2689
+    },
+    {
+      "gain": 0.12,
+      "niveau": 15,
+      "prix": 3818
+    },
+    {
+      "gain": 0.12,
+      "niveau": 16,
+      "prix": 5421
+    },
+    {
+      "gain": 0.12,
+      "niveau": 17,
+      "prix": 7698
+    },
+    {
+      "gain": 0.12,
+      "niveau": 18,
+      "prix": 10931
+    },
+    {
+      "gain": 0.12,
+      "niveau": 19,
+      "prix": 15523
+    },
+    {
+      "gain": 0.12,
+      "niveau": 20,
+      "prix": 22042
+    },
+    {
+      "gain": 0.12,
+      "niveau": 21,
+      "prix": 31300
+    },
+    {
+      "gain": 0.12,
+      "niveau": 22,
+      "prix": 44445
+    },
+    {
+      "gain": 0.12,
+      "niveau": 23,
+      "prix": 63112
+    },
+    {
+      "gain": 0.12,
+      "niveau": 24,
+      "prix": 89620
+    },
+    {
+      "gain": 0.12,
+      "niveau": 25,
+      "prix": 127260
+    },
+    {
+      "gain": 0.12,
+      "niveau": 26,
+      "prix": 180709
+    },
+    {
+      "gain": 0.12,
+      "niveau": 27,
+      "prix": 256607
+    },
+    {
+      "gain": 0.12,
+      "niveau": 28,
+      "prix": 364382
+    },
+    {
+      "gain": 0.12,
+      "niveau": 29,
+      "prix": 517422
+    },
+    {
+      "gain": 0.12,
+      "niveau": 30,
+      "prix": 734740
+    },
+    {
+      "gain": 0.12,
+      "niveau": 31,
+      "prix": 1043331
+    }
+  ],
+  "renaissances": [
+    {
+      "emplacements": 6,
+      "multiplicateur": 1.5,
+      "prix": 25000,
+      "renaissance": 1
+    },
+    {
+      "emplacements": 8,
+      "multiplicateur": 2,
+      "prix": 175000,
+      "renaissance": 2
+    },
+    {
+      "emplacements": 10,
+      "multiplicateur": 2.5,
+      "prix": 979300,
+      "renaissance": 3
+    },
+    {
+      "emplacements": 12,
+      "multiplicateur": 3,
+      "prix": 4435210,
+      "renaissance": 4
+    },
+    {
+      "emplacements": 14,
+      "multiplicateur": 3.5,
+      "prix": 16490155,
+      "renaissance": 5
+    },
+    {
+      "emplacements": 16,
+      "multiplicateur": 4,
+      "prix": 51147305,
+      "renaissance": 6
+    },
+    {
+      "emplacements": 18,
+      "multiplicateur": 4.5,
+      "prix": 134685295,
+      "renaissance": 7
+    },
+    {
+      "emplacements": 20,
+      "multiplicateur": 5,
+      "prix": 306718094,
+      "renaissance": 8
+    },
+    {
+      "emplacements": 21,
+      "multiplicateur": 5.5,
+      "prix": 615504660,
+      "renaissance": 9
+    },
+    {
+      "emplacements": 21,
+      "multiplicateur": 6,
+      "prix": 1108601047,
+      "renaissance": 10
+    },
+    {
+      "emplacements": 21,
+      "multiplicateur": 6.5,
+      "prix": 1823488270,
+      "renaissance": 11
+    },
+    {
+      "emplacements": 21,
+      "multiplicateur": 7,
+      "prix": 2782807219,
+      "renaissance": 12
+    },
+    {
+      "emplacements": 21,
+      "multiplicateur": 7.5,
+      "prix": 3995633643,
+      "renaissance": 13
+    },
+    {
+      "emplacements": 21,
+      "multiplicateur": 8,
+      "prix": 5462948530,
+      "renaissance": 14
+    },
+    {
+      "emplacements": 21,
+      "multiplicateur": 8.5,
+      "prix": 7184293483,
+      "renaissance": 15
+    },
+    {
+      "emplacements": 21,
+      "multiplicateur": 9,
+      "prix": 9163363802,
+      "renaissance": 16
+    },
+    {
+      "emplacements": 21,
+      "multiplicateur": 9.5,
+      "prix": 11411673683,
+      "renaissance": 17
+    },
+    {
+      "emplacements": 21,
+      "multiplicateur": 10,
+      "prix": 13950457446,
+      "renaissance": 18
+    },
+    {
+      "emplacements": 21,
+      "multiplicateur": 10.5,
+      "prix": 16811404880,
+      "renaissance": 19
+    },
+    {
+      "emplacements": 21,
+      "multiplicateur": 11,
+      "prix": 20036843132,
+      "renaissance": 20
+    },
+    {
+      "emplacements": 21,
+      "multiplicateur": 11.5,
+      "prix": 23679815627,
+      "renaissance": 21
+    }
+  ]
+}
