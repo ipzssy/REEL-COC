@@ -362,7 +362,7 @@ function Donnees.achats(s: { [string]: any }, id: string, voulu: number): (numbe
 		copie.upgrades[id] = n + k
 		copie.productionSlots = s.productionSlots + (if id == "ProductionSlots" then k else 0)
 		local _, _, cout = Donnees.amelioration(copie, id)
-		if voulu > 5 and k > 0 and total + cout > s.money then
+		if voulu >= 99 and k > 0 and total + cout > s.money then -- « Max » : autant que l'argent le permet
 			break
 		end
 		total += cout

@@ -1,0 +1,413 @@
+--!strict
+-- Composants « Royaume draconique » (phase 2, intégration contrôlée — maquettes V2 validées le 2026-12-15).
+-- Traduction de tools/maquettes_v2/v2.css en éléments Roblox réutilisables : on ne reconstruit pas chaque menu, on
+-- remplace ses briques. Trois matières : pierre sculptée et or (cadres), parchemin et cuir (contenus), cristaux et
+-- magie (gemmes, raretés hautes).
+--
+-- Royaume.dans(f) applique la palette au Kit le temps de f : tout ce que f construit avec le Kit (textes, boutons,
+-- boîtes) prend les couleurs du Royaume. Les clics des boutons créés ainsi gardent la palette (Kit.portee).
+-- Réglage : GameConfig.UI (PROVISOIRE). Theme = "GrandCiel" désactive tout.
+local GameConfig = require(game.ReplicatedStorage.Shared.Config.GameConfig)
+local Kit = require(script.Parent.Kit)
+
+local px, dim, creer = Kit.px, Kit.dim, Kit.creer
+local hex = Color3.fromHex
+local k = ColorSequenceKeypoint.new
+
+local Royaume = {}
+
+local CFG = (GameConfig :: any).UI or {}
+Royaume.actif = CFG.Theme == "Royaume"
+
+-- écran passé au nouveau style ? (les autres restent en « Grand Ciel » jusqu'à validation)
+function Royaume.ecran(id: string): boolean
+	return Royaume.actif and (CFG.EcransRoyaume or {})[id] == true
+end
+function Royaume.matiere(id: string): string?
+	return if Royaume.ecran(id) then (CFG.Matieres or {})[id] or "parchemin" else nil
+end
+
+-- ===== palette =====
+Royaume.CONTOUR = hex("2a1406")
+Royaume.OR_CLAIR, Royaume.OR, Royaume.OR_SOMBRE = hex("fff3a6"), hex("ffc93a"), hex("b86400")
+Royaume.LISERE = hex("ffcf4a")
+
+-- mêmes clés que le Kit ; les boutons ont trois teintes (haut, milieu, bas) en plus de la lèvre
+local PALETTE: { [string]: any } = {
+	ENCRE = hex("2a1406"),
+	PAPIER = hex("f6e7c6"),
+	PUITS = hex("ead4a4"),
+	TRAIT = hex("b8955a"),
+	SOURD = hex("6b4a2a"),
+	BLANC = hex("fffaf0"),
+	PLUS = hex("2f7a12"),
+	MOINS = hex("b0241c"),
+	-- milieu, lèvre, texte (false : blanc cerclé), haut, bas
+	BOUTONS = {
+		vert = { hex("4fd23a"), hex("0f5a14"), false, hex("b4ff7a"), hex("239a26") } :: { any },
+		bleu = { hex("3aa8f0"), hex("0c2f7a"), false, hex("9ae8ff"), hex("1c62c8") } :: { any },
+		jaune = { hex("ffbd2a"), hex("8a4a00"), false, hex("ffe98a"), hex("e08a0a") } :: { any },
+		rouge = { hex("f2463a"), hex("5a0a0e"), false, hex("ffa08a"), hex("b4141e") } :: { any },
+		rose = { hex("e0337a"), hex("5e0a30"), false, hex("ff9ac4"), hex("a8185a") } :: { any },
+		violet = { hex("a456f0"), hex("36106a"), false, hex("e2b4ff"), hex("6a24c0") } :: { any },
+		blanc = { hex("f3e2c4"), hex("7a5a36"), hex("3a2210"), hex("fff8ea"), hex("d6b075") } :: { any },
+		gris = { hex("9a958c"), hex("3a3732"), false, hex("c8c4bc"), hex("6e6a62") } :: { any },
+	},
+}
+local CHAMPS = { "ENCRE", "PAPIER", "PUITS", "TRAIT", "SOURD", "BLANC", "PLUS", "MOINS", "BOUTONS" }
+local profondeur = 0
+local sauve: { [string]: any } = {}
+
+function Royaume.dans(f: () -> ())
+	if not Royaume.actif then
+		f()
+		return
+	end
+	local K = Kit :: any
+	if profondeur == 0 then
+		for _, c in CHAMPS do
+			sauve[c] = K[c]
+			K[c] = PALETTE[c]
+		end
+		K.theme = "royaume"
+	end
+	profondeur += 1
+	local ok, err = pcall(f :: any)
+	profondeur -= 1
+	if profondeur == 0 then
+		for _, c in CHAMPS do
+			K[c] = sauve[c]
+		end
+		K.theme = nil
+	end
+	if not ok then
+		error(err, 0)
+	end
+end
+Kit.portee = Royaume.dans
+
+-- ===== matières =====
+local function degrade(o: GuiObject, rot: number, ...: any): UIGradient
+	local v, pts = { ... }, {}
+	for i = 1, #v, 2 do
+		table.insert(pts, k(v[i], v[i + 1]))
+	end
+	o.BackgroundColor3 = Color3.new(1, 1, 1)
+	return creer("UIGradient", o, { Rotation = rot, Color = ColorSequence.new(pts) })
+end
+Royaume.degrade = degrade
+
+-- intérieur des panneaux : une personnalité par menu
+Royaume.MATIERES = {
+	antre = { hex("2f6a66"), hex("1b3a42"), hex("0f1f2a") }, -- dragons : grotte aux reflets d'eau
+	forge = { hex("3c3a40"), hex("23212a"), hex("18161c") }, -- améliorations : métal et braise
+	parchemin = { hex("fff6dc"), hex("f1d9a6"), hex("d6b075") }, -- grimoire, index
+	marche = { hex("fff0c8"), hex("f2d39a"), hex("d9a85e") }, -- boutique
+	autel = { hex("2a1a66"), hex("1a1446"), hex("0c0a24") }, -- magie, mutations
+} :: { [string]: { Color3 } }
+Royaume.GEMMES = {
+	antre = hex("3ae0ff"),
+	forge = hex("ff7a2a"),
+	parchemin = hex("e0337a"),
+	marche = hex("ffc93a"),
+	autel = hex("a456f0"),
+} :: { [string]: Color3 }
+
+-- pierre sculptée (anneau des panneaux) ; teinte : haut, milieu, bas
+function Royaume.pierre(o: GuiObject, teinte: { Color3 }?)
+	local t = teinte or { hex("8d8478"), hex("5b5247"), hex("3e372f") }
+	degrade(o, 90, 0, t[1], 0.6, t[2], 1, t[3])
+end
+
+-- petit losange d'or (rivets des coins, gemmes)
+function Royaume.losange(parent: Instance, taille: number, couleur: Color3?, p: Kit.Props?): Frame
+	local f = creer("Frame", parent, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Size = dim(0, taille, 0, taille),
+		Rotation = 45,
+		ZIndex = 3,
+	})
+	Kit.coin(f, taille * 0.18)
+	if couleur then
+		degrade(f, 90, 0, couleur:Lerp(Color3.new(1, 1, 1), 0.55), 0.5, couleur, 1, couleur:Lerp(Color3.new(), 0.45))
+	else
+		degrade(f, 90, 0, Royaume.OR_CLAIR, 0.5, Royaume.OR, 1, Royaume.OR_SOMBRE)
+	end
+	Kit.contour(f, 0.12, Royaume.CONTOUR)
+	for c, v in Kit.props(p) do
+		(f :: any)[c] = v
+	end
+	return f
+end
+
+-- Habille un panneau existant : anneau de pierre, rivets d'or aux coins, intérieur de la matière (renvoyé).
+-- marge : épaisseur de l'anneau (rem) ; haut : place gardée en haut pour le titre (rem).
+function Royaume.habiller(p: Frame, matiere: string, marge: number, haut: number): Frame
+	Royaume.pierre(p)
+	local trait = p:FindFirstChildOfClass("UIStroke")
+	if trait then
+		trait.Color = Royaume.CONTOUR
+	end
+	-- grain de la pierre : écailles très légères
+	Kit.ecailles(p, 2, 0.9)
+	local m = Royaume.MATIERES[matiere] or Royaume.MATIERES.parchemin
+	local int = creer("Frame", p, {
+		Name = "Interieur",
+		Position = dim(0, marge, 0, haut),
+		Size = dim(1, -2 * marge, 1, -haut - marge),
+		ZIndex = 1,
+	})
+	Kit.coin(int, 1.4)
+	degrade(int, 90, 0, m[1], 0.45, m[2], 1, m[3])
+	Kit.contour(int, 0.24, Royaume.LISERE)
+	-- second liseré, brun, juste à l'intérieur de l'or
+	local l2 = creer("Frame", int, {
+		Name = "Lisere",
+		BackgroundTransparency = 1,
+		Position = dim(0, 0.24, 0, 0.24),
+		Size = dim(1, -0.48, 1, -0.48),
+	})
+	Kit.coin(l2, 1.2)
+	Kit.contour(l2, 0.14, hex("8a4a10"))
+	if matiere == "forge" then -- lueur de braise au pied du panneau
+		local b = creer("Frame", int, {
+			Name = "Braise",
+			AnchorPoint = Vector2.new(0.5, 1),
+			Position = UDim2.fromScale(0.5, 1),
+			Size = UDim2.fromScale(1, 0.45),
+			BackgroundColor3 = hex("ff7a2a"),
+		})
+		Kit.coin(b, 1.4)
+		creer("UIGradient", b, { Rotation = 90, Transparency = NumberSequence.new(1, 0.55) })
+	elseif matiere == "antre" then -- reflet d'eau en haut
+		local b = creer("Frame", int, {
+			Name = "Reflet",
+			Size = UDim2.fromScale(1, 0.4),
+			BackgroundColor3 = hex("7fe8e0"),
+		})
+		Kit.coin(b, 1.4)
+		creer("UIGradient", b, { Rotation = 90, Transparency = NumberSequence.new(0.8, 1) })
+	end
+	for _, c in { Vector2.new(0, 0), Vector2.new(1, 0), Vector2.new(0, 1), Vector2.new(1, 1) } do
+		Royaume.losange(p, 1.3, nil, {
+			Name = "Rivet",
+			Position = UDim2.new(
+				c.X,
+				if c.X == 0 then px(marge * 0.5) else -px(marge * 0.5),
+				c.Y,
+				if c.Y == 0 then px(marge * 0.5) else -px(marge * 0.5)
+			),
+		})
+	end
+	return int
+end
+
+-- Ruban de titre : couleur du menu, liseré d'or, pointes aux deux bouts, gemme. Largeur selon le texte.
+-- Disposition : [pointe][bande][pointe] dans une ligne ; chaque pointe est un losange sombre glissé sous la bande.
+function Royaume.ruban(parent: Instance, titre: string, couleur: Color3, t: number, h: number, p: Kit.Props?): Frame
+	local r = Kit.zone(nil :: any, {
+		Name = "Ruban",
+		Size = dim(0, 0, 0, h),
+		AutomaticSize = Enum.AutomaticSize.X,
+		ZIndex = 3,
+	})
+	Kit.ligne(r, -h * 0.3)
+	local sombre = couleur:Lerp(Royaume.CONTOUR, 0.55)
+	local function pointe(ordre: number, gauche: boolean)
+		local z = Kit.zone(r, { Name = "Pointe", LayoutOrder = ordre, Size = dim(0, h * 0.55, 0, h), ZIndex = 2 })
+		local pt = creer("Frame", z, {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(if gauche then 0.75 else 0.25, 0.62),
+			Size = dim(0, h * 0.62, 0, h * 0.62),
+			Rotation = 45,
+			BackgroundColor3 = sombre,
+			ZIndex = 2,
+		})
+		Kit.contour(pt, 0.18, Royaume.CONTOUR)
+	end
+	pointe(1, true)
+	local bande = creer("Frame", r, {
+		Name = "Bande",
+		LayoutOrder = 2,
+		Size = dim(0, 0, 1, 0),
+		AutomaticSize = Enum.AutomaticSize.X,
+		ZIndex = 3,
+	})
+	Kit.coin(bande, 0.9)
+	degrade(bande, 90, 0, couleur:Lerp(Color3.new(1, 1, 1), 0.35), 0.5, couleur, 1, couleur:Lerp(Royaume.CONTOUR, 0.4))
+	Kit.contour(bande, 0.2, Royaume.CONTOUR)
+	local l = creer("Frame", bande, {
+		Name = "Lisere",
+		BackgroundTransparency = 1,
+		Position = dim(0, 0.22, 0, 0.22),
+		Size = dim(1, -0.44, 1, -0.44),
+		ZIndex = 3,
+	})
+	Kit.coin(l, 0.7)
+	Kit.contour(l, 0.13, Royaume.LISERE)
+	Kit.marge(bande, 1.4, 0)
+	Kit.ligne(bande, 0.5, Enum.HorizontalAlignment.Center)
+	Royaume.losange(bande, 1.1, Royaume.LISERE, {
+		Name = "Gemme",
+		LayoutOrder = 1,
+		AnchorPoint = Vector2.new(0, 0),
+		Position = UDim2.new(),
+		ZIndex = 4,
+	})
+	Kit.titre(bande, titre, t, { Name = "Titre", LayoutOrder = 2, ZIndex = 4 }, { contour = 0.13 })
+	pointe(3, false)
+	for c, v in Kit.props(p) do
+		(r :: any)[c] = v
+	end
+	r.Parent = parent
+	return r
+end
+
+-- Plaque de ressource du HUD : bois teinté violet, liseré d'or, bords arrondis.
+function Royaume.plaque(parent: Instance, p: Kit.Props, rayon: number): Frame
+	local f = creer("Frame", nil, {})
+	for c, v in p do
+		(f :: any)[c] = v
+	end
+	Kit.coin(f, rayon)
+	degrade(f, 90, 0, hex("5a4872"), 0.5, hex("3a2c50"), 1, hex("2a1e3a"))
+	Kit.contour(f, 0.22, Royaume.CONTOUR)
+	local l = creer("Frame", f, {
+		Name = "Lisere",
+		BackgroundTransparency = 1,
+		Position = dim(0, 0.2, 0, 0.2),
+		Size = dim(1, -0.4, 1, -0.4),
+	})
+	Kit.coin(l, math.max(0.3, rayon - 0.2))
+	Kit.contour(l, 0.15, Royaume.LISERE)
+	f.Parent = parent
+	return f
+end
+
+-- Écusson du HUD (bouton de menu) : blason à pointe, couleur du menu, liseré d'or, icône, nom.
+-- Renvoie le réglage de la pastille et le bouton.
+function Royaume.ecusson(
+	parent: Instance,
+	cle: string,
+	icone: string,
+	nom: string,
+	couleur: Color3,
+	ordre: number,
+	t: number,
+	clic: () -> ()
+): ((string?) -> (), TextButton)
+	local b = creer("TextButton", nil, {
+		Text = "",
+		LayoutOrder = ordre,
+		Size = dim(0, t, 0, t * 1.04),
+		BackgroundTransparency = 1,
+	})
+	-- pointe (derrière le corps)
+	local pointe = creer("Frame", b, {
+		Name = "Pointe",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.74),
+		Size = dim(0, t * 0.5, 0, t * 0.5),
+		Rotation = 45,
+		ZIndex = 1,
+	})
+	Kit.coin(pointe, t * 0.06)
+	degrade(pointe, 45, 0, couleur, 1, couleur:Lerp(Royaume.CONTOUR, 0.45))
+	Kit.contour(pointe, 0.2, Royaume.CONTOUR)
+	local corps = creer("Frame", b, {
+		Name = "Face",
+		Size = dim(1, 0, 0, t * 0.76),
+		ZIndex = 2,
+	})
+	Kit.coin(corps, t * 0.2)
+	degrade(corps, 90, 0, couleur:Lerp(Color3.new(1, 1, 1), 0.4), 0.55, couleur, 1, couleur:Lerp(Royaume.CONTOUR, 0.3))
+	Kit.contour(corps, 0.2, Royaume.CONTOUR)
+	local l = creer("Frame", corps, {
+		Name = "Lisere",
+		BackgroundTransparency = 1,
+		Position = dim(0, 0.22, 0, 0.22),
+		Size = dim(1, -0.44, 1, -0.44),
+		ZIndex = 2,
+	})
+	Kit.coin(l, t * 0.16)
+	Kit.contour(l, 0.14, Royaume.LISERE)
+	Kit.ecailles(corps, t * 0.2, 0.75)
+	local ti = t * 0.62
+	Kit.icone(b, icone, ti, {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = dim(0.5, 0, 0, -t * 0.08),
+		ZIndex = 3,
+	})
+	Kit.titre(b, nom, math.min(1.05, t * 0.19), {
+		Name = "Nom",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = dim(0.5, 0, 1, -t * 0.02),
+		Size = dim(1, 0.8, 0, 1.5),
+		ZIndex = 4,
+	}, { contour = 0.13, ajuste = true, x = Enum.TextXAlignment.Center })
+	Kit.cliquable(b, cle, clic)
+	b.Parent = parent
+	return Kit.pastille(b), b
+end
+
+-- ===== cadres de rareté (maquettes V2 : 12 cadres réellement différents) =====
+local CADRES = {
+	Commun = { 90, "b0814e", "6e4724" }, -- bois
+	PeuCommun = { 90, "e8a85a", "8a4a1a" }, -- cuivre
+	Rare = { 90, "f0f6ff", "8aa2c0", "4a5e7a" }, -- argent
+	Epique = { 30, "e0b0ff", "7a2ad8", "c070ff", "4a1496" }, -- améthyste taillée
+	Legendaire = { 90, "fff3a6", "ffc93a", "c06a08" }, -- or
+	Mythique = { 90, "ff8a7a", "b0102a", "4a0410" }, -- rubis
+	Divin = { 90, "ffffff", "fff3a3", "d8b04a" }, -- or blanc
+	Cosmique = { 90, "7a6aff", "2a1a96", "0e0838" }, -- nuit étoilée
+	Celeste = { 90, "ffffff", "a8f4ff", "3ab0d8" }, -- ciel
+	Transcendant = { 115, "ff7af2", "ffd86a", "7affc8", "7ab4ff", "ff7af2" }, -- prisme
+	Secret = { 90, "3a3a44", "0a0a0e" }, -- obsidienne
+	Primordial = { 90, "ffb03a", "ff2a00", "3a0800" }, -- magma
+} :: { [string]: { any } }
+function Royaume.cadre(rarete: string): (ColorSequence?, number)
+	local c = CADRES[rarete]
+	if not c then
+		return nil, 0
+	end
+	local n = #c - 1
+	local pts = {}
+	for i = 2, #c do
+		table.insert(pts, k(if n == 1 then 0 else (i - 2) / (n - 1), hex(c[i])))
+	end
+	if n == 2 then -- deux teintes : on garde un milieu net
+		pts = { k(0, hex(c[2])), k(1, hex(c[3])) }
+	end
+	return ColorSequence.new(pts), c[1]
+end
+
+-- Ornements selon le rang (1 à 12) : gemme au sommet (4+), gemmes aux coins (7+), cimier à trois pointes (10+).
+function Royaume.ornements(f: GuiObject, rang: number, couleur: Color3)
+	if rang >= 4 then
+		Royaume.losange(f, 1.15, couleur, {
+			Name = "GemmeHaut",
+			Position = UDim2.new(0.5, 0, 0, 0),
+			ZIndex = 6,
+		})
+	end
+	if rang >= 7 then
+		for _, x in { 0, 1 } do
+			Royaume.losange(f, 0.85, couleur, {
+				Name = "GemmeCoin",
+				Position = UDim2.new(x, 0, 1, 0),
+				ZIndex = 6,
+			})
+		end
+	end
+	if rang >= 10 then
+		for i, dx in { -1.1, 1.1 } do
+			Royaume.losange(f, 0.75, nil, {
+				Name = "Cimier" .. i,
+				Position = UDim2.new(0.5, px(dx), 0, px(0.25)),
+				ZIndex = 5,
+			})
+		end
+	end
+end
+
+return Royaume

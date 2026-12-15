@@ -25,6 +25,10 @@ Kit.format = "PC" :: Format
 Kit.rem = 16
 Kit.manette = false -- dernière commande utilisée : une manette (aide en bas, sélection visible)
 Kit.reduit = false -- réglage « Réduire les animations »
+-- Phase 2 : thème en cours de construction (« royaume » pendant Royaume.dans) ; capturé par chaque bouton créé, pour
+-- que son clic s'exécute avec la même palette (boîtes de dialogue ouvertes depuis un écran « Royaume »).
+Kit.theme = nil :: string?
+Kit.portee = nil :: ((() -> ()) -> ())?
 
 local hex = Color3.fromHex
 Kit.ENCRE, Kit.PAPIER, Kit.PUITS = hex("14233f"), hex("f2f8fe"), hex("dfeaf6")
@@ -481,12 +485,17 @@ function Kit.cliquable(b: GuiButton, cle: string, clic: () -> ())
 		va(1)
 	end)
 	local dernier = 0
+	local portee = if Kit.theme then Kit.portee else nil
 	b.Activated:Connect(function()
 		if os.clock() - dernier < 0.15 then
 			return -- double clic involontaire
 		end
 		dernier = os.clock()
-		clic()
+		if portee then
+			portee(clic)
+		else
+			clic()
+		end
 	end)
 end
 
@@ -501,9 +510,37 @@ function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { 
 	end
 	Kit.coin(b, rayon)
 	Kit.contour(b, 0.17)
-	local face = creer("Frame", b, { Name = "Face", Size = dim(1, 0, 1, -0.34) })
+	local royal = Kit.theme == "royaume"
+	local levre = if royal then 0.42 else 0.34
+	local face = creer("Frame", b, { Name = "Face", Size = dim(1, 0, 1, -levre) })
 	Kit.coin(face, rayon)
 	local brillant = creer("UIGradient", face, { Rotation = 90 })
+	if royal then
+		-- maquettes V2 : reflet en haut de la face, et la face s'enfonce à l'appui (état « appuyé »)
+		local reflet = creer("Frame", face, {
+			Name = "Reflet",
+			Position = dim(0, 0.6, 0, 0.25),
+			Size = dim(1, -1.2, 0.38, 0),
+			BackgroundTransparency = 0.45,
+		})
+		Kit.coin(reflet, rayon * 0.8)
+		creer("UIGradient", reflet, {
+			Rotation = 90,
+			Transparency = NumberSequence.new(0.1, 1),
+		})
+		local function enfonce(v: boolean)
+			face.Position = if v then dim(0, 0, 0, levre * 0.8) else UDim2.new()
+		end
+		b.MouseButton1Down:Connect(function()
+			enfonce(true)
+		end)
+		b.MouseButton1Up:Connect(function()
+			enfonce(false)
+		end)
+		b.MouseLeave:Connect(function()
+			enfonce(false)
+		end)
+	end
 	local contenu =
 		Kit.zone(face, { Name = "Contenu", Size = UDim2.new(1, -px(0.7), 1, 0), Position = dim(0, 0.35, 0, 0) })
 	Kit.ligne(contenu, 0.4, Enum.HorizontalAlignment.Center)
@@ -536,16 +573,22 @@ function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { 
 		face:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajuster)
 	end
 	function self.couleur(nom: string)
-		local c = Kit.BOUTONS[nom]
+		local c = Kit.BOUTONS[nom] or Kit.BOUTONS.bleu
 		b.BackgroundColor3 = c[2]
-		brillant.Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, c[1]:Lerp(Kit.BLANC, 0.33)),
-			ColorSequenceKeypoint.new(0.45, c[1]),
-			ColorSequenceKeypoint.new(1, c[1]),
-		})
-		couleurTexte = c[3] or Kit.BLANC
+		brillant.Color = if c[4] -- palette à trois teintes (Royaume) : haut, milieu, bas
+			then ColorSequence.new({
+				ColorSequenceKeypoint.new(0, c[4]),
+				ColorSequenceKeypoint.new(0.55, c[1]),
+				ColorSequenceKeypoint.new(1, c[5] or c[1]),
+			})
+			else ColorSequence.new({
+				ColorSequenceKeypoint.new(0, c[1]:Lerp(Kit.BLANC, 0.33)),
+				ColorSequenceKeypoint.new(0.45, c[1]),
+				ColorSequenceKeypoint.new(1, c[1]),
+			})
+		couleurTexte = c[3] or Kit.BLANC -- false (palette Royaume) : texte blanc cerclé, comme nil
 		lab.TextColor3, montant.TextColor3 = couleurTexte, couleurTexte
-		trait.Enabled, trait2.Enabled = c[3] == nil, c[3] == nil
+		trait.Enabled, trait2.Enabled = not c[3], not c[3]
 		if ic and not Icons[ic:GetAttribute("Cle") :: string] then
 			ic.ImageColor3 = couleurTexte
 		end

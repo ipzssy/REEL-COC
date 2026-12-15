@@ -356,6 +356,17 @@ GameConfig.Companions = {
 	} :: { [string]: string },
 }
 
+-- Phase 2 (intégration contrôlée, 2026-12-15) : direction « Royaume draconique ». PROVISOIRE.
+-- Seuls le HUD et les écrans listés passent au nouveau style ; les autres menus restent en « Grand Ciel » tant que ces
+-- trois interfaces n'ont pas été testées dans Studio et validées (consigne : tester avant de généraliser).
+-- Theme = "GrandCiel" rend immédiatement l'ancienne interface (aucune donnée de joueur concernée).
+GameConfig.UI = {
+	Theme = "Royaume", -- "Royaume" | "GrandCiel"
+	EcransRoyaume = { Dragons = true, Ameliorations = true } :: { [string]: boolean },
+	-- matière intérieure de chaque écran (personnalité du menu, maquettes V2)
+	Matieres = { Dragons = "antre", Ameliorations = "forge" } :: { [string]: string },
+}
+
 GameConfig.StarterDragon = "Brindeflamme"
 GameConfig.StarterLizard = "Lezardeau" -- PROVISOIRE (phase 8) : lézard offert, nécessaire à l'étape 4 du tutoriel
 

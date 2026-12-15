@@ -5,6 +5,7 @@ local Shared = game.ReplicatedStorage.Shared
 local Catalog = require(Shared.Catalog)
 local Images = require(Shared.Config.Images)
 local Kit = require(script.Parent.Kit)
+local Royaume = require(script.Parent.Royaume)
 local Donnees = require(script.Parent.Donnees)
 
 local Cartes = {}
@@ -18,6 +19,12 @@ local function cadre(rarete: string, mutation: string?): (ColorSequence, number)
 	local m = mutation and Kit.CADRE_MUTATION[mutation]
 	if m then
 		return m, 45
+	end
+	if Kit.theme == "royaume" then -- maquettes V2 : bois, cuivre, argent, améthyste, or, rubis… (12 matières)
+		local seq, rot = Royaume.cadre(rarete)
+		if seq then
+			return seq, rot
+		end
 	end
 	local c, o = Kit.RARETE[rarete] or Kit.RARETE.Commun, Donnees.ordre(rarete)
 	local k = ColorSequenceKeypoint.new
@@ -163,13 +170,26 @@ function Cartes.vue(parent: Instance, l: number, h: number, o: { [string]: any }
 					pts,
 					ColorSequenceKeypoint.new(
 						p.Time,
-						Kit.eclaircir(p.Value, if o.mutation == "Galactique" then 0.3 else 0.45)
+						Kit.eclaircir(p.Value, if o.mutation == "Galactique" then 0.5 else 0.45)
 					)
 				)
 			end
 			creer("UIGradient", i, { Color = ColorSequence.new(pts), Rotation = 35 })
 			if o.mutation == "Spectral" then
-				i.ImageTransparency = 0.22
+				i.ImageTransparency = 0.1 -- phase 2 : moins transparent, la créature reste lisible
+			end
+			-- phase 2 : liseré de la mutation autour du portrait (Galactique, Astral, Spectral se confondaient)
+			local LISERES = { Galactique = hex("ff7de0"), Astral = hex("e6b94a"), Spectral = hex("7f95e0") }
+			local lc = LISERES[o.mutation]
+			if lc then
+				local l = creer("Frame", f, {
+					Name = "LisereMutation",
+					BackgroundTransparency = 1,
+					Size = UDim2.fromScale(1, 1),
+					ZIndex = 2,
+				})
+				Kit.coin(l, coin)
+				Kit.contour(l, 0.2, lc).ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 			end
 		end
 	end
@@ -213,6 +233,9 @@ function Cartes.carte(parent: Instance, l: number, sp: any, o: { [string]: any }
 		Color = if noir or o.gris then ColorSequence.new(hex("9fb3c9")) else seq,
 		Rotation = rot,
 	})
+	if Kit.theme == "royaume" and not noir then -- gemmes et cimier selon le rang : chaque cadre se reconnaît
+		Royaume.ornements(f, Donnees.ordre(sp.rarity), Kit.RARETE[sp.rarity] or Kit.RARETE.Commun)
+	end
 	local m = px(0.3)
 	local tn = math.clamp(lr * 0.115, if Kit.tel() then 1.05 else 0.8, 2)
 	local hn = math.ceil(tn * Kit.rem * 1.2)

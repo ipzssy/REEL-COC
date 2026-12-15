@@ -24,6 +24,7 @@ Net.Events = {
 	"PlaceEgg", -- C->S : (eggUid: string)
 	"HatchReady", -- C->S : () éclore tous les œufs prêts
 	"AssignDragon", -- C->S : (dragonUid: string, slot: number)
+	"EquipBest", -- C->S : (critère : "production" | "vitesse" | "puissance" | "general") — phase 2 intégration
 	"UpgradeDragon", -- C->S : (dragonUid: string, kind: "Level" | "Speed") — phase 6
 	"SetSetting", -- C->S : (key: string, value: any)
 	"SetDragonRole", -- C->S : (uid, "none"|"companion"|"mount") — phase 7

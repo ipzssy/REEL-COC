@@ -19,12 +19,14 @@ local UI = script.Parent
 local State = require(UI.Parent.Controllers.State)
 local Visuals = require(UI.Parent.Controllers.Visuals)
 local GraphicsProfile = require(UI.Parent.Controllers.GraphicsProfile)
+local RisqueOeuf = require(UI.Parent.Controllers.RisqueOeuf)
 local Apercu = require(UI.Apercu)
 local Commun = require(UI.Commun)
 local Donnees = require(UI.Donnees)
 local Fenetre = require(UI.Fenetre)
 local Kit = require(UI.Kit)
 local Notifs = require(UI.Notifs)
+local Royaume = require(UI.Royaume)
 local E = UI.Ecrans
 local MesOeufs = require(E.MesOeufs)
 local Reglages = require(E.Reglages)
@@ -181,6 +183,15 @@ local function gameplay(visible: boolean)
 	end
 end
 
+-- phase 2 : un écran « Royaume » est construit et rafraîchi avec la palette du Royaume
+local function portee(c: Courant, f: () -> ())
+	if Royaume.ecran(c.id) then
+		Royaume.dans(f)
+	else
+		f()
+	end
+end
+
 local function remplir(c: Courant)
 	local s = State.Current
 	if not s then
@@ -208,15 +219,17 @@ local function remplir(c: Courant)
 	table.clear(c.actions)
 	c.ctx.s = s
 	c.sig = c.ecran.signature(s, c.ctx.etat)
-	c.ecran.construire(c.ctx)
-	if c.ecran.droite then
-		c.ecran.droite(c.ctx, c.fen.droite)
-	else
-		Commun.bourse(c.ctx, c.fen.droite)
-	end
-	for _, f in c.vifs do
-		f(s)
-	end
+	portee(c, function()
+		c.ecran.construire(c.ctx)
+		if c.ecran.droite then
+			c.ecran.droite(c.ctx, c.fen.droite)
+		else
+			Commun.bourse(c.ctx, c.fen.droite)
+		end
+		for _, f in c.vifs do
+			f(s)
+		end
+	end)
 	local function replacer()
 		for _, d in c.fen.corps:GetDescendants() do
 			if d:IsA("ScrollingFrame") and defil[d.Name] then
@@ -298,8 +311,8 @@ function ouvrir(nomVoulu: string, sansAnim: boolean?)
 	Kit.nouvellesCles()
 	local c: Courant = { id = id, ecran = ecran, sig = "", vifs = {}, actions = {} } :: any
 	local memeGroupe = avant ~= nil and (avant.ecran.groupe or avant.id) == groupe
-	c.fen = Fenetre.creer(gui, {
-		titre = ecran.titre,
+	local options: Fenetre.Options = {
+		titre = if Royaume.ecran(id) and (ecran :: any).titreRoyaume then (ecran :: any).titreRoyaume else ecran.titre,
 		icone = ecran.icone,
 		couleur = ecran.couleur,
 		onglets = onglets,
@@ -308,11 +321,16 @@ function ouvrir(nomVoulu: string, sansAnim: boolean?)
 		h = t[2],
 		sansAnim = sansAnim or memeGroupe,
 		centre = ecran.centre,
+		matiere = Royaume.matiere(id),
 		fermer = fermer,
 		onglet = function(autre)
 			ouvrir(autre)
 		end,
-	})
+	}
+	c.id = id
+	portee(c, function()
+		c.fen = Fenetre.creer(gui, options)
+	end)
 	c.fen.racine:SetAttribute("Menu", id)
 	c.ctx = {
 		corps = c.fen.corps,
@@ -385,7 +403,7 @@ local function monter()
 end
 
 -- ===== éléments permanents =====
-local function plaque(p: Kit.Props, rayon: number): Frame
+local function plaque(p: Kit.Props, rayon: number, violet: boolean?): Frame
 	local q: Kit.Props = p
 	local ombre = creer("Frame", coque, {
 		AnchorPoint = q.AnchorPoint or Vector2.zero,
@@ -398,7 +416,23 @@ local function plaque(p: Kit.Props, rayon: number): Frame
 	ombre.Name = "Ombre"
 	Kit.coin(ombre, rayon)
 	q.ZIndex = 2
-	local f = Kit.boite(coque, q, { coin = rayon, trait = 0.2 })
+	local f: Frame
+	if Kit.theme == "royaume" and violet then
+		f = Royaume.plaque(coque, q, rayon)
+	else
+		f = Kit.boite(coque, q, { coin = rayon, trait = 0.2 })
+		if Kit.theme == "royaume" then -- parchemin cerclé d'or
+			local l = creer("Frame", f, {
+				Name = "Lisere",
+				BackgroundTransparency = 1,
+				Position = dim(0, 0.2, 0, 0.2),
+				Size = dim(1, -0.4, 1, -0.4),
+				ZIndex = 2,
+			})
+			Kit.coin(l, math.max(0.3, rayon - 0.2))
+			Kit.contour(l, 0.14, Royaume.LISERE)
+		end
+	end
 	f:GetPropertyChangedSignal("Visible"):Connect(function()
 		ombre.Visible = f.Visible
 	end)
@@ -415,10 +449,13 @@ local function carre(
 	menu: string,
 	ordre: number,
 	clic: () -> ()
-): (string?) -> ()
+): ((string?) -> (), GuiObject)
 	local tel = Kit.tel()
 	local t = if tel then 4.8 else 5.6
 	local m = Kit.MENU[menu]
+	if Kit.theme == "royaume" then -- maquettes V2 : écusson à pointe, liseré d'or
+		return Royaume.ecusson(parent, cle, icone, nom, m, ordre, t, clic)
+	end
 	local b = creer("TextButton", nil, {
 		Text = "",
 		LayoutOrder = ordre,
@@ -441,7 +478,7 @@ local function carre(
 	}, { contour = 0.13, ajuste = true, x = Enum.TextXAlignment.Center })
 	Kit.cliquable(b, cle, clic)
 	b.Parent = parent
-	return Kit.pastille(b)
+	return Kit.pastille(b), b
 end
 
 local function colonne(x: number, droite: boolean, y: number): Frame
@@ -477,11 +514,17 @@ local function lignesStats(parent: Instance): ({ [string]: any }) -> ()
 end
 
 local statsOuvertes = false
+local objectifReplie: boolean? = nil -- choix du joueur gardé pendant la session
+local connexionsHud: { RBXScriptConnection } = {}
 local function construireHud()
 	local tel, touche = Kit.tel(), Kit.format == "Phone" or Kit.format == "Tablet"
 	local aide = Kit.manette
 	local bas = if aide then 4.8 elseif tel then 0.8 else 1.4
 	table.clear(vifsHud)
+	for _, c in connexionsHud do
+		c:Disconnect()
+	end
+	table.clear(connexionsHud)
 	Kit.nouvellesCles()
 	if coque then
 		coque:Destroy()
@@ -493,7 +536,8 @@ local function construireHud()
 	-- argent et gain par minute ; toucher la plaque montre les statistiques
 	local xa = if tel then math.max(1.4, bandeRoblox.Min.X / Kit.rem + 0.4) else 1.4
 	local ya = if tel then 0.8 else math.max(4.2, hautR + 0.3)
-	local pa = plaque({ Name = "PlaqueArgent", Position = dim(0, xa, 0, ya), Size = dim(0, 11.5, 0, 4) }, 2)
+	local royal = Kit.theme == "royaume"
+	local pa = plaque({ Name = "PlaqueArgent", Position = dim(0, xa, 0, ya), Size = dim(0, 11.5, 0, 4) }, 2, true)
 	local ba = creer("TextButton", pa, { Text = "", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) })
 	Kit.icone(ba, "coin", 3.1, { Position = dim(0, 0.4, 0.5, -1.55) })
 	local argent = Kit.titre(
@@ -501,14 +545,15 @@ local function construireHud()
 		"0",
 		1.8,
 		{ Name = "Montant", Position = dim(0, 3.9, 0, 0.2), Size = dim(1, -4.6, 0, 2.2) },
-		{ ajuste = true }
+		{ ajuste = true, contour = if royal then 0.13 else nil }
 	)
-	local gain = Kit.texte(
-		ba,
-		"",
-		{ t = 0.98, police = "gras", couleur = Kit.PLUS, ajuste = true },
-		{ Name = "Gain", Position = dim(0, 3.9, 0, 2.3), Size = dim(1, -4.6, 0, 1.4) }
-	)
+	local gain = Kit.texte(ba, "", {
+		t = 0.98,
+		police = "gras",
+		couleur = if royal then hex("8dff6a") else Kit.PLUS,
+		ajuste = true,
+		contour = if royal then 0.1 else nil,
+	}, { Name = "Gain", Position = dim(0, 3.9, 0, 2.3), Size = dim(1, -4.6, 0, 1.4) })
 	-- CQ final phase 1 : les lézards ne suivent plus la production (les orbes s'accumulent au collecteur)
 	local alerteLezards = Kit.boite(pa, {
 		Name = "AlerteLezards",
@@ -533,7 +578,7 @@ local function construireHud()
 	})
 	Kit.ligne(nav, 0.8, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Top)
 	local tb = if tel then dim(0, 10.2, 0, 3.6) else dim(0, 12.6, 0, 4.2)
-	Kit.bouton(
+	local accueil = Kit.bouton(
 		nav,
 		"Accueil",
 		{ cle = "accueil", c = "bleu", i = "home", gros = not tel, t = if tel then 1.3 else 1.45 },
@@ -542,6 +587,10 @@ local function construireHud()
 			Size = tb,
 		},
 		function()
+			if player:GetAttribute("CarryingEgg") then -- le serveur refuse aussi : on explique sans attendre
+				Hud.notify("Error", "Impossible pendant le transport d'un œuf : rapporte-le d'abord")
+				return
+			end
 			envoyer("Teleport", "Home")
 		end
 	)
@@ -551,9 +600,15 @@ local function construireHud()
 		{ cle = "sauvage", c = "vert", i = "wild", gros = not tel, t = if tel then 1.3 else 1.45 },
 		{ LayoutOrder = 2, Size = tb },
 		function()
+			if player:GetAttribute("CarryingEgg") then
+				Hud.notify("Error", "Impossible pendant le transport d'un œuf : rapporte-le d'abord")
+				return
+			end
 			envoyer("Teleport", "Wild")
 		end
 	)
+	local nuitSauvage = false
+	local navAvant = "?"
 
 	-- jour et nuit : sur une ligne, à la hauteur des boutons Roblox (la liste des joueurs est juste dessous)
 	local hj = if tel then 3 else math.clamp(hautR - 0.5, 2.2, 3.2)
@@ -590,7 +645,7 @@ local function construireHud()
 			lj.Text = if nuit then "Jour dans" else "Nuit dans"
 			i1.Visible, i1n.Visible, i2.Visible, i2j.Visible = not nuit, nuit, not nuit, nuit
 			plein.BackgroundColor3 = if nuit then hex("6a5cff") else hex("ffb300")
-			sauvage.couleur(if nuit then "gris" else "vert") -- la zone sauvage est fermée la nuit
+			nuitSauvage = nuit -- la zone sauvage est fermée la nuit (couleur appliquée avec le transport, plus bas)
 		end
 		-- CQ V10 final : cycle imposé par un admin, « Jour imposé » au lieu de « Nuit dans figé » (mesuré dans Studio)
 		if impose == "jour" or impose == "nuit" then
@@ -611,7 +666,15 @@ local function construireHud()
 	local pRebirth = carre(gauche, "rebirth", "rebirth", "Rebirth", "rebirth", 2, function()
 		Hud.open("Rebirth")
 	end)
-	carre(droite, "monture", "mount", "Monture", "montures", 1, monter)
+	local _, bMonture = carre(droite, "monture", "mount", "Monture", "montures", 1, monter)
+	-- phase 2 : état de la monture sous l'écusson (montée, à pied, aucune)
+	local etatMonture = Kit.plaque(bMonture, "", Kit.ENCRE, Kit.BLANC, 0.78, {
+		Name = "EtatMonture",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 1, Kit.px(0.15)),
+		ZIndex = 6,
+	})
+	local texteMonture = etatMonture:FindFirstChildWhichIsA("TextLabel", true)
 	carre(droite, "reglages", "settings", "Réglages", "parametres", 2, function()
 		Hud.open("Parametres")
 	end)
@@ -697,22 +760,50 @@ local function construireHud()
 	end
 	local po: Frame? = nil
 	local majObjectif: ((any) -> ())? = nil
-	if not tel then
+	local replier: ((boolean) -> ())? = nil
+	do -- phase 2 : objectif facultatif et rétractable (aussi sur téléphone, replié par défaut)
+		local largeur = if tel then 17 else 21
 		local f = plaque({
 			Name = "Objectif",
 			AnchorPoint = if touche then Vector2.new(1, 0) else Vector2.new(1, 1),
-			Position = if touche then dim(1, -1.4, 0, yd + 13.2) else dim(1, -1.4, 1, -bas),
-			Size = dim(0, 21, 0, 5.8),
+			Position = if touche then dim(1, -1.4, 0, yd + (if tel then 12 else 13.2)) else dim(1, -1.4, 1, -bas),
+			Size = dim(0, largeur, 0, 5.8),
 			Visible = false,
+			ClipsDescendants = true,
 		}, 1.3)
 		po = f
 		Kit.icone(f, "stats", 1.9, { Position = dim(0, 0.8, 0, 0.5) })
 		Kit.titre(f, "Objectif", 1.25, { Position = dim(0, 3.1, 0, 0.6) })
+		local fleche = Kit.bouton(f, "", { cle = "ObjectifReplier", c = "blanc", i = "bas", t = 0.9 }, {
+			AnchorPoint = Vector2.new(1, 0),
+			Position = dim(1, -0.5, 0, 0.45),
+			Size = dim(0, 2.4, 0, 2.1),
+			ZIndex = 4,
+		}, function()
+			local v = not objectifReplie
+			objectifReplie = v
+			if replier then
+				replier(v)
+			end
+		end)
+		local function plier(v: boolean)
+			f.Size = dim(0, largeur, 0, if v then 3 else 5.8)
+			for _, d in fleche.o:GetDescendants() do -- flèche vers le bas : déplier ; vers le haut : replier
+				if d:IsA("ImageLabel") and d:GetAttribute("Cle") == "bas" then
+					d.Rotation = if v then 0 else 180
+				end
+			end
+		end
+		replier = plier
+		if objectifReplie == nil then
+			objectifReplie = tel
+		end
+		plier(objectifReplie == true)
 		local no = Kit.texte(
 			f,
 			"",
 			{ t = 1.1, police = "gras" },
-			{ Name = "Compte", AnchorPoint = Vector2.new(1, 0), Position = dim(1, -0.9, 0, 0.75) }
+			{ Name = "Compte", AnchorPoint = Vector2.new(1, 0), Position = dim(1, -3.4, 0, 0.75) }
 		)
 		local to = Kit.texte(
 			f,
@@ -731,6 +822,55 @@ local function construireHud()
 			ro(o.found / o.total)
 		end
 	end
+
+	-- phase 2 : indicateur de difficulté de l'œuf regardé (ou transporté), sous Accueil / Sauvage
+	local COULEURS_RISQUE = { Accessible = hex("2fbf4a"), Risque = hex("ff8a1f"), TresDifficile = hex("e0303a") }
+	local pr = plaque({
+		Name = "DifficulteOeuf",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = dim(0.5, 0, 0, (if tel then 0.7 else 0.9) + (if tel then 4.2 else 5)),
+		Size = dim(0, if tel then 19 else 22, 0, 2.6),
+		Visible = false,
+	}, 1.3)
+	Kit.icone(pr, "egg", 2, { Position = dim(0, 0.5, 0.5, -1) })
+	local texteRisque = Kit.texte(
+		pr,
+		"",
+		{ t = 1, police = "gras", ajuste = true },
+		{ Name = "Texte", Position = dim(0, 3, 0, 0.35), Size = dim(1, -6.4, 0, 1.9) }
+	)
+	local pastilleRisque = Kit.plaque(pr, "", Kit.ENCRE, Kit.BLANC, 0.9, {
+		Name = "Niveau",
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = dim(1, -0.5, 0.5, 0),
+	})
+	local motRisque = pastilleRisque:FindFirstChildWhichIsA("TextLabel", true)
+	local vuRisque: { mot: string, niveau: string, oeuf: string }? = nil
+	local function majRisque()
+		local porte = player:GetAttribute("CarryingEgg") == true
+		local r = vuRisque or (if porte then RisqueOeuf.dernier else nil)
+		pr.Visible = r ~= nil and not tutoriel
+		if r then
+			texteRisque.Text = (if porte and not vuRisque then "Transport · " else "") .. r.oeuf
+			pastilleRisque.BackgroundColor3 = COULEURS_RISQUE[r.niveau] or Kit.ENCRE
+			if motRisque then
+				motRisque.Text = r.mot
+			end
+		end
+	end
+	table.insert( -- début ou fin d'un transport : le HUD s'allège tout de suite (sans attendre la seconde suivante)
+		connexionsHud,
+		player:GetAttributeChangedSignal("CarryingEgg"):Connect(function()
+			task.defer(Hud.refresh)
+		end)
+	)
+	table.insert(
+		connexionsHud,
+		RisqueOeuf.Change.Event:Connect(function(mot: string?, niveau: string?, oeuf: string?)
+			vuRisque = if mot and niveau and oeuf then { mot = mot, niveau = niveau, oeuf = oeuf } else nil
+			majRisque()
+		end)
+	)
 
 	local dernier = -1
 	table.insert(vifsHud, function(s)
@@ -757,14 +897,33 @@ local function construireHud()
 		local cout, places = Donnees.rebirth(s)
 		pRebirth(if s.money >= cout and s.productionSlots >= places then "!" else nil)
 		majStats(s)
-		pst.Visible = if touche then statsOuvertes else not tutoriel
+		-- phase 2 : HUD allégé pendant le transport d'un œuf, la poursuite et à dos de monture.
+		-- Restent toujours visibles : argent, Accueil / Sauvage (verrouillés mais présents), monture, menus du bas, sac.
+		local porte = player:GetAttribute("CarryingEgg") == true
+		local leger = porte or s.mounted == true
+		local etatNav = (if porte then "p" else "") .. (if nuitSauvage then "n" else "")
+		if etatNav ~= navAvant then -- seulement quand l'état change (une icône recréée chaque seconde clignoterait)
+			navAvant = etatNav
+			accueil.couleur(if porte then "gris" else "bleu")
+			accueil.icone(if porte then "cad" else "home")
+			sauvage.couleur(if porte or nuitSauvage then "gris" else "vert")
+			sauvage.icone(if porte then "cad" else "wild")
+		end
+		gauche.Visible = not porte
+		pst.Visible = (if touche then statsOuvertes else not tutoriel) and not leger
 		local o = Donnees.objectif(s)
 		if po and majObjectif then
-			po.Visible = o ~= nil and not tutoriel
+			po.Visible = o ~= nil and not tutoriel and not leger
 			if o then
 				majObjectif(o)
 			end
 		end
+		majRisque()
+		local uid = Donnees.monture(s)
+		if texteMonture then
+			texteMonture.Text = if s.mounted then "Montée" elseif uid then "À pied" else "Aucune"
+		end
+		etatMonture.BackgroundColor3 = if s.mounted then hex("2fbf4a") elseif uid then Kit.ENCRE else hex("8e8a80")
 	end)
 
 	-- au-dessus des menus : la réponse du serveur à un bouton doit se voir pendant qu'un menu est ouvert
@@ -858,7 +1017,7 @@ local function toutRefaire()
 	remHud = Kit.rem
 	gui:SetAttribute("Profile", base)
 	gui:SetAttribute("ProfileViewport", Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize)
-	construireHud()
+	Royaume.dans(construireHud)
 	if ouvert then
 		ouvrir(ouvert, true)
 		gameplay(false)
@@ -870,6 +1029,7 @@ end
 local function appliquerReglages(settings: { [string]: any })
 	local r = Reglages.lire(settings)
 	Kit.reduit = r.reduceMotion
+	Apercu.reduit = r.reduceMotion
 	Visuals.Settings.hideOthers = r.hideOthers
 	Visuals.Settings.reducedEffects = r.effects ~= "complets"
 	GraphicsProfile.reducedEffects = r.effects ~= "complets"
@@ -943,9 +1103,11 @@ function Hud.refresh()
 	end
 	appliquerReglages(s.settings or {})
 	avec(remHud, function()
-		for _, f in vifsHud do
-			f(s)
-		end
+		Royaume.dans(function()
+			for _, f in vifsHud do
+				f(s)
+			end
+		end)
 	end)
 	nouveautes(s)
 	local c = courant
@@ -964,9 +1126,11 @@ function Hud.refresh()
 			remplir(c)
 		end
 	else
-		for _, f in c.vifs do
-			f(s)
-		end
+		portee(c, function()
+			for _, f in c.vifs do
+				f(s)
+			end
+		end)
 	end
 end
 

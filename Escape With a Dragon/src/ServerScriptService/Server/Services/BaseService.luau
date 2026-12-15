@@ -8,6 +8,8 @@ local GameConfig = require(Shared.Config.GameConfig)
 local Layout = require(Shared.Config.Layout)
 local Catalog = require(Shared.Catalog)
 local Economy = require(Shared.Logic.Economy)
+local MutationStats = require(Shared.Logic.MutationStats)
+local MeilleursDragons = require(Shared.Logic.MeilleursDragons)
 local DataService = require(script.Parent.DataService)
 local Session = require(script.Parent.Session)
 local Guard = require(script.Parent.Guard)
@@ -316,6 +318,92 @@ function BaseService.start()
 			Session.sync(player)
 		end
 	)
+
+	-- « Équiper les meilleurs » (phase 2 intégration) : le serveur classe lui-même les dragons (même calcul que l'écran,
+	-- sans les multiplicateurs communs à tous les dragons). Favoris posés gardés, montures et compagnons jamais déplacés,
+	-- aucune créature supprimée (tests/meilleursdragons.spec.luau).
+	Guard.on("EquipBest", { { kind = "string", oneOf = MeilleursDragons.MODES :: any } }, function(player, mode: string)
+		local profile = Session.profile(player)
+		if not profile or not MeilleursDragons.valide(mode) then
+			return
+		end
+		local liste: { MeilleursDragons.Entree } = {}
+		local du = GameConfig.DragonUpgrades
+		for uid, d in profile.dragons do
+			local sp = Catalog.Dragons[d.species]
+			if sp then
+				local mutation = Catalog.Mutations[d.mutation]
+				local size = Catalog.Sizes[d.size]
+				local rar = Catalog.Rarities[sp.rarity].productionMult
+				local puissance = MutationStats.power(d.power or 0, mutation)
+				local orbe = Economy.orbValue({
+					species = d.species,
+					level = d.level or 1,
+					sizeMult = if size then size.powerMult else 1,
+					mutation = d.mutation,
+					power = puissance,
+				}, {
+					rarityMult = rar,
+					mutationMult = if mutation then mutation.mult else 1,
+					baseProduction = sp.baseStats.baseProduction,
+					sellUpgradeLevel = 0,
+					sellPerLevel = 0,
+					rebirths = 0,
+					rebirthPerLevel = 0,
+					friendBonus = 0,
+					boostMult = 1,
+					indexBonus = 0,
+				})
+				local vitesse = Economy.dragonSpeed(
+					MutationStats.speed(sp.baseStats.speed, mutation),
+					d.speedLevel or 0,
+					du.Speed.PerLevel
+				)
+				local trajet = Economy.tripSeconds(
+					sp.baseStats.tripSeconds,
+					vitesse,
+					GameConfig.Production.ReferenceSpeed,
+					false,
+					1
+				)
+				table.insert(
+					liste,
+					{
+						uid = uid :: string,
+						slot = d.slot,
+						locked = d.locked,
+						role = if d.role == "mount" or d.role == "companion" then d.role else nil,
+						production = orbe * 60 / math.max(0.01, trajet),
+						vitesse = 1 / math.max(0.01, trajet),
+						puissance = puissance,
+					} :: any
+				)
+			end
+		end
+		local choix, changes = MeilleursDragons.choisir(liste, profile.productionSlots, mode :: MeilleursDragons.Mode)
+		if changes == 0 then
+			Session.notify(player, "Info", "Tes meilleurs dragons sont déjà posés")
+			return
+		end
+		for _, e in liste do
+			if not e.role then
+				profile.dragons[e.uid].slot = choix[e.uid]
+			end
+		end
+		BaseService.RolesChanged:Fire(player)
+		Session.fact(player, "dragon_placed")
+		Session.notify(
+			player,
+			"Info",
+			string.format(
+				"%d dragon%s déplacé%s",
+				changes,
+				if changes > 1 then "s" else "",
+				if changes > 1 then "s" else ""
+			)
+		)
+		Session.sync(player)
+	end, { Count = 2, Window = 2 })
 
 	-- Libérer un dragon (phase 8) : définitif, sans contrepartie. Jamais un dragon protégé, occupé ou le dernier.
 	Guard.on("ReleaseDragon", { { kind = "string", maxLen = 12 } }, function(player, uid: string)

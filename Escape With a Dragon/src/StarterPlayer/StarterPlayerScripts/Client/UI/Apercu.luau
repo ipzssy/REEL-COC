@@ -12,6 +12,7 @@ local function coin(o: Instance, rayon: number)
 end
 
 local Apercu = {}
+Apercu.reduit = false -- réglage « Réduire les animations » (posé par le HUD)
 
 export type Options = {
 	cle: string, -- emplacement (ex. « Roll1 »)
@@ -137,7 +138,11 @@ local function creer(o: Options): ViewportFrame
 				end
 			end
 			local dir = Vector3.new(-math.sin(t * 0.5), 0.4, -math.cos(t * 0.5)).Unit
-			cam.CFrame = CFrame.lookAt(cf.Position + dir * recul, cf.Position)
+			-- phase 2 : respiration au repos (la créature semble gonfler doucement ; le modèle n'est pas animé dans un
+			-- ViewportFrame) ; coupée par « Réduire les animations »
+			local souffle = if Apercu.reduit then 0 else math.sin(t * 1.7)
+			local cible = cf.Position + Vector3.new(0, size.Y * 0.012 * souffle, 0)
+			cam.CFrame = CFrame.lookAt(cible + dir * recul * (1 - 0.018 * souffle), cible)
 			task.wait(if vp:IsDescendantOf(game) then 1 / 24 else 0.25)
 		end
 		vp:Destroy()

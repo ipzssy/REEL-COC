@@ -11,7 +11,7 @@ local Kit = require(UI.Kit)
 local dim, en, creer = Kit.dim, Kit.en, Kit.creer
 local hex = Color3.fromHex
 
-local Ecran = { titre = "Améliorations", icone = "upgrade", couleur = "ameliorations" }
+local Ecran = { titre = "Améliorations", titreRoyaume = "La forge", icone = "upgrade", couleur = "ameliorations" }
 
 -- id, icône, nom, couleur du fond
 local LISTE = {
@@ -171,7 +171,7 @@ function Ecran.droite(ctx: Fenetre.Ctx, p: Frame)
 	Kit.segments(
 		p,
 		"Quantite",
-		{ { 1, "×1" }, { 5, "×5" }, { 99, "Max" } },
+		{ { 1, "×1" }, { 5, "×5" }, { 10, "×10" }, { 99, "Max" } },
 		ctx.etat.quantite or 1,
 		{ LayoutOrder = 1 },
 		function(v)
@@ -190,7 +190,11 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local bande = nb * (if tel then 1.45 else 1.6) + 1.2
 	local l, h = (ctx.l - 3 * e) / 4, (ctx.h - 2 * e - bande) / 2
 	local lignes = progression(s)
-	local bp = Kit.boite(c, en(0, ctx.h - bande, ctx.l, bande), { coin = 1, trait = 0.15, fond = hex("eef5ff") })
+	local bp = Kit.boite(c, en(0, ctx.h - bande, ctx.l, bande), {
+		coin = 1,
+		trait = 0.15,
+		fond = if Kit.theme == "royaume" then Kit.PAPIER else hex("eef5ff"),
+	})
 	bp.Name = "Progression"
 	for k = 1, nb do
 		local txt = lignes[k]
@@ -275,10 +279,28 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		local b: Kit.Bouton
 		b = Kit.bouton(f, "", { cle = "Acheter_" .. id, c = "vert", prix = Donnees.fmt(cout) }, pb, function()
 			local q, total = Donnees.achats(ctx.s, id, etat.quantite or 1)
-			if ctx.s.money >= total then
-				ctx.envoyer("BuyUpgrade", id, q)
-			else
+			if ctx.s.money < total then
 				Commun.tropCher(ctx, total, "pour cette amélioration.")
+			elseif q > 1 then -- phase 2 : le coût total est montré et confirmé avant un achat multiple
+				local n0 = Donnees.amelioration(ctx.s, id)
+				Commun.confirmer(
+					ctx,
+					string.format("%s : +%d niveaux", x[3], q),
+					"ameliorations",
+					string.format(
+						"%s → %s\nCoût total : %s pièces (chaque niveau est payé à son propre prix).",
+						valeur(id, n0),
+						valeur(id, n0 + q),
+						Donnees.fmt(total)
+					),
+					"Acheter",
+					"vert",
+					function()
+						ctx.envoyer("BuyUpgrade", id, q)
+					end
+				)
+			else
+				ctx.envoyer("BuyUpgrade", id, q)
 			end
 		end)
 		local avant: boolean?, qAvant = nil, 0

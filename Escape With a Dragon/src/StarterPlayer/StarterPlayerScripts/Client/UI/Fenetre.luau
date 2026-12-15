@@ -5,6 +5,7 @@ local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 
 local Kit = require(script.Parent.Kit)
+local Royaume = require(script.Parent.Royaume)
 local px, dim, creer, en = Kit.px, Kit.dim, Kit.creer, Kit.en
 
 local Fenetre = {}
@@ -165,6 +166,7 @@ export type Options = {
 	h: number,
 	sansAnim: boolean?,
 	centre: boolean?,
+	matiere: string?, -- phase 2 : écran en style « Royaume » (antre, forge, parchemin…)
 	fermer: () -> (),
 	onglet: (string) -> (),
 }
@@ -185,7 +187,14 @@ function Fenetre.creer(gui: ScreenGui, o: Options): Fen
 	for _, d in { "Up", "Down", "Left", "Right" } do -- la manette reste dans la fenêtre
 		(r :: any)["SelectionBehavior" .. d] = Enum.SelectionBehavior.Stop
 	end
-	local t = bandeau(p, o.l, Kit.MENU[o.couleur] or Kit.MENU.parametres, ht)
+	local couleurMenu = Kit.MENU[o.couleur] or Kit.MENU.parametres
+	local t: Frame
+	if o.matiere then -- Royaume : anneau de pierre, intérieur de la matière, titre sur un ruban
+		Royaume.habiller(p, o.matiere, 0.7, ht + 0.35)
+		t = Kit.zone(p, { Name = "Tete", Size = dim(1, 0, 0, ht), ZIndex = 2 })
+	else
+		t = bandeau(p, o.l, couleurMenu, ht)
+	end
 	local g = retraitRoblox(gui, (gui.AbsoluteSize.X - px(o.l)) / 2, (gui.AbsoluteSize.Y - px(o.h)) / 2 + px(dy))
 		/ Kit.rem
 	local ti = if tel then 5 else 5.8
@@ -198,7 +207,11 @@ function Fenetre.creer(gui: ScreenGui, o: Options): Fen
 	end
 	Kit.ligne(gauche, 0.45, if o.centre then Enum.HorizontalAlignment.Center else nil)
 	local tt = if o.centre then (if tel then 2.4 else 2.9) elseif tel then 2 else 2.35
-	Kit.titre(gauche, o.titre, tt, { Name = "Titre" }, { contour = 0.13 })
+	if o.matiere then
+		Royaume.ruban(gauche, o.titre, couleurMenu, tt * 0.86, ht - 1.1, { Name = "Titre" })
+	else
+		Kit.titre(gauche, o.titre, tt, { Name = "Titre" }, { contour = 0.13 })
+	end
 	local lb = Kit.zone(gauche, { LayoutOrder = 1, Size = dim(0, 0.4, 0, 1) })
 	if #o.onglets > 1 and Kit.manette then
 		lb.Size = dim(0, 2.8, 0, 2)
@@ -307,11 +320,20 @@ function Fenetre.dialogue(gui: ScreenGui, o: Kit.Props): Dialogue
 	for _, d in { "Up", "Down", "Left", "Right" } do
 		(r :: any)["SelectionBehavior" .. d] = Enum.SelectionBehavior.Stop
 	end
-	local t = bandeau(p, l, Kit.MENU[o.couleur or "parametres"], 3.6)
-	Kit.titre(t, o.titre or "", 1.6, { Position = dim(0, 1.3, 0, 0.6), Size = dim(1, -2.6, 0, 2.4), ZIndex = 3 }, {
-		contour = 0.12,
-		ajuste = true,
-	})
+	if Kit.theme == "royaume" then -- ouverte depuis un écran « Royaume » : parchemin et ruban
+		Royaume.habiller(p, "parchemin", 0.6, 3.9)
+		local t = Kit.zone(p, { Name = "Tete", Size = dim(1, 0, 0, 3.6), ZIndex = 2 })
+		Royaume.ruban(t, o.titre or "", Kit.MENU[o.couleur or "parametres"], 1.35, 2.8, {
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = dim(0.5, 0, 0, 0.55),
+		})
+	else
+		local t = bandeau(p, l, Kit.MENU[o.couleur or "parametres"], 3.6)
+		Kit.titre(t, o.titre or "", 1.6, { Position = dim(0, 1.3, 0, 0.6), Size = dim(1, -2.6, 0, 2.4), ZIndex = 3 }, {
+			contour = 0.12,
+			ajuste = true,
+		})
+	end
 	self.racine, self.l, self.h = r, l - 2.6, h - 3.6 - 1.75 - 1.1
 	self.corps = Kit.zone(p, en(1.3, 3.6 + 1.75, self.l, self.h))
 	fond(1)
