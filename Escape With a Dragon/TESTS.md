@@ -1,5 +1,13 @@
 # TESTS.md
 
+## Studio, vérification et restauration (2026-12-15) — détail : CAPTURES/phase2_preparation/RESULTAT_STUDIO_RESTAURATION.md
+- RÉEL : place privée v185 (Team Create) = dépôt (125 scripts identiques hors commentaires) ; 18/18 tests « phase2 » ;
+  aide ↔ indicateur côté joueur : 1 548 essais, 0 désaccord ; place enregistrée en v186 (contenu identique).
+- RÉEL : restauration d'une COPIE du .rbxl v181 : s'ouvre, objets et maillages identiques à la place, 121 scripts
+  identiques + les 4 corrigés après v181 ; MAIS le serveur ne finit pas de démarrer en fichier local
+  (MessagingService:SubscribeAsync bloque sans PlaceId) : correction proposée, non appliquée.
+- Console : 6 × « rbxassetid://203785492 failed » ; ressource absente de la place (origine Studio probable).
+
 ## Préparation phase 2 (2026-12-14) — détail : CAPTURES/phase2_preparation/
 - `tools/check.sh` : 27 777 vérifications, TOUT EST VERT (dont la cohérence aide ↔ indicateur sur 33 vitesses × 12 biomes).
 - RÉEL (Studio, Play, profil vierge « Phase2_prep_c ») : 18/18 —

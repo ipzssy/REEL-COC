@@ -2,8 +2,10 @@
 
 Date : du 14 au 15 décembre 2026. Consigne : `PHASE2_PREPARATION_INSTRUCTIONS.md`.
 
-**Rien n'est publié ni intégré graphiquement, et aucun prix n'est fixé.** La place privée est toujours en
-**v181** (voir « Problèmes »).
+**Rien n'est publié ni intégré graphiquement, et aucun prix n'est fixé.**
+
+> **Correction du 15/12 (voir `RESULTAT_STUDIO_RESTAURATION.md`) :** les reports n'étaient **pas** perdus. La place
+> (Team Create) était en v185, avec un code identique au dépôt pour ses 125 scripts. Elle est maintenant en v186.
 
 ## Ce qui est livré
 | Point | Livrable | État |

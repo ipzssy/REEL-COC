@@ -1,5 +1,10 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-15 — Studio vérifié (accord donné) : la place privée est en v186, code identique au dépôt (les reports
+n'étaient pas perdus : Team Create). 18/18 tests réels. Restauration du .rbxl v181 testée sur une copie : contenu
+complet, mais démarrage bloqué en fichier local (SubscribeAsync) — correction proposée. Deuxième campagne de
+simulations en pause (128 paquets, 7 faits), à reprendre Studio fermé.**
+
 **2026-12-14 (nuit) — VALIDATION CONDITIONNELLE PHASE 1 : PRÉPARATION DE LA PHASE 2 (aucune intégration graphique).**
 Consigne : `PHASE2_PREPARATION_INSTRUCTIONS.md`. Fait : 3 directions artistiques en maquettes (24 écrans + planches,
 `CAPTURES/phase2_preparation/maquettes/`, comparaison `PROPOSITIONS_DIRECTIONS.md`) ; liste des interfaces v2 ;
