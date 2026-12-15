@@ -208,6 +208,125 @@ local CONFIGS = {
 		},
 		eco = "E0",
 	},
+	-- Préparation phase 2, deuxième campagne (100 graines × 4 profils, achat rapide pour tous)
+	-- Référence M7 + achat rapide (correction de l'anomalie du profil occasionnel)
+	{
+		id = "P2_R0_M7",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 3, collectionBonus = 0.05, fusion = true },
+			rapidBuy = true,
+		},
+		eco = "E0",
+	},
+	-- V1 + V2 + V3 seules
+	{
+		id = "P2_A_V123",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 2, collectionBonus = 0.05, fusion = true, anySize = true },
+			strengthSoft = { from = 12, growth = 1.3 },
+			rapidBuy = true,
+		},
+		eco = "E0",
+	},
+	-- A + bonus de Rebirth complets (couveuses 3/6/9, lézards 2/5/8/11, vol +2 % 4/7/10)
+	{
+		id = "P2_B_V123_rb_plein",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 2, collectionBonus = 0.05, fusion = true, anySize = true },
+			strengthSoft = { from = 12, growth = 1.3 },
+			rapidBuy = true,
+			rbBonus = true,
+		},
+		eco = "E0",
+	},
+	-- A + bonus réduits : couveuses 4/8, lézards 3/6/9, vol +1 % 5/10
+	{
+		id = "P2_C_V123_rb_reduit",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 2, collectionBonus = 0.05, fusion = true, anySize = true },
+			strengthSoft = { from = 12, growth = 1.3 },
+			rapidBuy = true,
+			rbBonus = { incub = { 4, 8 }, liz = { 3, 6, 9 }, vol = { 5, 10 }, volPct = 0.01 },
+		},
+		eco = "E0",
+	},
+	-- A + bonus minimaux : couveuse 6, lézards 4/8/12, pas de vol
+	{
+		id = "P2_D_V123_rb_minimal",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 2, collectionBonus = 0.05, fusion = true, anySize = true },
+			strengthSoft = { from = 12, growth = 1.3 },
+			rapidBuy = true,
+			rbBonus = { incub = { 6 }, liz = { 4, 8, 12 }, vol = {}, volPct = 0 },
+		},
+		eco = "E0",
+	},
+	-- C + étoiles de maîtrise deux fois plus exigeantes
+	{
+		id = "P2_E_V123_rb_reduit_etoiles2",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 2, collectionBonus = 0.05, fusion = true, anySize = true },
+			strengthSoft = { from = 12, growth = 1.3 },
+			rapidBuy = true,
+			rbBonus = { incub = { 4, 8 }, liz = { 3, 6, 9 }, vol = { 5, 10 }, volPct = 0.01 },
+			masteryStep = 2,
+		},
+		eco = "E0",
+	},
+	-- A + niveaux individuels plus rentables : +20 %/niveau au lieu de +12 % (prix ×1,42 inchangé)
+	{
+		id = "P2_F_V123_niveaux_20",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 2, collectionBonus = 0.05, fusion = true, anySize = true },
+			strengthSoft = { from = 12, growth = 1.3 },
+			rapidBuy = true,
+			levelGain = 20 / 12,
+		},
+		eco = "E0",
+	},
+	-- A + gain composé ×1,08 par niveau (prix ×1,42 inchangé)
+	{
+		id = "P2_G_V123_niveaux_composes",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 2, collectionBonus = 0.05, fusion = true, anySize = true },
+			strengthSoft = { from = 12, growth = 1.3 },
+			rapidBuy = true,
+			levelCompound = 0.08,
+		},
+		eco = "E0",
+	},
 }
 -- générateur déterministe pour le hasard PAR JOUEUR (indépendant de celui de la partie)
 local function lcg(seed)
@@ -295,6 +414,7 @@ for _, C in CONFIGS do
 		local seedsCsv = {
 			"config,profil,graine,habilete,point,biome,biome_vole,renaissances,dragons,gagne,stagnation_max_min,revenu_min,emplacements,ameliorations,objectif,objectif_min,nb_stagnations",
 		}
+		local stagCsv = { "config,profil,graine,debut_h,minutes,stade,objectif" }
 		for i = 1, #POINTS do
 			per[i], goals[i] = {}, {}
 			for _, f in FIELDS do
@@ -322,6 +442,21 @@ for _, C in CONFIGS do
 				o[k] = v
 			end
 			local x = Sim.run(o)
+			for _, g in x.stagLog or {} do
+				table.insert(
+					stagCsv,
+					string.format(
+						"%s,%s,%d,%.2f,%.1f,%d,%s",
+						C.id,
+						nom,
+						seed,
+						g.startH,
+						g.minutes,
+						g.rebirths,
+						'"' .. string.gsub(tostring(g.goal), '"', "") .. '"'
+					)
+				)
+			end
 			for i, s in x.snapshots do
 				for _, f in FIELDS do
 					table.insert(per[i][f], s[f])
@@ -379,6 +514,7 @@ for _, C in CONFIGS do
 		end
 		fs.writeFile(`{OUT}/{C.id}_{nom}_{S0}_resume.csv`, table.concat(lines, "\n") .. "\n")
 		fs.writeFile(`{OUT}/{C.id}_{nom}_{S0}.csv`, table.concat(seedsCsv, "\n") .. "\n")
+		fs.writeFile(`{OUT}/stag_{C.id}_{nom}_{S0}.csv`, table.concat(stagCsv, "\n") .. "\n")
 		print(string.format("%s %s : %d graines en %.0f s", C.id, nom, N, os.clock() - t0))
 	end
 end

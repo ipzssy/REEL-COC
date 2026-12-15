@@ -1,0 +1,329 @@
+-- Report v181 -> dépôt pour Ameliorations (généré par generer.py ; à exécuter en mode Edit dans la place PRIVÉE)
+local function empreinte(s)
+	s = string.gsub(s, "\r", "")
+	local h = 0
+	for i = 1, #s do
+		h = (h * 131 + string.byte(s, i)) % 1000000007
+	end
+	return #s, h
+end
+local cible = game.StarterPlayer.StarterPlayerScripts.Client.UI.Ecrans.Ameliorations
+local l, h = empreinte(cible.Source)
+if l == 11262 and h == 563856235 then
+	return "Ameliorations : déjà à jour, rien écrit"
+end
+if not (l == 11130 and h == 161630690) then
+	return "Ameliorations : REFUS, le script de la place n'est pas la version v181 attendue (" .. l .. " octets)"
+end
+cible.Source = [=====[--!strict
+-- Écran 12 : les huit améliorations, par 1, par 5 ou au maximum. Le serveur recalcule chaque prix.
+local UI = script.Parent.Parent
+local GameConfig = require(game.ReplicatedStorage.Shared.Config.GameConfig)
+local Catalog = require(game.ReplicatedStorage.Shared.Catalog)
+local ProgressionInfo = require(game.ReplicatedStorage.Shared.Logic.ProgressionInfo)
+local Commun = require(UI.Commun)
+local Donnees = require(UI.Donnees)
+local Fenetre = require(UI.Fenetre)
+local Kit = require(UI.Kit)
+local dim, en, creer = Kit.dim, Kit.en, Kit.creer
+local hex = Color3.fromHex
+
+local Ecran = { titre = "Améliorations", icone = "upgrade", couleur = "ameliorations" }
+
+-- id, icône, nom, couleur du fond
+local LISTE = {
+	{ "OrbSellValue", "orb", "Valeur des orbes", "29b6f6" },
+	{ "LizardHarvestSpeed", "speed", "Vitesse des lézards", "12a474" },
+	{ "LizardSlots", "lizard", "Lézards actifs", "7fd35a" },
+	{ "ProductionSlots", "dragon", "Dragons producteurs", "ff8d6b" },
+	{ "Strength", "strength", "Force", "ff9aa3" },
+	{ "Speed", "speed", "Vitesse du joueur", "ffd75c" },
+	{ "RollLuck", "sparkle", "Chance de Roll", "58cfc0" },
+	{ "RollSlots", "roll", "Stations de Roll", "ffc27a" },
+} :: { { string } }
+
+local function valeur(id: string, n: number): string
+	local u = GameConfig.Upgrades[id]
+	if id == "LizardSlots" then
+		return tostring(GameConfig.Lizards.StartingActiveSlots + n)
+	elseif id == "ProductionSlots" then
+		return tostring(GameConfig.Base.StartingProductionSlots + n)
+	elseif id == "RollSlots" then
+		return tostring(GameConfig.Roll.StartingRollSlots + n)
+	elseif id == "RollLuck" then
+		return "Niv. " .. n
+	elseif u.Unit == "%" then
+		return "+" .. math.floor(n * u.PerLevel * 100 + 0.5) .. " %"
+	end
+	return "+" .. Donnees.net(n * u.PerLevel)
+end
+-- l'avantage concret (phase 6)
+local function avantage(id: string, n: number, s: any): string
+	local u = GameConfig.Upgrades[id]
+	local function bonus(stat: string): number -- Index + compagnons, comme le serveur
+		return 1 + ((s.indexBonus or {})[stat] or 0) + ((s.companionBonus or {})[stat] or 0)
+	end
+	if id == "Strength" then
+		return "Œuf porté sans ralentir : " .. Donnees.net((5 + n * u.PerLevel) * bonus("strength") * 0.5) .. " kg"
+	elseif id == "Speed" then
+		return "Tu cours à " .. Donnees.net((GameConfig.Player.BaseWalkSpeed + n * u.PerLevel) * bonus("speed"))
+	elseif id == "RollLuck" then
+		return "Raretés hautes : +" .. math.floor(n * GameConfig.Roll.LuckPerLevel * 100 + 0.5) .. " % par rang"
+	elseif id == "OrbSellValue" then
+		return "Chaque orbe vendue rapporte plus"
+	elseif id == "LizardHarvestSpeed" then
+		return "Tes lézards livrent plus vite"
+	elseif id == "LizardSlots" then
+		return "Plus de lézards au travail"
+	elseif id == "ProductionSlots" then
+		return "Une dalle de plus pour un dragon"
+	end
+	return "Un Roll de plus en même temps"
+end
+
+-- CQ V10 final : progression (même règle que le simulateur F4 ; à pied, sans monture). ESTIMATION affichée comme telle.
+local BAL = GameConfig.Balance.Profiles[GameConfig.Balance.Active] or GameConfig.Balance.Profiles.Ancien
+local CFG: ProgressionInfo.Cfg = {
+	PenaltyPerKg = GameConfig.Eggs.CarrySpeedPenaltyPerKg,
+	MinFactor = GameConfig.Eggs.MinCarrySpeedFactor,
+	MaxStrengthLevel = GameConfig.Upgrades.Strength.Max,
+	Relief = BAL.FloorStrengthRelief,
+	GuardianBase = GameConfig.Guardian.BaseSpeed,
+	GuardianPerBiome = BAL.GuardianSpeedPerBiome,
+	Marge = 0.9,
+	Biomes = 12,
+	Seuils = GameConfig.Guardian.RiskThresholds, -- même règle que le mot affiché sur l'œuf
+}
+local COURT = { Petit = "Petit", Moyen = "Moyen", DemiGrand = "Demi", Grand = "Grand", Gros = "Gros" }
+
+local function mesures(s: any, dv: number, df: number): (number, number, number)
+	return Donnees.mesuresPortage(s, dv, df)
+end
+
+local function biomeTaille(v: number, f: number, nf: number, taille: string): number
+	local sz = Catalog.Sizes[taille]
+	local k = ProgressionInfo.facteur(sz.weightKg, BAL.CarryFloor[taille] or 0, f, nf, CFG)
+	return ProgressionInfo.biomeMax(v * k, CFG)
+end
+
+local function txtBiome(b: number): string
+	return if b <= 0 then "aucun" else "biome " .. b
+end
+
+local function progression(s: any): { string }
+	local v, f, nf = mesures(s, 0, 0)
+	local moyen = biomeTaille(v, f, nf, "Moyen")
+	local l1: string
+	if moyen >= CFG.Biomes then
+		l1 = "Avec un œuf Moyen, les œufs sont « Accessibles » jusqu'au biome 12 (nids 2 et 3)."
+	else
+		local sz = Catalog.Sizes.Moyen
+		local k = ProgressionInfo.facteur(sz.weightKg, BAL.CarryFloor.Moyen or 0, f, nf, CFG)
+		local besoin = ProgressionInfo.vitesseRequise(moyen + 1, k, CFG)
+		l1 = string.format(
+			"Œuf Moyen « Accessible » (nids 2 et 3) : %s. Biome %d : il faut %s de vitesse (tu as %s).",
+			if moyen <= 0 then "aucun biome" else "jusqu'au biome " .. moyen,
+			moyen + 1,
+			Donnees.net(besoin),
+			Donnees.net(v)
+		)
+	end
+	local parts = {}
+	for _, sz in Catalog.SizeList do
+		table.insert(
+			parts,
+			(COURT[sz.id] or sz.name) .. " " .. sz.weightKg .. " kg → " .. txtBiome(biomeTaille(v, f, nf, sz.id))
+		)
+	end
+	local l2 = "Œufs : "
+		.. table.concat(parts, " · ")
+		.. " · sans ralentir ≤ "
+		.. Donnees.net(ProgressionInfo.poidsSansRalentir(f))
+		.. " kg"
+	-- Vitesse : combien de niveaux pour le biome suivant (œuf Moyen)
+	local nv = Donnees.amelioration(s, "Speed")
+	local restant = GameConfig.Upgrades.Speed.Max - nv
+	local lv: string
+	if moyen >= CFG.Biomes then
+		lv = "Vitesse : tous les biomes sont accessibles"
+	else
+		lv = "Vitesse : niveau max insuffisant pour le biome " .. (moyen + 1) .. " (force ou entraînement aident)"
+		for k = 1, restant do
+			local a, b2, c2 = mesures(s, k, 0)
+			if biomeTaille(a, b2, c2, "Moyen") > moyen then
+				lv = string.format(
+					"Vitesse : encore %d niveau%s pour le biome %d",
+					k,
+					if k > 1 then "x" else "",
+					moyen + 1
+				)
+				break
+			end
+		end
+	end
+	local lf: string
+	if Donnees.amelioration(s, "Strength") >= GameConfig.Upgrades.Strength.Max then
+		lf = "Force : niveau maximal"
+	else
+		local v3, f3, nf3 = mesures(s, 0, 1)
+		local g0, g1 = biomeTaille(v, f, nf, "Gros"), biomeTaille(v3, f3, nf3, "Gros")
+		lf = "Force +1 : +"
+			.. Donnees.net(ProgressionInfo.poidsSansRalentir(f3 - f))
+			.. " kg sans ralentir, œuf Gros "
+			.. (if g1 > g0 then txtBiome(g0) .. " → " .. txtBiome(g1) else "toujours " .. txtBiome(g0))
+	end
+	local l3 = lv .. "  ·  " .. lf
+	return { l1, l2, l3 }
+end
+
+function Ecran.signature(s: { [string]: any }, etat: { [string]: any }): string
+	local l = { tostring(etat.quantite or 1), tostring(s.rebirths), tostring(s.training and s.training.level or 0) }
+	for _, x in LISTE do
+		table.insert(l, tostring((Donnees.amelioration(s, x[1]))))
+	end
+	return table.concat(l, "|")
+end
+
+function Ecran.droite(ctx: Fenetre.Ctx, p: Frame)
+	Kit.segments(
+		p,
+		"Quantite",
+		{ { 1, "×1" }, { 5, "×5" }, { 99, "Max" } },
+		ctx.etat.quantite or 1,
+		{ LayoutOrder = 1 },
+		function(v)
+			ctx.etat.quantite = v
+			ctx.refaire()
+		end
+	)
+	Commun.bourse(ctx, p)
+end
+
+function Ecran.construire(ctx: Fenetre.Ctx)
+	local s, etat, c = ctx.s, ctx.etat, ctx.corps
+	local tel = Kit.tel()
+	local e = if tel then 0.6 else 0.9
+	local nb = 3 -- lignes du bandeau de progression
+	local bande = nb * (if tel then 1.45 else 1.6) + 1.2
+	local l, h = (ctx.l - 3 * e) / 4, (ctx.h - 2 * e - bande) / 2
+	local lignes = progression(s)
+	local bp = Kit.boite(c, en(0, ctx.h - bande, ctx.l, bande), { coin = 1, trait = 0.15, fond = hex("eef5ff") })
+	bp.Name = "Progression"
+	for k = 1, nb do
+		local txt = lignes[k]
+		Kit.texte(bp, txt, {
+			t = if tel then 0.8 else 0.95,
+			police = if k == 1 then "gras" else nil,
+			couleur = if k == 1 then Kit.ENCRE else Kit.SOURD,
+			ajuste = true,
+		}, {
+			Name = "Ligne" .. k,
+			Position = dim(0, 0.6, 0, 0.6 + (k - 1) * (if tel then 1.45 else 1.6)),
+			Size = dim(1, -1.2, 0, if tel then 1.3 else 1.45),
+		})
+	end
+	local hb = if tel then 8.1 else 11.3
+	for i, x in LISTE do
+		local id = x[1]
+		local n, max = Donnees.amelioration(s, id)
+		local f = Kit.boite(c, en((i - 1) % 4 * (l + e), (i - 1) // 4 * (h + e), l, h), { coin = 1.3, trait = 0.2 })
+		f.Name = "Carte_" .. id
+		local couleur = hex(x[4])
+		local v =
+			creer("TextButton", nil, { Text = "", Position = dim(0, 0.1, 0, 0.1), Size = dim(1, -0.2, 0, h - hb) })
+		Kit.coin(v, 1.2)
+		Kit.contour(v, 0.15)
+		creer("UIGradient", v, { Rotation = 80, Color = ColorSequence.new(Kit.eclaircir(couleur, 0.25), couleur) })
+		Kit.ecailles(v, 1.2, 0.3)
+		local ti = math.min(if tel then 4 else 8, h - hb - 0.8)
+		Kit.icone(v, x[2], ti, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+		Kit.plaque(
+			v,
+			n .. " / " .. max,
+			Kit.ENCRE,
+			Kit.BLANC,
+			1,
+			{ AnchorPoint = Vector2.new(1, 0), Position = dim(1, -0.5, 0, 0.5) }
+		)
+		Kit.cliquable(v, "Info_" .. id, function()
+			ctx.notifier("Info", x[3] .. " : " .. avantage(id, n, s))
+		end)
+		v.Parent = f
+		local y = h - hb + (if tel then 0.4 else 0.6)
+		Kit.titre(
+			f,
+			x[3],
+			1.3,
+			{ Position = dim(0, 0.5, 0, y), Size = dim(1, -1, 0, 1.75) },
+			{ ajuste = true, x = Enum.TextXAlignment.Center }
+		)
+		y += if tel then 1.8 else 2
+		local z = Kit.zone(f, { Position = dim(0, 0, 0, y), Size = dim(1, 0, 0, 1.7) })
+		Kit.ligne(z, 0.4, Enum.HorizontalAlignment.Center)
+		Kit.texte(z, valeur(id, n), { t = 1.2, couleur = Kit.SOURD }, { LayoutOrder = 1, Name = "Avant" })
+		local apres: TextLabel? = nil
+		if n < max then
+			Kit.symbole(z, "fd", 1.1, nil, { LayoutOrder = 2 })
+			apres = Kit.texte(
+				z,
+				valeur(id, n + 1),
+				{ t = 1.2, police = "gras", couleur = Kit.PLUS },
+				{ LayoutOrder = 3, Name = "Apres" }
+			)
+		end
+		local effet: TextLabel? = nil
+		if not tel then
+			effet = Kit.texte(
+				f,
+				avantage(id, math.min(max, n + 1), s),
+				{ t = 0.92, couleur = Kit.SOURD, ajuste = true, x = Enum.TextXAlignment.Center },
+				{ Position = dim(0, 0.5, 0, y + 1.9), Size = dim(1, -1, 0, 1.35) }
+			)
+		end
+		local pb =
+			{ Position = dim(0, 0.8, 1, if tel then -3.5 else -4.3), Size = dim(1, -1.6, 0, if tel then 3 else 3.5) }
+		if n >= max then
+			Kit.bouton(f, "Maximum", { cle = "Acheter_" .. id, c = "gris", i = "ok" }, pb, function()
+				ctx.notifier("Info", "Niveau maximal atteint")
+			end)
+			continue
+		end
+		local quantite, cout = Donnees.achats(s, id, etat.quantite or 1)
+		local b: Kit.Bouton
+		b = Kit.bouton(f, "", { cle = "Acheter_" .. id, c = "vert", prix = Donnees.fmt(cout) }, pb, function()
+			local q, total = Donnees.achats(ctx.s, id, etat.quantite or 1)
+			if ctx.s.money >= total then
+				ctx.envoyer("BuyUpgrade", id, q)
+			else
+				Commun.tropCher(ctx, total, "pour cette amélioration.")
+			end
+		end)
+		local avant: boolean?, qAvant = nil, 0
+		ctx.vif(function(t)
+			quantite, cout = Donnees.achats(t, id, etat.quantite or 1)
+			local ok = t.money >= cout
+			if ok ~= avant then
+				avant = ok
+				b.couleur(if ok then "vert" else "gris")
+				b.icone(if ok then nil else "cad")
+				b.o:SetAttribute("Abordable", ok)
+			end
+			if quantite ~= qAvant then
+				qAvant = quantite
+				b.prix(Donnees.fmt(cout))
+				b.texte(if quantite > 1 then "+" .. quantite else "")
+				if apres then
+					apres.Text = valeur(id, n + quantite)
+				end
+				if effet then
+					effet.Text = avantage(id, n + quantite, t)
+				end
+			end
+		end)
+	end
+end
+
+return Ecran
+]=====]
+local l2, h2 = empreinte(cible.Source)
+return "Ameliorations : " .. (if l2 == 11262 and h2 == 563856235 then "reporté et vérifié" else "ÉCHEC de vérification après écriture")

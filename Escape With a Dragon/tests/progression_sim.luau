@@ -200,6 +200,7 @@ function Sim.run(opts)
 		colComplete = 0,
 		m0 = nil :: number?,
 		stars = 0,
+		stagLog = {} :: { any },
 	}
 	local M7 = opts.m7 -- nil hors M7
 	-- Validation conditionnelle phase 1 (SIMULATION seulement, aucune valeur du jeu modifiée) :
@@ -208,8 +209,14 @@ function Sim.run(opts)
 	--  opts.levelProg = k : le gain d'un niveau grandit (+0,12 × (1 + (niveau−1)/k)) au lieu de +0,12 constant
 	--  opts.rbBonus = true : couveuses +1 aux stades 3/6/9, lézards actifs +1 aux stades 2/5/8/11, vol +2 % aux 4/7/10
 	--  M7.anySize = true : pour le biome exigé, un petit œuf (toujours portable) compte aussi
-	local function rbCount(stades: { number }): number
-		if not opts.rbBonus then
+	--  opts.rbBonus = { incub = {stades}, liz = {stades}, vol = {stades}, volPct = p } : variante réglable
+	--  opts.levelGain = m : gain d'un niveau ×m (jeu : +12 %/niveau) ; opts.levelCompound = r : gain composé (1+r)^n
+	--  opts.masteryStep = k : étoile de maîtrise n = k × n objectifs de maîtrise (jeu M7 : 1)
+	local RBB = if type(opts.rbBonus) == "table"
+		then opts.rbBonus
+		else { incub = { 3, 6, 9 }, liz = { 2, 5, 8, 11 }, vol = { 4, 7, 10 }, volPct = 0.02 }
+	local function rbCount(stades: { number }?): number
+		if not opts.rbBonus or not stades then
 			return 0
 		end
 		local n = 0
@@ -221,10 +228,10 @@ function Sim.run(opts)
 		return n
 	end
 	local function maxIncub(): number
-		return GC.Eggs.MaxIncubators + rbCount({ 3, 6, 9 })
+		return GC.Eggs.MaxIncubators + rbCount(RBB.incub)
 	end
 	local function flightMult(): number
-		return 1 + 0.02 * rbCount({ 4, 7, 10 })
+		return 1 + (RBB.volPct or 0.02) * rbCount(RBB.vol)
 	end
 	local function upCost(id: string, lv: number): number
 		local u = GC.Upgrades[id]
@@ -235,6 +242,12 @@ function Sim.run(opts)
 		return E.upgradeCost(u.Base, u.Growth, lv)
 	end
 	local function effLevel(level: number): number
+		if opts.levelCompound then
+			return 1 + ((1 + opts.levelCompound) ^ (level - 1) - 1) / 0.12
+		end
+		if opts.levelGain then
+			return 1 + (level - 1) * opts.levelGain
+		end
 		local k = opts.levelProg
 		if not k then
 			return level
@@ -255,6 +268,13 @@ function Sim.run(opts)
 		local gap = playedForProgress - st.lastProgress
 		if gap > STAG then
 			st.stagCount += 1
+			-- Préparation phase 2 : journal des stagnations (début en heures de jeu, durée, stade, objectif)
+			table.insert(st.stagLog, {
+				startH = st.lastProgress / 3600,
+				minutes = gap / 60,
+				rebirths = st.rebirths,
+				goal = if st.goal then st.goal.name else "-",
+			})
 		end
 		st.stagMax = math.max(st.stagMax, gap)
 		st.lastProgress = playedForProgress
@@ -373,8 +393,7 @@ function Sim.run(opts)
 	end
 	local function lizardRate()
 		local bonus = 1 + lvl("LizardHarvestSpeed") * U.LizardHarvestSpeed.PerLevel
-		local active =
-			math.min(#st.lizards, GC.Lizards.StartingActiveSlots + lvl("LizardSlots") + rbCount({ 2, 5, 8, 11 }))
+		local active = math.min(#st.lizards, GC.Lizards.StartingActiveSlots + lvl("LizardSlots") + rbCount(RBB.liz))
 		local total = 0
 		for i = 1, active do
 			local s = LSTAT[st.lizards[i].rarity]
@@ -857,7 +876,7 @@ function Sim.run(opts)
 				end
 				local mastery = st.colComplete + nm + maxed + math.floor(st.fusions / 5)
 				st.m0 = st.m0 or mastery
-				if mastery < st.m0 + (st.rebirths - 10) then
+				if mastery < st.m0 + (opts.masteryStep or 1) * (st.rebirths - 10) then
 					gateBlocked, gateWhy = true, "maîtrise"
 				end
 			end
@@ -1069,6 +1088,12 @@ function Sim.run(opts)
 				st.money -= best.cost
 				st.spentBuy += best.cost
 				best.apply()
+				-- Préparation phase 2 (SIMULATION) : opts.rapidBuy -> le joueur enchaîne les achats (boutons ×5 / Max)
+				-- au lieu d'attendre 20 à 90 s entre deux achats ; sans cela, un joueur riche aux sessions courtes
+				-- (profil occasionnel) passe toute sa session à acheter et ne renaît jamais (anomalie V6–V8).
+				if opts.rapidBuy then
+					nextBuy = t
+				end
 				dirty = true
 				progress()
 				sortLizards()
@@ -1198,6 +1223,7 @@ function Sim.run(opts)
 	return {
 		rebirthTimes = rebirthTimes,
 		gaps = gaps,
+		stagLog = st.stagLog,
 		maxJump = maxJump,
 		maxJumpAt = maxJumpAt,
 		milestones = milestones,

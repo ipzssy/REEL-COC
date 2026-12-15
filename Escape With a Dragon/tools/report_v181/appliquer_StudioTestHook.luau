@@ -1,0 +1,1148 @@
+-- Report v181 -> dépôt pour StudioTestHook (généré par generer.py ; à exécuter en mode Edit dans la place PRIVÉE)
+local function empreinte(s)
+	s = string.gsub(s, "\r", "")
+	local h = 0
+	for i = 1, #s do
+		h = (h * 131 + string.byte(s, i)) % 1000000007
+	end
+	return #s, h
+end
+local cible = game.ServerScriptService.Server.StudioTestHook
+local l, h = empreinte(cible.Source)
+if l == 43294 and h == 787492382 then
+	return "StudioTestHook : déjà à jour, rien écrit"
+end
+if not (l == 37405 and h == 243902441) then
+	return "StudioTestHook : REFUS, le script de la place n'est pas la version v181 attendue (" .. l .. " octets)"
+end
+cible.Source = [=====[--!strict
+-- Crochet de TEST réservé à Roblox Studio (jamais actif en jeu publié : Main ne le démarre que si RunService:IsStudio()).
+-- Sert aux tests de charge : un script lancé depuis Studio ne partage pas l'état des modules du serveur,
+-- il passe donc par cette BindableFunction (ServerStorage.StudioTest).
+--   Invoke("fillBase", userId?) : 21 emplacements, 21 dragons variés, 10 lézards actifs.
+--   Invoke("fillOthers")        : remplit VISUELLEMENT les bases 2 à 4 (21 dragons en vol + 10 lézards chacune,
+--                                  Rebirths variés) pour mesurer les performances « 4 bases pleines » à 1 joueur.
+--   Invoke("stats")             : nombre d'instances par base.
+--   Invoke("grant", amount)     : phase 6 — crédite `amount` (simule du temps de jeu entre deux étapes du parcours
+--                                  de progression ; toutes les dépenses restent faites par les vrais menus).
+--   Invoke("profile")           : résumé du profil (argent, emplacements, Rebirth, améliorations, dragons).
+--   Invoke("snapshot")          : état détaillé et comparable (dragons, mutations, lézards, œufs, lastSeen...).
+--   Invoke("export")            : sauvegarde JSON en mémoire du 1er joueur (après sa déconnexion réelle).
+--   Invoke("kick")              : déconnecte réellement le 1er joueur (PlayerRemoving -> sauvegarde réelle).
+--   Invoke("foreignLock", age)  : pose le verrou d'un AUTRE serveur, vieux de `age` s, sur la sauvegarde.
+--   Invoke("saveNow")           : sauvegarde immédiate (DataService.save) ; renvoie le succès.
+--   Invoke("failWrites", n)     : les n prochaines écritures DataStore échouent (gestion d'erreur).
+--   Invoke("crash")             : fermeture inattendue simulée (plus aucune écriture, verrou laissé).
+--   Invoke("upgrade", "Strength=10") : niveau d'amélioration ; Invoke("chase") : état des poursuites.
+--   Invoke("info")              : identifiant du serveur, DataStore réel ou mémoire.
+--   Invoke("campagne", json)    : campagne d'essais de poursuite (CQ phase 1), voir plus bas.
+--   Invoke("securite")          : tests de sécurité réels (CQ phase 1) : prise simultanée, déconnexion et reconnexion
+--                                  avec un œuf, téléportations du jeu et grande vitesse donnée par le serveur.
+
+local Players = game:GetService("Players")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Shared = game.ReplicatedStorage.Shared
+local GameConfig = require(Shared.Config.GameConfig)
+local Catalog = require(Shared.Catalog)
+local Session = require(script.Parent.Services.Session)
+local BaseService = require(script.Parent.Services.BaseService)
+local DataService = require(script.Parent.Services.DataService)
+local HttpService = game:GetService("HttpService")
+
+local StudioTestHook = {}
+
+local function sortedKeys(t: { [string]: any }): { string }
+	local keys = {}
+	for k in t do
+		table.insert(keys, k)
+	end
+	table.sort(keys)
+	return keys
+end
+
+local function fillBase(player: Player): string
+	local profile = Session.profile(player)
+	if not profile then
+		return "pas de profil"
+	end
+	profile.productionSlots = GameConfig.Base.MaxProductionSlots
+	local species = sortedKeys(Catalog.Dragons)
+	local sizes = sortedKeys(Catalog.Sizes)
+	local mutations = sortedKeys(Catalog.Mutations)
+	local n = 0
+	for _ in profile.dragons do
+		n += 1
+	end
+	local i = 0
+	while n < GameConfig.Base.MaxProductionSlots do
+		i += 1
+		BaseService.createDragon(
+			profile,
+			species[(i - 1) % #species + 1],
+			sizes[(i - 1) % #sizes + 1],
+			mutations[(i - 1) % #mutations + 1]
+		)
+		n += 1
+	end
+	profile.upgrades.LizardSlots = GameConfig.Upgrades.LizardSlots.Max
+	local lizards = sortedKeys(Catalog.Lizards)
+	for k = 1, 10 do
+		local uid = tostring(os.clock()) .. "_" .. k
+		profile.lizards["test" .. k .. "_" .. string.sub(uid, -4)] =
+			{ species = lizards[(k * 7 - 1) % #lizards + 1], obtainedAt = os.time() }
+	end
+	BaseService.refreshSlots(player)
+	Session.sync(player)
+	return ("base remplie : %d dragons, lézards actifs max"):format(n)
+end
+
+local function fillOthers(): string
+	local monde = workspace:FindFirstChild("Monde")
+	local species = sortedKeys(Catalog.Dragons)
+	local lizards = sortedKeys(Catalog.Lizards)
+	local now = workspace:GetServerTimeNow()
+	local filled = 0
+	for b = 2, 4 do
+		local base = monde and monde:FindFirstChild("Base" .. b)
+		if not base or base:GetAttribute("OwnerUserId") then
+			continue
+		end
+		base:SetAttribute("Rebirths", (b - 1) * 3)
+		for i = 1, GameConfig.Base.MaxProductionSlots do
+			local slot = base:FindFirstChild("Perchoir" .. i)
+			if slot then
+				slot:SetAttribute("Unlocked", true)
+				slot:SetAttribute("DragonSpecies", species[(i + b * 5) % #species + 1])
+				slot:SetAttribute("TripDuration", 8 + (i % 5))
+				slot:SetAttribute("TripStart", now - (i * 0.7) % 8)
+			end
+		end
+		local f = base:FindFirstChild("Travailleurs") or Instance.new("Folder")
+		f.Name = "Travailleurs"
+		f.Parent = base
+		for k = 1, 10 do
+			local obj = Instance.new("Configuration")
+			obj.Name = "LezardTest" .. k
+			obj:SetAttribute("Species", lizards[(k * 7 + b * 13) % #lizards + 1])
+			obj:SetAttribute("Phase", if k % 2 == 0 then "ToSell" else "ToCollector")
+			obj:SetAttribute("PhaseStart", now - k * 0.4)
+			obj:SetAttribute("PhaseDuration", 6)
+			obj.Parent = f
+		end
+		filled += 1
+	end
+	return ("%d bases remplies visuellement"):format(filled)
+end
+
+local function stats(): string
+	local out = {}
+	local monde = workspace:FindFirstChild("Monde")
+	for b = 1, 4 do
+		local base = monde and monde:FindFirstChild("Base" .. b)
+		if base then
+			table.insert(out, ("Base%d=%d"):format(b, #base:GetDescendants()))
+		end
+	end
+	table.insert(out, "workspace=" .. #workspace:GetDescendants())
+	return table.concat(out, " ")
+end
+
+function StudioTestHook.start()
+	local fn = Instance.new("BindableFunction")
+	fn.Name = "StudioTest"
+	fn.OnInvoke = function(command: string, userId: number?)
+		if command == "fillBase" then
+			local player = if userId then Players:GetPlayerByUserId(userId) else Players:GetPlayers()[1]
+			return if player then fillBase(player) else "aucun joueur"
+		elseif command == "upgrade" then
+			-- Invoke("upgrade", "Strength=10") : fixe un niveau d'amélioration (tests de transport/poursuite)
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			local name, lvl = string.match(tostring(userId), "^(%w+)=(%d+)$")
+			if not profile or not name then
+				return "usage : upgrade Nom=niveau"
+			end
+			profile.upgrades[name] = tonumber(lvl)
+			Session.sync(player)
+			return `{name} = {lvl} ; force {Session.strength(profile)} ; bonus vitesse {Session.speedBonus(profile)}`
+		elseif command == "indexCat" then
+			-- Invoke("indexCat", "Commun") : découvre toute une catégorie d'Index (rareté, lizards, mutations,
+			-- sizes) puis renvoie les bonus ; Invoke("indexCat", "reset") vide l'Index.
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			if not profile then
+				return "aucun joueur"
+			end
+			local which = tostring(userId)
+			if which == "reset" then
+				for kind in profile.index do
+					profile.index[kind] = {}
+				end
+				Session.discover(profile, "eggs", "__reset") -- invalide le cache des bonus
+				profile.index.eggs = {}
+			else
+				local cat = Catalog.indexCatalog()
+				if cat[which] then
+					for _, id in cat[which] do
+						Session.discover(profile, which, id)
+					end
+				else
+					for _, d in Catalog.DragonList do
+						if d.rarity == which then
+							Session.discover(profile, "dragons", d.id)
+						end
+					end
+				end
+			end
+			Session.sync(player)
+			local b = Session.indexBonus(profile)
+			return string.format(
+				"argent %+.0f%% vitesse %+.0f%% chance %+.0f%% force %+.0f%% incub %+.0f%% récolte %+.0f%% prod %+.0f%% | force=%.1f vitesse=%.1f vente x%.3f",
+				b.money * 100,
+				b.speed * 100,
+				b.luck * 100,
+				b.strength * 100,
+				b.incubation * 100,
+				b.harvest * 100,
+				b.production * 100,
+				Session.strength(profile),
+				GameConfig.Player.BaseWalkSpeed + Session.speedBonus(profile),
+				Session.sellMultiplier(player, profile)
+			)
+		elseif command == "item" then
+			-- Invoke("item", "FioleOr=3") : donne des fioles de mutation (les sources en jeu viennent en phase 9+)
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			local id, n = string.match(tostring(userId), "^(%w+)=(%d+)$")
+			if not profile or not id or not Catalog.MutationItems[id] then
+				return "usage : item FioleOr=3"
+			end
+			profile.items = profile.items or {}
+			profile.items[id] = (profile.items[id] or 0) + tonumber(n) :: number
+			Session.sync(player)
+			return `{id} = {profile.items[id]}`
+		elseif command == "mutShowcase" then
+			-- Invoke("mutShowcase", "Braisillon") : la même espèce avec les 8 mutations, alignée au village (captures)
+			local ModelFactory = require(game.ReplicatedStorage.Shared.Util.ModelFactory)
+			local old = workspace:FindFirstChild("VitrineMutations")
+			if old then
+				old:Destroy()
+			end
+			local folder = Instance.new("Folder")
+			folder.Name = "VitrineMutations"
+			local sp = Catalog.Dragons[tostring(userId)] or Catalog.DragonList[1]
+			for i, m in Catalog.MutationList do
+				local model = ModelFactory.dragon(sp :: any, m.id)
+				model:PivotTo(CFrame.new(-56 + (i - 1) * 16, 3, -120) * CFrame.Angles(0, math.pi, 0))
+				model.Parent = folder
+			end
+			folder.Parent = workspace
+			return "vitrine : " .. sp.name
+		elseif command == "egg" then
+			-- Invoke("egg", "OeufPrairie") : un œuf dans l'inventaire (contenu tiré par le vrai EggService)
+			local EggService = require(script.Parent.Services.EggService)
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			local c = EggService.rollContent(tostring(userId))
+			if not profile or not c then
+				return "usage : egg OeufPrairie"
+			end
+			local uid = DataService.newUid(profile)
+			profile.eggs[uid] = {
+				eggId = c.eggId,
+				rarity = c.rarity,
+				size = c.size,
+				species = c.species,
+				mutation = c.mutation,
+				rarityHint = c.rarity,
+				state = "inventory",
+			}
+			Session.sync(player)
+			return `œuf {uid} : {c.eggId} {c.rarity} {c.size} mutation tirée {c.mutation}`
+		elseif command == "ripen" then
+			-- Invoke("ripen") : les œufs en incubation sont prêts tout de suite (test d'éclosion)
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			local n = 0
+			for _, e in (profile and profile.eggs or {}) do
+				if e.state == "incubating" then
+					e.startedAt = os.time() - (e.required or 0) - 1 -- l'éclosion lit startedAt + required
+					e.readyAt = os.time() - 1
+					n += 1
+				end
+			end
+			return `{n} œuf(s) prêt(s)`
+		elseif command == "dragon" then
+			-- Invoke("dragon", "Braisillon=Normal") : crée un dragon (taille Moyen) via le vrai BaseService
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			local sp, mut = string.match(tostring(userId), "^(%w+)=(%w+)$")
+			if not profile or not sp then
+				return "usage : dragon Espece=Mutation"
+			end
+			local uid = BaseService.createDragon(profile, sp, "Moyen", mut :: string)
+			BaseService.refreshSlots(player)
+			Session.sync(player)
+			return `dragon {uid} : {sp} {mut}`
+		elseif command == "ride" then
+			-- Invoke("ride", "Braisillon") : dragon Grand de l'espèce en monture, TOUTES les selles offertes (test)
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			if not profile then
+				return "aucun joueur"
+			end
+			for _, z in GameConfig.Saddles do
+				profile.saddles[z.id] = true
+			end
+			-- Invoke("ride", "Braisillon=Cuir") : selle choisie (Royale par défaut)
+			local req = string.split(tostring(userId), "=")
+			profile.saddle = req[2] or "Royale"
+			local uid = BaseService.createDragon(profile, req[1], "Grand", req[3] or "Normal")
+			if not uid then
+				return "espèce inconnue"
+			end
+			local Mount = require(script.Parent.Services.MountService) :: any
+			Mount.dismount(player)
+			local ok, why = Mount.setRole(player, uid, "mount")
+			if ok then
+				ok, why = Mount.mount(player)
+			end
+			Session.sync(player)
+			return `monture {uid} : {ok} {why or ""}`
+		elseif command == "noSaddles" then
+			-- Invoke("noSaddles") : retire toutes les selles (test d'achat réel)
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			if not profile then
+				return "aucun joueur"
+			end
+			profile.saddles, profile.saddle = {}, ""
+			Session.sync(player)
+			return "selles retirées"
+		elseif command == "chase" then
+			-- état des poursuites : gardiens en chasse (biome, position Z) et porteur (biome, sécurisé)
+			local out = {}
+			for _, g in workspace:GetDescendants() do
+				if g:IsA("BasePart") and g:GetAttribute("Guardian") and g:GetAttribute("Chasing") then
+					table.insert(out, `G{g:GetAttribute("Guardian")}@z{math.floor(g.Position.Z)}`)
+				end
+			end
+			for _, p in Players:GetPlayers() do
+				local r = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+				table.insert(
+					out,
+					`{p.Name}: z{if r then math.floor(r.Position.Z) else "?"} œuf={tostring(
+						p:GetAttribute("CarryingEgg")
+					)} sécurisé={tostring(p:GetAttribute("EggSecured"))}`
+				)
+			end
+			return table.concat(out, " | ")
+		elseif command == "voleur" then
+			-- Invoke("voleur", "3=1=200") : voleur de TEST (personnage sans compte) au nid 1 du biome 3 ; il vole l'œuf
+			-- par le vrai EggService.pickUp puis court vers le village. 3e nombre : durée max en secondes.
+			-- État lisible dans workspace.VoleurTest<n> (attributs Etat, Z).
+			local EggService = require(script.Parent.Services.EggService) :: any
+			local req = string.split(tostring(userId), "=")
+			local biome, index = tonumber(req[1]) or 1, tonumber(req[2]) or 1
+			local tag = tonumber(req[4]) or index -- 4e nombre : numéro du voleur (plusieurs voleurs d'un même nid)
+			local nest = EggService.nestAt(biome, index)
+			if not nest or not nest.model then
+				return "nid vide"
+			end
+			local rig = Players:CreateHumanoidModelFromDescription(
+				Instance.new("HumanoidDescription"),
+				Enum.HumanoidRigType.R15
+			)
+			rig.Name = "VoleurTest" .. tag
+			local hum = rig:FindFirstChildOfClass("Humanoid") :: Humanoid
+			hum.WalkSpeed = GameConfig.Player.BaseWalkSpeed
+			rig.Parent = workspace
+			local p = nest.part.Position
+			rig:PivotTo(CFrame.new(p.X - math.sign(p.X) * 12, 5, p.Z))
+			local root = rig:FindFirstChild("HumanoidRootPart") :: BasePart
+			root:SetNetworkOwner(nil)
+			-- faux joueur : mêmes champs que ceux lus par EggService, aucun profil ni sauvegarde
+			local fake = {
+				Name = rig.Name,
+				UserId = -tag,
+				Parent = Players,
+				Character = rig,
+				SetAttribute = function(_, k: string, v: any)
+					rig:SetAttribute(k, v)
+				end,
+				GetAttribute = function(_, k: string)
+					return rig:GetAttribute(k)
+				end,
+			} :: any
+			local notify = Session.notify
+			Session.notify = function(who: any, kind: string, text: string)
+				if typeof(who) == "Instance" then
+					notify(who :: any, kind, text)
+				else
+					rig:SetAttribute("Etat", text)
+				end
+			end
+			Session.Volatile[fake] = { baseIndex = 0, stunnedUntil = 0, friendCount = 0, joinedAt = os.time() } :: any
+			task.wait(0.5)
+			EggService.pickUp(fake, nest)
+			local stop = os.clock() + (tonumber(req[3]) or 120)
+			rig:GetAttributeChangedSignal("Deconnecter"):Connect(function()
+				-- déconnexion simulée : même traitement que PlayerRemoving, puis le personnage disparaît
+				EggService.simulateLeave(fake)
+				Session.Volatile[fake] = nil
+				rig:Destroy()
+			end)
+			task.spawn(function()
+				while os.clock() < stop and rig.Parent and root.Position.Z < -190 do
+					hum:MoveTo(Vector3.new(0, root.Position.Y, math.min(root.Position.Z + 30, -180)))
+					task.wait(0.3)
+				end
+				rig:SetAttribute("Arrive", root.Position.Z >= -200)
+				task.wait(8)
+				if rig.Parent then
+					EggService.finishTestThief(fake)
+				end
+				Session.Volatile[fake] = nil
+				rig:Destroy()
+			end)
+			return `{rig.Name} : œuf en main {tostring(rig:GetAttribute("CarryingEgg"))}`
+		elseif command == "campagne" then
+			-- CQ phase 1 (poursuites) : Invoke("campagne", json) lance en tâche de fond une série de lots ; chaque lot fait
+			-- courir au plus UN voleur par biome (un gardien ne poursuit que les voleurs de son biome : lots indépendants).
+			-- Essai : { b, nid, taille, force, vit, entr, traj = "centre"|"bord"|"zigzag", regle, rep }. Les vitesses
+			-- viennent des VRAIES formules du jeu (Session/EggService) : libre = 18 + vit × 0,6 + entraînement ;
+			-- avec l'œuf = libre × facteur de portage (poids de la taille, force). Résultats : ServerStorage attributs
+			-- « CampagneEtat » et « CampagneResultats » (JSON). Invoke("campagne", "stop") arrête après le lot en cours.
+			if tostring(userId) == "stop" then
+				ServerStorage:SetAttribute("CampagneStop", true)
+				return "arrêt demandé"
+			end
+			local EggService = require(script.Parent.Services.EggService) :: any
+			local Economy = require(Shared.Logic.Economy)
+			local SpeedBonus = require(Shared.Logic.SpeedBonus)
+			local Layout = require(Shared.Config.Layout)
+			local lots = HttpService:JSONDecode(tostring(userId)) :: { { any } }
+			ServerStorage:SetAttribute("CampagneStop", nil)
+			local results: { any } = {}
+			local notify = Session.notify
+			Session.notify = function(who: any, kind: string, text: string)
+				if typeof(who) == "Instance" then
+					notify(who :: any, kind, text)
+				end
+			end
+			local function course(e: any, tag: number): { [string]: any }
+				local size = Catalog.Sizes[e.taille]
+				local eg = GameConfig.Eggs
+				local bal = GameConfig.Balance.Profiles[GameConfig.Balance.Active]
+				local libre = GameConfig.Player.BaseWalkSpeed
+					+ e.vit * GameConfig.Upgrades.Speed.PerLevel
+					+ SpeedBonus.trainingFlat(e.entr or 0, GameConfig.Training :: any)
+				local facteur = Economy.carrySpeedFactorF(
+					size.weightKg,
+					5 + e.force * GameConfig.Upgrades.Strength.PerLevel,
+					eg.CarrySpeedPenaltyPerKg,
+					eg.MinCarrySpeedFactor,
+					bal.CarryFloor[e.taille] or 0,
+					e.force,
+					GameConfig.Upgrades.Strength.Max,
+					bal.FloorStrengthRelief
+				)
+				local rec: { [string]: any } = {}
+				for k, v in e do
+					rec[k] = v
+				end
+				rec.vLibre, rec.vPorte = libre, libre * facteur
+				local nest = EggService.nestAt(e.b, e.nid)
+				if not nest or not nest.model then
+					rec.resultat = "nid vide"
+					return rec
+				end
+				local rig = Players:CreateHumanoidModelFromDescription(
+					Instance.new("HumanoidDescription"),
+					Enum.HumanoidRigType.R15
+				)
+				rig.Name = "VoleurCampagne" .. tag
+				local hum = rig:FindFirstChildOfClass("Humanoid") :: Humanoid
+				rig.Parent = workspace
+				local p = nest.part.Position
+				local side = if p.X >= 0 then 1 else -1
+				rig:PivotTo(CFrame.new(p.X - side * 12, 5, p.Z))
+				local root = rig:FindFirstChild("HumanoidRootPart") :: BasePart
+				root:SetNetworkOwner(nil)
+				local fake = {
+					Name = rig.Name,
+					UserId = -1000 - tag,
+					Parent = Players,
+					Character = rig,
+					SetAttribute = function(_, k: string, v: any)
+						rig:SetAttribute(k, v)
+					end,
+					GetAttribute = function(_, k: string)
+						return rig:GetAttribute(k)
+					end,
+				} :: any
+				Session.Volatile[fake] = {
+					baseIndex = 0,
+					stunnedUntil = 0,
+					friendCount = 0,
+					joinedAt = os.time(),
+					adminSpeed = libre,
+				} :: any
+				task.wait(0.5)
+				EggService.pickUp(fake, nest)
+				if not rig:GetAttribute("CarryingEgg") then
+					rec.resultat = "prise refusée"
+					Session.Volatile[fake] = nil
+					rig:Destroy()
+					return rec
+				end
+				hum.WalkSpeed = rec.vPorte
+				local g = EggService.testGuardianPart(e.b)
+				local t0 = os.clock()
+				local minD = math.huge
+				local blocages: { { x: number, z: number, t: number } } = {}
+				local hist: { { t: number, p: Vector3 } } = {}
+				local function cibleX(z: number): number
+					if e.traj == "bord" then
+						return side * 28
+					elseif e.traj == "zigzag" then
+						return 28 * math.sin(z / 90)
+					end
+					return 0
+				end
+				local fin = "temps dépassé"
+				while os.clock() - t0 < (e.max or 240) do
+					local pos = root.Position
+					if not rig:GetAttribute("CarryingEgg") then
+						fin = "attrapé"
+						rec.biomeCapture = Layout.biomeAt(pos)
+						break
+					end
+					if pos.Z >= -200 then
+						fin = "échappé"
+						break
+					end
+					local z = pos.Z + 30
+					hum:MoveTo(Vector3.new(cibleX(z), pos.Y, math.min(z, -180)))
+					if g then
+						minD = math.min(
+							minD,
+							(Vector3.new(g.Position.X, 0, g.Position.Z) - Vector3.new(pos.X, 0, pos.Z)).Magnitude
+						)
+					end
+					table.insert(hist, { t = os.clock(), p = pos })
+					while #hist > 0 and os.clock() - hist[1].t > 2 do
+						local old = table.remove(hist, 1) :: { t: number, p: Vector3 }
+						if (pos - old.p).Magnitude < 2 then
+							local deja = false
+							for _, b in blocages do
+								deja = deja or (math.abs(b.x - pos.X) < 10 and math.abs(b.z - pos.Z) < 10)
+							end
+							if not deja then
+								table.insert(
+									blocages,
+									{ x = math.floor(pos.X), z = math.floor(pos.Z), t = math.floor(os.clock() - t0) }
+								)
+							end
+							hum.Jump = true
+						end
+					end
+					task.wait(0.2)
+				end
+				rec.resultat, rec.duree, rec.distMin = fin, math.floor((os.clock() - t0) * 10) / 10, math.floor(minD)
+				if #blocages > 0 then
+					rec.blocages = blocages
+				end
+				EggService.finishTestThief(fake)
+				Session.Volatile[fake] = nil
+				rig:Destroy()
+				return rec
+			end
+			task.spawn(function()
+				for i, lot in lots do
+					if ServerStorage:GetAttribute("CampagneStop") then
+						break
+					end
+					local regle = lot[1] and lot[1].regle
+					workspace:SetAttribute("RegleGardien", regle)
+					for _, e in lot do
+						EggService.testReset(e.b)
+					end
+					local deadline = os.clock() + 25
+					repeat
+						task.wait(1)
+						local plein = true
+						for _, e in lot do
+							local n = EggService.nestAt(e.b, e.nid)
+							plein = plein and n ~= nil and n.model ~= nil
+						end
+					until plein or os.clock() > deadline
+					ServerStorage:SetAttribute("CampagneEtat", `lot {i}/{#lots} en cours`)
+					local restants = #lot
+					for k, e in lot do
+						task.spawn(function()
+							local ok, rec = pcall(course, e, i * 100 + k)
+							table.insert(
+								results,
+								if ok then rec else { b = e.b, resultat = "erreur", detail = tostring(rec) }
+							)
+							restants -= 1
+						end)
+					end
+					while restants > 0 do
+						task.wait(0.5)
+					end
+					ServerStorage:SetAttribute("CampagneResultats", HttpService:JSONEncode(results))
+				end
+				Session.notify = notify
+				ServerStorage:SetAttribute("CampagneEtat", `terminé : {#results} essais`)
+			end)
+			return `campagne lancée : {#lots} lots`
+		elseif command == "securite" then
+			-- CQ phase 1 : tests de sécurité RÉELS sur les vrais services (aucun profil touché : faux voleurs sans
+			-- sauvegarde ; le joueur de Studio n'est que déplacé). Renvoie un rapport ligne par ligne.
+			local EggService = require(script.Parent.Services.EggService) :: any
+			local MoveWatch = require(script.Parent.Services.MoveWatchService) :: any
+			local Layout = require(Shared.Config.Layout)
+			local lignes: { string } = {}
+			local function note(ok: boolean, txt: string)
+				table.insert(lignes, (if ok then "OK   " else "ÉCHEC ") .. txt)
+			end
+			local n = 0
+			local function voleur(biome: number, nid: number, uid: number?): (any, Model)
+				n += 1
+				local nest = EggService.nestAt(biome, nid)
+				local rig = Players:CreateHumanoidModelFromDescription(
+					Instance.new("HumanoidDescription"),
+					Enum.HumanoidRigType.R15
+				)
+				rig.Name = "VoleurSecurite" .. n
+				rig.Parent = workspace
+				local p = nest.part.Position
+				rig:PivotTo(CFrame.new(p.X - (if p.X >= 0 then 1 else -1) * 8, 5, p.Z))
+				local fake = {
+					Name = rig.Name,
+					UserId = uid or (-2000 - n),
+					Parent = Players,
+					Character = rig,
+					SetAttribute = function(_, k: string, v: any)
+						rig:SetAttribute(k, v)
+					end,
+					GetAttribute = function(_, k: string)
+						return rig:GetAttribute(k)
+					end,
+				} :: any
+				Session.Volatile[fake] = {
+					baseIndex = 0,
+					stunnedUntil = 0,
+					friendCount = 0,
+					joinedAt = os.time(),
+					adminSpeed = 18,
+				} :: any
+				return fake, rig
+			end
+			local function fin(fake: any, rig: Model)
+				pcall(EggService.finishTestThief, fake)
+				Session.Volatile[fake] = nil
+				rig:Destroy()
+			end
+			local function attendreNid(b: number, i: number): boolean
+				for _ = 1, 40 do
+					local nest = EggService.nestAt(b, i)
+					if nest and nest.model then
+						return true
+					end
+					task.wait(0.5)
+				end
+				return false
+			end
+			local notifyAvant = Session.notify
+			Session.notify = function() end
+			local ok, err = pcall(function()
+				-- 1. deux voleurs prennent le même œuf dans la même image
+				EggService.testReset(2)
+				if attendreNid(2, 1) then
+					local a, ra = voleur(2, 1)
+					local b, rb = voleur(2, 1)
+					task.wait(0.3)
+					local nest = EggService.nestAt(2, 1)
+					task.spawn(EggService.pickUp, a, nest)
+					task.spawn(EggService.pickUp, b, nest)
+					task.wait(0.2)
+					local nb = (if ra:GetAttribute("CarryingEgg") then 1 else 0)
+						+ (if rb:GetAttribute("CarryingEgg") then 1 else 0)
+					note(nb == 1, `prise simultanée du même œuf : {nb} porteur(s) (attendu 1)`)
+					-- 2. déconnexion du porteur : l'œuf revient au nid, aucun double
+					local porteur = if ra:GetAttribute("CarryingEgg") then a else b
+					EggService.simulateLeave(porteur)
+					task.wait(0.2)
+					note(nest.model == nil, "déconnexion avec l'œuf : le nid reste vide pendant le retour")
+					local revenu = attendreNid(2, 1)
+					note(revenu, `l'œuf revient au nid ({GameConfig.Eggs.DropReturnSeconds} s prévus)`)
+					-- 3. reconnexion rapide (même identifiant) : l'ancien porteur ne tient plus rien, le nouveau peut voler
+					local c, rc = voleur(2, 1, porteur.UserId)
+					task.wait(0.3)
+					EggService.pickUp(c, EggService.nestAt(2, 1))
+					note(
+						rc:GetAttribute("CarryingEgg") == true
+							and not (if porteur == a then ra else rb):GetAttribute("CarryingEgg"),
+						"reconnexion rapide : un seul œuf porté, par la nouvelle session"
+					)
+					-- 4. double déconnexion (départ signalé deux fois) : aucune erreur, aucun œuf en double
+					local ok2 = pcall(function()
+						EggService.simulateLeave(c)
+						EggService.simulateLeave(c)
+					end)
+					note(ok2, "départ signalé deux fois : aucune erreur")
+					note(attendreNid(2, 1), "après le double départ : un seul œuf, revenu au nid")
+					fin(a, ra)
+					fin(b, rb)
+					fin(c, rc)
+				else
+					note(false, "nid 2-1 jamais rempli (tests 1 à 4 non faits)")
+				end
+				-- 5. téléportations voulues par le jeu et grande vitesse donnée par le serveur (joueur de Studio)
+				local pl = Players:GetPlayers()[1]
+				local root = pl and pl.Character and pl.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+				local hum = pl and pl.Character and pl.Character:FindFirstChildOfClass("Humanoid")
+				local v = pl and Session.Volatile[pl]
+				if pl and root and hum and v then
+					local avant = tonumber(pl:GetAttribute("MouvementSignalements")) or 0
+					local j0 = #MoveWatch.Journal
+					local vitesseAvant = hum.WalkSpeed
+					for _ = 1, 3 do
+						pl.Character:PivotTo(Layout.WildSpawn * CFrame.Angles(0, math.pi, 0))
+						task.wait(0.6)
+						pl.Character:PivotTo(BaseService.homeCFrame(v.baseIndex))
+						task.wait(0.6)
+					end
+					-- téléportation courte (moins de 60 studs) deux fois de suite
+					pl.Character:PivotTo(root.CFrame * CFrame.new(0, 0, -40))
+					task.wait(0.5)
+					pl.Character:PivotTo(root.CFrame * CFrame.new(0, 0, -40))
+					task.wait(1.5)
+					-- vitesse de monture accordée par le serveur (60 studs/s) pendant 6 s
+					hum.WalkSpeed = GameConfig.Mounts.MaxSpeed
+					local depart = root.Position
+					hum:MoveTo(depart + Vector3.new(0, 0, -400))
+					task.wait(6)
+					local parcouru = (root.Position - depart).Magnitude
+					hum.WalkSpeed = vitesseAvant
+					pl.Character:PivotTo(BaseService.homeCFrame(v.baseIndex))
+					task.wait(1)
+					local apres = tonumber(pl:GetAttribute("MouvementSignalements")) or 0
+					local journal = {}
+					for i = j0 + 1, #MoveWatch.Journal do
+						table.insert(journal, MoveWatch.Journal[i])
+					end
+					note(
+						apres == avant,
+						`téléportations du jeu (7) + course à 60 studs/s ({math.floor(parcouru)} studs) : {apres - avant} signalement(s)`
+					)
+					if #journal > 0 then
+						table.insert(lignes, "     journal : " .. table.concat(journal, " | "))
+					end
+				else
+					note(false, "aucun joueur de Studio : test 5 non fait")
+				end
+			end)
+			Session.notify = notifyAvant
+			if not ok then
+				note(false, "erreur : " .. tostring(err))
+			end
+			return table.concat(lignes, "\n")
+		elseif command == "vitesse" then
+			-- Invoke("vitesse") : état de l'entraînement et des explorateurs (phase 9), vitesse réelle calculée
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			if not profile then
+				return "aucun joueur"
+			end
+			local roles = {}
+			for uid, l in profile.lizards do
+				table.insert(roles, `{uid}:{l.species}:{l.role or "recolte"}:{l.level or 0}`)
+			end
+			table.sort(roles)
+			local t = profile.training or {}
+			return string.format(
+				"argent=%d palier=%s progres=%.1f paye=%s | places explo=%d bonus explo=%.4f | vitesse libre=%.2f | %s",
+				profile.money,
+				tostring(t.level),
+				t.progress or 0,
+				tostring(t.unlocked),
+				profile.explorerSlots or 0,
+				Session.explorerBonus(profile, false),
+				Session.freeSpeed(player),
+				table.concat(roles, " ")
+			)
+		elseif command == "oeufs" then
+			-- Invoke("oeufs", "2") : bilan des nids et des gardiens du biome 2 (aucun œuf dupliqué ni perdu)
+			local EggService = require(script.Parent.Services.EggService) :: any
+			return EggService.audit(tonumber(tostring(userId)) or 1)
+		elseif command == "fillOthers" then
+			return fillOthers()
+		elseif command == "stats" then
+			return stats()
+		elseif command == "grant" then
+			local player = Players:GetPlayers()[1]
+			if player and typeof(userId) == "number" then
+				Session.addMoney(player, userId, "studio")
+				Session.sync(player)
+				return "crédité " .. tostring(userId)
+			end
+			return "aucun joueur"
+		elseif command == "profile" then
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			if not profile then
+				return "pas de profil"
+			end
+			local ups = {}
+			for k, v in profile.upgrades do
+				table.insert(ups, k .. "=" .. tostring(v))
+			end
+			table.sort(ups)
+			local ds = {}
+			for _, d in profile.dragons do
+				table.insert(
+					ds,
+					("%s(niv%d,vol%d,slot%s)"):format(d.species, d.level or 1, d.speedLevel or 0, tostring(d.slot))
+				)
+			end
+			local liz = 0
+			for _ in profile.lizards do
+				liz += 1
+			end
+			return ("argent=%d emplacements=%d rebirths=%d lezards=%d | %s | %s"):format(
+				profile.money,
+				profile.productionSlots,
+				profile.rebirths,
+				liz,
+				table.concat(ups, ","),
+				table.concat(ds, " ")
+			)
+		elseif command == "snapshot" then
+			local player = Players:GetPlayers()[1]
+			local p = player and Session.profile(player)
+			if not p then
+				return "pas de profil"
+			end
+			local ds = {}
+			for uid, d in p.dragons do
+				table.insert(
+					ds,
+					("%s:%s/niv%d/vol%d/%s/%s/slot%s"):format(
+						uid,
+						d.species,
+						d.level or 1,
+						d.speedLevel or 0,
+						tostring(d.mutation),
+						tostring(d.size),
+						tostring(d.slot)
+					)
+						.. (if d.role then "/" .. d.role else "")
+						.. (if d.locked then "/verrou" else "")
+				)
+			end
+			table.sort(ds)
+			local idx = {}
+			for kind, t in p.index do
+				table.insert(idx, kind .. "=" .. #sortedKeys(t))
+			end
+			table.sort(idx)
+			local lz = {}
+			for uid, l in p.lizards do
+				table.insert(lz, uid .. ":" .. tostring(l.species or l.id or "?") .. (if l.active then "*" else ""))
+			end
+			table.sort(lz)
+			local eg = {}
+			for uid, e in p.eggs do
+				table.insert(
+					eg,
+					("%s:%s/%s/pret-dans-%ds"):format(
+						uid,
+						tostring(e.state),
+						tostring(e.eggId or e.rarity),
+						math.floor((e.readyAt or 0) - os.time())
+					)
+				)
+			end
+			table.sort(eg)
+			local ups = {}
+			for k, v in p.upgrades do
+				table.insert(ups, k .. "=" .. tostring(v))
+			end
+			table.sort(ups)
+			return HttpService:JSONEncode({
+				money = p.money,
+				slots = p.productionSlots,
+				rebirths = p.rebirths,
+				upgrades = table.concat(ups, ","),
+				dragons = ds,
+				lizards = lz,
+				eggs = eg,
+				collector = p.collector,
+				saddle = p.saddle,
+				saddles = table.concat(sortedKeys(p.saddles), ","),
+				items = p.items,
+				index = table.concat(idx, ","),
+				lastSeenAgo = os.time() - (p.lastSeen or 0),
+				nextUid = p.nextUid,
+			})
+		elseif command == "export" then
+			-- Enregistrement brut (DataStore RÉEL si l'accès API est actif, sinon mémoire)
+			return DataService.studioRaw("P_" .. tostring(userId or Players:GetPlayers()[1].UserId))
+		elseif command == "kick" then
+			local player = Players:GetPlayers()[1]
+			if player then
+				player:Kick("Test de déconnexion (Studio)")
+				return "déconnecté"
+			end
+			return "aucun joueur"
+		elseif command == "foreignLock" then
+			local player = Players:GetPlayers()[1]
+			local key = "P_" .. tostring(if player then player.UserId else 0)
+			local res = DataService.studioRaw(key, function(stored)
+				stored.lock = { jobId = "AUTRE_SERVEUR", time = os.time() - (userId or 0) }
+				return stored
+			end)
+			return if res then "verrou étranger posé" else "pas de sauvegarde"
+		elseif command == "failWrites" then
+			DataService.debug.failWrites = userId or 1
+			return "prochaines écritures en échec : " .. tostring(DataService.debug.failWrites)
+		elseif command == "crash" then
+			-- Fermeture inattendue simulée : plus aucune écriture (ni départ, ni BindToClose), verrou laissé en place
+			DataService.debug.frozen = true
+			for _, p in Players:GetPlayers() do
+				p:Kick("Test : fermeture inattendue du serveur (Studio)")
+			end
+			return "serveur gelé, joueurs expulsés sans sauvegarde"
+		elseif command == "phase2" then
+			-- Validation conditionnelle phase 1 : vérifications RÉELLES sur les vrais services, avec le joueur de Studio
+			-- (profil de test « ProfilVierge » uniquement) : nuit avec un œuf porté, capture normale puis mobilité,
+			-- monture (vitesse, œuf, capture). Renvoie un rapport ligne par ligne.
+			local EggService = require(script.Parent.Services.EggService) :: any
+			local Layout = require(Shared.Config.Layout)
+			local RS = game.ReplicatedStorage
+			local lignes: { string } = {}
+			local function note(ok: boolean, txt: string)
+				table.insert(lignes, (if ok then "OK   " else "ÉCHEC ") .. txt)
+			end
+			local player = Players:GetPlayers()[1]
+			local v = player and Session.Volatile[player] :: any
+			local char = player and player.Character
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
+			local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if not (v and hum and root and char) then
+				return "aucun joueur prêt"
+			end
+			local function attendreNid(b: number, i: number): any
+				for _ = 1, 40 do
+					local nest = EggService.nestAt(b, i)
+					if nest and nest.model then
+						return nest
+					end
+					task.wait(0.5)
+				end
+				return nil
+			end
+			local function ramasser(b: number, i: number): boolean
+				EggService.testReset(b)
+				local nest = attendreNid(b, i)
+				if not nest then
+					return false
+				end
+				char:PivotTo(CFrame.new(nest.part.Position + Vector3.new(0, 4, 0)))
+				task.wait(0.4)
+				EggService.pickUp(player, nest)
+				task.wait(0.2)
+				return v.carryingEgg ~= nil
+			end
+			-- se faire rattraper : se poser contre le gardien du biome
+			local function seFaireAttraper(b: number): boolean
+				local g = EggService.testGuardianPart(b)
+				if not g then
+					return false
+				end
+				for _ = 1, 30 do
+					char:PivotTo(g.CFrame * CFrame.new(0, 0, -(g.Size.Z / 2 + 1)))
+					task.wait(0.2)
+					if not v.carryingEgg then
+						return true
+					end
+				end
+				return false
+			end
+			local function mobilite(etiquette: string)
+				local fin = (player:GetAttribute("EtourdiFin") :: number?) or 0
+				local attente = math.max(0, fin - workspace:GetServerTimeNow()) + 1.5
+				note(hum.WalkSpeed == 0, `{etiquette} : immobilisé juste après la capture ({hum.WalkSpeed})`)
+				task.wait(attente)
+				local libre = Session.freeSpeed(player)
+				note(
+					hum.WalkSpeed > 0 and math.abs(hum.WalkSpeed - libre) < 0.01,
+					`{etiquette} : vitesse rendue après l'étourdissement ({hum.WalkSpeed}, attendu {libre})`
+				)
+			end
+			local cycleAvant = RS:GetAttribute("AdminCycle")
+			local ok, err = pcall(function()
+				-- A. Nuit avec un œuf porté
+				RS:SetAttribute("AdminCycle", "jour")
+				task.wait(1.5)
+				note(ramasser(2, 3), "nuit : œuf ramassé de jour (biome 2, nid 3)")
+				-- à l'abri des gardiens : entrée du biome 1, côté village
+				char:PivotTo(CFrame.new(0, 5, Layout.WildEntranceZ - 15))
+				RS:SetAttribute("AdminCycle", "nuit")
+				task.wait(1.5)
+				note(
+					v.inWildAtNightfall == true,
+					"nuit : le joueur est noté « dans la zone sauvage à la tombée de la nuit »"
+				)
+				task.wait(GameConfig.DayNight.WildEvacuationGraceSeconds + 2)
+				local z = root.Position.Z
+				note(v.carryingEgg ~= nil, "nuit : l'œuf est toujours porté après le délai d'évacuation")
+				note(
+					Layout.biomeAt(root.Position) > 0,
+					`nuit : le porteur n'est pas renvoyé de force (Z = {math.floor(z)})`
+				)
+				-- retour au village : l'œuf est mis à l'abri (déposé/sécurisé), pas perdu
+				char:PivotTo(CFrame.new(0, 5, Layout.WildEntranceZ + 30))
+				task.wait(2)
+				local p = Session.profile(player) :: any
+				local enSac = 0
+				for _, e in p.eggs do
+					if e.state ~= "incubating" then
+						enSac += 1
+					end
+				end
+				note(
+					v.carryingEgg == nil or player:GetAttribute("CarryingEgg") ~= nil,
+					`nuit : retour au village sans perte (œufs non couvés : {enSac}, porte encore : {v.carryingEgg ~= nil})`
+				)
+				-- entrer la nuit est refusé
+				if v.carryingEgg then
+					EggService.simulateLeave(player)
+				end
+				v.inWildAtNightfall = false
+				char:PivotTo(CFrame.new(0, 5, Layout.WildEntranceZ - 30))
+				task.wait(1.5)
+				note(Layout.biomeAt(root.Position) == 0, "nuit : entrer dans la zone sauvage renvoie au village")
+				RS:SetAttribute("AdminCycle", "jour")
+				task.wait(1.5)
+				-- B. Capture normale à pied puis mobilité
+				note(ramasser(1, 2), "capture : œuf ramassé (biome 1, nid 2)")
+				note(seFaireAttraper(1), "capture : le gardien du biome 1 rattrape le porteur")
+				mobilite("capture à pied")
+				-- C. Monture
+				local profil = Session.profile(player) :: any
+				for _, zz in GameConfig.Saddles do
+					profil.saddles[zz.id] = true
+				end
+				profil.saddle = "Royale"
+				local uidM = BaseService.createDragon(profil, "Magmaroc", "Grand", "Normal")
+				local Mount = require(script.Parent.Services.MountService) :: any
+				local okM, whyM = Mount.setRole(player, uidM, "mount")
+				if okM then
+					okM, whyM = Mount.mount(player)
+				end
+				local r = `{okM} {whyM or ""}`
+				note(v.mount ~= nil, `monture : en selle ({r})`)
+				local sansOeuf = hum.WalkSpeed
+				note(sansOeuf > GameConfig.Player.BaseWalkSpeed, `monture : plus rapide qu'à pied ({sansOeuf})`)
+				note(ramasser(1, 3), "monture : œuf ramassé en selle")
+				note(hum.WalkSpeed < sansOeuf, `monture : ralentie avec l'œuf ({hum.WalkSpeed} < {sansOeuf})`)
+				note(seFaireAttraper(1), "monture : rattrapée par le gardien")
+				task.wait(0.3)
+				note(v.mount == nil, "monture : le joueur tombe de sa monture à la capture")
+				mobilite("capture en selle")
+			end)
+			if not ok then
+				note(false, "erreur : " .. tostring(err))
+			end
+			RS:SetAttribute("AdminCycle", cycleAvant)
+			pcall(function()
+				char:PivotTo(CFrame.new(0, 5, Layout.WildEntranceZ + 40))
+			end)
+			return table.concat(lignes, "\n")
+		elseif command == "info" then
+			return ("serveur=%s DataStore réel=%s verrou mort après %ds"):format(
+				DataService.SERVER_ID,
+				tostring(DataService.usingRealStore()),
+				DataService.LOCK_STALE_SECONDS
+			)
+		elseif command == "schema" then
+			-- Refonte V2 (phase 1) : version de la sauvegarde chargée, empreinte d'inventaire, incohérences, lecture seule
+			local player = Players:GetPlayers()[1]
+			local p = player and Session.profile(player)
+			if not p then
+				return "pas de profil"
+			end
+			local ProfileSchema = require(game.ReplicatedStorage.Shared.Logic.ProfileSchema)
+			local fp = ProfileSchema.fingerprint(p)
+			local bonus = {}
+			for k, v in p.econBonuses or {} do
+				table.insert(bonus, k .. "=" .. tostring(v))
+			end
+			table.sort(bonus)
+			return ("schema=%s argent=%s rebirths=%d dragons=%d lezards=%d oeufs=%d nextUid=%s assistance=%s bonus[%s] incoherences=%d lectureSeule=%s essai=%s"):format(
+				tostring(p.schema),
+				tostring(p.money),
+				fp.rebirths,
+				fp.dragons,
+				fp.lizards,
+				fp.eggs,
+				tostring(p.nextUid),
+				tostring(p.assistance and p.assistance.level),
+				table.concat(bonus, ","),
+				#ProfileSchema.check(p, false),
+				tostring(DataService.readOnly[player.UserId] == true),
+				tostring(DataService.isTrialKey(player))
+			)
+		elseif command == "assist" then
+			-- Refonte V2 (phase 1) : état de l'assistance ; arg facultatif « fait=<événement> », « niveau=<niveau> »,
+			-- « chemin=on|off », « plus_tard » ou « argent=<n> » (profils d'essai seulement pour l'argent)
+			local player = Players:GetPlayers()[1]
+			local p = player and Session.profile(player)
+			if not p then
+				return "pas de profil"
+			end
+			local AssistanceService = require(script.Parent.Services.AssistanceService) :: any
+			local a = tostring((userId :: any) or "")
+			local cle, val = a:match("^(%w+)=(.+)$")
+			if cle == "fait" then
+				AssistanceService.fact(player, val, 1)
+			elseif cle == "niveau" then
+				p.assistance.level = val
+			elseif cle == "chemin" then
+				p.assistance.path = val == "on"
+			elseif cle == "argent" and DataService.isTrialKey(player) then
+				p.money = tonumber(val) or p.money
+			end
+			AssistanceService.refresh(player)
+			Session.sync(player)
+			local v: { [string]: any } = (Session.assistView and Session.assistView(player)) or {}
+			local done, gr = sortedKeys(v.done or {}), sortedKeys(v.grimoire or {})
+			return ("conseil=%s niveau=%s chemin=%s porteOeuf=%s appris[%d]=%s grimoire=%d"):format(
+				tostring(v.hint),
+				tostring(v.level),
+				tostring(v.path),
+				tostring(Session.Volatile[player] and Session.Volatile[player].carryingEgg ~= nil),
+				#done,
+				table.concat(done, ","),
+				#gr
+			)
+		elseif command == "saveNow" then
+			local player = Players:GetPlayers()[1]
+			return if player then tostring(DataService.save(player, false)) else "aucun joueur"
+		end
+		return "commande inconnue"
+	end
+	fn.Parent = ServerStorage
+	warn("[StudioTestHook] actif (Studio uniquement)")
+end
+
+return StudioTestHook
+]=====]
+local l2, h2 = empreinte(cible.Source)
+return "StudioTestHook : " .. (if l2 == 43294 and h2 == 787492382 then "reporté et vérifié" else "ÉCHEC de vérification après écriture")
