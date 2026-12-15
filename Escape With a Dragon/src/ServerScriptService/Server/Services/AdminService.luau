@@ -935,7 +935,9 @@ function AdminService.start()
 			player:Kick(`Accès suspendu : {motif or ""}`)
 		end
 	end)
-	pcall(function()
+	-- Préparation phase 2 : l'abonnement est lancé à part (task.spawn). Hors place publiée (fichier .rbxl local,
+	-- PlaceId 0) SubscribeAsync ne rend jamais la main : appelé directement, il bloquait tout le démarrage du serveur.
+	task.spawn(pcall, function()
 		MessagingService:SubscribeAsync("EWAD_AdminGlobal_v1", function(msg)
 			local m = msg.Data
 			if typeof(m) ~= "table" then

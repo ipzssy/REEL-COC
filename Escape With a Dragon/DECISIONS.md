@@ -1,5 +1,7 @@
 # DECISIONS.md
 
+- [V] 2026-12-15 : abonnement d'administration non bloquant (task.spawn), accord de l'utilisateur.
+
 ## Préparation phase 2 (2026-12-14) — en attente de validation
 - [V] Aide de progression = même règle que l'indicateur « Accessible » (correction d'une incohérence, pas un équilibrage).
 - [P] Direction artistique : 3 propositions ; recommandation D1 « Forge royale » commune + emprunts Grimoire

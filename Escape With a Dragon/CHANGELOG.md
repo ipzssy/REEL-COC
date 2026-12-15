@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## Correctif — 2026-12-15 (accord de l'utilisateur)
+- `AdminService` : `MessagingService:SubscribeAsync` lancé dans un `task.spawn` ; il bloquait le démarrage du serveur
+  hors place publiée (restauration d'un .rbxl local). DANS LE DÉPÔT ; à reporter dans la place privée (Studio fermé
+  pendant la campagne de simulations).
+
 ## Préparation phase 2 (validation conditionnelle) — 2026-12-14
 - `ProgressionInfo` : champ `Seuils` et `seuilAccessible` ; `biomeMax` / `vitesseRequise` suivent la règle de
   l'indicateur de risque (avant : 0,9 × gardien dans le menu, 1,0 × gardien dans l'indicateur). Textes du menu
