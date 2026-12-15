@@ -374,3 +374,14 @@ Les grands décors Monde9 posés devant un nid ou la place du gardien ne sont pl
 - Un joueur sans aucun œuf (inventaire, incubation, éclos) à l'étape « pose l'œuf » revient à « vole un œuf » ;
   un ancien œuf mis à l'abri ne valide pas l'étape « mets-le à l'abri » tant que l'œuf porté est exposé.
 - Œuf porté perdu à la déconnexion dans la zone sauvage : règle du jeu inchangée (l'œuf retourne au nid).
+
+## [P] 2026-12-15 — Maquettes V2 « Royaume draconique » (CQ graphique phase 2) — EN ATTENTE DE VALIDATION
+- Direction hybride demandée : pierre sculptée et or (Forge royale), parchemin et cuir (Grimoire), cristaux et magie
+  (Cristal draconique). Maquettes : `CAPTURES/phase2_preparation/maquettes_v2/` (13 images, `PRESENTATION_V2.md`).
+- Une personnalité par menu : Antre des dragons (inventaire), Marché royal (boutique), La forge (améliorations),
+  Autel des stades (Rebirth). 12 cadres de rareté à cimier propre ; mutations appliquées au portrait.
+- Emblèmes des stades : couleurs réelles des vortex + glyphe du biome exigé selon la règle SIMULÉE (Renaissance n →
+  biome n+1, 12e = 1re étoile de maîtrise). Règle non intégrée au jeu.
+- Structures physiques : concepts 2D seulement ; elles entourent les panneaux existants (règle « pas de bâtiment pour
+  les menus » conservée). « Entraînement des dragons » : aucune mécanique existante, fonction à décider.
+- Aucun prix fixé, aucune intégration, rien de publié.

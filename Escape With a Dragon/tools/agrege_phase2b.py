@@ -4,7 +4,7 @@ import csv, glob, os, re, sys, statistics as st
 from collections import defaultdict
 dossier = sys.argv[1]
 ORDRE = ["P2_R0_M7", "P2_A_V123", "P2_B_V123_rb_plein", "P2_C_V123_rb_reduit", "P2_D_V123_rb_minimal",
-         "P2_E_V123_rb_reduit_etoiles2", "P2_F_V123_niveaux_20", "P2_G_V123_niveaux_composes"]
+         "P2_E_V123_rb_reduit_etoiles2", "P2_F_V123_niveaux_20", "P2_G_V123_niveaux_composes", "P2_H_C_horsligne_4h", "P2_I_C_horsligne_8h_30", "P2_J_C_incub_pause_horsligne"]
 PROFILS = ["base", "prudent", "occasionnel", "explorateur"]
 d = defaultdict(list)
 for f in glob.glob(os.path.join(dossier, "P2_*.csv")):
@@ -21,22 +21,22 @@ def col(c, p, t, k):
 def med(v):
     return "–" if not v else f"{st.median(v):.0f}"
 print("# Deuxième campagne : V1+V2+V3, bonus de Rebirth réduits, rentabilité des niveaux (100 graines × 4 profils)\n")
-print("Toutes les configurations : achat rapide (correction de l'anomalie « occasionnel »). Rb = stades ; au-delà de 12,")
-print("étoiles de maîtrise. Attente max = plus longue période sans progrès (min), médiane [P90]. Simulation seulement.\n")
+print("Toutes les configurations : achat rapide (correction de l'anomalie « occasionnel »). Rb = Renaissances. La Renaissance n exige le biome n+1 :")
+print("les 12 biomes sont terminés à la 11e (« 12 biomes ») ; la 12e est la 1re étoile de maîtrise. Attente max = plus longue période sans progrès (min), médiane [P90]. Simulation seulement.\n")
 for p in PROFILS:
     print(f"## Profil « {p} »\n")
-    print("| Configuration | parties | Rb 1 h | Rb 5 h | Rb 10 h | Rb 25 h | Rb 50 h | Stade 12 à 25 h | Stade 12 à 50 h | Attente max | Stagnations |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|")
+    print("| Configuration | parties | Rb 1 h | Rb 5 h | Rb 10 h | Rb 25 h | Rb 50 h | 12 biomes à 25 h | 12 biomes à 50 h | 1re étoile à 25 h | 1re étoile à 50 h | Attente max | Stagnations |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for c in ORDRE:
         r50 = d.get((c, p, "50 h"), [])
         if not r50:
             continue
         r25 = d.get((c, p, "25 h"), [])
-        p25 = sum(float(r["renaissances"]) >= 12 for r in r25) / max(1, len(r25)) * 100
-        p50 = sum(float(r["renaissances"]) >= 12 for r in r50) / len(r50) * 100
+        pc = lambda rr, n: sum(float(r["renaissances"]) >= n for r in rr) / max(1, len(rr)) * 100
+        b25, b50, p25, p50 = pc(r25, 11), pc(r50, 11), pc(r25, 12), pc(r50, 12)
         att = col(c, p, "50 h", "stagnation_max_min")
         rb = lambda t: med(col(c, p, t, "renaissances"))
-        print(f"| {c} | {len(r50)} | {rb('1 h')} | {rb('5 h')} | {rb('10 h')} | {rb('25 h')} | {rb('50 h')} | {p25:.0f} % | {p50:.0f} % | "
+        print(f"| {c} | {len(r50)} | {rb('1 h')} | {rb('5 h')} | {rb('10 h')} | {rb('25 h')} | {rb('50 h')} | {b25:.0f} % | {b50:.0f} % | {p25:.0f} % | {p50:.0f} % | "
               f"{med(att)} [{q(att, .9):.0f}] | {med(col(c, p, '50 h', 'nb_stagnations'))} |")
     print()
 # ---- stagnations détaillées

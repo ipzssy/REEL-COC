@@ -1,5 +1,13 @@
 # CHANGELOG.md
 
+## Maquettes V2 « Royaume draconique » + économie — 2026-12-15 (aucune intégration)
+- `tools/maquettes_v2/` : icones.js (36 icônes + 12 emblèmes), ornements.js (coins, bannière, cimiers de rareté),
+  structures.js (5 concepts de structures), v2.css, v2.js (8 écrans), rendre.mjs (rendu sans fenêtre + contrôles).
+- Simulateur : option `incubPauseOffline` (inactive par défaut) ; configurations P2_H, P2_I (gains hors ligne
+  plafonnés) et P2_J (incubation suspendue hors ligne) ; `campagne_phase2b.sh` accepte `PROFILS` et `SEULES`.
+- `agrege_phase2b.py` : colonnes « 12 biomes » (≥ 11 Renaissances) et « 1re étoile » (≥ 12) au lieu de « stade 12 ».
+- `COMPARAISON_CAMPAGNE2.md` corrigé (il n'y avait pas de défaut du simulateur).
+
 ## Correctif — 2026-12-15 (accord de l'utilisateur)
 - `AdminService` : `MessagingService:SubscribeAsync` lancé dans un `task.spawn` ; il bloquait le démarrage du serveur
   hors place publiée (restauration d'un .rbxl local). DANS LE DÉPÔT ; à reporter dans la place privée (Studio fermé

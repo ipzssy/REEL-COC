@@ -1,8 +1,14 @@
 # TESTS.md
 
+## Maquettes V2 (2026-12-15) — rendu sans fenêtre, contrôle AUTOMATIQUE (pas un test en jeu)
+- 13 images, 0 texte coupé, 0 élément hors cadre, 0 image manquante, 0 exception JavaScript ; chaque image regardée.
+- NON testé : rien dans Roblox, aucune animation, aucun son, aucun vrai téléphone.
+- `tools/check.sh` : TOUT EST VERT (27 775 assertions) après l'ajout de l'option du simulateur.
+
 ## Campagne économique 2 (2026-12-15) — SIMULATION : 8 configurations × 4 profils × 100 graines, 128/128 paquets
 - Résultats et limites : CAPTURES/phase2_preparation/economie/COMPARAISON_CAMPAGNE2.md (tableau : TABLEAU_CAMPAGNE2.md).
-- Défaut connu du simulateur : condition de maîtrise appliquée dès le 12e stade (st.rebirths >= 11), à corriger.
+- CORRIGÉ : il n'y avait pas de défaut. Règle simulée : Renaissance n → biome n+1, donc les 12 biomes sont finis à
+  la 11e Renaissance et la 12e est la 1re étoile. Seul l'ancien libellé « stade 12 » était trompeur.
 
 ## Studio, vérification et restauration (2026-12-15) — détail : CAPTURES/phase2_preparation/RESULTAT_STUDIO_RESTAURATION.md
 - RÉEL : place privée v185 (Team Create) = dépôt (125 scripts identiques hors commentaires) ; 18/18 tests « phase2 » ;

@@ -281,6 +281,60 @@ local CONFIGS = {
 		},
 		eco = "E0",
 	},
+	-- CQ graphique phase 2 (2026-12-15) : avance du profil occasionnel = gains hors ligne (12 h à 60 %).
+	-- C + absence comptée 4 h au plus (60 %)
+	{
+		id = "P2_H_C_horsligne_4h",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 2, collectionBonus = 0.05, fusion = true, anySize = true },
+			strengthSoft = { from = 12, growth = 1.3 },
+			rapidBuy = true,
+			rbBonus = { incub = { 4, 8 }, liz = { 3, 6, 9 }, vol = { 5, 10 }, volPct = 0.01 },
+		},
+		eco = "E0",
+		gc = function()
+			GC.Offline.MaxSeconds = 4 * 3600
+		end,
+	},
+	-- C + absence comptée 8 h au plus, à 30 %
+	{
+		id = "P2_I_C_horsligne_8h_30",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 2, collectionBonus = 0.05, fusion = true, anySize = true },
+			strengthSoft = { from = 12, growth = 1.3 },
+			rapidBuy = true,
+			rbBonus = { incub = { 4, 8 }, liz = { 3, 6, 9 }, vol = { 5, 10 }, volPct = 0.01 },
+		},
+		eco = "E0",
+		gc = function()
+			GC.Offline.MaxSeconds = 8 * 3600
+			GC.Offline.Efficiency = 0.3
+		end,
+	},
+	-- C + incubation suspendue hors ligne (test de cause : l'avance de l'occasionnel vient-elle des œufs ?)
+	{
+		id = "P2_J_C_incub_pause_horsligne",
+		rule = "porte",
+		extra = {
+			chaseFactor = 1.2,
+			biomeGate = true,
+			stars = { from = 11, share = 0.2 },
+			m7 = { collectionNeed = 2, collectionBonus = 0.05, fusion = true, anySize = true },
+			strengthSoft = { from = 12, growth = 1.3 },
+			rapidBuy = true,
+			rbBonus = { incub = { 4, 8 }, liz = { 3, 6, 9 }, vol = { 5, 10 }, volPct = 0.01 },
+			incubPauseOffline = true,
+		},
+		eco = "E0",
+	},
 	-- C + étoiles de maîtrise deux fois plus exigeantes
 	{
 		id = "P2_E_V123_rb_reduit_etoiles2",

@@ -1,9 +1,19 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-15 (soir) — CQ GRAPHIQUE PHASE 2 : MAQUETTES V2 « ROYAUME DRACONIQUE » LIVRÉES, EN ATTENTE DE VALIDATION
+(utilisateur + ChatGPT).** Consigne : `CAPTURES/phase2_preparation/CQ_GRAPHIQUE_MAQUETTES_V2_INSTRUCTIONS.md`.
+13 images (HUD, inventaire, boutique, améliorations, Rebirth en PC + téléphone ; planche de 36 icônes + 12 emblèmes ;
+charte ; 5 structures physiques en concepts 2D), `PRESENTATION_V2.md`, `ANIMATIONS_ET_SONS.md` dans
+`CAPTURES/phase2_preparation/maquettes_v2/`. Contrôle automatique : 0 texte coupé, 0 élément hors cadre. Rien
+d'intégré, rien de publié, aucun prix. Économie : correction du faux « défaut du simulateur » (voir ci-dessous) ;
+avance du profil occasionnel étudiée (`economie/COMPARAISON_CAMPAGNE2.md` §7). Report SubscribeAsync dans la place
+v186 : toujours en attente (Studio fermé).
+
 **2026-12-15, 14 h — Campagne 2 terminée (3 200 parties, Studio fermé) : CAPTURES/phase2_preparation/economie/
 COMPARAISON_CAMPAGNE2.md. V1+V2+V3 + bonus Rebirth réduits (C) = meilleur compromis (stade 12 à 25 h : ~92 %) ;
-niveaux de dragons sans effet sur le rythme ; occasionnel désormais TROP rapide (gains hors ligne) ; imprécision du
-simulateur (maîtrise dès le 12e stade) à corriger. Aucun prix fixé.**
+niveaux de dragons sans effet sur le rythme ; occasionnel désormais TROP rapide. Aucun prix fixé.
+[Corrigé le soir : l'« imprécision du simulateur » annoncée n'existait pas — libellé trompeur, voir le §7 et l'en-tête
+de COMPARAISON_CAMPAGNE2.md ; la cause « gains hors ligne » a aussi été démentie par la simulation.]**
 
 **2026-12-15 — Studio vérifié (accord donné) : la place privée est en v186, code identique au dépôt (les reports
 n'étaient pas perdus : Team Create). 18/18 tests réels. Restauration du .rbxl v181 testée sur une copie : contenu

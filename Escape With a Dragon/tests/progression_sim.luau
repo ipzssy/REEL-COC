@@ -1206,6 +1206,12 @@ function Sim.run(opts)
 			st.money += r.moneyEarned
 			st.earned += r.moneyEarned
 			st.offlineEarned += r.moneyEarned
+			-- essai CQ phase 2 : incubation suspendue pendant l'absence (le vrai jeu, lui, continue de couver)
+			if opts.incubPauseOffline then
+				for _, e in st.incub do
+					e.done += away
+				end
+			end
 			t += away
 			playedSeconds = 0
 		end

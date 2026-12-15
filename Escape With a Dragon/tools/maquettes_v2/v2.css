@@ -1,0 +1,157 @@
+/* Royaume draconique — charte V2 (maquettes seulement, rien n'est intégré dans le jeu). */
+@font-face { font-family: Fredoka; src: url(../maquettes/build/FredokaOne-Regular.ttf); }
+@font-face { font-family: Builder; src: url(../maquettes/build/BuilderSans-Bold.otf); font-weight: 700; }
+@font-face { font-family: Builder; src: url(../maquettes/build/BuilderSans-ExtraBold.otf); font-weight: 800; }
+:root {
+  --contour: #2a1406;
+  --or1: #fff3a6; --or2: #ffc93a; --or3: #b86400;
+  --texte: #fff8ea; --texte-sombre: #3a2210;
+  --f-titre: Fredoka, sans-serif; --f-corps: Builder, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+#ecran { position: relative; width: 100vw; height: 100vh; overflow: hidden; font: 700 17px/1.25 var(--f-corps); color: var(--texte); }
+.icone { filter: drop-shadow(0 3px 0 rgba(42, 20, 6, .45)); flex: none; overflow: visible; }
+.fond { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.voile { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, #0000 0, #0008 75%), #1a0c2a55; }
+
+/* ---------- texte de jeu : contour + ombre (lisible sur n'importe quel fond) ---------- */
+.t { font-family: var(--f-titre); color: #fff; -webkit-text-stroke: 5px var(--contour); paint-order: stroke fill; text-shadow: 0 3px 0 var(--contour); letter-spacing: .3px; }
+.t-or { color: #ffd84a; }
+.t-vert { color: #8dff6a; }
+.t-bleu { color: #8ae4ff; }
+.doux { color: #f3e2c4; font-weight: 700; }
+.sombre { color: var(--texte-sombre); font-weight: 800; }
+.petit { font-size: 15px; }
+
+/* ---------- panneau : anneau de pierre sculptée + liseré d'or + intérieur ---------- */
+.panneau { position: absolute; border-radius: 34px; padding: 14px;
+  background: radial-gradient(ellipse at 30% 0%, #ffffff2a, #0000 55%), linear-gradient(#8d8478, #5b5247 60%, #3e372f);
+  box-shadow: 0 0 0 4px var(--contour), 0 12px 0 4px #1a0c04aa, 0 26px 50px #000a, inset 0 4px 0 #ffffff55, inset 0 -7px 0 #0006; }
+.panneau::after { content: ""; position: absolute; inset: 0; border-radius: 34px; pointer-events: none; opacity: .5;
+  background: var(--grain); mix-blend-mode: overlay; }
+.panneau > .int { position: relative; height: 100%; border-radius: 22px; padding: 18px; overflow: hidden;
+  box-shadow: 0 0 0 3px var(--contour), inset 0 0 0 4px #ffcf4a, inset 0 0 0 7px #8a4a10, inset 0 10px 40px #0008; }
+.coin { position: absolute; width: 92px; height: 92px; z-index: 3; pointer-events: none; }
+.pointe { position: absolute; left: 50%; bottom: -34px; transform: translateX(-50%); z-index: 3; }
+/* personnalités des menus (matière intérieure) */
+.int.parchemin { background: radial-gradient(ellipse at 50% 40%, #fff6dc 0, #f1d9a6 55%, #d6b075 100%); color: var(--texte-sombre); }
+.int.antre { background: radial-gradient(ellipse at 50% 0%, #2f6a66 0, #1b3a42 45%, #0f1f2a 100%); }
+.int.forge { background: radial-gradient(ellipse at 50% 120%, #ff7a2a88 0, #0000 55%), linear-gradient(#3c3a40, #23212a 70%, #18161c); }
+.int.marche { background: radial-gradient(ellipse at 50% 0%, #fff0c8 0, #f2d39a 50%, #d9a85e 100%); color: var(--texte-sombre); }
+.int.autel { background: radial-gradient(ellipse at 30% 50%, #5a2ab0aa 0, #0000 50%), radial-gradient(ellipse at 75% 30%, #2ab0d088 0, #0000 45%), linear-gradient(#1a1446, #0c0a24); }
+.int::before { content: ""; position: absolute; inset: 0; background: var(--grain); opacity: .22; mix-blend-mode: overlay; pointer-events: none; border-radius: inherit; }
+
+/* ---------- bannière de titre (ruban + têtes de dragon, SVG) ---------- */
+.banniere { position: absolute; left: 50%; top: -40px; transform: translateX(-50%); z-index: 4; display: grid; place-items: center; }
+.banniere svg { display: block; }
+.banniere .t { position: absolute; top: 18px; font-size: 34px; white-space: nowrap; }
+
+/* ---------- boutons en relief : 4 états ---------- */
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 6px 22px 10px;
+  border-radius: 18px; font: 400 24px/1 var(--f-titre); color: #fff; -webkit-text-stroke: 4px var(--contour); paint-order: stroke fill; text-shadow: 0 2px 0 var(--contour);
+  border: 4px solid var(--contour); background: linear-gradient(var(--b1) 0, var(--b2) 55%, var(--b3) 100%);
+  box-shadow: inset 0 4px 0 #ffffff88, inset 0 -6px 0 #00000040, 0 7px 0 var(--b4), 0 7px 0 4px var(--contour), 0 14px 18px #000a; white-space: nowrap; }
+.btn::before { content: ""; position: absolute; left: 10px; right: 10px; top: 5px; height: 38%; border-radius: 12px 12px 30px 30px; background: linear-gradient(#ffffff80, #ffffff10); pointer-events: none; }
+.btn.or { --b1: #ffe98a; --b2: #ffbd2a; --b3: #e08a0a; --b4: #8a4a00; }
+.btn.vert { --b1: #b4ff7a; --b2: #4fd23a; --b3: #239a26; --b4: #0f5a14; }
+.btn.bleu { --b1: #9ae8ff; --b2: #3aa8f0; --b3: #1c62c8; --b4: #0c2f7a; }
+.btn.rouge { --b1: #ffa08a; --b2: #f2463a; --b3: #b4141e; --b4: #5a0a0e; }
+.btn.violet { --b1: #e2b4ff; --b2: #a456f0; --b3: #6a24c0; --b4: #36106a; }
+.btn.survol { filter: brightness(1.12) saturate(1.1); transform: translateY(-2px) scale(1.04); box-shadow: inset 0 4px 0 #ffffffaa, inset 0 -6px 0 #00000040, 0 9px 0 var(--b4), 0 9px 0 4px var(--contour), 0 0 0 8px #fff5, 0 16px 22px #000a; }
+.btn.appuye { transform: translateY(6px); box-shadow: inset 0 3px 0 #ffffff55, inset 0 -3px 0 #00000040, 0 1px 0 var(--b4), 0 1px 0 4px var(--contour), 0 4px 8px #0008; }
+.btn.off { --b1: #c8c4bc; --b2: #9a958c; --b3: #6e6a62; --b4: #3a3732; color: #e8e4dc; }
+.btn.sel { box-shadow: inset 0 4px 0 #ffffff88, inset 0 -6px 0 #00000040, 0 7px 0 var(--b4), 0 7px 0 4px var(--contour), 0 0 0 9px #ffe98a, 0 0 26px 10px #ffd23caa; }
+.btn.rond { width: 64px; height: 64px; min-height: 0; padding: 0; border-radius: 50%; }
+.btn .ailes { position: absolute; top: 50%; transform: translateY(-50%); width: 30px; height: 40px; }
+
+/* ---------- plaques de ressource du HUD ---------- */
+.plaque { position: relative; display: flex; align-items: center; gap: 8px; height: 54px; padding: 0 22px 0 56px; border-radius: 28px;
+  font: 400 27px/1 var(--f-titre); color: #fff; -webkit-text-stroke: 4px var(--contour); paint-order: stroke fill; text-shadow: 0 2px 0 var(--contour);
+  background: linear-gradient(#4a3a5e, #2a1e3a); border: 4px solid var(--contour);
+  box-shadow: inset 0 0 0 3px #ffcf4a, inset 0 4px 0 6px #ffffff22, 0 6px 0 #1a0c04, 0 10px 16px #0008; }
+.plaque > .icone { position: absolute; left: -14px; top: 50%; transform: translateY(-50%); }
+.plaque .plus { margin-left: 6px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; -webkit-text-stroke: 3px var(--contour);
+  background: linear-gradient(#b4ff7a, #239a26); border: 3px solid var(--contour); box-shadow: inset 0 3px 0 #fff8; }
+
+/* ---------- boutons de menu du HUD (écussons illustrés) ---------- */
+.ecusson { position: relative; width: 96px; height: 100px; display: grid; place-items: center; }
+.ecusson .fondE { position: absolute; inset: 0; }
+.ecusson .icone { position: relative; margin-top: -10px; }
+.ecusson .nom { position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); font: 400 18px/1 var(--f-titre); color: #fff; -webkit-text-stroke: 4px var(--contour); paint-order: stroke fill; white-space: nowrap; }
+.pastille { position: absolute; top: -4px; right: -2px; min-width: 30px; height: 30px; border-radius: 15px; display: grid; place-items: center; padding: 0 6px;
+  background: linear-gradient(#ff7a6a, #c0141e); border: 3px solid var(--contour); font: 400 17px/1 var(--f-titre); color: #fff; -webkit-text-stroke: 3px var(--contour); paint-order: stroke fill; z-index: 2; }
+
+/* ---------- cartes de dragon : 12 cadres de rareté RÉELLEMENT différents ---------- */
+.carte { position: relative; width: 158px; height: 210px; border-radius: 18px; padding: 8px; isolation: isolate;
+  border: 4px solid var(--contour); box-shadow: 0 6px 0 #0a0503, 0 10px 14px #0009; }
+.carte .fondC { position: absolute; inset: 6px; border-radius: 12px; z-index: -1; }
+.carte .por { position: absolute; left: 50%; top: 18px; width: 128px; height: 128px; transform: translateX(-50%); object-fit: contain; filter: drop-shadow(0 4px 2px #0008); }
+.carte .nomC { position: absolute; left: 6px; right: 6px; bottom: 30px; text-align: center; font: 400 18px/1 var(--f-titre); color: #fff; -webkit-text-stroke: 4px var(--contour); paint-order: stroke fill; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.carte .prod { position: absolute; left: 8px; right: 8px; bottom: 7px; height: 22px; border-radius: 11px; background: #000a; display: flex; align-items: center; justify-content: center; gap: 4px; font: 800 15px/1 var(--f-corps); color: #9af0ff; }
+.carte .niv { position: absolute; left: -8px; top: -8px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; z-index: 3;
+  background: linear-gradient(#ffe98a, #e08a0a); border: 3px solid var(--contour); font: 400 18px/1 var(--f-titre); color: #fff; -webkit-text-stroke: 3px var(--contour); paint-order: stroke fill; }
+.cimier { position: absolute; left: 50%; top: -24px; transform: translateX(-50%); z-index: 3; }
+.carte .cimier { position: absolute; left: 50%; top: -24px; transform: translateX(-50%); z-index: 3; }
+.carte .badges { position: absolute; right: -10px; top: -10px; display: flex; flex-direction: column; gap: 2px; z-index: 3; }
+.carte.equipe::after { content: "POSÉ"; position: absolute; right: -10px; top: 74px; transform: rotate(8deg); z-index: 4; font: 400 13px/1 var(--f-titre); padding: 3px 8px; border-radius: 8px; background: #2fbf4a; border: 2px solid var(--contour); color: #fff; }
+.carte.sel { outline: 5px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 9px #ffd23c, 0 0 30px 12px #ffd23c99; }
+.r-Commun { background: linear-gradient(#b0814e, #6e4724); }
+.r-Commun .fondC { background: radial-gradient(#fff3, #0000 70%), linear-gradient(#cbb08a, #8a6a46); }
+.r-PeuCommun { background: linear-gradient(#e8a85a, #8a4a1a); }
+.r-PeuCommun .fondC { background: radial-gradient(#d6ffb0, #4fb83a 75%); }
+.r-Rare { background: linear-gradient(#f0f6ff, #8aa2c0 50%, #4a5e7a); }
+.r-Rare .fondC { background: radial-gradient(#d0f0ff, #3a98e8 70%, #1a4aa0); }
+.r-Epique { background: conic-gradient(from 20deg, #e0b0ff, #7a2ad8, #c070ff, #4a1496, #e0b0ff); }
+.r-Epique .fondC { background: radial-gradient(#f0d0ff, #9a4ae8 65%, #3a0e7a); }
+.r-Legendaire { background: linear-gradient(#fff3a6, #ffc93a 40%, #c06a08); }
+.r-Legendaire .fondC { background: radial-gradient(#fffbe0, #ffb627 60%, #c0600a), repeating-conic-gradient(from 0deg at 50% 40%, #fff6 0 6deg, #0000 6deg 18deg); background-blend-mode: overlay; }
+.r-Mythique { background: linear-gradient(#ff8a7a, #b0102a 50%, #4a0410); }
+.r-Mythique .fondC { background: radial-gradient(ellipse at 50% 100%, #ffb03a, #ff4d6d 45%, #5a0418 90%); }
+.r-Divin { background: linear-gradient(#ffffff, #fff3a3 45%, #d8b04a); }
+.r-Divin .fondC { background: repeating-conic-gradient(from 0deg at 50% 45%, #fffbe8 0 8deg, #ffe88a 8deg 16deg); }
+.r-Cosmique { background: linear-gradient(#7a6aff, #2a1a96 60%, #0e0838); }
+.r-Cosmique .fondC { background: radial-gradient(circle at 30% 30%, #ff7af0aa, #0000 40%), radial-gradient(circle at 70% 70%, #4ab0ffaa, #0000 45%), #0c0830; }
+.r-Celeste { background: linear-gradient(#ffffff, #a8f4ff 50%, #3ab0d8); }
+.r-Celeste .fondC { background: radial-gradient(ellipse at 50% 80%, #ffffff, #bff8ff 40%, #5ad0f0 90%); }
+.r-Transcendant { background: linear-gradient(115deg, #ff7af2, #ffd86a 25%, #7affc8 50%, #7ab4ff 75%, #ff7af2); }
+.r-Transcendant .fondC { background: radial-gradient(#fff, #ffb0f8 50%, #b04ae0); }
+.r-Secret { background: linear-gradient(#3a3a44, #0a0a0e); }
+.r-Secret .fondC { background: radial-gradient(#ff2a4a33, #0000 60%), linear-gradient(#1a1a22, #050508); }
+.r-Primordial { background: linear-gradient(#ffb03a, #ff2a00 45%, #3a0800); }
+.r-Primordial .fondC { background: radial-gradient(ellipse at 50% 110%, #ffe06a, #ff5a00 40%, #2a0600 85%); }
+
+/* ---------- mutations sur les portraits : effet appliqué AU DRAGON seulement (masque = silhouette) ---------- */
+.mutw { position: absolute; left: 50%; top: 18px; width: 128px; height: 128px; transform: translateX(-50%); }
+.grandpor { position: relative; width: 230px; height: 230px; margin: 0 auto; }
+.grandpor .mutw, .grandpor > .por { position: absolute; inset: 0; left: 0; top: 0; width: 100%; height: 100%; transform: none; object-fit: contain; filter: drop-shadow(0 6px 3px #0009); }
+.mutw .por { position: absolute; inset: 0; left: 0; top: 0; transform: none; width: 100%; height: 100%; }
+.mutw .surc { position: absolute; inset: 0; -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; mix-blend-mode: var(--mel, color); }
+.m-Or .por { filter: sepia(1) saturate(3.2) hue-rotate(-8deg) brightness(1.15) contrast(1.1) drop-shadow(0 0 6px #ffd23c); }
+.m-Or .surc { background: linear-gradient(115deg, #0000 30%, #fffbe0cc 45%, #0000 60%); --mel: screen; }
+.m-Diamant .por { filter: grayscale(1) brightness(1.5) drop-shadow(0 0 6px #8af0ff); }
+.m-Diamant .surc { background: conic-gradient(from 30deg, #bff8ff, #4ad0ff, #ffffff, #7ab4ff, #bff8ff); --mel: multiply; opacity: .9; }
+.m-ArcEnCiel .surc { background: linear-gradient(160deg, #ff4a4a, #ffd23c, #4aff6a, #4ad0ff, #b04aff); --mel: color; opacity: .95; }
+.m-Radioactif .por { filter: grayscale(.6) drop-shadow(0 0 8px #6aff3a) drop-shadow(0 0 3px #6aff3a); }
+.m-Radioactif .surc { background: #5aff2a; --mel: color; }
+.m-Galactique .por { filter: brightness(.6) saturate(.5); }
+.m-Galactique .surc { background: radial-gradient(circle at 30% 30%, #ff7af0, #0000 30%), radial-gradient(circle at 70% 60%, #4ab0ff, #0000 35%), radial-gradient(1.5px 1.5px at 20% 40%, #fff, #0000), radial-gradient(1.5px 1.5px at 60% 20%, #fff, #0000), radial-gradient(2px 2px at 80% 80%, #fff, #0000), radial-gradient(1.5px 1.5px at 40% 70%, #fff, #0000), #140a50; --mel: screen; opacity: .95; }
+.m-Spectral .por { opacity: .55; filter: grayscale(.5) brightness(1.4) drop-shadow(10px 0 0 #9ad0ff55) drop-shadow(-10px 0 0 #9ad0ff44); }
+.m-Spectral .surc { background: #a8d8ff; --mel: color; opacity: .8; }
+.m-Astral .por { filter: drop-shadow(0 0 10px #ffd8ff); }
+.m-Astral .surc { background: radial-gradient(1.6px 1.6px at 30% 30%, #fff, #0000), radial-gradient(1.6px 1.6px at 55% 45%, #fff, #0000), radial-gradient(1.6px 1.6px at 70% 25%, #fff, #0000), linear-gradient(#c8a0ff, #6a8aff); --mel: color; opacity: .9; }
+.badgeMut { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 4px; border-radius: 12px; border: 3px solid var(--contour); font: 400 14px/1 var(--f-titre); color: #fff; -webkit-text-stroke: 3px var(--contour); paint-order: stroke fill; }
+
+/* ---------- divers ---------- */
+.barre { position: relative; height: 22px; border-radius: 11px; background: #1a0c06; border: 3px solid var(--contour); overflow: hidden; box-shadow: inset 0 3px 4px #000a; }
+.barre i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 9px; background: linear-gradient(#b4ff7a, #3ab02a); box-shadow: inset 0 3px 0 #fff8; }
+.etiq { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 12px; border: 3px solid var(--contour); background: linear-gradient(#fff6dc, #e8c88a); color: var(--texte-sombre); font: 800 15px/1.1 var(--f-corps); }
+.provisoire { position: absolute; z-index: 9; padding: 6px 14px; border-radius: 10px; transform: rotate(-4deg); background: repeating-linear-gradient(45deg, #ffd23c 0 14px, #2a1406 14px 22px); }
+.provisoire span { display: block; padding: 4px 10px; border-radius: 6px; background: #2a1406; font: 400 18px/1 var(--f-titre); color: #ffd84a; }
+.tel .pied { font-size: 8px; padding: 3px; }
+.tel .banniere { transform: translateX(-50%) scale(.6); transform-origin: 50% 0; top: -26px; }
+.tel .coin { transform: scale(.7); }
+.pied { position: absolute; left: 0; right: 0; bottom: 0; padding: 5px; text-align: center; font: 700 12px/1 var(--f-corps); color: #fff; background: #000c; z-index: 50; }
+.onglet { display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 0 18px 4px; border-radius: 16px 16px 6px 6px; border: 4px solid var(--contour);
+  font: 400 21px/1 var(--f-titre); color: #fff; -webkit-text-stroke: 4px var(--contour); paint-order: stroke fill; background: linear-gradient(#8a6a4a, #5a3e26); box-shadow: inset 0 3px 0 #fff5; }
+.onglet.actif { background: linear-gradient(#ffe98a, #e08a0a); transform: translateY(-4px); box-shadow: inset 0 3px 0 #fff9, 0 0 16px #ffd23c; }
