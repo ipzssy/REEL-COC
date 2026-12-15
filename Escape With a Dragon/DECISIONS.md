@@ -1,5 +1,12 @@
 # DECISIONS.md
 
+## CQ V3 interfaces (2026-12-15) — PROVISOIRE, en attente de validation
+- Économie : F4 active ; C sélectionnable (`GameConfig.Economie.Active`) seulement sur la place privée listée ;
+  paramètres de C partagés jeu/simulateur. Seule la Force adoucie est branchée ; porte de biome, étoiles,
+  collections et bonus de Renaissance réduits restent à écrire avant toute activation réelle de C.
+- Images d'interface ≤ 1 024 px (Roblox réduit au-delà).
+- Antre : 3 cartes construites au plus par image.
+
 - [P] 2026-12-15 : piste économique de travail proposée = V1+V2+V3 + bonus de Rebirth réduits (C). En attente de validation.
 
 - [V] 2026-12-15 : abonnement d'administration non bloquant (task.spawn), accord de l'utilisateur.

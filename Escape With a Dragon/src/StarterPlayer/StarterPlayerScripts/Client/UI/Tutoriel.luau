@@ -23,6 +23,7 @@ local Donnees = require(UI.Donnees)
 local Fenetre = require(UI.Fenetre)
 local Hud = require(UI.Hud)
 local Kit = require(UI.Kit)
+local Royaume = require(UI.Royaume)
 local Notifs = require(UI.Notifs)
 local AideTextes = require(UI.AideTextes)
 
@@ -272,6 +273,27 @@ local function construireBulle(n: number, s: { [string]: any })
 	bulle = b
 	Kit.coin(b, 1.6)
 	Kit.contour(b, 0.24)
+	if Royaume.actif then
+		-- CQ V3 : bulle de parchemin médiévale (cerclage brun, liseré d'or), même famille que les fenêtres Royaume
+		b.BackgroundColor3 = Color3.fromHex("f6e7c6")
+		local tr = b:FindFirstChildOfClass("UIStroke")
+		if tr then
+			tr.Color = Royaume.CONTOUR
+		end
+		creer("UIGradient", b, {
+			Rotation = 90,
+			Color = ColorSequence.new(Color3.fromHex("fff6dc"), Color3.fromHex("e6cd98")),
+		})
+		local l = creer("Frame", b, {
+			Name = "Lisere",
+			BackgroundTransparency = 1,
+			Position = dim(0, 0.3, 0, 0.3),
+			Size = dim(1, -0.6, 1, -0.6),
+			ZIndex = 5,
+		})
+		Kit.coin(l, 1.3)
+		Kit.contour(l, 0.14, Royaume.LISERE)
+	end
 	b.SelectionImageObject = Kit.HALO
 	b.Activated:Connect(function()
 		deplier(not depliee)
@@ -467,7 +489,9 @@ function dessiner()
 		Kit.rem = remAvant
 			* Assistance.bubbleScale(remAvant, Kit.tel(), if cam then cam.ViewportSize.X else 800, largeur)
 		local ok, err: any = pcall(function()
-			construireBulle(n, s)
+			Royaume.dans(function() -- palette Royaume (encre brune, boutons en relief) quand le thème est actif
+				construireBulle(n, s)
+			end)
 		end)
 		Kit.rem = remAvant
 		if not ok then

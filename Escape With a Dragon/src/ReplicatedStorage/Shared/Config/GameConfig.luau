@@ -136,6 +136,27 @@ GameConfig.Balance = {
 	},
 }
 
+-- CQ V3 interfaces (2026-12-15) : sélecteur RÉVERSIBLE de variante économique. « F4 » reste active partout.
+-- « C » (simulateur : P2_C_V123_rb_reduit) n'est acceptée que sur les places privées listées ; ailleurs, F4.
+-- Ces paramètres sont la SOURCE UNIQUE : le simulateur (tools/analyse_cq_eco.luau) les lit ici.
+-- `Implante` liste les mécanismes de C réellement présents dans les services ; les autres restent à écrire.
+-- PROVISOIRE : aucun prix définitif.
+GameConfig.Economie = {
+	Active = "F4", -- "F4" | "C"
+	PlacesPrivees = { 106636963352161 } :: { number }, -- place privée de test (jamais le jeu principal)
+	Variantes = {
+		F4 = {} :: { [string]: any },
+		C = {
+			strengthSoft = { from = 12, growth = 1.3 }, -- prix de la Force ×1,3 par niveau au-delà du 12
+			biomeGate = true, -- la Renaissance r+1 exige un œuf volé dans le biome r+2
+			stars = { from = 11, share = 0.2 }, -- au-delà du stade 11 : étoiles, bonus ×0,2
+			collection = { need = 2, bonus = 0.05, fusion = true, anySize = true },
+			rebirthBonus = { incub = { 4, 8 }, liz = { 3, 6, 9 }, vol = { 5, 10 }, volPct = 0.01 },
+		} :: { [string]: any },
+	},
+	Implante = { strengthSoft = true } :: { [string]: boolean },
+}
+
 -- CQ V6 lot 2 : décor des maquettes V2 (World/Monde9). Biomes activés ; vide = ancien décor partout (retour
 -- arrière). Un biome n'est remplacé que si TOUS ses maillages sont téléversés (World/Monde9Assets).
 GameConfig.Monde9 = {

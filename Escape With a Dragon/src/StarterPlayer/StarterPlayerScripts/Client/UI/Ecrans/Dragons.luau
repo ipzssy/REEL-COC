@@ -342,12 +342,28 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 	end
 	local prevu = false
 	local plusTard: () -> ()
-	-- Au défilement, 6 cartes au plus par image (mesure CQ V2 : une image de 221 ms quand tout se construisait d'un
+	-- Au défilement, 3 cartes au plus par image (6 jusqu'au CQ V3) (mesure CQ V2 : une image de 221 ms quand tout se construisait d'un
 	-- coup) ; les cartes visibles passent avant celles d'avance. L'ouverture construit tout l'écran d'un coup.
+	-- CQ V3 (grandes collections) : le coût par image ne dépend plus du nombre de dragons. Les rangées proches de
+	-- la vue sont calculées directement (pas de rangée mesuré sur les cases visibles) et seules les cartes
+	-- construites sont parcourues pour la libération (avant : trois passes sur toutes les cases, soit ~6 000 lectures
+	-- de position par image à 2 000 dragons).
+	local visibles: { typeof(cases[1]) } = {}
+	local visiblesAJour = false
+	local construites: { [typeof(cases[1])]: boolean } = {}
 	local function remplir(limite: number?)
 		prevu = false
 		if not grille.Parent then
 			return
+		end
+		if not visiblesAJour then
+			visiblesAJour = true
+			table.clear(visibles)
+			for _, x in cases do
+				if x.case.Visible then
+					table.insert(visibles, x)
+				end
+			end
 		end
 		local haut, hv = grille.AbsolutePosition.Y, grille.AbsoluteSize.Y
 		local proche, loin = hv, hv * 3 -- construit jusqu'à un écran au-delà, libère au-delà de trois
@@ -356,33 +372,62 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 			return if y < 0 then -y - x.case.AbsoluteSize.Y else y - hv
 		end
 		local reste, encore = limite or math.huge, false
+		local n = #visibles
+		local premier, dernierI = 1, n
+		if n > colonnes then
+			local y0 = visibles[1].case.AbsolutePosition.Y - haut
+			local pas = visibles[colonnes + 1].case.AbsolutePosition.Y - visibles[1].case.AbsolutePosition.Y
+			if pas > 0 then
+				local r0 = math.max(0, math.floor((-proche - y0) / pas) - 1)
+				local r1 = math.ceil((hv + proche - y0) / pas) + 1
+				premier, dernierI = r0 * colonnes + 1, math.min(n, (r1 + 1) * colonnes)
+			end
+		end
 		for passe = 1, 2 do
-			for _, x in cases do
-				local d = distance(x)
-				if x.case.Visible and not x.carte and (if passe == 1 then d <= 0 else d < proche) then
-					if reste > 0 then
-						construireCase(x)
-						reste -= 1
-					else
-						encore = true
+			for k = premier, dernierI do
+				local x = visibles[k]
+				if not x.carte then
+					local d = distance(x)
+					if if passe == 1 then d <= 0 else d < proche then
+						if reste > 0 then
+							construireCase(x)
+							construites[x] = true
+							reste -= 1
+						else
+							encore = true
+						end
 					end
 				end
 			end
 		end
-		for _, x in cases do
-			if x.carte and (not x.case.Visible or distance(x) > loin) then
-				x.carte:Destroy()
+		-- CQ V3 (cause de la pire image) : une carte compte ~60 instances ; en détruire six d'un coup coûtait autant
+		-- qu'en construire six. La libération suit donc le même budget par image que la construction.
+		local aDetruire = limite or math.huge
+		for x in construites do
+			if not x.carte then
+				construites[x] = nil
+			elseif not x.case.Visible or distance(x) > loin then
+				if aDetruire <= 0 then
+					encore = true
+					break
+				end
+				local carte = x.carte :: GuiObject
+				carte:Destroy()
 				x.carte = nil
+				construites[x] = nil
+				aDetruire -= 1
 			end
 		end
 		if encore then
-			RunService.Heartbeat:Once(plusTard)
+			plusTard()
 		end
 	end
-	function plusTard()
+	function plusTard() -- CQ V3 : une seule passe par image, à l'image suivante (avant : jusqu'à deux par image)
 		if not prevu then
 			prevu = true
-			task.defer(remplir, 6)
+			RunService.Heartbeat:Once(function()
+				remplir(3) -- 3 cartes par image (mesure CQ V3 : ~60 instances par carte, voir le rapport)
+			end)
 		end
 	end
 	grille:GetPropertyChangedSignal("CanvasPosition"):Connect(plusTard)
@@ -395,7 +440,10 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 	filtrer(etat.cherche or "")
 	remplir()
 	for _, x in cases do -- la recherche masque ou montre des cases : on remplit ce qui devient visible
-		x.case:GetPropertyChangedSignal("Visible"):Connect(plusTard)
+		x.case:GetPropertyChangedSignal("Visible"):Connect(function()
+			visiblesAJour = false
+			plusTard()
+		end)
 	end
 
 	-- fiche
@@ -430,26 +478,27 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 		1.05,
 		{ AnchorPoint = Vector2.new(1, 0), Position = dim(1, -m, 0, y + 0.1) }
 	)
+	-- CQ V2 : chaque information est nommée (la famille « Astral » se confondait avec la mutation Astral)
+	-- CQ V3 : deux lignes plus grandes au lieu d'une ligne réduite (lisibilité)
 	Kit.texte(
 		f,
-		-- CQ V2 : chaque information est nommée (la famille « Astral » se confondait avec la mutation Astral)
 		string.format(
-			"%s · Élément %s · Famille %s · Taille %s",
+			"%s · Taille %s",
 			if (e.d.mutation or "Normal") == "Normal"
 				then "Sans mutation"
 				else "Mutation " .. Donnees.mutation(e.d.mutation),
-			Donnees.nom(e.sp.element),
-			Donnees.nom(e.sp.archetype),
 			Donnees.taille(e.d.size)
 		),
-		{
-			t = 0.95,
-			couleur = Kit.SOURD,
-			ajuste = true,
-		},
-		{ Position = dim(0, m, 0, y + 2.1), Size = dim(0, li, 0, 1.3) }
+		{ t = 1.05, couleur = Kit.ENCRE, ajuste = true },
+		{ Position = dim(0, m, 0, y + 2.1), Size = dim(0, li, 0, 1.4) }
 	)
-	y += 3.8
+	Kit.texte(
+		f,
+		string.format("Élément %s · Famille %s", Donnees.nom(e.sp.element), Donnees.nom(e.sp.archetype)),
+		{ t = 1.05, couleur = Kit.SOURD, ajuste = true },
+		{ Position = dim(0, m, 0, y + 3.5), Size = dim(0, li, 0, 1.4) }
+	)
+	y += 5.1
 	local p = Kit.puits(f, en(m, y, li, ctx.h - y - m - 7.4))
 	Kit.marge(p, 0.8, 0.6)
 	Kit.pile(p, 0.35)

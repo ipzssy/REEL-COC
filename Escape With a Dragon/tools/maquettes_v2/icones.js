@@ -208,6 +208,30 @@ const IC = {
     <path d='M34 80 H94 L102 96 C106 108 98 114 88 114 H40 C30 114 22 108 26 96 Z' fill='url(#${p}l)'/>${eclat(64, 98, 8, "#fff3c0")}${reflet(46, 60, 5, 12, 25, 0.6)}`,
   fermer: p => `<defs>${lin(p + "r", [[0, "#ff7a6a"], [1, "#b0141e"]])}</defs><circle cx='64' cy='64' r='52' fill='url(#${p}r)' ${S}/>
     <path d='M42 42 L86 86 M86 42 L42 86' stroke='${CONTOUR}' stroke-width='22' stroke-linecap='round'/><path d='M42 42 L86 86 M86 42 L42 86' stroke='#fff' stroke-width='12' stroke-linecap='round'/>${reflet(44, 34, 12, 5)}`,
+  // CQ V3 : deux vitesses distinctes. « course » = Vitesse du joueur (botte ailée) ; « lezardRapide » = Vitesse des
+  // lézards (lézard lancé, traînée verte). Dessins originaux, même style que les autres icônes.
+  course: p => `<defs>${lin(p + "c", [[0, "#e7a35a"], [1, "#8a4a18"]])}${lin(p + "o", ORF)}${lin(p + "a", [[0, "#ffffff"], [1, "#bfe9ff"]])}</defs>
+    <path d='M6 60 H26 M2 78 H22 M8 96 H24' stroke='${CONTOUR}' stroke-width='10' stroke-linecap='round'/>
+    <path d='M6 60 H26 M2 78 H22 M8 96 H24' stroke='#ffe07a' stroke-width='5' stroke-linecap='round'/>
+    <path d='M44 18 H74 V70 C90 72 108 80 116 94 C118 102 114 108 106 108 H40 C36 108 34 104 34 100 V30 C34 24 38 18 44 18 Z' fill='url(#${p}c)' ${S}/>
+    <path d='M34 96 H116' stroke='${CONTOUR}' stroke-width='5'/>
+    <path d='M38 100 H112 V110 H38 Z' fill='url(#${p}o)' ${S4}/>
+    <path d='M42 30 H72' stroke='#ffd28a' stroke-width='4' stroke-linecap='round' opacity='.8'/>
+    <path d='M74 26 C88 10 108 8 122 14 C112 18 106 22 102 28 C112 28 118 32 120 38 C108 40 98 40 90 38 C96 42 98 46 96 52 C86 50 80 46 74 42 Z' fill='url(#${p}a)' ${S4}/>
+    <circle cx='56' cy='44' r='4' fill='#ffcf4a' stroke='${CONTOUR}' stroke-width='2.5'/><circle cx='56' cy='60' r='4' fill='#ffcf4a' stroke='${CONTOUR}' stroke-width='2.5'/>
+    ${reflet(48, 34, 6, 3, -60, 0.45)}`,
+  lezardRapide: p => `<defs>${lin(p + "v", [[0, "#b8f56a"], [1, "#2f9a2a"]])}</defs>
+    <path d='M4 62 H30 M0 80 H24 M8 98 H30' stroke='${CONTOUR}' stroke-width='10' stroke-linecap='round'/>
+    <path d='M4 62 H30 M0 80 H24 M8 98 H30' stroke='#9cf06a' stroke-width='5' stroke-linecap='round'/>
+    <path d='M50 90 C34 96 26 90 24 84 C30 86 38 84 46 78 Z' fill='url(#${p}v)' ${S4}/>
+    <ellipse cx='66' cy='84' rx='26' ry='16' fill='url(#${p}v)' ${S} transform='rotate(-8 66 84)'/>
+    <path d='M50 96 L40 108 M80 96 L92 106' stroke='${CONTOUR}' stroke-width='9' stroke-linecap='round'/>
+    <path d='M50 96 L40 108 M80 96 L92 106' stroke='#3fae32' stroke-width='4.5' stroke-linecap='round'/>
+    <circle cx='96' cy='60' r='24' fill='url(#${p}v)' ${S}/>
+    <circle cx='104' cy='54' r='10' fill='#fff' ${S4}/><circle cx='107' cy='55' r='5.5' fill='#1a1a1a'/><circle cx='109' cy='52' r='2' fill='#fff'/>
+    <path d='M92 72 C98 76 106 74 112 68' fill='none' stroke='${CONTOUR}' stroke-width='4' stroke-linecap='round'/>
+    <circle cx='60' cy='80' r='3.5' fill='#ffe14a'/><circle cx='72' cy='78' r='3' fill='#ffe14a'/>
+    ${reflet(88, 46, 9, 4, -30, 0.5)}`,
 };
 let _uid = 0;
 // variantes illustrées (vraies palettes, pas un simple filtre de teinte)

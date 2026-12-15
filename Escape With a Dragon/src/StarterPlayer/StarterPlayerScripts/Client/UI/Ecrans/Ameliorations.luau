@@ -16,14 +16,108 @@ local Ecran = { titre = "Améliorations", titreRoyaume = "La forge", icone = "up
 -- id, icône, nom, couleur du fond
 local LISTE = {
 	{ "OrbSellValue", "orb", "Valeur des orbes", "29b6f6" },
-	{ "LizardHarvestSpeed", "speed", "Vitesse des lézards", "12a474" },
+	{ "LizardHarvestSpeed", "speedLizard", "Vitesse des lézards", "12a474" },
 	{ "LizardSlots", "lizard", "Lézards actifs", "7fd35a" },
 	{ "ProductionSlots", "dragon", "Dragons producteurs", "ff8d6b" },
 	{ "Strength", "strength", "Force", "ff9aa3" },
-	{ "Speed", "speed", "Vitesse du joueur", "ffd75c" },
+	{ "Speed", "speedPlayer", "Vitesse du joueur", "ffd75c" },
 	{ "RollLuck", "sparkle", "Chance de Roll", "58cfc0" },
 	{ "RollSlots", "roll", "Stations de Roll", "ffc27a" },
 } :: { { string } }
+
+-- CQ V3 : dernier achat envoyé (l'écran est reconstruit quand le serveur confirme : l'effet est joué sur la nouvelle carte)
+local dernier: { id: string, n0: number, t: number }? = nil
+local OR, BRAISE = hex("ffd75c"), hex("ff9a3c")
+
+-- CQ V3 : célébration d'un niveau acheté. Courte (≤ 0,7 s), purement décorative (Active = false : aucun clic
+-- intercepté, rien n'attend sa fin) et absente si « Réduire les animations » est actif (Kit.reduit).
+local function celebrer(f: Frame, v: GuiObject, plaque: GuiObject, avant: TextLabel, ancien: string, gain: number)
+	if Kit.reduit then
+		return
+	end
+	-- étincelles d'enclume : des éclats d'or jaillissent de l'icône
+	local cx, cy = 0.5, 0.62
+	for k = 1, 12 do
+		local a = math.rad(-180 + (k - 0.5) * 180 / 12 + math.random(-8, 8))
+		local d = 0.28 + math.random() * 0.2
+		local e = creer("Frame", v, {
+			Name = "Etincelle",
+			Active = false,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(cx, cy),
+			Size = dim(0, 0.45, 0, 0.45),
+			Rotation = 45,
+			BackgroundColor3 = if k % 3 == 0 then BRAISE else OR,
+			BorderSizePixel = 0,
+			ZIndex = 6,
+		})
+		Kit.anime(e, 0.5, {
+			Position = UDim2.fromScale(cx + math.cos(a) * d, cy + math.sin(a) * d * 1.3),
+			BackgroundTransparency = 1,
+			Size = dim(0, 0.15, 0, 0.15),
+		}, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		task.delay(0.55, e.Destroy, e)
+	end
+	-- l'ancienne valeur s'efface vers le haut, la nouvelle grossit puis se pose
+	local fantome = creer("TextLabel", f, {
+		Name = "AncienneValeur",
+		Active = false,
+		BackgroundTransparency = 1,
+		Text = ancien,
+		Font = avant.Font,
+		TextSize = avant.TextSize,
+		TextColor3 = avant.TextColor3,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromOffset(
+			avant.AbsolutePosition.X - f.AbsolutePosition.X + avant.AbsoluteSize.X / 2,
+			avant.AbsolutePosition.Y - f.AbsolutePosition.Y + avant.AbsoluteSize.Y / 2
+		),
+		Size = UDim2.fromOffset(avant.AbsoluteSize.X + Kit.px(4), avant.AbsoluteSize.Y),
+		ZIndex = 6,
+	})
+	Kit.anime(fantome, 0.35, {
+		Position = fantome.Position - UDim2.fromOffset(0, Kit.px(1.6)),
+		TextTransparency = 1,
+	})
+	task.delay(0.4, fantome.Destroy, fantome)
+	local couleur = avant.TextColor3
+	avant.TextColor3 = Kit.PLUS
+	local echelle = creer("UIScale", avant, { Scale = 1.45 })
+	Kit.anime(echelle, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
+	task.delay(0.6, function()
+		if avant.Parent then
+			Kit.anime(avant, 0.25, { TextColor3 = couleur })
+		end
+	end)
+	-- le niveau de la carte pulse en or ; « +n niveau(x) » monte au-dessus de la carte
+	local pe = creer("UIScale", plaque, { Scale = 1.4 })
+	Kit.anime(pe, 0.35, { Scale = 1 }, Enum.EasingStyle.Back)
+	local tr = f:FindFirstChildOfClass("UIStroke")
+	if tr then
+		local c0, e0 = tr.Color, tr.Thickness
+		tr.Color, tr.Thickness = OR, e0 * 2
+		Kit.anime(tr, 0.6, { Color = c0, Thickness = e0 })
+	end
+	local gainTxt = Kit.texte(
+		v,
+		string.format("+%d niveau%s", gain, if gain > 1 then "x" else ""),
+		{ t = 1.15, police = "gras", couleur = OR, contour = 0.12 },
+		{
+			Name = "Gain",
+			Active = false,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.3),
+			Size = dim(0, 10, 0, 1.6),
+			ZIndex = 7,
+		}
+	)
+	Kit.anime(gainTxt, 0.7, { Position = UDim2.fromScale(0.5, 0.08), TextTransparency = 1 })
+	local gc = gainTxt:FindFirstChildOfClass("UIStroke")
+	if gc then
+		Kit.anime(gc, 0.7, { Transparency = 1 })
+	end
+	task.delay(0.75, gainTxt.Destroy, gainTxt)
+end
 
 local function valeur(id: string, n: number): string
 	local u = GameConfig.Upgrades[id]
@@ -264,7 +358,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		Kit.ecailles(v, 1.2, 0.3)
 		local ti = math.min(if tel then 4 else 8, h - hb - 0.8)
 		Kit.icone(v, x[2], ti, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
-		Kit.plaque(
+		local plaque = Kit.plaque(
 			v,
 			n .. " / " .. max,
 			Kit.ENCRE,
@@ -287,7 +381,17 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		y += if tel then 1.8 else 2
 		local z = Kit.zone(f, { Position = dim(0, 0, 0, y), Size = dim(1, 0, 0, 1.7) })
 		Kit.ligne(z, 0.4, Enum.HorizontalAlignment.Center)
-		Kit.texte(z, valeur(id, n), { t = 1.2, couleur = Kit.SOURD }, { LayoutOrder = 1, Name = "Avant" })
+		local avantTxt = Kit.texte(
+			z,
+			valeur(id, n),
+			{ t = 1.2, couleur = Kit.SOURD },
+			{ LayoutOrder = 1, Name = "Avant" }
+		)
+		local da = dernier
+		if da and da.id == id and n > da.n0 and os.clock() - da.t < 5 then
+			dernier = nil
+			task.defer(celebrer, f, v, plaque, avantTxt, valeur(id, da.n0), n - da.n0) -- après la mise en page
+		end
 		local apres: TextLabel? = nil
 		if n < max then
 			Kit.symbole(z, "fd", 1.1, nil, { LayoutOrder = 2 })
@@ -338,11 +442,13 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 					"vert",
 					function()
 						Kit.son("enclume")
+						dernier = { id = id, n0 = Donnees.amelioration(ctx.s, id), t = os.clock() }
 						ctx.envoyer("BuyUpgrade", id, q)
 					end
 				)
 			else
 				Kit.son("enclume") -- CQ V2 : marteau sur l'enclume
+				dernier = { id = id, n0 = Donnees.amelioration(ctx.s, id), t = os.clock() }
 				ctx.envoyer("BuyUpgrade", id, q)
 			end
 		end)

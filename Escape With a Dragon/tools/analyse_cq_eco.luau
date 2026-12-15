@@ -255,14 +255,20 @@ local CONFIGS = {
 	{
 		id = "P2_C_V123_rb_reduit",
 		rule = "porte",
+		-- CQ V3 interfaces : paramètres lus dans GameConfig.Economie.Variantes.C (source unique avec le jeu)
 		extra = {
 			chaseFactor = 1.2,
-			biomeGate = true,
-			stars = { from = 11, share = 0.2 },
-			m7 = { collectionNeed = 2, collectionBonus = 0.05, fusion = true, anySize = true },
-			strengthSoft = { from = 12, growth = 1.3 },
+			biomeGate = GC.Economie.Variantes.C.biomeGate,
+			stars = GC.Economie.Variantes.C.stars,
+			m7 = {
+				collectionNeed = GC.Economie.Variantes.C.collection.need,
+				collectionBonus = GC.Economie.Variantes.C.collection.bonus,
+				fusion = GC.Economie.Variantes.C.collection.fusion,
+				anySize = GC.Economie.Variantes.C.collection.anySize,
+			},
+			strengthSoft = GC.Economie.Variantes.C.strengthSoft,
 			rapidBuy = true,
-			rbBonus = { incub = { 4, 8 }, liz = { 3, 6, 9 }, vol = { 5, 10 }, volPct = 0.01 },
+			rbBonus = GC.Economie.Variantes.C.rebirthBonus,
 		},
 		eco = "E0",
 	},

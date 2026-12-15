@@ -98,6 +98,10 @@ local R: { [string]: Ressource } = {
 	icone_sauvage = { id = "rbxassetid://75733713794122", taille = { 264, 264 } },
 	icone_vitesse = { id = "rbxassetid://98544381295439", taille = { 264, 264 } },
 	icone_vortex = { id = "rbxassetid://87102080643714", taille = { 264, 264 } },
+	-- CQ V3 : rubans réexportés à 930 × 144 (Roblox réduit toute image > 1 024 px : les tranches de la version
+	-- 1 240 × 192 tombaient hors de la texture, d'où les rubans coupés et les morceaux de têtes)
+	icone_course = { id = "rbxassetid://85643324396498", taille = { 264, 264 } }, -- CQ V3
+	icone_lezardRapide = { id = "rbxassetid://84005428263983", taille = { 264, 264 } }, -- CQ V3
 	panneau_antre = { id = "rbxassetid://122866566802504", taille = { 616, 640 }, tranche = { 128, 128, 488, 464 } },
 	panneau_autel = { id = "rbxassetid://139652881074832", taille = { 616, 640 }, tranche = { 128, 128, 488, 464 } },
 	panneau_forge = { id = "rbxassetid://90807261625449", taille = { 616, 640 }, tranche = { 128, 128, 488, 464 } },
@@ -105,23 +109,19 @@ local R: { [string]: Ressource } = {
 	panneau_parchemin = { id = "rbxassetid://125671547273989", taille = { 616, 640 }, tranche = { 128, 128, 488, 464 } },
 	plaque = { id = "rbxassetid://130349223826562", taille = { 440, 120 }, tranche = { 60, 52, 380, 56 } },
 	pointe = { id = "rbxassetid://124412492019019", taille = { 220, 140 } },
-	ruban = { id = "rbxassetid://101701270395086", taille = { 1240, 192 }, tranche = { 300, 0, 940, 192 } },
-	ruban_ameliorations = {
-		id = "rbxassetid://118597369558588",
-		taille = { 1240, 192 },
-		tranche = { 300, 0, 940, 192 },
-	},
-	ruban_compagnons = { id = "rbxassetid://109222202852189", taille = { 1240, 192 }, tranche = { 300, 0, 940, 192 } },
-	ruban_dragons = { id = "rbxassetid://118784520328174", taille = { 1240, 192 }, tranche = { 300, 0, 940, 192 } },
-	ruban_fusion = { id = "rbxassetid://126290754375207", taille = { 1240, 192 }, tranche = { 300, 0, 940, 192 } },
-	ruban_incubateurs = { id = "rbxassetid://84276612066024", taille = { 1240, 192 }, tranche = { 300, 0, 940, 192 } },
-	ruban_index = { id = "rbxassetid://107661726936154", taille = { 1240, 192 }, tranche = { 300, 0, 940, 192 } },
-	ruban_lezards = { id = "rbxassetid://81303201683627", taille = { 1240, 192 }, tranche = { 300, 0, 940, 192 } },
-	ruban_montures = { id = "rbxassetid://108134517343151", taille = { 1240, 192 }, tranche = { 300, 0, 940, 192 } },
-	ruban_parametres = { id = "rbxassetid://136270803832110", taille = { 1240, 192 }, tranche = { 300, 0, 940, 192 } },
-	ruban_rebirth = { id = "rbxassetid://138211498343079", taille = { 1240, 192 }, tranche = { 300, 0, 940, 192 } },
-	ruban_roll = { id = "rbxassetid://91514933578526", taille = { 1240, 192 }, tranche = { 300, 0, 940, 192 } },
-	ruban_sac = { id = "rbxassetid://115593837278081", taille = { 1240, 192 }, tranche = { 300, 0, 940, 192 } },
-	ruban_selles = { id = "rbxassetid://81309690566940", taille = { 1240, 192 }, tranche = { 300, 0, 940, 192 } },
+	ruban = { id = "rbxassetid://83976607278222", taille = { 930, 144 }, tranche = { 225, 0, 705, 144 } },
+	ruban_ameliorations = { id = "rbxassetid://129665701273417", taille = { 930, 144 }, tranche = { 225, 0, 705, 144 } },
+	ruban_compagnons = { id = "rbxassetid://105250782671956", taille = { 930, 144 }, tranche = { 225, 0, 705, 144 } },
+	ruban_dragons = { id = "rbxassetid://83567684833852", taille = { 930, 144 }, tranche = { 225, 0, 705, 144 } },
+	ruban_fusion = { id = "rbxassetid://95934868936351", taille = { 930, 144 }, tranche = { 225, 0, 705, 144 } },
+	ruban_incubateurs = { id = "rbxassetid://93533290984856", taille = { 930, 144 }, tranche = { 225, 0, 705, 144 } },
+	ruban_index = { id = "rbxassetid://113850074634835", taille = { 930, 144 }, tranche = { 225, 0, 705, 144 } },
+	ruban_lezards = { id = "rbxassetid://116490980880636", taille = { 930, 144 }, tranche = { 225, 0, 705, 144 } },
+	ruban_montures = { id = "rbxassetid://99449420283729", taille = { 930, 144 }, tranche = { 225, 0, 705, 144 } },
+	ruban_parametres = { id = "rbxassetid://102749241256776", taille = { 930, 144 }, tranche = { 225, 0, 705, 144 } },
+	ruban_rebirth = { id = "rbxassetid://129696912111942", taille = { 930, 144 }, tranche = { 225, 0, 705, 144 } },
+	ruban_roll = { id = "rbxassetid://99333097128673", taille = { 930, 144 }, tranche = { 225, 0, 705, 144 } },
+	ruban_sac = { id = "rbxassetid://96516805085564", taille = { 930, 144 }, tranche = { 225, 0, 705, 144 } },
+	ruban_selles = { id = "rbxassetid://75887375227049", taille = { 930, 144 }, tranche = { 225, 0, 705, 144 } },
 }
 return R

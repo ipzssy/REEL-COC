@@ -10,6 +10,7 @@ local SpeedBonus = require(game.ReplicatedStorage.Shared.Logic.SpeedBonus)
 local DayNight = require(Shared.Logic.DayNight)
 local DragonRoles = require(Shared.Logic.DragonRoles)
 local Economy = require(Shared.Logic.Economy)
+local EconomieActive = require(Shared.EconomieActive)
 local EggFamilies = require(Shared.Logic.EggFamilies)
 local MutationStats = require(Shared.Logic.MutationStats)
 local Transport = require(Shared.Logic.Transport)
@@ -350,7 +351,7 @@ function Donnees.amelioration(s: { [string]: any }, id: string): (number, number
 			)
 	end
 	local n = s.upgrades[id] or 0
-	return n, u.Max, Economy.upgradeCost(u.Base, u.Growth, n)
+	return n, u.Max, EconomieActive.coutAmelioration(id, u, n) -- CQ V3 : même formule que le serveur
 end
 -- achat par 1, par 5 ou au maximum (99) : nombre réellement achetable (au moins 1) et prix total
 function Donnees.achats(s: { [string]: any }, id: string, voulu: number): (number, number)

@@ -204,10 +204,12 @@ function Fenetre.creer(gui: ScreenGui, o: Options): Fen
 		Kit.icone(t, o.icone, ti, { Position = dim(0, g - 0.2, 0, ht - 0.55 - ti), ZIndex = 3 })
 	end
 	local gauche = Kit.zone(t, { Position = dim(0, g + ti + 0.4, 0, 0), Size = dim(1, -(g + ti), 1, 0), ZIndex = 3 })
-	if o.centre then
+	-- CQ V3 : sans onglets, le ruban d'une fenêtre Royaume est centré (comme sur les maquettes)
+	local auCentre = o.centre or (o.matiere ~= nil and #o.onglets <= 1)
+	if auCentre then
 		gauche.Position, gauche.Size = UDim2.new(), UDim2.fromScale(1, 1)
 	end
-	Kit.ligne(gauche, 0.45, if o.centre then Enum.HorizontalAlignment.Center else nil)
+	Kit.ligne(gauche, 0.45, if auCentre then Enum.HorizontalAlignment.Center else nil)
 	local tt = if o.centre then (if tel then 2.4 else 2.9) elseif tel then 2 else 2.35
 	if o.matiere then
 		Royaume.ruban(gauche, o.titre, couleurMenu, tt * 0.86, ht - 1.1, { Name = "Titre" })

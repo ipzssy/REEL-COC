@@ -3,6 +3,7 @@
 -- (3 au plus, 1 sur téléphone). Rien ne couvre le centre de l'écran.
 local Donnees = require(script.Parent.Donnees)
 local Kit = require(script.Parent.Kit)
+local Royaume = require(script.Parent.Royaume)
 local dim, creer = Kit.dim, Kit.creer
 local hex = Color3.fromHex
 
@@ -138,6 +139,40 @@ function Notifs.menu(ouvert: boolean)
 end
 
 local function carte(parent: Instance, couleur: Color3, p: Kit.Props): Frame
+	if Royaume.actif then
+		-- CQ V3 : carte de parchemin cerclée de brun et d'or, sceau de couleur à gauche (thème Royaume draconique)
+		local f = Kit.boite(parent, p, { fond = hex("f6e7c6"), coin = 0.7, trait = 0.22 })
+		local tr = f:FindFirstChildOfClass("UIStroke")
+		if tr then
+			tr.Color = Royaume.CONTOUR
+		end
+		creer("UIGradient", f, {
+			Rotation = 90,
+			Color = ColorSequence.new(hex("fff6dc"), hex("ead4a4")),
+		})
+		local l = creer("Frame", f, {
+			Name = "Lisere",
+			BackgroundTransparency = 1,
+			Position = dim(0, 0.22, 0, 0.22),
+			Size = dim(1, -0.44, 1, -0.44),
+		})
+		Kit.coin(l, 0.5)
+		Kit.contour(l, 0.13, Royaume.LISERE)
+		local b = creer("Frame", f, {
+			Name = "Bord",
+			Position = dim(0, 0.45, 0.5, 0),
+			AnchorPoint = Vector2.new(0, 0.5),
+			Size = dim(0, 3.6, 0, 3.6),
+			BackgroundColor3 = couleur,
+		})
+		Kit.coin(b, 1.8)
+		Kit.contour(b, 0.16, Royaume.CONTOUR)
+		creer("UIGradient", b, {
+			Rotation = 90,
+			Color = ColorSequence.new(couleur:Lerp(Color3.new(1, 1, 1), 0.35), couleur:Lerp(Royaume.CONTOUR, 0.35)),
+		})
+		return f
+	end
 	local f = Kit.boite(parent, p, { coin = 1.2, trait = 0.2 })
 	local b = creer("Frame", f, { Name = "Bord", Size = dim(0, 1.5, 1, 0), BackgroundColor3 = couleur })
 	Kit.coin(b, 1.1)
@@ -193,34 +228,46 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 	end
 	ordre += 1
 	local long = (utf8.len(texte) or #texte) > 42 -- deux lignes plutôt qu'un texte minuscule
-	local f =
-		carte(zone, hex(g[1]), { LayoutOrder = ordre, Size = dim(1, 0, 0, if long then 6 else 4.6), Name = "Toast" })
-	if op.image then
-		Kit.image(f, op.image, { Position = dim(0, 0.9, 0.5, -2.2), Size = dim(0, 4.4, 0, 4.4), ZIndex = 2 })
-	else
-		Kit.picto(f, g[2], 2.9, hex("b3182c"), { Position = dim(0, 1.5, 0.5, -1.45), ZIndex = 2 })
-	end
-	local lb = if op.bouton then 7.4 else 0.6
-	Kit.titre(
-		f,
-		titre or g[3],
-		1.2,
-		{ Position = dim(0, 5.2, 0.5, if long then -2.45 else -1.75), Size = dim(1, -5.2 - lb, 0, 1.6), ZIndex = 2 },
-		{ ajuste = true }
-	)
-	local sous = Kit.texte(f, texte, { t = 0.98, couleur = Kit.SOURD, ajuste = not long, multi = long }, {
-		Position = dim(0, 5.2, 0.5, if long then -0.7 else 0.05),
-		Size = dim(1, -5.2 - lb, 0, if long then 0 else 1.5),
-		ZIndex = 2,
-	})
-	if op.bouton then
-		Kit.bouton(f, op.bouton[1], { cle = "ActionToast", c = "vert", t = 1.1 }, {
-			AnchorPoint = Vector2.new(1, 0.5),
-			Position = dim(1, -0.6, 0.5, 0),
-			Size = dim(0, 6.4, 0, 3),
-			ZIndex = 3,
-		}, op.bouton[2])
-	end
+	local f: Frame, sous: TextLabel
+	Royaume.dans(function() -- CQ V3 : palette Royaume (encre brune, boutons en relief) quand le thème est actif
+		f = carte(
+			zone,
+			hex(g[1]),
+			{ LayoutOrder = ordre, Size = dim(1, 0, 0, if long then 6 else 4.6), Name = "Toast" }
+		)
+		if op.image then
+			Kit.image(f, op.image, { Position = dim(0, 0.9, 0.5, -2.2), Size = dim(0, 4.4, 0, 4.4), ZIndex = 2 })
+		else
+			Kit.picto(
+				f,
+				g[2],
+				if Royaume.actif then 2.4 else 2.9,
+				if Royaume.actif then Color3.new(1, 1, 1) else hex("b3182c"),
+				{ Position = if Royaume.actif then dim(0, 1.05, 0.5, -1.2) else dim(0, 1.5, 0.5, -1.45), ZIndex = 2 }
+			)
+		end
+		local lb = if op.bouton then 7.4 else 0.6
+		Kit.titre(
+			f,
+			titre or g[3],
+			1.2,
+			{ Position = dim(0, 5.2, 0.5, if long then -2.45 else -1.75), Size = dim(1, -5.2 - lb, 0, 1.6), ZIndex = 2 },
+			{ ajuste = true }
+		)
+		sous = Kit.texte(f, texte, { t = 0.98, couleur = Kit.SOURD, ajuste = not long, multi = long }, {
+			Position = dim(0, 5.2, 0.5, if long then -0.7 else 0.05),
+			Size = dim(1, -5.2 - lb, 0, if long then 0 else 1.5),
+			ZIndex = 2,
+		})
+		if op.bouton then
+			Kit.bouton(f, op.bouton[1], { cle = "ActionToast", c = "vert", t = 1.1 }, {
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = dim(1, -0.6, 0.5, 0),
+				Size = dim(0, 6.4, 0, 3),
+				ZIndex = 3,
+			}, op.bouton[2])
+		end
+	end)
 	entrer(f)
 	local t: Toast = {
 		o = f,

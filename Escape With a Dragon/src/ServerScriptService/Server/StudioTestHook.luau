@@ -21,6 +21,8 @@
 --   Invoke("campagne", json)    : campagne d'essais de poursuite (CQ phase 1), voir plus bas.
 --   Invoke("limiterDragons", n) : CQ intégration V2, mesure de l'Antre avec n dragons. Met de côté EN MÉMOIRE les
 --                                  dragons non posés au-delà de n ; n = 0 les restitue. Clé d'essai seulement.
+--   Invoke("remplirDragons", n) : CQ V3, grandes collections : ajoute des dragons variés (espèces, tailles, mutations)
+--                                  par le vrai BaseService jusqu'à n au total. Clé d'essai seulement (jamais P_<UserId>).
 --   Invoke("securite")          : tests de sécurité réels (CQ phase 1) : prise simultanée, déconnexion et reconnexion
 --                                  avec un œuf, téléportations du jeu et grande vitesse donnée par le serveur.
 
@@ -174,6 +176,43 @@ function StudioTestHook.start()
 				reste += 1
 			end
 			return `{reste} dragons dans le profil`
+		elseif command == "remplirDragons" then
+			local player = Players:GetPlayers()[1]
+			local profile = player and Session.profile(player)
+			if not profile or not DataService.isTrialKey(player) then
+				return "refusé : profil d'essai requis"
+			end
+			local cible = math.clamp(tonumber(userId) or 0, 0, 5000)
+			local especes, tailles, mutations =
+				sortedKeys(Catalog.Dragons), sortedKeys(Catalog.Sizes), sortedKeys(Catalog.Mutations)
+			local total = 0
+			for _ in profile.dragons do
+				total += 1
+			end
+			local t0, k = os.clock(), total
+			while total < cible do
+				k += 1
+				local uid = BaseService.createDragon(
+					profile,
+					especes[(k * 7) % #especes + 1],
+					tailles[(k * 3) % #tailles + 1],
+					mutations[(k * 5) % #mutations + 1]
+				)
+				if not uid then
+					break
+				end
+				total += 1
+			end
+			local dt = os.clock() - t0
+			Session.sync(player)
+			-- taille de la sauvegarde encodée (limite DataStore : 4 Mo par clé)
+			local octets = #HttpService:JSONEncode(profile)
+			return string.format(
+				"%d dragons dans le profil (création %.0f ms, sauvegarde %.1f Ko)",
+				total,
+				dt * 1000,
+				octets / 1024
+			)
 		elseif command == "fillBase" then
 			local player = if userId then Players:GetPlayerByUserId(userId) else Players:GetPlayers()[1]
 			return if player then fillBase(player) else "aucun joueur"

@@ -339,6 +339,8 @@ end
 -- CQ intégration V2 : dans le thème « Royaume », les 36 icônes ORIGINALES des maquettes (InterfaceV2) remplacent
 -- les icônes « Grand Ciel ». Clé du Kit → nom de l'icône V2 ; une clé V2 directe (« favori », « bouclier »…) marche aussi.
 local ICONES_V2: { [string]: string } = {
+	speedPlayer = "course", -- CQ V3 : Vitesse du joueur (botte ailée)
+	speedLizard = "lezardRapide", -- CQ V3 : Vitesse des lézards
 	coin = "piece",
 	egg = "oeuf",
 	dragon = "dragon",
@@ -363,6 +365,8 @@ local ICONES_V2: { [string]: string } = {
 	lock = "cadenas",
 	fusion = "fusion",
 }
+-- icônes V3 sans équivalent dans l'ancien atlas : image de repli hors du thème Royaume
+local REPLI_ICONE: { [string]: string } = { speedPlayer = "speed", speedLizard = "speed" }
 function Kit.iconeV2(cle: string): string?
 	local r = InterfaceV2["icone_" .. (ICONES_V2[cle] or cle)]
 	return if r then r.id else nil
@@ -390,7 +394,7 @@ function Kit.tranches(parent: Instance?, nom: string, ech: number, p: Props?): I
 end
 Kit.InterfaceV2 = InterfaceV2
 function Kit.icone(parent: Instance, cle: string, rem: number, p: Props?): ImageLabel
-	local ic: Icons.Icon? = Icons[cle]
+	local ic: Icons.Icon? = Icons[cle] or Icons[REPLI_ICONE[cle] or ""]
 	local v2 = if Kit.theme == "royaume" then Kit.iconeV2(cle) else nil
 	local i = creer("ImageLabel", nil, {
 		Name = "Icone",

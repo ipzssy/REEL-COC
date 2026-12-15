@@ -240,9 +240,9 @@ function Cartes.carte(parent: Instance, l: number, sp: any, o: { [string]: any }
 		end
 	end
 	local m = px(0.3)
-	local tn = math.clamp(lr * 0.115, if Kit.tel() then 1.05 else 0.8, 2)
+	local tn = math.clamp(lr * 0.115, if Kit.tel() then 1.05 else 0.9, 2) -- CQ V3 : PC 0,8 → 0,9 (lisibilité)
 	local hn = math.ceil(tn * Kit.rem * 1.2)
-	local hv = if o.valeur then math.ceil(Kit.corps(tn * 0.82) * 1.2) else 0
+	local hv = if o.valeur then math.ceil(Kit.corps(tn * 0.92) * 1.2) else 0
 	local hb = px(if o.sansRarete then 0.25 else 0.7) + hn + hv + px(0.25)
 	Cartes.vue(f, l - 2 * m, h - 2 * m - hb, {
 		rarete = sp.rarity,
@@ -280,7 +280,7 @@ function Cartes.carte(parent: Instance, l: number, sp: any, o: { [string]: any }
 			Kit.picto(v, o.picto, tn * 1.05, nil, { LayoutOrder = 1 })
 		end
 		local lab = Kit.texte(v, if noir then "À découvrir" else o.valeur, {
-			t = tn * 0.82,
+			t = tn * 0.92, -- CQ V3 : production des cartes plus lisible (0,82 → 0,92)
 			police = "gras",
 			couleur = if noir then Kit.SOURD else o.couleurValeur,
 		}, { Name = "Valeur", LayoutOrder = 2 })

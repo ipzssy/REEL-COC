@@ -1,5 +1,14 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-15 (fin de soirée) — CQ V3 « FINALISATION DES INTERFACES ROYAUME » TRAITÉ (place privée v213), EN ATTENTE
+DE VALIDATION.** Rubans réexportés (coupure causée par la réduction des images > 1 024 px), titres centrés, icônes de
+vitesse joueur/lézards distinctes, notifications et bulle d'aide en parchemin, effets de la Forge (étincelles,
+ancienne → nouvelle valeur). Antre testée à 500, 1 000 et 2 000 dragons (sauvegarde 227 Ko, reconnexion < 0,9 s,
+image lente : trop d'instances par image, corrigé). Sélecteur F4/C réversible (C limité à la place privée, F4
+active) ; seul le prix de la Force est branché, le reste de C n'existe que dans le simulateur. Profil débutant sans
+injection : ≈ 40 pièces/min, conforme au simulateur. Restent : tout ce qui exige Studio au premier plan (monde visible,
+vraies résolutions, FPS, vidéos avec son). Rapport : `CAPTURES/phase2_cq_v3/CQ_V3_RAPPORT.md`. Rien de publié.
+
 **2026-12-15 (soir) — CQ INTÉGRATION V2 TRAITÉ (place privée v202), EN ATTENTE DE VALIDATION.**
 115 ressources des maquettes dans le jeu, Antre à la demande (défilement 221 → 84 ms), « Équiper les meilleurs »
 testé sur 4 critères + favori + compagnon, Forge ×1/×5/×10/Max testée, 6 sons d'interface originaux. Restent : ruban

@@ -1,5 +1,16 @@
 # TESTS.md
 
+## CQ V3 interfaces — Studio (2026-12-15, v213, Studio en arrière-plan)
+- OK : rubans et icônes (captures) ; effets de la Forge par sonde ; Antre à 500 / 1 000 / 2 000 dragons (sauvegarde,
+  écriture, ouverture, défilement, reconnexion, rotation 3D, respiration, recherche, filtres, favori, retrait manuel) ;
+  variante C sur la place privée (prix Force niv 36 affiché 26,0 M = débit serveur, niveau 37), F4 rétablie ; profil
+  débutant neuf (`ESSAI_debutantV3`) : 0 → 73 pièces en 2 min, conseils dans l'ordre.
+- Lune : `economievariante` (sélecteur, refus hors place privée, prix F4 inchangés, Force adoucie). `tools/check.sh` :
+  TOUT EST VERT (27 830 assertions).
+- Simulateur F4 et C, profil base, 20 graines : `CAPTURES/phase2_cq_v3/economie/`.
+- Non faits : monde visible, vraies résolutions, FPS fiables, vidéos et écoute des sons (premier plan requis) ;
+  compagnon à 2 000 dragons ; appareils physiques.
+
 ## CQ intégration V2 — Studio (2026-12-15 soir, v202, profil ESSAI_phase2integ, Studio en arrière-plan)
 - OK : Équiper les meilleurs (Production, Puissance, Général par clic réel, Vitesse) ; favori conservé ; compagnon non
   posé ; message visible menu ouvert. Forge ×1 (10→11) et ×5 (11→16) vérifiés côté serveur ; ×10/Max affichés ;

@@ -4,6 +4,7 @@
 local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
 local Economy = require(Shared.Logic.Economy)
+local EconomieActive = require(Shared.EconomieActive)
 local Session = require(script.Parent.Session)
 local Guard = require(script.Parent.Guard)
 local BaseService = require(script.Parent.BaseService)
@@ -24,7 +25,7 @@ function UpgradeService.cost(profile: { [string]: any }, id: string): number?
 	if u.UsesSlotPricing then
 		return BaseService.slotPrice(profile)
 	end
-	return Economy.upgradeCost(u.Base, u.Growth, Session.upgradeLevel(profile, id))
+	return EconomieActive.coutAmelioration(id, u, Session.upgradeLevel(profile, id)) -- CQ V3 : variante active
 end
 
 -- Phase 6 : coût de la prochaine amélioration individuelle d'un dragon (nil = maximum atteint).
@@ -100,7 +101,7 @@ function UpgradeService.start()
 		if level >= u.Max then
 			return false
 		end
-		local cost = Economy.upgradeCost(u.Base, u.Growth, level)
+		local cost = EconomieActive.coutAmelioration(id, u, level) -- CQ V3 : même prix que l'écran
 		if not Session.spend(player, cost) then
 			if premier then
 				Session.notify(player, "Error", "Pas assez d'argent")

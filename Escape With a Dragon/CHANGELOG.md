@@ -1,5 +1,19 @@
 # CHANGELOG.md
 
+## CQ V3 interfaces — 2026-12-15 (fin de soirée), place privée v213
+- `InterfaceV2` : 14 rubans en 930 × 144 (nouvelles tranches), icônes `course` et `lezardRapide`.
+- `Royaume.ruban` : proportions et taille minimale ; `Fenetre` : titre centré si un seul onglet ; `Cartes` : textes
+  plus grands sur PC ; `Kit` : icônes de vitesse distinctes.
+- `Notifs` et `Tutoriel` : parchemin Royaume (liseré, pastille, dégradé).
+- `Ecrans/Ameliorations` : effets d'achat (étincelles, ancienne/nouvelle valeur, « +n niveau »), sans effet si
+  « Réduire les animations ».
+- `Ecrans/Dragons` : fiche sur 2 lignes ; grille : 3 cartes par image, une passe par image, cache des cartes visibles,
+  destructions étalées. `Ecrans/Montures` : image de secours sous l'aperçu 3D.
+- `GameConfig.Economie`, `Logic/EconomieVariante` (+ test `economievariante`), `Shared/EconomieActive` ;
+  `UpgradeService` et `Donnees` calculent le prix via la variante active (F4 : inchangé).
+- `tools/analyse_cq_eco.luau` : la configuration C lit `GameConfig.Economie.Variantes.C`.
+- `StudioTestHook` : commande `remplirDragons` (profil d'essai seulement, 5 000 au plus).
+
 ## CQ intégration V2 — 2026-12-15 (soir), place privée v202
 - `InterfaceV2.luau` (nouveau) : 115 ressources originales des maquettes ; Kit/Royaume les utilisent (relief, cadre de
   pierre, ruban, plaque, cadres de rareté) ; images placées sous le texte (ZIndex -1).

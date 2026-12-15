@@ -98,7 +98,18 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local hi = if tel then 5.4 else 7.2
 	local ht = ctx.h - hi - 4.4 - 1.6
 	local v = Kit.boite(c, en(x0, 0, ld, ht), { fond = Color3.fromHex("9bdcf7"), coin = 1.4, trait = 0.2 })
-	Commun.apercu3D(v, "Monture", Commun.sujetDragon(choix))
+	-- CQ V3 (image de secours) : l'illustration est posée derrière l'aperçu 3D, comme sur la fiche de l'Antre ; avant,
+	-- le cadre restait vide pendant le téléchargement du modèle (ou si son maillage arrivait après le premier dessin)
+	local sujet = Commun.sujetDragon(choix)
+	Cartes.vue(v, Kit.px(ld), Kit.px(ht), {
+		rarete = choix.sp.rarity,
+		mutation = sujet.mutation,
+		cle = "D_" .. choix.sp.id,
+		coin = 1.4,
+		trait = 0,
+		zoom = 1.0,
+	})
+	Commun.apercu3D(v, "Monture", sujet)
 	local e = Kit.zone(v, { Position = dim(0, 1, 0, 1), Size = dim(1, -2, 0, 2.1), ZIndex = 4 })
 	Kit.ligne(e, 0.5)
 	Cartes.element(e, choix.sp.element, 2.1, { LayoutOrder = 1 })

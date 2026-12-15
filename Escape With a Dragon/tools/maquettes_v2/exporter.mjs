@@ -28,7 +28,8 @@ const ev = async expr => (await cmd("Runtime.evaluate", { expression: expr, retu
 
 // liste des ressources : [nom, html, marge(css px) {g,h,d,b}, tranche css px {g,h,d,b} ou null]
 const RUBANS = process.argv[3] === "rubans" ? JSON.parse(process.argv[4]) : null; // { nom: [clair, milieu, sombre] }
-const liste = RUBANS ? Object.entries(RUBANS).map(([k, t]) => ["ruban_" + k, null, { g: 0, h: 0, d: 0, b: 0 }, { g: 150, h: 0, d: 150, b: 0 }, t])
+const SEULES = process.argv[3] === "icones" ? process.argv[4].split(",") : null; // CQ V3 : n'exporter que ces icônes
+const liste = SEULES ? SEULES.map(k => ["icone_" + k, null, { g: 2, h: 2, d: 2, b: 2 }, null]) : RUBANS ? Object.entries(RUBANS).map(([k, t]) => ["ruban_" + k, null, { g: 0, h: 0, d: 0, b: 0 }, { g: 150, h: 0, d: 150, b: 0 }, t])
   : JSON.parse(await ev(`(()=>{
   const L=[]; const M=(g,h,d,b)=>({g,h,d,b});
   for (const k of Object.keys(IC)) if(!/selleCimes|citadelle/.test(k)) L.push(['icone_'+k, icone(k,128), M(2,2,2,2), null]);
@@ -47,6 +48,7 @@ const liste = RUBANS ? Object.entries(RUBANS).map(([k, t]) => ["ruban_" + k, nul
   L.push(['pointe', pointe().replace('class="pointe"','class="pointe" style="position:relative;left:0;bottom:0;transform:none;display:block"'), M(0,0,0,0), null]);
   return JSON.stringify(L);
 })()`));
+if (SEULES) for (const x of liste) x[1] = await ev(`icone(${JSON.stringify(x[0].slice(6))},128)`);
 if (RUBANS) for (const x of liste) x[1] = await ev(`banniere('',560,${JSON.stringify(x[4])}).replace('class="banniere"','class="banniere" style="position:relative;left:0;top:0;transform:none"')`);
 const meta = {};
 for (const [nom, html, m, t] of liste) {

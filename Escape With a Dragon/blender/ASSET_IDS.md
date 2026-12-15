@@ -163,6 +163,28 @@ installation `tools/studio/install_gardiens5.luau` (les V4 sont archivés dans S
 
 Les 115 images de l'interface V2 sont listées dans `src/ReplicatedStorage/Shared/Config/InterfaceV2.luau`.
 
+### CQ V3 (2026-12-15) : rubans réexportés en 930 × 144 et 2 icônes de vitesse
+Sources : `blender/interface_v2/rubans_930/`, `blender/interface_v2/icones_v3/`. Les anciens identifiants (1 240 × 192)
+restent sur Roblox, non utilisés (historique dans git).
+| Image | Identifiant |
+|---|---|
+| ruban | 83976607278222 |
+| ruban_ameliorations | 129665701273417 |
+| ruban_compagnons | 105250782671956 |
+| ruban_dragons | 83567684833852 |
+| ruban_fusion | 95934868936351 |
+| ruban_incubateurs | 93533290984856 |
+| ruban_index | 113850074634835 |
+| ruban_lezards | 116490980880636 |
+| ruban_montures | 99449420283729 |
+| ruban_parametres | 102749241256776 |
+| ruban_rebirth | 129696912111942 |
+| ruban_roll | 99333097128673 |
+| ruban_sac | 96516805085564 |
+| ruban_selles | 75887375227049 |
+| icone_course (vitesse du joueur) | 85643324396498 |
+| icone_lezardRapide (vitesse des lézards) | 84005428263983 |
+
 ## Bruitages originaux des gardiens (`tools/synth_guardian_sounds.py` -> `blender/sons/gardien_*.wav`, assets Audio)
 | Son | Audio |
 |---|---|

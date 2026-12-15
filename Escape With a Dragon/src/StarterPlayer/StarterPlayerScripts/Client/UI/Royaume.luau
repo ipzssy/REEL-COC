@@ -294,14 +294,16 @@ function Royaume.ruban(parent: Instance, titre: string, couleur: Color3, t: numb
 	local res = if cle then V2["ruban_" .. cle] else nil
 	if res then -- CQ intégration V2 : le vrai ruban des maquettes, têtes de dragon aux deux bouts
 		local hp = px(h * 1.25)
-		local css = hp / 96 -- pixels d'écran par pixel CSS
+		local css = hp / 72 -- pixels d'écran par pixel CSS (ruban 930 × 144 = 72 px CSS de haut à ×2)
 		local r = Kit.zone(nil :: any, {
 			Name = "Ruban",
 			Size = UDim2.fromOffset(0, hp),
 			AutomaticSize = Enum.AutomaticSize.X,
 			ZIndex = 3,
 		})
-		Kit.tranches(r, "ruban_" .. (cle :: string), hp / 192, { Name = "Bande", ZIndex = 3 })
+		Kit.tranches(r, "ruban_" .. (cle :: string), hp / 144, { Name = "Bande", ZIndex = 3 })
+		-- jamais plus étroit que les deux têtes et un peu de bande (sinon les tranches se chevauchent)
+		creer("UISizeConstraint", r, { MinSize = Vector2.new(hp * 3.6, 0) })
 		local contenu = Kit.zone(r, {
 			Name = "Contenu",
 			Size = UDim2.new(0, 0, 0.75, 0),
@@ -309,9 +311,9 @@ function Royaume.ruban(parent: Instance, titre: string, couleur: Color3, t: numb
 			ZIndex = 4,
 		})
 		creer("UIPadding", contenu, {
-			PaddingLeft = UDim.new(0, 118 * css),
-			PaddingRight = UDim.new(0, 118 * css),
-			PaddingTop = UDim.new(0, 6 * css),
+			PaddingLeft = UDim.new(0, 118 * 0.75 * css),
+			PaddingRight = UDim.new(0, 118 * 0.75 * css),
+			PaddingTop = UDim.new(0, 6 * 0.75 * css),
 		})
 		Kit.ligne(contenu, 0.5, Enum.HorizontalAlignment.Center)
 		Kit.titre(contenu, titre, t, { Name = "Titre", LayoutOrder = 2, ZIndex = 4 }, { contour = 0.13 })
