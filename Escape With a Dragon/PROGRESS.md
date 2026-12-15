@@ -1,5 +1,11 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-15 (soir) — CQ INTÉGRATION V2 TRAITÉ (place privée v202), EN ATTENTE DE VALIDATION.**
+115 ressources des maquettes dans le jeu, Antre à la demande (défilement 221 → 84 ms), « Équiper les meilleurs »
+testé sur 4 critères + favori + compagnon, Forge ×1/×5/×10/Max testée, 6 sons d'interface originaux. Restent : ruban
+non centré, résolutions réelles et images par seconde avec le monde visible (Studio au premier plan requis),
+avertissement 203785492. Rapport : `CAPTURES/phase2_integration/CQ_INTEGRATION_V2_RAPPORT.md`. Rien de publié.
+
 **2026-12-15 (fin de nuit) — INTÉGRATION PHASE 2 TESTÉE DANS STUDIO (place privée v193), NON VALIDÉE.**
 HUD, Antre (202 dragons, « Équiper les meilleurs ») et Forge (×10, Max, coût confirmé) fonctionnent sur un profil
 d'essai ; 5 défauts trouvés et corrigés (titre des fenêtres absent, jour/nuit vide, pastille monture, colonne gauche en

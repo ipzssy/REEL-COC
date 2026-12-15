@@ -176,6 +176,9 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 	if menuOuvert then
 		placer()
 	end
+	if genre == "Equip" then
+		Kit.son("equipe") -- CQ V2 : dragons équipés
+	end
 	for _, t in liste do
 		if t.cle == cle then -- même message : on compte au lieu d'empiler
 			t.n += 1

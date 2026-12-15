@@ -112,10 +112,12 @@ local function support(gui: ScreenGui, l: number, h: number, dy: number, z: numb
 	return r, p, creer("UIScale", r, { Scale = 1 })
 end
 local function entrer(e: UIScale)
+	Kit.son("ouverture")
 	e.Scale = if Kit.reduit then 1 else 0.82
 	Kit.anime(e, 0.26, { Scale = 1 }, Enum.EasingStyle.Back)
 end
 local function sortir(r: Frame, e: UIScale, v: GuiObject?)
+	Kit.son("fermeture")
 	if v then
 		Kit.anime(v, 0.15, { BackgroundTransparency = 1 })
 		task.delay(0.17, v.Destroy, v)

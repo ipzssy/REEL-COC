@@ -26,6 +26,40 @@ Kit.format = "PC" :: Format
 Kit.rem = 16
 Kit.manette = false -- dernière commande utilisée : une manette (aide en bas, sélection visible)
 Kit.reduit = false -- réglage « Réduire les animations »
+-- CQ intégration V2 : sons d'interface ORIGINAUX (tools/synth_ui_sounds.py, aucun échantillon externe), groupe
+-- « Effets » (volume réglable dans Paramètres). Un même son au plus 8 fois par seconde (ANIMATIONS_ET_SONS.md §1).
+Kit.SONS = {
+	clic = { "rbxassetid://79601588482751", 0.35 },
+	refus = { "rbxassetid://101641245320220", 0.4 },
+	ouverture = { "rbxassetid://126995338756548", 0.3 },
+	fermeture = { "rbxassetid://132465197094536", 0.25 },
+	enclume = { "rbxassetid://78421853821568", 0.45 },
+	equipe = { "rbxassetid://121743458310810", 0.4 },
+} :: { [string]: { any } }
+local dernierSon: { [string]: number } = {}
+function Kit.son(cle: string)
+	local d = Kit.SONS[cle]
+	if not d or os.clock() - (dernierSon[cle] or 0) < 0.125 then
+		return
+	end
+	dernierSon[cle] = os.clock()
+	local SoundService = game:GetService("SoundService")
+	local snd = Instance.new("Sound")
+	snd.SoundId = d[1]
+	snd.Volume = d[2]
+	snd.PlaybackSpeed = 0.97 + math.random() * 0.06 -- légère variation : évite la répétition
+	snd.SoundGroup = SoundService:FindFirstChild("Effets") :: SoundGroup?
+	snd.Parent = SoundService
+	snd.Ended:Once(function()
+		snd:Destroy()
+	end)
+	snd:Play()
+	task.delay(3, function()
+		if snd.Parent then
+			snd:Destroy()
+		end
+	end)
+end
 -- Phase 2 : thème en cours de construction (« royaume » pendant Royaume.dans) ; capturé par chaque bouton créé, pour
 -- que son clic s'exécute avec la même palette (boîtes de dialogue ouvertes depuis un écran « Royaume »).
 Kit.theme = nil :: string?
@@ -551,6 +585,7 @@ function Kit.cliquable(b: GuiButton, cle: string, clic: () -> ())
 			return -- double clic involontaire
 		end
 		dernier = os.clock()
+		Kit.son("clic")
 		if portee then
 			portee(clic)
 		else

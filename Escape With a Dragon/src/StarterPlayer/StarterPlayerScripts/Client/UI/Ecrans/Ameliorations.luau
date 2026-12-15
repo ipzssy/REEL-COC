@@ -320,6 +320,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		b = Kit.bouton(f, "", { cle = "Acheter_" .. id, c = "vert", prix = Donnees.fmt(cout) }, pb, function()
 			local q, total = Donnees.achats(ctx.s, id, etat.quantite or 1)
 			if ctx.s.money < total then
+				Kit.son("refus") -- CQ V2 : refus sourd et bref
 				Commun.tropCher(ctx, total, "pour cette amélioration.")
 			elseif q > 1 then -- phase 2 : le coût total est montré et confirmé avant un achat multiple
 				local n0 = Donnees.amelioration(ctx.s, id)
@@ -336,10 +337,12 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 					"Acheter",
 					"vert",
 					function()
+						Kit.son("enclume")
 						ctx.envoyer("BuyUpgrade", id, q)
 					end
 				)
 			else
+				Kit.son("enclume") -- CQ V2 : marteau sur l'enclume
 				ctx.envoyer("BuyUpgrade", id, q)
 			end
 		end)

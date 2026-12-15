@@ -82,3 +82,6 @@ Limites (ne pas les prendre pour des validations) :
 2. Avec Studio au premier plan (accord nécessaire) : images par seconde valables et vidéos.
 3. Tester favoris, recherche, difficulté de l'œuf, objectif replié ; captures avant/après « Grand Ciel ».
 4. Apparences de base, Rebirth sur téléphone, sons : après validation des trois premiers écrans.
+
+## 5. Contrôle qualité « intégration V2 » (2026-12-15, soir)
+Rapport complet : `CQ_INTEGRATION_V2_RAPPORT.md` ; captures `studio/cq2_*.jpg`. Place privée v202.

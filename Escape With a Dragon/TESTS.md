@@ -1,5 +1,14 @@
 # TESTS.md
 
+## CQ intégration V2 — Studio (2026-12-15 soir, v202, profil ESSAI_phase2integ, Studio en arrière-plan)
+- OK : Équiper les meilleurs (Production, Puissance, Général par clic réel, Vitesse) ; favori conservé ; compagnon non
+  posé ; message visible menu ouvert. Forge ×1 (10→11) et ×5 (11→16) vérifiés côté serveur ; ×10/Max affichés ;
+  « Détails ». Sons : déclenchés et chargés (clic, ouverture, fermeture, enclume, équipement).
+- Mesures Antre 10/50/100/200 dragons, défilement (pire image 84 ms), recherche : voir le rapport.
+- Non faits : résolutions réelles, images par seconde avec le monde, vidéos (premier plan requis) ; écoute des sons ;
+  appareils physiques ; monture dans « Équiper les meilleurs » (tests Lune seulement).
+- `tools/check.sh` : TOUT EST VERT.
+
 ## Intégration phase 2 — test dans Studio (2026-12-15, place privée v193, profil d'essai ESSAI_phase2integ)
 - OK : démarrage serveur sans erreur ; Antre à 202 dragons ; « Équiper les meilleurs » (Production) vérifié côté serveur ;
   Forge ×10 et Max avec confirmation du coût total, niveaux vérifiés côté serveur ; HUD en transport (verrouillage, message).

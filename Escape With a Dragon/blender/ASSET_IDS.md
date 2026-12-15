@@ -151,6 +151,18 @@ installation `tools/studio/install_gardiens5.luau` (les V4 sont archivés dans S
 | 11 Abyssal | 117539022931558 | 91192619495992 |
 | 12 Primordrake | 125300545452722 | 126622347253609 |
 
+## Sons d'interface originaux (CQ intégration V2, `tools/synth_ui_sounds.py` -> `blender/sons/ui_*.wav`, assets Audio)
+| Son | Audio |
+|---|---|
+| clic | 79601588482751 |
+| refus | 101641245320220 |
+| ouverture | 126995338756548 |
+| fermeture | 132465197094536 |
+| enclume | 78421853821568 |
+| equipe | 121743458310810 |
+
+Les 115 images de l'interface V2 sont listées dans `src/ReplicatedStorage/Shared/Config/InterfaceV2.luau`.
+
 ## Bruitages originaux des gardiens (`tools/synth_guardian_sounds.py` -> `blender/sons/gardien_*.wav`, assets Audio)
 | Son | Audio |
 |---|---|

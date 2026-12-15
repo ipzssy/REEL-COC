@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## CQ intégration V2 — 2026-12-15 (soir), place privée v202
+- `InterfaceV2.luau` (nouveau) : 115 ressources originales des maquettes ; Kit/Royaume les utilisent (relief, cadre de
+  pierre, ruban, plaque, cadres de rareté) ; images placées sous le texte (ZIndex -1).
+- `Ecrans/Dragons` : grille à la demande (6 cartes par image), compteurs dragons/espèces/favoris, compteur « posés ».
+- `BaseService` + `Notifs` : genre « Equip » (« n équipés, n retirés »), affiché même menu ouvert.
+- `Ecrans/Ameliorations` : conseil reformulé (Vitesse du joueur) ; sons enclume/refus.
+- `Kit.son` + `tools/synth_ui_sounds.py` : 6 sons d'interface originaux (groupe « Effets », 8/s au plus) ; clic,
+  ouverture et fermeture des fenêtres, équipement.
+- `StudioTestHook` : commande `limiterDragons` (mesures, clé d'essai seulement).
+
 ## Intégration phase 2 — corrections après le test dans Studio (2026-12-15)
 - `Royaume.ruban` : gemme et titre dans un conteneur à part (le titre des fenêtres sortait de l'écran).
 - `Hud` : liseré des plaques parchemin posé par-dessus la plaque (jour/nuit vide) ; pastille de monture à gauche de
