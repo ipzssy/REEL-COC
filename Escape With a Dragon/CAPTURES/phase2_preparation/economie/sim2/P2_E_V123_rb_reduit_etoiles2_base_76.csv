@@ -1,0 +1,276 @@
+config,profil,graine,habilete,point,biome,biome_vole,renaissances,dragons,gagne,stagnation_max_min,revenu_min,emplacements,ameliorations,objectif,objectif_min,nb_stagnations
+P2_E_V123_rb_reduit_etoiles2,base,76,0.968,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,76,0.968,5 min,4,2,0,2,307.7,1.5,111.4,2,0,"Level dragon",0.4,0
+P2_E_V123_rb_reduit_etoiles2,base,76,0.968,10 min,4,4,0,7,1341,1.5,325.2,2,0,"Level dragon",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,76,0.968,15 min,4,4,0,9,3380,1.5,735,3,1,"lézard actif",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,76,0.968,30 min,4,4,0,16,3.601e+04,1.6,2840,6,7,"Renaissance 1",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,76,0.968,1 h,6,6,2,23,2.555e+05,2.8,1.116e+04,2,19,"Renaissance 2",15.6,0
+P2_E_V123_rb_reduit_etoiles2,base,76,0.968,2 h,9,10,2,24,1.751e+06,28.1,9.672e+04,10,40,"Renaissance 3",1.5,1
+P2_E_V123_rb_reduit_etoiles2,base,76,0.968,5 h,12,12,5,24,6.578e+07,32.8,5.156e+05,2,55,"Speed ×2",81.5,6
+P2_E_V123_rb_reduit_etoiles2,base,76,0.968,10 h,12,12,7,24,4.891e+09,45.8,8.246e+07,2,124,"Strength ×2",2.6,15
+P2_E_V123_rb_reduit_etoiles2,base,76,0.968,25 h,12,12,12,23,5.107e+11,118.0,1.021e+09,21,142,"maîtrise pour la Renaissance",0.0,26
+P2_E_V123_rb_reduit_etoiles2,base,76,0.968,50 h,12,12,14,24,7.956e+12,118.0,1.04e+10,21,144,"maîtrise pour la Renaissance",0.0,54
+P2_E_V123_rb_reduit_etoiles2,base,77,1.072,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,77,1.072,5 min,5,6,0,1,167.7,3.3,39.13,2,0,"Strength ×2",12.0,0
+P2_E_V123_rb_reduit_etoiles2,base,77,1.072,10 min,5,6,0,5,827.5,3.3,214.3,3,0,"lézard actif",4.7,0
+P2_E_V123_rb_reduit_etoiles2,base,77,1.072,15 min,5,6,0,7,2222,3.3,433,3,1,"OrbSellValue",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,77,1.072,30 min,5,6,0,12,2.692e+04,3.3,2444,6,7,"Renaissance 1",3.1,0
+P2_E_V123_rb_reduit_etoiles2,base,77,1.072,1 h,8,9,1,14,1.738e+05,9.2,6185,8,21,"Renaissance 2",12.7,0
+P2_E_V123_rb_reduit_etoiles2,base,77,1.072,2 h,11,11,2,17,1.201e+06,17.3,3.947e+04,2,33,"Speed ×1",6.6,2
+P2_E_V123_rb_reduit_etoiles2,base,77,1.072,5 h,12,12,2,18,2.126e+07,48.8,1.642e+05,2,55,"Speed ×3",210.5,8
+P2_E_V123_rb_reduit_etoiles2,base,77,1.072,10 h,12,12,6,24,1.803e+10,75.1,1.455e+08,18,128,"3 dragons du biome 8 pour la Renaissance",0.0,17
+P2_E_V123_rb_reduit_etoiles2,base,77,1.072,25 h,12,12,11,24,7.352e+11,154.4,1.622e+09,21,144,"maîtrise pour la Renaissance",0.0,30
+P2_E_V123_rb_reduit_etoiles2,base,77,1.072,50 h,12,12,14,24,4.345e+12,164.0,3.312e+09,21,145,"maîtrise pour la Renaissance",0.0,52
+P2_E_V123_rb_reduit_etoiles2,base,78,0.975,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,78,0.975,5 min,4,2,0,3,427.2,1.5,517.6,2,0,"OrbSellValue",0.3,0
+P2_E_V123_rb_reduit_etoiles2,base,78,0.975,10 min,4,4,0,5,3492,1.7,966,4,4,"Level dragon",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,78,0.975,15 min,4,5,0,7,8734,1.7,965.7,6,7,"Renaissance 1",23.9,0
+P2_E_V123_rb_reduit_etoiles2,base,78,0.975,30 min,4,5,0,14,3.509e+04,1.7,2562,6,7,"Renaissance 1",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,78,0.975,1 h,5,6,1,20,1.99e+05,6.5,1.039e+04,8,15,"Renaissance 2",3.4,0
+P2_E_V123_rb_reduit_etoiles2,base,78,0.975,2 h,9,9,2,24,1.459e+06,13.0,6.715e+04,10,42,"Renaissance 3",3.5,1
+P2_E_V123_rb_reduit_etoiles2,base,78,0.975,5 h,12,12,5,24,5.641e+07,22.2,5.244e+05,2,67,"Speed ×1",2.0,9
+P2_E_V123_rb_reduit_etoiles2,base,78,0.975,10 h,12,12,8,24,2.474e+09,38.6,1.753e+07,2,120,"Strength ×2",40.4,21
+P2_E_V123_rb_reduit_etoiles2,base,78,0.975,25 h,12,12,12,21,5.596e+11,155.8,9.816e+08,21,139,"maîtrise pour la Renaissance",0.0,33
+P2_E_V123_rb_reduit_etoiles2,base,78,0.975,50 h,12,12,14,24,2.965e+12,157.2,2.799e+09,21,140,"maîtrise pour la Renaissance",0.0,52
+P2_E_V123_rb_reduit_etoiles2,base,79,1.079,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,79,1.079,5 min,5,0,0,1,167.7,5.0,39.13,2,0,"Strength ×2",12.0,0
+P2_E_V123_rb_reduit_etoiles2,base,79,1.079,10 min,5,5,0,2,1205,6.7,661.9,2,0,"Speed ×4",1.7,0
+P2_E_V123_rb_reduit_etoiles2,base,79,1.079,15 min,6,6,0,3,4609,6.7,661.9,2,4,"Speed ×4",19.4,0
+P2_E_V123_rb_reduit_etoiles2,base,79,1.079,30 min,6,7,0,5,2.932e+04,6.7,3463,6,11,"Renaissance 1",2.3,0
+P2_E_V123_rb_reduit_etoiles2,base,79,1.079,1 h,7,7,1,5,1.778e+05,26.2,5040,2,15,"Speed ×7",8.9,0
+P2_E_V123_rb_reduit_etoiles2,base,79,1.079,2 h,11,11,1,8,1.443e+06,40.7,2.319e+04,2,23,"Speed ×5",75.1,1
+P2_E_V123_rb_reduit_etoiles2,base,79,1.079,5 h,12,12,3,14,8.891e+07,116.7,6.197e+06,2,63,"Speed ×8",50.2,4
+P2_E_V123_rb_reduit_etoiles2,base,79,1.079,10 h,12,12,7,18,4.454e+09,116.7,3.038e+07,2,121,"Strength ×1",3.6,14
+P2_E_V123_rb_reduit_etoiles2,base,79,1.079,25 h,12,12,11,24,5.756e+11,129.2,1.546e+09,21,143,"maîtrise pour la Renaissance",0.0,29
+P2_E_V123_rb_reduit_etoiles2,base,79,1.079,50 h,12,12,14,24,4.609e+12,146.8,4.039e+09,21,143,"maîtrise pour la Renaissance",0.0,52
+P2_E_V123_rb_reduit_etoiles2,base,80,0.983,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,80,0.983,5 min,4,4,0,3,418.8,2.1,319.3,2,1,"Speed ×1",0.7,0
+P2_E_V123_rb_reduit_etoiles2,base,80,0.983,10 min,5,5,0,5,2180,2.1,374.8,3,3,"lézard actif",1.7,0
+P2_E_V123_rb_reduit_etoiles2,base,80,0.983,15 min,5,5,0,8,5058,2.1,766.4,4,7,"Level dragon",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,80,0.983,30 min,5,5,0,16,2.77e+04,2.1,1813,6,8,"Renaissance 1",3.7,0
+P2_E_V123_rb_reduit_etoiles2,base,80,0.983,1 h,7,8,1,19,1.041e+05,5.4,6013,8,26,"Renaissance 2",26.0,0
+P2_E_V123_rb_reduit_etoiles2,base,80,0.983,2 h,9,9,2,23,1.753e+06,10.8,1.61e+05,10,41,"Renaissance 3",0.3,1
+P2_E_V123_rb_reduit_etoiles2,base,80,0.983,5 h,12,11,5,24,6.441e+07,22.1,3.742e+05,2,79,"Strength ×3",61.6,8
+P2_E_V123_rb_reduit_etoiles2,base,80,0.983,10 h,12,12,9,24,2.241e+10,55.0,2.706e+08,21,135,"3 dragons du biome 11 pour la Renaissance",0.0,17
+P2_E_V123_rb_reduit_etoiles2,base,80,0.983,25 h,12,12,12,24,1.266e+12,109.5,2.884e+09,21,143,"maîtrise pour la Renaissance",0.0,30
+P2_E_V123_rb_reduit_etoiles2,base,80,0.983,50 h,12,12,16,21,8.816e+12,114.0,1.001e+10,21,145,"maîtrise pour la Renaissance",0.0,53
+P2_E_V123_rb_reduit_etoiles2,base,81,0.886,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,81,0.886,5 min,3,2,0,3,400.9,1.5,279.1,2,0,"Level dragon",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,81,0.886,10 min,3,4,0,4,1916,1.8,319,3,1,"lézard actif",0.9,0
+P2_E_V123_rb_reduit_etoiles2,base,81,0.886,15 min,3,4,0,8,6028,1.8,1226,5,5,"lézard PeuCommun",0.2,0
+P2_E_V123_rb_reduit_etoiles2,base,81,0.886,30 min,3,4,0,15,3.137e+04,1.8,1746,6,7,"Renaissance 1",1.9,0
+P2_E_V123_rb_reduit_etoiles2,base,81,0.886,1 h,4,5,1,19,1.656e+05,1.9,5409,8,14,"Renaissance 2",11.3,0
+P2_E_V123_rb_reduit_etoiles2,base,81,0.886,2 h,6,6,2,24,1.093e+06,8.2,4.01e+04,10,25,"Renaissance 3",5.5,0
+P2_E_V123_rb_reduit_etoiles2,base,81,0.886,5 h,9,9,6,24,7.925e+07,31.2,8.829e+05,6,60,"emplacement 6",0.0,4
+P2_E_V123_rb_reduit_etoiles2,base,81,0.886,10 h,12,12,8,24,9.501e+08,34.0,1.073e+07,2,105,"Strength ×2",11.3,13
+P2_E_V123_rb_reduit_etoiles2,base,81,0.886,25 h,12,12,11,24,3.444e+11,134.8,8.323e+08,21,137,"maîtrise pour la Renaissance",0.0,27
+P2_E_V123_rb_reduit_etoiles2,base,81,0.886,50 h,12,12,15,24,8.293e+12,150.5,7.926e+09,21,143,"maîtrise pour la Renaissance",0.0,49
+P2_E_V123_rb_reduit_etoiles2,base,82,0.990,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,82,0.990,5 min,4,2,0,3,461.4,1.4,253.6,2,0,"OrbSellValue",0.9,0
+P2_E_V123_rb_reduit_etoiles2,base,82,0.990,10 min,4,4,0,3,1709,3.2,236.9,3,1,"lézard actif",1.6,0
+P2_E_V123_rb_reduit_etoiles2,base,82,0.990,15 min,4,4,0,5,4965,3.2,717.7,5,5,"lézard PeuCommun",0.4,0
+P2_E_V123_rb_reduit_etoiles2,base,82,0.990,30 min,4,5,0,12,2.588e+04,3.2,1759,6,6,"Renaissance 1",4.5,0
+P2_E_V123_rb_reduit_etoiles2,base,82,0.990,1 h,6,7,1,15,2.066e+05,7.9,8702,8,17,"Renaissance 2",3.4,0
+P2_E_V123_rb_reduit_etoiles2,base,82,0.990,2 h,10,9,3,19,2.851e+06,12.7,5.607e+04,2,42,"Speed ×3",66.0,1
+P2_E_V123_rb_reduit_etoiles2,base,82,0.990,5 h,12,12,6,24,2.227e+08,41.2,2.955e+06,18,67,"Renaissance 7",0.1,5
+P2_E_V123_rb_reduit_etoiles2,base,82,0.990,10 h,12,12,8,24,1.032e+10,41.4,1.515e+08,21,131,"3 dragons du biome 10 pour la Renaissance",0.0,15
+P2_E_V123_rb_reduit_etoiles2,base,82,0.990,25 h,12,12,11,24,7.388e+11,114.8,1.544e+09,21,141,"maîtrise pour la Renaissance",0.0,30
+P2_E_V123_rb_reduit_etoiles2,base,82,0.990,50 h,12,12,15,24,4.617e+12,160.8,5.513e+09,21,143,"maîtrise pour la Renaissance",0.0,50
+P2_E_V123_rb_reduit_etoiles2,base,83,0.893,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,83,0.893,5 min,3,2,0,3,331.4,1.5,126.9,2,0,"Level dragon",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,83,0.893,10 min,3,3,0,4,1196,1.5,220.9,3,1,"Level dragon",0.1,0
+P2_E_V123_rb_reduit_etoiles2,base,83,0.893,15 min,3,4,0,6,2318,2.4,206.5,4,2,"lézard actif",3.0,0
+P2_E_V123_rb_reduit_etoiles2,base,83,0.893,30 min,3,4,0,12,1.523e+04,2.4,1421,6,7,"Renaissance 1",14.0,0
+P2_E_V123_rb_reduit_etoiles2,base,83,0.893,1 h,4,5,1,18,1.104e+05,2.4,5324,8,13,"Renaissance 2",21.7,0
+P2_E_V123_rb_reduit_etoiles2,base,83,0.893,2 h,7,6,3,24,2.301e+06,4.2,1.302e+05,12,41,"Renaissance 4",30.9,0
+P2_E_V123_rb_reduit_etoiles2,base,83,0.893,5 h,9,9,6,24,1.501e+08,18.9,2.318e+06,18,61,"Level dragon",0.0,6
+P2_E_V123_rb_reduit_etoiles2,base,83,0.893,10 h,12,12,9,24,3.72e+09,36.8,3.36e+07,2,120,"Strength ×5",43.3,14
+P2_E_V123_rb_reduit_etoiles2,base,83,0.893,25 h,12,12,12,24,4.827e+11,86.5,1.018e+09,21,137,"maîtrise pour la Renaissance",0.0,28
+P2_E_V123_rb_reduit_etoiles2,base,83,0.893,50 h,12,12,14,23,6.324e+12,184.5,8.772e+09,21,144,"maîtrise pour la Renaissance",0.0,46
+P2_E_V123_rb_reduit_etoiles2,base,84,0.997,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,84,0.997,5 min,4,5,0,3,363.9,2.8,535.3,2,0,"Speed ×1",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,84,0.997,10 min,5,5,0,6,3965,2.8,1025,4,5,"LizardHarvestSpeed",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,84,0.997,15 min,5,5,0,7,1.052e+04,2.8,1495,6,8,"Renaissance 1",15.8,0
+P2_E_V123_rb_reduit_etoiles2,base,84,0.997,30 min,5,5,1,11,3.62e+04,2.8,1909,2,9,"Speed ×2",0.5,0
+P2_E_V123_rb_reduit_etoiles2,base,84,0.997,1 h,7,7,1,15,1.905e+05,7.2,1.002e+04,8,18,"Renaissance 2",5.4,0
+P2_E_V123_rb_reduit_etoiles2,base,84,0.997,2 h,9,10,3,21,2.884e+06,12.0,9.609e+04,12,47,"Renaissance 4",36.1,1
+P2_E_V123_rb_reduit_etoiles2,base,84,0.997,5 h,11,11,6,24,1.057e+08,55.3,1.834e+06,2,65,"Speed ×8",58.4,6
+P2_E_V123_rb_reduit_etoiles2,base,84,0.997,10 h,12,12,8,24,2.262e+09,55.3,5.55e+07,16,120,"Level dragon",0.0,16
+P2_E_V123_rb_reduit_etoiles2,base,84,0.997,25 h,12,12,12,24,5.338e+11,104.8,1.017e+09,21,140,"maîtrise pour la Renaissance",0.0,32
+P2_E_V123_rb_reduit_etoiles2,base,84,0.997,50 h,12,12,15,23,5.872e+12,196.0,6.554e+09,21,143,"maîtrise pour la Renaissance",0.0,52
+P2_E_V123_rb_reduit_etoiles2,base,85,0.901,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,85,0.901,5 min,3,3,0,3,306.2,1.4,119.4,3,0,"Level dragon",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,85,0.901,10 min,3,3,0,5,1201,1.4,216,3,1,"lézard actif",5.4,0
+P2_E_V123_rb_reduit_etoiles2,base,85,0.901,15 min,3,3,0,6,2637,2.9,415.3,3,1,"lézard actif",0.2,0
+P2_E_V123_rb_reduit_etoiles2,base,85,0.901,30 min,3,4,0,12,2.369e+04,2.9,1790,6,7,"Renaissance 1",6.4,0
+P2_E_V123_rb_reduit_etoiles2,base,85,0.901,1 h,5,5,1,21,1.771e+05,2.9,1.523e+04,8,17,"Renaissance 2",4.6,0
+P2_E_V123_rb_reduit_etoiles2,base,85,0.901,2 h,8,7,3,22,1.721e+06,22.8,3.502e+04,2,32,"Speed ×1",0.8,1
+P2_E_V123_rb_reduit_etoiles2,base,85,0.901,5 h,9,10,7,24,2.2e+08,23.2,2.357e+06,2,63,"Renaissance 7",56.1,6
+P2_E_V123_rb_reduit_etoiles2,base,85,0.901,10 h,12,12,9,24,1.945e+09,64.8,5.693e+06,2,108,"Strength ×4",34.9,12
+P2_E_V123_rb_reduit_etoiles2,base,85,0.901,25 h,12,12,12,24,4.779e+11,164.0,1.155e+09,21,140,"maîtrise pour la Renaissance",0.0,26
+P2_E_V123_rb_reduit_etoiles2,base,85,0.901,50 h,12,12,16,21,4.512e+12,185.5,5.57e+09,21,143,"maîtrise pour la Renaissance",0.0,45
+P2_E_V123_rb_reduit_etoiles2,base,86,1.004,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,86,1.004,5 min,4,5,0,3,301.7,2.6,169.2,2,0,"Speed ×6",37.1,0
+P2_E_V123_rb_reduit_etoiles2,base,86,1.004,10 min,4,5,0,6,1322,2.6,215.6,3,1,"Level dragon",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,86,1.004,15 min,4,5,0,8,3189,2.6,490.3,4,3,"OrbSellValue",0.9,0
+P2_E_V123_rb_reduit_etoiles2,base,86,1.004,30 min,4,5,0,15,2.45e+04,2.6,2501,6,7,"Renaissance 1",4.0,0
+P2_E_V123_rb_reduit_etoiles2,base,86,1.004,1 h,8,8,1,18,1.661e+05,6.0,2.389e+04,8,26,"Renaissance 2",6.2,0
+P2_E_V123_rb_reduit_etoiles2,base,86,1.004,2 h,10,11,3,22,2.218e+06,19.2,5.537e+04,2,44,"Speed ×4",75.8,1
+P2_E_V123_rb_reduit_etoiles2,base,86,1.004,5 h,12,12,5,24,1.078e+08,60.7,2.464e+06,2,71,"Speed ×7",107.9,3
+P2_E_V123_rb_reduit_etoiles2,base,86,1.004,10 h,12,12,9,24,1.08e+10,60.7,2.998e+08,21,134,"3 dragons du biome 11 pour la Renaissance",0.0,12
+P2_E_V123_rb_reduit_etoiles2,base,86,1.004,25 h,12,12,11,24,8.313e+11,184.0,1.401e+09,21,138,"maîtrise pour la Renaissance",0.0,21
+P2_E_V123_rb_reduit_etoiles2,base,86,1.004,50 h,12,12,15,24,4.427e+12,184.0,4.169e+09,21,142,"maîtrise pour la Renaissance",0.0,42
+P2_E_V123_rb_reduit_etoiles2,base,87,0.908,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,87,0.908,5 min,3,3,0,4,496.3,1.4,245,2,0,"Level dragon",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,87,0.908,10 min,3,3,0,4,1799,3.8,247.3,3,1,"lézard actif",1.8,0
+P2_E_V123_rb_reduit_etoiles2,base,87,0.908,15 min,3,4,0,6,3551,4.3,579.2,4,3,"OrbSellValue",0.3,0
+P2_E_V123_rb_reduit_etoiles2,base,87,0.908,30 min,3,4,0,15,2.666e+04,4.3,2102,6,7,"Renaissance 1",3.9,0
+P2_E_V123_rb_reduit_etoiles2,base,87,0.908,1 h,7,6,2,17,1.006e+06,4.9,5.619e+04,2,43,"Strength ×6",18.7,0
+P2_E_V123_rb_reduit_etoiles2,base,87,0.908,2 h,8,8,4,21,8.542e+06,20.6,1.669e+05,2,49,"Speed ×7",16.6,1
+P2_E_V123_rb_reduit_etoiles2,base,87,0.908,5 h,11,11,6,24,2.261e+08,57.8,2.57e+06,18,71,"Renaissance 7",0.3,6
+P2_E_V123_rb_reduit_etoiles2,base,87,0.908,10 h,12,12,8,24,4.122e+09,57.8,2.699e+07,2,124,"Strength ×1",16.4,15
+P2_E_V123_rb_reduit_etoiles2,base,87,0.908,25 h,12,12,12,22,6.047e+11,242.0,1.159e+09,21,142,"maîtrise pour la Renaissance",0.0,25
+P2_E_V123_rb_reduit_etoiles2,base,87,0.908,50 h,12,12,15,24,3.86e+12,242.0,3.422e+09,21,142,"maîtrise pour la Renaissance",0.0,42
+P2_E_V123_rb_reduit_etoiles2,base,88,1.012,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,88,1.012,5 min,4,2,0,3,660.4,1.4,298.3,2,0,"OrbSellValue",0.7,0
+P2_E_V123_rb_reduit_etoiles2,base,88,1.012,10 min,4,5,0,7,2234,1.4,356.8,3,1,"lézard actif",0.2,0
+P2_E_V123_rb_reduit_etoiles2,base,88,1.012,15 min,4,5,0,8,5485,1.4,986,5,5,"lézard PeuCommun",0.7,0
+P2_E_V123_rb_reduit_etoiles2,base,88,1.012,30 min,4,5,0,14,2.953e+04,1.5,1785,6,7,"Renaissance 1",3.0,0
+P2_E_V123_rb_reduit_etoiles2,base,88,1.012,1 h,7,7,1,18,1.395e+05,10.8,4964,8,18,"Renaissance 2",19.3,0
+P2_E_V123_rb_reduit_etoiles2,base,88,1.012,2 h,9,9,2,21,7.651e+05,15.6,1.216e+04,2,26,"Speed ×6",215.2,3
+P2_E_V123_rb_reduit_etoiles2,base,88,1.012,5 h,12,12,3,24,1.494e+08,56.5,2.566e+06,2,65,"Speed ×2",33.5,8
+P2_E_V123_rb_reduit_etoiles2,base,88,1.012,10 h,12,12,6,24,3.013e+09,85.3,1.744e+07,2,112,"Strength ×2",69.9,16
+P2_E_V123_rb_reduit_etoiles2,base,88,1.012,25 h,12,12,11,24,4.879e+11,101.5,1.333e+09,21,141,"maîtrise pour la Renaissance",0.0,30
+P2_E_V123_rb_reduit_etoiles2,base,88,1.012,50 h,12,12,14,21,3.324e+12,213.5,2.488e+09,21,142,"maîtrise pour la Renaissance",0.0,53
+P2_E_V123_rb_reduit_etoiles2,base,89,0.915,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,89,0.915,5 min,3,3,0,3,509.4,1.4,305.3,2,0,"emplacement 3",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,89,0.915,10 min,3,3,0,5,2380,1.9,679.3,3,2,"emplacement 4",0.1,0
+P2_E_V123_rb_reduit_etoiles2,base,89,0.915,15 min,3,4,0,6,6134,1.9,832.8,5,5,"OrbSellValue",0.4,0
+P2_E_V123_rb_reduit_etoiles2,base,89,0.915,30 min,3,4,1,15,4.12e+04,1.9,2729,2,7,"Speed ×6",0.2,0
+P2_E_V123_rb_reduit_etoiles2,base,89,0.915,1 h,6,6,2,20,3.053e+05,5.2,2.325e+04,10,26,"Level dragon",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,89,0.915,2 h,6,7,3,24,3.232e+06,12.4,7.937e+04,12,32,"Renaissance 4",33.9,1
+P2_E_V123_rb_reduit_etoiles2,base,89,0.915,5 h,11,11,6,24,1.091e+08,31.8,1.604e+06,2,61,"Speed ×2",0.0,5
+P2_E_V123_rb_reduit_etoiles2,base,89,0.915,10 h,12,12,8,24,3.164e+09,77.0,2.847e+07,2,121,"Speed ×1",1.4,11
+P2_E_V123_rb_reduit_etoiles2,base,89,0.915,25 h,12,12,12,24,6.722e+11,98.0,1.779e+09,21,139,"maîtrise pour la Renaissance",0.0,23
+P2_E_V123_rb_reduit_etoiles2,base,89,0.915,50 h,12,12,15,24,5.159e+12,204.0,6.934e+09,21,143,"maîtrise pour la Renaissance",0.0,43
+P2_E_V123_rb_reduit_etoiles2,base,90,1.019,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,90,1.019,5 min,4,4,0,2,471.6,2.3,419,2,0,"Speed ×6",14.6,0
+P2_E_V123_rb_reduit_etoiles2,base,90,1.019,10 min,5,4,0,3,2640,3.9,429,2,3,"Speed ×2",3.1,0
+P2_E_V123_rb_reduit_etoiles2,base,90,1.019,15 min,6,6,0,4,5084,3.9,489.2,2,4,"Speed ×2",3.0,0
+P2_E_V123_rb_reduit_etoiles2,base,90,1.019,30 min,6,6,0,5,2.032e+04,3.9,1154,6,9,"Renaissance 1",11.4,0
+P2_E_V123_rb_reduit_etoiles2,base,90,1.019,1 h,8,8,2,8,3.086e+05,9.9,2.975e+04,2,27,"Renaissance 2",5.7,0
+P2_E_V123_rb_reduit_etoiles2,base,90,1.019,2 h,9,10,4,12,7.188e+06,17.2,1.906e+05,2,40,"Renaissance 4",23.1,2
+P2_E_V123_rb_reduit_etoiles2,base,90,1.019,5 h,12,12,5,14,1.295e+08,58.5,8.652e+05,2,69,"Speed ×2",36.1,5
+P2_E_V123_rb_reduit_etoiles2,base,90,1.019,10 h,12,12,8,20,5.471e+09,88.6,1.513e+08,15,123,"Level dragon",0.0,11
+P2_E_V123_rb_reduit_etoiles2,base,90,1.019,25 h,12,12,11,24,7.938e+11,146.8,1.749e+09,21,142,"maîtrise pour la Renaissance",0.0,21
+P2_E_V123_rb_reduit_etoiles2,base,90,1.019,50 h,12,12,15,22,6.257e+12,169.8,4.716e+09,21,143,"maîtrise pour la Renaissance",0.0,44
+P2_E_V123_rb_reduit_etoiles2,base,91,0.922,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,91,0.922,5 min,4,2,0,3,295.2,1.8,109.1,2,0,"Strength ×3",8.6,0
+P2_E_V123_rb_reduit_etoiles2,base,91,0.922,10 min,4,3,0,4,1182,1.8,233.9,3,0,"OrbSellValue",0.1,0
+P2_E_V123_rb_reduit_etoiles2,base,91,0.922,15 min,4,4,0,6,2592,1.8,328.5,4,2,"lézard actif",1.5,0
+P2_E_V123_rb_reduit_etoiles2,base,91,0.922,30 min,4,4,0,14,1.649e+04,1.8,1385,6,7,"Renaissance 1",13.9,0
+P2_E_V123_rb_reduit_etoiles2,base,91,0.922,1 h,4,5,1,17,8.649e+04,3.4,4341,8,12,"Renaissance 2",32.1,0
+P2_E_V123_rb_reduit_etoiles2,base,91,0.922,2 h,5,5,2,24,1.135e+06,6.3,3.049e+04,10,21,"Renaissance 3",5.3,0
+P2_E_V123_rb_reduit_etoiles2,base,91,0.922,5 h,9,9,5,24,5.833e+07,31.4,8.069e+05,16,55,"Renaissance 6",22.1,2
+P2_E_V123_rb_reduit_etoiles2,base,91,0.922,10 h,12,12,8,24,1.292e+09,39.7,1.439e+07,21,101,"Renaissance 9",16.8,9
+P2_E_V123_rb_reduit_etoiles2,base,91,0.922,25 h,12,12,12,24,3.77e+11,110.0,1.189e+09,21,135,"maîtrise pour la Renaissance",0.0,25
+P2_E_V123_rb_reduit_etoiles2,base,91,0.922,50 h,12,12,14,21,5.257e+12,149.8,4.51e+09,21,141,"maîtrise pour la Renaissance",0.0,51
+P2_E_V123_rb_reduit_etoiles2,base,92,1.026,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,92,1.026,5 min,4,5,0,3,237.6,3.1,535.3,2,0,"Strength ×2",0.7,0
+P2_E_V123_rb_reduit_etoiles2,base,92,1.026,10 min,5,5,0,4,3711,3.1,925.4,4,4,"OrbSellValue",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,92,1.026,15 min,5,5,0,5,9311,3.1,1441,5,8,"emplacement 6",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,92,1.026,30 min,5,5,0,10,3.065e+04,6.1,1670,6,8,"Renaissance 1",2.2,0
+P2_E_V123_rb_reduit_etoiles2,base,92,1.026,1 h,8,7,1,12,9.399e+04,10.4,4697,6,26,"lézard actif",0.0,1
+P2_E_V123_rb_reduit_etoiles2,base,92,1.026,2 h,10,9,2,16,8.708e+05,13.2,4.597e+04,2,38,"Strength ×8",19.4,3
+P2_E_V123_rb_reduit_etoiles2,base,92,1.026,5 h,12,12,5,21,9.435e+07,30.9,1.147e+06,2,65,"Speed ×4",127.5,10
+P2_E_V123_rb_reduit_etoiles2,base,92,1.026,10 h,12,12,9,24,1.523e+10,44.8,2.243e+08,19,136,"OrbSellValue",0.0,17
+P2_E_V123_rb_reduit_etoiles2,base,92,1.026,25 h,12,12,12,24,6.862e+11,98.5,1.38e+09,21,142,"maîtrise pour la Renaissance",0.0,32
+P2_E_V123_rb_reduit_etoiles2,base,92,1.026,50 h,12,12,15,23,3.768e+12,202.5,3.028e+09,21,143,"maîtrise pour la Renaissance",0.0,48
+P2_E_V123_rb_reduit_etoiles2,base,93,0.930,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,93,0.930,5 min,4,3,0,4,324.9,1.3,114,3,0,"Level dragon",0.1,0
+P2_E_V123_rb_reduit_etoiles2,base,93,0.930,10 min,4,3,0,4,1004,2.7,139.1,3,0,"OrbSellValue",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,93,0.930,15 min,4,4,0,5,1845,2.7,155.9,4,2,"lézard actif",7.6,0
+P2_E_V123_rb_reduit_etoiles2,base,93,0.930,30 min,4,4,0,13,9158,2.7,1066,5,7,"emplacement 6",0.1,0
+P2_E_V123_rb_reduit_etoiles2,base,93,0.930,1 h,5,4,1,19,7.279e+04,3.5,5133,8,17,"Renaissance 2",30.3,0
+P2_E_V123_rb_reduit_etoiles2,base,93,0.930,2 h,6,6,2,24,1.51e+06,5.1,5.459e+04,10,31,"Renaissance 3",0.2,0
+P2_E_V123_rb_reduit_etoiles2,base,93,0.930,5 h,9,9,5,24,6.09e+07,28.8,7.388e+05,16,49,"Renaissance 6",20.6,3
+P2_E_V123_rb_reduit_etoiles2,base,93,0.930,10 h,12,12,8,24,4.219e+09,35.9,2.699e+07,2,123,"Strength ×1",20.3,12
+P2_E_V123_rb_reduit_etoiles2,base,93,0.930,25 h,12,12,11,23,6.962e+11,114.0,2.029e+09,21,140,"maîtrise pour la Renaissance",0.0,30
+P2_E_V123_rb_reduit_etoiles2,base,93,0.930,50 h,12,12,15,22,7.863e+12,164.8,7.305e+09,20,143,"emplacement 20",0.0,49
+P2_E_V123_rb_reduit_etoiles2,base,94,1.033,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,94,1.033,5 min,5,0,0,1,167.7,5.0,39.13,2,0,"Strength ×2",12.0,0
+P2_E_V123_rb_reduit_etoiles2,base,94,1.033,10 min,5,5,0,2,1493,7.0,543.5,2,3,"Speed ×1",0.1,0
+P2_E_V123_rb_reduit_etoiles2,base,94,1.033,15 min,6,5,0,4,4955,7.0,1354,4,8,"LizardHarvestSpeed",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,94,1.033,30 min,6,6,0,6,3.396e+04,7.0,2061,6,11,"Renaissance 1",0.7,0
+P2_E_V123_rb_reduit_etoiles2,base,94,1.033,1 h,8,8,1,8,1.976e+05,7.0,9029,8,22,"Renaissance 2",5.6,0
+P2_E_V123_rb_reduit_etoiles2,base,94,1.033,2 h,11,11,2,13,2.505e+06,11.4,2.211e+05,10,44,"Renaissance 3",1.6,1
+P2_E_V123_rb_reduit_etoiles2,base,94,1.033,5 h,12,12,6,16,2.309e+08,30.6,2.617e+06,2,72,"Speed ×3",73.9,8
+P2_E_V123_rb_reduit_etoiles2,base,94,1.033,10 h,12,12,8,23,4.111e+10,47.4,4.487e+08,21,134,"3 dragons du biome 10 pour la Renaissance",0.0,17
+P2_E_V123_rb_reduit_etoiles2,base,94,1.033,25 h,12,12,12,24,1.106e+12,152.8,2.115e+09,21,140,"maîtrise pour la Renaissance",0.0,30
+P2_E_V123_rb_reduit_etoiles2,base,94,1.033,50 h,12,12,15,24,7.16e+12,152.8,6.444e+09,21,143,"maîtrise pour la Renaissance",0.0,49
+P2_E_V123_rb_reduit_etoiles2,base,95,0.937,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,95,0.937,5 min,4,3,0,3,682.5,1.3,255.3,2,0,"OrbSellValue",0.4,0
+P2_E_V123_rb_reduit_etoiles2,base,95,0.937,10 min,4,4,0,4,2532,2.1,736,3,1,"lézard actif",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,95,0.937,15 min,4,4,0,8,1.067e+04,2.1,1970,6,7,"Renaissance 1",11.9,0
+P2_E_V123_rb_reduit_etoiles2,base,95,0.937,30 min,5,4,1,14,4.486e+04,2.1,2722,2,17,"Speed ×2",1.6,0
+P2_E_V123_rb_reduit_etoiles2,base,95,0.937,1 h,6,7,1,15,1.265e+05,9.8,2722,2,20,"Speed ×4",10.5,0
+P2_E_V123_rb_reduit_etoiles2,base,95,0.937,2 h,8,8,3,22,2.307e+06,19.1,5.607e+04,2,49,"Speed ×1",0.9,1
+P2_E_V123_rb_reduit_etoiles2,base,95,0.937,5 h,10,10,6,24,1.589e+08,25.8,1.733e+06,18,68,"Renaissance 7",32.5,6
+P2_E_V123_rb_reduit_etoiles2,base,95,0.937,10 h,12,12,8,24,4.219e+09,48.3,1.609e+07,2,121,"Strength ×2",19.9,13
+P2_E_V123_rb_reduit_etoiles2,base,95,0.937,25 h,12,12,12,24,1.479e+12,128.2,2.453e+09,21,141,"maîtrise pour la Renaissance",0.0,29
+P2_E_V123_rb_reduit_etoiles2,base,95,0.937,50 h,12,12,15,21,1.001e+13,224.0,8.547e+09,21,144,"maîtrise pour la Renaissance",0.0,49
+P2_E_V123_rb_reduit_etoiles2,base,96,1.040,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,96,1.040,5 min,5,4,0,2,440.2,2.4,183.7,2,0,"Speed ×7",56.2,0
+P2_E_V123_rb_reduit_etoiles2,base,96,1.040,10 min,5,5,0,5,1549,3.5,506.1,3,2,"lézard actif",1.8,0
+P2_E_V123_rb_reduit_etoiles2,base,96,1.040,15 min,5,5,0,7,5346,3.5,857.5,5,7,"lézard PeuCommun",0.9,0
+P2_E_V123_rb_reduit_etoiles2,base,96,1.040,30 min,5,6,0,10,3.329e+04,3.7,2160,6,9,"Renaissance 1",0.7,0
+P2_E_V123_rb_reduit_etoiles2,base,96,1.040,1 h,7,8,1,12,1.293e+05,8.0,3897,2,25,"Strength ×6",112.4,0
+P2_E_V123_rb_reduit_etoiles2,base,96,1.040,2 h,9,8,3,17,2.274e+06,16.4,1.193e+05,12,43,"Renaissance 4",31.9,3
+P2_E_V123_rb_reduit_etoiles2,base,96,1.040,5 h,12,12,5,21,5.445e+07,67.8,1.977e+06,16,70,"LizardHarvestSpeed",0.0,9
+P2_E_V123_rb_reduit_etoiles2,base,96,1.040,10 h,12,12,9,24,1.278e+10,67.8,1.008e+08,21,133,"3 dragons du biome 11 pour la Renaissance",0.0,14
+P2_E_V123_rb_reduit_etoiles2,base,96,1.040,25 h,12,12,13,24,1.024e+12,84.2,1.667e+09,21,143,"maîtrise pour la Renaissance",0.0,29
+P2_E_V123_rb_reduit_etoiles2,base,96,1.040,50 h,12,12,16,21,4.528e+12,132.8,2.862e+09,21,143,"maîtrise pour la Renaissance",0.0,53
+P2_E_V123_rb_reduit_etoiles2,base,97,0.944,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,97,0.944,5 min,4,3,0,3,355.2,1.4,127,2,0,"Level dragon",0.2,0
+P2_E_V123_rb_reduit_etoiles2,base,97,0.944,10 min,4,3,0,3,1190,1.4,195.8,3,0,"OrbSellValue",1.2,0
+P2_E_V123_rb_reduit_etoiles2,base,97,0.944,15 min,4,4,0,6,2530,1.4,351.5,3,1,"lézard actif",1.0,0
+P2_E_V123_rb_reduit_etoiles2,base,97,0.944,30 min,4,4,0,11,2.032e+04,1.7,1498,6,7,"Renaissance 1",8.9,0
+P2_E_V123_rb_reduit_etoiles2,base,97,0.944,1 h,6,7,1,17,7.46e+04,5.2,4672,7,19,"Level dragon",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,97,0.944,2 h,8,8,2,20,1.657e+06,17.2,1.179e+05,10,34,"Renaissance 3",0.0,1
+P2_E_V123_rb_reduit_etoiles2,base,97,0.944,5 h,10,11,6,24,1.587e+08,40.6,1.674e+06,18,62,"Renaissance 7",34.7,6
+P2_E_V123_rb_reduit_etoiles2,base,97,0.944,10 h,12,12,7,24,2.486e+09,55.9,3.406e+07,11,112,"Speed dragon",0.0,15
+P2_E_V123_rb_reduit_etoiles2,base,97,0.944,25 h,12,12,11,24,4.898e+11,154.1,1.191e+09,21,142,"maîtrise pour la Renaissance",0.0,25
+P2_E_V123_rb_reduit_etoiles2,base,97,0.944,50 h,12,12,14,23,3.576e+12,179.0,2.858e+09,21,143,"maîtrise pour la Renaissance",0.0,50
+P2_E_V123_rb_reduit_etoiles2,base,98,1.048,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,98,1.048,5 min,5,5,0,3,260.5,2.9,319.5,2,0,"Speed ×5",11.6,0
+P2_E_V123_rb_reduit_etoiles2,base,98,1.048,10 min,5,5,0,6,2168,2.9,403.9,4,2,"lézard actif",1.3,0
+P2_E_V123_rb_reduit_etoiles2,base,98,1.048,15 min,5,5,0,9,5424,2.9,714.4,5,5,"lézard PeuCommun",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,98,1.048,30 min,5,5,0,10,2.653e+04,3.7,1982,6,7,"Renaissance 1",4.3,0
+P2_E_V123_rb_reduit_etoiles2,base,98,1.048,1 h,5,5,1,19,1.387e+05,3.9,6217,8,11,"Renaissance 2",14.2,0
+P2_E_V123_rb_reduit_etoiles2,base,98,1.048,2 h,9,9,3,24,1.631e+06,24.1,7.735e+04,9,34,"Level dragon",0.0,1
+P2_E_V123_rb_reduit_etoiles2,base,98,1.048,5 h,12,12,5,24,2.914e+08,51.4,5.495e+06,2,68,"Speed ×4",15.6,4
+P2_E_V123_rb_reduit_etoiles2,base,98,1.048,10 h,12,12,7,24,1.155e+10,51.4,1.419e+08,20,127,"3 dragons du biome 9 pour la Renaissance",0.0,12
+P2_E_V123_rb_reduit_etoiles2,base,98,1.048,25 h,12,12,11,24,5.983e+11,142.0,1.217e+09,21,140,"maîtrise pour la Renaissance",0.0,27
+P2_E_V123_rb_reduit_etoiles2,base,98,1.048,50 h,12,12,14,21,3.827e+12,170.2,2.568e+09,21,142,"maîtrise pour la Renaissance",0.0,49
+P2_E_V123_rb_reduit_etoiles2,base,99,0.951,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,99,0.951,5 min,4,2,0,2,407.6,2.8,194.6,2,1,"Speed ×1",1.2,0
+P2_E_V123_rb_reduit_etoiles2,base,99,0.951,10 min,4,4,0,3,2413,2.8,425.9,4,3,"lézard PeuCommun",1.6,0
+P2_E_V123_rb_reduit_etoiles2,base,99,0.951,15 min,4,5,0,5,6165,2.8,1195,5,6,"Level dragon",0.2,0
+P2_E_V123_rb_reduit_etoiles2,base,99,0.951,30 min,4,5,1,15,3.638e+04,2.8,2254,2,8,"Renaissance 1",10.7,0
+P2_E_V123_rb_reduit_etoiles2,base,99,0.951,1 h,5,5,2,20,2.495e+05,2.8,6610,2,18,"Speed ×3",0.3,0
+P2_E_V123_rb_reduit_etoiles2,base,99,0.951,2 h,9,9,3,24,3.02e+06,14.2,1.147e+05,12,43,"Renaissance 4",30.3,1
+P2_E_V123_rb_reduit_etoiles2,base,99,0.951,5 h,10,11,6,24,1.332e+08,26.4,3.121e+06,18,66,"Renaissance 7",26.8,8
+P2_E_V123_rb_reduit_etoiles2,base,99,0.951,10 h,12,12,9,24,2.479e+09,57.6,4.852e+07,10,112,"Level dragon",0.0,15
+P2_E_V123_rb_reduit_etoiles2,base,99,0.951,25 h,12,12,12,22,5.122e+11,117.5,1.192e+09,21,139,"maîtrise pour la Renaissance",0.0,28
+P2_E_V123_rb_reduit_etoiles2,base,99,0.951,50 h,12,12,14,21,3.812e+12,153.2,2.89e+09,21,142,"maîtrise pour la Renaissance",0.0,51
+P2_E_V123_rb_reduit_etoiles2,base,100,1.055,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_E_V123_rb_reduit_etoiles2,base,100,1.055,5 min,5,5,0,3,357.3,2.9,171.2,2,0,"Speed ×6",36.3,0
+P2_E_V123_rb_reduit_etoiles2,base,100,1.055,10 min,5,5,0,5,1460,2.9,262.1,3,2,"lézard actif",3.2,0
+P2_E_V123_rb_reduit_etoiles2,base,100,1.055,15 min,5,6,0,7,3417,4.0,683.1,4,3,"LizardHarvestSpeed",0.0,0
+P2_E_V123_rb_reduit_etoiles2,base,100,1.055,30 min,5,6,0,11,2.257e+04,4.0,1961,6,8,"Renaissance 1",6.4,0
+P2_E_V123_rb_reduit_etoiles2,base,100,1.055,1 h,7,8,1,15,1.475e+05,4.6,6959,8,21,"Renaissance 2",13.2,0
+P2_E_V123_rb_reduit_etoiles2,base,100,1.055,2 h,11,11,2,18,2.322e+06,17.7,2.917e+05,10,45,"Renaissance 3",0.6,2
+P2_E_V123_rb_reduit_etoiles2,base,100,1.055,5 h,12,12,6,21,1.164e+08,38.6,1.76e+06,12,66,"Speed dragon",0.0,6
+P2_E_V123_rb_reduit_etoiles2,base,100,1.055,10 h,12,12,8,24,1.714e+10,65.1,1.534e+08,21,133,"3 dragons du biome 10 pour la Renaissance",0.0,11
+P2_E_V123_rb_reduit_etoiles2,base,100,1.055,25 h,12,12,13,24,1.004e+12,106.4,2.02e+09,21,144,"maîtrise pour la Renaissance",0.0,28
+P2_E_V123_rb_reduit_etoiles2,base,100,1.055,50 h,12,12,15,24,5.358e+12,134.2,4.375e+09,21,144,"maîtrise pour la Renaissance",0.0,53

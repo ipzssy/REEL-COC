@@ -1,0 +1,276 @@
+config,profil,graine,habilete,point,biome,biome_vole,renaissances,dragons,gagne,stagnation_max_min,revenu_min,emplacements,ameliorations,objectif,objectif_min,nb_stagnations
+P2_F_V123_niveaux_20,explorateur,76,1.028,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,76,1.028,5 min,5,0,0,1,167.7,5.0,39.13,2,0,"Strength ×2",12.0,0
+P2_F_V123_niveaux_20,explorateur,76,1.028,10 min,5,5,0,2,669.9,6.9,169.2,2,0,"Speed ×6",34.9,0
+P2_F_V123_niveaux_20,explorateur,76,1.028,15 min,5,5,0,3,3594,6.9,834.8,4,2,"OrbSellValue",0.1,0
+P2_F_V123_niveaux_20,explorateur,76,1.028,30 min,5,5,0,7,2.304e+04,6.9,1353,6,6,"Renaissance 1",7.3,0
+P2_F_V123_niveaux_20,explorateur,76,1.028,1 h,8,8,1,9,1.616e+05,8.5,2.197e+04,8,27,"Renaissance 2",6.8,0
+P2_F_V123_niveaux_20,explorateur,76,1.028,2 h,9,9,3,11,4.94e+06,26.0,1.097e+05,12,35,"Renaissance 4",9.6,1
+P2_F_V123_niveaux_20,explorateur,76,1.028,5 h,12,12,6,17,1.784e+08,48.8,1.718e+06,2,60,"Speed ×6",69.0,6
+P2_F_V123_niveaux_20,explorateur,76,1.028,10 h,12,12,8,22,1.311e+10,106.2,1.325e+08,21,129,"3 dragons du biome 10 pour la Renaissance",0.0,11
+P2_F_V123_niveaux_20,explorateur,76,1.028,25 h,12,12,11,23,4.647e+11,197.5,7.593e+08,21,139,"maîtrise pour la Renaissance",0.0,17
+P2_F_V123_niveaux_20,explorateur,76,1.028,50 h,12,12,16,22,2.914e+12,214.5,2.181e+09,21,142,"maîtrise pour la Renaissance",0.0,32
+P2_F_V123_niveaux_20,explorateur,77,1.105,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,77,1.105,5 min,5,6,0,2,173.8,3.2,81.58,2,0,"Strength ×2",5.7,0
+P2_F_V123_niveaux_20,explorateur,77,1.105,10 min,5,6,0,3,1034,3.2,380.1,2,1,"emplacement 3",0.1,0
+P2_F_V123_niveaux_20,explorateur,77,1.105,15 min,5,6,0,3,2806,3.4,440.4,3,2,"Level dragon",0.0,0
+P2_F_V123_niveaux_20,explorateur,77,1.105,30 min,8,6,0,5,4.322e+04,4.4,6187,6,15,"Renaissance 1",0.9,0
+P2_F_V123_niveaux_20,explorateur,77,1.105,1 h,9,8,1,6,3.423e+05,15.0,1.299e+04,2,24,"Speed ×5",14.3,1
+P2_F_V123_niveaux_20,explorateur,77,1.105,2 h,12,12,2,9,2.734e+06,29.2,4.483e+04,2,39,"Speed ×1",19.2,3
+P2_F_V123_niveaux_20,explorateur,77,1.105,5 h,12,12,3,12,1.061e+08,79.2,1.333e+06,2,75,"Speed ×3",187.9,8
+P2_F_V123_niveaux_20,explorateur,77,1.105,10 h,12,12,6,19,2.133e+10,79.2,1.471e+08,18,127,"3 dragons du biome 8 pour la Renaissance",0.0,14
+P2_F_V123_niveaux_20,explorateur,77,1.105,25 h,12,12,11,23,6.932e+11,203.8,1.417e+09,21,141,"maîtrise pour la Renaissance",0.0,22
+P2_F_V123_niveaux_20,explorateur,77,1.105,50 h,12,12,15,24,4.826e+12,209.5,4.166e+09,21,145,"maîtrise pour la Renaissance",0.0,35
+P2_F_V123_niveaux_20,explorateur,78,1.011,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,78,1.011,5 min,4,4,0,3,461.1,2.3,534.4,2,0,"Strength ×3",1.5,0
+P2_F_V123_niveaux_20,explorateur,78,1.011,10 min,5,5,0,4,3214,2.3,534.4,2,6,"Speed ×1",0.6,0
+P2_F_V123_niveaux_20,explorateur,78,1.011,15 min,6,6,0,6,6938,2.3,1131,4,10,"OrbSellValue",0.0,0
+P2_F_V123_niveaux_20,explorateur,78,1.011,30 min,6,6,0,6,3.373e+04,7.7,1950,6,14,"Renaissance 1",1.8,0
+P2_F_V123_niveaux_20,explorateur,78,1.011,1 h,8,8,2,10,4.693e+05,9.7,4.746e+04,2,31,"Speed ×5",7.1,0
+P2_F_V123_niveaux_20,explorateur,78,1.011,2 h,11,12,4,12,9.347e+06,22.4,5.435e+05,2,60,"Renaissance 4",7.8,2
+P2_F_V123_niveaux_20,explorateur,78,1.011,5 h,12,12,5,13,1.648e+08,68.1,1.981e+06,2,70,"Speed ×1",38.3,6
+P2_F_V123_niveaux_20,explorateur,78,1.011,10 h,12,12,8,20,2.562e+10,68.1,3.464e+08,21,132,"3 dragons du biome 10 pour la Renaissance",0.0,16
+P2_F_V123_niveaux_20,explorateur,78,1.011,25 h,12,12,11,24,8.079e+11,148.5,1.529e+09,21,141,"maîtrise pour la Renaissance",0.0,24
+P2_F_V123_niveaux_20,explorateur,78,1.011,50 h,12,12,15,23,4.147e+12,199.8,2.999e+09,21,143,"maîtrise pour la Renaissance",0.0,38
+P2_F_V123_niveaux_20,explorateur,79,1.088,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,79,1.088,5 min,5,0,0,1,167.7,5.0,39.13,2,0,"Strength ×2",12.0,0
+P2_F_V123_niveaux_20,explorateur,79,1.088,10 min,5,6,0,2,1312,6.5,661.9,2,0,"Speed ×4",1.5,0
+P2_F_V123_niveaux_20,explorateur,79,1.088,15 min,7,6,0,3,4716,6.5,661.9,2,4,"Speed ×4",19.3,0
+P2_F_V123_niveaux_20,explorateur,79,1.088,30 min,7,7,0,5,3.902e+04,6.5,5055,6,13,"Renaissance 1",0.6,0
+P2_F_V123_niveaux_20,explorateur,79,1.088,1 h,10,7,1,6,2.61e+05,13.1,9173,2,21,"Speed ×2",8.6,1
+P2_F_V123_niveaux_20,explorateur,79,1.088,2 h,11,12,4,13,7.776e+06,13.1,2.337e+05,2,49,"Speed ×3",2.4,1
+P2_F_V123_niveaux_20,explorateur,79,1.088,5 h,12,12,6,15,2.131e+08,42.1,2.862e+06,2,87,"Strength ×8",15.4,7
+P2_F_V123_niveaux_20,explorateur,79,1.088,10 h,12,12,7,20,4.284e+10,102.9,3.095e+08,20,129,"3 dragons du biome 9 pour la Renaissance",0.0,13
+P2_F_V123_niveaux_20,explorateur,79,1.088,25 h,12,12,11,24,1.897e+12,156.5,4.545e+09,21,142,"maîtrise pour la Renaissance",0.0,20
+P2_F_V123_niveaux_20,explorateur,79,1.088,50 h,12,12,17,23,1.059e+13,181.0,6.54e+09,21,146,"maîtrise pour la Renaissance",0.0,36
+P2_F_V123_niveaux_20,explorateur,80,0.994,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,80,0.994,5 min,5,4,0,3,418.8,2.1,319.3,2,1,"Speed ×1",0.7,0
+P2_F_V123_niveaux_20,explorateur,80,0.994,10 min,5,5,0,5,2438,2.1,459.1,3,3,"lézard actif",1.5,0
+P2_F_V123_niveaux_20,explorateur,80,0.994,15 min,5,5,0,5,6196,2.2,953.4,5,7,"Level dragon",0.0,0
+P2_F_V123_niveaux_20,explorateur,80,0.994,30 min,5,5,0,6,2.771e+04,6.0,1496,6,8,"Renaissance 1",5.0,0
+P2_F_V123_niveaux_20,explorateur,80,0.994,1 h,6,7,1,9,1.14e+05,11.7,3468,2,13,"Speed ×5",10.9,0
+P2_F_V123_niveaux_20,explorateur,80,0.994,2 h,9,9,3,14,3.27e+06,23.3,1.426e+05,12,37,"Renaissance 4",20.3,2
+P2_F_V123_niveaux_20,explorateur,80,0.994,5 h,12,12,5,17,1.592e+08,55.8,1.883e+06,2,77,"Speed ×5",47.1,5
+P2_F_V123_niveaux_20,explorateur,80,0.994,10 h,12,12,8,22,1.376e+10,103.4,2.615e+08,21,132,"3 dragons du biome 10 pour la Renaissance",0.0,12
+P2_F_V123_niveaux_20,explorateur,80,0.994,25 h,12,12,11,24,8.672e+11,170.5,1.751e+09,21,139,"maîtrise pour la Renaissance",0.0,20
+P2_F_V123_niveaux_20,explorateur,80,0.994,50 h,12,12,16,21,4.691e+12,178.2,3.132e+09,21,142,"maîtrise pour la Renaissance",0.0,39
+P2_F_V123_niveaux_20,explorateur,81,1.071,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,81,1.071,5 min,5,6,0,1,167.7,3.3,39.13,2,0,"Strength ×2",12.0,0
+P2_F_V123_niveaux_20,explorateur,81,1.071,10 min,6,6,0,3,1233,3.3,317.6,2,2,"Level dragon",0.8,0
+P2_F_V123_niveaux_20,explorateur,81,1.071,15 min,6,6,0,4,3575,3.3,709.3,3,3,"lézard actif",0.0,0
+P2_F_V123_niveaux_20,explorateur,81,1.071,30 min,8,6,1,6,6.219e+04,5.4,6660,2,19,"Speed ×2",1.2,0
+P2_F_V123_niveaux_20,explorateur,81,1.071,1 h,10,10,2,10,4.196e+05,7.1,1.973e+04,2,28,"Speed ×1",2.9,0
+P2_F_V123_niveaux_20,explorateur,81,1.071,2 h,10,10,2,10,1.604e+06,56.4,1.973e+04,2,29,"Speed ×5",33.1,0
+P2_F_V123_niveaux_20,explorateur,81,1.071,5 h,12,12,5,14,4.922e+08,83.0,3.705e+06,2,94,"Strength ×7",27.2,4
+P2_F_V123_niveaux_20,explorateur,81,1.071,10 h,12,12,9,20,6.6e+10,83.4,5.699e+08,21,139,"3 dragons du biome 11 pour la Renaissance",0.0,9
+P2_F_V123_niveaux_20,explorateur,81,1.071,25 h,12,12,13,24,1.264e+12,188.8,2.395e+09,21,143,"maîtrise pour la Renaissance",0.0,20
+P2_F_V123_niveaux_20,explorateur,81,1.071,50 h,12,12,16,24,6.374e+12,197.0,4.294e+09,21,144,"maîtrise pour la Renaissance",0.0,34
+P2_F_V123_niveaux_20,explorateur,82,0.977,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,82,0.977,5 min,4,5,0,1,167.7,2.8,39.13,2,0,"Strength ×2",12.0,0
+P2_F_V123_niveaux_20,explorateur,82,0.977,10 min,4,5,0,6,1511,2.8,395.3,3,0,"lézard actif",2.5,0
+P2_F_V123_niveaux_20,explorateur,82,0.977,15 min,4,5,0,7,4356,2.8,826.5,4,4,"OrbSellValue",0.4,0
+P2_F_V123_niveaux_20,explorateur,82,0.977,30 min,5,5,1,11,5.489e+04,2.9,5135,2,13,"Speed ×2",0.0,0
+P2_F_V123_niveaux_20,explorateur,82,0.977,1 h,8,9,1,15,3.52e+05,10.6,2.458e+04,8,29,"Renaissance 2",1.7,1
+P2_F_V123_niveaux_20,explorateur,82,0.977,2 h,10,10,2,16,1.84e+06,19.8,2.479e+04,2,38,"Speed ×8",2067.8,3
+P2_F_V123_niveaux_20,explorateur,82,0.977,5 h,12,12,4,20,3.692e+08,47.0,7.229e+06,2,83,"Speed ×1",6.7,7
+P2_F_V123_niveaux_20,explorateur,82,0.977,10 h,12,12,5,24,5.11e+09,47.4,1.451e+08,16,121,"3 dragons du biome 7 pour la Renaissance",0.0,18
+P2_F_V123_niveaux_20,explorateur,82,0.977,25 h,12,12,11,24,1.211e+12,144.8,2.984e+09,21,140,"maîtrise pour la Renaissance",0.0,27
+P2_F_V123_niveaux_20,explorateur,82,0.977,50 h,12,12,14,23,7.767e+12,202.8,5.153e+09,21,143,"maîtrise pour la Renaissance",0.0,42
+P2_F_V123_niveaux_20,explorateur,83,1.053,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,83,1.053,5 min,5,0,0,1,167.7,5.0,39.13,2,0,"Strength ×2",12.0,0
+P2_F_V123_niveaux_20,explorateur,83,1.053,10 min,5,5,0,2,420.9,7.0,92.65,2,1,"Speed ×5",66.4,0
+P2_F_V123_niveaux_20,explorateur,83,1.053,15 min,5,5,0,3,2233,7.0,356.7,2,1,"Speed ×7",42.7,0
+P2_F_V123_niveaux_20,explorateur,83,1.053,30 min,6,6,0,5,2.037e+04,7.0,1586,6,10,"Renaissance 1",9.0,0
+P2_F_V123_niveaux_20,explorateur,83,1.053,1 h,9,8,1,9,1.823e+05,7.0,7107,2,25,"Speed ×7",257.3,0
+P2_F_V123_niveaux_20,explorateur,83,1.053,2 h,10,10,3,13,3.361e+06,26.3,1.455e+05,12,41,"Renaissance 4",20.2,1
+P2_F_V123_niveaux_20,explorateur,83,1.053,5 h,12,12,6,17,4.519e+08,36.1,3.64e+06,2,75,"Speed ×1",50.5,6
+P2_F_V123_niveaux_20,explorateur,83,1.053,10 h,12,12,9,21,3.314e+10,42.5,3.359e+08,18,134,"Level dragon",0.0,13
+P2_F_V123_niveaux_20,explorateur,83,1.053,25 h,12,12,12,24,9.127e+11,234.8,1.67e+09,20,141,"Level dragon",0.0,19
+P2_F_V123_niveaux_20,explorateur,83,1.053,50 h,12,12,16,22,5.334e+12,234.8,3.766e+09,21,144,"maîtrise pour la Renaissance",0.0,36
+P2_F_V123_niveaux_20,explorateur,84,0.960,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,84,0.960,5 min,4,4,0,3,466.8,2.3,412.1,2,0,"Strength ×2",0.4,0
+P2_F_V123_niveaux_20,explorateur,84,0.960,10 min,5,5,0,4,3201,2.3,671,3,5,"lézard actif",0.8,0
+P2_F_V123_niveaux_20,explorateur,84,0.960,15 min,5,5,0,5,9705,2.3,1864,5,10,"emplacement 6",0.0,0
+P2_F_V123_niveaux_20,explorateur,84,0.960,30 min,5,5,1,9,4.036e+04,2.9,2487,2,12,"Speed ×5",5.8,0
+P2_F_V123_niveaux_20,explorateur,84,0.960,1 h,7,7,1,10,1.871e+05,11.9,5910,8,20,"Renaissance 2",9.7,1
+P2_F_V123_niveaux_20,explorateur,84,0.960,2 h,8,8,4,14,7.462e+06,13.4,2.936e+05,14,42,"Renaissance 5",53.9,4
+P2_F_V123_niveaux_20,explorateur,84,0.960,5 h,12,12,6,18,1.699e+08,49.3,3.994e+06,18,74,"Renaissance 7",19.4,9
+P2_F_V123_niveaux_20,explorateur,84,0.960,10 h,12,12,8,21,3.316e+10,77.5,2.382e+08,21,133,"3 dragons du biome 10 pour la Renaissance",0.0,16
+P2_F_V123_niveaux_20,explorateur,84,0.960,25 h,12,12,11,24,6.078e+11,127.8,8.691e+08,21,139,"maîtrise pour la Renaissance",0.0,27
+P2_F_V123_niveaux_20,explorateur,84,0.960,50 h,12,12,16,24,3.062e+12,205.8,2.317e+09,21,143,"maîtrise pour la Renaissance",0.0,40
+P2_F_V123_niveaux_20,explorateur,85,1.036,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,85,1.036,5 min,5,5,0,3,372.9,2.8,183.6,2,1,"Speed ×4",19.5,0
+P2_F_V123_niveaux_20,explorateur,85,1.036,10 min,5,5,0,4,1597,2.8,297.9,3,2,"lézard actif",4.0,0
+P2_F_V123_niveaux_20,explorateur,85,1.036,15 min,5,6,0,5,4133,2.8,773.9,4,4,"OrbSellValue",0.2,0
+P2_F_V123_niveaux_20,explorateur,85,1.036,30 min,5,6,0,6,2.127e+04,3.7,1459,6,8,"Renaissance 1",8.4,0
+P2_F_V123_niveaux_20,explorateur,85,1.036,1 h,9,8,1,8,2.495e+05,8.1,2.377e+04,2,31,"Speed ×2",5.4,0
+P2_F_V123_niveaux_20,explorateur,85,1.036,2 h,11,12,2,12,7.441e+06,8.7,1.593e+05,2,59,"Speed ×6",103.4,0
+P2_F_V123_niveaux_20,explorateur,85,1.036,5 h,12,12,5,15,2.51e+08,66.5,2.657e+06,2,82,"Speed ×6",128.9,2
+P2_F_V123_niveaux_20,explorateur,85,1.036,10 h,12,12,7,20,1.832e+10,84.3,2.284e+08,20,131,"3 dragons du biome 9 pour la Renaissance",0.0,11
+P2_F_V123_niveaux_20,explorateur,85,1.036,25 h,12,12,12,24,6.503e+11,158.8,2.01e+09,20,146,"Level dragon",0.0,20
+P2_F_V123_niveaux_20,explorateur,85,1.036,50 h,12,12,15,22,5.129e+12,162.5,3.559e+09,21,146,"maîtrise pour la Renaissance",0.0,36
+P2_F_V123_niveaux_20,explorateur,86,1.113,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,86,1.113,5 min,5,6,0,1,167.7,3.5,39.13,2,0,"Strength ×2",12.0,0
+P2_F_V123_niveaux_20,explorateur,86,1.113,10 min,5,6,0,3,723.7,3.5,183.1,3,0,"Level dragon",0.1,0
+P2_F_V123_niveaux_20,explorateur,86,1.113,15 min,5,6,0,4,2990,3.5,681.4,3,1,"lézard actif",0.0,0
+P2_F_V123_niveaux_20,explorateur,86,1.113,30 min,6,7,1,4,3.439e+04,4.5,3216,2,7,"Renaissance 1",7.7,0
+P2_F_V123_niveaux_20,explorateur,86,1.113,1 h,10,10,1,6,2.645e+05,12.9,2.253e+04,2,22,"Speed ×2",3.2,1
+P2_F_V123_niveaux_20,explorateur,86,1.113,2 h,11,12,1,7,2.048e+06,24.7,4.202e+04,2,24,"Speed ×6",72.0,2
+P2_F_V123_niveaux_20,explorateur,86,1.113,5 h,12,12,2,10,1.269e+08,57.3,9.333e+05,2,74,"Speed ×1",17.4,6
+P2_F_V123_niveaux_20,explorateur,86,1.113,10 h,12,12,5,16,7.312e+09,57.3,7.887e+07,16,123,"3 dragons du biome 7 pour la Renaissance",0.0,14
+P2_F_V123_niveaux_20,explorateur,86,1.113,25 h,12,12,9,24,5.122e+11,130.5,1.223e+09,20,144,"Level dragon",0.0,26
+P2_F_V123_niveaux_20,explorateur,86,1.113,50 h,12,12,13,24,4.17e+12,222.2,5.507e+09,21,145,"maîtrise pour la Renaissance",0.0,40
+P2_F_V123_niveaux_20,explorateur,87,1.019,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,87,1.019,5 min,4,5,0,2,234.3,2.7,194.6,2,0,"Speed ×1",0.1,0
+P2_F_V123_niveaux_20,explorateur,87,1.019,10 min,5,5,0,3,1572,2.7,318.2,3,2,"Level dragon",0.1,0
+P2_F_V123_niveaux_20,explorateur,87,1.019,15 min,5,5,0,3,3381,2.7,373.3,4,3,"lézard PeuCommun",0.6,0
+P2_F_V123_niveaux_20,explorateur,87,1.019,30 min,5,5,1,6,4.338e+04,6.4,4631,2,10,"Strength ×5",0.1,0
+P2_F_V123_niveaux_20,explorateur,87,1.019,1 h,7,8,2,9,4.561e+05,6.4,2.161e+04,2,30,"Speed ×8",27.6,0
+P2_F_V123_niveaux_20,explorateur,87,1.019,2 h,9,9,4,14,6.825e+06,17.4,2.049e+05,14,46,"Renaissance 5",78.5,2
+P2_F_V123_niveaux_20,explorateur,87,1.019,5 h,12,12,5,18,1.394e+08,70.8,1.734e+06,2,69,"Speed ×3",133.2,6
+P2_F_V123_niveaux_20,explorateur,87,1.019,10 h,12,12,8,23,1.348e+10,70.8,1.703e+08,21,134,"3 dragons du biome 10 pour la Renaissance",0.0,15
+P2_F_V123_niveaux_20,explorateur,87,1.019,25 h,12,12,12,24,5.776e+11,225.2,1.045e+09,21,139,"maîtrise pour la Renaissance",0.0,24
+P2_F_V123_niveaux_20,explorateur,87,1.019,50 h,12,12,16,24,4.187e+12,225.2,3.709e+09,21,142,"maîtrise pour la Renaissance",0.0,40
+P2_F_V123_niveaux_20,explorateur,88,1.096,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,88,1.096,5 min,5,0,0,1,167.7,5.0,39.13,2,0,"Strength ×2",12.0,0
+P2_F_V123_niveaux_20,explorateur,88,1.096,10 min,5,6,0,2,489.5,7.8,363.7,2,0,"Speed ×4",5.0,0
+P2_F_V123_niveaux_20,explorateur,88,1.096,15 min,5,6,0,4,3541,7.8,843.6,4,2,"OrbSellValue",0.1,0
+P2_F_V123_niveaux_20,explorateur,88,1.096,30 min,6,7,0,5,2.417e+04,7.8,1507,6,8,"Renaissance 1",6.2,0
+P2_F_V123_niveaux_20,explorateur,88,1.096,1 h,8,7,1,6,8.94e+04,8.2,3347,2,17,"Speed ×3",5.3,0
+P2_F_V123_niveaux_20,explorateur,88,1.096,2 h,12,12,2,11,3.789e+06,12.2,1.822e+05,2,42,"Speed ×8",724.3,1
+P2_F_V123_niveaux_20,explorateur,88,1.096,5 h,12,12,3,14,6.581e+07,168.0,5.328e+06,2,79,"Speed ×2",0.4,2
+P2_F_V123_niveaux_20,explorateur,88,1.096,10 h,12,12,6,18,2.203e+10,168.0,1.319e+08,18,124,"3 dragons du biome 8 pour la Renaissance",0.0,8
+P2_F_V123_niveaux_20,explorateur,88,1.096,25 h,12,12,9,23,7.189e+11,196.3,1.342e+09,21,139,"3 dragons du biome 11 pour la Renaissance",0.0,18
+P2_F_V123_niveaux_20,explorateur,88,1.096,50 h,12,12,15,24,5.226e+12,245.0,4.431e+09,21,144,"maîtrise pour la Renaissance",0.0,34
+P2_F_V123_niveaux_20,explorateur,89,1.002,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,89,1.002,5 min,4,5,0,3,266.2,3.0,539.2,2,0,"Strength ×2",0.7,0
+P2_F_V123_niveaux_20,explorateur,89,1.002,10 min,5,5,0,4,3065,3.0,824.1,2,6,"Speed ×1",0.6,0
+P2_F_V123_niveaux_20,explorateur,89,1.002,15 min,5,5,0,5,9584,3.0,1861,5,11,"Level dragon",0.0,0
+P2_F_V123_niveaux_20,explorateur,89,1.002,30 min,6,6,1,6,4.525e+04,7.6,2712,2,16,"Speed ×2",3.4,0
+P2_F_V123_niveaux_20,explorateur,89,1.002,1 h,8,9,1,9,2.284e+05,10.4,1.844e+04,8,27,"Renaissance 2",5.1,1
+P2_F_V123_niveaux_20,explorateur,89,1.002,2 h,10,10,4,14,8.309e+06,15.0,5.89e+05,14,53,"Level dragon",0.0,2
+P2_F_V123_niveaux_20,explorateur,89,1.002,5 h,12,12,5,18,1.539e+08,46.4,3.87e+06,12,72,"Level dragon",0.0,7
+P2_F_V123_niveaux_20,explorateur,89,1.002,10 h,12,12,9,20,8.965e+09,46.4,2.41e+08,21,129,"3 dragons du biome 11 pour la Renaissance",0.0,17
+P2_F_V123_niveaux_20,explorateur,89,1.002,25 h,12,12,13,24,9.376e+11,124.5,1.46e+09,21,143,"maîtrise pour la Renaissance",0.0,26
+P2_F_V123_niveaux_20,explorateur,89,1.002,50 h,12,12,18,23,5.028e+12,171.0,4.884e+09,21,145,"maîtrise pour la Renaissance",0.0,41
+P2_F_V123_niveaux_20,explorateur,90,1.079,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,90,1.079,5 min,5,5,0,1,167.7,2.8,39.13,2,0,"Strength ×2",12.0,0
+P2_F_V123_niveaux_20,explorateur,90,1.079,10 min,5,6,0,3,2359,2.8,730.4,2,0,"Speed ×7",11.5,0
+P2_F_V123_niveaux_20,explorateur,90,1.079,15 min,6,6,0,4,8709,2.8,1556,6,8,"Renaissance 1",15.4,0
+P2_F_V123_niveaux_20,explorateur,90,1.079,30 min,7,6,1,6,5.987e+04,9.8,6171,2,15,"Speed ×8",16.1,0
+P2_F_V123_niveaux_20,explorateur,90,1.079,1 h,9,9,2,10,5.47e+05,9.8,4.077e+04,10,27,"Renaissance 3",19.2,0
+P2_F_V123_niveaux_20,explorateur,90,1.079,2 h,9,10,3,10,3.564e+06,38.2,5.512e+04,12,30,"Renaissance 4",41.8,1
+P2_F_V123_niveaux_20,explorateur,90,1.079,5 h,12,12,6,13,4.588e+08,82.4,3.52e+06,2,88,"Speed ×4",0.7,4
+P2_F_V123_niveaux_20,explorateur,90,1.079,10 h,12,12,8,15,1.87e+10,83.4,1.594e+08,21,125,"3 dragons du biome 10 pour la Renaissance",0.0,11
+P2_F_V123_niveaux_20,explorateur,90,1.079,25 h,12,12,11,22,6.938e+11,145.9,1.507e+09,20,143,"Level dragon",0.0,19
+P2_F_V123_niveaux_20,explorateur,90,1.079,50 h,12,12,16,24,4.155e+12,171.5,3.048e+09,21,146,"maîtrise pour la Renaissance",0.0,37
+P2_F_V123_niveaux_20,explorateur,91,0.985,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,91,0.985,5 min,4,0,0,1,167.7,5.0,39.13,2,0,"Strength ×2",12.0,0
+P2_F_V123_niveaux_20,explorateur,91,0.985,10 min,4,4,0,3,563.4,6.0,241.8,2,1,"Level dragon",0.0,0
+P2_F_V123_niveaux_20,explorateur,91,0.985,15 min,4,5,0,5,2530,6.0,461.6,3,2,"lézard actif",1.9,0
+P2_F_V123_niveaux_20,explorateur,91,0.985,30 min,4,5,0,9,3.078e+04,6.0,4305,6,10,"Renaissance 1",2.9,0
+P2_F_V123_niveaux_20,explorateur,91,0.985,1 h,7,7,2,14,5.482e+05,8.1,4.681e+04,10,31,"Renaissance 3",17.0,0
+P2_F_V123_niveaux_20,explorateur,91,0.985,2 h,10,8,4,19,1.219e+07,15.6,4.422e+05,14,49,"Renaissance 5",26.9,1
+P2_F_V123_niveaux_20,explorateur,91,0.985,5 h,12,12,7,22,8.411e+08,53.7,1.59e+07,2,101,"Speed ×1",12.2,9
+P2_F_V123_niveaux_20,explorateur,91,0.985,10 h,12,12,9,24,1.246e+10,56.8,1.038e+08,21,133,"3 dragons du biome 11 pour la Renaissance",0.0,13
+P2_F_V123_niveaux_20,explorateur,91,0.985,25 h,12,12,12,24,7.509e+11,168.6,1.772e+09,21,141,"maîtrise pour la Renaissance",0.0,20
+P2_F_V123_niveaux_20,explorateur,91,0.985,50 h,12,12,16,23,4.264e+12,241.2,3.136e+09,21,142,"maîtrise pour la Renaissance",0.0,33
+P2_F_V123_niveaux_20,explorateur,92,1.062,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,92,1.062,5 min,5,0,0,1,167.7,5.0,39.13,2,0,"Strength ×2",12.0,0
+P2_F_V123_niveaux_20,explorateur,92,1.062,10 min,5,5,0,2,490.8,6.1,78.26,2,0,"Strength ×2",1.9,0
+P2_F_V123_niveaux_20,explorateur,92,1.062,15 min,5,5,0,4,3088,6.1,658.8,2,5,"Level dragon",0.0,0
+P2_F_V123_niveaux_20,explorateur,92,1.062,30 min,6,6,0,5,2.523e+04,6.1,1905,6,12,"Renaissance 1",6.0,0
+P2_F_V123_niveaux_20,explorateur,92,1.062,1 h,9,9,1,9,1.911e+05,7.3,1.087e+04,8,25,"Renaissance 2",8.3,0
+P2_F_V123_niveaux_20,explorateur,92,1.062,2 h,10,11,2,12,1.297e+06,17.8,4.032e+04,2,29,"Speed ×4",22.5,3
+P2_F_V123_niveaux_20,explorateur,92,1.062,5 h,12,12,5,16,5.343e+08,34.8,6.67e+06,2,81,"Speed ×1",14.3,7
+P2_F_V123_niveaux_20,explorateur,92,1.062,10 h,12,12,7,20,1.379e+10,40.8,1.736e+08,20,129,"3 dragons du biome 9 pour la Renaissance",0.0,17
+P2_F_V123_niveaux_20,explorateur,92,1.062,25 h,12,12,12,24,7.434e+11,241.8,2.164e+09,21,144,"maîtrise pour la Renaissance",0.0,25
+P2_F_V123_niveaux_20,explorateur,92,1.062,50 h,12,12,16,24,6.075e+12,241.8,4.978e+09,21,146,"maîtrise pour la Renaissance",0.0,41
+P2_F_V123_niveaux_20,explorateur,93,0.968,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,93,0.968,5 min,4,4,0,3,501,2.3,217.3,2,1,"Speed ×8",127.5,0
+P2_F_V123_niveaux_20,explorateur,93,0.968,10 min,5,5,0,5,1853,2.8,673.2,2,3,"Level dragon",0.2,0
+P2_F_V123_niveaux_20,explorateur,93,0.968,15 min,5,5,0,5,6508,2.8,1124,5,8,"Level dragon",0.0,0
+P2_F_V123_niveaux_20,explorateur,93,0.968,30 min,5,5,0,8,3.419e+04,3.6,2679,6,10,"Renaissance 1",1.0,0
+P2_F_V123_niveaux_20,explorateur,93,0.968,1 h,7,7,1,11,2.204e+05,7.4,9229,8,21,"Renaissance 2",3.2,0
+P2_F_V123_niveaux_20,explorateur,93,0.968,2 h,8,9,3,14,3.051e+06,20.8,7.013e+04,12,33,"Renaissance 4",42.3,2
+P2_F_V123_niveaux_20,explorateur,93,0.968,5 h,12,12,5,17,1.479e+08,50.8,2.94e+06,2,60,"Speed ×2",3.8,7
+P2_F_V123_niveaux_20,explorateur,93,0.968,10 h,12,12,8,21,3.157e+10,50.8,2.682e+08,21,132,"3 dragons du biome 10 pour la Renaissance",0.0,15
+P2_F_V123_niveaux_20,explorateur,93,0.968,25 h,12,12,12,24,9.532e+11,176.0,1.631e+09,21,142,"maîtrise pour la Renaissance",0.0,23
+P2_F_V123_niveaux_20,explorateur,93,0.968,50 h,12,12,18,22,5.241e+12,222.2,3.505e+09,21,144,"maîtrise pour la Renaissance",0.0,38
+P2_F_V123_niveaux_20,explorateur,94,1.044,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,94,1.044,5 min,5,0,0,1,167.7,5.0,39.13,2,0,"Strength ×2",12.0,0
+P2_F_V123_niveaux_20,explorateur,94,1.044,10 min,6,5,0,2,1551,6.8,543.5,2,3,"Speed ×1",0.0,0
+P2_F_V123_niveaux_20,explorateur,94,1.044,15 min,6,5,0,4,5441,6.8,1701,4,8,"LizardHarvestSpeed",0.0,0
+P2_F_V123_niveaux_20,explorateur,94,1.044,30 min,7,6,1,5,4.939e+04,6.8,3698,2,16,"Speed ×1",0.0,0
+P2_F_V123_niveaux_20,explorateur,94,1.044,1 h,8,9,2,8,3.997e+05,7.6,2.104e+04,2,32,"Speed ×4",9.1,0
+P2_F_V123_niveaux_20,explorateur,94,1.044,2 h,11,11,2,9,1.774e+06,30.2,2.343e+04,2,38,"Speed ×8",1345.4,1
+P2_F_V123_niveaux_20,explorateur,94,1.044,5 h,12,12,5,13,4.622e+08,62.2,5.841e+06,2,73,"Speed ×3",24.9,3
+P2_F_V123_niveaux_20,explorateur,94,1.044,10 h,12,12,8,20,4.63e+10,72.1,3.882e+08,21,137,"3 dragons du biome 10 pour la Renaissance",0.0,10
+P2_F_V123_niveaux_20,explorateur,94,1.044,25 h,12,12,11,24,7.978e+11,173.0,1.375e+09,21,141,"maîtrise pour la Renaissance",0.0,18
+P2_F_V123_niveaux_20,explorateur,94,1.044,50 h,12,12,15,21,4.572e+12,177.2,3.313e+09,21,144,"maîtrise pour la Renaissance",0.0,33
+P2_F_V123_niveaux_20,explorateur,95,0.951,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,95,0.951,5 min,4,3,0,3,747.4,1.3,343.3,2,0,"Level dragon",0.2,0
+P2_F_V123_niveaux_20,explorateur,95,0.951,10 min,4,4,0,5,3052,1.9,1331,3,2,"Level dragon",0.0,0
+P2_F_V123_niveaux_20,explorateur,95,0.951,15 min,4,4,0,8,1.436e+04,1.9,2757,6,7,"Renaissance 1",7.9,0
+P2_F_V123_niveaux_20,explorateur,95,0.951,30 min,6,5,1,15,8.506e+04,2.2,8758,8,25,"Renaissance 2",19.0,0
+P2_F_V123_niveaux_20,explorateur,95,0.951,1 h,8,7,2,18,4.072e+05,5.0,1.027e+04,2,32,"Speed ×2",14.1,0
+P2_F_V123_niveaux_20,explorateur,95,0.951,2 h,8,9,3,22,4.193e+06,10.4,1.431e+05,12,41,"Renaissance 4",14.7,1
+P2_F_V123_niveaux_20,explorateur,95,0.951,5 h,12,11,8,24,5.764e+08,42.4,3.882e+06,2,84,"Speed ×1",1.2,6
+P2_F_V123_niveaux_20,explorateur,95,0.951,10 h,12,12,9,24,7.26e+09,54.1,1.691e+08,21,133,"3 dragons du biome 11 pour la Renaissance",0.0,14
+P2_F_V123_niveaux_20,explorateur,95,0.951,25 h,12,12,12,24,4.985e+11,239.5,9.896e+08,21,140,"maîtrise pour la Renaissance",0.0,22
+P2_F_V123_niveaux_20,explorateur,95,0.951,50 h,12,12,15,24,4.452e+12,239.5,6.995e+09,21,143,"maîtrise pour la Renaissance",0.0,35
+P2_F_V123_niveaux_20,explorateur,96,1.027,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,96,1.027,5 min,5,4,0,2,444.4,2.3,183.7,2,0,"Speed ×7",56.2,0
+P2_F_V123_niveaux_20,explorateur,96,1.027,10 min,5,5,0,5,1620,3.5,839.6,2,3,"emplacement 3",0.1,0
+P2_F_V123_niveaux_20,explorateur,96,1.027,15 min,5,5,0,7,6492,3.5,1197,5,7,"lézard PeuCommun",0.3,0
+P2_F_V123_niveaux_20,explorateur,96,1.027,30 min,7,6,1,9,4.394e+04,3.5,3193,2,13,"Speed ×1",0.6,0
+P2_F_V123_niveaux_20,explorateur,96,1.027,1 h,7,8,2,11,3.294e+05,8.0,2.354e+04,10,24,"Renaissance 3",40.2,0
+P2_F_V123_niveaux_20,explorateur,96,1.027,2 h,12,12,3,15,8.694e+06,24.4,3.353e+05,12,52,"Renaissance 4",2.5,2
+P2_F_V123_niveaux_20,explorateur,96,1.027,5 h,12,12,5,17,1.341e+08,80.7,5.108e+06,16,68,"Speed dragon",0.0,6
+P2_F_V123_niveaux_20,explorateur,96,1.027,10 h,12,12,8,21,2.253e+10,80.7,2.182e+08,21,133,"3 dragons du biome 10 pour la Renaissance",0.0,13
+P2_F_V123_niveaux_20,explorateur,96,1.027,25 h,12,12,11,24,1.213e+12,288.8,3.883e+09,21,144,"maîtrise pour la Renaissance",0.0,19
+P2_F_V123_niveaux_20,explorateur,96,1.027,50 h,12,12,16,23,8.475e+12,288.8,5.573e+09,21,145,"maîtrise pour la Renaissance",0.0,34
+P2_F_V123_niveaux_20,explorateur,97,1.104,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,97,1.104,5 min,5,6,0,2,173.2,3.3,87.67,2,0,"Strength ×2",5.3,0
+P2_F_V123_niveaux_20,explorateur,97,1.104,10 min,5,6,0,3,775.5,3.3,180.8,2,0,"emplacement 3",0.7,0
+P2_F_V123_niveaux_20,explorateur,97,1.104,15 min,5,6,0,3,1708,3.3,194.8,3,1,"lézard actif",4.7,0
+P2_F_V123_niveaux_20,explorateur,97,1.104,30 min,6,6,0,5,1.159e+04,4.2,1543,6,9,"Renaissance 1",14.7,0
+P2_F_V123_niveaux_20,explorateur,97,1.104,1 h,9,10,1,8,2.808e+05,7.6,2.247e+04,8,28,"Renaissance 2",1.6,0
+P2_F_V123_niveaux_20,explorateur,97,1.104,2 h,10,11,2,9,3.389e+06,49.2,5.516e+04,2,30,"Speed ×8",34.8,0
+P2_F_V123_niveaux_20,explorateur,97,1.104,5 h,12,12,5,13,2.91e+08,84.9,4.479e+06,2,67,"Speed ×1",23.6,5
+P2_F_V123_niveaux_20,explorateur,97,1.104,10 h,12,12,7,19,2.516e+10,84.9,2.032e+08,20,129,"3 dragons du biome 9 pour la Renaissance",0.0,12
+P2_F_V123_niveaux_20,explorateur,97,1.104,25 h,12,12,11,24,7.532e+11,232.5,1.539e+09,20,143,"Level dragon",0.0,19
+P2_F_V123_niveaux_20,explorateur,97,1.104,50 h,12,12,18,21,6.731e+12,232.5,5.109e+09,21,145,"maîtrise pour la Renaissance",0.0,36
+P2_F_V123_niveaux_20,explorateur,98,1.010,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,98,1.010,5 min,4,5,0,3,285.9,2.8,319.5,2,0,"Speed ×8",53.8,0
+P2_F_V123_niveaux_20,explorateur,98,1.010,10 min,4,5,0,6,2547,2.8,509,4,2,"lézard actif",1.6,0
+P2_F_V123_niveaux_20,explorateur,98,1.010,15 min,4,5,0,8,6577,2.8,1089,5,5,"Level dragon",0.4,0
+P2_F_V123_niveaux_20,explorateur,98,1.010,30 min,4,5,0,13,2.872e+04,3.4,2398,6,7,"Renaissance 1",3.1,0
+P2_F_V123_niveaux_20,explorateur,98,1.010,1 h,8,8,1,14,1.014e+05,9.2,2400,2,17,"Speed ×1",3.3,0
+P2_F_V123_niveaux_20,explorateur,98,1.010,2 h,8,9,3,17,2.405e+06,19.7,1.247e+05,12,35,"Renaissance 4",29.2,2
+P2_F_V123_niveaux_20,explorateur,98,1.010,5 h,12,12,5,23,1.701e+08,49.2,1.433e+06,2,54,"Speed ×7",51.9,6
+P2_F_V123_niveaux_20,explorateur,98,1.010,10 h,12,12,8,24,8.96e+09,53.4,1.576e+08,21,133,"3 dragons du biome 10 pour la Renaissance",0.0,13
+P2_F_V123_niveaux_20,explorateur,98,1.010,25 h,12,12,13,23,7.685e+11,129.2,1.434e+09,21,141,"maîtrise pour la Renaissance",0.0,21
+P2_F_V123_niveaux_20,explorateur,98,1.010,50 h,12,12,15,24,8.364e+12,235.2,6.239e+09,21,144,"maîtrise pour la Renaissance",0.0,35
+P2_F_V123_niveaux_20,explorateur,99,1.087,1 min,5,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,99,1.087,5 min,5,0,0,1,167.7,5.0,39.13,2,0,"Strength ×2",12.0,0
+P2_F_V123_niveaux_20,explorateur,99,1.087,10 min,5,5,0,2,655.2,7.0,302.8,2,0,"Speed ×5",10.9,0
+P2_F_V123_niveaux_20,explorateur,99,1.087,15 min,5,5,0,2,2212,7.0,302.8,2,0,"Speed ×5",5.7,0
+P2_F_V123_niveaux_20,explorateur,99,1.087,30 min,7,6,0,2,6884,12.3,302.8,2,6,"Speed ×2",35.0,1
+P2_F_V123_niveaux_20,explorateur,99,1.087,1 h,8,8,1,5,8.384e+04,12.3,4801,2,16,"Speed ×3",5.0,1
+P2_F_V123_niveaux_20,explorateur,99,1.087,2 h,11,12,1,8,1.005e+06,12.3,3.054e+04,2,27,"Speed ×3",32.8,1
+P2_F_V123_niveaux_20,explorateur,99,1.087,5 h,12,12,2,12,8.736e+07,54.5,6.424e+05,2,79,"Speed ×2",125.1,5
+P2_F_V123_niveaux_20,explorateur,99,1.087,10 h,12,12,5,17,1.793e+10,95.7,1.1e+08,16,124,"3 dragons du biome 7 pour la Renaissance",0.0,13
+P2_F_V123_niveaux_20,explorateur,99,1.087,25 h,12,12,9,24,8.688e+11,184.5,1.828e+09,21,144,"3 dragons du biome 11 pour la Renaissance",0.0,24
+P2_F_V123_niveaux_20,explorateur,99,1.087,50 h,12,12,14,24,5.66e+12,231.2,4.795e+09,21,145,"maîtrise pour la Renaissance",0.0,37
+P2_F_V123_niveaux_20,explorateur,100,0.993,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_F_V123_niveaux_20,explorateur,100,0.993,5 min,4,5,0,3,372.4,2.7,171.2,2,0,"Speed ×6",36.2,0
+P2_F_V123_niveaux_20,explorateur,100,0.993,10 min,4,5,0,7,1646,2.7,394.4,3,1,"lézard actif",2.1,0
+P2_F_V123_niveaux_20,explorateur,100,0.993,15 min,4,5,0,7,4443,2.7,782.5,4,5,"Level dragon",0.2,0
+P2_F_V123_niveaux_20,explorateur,100,0.993,30 min,4,5,0,9,2.048e+04,3.7,1569,6,7,"Renaissance 1",9.5,0
+P2_F_V123_niveaux_20,explorateur,100,0.993,1 h,5,5,1,17,1.351e+05,4.9,8186,8,14,"Renaissance 2",11.9,0
+P2_F_V123_niveaux_20,explorateur,100,0.993,2 h,8,8,3,22,2.339e+06,7.2,8.078e+04,12,33,"Renaissance 4",44.3,0
+P2_F_V123_niveaux_20,explorateur,100,0.993,5 h,12,11,5,24,8.622e+07,51.4,6.313e+05,2,58,"Speed ×1",34.7,5
+P2_F_V123_niveaux_20,explorateur,100,0.993,10 h,12,12,7,24,7.486e+09,51.4,8.083e+07,20,127,"3 dragons du biome 9 pour la Renaissance",0.0,15
+P2_F_V123_niveaux_20,explorateur,100,0.993,25 h,12,12,12,24,5.167e+11,144.0,1.386e+09,21,140,"maîtrise pour la Renaissance",0.0,26
+P2_F_V123_niveaux_20,explorateur,100,0.993,50 h,12,12,17,22,3.349e+12,144.0,2.342e+09,21,143,"maîtrise pour la Renaissance",0.0,44

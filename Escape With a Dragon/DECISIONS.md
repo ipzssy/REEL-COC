@@ -1,5 +1,7 @@
 # DECISIONS.md
 
+- [P] 2026-12-15 : piste économique de travail proposée = V1+V2+V3 + bonus de Rebirth réduits (C). En attente de validation.
+
 - [V] 2026-12-15 : abonnement d'administration non bloquant (task.spawn), accord de l'utilisateur.
 
 ## Préparation phase 2 (2026-12-14) — en attente de validation

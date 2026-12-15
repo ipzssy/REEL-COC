@@ -1,5 +1,9 @@
 # TESTS.md
 
+## Campagne économique 2 (2026-12-15) — SIMULATION : 8 configurations × 4 profils × 100 graines, 128/128 paquets
+- Résultats et limites : CAPTURES/phase2_preparation/economie/COMPARAISON_CAMPAGNE2.md (tableau : TABLEAU_CAMPAGNE2.md).
+- Défaut connu du simulateur : condition de maîtrise appliquée dès le 12e stade (st.rebirths >= 11), à corriger.
+
 ## Studio, vérification et restauration (2026-12-15) — détail : CAPTURES/phase2_preparation/RESULTAT_STUDIO_RESTAURATION.md
 - RÉEL : place privée v185 (Team Create) = dépôt (125 scripts identiques hors commentaires) ; 18/18 tests « phase2 » ;
   aide ↔ indicateur côté joueur : 1 548 essais, 0 désaccord ; place enregistrée en v186 (contenu identique).

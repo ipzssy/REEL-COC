@@ -1,0 +1,276 @@
+config,profil,graine,habilete,point,biome,biome_vole,renaissances,dragons,gagne,stagnation_max_min,revenu_min,emplacements,ameliorations,objectif,objectif_min,nb_stagnations
+P2_G_V123_niveaux_composes,occasionnel,26,1.016,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,26,1.016,5 min,4,5,0,2,321.2,2.9,529.6,2,0,"Speed ×1",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,26,1.016,10 min,5,5,0,4,3646,2.9,807.8,4,6,"Level dragon",0.2,0
+P2_G_V123_niveaux_composes,occasionnel,26,1.016,15 min,5,5,0,7,8339,2.9,1168,5,8,"Level dragon",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,26,1.016,30 min,5,5,0,11,2.803e+04,6.4,1614,6,8,"Renaissance 1",3.7,0
+P2_G_V123_niveaux_composes,occasionnel,26,1.016,1 h,7,7,1,13,1.546e+05,9.2,5591,8,20,"Renaissance 2",15.1,0
+P2_G_V123_niveaux_composes,occasionnel,26,1.016,2 h,9,9,3,21,2.868e+07,14.4,3.26e+05,12,42,"Level dragon",0.0,1
+P2_G_V123_niveaux_composes,occasionnel,26,1.016,5 h,12,12,8,24,6.146e+09,25.2,9.499e+07,2,123,"Strength ×1",0.5,3
+P2_G_V123_niveaux_composes,occasionnel,26,1.016,10 h,12,12,9,24,7.173e+11,72.0,9.487e+08,21,138,"3 dragons du biome 11 pour la Renaissance",0.0,6
+P2_G_V123_niveaux_composes,occasionnel,26,1.016,25 h,12,12,17,24,1.814e+13,91.8,5.467e+09,21,144,"maîtrise pour la Renaissance",0.0,15
+P2_G_V123_niveaux_composes,occasionnel,26,1.016,50 h,12,12,27,22,1.057e+14,91.8,1.742e+10,21,145,"maîtrise pour la Renaissance",0.0,29
+P2_G_V123_niveaux_composes,occasionnel,27,0.922,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,27,0.922,5 min,4,3,0,3,453.9,1.4,195.8,2,0,"Speed dragon",0.2,0
+P2_G_V123_niveaux_composes,occasionnel,27,0.922,10 min,4,3,0,5,4195,1.4,977.5,4,4,"Level dragon",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,27,0.922,15 min,4,3,0,10,1.063e+04,1.4,1429,6,7,"Renaissance 1",15.8,0
+P2_G_V123_niveaux_composes,occasionnel,27,0.922,30 min,4,3,1,12,3.456e+04,1.7,1933,2,7,"Renaissance 1",12.6,0
+P2_G_V123_niveaux_composes,occasionnel,27,0.922,1 h,6,5,1,19,1.782e+05,3.0,9442,8,19,"Renaissance 2",6.8,0
+P2_G_V123_niveaux_composes,occasionnel,27,0.922,2 h,9,9,3,20,4.211e+06,19.5,3.38e+04,12,36,"Renaissance 4",104.6,0
+P2_G_V123_niveaux_composes,occasionnel,27,0.922,5 h,12,12,5,24,2.22e+09,43.8,1.809e+07,11,108,"Level dragon",0.0,4
+P2_G_V123_niveaux_composes,occasionnel,27,0.922,10 h,12,12,9,24,1.293e+12,54.5,2.1e+09,21,139,"3 dragons du biome 11 pour la Renaissance",0.0,6
+P2_G_V123_niveaux_composes,occasionnel,27,0.922,25 h,12,12,20,21,5.888e+13,56.0,1.317e+10,21,146,"maîtrise pour la Renaissance",0.0,20
+P2_G_V123_niveaux_composes,occasionnel,27,0.922,50 h,12,12,33,22,2.576e+14,56.2,2.223e+10,21,146,"maîtrise pour la Renaissance",0.0,42
+P2_G_V123_niveaux_composes,occasionnel,28,0.998,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,28,0.998,5 min,4,5,0,2,188.5,2.8,81.88,2,0,"Speed ×1",0.8,0
+P2_G_V123_niveaux_composes,occasionnel,28,0.998,10 min,5,5,0,5,685.7,2.8,121,3,1,"Level dragon",0.2,0
+P2_G_V123_niveaux_composes,occasionnel,28,0.998,15 min,5,5,0,7,1738,2.8,268.3,3,1,"lézard actif",1.2,0
+P2_G_V123_niveaux_composes,occasionnel,28,0.998,30 min,5,5,0,11,2.74e+04,2.8,2398,6,8,"Renaissance 1",2.5,0
+P2_G_V123_niveaux_composes,occasionnel,28,0.998,1 h,6,5,1,16,1.77e+05,9.8,6081,8,22,"Renaissance 2",9.6,0
+P2_G_V123_niveaux_composes,occasionnel,28,0.998,2 h,7,7,3,24,1.519e+07,9.8,9.107e+04,12,35,"Speed dragon",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,28,0.998,5 h,12,12,5,24,1.976e+08,30.5,1.214e+06,2,60,"Speed ×3",40.1,4
+P2_G_V123_niveaux_composes,occasionnel,28,0.998,10 h,12,12,9,24,2.906e+11,79.8,9.186e+08,21,136,"3 dragons du biome 11 pour la Renaissance",0.0,6
+P2_G_V123_niveaux_composes,occasionnel,28,0.998,25 h,12,12,14,24,8.178e+12,95.0,2.335e+09,21,138,"Speed dragon",0.0,15
+P2_G_V123_niveaux_composes,occasionnel,28,0.998,50 h,12,12,25,23,4.004e+13,95.0,5.716e+09,21,143,"maîtrise pour la Renaissance",0.0,29
+P2_G_V123_niveaux_composes,occasionnel,29,0.905,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,29,0.905,5 min,3,2,0,2,251.3,1.8,79.21,2,0,"Speed ×6",79.8,0
+P2_G_V123_niveaux_composes,occasionnel,29,0.905,10 min,4,3,0,4,701.2,3.0,101.4,2,2,"Speed ×6",165.4,0
+P2_G_V123_niveaux_composes,occasionnel,29,0.905,15 min,4,4,0,6,1580,3.0,177.2,2,2,"Speed ×3",13.4,0
+P2_G_V123_niveaux_composes,occasionnel,29,0.905,30 min,5,4,0,12,9870,5.0,570.6,2,5,"Speed ×4",32.2,0
+P2_G_V123_niveaux_composes,occasionnel,29,0.905,1 h,5,5,1,18,2.038e+05,6.0,1.056e+04,8,19,"Renaissance 2",3.5,0
+P2_G_V123_niveaux_composes,occasionnel,29,0.905,2 h,8,8,3,21,7.229e+06,6.0,1.222e+05,12,42,"Renaissance 4",24.6,0
+P2_G_V123_niveaux_composes,occasionnel,29,0.905,5 h,12,10,7,24,2.055e+09,29.8,4.013e+06,2,103,"Strength ×7",1.9,4
+P2_G_V123_niveaux_composes,occasionnel,29,0.905,10 h,12,12,12,24,5.032e+11,51.2,6.897e+08,21,136,"maîtrise pour la Renaissance",0.0,8
+P2_G_V123_niveaux_composes,occasionnel,29,0.905,25 h,12,12,20,24,9.984e+12,58.0,3.275e+09,21,142,"maîtrise pour la Renaissance",0.0,21
+P2_G_V123_niveaux_composes,occasionnel,29,0.905,50 h,12,12,33,22,1.036e+14,58.0,1.821e+10,21,145,"maîtrise pour la Renaissance",0.0,42
+P2_G_V123_niveaux_composes,occasionnel,30,0.981,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,30,0.981,5 min,4,2,0,3,441,1.5,256.8,2,0,"OrbSellValue",0.7,0
+P2_G_V123_niveaux_composes,occasionnel,30,0.981,10 min,4,4,0,6,1866,1.9,352.6,3,1,"lézard actif",0.4,0
+P2_G_V123_niveaux_composes,occasionnel,30,0.981,15 min,4,4,0,7,4772,1.9,644.6,5,5,"lézard PeuCommun",0.5,0
+P2_G_V123_niveaux_composes,occasionnel,30,0.981,30 min,4,4,0,15,2.198e+04,1.9,1281,6,7,"Renaissance 1",9.0,0
+P2_G_V123_niveaux_composes,occasionnel,30,0.981,1 h,5,5,1,18,1.138e+05,4.1,4718,8,14,"Renaissance 2",23.7,0
+P2_G_V123_niveaux_composes,occasionnel,30,0.981,2 h,12,12,2,23,3.869e+07,11.3,1.398e+06,10,41,"emplacement 10",0.0,1
+P2_G_V123_niveaux_composes,occasionnel,30,0.981,5 h,12,12,6,24,8.622e+09,28.8,4.712e+07,18,122,"3 dragons du biome 8 pour la Renaissance",0.0,4
+P2_G_V123_niveaux_composes,occasionnel,30,0.981,10 h,12,12,8,24,4.523e+11,47.2,7.507e+08,21,137,"3 dragons du biome 10 pour la Renaissance",0.0,9
+P2_G_V123_niveaux_composes,occasionnel,30,0.981,25 h,12,12,13,24,9.871e+12,98.0,4.209e+09,21,144,"maîtrise pour la Renaissance",0.0,17
+P2_G_V123_niveaux_composes,occasionnel,30,0.981,50 h,12,12,22,21,5.967e+13,98.0,9.948e+09,21,144,"maîtrise pour la Renaissance",0.0,31
+P2_G_V123_niveaux_composes,occasionnel,31,0.888,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,31,0.888,5 min,3,3,0,3,306.5,1.5,113.3,3,0,"Level dragon",0.2,0
+P2_G_V123_niveaux_composes,occasionnel,31,0.888,10 min,3,3,0,7,1330,1.5,280.1,3,1,"lézard actif",3.0,0
+P2_G_V123_niveaux_composes,occasionnel,31,0.888,15 min,3,3,0,8,3675,1.5,624.6,4,4,"LizardHarvestSpeed",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,31,0.888,30 min,3,3,0,11,1.784e+04,1.9,1255,6,7,"Renaissance 1",13.0,0
+P2_G_V123_niveaux_composes,occasionnel,31,0.888,1 h,4,4,1,19,8.944e+04,2.3,4028,8,15,"Renaissance 2",34.2,0
+P2_G_V123_niveaux_composes,occasionnel,31,0.888,2 h,5,5,2,24,3.031e+06,3.2,1.744e+04,10,20,"Renaissance 3",21.1,0
+P2_G_V123_niveaux_composes,occasionnel,31,0.888,5 h,9,7,5,24,5.273e+08,38.5,6.02e+06,16,72,"OrbSellValue",0.0,1
+P2_G_V123_niveaux_composes,occasionnel,31,0.888,10 h,12,12,8,24,1.142e+11,53.2,3.529e+08,21,133,"3 dragons du biome 10 pour la Renaissance",0.0,7
+P2_G_V123_niveaux_composes,occasionnel,31,0.888,25 h,12,12,17,24,1.455e+13,61.2,7.771e+09,21,143,"maîtrise pour la Renaissance",0.0,19
+P2_G_V123_niveaux_composes,occasionnel,31,0.888,50 h,12,12,30,21,1.679e+14,61.2,1.896e+10,21,146,"maîtrise pour la Renaissance",0.0,40
+P2_G_V123_niveaux_composes,occasionnel,32,0.964,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,32,0.964,5 min,4,3,0,4,321.5,1.4,113.3,3,0,"Level dragon",0.1,0
+P2_G_V123_niveaux_composes,occasionnel,32,0.964,10 min,4,4,0,6,953.6,1.8,175.3,3,0,"OrbSellValue",0.9,0
+P2_G_V123_niveaux_composes,occasionnel,32,0.964,15 min,4,4,0,10,2088,1.8,443.7,3,0,"lézard actif",0.4,0
+P2_G_V123_niveaux_composes,occasionnel,32,0.964,30 min,4,4,0,16,2.242e+04,2.1,1882,6,6,"Renaissance 1",6.0,0
+P2_G_V123_niveaux_composes,occasionnel,32,0.964,1 h,5,5,1,23,1.811e+05,2.8,1.246e+04,8,15,"Renaissance 2",5.0,0
+P2_G_V123_niveaux_composes,occasionnel,32,0.964,2 h,9,8,4,24,4.285e+07,12.8,1.509e+05,2,42,"Speed ×1",0.3,2
+P2_G_V123_niveaux_composes,occasionnel,32,0.964,5 h,12,11,8,24,1.01e+09,35.5,9.492e+06,2,73,"Speed ×1",0.1,7
+P2_G_V123_niveaux_composes,occasionnel,32,0.964,10 h,12,12,11,24,4.096e+11,90.2,1.15e+09,14,137,"emplacement 14",0.0,12
+P2_G_V123_niveaux_composes,occasionnel,32,0.964,25 h,12,12,15,24,1.03e+13,100.2,4.062e+09,21,142,"maîtrise pour la Renaissance",0.0,20
+P2_G_V123_niveaux_composes,occasionnel,32,0.964,50 h,12,12,23,22,5.543e+13,100.5,1.063e+10,21,144,"maîtrise pour la Renaissance",0.0,33
+P2_G_V123_niveaux_composes,occasionnel,33,0.871,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,33,0.871,5 min,3,2,0,3,332.8,1.4,119.8,2,0,"Speed dragon",0.3,0
+P2_G_V123_niveaux_composes,occasionnel,33,0.871,10 min,3,3,0,6,1406,1.4,435,3,1,"lézard actif",2.5,0
+P2_G_V123_niveaux_composes,occasionnel,33,0.871,15 min,3,3,0,9,4987,1.4,929.7,5,5,"lézard PeuCommun",0.5,0
+P2_G_V123_niveaux_composes,occasionnel,33,0.871,30 min,3,3,0,12,2.901e+04,1.7,2322,6,7,"Renaissance 1",2.7,0
+P2_G_V123_niveaux_composes,occasionnel,33,0.871,1 h,5,4,1,19,2.266e+05,1.8,9073,8,18,"Renaissance 2",1.0,0
+P2_G_V123_niveaux_composes,occasionnel,33,0.871,2 h,6,5,3,24,1.137e+07,5.3,1.222e+05,11,39,"Speed dragon",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,33,0.871,5 h,11,10,5,24,1.137e+08,18.0,6.928e+05,13,84,"Speed dragon",0.0,3
+P2_G_V123_niveaux_composes,occasionnel,33,0.871,10 h,12,12,9,24,1.464e+11,62.2,5.344e+08,21,134,"3 dragons du biome 11 pour la Renaissance",0.0,6
+P2_G_V123_niveaux_composes,occasionnel,33,0.871,25 h,12,12,19,23,1.586e+13,64.2,7.566e+09,21,143,"maîtrise pour la Renaissance",0.0,18
+P2_G_V123_niveaux_composes,occasionnel,33,0.871,50 h,12,12,31,22,1.453e+14,64.2,2.108e+10,21,146,"maîtrise pour la Renaissance",0.0,40
+P2_G_V123_niveaux_composes,occasionnel,34,0.947,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,34,0.947,5 min,4,2,0,3,438.3,1.5,160.3,2,0,"Level dragon",0.1,0
+P2_G_V123_niveaux_composes,occasionnel,34,0.947,10 min,4,4,0,4,1302,1.7,172,3,1,"lézard actif",6.5,0
+P2_G_V123_niveaux_composes,occasionnel,34,0.947,15 min,4,4,0,8,3553,1.7,774.3,4,3,"OrbSellValue",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,34,0.947,30 min,4,4,0,13,2.147e+04,1.7,1342,6,6,"Renaissance 1",9.0,0
+P2_G_V123_niveaux_composes,occasionnel,34,0.947,1 h,5,5,1,20,1.001e+05,4.3,4815,8,14,"Renaissance 2",26.3,0
+P2_G_V123_niveaux_composes,occasionnel,34,0.947,2 h,7,7,3,24,3.404e+07,10.9,1.369e+05,12,36,"Speed dragon",0.0,1
+P2_G_V123_niveaux_composes,occasionnel,34,0.947,5 h,10,10,6,24,5.417e+08,23.2,1.952e+06,18,59,"Renaissance 7",13.4,5
+P2_G_V123_niveaux_composes,occasionnel,34,0.947,10 h,12,12,11,24,1.964e+12,101.8,2.553e+09,2,140,"Renaissance 11",0.5,9
+P2_G_V123_niveaux_composes,occasionnel,34,0.947,25 h,12,12,15,21,3.294e+13,102.5,1.083e+10,21,143,"maîtrise pour la Renaissance",0.0,17
+P2_G_V123_niveaux_composes,occasionnel,34,0.947,50 h,12,12,23,21,1.303e+14,102.5,1.638e+10,21,145,"maîtrise pour la Renaissance",0.0,30
+P2_G_V123_niveaux_composes,occasionnel,35,0.854,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,35,0.854,5 min,3,2,0,2,224.7,3.2,81.58,2,0,"Speed ×5",45.7,0
+P2_G_V123_niveaux_composes,occasionnel,35,0.854,10 min,3,3,0,5,1182,3.2,292.3,3,1,"lézard actif",2.9,0
+P2_G_V123_niveaux_composes,occasionnel,35,0.854,15 min,3,3,0,7,3195,3.2,501.6,4,3,"OrbSellValue",0.1,0
+P2_G_V123_niveaux_composes,occasionnel,35,0.854,30 min,6,3,1,14,1.117e+05,3.2,1.065e+04,2,20,"Speed ×2",5.1,0
+P2_G_V123_niveaux_composes,occasionnel,35,0.854,1 h,7,6,2,16,6.193e+05,4.0,2.116e+04,2,28,"Speed ×8",592.3,0
+P2_G_V123_niveaux_composes,occasionnel,35,0.854,2 h,7,7,4,24,3.627e+07,8.6,4.946e+05,8,44,"emplacement 8",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,35,0.854,5 h,12,12,6,24,9.853e+08,53.5,5.548e+06,18,73,"Level dragon",0.0,2
+P2_G_V123_niveaux_composes,occasionnel,35,0.854,10 h,12,12,9,24,7.402e+11,53.5,9.896e+08,21,136,"3 dragons du biome 11 pour la Renaissance",0.0,6
+P2_G_V123_niveaux_composes,occasionnel,35,0.854,25 h,12,12,18,21,1.524e+13,66.8,3.369e+09,21,141,"maîtrise pour la Renaissance",0.0,18
+P2_G_V123_niveaux_composes,occasionnel,35,0.854,50 h,12,12,29,22,7.319e+13,66.8,9.739e+09,21,144,"maîtrise pour la Renaissance",0.0,39
+P2_G_V123_niveaux_composes,occasionnel,36,0.930,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,36,0.930,5 min,4,2,0,3,297.2,1.6,110.7,2,0,"Level dragon",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,36,0.930,10 min,4,4,0,6,1230,1.6,266.1,3,0,"lézard actif",3.9,0
+P2_G_V123_niveaux_composes,occasionnel,36,0.930,15 min,4,4,0,9,3420,1.7,924.8,4,3,"LizardHarvestSpeed",0.2,0
+P2_G_V123_niveaux_composes,occasionnel,36,0.930,30 min,4,4,0,16,2.395e+04,1.7,1772,6,6,"Renaissance 1",5.7,0
+P2_G_V123_niveaux_composes,occasionnel,36,0.930,1 h,4,4,1,23,1.547e+05,3.3,7201,8,16,"Renaissance 2",10.7,0
+P2_G_V123_niveaux_composes,occasionnel,36,0.930,2 h,7,7,4,24,4.059e+07,9.0,4.667e+04,2,34,"Renaissance 4",94.4,0
+P2_G_V123_niveaux_composes,occasionnel,36,0.930,5 h,11,12,6,24,4.11e+08,34.8,1.797e+06,18,64,"Renaissance 7",59.1,4
+P2_G_V123_niveaux_composes,occasionnel,36,0.930,10 h,12,12,9,24,4.687e+10,97.5,9.855e+08,2,133,"Renaissance 9",0.2,9
+P2_G_V123_niveaux_composes,occasionnel,36,0.930,25 h,12,12,15,23,1.706e+13,106.5,6.061e+09,21,138,"maîtrise pour la Renaissance",0.0,16
+P2_G_V123_niveaux_composes,occasionnel,36,0.930,50 h,12,12,23,21,9.118e+13,106.5,1.74e+10,21,145,"maîtrise pour la Renaissance",0.0,29
+P2_G_V123_niveaux_composes,occasionnel,37,1.007,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,37,1.007,5 min,4,2,0,2,292.6,3.4,81.58,2,0,"Speed ×5",44.9,0
+P2_G_V123_niveaux_composes,occasionnel,37,1.007,10 min,4,5,0,2,862.6,5.0,150.3,2,1,"emplacement 3",0.2,0
+P2_G_V123_niveaux_composes,occasionnel,37,1.007,15 min,4,5,0,5,1768,5.0,255.2,3,2,"lézard actif",4.2,0
+P2_G_V123_niveaux_composes,occasionnel,37,1.007,30 min,4,5,0,9,1.357e+04,5.0,1132,6,6,"Renaissance 1",18.1,0
+P2_G_V123_niveaux_composes,occasionnel,37,1.007,1 h,8,7,1,16,1.441e+05,5.0,1.284e+04,8,24,"Renaissance 2",10.4,0
+P2_G_V123_niveaux_composes,occasionnel,37,1.007,2 h,12,12,2,21,7.92e+06,17.2,6.259e+04,10,41,"Level dragon",0.0,2
+P2_G_V123_niveaux_composes,occasionnel,37,1.007,5 h,12,12,6,24,3.661e+10,34.2,2.159e+08,18,125,"3 dragons du biome 8 pour la Renaissance",0.0,4
+P2_G_V123_niveaux_composes,occasionnel,37,1.007,10 h,12,12,8,24,1.421e+12,71.5,1.538e+09,21,138,"3 dragons du biome 10 pour la Renaissance",0.0,9
+P2_G_V123_niveaux_composes,occasionnel,37,1.007,25 h,12,12,16,22,2.047e+13,71.5,5.025e+09,21,142,"maîtrise pour la Renaissance",0.0,20
+P2_G_V123_niveaux_composes,occasionnel,37,1.007,50 h,12,12,28,22,9.262e+13,71.5,1.094e+10,21,144,"maîtrise pour la Renaissance",0.0,38
+P2_G_V123_niveaux_composes,occasionnel,38,0.913,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,38,0.913,5 min,3,2,0,3,329.3,1.5,123,3,0,"Level dragon",0.1,0
+P2_G_V123_niveaux_composes,occasionnel,38,0.913,10 min,3,3,0,6,1057,1.5,157.6,3,1,"Level dragon",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,38,0.913,15 min,3,4,0,8,1927,2.7,219.2,3,1,"lézard actif",2.1,0
+P2_G_V123_niveaux_composes,occasionnel,38,0.913,30 min,3,4,0,12,2.102e+04,2.7,1735,6,7,"Renaissance 1",7.5,0
+P2_G_V123_niveaux_composes,occasionnel,38,0.913,1 h,4,4,1,20,1.565e+05,2.7,6179,8,12,"Renaissance 2",11.2,0
+P2_G_V123_niveaux_composes,occasionnel,38,0.913,2 h,8,7,3,24,6.915e+07,6.3,1.571e+05,12,43,"Level dragon",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,38,0.913,5 h,11,10,7,23,7.931e+08,36.5,3.142e+06,2,69,"Speed ×4",54.7,3
+P2_G_V123_niveaux_composes,occasionnel,38,0.913,10 h,12,12,9,24,6.468e+11,102.5,7.504e+08,21,137,"Level dragon",0.0,6
+P2_G_V123_niveaux_composes,occasionnel,38,0.913,25 h,12,12,14,24,8.639e+12,107.8,3.328e+09,21,140,"maîtrise pour la Renaissance",0.0,13
+P2_G_V123_niveaux_composes,occasionnel,38,0.913,50 h,12,12,22,22,5.03e+13,107.8,1.133e+10,21,144,"Level dragon",0.0,26
+P2_G_V123_niveaux_composes,occasionnel,39,0.989,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,39,0.989,5 min,4,3,0,3,343.9,1.5,126.3,3,0,"Level dragon",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,39,0.989,10 min,4,4,0,6,1046,2.4,203.2,3,1,"lézard actif",5.6,0
+P2_G_V123_niveaux_composes,occasionnel,39,0.989,15 min,4,4,0,8,2133,2.4,207.2,3,1,"lézard actif",0.7,0
+P2_G_V123_niveaux_composes,occasionnel,39,0.989,30 min,4,4,0,13,1.892e+04,2.4,1364,6,6,"Renaissance 1",10.8,0
+P2_G_V123_niveaux_composes,occasionnel,39,0.989,1 h,7,7,1,19,1.366e+05,3.7,6125,8,20,"Renaissance 2",17.3,0
+P2_G_V123_niveaux_composes,occasionnel,39,0.989,2 h,11,12,3,24,1.05e+07,14.4,1.541e+05,12,43,"Renaissance 4",13.1,1
+P2_G_V123_niveaux_composes,occasionnel,39,0.989,5 h,12,12,6,24,2.791e+10,21.8,1.612e+08,18,125,"3 dragons du biome 8 pour la Renaissance",0.0,4
+P2_G_V123_niveaux_composes,occasionnel,39,0.989,10 h,12,12,8,24,1.301e+12,72.5,3.136e+09,21,139,"3 dragons du biome 10 pour la Renaissance",0.0,8
+P2_G_V123_niveaux_composes,occasionnel,39,0.989,25 h,12,12,15,24,3.295e+13,72.5,7.941e+09,21,144,"maîtrise pour la Renaissance",0.0,18
+P2_G_V123_niveaux_composes,occasionnel,39,0.989,50 h,12,12,26,24,1.526e+14,72.5,2.293e+10,21,145,"maîtrise pour la Renaissance",0.0,36
+P2_G_V123_niveaux_composes,occasionnel,40,0.896,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,40,0.896,5 min,3,3,0,4,369,1.4,213,3,0,"Level dragon",0.1,0
+P2_G_V123_niveaux_composes,occasionnel,40,0.896,10 min,3,4,0,6,1768,1.9,295.5,3,1,"lézard actif",1.9,0
+P2_G_V123_niveaux_composes,occasionnel,40,0.896,15 min,3,4,0,9,3866,1.9,578.8,4,3,"OrbSellValue",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,40,0.896,30 min,3,4,0,13,2.013e+04,2.1,1290,6,7,"Renaissance 1",11.1,0
+P2_G_V123_niveaux_composes,occasionnel,40,0.896,1 h,5,5,2,24,1.983e+06,2.2,1.005e+04,9,20,"Level dragon",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,40,0.896,2 h,5,5,3,24,1.221e+07,3.2,6.57e+04,10,29,"Strength ×2",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,40,0.896,5 h,10,9,7,24,1.099e+09,31.2,1.652e+06,2,59,"Speed ×1",0.4,3
+P2_G_V123_niveaux_composes,occasionnel,40,0.896,10 h,12,12,14,24,4.479e+11,31.2,8.245e+08,21,136,"maîtrise pour la Renaissance",0.0,9
+P2_G_V123_niveaux_composes,occasionnel,40,0.896,25 h,12,12,26,21,2.569e+13,36.2,7.421e+09,21,143,"maîtrise pour la Renaissance",0.0,28
+P2_G_V123_niveaux_composes,occasionnel,40,0.896,50 h,12,12,45,22,3.681e+14,36.2,4.292e+10,21,148,"maîtrise pour la Renaissance",0.0,59
+P2_G_V123_niveaux_composes,occasionnel,41,0.972,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,41,0.972,5 min,4,2,0,3,384.1,2.7,154.6,2,0,"Level dragon",0.4,0
+P2_G_V123_niveaux_composes,occasionnel,41,0.972,10 min,4,4,0,6,1683,2.7,423.4,3,1,"lézard actif",2.4,0
+P2_G_V123_niveaux_composes,occasionnel,41,0.972,15 min,4,4,0,7,4459,2.7,705.7,4,4,"LizardHarvestSpeed",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,41,0.972,30 min,4,4,0,11,2.438e+04,2.7,1653,6,6,"Renaissance 1",5.9,0
+P2_G_V123_niveaux_composes,occasionnel,41,0.972,1 h,7,7,1,18,1.012e+05,5.2,4636,8,18,"Renaissance 2",30.1,0
+P2_G_V123_niveaux_composes,occasionnel,41,0.972,2 h,10,7,3,23,6.011e+06,11.3,7.984e+04,2,49,"Speed ×5",86.2,1
+P2_G_V123_niveaux_composes,occasionnel,41,0.972,5 h,12,12,6,24,2.419e+10,21.5,6.76e+07,18,122,"3 dragons du biome 8 pour la Renaissance",0.0,2
+P2_G_V123_niveaux_composes,occasionnel,41,0.972,10 h,12,12,11,24,1.163e+12,64.8,2.552e+09,21,140,"maîtrise pour la Renaissance",0.0,5
+P2_G_V123_niveaux_composes,occasionnel,41,0.972,25 h,12,12,21,23,3.666e+13,75.0,1.23e+10,21,146,"maîtrise pour la Renaissance",0.0,16
+P2_G_V123_niveaux_composes,occasionnel,41,0.972,50 h,12,12,31,24,1.983e+14,75.2,2.76e+10,21,147,"maîtrise pour la Renaissance",0.0,33
+P2_G_V123_niveaux_composes,occasionnel,42,0.879,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,42,0.879,5 min,3,2,0,3,383.2,1.5,406.6,2,1,"Speed ×5",15.2,0
+P2_G_V123_niveaux_composes,occasionnel,42,0.879,10 min,3,4,0,6,2277,1.5,571,3,3,"emplacement 4",0.3,0
+P2_G_V123_niveaux_composes,occasionnel,42,0.879,15 min,3,4,0,8,5583,1.5,793.4,5,6,"lézard PeuCommun",1.0,0
+P2_G_V123_niveaux_composes,occasionnel,42,0.879,30 min,3,4,0,15,2.287e+04,1.9,1273,6,7,"Renaissance 1",8.3,0
+P2_G_V123_niveaux_composes,occasionnel,42,0.879,1 h,5,5,2,23,1.947e+06,2.9,8269,8,17,"emplacement 8",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,42,0.879,2 h,5,5,3,24,9.477e+06,2.9,4.001e+04,11,24,"OrbSellValue",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,42,0.879,5 h,12,9,7,24,9.622e+08,27.0,1.688e+07,2,80,"Speed ×2",18.3,2
+P2_G_V123_niveaux_composes,occasionnel,42,0.879,10 h,12,12,12,22,1.64e+12,32.2,1.346e+09,21,140,"maîtrise pour la Renaissance",0.0,7
+P2_G_V123_niveaux_composes,occasionnel,42,0.879,25 h,12,12,23,21,4.302e+13,38.2,1.048e+10,21,145,"maîtrise pour la Renaissance",0.0,26
+P2_G_V123_niveaux_composes,occasionnel,42,0.879,50 h,12,12,40,22,3.857e+14,38.2,4.542e+10,21,148,"maîtrise pour la Renaissance",0.0,59
+P2_G_V123_niveaux_composes,occasionnel,43,0.955,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,43,0.955,5 min,4,2,0,3,298,1.6,116.6,3,0,"Level dragon",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,43,0.955,10 min,4,4,0,3,1074,1.9,186.3,3,1,"Level dragon",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,43,0.955,15 min,4,4,0,6,2405,1.9,281.2,4,2,"lézard actif",2.1,0
+P2_G_V123_niveaux_composes,occasionnel,43,0.955,30 min,4,4,0,10,1.299e+04,1.9,911.5,6,7,"Renaissance 1",22.6,0
+P2_G_V123_niveaux_composes,occasionnel,43,0.955,1 h,6,6,1,19,2.211e+05,4.6,1.554e+04,8,20,"Renaissance 2",1.6,0
+P2_G_V123_niveaux_composes,occasionnel,43,0.955,2 h,10,9,3,24,2.845e+07,11.0,2.02e+05,2,44,"Speed ×3",18.5,0
+P2_G_V123_niveaux_composes,occasionnel,43,0.955,5 h,12,12,6,24,1.071e+10,29.2,6.684e+07,18,122,"3 dragons du biome 8 pour la Renaissance",0.0,3
+P2_G_V123_niveaux_composes,occasionnel,43,0.955,10 h,12,12,8,24,3.533e+11,79.0,4.955e+08,21,134,"3 dragons du biome 10 pour la Renaissance",0.0,6
+P2_G_V123_niveaux_composes,occasionnel,43,0.955,25 h,12,12,17,24,1.093e+13,79.0,3.288e+09,21,142,"maîtrise pour la Renaissance",0.0,16
+P2_G_V123_niveaux_composes,occasionnel,43,0.955,50 h,12,12,26,21,6.695e+13,79.0,9.634e+09,21,144,"maîtrise pour la Renaissance",0.0,33
+P2_G_V123_niveaux_composes,occasionnel,44,0.862,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,44,0.862,5 min,3,3,0,3,693.7,1.4,418.7,2,1,"OrbSellValue",0.4,0
+P2_G_V123_niveaux_composes,occasionnel,44,0.862,10 min,3,3,0,7,3211,1.4,707.7,4,4,"OrbSellValue",0.1,0
+P2_G_V123_niveaux_composes,occasionnel,44,0.862,15 min,3,3,0,8,7528,1.4,1048,5,6,"OrbSellValue",0.1,0
+P2_G_V123_niveaux_composes,occasionnel,44,0.862,30 min,3,3,0,12,2.54e+04,1.7,1396,6,7,"Renaissance 1",5.7,0
+P2_G_V123_niveaux_composes,occasionnel,44,0.862,1 h,4,4,2,17,2.898e+06,2.0,9993,7,16,"Speed dragon",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,44,0.862,2 h,5,5,3,24,1.442e+07,5.8,2.375e+04,6,25,"emplacement 6",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,44,0.862,5 h,12,11,5,24,4.275e+08,20.5,5.746e+05,2,75,"Speed ×1",204.4,1
+P2_G_V123_niveaux_composes,occasionnel,44,0.862,10 h,12,12,12,24,6.11e+11,39.8,9.182e+08,21,136,"maîtrise pour la Renaissance",0.0,4
+P2_G_V123_niveaux_composes,occasionnel,44,0.862,25 h,12,12,23,21,4.822e+13,41.8,1.419e+10,21,146,"Level dragon",0.0,20
+P2_G_V123_niveaux_composes,occasionnel,44,0.862,50 h,12,12,35,24,3.786e+14,41.8,2.883e+10,21,147,"maîtrise pour la Renaissance",0.0,51
+P2_G_V123_niveaux_composes,occasionnel,45,0.938,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,45,0.938,5 min,4,3,0,3,327.7,1.5,128.2,3,0,"Level dragon",0.2,0
+P2_G_V123_niveaux_composes,occasionnel,45,0.938,10 min,4,3,0,4,1045,2.4,155.1,3,1,"Level dragon",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,45,0.938,15 min,4,4,0,6,2282,2.4,277.8,3,1,"lézard actif",1.0,0
+P2_G_V123_niveaux_composes,occasionnel,45,0.938,30 min,4,4,0,17,1.898e+04,2.4,1755,6,6,"Renaissance 1",8.3,0
+P2_G_V123_niveaux_composes,occasionnel,45,0.938,1 h,6,7,1,18,9.454e+04,5.7,5410,8,21,"Renaissance 2",27.2,0
+P2_G_V123_niveaux_composes,occasionnel,45,0.938,2 h,9,9,3,24,4.417e+07,5.7,1.703e+06,12,52,"Level dragon",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,45,0.938,5 h,12,12,6,24,4.617e+09,81.8,4.474e+07,18,106,"LizardHarvestSpeed",0.0,2
+P2_G_V123_niveaux_composes,occasionnel,45,0.938,10 h,12,12,9,24,2.248e+12,81.8,2.493e+09,21,142,"3 dragons du biome 11 pour la Renaissance",0.0,4
+P2_G_V123_niveaux_composes,occasionnel,45,0.938,25 h,12,12,18,22,2.505e+13,81.8,5.101e+09,2,143,"Renaissance 18",2.7,14
+P2_G_V123_niveaux_composes,occasionnel,45,0.938,50 h,12,12,28,22,2.016e+14,81.8,2.651e+10,21,146,"maîtrise pour la Renaissance",0.0,30
+P2_G_V123_niveaux_composes,occasionnel,46,1.015,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,46,1.015,5 min,5,4,0,2,576.4,1.5,194.6,2,1,"Speed ×1",0.4,0
+P2_G_V123_niveaux_composes,occasionnel,46,1.015,10 min,5,5,0,3,2672,3.6,474.7,2,2,"Speed ×3",2.7,0
+P2_G_V123_niveaux_composes,occasionnel,46,1.015,15 min,5,5,0,3,6714,3.6,1033,6,6,"Renaissance 1",23.8,0
+P2_G_V123_niveaux_composes,occasionnel,46,1.015,30 min,5,5,0,11,2.89e+04,3.6,3279,6,9,"Renaissance 1",2.5,0
+P2_G_V123_niveaux_composes,occasionnel,46,1.015,1 h,7,7,2,16,3.766e+06,6.8,2.339e+04,2,26,"Renaissance 2",7.3,0
+P2_G_V123_niveaux_composes,occasionnel,46,1.015,2 h,10,8,4,22,5.432e+07,10.8,2.209e+05,2,42,"Renaissance 4",19.4,1
+P2_G_V123_niveaux_composes,occasionnel,46,1.015,5 h,12,12,7,24,5.719e+09,31.5,7.276e+07,20,76,"Strength ×1",0.0,4
+P2_G_V123_niveaux_composes,occasionnel,46,1.015,10 h,12,12,12,24,2.695e+13,44.0,1.681e+10,21,142,"maîtrise pour la Renaissance",0.0,9
+P2_G_V123_niveaux_composes,occasionnel,46,1.015,25 h,12,12,24,23,2.066e+14,44.0,2.722e+10,21,147,"maîtrise pour la Renaissance",0.0,25
+P2_G_V123_niveaux_composes,occasionnel,46,1.015,50 h,12,12,39,23,7.41e+14,44.0,5.841e+10,21,148,"maîtrise pour la Renaissance",0.0,52
+P2_G_V123_niveaux_composes,occasionnel,47,0.921,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,47,0.921,5 min,4,2,0,3,611.7,1.4,227.5,2,1,"emplacement 3",0.3,0
+P2_G_V123_niveaux_composes,occasionnel,47,0.921,10 min,4,3,0,4,1788,1.4,226.4,4,3,"lézard actif",5.2,0
+P2_G_V123_niveaux_composes,occasionnel,47,0.921,15 min,4,4,0,4,2953,4.9,226.4,4,3,"lézard actif",0.1,0
+P2_G_V123_niveaux_composes,occasionnel,47,0.921,30 min,4,4,0,12,1.468e+04,4.9,1278,6,7,"Renaissance 1",15.1,0
+P2_G_V123_niveaux_composes,occasionnel,47,0.921,1 h,6,6,1,16,6.637e+04,4.9,1875,2,19,"Speed ×1",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,47,0.921,2 h,9,9,2,23,3.963e+06,7.8,3.441e+04,6,34,"OrbSellValue",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,47,0.921,5 h,12,12,5,24,8.423e+08,48.0,1.928e+06,2,98,"Strength ×2",126.7,4
+P2_G_V123_niveaux_composes,occasionnel,47,0.921,10 h,12,12,9,24,6.717e+11,77.2,1.621e+09,19,136,"Speed dragon",0.0,8
+P2_G_V123_niveaux_composes,occasionnel,47,0.921,25 h,12,12,15,22,1.378e+13,82.5,3.688e+09,21,140,"maîtrise pour la Renaissance",0.0,17
+P2_G_V123_niveaux_composes,occasionnel,47,0.921,50 h,12,12,26,23,1.073e+14,82.5,1.494e+10,21,145,"maîtrise pour la Renaissance",0.0,33
+P2_G_V123_niveaux_composes,occasionnel,48,0.998,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,48,0.998,5 min,4,3,0,3,335.3,1.4,126.7,3,0,"Level dragon",0.1,0
+P2_G_V123_niveaux_composes,occasionnel,48,0.998,10 min,4,4,0,6,1042,2.0,153.4,3,1,"Level dragon",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,48,0.998,15 min,4,4,0,8,2074,2.0,209.9,3,1,"lézard actif",2.0,0
+P2_G_V123_niveaux_composes,occasionnel,48,0.998,30 min,4,4,0,13,2.649e+04,2.5,2099,6,7,"Renaissance 1",3.6,0
+P2_G_V123_niveaux_composes,occasionnel,48,0.998,1 h,6,6,1,20,3.271e+06,6.5,1.391e+04,8,19,"Speed dragon",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,48,0.998,2 h,9,7,3,24,5.557e+07,6.5,1.932e+05,12,38,"Speed dragon",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,48,0.998,5 h,11,11,7,24,2.917e+09,31.0,6.332e+06,20,58,"Speed dragon",0.0,3
+P2_G_V123_niveaux_composes,occasionnel,48,0.998,10 h,12,12,14,24,1.192e+12,46.8,1.395e+09,21,138,"maîtrise pour la Renaissance",0.0,7
+P2_G_V123_niveaux_composes,occasionnel,48,0.998,25 h,12,12,24,21,5.726e+13,47.5,1.636e+10,21,145,"maîtrise pour la Renaissance",0.0,22
+P2_G_V123_niveaux_composes,occasionnel,48,0.998,50 h,12,12,41,24,3.628e+14,47.5,3.208e+10,21,147,"maîtrise pour la Renaissance",0.0,48
+P2_G_V123_niveaux_composes,occasionnel,49,0.904,1 min,3,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,49,0.904,5 min,3,3,0,3,337,1.4,121.6,3,0,"Level dragon",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,49,0.904,10 min,3,4,0,6,2046,1.4,522,3,1,"lézard actif",0.1,0
+P2_G_V123_niveaux_composes,occasionnel,49,0.904,15 min,3,4,0,9,6792,1.4,1234,5,6,"LizardHarvestSpeed",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,49,0.904,30 min,3,4,0,15,3.092e+04,1.8,1703,6,7,"Renaissance 1",1.1,0
+P2_G_V123_niveaux_composes,occasionnel,49,0.904,1 h,4,4,1,20,2.119e+05,1.8,8466,8,15,"Renaissance 2",2.1,0
+P2_G_V123_niveaux_composes,occasionnel,49,0.904,2 h,7,7,3,24,1.255e+07,4.5,3.211e+04,10,35,"Speed dragon",0.0,0
+P2_G_V123_niveaux_composes,occasionnel,49,0.904,5 h,10,9,6,24,1.26e+09,34.0,1.022e+07,18,70,"Level dragon",0.0,4
+P2_G_V123_niveaux_composes,occasionnel,49,0.904,10 h,12,12,9,24,1.128e+11,67.5,3.175e+08,21,133,"3 dragons du biome 11 pour la Renaissance",0.0,8
+P2_G_V123_niveaux_composes,occasionnel,49,0.904,25 h,12,12,15,24,2.089e+13,85.8,6.879e+09,21,143,"maîtrise pour la Renaissance",0.0,18
+P2_G_V123_niveaux_composes,occasionnel,49,0.904,50 h,12,12,24,23,9.489e+13,86.0,1.136e+10,21,144,"maîtrise pour la Renaissance",0.0,35
+P2_G_V123_niveaux_composes,occasionnel,50,0.980,1 min,4,0,0,1,33.54,1.0,39.13,2,0,"Strength ×2",15.4,0
+P2_G_V123_niveaux_composes,occasionnel,50,0.980,5 min,4,2,0,3,327.3,1.5,120.6,3,0,"Level dragon",0.1,0
+P2_G_V123_niveaux_composes,occasionnel,50,0.980,10 min,4,4,0,5,1266,2.4,504.4,3,1,"lézard actif",1.6,0
+P2_G_V123_niveaux_composes,occasionnel,50,0.980,15 min,4,5,0,6,4702,2.4,766,5,5,"lézard PeuCommun",0.6,0
+P2_G_V123_niveaux_composes,occasionnel,50,0.980,30 min,4,5,0,12,3.017e+04,2.4,1949,6,7,"Renaissance 1",1.8,0
+P2_G_V123_niveaux_composes,occasionnel,50,0.980,1 h,5,6,1,15,1.819e+05,7.9,6681,8,17,"Renaissance 2",7.1,0
+P2_G_V123_niveaux_composes,occasionnel,50,0.980,2 h,8,8,3,21,5.286e+06,12.8,7.681e+04,12,32,"Level dragon",0.0,1
+P2_G_V123_niveaux_composes,occasionnel,50,0.980,5 h,12,12,7,24,3.476e+10,12.8,1.118e+08,14,124,"Speed dragon",0.0,3
+P2_G_V123_niveaux_composes,occasionnel,50,0.980,10 h,12,12,9,24,5.066e+12,50.5,4.998e+09,21,145,"3 dragons du biome 11 pour la Renaissance",0.0,6
+P2_G_V123_niveaux_composes,occasionnel,50,0.980,25 h,12,12,20,24,9.673e+13,50.5,1.941e+10,21,146,"maîtrise pour la Renaissance",0.0,21
+P2_G_V123_niveaux_composes,occasionnel,50,0.980,50 h,12,12,37,22,4.108e+14,50.5,3.707e+10,21,147,"maîtrise pour la Renaissance",0.0,45
