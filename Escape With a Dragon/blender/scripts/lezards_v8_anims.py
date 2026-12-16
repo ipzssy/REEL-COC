@@ -28,7 +28,7 @@ def planches(racine):
     g = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 14)
     for jeu in sorted(os.listdir(racine)):
         d = os.path.join(racine, jeu, "poses")
-        if not os.path.isdir(d):
+        if not os.path.exists(os.path.join(d, "poses.json")):
             continue
         info = json.load(open(os.path.join(d, "poses.json"), encoding="utf-8"))
         T, n = 260, max(len(v) for v in info.values())
@@ -153,7 +153,7 @@ def toilettage(P):
         t = f / 72
         g = 1.0 if 0.2 < t < 0.8 else 0.0
         vib = math.sin(t * math.pi * 22) * g
-        return fusion({"ArriereHaut.R": [(Z, 55), (Y, -40)], "ArriereBas.R": [(Y, 30 + 14 * vib)],
+        return fusion({"ArriereHaut.R": [(X, -75), (Y, -35)], "ArriereBas.R": [(X, -20 - 14 * vib)],
                        "Bassin": [(Y, -8)], "Torse": [(Z, -10), (Y, -6)], "Cou": [(Z, -24), (X, 6)],
                        "Tete": [(Y, -18), (Z, -8 - 3 * vib)]}, queue(t * 4, 8), cligne(1.0, "R"), cligne(0.5, "L"))
     geste(P, 72, 2, c, 12, 12)
@@ -175,11 +175,12 @@ def sommeil(P):
 
 
 def salut(P):
-    """Lève la patte avant droite et l'agite, tête penchée, yeux rieurs."""
+    """Lève la patte avant droite devant le visage et l'agite, tête penchée, yeux rieurs.
+    (Sens vérifiés par rendu : X négatif sur AvantHaut/ArriereHaut = patte vers l'avant et vers le haut.)"""
     def c(f):
         t = f / 64
         g = lisse((t - 0.15) / 0.1) * lisse((0.85 - t) / 0.1)
-        return fusion({"AvantHaut.R": [(Y, -70 * g), (Z, 20 * g)], "AvantBas.R": [(Z, 28 * math.sin(t * math.pi * 8) * g), (Y, 20 * g)],
+        return fusion({"AvantHaut.R": [(X, -75 * g), (Y, -25 * g)], "AvantBas.R": [(Z, 30 * math.sin(t * math.pi * 8) * g), (X, -20 * g)],
                        "Torse": [(X, -10), (Y, -6)], "Cou": [(X, -8)], "Tete": [(Y, 14), (Z, -8)],
                        "AvantHaut.L": [(Y, -6)]}, queue(t * 10, 14, 8), cligne(0.4 * g))
     geste(P, 64, 2, c, 8, 10)
@@ -214,7 +215,7 @@ def dresse(P):
         t = f / 84
         h = lisse(t / 0.3) * lisse((1 - t) / 0.25)
         bal = 3 * math.sin(t * math.pi * 6) * h
-        return fusion({"__monde": (0, 0.12 * h, 0.32 * h),
+        return fusion({"__monde": (0, 0.04 * h, 0.03 * h),  # le bassin pivote à la hanche : pieds arrière au sol
                        "Bassin": [(X, -38 * h)], "Torse": [(X, -14 * h + bal)], "Cou": [(X, 30 * h)], "Tete": [(X, 16 * h), (Z, 20 * math.sin(t * math.pi * 2) * h)],
                        "ArriereHaut.L": [(X, 36 * h)], "ArriereHaut.R": [(X, 36 * h)], "ArriereBas.L": [(X, -20 * h)], "ArriereBas.R": [(X, -20 * h)],
                        "AvantHaut.L": [(Y, 30 * h), (X, -20 * h)], "AvantHaut.R": [(Y, -30 * h), (X, -20 * h)],
@@ -224,15 +225,16 @@ def dresse(P):
 
 
 def deploiement(P):
-    """Collerette : se redresse, lève le cou (la collerette, pondérée au cou, se dresse en éventail), tête gardée
-    face au joueur, balance de gauche à droite, queue levée, puis replie."""
+    """Collerette : redresse le buste et bascule le cou vers l'avant : la collerette (pondérée au cou seul, rabattue
+    en arrière au repos) se relève en éventail face au joueur ; la tête compense pour rester droite ; balance de
+    gauche à droite, queue levée, puis replie."""
     def c(f):
         t = f / 90
         h = lisse(t / 0.22) * lisse((1 - t) / 0.22)
         bal = 14 * math.sin((t - 0.2) / 0.6 * math.pi * 2) * h if 0.2 < t < 0.8 else 0
         return fusion({"__monde": (0, 0, 0.06 * h),
-                       "Torse": [(X, -18 * h), (Z, bal * 0.3)], "Bassin": [(X, -4 * h)],
-                       "Cou": [(X, -42 * h), (Z, bal * 0.5)], "Tete": [(X, 36 * h), (Z, bal * 0.3)],
+                       "Torse": [(X, -22 * h), (Z, bal * 0.3)], "Bassin": [(X, -6 * h)],
+                       "Cou": [(X, 38 * h), (Z, bal * 0.5)], "Tete": [(X, -34 * h), (Z, bal * 0.3)],
                        "AvantHaut.L": [(Y, -8 * h)], "AvantHaut.R": [(Y, 8 * h)]}, queue(t * 8, 10 * h, 22 * h),
                       cligne(1.0 if 70 <= f <= 73 else 0.0))
     geste(P, 90, 2, c, 4, 4)

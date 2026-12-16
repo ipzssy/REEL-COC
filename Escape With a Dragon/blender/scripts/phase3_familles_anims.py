@@ -831,6 +831,21 @@ JEUX = {"Wyverne": (wyverne, "Plane"), "Hydre": (hydre, "Plane"), "Amphiptere": 
 
 
 # ---------------------------------------------------------------- moteur Blender
+BOUCLES = {"Sommeil", "Marche", "Course"}
+
+
+def bord(t, l=0.1):
+    """1 au milieu, 0 aux extrémités (rampe lissée sur 10 % de chaque côté)."""
+    x = clamp(min(t, 1 - t) / l)
+    return x * x * (3 - 2 * x)
+
+
+def attenue(pose, m):
+    out = {}
+    for k, v in pose.items():
+        out[k] = tuple(c * m for c in v) if k == "__root" else [(ax, deg * m) for ax, deg in v]
+    return out
+
 def echantillon(arm, act, frame):
     arm.animation_data.action = act
     bpy.context.scene.frame_set(frame)
@@ -894,8 +909,11 @@ def main_blender():
         act.use_fake_user = True
         arm.animation_data.action = act
         for f in list(range(0, fin, pas)) + [fin]:
-            base = base_repos if quelle == "repos" else base_vol[f % nvol]
+            # en vol : exactement un cycle de la boucle de base sur la durée du geste (début = fin)
+            base = base_repos if quelle == "repos" else base_vol[int(round(f * nvol / fin)) % nvol]
             pose = fn(f)
+            if nom not in BOUCLES:  # geste ponctuel : début et fin exactement sur la pose de base (fondus propres)
+                pose = attenue(pose, bord(f / fin))
             poser(pose, base)
             if fixe:
                 maintenir(pose, base, fixe)

@@ -1,3 +1,9 @@
 actif        F4_actuel                        R1..R13 (h, médiane) : 0.6 1.1 2.0 3.3 4.1 5.0 6.2 7.6 8.6 10.0 11.0 12.7 14.1 | biome final méd 12
 actif        F4_bonus_proposes                R1..R13 (h, médiane) : 0.6 1.1 2.0 3.3 4.1 5.1 6.1 7.1 8.4 9.7 10.8 11.6 12.5 | biome final méd 12
 actif        F4_bonus_proposes_porte_biome    R1..R13 (h, médiane) : 0.6 1.2 2.2 3.3 4.1 5.1 6.4 7.5 8.5 10.1 11.4 11.9 14.7 | biome final méd 12
+actif        F4_bonus_pleins_reference        R1..R13 (h, médiane) : 0.6 1.1 2.0 3.3 4.0 4.8 5.9 7.1 8.4 9.6 10.7 11.3 11.9 | biome final méd 12
+occasionnel  F4_actuel                        R1..R13 (h, médiane) : 0.6 1.1 24.4 49.8 73.7 109.7 145.8 193.7 241.5 265.6 289.4 312.8 313.6 | biome final méd 12
+occasionnel  F4_bonus_proposes                R1..R13 (h, médiane) : 0.6 1.1 24.4 49.8 85.8 217.1 240.8 252.9 265.6 289.5 301.2 312.8 324.8 | biome final méd 12
+occasionnel  F4_bonus_proposes_porte_biome    R1..R13 (h, médiane) : 0.6 1.2 24.3 73.8 133.7 193.6 217.4 241.9 277.0 289.2 301.0 313.1 324.9 | biome final méd 12
+occasionnel  F4_bonus_pleins_reference        R1..R13 (h, médiane) : 0.6 1.1 24.4 61.7 133.8 217.2 241.4 265.2 288.9 289.7 313.1 324.8 336.4 | biome final méd 12
+Écrit : PREPARATION/REBIRTH_VORTEX/resultats_sim_bonus.json

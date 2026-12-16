@@ -236,3 +236,7 @@ Une première série (échelle 1) a été téléversée puis abandonnée ; elle 
 | 10 | 73962469055451 | 96848191781326 |
 | 11 | 133108484336904 | 102316002504432 |
 | 12 | 99466479007415 | 70945310258463 |
+
+## Gestes des familles (2026-12-16 nuit) — 69 animations
+Identifiants dans `src/ReplicatedStorage/Shared/Config/Animations.luau` (jeux `Dragon_Wyverne`, `Dragon_Hydre`,
+`Dragon_Serpentin`, `Dragon_Amphiptere`, `Dragon_Raie`, blocs « grande livraison »).

@@ -531,16 +531,16 @@ class Lezard:
             # précédente d'au moins 0,04 R (pas de chevauchement en escalier)
             self.boule(c, ER, "lid", 7, 12, 8)                                    # globe couleur de peau (enchâssé)
             self.calotte(c + g * ER * 0.1, ER * 0.96, g, "contour", 7, 18, 10)    # bord sombre (lisible de loin)
-            self.calotte(c + g * ER * 0.2, ER * 0.9, g, "iris_o", 7, 16, 10)
-            self.calotte(c + g * ER * 0.32, ER * 0.82, g, "iris", 7, 16, 10)
-            self.calotte(c + g * ER * 0.62 - UP * ER * 0.1, ER * 0.56, g, "iris_i", 7, 12, 8, 0.25)  # cœur clair en bas
-            self.ovale(c + g * ER * 0.86, cote, g, (ER * (0.17 if fente else 0.42), ER * 0.36, ER * (0.58 if fente else 0.47)),
+            self.calotte(c + g * ER * 0.18, ER * 0.9, g, "iris_o", 7, 16, 10)
+            self.calotte(c + g * ER * 0.28, ER * 0.82, g, "iris", 7, 16, 10)
+            self.calotte(c + g * ER * 0.56 - UP * ER * 0.1, ER * 0.56, g, "iris_i", 7, 12, 8, 0.25)  # cœur clair en bas
+            self.ovale(c + g * ER * 0.8, cote, g, (ER * (0.17 if fente else 0.42), ER * 0.36, ER * (0.58 if fente else 0.47)),
                        "pupille", 7, 14, 9, calotte=True)
             hc_ = UP - g * UP.dot(g)
-            self.boule(c + g * ER * 1.06 + hc_ * ER * 0.34 - cote * s * ER * 0.24, ER * 0.24, "blanc", 7, 8, 5)
-            self.boule(c + g * ER * 1.1 - hc_ * ER * 0.28 + cote * s * ER * 0.2, ER * 0.11, "blanc", 7, 6, 4)
+            self.boule(c + g * ER * 0.98 + hc_ * ER * 0.34 - cote * s * ER * 0.24, ER * 0.22, "blanc", 7, 8, 5)
+            self.boule(c + g * ER * 1.04 - hc_ * ER * 0.28 + cote * s * ER * 0.2, ER * 0.1, "blanc", 7, 6, 4)
             # paupière INFÉRIEURE : sous l'œil au repos ; -115° autour de X (clignement des animations) la monte devant
-            lid = L.uv_sphere("Paupiere", c, (ER * 1.1,) * 3, m["lid"], 14, 9)
+            lid = L.uv_sphere("Paupiere", c, (ER * 1.27,) * 3, m["lid"], 14, 9)  # couvre aussi pupille et reflets une fois fermée
             b = bmesh.new()
             b.from_mesh(lid.data)
             axe = V((0, 0.28, -0.96)).normalized()
@@ -552,7 +552,7 @@ class Lezard:
             L.apply_all(lid)
             self.add(lid, tag)
             if M["somnole"]:  # héloderme : paupière haute mi-close, fixe (air endormi)
-                cap = L.uv_sphere("Somnole", c, (ER * 1.08,) * 3, m["lid"], 16, 10)
+                cap = L.uv_sphere("Somnole", c, (ER * 1.2,) * 3, m["lid"], 16, 10)
                 b = bmesh.new()
                 b.from_mesh(cap.data)
                 axe = V((s * 0.1, -0.45, 0.89)).normalized()
@@ -693,7 +693,7 @@ class Lezard:
                     a = (k / (n - 1) - 0.5) * math.pi * 1.45
                     o = V((math.sin(a), 0, math.cos(a)))
                     b = V((0, yn - 0.16 - 0.1 * et, 0.62 + self.dz)) + V((o.x * hw * 0.78, 0, o.z * hh * 0.78))
-                    tip = b + o * R * (1.0 if k % 2 == 0 else 0.84) + V((0, 0.3, 0))
+                    tip = b + o * R * (1.0 if k % 2 == 0 else 0.84) + V((0, 0.5, 0))  # rabattue en arrière au repos
                     vs += [b, tip]
                     self.cone(b, tip + (tip - b) * 0.12, 0.07 if k % 2 == 0 else 0.045, "or_" if et else "acc", 10, 5)
                 for k in range(n - 1):

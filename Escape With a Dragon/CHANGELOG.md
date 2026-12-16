@@ -11,6 +11,10 @@
 - `PHASE3_PLAN_SUITE.md` corrigé : couverture des 12 familles (l'ancien tableau listait les 6 jeux d'animations).
 - Préparations (agents, dossier `PREPARATION/`) : Rebirth et vortex, éclosions et panneaux, bases et passages
   secrets, arène. Rien n'est intégré au jeu.
+- Animations des familles : 69 gestes (Wyverne 15, Hydre 15, Serpentin 13, Amphiptère 13, Raie 13) envoyés et
+  branchés dans `Animations.luau` ; place v233.
+- Préparation Rebirth terminée : `PREPARATION/REBIRTH_VORTEX/` (12 stades, story-board de la cinématique, « Calice
+  draconique », calcul des coûts, simulation des bonus). Planches copiées dans le suivi visuel.
 
 ## Phase 3, lot 3 + observations ChatGPT — 2026-12-16 (nuit), place v230
 - `OBSERVATIONS_DA_CHATGPT.md` : observations artistiques archivées (monde, bases, créatures, captures manquantes).

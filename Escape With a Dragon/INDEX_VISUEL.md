@@ -111,10 +111,12 @@ Dossier : [CAPTURES/VISITE_COMPLETE](https://github.com/ipzssy/REEL-COC/tree/cla
 <!-- fin:CAPTURES/VISITE_COMPLETE -->
 
 <!-- debut:SUIVI_VISUEL/2026-12-16_phase3_grande_livraison -->
-## Suivi visuel — phase 3, grande livraison (2026-12-16 nuit, place v232)
+## Suivi visuel — phase 3, grande livraison (2026-12-16 nuit, place v233)
 RENDUS BLENDER des modèles installés dans le jeu (pas des captures Roblox ; Studio en arrière-plan).
 - [93 dragons par famille](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_grande_livraison/familles.jpg) · [raretés par famille](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_grande_livraison/raretes.jpg) · [8 mutations](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_grande_livraison/mutations.jpg)
 - [avant / après v3 → v4](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_grande_livraison/avant_apres.jpg) · [gros plan](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_grande_livraison/gros_plan_v3_v4.jpg) · [notes](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_grande_livraison/README.md)
+- [69 gestes des familles Wyverne, Hydre, Serpentin, Amphiptère, Raie](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_grande_livraison/animations_familles.jpg)
+- PRÉPARATION Rebirth (dessins 2D, non intégrés) : [12 stades](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_grande_livraison/rebirth_douze_stades.jpg) · [story-board](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_grande_livraison/rebirth_storyboard_rebirth.jpg) · [Calice draconique](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_grande_livraison/rebirth_calice_pieces.jpg)
 <!-- fin:SUIVI_VISUEL/2026-12-16_phase3_grande_livraison -->
 
 <!-- debut:SUIVI_VISUEL/2026-12-16_phase3_prototype -->

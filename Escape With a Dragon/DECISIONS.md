@@ -1,5 +1,27 @@
 # DECISIONS.md
 
+## Rebirth et vortex — préparation livrée, DÉCISIONS EN ATTENTE du propriétaire (2026-12-16 nuit)
+Dossier `PREPARATION/REBIRTH_VORTEX/README.md`. Rien n'est intégré. À trancher :
+1. Définition d'un stade : stade n = état après la n-ième Renaissance, thème du biome n+1 (comme la roue de la
+   maquette) — réordonne les noms de vortex validés (10 réutilisés, « Azur » et « Aurore » retirés, 3 nouveaux).
+2. Bonus de jeu : bonus réduits de la variante C (+1 lézard aux stades 3/6/9, +1 couveuse aux stades 4/8, +1 % de vol
+   aux stades 5/10) ou apparence seule.
+3. Condition de biome (`biomeGate`) : à écrire ou non.
+4. Cinématique 9,5 s (3 s si déjà vue, passable dès 0,8 s, locale au joueur, différée pendant une poursuite).
+5. « Calice draconique » à la place exacte de l'entonnoir (trajets inchangés).
+6. Budgets : ≤ 500 particules et 4 lumières pour 4 bases, ~26 000 triangles de Calices (à mesurer).
+Anomalie à analyser avant intégration : joueur occasionnel, 6ᵉ Renaissance plus tardive avec les bonus (217 h contre 110 h).
+
+## Arène — préparation validée CONDITIONNELLEMENT par le propriétaire (2026-12-16 nuit)
+- Conservé : équipes de 3 dragons, 2 manches gagnantes, 3 actions manuelles (Esquive, Capacité, Ultime).
+- Demandé : Colisée monumental draconique (entrée-gueule, statues, bannières, gradins animés, runes) avec une
+  VRAIE maquette en perspective 3D ; présentation cinématique des deux dragons ; effets propres aux capacités et
+  ultimes ; réactions des spectateurs, animation de victoire ; 8 emblèmes de rang ; mode spectateur ; récompenses
+  exclusives et déterminées ; adversaires IA clairement identifiés ; statistiques normalisées en classé (aucun
+  avantage lié aux achats) ; correction des déséquilibres familles/éléments ; tests futurs PC, téléphone, console.
+- Extensions ultérieures : 2 contre 2, boss coopératifs, courses aériennes.
+- L'arène ne ralentit pas la phase 3 : préparation en parallèle seulement, rien de construit maintenant.
+
 ## Grande livraison de la phase 3 (2026-12-16 nuit)
 - Lots 4 à 8 regroupés à la demande du propriétaire, sans validation intermédiaire par famille.
 - Modèles v4 par SURCOUCHE (v3 conservée et réinstallable) ; squelettes inchangés pour garder les animations.

@@ -1,0 +1,82 @@
+{
+ "maillage": "Corps",
+ "fps": 24.0,
+ "animations": {
+  "Baillement": {
+   "frames": 37,
+   "duree": 3.0,
+   "boucle": false
+  },
+  "Caresse": {
+   "frames": 37,
+   "duree": 3.0,
+   "boucle": false
+  },
+  "Collecte": {
+   "frames": 19,
+   "duree": 1.5,
+   "boucle": false
+  },
+  "Content": {
+   "frames": 19,
+   "duree": 1.5,
+   "boucle": false
+  },
+  "Course": {
+   "frames": 13,
+   "duree": 1.0,
+   "boucle": true
+  },
+  "Depot": {
+   "frames": 19,
+   "duree": 1.5,
+   "boucle": false
+  },
+  "Etirement": {
+   "frames": 31,
+   "duree": 2.5,
+   "boucle": false
+  },
+  "Flaire": {
+   "frames": 25,
+   "duree": 2.0,
+   "boucle": false
+  },
+  "Gratte": {
+   "frames": 25,
+   "duree": 2.0,
+   "boucle": false
+  },
+  "Marche": {
+   "frames": 25,
+   "duree": 2.0,
+   "boucle": true
+  },
+  "Regard": {
+   "frames": 37,
+   "duree": 3.0,
+   "boucle": false
+  },
+  "Salut": {
+   "frames": 25,
+   "duree": 2.0,
+   "boucle": false
+  },
+  "Secoue": {
+   "frames": 19,
+   "duree": 1.5,
+   "boucle": false
+  },
+  "Sommeil": {
+   "frames": 49,
+   "duree": 4.0,
+   "boucle": true
+  },
+  "Toilettage": {
+   "frames": 37,
+   "duree": 3.0,
+   "boucle": false
+  }
+ },
+ "source": "Hydre_phase3.blend (nouvelles actions seulement)"
+}

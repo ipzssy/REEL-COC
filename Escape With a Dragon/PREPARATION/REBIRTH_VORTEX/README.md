@@ -112,7 +112,31 @@ Le poids des bonus reste faible devant le multiplicateur : au maximum +2 % de vi
    La maquette propose aussi « faire éclore 2 dragons d'œufs du biome » (règle M7, simulée, non écrite).
 
 ### Vérification par simulation (`sim_bonus_stades.luau`)
-RÉSULTATS_SIMULATION
+SIMULATION seulement (simulateur du projet `tests/progression_sim.luau`, F4 active, règle « porte ×1,2 », coûts
+du jeu, graines 1 à 8, 50 h de jeu). Médiane du temps (heures) pour atteindre la Renaissance n ; profil occasionnel
+en temps **calendaire** (sessions courtes + hors ligne). Toutes les parties atteignent la 13ᵉ Renaissance et le
+biome 12 dans les 4 configurations. Sortie brute : `resultats_sim_bonus.txt` / `.json`.
+
+| Profil · configuration | R3 | R6 | R9 | R11 | R12 |
+|---|---|---|---|---|---|
+| Actif · F4 actuel | 2,0 | 5,0 | 8,6 | 11,0 | 12,7 |
+| Actif · F4 + bonus proposés | 2,0 | 5,1 | 8,4 | 10,8 | **11,6** |
+| Actif · F4 + bonus proposés + condition de biome | 2,2 | 5,1 | 8,5 | 11,4 | 11,9 |
+| Actif · bonus pleins (référence, déjà écartée) | 2,0 | 4,8 | 8,4 | 10,7 | 11,3 |
+| Occasionnel · F4 actuel | 24,4 | 109,7 | 241,5 | 289,4 | 312,8 |
+| Occasionnel · F4 + bonus proposés | 24,4 | 217,1 | 265,6 | 301,2 | 312,8 |
+| Occasionnel · + condition de biome | 24,3 | 193,6 | 277,0 | 301,0 | 313,1 |
+| Occasionnel · bonus pleins (référence) | 24,4 | 217,2 | 288,9 | 313,1 | 324,8 |
+
+Lecture :
+- Joueur actif : les bonus proposés avancent le stade 12 d'environ 1 h (−9 %), moins que les bonus pleins (−11 %).
+  Les stades 1 à 6 ne bougent pas : aucun saut, aucun mur créé. Cohérent avec F4.
+- La condition de biome rallonge un peu la fin (11,9 h contre 11,6 h) : elle freine sans bloquer.
+- **Anomalie non expliquée** (profil occasionnel) : avec les bonus, la 6ᵉ Renaissance arrive **plus tard** (217 h
+  contre 110 h calendaires), puis l'écart se referme (12ᵉ identique, 312,8 h). Hypothèse non vérifiée : le joueur
+  simulé dépense pour remplir la couveuse ou le lézard en plus, ce qui repousse sa Renaissance d'un jour entier
+  (en temps calendaire, les écarts sont des multiples d'un jour). À analyser avant toute intégration ; 8 graines
+  seulement.
 
 ---
 

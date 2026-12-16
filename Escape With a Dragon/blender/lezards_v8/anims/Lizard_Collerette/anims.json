@@ -1,0 +1,38 @@
+{
+ "jeu": "Lizard_Collerette",
+ "source": "Lezard_Collerette_Onyx.blend",
+ "fps": 24.0,
+ "racine": "Corps",
+ "animations": {
+  "Regard": {
+   "images": 49,
+   "duree": 4.0,
+   "boucle": false
+  },
+  "Content": {
+   "images": 31,
+   "duree": 2.5,
+   "boucle": false
+  },
+  "Toilettage": {
+   "images": 37,
+   "duree": 3.0,
+   "boucle": false
+  },
+  "Sommeil": {
+   "images": 61,
+   "duree": 5.0,
+   "boucle": true
+  },
+  "Salut": {
+   "images": 33,
+   "duree": 2.667,
+   "boucle": false
+  },
+  "Deploiement": {
+   "images": 46,
+   "duree": 3.75,
+   "boucle": false
+  }
+ }
+}

@@ -37,3 +37,14 @@ pattes posées par IK. Puis validation, avant les 11 autres familles.
 ### Lot 3 (2026-12-16 nuit) — virages et sons
 Roulis procédural (`Shared/Logic/Inclinaison.luau`) appliqué par-dessus les animations, toutes familles volantes.
 Sons des gestes : `CreatureSons.luau` (Salut, Caresse, Flaire, Gratte, Decollage).
+
+### Grande livraison (2026-12-16 nuit) — gestes des 5 familles à squelette propre — PROVISOIRE
+Agent spécialisé : `blender/dragons_v3/phase3_familles/{Wyverne,Hydre,Serpentin,Amphiptere,Raie}/*.rbxmx`
+(planches : `phase3_familles/planches/`, assemblées dans `SUIVI_VISUEL/2026-12-16_phase3_grande_livraison/animations_familles.jpg`).
+- Wyverne et Hydre : 15 animations (Marche et Course comprises) ; Serpentin, Amphiptère, Raie : 13 (pas de déplacement au sol).
+- Gestes : Baillement, Caresse, Collecte, Content, Depot, Etirement, Flaire, Gratte, Regard, Salut, Secoue, Sommeil, Toilettage.
+- 69 ressources Animation envoyées (Open Cloud, modération Approved) et ajoutées aux jeux `Dragon_<Famille>` de
+  `Config/Animations.luau`. Les 12 familles disposent maintenant de gestes au perchoir (les 7 autres partagent les
+  jeux Quadrupède et Wyverne, avec leur profil de cadence).
+- Défaut connu : le halo de l'Amphiptère ne suit pas la tête pendant certains gestes.
+

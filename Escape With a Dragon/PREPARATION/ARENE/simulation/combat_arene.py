@@ -98,13 +98,23 @@ def charger_donnees():
     return db["dragons"], rangs, noms_rarete, mutations, force_moy
 
 
+# Roue active (v1 par défaut ; la v2 est activée par `utiliser_roue(ROUE_V2)` dans experiences_v2.py).
+ROUE_ACTIVE = ROUE
+
+
+def utiliser_roue(roue):
+    global ROUE_ACTIVE
+    ROUE_ACTIVE = roue
+
+
 def affinite(elem_att: str, elem_def: str) -> float:
-    if elem_att not in ROUE or elem_def not in ROUE:
+    roue = ROUE_ACTIVE
+    if elem_att not in roue or elem_def not in roue:
         return 1.0
-    i, j = ROUE.index(elem_att), ROUE.index(elem_def)
-    if (i + 1) % len(ROUE) == j:
+    i, j = roue.index(elem_att), roue.index(elem_def)
+    if (i + 1) % len(roue) == j:
         return AFFINITE_FORTE
-    if (j + 1) % len(ROUE) == i:
+    if (j + 1) % len(roue) == i:
         return AFFINITE_FAIBLE
     return 1.0
 
@@ -124,7 +134,8 @@ class Fiche:
     indice: float  # indice de combat affiché (lisible) — sert aussi au matchmaking
 
 
-def fiche_combat(d, mutation, force_moy, familles, alpha, niveau=1, mode_mutation="propose"):
+def fiche_combat(d, mutation, force_moy, familles, alpha, niveau=1, mode_mutation="propose",
+                 div_vit=60.0, div_def=40.0, classe=False):
     """Formule PROVISOIRE.
 
     P_eff  = puissance de l'espèce (baseStats.power) modifiée par la mutation
@@ -135,7 +146,16 @@ def fiche_combat(d, mutation, force_moy, familles, alpha, niveau=1, mode_mutatio
     ATQ    = 60 x R x famille.atq
     DEF    = 40 x R x famille.def x (1 + (force - force moyenne de la rareté) / 40)
     VIT    = famille.vit x (1 + (vitesse - 16,5) / 60)
+
+    v2 : `div_vit` / `div_def` règlent l'effet de l'espèce (v1 : 60 et 40 ; v2 amical : 120 et 80).
+    `classe=True` = NORMALISATION DU MODE CLASSÉ (v2) : R = 1 (ni rareté, ni mutation, ni niveau) et aucune variation
+    d'espèce ; il ne reste que le kit famille + élément. Aucun achat ne peut donc changer une statistique de combat.
     """
+    if classe:
+        f = familles[d["archetype"]]
+        indice = round(100 * (f["pv"] * f["atq"] * f["df"] * f["vit"]) ** 0.25)
+        return Fiche(d["name"], d["rarity"], d["archetype"], d["element"], "Normal", PV_BASE * f["pv"],
+                     ATQ_BASE * f["atq"], DEF_BASE * f["df"], f["vit"], indice)
     st = d["baseStats"]
     bonus = mutation.get("powerBonus", 0) or 0
     if mode_mutation == "actuel":
@@ -144,8 +164,8 @@ def fiche_combat(d, mutation, force_moy, familles, alpha, niveau=1, mode_mutatio
         p_eff = st["power"] * (1 + bonus / MUTATION_DIVISEUR)
     R = (p_eff / 10.0) ** alpha * (1 + NIVEAU_PAR_RANG * (niveau - 1))
     f = familles[d["archetype"]]
-    var_def = 1 + (st["strength"] - force_moy[d["rarity"]]) / 40.0
-    var_vit = 1 + (st["speed"] - 16.5) / 60.0
+    var_def = 1 + (st["strength"] - force_moy[d["rarity"]]) / div_def
+    var_vit = 1 + (st["speed"] - 16.5) / div_vit
     pv = PV_BASE * R * f["pv"]
     atq = ATQ_BASE * R * f["atq"]
     df = DEF_BASE * R * f["df"] * var_def
@@ -379,3 +399,31 @@ for _e in ("Tenebres", "Cosmos"):
 # Paliers de rang (points de rang = cote ; une défaite ne fait jamais redescendre sous le palier atteint). PROVISOIRE.
 PALIERS = [("Bronze", 0), ("Argent", 1025), ("Or", 1075), ("Émeraude", 1125), ("Saphir", 1175),
            ("Rubis", 1225), ("Champion draconique", 1290), ("Maître primordial", 1360)]
+
+
+# ----------------------------------------------------------------------------------------------------------
+# Réglage v2 (2026-12-16, après la validation conditionnelle) — PROVISOIRE. Mesures : experiences_v2.py.
+# ----------------------------------------------------------------------------------------------------------
+# Roue v2 : UN seul déplacement (Nature passe entre Néant et Eau). Néant n'avait que 4 proies (Eau) pour 9 prédateurs
+# (Cosmos) dans le catalogue ; il a maintenant 11 proies (Nature). Lecture enfant : « le Néant flétrit la Nature »,
+# « la Nature boit l'Eau », « la Glace fend la Terre ».
+ROUE_V2 = ["Eau", "Feu", "Glace", "Terre", "Foudre", "Metal", "Cristal", "Poison", "Vent",
+           "Lumiere", "Tenebres", "Cosmos", "Neant", "Nature"]
+# Variations d'espèce (vitesse, force) : SUPPRIMÉES en v2, y compris en amical. Essai intermédiaire mesuré (/120 et /80,
+# effet divisé par deux) : Raie restait à 61,6 % et Néant à 39,3 % entre dragons de même rareté (RESULTATS_V2.md §5).
+DIV_VIT_V2 = float("inf")
+DIV_DEF_V2 = float("inf")
+
+FAMILLES_V2 = _copy.deepcopy(FAMILLES_V1)
+FAMILLES_V2["Serpentin"].update(mult=1.6)        # 44,4 % en kits purs : étreinte plus forte (étourdissement inchangé)
+FAMILLES_V2["Behemoth"].update(pv=1.23)          # 56,3 % en classé ; 1,20 essayé : 43,6 % (trop)
+FAMILLES_V2["Amphiptere"].update(mult=1.9)       # 45,8 % en classé
+FAMILLES_V2["Plume"].update(valeur=0.09)         # 45,7 % en classé : soin 8 -> 9 %
+
+ULTIMES_V2 = _copy.deepcopy(ULTIMES_V1)
+ULTIMES_V2["Nature"].update(mult=3.1, valeur=0.07)   # 40,3 % en kits purs avec la roue v2 (3,0 : 43,8 %)
+ULTIMES_V2["Metal"].update(mult=3.3)                 # 44,3 %
+ULTIMES_V2["Tenebres"].update(mult=3.5)              # 44,9 %
+ULTIMES_V2["Terre"].update(mult=2.8)                 # 56,8 % (2,9 : 55,6 %)
+ULTIMES_V2["Cosmos"].update(mult=3.1)                # 56,8 %
+ULTIMES_V2["Glace"].update(mult=3.6)                 # 46,2 %

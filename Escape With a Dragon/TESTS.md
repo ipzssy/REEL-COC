@@ -1,6 +1,14 @@
 # TESTS.md
 
 ## Phase 3 grande livraison — 2026-12-16 (nuit), place v232, Studio en ARRIÈRE-PLAN
+- (v233) `tools/check.sh` : TOUT EST VERT après l'ajout des 69 animations.
+- (v233) En jeu, client : les 69 animations se chargent (PreloadAsync : Wyverne 15/15, Hydre 15/15, Serpentin 13/13,
+  Amphiptère 13/13, Raie 13/13). Sur les modèles Wyverne (22 animations) et Serpentin (17) présents : Salut lancé,
+  durées réelles Salut 2 s, Sommeil 4 s, Toilettage 3 s, Caresse 3 s. Hydre, Amphiptère, Raie : chargement vérifié,
+  lecture sur modèle non vérifiée (aucun modèle posé pendant l'essai).
+- (v233) Incident : l'attribut `ProfilVierge` a été posé APRÈS le lancement ; le chargement a donc lu la sauvegarde
+  réelle et y a posé un verrou de session (données non modifiées, verrou périmé après 180 s). Les sauvegardes de
+  la séance sont allées vers la clé d'essai. Règle rappelée : poser l'attribut en mode Edit AVANT de lancer.
 - `tools/check.sh` : TOUT EST VERT (27 860 assertions ; `comportement` : profil de famille, Regard à 0 jamais tiré,
   Content ×3 → 3529 / 20000).
 - Installation des 92 dragons v4 : 0 erreur (os relus par EditableMesh).
