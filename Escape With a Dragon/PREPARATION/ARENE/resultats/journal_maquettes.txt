@@ -1,0 +1,5 @@
+écrit 01_colisee_vue_ensemble.png
+écrit 02_combat_ordinateur.png
+écrit 03_combat_telephone.png
+écrit 04_rangs_et_classement.png
+écrit 05_roue_elements_capacites.png
