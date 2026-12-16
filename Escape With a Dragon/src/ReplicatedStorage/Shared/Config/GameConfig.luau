@@ -383,9 +383,46 @@ GameConfig.Companions = {
 -- Theme = "GrandCiel" rend immédiatement l'ancienne interface (aucune donnée de joueur concernée).
 GameConfig.UI = {
 	Theme = "Royaume", -- "Royaume" | "GrandCiel"
-	EcransRoyaume = { Dragons = true, Ameliorations = true } :: { [string]: boolean },
-	-- matière intérieure de chaque écran (personnalité du menu, maquettes V2)
-	Matieres = { Dragons = "antre", Ameliorations = "forge" } :: { [string]: string },
+	-- Validation conditionnelle du CQ V3 (2026-12-16) : la direction Royaume s'applique à TOUS les menus (avant :
+	-- l'Antre et la Forge seulement ; les autres gardaient les icônes de l'ancienne planche, vides après réduction).
+	EcransRoyaume = {
+		Dragons = true,
+		Ameliorations = true,
+		Sac = true,
+		SacOeufs = true,
+		Fioles = true,
+		Fusion = true,
+		Montures = true,
+		Selles = true,
+		Compagnons = true,
+		Lezards = true,
+		Roll = true,
+		Index = true,
+		IndexLezards = true,
+		IndexOeufs = true,
+		IndexMutations = true,
+		Rebirth = true,
+		Oeufs = true,
+		MesOeufs = true,
+		Parametres = true,
+		BonRetour = true,
+	} :: { [string]: boolean },
+	-- matière intérieure de chaque écran (personnalité du menu, maquettes V2) ; PROVISOIRE pour les nouveaux écrans
+	Matieres = {
+		Dragons = "antre",
+		Fusion = "autel",
+		Montures = "antre",
+		Selles = "antre",
+		Compagnons = "antre",
+		Ameliorations = "forge",
+		Sac = "marche",
+		SacOeufs = "marche",
+		Fioles = "autel",
+		Lezards = "marche",
+		Roll = "marche",
+		Rebirth = "autel",
+		IndexMutations = "autel",
+	} :: { [string]: string },
 }
 
 GameConfig.StarterDragon = "Brindeflamme"

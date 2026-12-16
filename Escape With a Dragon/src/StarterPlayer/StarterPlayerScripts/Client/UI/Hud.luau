@@ -213,6 +213,32 @@ local function jeter(x: Instance)
 	end)
 end
 
+-- Validation CQ V3 : sur une matière sombre (antre, forge, autel), le texte posé directement sur le fond (hors des
+-- cadres opaques) passe en clair avec un contour ; avant, « Choisir un compagnon » ou « Sur qui l'utiliser ? »
+-- restaient brun foncé sur la grotte ou l'autel, illisibles.
+local SOMBRES = { antre = true, forge = true, autel = true }
+local function eclaircir(z: Instance, matiere: string?)
+	if not (matiere and SOMBRES[matiere]) then
+		return
+	end
+	for _, x in z:GetChildren() do
+		if x:IsA("TextLabel") then
+			x.TextColor3 = Color3.fromHex("fff6dc")
+			local t = x:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke")
+			t.Color, t.Thickness, t.Transparency = Color3.fromHex("1a0d05"), 1.5, 0
+			t.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+			t.Parent = x
+		elseif
+			x:IsA("Frame")
+			and x.BackgroundTransparency >= 0.99
+			and not x:IsA("ScrollingFrame")
+			and not x:FindFirstChildOfClass("UIStroke")
+		then
+			eclaircir(x, matiere) -- conteneur invisible : on descend ; un cadre visible garde ses couleurs
+		end
+	end
+end
+
 local function remplir(c: Courant)
 	local s = State.Current
 	if not s then
@@ -251,6 +277,7 @@ local function remplir(c: Courant)
 			f(s)
 		end
 	end)
+	eclaircir(c.fen.corps, Royaume.matiere(c.id))
 	local function replacer()
 		for _, d in c.fen.corps:GetDescendants() do
 			if d:IsA("ScrollingFrame") and defil[d.Name] then

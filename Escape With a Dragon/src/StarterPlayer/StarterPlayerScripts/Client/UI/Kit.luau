@@ -36,17 +36,28 @@ Kit.SONS = {
 	enclume = { "rbxassetid://78421853821568", 0.45 },
 	equipe = { "rbxassetid://121743458310810", 0.4 },
 } :: { [string]: { any } }
+-- Validation CQ V3 (test réel, 2026-12-16) : un Sound neuf mettait ~0,33 s à démarrer (chargement à chaque clic, même
+-- en cache) ; la copie d'un Sound déjà chargé démarre tout de suite (mesuré : 0,000 s). Un modèle par son est donc
+-- chargé une fois au démarrage, puis copié à chaque lecture (les sons peuvent se superposer).
+local SoundService = game:GetService("SoundService")
+local modeles: { [string]: Sound } = {}
+local dossierSons = Instance.new("Folder")
+dossierSons.Name = "SonsInterface"
+dossierSons.Parent = SoundService
+for cle, d in Kit.SONS do
+	local m = Instance.new("Sound")
+	m.Name, m.SoundId, m.Volume = cle, d[1], d[2]
+	m.Parent = dossierSons
+	modeles[cle] = m
+end
 local dernierSon: { [string]: number } = {}
 function Kit.son(cle: string)
-	local d = Kit.SONS[cle]
-	if not d or os.clock() - (dernierSon[cle] or 0) < 0.125 then
+	local m = modeles[cle]
+	if not m or os.clock() - (dernierSon[cle] or 0) < 0.125 then
 		return
 	end
 	dernierSon[cle] = os.clock()
-	local SoundService = game:GetService("SoundService")
-	local snd = Instance.new("Sound")
-	snd.SoundId = d[1]
-	snd.Volume = d[2]
+	local snd = m:Clone()
 	snd.PlaybackSpeed = 0.97 + math.random() * 0.06 -- légère variation : évite la répétition
 	snd.SoundGroup = SoundService:FindFirstChild("Effets") :: SoundGroup?
 	snd.Parent = SoundService

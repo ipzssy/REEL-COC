@@ -6,6 +6,8 @@
 - [V] Direction graphique : Roblox cartoon premium médiéval draconique (couleurs vives, boutons épais en relief,
   typographie grasse à contour, icônes illustrées, bordures thématiques, comparaisons avant/après), en réutilisant
   les composants, sans reconstruire les systèmes. Référence vidéo : non reçue.
+- [P] Thème Royaume étendu à tous les menus ; matière de chaque écran PROVISOIRE (GameConfig.Interface.Matieres).
+- [P] Sons d'interface : modèles préchargés puis copiés (le « Sound » neuf à chaque clic coûtait 0,33 s).
 
 ## CQ V3 interfaces (2026-12-15) — PROVISOIRE, en attente de validation
 - Économie : F4 active ; C sélectionnable (`GameConfig.Economie.Active`) seulement sur la place privée listée ;

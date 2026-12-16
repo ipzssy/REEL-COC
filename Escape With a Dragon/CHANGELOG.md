@@ -5,7 +5,14 @@
   image (cause du pic de 781 ms au changement de filtre de l'Antre à 2 000 dragons).
 - `Ecrans/Dragons` : un seul rappel après la recherche (avant : un écouteur « Visible » par case, 2 000 à 2 000 dragons).
 - `Cartes.vue` : option `entier` (portrait entier centré) ; `Ecrans/Montures` l'utilise (avant : la tête seule).
-- **Écrit, non testé en jeu** : la place privée n'est pas ouverte dans Studio (voir PROGRESS).
+- Studio resynchronisé avec Git (13 scripts différaient, 0 après correction, sommes de contrôle sur 130 scripts).
+- `GameConfig.Interface.EcransRoyaume` : TOUS les menus passent au thème Royaume (avant : Antre et Forge seulement ;
+  les autres gardaient des icônes vides). Matières PROVISOIRES : autel (Fusion, Fioles, Rebirth, Mutations), antre
+  (Montures, Selles, Compagnons), marché (Sac, Lézards, Roll).
+- `Hud.eclaircir` : sur une matière sombre, le texte posé sur le fond passe en clair avec contour (« Choisir un
+  compagnon », « Sur qui l'utiliser ? » étaient illisibles).
+- `Kit.son` : un modèle chargé par son, copié à chaque lecture. Démarrage mesuré 0,33 s → 0,02-0,07 s.
+- Testé en jeu (place v220, Studio au premier plan) : voir TESTS.md.
 
 ## CQ V3 interfaces — 2026-12-15 (fin de soirée), place privée v213
 - `InterfaceV2` : 14 rubans en 930 × 144 (nouvelles tranches), icônes `course` et `lezardRapide`.

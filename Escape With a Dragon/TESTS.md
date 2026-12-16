@@ -2,8 +2,23 @@
 
 ## Validation conditionnelle CQ V3 — 2026-12-16
 - `tools/check.sh` : TOUT EST VERT après les corrections (filtres, montures).
-- Non testé en jeu : pic des filtres, cadrage des montures, compagnons, six sons, résolutions, Forge en vidéo
-  (place non ouverte ; premier plan à autoriser).
+- **Testé en jeu** (place privée v216 → v220, Studio au premier plan avec accord, profil ESSAI_phase2integ, 2 000 dragons) :
+  - Monde 3D visible ; 60 images/s au repos.
+  - Filtres de l'Antre : « Tous » → « Posés » pire image **82 ms** (avant 781), moyenne 17,9 ms ; « Posés » → « Tous »
+    une image de **218 ms** (recréation de 2 000 cases) : limite restante.
+  - Montures : portrait de secours puis dragon 3D entiers et centrés.
+  - Compagnons : affectation par clic, 1/3, Chance +16,5 % ; conservée après redémarrage de la partie.
+  - Thème Royaume sur les 20 écrans : Sac, Fioles, Fusion, Montures, Compagnons, Lézards, Roll, Rebirth, Index,
+    Incubateurs, Réglages vérifiés en capture (`CAPTURES/phase2_validation_v3/studio/`).
+  - Sons : clic, ouverture, fermeture, enclume (vrai achat), équipe (« Équiper les meilleurs ») déclenchés par de vraies
+    actions, démarrage 17-74 ms ; refus lu directement (impossible à provoquer avec 52 B d'argent). Vidéo de la Forge
+    avec son : deux pics audio aux deux achats (max -9,6 dB).
+  - Forge filmée : `CAPTURES/phase2_validation_v3/videos/forge_achats_v4.mp4` (Vitesse 16 → 17, Chance de Roll 0 → 1,
+    éclat et bannière mise à jour).
+  - Formats simulés dans Studio (`FormatEssai`, pas de vrais appareils) : téléphone, tablette, console, PC.
+- Limites : ouverture de l'Antre à 2 000 dragons, sons retardés de plus d'une seconde par la construction ; console :
+  cadre de sélection limité au haut de la carte, jauge jour/nuit qui touche l'angle du panneau ; Réglages : icône « Son »
+  = étoile.
 
 ## CQ V3 interfaces — Studio (2026-12-15, v213, Studio en arrière-plan)
 - OK : rubans et icônes (captures) ; effets de la Forge par sonde ; Antre à 500 / 1 000 / 2 000 dragons (sauvegarde,

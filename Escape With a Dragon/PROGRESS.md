@@ -1,5 +1,10 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-16 (après-midi) — PASSE GROUPÉE TESTÉE EN JEU (place privée v220, Studio au premier plan).** Studio et Git
+resynchronisés ; filtres 781 → 82 ms ; montures entières ; compagnons affectés et conservés ; thème Royaume sur tous
+les menus ; six sons vérifiés (démarrage 0,33 s → < 0,08 s) ; Forge filmée avec son ; téléphone, tablette, console
+simulés. Limites listées dans TESTS.md. Ensuite : phase 3.
+
 **2026-12-16 — VALIDATION CONDITIONNELLE DU CQ V3, DERNIÈRE PASSE GROUPÉE EN COURS.** Consigne :
 `VALIDATION_CQ_V3_INSTRUCTIONS.md`. Fait dans le dépôt (check vert) : pic de 781 ms des filtres (destruction étalée,
 2 000 écouteurs supprimés), cadrage des montures (portrait entier). **Écrit, non testé en jeu** : Studio est ouvert sans
