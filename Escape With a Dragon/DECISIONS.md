@@ -20,6 +20,12 @@ Dossier `PREPARATION/REBIRTH_VORTEX/README.md`. Rien n'est intégré. À tranche
 6. Budgets : ≤ 500 particules et 4 lumières pour 4 bases, ~26 000 triangles de Calices (à mesurer).
 Anomalie à analyser avant intégration : joueur occasionnel, 6ᵉ Renaissance plus tardive avec les bonus (217 h contre 110 h).
 
+## Arène v2 — maquette 3D livrée, DÉCISIONS EN ATTENTE (2026-12-16 nuit)
+`PREPARATION/ARENE/ARENE_V2.md` §13 : apparence du Colisée (museau à raccourcir de 3 studs ou Colisée décalé) ; noms
+des rangs (matière + titre noble) ; formule du classé (statistiques de la famille seule) ; suppression des variations
+d'espèce ; roue des éléments v2 et réglages ; cinématique d'intro 6 s puis 2,5 s ; mode spectateur ; catalogue de
+récompenses ; marquage des Reflets (IA) ; zone large de Vent et Néant rendue déterministe.
+
 ## Arène — préparation validée CONDITIONNELLEMENT par le propriétaire (2026-12-16 nuit)
 - Conservé : équipes de 3 dragons, 2 manches gagnantes, 3 actions manuelles (Esquive, Capacité, Ultime).
 - Demandé : Colisée monumental draconique (entrée-gueule, statues, bannières, gradins animés, runes) avec une

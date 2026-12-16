@@ -110,6 +110,13 @@ Dossier : [CAPTURES/VISITE_COMPLETE](https://github.com/ipzssy/REEL-COC/tree/cla
 
 <!-- fin:CAPTURES/VISITE_COMPLETE -->
 
+<!-- debut:SUIVI_VISUEL/2026-12-16_arene_v2 -->
+## Suivi visuel — arène v2, maquette 3D du Colisée (2026-12-16 nuit) — PRÉPARATION, non intégrée
+MAQUETTE PROVISOIRE : rendus Blender hors jeu.
+- [4 vues du Colisée](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_arene_v2/colisee_planche_vues.jpg) · [aérienne](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_arene_v2/colisee_aerienne.jpg) · [entrée-gueule](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_arene_v2/colisee_entree.jpg) · [piste](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_arene_v2/colisee_piste.jpg) · [loge](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_arene_v2/colisee_loge.jpg) · [depuis la loge](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_arene_v2/colisee_depuis_loge.jpg)
+- [8 emblèmes de rang](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_arene_v2/emblemes_8_rangs.jpg) · [notes et chiffres](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_arene_v2/README.md)
+<!-- fin:SUIVI_VISUEL/2026-12-16_arene_v2 -->
+
 <!-- debut:SUIVI_VISUEL/2026-12-16_phase3_grande_livraison -->
 ## Suivi visuel — phase 3, grande livraison (2026-12-16 nuit, place v233)
 RENDUS BLENDER des modèles installés dans le jeu (pas des captures Roblox ; Studio en arrière-plan).

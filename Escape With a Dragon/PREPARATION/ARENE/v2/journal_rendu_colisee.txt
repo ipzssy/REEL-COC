@@ -1,0 +1,132 @@
+Blender 4.5.10 LTS (hash 6dc0b208d1b5 built 2026-05-19 01:33:42)
+RNA_float_set: NodeSocket.default_value not found.
+Fra:1 Mem:86.32M (Peak 94.84M) | Time:00:15.64 | Rendering 1 / 48 samples
+Fra:1 Mem:86.32M (Peak 94.84M) | Time:00:16.32 | Rendering 25 / 48 samples
+Fra:1 Mem:86.32M (Peak 94.84M) | Time:00:16.91 | Rendering 48 / 48 samples
+Fra:1 Mem:55.68M (Peak 108.29M) | Time:00:17.87 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\PREPARATION\ARENE\v2\brut\colisee_aerienne.png'
+Time: 00:20.34 (Saving: 00:01.86)
+
+Fra:1 Mem:91.75M (Peak 91.75M) | Time:00:01.64 | Rendering 1 / 48 samples
+Fra:1 Mem:91.75M (Peak 91.75M) | Time:00:02.44 | Rendering 25 / 48 samples
+Fra:1 Mem:91.75M (Peak 91.75M) | Time:00:03.23 | Rendering 48 / 48 samples
+Fra:1 Mem:57.60M (Peak 113.72M) | Time:00:03.68 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\PREPARATION\ARENE\v2\brut\colisee_entree.png'
+Time: 00:05.08 (Saving: 00:00.73)
+
+Fra:1 Mem:91.78M (Peak 91.78M) | Time:00:01.50 | Rendering 1 / 48 samples
+Fra:1 Mem:91.78M (Peak 91.78M) | Time:00:04.32 | Rendering 25 / 48 samples
+Fra:1 Mem:91.78M (Peak 91.78M) | Time:00:06.92 | Rendering 48 / 48 samples
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2143 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2138 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2141 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2139 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2138 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2139 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2142 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2144 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2139 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2137 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2141 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2140 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2144 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2138 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2145 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2140 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2135 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2143 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2139 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2138 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2142 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2140 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2142 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2140 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2137 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2142 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2139 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2137 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2142 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2138 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2142 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2140 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2138 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2139 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2143 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2140 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2142 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2137 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2142 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2144 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2140 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2134 / 2048)
+Error: Shadow buffer full, may result in missing shadows and lower performance. (2142 / 2048)
+Fra:1 Mem:57.64M (Peak 113.76M) | Time:00:07.13 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\PREPARATION\ARENE\v2\brut\colisee_piste.png'
+Time: 00:08.06 (Saving: 00:00.58)
+
+Fra:1 Mem:91.84M (Peak 91.84M) | Time:00:01.22 | Rendering 1 / 48 samples
+Fra:1 Mem:91.84M (Peak 91.84M) | Time:00:02.37 | Rendering 25 / 48 samples
+Fra:1 Mem:91.84M (Peak 91.84M) | Time:00:03.53 | Rendering 48 / 48 samples
+Fra:1 Mem:57.70M (Peak 113.81M) | Time:00:05.11 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\PREPARATION\ARENE\v2\brut\colisee_loge.png'
+Time: 00:07.09 (Saving: 00:00.97)
+
+Fra:1 Mem:91.88M (Peak 91.88M) | Time:00:01.33 | Rendering 1 / 48 samples
+Fra:1 Mem:91.88M (Peak 91.88M) | Time:00:03.64 | Rendering 25 / 48 samples
+Fra:1 Mem:91.88M (Peak 91.88M) | Time:00:05.78 | Rendering 48 / 48 samples
+Fra:1 Mem:57.73M (Peak 113.85M) | Time:00:06.04 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\PREPARATION\ARENE\v2\brut\colisee_depuis_loge.png'
+Time: 00:07.11 (Saving: 00:00.67)
+
+SPECTATEURS 817
+TRIANGLES Bannieres 1254
+TRIANGLES BannieresAllee 972
+TRIANGLES BannieresLoge 228
+TRIANGLES BannieresTours 292
+TRIANGLES Braisillon 5618
+TRIANGLES Braisillon_Neon 2580
+TRIANGLES Braseros 2808
+TRIANGLES EffetUltimeFeu 236
+TRIANGLES Gradins 18424
+TRIANGLES Gueule 1544
+TRIANGLES LogeChampions 1166
+TRIANGLES MarqueReflet 396
+TRIANGLES MurExterieur 11604
+TRIANGLES Orageante 4818
+TRIANGLES Orageante_Neon 2932
+TRIANGLES Paysage 5538
+TRIANGLES Piste 2420
+TRIANGLES PortesAubeCrepuscule 924
+TRIANGLES Runes 3456
+TRIANGLES Socle 56
+TRIANGLES Socle.001 56
+TRIANGLES Socle.002 56
+TRIANGLES Socle.003 56
+TRIANGLES Socle.004 56
+TRIANGLES Socle.005 56
+TRIANGLES Socle.006 56
+TRIANGLES Socle.007 56
+TRIANGLES Spectateurs 40948
+TRIANGLES Statue 4484
+TRIANGLES Statue.001 4484
+TRIANGLES Statue.002 12
+TRIANGLES Statue.003 4818
+TRIANGLES Statue.004 12
+TRIANGLES Statue.005 4818
+TRIANGLES Statue.006 4484
+TRIANGLES Statue.007 4484
+TRIANGLES Statue.008 12
+TRIANGLES Statue.009 4818
+TRIANGLES Statue.010 12
+TRIANGLES Statue.011 4818
+TRIANGLES TapisLangue 13
+TRIANGLES Telegraphe 392
+TRIANGLES Tours 2264
+TRIANGLES_TOTAL 148531
+RENDU C:/Users/micha/OneDrive/Bureau/claude roblox/reel-coc/Escape With a Dragon/PREPARATION/ARENE/v2/brut\colisee_aerienne.png
+RENDU C:/Users/micha/OneDrive/Bureau/claude roblox/reel-coc/Escape With a Dragon/PREPARATION/ARENE/v2/brut\colisee_entree.png
+RENDU C:/Users/micha/OneDrive/Bureau/claude roblox/reel-coc/Escape With a Dragon/PREPARATION/ARENE/v2/brut\colisee_piste.png
+RENDU C:/Users/micha/OneDrive/Bureau/claude roblox/reel-coc/Escape With a Dragon/PREPARATION/ARENE/v2/brut\colisee_loge.png
+RENDU C:/Users/micha/OneDrive/Bureau/claude roblox/reel-coc/Escape With a Dragon/PREPARATION/ARENE/v2/brut\colisee_depuis_loge.png
+
+Blender quit

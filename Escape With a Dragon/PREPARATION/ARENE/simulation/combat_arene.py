@@ -415,15 +415,15 @@ DIV_VIT_V2 = float("inf")
 DIV_DEF_V2 = float("inf")
 
 FAMILLES_V2 = _copy.deepcopy(FAMILLES_V1)
-FAMILLES_V2["Serpentin"].update(mult=1.6)        # 44,4 % en kits purs : étreinte plus forte (étourdissement inchangé)
+FAMILLES_V2["Serpentin"].update(mult=1.7)        # 44,4 % en kits purs ; 1,6 : 43,9 % entre dragons de même rareté
 FAMILLES_V2["Behemoth"].update(pv=1.23)          # 56,3 % en classé ; 1,20 essayé : 43,6 % (trop)
 FAMILLES_V2["Amphiptere"].update(mult=1.9)       # 45,8 % en classé
 FAMILLES_V2["Plume"].update(valeur=0.09)         # 45,7 % en classé : soin 8 -> 9 %
 
 ULTIMES_V2 = _copy.deepcopy(ULTIMES_V1)
-ULTIMES_V2["Nature"].update(mult=3.1, valeur=0.07)   # 40,3 % en kits purs avec la roue v2 (3,0 : 43,8 %)
+ULTIMES_V2["Nature"].update(mult=3.2, valeur=0.07)   # 40,3 % en kits purs avec la roue v2 (3,0 : 43,8 % ; 3,1 : 44,8 %)
 ULTIMES_V2["Metal"].update(mult=3.3)                 # 44,3 %
 ULTIMES_V2["Tenebres"].update(mult=3.5)              # 44,9 %
-ULTIMES_V2["Terre"].update(mult=2.8)                 # 56,8 % (2,9 : 55,6 %)
+ULTIMES_V2["Terre"].update(mult=2.7)                 # 56,8 % (2,9 : 55,6 % ; 2,8 : 55,9 %)
 ULTIMES_V2["Cosmos"].update(mult=3.1)                # 56,8 %
-ULTIMES_V2["Glace"].update(mult=3.6)                 # 46,2 %
+ULTIMES_V2["Glace"].update(mult=3.7)                 # 46,2 % (3,6 : 44,8 %)
