@@ -72,4 +72,31 @@ return function(T)
 	T.eq(G.outsideSpeed(27.5, 10, 5, o("endurance", { secondsOutside = 10 })), 27.5, "endurance : pleine vitesse")
 	T.eq(G.outsideSpeed(27.5, 10, 5, o("endurance", { secondsOutside = 41 })), 0, "endurance : abandon après 40 s")
 	T.eq(G.outsideSpeed(27.5, 10, 5, o("inconnue")), 16.2, "règle inconnue : règle actuelle")
+
+	-- §0.5 : gardien volant (règle R5)
+	local A = { DelaiDecollage = 0.8, HauteurDecollage = 6, DelaiAtterrissage = 1, FacteurAir = 1.1, PorteAir = 1.25 }
+	T.ok(not G.doitDecoller(nil, 30, A), "cible au sol : reste au sol")
+	T.ok(not G.doitDecoller(0.5, 30, A), "cible qui vient de décoller : délai de réaction")
+	T.ok(G.doitDecoller(1, 30, A), "cible en vol depuis 1 s, haute : décolle")
+	T.ok(not G.doitDecoller(5, 4, A), "vol à ras du sol : rattrapable au sol, il ne décolle pas")
+	T.ok(not G.doitAtterrir(nil, A), "cible en l'air : reste en vol")
+	T.ok(not G.doitAtterrir(0.4, A), "posée depuis peu : attend")
+	T.ok(G.doitAtterrir(1.2, A), "cible posée : il se pose et court")
+	T.near(G.airSpeed(20, 5, 5, 30, A), 22, 1e-9, "dans son biome : 1,1 × vitesse au sol")
+	T.near(G.airSpeed(20, 5, 3, 10, A), 12.5, 1e-9, "hors biome : 1,25 × vitesse de vol du porteur")
+	T.near(G.airSpeed(20, 5, 3, 40, A), 22, 1e-9, "hors biome : jamais au-dessus de sa vitesse")
+	T.eq(G.altitudeVisee(200, 0, 120, 6, 5), 109, "plafond respecté")
+	T.eq(G.altitudeVisee(-10, 0, 120, 6, 5), 5, "jamais sous le sol")
+	T.eq(G.altitudeVisee(50, 0, 120, 6, 5), 50, "altitude de la cible")
+	local cands = {
+		{ x = 0, y = 0, z = -1, libre = 34 },
+		{ x = 0, y = 0.7, z = -0.7, libre = 34 },
+		{ x = -0.7, y = 0, z = -0.7, libre = 34 },
+	}
+	T.eq(G.choisirDirection(cands, 0, 0, -1, 34), 1, "rien ne gêne : tout droit")
+	cands[1].libre = 5
+	T.eq(G.choisirDirection(cands, 0, 0, -1, 34), 2, "mur devant : passe au-dessus (premier dégagé)")
+	cands[2].libre = 3
+	T.eq(G.choisirDirection(cands, 0, 0, -1, 34), 3, "mur et plafond : contourne par le côté")
+	T.eq(G.choisirDirection(cands, 0, 0, 0, 34), 1, "aucune direction voulue : tout droit")
 end

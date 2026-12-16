@@ -1,11 +1,12 @@
 --!strict
 -- Phase 7 : montures et compagnons (visuel local). Le serveur publie seulement des attributs sur le joueur
 -- (« Monture » = espèce|mutation|taille|selle ; « Compagnons » = uid|espèce|mutation|taille;…) et gère hauteur et vitesse.
--- Ce module dessine le dragon sous le cavalier, la selle sur son dos, le galop (os des pattes), et fait planer le
--- joueur local quand la selle le permet (saut maintenu : clavier, manette et bouton tactile).
+-- Ce module dessine le dragon sous le cavalier, la selle sur son dos, le galop (os des pattes).
+-- §0.4 (2026-12-16 nuit) : le vrai vol du joueur local est piloté par Controllers/VolFx ; ici, les ailes suivent
+-- l'état de vol (Decollage, Vol avec cadence selon montée et élan, Plane, Atterrissage ; le Serpentin ondule) et la
+-- monture s'incline (roulis et tangage). Pour les autres joueurs : attribut serveur « EnVol » et vitesse observée.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = game.ReplicatedStorage.Shared
@@ -18,6 +19,8 @@ local ModelFactory = require(Shared.Util.ModelFactory)
 local CreatureAnim = require(script.Parent.CreatureAnim)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
 local Visuals = require(script.Parent.Visuals)
+local VolFx = require(script.Parent.VolFx)
+local Vol = require(Shared.Config.Vol)
 
 local MountFx = {}
 local lp = Players.LocalPlayer
@@ -55,6 +58,10 @@ type MountVis = {
 	air: boolean,
 	cap: number, -- lot 3 : inclinaison en vol
 	roulis: number,
+	cadence: number, -- §0.4 : vitesse de lecture de la boucle (battements)
+	vol: boolean, -- §0.4 : en vol à l'image précédente
+	volAt: number, -- début du vol (décollage)
+	poseAt: number?, -- fin du vol (atterrissage)
 }
 type CompanionVis = {
 	key: string,
@@ -323,6 +330,10 @@ local function makeMount(p: Player, key: string): MountVis?
 		air = false,
 		cap = 0,
 		roulis = 0,
+		cadence = 1,
+		vol = false,
+		volAt = 0,
+		poseAt = nil,
 	}
 	mounts[p] = v
 	if p == lp then
@@ -361,26 +372,18 @@ local function setStage(v: { model: Model, stage: string? }, stage: string, spee
 	end
 end
 
-local function jumpHeld(hum: Humanoid): boolean
-	return hum.Jump
-		or UserInputService:IsKeyDown(Enum.KeyCode.Space)
-		or UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonA)
-end
-
--- Plané du joueur local : chute ralentie tant que le saut est maintenu. Interdit avec un œuf.
-local function glide(hum: Humanoid, root: BasePart): boolean
-	if not lp:GetAttribute("Plane") or lp:GetAttribute("CarryingEgg") or not jumpHeld(hum) then
-		return false
+-- §0.4 : boucle de la monture avec cadence variable (battements synchronisés sur la montée et l'élan).
+local function setFlight(v: MountVis, stage: string, cadence: number)
+	if v.stage ~= stage or math.abs(v.cadence - cadence) > 0.05 then
+		CreatureAnim.loop(
+			v.model,
+			stage,
+			cadence,
+			if stage == "Decollage" or stage == "Atterrissage" then 0.15 else 0.3
+		)
+		v.stage = stage
+		v.cadence = cadence
 	end
-	if hum:GetState() ~= Enum.HumanoidStateType.Freefall then
-		return false
-	end
-	local vel = root.AssemblyLinearVelocity
-	local maxFall = GameConfig.Mounts.GlideFallSpeed
-	if vel.Y < -maxFall then
-		root.AssemblyLinearVelocity = Vector3.new(vel.X, -maxFall, vel.Z)
-	end
-	return vel.Y < 0
 end
 
 local function hiddenFor(p: Player, root: BasePart, camPos: Vector3): boolean
@@ -424,12 +427,41 @@ local function updateMount(p: Player, dt: number, camPos: Vector3)
 	local flat = Vector3.new(moved.X, 0, moved.Z).Magnitude / math.max(dt, 1 / 240)
 	v.speed += (math.min(flat, 90) - v.speed) * math.min(1, dt * 10)
 	local airborne = hum.FloorMaterial == Enum.Material.Air
-	local gliding = p == lp and glide(hum, root)
-	local stage = if gliding then "Plane" elseif airborne then "Vol" else "Repos"
-	if v.seat.float and (airborne or v.speed > 2) then
-		stage = "Nage"
+	-- §0.4 : état de vol (local : VolFx ; autres joueurs : attribut serveur EnVol + vitesse observée)
+	local now = os.clock()
+	local animLocal, cadLocal = nil, nil
+	if p == lp then
+		animLocal, cadLocal = VolFx.animation()
 	end
-	setStage(v, stage, 1)
+	local enVol = if p == lp then animLocal ~= nil else p:GetAttribute("EnVol") ~= nil
+	if enVol and not v.vol then
+		v.volAt = now
+	elseif not enVol and v.vol then
+		v.poseAt = now
+	end
+	v.vol = enVol
+	local stage, cadence = "Repos", 1
+	if animLocal then
+		stage, cadence = animLocal, cadLocal or 1
+	elseif enVol then
+		local vy = moved.Y / math.max(dt, 1 / 240)
+		if now - v.volAt < Vol.DureeDecollage then
+			stage, cadence = "Decollage", 1.2
+		elseif vy < -2 and v.speed > 15 then
+			stage = "Plane"
+		else
+			stage, cadence = "Vol", math.clamp(1 + vy / 25, 0.8, 1.6)
+		end
+	elseif v.poseAt and now - v.poseAt < 0.5 then
+		stage = "Atterrissage"
+	elseif airborne then
+		stage = "Vol"
+	end
+	if v.seat.float and (airborne or v.speed > 2 or enVol) then
+		-- le Serpentin ondule au lieu de battre des ailes ; plus vite en vol rapide
+		stage, cadence = "Nage", if enVol then math.clamp(0.8 + v.speed / 50, 0.8, 1.8) else 1
+	end
+	setFlight(v, stage, cadence)
 	local _, yaw = root.CFrame:ToOrientation()
 	local ground = pos.Y - DragonRoles.rootHeight(hum.HipHeight, root.Size.Y, hum.RigType == Enum.HumanoidRigType.R6)
 	ground += v.lift
@@ -452,11 +484,24 @@ local function updateMount(p: Player, dt: number, camPos: Vector3)
 		)
 	end
 	-- lot 3 : en vol, la monture s'incline dans les virages autour du point d'assise (le cavalier reste droit)
-	v.roulis = Inclinaison.suivante(v.roulis, v.cap, yaw, dt, airborne, Inclinaison.MAX_MONTURE)
+	v.roulis = Inclinaison.suivante(
+		v.roulis,
+		v.cap,
+		yaw,
+		dt,
+		airborne,
+		if enVol then Vol.RoulisMax else Inclinaison.MAX_MONTURE
+	)
 	v.cap = yaw
+	local tangage = 0
+	if animLocal then
+		v.roulis, tangage = VolFx.inclinaison() -- vol local : roulis et tangage du modèle de vol
+	end
 	local seatY = ground + v.offset.Y + bob
 	local assise = CFrame.new(pos.X, seatY, pos.Z) * CFrame.Angles(0, yaw, 0)
-	local incline = if math.abs(v.roulis) > 0.002 then CFrame.Angles(0, 0, v.roulis) else CFrame.identity
+	local incline = if math.abs(v.roulis) > 0.002 or math.abs(tangage) > 0.002
+		then CFrame.Angles(tangage, 0, v.roulis)
+		else CFrame.identity
 	if incline ~= CFrame.identity then
 		base = assise * incline * assise:Inverse() * base
 	end

@@ -20,6 +20,14 @@ MoveCheck.EggTolerance = 1.5 -- PROVISOIRE : marge sur le temps minimal d'un ret
 
 export type Verdict = "ok" | "rapide" | "saut"
 
+-- §0.4 (vol en monture) : contrôle 3D. Seule la MONTÉE est jugée (la chute et le piqué relèvent de la gravité).
+MoveCheck.UpTolerance = 1.5 -- PROVISOIRE
+MoveCheck.UpMarginStuds = 20 -- PROVISOIRE : un saut à pied (≈ 14 studs/s en moyenne sur 0,5 s) reste « ok »
+
+function MoveCheck.allowedUp(maxClimb: number): number
+	return math.max(maxClimb, 0) * MoveCheck.UpTolerance + MoveCheck.UpMarginStuds
+end
+
 function MoveCheck.allowedSpeed(walkSpeed: number): number
 	return math.max(walkSpeed, 0) * MoveCheck.Tolerance + MoveCheck.MarginStuds
 end
@@ -33,6 +41,28 @@ function MoveCheck.judgeStep(distance: number, dt: number, walkSpeed: number): V
 		return "saut"
 	end
 	if distance / dt > MoveCheck.allowedSpeed(walkSpeed) then
+		return "rapide"
+	end
+	return "ok"
+end
+
+-- Un pas de mesure en 3D : horizontal (studs), up (studs gagnés en hauteur, négatif en descente), pendant dt.
+-- maxHorizontal : vitesse donnée par le serveur (WalkSpeed à pied, élan de vol en vol) ; maxClimb : montée permise
+-- (0 à pied, montée de la selle en vol).
+function MoveCheck.judgeStep3D(
+	horizontal: number,
+	up: number,
+	dt: number,
+	maxHorizontal: number,
+	maxClimb: number
+): Verdict
+	if dt <= 0 then
+		return "ok"
+	end
+	if math.sqrt(horizontal * horizontal + up * up) > MoveCheck.JumpStuds then
+		return "saut"
+	end
+	if horizontal / dt > MoveCheck.allowedSpeed(maxHorizontal) or up / dt > MoveCheck.allowedUp(maxClimb) then
 		return "rapide"
 	end
 	return "ok"

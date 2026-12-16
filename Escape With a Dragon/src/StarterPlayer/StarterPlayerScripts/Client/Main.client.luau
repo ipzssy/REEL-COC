@@ -18,6 +18,7 @@ require(Controllers.Ambiance).start() -- CQ V9 : ambiances sonores originales de
 require(Controllers.BiomeLightFx).start()
 require(Controllers.MutationFx).start()
 require(Controllers.FusionFx).start()
+require(Controllers.VolFx).start() -- §0.4 : vrai vol à dos de dragon (Input Action System, caméra, chute contrôlée)
 require(Controllers.MountFx).start()
 require(Controllers.ExplorerFx).start() -- phase 9 : lézards explorateurs
 require(Controllers.TrainingFx).start() -- phase 9 : station d'entraînement de vol

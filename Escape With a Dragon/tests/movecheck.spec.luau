@@ -36,4 +36,17 @@ return function(T)
 	-- Tolérance : 1,5 × plus rapide que la vitesse maximale reste accepté (latence, monture)
 	T.ok(M.eggPlausible(1800, 1800 / (18 * 1.5) + 0.01, 18), "limite exacte acceptée")
 	T.eq(M.minEggSeconds(100, 0), 0, "vitesse nulle : pas de minimum")
+
+	-- §0.4 : contrôle 3D en vol (aucune sanction automatique)
+	T.eq(M.judgeStep3D(9, 7.2, 0.5, 18, 0), "ok", "saut à pied : montée de 7,2 studs acceptée")
+	T.eq(M.judgeStep3D(28, 10, 0.5, 56, 20), "ok", "vol en élan et montée")
+	T.eq(M.judgeStep3D(20, -17, 0.5, 40, 20), "ok", "piqué : la descente n'est jamais jugée")
+	T.eq(M.judgeStep3D(13, 13, 0.5, 40, 22), "ok", "décollage (bond de 26 studs/s)")
+	T.eq(M.judgeStep3D(5, 30, 0.5, 40, 20), "rapide", "montée de 60 studs/s : trop rapide")
+	T.eq(M.judgeStep3D(45, 0, 0.5, 40, 20), "rapide", "vol horizontal à 90 studs/s pour 40 permis")
+	T.eq(M.judgeStep3D(0, 80, 0.5, 40, 20), "saut", "80 studs vers le haut d'un coup : téléportation comptée")
+	T.eq(M.judgeStep3D(10, 10, 0, 40, 20), "ok", "dt nul ignoré")
+	-- retour d'œuf en volant : le temps minimal suit la vitesse de vol avec l'œuf
+	T.ok(M.eggPlausible(2400, 2400 / (32 * 1.5) + 0.1, 32), "retour en vol à 32 studs/s plausible")
+	T.ok(not M.eggPlausible(2400, 2400 / (32 * 1.5) - 5, 32), "plus rapide que le vol permis : refusé")
 end

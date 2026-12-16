@@ -106,4 +106,76 @@ function GuardianChase.pickSingle(current: any, thieves: { any }, dist: { number
 	return best
 end
 
+-- ===== Corrections du propriétaire §0.5 (2026-12-16 nuit) : gardien volant =====
+-- Règle R5 retenue après simulation (tools/sim_poursuite_aerienne.py, VOL_MONTURE.md) ; valeurs : Config/Vol.Gardien.
+export type AirParams = {
+	DelaiDecollage: number,
+	HauteurDecollage: number,
+	DelaiAtterrissage: number,
+	FacteurAir: number,
+	PorteAir: number,
+}
+
+-- Décolle quand la cible vole depuis assez longtemps ET se trouve hors de portée d'un gardien au sol.
+-- voleDepuis : secondes depuis que la cible vole (nil : elle ne vole pas) ; hauteur : studs au-dessus du sol.
+function GuardianChase.doitDecoller(voleDepuis: number?, hauteur: number, p: AirParams): boolean
+	return voleDepuis ~= nil and voleDepuis >= p.DelaiDecollage and hauteur > p.HauteurDecollage
+end
+
+-- Se pose quand la cible est posée (ou volant bas) depuis assez longtemps : la poursuite continue au sol.
+function GuardianChase.doitAtterrir(basseDepuis: number?, p: AirParams): boolean
+	return basseDepuis ~= nil and basseDepuis >= p.DelaiAtterrissage
+end
+
+-- Vitesse en l'air : FacteurAir × sa vitesse au sol dans son biome ; hors de son biome, règle « porte » appliquée à la
+-- vitesse de vol du porteur (avec l'œuf).
+function GuardianChase.airSpeed(
+	groundSpeed: number,
+	biomeOfGuardian: number,
+	biomeAtPos: number,
+	carrierAirSpeed: number,
+	p: AirParams
+): number
+	local ga = groundSpeed * p.FacteurAir
+	if biomeAtPos == biomeOfGuardian then
+		return ga
+	end
+	return math.min(ga, p.PorteAir * carrierAirSpeed)
+end
+
+-- Altitude visée : celle de la cible, jamais au-dessus du plafond de l'espace aérien (moins une marge et sa
+-- demi-hauteur), jamais sous le sol.
+function GuardianChase.altitudeVisee(cibleY: number, sol: number, plafond: number, marge: number, demi: number): number
+	return math.clamp(cibleY, sol + demi, math.max(sol + demi, plafond - marge - demi))
+end
+
+-- Évitement d'obstacles en l'air (sans Pathfinding) : parmi des directions candidates sondées par des rayons
+-- (`libre` : distance dégagée, `portee` : longueur du rayon), choisit la meilleure : dégagée ET proche de la direction
+-- voulue. Renvoie l'indice du candidat retenu (1 = tout droit si rien ne gêne).
+export type Candidat = { x: number, y: number, z: number, libre: number }
+function GuardianChase.choisirDirection(
+	candidats: { Candidat },
+	vx: number,
+	vy: number,
+	vz: number,
+	portee: number
+): number
+	local n = math.sqrt(vx * vx + vy * vy + vz * vz)
+	if n < 1e-6 then
+		return 1
+	end
+	vx, vy, vz = vx / n, vy / n, vz / n
+	local meilleur, score = 1, -math.huge
+	for i, c in candidats do
+		local dot = c.x * vx + c.y * vy + c.z * vz
+		local degage = math.clamp(c.libre / math.max(portee, 1), 0, 1)
+		-- un chemin bouché ne vaut rien ; à dégagement égal, on garde la direction voulue
+		local s = if degage >= 1 then 2 + dot else degage * 2 + dot * 0.5 - 1
+		if s > score then
+			meilleur, score = i, s
+		end
+	end
+	return meilleur
+end
+
 return GuardianChase

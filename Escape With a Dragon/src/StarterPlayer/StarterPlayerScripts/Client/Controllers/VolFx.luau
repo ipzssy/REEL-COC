@@ -1,0 +1,541 @@
+--!strict
+-- Corrections du propriétaire §0.4 (2026-12-16 nuit) : VRAI vol à dos de dragon (joueur local). ÉCRIT, NON TESTÉ EN JEU.
+--
+-- Le personnage est la propriété réseau du client : ce module pilote sa physique par contraintes (LinearVelocity +
+-- AlignOrientation sur le HumanoidRootPart, Humanoid en PlatformStand) à partir du modèle pur Logic/VolMonture.
+-- Le serveur reste juge : il publie les vitesses permises (attributs VolPermis, VolCroisiere, VolElan, VolMontee,
+-- VolVirage, VolAcceleration — EggService.refreshFlight), valide l'intention « decoller » / « atterrir » (attribut
+-- EnVol, MountService) et contrôle les déplacements en 3D (MoveWatchService, sans sanction).
+--
+-- Commandes (Input Action System, recommandé par Roblox) :
+--   PC      : ZQSD / WASD (déplacement, relatif à la caméra), Espace monter, Ctrl ou C descendre, Maj élan,
+--             F décoller / atterrir ; au sol, maintenir le saut (Espace) décolle aussi.
+--   Manette : stick gauche, A monter, B descendre, gâchette droite (R2) élan, Y décoller / atterrir.
+--   Tactile : joystick habituel + boutons « Voler », « Monter », « Descendre », « Élan », « Atterrir » ; maintenir le
+--             bouton de saut décolle aussi.
+-- Caméra : recul et champ de vision qui suivent la vitesse, léger roulis dans les virages, tout amorti.
+-- Capture en vol (attribut ChuteControlee) : chute freinée jusqu'au sol, ramenée vers le chemin si aucun sol dessous.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage.Shared
+local GameConfig = require(Shared.Config.GameConfig)
+local Vol = require(Shared.Config.Vol)
+local Espace = require(Shared.Config.Espace)
+local VolMonture = require(Shared.Logic.VolMonture)
+local DragonRoles = require(Shared.Logic.DragonRoles)
+local Net = require(Shared.Net)
+
+local VolFx = {}
+local lp = Players.LocalPlayer
+
+local etat: VolMonture.Vol = VolMonture.nouveau(0)
+local dernierParams: VolMonture.Params? = nil
+local actif = false -- contraintes en place (vol ou chute contrôlée)
+local chute = false -- chute contrôlée après une capture en vol
+local demandeA = 0 -- horloge de la dernière demande « decoller » (attente de l'accord du serveur)
+local basculer = false -- front montant « décoller / atterrir »
+local sautTenu = 0 -- secondes de saut maintenu en l'air (décollage au saut)
+local champBase: number? = nil
+local recul = 0
+local rollCam = 0
+
+type Pieces = { att: Attachment, lv: LinearVelocity, ao: AlignOrientation }
+local pieces: Pieces? = nil
+
+-- ===== Entrées (Input Action System) =====
+type Actions = {
+	sol: InputContext,
+	air: InputContext,
+	decoller: InputAction,
+	sautVol: InputAction,
+	monter: InputAction,
+	descendre: InputAction,
+	elan: InputAction,
+	atterrir: InputAction,
+	deplacer: InputAction,
+}
+local actions: Actions
+
+type Boutons = {
+	gui: ScreenGui,
+	voler: TextButton,
+	monter: TextButton,
+	descendre: TextButton,
+	elan: TextButton,
+	atterrir: TextButton,
+}
+local boutons: Boutons
+
+local function bouton(parent: Instance, nom: string, texte: string, pos: UDim2, taille: number): TextButton
+	local b = Instance.new("TextButton")
+	b.Name = nom
+	b.Text = texte
+	b.Font = Enum.Font.FredokaOne
+	b.TextScaled = true
+	b.TextColor3 = Color3.fromRGB(255, 255, 255)
+	b.BackgroundColor3 = Color3.fromRGB(30, 24, 60)
+	b.BackgroundTransparency = 0.25
+	b.AnchorPoint = Vector2.new(0.5, 0.5)
+	b.Position = pos
+	b.Size = UDim2.fromOffset(taille, taille)
+	b.AutoButtonColor = true
+	b.Visible = false
+	local coin = Instance.new("UICorner")
+	coin.CornerRadius = UDim.new(1, 0)
+	coin.Parent = b
+	local trait = Instance.new("UIStroke")
+	trait.Thickness = 2.5
+	trait.Color = Color3.fromRGB(120, 200, 255)
+	trait.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	trait.Parent = b
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft, pad.PaddingRight = UDim.new(0.12, 0), UDim.new(0.12, 0)
+	pad.PaddingTop, pad.PaddingBottom = UDim.new(0.28, 0), UDim.new(0.28, 0)
+	pad.Parent = b
+	b.Parent = parent
+	return b
+end
+
+-- Boutons tactiles (au-dessus du bouton de saut, côté droit), visibles seulement en entrée tactile.
+local function creerBoutons(): Boutons
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "VolTactile"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 5
+	gui.Parent = lp:WaitForChild("PlayerGui")
+	return {
+		gui = gui,
+		voler = bouton(gui, "Voler", "Voler", UDim2.new(1, -150, 1, -200), 74),
+		monter = bouton(gui, "Monter", "Monter", UDim2.new(1, -70, 1, -215), 70),
+		descendre = bouton(gui, "Descendre", "Descendre", UDim2.new(1, -150, 1, -130), 70),
+		elan = bouton(gui, "Elan", "Élan", UDim2.new(1, -230, 1, -165), 70),
+		atterrir = bouton(gui, "Atterrir", "Atterrir", UDim2.new(1, -150, 1, -290), 62),
+	}
+end
+
+local function action(ctx: InputContext, nom: string, typ: Enum.InputActionType?): InputAction
+	local a = Instance.new("InputAction")
+	a.Name = nom
+	a.Type = typ or Enum.InputActionType.Bool
+	a.Parent = ctx
+	return a
+end
+
+local function lier(a: InputAction, nom: string, touche: Enum.KeyCode?, ui: GuiButton?)
+	local b = Instance.new("InputBinding")
+	b.Name = nom
+	if touche then
+		b.KeyCode = touche
+	end
+	if ui then
+		b.UIButton = ui
+	end
+	b.Parent = a
+end
+
+local function creerActions(btn: Boutons): Actions
+	local dossier = Instance.new("Folder")
+	dossier.Name = "EntreesVol"
+	-- au sol (monté) : n'absorbe rien (le saut et la marche restent ceux de Roblox)
+	local sol = Instance.new("InputContext")
+	sol.Name = "VolSol"
+	sol.Priority = 1000
+	sol.Sink = false
+	sol.Enabled = false
+	sol.Parent = dossier
+	-- en vol : prioritaire et absorbant (Espace ne saute plus, Maj ne bascule plus la caméra verrouillée)
+	local air = Instance.new("InputContext")
+	air.Name = "VolAir"
+	air.Priority = 2000
+	air.Sink = true
+	air.Enabled = false
+	air.Parent = dossier
+
+	local decoller = action(sol, "Decoller")
+	lier(decoller, "Clavier", Enum.KeyCode.F)
+	lier(decoller, "Manette", Enum.KeyCode.ButtonY)
+	lier(decoller, "Tactile", nil, btn.voler)
+	local sautVol = action(sol, "SautVol") -- saut maintenu : décolle (le saut lui-même reste celui de Roblox)
+	lier(sautVol, "Clavier", Enum.KeyCode.Space)
+	lier(sautVol, "Manette", Enum.KeyCode.ButtonA)
+
+	local monter = action(air, "Monter")
+	lier(monter, "Clavier", Enum.KeyCode.Space)
+	lier(monter, "Manette", Enum.KeyCode.ButtonA)
+	lier(monter, "Tactile", nil, btn.monter)
+	local descendre = action(air, "Descendre")
+	lier(descendre, "Clavier", Enum.KeyCode.LeftControl)
+	lier(descendre, "ClavierC", Enum.KeyCode.C)
+	lier(descendre, "Manette", Enum.KeyCode.ButtonB)
+	lier(descendre, "Tactile", nil, btn.descendre)
+	local elan = action(air, "Elan")
+	lier(elan, "Clavier", Enum.KeyCode.LeftShift)
+	lier(elan, "Manette", Enum.KeyCode.ButtonR2)
+	lier(elan, "Tactile", nil, btn.elan)
+	local atterrir = action(air, "Atterrir")
+	lier(atterrir, "Clavier", Enum.KeyCode.F)
+	lier(atterrir, "Manette", Enum.KeyCode.ButtonY)
+	lier(atterrir, "Tactile", nil, btn.atterrir)
+	-- déplacement de secours (si Humanoid.MoveDirection ne suit plus en PlatformStand) : non absorbant
+	local libre = Instance.new("InputContext")
+	libre.Name = "VolDeplacement"
+	libre.Priority = 500
+	libre.Sink = false
+	libre.Enabled = true
+	libre.Parent = dossier
+	local deplacer = action(libre, "Deplacer", Enum.InputActionType.Direction2D)
+	local clavier = Instance.new("InputBinding")
+	clavier.Name = "Clavier"
+	clavier.Up, clavier.Down = Enum.KeyCode.W, Enum.KeyCode.S
+	clavier.Left, clavier.Right = Enum.KeyCode.A, Enum.KeyCode.D
+	clavier.Parent = deplacer
+	lier(deplacer, "Manette", Enum.KeyCode.Thumbstick1)
+
+	dossier.Parent = ReplicatedStorage -- recommandation Roblox : contextes dans ReplicatedStorage (local au client)
+	return {
+		sol = sol,
+		air = air,
+		decoller = decoller,
+		sautVol = sautVol,
+		monter = monter,
+		descendre = descendre,
+		elan = elan,
+		atterrir = atterrir,
+		deplacer = deplacer,
+	}
+end
+
+local function tactile(): boolean
+	local ok, pref = pcall(function()
+		return (UserInputService :: any).PreferredInput
+	end)
+	if ok and pref ~= nil then
+		return pref == Enum.PreferredInput.Touch
+	end
+	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+end
+
+-- ===== Physique =====
+local function retirerPieces()
+	if pieces then
+		pieces.lv:Destroy()
+		pieces.ao:Destroy()
+		pieces.att:Destroy()
+		pieces = nil
+	end
+end
+
+local function poserPieces(root: BasePart): Pieces
+	if pieces and pieces.att.Parent == root then
+		return pieces
+	end
+	retirerPieces()
+	local att = Instance.new("Attachment")
+	att.Name = "VolAttache"
+	att.Parent = root
+	local lv = Instance.new("LinearVelocity")
+	lv.Name = "VolVitesse"
+	lv.Attachment0 = att
+	lv.RelativeTo = Enum.ActuatorRelativeTo.World
+	lv.VelocityConstraintMode = Enum.VelocityConstraintMode.Vector
+	lv.MaxForce = math.huge
+	lv.VectorVelocity = root.AssemblyLinearVelocity
+	lv.Parent = root
+	local ao = Instance.new("AlignOrientation")
+	ao.Name = "VolOrientation"
+	ao.Mode = Enum.OrientationAlignmentMode.OneAttachment
+	ao.Attachment0 = att
+	ao.Responsiveness = 18
+	ao.MaxTorque = math.huge
+	ao.CFrame = root.CFrame.Rotation
+	ao.Parent = root
+	local p: Pieces = { att = att, lv = lv, ao = ao }
+	pieces = p
+	return p
+end
+
+local sonde = RaycastParams.new()
+sonde.FilterType = Enum.RaycastFilterType.Exclude
+sonde.RespectCanCollide = true
+
+-- Hauteur Y du sol sous les pieds, exprimée en hauteur de la racine posée (nil : vide sous le joueur).
+local function solSous(char: Model, root: BasePart, hum: Humanoid): number?
+	local ignore: { Instance } = { char }
+	local loc = Workspace:FindFirstChild("VisuelsLocaux")
+	if loc then
+		table.insert(ignore, loc)
+	end
+	sonde.FilterDescendantsInstances = ignore
+	local hit = Workspace:Raycast(root.Position, Vector3.new(0, -500, 0), sonde)
+	if not hit then
+		return nil
+	end
+	return hit.Position.Y + DragonRoles.rootHeight(hum.HipHeight, root.Size.Y, hum.RigType == Enum.HumanoidRigType.R6)
+end
+
+local function attr(nom: string, defaut: number): number
+	local v = lp:GetAttribute(nom)
+	return if type(v) == "number" then v else defaut
+end
+
+local function sortir(hum: Humanoid?)
+	if actif then
+		actif = false
+		chute = false
+		retirerPieces()
+		if hum and hum.Parent then
+			hum.PlatformStand = false
+			hum:ChangeState(Enum.HumanoidStateType.Freefall)
+		end
+	end
+	if etat.etat ~= "Sol" then
+		etat = VolMonture.nouveau(etat.cap)
+	end
+	if lp:GetAttribute("EnVol") then
+		Net.event("VolMonture"):FireServer("atterrir")
+	end
+end
+
+local function entrer(root: BasePart, hum: Humanoid)
+	actif = true
+	poserPieces(root)
+	hum.PlatformStand = true
+end
+
+local function camera(dt: number, vitesse: number, croisiere: number, elan: number)
+	local cam = Workspace.CurrentCamera
+	if not cam then
+		return
+	end
+	local k = 1 - math.exp(-Vol.Camera.Lissage * dt)
+	local enVol = actif and not chute
+	if enVol and not champBase then
+		champBase = cam.FieldOfView
+	end
+	local frac = if enVol
+		then math.clamp((vitesse - croisiere * 0.5) / math.max(1, elan - croisiere * 0.5), 0, 1)
+		else 0
+	local champCible = if enVol
+		then Vol.Camera.ChampBase + (Vol.Camera.ChampElan - Vol.Camera.ChampBase) * frac
+		else (champBase or cam.FieldOfView)
+	cam.FieldOfView += (champCible - cam.FieldOfView) * k
+	if not enVol and champBase and math.abs(cam.FieldOfView - champBase) < 0.2 then
+		cam.FieldOfView = champBase
+		champBase = nil
+	end
+	-- recul : jamais plus près que Recul en vol, un peu plus loin à pleine vitesse
+	local cible = if enVol then Vol.Camera.Recul + (Vol.Camera.ReculElan - Vol.Camera.Recul) * frac else 0
+	recul += (cible - recul) * k
+	if enVol then
+		lp.CameraMinZoomDistance = math.min(math.max(recul, GameConfig.Mounts.MinZoom), lp.CameraMaxZoomDistance)
+	elseif recul > 0.5 and lp:GetAttribute("Monture") ~= nil then
+		lp.CameraMinZoomDistance = math.min(math.max(GameConfig.Mounts.MinZoom, recul * 0.5), lp.CameraMaxZoomDistance)
+	end
+end
+
+local function pas(dt: number)
+	local char = lp.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not char or not hum or not root or hum.Health <= 0 then
+		if actif then
+			sortir(hum)
+		end
+		actions.sol.Enabled, actions.air.Enabled = false, false
+		return
+	end
+	local monte = lp:GetAttribute("Monture") ~= nil
+	local permis = monte and lp:GetAttribute("VolPermis") == true
+	local now = os.clock()
+
+	-- chute contrôlée après une capture en vol (le serveur a fait descendre le joueur de sa monture)
+	local chuteA = lp:GetAttribute("ChuteControlee")
+	if type(chuteA) == "number" and Workspace:GetServerTimeNow() - chuteA < 8 and not monte then
+		local sol = solSous(char, root, hum)
+		if sol and root.Position.Y - sol < 1.5 then
+			if actif then
+				sortir(hum)
+			end
+			lp:SetAttribute("ChuteControlee", nil) -- local : fin de la chute
+		else
+			if not actif or not chute then
+				retirerPieces()
+				entrer(root, hum)
+				chute = true
+				etat = VolMonture.nouveau(etat.cap)
+			end
+			local p = poserPieces(root)
+			local horiz = Vector3.zero
+			if not sol then
+				-- aucun sol dessous : ramené vers le chemin (axe du couloir, x = 0)
+				horiz = Vector3.new(-math.sign(root.Position.X) * Vol.Chute.RetourCouloir, 0, 0)
+			end
+			p.lv.VectorVelocity = horiz + Vector3.new(0, -Vol.Chute.VitesseMax, 0)
+			p.ao.CFrame = root.CFrame.Rotation
+		end
+		camera(dt, 0, 1, 2)
+		return
+	elseif chute then
+		sortir(hum)
+	end
+
+	if not permis then
+		if actif then
+			sortir(hum)
+		end
+		actions.sol.Enabled, actions.air.Enabled = false, false
+		for _, b in { boutons.voler, boutons.monter, boutons.descendre, boutons.elan, boutons.atterrir } do
+			b.Visible = false
+		end
+		camera(dt, 0, 1, 2)
+		return
+	end
+
+	local enVol = VolMonture.enVol(etat)
+	actions.sol.Enabled = not enVol
+	actions.air.Enabled = enVol
+	local touch = tactile()
+	boutons.voler.Visible = touch and not enVol
+	boutons.monter.Visible = touch and enVol
+	boutons.descendre.Visible = touch and enVol
+	boutons.elan.Visible = touch and enVol
+	boutons.atterrir.Visible = touch and enVol
+
+	-- décollage au saut maintenu (clavier, manette, bouton de saut tactile)
+	if not enVol then
+		local tenu = actions.sautVol:GetState() == true or hum.Jump
+		local enLair = hum.FloorMaterial == Enum.Material.Air
+		sautTenu = if tenu and enLair then sautTenu + dt else 0
+		if sautTenu >= 0.25 then
+			basculer = true
+			sautTenu = 0
+		end
+	end
+	local demande = basculer
+	basculer = false
+	if demande and not enVol then
+		if now < demandeA + 0.4 then
+			demande = false -- anti-rebond
+		else
+			demandeA = now
+			Net.event("VolMonture"):FireServer("decoller")
+		end
+	end
+	-- le serveur a refusé (étourdi, plus de monture…) : on se pose
+	if enVol and not lp:GetAttribute("EnVol") and now > demandeA + 1.5 then
+		sortir(hum)
+		return
+	end
+
+	-- entrée de déplacement : MoveDirection (joystick tactile compris), sinon action de secours relative à la caméra
+	local dir = hum.MoveDirection
+	if dir.Magnitude < 0.05 then
+		local d2 = actions.deplacer:GetState() :: Vector2
+		local cam = Workspace.CurrentCamera
+		if cam and typeof(d2) == "Vector2" and d2.Magnitude > 0.1 then
+			local avant = cam.CFrame.LookVector * Vector3.new(1, 0, 1)
+			local droite = cam.CFrame.RightVector * Vector3.new(1, 0, 1)
+			if avant.Magnitude > 0.01 then
+				dir = (avant.Unit * d2.Y + droite.Unit * d2.X)
+				if dir.Magnitude > 1 then
+					dir = dir.Unit
+				end
+			end
+		end
+	end
+	local axe = (if actions.monter:GetState() == true then 1 else 0)
+		- (if actions.descendre:GetState() == true then 1 else 0)
+	local sol = solSous(char, root, hum)
+	local params: VolMonture.Params = {
+		croisiere = attr("VolCroisiere", 30),
+		elan = attr("VolElan", 40),
+		montee = attr("VolMontee", 14),
+		virage = math.rad(attr("VolVirage", 90)),
+		acceleration = attr("VolAcceleration", 16),
+		altitude = root.Position.Y,
+		sol = sol or -math.huge,
+		plafond = Espace.plafond(root.Position),
+	}
+	if not enVol then
+		local _, yaw = root.CFrame:ToOrientation()
+		etat.cap = yaw
+	end
+	local vx, vy, vz = VolMonture.pas(etat, {
+		dirX = dir.X,
+		dirZ = dir.Z,
+		axe = axe,
+		elan = actions.elan:GetState() == true,
+		basculer = demande,
+	}, params, Vol :: any, dt)
+	dernierParams = params
+
+	if VolMonture.enVol(etat) then
+		if not actif then
+			entrer(root, hum)
+		end
+		local p = poserPieces(root)
+		-- mur invisible latéral de l'espace aérien (Config/Espace) : la vitesse vers l'extérieur est annulée
+		local demi = Espace.demiLargeur(root.Position)
+		if math.abs(root.Position.X) > demi - 2 and math.sign(vx) == math.sign(root.Position.X) then
+			vx = 0
+		end
+		p.lv.VectorVelocity = Vector3.new(vx, vy, vz)
+		-- le cavalier reste droit ; la monture s'incline (MountFx)
+		p.ao.CFrame = CFrame.Angles(0, etat.cap, 0)
+	elseif actif then
+		sortir(hum)
+	end
+	camera(dt, etat.vitesse, params.croisiere, params.elan)
+end
+
+-- ===== API pour MountFx (ailes synchronisées, inclinaison) =====
+-- Animation de la monture du joueur local et cadence des battements ; nil au sol.
+function VolFx.animation(): (string?, number?)
+	if not VolMonture.enVol(etat) or not dernierParams then
+		return nil, nil
+	end
+	return VolMonture.animation(etat, dernierParams :: VolMonture.Params)
+end
+
+function VolFx.inclinaison(): (number, number)
+	return etat.roulis, etat.tangage
+end
+
+function VolFx.enVol(): boolean
+	return VolMonture.enVol(etat)
+end
+
+function VolFx.start()
+	boutons = creerBoutons()
+	actions = creerActions(boutons)
+	actions.decoller.Pressed:Connect(function()
+		basculer = true
+	end)
+	actions.atterrir.Pressed:Connect(function()
+		basculer = true
+	end)
+	lp.CharacterAdded:Connect(function()
+		actif, chute = false, false
+		pieces = nil
+		etat = VolMonture.nouveau(0)
+	end)
+	RunService.PreSimulation:Connect(function(dt)
+		pas(math.min(dt, 0.1))
+	end)
+	-- léger roulis de la caméra dans les virages, appliqué après la caméra de Roblox (autour de l'axe de visée :
+	-- ne change pas la direction regardée)
+	RunService:BindToRenderStep("VolCameraRoulis", Enum.RenderPriority.Camera.Value + 1, function(dt)
+		local cam = Workspace.CurrentCamera
+		local cible = if actif and not chute then -etat.roulis * 0.22 else 0
+		rollCam += (cible - rollCam) * (1 - math.exp(-Vol.Camera.Lissage * dt))
+		if cam and math.abs(rollCam) > 0.0005 then
+			cam.CFrame *= CFrame.Angles(0, 0, rollCam)
+		end
+	end)
+end
+
+return VolFx

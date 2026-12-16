@@ -11,6 +11,9 @@
 -- Phase 9, lot 3 : modèles EXCLUSIFS (Assets.Gardiens, un par biome) animés de façon procédurale
 -- (Logic/GuardianPose : sommeil, éveil, rugissement, poursuite, capture, abandon, retour ; ailes articulées
 -- autour de leur attachement « Charniere »). Les anciens modèles partagés restent le repli.
+-- §0.5 (2026-12-16 nuit) : poursuites aériennes. Attribut serveur « EnVol » sur la hitbox (decollage | vol |
+-- atterrissage) : ailes déployées et battements amples, pattes repliées, tangage selon la montée ; les gardiens
+-- terrestres (sans ailes) lévitent portés par leur élément. ÉCRIT, NON TESTÉ EN JEU.
 
 local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
@@ -421,6 +424,8 @@ type Vis = {
 	lastWing: number,
 	lastStep: number,
 	lastStepIndex: number,
+	vy: number?, -- §0.5 : vitesse verticale lissée de la hitbox
+	volEtat: string?, -- §0.5 : dernier état aérien vu
 }
 
 local vis: { [BasePart]: Vis | false } = {}
@@ -847,6 +852,37 @@ local function animateExclusive(v: Vis, part: BasePart, dt: number, chasing: boo
 			sinceGiveUp = v.giveUpAt and now - v.giveUpAt,
 			sinceIntro = v.introAt and now - v.introAt,
 		})
+	-- §0.5 : vol aérien (décollage, poursuite en l'air, atterrissage) : pose imposée par-dessus le mode
+	local volG = part:GetAttribute("EnVol") :: string?
+	if volG ~= v.volEtat then
+		if volG == "decollage" then
+			for _, e in v.fx do
+				e:Emit(30) -- bourrasque d'élément au décollage
+			end
+			if root then
+				son(root, "rugissement", 0.7, pitch * 1.05, 220)
+			end
+		end
+		v.volEtat = volG
+	end
+	if volG and not demo and target.mode ~= "Capture" then
+		local f = if volG == "decollage" then 9 elseif volG == "atterrissage" then 7.5 else 6.5
+		target.hover = 1 + 0.5 * math.sin(now * f)
+		target.wing = if volG == "atterrissage"
+			then 0.45 + 0.35 * math.sin(now * f)
+			else 0.25 + 0.75 * math.sin(now * f)
+		target.legFold = if volG == "atterrissage" then 0.1 else 0.85
+		target.stride = 0
+		target.breath = 0
+		target.pitch = math.clamp((v.vy or 0) / 45, -0.35, 0.35) - 0.05
+		target.tail = 0.25 * math.sin(now * 3)
+		if ex.ground then
+			-- terrestre sans ailes : lévitation élémentaire, corps qui ondule
+			target.wing = -0.2
+			target.breath = 0.25 * math.sin(now * 2.2)
+			target.tail = 0.35 * math.sin(now * 2.5)
+		end
+	end
 	local cur = GuardianPose.blend(v.pose or target, target, dt)
 	v.pose = cur
 	v.state = cur.mode
@@ -912,7 +948,7 @@ local function animateExclusive(v: Vis, part: BasePart, dt: number, chasing: boo
 		rp.FilterDescendantsInstances = ignore
 		local bottom = part.Position.Y - part.Size.Y / 2
 		local hit = Workspace:Raycast(part.Position, Vector3.new(0, -(part.Size.Y / 2 + 12), 0), rp)
-		v.groundDy = if hit then math.clamp(hit.Position.Y - bottom, -8, 1) else 0
+		v.groundDy = if hit and not volG then math.clamp(hit.Position.Y - bottom, -8, 1) else 0
 		local reach = ex.zoff + ex.rear + 2
 		local back = Workspace:Raycast(part.Position, part.CFrame.LookVector * -reach, rp)
 		v.shiftGoal = if back then reach - back.Distance else 0
@@ -1036,6 +1072,8 @@ local function update(dt: number)
 		-- CQ V6 : vitesse lissée. Les positions répliquées arrivent moins souvent que les images : la vitesse brute
 		-- alternait 0 / double, le mode basculait Retour/Sommeil à chaque image (respiration recréée ~28 fois/s).
 		local raw = (part.Position - v.lastPos).Magnitude / math.max(dt, 1 / 240)
+		local vyRaw = (part.Position.Y - v.lastPos.Y) / math.max(dt, 1 / 240) -- §0.5 : montée / descente
+		v.vy = (v.vy or 0) + (vyRaw - (v.vy or 0)) * math.min(1, dt * 6)
 		v.lastPos = part.Position
 		v.speed += (raw - v.speed) * math.min(1, dt * 6)
 		local speed = v.speed
@@ -1044,6 +1082,15 @@ local function update(dt: number)
 			continue
 		end
 		local state = if chasing then "Vol" elseif speed > 1 then "Plane" else "Repos"
+		local volG = part:GetAttribute("EnVol") :: string?
+		if volG ~= v.volEtat then
+			if volG == "decollage" then
+				CreatureAnim.oneShot(v.model, "Decollage") -- §0.5 : décollage du gardien
+			elseif volG == "atterrissage" then
+				CreatureAnim.oneShot(v.model, "Atterrissage")
+			end
+			v.volEtat = volG
+		end
 		if chasing and not v.chasing then
 			CreatureAnim.oneShot(v.model, "Rugissement")
 			for _, e in v.fx do

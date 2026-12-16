@@ -34,6 +34,9 @@ local Session = require(script.Parent.Session)
 local Guard = require(script.Parent.Guard)
 local MoveWatchService = require(script.Parent.MoveWatchService)
 local MoveCheck = require(Shared.Logic.MoveCheck)
+local Vol = require(Shared.Config.Vol)
+local Espace = require(Shared.Config.Espace)
+local VolMonture = require(Shared.Logic.VolMonture)
 local BaseService = require(script.Parent.BaseService)
 local DataService = require(script.Parent.DataService)
 local DayNightService = require(script.Parent.DayNightService)
@@ -63,6 +66,15 @@ type GuardianState = {
 	speed: number,
 	wakeUntil: number, -- CQ V5 : rugissement de réveil, immobile et inoffensif (avance laissée au voleur)
 	outsideSince: number?, -- refonte V2 : début de la poursuite hors de son biome (variante « endurance »)
+	-- §0.5 : gardien volant
+	air: string?, -- "sol" | "decollage" | "vol" | "atterrissage" (nil = sol)
+	airT: number?, -- secondes dans l'état aérien
+	hauteDepuis: number?, -- horloge depuis laquelle la cible est hors de portée au sol
+	basseDepuis: number?, -- horloge depuis laquelle la cible est posée ou basse
+	hauteurCible: number?,
+	sondeAt: number?,
+	evitement: Vector3?, -- direction d'évitement retenue (rayons)
+	evitementAt: number?,
 }
 
 local nests: { NestState } = {}
@@ -308,10 +320,11 @@ local function spawnNest(n: NestState)
 	end
 end
 
-local function carrySpeed(player: Player, content: EggContent): number
+-- Facteur de portage (Force comprise) : sert à la vitesse au sol ET à la vitesse de vol avec l'œuf (§0.5).
+local function carryFactor(player: Player, content: EggContent): number
 	local profile = Session.profile(player)
 	if not profile then
-		return GameConfig.Player.BaseWalkSpeed
+		return 1
 	end
 	local v = Session.Volatile[player]
 	local size = Catalog.Sizes[content.size]
@@ -327,7 +340,49 @@ local function carrySpeed(player: Player, content: EggContent): number
 		GameConfig.Upgrades.Strength.Max,
 		bal.FloorStrengthRelief
 	)
-	return Session.freeSpeed(player) * factor -- monture comprise (bonus réduit avec un œuf)
+	return factor
+end
+
+local function carrySpeed(player: Player, content: EggContent): number
+	if not Session.profile(player) then
+		return GameConfig.Player.BaseWalkSpeed
+	end
+	return Session.freeSpeed(player) * carryFactor(player, content) -- monture comprise (bonus réduit avec un œuf)
+end
+
+-- §0.4 / §0.5 : vitesses de vol publiées sur le joueur (attributs lus par le client et le contrôle des déplacements).
+-- Le serveur seul les calcule : selle (Config/Vol.Selles), vitesse montée, poids de l'œuf atténué par la Force.
+local VOL_ATTRIBUTS = { "VolPermis", "VolCroisiere", "VolElan", "VolMontee", "VolVirage", "VolAcceleration" }
+function EggService.refreshFlight(player: Player)
+	local v = Session.Volatile[player]
+	local profile = Session.profile(player)
+	if not v or not profile or not v.mount then
+		for _, a in VOL_ATTRIBUTS do
+			player:SetAttribute(a, nil)
+		end
+		player:SetAttribute("EnVol", nil)
+		return
+	end
+	local c = carried[player]
+	local selle = Vol.Selles[profile.saddle] or Vol.Selles[Vol.SelleParDefaut]
+	if c and not Vol.Oeuf.Permis then
+		player:SetAttribute("VolPermis", false)
+		player:SetAttribute("EnVol", nil)
+		return
+	end
+	local vit = VolMonture.vitesses(
+		selle,
+		Session.freeSpeed(player),
+		if c then carryFactor(player, c.content) else nil,
+		Vol.Oeuf,
+		Vol.VitesseMax
+	)
+	player:SetAttribute("VolPermis", true)
+	player:SetAttribute("VolCroisiere", math.floor(vit.croisiere * 10 + 0.5) / 10)
+	player:SetAttribute("VolElan", math.floor(vit.elan * 10 + 0.5) / 10)
+	player:SetAttribute("VolMontee", math.floor(vit.montee * 10 + 0.5) / 10)
+	player:SetAttribute("VolVirage", selle.virage)
+	player:SetAttribute("VolAcceleration", selle.acceleration)
 end
 
 -- Monter ou descendre avec un œuf en main change la vitesse de portage.
@@ -338,6 +393,7 @@ function EggService.refreshCarrySpeed(player: Player)
 	if v and c and hum and os.clock() >= v.stunnedUntil then
 		hum.WalkSpeed = carrySpeed(player, c.content)
 	end
+	EggService.refreshFlight(player)
 end
 
 function EggService.pickUp(player: Player, n: NestState)
@@ -379,6 +435,7 @@ function EggService.pickUp(player: Player, n: NestState)
 	v.carryingEgg = content :: any
 	hum.WalkSpeed = carrySpeed(player, content)
 	player:SetAttribute("CarryingEgg", true)
+	EggService.refreshFlight(player) -- §0.5 : le vol avec l'œuf est permis, plus lent
 	Session.notify(player, "Warning", "Cours jusqu'au village ! Les gardiens te poursuivent.")
 	Session.fact(player, "egg_stolen")
 	Session.sync(player)
@@ -404,6 +461,7 @@ local function release(player: Player, delivered: boolean)
 	if hum and profile then
 		hum.WalkSpeed = Session.freeSpeed(player)
 	end
+	EggService.refreshFlight(player)
 	if delivered then
 		c.model:Destroy()
 		c.nest.respawnAt = os.clock() + 20
@@ -461,6 +519,11 @@ local function setSecured(player: Player, secured: boolean)
 		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if c.pickedAt and c.fromZ and root then
 			local maxSpeed = math.max(carrySpeed(player, c.content), if hum then hum.WalkSpeed else 0)
+			-- §0.5 : un retour en volant est permis ; le temps minimal suit la vitesse de vol avec l'œuf
+			local volElan = player:GetAttribute("VolElan")
+			if player:GetAttribute("VolPermis") == true and type(volElan) == "number" then
+				maxSpeed = math.max(maxSpeed, volElan)
+			end
 			local distance = math.abs(root.Position.Z - c.fromZ)
 			local elapsed = os.clock() - c.pickedAt
 			if not MoveCheck.eggPlausible(distance, elapsed, maxSpeed) then
@@ -878,10 +941,105 @@ local function assignGuardians()
 	end
 end
 
+-- ===== §0.5 : gardien volant (règle R5, Config/Vol.Gardien ; logique pure dans GuardianChase) =====
+local VG = Vol.Gardien
+local rayons = RaycastParams.new()
+rayons.FilterType = Enum.RaycastFilterType.Exclude
+rayons.RespectCanCollide = true
+
+local function ignorer(): { Instance }
+	local list: { Instance } = {}
+	for _, pl in Players:GetPlayers() do
+		if pl.Character then
+			table.insert(list, pl.Character)
+		end
+	end
+	local loc = workspace:FindFirstChild("VisuelsLocaux")
+	if loc then
+		table.insert(list, loc)
+	end
+	return list
+end
+
+-- Hauteur de la cible au-dessus du sol (studs, pieds du personnage) ; grande valeur au-dessus du vide.
+local function hauteurAuSol(r: BasePart, hum: Humanoid?): number
+	rayons.FilterDescendantsInstances = ignorer()
+	local hit = workspace:Raycast(r.Position, Vector3.new(0, -400, 0), rayons)
+	local pieds = r.Size.Y / 2 + (if hum then hum.HipHeight else 2)
+	if not hit then
+		return 400
+	end
+	return math.max(0, r.Position.Y - hit.Position.Y - pieds)
+end
+
+local function setAir(g: GuardianState, etat: string)
+	if g.air ~= etat then
+		g.air = etat
+		g.airT = 0
+		g.evitement = nil
+		g.part:SetAttribute("EnVol", if etat == "sol" then nil else etat) -- le client déploie les ailes
+	end
+end
+
+-- Limites d'un point en vol : couloir du biome (Config/Espace), fond de son biome, entrée du village, plafond.
+local function borner(g: GuardianState, p: Vector3, minZ: number): Vector3
+	local h = g.part.Size / 2
+	local halfW = math.max(4, Espace.demiLargeur(p) - g.part.Size.X)
+	local plafond = Espace.plafond(p) - VG.MargePlafond - h.Y
+	return Vector3.new(
+		math.clamp(p.X, -halfW, halfW),
+		math.clamp(p.Y, g.home.Y, math.max(g.home.Y, plafond)),
+		math.clamp(p.Z, minZ + 4, Layout.WildEntranceZ - 4)
+	)
+end
+
+-- Déplacement 3D direct, avec évitement par lancers de rayons (pas de Pathfinding en l'air).
+local function voler(g: GuardianState, goal: Vector3, speed: number, dt: number, minZ: number)
+	local pos = g.part.Position
+	local d = goal - pos
+	if d.Magnitude < 0.3 then
+		return
+	end
+	local dir = d.Unit
+	local now = os.clock()
+	if not g.evitementAt or now >= g.evitementAt then
+		g.evitementAt = now + 0.15
+		rayons.FilterDescendantsInstances = ignorer()
+		local flat = Vector3.new(dir.X, 0, dir.Z)
+		local side = if flat.Magnitude > 0.05 then flat.Unit:Cross(Vector3.yAxis) else Vector3.xAxis
+		local cands: { Vector3 } = {
+			dir,
+			(dir + Vector3.yAxis).Unit,
+			(dir - side * 0.9).Unit,
+			(dir + side * 0.9).Unit,
+			(dir + Vector3.yAxis * 2).Unit,
+		}
+		local list: { GuardianChase.Candidat } = {}
+		local origine = pos + Vector3.new(0, g.part.Size.Y * 0.25, 0)
+		for _, c in cands do
+			local hit = workspace:Raycast(origine, c * VG.PorteeRayons, rayons)
+			table.insert(list, { x = c.X, y = c.Y, z = c.Z, libre = if hit then hit.Distance else VG.PorteeRayons })
+		end
+		g.evitement = cands[GuardianChase.choisirDirection(list, dir.X, dir.Y, dir.Z, VG.PorteeRayons)]
+	end
+	local move = g.evitement or dir
+	-- montée et descente limitées
+	local step = move * math.min(d.Magnitude, speed * dt)
+	local vy = math.clamp(step.Y, -VG.Montee * dt, VG.Montee * dt)
+	local nextPos = borner(g, pos + Vector3.new(step.X, vy, step.Z), minZ)
+	local look = Vector3.new(move.X, 0, move.Z)
+	if look.Magnitude < 0.05 then
+		look = g.part.CFrame.LookVector * Vector3.new(1, 0, 1)
+	end
+	g.part.CFrame = CFrame.lookAt(nextPos, nextPos + look.Unit)
+end
+
 local function stepGuardian(g: GuardianState, dt: number)
 	local _, minZ = biomeBounds(g.biome)
 	local best = g.target
 	local goal: Vector3
+	local now = os.clock()
+	g.airT = (g.airT or 0) + dt
 	if best then
 		local r = best.Character and best.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if not r then
@@ -892,7 +1050,7 @@ local function stepGuardian(g: GuardianState, dt: number)
 		if v then
 			v.chasedBy = g.biome
 		end
-		if os.clock() < g.wakeUntil then
+		if now < g.wakeUntil then
 			-- réveil : se tourne vers le voleur en rugissant, sans bouger ni attraper
 			local pos = g.part.Position
 			g.part.CFrame = CFrame.lookAt(pos, Vector3.new(goal.X, pos.Y, goal.Z))
@@ -904,9 +1062,15 @@ local function stepGuardian(g: GuardianState, dt: number)
 			GuardianHit.distanceToBox(lp.X, lp.Y, lp.Z, h.X, h.Y, h.Z) <= GameConfig.Guardian.CatchDistance
 			and best:GetAttribute("AdminImmunite") ~= true -- Admin, places de test uniquement (test.immunite)
 		then
-			-- Rattrapé
+			-- Rattrapé (au sol ou en vol : la capture est en 3D, boîte du corps)
+			local hum0 = (best.Character :: Model):FindFirstChildOfClass("Humanoid")
+			local enLAir = best:GetAttribute("EnVol") ~= nil or hauteurAuSol(r, hum0) > VG.HauteurDecollage
 			release(best, false)
 			EggService.Caught:Fire(best) -- renversé : le joueur tombe de sa monture
+			if enLAir then
+				-- §0.5 : chute contrôlée jusqu'au sol (client : Controllers/VolFx), jamais dans le vide
+				best:SetAttribute("ChuteControlee", workspace:GetServerTimeNow())
+			end
 			g.part:SetAttribute("Capture", workspace:GetServerTimeNow()) -- le client joue la fente de capture
 			if v then
 				v.stunnedUntil = os.clock() + GameConfig.Eggs.CatchStunSeconds
@@ -927,6 +1091,85 @@ local function stepGuardian(g: GuardianState, dt: number)
 			end
 			Session.notify(best, "Error", "Rattrapé ! L'œuf retourne au nid.")
 			setTarget(g, nil)
+			return
+		end
+		-- §0.5 : décollage / atterrissage selon la hauteur de la cible (mesurée par le serveur)
+		if VG.Actif then
+			if not g.sondeAt or now >= g.sondeAt then
+				g.sondeAt = now + 0.1
+				local hum = (best.Character :: Model):FindFirstChildOfClass("Humanoid")
+				g.hauteurCible = hauteurAuSol(r, hum)
+			end
+			local haut = (g.hauteurCible or 0) > VG.HauteurDecollage
+			if haut then
+				g.hauteDepuis = g.hauteDepuis or now
+				g.basseDepuis = nil
+			else
+				g.basseDepuis = g.basseDepuis or now
+				g.hauteDepuis = nil
+			end
+			local air = g.air or "sol"
+			if
+				air == "sol"
+				and GuardianChase.doitDecoller(
+					if g.hauteDepuis then now - g.hauteDepuis else nil,
+					g.hauteurCible or 0,
+					VG :: any
+				)
+			then
+				setAir(g, "decollage")
+			elseif
+				(air == "vol" or air == "decollage")
+				and GuardianChase.doitAtterrir(if g.basseDepuis then now - g.basseDepuis else nil, VG :: any)
+			then
+				setAir(g, "atterrissage")
+			elseif air == "atterrissage" and haut and g.hauteDepuis and now - g.hauteDepuis >= VG.DelaiDecollage then
+				setAir(g, "vol") -- la cible repart : il remonte sans se poser
+			end
+		end
+		local air = g.air or "sol"
+		if air ~= "sol" then
+			local here = Layout.biomeAt(g.part.Position)
+			local volCible = best:GetAttribute("VolCroisiere")
+			local carrierAir = if type(volCible) == "number" then volCible else Session.freeSpeed(best)
+			local ga = GuardianChase.airSpeed(g.speed, g.biome, here, carrierAir, VG :: any)
+			local pos = g.part.Position
+			local hb = g.part.Size.Y / 2
+			if air == "decollage" then
+				-- bond presque sur place, ailes déployées
+				local flat = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)
+				local horiz = if flat.Magnitude > 0.5 then flat.Unit * ga * 0.3 * dt else Vector3.zero
+				local nextPos = borner(g, pos + horiz + Vector3.new(0, VG.Montee * dt, 0), minZ)
+				g.part.CFrame = CFrame.lookAt(
+					nextPos,
+					nextPos + (if flat.Magnitude > 0.5 then flat.Unit else g.part.CFrame.LookVector)
+				)
+				if (g.airT or 0) >= VG.DureeDecollage then
+					setAir(g, "vol")
+				end
+			elseif air == "vol" then
+				local sol = g.home.Y - hb
+				local y = GuardianChase.altitudeVisee(goal.Y, sol, Espace.plafond(goal), VG.MargePlafond, hb)
+				voler(g, Vector3.new(goal.X, y, goal.Z), ga, dt, minZ)
+			else -- atterrissage : descend vers le sol en continuant d'avancer
+				local flat = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)
+				local horiz = if flat.Magnitude > 0.5
+					then flat.Unit * math.min(flat.Magnitude, ga * 0.5 * dt)
+					else Vector3.zero
+				local y = math.max(g.home.Y, pos.Y - VG.Montee * dt)
+				local nextPos = borner(g, Vector3.new(pos.X + horiz.X, y, pos.Z + horiz.Z), minZ)
+				g.part.CFrame = CFrame.lookAt(
+					nextPos,
+					nextPos + (if flat.Magnitude > 0.5 then flat.Unit else g.part.CFrame.LookVector)
+				)
+				if nextPos.Y <= g.home.Y + 0.05 and (g.airT or 0) >= VG.DureeAtterrissage then
+					setAir(g, "sol")
+					g.pathAt = 0 -- chemin au sol recalculé tout de suite
+				end
+			end
+			if here ~= g.biome and not g.outsideSince then
+				g.outsideSince = now
+			end
 			return
 		end
 		-- Recalcul de chemin périodique (contourne le décor)
@@ -956,6 +1199,32 @@ local function stepGuardian(g: GuardianState, dt: number)
 	else
 		goal = g.home
 		g.path = {}
+		g.hauteDepuis, g.basseDepuis = nil, nil
+		-- §0.5 : resté en l'air (cible perdue ou capturée en vol) : rentre en volant puis se pose au nid
+		if g.part.Position.Y > g.home.Y + 0.05 then
+			if g.air == nil or g.air == "sol" or g.air == "decollage" then
+				setAir(g, "vol")
+			end
+			local pos = g.part.Position
+			local flat = Vector3.new(g.home.X - pos.X, 0, g.home.Z - pos.Z)
+			if flat.Magnitude < 3 then
+				setAir(g, "atterrissage")
+				local y = math.max(g.home.Y, pos.Y - VG.Montee * dt)
+				g.part.CFrame = CFrame.lookAt(Vector3.new(pos.X, y, pos.Z), Vector3.new(0, y, pos.Z))
+			else
+				-- vole au-dessus du nid à son altitude actuelle (au plus), puis descend
+				voler(
+					g,
+					Vector3.new(g.home.X, math.max(g.home.Y, pos.Y - 2), g.home.Z),
+					g.speed * 0.6 * VG.FacteurAir,
+					dt,
+					minZ
+				)
+			end
+			return
+		elseif g.air and g.air ~= "sol" then
+			setAir(g, "sol")
+		end
 	end
 	local pos = g.part.Position
 	local flat = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)

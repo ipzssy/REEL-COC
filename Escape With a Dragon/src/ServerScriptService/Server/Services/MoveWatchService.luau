@@ -1,11 +1,13 @@
 --!strict
 -- Refonte V2, phase 1 : surveillance serveur des déplacements (voir Shared/Logic/MoveCheck).
+-- §0.4 : contrôle 3D (vitesse horizontale et montée), limites de vol publiées par le serveur.
 -- Aucune sanction : les signalements sont écrits dans la sortie serveur et comptés dans un attribut du joueur
 -- (« MouvementSignalements ») pour l'administration. Seul le gain d'une action impossible est refusé (EggService).
 
 local Players = game:GetService("Players")
 
 local MoveCheck = require(game.ReplicatedStorage.Shared.Logic.MoveCheck)
+local Vol = require(game.ReplicatedStorage.Shared.Config.Vol)
 
 local MoveWatchService = {}
 
@@ -48,15 +50,25 @@ local function sample(player: Player, w: Watch)
 	local pos = root.Position
 	if w.last then
 		local d = Vector3.new(pos.X - w.last.X, 0, pos.Z - w.last.Z).Magnitude
-		local verdict = MoveCheck.judgeStep(d, now - w.lastAt, hum.WalkSpeed)
+		local up = pos.Y - w.last.Y
+		-- §0.4 : à dos de dragon capable de voler, limites de vol données par le serveur (attributs) ; sinon, à pied
+		local maxH, maxClimb = hum.WalkSpeed, 0
+		local elan, montee = player:GetAttribute("VolElan"), player:GetAttribute("VolMontee")
+		if player:GetAttribute("VolPermis") == true and type(elan) == "number" and type(montee) == "number" then
+			maxH = math.max(maxH, elan)
+			maxClimb = math.max(montee, Vol.ImpulsionDecollage)
+		end
+		local verdict = MoveCheck.judgeStep3D(d, up, now - w.lastAt, maxH, maxClimb)
 		if MoveCheck.feed(w.tracker, verdict) then
 			MoveWatchService.report(
 				player,
 				"vitesse anormale",
 				string.format(
-					"%.0f studs/s pour %.0f autorisés",
+					"%.0f studs/s (montée %.0f) pour %.0f autorisés (montée %.0f)",
 					d / (now - w.lastAt),
-					MoveCheck.allowedSpeed(hum.WalkSpeed)
+					up / (now - w.lastAt),
+					MoveCheck.allowedSpeed(maxH),
+					MoveCheck.allowedUp(maxClimb)
 				)
 			)
 		end

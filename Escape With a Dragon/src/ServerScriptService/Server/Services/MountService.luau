@@ -2,6 +2,9 @@
 -- Phase 7 : monture, selles et compagnons (serveur autoritaire).
 -- Le serveur décide des rôles, des selles, de la vitesse et de la hauteur ; les modèles sont dessinés par chaque client
 -- (Controllers/MountFx) à partir des attributs du joueur « Monture » et « Compagnons » (aucun modèle répliqué).
+-- §0.4 (2026-12-16 nuit) : vrai vol. Le serveur publie les vitesses de vol permises (EggService.refreshFlight :
+-- VolPermis, VolCroisiere, VolElan, VolMontee…) et l'état « EnVol » (intention du client validée ici) ; le client
+-- pilote la physique de son personnage (Controllers/VolFx) ; MoveWatchService contrôle en 3D, sans sanction.
 local Players = game:GetService("Players")
 
 local Shared = game.ReplicatedStorage.Shared
@@ -46,6 +49,7 @@ function MountService.dismount(player: Player)
 	v.mount = nil
 	player:SetAttribute("Monture", nil)
 	player:SetAttribute("Plane", nil)
+	player:SetAttribute("EnVol", nil)
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if char and hum then
@@ -107,7 +111,7 @@ function MountService.mount(player: Player): (boolean, string?)
 	weld.Parent = box
 	box.Parent = char
 	v.mount = { uid = uid, speed = saddle.speed, strength = saddle.strength }
-	player:SetAttribute("Plane", saddle.glide or nil)
+	player:SetAttribute("Plane", nil) -- §0.4 : l'ancien plané (saut maintenu) est remplacé par le vrai vol
 	player:SetAttribute("Monture", table.concat({ d.species, d.mutation, d.size, saddle.id }, "|"))
 	refreshSpeed(player)
 	return true, nil
@@ -220,6 +224,19 @@ function MountService.start()
 			report(player, MountService.mount(player))
 		end
 		Session.sync(player)
+	end)
+	-- §0.4 : décoller / atterrir (intention). Le serveur vérifie monture, vol permis, étourdissement.
+	Guard.on("VolMonture", { { kind = "string", maxLen = 10 } } :: any, function(player, action: string)
+		local v = Session.Volatile[player]
+		if action == "atterrir" then
+			player:SetAttribute("EnVol", nil)
+		elseif action == "decoller" then
+			if v and v.mount and player:GetAttribute("VolPermis") == true and os.clock() >= v.stunnedUntil then
+				player:SetAttribute("EnVol", true)
+			else
+				player:SetAttribute("EnVol", nil)
+			end
+		end
 	end)
 	EggService.Caught.Event:Connect(function(player: Player)
 		MountService.dismount(player)
