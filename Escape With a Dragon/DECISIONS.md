@@ -1,5 +1,12 @@
 # DECISIONS.md
 
+## Phase 3 — famille prototype (2026-12-16) — PROVISOIRE, en attente de validation
+- [P] Famille prototype : Quadrupède (Braisillon, Alpha Draconis…). 18 animations sur ~25 visées ; les 11 autres
+  familles attendent la validation de celle-ci (méthode de l'audit V2, phase 3 §1).
+- [P] Gestes calmes surtout (Regard 5, Toilettage 3, Bâillement/Secoue/Étirement 2, Content 1), 7-16 s d'écart,
+  35 % des dragons posés dorment la nuit.
+- [P] Collecte et dépôt joués à 65 % par-dessus le vol, pour que les ailes continuent de battre.
+
 ## Validation conditionnelle CQ V3 (2026-12-16)
 - [V] Fondations des interfaces validées sous conditions ; phase 3 autorisée après la dernière passe groupée.
 - [V] F4 reste active tant que C n'est pas entièrement écrite et testée ; simulation ≠ fonctionnalité disponible.

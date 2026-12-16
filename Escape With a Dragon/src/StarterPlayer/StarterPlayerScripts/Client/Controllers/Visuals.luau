@@ -16,6 +16,9 @@ local VortexFx = require(script.Parent.VortexFx)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
 local Champ = require(script.Parent.Champ)
 local CreatureAnim = require(script.Parent.CreatureAnim)
+local GameConfig = require(Shared.Config.GameConfig)
+local DayNight = require(Shared.Logic.DayNight)
+local ComportementDragon = require(Shared.Logic.ComportementDragon)
 
 local Visuals = {}
 Visuals.Settings = { hideOthers = false, reducedEffects = false }
@@ -33,6 +36,10 @@ type DragonVis = {
 	lastUpdate: number,
 	stage: string?,
 	animated: boolean,
+	-- phase 3 : vie au perchoir (gestes, sommeil la nuit)
+	geste: number, -- horloge du prochain geste
+	graine: number, -- tirage stable : ce dragon dort-il la nuit ?
+	boucleRepos: string?, -- « Repos » ou « Sommeil » en cours
 }
 local dragonVis: { [Instance]: DragonVis } = {}
 local lizardVis: { [Instance]: Model } = {}
@@ -170,6 +177,11 @@ local function releverBases(clock: number)
 end
 
 local function updateDragons(now: number, camPos: Vector3, frameClock: number)
+	local dn = GameConfig.DayNight
+	local nuit = DayNight.forced(
+		DayNight.state(now, dn.CycleSeconds, dn.DaySeconds),
+		game.ReplicatedStorage:GetAttribute("AdminCycle")
+	).isNight
 	for slot, vis in dragonVis do
 		local species = slot:GetAttribute("DragonSpecies")
 		if not slot.Parent or species ~= vis.species or slot:GetAttribute("Mutation") ~= vis.mutation then
@@ -201,6 +213,9 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 					lastUpdate = 0,
 					stage = nil,
 					animated = CreatureAnim.has(model),
+					geste = frameClock + ComportementDragon.delai(math.random()),
+					graine = math.random(),
+					boucleRepos = nil,
 				}
 				dragonVis[slot] = vis
 			end
@@ -218,13 +233,16 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 			end
 			local root = v.model.PrimaryPart :: BasePart
 			local visible = Champ.visible(root.Position)
+			local fige = false -- phase 3 : squelette en pause, aucune animation ne peut démarrer
 			if v.animated then
 				local far = not visible
 					or dist > ANIM_FAR
 					or not Champ.animee(v.model, (root.Position - camPos).Magnitude, v.stage == "Repos")
 				CreatureAnim.setPaused(v.model, far)
+				fige = far
 				if far then
 					v.stage = nil -- l'animation d'étape reprendra en se rapprochant
+					v.boucleRepos = nil
 				end
 			end
 			local ecoule = frameClock - v.lastUpdate
@@ -241,17 +259,37 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 			local pos, look, carrying = tripPose(baseIndex, perch, f)
 			-- animation Blender adaptée à l'étape du trajet (gestes de transition en surimpression)
 			local stage = tripStage(f, slot:GetAttribute("Waiting") == true)
-			if v.animated and stage ~= v.stage then
+			-- (pendant la pause, une boucle demandée serait ignorée puis jamais relancée : on attend le retour)
+			if v.animated and not fige and stage ~= v.stage then
+				v.boucleRepos = nil
 				if stage == "Decollage" then
 					CreatureAnim.oneShot(v.model, "Decollage")
 					CreatureAnim.loop(v.model, "Vol")
 				elseif stage == "Atterrissage" then
 					CreatureAnim.oneShot(v.model, "Atterrissage")
 					CreatureAnim.loop(v.model, "Repos", nil, 0.6)
-				else
+					v.boucleRepos = "Repos"
+					v.geste = frameClock + ComportementDragon.delai(math.random()) -- pas de geste juste après le dépôt
+				elseif stage ~= "Repos" then
 					CreatureAnim.loop(v.model, stage)
 				end
 				v.stage = stage
+			end
+			-- phase 3 : posé, le dragon vit (sommeil la nuit pour une partie d'entre eux, gestes calmes sinon)
+			if v.animated and not fige and stage == "Repos" then
+				local dispo = CreatureAnim.dispo(v.model)
+				local voulu = ComportementDragon.boucle(dispo, nuit, v.graine)
+				if voulu ~= v.boucleRepos then
+					CreatureAnim.loop(v.model, voulu, nil, 0.8)
+					v.boucleRepos = voulu
+				end
+				if voulu == "Repos" and frameClock >= v.geste then
+					local g = ComportementDragon.geste(dispo, math.random())
+					if g then
+						CreatureAnim.oneShot(v.model, g)
+					end
+					v.geste = frameClock + ComportementDragon.delai(math.random())
+				end
 			end
 			local dir = look - pos
 			local cf = if dir.Magnitude > 0.1
@@ -269,7 +307,13 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 				)
 				orb.Parent = v.model
 				v.orb = orb
+				if v.animated then
+					CreatureAnim.oneShot(v.model, "Collecte", 1.2, 0.65) -- phase 3 : saisit l'orbe au vortex
+				end
 			elseif not carrying and v.orb then
+				if v.animated then
+					CreatureAnim.oneShot(v.model, "Depot", 1.2, 0.65) -- phase 3 : lâche l'orbe dans l'entonnoir
+				end
 				(v.orb :: BasePart):Destroy()
 				v.orb = nil
 			end

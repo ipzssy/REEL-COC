@@ -118,7 +118,8 @@ function CreatureAnim.loop(model: Model, name: string, speed: number?, fade: num
 end
 
 -- Geste ponctuel joué par-dessus la boucle (Recolte, Vente, Rugissement, Decollage…).
-function CreatureAnim.oneShot(model: Model, name: string, speed: number?)
+-- poids < 1 : geste mêlé à la boucle (phase 3 : collecte et dépôt en plein vol, les ailes continuent de battre).
+function CreatureAnim.oneShot(model: Model, name: string, speed: number?, poids: number?)
 	local e = entry(model)
 	if not e or e.paused then
 		return
@@ -130,7 +131,13 @@ function CreatureAnim.oneShot(model: Model, name: string, speed: number?)
 	end
 	t.Looped = false
 	t.Priority = Enum.AnimationPriority.Action2
-	t:Play(0.25, 1, speed or 1)
+	t:Play(0.25, poids or 1, speed or 1)
+end
+
+-- Le jeu d'animations du modèle possède-t-il cette animation (sans remplacement) ?
+function CreatureAnim.dispo(model: Model): { [string]: number }
+	local e = entry(model)
+	return if e then e.set else {}
 end
 
 -- Niveau de détail (CQ V4, mesure 4 bases pleines : les squelettes animés coûtent ~50 % des images) :

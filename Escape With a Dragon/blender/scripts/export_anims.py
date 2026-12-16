@@ -58,7 +58,7 @@ for act in bpy.data.actions:
     arm.animation_data_create()
     arm.animation_data.action = act
     f0, f1 = int(act.frame_range[0]), int(act.frame_range[1])
-    loop = act.name in ("Repos", "Vol", "Plane", "Nage", "Marche", "Course", "Transport", "Respiration")
+    loop = act.name in ("Repos", "Vol", "Plane", "Nage", "Marche", "Course", "Transport", "Respiration", "Sommeil")
     frames = list(range(f0, f1 + 1, STEP))
     if frames[-1] != f1:
         frames.append(f1)

@@ -1,5 +1,16 @@
 # CHANGELOG.md
 
+## Phase 3 — famille prototype « Quadrupède » (Braisillon), premier lot — 2026-12-16
+- `blender/scripts/phase3_braisillon.py` : 11 animations ajoutées au squelette existant (Marche, Course, Collecte,
+  Dépôt, Regard, Étirement, Secoue, Toilettage, Sommeil, Content, Bâillement) ; copie `blender/dragons_v3/prototype/`
+  (le .blend validé reste intact). Envoyées comme ressources Animation privées du compte (ids dans Animations.luau).
+- `Shared/Logic/ComportementDragon` (+ test Lune) : gestes de vie pondérés, délais 7-16 s, sommeil la nuit pour 35 %
+  des dragons posés (valeurs PROVISOIRES).
+- `Visuals` : collecte de l'orbe au vortex et dépôt à l'arrivée (gestes mêlés au vol, poids 0,65), vie au perchoir.
+  Corrige un défaut ancien : une boucle demandée pendant la pause de distance n'était jamais relancée.
+- `CreatureAnim.oneShot` : poids facultatif ; `CreatureAnim.dispo`.
+- Place privée v223. `export_anims.py` : « Sommeil » joué en boucle.
+
 ## Validation conditionnelle CQ V3 — dernière passe groupée — 2026-12-16
 - `Hud.remplir` : un grand menu est retiré de l'écran tout de suite puis détruit par paquets de 400 éléments par
   image (cause du pic de 781 ms au changement de filtre de l'Antre à 2 000 dragons).

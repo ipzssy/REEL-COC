@@ -1,0 +1,96 @@
+{
+ "maillage": "Braisillon",
+ "fps": 24.0,
+ "animations": {
+  "Atterrissage": {
+   "frames": 16,
+   "duree": 1.25,
+   "boucle": false
+  },
+  "Baillement": {
+   "frames": 25,
+   "duree": 2.0,
+   "boucle": false
+  },
+  "Collecte": {
+   "frames": 19,
+   "duree": 1.5,
+   "boucle": false
+  },
+  "Content": {
+   "frames": 19,
+   "duree": 1.5,
+   "boucle": false
+  },
+  "Course": {
+   "frames": 13,
+   "duree": 1.0,
+   "boucle": true
+  },
+  "Decollage": {
+   "frames": 19,
+   "duree": 1.5,
+   "boucle": false
+  },
+  "Depot": {
+   "frames": 19,
+   "duree": 1.5,
+   "boucle": false
+  },
+  "Etirement": {
+   "frames": 31,
+   "duree": 2.5,
+   "boucle": false
+  },
+  "Marche": {
+   "frames": 25,
+   "duree": 2.0,
+   "boucle": true
+  },
+  "Plane": {
+   "frames": 25,
+   "duree": 2.0,
+   "boucle": true
+  },
+  "Presentation": {
+   "frames": 37,
+   "duree": 3.0,
+   "boucle": false
+  },
+  "Regard": {
+   "frames": 37,
+   "duree": 3.0,
+   "boucle": false
+  },
+  "Repos": {
+   "frames": 25,
+   "duree": 2.0,
+   "boucle": true
+  },
+  "Rugissement": {
+   "frames": 21,
+   "duree": 1.667,
+   "boucle": false
+  },
+  "Secoue": {
+   "frames": 19,
+   "duree": 1.5,
+   "boucle": false
+  },
+  "Sommeil": {
+   "frames": 49,
+   "duree": 4.0,
+   "boucle": true
+  },
+  "Toilettage": {
+   "frames": 37,
+   "duree": 3.0,
+   "boucle": false
+  },
+  "Vol": {
+   "frames": 13,
+   "duree": 1.0,
+   "boucle": true
+  }
+ }
+}

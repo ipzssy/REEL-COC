@@ -16,6 +16,19 @@ local Sets: { [string]: AnimSet } = {
 		Atterrissage = 113601508598620,
 		Rugissement = 123198987351771,
 		Presentation = 107527969645811,
+		-- Phase 3, famille prototype (2026-12-16, blender/scripts/phase3_braisillon.py) : vie au perchoir, collecte
+		-- et dépôt de l'orbe, déplacements au sol. PROVISOIRE jusqu'à validation de la famille prototype.
+		Marche = 78985790415401,
+		Course = 121699527094408,
+		Collecte = 106631629737170,
+		Depot = 127158009905658,
+		Regard = 99689354560449,
+		Etirement = 119661207471318,
+		Secoue = 97138633542494,
+		Toilettage = 107847989594036,
+		Sommeil = 81068175233042,
+		Content = 126558228288891,
+		Baillement = 87748886377031,
 	},
 	-- Dragon_Wyverne (Orageante)
 	Dragon_Wyverne = {

@@ -1,5 +1,16 @@
 # TESTS.md
 
+## Phase 3 — famille prototype, premier lot — 2026-12-16 (place v220 → v223, Studio au premier plan)
+- `tools/check.sh` : TOUT EST VERT, nouveau test `comportement` (répartition des gestes, délais, 35 % de dormeurs).
+- Blender (arrière-plan) : planche des 11 animations à leurs images clés, poses dans le bon sens.
+- En jeu, Alpha Draconis (jeu Dragon_Quadrupede) :
+  - au perchoir : Content 7 s, Regard 19 s, Toilettage 34 s ; boucle Repos sous les gestes (après correction) ;
+  - trajet (lancé côté client seulement, sans toucher au serveur) : Décollage, Vol, Collecte à 3,6 s, Plané,
+    Atterrissage et Dépôt à 6,8 s ; vidéos `CAPTURES/phase2_validation_v3/videos/phase3_*.mp4`.
+- Non vérifié : Sommeil en jeu (nuit atteinte en fin de séance, dragon testé non tiré au sort), Marche et Course (aucun
+  déplacement au sol des dragons dans le jeu actuel), rendu sur téléphone réel.
+- Limite : loin de la caméra, la pause de distance relance « Repos » par intermittence (invisible, hors champ).
+
 ## Validation conditionnelle CQ V3 — 2026-12-16
 - `tools/check.sh` : TOUT EST VERT après les corrections (filtres, montures).
 - **Testé en jeu** (place privée v216 → v220, Studio au premier plan avec accord, profil ESSAI_phase2integ, 2 000 dragons) :

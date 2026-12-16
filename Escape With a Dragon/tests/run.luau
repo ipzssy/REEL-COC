@@ -21,6 +21,7 @@ for _, name in
 		"transactions",
 		"progression",
 		"admin",
+		"comportement",
 		"guardianpose",
 		"biomelight",
 		"speedbonus",

@@ -10,3 +10,19 @@
 Dragons : marche, course, vol (battements réels), décollage, atterrissage, repos, récolte, transport, dépôt, monture, éclosion, transformation, mutation.
 Lézards : marche, course, récolte, transport, vente, repos. Gardiens : repos, détection, poursuite, retour au nid.
 Méthode : animations Blender exportées en FBX → Animation Editor/Importer → AnimationId, jouées via AnimationController.
+
+## Phase 3 — famille prototype « Quadrupède » (2026-12-16) — PROVISOIRE
+Squelette du Braisillon (37 os), 24 images/s. Source : `blender/scripts/phase3_braisillon.py` appliqué à
+`blender/dragons_v2/braisillon/Braisillon.blend` → copie `blender/dragons_v3/prototype/Braisillon_Phase3.blend`, puis
+`export_anims.py` → `blender/dragons_v3/prototype/anims/` → envoi Open Cloud (type `model/x-rbxm`).
+
+| Animation | Images | Boucle | Usage en jeu |
+|---|---|---|---|
+| Marche, Course | 48, 24 | oui | prêtes, pas encore utilisées (aucun déplacement au sol des dragons) |
+| Collecte | 36 | non | au vortex, quand l'orbe apparaît (poids 0,65 sur le vol) |
+| Dépôt | 36 | non | à l'atterrissage, quand l'orbe est lâchée |
+| Regard, Toilettage, Bâillement, Secoue, Étirement, Content | 36 à 72 | non | gestes au perchoir (ComportementDragon) |
+| Sommeil | 96 | oui | la nuit, 35 % des dragons posés |
+
+À faire pour finir la famille prototype : caresse, réaction au propriétaire, rugissement par espèce, virages en vol,
+pattes posées par IK. Puis validation, avant les 11 autres familles.
