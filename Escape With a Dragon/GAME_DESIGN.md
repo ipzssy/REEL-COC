@@ -24,6 +24,28 @@ numéros § ci-dessous suivent cette structure.
 - **[P]** : proposition provisoire de l'équipe technique, à valider.
 - **[?]** : information manquante (voir la dernière section).
 
+## 0. CORRECTIONS PRIORITAIRES DU PROPRIÉTAIRE (2026-12-16 nuit) — [V] PRIMENT SUR LES SECTIONS SUIVANTES
+Retour du propriétaire après avoir joué. Suivi détaillé : `CORRECTIONS_PRIORITAIRES.md`.
+1. **Entraînement du personnage** [V] : c'est le PERSONNAGE qui s'entraîne pour gagner de la **Force** (pas son
+   dragon). Une station d'entraînement dans chaque base ou juste devant. **Gratuit, illimité, sans limite
+   quotidienne.** Progression équilibrée. Animations d'entraînement et effets visuels satisfaisants.
+2. **Zone des bases compacte** [V] : rapprocher les 4 bases, réduire les espaces vides et les distances inutiles,
+   rapprocher bâtiments et points d'intérêt ; village compact, vivant, agréable à parcourir. Garder la place des
+   futures transformations des bases, des Rebirth et du Colisée. **Les 12 biomes ne bougent pas** (taille, position,
+   contenu) : seule la zone des bases et du village change.
+3. **Carte sans défaut** [V] : impossible de tomber hors de la carte ; aucune structure flottante involontaire ; terrain
+   et collisions corrigés ; **récupération automatique** du joueur tombé dans le vide. Les structures flottantes
+   voulues (biomes célestes…) sont conservées.
+4. **Vrai vol en monture** [V] : décollage, atterrissage, montée, descente, accélération, plané, virages naturels,
+   battements d'ailes synchronisés, caméra fluide ; commandes PC, téléphone, tablette, console. Remplace « pas de vol
+   libre, plané en maintenant le saut » (13 quater).
+5. **Œufs et poursuites aériennes** [V principe, réglages à étudier] : le joueur peut aller chercher des œufs en volant.
+   Quand l'œuf est pris, le gardien peut décoller et le poursuivre dans les airs. Difficulté équilibrée ; les
+   poursuites au sol doivent rester utiles. Le vol est une vraie mécanique de jeu. Remplace « un joueur qui porte un
+   œuf ne peut pas voler sur sa monture » (§10).
+6. Dépendances techniques du vol et des poursuites aériennes déterminées AVANT les phases concernées
+   (`VOL_ET_POURSUITES_AERIENNES.md`). Captures avant/après de la zone des bases et vidéos de jeu réel.
+
 ---
 
 ## 1. Concept (§1-6) [V]
@@ -133,11 +155,12 @@ numéros § ci-dessous suivent cette structure.
 - [V] Les gardiens poursuivent le voleur [V CQ V5].
 - [V] **Un seul gardien par joueur : celui du biome de l'œuf transporté** (confirmé le 2026-12-11). Il abandonne à
   l'entrée du village ; le joueur rapporte ensuite l'œuf jusqu'à sa propre base.
-- [P] Un joueur qui porte un œuf ne peut pas voler sur sa monture.
+- ~~[P] Un joueur qui porte un œuf ne peut pas voler sur sa monture.~~ **Remplacé (§0.5) : vol avec œuf et poursuites aériennes.**
 - Montures et selles : voir « 13 quater » (phase 7, valeurs provisoires).
 
 ## 11. Améliorations (§18) [V]
-- Améliorations du panneau : vitesse des lézards, valeur des orbes, lézards actifs, force, vitesse du joueur,
+- Améliorations du panneau : vitesse des lézards, valeur des orbes, lézards actifs, force (**§0.1 : la Force se gagne
+  par l'entraînement gratuit du personnage**), vitesse du joueur,
   emplacements de production, chance de Roll, emplacements de Roll.
 - [V CQ phase 6] Les **améliorations individuelles des dragons** (Niveau, Vitesse de vol) sont conservées.
 - [P] Vitesse du joueur en mode « Hybrid » : améliorations permanentes plus bonus des dragons. Un test A/B est prévu.
@@ -181,7 +204,7 @@ numéros § ci-dessous suivent cette structure.
 - [V] Selle compatible obligatoire, plusieurs selles aux statistiques différentes ; producteurs, compagnons et monture
   clairement séparés (un seul rôle par dragon, aucun doublon de bonus) ; ne contourne ni biomes ni poursuites.
 - [P] 5 selles (`GameConfig.Saddles`), dragons montables : `saddleCompatible` du catalogue (Rare et plus, hors Draconet
-  et Spectral). Pas de vol libre : plané en maintenant le saut, interdit avec un œuf. Avec un œuf, 20 % seulement du
+  et Spectral). ~~Pas de vol libre : plané en maintenant le saut, interdit avec un œuf.~~ **Remplacé (§0.4-0.5) : vrai vol.** Avec un œuf, 20 % seulement du
   bonus de vitesse. Les gardiens hors de leur biome suivent la vitesse réelle du joueur monté. Rattrapé = chute.
 - [P] 3 compagnons ; +2 % + 1 % par rang de rareté + 0,5 % par rang de mutation, plafond 30 % par statistique.
 

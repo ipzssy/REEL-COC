@@ -1,5 +1,13 @@
 # DECISIONS.md
 
+## Corrections prioritaires du propriétaire (2026-12-16 nuit) — [V] priment sur les décisions antérieures
+- Force : gagnée par l'entraînement GRATUIT et ILLIMITÉ du personnage (station devant chaque base), plus par son dragon.
+- Village et bases compacts ; les 12 biomes ne bougent pas.
+- Carte : aucune sortie possible, récupération automatique des chutes, flottements involontaires corrigés.
+- Vrai vol en monture (remplace « pas de vol libre, plané en maintenant le saut »).
+- Vol avec œuf et gardiens volants (remplace « un joueur qui porte un œuf ne peut pas voler »), réglages après simulation.
+- Organisation : dépendances du vol établies avant les phases concernées (`VOL_ET_POURSUITES_AERIENNES.md`).
+
 ## Rebirth et vortex — préparation livrée, DÉCISIONS EN ATTENTE du propriétaire (2026-12-16 nuit)
 Dossier `PREPARATION/REBIRTH_VORTEX/README.md`. Rien n'est intégré. À trancher :
 1. Définition d'un stade : stade n = état après la n-ième Renaissance, thème du biome n+1 (comme la roue de la

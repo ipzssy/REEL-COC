@@ -1,5 +1,11 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-16 (nuit) — CORRECTIONS PRIORITAIRES DU PROPRIÉTAIRE EN COURS.** Inscrites au cahier des charges
+(`GAME_DESIGN.md` §0, suivi `CORRECTIONS_PRIORITAIRES.md`) : entraînement de Force du personnage (gratuit, illimité,
+devant chaque base), village et bases compacts (biomes inchangés), défauts de la carte + récupération des chutes,
+vrai vol en monture, poursuites aériennes (dépendances : `VOL_ET_POURSUITES_AERIENNES.md`). Relevé de la carte fait
+dans Studio (0 trou, bords fermés mais vide au-delà, éléments décalés listés). Trois agents au travail. Non validé.
+
 **2026-12-16 (nuit) — PHASE 3, GRANDE LIVRAISON EN COURS (place v233).** 69 gestes des familles Wyverne, Hydre,
 Serpentin, Amphiptère et Raie branchés (chargement vérifié en jeu) ; préparation Rebirth/vortex livrée (décisions à
 valider dans `PREPARATION/REBIRTH_VORTEX/README.md`). Dragons v4 (93, yeux, cornes, écailles,
