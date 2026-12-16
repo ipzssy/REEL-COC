@@ -1,5 +1,12 @@
 # DECISIONS.md
 
+## Validation conditionnelle CQ V3 (2026-12-16)
+- [V] Fondations des interfaces validées sous conditions ; phase 3 autorisée après la dernière passe groupée.
+- [V] F4 reste active tant que C n'est pas entièrement écrite et testée ; simulation ≠ fonctionnalité disponible.
+- [V] Direction graphique : Roblox cartoon premium médiéval draconique (couleurs vives, boutons épais en relief,
+  typographie grasse à contour, icônes illustrées, bordures thématiques, comparaisons avant/après), en réutilisant
+  les composants, sans reconstruire les systèmes. Référence vidéo : non reçue.
+
 ## CQ V3 interfaces (2026-12-15) — PROVISOIRE, en attente de validation
 - Économie : F4 active ; C sélectionnable (`GameConfig.Economie.Active`) seulement sur la place privée listée ;
   paramètres de C partagés jeu/simulateur. Seule la Force adoucie est branchée ; porte de biome, étoiles,

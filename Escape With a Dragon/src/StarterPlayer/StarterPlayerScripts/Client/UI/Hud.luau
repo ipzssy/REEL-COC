@@ -192,6 +192,27 @@ local function portee(c: Courant, f: () -> ())
 	end
 end
 
+-- CQ V4 : un grand menu (Antre à 2 000 dragons : ~2 000 cases et ~30 cartes) coûtait une image de 781 ms à détruire
+-- d'un coup lors d'un changement de filtre. Le menu est retiré de l'écran immédiatement, puis détruit par paquets
+-- de 400 éléments par image (des feuilles vers la racine).
+local function jeter(x: Instance)
+	local tout = x:GetDescendants()
+	if #tout < 400 then
+		x:Destroy()
+		return
+	end
+	x.Parent = nil
+	task.spawn(function()
+		for i = #tout, 1, -1 do
+			tout[i]:Destroy()
+			if i % 400 == 0 then
+				task.wait()
+			end
+		end
+		x:Destroy()
+	end)
+end
+
 local function remplir(c: Courant)
 	local s = State.Current
 	if not s then
@@ -209,7 +230,7 @@ local function remplir(c: Courant)
 	for _, z in { c.fen.corps, c.fen.droite } do
 		for _, x in z:GetChildren() do
 			if x:IsA("GuiObject") then
-				x:Destroy()
+				jeter(x)
 			end
 		end
 	end

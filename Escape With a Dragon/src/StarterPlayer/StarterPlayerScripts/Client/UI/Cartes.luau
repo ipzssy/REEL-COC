@@ -143,6 +143,12 @@ function Cartes.vue(parent: Instance, l: number, h: number, o: { [string]: any }
 			ImageRectSize = Vector2.new(lu, hu),
 			ImageRectOffset = Vector2.new(r[2] + (r[4] - lu) / 2, r[3] + y),
 		})
+		if o.entier then -- CQ V4 (montures) : le portrait entier, centré, au lieu d'une bande coupée (la tête seule)
+			local cote = math.min(l, h) * 0.96
+			i.ImageRectSize, i.ImageRectOffset = Vector2.new(r[4], r[4]), Vector2.new(r[2], r[3])
+			i.AnchorPoint, i.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+			i.Size = UDim2.fromOffset(cote, cote)
+		end
 		Kit.coin(i, coin)
 		if i.Image == "" then -- image pas encore importée : icône du jeu, jamais un cadre vide
 			Kit.icone(

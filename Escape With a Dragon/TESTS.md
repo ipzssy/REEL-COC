@@ -1,5 +1,10 @@
 # TESTS.md
 
+## Validation conditionnelle CQ V3 — 2026-12-16
+- `tools/check.sh` : TOUT EST VERT après les corrections (filtres, montures).
+- Non testé en jeu : pic des filtres, cadrage des montures, compagnons, six sons, résolutions, Forge en vidéo
+  (place non ouverte ; premier plan à autoriser).
+
 ## CQ V3 interfaces — Studio (2026-12-15, v213, Studio en arrière-plan)
 - OK : rubans et icônes (captures) ; effets de la Forge par sonde ; Antre à 500 / 1 000 / 2 000 dragons (sauvegarde,
   écriture, ouverture, défilement, reconnexion, rotation 3D, respiration, recherche, filtres, favori, retrait manuel) ;

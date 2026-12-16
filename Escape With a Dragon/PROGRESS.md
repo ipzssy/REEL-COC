@@ -1,5 +1,13 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-16 — VALIDATION CONDITIONNELLE DU CQ V3, DERNIÈRE PASSE GROUPÉE EN COURS.** Consigne :
+`VALIDATION_CQ_V3_INSTRUCTIONS.md`. Fait dans le dépôt (check vert) : pic de 781 ms des filtres (destruction étalée,
+2 000 écouteurs supprimés), cadrage des montures (portrait entier). **Écrit, non testé en jeu** : Studio est ouvert sans
+la place ; l'ouvrir et filmer exige l'accord de l'utilisateur (premier plan). Économie : F4 conservée ; d'après le
+simulateur, 12e biome atteint en médiane vers 10 h de jeu (p10 : 25 h), jugé ambitieux mais accessible, rien changé.
+Manquent pour avancer : la vidéo de référence graphique et le brief « Astume » (introuvables sur le PC et dans le
+dépôt). Phase 3 : autorisée après cette passe.
+
 **2026-12-15 (fin de soirée) — CQ V3 « FINALISATION DES INTERFACES ROYAUME » TRAITÉ (place privée v213), EN ATTENTE
 DE VALIDATION.** Rubans réexportés (coupure causée par la réduction des images > 1 024 px), titres centrés, icônes de
 vitesse joueur/lézards distinctes, notifications et bulle d'aide en parchemin, effets de la Forge (étincelles,

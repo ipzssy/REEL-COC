@@ -207,6 +207,7 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 	-- outils
 	local cartes: { any } = {} -- { carte, nom }
 	local vide: Frame
+	local apresFiltre: () -> () = function() end
 	local function filtrer(t: string)
 		local n = 0
 		for _, x in cartes do
@@ -215,6 +216,7 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 			n += if ok then 1 else 0
 		end
 		vide.Visible = n == 0
+		apresFiltre() -- CQ V4 : un seul rappel (avant : un écouteur « Visible » par case, 2 000 à 2 000 dragons)
 		-- la fiche ne doit jamais montrer un dragon que la recherche vient de cacher
 		if choix and not Commun.contient(cleRecherche(choix), t) and n > 0 then
 			for _, x in cartes do
@@ -439,11 +441,9 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 	task.delay(0.1, plusTard)
 	filtrer(etat.cherche or "")
 	remplir()
-	for _, x in cases do -- la recherche masque ou montre des cases : on remplit ce qui devient visible
-		x.case:GetPropertyChangedSignal("Visible"):Connect(function()
-			visiblesAJour = false
-			plusTard()
-		end)
+	apresFiltre = function() -- la recherche masque ou montre des cases : on remplit ce qui devient visible
+		visiblesAJour = false
+		plusTard()
 	end
 
 	-- fiche

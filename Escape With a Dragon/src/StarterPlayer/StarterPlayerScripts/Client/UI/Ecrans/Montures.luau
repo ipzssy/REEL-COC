@@ -107,7 +107,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		cle = "D_" .. choix.sp.id,
 		coin = 1.4,
 		trait = 0,
-		zoom = 1.0,
+		entier = true,
 	})
 	Commun.apercu3D(v, "Monture", sujet)
 	local e = Kit.zone(v, { Position = dim(0, 1, 0, 1), Size = dim(1, -2, 0, 2.1), ZIndex = 4 })

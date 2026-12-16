@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## Validation conditionnelle CQ V3 — dernière passe groupée — 2026-12-16
+- `Hud.remplir` : un grand menu est retiré de l'écran tout de suite puis détruit par paquets de 400 éléments par
+  image (cause du pic de 781 ms au changement de filtre de l'Antre à 2 000 dragons).
+- `Ecrans/Dragons` : un seul rappel après la recherche (avant : un écouteur « Visible » par case, 2 000 à 2 000 dragons).
+- `Cartes.vue` : option `entier` (portrait entier centré) ; `Ecrans/Montures` l'utilise (avant : la tête seule).
+- **Écrit, non testé en jeu** : la place privée n'est pas ouverte dans Studio (voir PROGRESS).
+
 ## CQ V3 interfaces — 2026-12-15 (fin de soirée), place privée v213
 - `InterfaceV2` : 14 rubans en 930 × 144 (nouvelles tranches), icônes `course` et `lezardRapide`.
 - `Royaume.ruban` : proportions et taille minimale ; `Fenetre` : titre centré si un seul onglet ; `Cartes` : textes
