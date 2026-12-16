@@ -1,5 +1,14 @@
 # CHANGELOG.md
 
+## Collaboration visuelle + phase 3, lot 2 — 2026-12-16 (soir)
+- `tools/visite/classer.py` + `noter.py` : classement automatique des captures réelles (copie, vidéos compressées avec le
+  son, planches de contact horodatées, séquences de 8 images, README par section, `INDEX_VISUEL.md`).
+- `CAPTURES/VISITE_COMPLETE/` (17 sections) : 21 captures réelles des interfaces + liens vers les captures Studio
+  antérieures ; parties 3D « à filmer » (Studio au premier plan refusé). `SUIVI_VISUEL/` créé (3 relevés).
+- Phase 3, lot 2 : `blender/scripts/phase3_braisillon_lot2.py` (Caresse, Salut, Gratte, Flaire), envoyées en ressources
+  privées ; `ComportementDragon.salue` (+ tests) ; `Visuals.relation` : salut au propriétaire et invite locale
+  « Caresser » (F). Place privée v228.
+
 ## Phase 3 — famille prototype « Quadrupède » (Braisillon), premier lot — 2026-12-16
 - `blender/scripts/phase3_braisillon.py` : 11 animations ajoutées au squelette existant (Marche, Course, Collecte,
   Dépôt, Regard, Étirement, Secoue, Toilettage, Sommeil, Content, Bâillement) ; copie `blender/dragons_v3/prototype/`

@@ -1,5 +1,9 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-16 (soir) — COLLABORATION VISUELLE + PHASE 3 LOT 2 (place v228).** `CAPTURES/VISITE_COMPLETE` (interfaces
+réelles, parties 3D à filmer quand Studio pourra passer au premier plan — refusé ce soir), `SUIVI_VISUEL/`, `INDEX_VISUEL.md`.
+Famille Quadrupède : 22 animations, salut au propriétaire, caresse (F), testés en jeu par le journal des animations.
+
 **2026-12-16 (fin d'après-midi) — PHASE 3 COMMENCÉE : FAMILLE PROTOTYPE « QUADRUPÈDE » (place v223).** 11 animations
 nouvelles (18 au total), comportement au perchoir (gestes, sommeil la nuit), collecte et dépôt de l'orbe, testés en jeu
 et filmés. Reste pour la famille prototype : ~7 animations (caresse, réaction au propriétaire, rugissement par espèce,

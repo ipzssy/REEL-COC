@@ -1,5 +1,11 @@
 # DECISIONS.md
 
+## Collaboration visuelle Claude × ChatGPT (2026-12-16)
+- Toute livraison importante produit un relevé `SUIVI_VISUEL/<date>_<sujet>/` et met à jour `INDEX_VISUEL.md`
+  (outil `tools/visite/classer.py`). Les rendus Blender y sont marqués « NON STUDIO ».
+- [P] Lot 2 : salut à 14 studs, pause 25 s ; caresse sur la touche F (E reste aux œufs) ; Flaire 3, Gratte 2.
+  « Rugissement » existant (validé) conservé, pas de nouvelle version.
+
 ## Phase 3 — famille prototype (2026-12-16) — PROVISOIRE, en attente de validation
 - [P] Famille prototype : Quadrupède (Braisillon, Alpha Draconis…). 18 animations sur ~25 visées ; les 11 autres
   familles attendent la validation de celle-ci (méthode de l'audit V2, phase 3 §1).

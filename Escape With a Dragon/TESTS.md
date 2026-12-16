@@ -1,5 +1,13 @@
 # TESTS.md
 
+## Collaboration visuelle + phase 3 lot 2 — 2026-12-16 (soir), place v223 → v228, Studio en ARRIÈRE-PLAN
+- `tools/check.sh` : TOUT EST VERT (test `comportement` étendu : répartition sur 20, salut au propriétaire).
+- Interfaces : 21 captures réelles (clics par `instance_path` ; les clics par coordonnées tombent à côté et ferment la fenêtre).
+- En jeu (journal des animations, sans image) : Salut à l'approche, Caresse par la touche F, Gratte/Secoue/Regard au
+  perchoir ; nuit imposée → 1 dragon endormi sur 9 (premier Sommeil vu). Flaire non observé pendant l'essai (tirage).
+- Non vérifié : rendu visuel de ces animations en jeu (Studio en arrière-plan), vidéos du premier joueur, des bases,
+  biomes, poursuite, éclosion (voir `CAPTURES/VISITE_COMPLETE`, sections « reste à filmer »).
+
 ## Phase 3 — famille prototype, premier lot — 2026-12-16 (place v220 → v223, Studio au premier plan)
 - `tools/check.sh` : TOUT EST VERT, nouveau test `comportement` (répartition des gestes, délais, 35 % de dormeurs).
 - Blender (arrière-plan) : planche des 11 animations à leurs images clés, poses dans le bon sens.
