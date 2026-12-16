@@ -1,5 +1,8 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-16 (nuit) — PHASE 3 LOT 3 (place v230).** Virages en vol (dragons et montures), 5 sons originaux de
+dragons sur les gestes, plan de 20 prises automatiques ; observations ChatGPT archivées ; plan des lots 4 à 8.
+
 **2026-12-16 (soir) — COLLABORATION VISUELLE + PHASE 3 LOT 2 (place v228).** `CAPTURES/VISITE_COMPLETE` (interfaces
 réelles, parties 3D à filmer quand Studio pourra passer au premier plan — refusé ce soir), `SUIVI_VISUEL/`, `INDEX_VISUEL.md`.
 Famille Quadrupède : 22 animations, salut au propriétaire, caresse (F), testés en jeu par le journal des animations.

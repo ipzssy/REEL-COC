@@ -22,6 +22,7 @@ for _, name in
 		"progression",
 		"admin",
 		"comportement",
+		"inclinaison",
 		"guardianpose",
 		"biomelight",
 		"speedbonus",

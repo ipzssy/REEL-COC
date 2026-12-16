@@ -1,5 +1,13 @@
 # CHANGELOG.md
 
+## Phase 3, lot 3 + observations ChatGPT — 2026-12-16 (nuit), place v230
+- `OBSERVATIONS_DA_CHATGPT.md` : observations artistiques archivées (monde, bases, créatures, captures manquantes).
+- `PHASE3_PLAN_SUITE.md` : état par famille et lots 4 à 8 ; préparation bases et monde (sans les commencer).
+- `Shared/Logic/Inclinaison.luau` (+ test) : roulis dans les virages ; utilisé par `Visuals` (trajets) et `MountFx` (vol).
+- `tools/synth_creature_sounds.py` → 5 sons originaux `dragon_*.wav`, envoyés ; `CreatureSons.luau` les joue avec
+  les gestes (`CreatureAnim.oneShot`).
+- `tools/visite/prises.luau` + `prise.py` : plan de 20 prises de vue cadrées automatiquement.
+
 ## Collaboration visuelle + phase 3, lot 2 — 2026-12-16 (soir)
 - `tools/visite/classer.py` + `noter.py` : classement automatique des captures réelles (copie, vidéos compressées avec le
   son, planches de contact horodatées, séquences de 8 images, README par section, `INDEX_VISUEL.md`).

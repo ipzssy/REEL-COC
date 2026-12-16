@@ -13,6 +13,7 @@ local GameConfig = require(Shared.Config.GameConfig)
 local Assises = require(Shared.Config.Assises)
 local Catalog = require(Shared.Catalog)
 local DragonRoles = require(Shared.Logic.DragonRoles)
+local Inclinaison = require(Shared.Logic.Inclinaison)
 local ModelFactory = require(Shared.Util.ModelFactory)
 local CreatureAnim = require(script.Parent.CreatureAnim)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
@@ -52,6 +53,8 @@ type MountVis = {
 	feet: Attachment, -- poussière au sol, sous la monture
 	dust: ParticleEmitter,
 	air: boolean,
+	cap: number, -- lot 3 : inclinaison en vol
+	roulis: number,
 }
 type CompanionVis = {
 	key: string,
@@ -318,6 +321,8 @@ local function makeMount(p: Player, key: string): MountVis?
 		feet = feet,
 		dust = dust(feet),
 		air = false,
+		cap = 0,
+		roulis = 0,
 	}
 	mounts[p] = v
 	if p == lp then
@@ -446,6 +451,15 @@ local function updateMount(p: Player, dt: number, camPos: Vector3)
 			0
 		)
 	end
+	-- lot 3 : en vol, la monture s'incline dans les virages autour du point d'assise (le cavalier reste droit)
+	v.roulis = Inclinaison.suivante(v.roulis, v.cap, yaw, dt, airborne, Inclinaison.MAX_MONTURE)
+	v.cap = yaw
+	local seatY = ground + v.offset.Y + bob
+	local assise = CFrame.new(pos.X, seatY, pos.Z) * CFrame.Angles(0, yaw, 0)
+	local incline = if math.abs(v.roulis) > 0.002 then CFrame.Angles(0, 0, v.roulis) else CFrame.identity
+	if incline ~= CFrame.identity then
+		base = assise * incline * assise:Inverse() * base
+	end
 	v.model:PivotTo(base)
 	v.feet.WorldCFrame = CFrame.new(pos.X, ground - v.lift + 0.3, pos.Z)
 	v.dust.Rate = if airborne then 0 else 26 * amp * GraphicsProfile.get().particles
@@ -459,8 +473,7 @@ local function updateMount(p: Player, dt: number, camPos: Vector3)
 			leg.bone.Transform *= CFrame.Angles(a, 0, 0)
 		end
 	end
-	local seatY = ground + v.offset.Y + bob
-	v.saddle:PivotTo(CFrame.new(pos.X, seatY, pos.Z) * CFrame.Angles(0, yaw, 0))
+	v.saddle:PivotTo(assise * incline)
 end
 
 local STAT_LOOK: { [string]: { text: string, color: Color3 } } = {

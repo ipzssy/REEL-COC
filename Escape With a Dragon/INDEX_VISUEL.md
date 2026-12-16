@@ -134,3 +134,7 @@ Dossier : [SUIVI_VISUEL/2026-12-16_phase3_prototype](https://github.com/ipzssy/R
 ## Suivi visuel — 2026-12-16 (soir) : phase 3, lot 2
 
 - [Relevé](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_lot2) · [planche des poses (Blender, NON STUDIO)](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_lot2/blender_poses_lot2_NON_STUDIO.jpg)
+
+## Suivi visuel — 2026-12-16 (nuit) : phase 3, lot 3
+
+- [Relevé](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_lot3) · [sons originaux](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/blender/sons) · [observations ChatGPT archivées](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/OBSERVATIONS_DA_CHATGPT.md) · [plan des lots suivants](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/PHASE3_PLAN_SUITE.md)

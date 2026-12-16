@@ -33,3 +33,7 @@ pattes posées par IK. Puis validation, avant les 11 autres familles.
 | Caresse | 72 | invite locale « Caresser » (F) sur les dragons posés du joueur |
 | Salut | 48 | le propriétaire entre dans un rayon de 14 studs |
 | Gratte, Flaire | 48 | gestes au perchoir (poids 2 et 3) |
+
+### Lot 3 (2026-12-16 nuit) — virages et sons
+Roulis procédural (`Shared/Logic/Inclinaison.luau`) appliqué par-dessus les animations, toutes familles volantes.
+Sons des gestes : `CreatureSons.luau` (Salut, Caresse, Flaire, Gratte, Decollage).

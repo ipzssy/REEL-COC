@@ -1,5 +1,12 @@
 # TESTS.md
 
+## Phase 3 lot 3 — 2026-12-16 (nuit), place v230, Studio en ARRIÈRE-PLAN
+- `tools/check.sh` : TOUT EST VERT (nouveau test `inclinaison` : écart d'angle, convergence, plafonds, retour à plat).
+- En jeu : 5 sons chargés ; son « Salut » attaché au dragon et joué pendant le geste ; roulis max 33,4° des dragons
+  en vol (base 1, 20 s) ; monture : 5,5° en l'air, 0° posée. Plan de prises : caméra placée sur base 2, biomes 10 et 12
+  (biomes chargés par streaming ; centre recalé sur la boîte englobante, écart de 24 studs corrigé).
+- Non vérifié : image et écoute (premier plan refusé ce soir).
+
 ## Collaboration visuelle + phase 3 lot 2 — 2026-12-16 (soir), place v223 → v228, Studio en ARRIÈRE-PLAN
 - `tools/check.sh` : TOUT EST VERT (test `comportement` étendu : répartition sur 20, salut au propriétaire).
 - Interfaces : 21 captures réelles (clics par `instance_path` ; les clics par coordonnées tombent à côté et ferment la fenêtre).

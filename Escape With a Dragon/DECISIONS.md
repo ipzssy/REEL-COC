@@ -1,5 +1,10 @@
 # DECISIONS.md
 
+## Lot 3 et observations ChatGPT (2026-12-16 nuit)
+- Observations artistiques archivées (`OBSERVATIONS_DA_CHATGPT.md`) ; interfaces non reprises avant la finition.
+- [P] Roulis : gain 0,4, 35° en vol libre, 16° en monture (cavalier droit), lissage 5/s.
+- [P] Sons de créatures : synthétisés maison (droits garantis), portée 70 studs, un son par créature toutes les 0,8 s.
+
 ## Collaboration visuelle Claude × ChatGPT (2026-12-16)
 - Toute livraison importante produit un relevé `SUIVI_VISUEL/<date>_<sujet>/` et met à jour `INDEX_VISUEL.md`
   (outil `tools/visite/classer.py`). Les rendus Blender y sont marqués « NON STUDIO ».

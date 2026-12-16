@@ -19,6 +19,7 @@ local CreatureAnim = require(script.Parent.CreatureAnim)
 local GameConfig = require(Shared.Config.GameConfig)
 local DayNight = require(Shared.Logic.DayNight)
 local ComportementDragon = require(Shared.Logic.ComportementDragon)
+local Inclinaison = require(Shared.Logic.Inclinaison)
 
 local Visuals = {}
 Visuals.Settings = { hideOthers = false, reducedEffects = false }
@@ -44,6 +45,9 @@ type DragonVis = {
 	salut: number, -- horloge du dernier salut
 	proprioLoin: boolean, -- le propriétaire était hors du rayon au dernier contrôle
 	caresse: ProximityPrompt?, -- invite locale « Caresser » (dragons du joueur seulement, purement visuelle)
+	-- lot 3 : inclinaison dans les virages
+	cap: number,
+	roulis: number,
 }
 local dragonVis: { [Instance]: DragonVis } = {}
 local lizardVis: { [Instance]: Model } = {}
@@ -259,6 +263,8 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 					salut = -math.huge,
 					proprioLoin = true,
 					caresse = nil,
+					cap = 0,
+					roulis = 0,
 				}
 				dragonVis[slot] = vis
 			end
@@ -344,6 +350,13 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 			-- léger roulis vertical en vol (les ailes battent via l'animation ; plus marqué sans animation)
 			if f > 0.02 and f < 0.98 and (not v.animated or stage == "Vol") then
 				cf += Vector3.new(0, math.sin(now * 8) * (if v.animated then 0.15 else 0.4), 0)
+			end
+			-- lot 3 : s'incline dans les virages (tour du vortex surtout), revient à plat posé
+			local _, cap = cf:ToOrientation()
+			v.roulis = Inclinaison.suivante(v.roulis, v.cap, cap, ecoule, f > 0.02 and f < 0.98)
+			v.cap = cap
+			if math.abs(v.roulis) > 0.002 then
+				cf *= CFrame.Angles(0, 0, v.roulis)
 			end
 			v.model:PivotTo(cf)
 			if carrying and not v.orb then

@@ -5,6 +5,7 @@
 
 local Shared = game.ReplicatedStorage.Shared
 local Animations = require(Shared.Config.Animations)
+local CreatureSons = require(script.Parent.CreatureSons)
 
 local CreatureAnim = {}
 
@@ -132,6 +133,7 @@ function CreatureAnim.oneShot(model: Model, name: string, speed: number?, poids:
 	t.Looped = false
 	t.Priority = Enum.AnimationPriority.Action2
 	t:Play(0.25, poids or 1, speed or 1)
+	CreatureSons.jouer(model, name) -- lot 3 : son original si ce geste en a un
 end
 
 -- Le jeu d'animations du modèle possède-t-il cette animation (sans remplacement) ?
