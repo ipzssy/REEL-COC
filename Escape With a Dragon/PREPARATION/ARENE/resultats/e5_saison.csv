@@ -1,0 +1,401 @@
+joueur;competence;payeur;rarete_max;indice_equipe;matchs;victoires;cote;points_A;rang_A;points_B;rang_B
+0;0.656;0;Epique;103;90;45;996;1290;Champion draconique;1706;Maître primordial
+1;0.645;0;Rare;103;90;49;1131;1306;Champion draconique;1788;Maître primordial
+2;0.447;0;Rare;102;120;55;838;838;Bronze;1871;Maître primordial
+3;0.388;0;Legendaire;103;90;44;952;952;Bronze;1690;Maître primordial
+4;0.34;0;Legendaire;105;120;55;854;854;Bronze;1882;Maître primordial
+5;0.585;0;Cosmique;107;120;66;1175;1360;Maître primordial;2031;Maître primordial
+6;0.563;0;Legendaire;104;120;61;1024;1259;Rubis;1968;Maître primordial
+7;0.445;0;Rare;101;40;16;880;1042;Argent;1259;Rubis
+8;0.461;0;Commun;101;90;37;752;1125;Émeraude;1589;Maître primordial
+9;0.637;0;Epique;101;20;12;1061;1075;Or;1188;Saphir
+10;0.235;0;Cosmique;105;60;28;927;1077;Or;1441;Maître primordial
+11;0.608;0;PeuCommun;102;20;9;970;970;Bronze;1147;Émeraude
+12;0.284;0;Divin;105;60;31;1042;1042;Argent;1503;Maître primordial
+13;0.568;0;Legendaire;104;40;21;1031;1058;Argent;1338;Champion draconique
+14;0.305;0;PeuCommun;102;120;52;764;764;Bronze;1845;Maître primordial
+15;0.442;0;Rare;103;90;40;828;1175;Saphir;1634;Maître primordial
+16;0.545;0;Epique;103;60;33;1093;1174;Émeraude;1530;Maître primordial
+17;0.462;0;Divin;105;120;59;976;976;Bronze;1951;Maître primordial
+18;0.374;1;Divin;105;120;59;971;1321;Champion draconique;1943;Maître primordial
+19;0.708;1;Transcendant;106;40;26;1175;1202;Saphir;1403;Maître primordial
+20;0.439;0;Rare;103;60;28;937;937;Bronze;1449;Maître primordial
+21;0.402;0;Epique;102;90;42;912;1193;Saphir;1678;Maître primordial
+22;0.293;0;Epique;104;60;29;975;1143;Émeraude;1462;Maître primordial
+23;0.575;0;Epique;102;120;63;1085;1443;Maître primordial;1994;Maître primordial
+24;0.533;0;Legendaire;104;40;23;1084;1091;Or;1361;Maître primordial
+25;0.379;0;PeuCommun;102;40;17;903;903;Bronze;1275;Rubis
+26;0.448;0;Rare;103;20;8;932;1025;Argent;1124;Or
+27;0.432;0;Commun;101;20;8;946;946;Bronze;1131;Émeraude
+28;0.471;0;Legendaire;104;60;34;1126;1225;Rubis;1546;Maître primordial
+29;0.574;0;Legendaire;105;60;33;1085;1225;Rubis;1521;Maître primordial
+30;0.66;0;Mythique;106;90;57;1385;1520;Maître primordial;1909;Maître primordial
+31;0.445;0;Rare;103;120;57;909;909;Bronze;1916;Maître primordial
+32;0.536;0;Epique;103;90;43;939;1188;Saphir;1687;Maître primordial
+33;0.535;0;Epique;103;20;11;1033;1075;Or;1176;Saphir
+34;0.278;0;Legendaire;103;120;55;851;851;Bronze;1879;Maître primordial
+35;0.143;0;Epique;103;60;24;830;830;Bronze;1397;Maître primordial
+36;0.382;1;Cosmique;107;120;58;950;1225;Rubis;1930;Maître primordial
+37;0.684;0;Divin;104;40;23;1090;1156;Émeraude;1370;Maître primordial
+38;0.359;0;Epique;105;20;8;942;942;Bronze;1131;Émeraude
+39;0.641;0;Cosmique;105;120;67;1223;1465;Maître primordial;2061;Maître primordial
+40;0.488;0;Mythique;105;90;47;1038;1307;Champion draconique;1738;Maître primordial
+41;0.403;0;Legendaire;104;60;26;879;879;Bronze;1413;Maître primordial
+42;0.352;0;Mythique;104;40;20;994;994;Bronze;1315;Champion draconique
+43;0.454;0;Cosmique;106;40;23;1097;1258;Rubis;1372;Maître primordial
+44;0.492;1;Legendaire;105;60;30;992;1141;Émeraude;1476;Maître primordial
+45;0.457;0;Rare;103;20;9;962;1041;Argent;1142;Émeraude
+46;0.317;0;Legendaire;104;60;30;991;1157;Émeraude;1468;Maître primordial
+47;0.669;0;PeuCommun;102;60;31;1027;1139;Émeraude;1492;Maître primordial
+48;0.289;0;Rare;102;40;17;917;917;Bronze;1275;Rubis
+49;0.595;0;Divin;106;120;64;1125;1290;Champion draconique;2025;Maître primordial
+50;0.448;0;Rare;102;60;25;841;1142;Émeraude;1395;Maître primordial
+51;0.422;0;Rare;103;90;41;888;1257;Rubis;1666;Maître primordial
+52;0.317;0;Rare;104;60;27;920;920;Bronze;1440;Maître primordial
+53;0.634;1;Divin;105;60;34;1114;1225;Rubis;1534;Maître primordial
+54;0.282;0;Mythique;104;60;30;991;1157;Émeraude;1470;Maître primordial
+55;0.382;0;Rare;102;120;52;753;753;Bronze;1832;Maître primordial
+56;0.421;1;Rare;103;60;22;750;750;Bronze;1360;Champion draconique
+57;0.29;0;PeuCommun;102;40;14;817;817;Bronze;1232;Rubis
+58;0.295;0;Rare;103;120;48;569;1077;Or;1740;Maître primordial
+59;0.433;0;Epique;104;90;45;1004;1004;Bronze;1722;Maître primordial
+60;0.55;0;Mythique;103;90;50;1170;1307;Champion draconique;1798;Maître primordial
+61;0.372;0;Divin;105;60;31;1042;1194;Saphir;1501;Maître primordial
+62;0.409;0;PeuCommun;103;40;15;842;842;Bronze;1245;Rubis
+63;0.356;0;Commun;102;60;22;749;749;Bronze;1345;Champion draconique
+64;0.546;0;PeuCommun;102;120;58;941;941;Bronze;1940;Maître primordial
+65;0.218;0;Legendaire;103;40;17;917;917;Bronze;1274;Rubis
+66;0.797;1;Divin;105;120;66;1188;1423;Maître primordial;2044;Maître primordial
+67;0.855;0;Epique;102;20;13;1090;1106;Or;1202;Saphir
+68;0.208;0;Rare;103;120;53;787;787;Bronze;1851;Maître primordial
+69;0.564;0;Divin;105;90;47;1066;1175;Saphir;1751;Maître primordial
+70;0.438;0;Divin;105;90;45;994;1274;Rubis;1716;Maître primordial
+71;0.397;0;Divin;106;40;21;1030;1106;Or;1334;Champion draconique
+72;0.554;0;Mythique;104;90;49;1105;1290;Champion draconique;1770;Maître primordial
+73;0.549;0;Commun;101;120;59;971;1259;Rubis;1937;Maître primordial
+74;0.361;0;Epique;102;120;54;850;850;Bronze;1874;Maître primordial
+75;0.536;1;Divin;106;120;65;1143;1342;Champion draconique;2027;Maître primordial
+76;0.601;1;Mythique;104;120;66;1177;1322;Champion draconique;2045;Maître primordial
+77;0.305;0;Divin;103;20;6;872;1026;Argent;1098;Or
+78;0.59;0;Commun;101;20;7;915;915;Bronze;1117;Or
+79;0.629;0;Mythique;105;90;53;1239;1397;Maître primordial;1831;Maître primordial
+80;0.434;0;Epique;104;40;16;882;882;Bronze;1264;Rubis
+81;0.331;0;Mythique;105;20;12;1064;1064;Argent;1189;Saphir
+82;0.19;0;Rare;103;120;36;612;612;Bronze;1701;Maître primordial
+83;0.442;0;Divin;105;40;18;942;1107;Or;1285;Rubis
+84;0.185;0;Mythique;106;60;27;908;1056;Argent;1426;Maître primordial
+85;0.587;0;Mythique;105;40;23;1088;1139;Émeraude;1361;Maître primordial
+86;0.432;1;Cosmique;105;40;20;1011;1175;Saphir;1320;Champion draconique
+87;0.255;0;Legendaire;105;40;20;998;1041;Argent;1316;Champion draconique
+88;0.749;0;PeuCommun;103;20;10;995;1057;Argent;1153;Émeraude
+89;0.511;0;Legendaire;103;90;46;1023;1077;Or;1733;Maître primordial
+90;0.441;0;Legendaire;105;60;30;985;1158;Émeraude;1468;Maître primordial
+91;0.551;0;Celeste;106;120;67;1196;1456;Maître primordial;2061;Maître primordial
+92;0.703;0;Mythique;105;20;15;1151;1175;Saphir;1232;Rubis
+93;0.262;1;Cosmique;106;120;61;1029;1321;Champion draconique;1976;Maître primordial
+94;0.636;0;PeuCommun;103;60;31;1053;1258;Rubis;1506;Maître primordial
+95;0.518;0;Divin;105;120;60;1001;1306;Champion draconique;1958;Maître primordial
+96;0.901;1;Mythique;105;90;57;1351;1444;Maître primordial;1886;Maître primordial
+97;0.382;0;Legendaire;105;40;21;1027;1027;Argent;1331;Champion draconique
+98;0.596;0;PeuCommun;101;90;41;884;1175;Saphir;1655;Maître primordial
+99;0.33;0;Mythique;105;40;21;1037;1125;Émeraude;1331;Champion draconique
+100;0.65;0;Cosmique;106;90;52;1228;1389;Maître primordial;1834;Maître primordial
+101;0.49;0;PeuCommun;102;60;27;916;916;Bronze;1432;Maître primordial
+102;0.266;0;Rare;104;120;56;857;857;Bronze;1877;Maître primordial
+103;0.833;0;PeuCommun;102;20;12;1060;1125;Émeraude;1190;Saphir
+104;0.566;0;Legendaire;103;90;47;1059;1242;Rubis;1747;Maître primordial
+105;0.294;1;Mythique;105;20;7;911;911;Bronze;1115;Or
+106;0.598;0;Epique;104;20;11;1029;1039;Argent;1175;Saphir
+107;0.578;1;Secret;107;90;54;1267;1339;Champion draconique;1838;Maître primordial
+108;0.515;0;Commun;101;20;8;939;939;Bronze;1127;Émeraude
+109;0.655;0;Mythique;104;40;26;1178;1204;Saphir;1405;Maître primordial
+110;0.619;1;Celeste;106;20;11;1023;1075;Or;1167;Émeraude
+111;0.663;1;Mythique;103;90;49;1101;1365;Maître primordial;1760;Maître primordial
+112;0.412;0;Legendaire;103;120;54;830;1240;Rubis;1872;Maître primordial
+113;0.393;0;Mythique;105;20;10;1006;1006;Bronze;1162;Émeraude
+114;0.28;0;Rare;101;20;7;908;908;Bronze;1117;Or
+115;0.383;0;Legendaire;104;120;57;934;1323;Champion draconique;1918;Maître primordial
+116;0.342;0;Epique;104;120;58;919;1240;Rubis;1924;Maître primordial
+117;0.561;0;Epique;103;90;45;1009;1176;Saphir;1728;Maître primordial
+118;0.291;0;Cosmique;105;20;10;1002;1041;Argent;1162;Émeraude
+119;0.329;0;Mythique;104;90;41;882;1156;Émeraude;1655;Maître primordial
+120;0.537;0;Mythique;104;60;30;1002;1140;Émeraude;1485;Maître primordial
+121;0.511;0;Divin;105;40;22;1058;1175;Saphir;1348;Champion draconique
+122;0.626;0;Cosmique;106;90;57;1379;1518;Maître primordial;1911;Maître primordial
+123;0.753;0;Rare;103;40;26;1184;1232;Rubis;1413;Maître primordial
+124;0.182;0;Mythique;103;20;7;912;912;Bronze;1112;Or
+125;0.624;1;Mythique;105;90;51;1180;1375;Maître primordial;1803;Maître primordial
+126;0.584;0;Legendaire;104;90;50;1150;1287;Rubis;1791;Maître primordial
+127;0.325;0;Epique;103;90;40;839;839;Bronze;1631;Maître primordial
+128;0.372;0;Cosmique;107;60;32;1068;1257;Rubis;1514;Maître primordial
+129;0.611;0;Rare;103;120;60;1005;1290;Champion draconique;1957;Maître primordial
+130;0.318;1;Epique;105;90;42;920;1193;Saphir;1677;Maître primordial
+131;0.758;0;Epique;103;60;38;1252;1302;Champion draconique;1601;Maître primordial
+132;0.596;0;PeuCommun;103;40;21;1025;1102;Or;1331;Champion draconique
+133;0.193;0;Rare;103;90;35;694;694;Bronze;1560;Maître primordial
+134;0.641;0;Rare;102;40;21;1024;1090;Or;1328;Champion draconique
+135;0.568;1;Transcendant;105;90;49;1120;1307;Champion draconique;1776;Maître primordial
+136;0.841;0;Legendaire;104;90;53;1231;1319;Champion draconique;1836;Maître primordial
+137;0.454;1;Divin;104;90;48;1098;1225;Rubis;1767;Maître primordial
+138;0.203;0;Legendaire;104;20;8;937;937;Bronze;1128;Émeraude
+139;0.429;0;Epique;102;20;11;1030;1043;Argent;1178;Saphir
+140;0.506;0;Rare;104;120;56;872;1192;Saphir;1899;Maître primordial
+141;0.629;0;Epique;104;60;34;1119;1287;Rubis;1542;Maître primordial
+142;0.33;1;Mythique;104;40;19;973;973;Bronze;1302;Champion draconique
+143;0.59;0;Mythique;105;20;12;1067;1067;Argent;1194;Saphir
+144;0.377;0;Mythique;104;20;10;992;1053;Argent;1153;Émeraude
+145;0.532;0;Legendaire;105;60;32;1074;1255;Rubis;1517;Maître primordial
+146;0.421;1;Divin;104;40;20;995;1075;Or;1326;Champion draconique
+147;0.544;0;Rare;103;60;33;1100;1240;Rubis;1526;Maître primordial
+148;0.289;0;Mythique;105;90;43;930;1190;Saphir;1676;Maître primordial
+149;0.554;0;Cosmique;106;20;11;1034;1075;Or;1177;Saphir
+150;0.321;0;Commun;100;120;49;655;655;Bronze;1776;Maître primordial
+151;0.318;0;Rare;103;20;9;969;1026;Argent;1142;Émeraude
+152;0.302;0;Epique;103;90;42;901;901;Bronze;1676;Maître primordial
+153;0.95;1;Legendaire;105;20;14;1125;1125;Émeraude;1219;Saphir
+154;0.511;0;Rare;101;90;39;828;828;Bronze;1632;Maître primordial
+155;0.485;0;Epique;103;90;47;1055;1242;Rubis;1746;Maître primordial
+156;0.3;1;Epique;103;40;18;945;945;Bronze;1290;Champion draconique
+157;0.579;0;Legendaire;105;20;12;1066;1075;Or;1190;Saphir
+158;0.792;1;Divin;105;120;67;1213;1450;Maître primordial;2061;Maître primordial
+159;0.05;0;Legendaire;103;60;21;719;719;Bronze;1329;Champion draconique
+160;0.35;0;Epique;103;120;58;936;1307;Champion draconique;1929;Maître primordial
+161;0.456;0;PeuCommun;101;20;6;876;876;Bronze;1099;Or
+162;0.558;0;Divin;106;40;21;1028;1138;Émeraude;1334;Champion draconique
+163;0.569;0;Epique;103;40;21;1019;1106;Or;1332;Champion draconique
+164;0.471;0;Rare;104;90;44;966;966;Bronze;1698;Maître primordial
+165;0.469;0;PeuCommun;101;60;24;824;824;Bronze;1388;Maître primordial
+166;0.787;1;Epique;103;60;34;1129;1257;Rubis;1540;Maître primordial
+167;0.771;0;Divin;105;90;52;1214;1323;Champion draconique;1820;Maître primordial
+168;0.412;0;PeuCommun;102;120;56;900;900;Bronze;1907;Maître primordial
+169;0.257;0;Cosmique;107;120;62;1048;1306;Champion draconique;1990;Maître primordial
+170;0.248;0;Legendaire;103;60;30;1005;1206;Saphir;1485;Maître primordial
+171;0.672;0;Mythique;105;20;11;1026;1075;Or;1172;Émeraude
+172;0.438;0;PeuCommun;101;60;25;853;853;Bronze;1408;Maître primordial
+173;0.05;0;Rare;103;120;52;751;751;Bronze;1825;Maître primordial
+174;0.674;1;Transcendant;106;20;14;1124;1154;Émeraude;1220;Saphir
+175;0.303;0;PeuCommun;102;20;9;964;964;Bronze;1142;Émeraude
+176;0.435;0;Epique;103;120;59;971;1092;Or;1942;Maître primordial
+177;0.584;0;Celeste;106;20;12;1062;1075;Or;1191;Saphir
+178;0.58;1;Epique;102;90;46;1031;1255;Rubis;1733;Maître primordial
+179;0.345;0;Mythique;103;60;27;911;911;Bronze;1435;Maître primordial
+180;0.463;0;Divin;106;90;47;1062;1326;Champion draconique;1753;Maître primordial
+181;0.604;0;Rare;104;90;47;1071;1344;Champion draconique;1756;Maître primordial
+182;0.458;0;Mythique;104;60;30;1001;1125;Émeraude;1482;Maître primordial
+183;0.529;0;Epique;104;60;30;1004;1108;Or;1479;Maître primordial
+184;0.251;0;Rare;103;120;54;812;812;Bronze;1864;Maître primordial
+185;0.623;0;Mythique;103;40;18;936;1125;Émeraude;1295;Champion draconique
+186;0.46;0;Epique;105;60;30;1002;1109;Or;1478;Maître primordial
+187;0.511;0;Epique;103;20;8;939;939;Bronze;1127;Émeraude
+188;0.281;0;PeuCommun;102;120;54;708;708;Bronze;1807;Maître primordial
+189;0.501;0;Legendaire;104;20;9;965;965;Bronze;1145;Émeraude
+190;0.812;0;Epique;103;40;25;1142;1226;Rubis;1391;Maître primordial
+191;0.513;1;Legendaire;104;120;57;915;1225;Rubis;1913;Maître primordial
+192;0.492;1;Mythique;103;90;50;1156;1347;Champion draconique;1794;Maître primordial
+193;0.615;0;Mythique;104;90;53;1224;1366;Maître primordial;1823;Maître primordial
+194;0.377;0;Epique;103;90;43;955;1025;Argent;1693;Maître primordial
+195;0.131;0;Legendaire;104;120;52;765;765;Bronze;1831;Maître primordial
+196;0.707;0;Mythique;105;40;24;1123;1169;Émeraude;1376;Maître primordial
+197;0.387;0;Cosmique;107;60;32;1067;1193;Saphir;1516;Maître primordial
+198;0.491;1;Mythique;105;60;32;1062;1226;Rubis;1506;Maître primordial
+199;0.292;0;Rare;102;90;39;814;814;Bronze;1617;Maître primordial
+200;0.533;0;Epique;105;20;11;1041;1041;Argent;1180;Saphir
+201;0.657;0;Rare;102;120;57;926;1142;Émeraude;1909;Maître primordial
+202;0.437;1;Celeste;107;20;11;1030;1042;Argent;1175;Saphir
+203;0.788;1;Transcendant;105;20;15;1158;1172;Émeraude;1238;Rubis
+204;0.179;0;Divin;106;20;10;998;998;Bronze;1159;Émeraude
+205;0.386;0;PeuCommun;101;20;6;875;875;Bronze;1098;Or
+206;0.122;0;Cosmique;107;40;21;1030;1040;Argent;1334;Champion draconique
+207;0.92;0;Epique;103;120;71;1323;1489;Maître primordial;2107;Maître primordial
+208;0.392;0;PeuCommun;103;120;54;823;1175;Saphir;1866;Maître primordial
+209;0.417;0;Mythique;106;90;47;1073;1310;Champion draconique;1753;Maître primordial
+210;0.372;0;Epique;105;120;59;980;1025;Argent;1941;Maître primordial
+211;0.865;0;Divin;104;90;55;1305;1416;Maître primordial;1875;Maître primordial
+212;0.694;0;Cosmique;107;60;37;1220;1351;Champion draconique;1585;Maître primordial
+213;0.6;0;Epique;103;90;43;935;1226;Rubis;1686;Maître primordial
+214;0.363;0;PeuCommun;103;40;16;889;889;Bronze;1259;Rubis
+215;0.322;0;Legendaire;103;120;54;810;810;Bronze;1862;Maître primordial
+216;0.338;1;Epique;103;20;8;931;931;Bronze;1123;Or
+217;0.295;0;Cosmique;106;120;57;929;1206;Saphir;1923;Maître primordial
+218;0.369;0;Cosmique;106;90;44;987;1229;Rubis;1705;Maître primordial
+219;0.193;1;Mythique;103;20;6;881;881;Bronze;1098;Or
+220;0.549;0;Cosmique;105;60;34;1136;1259;Rubis;1545;Maître primordial
+221;0.589;1;Cosmique;106;120;66;1180;1374;Maître primordial;2050;Maître primordial
+222;0.691;0;Epique;104;120;63;1084;1314;Champion draconique;1996;Maître primordial
+223;0.581;0;Epique;103;20;11;1037;1037;Argent;1175;Émeraude
+224;0.498;0;Mythique;104;60;34;1119;1306;Champion draconique;1536;Maître primordial
+225;0.33;0;Rare;102;90;38;786;1127;Émeraude;1617;Maître primordial
+226;0.291;0;Cosmique;107;120;63;1074;1435;Maître primordial;1994;Maître primordial
+227;0.564;0;PeuCommun;102;60;28;943;943;Bronze;1451;Maître primordial
+228;0.717;0;Epique;104;20;11;1034;1107;Or;1176;Saphir
+229;0.543;0;Commun;101;120;55;839;839;Bronze;1866;Maître primordial
+230;0.571;0;Cosmique;105;60;32;1065;1226;Rubis;1506;Maître primordial
+231;0.682;1;Celeste;105;90;51;1184;1422;Maître primordial;1803;Maître primordial
+232;0.544;0;Celeste;106;40;24;1129;1206;Saphir;1385;Maître primordial
+233;0.187;0;Cosmique;107;40;20;999;1073;Argent;1325;Champion draconique
+234;0.481;0;Divin;105;40;22;1046;1138;Émeraude;1341;Champion draconique
+235;0.358;0;Epique;103;120;55;848;1175;Saphir;1893;Maître primordial
+236;0.765;0;Divin;105;60;39;1279;1407;Maître primordial;1617;Maître primordial
+237;0.676;0;PeuCommun;102;40;20;996;1140;Émeraude;1320;Champion draconique
+238;0.21;0;Commun;103;20;6;878;878;Bronze;1098;Or
+239;0.835;0;PeuCommun;102;40;22;1053;1139;Émeraude;1347;Champion draconique
+240;0.238;1;Divin;106;120;56;887;887;Bronze;1901;Maître primordial
+241;0.823;0;Divin;104;120;71;1326;1462;Maître primordial;2104;Maître primordial
+242;0.506;1;Celeste;105;90;46;1034;1267;Rubis;1737;Maître primordial
+243;0.533;0;Mythique;106;90;49;1137;1391;Maître primordial;1780;Maître primordial
+244;0.472;0;Mythique;106;60;33;1097;1307;Champion draconique;1534;Maître primordial
+245;0.364;0;Divin;105;90;42;891;1225;Rubis;1663;Maître primordial
+246;0.41;0;Rare;103;60;31;1040;1222;Saphir;1497;Maître primordial
+247;0.596;0;PeuCommun;103;120;63;1082;1354;Champion draconique;1999;Maître primordial
+248;0.648;0;Cosmique;105;40;26;1184;1242;Rubis;1413;Maître primordial
+249;0.308;0;Legendaire;105;120;56;877;877;Bronze;1891;Maître primordial
+250;0.71;1;Cosmique;107;20;15;1150;1171;Émeraude;1235;Rubis
+251;0.509;0;PeuCommun;102;20;9;970;970;Bronze;1146;Émeraude
+252;0.471;1;Rare;100;40;18;945;945;Bronze;1301;Champion draconique
+253;0.299;0;PeuCommun;102;90;35;644;644;Bronze;1525;Maître primordial
+254;0.295;1;Legendaire;104;60;30;1003;1003;Bronze;1475;Maître primordial
+255;0.267;1;Divin;105;60;29;962;1191;Saphir;1458;Maître primordial
+256;0.305;0;Mythique;105;120;59;971;1241;Rubis;1946;Maître primordial
+257;0.519;0;Mythique;104;120;62;1049;1306;Champion draconique;1982;Maître primordial
+258;0.864;0;Epique;104;90;51;1164;1233;Rubis;1799;Maître primordial
+259;0.749;0;Rare;101;90;48;1089;1306;Champion draconique;1756;Maître primordial
+260;0.234;0;Divin;104;40;17;910;910;Bronze;1275;Rubis
+261;0.493;0;Epique;105;120;60;1015;1324;Champion draconique;1973;Maître primordial
+262;0.503;0;Rare;104;40;19;971;1173;Émeraude;1301;Champion draconique
+263;0.693;0;Rare;104;40;21;1039;1092;Or;1334;Champion draconique
+264;0.83;0;Rare;103;120;68;1228;1444;Maître primordial;2057;Maître primordial
+265;0.529;1;Legendaire;104;40;21;1035;1058;Argent;1337;Champion draconique
+266;0.579;1;Mythique;104;90;51;1187;1378;Maître primordial;1812;Maître primordial
+267;0.669;0;Mythique;104;90;53;1231;1315;Champion draconique;1834;Maître primordial
+268;0.411;1;Cosmique;106;40;22;1071;1171;Émeraude;1357;Champion draconique
+269;0.672;0;Epique;103;90;47;1051;1175;Saphir;1736;Maître primordial
+270;0.352;0;Epique;103;120;58;922;922;Bronze;1921;Maître primordial
+271;0.619;0;Mythique;103;120;63;1106;1340;Champion draconique;2003;Maître primordial
+272;0.424;0;Rare;102;60;24;822;822;Bronze;1392;Maître primordial
+273;0.575;0;Legendaire;104;20;11;1042;1091;Or;1179;Saphir
+274;0.42;0;Divin;105;20;11;1030;1076;Or;1175;Émeraude
+275;0.729;1;Divin;104;20;13;1091;1118;Or;1206;Saphir
+276;0.369;1;Legendaire;105;20;10;994;1091;Or;1156;Émeraude
+277;0.156;0;Rare;104;40;15;832;832;Bronze;1238;Rubis
+278;0.772;0;Rare;101;60;32;1057;1140;Émeraude;1504;Maître primordial
+279;0.437;0;Mythique;106;60;29;960;1125;Émeraude;1462;Maître primordial
+280;0.734;0;Cosmique;106;40;26;1181;1240;Rubis;1412;Maître primordial
+281;0.403;0;Rare;103;120;52;761;761;Bronze;1843;Maître primordial
+282;0.54;1;Transcendant;107;20;14;1126;1135;Émeraude;1220;Saphir
+283;0.327;0;PeuCommun;102;40;12;755;755;Bronze;1196;Saphir
+284;0.663;0;Rare;102;60;29;976;1175;Saphir;1468;Maître primordial
+285;0.539;0;Epique;103;40;21;1030;1059;Argent;1329;Champion draconique
+286;0.595;0;Legendaire;103;20;12;1060;1104;Or;1186;Saphir
+287;0.485;0;PeuCommun;102;60;26;874;874;Bronze;1416;Maître primordial
+288;0.299;0;Rare;102;40;16;876;876;Bronze;1256;Rubis
+289;0.771;0;Epique;102;20;13;1087;1125;Émeraude;1199;Saphir
+290;0.44;1;Mythique;104;120;60;1007;1290;Champion draconique;1965;Maître primordial
+291;0.333;0;PeuCommun;102;60;25;849;849;Bronze;1403;Maître primordial
+292;0.438;0;Cosmique;107;60;34;1127;1225;Rubis;1537;Maître primordial
+293;0.522;0;Mythique;104;120;60;987;1304;Champion draconique;1956;Maître primordial
+294;0.504;0;PeuCommun;101;20;8;940;940;Bronze;1131;Émeraude
+295;0.597;0;Cosmique;105;20;11;1032;1043;Argent;1175;Émeraude
+296;0.597;0;Mythique;105;60;36;1189;1251;Rubis;1580;Maître primordial
+297;0.405;0;Epique;103;60;30;1008;1205;Saphir;1480;Maître primordial
+298;0.158;1;Celeste;106;40;21;1029;1125;Émeraude;1331;Champion draconique
+299;0.906;0;Legendaire;105;20;13;1092;1126;Émeraude;1207;Saphir
+300;0.75;0;PeuCommun;102;60;31;1019;1175;Saphir;1492;Maître primordial
+301;0.246;0;Epique;104;20;8;943;943;Bronze;1128;Émeraude
+302;0.384;0;Mythique;106;120;65;1147;1376;Maître primordial;2032;Maître primordial
+303;0.484;1;Rare;103;60;29;965;1190;Saphir;1461;Maître primordial
+304;0.678;0;Rare;104;20;12;1065;1092;Or;1192;Saphir
+305;0.25;1;Epique;103;60;26;877;877;Bronze;1421;Maître primordial
+306;0.384;0;Commun;101;60;23;786;786;Bronze;1366;Maître primordial
+307;0.585;0;PeuCommun;101;60;26;885;885;Bronze;1424;Maître primordial
+308;0.167;1;Cosmique;106;40;17;907;907;Bronze;1274;Rubis
+309;0.821;0;PeuCommun;104;120;67;1244;1399;Maître primordial;2071;Maître primordial
+310;0.748;0;Commun;101;60;31;1030;1225;Rubis;1496;Maître primordial
+311;0.218;0;Mythique;106;120;59;968;1225;Rubis;1938;Maître primordial
+312;0.441;1;Cosmique;106;60;33;1099;1252;Rubis;1533;Maître primordial
+313;0.245;0;PeuCommun;101;20;6;883;883;Bronze;1098;Or
+314;0.801;1;Cosmique;105;120;78;1442;1520;Maître primordial;2166;Maître primordial
+315;0.31;0;Legendaire;105;40;19;967;967;Bronze;1304;Champion draconique
+316;0.54;0;Mythique;103;120;62;1055;1291;Champion draconique;1982;Maître primordial
+317;0.533;0;PeuCommun;103;120;58;939;1287;Rubis;1931;Maître primordial
+318;0.52;0;Divin;105;120;64;1119;1290;Champion draconique;2011;Maître primordial
+319;0.601;0;Rare;103;20;10;1003;1003;Bronze;1161;Émeraude
+320;0.402;0;Cosmique;106;60;32;1066;1225;Rubis;1513;Maître primordial
+321;0.655;0;PeuCommun;102;120;63;1111;1241;Rubis;2009;Maître primordial
+322;0.579;0;Epique;102;60;29;969;1178;Saphir;1464;Maître primordial
+323;0.394;0;Mythique;104;20;10;1001;1062;Argent;1159;Émeraude
+324;0.145;0;Mythique;104;60;29;979;979;Bronze;1466;Maître primordial
+325;0.672;0;Divin;105;120;63;1086;1290;Champion draconique;2002;Maître primordial
+326;0.404;0;Epique;101;40;17;905;905;Bronze;1273;Rubis
+327;0.361;1;Legendaire;106;60;28;948;948;Bronze;1451;Maître primordial
+328;0.192;0;Legendaire;105;20;9;969;1041;Argent;1141;Émeraude
+329;0.311;0;Rare;102;40;14;825;825;Bronze;1228;Rubis
+330;0.496;0;Epique;103;120;56;859;1290;Champion draconique;1890;Maître primordial
+331;0.59;0;Rare;103;40;19;972;1054;Argent;1304;Champion draconique
+332;0.698;1;Epique;103;20;13;1084;1140;Émeraude;1202;Saphir
+333;0.651;0;Divin;104;60;32;1063;1225;Rubis;1511;Maître primordial
+334;0.561;0;Mythique;104;40;18;942;942;Bronze;1289;Rubis
+335;0.39;1;Celeste;105;40;16;881;881;Bronze;1258;Rubis
+336;0.672;1;Divin;104;20;13;1092;1125;Émeraude;1203;Saphir
+337;0.689;0;Cosmique;106;40;23;1089;1144;Émeraude;1359;Champion draconique
+338;0.327;0;Rare;102;20;7;911;911;Bronze;1111;Or
+339;0.646;0;Epique;104;90;49;1120;1382;Maître primordial;1775;Maître primordial
+340;0.621;0;Legendaire;105;120;61;1017;1290;Champion draconique;1961;Maître primordial
+341;0.315;0;Epique;103;120;59;966;1153;Émeraude;1937;Maître primordial
+342;0.699;0;Mythique;106;20;13;1096;1096;Or;1209;Saphir
+343;0.534;0;Legendaire;103;90;46;1021;1290;Champion draconique;1722;Maître primordial
+344;0.931;0;PeuCommun;102;120;67;1210;1430;Maître primordial;2061;Maître primordial
+345;0.553;0;Divin;104;60;31;1027;1177;Saphir;1489;Maître primordial
+346;0.476;0;Rare;103;60;27;921;921;Bronze;1444;Maître primordial
+347;0.57;0;Epique;103;120;63;1100;1242;Rubis;1995;Maître primordial
+348;0.259;0;Commun;101;120;49;658;658;Bronze;1788;Maître primordial
+349;0.519;0;Legendaire;104;90;47;1058;1175;Saphir;1747;Maître primordial
+350;0.273;0;Mythique;104;90;38;786;786;Bronze;1605;Maître primordial
+351;0.537;0;Legendaire;103;90;45;1008;1240;Rubis;1720;Maître primordial
+352;0.432;0;Commun;102;60;23;791;791;Bronze;1372;Maître primordial
+353;0.459;0;Divin;104;120;62;1052;1305;Champion draconique;1981;Maître primordial
+354;0.578;0;Epique;102;90;45;1000;1191;Saphir;1724;Maître primordial
+355;0.561;0;Legendaire;104;90;48;1084;1251;Rubis;1767;Maître primordial
+356;0.475;0;Rare;102;120;57;912;1300;Champion draconique;1903;Maître primordial
+357;0.05;0;Commun;101;20;2;769;769;Bronze;1037;Argent
+358;0.402;0;Divin;105;40;22;1068;1143;Émeraude;1349;Champion draconique
+359;0.412;0;Divin;103;90;45;998;1206;Saphir;1713;Maître primordial
+360;0.474;0;PeuCommun;102;60;23;772;772;Bronze;1365;Maître primordial
+361;0.788;0;Divin;105;40;26;1184;1238;Rubis;1411;Maître primordial
+362;0.67;0;PeuCommun;102;90;47;1051;1284;Rubis;1745;Maître primordial
+363;0.374;0;Divin;104;20;11;1032;1073;Argent;1177;Saphir
+364;0.234;0;Rare;104;20;6;874;1025;Argent;1092;Or
+365;0.278;0;Epique;104;40;19;956;1025;Argent;1295;Champion draconique
+366;0.561;0;PeuCommun;101;20;8;936;936;Bronze;1126;Émeraude
+367;0.534;0;PeuCommun;101;40;18;930;1138;Émeraude;1286;Rubis
+368;0.425;0;Epique;105;40;19;971;1091;Or;1305;Champion draconique
+369;0.264;0;PeuCommun;102;120;51;735;735;Bronze;1821;Maître primordial
+370;0.949;0;Divin;105;60;40;1312;1412;Maître primordial;1641;Maître primordial
+371;0.584;0;Rare;104;40;19;964;1056;Argent;1306;Champion draconique
+372;0.464;1;Transcendant;106;20;12;1066;1075;Or;1193;Saphir
+373;0.572;0;Mythique;105;40;23;1083;1175;Saphir;1364;Maître primordial
+374;0.114;0;Rare;103;40;15;847;847;Bronze;1242;Rubis
+375;0.463;0;PeuCommun;102;60;29;965;1168;Émeraude;1457;Maître primordial
+376;0.719;0;Rare;102;60;33;1091;1241;Rubis;1526;Maître primordial
+377;0.287;0;Rare;102;40;17;914;914;Bronze;1276;Rubis
+378;0.372;1;Divin;104;40;22;1055;1175;Saphir;1346;Champion draconique
+379;0.468;1;Transcendant;106;20;12;1067;1110;Or;1192;Saphir
+380;0.438;0;Legendaire;104;120;61;1034;1395;Maître primordial;1977;Maître primordial
+381;0.709;0;Celeste;105;20;13;1091;1107;Or;1201;Saphir
+382;0.468;0;Rare;103;60;27;896;896;Bronze;1428;Maître primordial
+383;0.386;0;PeuCommun;102;20;9;968;968;Bronze;1145;Émeraude
+384;0.609;0;Rare;104;60;33;1095;1204;Saphir;1523;Maître primordial
+385;0.588;0;Epique;103;40;21;1035;1075;Or;1333;Champion draconique
+386;0.321;0;Rare;103;90;40;842;842;Bronze;1636;Maître primordial
+387;0.381;0;Rare;103;40;17;901;901;Bronze;1270;Rubis
+388;0.593;0;PeuCommun;102;40;20;1003;1027;Argent;1319;Champion draconique
+389;0.637;0;Cosmique;106;90;49;1132;1364;Maître primordial;1783;Maître primordial
+390;0.46;0;Rare;102;90;42;908;908;Bronze;1672;Maître primordial
+391;0.216;0;Epique;102;90;36;699;699;Bronze;1552;Maître primordial
+392;0.215;0;Rare;104;40;15;843;843;Bronze;1235;Rubis
+393;0.616;0;Epique;103;60;32;1055;1190;Saphir;1507;Maître primordial
+394;0.371;0;Cosmique;107;20;10;1001;1027;Argent;1162;Émeraude
+395;0.568;0;Rare;102;40;16;878;1043;Argent;1253;Rubis
+396;0.703;0;Commun;101;40;21;1032;1107;Or;1336;Champion draconique
+397;0.519;0;Mythique;105;60;34;1125;1207;Saphir;1537;Maître primordial
+398;0.644;0;Mythique;105;40;24;1121;1175;Saphir;1376;Maître primordial
+399;0.584;1;Mythique;103;90;49;1120;1270;Rubis;1771;Maître primordial

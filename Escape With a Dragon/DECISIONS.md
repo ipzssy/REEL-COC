@@ -1,5 +1,11 @@
 # DECISIONS.md
 
+## Grande livraison de la phase 3 (2026-12-16 nuit)
+- Lots 4 à 8 regroupés à la demande du propriétaire, sans validation intermédiaire par famille.
+- Modèles v4 par SURCOUCHE (v3 conservée et réinstallable) ; squelettes inchangés pour garder les animations.
+- [P] Profils de mouvement par famille (cadence 0,78 à 1,2 ; poids des gestes) dans `Animations.Profils`.
+- [P] Gardiens : contour Highlight (transparence 0,35, masqué par le décor) ; 12 au plus, sous la limite de 31.
+
 ## Lot 3 et observations ChatGPT (2026-12-16 nuit)
 - Observations artistiques archivées (`OBSERVATIONS_DA_CHATGPT.md`) ; interfaces non reprises avant la finition.
 - [P] Roulis : gain 0,4, 35° en vol libre, 16° en monture (cavalier droit), lissage 5/s.

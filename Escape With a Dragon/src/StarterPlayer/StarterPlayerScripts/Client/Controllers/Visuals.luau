@@ -336,7 +336,7 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 					relation(v, root, dispo, voulu == "Sommeil", frameClock)
 				end
 				if voulu == "Repos" and frameClock >= v.geste then
-					local g = ComportementDragon.geste(dispo, math.random())
+					local g = ComportementDragon.geste(dispo, math.random(), CreatureAnim.gestes(v.model))
 					if g then
 						CreatureAnim.oneShot(v.model, g)
 					end

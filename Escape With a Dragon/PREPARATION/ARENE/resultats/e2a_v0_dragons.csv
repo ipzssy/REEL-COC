@@ -1,0 +1,94 @@
+dragon;rarete;famille;element;indice;PV;ATQ;DEF;VIT;taux_tournoi
+Brindeflamme;Commun;Draconet;Feu;100;1202;57.1;39.3;1.054;0.1875
+Pousse-Écaille;Commun;Draconet;Nature;100;1202;57.1;39.3;1.054;0.2772
+Galopin des Brises;Commun;Wyverne;Vent;100;1140;66.0;36.2;1.076;0.2853
+Mottard;Commun;Behemoth;Terre;101;1500;57.0;51.8;0.727;0.2853
+Clapotin;Commun;Serpentin;Eau;101;1138;56.9;37.2;1.217;0.5598
+Frimousse Givrée;Commun;Draconet;Glace;100;1200;57.0;39.2;1.054;0.1413
+Bourdrake;Commun;Amphiptere;Nature;102;1080;63.0;35.3;1.25;0.3886
+Cendrillon;Commun;Wyverne;Feu;100;1142;66.1;36.2;1.076;0.394
+Galet-Dos;Commun;Quadrupede;Terre;102;1260;60.0;43.3;0.992;0.3913
+Trèfle-Aile;Commun;Plume;Nature;100;1138;59.9;37.2;1.111;0.6304
+Ventelot;Commun;Raie;Vent;103;1140;60.0;37.2;1.236;0.6495
+Mousseron;Commun;Behemoth;Nature;101;1497;56.9;51.7;0.727;0.462
+Rocaille;Commun;Draconet;Terre;100;1200;57.0;39.2;1.054;0.2174
+Pétillant;Commun;Draconet;Foudre;100;1200;57.0;39.2;1.054;0.2582
+Bulleron;Commun;Raie;Eau;103;1138;59.9;37.2;1.236;0.7935
+Sylvecroc;PeuCommun;Quadrupede;Nature;104;1281;61.0;43.7;0.992;0.481
+Dunerôdeur;PeuCommun;Wyverne;Terre;102;1159;67.1;36.5;1.076;0.4837
+Vasebrume;PeuCommun;Serpentin;Poison;102;1156;57.8;37.5;1.217;0.4239
+Grêlon;PeuCommun;Wyverne;Glace;102;1157;67.0;36.5;1.076;0.4321
+Braisillon;PeuCommun;Quadrupede;Feu;104;1278;60.8;43.6;0.992;0.3234
+Étincelle-Fouet;PeuCommun;Amphiptere;Foudre;103;1098;64.1;35.6;1.25;0.4348
+Ronceflamme;PeuCommun;Hydre;Nature;100;1340;63.9;42.5;0.8;0.4647
+Scarabrûle;PeuCommun;Behemoth;Feu;103;1525;58.0;52.4;0.727;0.3397
+Nénuphar Royal;PeuCommun;Plume;Eau;101;1156;60.8;37.5;1.111;0.6304
+Siffle-Tempête;PeuCommun;Serpentin;Vent;103;1157;57.9;37.5;1.217;0.413
+Ferrailleur;PeuCommun;Draconet;Metal;102;1218;57.9;39.5;1.054;0.2174
+Lucioline;PeuCommun;Raie;Lumiere;105;1160;61.1;37.6;1.236;0.7799
+Chêne-Ancien;Rare;Behemoth;Nature;103;1536;58.4;51.8;0.727;0.5598
+Mirage Doré;Rare;Serpentin;Terre;104;1170;58.5;37.2;1.217;0.6467
+Croc-Venin;Rare;Wyverne;Poison;103;1168;67.6;36.1;1.076;0.4592
+Banquise;Rare;Behemoth;Glace;103;1539;58.5;51.9;0.727;0.2799
+Magmaroc;Rare;Behemoth;Feu;103;1536;58.4;51.8;0.727;0.4565
+Voltrave;Rare;Quadrupede;Foudre;105;1291;61.5;43.2;0.992;0.4674
+Quartzelle;Rare;Cristallin;Cristal;105;1227;61.4;46.1;0.958;0.4674
+Nuée Blanche;Rare;Plume;Vent;102;1166;61.4;37.1;1.111;0.4293
+Marécageon;Rare;Hydre;Poison;100;1352;64.5;42.2;0.8;0.4293
+Sabre-Sable;Rare;Cristallin;Terre;105;1230;61.5;46.2;0.958;0.4402
+Aurore Polaire;Rare;Raie;Glace;105;1167;61.4;37.1;1.236;0.7745
+Forgeron;Rare;Quadrupede;Metal;105;1290;61.4;43.2;0.992;0.4293
+Gardien Sylvestre;Epique;Plume;Nature;103;1176;61.9;38.3;1.111;0.7011
+Pharaon Écarlate;Epique;Serpentin;Feu;104;1176;58.8;38.3;1.217;0.6413
+Hydre des Tourbières;Epique;Hydre;Poison;101;1361;65.0;43.4;0.8;0.356
+Blizzardion;Epique;Wyverne;Glace;103;1176;68.1;37.2;1.076;0.538
+Pyroclaste;Epique;Hydre;Feu;101;1358;64.8;43.3;0.8;0.394
+Tonnerrebec;Epique;Plume;Foudre;103;1173;61.7;38.2;1.111;0.6413
+Prisme Vivant;Epique;Cristallin;Cristal;106;1236;61.8;47.5;0.958;0.4239
+Séraphin des Nues;Epique;Amphiptere;Lumiere;105;1112;64.9;36.2;1.25;0.6223
+Ombre-Griffe;Epique;Wyverne;Tenebres;103;1176;68.1;37.2;1.076;0.5951
+Abysséa;Epique;Serpentin;Eau;104;1175;58.8;38.3;1.217;0.7391
+Roi des Ronces;Legendaire;Hydre;Nature;102;1368;65.3;42.6;0.8;0.5027
+Sphinx Draconique;Legendaire;Quadrupede;Terre;106;1307;62.2;43.7;0.992;0.4783
+Reine des Brumes;Legendaire;Raie;Poison;106;1180;62.1;37.5;1.236;0.788
+Cryodrake Souverain;Legendaire;Quadrupede;Glace;106;1306;62.2;43.6;0.992;0.3995
+Infernus;Legendaire;Wyverne;Feu;104;1182;68.5;36.5;1.076;0.5408
+Fulgurion;Legendaire;Serpentin;Foudre;104;1179;58.9;37.4;1.217;0.6005
+Géode Impériale;Legendaire;Behemoth;Cristal;104;1553;59.0;52.3;0.727;0.3886
+Solaris;Legendaire;Plume;Lumiere;104;1180;62.1;37.5;1.111;0.7038
+Corrupteur;Legendaire;Hydre;Tenebres;102;1367;65.2;42.6;0.8;0.4049
+Titan de Fer;Legendaire;Behemoth;Metal;104;1550;58.9;52.2;0.727;0.3804
+Yggdrake;Mythique;Serpentin;Nature;105;1183;59.2;39.2;1.217;0.7255
+Phénix Draconique;Mythique;Plume;Feu;104;1186;62.4;39.3;1.111;0.6277
+Léviathan Gelé;Mythique;Serpentin;Glace;105;1186;59.3;39.3;1.217;0.5842
+Arc-Tonnerre;Mythique;Cristallin;Foudre;106;1246;62.3;48.7;0.958;0.5516
+Kaléidra;Mythique;Raie;Cristal;107;1187;62.5;39.3;1.236;0.8533
+Archange Écaillé;Mythique;Wyverne;Lumiere;104;1187;68.7;38.2;1.076;0.6658
+Nécrodrake;Mythique;Spectral;Tenebres;101;1059;68.5;35.1;1.146;0.4321
+Voidling Ancien;Mythique;Spectral;Neant;101;1058;68.5;35.1;1.146;0.3451
+Ascendrake;Divin;Quadrupede;Lumiere;107;1315;62.6;44.2;0.992;0.5951
+Seigneur des Saisons;Divin;Plume;Nature;104;1187;62.5;37.9;1.111;0.75
+Tempestas;Divin;Hydre;Foudre;102;1375;65.6;43.1;0.8;0.4783
+Cœur de Glacier;Divin;Cristallin;Glace;107;1249;62.5;47.1;0.958;0.3859
+Ardent Éternel;Divin;Behemoth;Feu;105;1563;59.4;52.9;0.727;0.5027
+Faucheur Pâle;Divin;Spectral;Tenebres;102;1066;69.0;34.0;1.146;0.4402
+Nébulor;Cosmique;Astral;Cosmos;106;1193;65.9;38.8;1.092;0.4864
+Pulsar;Cosmique;Raie;Cosmos;108;1194;62.9;38.8;1.236;0.8641
+Comète Rugissante;Cosmique;Amphiptere;Cosmos;106;1127;65.8;36.6;1.25;0.4946
+Trou Noir;Cosmique;Behemoth;Neant;105;1568;59.6;53.9;0.727;0.4321
+Orion Draconis;Cosmique;Quadrupede;Cosmos;107;1317;62.7;45.0;0.992;0.4864
+Supernova;Cosmique;Astral;Feu;106;1193;65.9;38.8;1.092;0.4538
+Zénith;Celeste;Astral;Lumiere;106;1196;66.1;39.7;1.092;0.5245
+Halo Éternel;Celeste;Serpentin;Lumiere;106;1194;59.7;39.6;1.217;0.6821
+Gardien des Étoiles;Celeste;Wyverne;Cosmos;105;1195;69.2;38.5;1.076;0.5435
+Aurélion;Celeste;Plume;Lumiere;105;1196;62.9;39.7;1.111;0.7337
+Constellation Vivante;Celeste;Astral;Cosmos;106;1193;66.0;39.6;1.092;0.4375
+Éclipse Absolue;Transcendant;Astral;Neant;106;1199;66.3;39.2;1.092;0.4864
+Chronodrake;Transcendant;Serpentin;Cosmos;106;1196;59.8;39.1;1.217;0.625
+Omniscient;Transcendant;Hydre;Cristal;103;1387;66.2;44.4;0.8;0.4755
+Spectre Infini;Transcendant;Spectral;Neant;103;1072;69.4;35.1;1.146;0.4266
+???-Glitch;Secret;Cristallin;Neant;108;1265;63.3;47.7;0.958;0.4511
+Dragon Oublié;Secret;Spectral;Tenebres;103;1074;69.5;34.3;1.146;0.462
+L'Origine Fêlée;Secret;Behemoth;Cosmos;106;1582;60.1;53.6;0.727;0.5462
+Alpha Draconis;Primordial;Astral;Cosmos;106;1204;66.5;38.6;1.092;0.5652
+Omega Draconis;Primordial;Hydre;Neant;103;1390;66.4;43.7;0.8;0.3614

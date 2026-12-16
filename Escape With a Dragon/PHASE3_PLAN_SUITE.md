@@ -3,21 +3,32 @@
 Base : AUDIT_REFONTE_V2.md §Phase 3 + OBSERVATIONS_DA_CHATGPT.md. Aucune phase suivante n'est commencée sans
 validation ; ce plan les prépare seulement.
 
-## État par famille d'animations (place v230)
-| Jeu d'animations | Animations | Vie au perchoir | Propriétaire (salut, caresse) | Sons | Virages |
-|---|---|---|---|---|---|
-| Dragon_Quadrupede (prototype) | 22 | oui (8 gestes, sommeil) | oui | 5 sons originaux | oui |
-| Dragon_Wyverne | 7 | non | non | non | oui (commun) |
-| Dragon_Hydre | 7 | non | non | non | oui |
-| Dragon_Amphiptere | 7 | non | non | non | oui |
-| Dragon_Raie | 7 | non | non | non | oui |
-| Dragon_Serpentin | 4 | non | non | non | — (nage) |
-| Lizard_Gecko / Varan / Basilic / Collerette | 6 chacun | non | — | non | — |
+## Couverture des 12 familles (corrigé le 2026-12-16 : l'ancien tableau ne listait que les 6 JEUX d'animations)
+Le catalogue compte **12 familles** (93 dragons). Plusieurs familles partagent le même squelette, donc le même jeu
+d'animations ; depuis la grande livraison, chaque famille a en plus son **profil de mouvement**
+(`Animations.Profils` : cadence et préférences de gestes).
 
-Les virages, les sons et le comportement au perchoir sont écrits une fois pour toutes : une famille en profite dès
-que son jeu contient les animations (`CreatureAnim.dispo`). Généraliser = surtout produire les animations Blender.
+| Famille | Espèces | Jeu d'animations (squelette) | Profil propre |
+|---|---|---|---|
+| Draconet | 6 | Dragon_Quadrupede (22 anims) | vif (×1,2), joueur |
+| Quadrupède | 9 | Dragon_Quadrupede | référence |
+| Behemoth | 11 | Dragon_Quadrupede | lourd et lent (×0,78) |
+| Plume | 9 | Dragon_Quadrupede | lisse ses plumes |
+| Cristallin | 6 | Dragon_Quadrupede | posé (×0,9) |
+| Astral | 6 | Dragon_Quadrupede | majestueux (×0,85) |
+| Wyverne | 10 | Dragon_Wyverne | référence |
+| Spectral | 5 | Dragon_Wyverne | flotte, lent (×0,85) |
+| Hydre | 9 | Dragon_Hydre | têtes qui surveillent |
+| Amphiptère | 4 | Dragon_Amphiptere | vif (×1,1) |
+| Raie | 7 | Dragon_Raie | ondulation ample |
+| Serpentin | 11 | Dragon_Serpentin | regard |
 
-## Lots proposés
+Les 6 familles à pattes disposent donc déjà des 22 animations (vie au perchoir, salut, caresse, sons, virages).
+Les animations complètes de Wyverne, Serpentin, Hydre, Amphiptère et Raie sont en production (grande livraison).
+Lézards : 12 archétypes (60 espèces), 4 jeux d'animations (Gecko, Varan, Basilic, Collerette) ; modèles et
+animations de personnalité v8 en production.
+
+## Lots (regroupés en une grande livraison le 2026-12-16 à la demande du propriétaire)
 - **Lot 4 — Wyverne + Amphiptère** (squelettes ailés proches du prototype) : Marche, Collecte, Depot, Regard, Secoue,
   Toilettage, Sommeil, Content, Salut, Caresse, Flaire. Réutilise `phase3_braisillon*.py` adapté à leurs os.
 - **Lot 5 — Hydre + Raie** : mêmes gestes, adaptés (trois têtes désynchronisées ; raie : ondulation des ailes).

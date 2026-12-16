@@ -1,5 +1,11 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-16 (nuit) — PHASE 3, GRANDE LIVRAISON EN COURS (place v232).** Dragons v4 (93, yeux, cornes, écailles,
+raretés hautes) installés ; profils de mouvement par famille ; contour des gardiens ; planches des 12 familles, des
+raretés et des 8 mutations (`SUIVI_VISUEL/2026-12-16_phase3_grande_livraison`, rendus Blender) ; vitrine en jeu prête
+pour la séance au premier plan. Agents en cours : animations Wyverne/Serpentin/Hydre/Amphiptère/Raie, lézards v8,
+préparations Rebirth/éclosions/bases/arène. Non validé.
+
 **2026-12-16 (nuit) — PHASE 3 LOT 3 (place v230).** Virages en vol (dragons et montures), 5 sons originaux de
 dragons sur les gestes, plan de 20 prises automatiques ; observations ChatGPT archivées ; plan des lots 4 à 8.
 

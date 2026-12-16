@@ -681,6 +681,15 @@ local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmi
 		wings = list
 	end
 	m.Parent = Workspace:FindFirstChild("VisuelsLocaux") or Workspace
+	-- Phase 3 (grande livraison) : silhouette lisible dans le décor de son biome (contour à la couleur du gardien,
+	-- masqué derrière le décor). Au plus 12 gardiens : bien sous la limite de 31 Highlight simultanés.
+	local contour = Instance.new("Highlight")
+	contour.Name = "Contour"
+	contour.FillTransparency = 1
+	contour.OutlineColor = info.accent
+	contour.OutlineTransparency = 0.35
+	contour.DepthMode = Enum.HighlightDepthMode.Occluded
+	contour.Parent = m
 	return m, emitters, wings, extra
 end
 

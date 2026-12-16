@@ -1,0 +1,3 @@
+actif        F4_actuel                        R1..R13 (h, médiane) : 0.6 1.1 2.0 3.3 4.1 5.0 6.2 7.6 8.6 10.0 11.0 12.7 14.1 | biome final méd 12
+actif        F4_bonus_proposes                R1..R13 (h, médiane) : 0.6 1.1 2.0 3.3 4.1 5.1 6.1 7.1 8.4 9.7 10.8 11.6 12.5 | biome final méd 12
+actif        F4_bonus_proposes_porte_biome    R1..R13 (h, médiane) : 0.6 1.2 2.2 3.3 4.1 5.1 6.4 7.5 8.5 10.1 11.4 11.9 14.7 | biome final méd 12

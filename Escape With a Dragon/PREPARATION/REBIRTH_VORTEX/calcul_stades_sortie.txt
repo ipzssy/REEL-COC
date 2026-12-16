@@ -1,0 +1,17 @@
+| Stade | Renaissance n° | Coût (formule F4) | Palier ×  | Emplacements exigés | Multiplicateur après | Gain relatif du multiplicateur | Couveuses | Lézards actifs en + | Vol + % |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | 25 k | — | 6 | ×1,5 | +50 % | 3 | +0 | +0 % |
+| 2 | 2 | 175 k | ×7,00 | 8 | ×2 | +33 % | 3 | +0 | +0 % |
+| 3 | 3 | 979 k | ×5,60 | 10 | ×2,5 | +25 % | 3 | +1 | +0 % |
+| 4 | 4 | 4,44 M | ×4,53 | 12 | ×3 | +20 % | 4 | +1 | +0 % |
+| 5 | 5 | 16,5 M | ×3,72 | 14 | ×3,5 | +17 % | 4 | +1 | +1 % |
+| 6 | 6 | 51,1 M | ×3,10 | 16 | ×4 | +14 % | 4 | +2 | +1 % |
+| 7 | 7 | 135 M | ×2,63 | 18 | ×4,5 | +12 % | 4 | +2 | +1 % |
+| 8 | 8 | 307 M | ×2,28 | 20 | ×5 | +11 % | 5 | +2 | +1 % |
+| 9 | 9 | 616 M | ×2,01 | 21 | ×5,5 | +10 % | 5 | +3 | +1 % |
+| 10 | 10 | 1,11 B | ×1,80 | 21 | ×6 | +9 % | 5 | +3 | +2 % |
+| 11 | 11 | 1,82 B | ×1,64 | 21 | ×6,5 | +8 % | 5 | +3 | +2 % |
+| 12 | 12 | 2,78 B | ×1,53 | 21 | ×7 | +8 % | 5 | +3 | +2 % |
+
+Contrôles : coûts identiques à ECONOMY.md (25 000 / 175 000 / ≈979 k) ; plafond d'emplacements 21 atteint au stade 9.
+Poids maximal des bonus de stade : +2 % de vitesse de vol, +2 couveuses, +3 lézards actifs (effets bornés, non multiplicatifs).

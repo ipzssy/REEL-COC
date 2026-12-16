@@ -1,5 +1,13 @@
 # TESTS.md
 
+## Phase 3 grande livraison — 2026-12-16 (nuit), place v232, Studio en ARRIÈRE-PLAN
+- `tools/check.sh` : TOUT EST VERT (27 860 assertions ; `comportement` : profil de famille, Regard à 0 jamais tiré,
+  Content ×3 → 3529 / 20000).
+- Installation des 92 dragons v4 : 0 erreur (os relus par EditableMesh).
+- En jeu (journal) : cadence de la boucle selon la famille — Astral 0,85, Hydre 0,90, Quadrupède 1,00 ; contour des
+  gardiens présent sur les 2 gardiens du biome 1 (couleurs propres).
+- Non vérifié : rendu à l'écran des modèles v4, des contours et de la vitrine (premier plan refusé).
+
 ## Phase 3 lot 3 — 2026-12-16 (nuit), place v230, Studio en ARRIÈRE-PLAN
 - `tools/check.sh` : TOUT EST VERT (nouveau test `inclinaison` : écart d'angle, convergence, plafonds, retour à plat).
 - En jeu : 5 sons chargés ; son « Salut » attaché au dragon et joué pendant le geste ; roulis max 33,4° des dragons

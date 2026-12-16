@@ -125,4 +125,22 @@ local Fallback: { [string]: { string } } = {
 	Transport = { "Marche" },
 }
 
-return { Sets = Sets, Fallback = Fallback }
+-- Phase 3 (grande livraison) : personnalité de mouvement par FAMILLE (archétype du catalogue), sur un jeu partagé.
+-- vitesse : multiplie la cadence de toutes les animations ; gestes : multiplie le poids d'un geste au perchoir.
+-- PROVISOIRE, à régler en regardant les dragons en jeu.
+local Profils: { [string]: { vitesse: number, gestes: { [string]: number } } } = {
+	Draconet = { vitesse = 1.2, gestes = { Content = 3, Secoue = 2, Gratte = 1.5 } }, -- petit, vif, joueur
+	Behemoth = { vitesse = 0.78, gestes = { Baillement = 2, Etirement = 2, Gratte = 2, Content = 0.5 } }, -- lourd
+	Plume = { vitesse = 1.05, gestes = { Toilettage = 3, Regard = 1.5, Secoue = 1.5 } }, -- lisse ses plumes
+	Cristallin = { vitesse = 0.9, gestes = { Regard = 2, Etirement = 1.5, Flaire = 0.5 } }, -- posé, minéral
+	Astral = { vitesse = 0.85, gestes = { Regard = 2, Content = 0.5, Flaire = 0.5, Gratte = 0.3 } }, -- majestueux
+	Quadrupede = { vitesse = 1, gestes = {} },
+	Wyverne = { vitesse = 1, gestes = {} },
+	Spectral = { vitesse = 0.85, gestes = { Regard = 2, Content = 0.3 } }, -- flotte, lent, inquiétant
+	Serpentin = { vitesse = 1, gestes = { Regard = 1.5 } },
+	Hydre = { vitesse = 0.9, gestes = { Regard = 2 } }, -- têtes qui surveillent
+	Amphiptere = { vitesse = 1.1, gestes = { Secoue = 1.5 } },
+	Raie = { vitesse = 0.9, gestes = { Etirement = 2 } }, -- ondulation ample
+}
+
+return { Sets = Sets, Fallback = Fallback, Profils = Profils }

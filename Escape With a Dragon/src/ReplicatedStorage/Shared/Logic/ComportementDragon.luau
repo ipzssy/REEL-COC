@@ -38,12 +38,16 @@ function ComportementDragon.salue(
 		and maintenant - dernier >= ComportementDragon.PAUSE_SALUT
 end
 
--- Geste suivant parmi ceux disponibles (nil si aucun) ; r dans [0, 1[.
-function ComportementDragon.geste(dispo: { [string]: any }, r: number): string?
+-- Geste suivant parmi ceux disponibles (nil si aucun) ; r dans [0, 1[. profil : multiplicateurs de poids propres
+-- à la famille (Animations.Profils), facultatif.
+function ComportementDragon.geste(dispo: { [string]: any }, r: number, profil: { [string]: number }?): string?
+	local function poids(g: { any }): number
+		return g[2] * (if profil then profil[g[1]] or 1 else 1)
+	end
 	local total = 0
 	for _, g in ComportementDragon.GESTES do
 		if dispo[g[1]] then
-			total += g[2]
+			total += poids(g)
 		end
 	end
 	if total <= 0 then
@@ -52,7 +56,7 @@ function ComportementDragon.geste(dispo: { [string]: any }, r: number): string?
 	local x = r * total
 	for _, g in ComportementDragon.GESTES do
 		if dispo[g[1]] then
-			x -= g[2]
+			x -= poids(g)
 			if x < 0 then
 				return g[1]
 			end

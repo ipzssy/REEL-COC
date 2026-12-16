@@ -29,7 +29,7 @@ local Assises: { [string]: { up: number, large: number } } = {
 	GardienSylvestre = { up = 0.0708, large = 0.0809 },
 	GeodeImperiale = { up = 0.1246, large = 0.1424 },
 	Glitch = { up = 0.0707, large = 0.0754 },
-	HaloEternel = { up = 0.0581, large = 0.0624 },
+	HaloEternel = { up = 0.0582, large = 0.0625 },
 	HydreDesTourbieres = { up = 0.0813, large = 0.0929 },
 	Infernus = { up = 0.0676, large = 0.0773 },
 	Kaleidra = { up = 0.0459, large = 0.0878 },
@@ -44,7 +44,7 @@ local Assises: { [string]: { up: number, large: number } } = {
 	OmegaDraconis = { up = 0.1099, large = 0.1172 },
 	Omniscient = { up = 0.0857, large = 0.0979 },
 	OrionDraconis = { up = 0.0739, large = 0.0789 },
-	PharaonEcarlate = { up = 0.0623, large = 0.0625 },
+	PharaonEcarlate = { up = 0.0623, large = 0.0624 },
 	PhenixDraconique = { up = 0.0594, large = 0.0679 },
 	PrismeVivant = { up = 0.0688, large = 0.0787 },
 	Pulsar = { up = 0.0439, large = 0.0840 },
@@ -63,7 +63,7 @@ local Assises: { [string]: { up: number, large: number } } = {
 	Tonnerrebec = { up = 0.0620, large = 0.0708 },
 	TrouNoir = { up = 0.1297, large = 0.1483 },
 	Voltrave = { up = 0.0603, large = 0.0689 },
-	Yggdrake = { up = 0.0636, large = 0.0683 },
+	Yggdrake = { up = 0.0635, large = 0.0682 },
 	Zenith = { up = 0.0520, large = 0.0555 },
 }
 

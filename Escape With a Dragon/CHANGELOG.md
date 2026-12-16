@@ -1,5 +1,17 @@
 # CHANGELOG.md
 
+## Phase 3, grande livraison (lots 4 à 8 regroupés) — 2026-12-16 (nuit), place v232 — EN COURS
+- Dragons v4 : `blender/scripts/dragon_especes_v4.py` (surcouche, v3 conservée) — pupilles, reflets, cornes cerclées,
+  écailles des flancs, runes et braises des raretés hautes ; 10 lots envoyés et installés (`install_dragons_v4.luau`).
+- `Animations.Profils` : cadence et préférences de gestes par famille (12) ; `ModelFactory` pose l'attribut `Famille` ;
+  `CreatureAnim` applique la cadence et expose `gestes` ; `ComportementDragon.geste` accepte un profil.
+- `GuardianFx` : contour lumineux (Highlight) à la couleur de chaque gardien.
+- `tools/visite/comparaisons.py` (planches familles, raretés, avant/après, mutations, lézards) ;
+  `blender/scripts/comparaison_mutations.py` ; vitrine en jeu ajoutée au plan de prises (`vitrine_*`).
+- `PHASE3_PLAN_SUITE.md` corrigé : couverture des 12 familles (l'ancien tableau listait les 6 jeux d'animations).
+- Préparations (agents, dossier `PREPARATION/`) : Rebirth et vortex, éclosions et panneaux, bases et passages
+  secrets, arène. Rien n'est intégré au jeu.
+
 ## Phase 3, lot 3 + observations ChatGPT — 2026-12-16 (nuit), place v230
 - `OBSERVATIONS_DA_CHATGPT.md` : observations artistiques archivées (monde, bases, créatures, captures manquantes).
 - `PHASE3_PLAN_SUITE.md` : état par famille et lots 4 à 8 ; préparation bases et monde (sans les commencer).

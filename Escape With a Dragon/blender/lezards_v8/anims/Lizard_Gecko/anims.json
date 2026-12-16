@@ -1,0 +1,38 @@
+{
+ "jeu": "Lizard_Gecko",
+ "source": "Lezard_Gecko_Jade.blend",
+ "fps": 24.0,
+ "racine": "Corps",
+ "animations": {
+  "Regard": {
+   "images": 49,
+   "duree": 4.0,
+   "boucle": false
+  },
+  "Content": {
+   "images": 31,
+   "duree": 2.5,
+   "boucle": false
+  },
+  "Toilettage": {
+   "images": 37,
+   "duree": 3.0,
+   "boucle": false
+  },
+  "Sommeil": {
+   "images": 61,
+   "duree": 5.0,
+   "boucle": true
+  },
+  "Salut": {
+   "images": 33,
+   "duree": 2.667,
+   "boucle": false
+  },
+  "Lechage": {
+   "images": 31,
+   "duree": 2.5,
+   "boucle": false
+  }
+ }
+}

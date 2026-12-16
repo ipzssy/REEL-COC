@@ -64,6 +64,89 @@ ajoute("gros_plan", "05_dragons", "Gros plan", function(nom)
 	return (cf * CFrame.new(d * 0.6, d * 0.25, -d * 0.8)).Position, cf.Position
 end)
 
+-- Vitrine LOCALE (rien côté serveur) : tous les dragons par famille, une rangée de mutations et les lézards, posés
+-- loin au-dessus du monde (y = 1400) et animés en Repos. Prises « vitrine_<Famille> », « vitrine_mutations »,
+-- « vitrine_lezards ». Supprimée par P.liberer().
+local FAMILLES = { "Draconet", "Quadrupede", "Behemoth", "Plume", "Cristallin", "Astral", "Wyverne", "Spectral",
+	"Hydre", "Amphiptere", "Raie", "Serpentin" }
+local RANGS = { "Commun", "PeuCommun", "Rare", "Epique", "Legendaire", "Mythique", "Divin", "Cosmique", "Celeste",
+	"Transcendant", "Secret", "Primordial" }
+local MUTATIONS = { "Normal", "Or", "Diamant", "ArcEnCiel", "Radioactif", "Galactique", "Spectral", "Astral" }
+local ORIGINE, PAS_X, PAS_Z = Vector3.new(4000, 1400, 0), 22, 34
+local function rangee(r)
+	return ORIGINE + Vector3.new(0, 0, r * PAS_Z)
+end
+local function vitrine()
+	if workspace:FindFirstChild("VitrineLocale") then
+		return workspace.VitrineLocale
+	end
+	local Shared = game.ReplicatedStorage.Shared
+	local Catalog = require(Shared.Catalog)
+	local MF = require(Shared.Util.ModelFactory)
+	local CA = require(game.Players.LocalPlayer.PlayerScripts.Client.Controllers.CreatureAnim)
+	local dossier = Instance.new("Folder")
+	dossier.Name = "VitrineLocale"
+	dossier.Parent = workspace
+	local function poser(m, pos)
+		for _, d in m:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored = true
+				d.CanCollide = false
+			end
+		end
+		m:PivotTo(CFrame.lookAt(pos, pos + Vector3.new(0, 0, 1)))
+		m.Parent = dossier
+		task.defer(CA.loop, m, "Repos")
+	end
+	local sol = Instance.new("Part")
+	sol.Anchored, sol.Size = true, Vector3.new(PAS_X * 16, 1, PAS_Z * 16)
+	sol.Position = ORIGINE + Vector3.new(PAS_X * 6, -1, PAS_Z * 7)
+	sol.Color, sol.Material = Color3.fromRGB(70, 66, 80), Enum.Material.Slate
+	sol.Parent = dossier
+	for r, f in FAMILLES do
+		local liste = {}
+		for _, d in Catalog.Dragons do
+			if d.archetype == f then
+				table.insert(liste, d)
+			end
+		end
+		table.sort(liste, function(a, b)
+			return table.find(RANGS, a.rarity) < table.find(RANGS, b.rarity)
+		end)
+		for c, d in liste do
+			poser(MF.dragon(d, nil), rangee(r) + Vector3.new(c * PAS_X, 0, 0))
+		end
+	end
+	for c, m in MUTATIONS do
+		local d = Catalog.Dragons.Infernus
+		poser(MF.dragon(d, if m == "Normal" then nil else m), rangee(13) + Vector3.new(c * PAS_X, 0, 0))
+	end
+	local c = 0
+	for _, l in Catalog.Lizards do
+		c += 1
+		local m = MF.lizard(l, Catalog.rarityColor(l.rarity))
+		poser(m, rangee(14 + (c - 1) // 20) + Vector3.new(((c - 1) % 20 + 1) * 11, 0, 0))
+	end
+	return dossier
+end
+for r, f in FAMILLES do
+	ajoute("vitrine_" .. f, "05_dragons", "Vitrine en jeu : famille " .. f .. " (de Commun à la rareté la plus haute)", function()
+		vitrine()
+		local c = rangee(r) + Vector3.new(PAS_X * 6, 4, 0)
+		return c + Vector3.new(0, 26, -95), c
+	end)
+end
+ajoute("vitrine_mutations", "05_dragons", "Vitrine en jeu : Infernus avec les 8 mutations", function()
+	vitrine()
+	local c = rangee(13) + Vector3.new(PAS_X * 4.5, 4, 0)
+	return c + Vector3.new(0, 22, -80), c
+end)
+ajoute("vitrine_lezards", "06_lezards", "Vitrine en jeu : les 60 lézards", function()
+	vitrine()
+	local c = rangee(15) + Vector3.new(110, 2, 0)
+	return c + Vector3.new(0, 60, -110), c
+end)
+
 local P = {}
 function P.liste()
 	local t = {}
@@ -92,6 +175,9 @@ function P.cadrer(id, arg)
 	return "inconnu : " .. id
 end
 function P.liberer()
+	if workspace:FindFirstChild("VitrineLocale") then
+		workspace.VitrineLocale:Destroy()
+	end
 	workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
 	return "caméra rendue au joueur"
 end

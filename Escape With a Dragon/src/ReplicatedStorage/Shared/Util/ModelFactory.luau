@@ -127,6 +127,7 @@ function ModelFactory.dragon(species: { [string]: any }, mutation: string?): Mod
 		m:ScaleTo(m:GetScale() * ModelFactory.DragonScale)
 		-- jeu d'animations (Shared/Config/Animations)
 		m:SetAttribute("AnimSet", ANIM_PAR_FAMILLE[species.archetype] or custom.Name)
+		m:SetAttribute("Famille", species.archetype) -- profil de mouvement (Animations.Profils)
 		local elem = if propre and species.neonColor
 			then Color3.fromHex(species.neonColor)
 			else ELEMENT_COLORS[species.element]

@@ -16,6 +16,8 @@ type Entry = {
 	loop: string?,
 	reprise: boolean, -- revient dans le champ : pose reprise sans fondu (pas de « déploiement » visible)
 	paused: boolean, -- LOD : créature lointaine, animations coupées (squelette au repos)
+	vitesse: number, -- profil de la famille (Animations.Profils)
+	gestes: { [string]: number },
 }
 
 local entries: { [Model]: Entry | false } = setmetatable({}, { __mode = "k" }) :: any
@@ -46,8 +48,17 @@ local function entry(model: Model): Entry?
 		na.Parent = ac
 		animator = na
 	end
-	local ne: Entry =
-		{ animator = animator :: Animator, set = set, tracks = {}, loop = nil, reprise = false, paused = false }
+	local profil = (Animations.Profils :: any)[model:GetAttribute("Famille") or ""]
+	local ne: Entry = {
+		animator = animator :: Animator,
+		set = set,
+		tracks = {},
+		loop = nil,
+		reprise = false,
+		paused = false,
+		vitesse = if profil then profil.vitesse else 1,
+		gestes = if profil then profil.gestes else {},
+	}
 	entries[model] = ne
 	return ne
 end
@@ -106,15 +117,15 @@ function CreatureAnim.loop(model: Model, name: string, speed: number?, fade: num
 			old:Stop(fade or 0.45) -- CQ V5 : fondu plus long, transitions moins sèches
 		end
 		t.Looped = true
-		t:Play(if e.reprise then 0 else (fade or 0.45), 1, speed or 1)
+		t:Play(if e.reprise then 0 else (fade or 0.45), 1, (speed or 1) * e.vitesse)
 		if e.reprise then
 			t.TimePosition = math.random() * math.max(0.1, t.Length) -- pas tous au même pas
 		end
 		e.reprise = false
 		e.loop = real
-	elseif speed and math.abs(t.Speed - speed) > 0.05 then
+	elseif speed and math.abs(t.Speed - speed * e.vitesse) > 0.05 then
 		-- CQ V5 : la cadence rejoint la vitesse en douceur (plus de saut de rythme)
-		t:AdjustSpeed(t.Speed + (speed - t.Speed) * 0.25)
+		t:AdjustSpeed(t.Speed + (speed * e.vitesse - t.Speed) * 0.25)
 	end
 end
 
@@ -132,8 +143,14 @@ function CreatureAnim.oneShot(model: Model, name: string, speed: number?, poids:
 	end
 	t.Looped = false
 	t.Priority = Enum.AnimationPriority.Action2
-	t:Play(0.25, poids or 1, speed or 1)
+	t:Play(0.25, poids or 1, (speed or 1) * e.vitesse)
 	CreatureSons.jouer(model, name) -- lot 3 : son original si ce geste en a un
+end
+
+-- Multiplicateurs de poids des gestes propres à la famille du modèle (vide si aucun profil).
+function CreatureAnim.gestes(model: Model): { [string]: number }
+	local e = entry(model)
+	return if e then e.gestes else {}
 end
 
 -- Le jeu d'animations du modèle possède-t-il cette animation (sans remplacement) ?

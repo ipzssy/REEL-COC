@@ -39,6 +39,14 @@ return function(T)
 		end
 	end
 	T.eq(dorment, 350, "35 % des dragons dorment la nuit")
+	-- grande livraison : profil de famille (multiplicateurs de poids)
+	local n2, c2 = 20000, {}
+	for i = 0, n2 - 1 do
+		local g = C.geste(tout, i / n2, { Content = 3, Regard = 0 })
+		c2[g] = (c2[g] or 0) + 1
+	end
+	T.eq(c2.Regard, nil, "profil : Regard à 0, jamais tiré")
+	T.eq(c2.Content, 3529, "profil : Content ×3 → 3 / 17 (Regard retiré)")
 	-- lot 2 : salut au propriétaire
 	T.ok(C.salue(10, true, -100, 0, false), "entre dans le rayon : salue")
 	T.ok(not C.salue(10, false, -100, 0, false), "déjà proche : ne resalue pas")
