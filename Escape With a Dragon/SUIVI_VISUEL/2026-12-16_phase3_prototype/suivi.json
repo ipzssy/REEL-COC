@@ -1,0 +1,74 @@
+{
+ "dossier": "SUIVI_VISUEL/2026-12-16_phase3_prototype",
+ "titre": "Suivi visuel — 2026-12-16 : phase 3 commencée (dragon prototype) et interfaces Royaume",
+ "date": "2026-12-16",
+ "place": "v223",
+ "sections": [
+  {
+   "id": "animations_nouvelles",
+   "titre": "Nouvelles animations — famille Quadrupède",
+   "statut": "PROVISOIRE, en attente de validation",
+   "description": "11 animations ajoutées au Braisillon (18 au total). En jeu : gestes au perchoir, collecte au vortex, dépôt à l'atterrissage.",
+   "medias": [
+    {
+     "src": "CAPTURES/phase2_validation_v3/videos/phase3_braisillon_trajet_collecte_depot.mp4",
+     "nom": "trajet_collecte_depot",
+     "legende": "Décollage 0 s, Collecte 3,6 s, Plané 4,5 s, Atterrissage et Dépôt 6,8 s, puis Toilettage au perchoir."
+    },
+    {
+     "src": "CAPTURES/phase2_validation_v3/videos/phase3_braisillon_perchoir_pres.mp4",
+     "nom": "perchoir_regard",
+     "legende": "Dragon au perchoir : boucle Repos et geste Regard à 6,4 s."
+    }
+   ],
+   "defauts": [
+    "Sommeil non encore vu en jeu",
+    "Marche et Course inutilisées",
+    "Le dragon filmé est Alpha Draconis (même squelette quadrupède que le Braisillon)"
+   ]
+  },
+  {
+   "id": "interfaces_avant_apres",
+   "titre": "Interfaces — avant / après (thème Royaume sur tous les menus)",
+   "statut": "CQ V3 validé sous conditions",
+   "description": "Avant : ancien thème sur Compagnons, icônes absentes. Après : thème Royaume et texte éclairci sur fond sombre.",
+   "medias": [
+    {
+     "src": "CAPTURES/phase2_validation_v3/studio/ancien_theme_compagnon_affecte_icones_absentes.jpg",
+     "nom": "avant_compagnons_ancien_theme",
+     "legende": "AVANT : ancien thème, icônes vides."
+    },
+    {
+     "src": "CAPTURES/phase2_validation_v3/studio/royaume_compagnons_avant_lisibilite.jpg",
+     "nom": "intermediaire_titres_sombres",
+     "legende": "INTERMÉDIAIRE : thème Royaume, titres foncés peu lisibles."
+    },
+    {
+     "src": "CAPTURES/phase2_validation_v3/studio/royaume_compagnons_lisible_1sur3.jpg",
+     "nom": "apres_compagnons_lisible",
+     "legende": "APRÈS : titres clairs avec contour."
+    }
+   ]
+  },
+  {
+   "id": "ameliorations_son",
+   "titre": "Forge avec le son",
+   "statut": "Testé en jeu",
+   "description": "Sons d'interface préchargés : démarrage entre 17 et 74 ms (contre 330 ms avant).",
+   "medias": [
+    {
+     "src": "CAPTURES/phase2_validation_v3/videos/forge_achats_v4.mp4",
+     "nom": "forge_achats",
+     "legende": "Deux achats, deux coups d'enclume à 6,0 s et 9,0 s."
+    }
+   ]
+  },
+  {
+   "id": "performances",
+   "titre": "Performances constatées",
+   "statut": "Mesures réelles",
+   "description": "Antre avec 2 000 dragons : filtre « Tous » → « Posés » pire image 82 ms (avant 781 ms) ; « Posés » → « Tous » une image de 218 ms. Sons retardés de plus d'une seconde à l'ouverture de l'Antre (construction du menu). FPS en jeu non mesurés : Studio en arrière-plan.",
+   "medias": []
+  }
+ ]
+}

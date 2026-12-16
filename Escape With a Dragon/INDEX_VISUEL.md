@@ -1,0 +1,132 @@
+# INDEX VISUEL — Escape With a Dragon
+
+Captures RÉELLES de Roblox Studio (place privée de test), classées automatiquement par `tools/visite/classer.py`.
+Destiné au propriétaire et à ChatGPT (direction artistique, gameplay, contrôle qualité). Aucune maquette ni rendu
+Blender ici, sauf mention contraire. Rien n'est publié : la place est privée.
+
+<!-- debut:CAPTURES/VISITE_COMPLETE -->
+## Visite complète du jeu (version actuelle)
+
+Dossier : [CAPTURES/VISITE_COMPLETE](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE) — place privée v223, 2026-12-16
+
+### [01 — Arrivée d'un nouveau joueur](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/01_arrivee) — PARTIEL : interface seule
+- capture [hud_joueur_neuf](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/01_arrivee/hud_joueur_neuf.jpg)
+- antérieure (2026-12-14) [01_premiere_connexion.mp4](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/refonte_v2_phase1/videos/01_premiere_connexion.mp4)
+- antérieure (2026-12-13) [A_etape02_premier_dragon.jpg](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/cq_v10_final/tutoriel/A_etape02_premier_dragon.jpg)
+- reste à filmer : apparition au village et premiers pas, assistance « Conseil »
+
+### [02 — Village de départ](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/02_village) — À FILMER
+- antérieure (2026-12-16) [v4_base_monde_visible.jpg](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/phase2_validation_v3/studio/v4_base_monde_visible.jpg)
+- reste à filmer : vue aérienne, vue joueur, arche de la Prairie
+
+### [03 — Les quatre bases](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/03_bases) — À FILMER
+- antérieure (2026-12-13) [base_dragons_lezards.mp4](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/cq_v10_final/animations/base_dragons_lezards.mp4)
+- antérieure (2026-12-13) [planche_base_dragons_lezards.jpg](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/cq_v10_final/animations/planche_base_dragons_lezards.jpg)
+- reste à filmer : les 4 bases vues du ciel, une base remplie de près
+
+### [04 — Vortex](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/04_vortex) — À FILMER
+- antérieure (2026-12-16) [phase3_braisillon_trajet_collecte_depot.mp4](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/phase2_validation_v3/videos/phase3_braisillon_trajet_collecte_depot.mp4)
+- reste à filmer : vortex de plusieurs stades de Rebirth
+
+### [05 — Dragons en mouvement](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/05_dragons) — PROVISOIRE (phase 3 en cours)
+- antérieure (2026-12-16) [phase3_braisillon_trajet_collecte_depot.mp4](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/phase2_validation_v3/videos/phase3_braisillon_trajet_collecte_depot.mp4)
+- antérieure (2026-12-16) [phase3_braisillon_perchoir_pres.mp4](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/phase2_validation_v3/videos/phase3_braisillon_perchoir_pres.mp4)
+- reste à filmer : Sommeil la nuit, les 12 familles côte à côte
+
+### [06 — Lézards au travail](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/06_lezards) — À FILMER
+- antérieure (2026-12-13) [base_dragons_lezards.mp4](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/cq_v10_final/animations/base_dragons_lezards.mp4)
+- reste à filmer : un lézard du bassin au comptoir, explorateur
+
+### [07 — Collecte et vente des orbes](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/07_orbes) — À FILMER
+- reste à filmer : ramassage au bassin, vente au comptoir avec le son
+
+### [08 — Les douze biomes](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/08_biomes) — 1-9 VALIDÉS PROVISOIREMENT (direction) · 10-12 PROVISOIRES (anciens décors, pas encore refaits)
+- antérieure (2026-12-13) [planche_63_vues_1-5.jpg](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/cq_v10_final/biomes/planche_63_vues_1-5.jpg)
+- antérieure (2026-12-13) [planche_63_vues_6-9.jpg](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/cq_v10_final/biomes/planche_63_vues_6-9.jpg)
+- antérieure (2026-12-13) [video_traversee_biomes1-5.mp4](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/cq_v9/video_traversee_biomes1-5.mp4)
+- antérieure (2026-12-13) [video_traversee_biomes5-9.mp4](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/cq_v9/video_traversee_biomes5-9.mp4)
+- reste à filmer : biomes 10, 11 et 12 dans leur état actuel
+
+### [09 — Gardiens](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/09_gardiens) — PROVISOIRE (V5.1 validée en direction)
+- antérieure (2026-12-13) [planche_gardiens_apres_correctif.jpg](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/cq_v10_final/gardiens/planche_gardiens_apres_correctif.jpg)
+- antérieure (2026-12-13) [gardiens_wob-19244000055.mp4](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/cq_v10_final/videos/gardiens_wob-19244000055.mp4)
+- reste à filmer : gardiens 10-12
+
+### [10 — Poursuite complète](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/10_poursuite) — RÈGLE « porte ×1,2 » appliquée, valeurs PROVISOIRES
+- antérieure (2026-12-13) [poursuite_portage_oeuf.mp4](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/cq_v10_final/animations/poursuite_portage_oeuf.mp4)
+- antérieure (2026-12-14) [06_biome2_vol_reussi_porte.mp4](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/refonte_v2_phase1/videos/06_biome2_vol_reussi_porte.mp4)
+- antérieure (2026-12-13) [video_poursuite_marais.mp4](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/cq_v9/video_poursuite_marais.mp4)
+- reste à filmer : poursuite avec le thème Royaume et les sons actuels
+
+### [11 — Récupération d'un œuf](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/11_oeuf) — À FILMER (interface capturée)
+- antérieure (2026-12-13) [poursuite_portage_oeuf.mp4](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/cq_v10_final/animations/poursuite_portage_oeuf.mp4)
+- reste à filmer : dépôt de l'œuf à la base
+
+### [12 — Éclosion](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/12_eclosion) — À FILMER
+- reste à filmer : incubation, cinématique d'éclosion, nouveau dragon posé
+
+### [13 — Montures](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/13_montures) — PROVISOIRE
+- antérieure (2026-12-13) [monture_compagnon.mp4](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/cq_v10_final/animations/monture_compagnon.mp4)
+- antérieure (2026-12-16) [v4_montures_3d_entier.jpg](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/phase2_validation_v3/studio/v4_montures_3d_entier.jpg)
+- reste à filmer : vol en monture avec selle Royale
+
+### [14 — Améliorations (la forge)](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/14_ameliorations) — PRIX PROVISOIRES (F4)
+- capture [forge](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/14_ameliorations/forge.jpg)
+- antérieure (2026-12-16) [forge_achats_v4.mp4](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/phase2_validation_v3/videos/forge_achats_v4.mp4)
+
+### [15 — Rebirth actuel](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/15_rebirth) — PROVISOIRE (refonte du Rebirth proposée, non appliquée)
+- capture [rebirth](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/15_rebirth/rebirth.jpg)
+- antérieure (2026-12-16) [royaume_rebirth.jpg](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/phase2_validation_v3/studio/royaume_rebirth.jpg)
+- reste à filmer : effet du Rebirth sur le vortex
+
+### [16 — Toutes les interfaces](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/16_interfaces) — PHASE 2 « Royaume draconique » intégrée, CQ V3 validé sous conditions
+- capture [hud_joueur_neuf](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/16_interfaces/hud_joueur_neuf.jpg)
+- capture [sac_orbes](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/16_interfaces/sac_orbes.jpg)
+- capture [sac_oeufs](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/16_interfaces/sac_oeufs.jpg)
+- capture [sac_fioles](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/16_interfaces/sac_fioles.jpg)
+- capture [antre_collection](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/16_interfaces/antre_collection.jpg)
+- capture [antre_fusion](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/16_interfaces/antre_fusion.jpg)
+- capture [antre_montures](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/16_interfaces/antre_montures.jpg)
+- capture [antre_selles](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/16_interfaces/antre_selles.jpg)
+- capture [antre_compagnons](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/16_interfaces/antre_compagnons.jpg)
+- capture [lezards_equipe](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/16_interfaces/lezards_equipe.jpg)
+- capture [lezards_roll](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/16_interfaces/lezards_roll.jpg)
+- capture [hud_notifications](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/16_interfaces/hud_notifications.jpg)
+- capture [oeufs_incubateurs](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/16_interfaces/oeufs_incubateurs.jpg)
+- capture [index_dragons](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/16_interfaces/index_dragons.jpg)
+- capture [index_lezards](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/16_interfaces/index_lezards.jpg)
+- capture [index_oeufs](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/16_interfaces/index_oeufs.jpg)
+- capture [index_mutations](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/16_interfaces/index_mutations.jpg)
+- capture [reglages](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/16_interfaces/reglages.jpg)
+- antérieure (2026-12-16) [format_telephone_forge.jpg](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/phase2_validation_v3/studio/format_telephone_forge.jpg)
+- antérieure (2026-12-16) [format_console_forge.jpg](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/phase2_validation_v3/studio/format_console_forge.jpg)
+- reste à filmer : interfaces avec le monde visible derrière; animation d'un Roll
+
+### [17 — Cycle jour et nuit](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/17_jour_nuit) — PROVISOIRE
+- capture [hud_notifications](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/VISITE_COMPLETE/17_jour_nuit/hud_notifications.jpg)
+- antérieure (2026-12-13) [video_jour_nuit_glace.mp4](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/cq_v9/video_jour_nuit_glace.mp4)
+- antérieure (2026-12-13) [vues_nuit_1.mp4](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/CAPTURES/cq_v10_final/videos/vues_nuit_1.mp4)
+- reste à filmer : village et base de jour puis de nuit
+
+<!-- fin:CAPTURES/VISITE_COMPLETE -->
+
+<!-- debut:SUIVI_VISUEL/2026-12-16_phase3_prototype -->
+## Suivi visuel — 2026-12-16 : phase 3 commencée (dragon prototype) et interfaces Royaume
+
+Dossier : [SUIVI_VISUEL/2026-12-16_phase3_prototype](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_prototype) — place privée v223, 2026-12-16
+
+### [Nouvelles animations — famille Quadrupède](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_prototype/animations_nouvelles) — PROVISOIRE, en attente de validation
+- vidéo [trajet_collecte_depot](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_prototype/animations_nouvelles/trajet_collecte_depot.mp4) · [planche](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_prototype/animations_nouvelles/trajet_collecte_depot_planche.jpg) · [séquence](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_prototype/animations_nouvelles/trajet_collecte_depot_sequence)
+- vidéo [perchoir_regard](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_prototype/animations_nouvelles/perchoir_regard.mp4) · [planche](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_prototype/animations_nouvelles/perchoir_regard_planche.jpg) · [séquence](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_prototype/animations_nouvelles/perchoir_regard_sequence)
+
+### [Interfaces — avant / après (thème Royaume sur tous les menus)](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_prototype/interfaces_avant_apres) — CQ V3 validé sous conditions
+- capture [avant_compagnons_ancien_theme](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_prototype/interfaces_avant_apres/avant_compagnons_ancien_theme.jpg)
+- capture [intermediaire_titres_sombres](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_prototype/interfaces_avant_apres/intermediaire_titres_sombres.jpg)
+- capture [apres_compagnons_lisible](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_prototype/interfaces_avant_apres/apres_compagnons_lisible.jpg)
+
+### [Forge avec le son](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_prototype/ameliorations_son) — Testé en jeu
+- vidéo [forge_achats](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_prototype/ameliorations_son/forge_achats.mp4) · [planche](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_prototype/ameliorations_son/forge_achats_planche.jpg) · [séquence](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_prototype/ameliorations_son/forge_achats_sequence)
+
+### [Performances constatées](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_prototype/performances) — Mesures réelles
+
+<!-- fin:SUIVI_VISUEL/2026-12-16_phase3_prototype -->

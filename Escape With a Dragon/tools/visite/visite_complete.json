@@ -1,0 +1,490 @@
+{
+ "dossier": "CAPTURES/VISITE_COMPLETE",
+ "titre": "Visite complète du jeu (version actuelle)",
+ "date": "2026-12-16",
+ "place": "v223",
+ "sections": [
+  {
+   "id": "01_arrivee",
+   "titre": "01 — Arrivée d'un nouveau joueur",
+   "statut": "PARTIEL : interface seule",
+   "description": "Profil d'essai vierge (sauvegarde ESSAI_, jamais la vraie). Le HUD de départ est capturé ; l'apparition dans le monde 3D reste à filmer.",
+   "medias": [
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797448839501-nmgubu.jpg",
+     "nom": "hud_joueur_neuf",
+     "legende": "HUD d'un joueur neuf (sauvegarde d'essai vierge) : 0 pièce, Force 5, Vitesse 18, sac 0/15, objectif « Complète les dragons communs de l'Index ». Fond noir : Studio en arrière-plan, le monde 3D n'est pas rendu."
+    }
+   ],
+   "anterieures": [
+    {
+     "chemin": "CAPTURES/refonte_v2_phase1/videos/01_premiere_connexion.mp4",
+     "date": "2026-12-14",
+     "legende": "première connexion filmée (avant le thème Royaume)"
+    },
+    {
+     "chemin": "CAPTURES/cq_v10_final/tutoriel/A_etape02_premier_dragon.jpg",
+     "date": "2026-12-13",
+     "legende": "tutoriel, premier dragon (tutoriel depuis remplacé par l'assistance)"
+    }
+   ],
+   "a_filmer": [
+    "apparition au village et premiers pas, assistance « Conseil »"
+   ],
+   "defauts": []
+  },
+  {
+   "id": "02_village",
+   "titre": "02 — Village de départ",
+   "statut": "À FILMER",
+   "description": "Village central : arche vers la zone sauvage, comptoir de vente, accès aux 4 bases.",
+   "medias": [],
+   "anterieures": [
+    {
+     "chemin": "CAPTURES/phase2_validation_v3/studio/v4_base_monde_visible.jpg",
+     "date": "2026-12-16",
+     "legende": "base et village visibles derrière l'interface"
+    }
+   ],
+   "a_filmer": [
+    "vue aérienne, vue joueur, arche de la Prairie"
+   ],
+   "defauts": []
+  },
+  {
+   "id": "03_bases",
+   "titre": "03 — Les quatre bases",
+   "statut": "À FILMER",
+   "description": "4 bases, 21 emplacements, perchoirs des dragons, bassin Collecte, incubateurs.",
+   "medias": [],
+   "anterieures": [
+    {
+     "chemin": "CAPTURES/cq_v10_final/animations/base_dragons_lezards.mp4",
+     "date": "2026-12-13",
+     "legende": "base pleine : dragons et lézards animés"
+    },
+    {
+     "chemin": "CAPTURES/cq_v10_final/animations/planche_base_dragons_lezards.jpg",
+     "date": "2026-12-13",
+     "legende": "planche de la même vidéo"
+    }
+   ],
+   "a_filmer": [
+    "les 4 bases vues du ciel, une base remplie de près"
+   ],
+   "defauts": []
+  },
+  {
+   "id": "04_vortex",
+   "titre": "04 — Vortex",
+   "statut": "À FILMER",
+   "description": "Le vortex reflète le stade de Rebirth (jamais vendu). Les dragons tournent autour pour prendre l'orbe.",
+   "medias": [],
+   "anterieures": [
+    {
+     "chemin": "CAPTURES/phase2_validation_v3/videos/phase3_braisillon_trajet_collecte_depot.mp4",
+     "date": "2026-12-16",
+     "legende": "dragon qui tourne autour du vortex violet et prend l'orbe bleue"
+    }
+   ],
+   "a_filmer": [
+    "vortex de plusieurs stades de Rebirth"
+   ],
+   "defauts": []
+  },
+  {
+   "id": "05_dragons",
+   "titre": "05 — Dragons en mouvement",
+   "statut": "PROVISOIRE (phase 3 en cours)",
+   "description": "Famille prototype Quadrupède : 18 animations, vie au perchoir, collecte et dépôt. Les 11 autres familles gardent leurs anciennes animations.",
+   "medias": [],
+   "anterieures": [
+    {
+     "chemin": "CAPTURES/phase2_validation_v3/videos/phase3_braisillon_trajet_collecte_depot.mp4",
+     "date": "2026-12-16",
+     "legende": "trajet complet : décollage, collecte, plané, atterrissage, dépôt"
+    },
+    {
+     "chemin": "CAPTURES/phase2_validation_v3/videos/phase3_braisillon_perchoir_pres.mp4",
+     "date": "2026-12-16",
+     "legende": "gestes au perchoir (Regard)"
+    }
+   ],
+   "a_filmer": [
+    "Sommeil la nuit, les 12 familles côte à côte"
+   ],
+   "defauts": [
+    "Marche et Course prêtes mais inutilisées (pas de déplacement au sol)"
+   ]
+  },
+  {
+   "id": "06_lezards",
+   "titre": "06 — Lézards au travail",
+   "statut": "À FILMER",
+   "description": "Les lézards portent les orbes du bassin Collecte au comptoir.",
+   "medias": [],
+   "anterieures": [
+    {
+     "chemin": "CAPTURES/cq_v10_final/animations/base_dragons_lezards.mp4",
+     "date": "2026-12-13",
+     "legende": "lézards transporteurs dans une base pleine"
+    }
+   ],
+   "a_filmer": [
+    "un lézard du bassin au comptoir, explorateur"
+   ],
+   "defauts": [
+    "Animations des lézards non retravaillées (phase 3, après les dragons)"
+   ]
+  },
+  {
+   "id": "07_orbes",
+   "titre": "07 — Collecte et vente des orbes",
+   "statut": "À FILMER",
+   "description": "Le joueur ramasse les orbes dans le bassin Collecte (sac 15) puis les vend au comptoir.",
+   "medias": [],
+   "anterieures": [],
+   "a_filmer": [
+    "ramassage au bassin, vente au comptoir avec le son"
+   ],
+   "defauts": []
+  },
+  {
+   "id": "08_biomes",
+   "titre": "08 — Les douze biomes",
+   "statut": "1-9 VALIDÉS PROVISOIREMENT (direction) · 10-12 PROVISOIRES (anciens décors, pas encore refaits)",
+   "description": "12 biomes consécutifs. Biomes 1-9 refaits d'après les maquettes V2 ; 10-12 attendent leur tour.",
+   "medias": [],
+   "anterieures": [
+    {
+     "chemin": "CAPTURES/cq_v10_final/biomes/planche_63_vues_1-5.jpg",
+     "date": "2026-12-13",
+     "legende": "biomes 1-5, vues aériennes, joueur, nids, gardien, transition"
+    },
+    {
+     "chemin": "CAPTURES/cq_v10_final/biomes/planche_63_vues_6-9.jpg",
+     "date": "2026-12-13",
+     "legende": "biomes 6-9"
+    },
+    {
+     "chemin": "CAPTURES/cq_v9/video_traversee_biomes1-5.mp4",
+     "date": "2026-12-13",
+     "legende": "traversée des biomes 1-5"
+    },
+    {
+     "chemin": "CAPTURES/cq_v9/video_traversee_biomes5-9.mp4",
+     "date": "2026-12-13",
+     "legende": "traversée des biomes 5-9"
+    }
+   ],
+   "a_filmer": [
+    "biomes 10, 11 et 12 dans leur état actuel"
+   ],
+   "defauts": [
+    "Biomes 10-12 : décor provisoire, non refait"
+   ]
+  },
+  {
+   "id": "09_gardiens",
+   "titre": "09 — Gardiens",
+   "statut": "PROVISOIRE (V5.1 validée en direction)",
+   "description": "12 gardiens exclusifs, un par biome, échelle visuelle séparée de la zone de capture.",
+   "medias": [],
+   "anterieures": [
+    {
+     "chemin": "CAPTURES/cq_v10_final/gardiens/planche_gardiens_apres_correctif.jpg",
+     "date": "2026-12-13",
+     "legende": "gardiens des biomes 1-9 après correctif"
+    },
+    {
+     "chemin": "CAPTURES/cq_v10_final/videos/gardiens_wob-19244000055.mp4",
+     "date": "2026-12-13",
+     "legende": "gardiens animés"
+    }
+   ],
+   "a_filmer": [
+    "gardiens 10-12"
+   ],
+   "defauts": []
+  },
+  {
+   "id": "10_poursuite",
+   "titre": "10 — Poursuite complète",
+   "statut": "RÈGLE « porte ×1,2 » appliquée, valeurs PROVISOIRES",
+   "description": "Vol d'un œuf, réveil du gardien, fuite vers le village.",
+   "medias": [],
+   "anterieures": [
+    {
+     "chemin": "CAPTURES/cq_v10_final/animations/poursuite_portage_oeuf.mp4",
+     "date": "2026-12-13",
+     "legende": "poursuite et portage de l'œuf"
+    },
+    {
+     "chemin": "CAPTURES/refonte_v2_phase1/videos/06_biome2_vol_reussi_porte.mp4",
+     "date": "2026-12-14",
+     "legende": "vol réussi au biome 2 avec la règle de la porte"
+    },
+    {
+     "chemin": "CAPTURES/cq_v9/video_poursuite_marais.mp4",
+     "date": "2026-12-13",
+     "legende": "poursuite dans le marais"
+    }
+   ],
+   "a_filmer": [
+    "poursuite avec le thème Royaume et les sons actuels"
+   ],
+   "defauts": []
+  },
+  {
+   "id": "11_oeuf",
+   "titre": "11 — Récupération d'un œuf",
+   "statut": "À FILMER (interface capturée)",
+   "description": "Œuf ramené à la base puis rangé dans le Sac.",
+   "medias": [],
+   "anterieures": [
+    {
+     "chemin": "CAPTURES/cq_v10_final/animations/poursuite_portage_oeuf.mp4",
+     "date": "2026-12-13",
+     "legende": "portage de l'œuf jusqu'au village"
+    }
+   ],
+   "a_filmer": [
+    "dépôt de l'œuf à la base"
+   ],
+   "defauts": []
+  },
+  {
+   "id": "12_eclosion",
+   "titre": "12 — Éclosion",
+   "statut": "À FILMER",
+   "description": "Incubation puis révélation du dragon (cinématique réglable).",
+   "medias": [],
+   "anterieures": [],
+   "a_filmer": [
+    "incubation, cinématique d'éclosion, nouveau dragon posé"
+   ],
+   "defauts": [
+    "Aucune capture réelle d'éclosion à ce jour (seulement une maquette)"
+   ]
+  },
+  {
+   "id": "13_montures",
+   "titre": "13 — Montures",
+   "statut": "PROVISOIRE",
+   "description": "Un dragon montable sert de monture ; 5 selles.",
+   "medias": [],
+   "anterieures": [
+    {
+     "chemin": "CAPTURES/cq_v10_final/animations/monture_compagnon.mp4",
+     "date": "2026-12-13",
+     "legende": "vol en monture et compagnon"
+    },
+    {
+     "chemin": "CAPTURES/phase2_validation_v3/studio/v4_montures_3d_entier.jpg",
+     "date": "2026-12-16",
+     "legende": "portrait 3D de la monture dans le menu"
+    }
+   ],
+   "a_filmer": [
+    "vol en monture avec selle Royale"
+   ],
+   "defauts": []
+  },
+  {
+   "id": "14_ameliorations",
+   "titre": "14 — Améliorations (la forge)",
+   "statut": "PRIX PROVISOIRES (F4)",
+   "description": "8 améliorations achetées à la forge.",
+   "medias": [
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797449161254-rsx2pe.jpg",
+     "nom": "forge",
+     "legende": "La forge : 8 améliorations (valeur des orbes, vitesse et nombre des lézards, dragons producteurs, Force, Vitesse du joueur, Chance et stations de Roll), achat ×1/×5/×10/Max, conseil lié aux biomes. Prix PROVISOIRES (économie F4)."
+    }
+   ],
+   "anterieures": [
+    {
+     "chemin": "CAPTURES/phase2_validation_v3/videos/forge_achats_v4.mp4",
+     "date": "2026-12-16",
+     "legende": "deux achats filmés avec le son (enclume)"
+    }
+   ],
+   "a_filmer": [],
+   "defauts": []
+  },
+  {
+   "id": "15_rebirth",
+   "titre": "15 — Rebirth actuel",
+   "statut": "PROVISOIRE (refonte du Rebirth proposée, non appliquée)",
+   "description": "Multiplicateur permanent, conditions, ce qui est gardé et remis à zéro.",
+   "medias": [
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797449221700-iewwsn.jpg",
+     "nom": "rebirth",
+     "legende": "Rebirth actuel : multiplicateur permanent ×1 → ×1,5, conditions (6 places de production, 25,0 K d'argent), ce que l'on garde et ce que l'on recommence. Profil d'essai : 2/6 places, bouton verrouillé."
+    }
+   ],
+   "anterieures": [
+    {
+     "chemin": "CAPTURES/phase2_validation_v3/studio/royaume_rebirth.jpg",
+     "date": "2026-12-16",
+     "legende": "même écran, séance précédente"
+    }
+   ],
+   "a_filmer": [
+    "effet du Rebirth sur le vortex"
+   ],
+   "defauts": []
+  },
+  {
+   "id": "16_interfaces",
+   "titre": "16 — Toutes les interfaces",
+   "statut": "PHASE 2 « Royaume draconique » intégrée, CQ V3 validé sous conditions",
+   "description": "Captures du 2026-12-16 sur le profil d'essai avancé (2 000 dragons). Fond noir : Studio en arrière-plan, le monde 3D n'est pas rendu derrière les menus.",
+   "medias": [
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797448839501-nmgubu.jpg",
+     "nom": "hud_joueur_neuf",
+     "legende": "HUD d'un joueur neuf (sauvegarde d'essai vierge) : 0 pièce, Force 5, Vitesse 18, sac 0/15, objectif « Complète les dragons communs de l'Index ». Fond noir : Studio en arrière-plan, le monde 3D n'est pas rendu."
+    },
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797448963796-mszxsv.jpg",
+     "nom": "sac_orbes",
+     "legende": "Sac, onglet Orbes (profil d'essai avancé, sac vide) : 15 cases, valeur du sac, bouton « Aller au comptoir »."
+    },
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797448996204-z86dbf.jpg",
+     "nom": "sac_oeufs",
+     "legende": "Sac, onglet Œufs : 3 œufs volés (ajoutés par la commande d'essai « egg », contenu tiré par le vrai EggService), fiche détaillée (taille, poids, incubation 0:28) et bouton Incuber."
+    },
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797449024532-mr1sih.jpg",
+     "nom": "sac_fioles",
+     "legende": "Sac, onglet Fioles : Fiole Or (Production ×1,5, Vitesse de vol +5 %, Puissance +5), choix de la cible parmi les dragons ou les œufs. Fond violet (matière « autel »)."
+    },
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797449042440-9mexe3.jpg",
+     "nom": "antre_collection",
+     "legende": "Antre des dragons, onglet Collection (2 000 dragons, 93/93 espèces) : recherche, Équiper les meilleurs, filtres, fiche du dragon (production, valeur d'orbe, aller-retour, puissance), amélioration de niveau et de vitesse."
+    },
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797449054699-lzzj7a.jpg",
+     "nom": "antre_fusion",
+     "legende": "Fusion : deux Alpha Draconis Galactique → un Spectral (100 % sûr), bilan de production totale (−7 %) et par place (+87 %), coût 80 M."
+    },
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797449065728-9vfsu6.jpg",
+     "nom": "antre_montures",
+     "legende": "Montures : liste des dragons montables, portrait, selle (aucune), vitesse avec et sans œuf, boutons « Choisir comme monture » et « Voir les selles ». Le bouton 3D reste sur « 3D… » : la vue 3D n'est pas rendue quand Studio est en arrière-plan."
+    },
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797449077189-vg015j.jpg",
+     "nom": "antre_selles",
+     "legende": "Selles : 5 selles (Cuir, Voltige, Ondine, Course, Royale) avec vitesse, force, plané, familles compatibles et prix (PROVISOIRES)."
+    },
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797449089851-ec8sb0.jpg",
+     "nom": "antre_compagnons",
+     "legende": "Compagnons : 1 compagnon sur 3 (Chance +16,5 %), bonus plafonnés à 30 % par statistique, rappel qu'un compagnon ne produit pas d'orbes."
+    },
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797449105989-1yv7lx.jpg",
+     "nom": "lezards_equipe",
+     "legende": "Lézards, Mon équipe : 1 Lézardeau au travail (vitesse 11,2, 1 orbe portée), emplacement d'explorateur, repos. Profil d'essai : 1 seul lézard alors que la base a 2 000 dragons (« Lézards débordés »)."
+    },
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797449116339-h84vhg.jpg",
+     "nom": "lezards_roll",
+     "legende": "Roll de lézards : gratuit, un lancer toutes les 12 s par station, chances par rareté (Chance de Roll niveau 1), 5 stations dont 4 verrouillées."
+    },
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797449125481-6u1o6t.jpg",
+     "nom": "hud_notifications",
+     "legende": "HUD avec notifications jour/nuit (« Le jour se lève », « La nuit tombe : production ×2, incubation accélérée, zone sauvage fermée »), conseil « Vole un œuf » et flèche de guidage. Les deux notifications s'empilent car la nuit a été très courte."
+    },
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797449141032-17a93j.jpg",
+     "nom": "oeufs_incubateurs",
+     "legende": "Incubateurs : 3 incubateurs libres, 3 œufs en réserve. Défaut visible : l'œuf Prairie enchantée a la même icône que l'œuf Forêt ancestrale."
+    },
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797449176118-kzs45p.jpg",
+     "nom": "index_dragons",
+     "legende": "Index, Dragons : 93/93 espèces sur le profil d'essai, bonus permanents par rareté, portraits des espèces avec élément et biome d'origine."
+    },
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797449186851-2aogcc.jpg",
+     "nom": "index_lezards",
+     "legende": "Index, Lézards : 1/60, silhouettes des lézards à découvrir, progression par rareté, bonus « Récolte +10 % » à la clé."
+    },
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797449197699-60qvnt.jpg",
+     "nom": "index_oeufs",
+     "legende": "Index, Œufs : 12 œufs de biome + 3 spéciaux en silhouettes. À vérifier : le compteur affiche 5/20 alors que la liste montre 0/15 œufs de biome (les 5 tailles sont comptées)."
+    },
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797449209174-n8wah9.jpg",
+     "nom": "index_mutations",
+     "legende": "Index, Mutations : 8 mutations (Normal ×1 à Astral ×12) et 7 fusions à découvrir, bonus permanents."
+    },
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797449234733-n85kky.jpg",
+     "nom": "reglages",
+     "legende": "Réglages, onglet Effets : animations réduites, effets visuels, secousses de caméra, cinématiques. Défaut connu : l'icône de l'onglet « Son » est une étoile."
+    }
+   ],
+   "anterieures": [
+    {
+     "chemin": "CAPTURES/phase2_validation_v3/studio/format_telephone_forge.jpg",
+     "date": "2026-12-16",
+     "legende": "format téléphone simulé"
+    },
+    {
+     "chemin": "CAPTURES/phase2_validation_v3/studio/format_console_forge.jpg",
+     "date": "2026-12-16",
+     "legende": "format console simulé"
+    }
+   ],
+   "a_filmer": [
+    "interfaces avec le monde visible derrière",
+    "animation d'un Roll"
+   ],
+   "defauts": [
+    "Icône de l'onglet « Son » = étoile",
+    "Œuf Prairie enchantée avec l'icône de l'œuf Forêt ancestrale",
+    "Index Œufs : compteur 5/20 contre 0/15 affiché",
+    "Console : cadre de sélection limité au haut de la carte",
+    "Vue 3D des montures bloquée sur « 3D… » quand Studio est en arrière-plan"
+   ]
+  },
+  {
+   "id": "17_jour_nuit",
+   "titre": "17 — Cycle jour et nuit",
+   "statut": "PROVISOIRE",
+   "description": "La nuit : production ×2, incubation accélérée, zone sauvage fermée (notification capturée).",
+   "medias": [
+    {
+     "src": "C:/Users/micha/.claude/projects/C--Users-micha-OneDrive-Bureau-claude-roblox/16f47ea6-3050-4195-8d35-9fb16e42fa19/tool-results/mcp-Roblox_Studio-blob-1797449125481-6u1o6t.jpg",
+     "nom": "hud_notifications",
+     "legende": "HUD avec notifications jour/nuit (« Le jour se lève », « La nuit tombe : production ×2, incubation accélérée, zone sauvage fermée »), conseil « Vole un œuf » et flèche de guidage. Les deux notifications s'empilent car la nuit a été très courte."
+    }
+   ],
+   "anterieures": [
+    {
+     "chemin": "CAPTURES/cq_v9/video_jour_nuit_glace.mp4",
+     "date": "2026-12-13",
+     "legende": "passage jour/nuit dans le biome de glace"
+    },
+    {
+     "chemin": "CAPTURES/cq_v10_final/videos/vues_nuit_1.mp4",
+     "date": "2026-12-13",
+     "legende": "vues de nuit"
+    }
+   ],
+   "a_filmer": [
+    "village et base de jour puis de nuit"
+   ],
+   "defauts": []
+  }
+ ]
+}

@@ -135,6 +135,7 @@ def main(manifeste: str) -> None:
     resume = []
     for s in m["sections"]:
         dsec = os.path.join(base, s["id"])
+        os.makedirs(dsec, exist_ok=True)
         lignes = [f"# {s['titre']}", "", f"**Statut :** {s.get('statut', 'à évaluer')} — place privée {m.get('place', '?')}, {m.get('date', '')}", ""]
         lignes += [s.get("description", ""), ""]
         entrees = []
@@ -160,6 +161,15 @@ def main(manifeste: str) -> None:
                 lignes.append(med.get("legende", ""))
                 lignes.append(f"\n![{med['nom']}]({brut(rel(r['image']))})\n")
                 entrees.append(("image", med["nom"], r["image"], None, None))
+        if s.get("anterieures"):
+            lignes += ["## Captures Studio réelles des séances précédentes (déjà sur GitHub)", ""]
+            for x in s["anterieures"]:
+                lignes.append(f"- {x.get('date', '')} — [{os.path.basename(x['chemin'])}]({lien(x['chemin'])}) : {x.get('legende', '')}")
+                if x["chemin"].lower().endswith((".jpg", ".png")):
+                    lignes.append(f"\n  ![{os.path.basename(x['chemin'])}]({brut(x['chemin'])})\n")
+            lignes.append("")
+        if s.get("a_filmer"):
+            lignes += ["## Reste à filmer (Studio au premier plan, accord du propriétaire requis)", ""] + [f"- {x}" for x in s["a_filmer"]] + [""]
         if s.get("defauts"):
             lignes += ["## Défauts connus et éléments provisoires", ""] + [f"- {x}" for x in s["defauts"]] + [""]
         open(os.path.join(dsec, "README.md"), "w", encoding="utf-8").write("\n".join(lignes))
@@ -181,6 +191,10 @@ def ecrire_index(m: dict, base: str, resume: list) -> None:
                 bloc.append(f"- vidéo [{nom}]({lien(rel(f))}) · [planche]({lien(rel(planche))}) · [séquence]({lien(rel(seq), True)})")
             else:
                 bloc.append(f"- capture [{nom}]({lien(rel(f))})")
+        for x in s.get("anterieures", []):
+            bloc.append(f"- antérieure ({x.get('date', '')}) [{os.path.basename(x['chemin'])}]({lien(x['chemin'])})")
+        if s.get("a_filmer"):
+            bloc.append(f"- reste à filmer : {'; '.join(s['a_filmer'])}")
         bloc.append("")
     bloc.append(marque_fin)
     entete = (
