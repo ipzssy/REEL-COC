@@ -26,3 +26,10 @@ Squelette du Braisillon (37 os), 24 images/s. Source : `blender/scripts/phase3_b
 
 À faire pour finir la famille prototype : caresse, réaction au propriétaire, rugissement par espèce, virages en vol,
 pattes posées par IK. Puis validation, avant les 11 autres familles.
+
+### Lot 2 (2026-12-16 soir) — `phase3_braisillon_lot2.py` → `Braisillon_Phase3_lot2.blend`
+| Animation | Images | Usage en jeu |
+|---|---|---|
+| Caresse | 72 | invite locale « Caresser » (F) sur les dragons posés du joueur |
+| Salut | 48 | le propriétaire entre dans un rayon de 14 studs |
+| Gratte, Flaire | 48 | gestes au perchoir (poids 2 et 3) |

@@ -13,9 +13,30 @@ ComportementDragon.GESTES = {
 	{ "Toilettage", 3 },
 	{ "Etirement", 2 },
 	{ "Content", 1 },
+	{ "Flaire", 3 }, -- lot 2
+	{ "Gratte", 2 }, -- lot 2
 } :: { { any } }
 ComportementDragon.DELAI_MIN, ComportementDragon.DELAI_MAX = 7, 16 -- secondes entre deux gestes (PROVISOIRE)
 ComportementDragon.CHANCE_SOMMEIL = 0.35 -- la nuit, part des dragons posés qui dorment (PROVISOIRE)
+
+-- Lot 2 : le dragon salue son propriétaire qui s'approche (une fois par passage, pas en dormant)
+ComportementDragon.RAYON_SALUT = 14 -- studs (PROVISOIRE)
+ComportementDragon.PAUSE_SALUT = 25 -- secondes entre deux saluts d'un même dragon (PROVISOIRE)
+
+-- Vrai si le dragon doit saluer : le propriétaire vient d'entrer dans le rayon (il était dehors au dernier contrôle),
+-- le dragon est éveillé et n'a pas salué récemment.
+function ComportementDragon.salue(
+	dist: number,
+	etaitLoin: boolean,
+	dernier: number,
+	maintenant: number,
+	dort: boolean
+): boolean
+	return not dort
+		and etaitLoin
+		and dist <= ComportementDragon.RAYON_SALUT
+		and maintenant - dernier >= ComportementDragon.PAUSE_SALUT
+end
 
 -- Geste suivant parmi ceux disponibles (nil si aucun) ; r dans [0, 1[.
 function ComportementDragon.geste(dispo: { [string]: any }, r: number): string?

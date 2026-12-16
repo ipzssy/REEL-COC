@@ -9,3 +9,4 @@ Index de toutes les captures : [INDEX_VISUEL.md](../INDEX_VISUEL.md). Visite com
 | Date | Livraison |
 |---|---|
 | 2026-12-16 | [Phase 3 commencée (dragon prototype), interfaces Royaume, forge avec le son](2026-12-16_phase3_prototype) |
+| 2026-12-16 (soir) | [Phase 3, lot 2 : Caresse, Salut, Gratte, Flaire](2026-12-16_phase3_lot2) |

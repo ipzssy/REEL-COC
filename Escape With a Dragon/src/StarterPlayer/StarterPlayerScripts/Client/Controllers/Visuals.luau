@@ -40,9 +40,49 @@ type DragonVis = {
 	geste: number, -- horloge du prochain geste
 	graine: number, -- tirage stable : ce dragon dort-il la nuit ?
 	boucleRepos: string?, -- « Repos » ou « Sommeil » en cours
+	-- lot 2 : relation avec le propriétaire
+	salut: number, -- horloge du dernier salut
+	proprioLoin: boolean, -- le propriétaire était hors du rayon au dernier contrôle
+	caresse: ProximityPrompt?, -- invite locale « Caresser » (dragons du joueur seulement, purement visuelle)
 }
 local dragonVis: { [Instance]: DragonVis } = {}
 local lizardVis: { [Instance]: Model } = {}
+
+-- Phase 3, lot 2 : le dragon posé du joueur le salue quand il approche et se laisse caresser (invite locale,
+-- aucun effet de jeu : rien n'est envoyé au serveur).
+local function relation(v: DragonVis, root: BasePart, dispo: { [string]: any }, dort: boolean, frameClock: number)
+	local perso = game.Players.LocalPlayer.Character
+	local hrp = perso and perso:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not hrp then
+		return
+	end
+	local d = (hrp.Position - root.Position).Magnitude
+	if dispo.Salut and ComportementDragon.salue(d, v.proprioLoin, v.salut, frameClock, dort) then
+		CreatureAnim.oneShot(v.model, "Salut")
+		v.salut = frameClock
+		v.geste = frameClock + ComportementDragon.delai(math.random())
+	end
+	v.proprioLoin = d > ComportementDragon.RAYON_SALUT
+	if dispo.Caresse and not v.caresse then
+		local p = Instance.new("ProximityPrompt")
+		p.ActionText = "Caresser"
+		p.ObjectText = (Catalog.Dragons[v.species] :: any).name or v.species
+		p.KeyboardKeyCode = Enum.KeyCode.F -- E reste réservé aux œufs et aux bassins
+		p.HoldDuration = 0
+		p.MaxActivationDistance = 9
+		p.RequiresLineOfSight = false
+		p.Style = Enum.ProximityPromptStyle.Default
+		p.Triggered:Connect(function()
+			CreatureAnim.oneShot(v.model, "Caresse")
+			v.geste = os.clock() + ComportementDragon.delai(math.random()) -- frameClock = os.clock() de l'image
+		end)
+		p.Parent = root
+		v.caresse = p
+	end
+	if v.caresse then
+		v.caresse.Enabled = not dort
+	end
+end
 type LizardState = {
 	phase: string?,
 	orb: BasePart?,
@@ -216,6 +256,9 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 					geste = frameClock + ComportementDragon.delai(math.random()),
 					graine = math.random(),
 					boucleRepos = nil,
+					salut = -math.huge,
+					proprioLoin = true,
+					caresse = nil,
 				}
 				dragonVis[slot] = vis
 			end
@@ -282,6 +325,9 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 				if voulu ~= v.boucleRepos then
 					CreatureAnim.loop(v.model, voulu, nil, 0.8)
 					v.boucleRepos = voulu
+				end
+				if mine then
+					relation(v, root, dispo, voulu == "Sommeil", frameClock)
 				end
 				if voulu == "Repos" and frameClock >= v.geste then
 					local g = ComportementDragon.geste(dispo, math.random())

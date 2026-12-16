@@ -1,14 +1,25 @@
 local C = require("../src/ReplicatedStorage/Shared/Logic/ComportementDragon")
 return function(T)
-	local tout = { Regard = 1, Baillement = 1, Secoue = 1, Toilettage = 1, Etirement = 1, Content = 1, Sommeil = 1 }
+	local tout = {
+		Regard = 1,
+		Baillement = 1,
+		Secoue = 1,
+		Toilettage = 1,
+		Etirement = 1,
+		Content = 1,
+		Flaire = 1,
+		Gratte = 1,
+		Sommeil = 1,
+	}
 	-- répartition conforme aux poids
 	local n, compte = 10000, {}
 	for i = 0, n - 1 do
 		local g = C.geste(tout, i / n)
 		compte[g] = (compte[g] or 0) + 1
 	end
-	T.eq(compte.Regard, 3334, "Regard : 5 / 15")
-	T.eq(compte.Content, 666, "Content : 1 / 15, rare")
+	T.eq(compte.Regard, 2500, "Regard : 5 / 20")
+	T.eq(compte.Content, 500, "Content : 1 / 20, rare")
+	T.eq(compte.Flaire, 1500, "Flaire : 3 / 20 (lot 2)")
 	-- seuls les gestes disponibles
 	T.eq(C.geste({ Regard = 1 }, 0.99), "Regard", "un seul geste disponible")
 	T.eq(C.geste({ Vol = 1, Repos = 1 }, 0.5), nil, "aucun geste de vie : rien")
@@ -28,4 +39,10 @@ return function(T)
 		end
 	end
 	T.eq(dorment, 350, "35 % des dragons dorment la nuit")
+	-- lot 2 : salut au propriétaire
+	T.ok(C.salue(10, true, -100, 0, false), "entre dans le rayon : salue")
+	T.ok(not C.salue(10, false, -100, 0, false), "déjà proche : ne resalue pas")
+	T.ok(not C.salue(30, true, -100, 0, false), "trop loin")
+	T.ok(not C.salue(10, true, -5, 0, false), "a salué il y a 5 s")
+	T.ok(not C.salue(10, true, -100, 0, true), "endormi : ne salue pas")
 end

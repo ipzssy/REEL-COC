@@ -130,3 +130,7 @@ Dossier : [SUIVI_VISUEL/2026-12-16_phase3_prototype](https://github.com/ipzssy/R
 ### [Performances constatées](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_prototype/performances) — Mesures réelles
 
 <!-- fin:SUIVI_VISUEL/2026-12-16_phase3_prototype -->
+
+## Suivi visuel — 2026-12-16 (soir) : phase 3, lot 2
+
+- [Relevé](https://github.com/ipzssy/REEL-COC/tree/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_lot2) · [planche des poses (Blender, NON STUDIO)](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_phase3_lot2/blender_poses_lot2_NON_STUDIO.jpg)

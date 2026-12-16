@@ -29,6 +29,11 @@ local Sets: { [string]: AnimSet } = {
 		Sommeil = 81068175233042,
 		Content = 126558228288891,
 		Baillement = 87748886377031,
+		-- phase 3, lot 2 (PROVISOIRE)
+		Caresse = 78454131304042,
+		Salut = 81668177725693,
+		Gratte = 89851229898804,
+		Flaire = 73585643948315,
 	},
 	-- Dragon_Wyverne (Orageante)
 	Dragon_Wyverne = {
