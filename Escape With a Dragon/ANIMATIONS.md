@@ -48,3 +48,9 @@ Agent spécialisé : `blender/dragons_v3/phase3_familles/{Wyverne,Hydre,Serpenti
   jeux Quadrupède et Wyverne, avec leur profil de cadence).
 - Défaut connu : le halo de l'Amphiptère ne suit pas la tête pendant certains gestes.
 
+
+## Lézards v8 — gestes d'humeur (2026-12-16 nuit) — PROVISOIRE, écrit, non testé en jeu
+Script `blender/scripts/lezards_v8_anims.py`, fichiers `blender/lezards_v8/anims/Lizard_<Jeu>/`. 6 gestes par squelette :
+Regard, Content, Toilettage, Sommeil (boucle), Salut, plus Lechage (Gecko), GouteAir (Varan), Dresse (Basilic),
+Deploiement (Collerette). 24 animations envoyées et approuvées ; première et dernière image = pose de Repos.
+Pas encore appelés par le code du jeu (aucun déclencheur d'humeur des lézards) : à brancher.

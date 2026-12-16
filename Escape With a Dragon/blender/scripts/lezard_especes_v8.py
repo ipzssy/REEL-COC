@@ -1142,8 +1142,9 @@ def cuire(o, chemin, taille=512):
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.004)
     bpy.ops.object.mode_set(mode="OBJECT")
-    # v8 : densité de texture accrue sur les yeux (x2,4) et le visage (x1,5), puis nouveau rangement des îlots
-    yeux = {"Contour", "IrisBord", "Iris", "IrisCoeur", "Pupille", "Reflet", "Paupiere", "Bouche", "Joues"}
+    # v8 : densité de texture accrue sur l'iris et la pupille (x2,2) et le visage (x1,3), puis nouveau rangement des
+    # îlots ; le globe et la paupière (couleur unie, surtout cachés) ne sont PAS agrandis (place gardée pour le corps)
+    yeux = {"Contour", "IrisBord", "Iris", "IrisCoeur", "Pupille", "Reflet", "Bouche"}
     me = o.data
     bm = bmesh.new()
     bm.from_mesh(me)
@@ -1151,7 +1152,7 @@ def cuire(o, chemin, taille=512):
     part = bm.verts.layers.int.get("part")
     for f in bm.faces:
         nom = me.materials[f.material_index].name.split(".")[0] if me.materials else ""
-        k = 2.4 if nom in yeux else 1.5 if part and all(v[part] == 7 for v in f.verts) else 1.0
+        k = 2.2 if nom in yeux else 0.6 if nom == "Paupiere" else 1.3 if part and all(v[part] == 7 for v in f.verts) else 1.0
         if k != 1.0:
             for lp in f.loops:
                 lp[uvl].uv *= k

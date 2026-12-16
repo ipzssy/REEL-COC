@@ -44,6 +44,9 @@
 
 ## Validation conditionnelle CQ V3 — 2026-12-16
 - `tools/check.sh` : TOUT EST VERT après les corrections (filtres, montures).
+- **2026-12-16 (nuit) — Lézards v8, installation** : 6 modèles et 24 animations « Approved », 15 textures actives
+  (10 encore en modération) ; installation Studio : 60 lézards, 0 erreur, 18 os chacun ; place sauvegardée v237.
+  NON VÉRIFIÉ : affichage et lecture des gestes en partie (aucune partie lancée), clignements des anciennes animations.
 - **Testé en jeu** (place privée v216 → v220, Studio au premier plan avec accord, profil ESSAI_phase2integ, 2 000 dragons) :
   - Monde 3D visible ; 60 images/s au repos.
   - Filtres de l'Antre : « Tous » → « Posés » pire image **82 ms** (avant 781), moyenne 17,9 ms ; « Posés » → « Tous »

@@ -1,4 +1,4 @@
--- Installe les 60 lézards par espèce (blender/scripts/lezard_especes.py, PACK=10) dans ReplicatedStorage.Assets.Lezards.
+-- Installe les 60 lézards v8 (blender/scripts/lezard_especes_v8.py, PACK=10 ; ancienne version : install_lezards_v7.luau) dans ReplicatedStorage.Assets.Lezards.
 -- À exécuter dans Studio en mode Édition, Rojo connecté (lit Shared/Config/Lezards). Ré-exécutable.
 -- Même principe que install_dragons.luau : 10 espèces par FBX, squelettes relus dans les maillages.
 
@@ -6,30 +6,30 @@ local AS = game:GetService("AssetService")
 local RS = game:GetService("ReplicatedStorage")
 
 local LOTS = {
-	99281039545221,
-	107585555512952,
-	129735200305384,
-	101236586374900,
-	103001951220652,
-	87507873301365,
+	86295572165796,
+	118007545393019,
+	77068879509743,
+	70821218153061,
+	101797007740911,
+	91942185597449,
 }
 -- textures de 1024 px, 4 espèces chacune, dans l'ordre du catalogue
 local TEXTURES = {
-	84687479442359,
-	88031621514374,
-	114908828396166,
-	107761820990134,
-	85280813715308,
-	108076735021764,
-	93245944172733,
-	116064200759563,
-	137021830330712,
-	109932833697098,
-	107769286441408,
-	102546077931011,
-	111065049953966,
-	128538079326644,
-	89900325105025,
+	78556805586070,
+	112590095198280,
+	93426269993059,
+	102777532690908,
+	127349842482226,
+	130768404104940,
+	113407413739562,
+	74673245010937,
+	109930397933601,
+	128510037359503,
+	96984748327754,
+	127805698110872,
+	123023280399322,
+	86254625018547,
+	96685664080936,
 }
 local IDS = {} -- même ordre que le catalogue
 for _, l in require(RS.Shared.Catalog).LizardList do

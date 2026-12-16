@@ -210,6 +210,9 @@
 ## CQ V8 : corrections des biomes 4-6, biomes 7-9 construits — 2026-12-13
 - `CQ_V8_INSTRUCTIONS.md` (consigne), DECISIONS.
 - Nouveau module Blender `blender/scripts/monde9/cq8.py` (appelé par `biomes9.dress` pour les biomes 4 à 9).
+- **2026-12-16 (nuit) — Lézards v8 installés** (place v237) : 60 modèles retravaillés (yeux expressifs, pupilles,
+  collerette, +18 % de triangles), 15 textures, 24 gestes d'humeur dans `Config/Animations.luau` ; tailles
+  `Config/Lezards.luau` régénérées ; ancien installateur conservé (`install_lezards_v7.luau`).
 - **Marais (4)** : vraies nappes d'eau marécageuse (2 maillages, rive organique, îlots de vase ; verre semi-transparent
   dans Roblox, sol de jeu inchangé à 0 : eau à la cheville, purement visuelle) ; cause de l'aspect « prairie » trouvée :
   les anciennes mares étaient exportées en NÉON vert opaque. Racines géantes en arches, palétuviers sur échasses avec

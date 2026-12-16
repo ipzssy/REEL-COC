@@ -162,6 +162,13 @@ local Sets: { [string]: AnimSet } = {
 		Transport = 95452982295533,
 		Recolte = 140103020941130,
 		Vente = 140257146551145,
+		-- Lézards v8 (2026-12-16, blender/lezards_v8/anims/Lizard_Gecko) : gestes d'humeur. PROVISOIRE.
+		Regard = 83668004874528,
+		Content = 92935510213982,
+		Toilettage = 77091203833642,
+		Sommeil = 105709189839560,
+		Salut = 118752371879415,
+		Lechage = 118473784405565,
 	},
 	Lizard_Varan = {
 		Repos = 99699637888108,
@@ -170,6 +177,13 @@ local Sets: { [string]: AnimSet } = {
 		Transport = 114626743950676,
 		Recolte = 137209335988970,
 		Vente = 101203225400236,
+		-- Lézards v8 (2026-12-16, blender/lezards_v8/anims/Lizard_Varan) : gestes d'humeur. PROVISOIRE.
+		Regard = 134846032677284,
+		Content = 80809639254598,
+		Toilettage = 132696263241613,
+		Sommeil = 121922851281447,
+		Salut = 95963877507228,
+		GouteAir = 78450399873011,
 	},
 	Lizard_Basilic = {
 		Repos = 106114487151277,
@@ -178,6 +192,13 @@ local Sets: { [string]: AnimSet } = {
 		Transport = 106899314314237,
 		Recolte = 70694033633260,
 		Vente = 134755670026783,
+		-- Lézards v8 (2026-12-16, blender/lezards_v8/anims/Lizard_Basilic) : gestes d'humeur. PROVISOIRE.
+		Regard = 79204549876158,
+		Content = 116953668775433,
+		Toilettage = 114767549129360,
+		Sommeil = 76580096436140,
+		Salut = 105310789036356,
+		Dresse = 139883495215338,
 	},
 	Lizard_Collerette = {
 		Repos = 102030346403954,
@@ -186,6 +207,13 @@ local Sets: { [string]: AnimSet } = {
 		Transport = 77961227571427,
 		Recolte = 77721953099031,
 		Vente = 92727006456719,
+		-- Lézards v8 (2026-12-16, blender/lezards_v8/anims/Lizard_Collerette) : gestes d'humeur. PROVISOIRE.
+		Regard = 77430132648904,
+		Content = 115348572222448,
+		Toilettage = 138553888005173,
+		Sommeil = 88157408355980,
+		Salut = 117053898925884,
+		Deploiement = 99834808319450,
 	},
 }
 

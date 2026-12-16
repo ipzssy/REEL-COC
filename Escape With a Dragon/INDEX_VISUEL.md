@@ -110,6 +110,13 @@ Dossier : [CAPTURES/VISITE_COMPLETE](https://github.com/ipzssy/REEL-COC/tree/cla
 
 <!-- fin:CAPTURES/VISITE_COMPLETE -->
 
+<!-- debut:SUIVI_VISUEL/2026-12-16_lezards_v8 -->
+## Suivi visuel — lézards v8 (2026-12-16 nuit) — installés dans la place privée, non vus en jeu
+Rendus Blender hors jeu.
+- [v7 contre v8, 60 lézards](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_lezards_v8/comparaison_v7_v8.jpg) · [vus de loin, texture du jeu](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_lezards_v8/jeu_distance_v7_v8.jpg)
+- Poses : [Gecko](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_lezards_v8/poses_Gecko.jpg) · [Varan](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_lezards_v8/poses_Varan.jpg) · [Basilic](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_lezards_v8/poses_Basilic.jpg) · [Collerette](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_lezards_v8/poses_Collerette.jpg) · [notes](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_lezards_v8/README.md)
+<!-- fin:SUIVI_VISUEL/2026-12-16_lezards_v8 -->
+
 <!-- debut:SUIVI_VISUEL/2026-12-16_arene_v2 -->
 ## Suivi visuel — arène v2, maquette 3D du Colisée (2026-12-16 nuit) — PRÉPARATION, non intégrée
 MAQUETTE PROVISOIRE : rendus Blender hors jeu.
