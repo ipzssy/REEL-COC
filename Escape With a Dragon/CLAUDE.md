@@ -67,6 +67,10 @@ Avant toute vidéo : lire `MARKETING/MARKETING_GUIDE.md` (méthode) et `MARKETIN
 - S'inspirer des techniques d'une référence, jamais de ses textes, sa voix, sa musique ou ses plans.
 - Filmer demande l'accord de l'utilisateur (son écran est occupé). Le marketing n'interrompt pas le développement.
 
+## Outils externes (2026-12-17)
+Lire `OUTILS_EXTERNES.md` : Figma (interfaces, plugin installé, compte à connecter), SFXMint (sons CC0, clé gratuite dans la
+variable `SFXMINT_API_KEY`, jamais dans le dépôt), Blender, Roblox Studio, GitHub, ChatGPT. Versions gratuites uniquement.
+
 ## Outils
 - `tools/setup_toolchain.sh` (Linux) ou `rokit install` (Windows/Mac) : rojo, lune, stylua, luau-lsp.
 - `tools/check.sh` : StyLua + luau-lsp (types de l'API Roblox réelle) + tests Lune + `rojo build`.

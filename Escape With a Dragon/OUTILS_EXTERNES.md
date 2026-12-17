@@ -1,0 +1,57 @@
+# OUTILS_EXTERNES.md — environnement de production (mis en place le 2026-12-17)
+
+À relire au début de chaque conversation qui touche aux interfaces, aux sons, aux modèles ou aux tests.
+**Aucune clé, aucun jeton, aucun mot de passe dans ce dépôt (public).**
+
+## Rôle de chaque outil
+| Outil | Rôle | État au 2026-12-17 |
+|---|---|---|
+| Claude Code | Programmation, coordination, documentation | en service |
+| Figma (MCP officiel) | Direction artistique et maquettes des interfaces | installé, **connexion du compte à faire par le propriétaire** |
+| Blender (`-b` uniquement) | Modèles et animations, voir `TRIPO_BLENDER_PIPELINE.md` | en service |
+| SFXMint (MCP) | Effets sonores CC0 | installé, recherche **testée et fonctionnelle** ; téléchargement bloqué sans clé |
+| Roblox Studio (MCP) | Intégration et tests, place privée 106636963352161 seulement | en service |
+| GitHub (REEL-COC) | Sauvegardes et documentation | en service |
+| ChatGPT | Game design, stratégie, contrôle qualité (via le propriétaire) | hors de Claude Code |
+
+## Figma
+- Installation faite : `claude plugin install figma@claude-plugins-official` → plugin `figma` v2.2.211, portée utilisateur
+  (tous les projets). Il apporte le serveur `https://mcp.figma.com/mcp` et les skills Figma (figma-use, etc.).
+- État vérifié (`claude mcp list`) : `plugin:figma:figma … ! Needs authentication`.
+- **Connexion (à faire une seule fois par le propriétaire)** : dans un terminal, lancer `claude`, taper `/mcp`, choisir
+  `plugin:figma:figma`, « Authenticate », puis cliquer « Allow access » sur la page Figma qui s'ouvre. Message attendu :
+  « Authentication successful ». Rien d'autre à autoriser ; ne rien payer.
+- Les outils Figma n'apparaissent que dans une **nouvelle conversation** après la connexion.
+- **Limites de l'offre gratuite (Starter), doc officielle lue le 2026-12-17** :
+  - 20 appels d'outils **par mois** (siège View ou Collab) ;
+  - l'écriture dans le canevas (`use_figma`, création de maquettes) est réservée aux plans Professional, Education,
+    Organization et Enterprise, avec un siège Full pour écrire hors des brouillons ;
+  - exports Starter limités (vidéo 30 i/s, 1920 × 1080).
+  → En gratuit, Figma MCP sert surtout à **lire** des maquettes faites à la main par le propriétaire dans Figma
+  (contexte, captures, export d'images). Créer les maquettes par Claude exige un abonnement : **décision du propriétaire**.
+- Export vers Roblox : `download_assets` (PNG/SVG, URL temporaires) puis l'outil Studio `upload_image`, qui accepte
+  directement les URL d'images Figma (`https://www.figma.com/api/mcp/asset/...`) et renvoie des `rbxassetid`.
+  Puis noter chaque id dans `blender/ASSET_IDS.md`. Non testé tant que Figma n'est pas connecté.
+- Espace de travail prévu (PROVISOIRE, à créer après connexion et accord ; la refonte artistique n'est pas lancée) :
+  fichier « Escape With a Dragon — Interfaces », pages : 00 Fondations (couleurs, typographies, icônes) · 01 Composants ·
+  02 HUD · 03 Inventaire · 04 Boutique · 05 Index · 06 Rebirth · 07 Échanges · 08 Incubateurs · 09 Améliorations ·
+  10 Classements · 11 Prototypes et transitions. Cadres par écran : PC 1920 × 1080, téléphone paysage 844 × 390,
+  tablette 1180 × 820, console 1920 × 1080 (zone sûre 5 %). Références : `UI_DESIGN.md`, `REFERENCES/maquettes/`.
+
+## SFXMint
+- Installation faite : `claude mcp add --scope user --transport http sfxmint "https://sfxmint.com/mcp?ref=claude-code"`.
+  État vérifié : `√ Connected`.
+- Test réel du 2026-12-17 (requêtes directes au serveur) : `initialize` OK (sfxmint 1.13.0), 18 outils listés,
+  16 recherches `search_sounds` réussies → `SFXMINT_BIBLIOTHEQUE.md`. Téléchargement sans clé : **refusé (429,
+  download_limit)**, comme prévu par la doc.
+- **Clé gratuite (à faire par le propriétaire)** : créer un compte gratuit sur https://sfxmint.com/key (sans carte),
+  créer une clé, puis la mettre dans une variable d'environnement Windows, jamais dans un fichier du dépôt :
+  `setx SFXMINT_API_KEY "<la clé>"`. Ensuite Claude remplace le serveur par la version avec en-tête
+  `Authorization: Bearer ${SFXMINT_API_KEY}` (la clé reste dans la variable, Claude ne la recopie nulle part).
+- Limites gratuites : sans clé 20 appels par jour ; avec clé gratuite 100 appels par jour, 3 téléchargements par jour
+  (site et API ensemble), 10 par mois via MCP. Génération de sons par IA : **payante uniquement** → interdite sans accord.
+- Licence : bibliothèque en **CC0 1.0** (usage commercial libre, jeux compris, sans attribution), y compris en gratuit.
+  Les sons générés par IA ne sont **pas** CC0 (usage dans nos projets, pas de revente des fichiers seuls). Le site
+  indique que ses sons de bibliothèque sont générés par IA. Les règles propres à Roblox ne sont pas citées par SFXMint.
+- Méthode : chercher → `create_listen_page` (le propriétaire écoute et choisit) → `get_picks` → télécharger → normaliser
+  et convertir → envoyer sur Roblox (place privée) → id dans `blender/ASSET_IDS.md` → licence dans `AUDIO.md`.

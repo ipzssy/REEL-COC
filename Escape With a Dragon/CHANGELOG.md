@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## Outils externes — 2026-12-17
+- Figma : plugin officiel `figma@claude-plugins-official` v2.2.211 installé (portée utilisateur) ; authentification à faire.
+- SFXMint : serveur MCP `sfxmint` ajouté (portée utilisateur), testé ; `SFXMINT_BIBLIOTHEQUE.md` (63 sons candidats CC0).
+- Nouveau `OUTILS_EXTERNES.md` (rôles, connexions, limites gratuites, méthode) ; renvois dans `CLAUDE.md` et `AUDIO.md`.
+
 ## Corrections prioritaires du propriétaire — 2026-12-16/17 (nuit), place v242 — EN COURS, non validé
 - **Force du personnage** : `Config/EntrainementForce`, `Logic/EntrainementForce` (+ test), `Services/ForceService`,
   `Controllers/ForceFx`. Une station devant chaque base (estrade, râtelier, monolithe runique), gratuite et illimitée,

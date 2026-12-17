@@ -1,5 +1,10 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-17 — OUTILS FIGMA ET SFXMINT INSTALLÉS (aucun code du jeu modifié).** Plugin Figma installé, connexion du
+compte en attente du propriétaire ; SFXMint installé et testé (recherche OK, téléchargement bloqué sans clé gratuite).
+Sélection sonore candidate en 15 catégories : `SFXMINT_BIBLIOTHEQUE.md`. Mode d'emploi permanent : `OUTILS_EXTERNES.md`.
+Refonte artistique NON lancée (attend validation).
+
 **2026-12-17 — SÉANCE FILMÉE (Studio au premier plan, accord).** Captures réelles de la zone des bases (après),
 station et séance de Force, vol en monture, vol d'œuf et fuite avec gardienne en vol : `SUIVI_VISUEL/2026-12-17_corrections_reel`.
 Pas de capture réelle « avant » (n'existait pas). Capture en l'air par la gardienne non filmée. Non validé.

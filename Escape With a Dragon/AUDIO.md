@@ -2,6 +2,8 @@
 Besoins : musique jour / nuit / poursuite, ambiances des 12 biomes, sons de vortex, dépôt d'orbe, vente (caisse),
 Roll (roulement + révélation par rareté), éclosion, rugissements par archétype, alerte gardien, notifications.
 Sources : sons originaux ou bibliothèque Roblox (Creator Store) avec licence compatible. Volumes réglables (Paramètres).
+SFXMint (2026-12-17) : sélection candidate CC0 dans `SFXMINT_BIBLIOTHEQUE.md`, méthode dans `OUTILS_EXTERNES.md` ;
+rien de téléchargé ni d'intégré.
 
 ## Sons de l'entraînement de Force (corrections du propriétaire, 2026-12-16) — ORIGINAUX
 Synthétisés par `tools/synth_force_sounds.py` (aucun son tiers), joués par `Controllers/ForceFx` (groupe « Effets »).

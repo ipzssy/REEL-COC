@@ -1,5 +1,12 @@
 # DECISIONS.md
 
+## Outils externes (2026-12-17)
+- [V] Demandé par le propriétaire : Figma = référence pour les interfaces ; SFXMint = effets sonores ; rôles dans `OUTILS_EXTERNES.md`.
+- [P] Versions gratuites seulement. Figma Starter : 20 appels/mois et pas d'écriture dans le canevas → maquettes dessinées
+  à la main dans Figma puis lues par Claude, tant qu'aucun abonnement n'est décidé par le propriétaire.
+- [P] Sons SFXMint : bibliothèque CC0 seulement ; génération IA (payante) exclue sans accord. Aucun son retenu avant écoute
+  par le propriétaire.
+
 ## Corrections prioritaires du propriétaire (2026-12-16 nuit) — [V] priment sur les décisions antérieures
 - Force : gagnée par l'entraînement GRATUIT et ILLIMITÉ du personnage (station devant chaque base), plus par son dragon.
 - Village et bases compacts ; les 12 biomes ne bougent pas.

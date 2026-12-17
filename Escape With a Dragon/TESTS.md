@@ -1,5 +1,12 @@
 # TESTS.md
 
+## Outils externes — 2026-12-17 (tests réels)
+- `claude mcp list` : `sfxmint … √ Connected` ; `plugin:figma:figma … ! Needs authentication` (compte non connecté).
+- SFXMint, requêtes JSON-RPC directes : `initialize` OK (version 1.13.0), `tools/list` = 18 outils, 15 `search_sounds`
+  réussies (7 catégories avec correspondance exacte, 8 « proches »), licence CC0-1.0 sur chaque résultat.
+- SFXMint, téléchargement d'un MP3 sans clé : HTTP 429 `download_limit` (attendu). Aucun son téléchargé.
+- Figma : aucun outil testé (connexion du compte requise). Lecture, création, export : NON vérifiés.
+
 ## Corrections prioritaires — séance FILMÉE 2026-12-17, Studio AU PREMIER PLAN (accord), place v242
 Vraies touches du clavier envoyées au jeu ; profil d'essai ; jour imposé puis remis.
 - Force : touche E → répétitions validées (barre 15 / 144), personnage animé, panneau affiché. Vu à l'image.
