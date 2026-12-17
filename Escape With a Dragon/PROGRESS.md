@@ -1,5 +1,10 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-17 (suite) — ENVIRONNEMENT SANS ABONNEMENT (aucun code du jeu modifié).** Installation Figma/SFXMint validée par
+le propriétaire et ChatGPT. Alternatives à Figma étudiées (`OUTILS_DESIGN_ALTERNATIVES.md`) ; chaîne SVG/HTML → PNG testée.
+Sons : charte (`SONS/CHARTE_SONORE.md`), sélection triée (52 sons retenus, 43 écartés), page d'écoute locale ; page SFXMint
+reportée (limite gratuite atteinte). Accès de ChatGPT par `POUR_CHATGPT/`. Rien n'est validé ; biomes et DA inchangés (GDD V3).
+
 **2026-12-17 — OUTILS FIGMA ET SFXMINT INSTALLÉS (aucun code du jeu modifié).** Plugin Figma installé, connexion du
 compte en attente du propriétaire ; SFXMint installé et testé (recherche OK, téléchargement bloqué sans clé gratuite).
 Sélection sonore candidate en 15 catégories : `SFXMINT_BIBLIOTHEQUE.md`. Mode d'emploi permanent : `OUTILS_EXTERNES.md`.

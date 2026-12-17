@@ -1,0 +1,170 @@
+{
+ "title": "Escape With a Dragon — sélection V1",
+ "events": [
+  {
+   "event": "Rugissement de dragon (salut, alerte gardien)",
+   "sounds": [
+    "dragon-roar-03",
+    "dragon-roar-02",
+    "monster-roar-11"
+   ]
+  },
+  {
+   "event": "Interaction douce avec un compagnon",
+   "sounds": [
+    "cute-creature-chirp-07",
+    "breathing-04"
+   ]
+  },
+  {
+   "event": "Battement d'ailes de la monture",
+   "sounds": [
+    "animal-wing-flap-09",
+    "monster-movement-10",
+    "animal-wing-flap-14"
+   ]
+  },
+  {
+   "event": "Décollage (touche F)",
+   "sounds": [
+    "vulture-09",
+    "transition-whoosh-72"
+   ]
+  },
+  {
+   "event": "Atterrissage",
+   "sounds": [
+    "shockwave-05",
+    "breathing-04"
+   ]
+  },
+  {
+   "event": "Élan / accélération",
+   "sounds": [
+    "ambience-wind-71",
+    "short-video-whoosh-03",
+    "transition-whoosh-72"
+   ]
+  },
+  {
+   "event": "Vent continu en vol (boucle à préparer)",
+   "sounds": [
+    "blizzard-wind-10",
+    "hurricane-01"
+   ]
+  },
+  {
+   "event": "Tension de poursuite",
+   "sounds": [
+    "tension-drone-03"
+   ]
+  },
+  {
+   "event": "Coquille qui craque",
+   "sounds": [
+    "egg-crack-09",
+    "egg-crack-05",
+    "egg-crack-12"
+   ]
+  },
+  {
+   "event": "Révélation d'éclosion",
+   "sounds": [
+    "feedback-celebration-08",
+    "quest-03",
+    "door-chest-open-02"
+   ]
+  },
+  {
+   "event": "Ramassage d'orbe",
+   "sounds": [
+    "magic-sparkle-04",
+    "gem-collect-03",
+    "gem-collect-08"
+   ]
+  },
+  {
+   "event": "Dépôt d'orbes dans la base",
+   "sounds": [
+    "magic-scifi-heal-14",
+    "magic-scifi-heal-01",
+    "gem-collect-05"
+   ]
+  },
+  {
+   "event": "Vente / collecte de pièces",
+   "sounds": [
+    "coin-purse-06",
+    "coin-purse-03",
+    "office-cash-register-05"
+   ]
+  },
+  {
+   "event": "Répétition d'entraînement (en plus des sons originaux)",
+   "sounds": [
+    "gym-weights-07",
+    "pain-grunt-06"
+   ]
+  },
+  {
+   "event": "Amélioration / niveau gagné",
+   "sounds": [
+    "feedback-level-up-38",
+    "feedback-level-up-82",
+    "feedback-level-up-36"
+   ]
+  },
+  {
+   "event": "Rebirth (montée en puissance)",
+   "sounds": [
+    "transformation-01",
+    "magic-wand-12",
+    "magic-sparkle-07"
+   ]
+  },
+  {
+   "event": "Vortex / portail",
+   "sounds": [
+    "magic-scifi-portal-32",
+    "magic-scifi-portal-64",
+    "magic-scifi-teleport-64"
+   ]
+  },
+  {
+   "event": "Clic de bouton",
+   "sounds": [
+    "ui-click-08",
+    "ui-click-30",
+    "ready-click-04"
+   ]
+  },
+  {
+   "event": "Ouverture d'un menu",
+   "sounds": [
+    "ui-element-appear-06",
+    "ui-pop-31"
+   ]
+  },
+  {
+   "event": "Confirmation / achat validé",
+   "sounds": [
+    "short-ui-confirm-03",
+    "gem-collect-03"
+   ]
+  },
+  {
+   "event": "Foule de l'arène",
+   "sounds": [
+    "goal-horn-01"
+   ]
+  },
+  {
+   "event": "Ambiance forêt (biome 1)",
+   "sounds": [
+    "ambience-forest-50",
+    "ambience-forest-49",
+    "ambience-forest-55"
+   ]
+  }
+ ]
+}

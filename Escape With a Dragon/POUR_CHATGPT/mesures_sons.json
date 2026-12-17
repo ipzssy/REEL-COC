@@ -1,0 +1,134 @@
+[
+ {
+  "fichier": "blender/sons/charge.wav",
+  "lufs_integre": -12.7,
+  "crete_dbtp": -1.4,
+  "duree_s": 2.6
+ },
+ {
+  "fichier": "blender/sons/dragon_battement.wav",
+  "lufs_integre": -70.0,
+  "crete_dbtp": -1.9,
+  "duree_s": 0.35
+ },
+ {
+  "fichier": "blender/sons/dragon_grattement.wav",
+  "lufs_integre": -18.6,
+  "crete_dbtp": -2.3,
+  "duree_s": 0.9
+ },
+ {
+  "fichier": "blender/sons/dragon_reniflement.wav",
+  "lufs_integre": -18.3,
+  "crete_dbtp": -3.1,
+  "duree_s": 0.9
+ },
+ {
+  "fichier": "blender/sons/dragon_ronron.wav",
+  "lufs_integre": -18.7,
+  "crete_dbtp": -1.9,
+  "duree_s": 1.6
+ },
+ {
+  "fichier": "blender/sons/dragon_salut.wav",
+  "lufs_integre": -10.0,
+  "crete_dbtp": -1.0,
+  "duree_s": 0.7
+ },
+ {
+  "fichier": "blender/sons/eclat.wav",
+  "lufs_integre": -23.1,
+  "crete_dbtp": -1.4,
+  "duree_s": 2.2
+ },
+ {
+  "fichier": "blender/sons/fissure.wav",
+  "lufs_integre": -70.0,
+  "crete_dbtp": -0.7,
+  "duree_s": 0.35
+ },
+ {
+  "fichier": "blender/sons/gardien_battement.wav",
+  "lufs_integre": -19.1,
+  "crete_dbtp": -1.0,
+  "duree_s": 0.6
+ },
+ {
+  "fichier": "blender/sons/gardien_claquement.wav",
+  "lufs_integre": -24.7,
+  "crete_dbtp": -3.4,
+  "duree_s": 0.4
+ },
+ {
+  "fichier": "blender/sons/gardien_pas.wav",
+  "lufs_integre": -23.6,
+  "crete_dbtp": -1.0,
+  "duree_s": 0.5
+ },
+ {
+  "fichier": "blender/sons/gardien_respiration.wav",
+  "lufs_integre": -17.6,
+  "crete_dbtp": -1.0,
+  "duree_s": 3.2
+ },
+ {
+  "fichier": "blender/sons/gardien_rugissement.wav",
+  "lufs_integre": -11.1,
+  "crete_dbtp": -1.0,
+  "duree_s": 2.4
+ },
+ {
+  "fichier": "blender/sons/revelation.wav",
+  "lufs_integre": -17.0,
+  "crete_dbtp": -1.4,
+  "duree_s": 2.6
+ },
+ {
+  "fichier": "blender/sons/ui_clic.wav",
+  "lufs_integre": -70.0,
+  "crete_dbtp": -5.4,
+  "duree_s": 0.09
+ },
+ {
+  "fichier": "blender/sons/ui_enclume.wav",
+  "lufs_integre": -18.0,
+  "crete_dbtp": -3.1,
+  "duree_s": 0.45
+ },
+ {
+  "fichier": "blender/sons/ui_equipe.wav",
+  "lufs_integre": -15.2,
+  "crete_dbtp": -3.1,
+  "duree_s": 0.42
+ },
+ {
+  "fichier": "blender/sons/ui_fermeture.wav",
+  "lufs_integre": -70.0,
+  "crete_dbtp": -5.2,
+  "duree_s": 0.18
+ },
+ {
+  "fichier": "blender/sons/ui_ouverture.wav",
+  "lufs_integre": -70.0,
+  "crete_dbtp": -4.4,
+  "duree_s": 0.28
+ },
+ {
+  "fichier": "blender/sons/ui_refus.wav",
+  "lufs_integre": -70.0,
+  "crete_dbtp": -5.6,
+  "duree_s": 0.12
+ },
+ {
+  "fichier": "blender/force/force_niveau.wav",
+  "lufs_integre": -15.5,
+  "crete_dbtp": -1.0,
+  "duree_s": 1.6
+ },
+ {
+  "fichier": "blender/force/force_repetition.wav",
+  "lufs_integre": -17.9,
+  "crete_dbtp": -1.0,
+  "duree_s": 0.55
+ }
+]

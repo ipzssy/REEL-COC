@@ -1,5 +1,13 @@
 # DECISIONS.md
 
+## Environnement de production sans abonnement (2026-12-17)
+- [V] Installation Figma et SFXMint validée (propriétaire + ChatGPT). Aucun abonnement sans autorisation.
+- [P] Interfaces : chaîne principale SVG/HTML → PNG → Roblox ; Penpot gratuit comme canevas de relecture (compte à créer
+  par le propriétaire) ; Lunacy en secours. Choix à valider.
+- [P] Sons : charte `SONS/CHARTE_SONORE.md` (palette fantasy organique, une source principale par famille, niveaux, mono/stéréo).
+  Dépôt public : seulement des fichiers CC0 / CC-BY ; Sonniss, Pixabay, Mixkit, Zapsplat, 99Sounds hors dépôt.
+  Creator Store Roblox pour musiques et ambiances (ids seulement).
+
 ## Outils externes (2026-12-17)
 - [V] Demandé par le propriétaire : Figma = référence pour les interfaces ; SFXMint = effets sonores ; rôles dans `OUTILS_EXTERNES.md`.
 - [P] Versions gratuites seulement. Figma Starter : 20 appels/mois et pas d'écriture dans le canevas → maquettes dessinées

@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## Environnement sans abonnement — 2026-12-17
+- `OUTILS_DESIGN_ALTERNATIVES.md` (Penpot, Lunacy, SVG/HTML, Canva, Figma comparés) ; test `OUTILS_TEST/chaine_html_png/`.
+- `SONS/` : `CHARTE_SONORE.md`, `SELECTION_V1.md`, `selection_v1.json`, `ecoute_selection_v1.html`, `payload_listen_page.json`.
+  `SFXMINT_BIBLIOTHEQUE.md` marqué remplacé.
+- `tools/index_ressources.py` → `POUR_CHATGPT/` (index avec liens bruts, 10 planches contact, 22 fiches sonores mesurées).
+
 ## Outils externes — 2026-12-17
 - Figma : plugin officiel `figma@claude-plugins-official` v2.2.211 installé (portée utilisateur) ; authentification à faire.
 - SFXMint : serveur MCP `sfxmint` ajouté (portée utilisateur), testé ; `SFXMINT_BIBLIOTHEQUE.md` (63 sons candidats CC0).

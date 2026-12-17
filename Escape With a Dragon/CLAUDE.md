@@ -70,6 +70,8 @@ Avant toute vidéo : lire `MARKETING/MARKETING_GUIDE.md` (méthode) et `MARKETIN
 ## Outils externes (2026-12-17)
 Lire `OUTILS_EXTERNES.md` : Figma (interfaces, plugin installé, compte à connecter), SFXMint (sons CC0, clé gratuite dans la
 variable `SFXMINT_API_KEY`, jamais dans le dépôt), Blender, Roblox Studio, GitHub, ChatGPT. Versions gratuites uniquement.
+Interfaces sans abonnement : `OUTILS_DESIGN_ALTERNATIVES.md`. Sons : `SONS/CHARTE_SONORE.md` avant tout son. ChatGPT :
+`POUR_CHATGPT/` (relancer `python tools/index_ressources.py` après chaque lot visuel ou sonore).
 
 ## Outils
 - `tools/setup_toolchain.sh` (Linux) ou `rokit install` (Windows/Mac) : rojo, lune, stylua, luau-lsp.

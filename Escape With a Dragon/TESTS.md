@@ -1,5 +1,14 @@
 # TESTS.md
 
+## Environnement sans abonnement — 2026-12-17 (tests réels)
+- Chaîne HTML/SVG → PNG : Edge sans fenêtre → `bouton_test.png` 512 × 160 et `icone_oeuf_test.png` 256 × 256, alpha 0
+  au coin (transparence OK), rendu vérifié à l'image. Envoi Roblox non refait.
+- SFXMint par le MCP de la conversation : `get_sound_set` fantasy-rpg et roblox-game OK, 2 recherches OK, puis
+  « Daily limit reached » (20 appels par jour sans clé) → `create_listen_page` non créée.
+- Page d'écoute locale : affichage vérifié dans le navigateur intégré ; lecture du son NON vérifiée (réseau incertain).
+- `tools/index_ressources.py` : 676 lignes d'index, 10 planches, 22 sons mesurés (ffmpeg ebur128) ; planche des icônes
+  et fiche `force_niveau` vérifiées à l'image. `tools/check.sh` non relancé (aucun fichier Luau modifié).
+
 ## Outils externes — 2026-12-17 (tests réels)
 - `claude mcp list` : `sfxmint … √ Connected` ; `plugin:figma:figma … ! Needs authentication` (compte non connecté).
 - SFXMint, requêtes JSON-RPC directes : `initialize` OK (version 1.13.0), `tools/list` = 18 outils, 15 `search_sounds`

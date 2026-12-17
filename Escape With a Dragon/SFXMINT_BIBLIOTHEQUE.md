@@ -1,5 +1,7 @@
 # SFXMINT_BIBLIOTHEQUE.md — sélection sonore candidate (2026-12-17)
 
+> **Remplacé le 2026-12-17 par `SONS/SELECTION_V1.md`** (sons hors sujet écartés, kits cohérents, charte `SONS/CHARTE_SONORE.md`). Conservé pour l'historique.
+
 **Statut : CANDIDATS À ÉCOUTER, rien n'est téléchargé ni intégré.** Recherches réelles faites le 2026-12-17 sur le
 serveur MCP SFXMint (`search_sounds`, sans clé). Sons de bibliothèque : licence **CC0 1.0** indiquée par l'API
 pour chaque résultat retenu (usage commercial libre, sans attribution). Le site précise que les sons de sa bibliothèque

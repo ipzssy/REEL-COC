@@ -7,12 +7,14 @@
 | Outil | Rôle | État au 2026-12-17 |
 |---|---|---|
 | Claude Code | Programmation, coordination, documentation | en service |
-| Figma (MCP officiel) | Direction artistique et maquettes des interfaces | installé, **connexion du compte à faire par le propriétaire** |
+| Figma (MCP officiel) | Lecture de maquettes (offre gratuite : pas d'écriture) | installé, **connexion du compte à faire par le propriétaire** |
 | Blender (`-b` uniquement) | Modèles et animations, voir `TRIPO_BLENDER_PIPELINE.md` | en service |
 | SFXMint (MCP) | Effets sonores CC0 | installé, recherche **testée et fonctionnelle** ; téléchargement bloqué sans clé |
 | Roblox Studio (MCP) | Intégration et tests, place privée 106636963352161 seulement | en service |
 | GitHub (REEL-COC) | Sauvegardes et documentation | en service |
-| ChatGPT | Game design, stratégie, contrôle qualité (via le propriétaire) | hors de Claude Code |
+| SVG / HTML → PNG (Edge sans fenêtre) | Création des interfaces par Claude, chaîne principale proposée | **testée** le 2026-12-17 |
+| Penpot (MCP officiel) | Canevas de relecture proposé | non installé, attend la décision |
+| ChatGPT | Game design, stratégie, contrôle qualité (via le propriétaire) | consulte GitHub par `POUR_CHATGPT/` |
 
 ## Figma
 - Installation faite : `claude plugin install figma@claude-plugins-official` → plugin `figma` v2.2.211, portée utilisateur
@@ -55,3 +57,10 @@
   indique que ses sons de bibliothèque sont générés par IA. Les règles propres à Roblox ne sont pas citées par SFXMint.
 - Méthode : chercher → `create_listen_page` (le propriétaire écoute et choisit) → `get_picks` → télécharger → normaliser
   et convertir → envoyer sur Roblox (place privée) → id dans `blender/ASSET_IDS.md` → licence dans `AUDIO.md`.
+
+## Ajouts du 2026-12-17 (après relecture par ChatGPT)
+- Alternatives gratuites à Figma, comparatif et recommandation : `OUTILS_DESIGN_ALTERNATIVES.md`.
+- Sons : charte `SONS/CHARTE_SONORE.md`, sélection triée `SONS/SELECTION_V1.md`, page d'écoute locale
+  `SONS/ecoute_selection_v1.html`, données de la page SFXMint `SONS/payload_listen_page.json`.
+  SFXMint : 20 appels par jour sans clé, remise à zéro à minuit UTC ; limite atteinte le 2026-12-17.
+- Accès de ChatGPT : `POUR_CHATGPT/LIRE_MOI.md` ; index régénéré par `python tools/index_ressources.py`.
