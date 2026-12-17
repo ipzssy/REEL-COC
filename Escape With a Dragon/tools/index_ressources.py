@@ -29,6 +29,9 @@ SORTIE = ICI / "POUR_CHATGPT"
 
 # (titre, motifs glob relatifs au projet, planche contact ?)
 GROUPES_IMAGES = [
+    ("Icônes V2 — refonte draconique (PROPOSITION)", ["UI/icones_v2/export/_planche.png", "UI/icones_v2/export/icon_*[!6].png"], True),
+    ("Sources des icônes V2 (SVG)", ["UI/icones_v2/source/*.svg"], False),
+    ("Icônes V1 sauvegardées", ["ARCHIVES/icones_v1_2026-12-17/blender_icones/*.png"], False),
     ("Icônes du jeu (Blender)", ["blender/icones/*.png"], True),
     ("Ressources d'interface V2", ["blender/interface_v2/ressources/*.png"], True),
     ("Icônes des maquettes", ["tools/maquettes/build/icones/*.png"], True),

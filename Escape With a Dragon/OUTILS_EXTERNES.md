@@ -13,7 +13,7 @@
 | Roblox Studio (MCP) | Intégration et tests, place privée 106636963352161 seulement | en service |
 | GitHub (REEL-COC) | Sauvegardes et documentation | en service |
 | SVG / HTML → PNG (Edge sans fenêtre) | Création des interfaces par Claude, chaîne principale proposée | **testée** le 2026-12-17 |
-| Penpot (MCP officiel) | Canevas de relecture proposé | non installé, attend la décision |
+| Penpot (MCP officiel) | Canevas des écrans (chaîne validée le 2026-12-17) | **installé**, connexion du compte à faire par le propriétaire |
 | ChatGPT | Game design, stratégie, contrôle qualité (via le propriétaire) | consulte GitHub par `POUR_CHATGPT/` |
 
 ## Figma
@@ -64,3 +64,20 @@
   `SONS/ecoute_selection_v1.html`, données de la page SFXMint `SONS/payload_listen_page.json`.
   SFXMint : 20 appels par jour sans clé, remise à zéro à minuit UTC ; limite atteinte le 2026-12-17.
 - Accès de ChatGPT : `POUR_CHATGPT/LIRE_MOI.md` ; index régénéré par `python tools/index_ressources.py`.
+
+## Penpot (installé le 2026-12-17, chaîne Penpot + HTML/CSS + SVG + Blender validée)
+- Commande : `claude mcp add --scope user --transport http penpot https://design.penpot.app/mcp/stream`. La portée
+  « utilisateur » rend Penpot disponible dans toutes les conversations. Doc : https://help.penpot.app/mcp/
+- État vérifié : `! Needs authentication`. Aucun outil Penpot disponible avant la connexion.
+- **À faire une fois par le propriétaire (autorisations personnelles)** :
+  1. créer un compte gratuit sur https://design.penpot.app ;
+  2. dans Penpot : Your account → Integrations → MCP Server → Status « Enabled » ;
+  3. dans un terminal, lancer `claude`, puis `/mcp` → `penpot` → Authenticate → vérifier le nom du client et le compte →
+     « Allow access » (aucune clé à copier) ;
+  4. ouvrir un fichier Penpot (par exemple « Escape With a Dragon — Interfaces ») → barre d'outils **MCP → Connect**,
+     et garder cet onglet ouvert et actif (l'épingler).
+- Ensuite, dans une **nouvelle conversation**, Claude teste : création d'une maquette, modification, export PNG.
+- Limites du mode distant : pas d'import d'image depuis un fichier local, export limité (pas d'écriture directe sur le
+  disque). Les PNG de `UI/*/export/` sont donc insérés par le code (SVG en ligne) ou à la main.
+- Le cloud gratuit garde 7 jours d'historique : archive `.penpot` à mettre dans `UI/penpot/` après chaque séance.
+- Couleurs à importer dans Penpot : `UI/jetons_v2.json`.

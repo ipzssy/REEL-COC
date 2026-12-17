@@ -1,5 +1,14 @@
 # DECISIONS.md
 
+## Chaîne graphique et icônes (2026-12-17 soir)
+- [V] Combinaison Penpot + HTML/CSS + SVG + Blender (propriétaire + ChatGPT). Chaîne HTML → PNG conservée.
+- [V] Icônes V1 refusées (trop génériques, sans identité draconique) : refonte complète de leur direction artistique,
+  anciennes ressources conservées.
+- [P] DA des icônes V2 : illustrations détaillées, matériaux médiévaux, couleurs vives, relief, textures, contours épais,
+  lumière en haut à gauche, ombre portée. Série d'essai de 4 icônes à valider avant les autres.
+- [P] Index ChatGPT régénéré par `rendu_ui.py` et avant chaque commit de ressources. Le hook git automatique a été
+  refusé par les règles de sécurité de Claude Code.
+
 ## Environnement de production sans abonnement (2026-12-17)
 - [V] Installation Figma et SFXMint validée (propriétaire + ChatGPT). Aucun abonnement sans autorisation.
 - [P] Interfaces : chaîne principale SVG/HTML → PNG → Roblox ; Penpot gratuit comme canevas de relecture (compte à créer

@@ -1,0 +1,45 @@
+{
+  "$description": "Jetons de design V2 (PROPOSITION 2026-12-17), format W3C DTCG, importables dans Penpot (Tokens > Import). Source unique des couleurs du kit UI/icones_v2/source/_kit.svg.",
+  "couleur": {
+    "contour": { "$type": "color", "$value": "#1a0b04" },
+    "or": {
+      "clair": { "$type": "color", "$value": "#fff7c2" },
+      "vif": { "$type": "color", "$value": "#ffd54a" },
+      "moyen": { "$type": "color", "$value": "#e09a1c" },
+      "sombre": { "$type": "color", "$value": "#7a3a06" }
+    },
+    "fer": {
+      "clair": { "$type": "color", "$value": "#e6edf2" },
+      "moyen": { "$type": "color", "$value": "#9aa9b6" },
+      "sombre": { "$type": "color", "$value": "#262e36" }
+    },
+    "cuir": {
+      "clair": { "$type": "color", "$value": "#d98a4a" },
+      "sombre": { "$type": "color", "$value": "#5a260c" }
+    },
+    "ecaille_rouge": {
+      "clair": { "$type": "color", "$value": "#ffb36b" },
+      "vif": { "$type": "color", "$value": "#f2502a" },
+      "sombre": { "$type": "color", "$value": "#4c0506" }
+    },
+    "gemme_cyan": {
+      "clair": { "$type": "color", "$value": "#8ff3ff" },
+      "vif": { "$type": "color", "$value": "#18a9e6" },
+      "sombre": { "$type": "color", "$value": "#061a45" }
+    },
+    "gemme_violette": {
+      "clair": { "$type": "color", "$value": "#e38cff" },
+      "vif": { "$type": "color", "$value": "#8a2bd9" },
+      "sombre": { "$type": "color", "$value": "#2a0757" }
+    },
+    "braise": { "$type": "color", "$value": "#ffd23a" }
+  },
+  "contour": {
+    "icone": { "$type": "dimension", "$value": "14px" },
+    "bouton": { "$type": "dimension", "$value": "6px" }
+  },
+  "rayon": {
+    "bouton": { "$type": "dimension", "$value": "28px" },
+    "panneau": { "$type": "dimension", "$value": "24px" }
+  }
+}

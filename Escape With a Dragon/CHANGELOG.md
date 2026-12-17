@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## Penpot et icônes V2 — 2026-12-17 (soir)
+- Serveur MCP `penpot` ajouté (portée utilisateur) ; procédure de connexion dans `OUTILS_EXTERNES.md`.
+- `ARCHIVES/icones_v1_2026-12-17/` + tag `icones-v1-sauvegarde`.
+- `UI/` : kit de matériaux `icones_v2/source/_kit.svg`, 4 icônes d'essai (pièce, œuf, orbe, Rebirth), `jetons_v2.json`, `LIRE_MOI.md`.
+- `tools/rendu_ui.py` (SVG/HTML → PNG, planche, puis index ChatGPT automatique) ; `index_ressources.py` couvre `UI/` et les archives.
+
 ## Environnement sans abonnement — 2026-12-17
 - `OUTILS_DESIGN_ALTERNATIVES.md` (Penpot, Lunacy, SVG/HTML, Canva, Figma comparés) ; test `OUTILS_TEST/chaine_html_png/`.
 - `SONS/` : `CHARTE_SONORE.md`, `SELECTION_V1.md`, `selection_v1.json`, `ecoute_selection_v1.html`, `payload_listen_page.json`.

@@ -1,5 +1,12 @@
 # TESTS.md
 
+## Penpot et icônes V2 — 2026-12-17 (soir)
+- `claude mcp get penpot` : « Needs authentication » ; aucun outil Penpot visible → création, modification et export
+  Penpot NON testés (connexion du compte en attente).
+- `tools/rendu_ui.py icones_v2` : 4 PNG 512 × 512 à fond transparent (vérifié par le script), planche examinée à l'image
+  après 3 itérations (dragon de la pièce, serres de l'orbe, ailes du Rebirth, écailles de l'œuf redessinés).
+  Non envoyées sur Roblox, non testées en jeu.
+
 ## Environnement sans abonnement — 2026-12-17 (tests réels)
 - Chaîne HTML/SVG → PNG : Edge sans fenêtre → `bouton_test.png` 512 × 160 et `icone_oeuf_test.png` 256 × 256, alpha 0
   au coin (transparence OK), rendu vérifié à l'image. Envoi Roblox non refait.

@@ -71,7 +71,8 @@ Avant toute vidéo : lire `MARKETING/MARKETING_GUIDE.md` (méthode) et `MARKETIN
 Lire `OUTILS_EXTERNES.md` : Figma (interfaces, plugin installé, compte à connecter), SFXMint (sons CC0, clé gratuite dans la
 variable `SFXMINT_API_KEY`, jamais dans le dépôt), Blender, Roblox Studio, GitHub, ChatGPT. Versions gratuites uniquement.
 Interfaces sans abonnement : `OUTILS_DESIGN_ALTERNATIVES.md`. Sons : `SONS/CHARTE_SONORE.md` avant tout son. ChatGPT :
-`POUR_CHATGPT/` (relancer `python tools/index_ressources.py` après chaque lot visuel ou sonore).
+`POUR_CHATGPT/` (relancer `python tools/index_ressources.py` avant chaque commit de visuels ou de sons ; `tools/rendu_ui.py`
+le fait déjà). Interfaces et icônes : lire `UI/LIRE_MOI.md` (DA des icônes V2 ; V1 refusée et archivée). Penpot : `OUTILS_EXTERNES.md`.
 
 ## Outils
 - `tools/setup_toolchain.sh` (Linux) ou `rokit install` (Windows/Mac) : rojo, lune, stylua, luau-lsp.

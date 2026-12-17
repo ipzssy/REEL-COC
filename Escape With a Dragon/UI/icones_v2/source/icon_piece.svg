@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<!--KIT-->
+<g filter="url(#ombre)">
+  <circle cx="256" cy="250" r="214" fill="#1a0b04"/>
+  <circle cx="256" cy="250" r="200" fill="url(#or)" filter="url(#relief)"/>
+  <circle cx="256" cy="250" r="186" fill="none" stroke="#7a3a06" stroke-width="12" stroke-dasharray="7 13" opacity=".7"/>
+  <circle cx="256" cy="250" r="158" fill="#1a0b04"/>
+  <circle cx="256" cy="250" r="150" fill="url(#or_sombre)" filter="url(#relief_doux)"/>
+  <circle cx="256" cy="250" r="138" fill="none" stroke="#ffd36a" stroke-width="3" opacity=".55"/>
+  <g filter="url(#relief)" stroke="#4a2003" stroke-linejoin="round" fill="url(#or)">
+    <path d="M190 296 L160 290 L188 276 M198 266 L170 254 L200 246 M212 240 L192 222 L220 222" stroke-width="6"/>
+    <path d="M176 352 C176 300 190 262 214 236 C192 212 176 176 170 128 C198 166 222 194 246 208 C248 194 250 176 246 152 C264 176 274 192 282 204 C304 200 330 206 350 216 L382 222 C390 228 388 240 376 244 L344 248 L302 254 L354 278 C338 296 306 302 286 296 C274 312 270 330 270 352 Z" stroke-width="8"/>
+  </g>
+  <path d="M312 251 l5 11 5 -11 Z M330 249 l5 11 5 -11 Z M318 268 l5 -9 5 9 Z" fill="#fffbe0" stroke="#3a1002" stroke-width="2"/>
+  <path d="M286 214 Q304 204 324 214" fill="none" stroke="#4a2003" stroke-width="7" stroke-linecap="round"/>
+  <path d="M294 224 Q308 216 322 224 Q308 232 294 224 Z" fill="#ff4a1c" stroke="#3a1002" stroke-width="3"/>
+  <path d="M306 219 L308 229" stroke="#1a0402" stroke-width="3"/>
+  <circle cx="368" cy="231" r="3.5" fill="#4a2003"/>
+  <ellipse cx="190" cy="140" rx="70" ry="28" fill="#fff" opacity=".28" transform="rotate(-35 190 140)"/>
+  <path d="M392 92 l8 22 22 8 -22 8 -8 22 -8 -22 -22 -8 22 -8z" fill="#fffbe0"/>
+</g>
+</svg>

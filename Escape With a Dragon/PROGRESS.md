@@ -1,5 +1,10 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-17 (soir) — PENPOT INSTALLÉ, REFONTE DES ICÔNES LANCÉE EN ESSAI.** Chaîne Penpot + HTML/CSS + SVG + Blender
+validée par le propriétaire et ChatGPT. Penpot MCP installé (connexion du compte à faire). Icônes V1 sauvegardées
+(`ARCHIVES/icones_v1_2026-12-17`, tag `icones-v1-sauvegarde`). Série d'essai de 4 icônes V2 draconiques (`UI/icones_v2`),
+non intégrée au jeu, à valider. Biomes inchangés.
+
 **2026-12-17 (suite) — ENVIRONNEMENT SANS ABONNEMENT (aucun code du jeu modifié).** Installation Figma/SFXMint validée par
 le propriétaire et ChatGPT. Alternatives à Figma étudiées (`OUTILS_DESIGN_ALTERNATIVES.md`) ; chaîne SVG/HTML → PNG testée.
 Sons : charte (`SONS/CHARTE_SONORE.md`), sélection triée (52 sons retenus, 43 écartés), page d'écoute locale ; page SFXMint

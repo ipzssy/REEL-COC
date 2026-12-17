@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+  <!-- Or martelé -->
+  <linearGradient id="or" x1="0" y1="0" x2="0.35" y2="1">
+    <stop offset="0" stop-color="#fff7c2"/><stop offset=".25" stop-color="#ffd54a"/>
+    <stop offset=".6" stop-color="#e09a1c"/><stop offset="1" stop-color="#7a3a06"/>
+  </linearGradient>
+  <linearGradient id="or_sombre" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#d48a16"/><stop offset="1" stop-color="#5a2a04"/>
+  </linearGradient>
+  <!-- Fer forgé -->
+  <linearGradient id="fer" x1="0" y1="0" x2="0.3" y2="1">
+    <stop offset="0" stop-color="#e6edf2"/><stop offset=".35" stop-color="#9aa9b6"/>
+    <stop offset=".75" stop-color="#55626e"/><stop offset="1" stop-color="#262e36"/>
+  </linearGradient>
+  <!-- Cuir -->
+  <linearGradient id="cuir" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#d98a4a"/><stop offset=".55" stop-color="#9a4f22"/><stop offset="1" stop-color="#5a260c"/>
+  </linearGradient>
+  <!-- Écailles de dragon rouge -->
+  <radialGradient id="ecaille_rouge" cx="38%" cy="30%" r="80%">
+    <stop offset="0" stop-color="#ffb36b"/><stop offset=".35" stop-color="#f2502a"/>
+    <stop offset=".75" stop-color="#a8160e"/><stop offset="1" stop-color="#4c0506"/>
+  </radialGradient>
+  <linearGradient id="ecaille_unite" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffb07a" stop-opacity=".35"/><stop offset=".55" stop-color="#e8402a" stop-opacity="0"/><stop offset="1" stop-color="#3a0303" stop-opacity=".75"/>
+  </linearGradient>
+  <pattern id="motif_ecailles" width="60" height="40" patternUnits="userSpaceOnUse"><path d="M0 -20 A30 30 0 0 0 60 -20 Z" fill="url(#ecaille_unite)"/><path d="M0 -20 A30 30 0 0 0 60 -20" fill="none" stroke="#3a0404" stroke-width="3" stroke-opacity=".7"/><path d="M12 -12 A20 20 0 0 0 36 0" fill="none" stroke="#ffd0a0" stroke-width="2.5" stroke-opacity=".45" stroke-linecap="round"/><path d="M-30 0 A30 30 0 0 0 30 0 Z" fill="url(#ecaille_unite)"/><path d="M-30 0 A30 30 0 0 0 30 0" fill="none" stroke="#3a0404" stroke-width="3" stroke-opacity=".7"/><path d="M-18 8 A20 20 0 0 0 6 20" fill="none" stroke="#ffd0a0" stroke-width="2.5" stroke-opacity=".45" stroke-linecap="round"/><path d="M30 0 A30 30 0 0 0 90 0 Z" fill="url(#ecaille_unite)"/><path d="M30 0 A30 30 0 0 0 90 0" fill="none" stroke="#3a0404" stroke-width="3" stroke-opacity=".7"/><path d="M42 8 A20 20 0 0 0 66 20" fill="none" stroke="#ffd0a0" stroke-width="2.5" stroke-opacity=".45" stroke-linecap="round"/><path d="M0 20 A30 30 0 0 0 60 20 Z" fill="url(#ecaille_unite)"/><path d="M0 20 A30 30 0 0 0 60 20" fill="none" stroke="#3a0404" stroke-width="3" stroke-opacity=".7"/><path d="M12 28 A20 20 0 0 0 36 40" fill="none" stroke="#ffd0a0" stroke-width="2.5" stroke-opacity=".45" stroke-linecap="round"/><path d="M-30 40 A30 30 0 0 0 30 40 Z" fill="url(#ecaille_unite)"/><path d="M-30 40 A30 30 0 0 0 30 40" fill="none" stroke="#3a0404" stroke-width="3" stroke-opacity=".7"/><path d="M-18 48 A20 20 0 0 0 6 60" fill="none" stroke="#ffd0a0" stroke-width="2.5" stroke-opacity=".45" stroke-linecap="round"/><path d="M30 40 A30 30 0 0 0 90 40 Z" fill="url(#ecaille_unite)"/><path d="M30 40 A30 30 0 0 0 90 40" fill="none" stroke="#3a0404" stroke-width="3" stroke-opacity=".7"/><path d="M42 48 A20 20 0 0 0 66 60" fill="none" stroke="#ffd0a0" stroke-width="2.5" stroke-opacity=".45" stroke-linecap="round"/></pattern>
+  <!-- Gemmes -->
+  <radialGradient id="gemme_cyan" cx="35%" cy="30%" r="75%">
+    <stop offset="0" stop-color="#f4ffff"/><stop offset=".2" stop-color="#8ff3ff"/>
+    <stop offset=".55" stop-color="#18a9e6"/><stop offset=".85" stop-color="#0a3f8c"/><stop offset="1" stop-color="#061a45"/>
+  </radialGradient>
+  <radialGradient id="gemme_violette" cx="40%" cy="35%" r="75%">
+    <stop offset="0" stop-color="#ffe6ff"/><stop offset=".25" stop-color="#e38cff"/>
+    <stop offset=".6" stop-color="#8a2bd9"/><stop offset="1" stop-color="#2a0757"/>
+  </radialGradient>
+  <radialGradient id="halo_cyan" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#9ff6ff" stop-opacity=".9"/><stop offset="1" stop-color="#2ad0ff" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="halo_violet" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#f2b8ff" stop-opacity=".95"/><stop offset="1" stop-color="#9b3df0" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="braise" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#fffbe0"/><stop offset=".4" stop-color="#ffd23a"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/>
+  </radialGradient>
+  <!-- Relief : biseau + éclat spéculaire + grain de matière -->
+  <filter id="relief" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="flou"/>
+    <feSpecularLighting in="flou" surfaceScale="7" specularConstant="1" specularExponent="24" lighting-color="#fff4d6" result="eclat">
+      <fePointLight x="140" y="40" z="300"/>
+    </feSpecularLighting>
+    <feComposite in="eclat" in2="SourceAlpha" operator="in" result="eclat2"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="bruit"/>
+    <feColorMatrix in="bruit" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 -.02" result="grain"/>
+    <feComposite in="grain" in2="SourceAlpha" operator="in" result="grain2"/>
+    <feComposite in="SourceGraphic" in2="grain2" operator="over" result="mat"/>
+    <feComposite in="eclat2" in2="mat" operator="arithmetic" k1="0" k2=".75" k3="1" k4="0"/>
+  </filter>
+  <!-- Relief doux (grandes surfaces lisses) -->
+  <filter id="relief_doux" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="flou"/>
+    <feSpecularLighting in="flou" surfaceScale="5" specularConstant=".8" specularExponent="18" lighting-color="#ffffff" result="eclat">
+      <fePointLight x="150" y="60" z="320"/>
+    </feSpecularLighting>
+    <feComposite in="eclat" in2="SourceAlpha" operator="in" result="eclat2"/>
+    <feComposite in="eclat2" in2="SourceGraphic" operator="arithmetic" k1="0" k2=".55" k3="1" k4="0"/>
+  </filter>
+  <!-- Ombre portée de l'icône entière -->
+  <filter id="ombre" x="-20%" y="-20%" width="140%" height="150%">
+    <feDropShadow dx="0" dy="12" stdDeviation="9" flood-color="#160700" flood-opacity=".6"/>
+  </filter>
+  <filter id="lueur" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="10"/>
+  </filter>
+</defs>
+<circle cx="256" cy="218" r="200" fill="url(#halo_cyan)"/>
+<g filter="url(#ombre)">
+  <circle cx="256" cy="218" r="132" fill="#1a0b04"/>
+  <circle cx="256" cy="218" r="122" fill="url(#gemme_cyan)" filter="url(#relief_doux)"/>
+  <path d="M176 238 C200 170 290 150 330 196 M196 270 C236 220 302 222 328 252" fill="none" stroke="#c8fbff" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+  <circle cx="256" cy="218" r="34" fill="url(#halo_cyan)"/>
+  <ellipse cx="214" cy="162" rx="40" ry="22" fill="#fff" opacity=".7" transform="rotate(-30 214 162)"/>
+  <path d="M138 376 L374 376 L350 444 L162 444 Z" fill="#1a0b04" stroke="#1a0b04" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M146 380 L366 380 L344 438 L168 438 Z" fill="url(#fer)" filter="url(#relief)"/>
+  <ellipse cx="256" cy="372" rx="128" ry="26" fill="#1a0b04"/>
+  <ellipse cx="256" cy="368" rx="118" ry="19" fill="url(#or)" filter="url(#relief)"/>
+  <g stroke="#1a0b04" stroke-width="10" stroke-linejoin="round" filter="url(#relief)" fill="url(#or)">
+    <path d="M146 376 C100 300 106 196 180 132 Q206 114 228 140 Q200 142 184 164 C160 202 162 300 206 376 Z"/>
+    <path d="M366 376 C412 300 406 196 332 132 Q306 114 284 140 Q312 142 328 164 C352 202 350 300 306 376 Z"/>
+    <path d="M226 392 C218 340 226 300 250 268 Q264 254 280 266 Q264 272 260 292 C254 324 264 356 288 392 Z"/>
+  </g>
+  <g fill="none" stroke="#7a3a06" stroke-width="5" stroke-linecap="round" opacity=".8">
+    <path d="M128 300 Q150 292 166 304 M136 234 Q156 230 170 242 M384 300 Q362 292 346 304 M376 234 Q356 230 342 242 M240 340 Q256 334 270 342"/>
+  </g>
+  <g fill="#fff1b0" stroke="#5a2a04" stroke-width="3"><circle cx="190" cy="410" r="7"/><circle cx="256" cy="414" r="7"/><circle cx="322" cy="410" r="7"/></g>
+  <path d="M408 92 l8 22 22 8 -22 8 -8 22 -8 -22 -22 -8 22 -8z" fill="#fffbe0"/>
+  <path d="M96 150 l5 14 14 5 -14 5 -5 14 -5 -14 -14 -5 14 -5z" fill="#c8fbff"/>
+</g>
+</svg>
