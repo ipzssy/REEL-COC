@@ -5,7 +5,9 @@ return function(T)
 	local r = Sim.run({ seed = 7, strategy = Sim.STRATEGIES.actif, targetRebirths = 10, maxHours = 30 })
 	local m, rt = r.milestones, r.rebirthTimes
 	T.ok(m.achat_1 and m.achat_1 < 3 * 60, "premier achat en moins de 3 min")
-	T.ok(m["5_emplacements"] and m["5_emplacements"] < 30 * 60, "5 emplacements en moins de 30 min")
+	-- Bases compactes (2026-12-17) : 4 emplacements après les premières améliorations, 6 = objectif principal
+	T.ok(m["emplacement 4"] and m["emplacement 4"] < 20 * 60, "4 emplacements en moins de 20 min")
+	T.ok(m["emplacement 6"] and m["emplacement 6"] < 60 * 60, "6 emplacements en moins d'une heure")
 	T.ok(rt[1] and rt[1] >= 15 * 60 and rt[1] <= 60 * 60, "1re Renaissance entre 15 et 60 min")
 	T.eq(#rt, 10, "10 Renaissances sans achat payant en moins de 30 h de jeu actif")
 	-- Palier : médiane sur 8 graines (phase 7 : une graine seule dépend trop de la chance d'une mutation précoce,
@@ -14,7 +16,18 @@ return function(T)
 	for seed = 1, 8 do
 		local rs = Sim.run({ seed = seed, strategy = Sim.STRATEGIES.actif, targetRebirths = 10, maxHours = 30 })
 		table.insert(jumps, rs.maxJump)
-		table.insert(biomes, rs.biome)
+		-- Bases compactes (2026-12-17) : le joueur simulé n'achetait force et vitesse qu'en dehors de l'épargne de la
+		-- Renaissance, c'est-à-dire surtout pendant le rachat des 21 emplacements. Avec 8 emplacements ce rachat dure
+		-- quelques secondes : il achète aussi la force/vitesse qui ouvre un biome si elle est rentable en 10 min
+		-- (biomeHorizon). Mesure (6 graines, ECONOMY.md) : biome 8 à 10,6 h (21 empl.) contre 11,2 h (8 empl.).
+		local rb = Sim.run({
+			seed = seed,
+			strategy = Sim.STRATEGIES.actif,
+			targetRebirths = 10,
+			maxHours = 30,
+			biomeHorizon = 600,
+		})
+		table.insert(biomes, rb.biome)
 	end
 	table.sort(jumps)
 	local median = (jumps[4] + jumps[5]) / 2

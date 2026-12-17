@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = game.ReplicatedStorage.Shared
 local Build = require(Shared.Util.Build)
 local Layout = require(Shared.Config.Layout)
+local HabitatsVol = require(Shared.Config.HabitatsVol)
 local GameConfig = require(Shared.Config.GameConfig)
 local Catalog = require(Shared.Catalog)
 local DecorKit = require(Shared.Util.DecorKit)
@@ -124,6 +125,10 @@ export type BaseRefs = {
 export type BiomeRefs = { index: number, model: Model, nests: { BasePart } }
 
 WorldBuilder.Bases = {} :: { BaseRefs }
+-- Habitats construits par base : GameConfig.Base.MaxProductionSlots, au plus le nombre d'habitats dessinés (8).
+local function nbHabitats(): number
+	return math.min(GameConfig.Base.MaxProductionSlots, #HabitatsVol.Habitats)
+end
 WorldBuilder.Biomes = {} :: { BiomeRefs }
 WorldBuilder.Barrier = nil :: BasePart?
 WorldBuilder.Village = nil :: Model?
@@ -930,7 +935,6 @@ local function dressBase(model: Model, origin: CFrame)
 			{ Vector3.new(21, 0.42, -26), Vector3.new(30, 0.1, 7) },
 			{ Vector3.new(-42, 0.42, 1), Vector3.new(7, 0.1, 50) },
 			{ Vector3.new(42, 0.42, 1), Vector3.new(7, 0.1, 50) },
-			{ Vector3.new(0, 0.42, 23), Vector3.new(86, 0.1, 5) },
 		} :: { { Vector3 } }
 	do
 		deco(f, "Allee", a[2], at(a[1]), pave, Enum.Material.Pavement, { CanCollide = false })
@@ -946,7 +950,7 @@ local function dressBase(model: Model, origin: CFrame)
 	end
 	-- Massifs de fleurs le long des clôtures latérales
 	for side = -1, 1, 2 do
-		for _, z in { -38, -12, 40 } do
+		for _, z in { -38, -12, 20 } do -- 2026-12-17 : z = 40 laissé aux habitats d'angle
 			flowerBed(f, at(Vector3.new(side * 51, 0.2, z)), 12)
 		end
 	end
@@ -965,12 +969,10 @@ local function dressBase(model: Model, origin: CFrame)
 	do
 		lantern(f, origin:PointToWorldSpace(p))
 	end
-	-- Cristaux améthyste près de l'entonnoir et aux coins arrière
+	-- Cristaux améthyste dans la cour (2026-12-17 : déplacés, l'entonnoir et les coins arrière accueillent les habitats)
 	local amethyst = Color3.fromRGB(190, 150, 255)
-	for _, p in
-		{ Vector3.new(-12, 0.4, 14), Vector3.new(12, 0.4, 14), Vector3.new(-48, 0.4, 50), Vector3.new(48, 0.4, 50) }
-	do
-		crystalCluster(f, at(p), amethyst, if math.abs(p.X) > 20 then 1.6 else 1.1)
+	for _, p in { Vector3.new(-24, 0.4, 10), Vector3.new(24, 0.4, 12) } do
+		crystalCluster(f, at(p), amethyst, 1.1)
 	end
 	-- Arbustes et petits cerisiers aux coins avant
 	for side = -1, 1, 2 do
@@ -1039,8 +1041,9 @@ local function buildEvolution(model: Model, origin: CFrame, rebirths: number)
 		dalle.Color = look.floor
 		dalle.Material = look.floorMat
 	end
-	for i = 1, GameConfig.Base.MaxProductionSlots do
-		local d = model:FindFirstChild("Dalle" .. i)
+	for i = 1, nbHabitats() do
+		local hab = model:FindFirstChild("Habitat" .. i)
+		local d = hab and hab:FindFirstChild("Dalle" .. i)
 		if d and d:IsA("BasePart") then
 			d.Color = look.slot
 			d.Material = look.slotMat
@@ -1052,13 +1055,13 @@ local function buildEvolution(model: Model, origin: CFrame, rebirths: number)
 	local f = Build.make("Folder", { Name = "Evolution" }) :: Folder
 	-- Socles des perchoirs : anneau doré au sol dès le palier 3, lueur du stade dès le palier 6 (plat : ne gêne pas)
 	if rebirths >= 3 then
-		for i = 1, GameConfig.Base.MaxProductionSlots do
+		for i = 1, nbHabitats() do
 			local sp = Layout.slotLocal(i)
 			local ring = deco(
 				f,
 				"AnneauSocle",
-				Vector3.new(0.3, 9, 9),
-				at(Vector3.new(sp.X, 0.75, sp.Z)) * CFrame.Angles(0, 0, math.pi / 2),
+				Vector3.new(0.3, HabitatsVol.RayonLit * 2 + 2, HabitatsVol.RayonLit * 2 + 2),
+				at(Vector3.new(sp.X, sp.Y + 0.05, sp.Z)) * CFrame.Angles(0, 0, math.pi / 2),
 				if rebirths >= 6 then stageCore else PAL.Gold,
 				if rebirths >= 6 then Enum.Material.Neon else Enum.Material.Foil,
 				{ CanCollide = false, CastShadow = false }
@@ -1122,12 +1125,12 @@ local function buildEvolution(model: Model, origin: CFrame, rebirths: number)
 	-- Palier 2 : cristaux de la couleur du stade autour des perchoirs
 	if rebirths >= 2 then
 		for _, p in
-			{ Vector3.new(-44, 0.4, 32), Vector3.new(44, 0.4, 32), Vector3.new(-30, 0.4, 24), Vector3.new(30, 0.4, 24) }
+			{ Vector3.new(-50, 0.4, 22), Vector3.new(50, 0.4, 22), Vector3.new(-24, 0.4, 12), Vector3.new(26, 0.4, 14) }
 		do
 			crystalCluster(f, at(p), accent, 1.3)
 		end
 	end
-	-- Palier 4 : couronne de cristaux flottants au-dessus de l'entonnoir
+	-- Palier 4 : couronne de cristaux flottants au-dessus du collecteur (Layout.Local.Funnel, 2026-12-17)
 	if rebirths >= 4 then
 		for k = 0, 5 do
 			local a = k / 6 * math.pi * 2
@@ -1260,6 +1263,381 @@ local function buildFusionStation(model: Model, index: number)
 	CollectionService:AddTag(st, "StationFusion")
 end
 
+-- ===== Habitats de dragons (2026-12-17, PROVISOIRE ; Shared/Config/HabitatsVol) =====
+-- Remplacent les 21 piliers et dalles identiques : au plus 8 habitats variés (nid de roche, nid de racines, alcôve
+-- dans le rempart du fond, pic rocheux), à des hauteurs différentes, tous ouverts vers le collecteur. Formes Roblox
+-- simples (en attendant le concept final choisi par le propriétaire : Sanctuaire, Forteresse ou Royaume céleste).
+-- La pièce de gameplay reste « Perchoir<i> » (invisible, enfant direct de la base : BaseService, Visuals, Tutoriel
+-- et StudioTestHook la retrouvent par son nom) ; tout le décor est dans le modèle « Habitat<i> ».
+-- Habitat non débloqué : visible mais fermé (grille de fer, lierre, cadenas), sans lumière.
+local HAB = {
+	Roche = Color3.fromRGB(128, 118, 134),
+	RocheSombre = Color3.fromRGB(92, 84, 100),
+	Mousse = Color3.fromRGB(96, 146, 72),
+	Paille = Color3.fromRGB(214, 178, 98),
+	Bois = Color3.fromRGB(112, 76, 52),
+	Fer = Color3.fromRGB(60, 58, 66),
+	Lierre = Color3.fromRGB(58, 120, 52),
+	Toit = Color3.fromRGB(170, 52, 44),
+	Flamme = Color3.fromRGB(255, 150, 60),
+	Champignon = Color3.fromRGB(120, 230, 255),
+}
+
+local function buildHabitat(model: Model, origin: CFrame, i: number): BasePart
+	local h = HabitatsVol.habitat(i)
+	local col = Layout.Local.Collector
+	local frame = origin * CFrame.lookAt(Vector3.new(h.x, 0, h.z), Vector3.new(col.X, 0, col.Z))
+	local hab = Build.make("Model", { Name = "Habitat" .. i, Parent = model }) :: Model
+	local verrou = Build.make("Folder", { Name = "Verrou", Parent = hab }) :: Folder
+	local sol = h.sol
+	local R = HabitatsVol.RayonLit
+	local function at(x: number, y: number, z: number): CFrame
+		return frame * CFrame.new(x, y, z)
+	end
+	-- Socle rocheux (hauteur du lit) : blocs empilés et tournés, jamais un pilier régulier
+	if sol > 0.6 then
+		local s = Build.part(
+			hab,
+			"Socle",
+			Vector3.new(R * 2.3, sol, R * 2.1),
+			at(0, sol / 2 - 0.05, 0.4),
+			HAB.Roche,
+			Enum.Material.Rock
+		)
+		s.CFrame *= CFrame.Angles(0, math.rad(7 * i), 0)
+		for k = 0, 3 do
+			local a = math.rad(35 + k * 95 + i * 23)
+			local taille = Vector3.new(3.2 + (k % 2) * 1.5, sol * (0.55 + 0.12 * k), 3 + (i % 3))
+			deco(
+				hab,
+				"Rocher",
+				taille,
+				at(math.cos(a) * (R + 0.6), taille.Y / 2 - 0.1, math.sin(a) * (R + 0.6))
+					* CFrame.Angles(math.rad(6 * (k - 1)), a, math.rad(5 * k)),
+				if k % 2 == 0 then HAB.Roche else HAB.RocheSombre,
+				Enum.Material.Rock
+			)
+		end
+		-- marches de pierre vers l'avant (le propriétaire peut monter caresser son dragon)
+		local marches = math.floor(sol / 1.4)
+		for k = 1, marches do
+			deco(
+				hab,
+				"Marche",
+				Vector3.new(4.5, sol * k / (marches + 1), 2.2),
+				at(-R * 0.35, sol * k / (marches + 1) / 2, -R - 1.2 - (marches - k) * 2.1),
+				HAB.RocheSombre,
+				Enum.Material.Slate
+			)
+		end
+	end
+	-- Liseré de pierre sous le lit (teinté à chaque palier de Rebirth : buildEvolution, « Dalle<i> »)
+	local lisere = Build.shape(
+		hab,
+		"Dalle" .. i,
+		Enum.PartType.Cylinder,
+		Vector3.new(0.45, R * 2 + 0.8, R * 2 + 0.8),
+		at(0, sol - 0.2, 0) * CFrame.Angles(0, 0, math.pi / 2),
+		Color3.fromRGB(205, 190, 235),
+		Enum.Material.Marble
+	)
+	lisere.CanQuery = false
+	-- Lit : paille (nids) ou mousse (racines), légèrement creusé
+	Build.shape(
+		hab,
+		"Lit",
+		Enum.PartType.Cylinder,
+		Vector3.new(0.4, R * 2 - 0.6, R * 2 - 0.6),
+		at(0, sol + 0.05, 0) * CFrame.Angles(0, 0, math.pi / 2),
+		if h.forme == "NidRacines" then HAB.Mousse else HAB.Paille,
+		if h.forme == "NidRacines" then Enum.Material.Grass else Enum.Material.Sand,
+		{ CanQuery = false }
+	)
+	-- Rebord du nid : branches entrecroisées (nids) ou pierres (alcôves), ouvert à l'avant vers le collecteur
+	for k = 0, 9 do
+		local a = math.rad(-60 + k * 30) -- de -60° à 210° : l'avant (-Z, a = 270°) reste dégagé
+		local cfR = at(math.cos(a) * (R - 0.3), sol + 0.45, math.sin(a) * (R - 0.3))
+		if h.forme == "Alcove" then
+			deco(
+				hab,
+				"Pierre",
+				Vector3.new(1.5, 1, 1.3),
+				cfR * CFrame.Angles(0, a, math.rad(8 * (k % 3))),
+				HAB.RocheSombre,
+				Enum.Material.Slate
+			)
+		else
+			local b = deco(
+				hab,
+				"Branche",
+				Vector3.new(3.2, 0.55, 0.55),
+				cfR * CFrame.Angles(0, -a + math.pi / 2, math.rad(if k % 2 == 0 then 14 else -10)),
+				HAB.Bois,
+				Enum.Material.Wood
+			)
+			b.Shape = Enum.PartType.Cylinder
+		end
+	end
+	local lumiere: Part? = nil
+	if h.forme == "NidRoche" then
+		-- abri de grands rochers derrière le lit + cristaux
+		for k = 0, 2 do
+			local a = math.rad(55 + k * 35)
+			deco(
+				hab,
+				"Abri",
+				Vector3.new(3.6, 6 + k, 3),
+				at(math.cos(a) * (R + 0.8), sol + (6 + k) / 2 - 0.4, math.sin(a) * (R + 0.8))
+					* CFrame.Angles(math.rad(-8), a, math.rad(6 - k * 6)),
+				HAB.Roche,
+				Enum.Material.Rock
+			)
+		end
+		crystalCluster(hab, at(R - 0.5, sol, R - 0.8), Color3.fromRGB(190, 150, 255), 0.9)
+		lumiere = deco(
+			hab,
+			"LueurCristal",
+			Vector3.one * 0.4,
+			at(R - 0.5, sol + 2.5, R - 0.8),
+			Color3.new(1, 1, 1),
+			Enum.Material.Neon,
+			{ Transparency = 1, CanCollide = false }
+		)
+	elseif h.forme == "NidRacines" then
+		-- deux arches de racines au-dessus du lit, mousse, champignons lumineux
+		for side = -1, 1, 2 do
+			for k = 0, 4 do
+				local a = k / 4 * math.pi
+				local r = deco(
+					hab,
+					"Racine",
+					Vector3.new(3, 0.9 - k * 0.06, 0.9 - k * 0.06),
+					at(side * 1.6 + math.cos(a) * R * 0.85, sol + math.sin(a) * 6, R * 0.35 + side * 0.8)
+						* CFrame.Angles(0, 0, a + math.pi / 2)
+						* CFrame.Angles(math.rad(side * 10), 0, 0),
+					HAB.Bois,
+					Enum.Material.Wood
+				)
+				r.Shape = Enum.PartType.Cylinder
+			end
+		end
+		for k = 0, 2 do
+			local x, z = R * (0.9 - k * 0.5), R * 0.9
+			deco(
+				hab,
+				"PiedChampignon",
+				Vector3.new(0.4, 1.2 + k * 0.4, 0.4),
+				at(x, sol + 0.6 + k * 0.2, z),
+				Color3.fromRGB(230, 225, 210),
+				Enum.Material.SmoothPlastic
+			)
+			local c = deco(
+				hab,
+				"Champignon",
+				Vector3.new(1.4, 0.6, 1.4),
+				at(x, sol + 1.3 + k * 0.4, z),
+				HAB.Champignon,
+				Enum.Material.Neon,
+				{ Transparency = 0.15, CanCollide = false }
+			)
+			c.Shape = Enum.PartType.Ball
+			if k == 0 then
+				lumiere = c
+			end
+		end
+	elseif h.forme == "Alcove" then
+		-- alcôve voûtée : mur du fond, joues, toit à deux pans rouge, cornes dorées, écu, braseros
+		local H = 10
+		deco(
+			hab,
+			"MurFond",
+			Vector3.new(R * 2 + 3, H, 2),
+			at(0, sol + H / 2 - 0.2, R + 1),
+			PAL.Cobble,
+			Enum.Material.Cobblestone
+		)
+		for side = -1, 1, 2 do
+			deco(
+				hab,
+				"Joue",
+				Vector3.new(2, H, R * 2 + 1),
+				at(side * (R + 1.5), sol + H / 2 - 0.2, 0.5),
+				PAL.Cobble,
+				Enum.Material.Cobblestone
+			)
+			deco(
+				hab,
+				"Arc",
+				Vector3.new(1.6, 2.2, 2.6),
+				at(side * (R - 0.3), sol + H - 1.4, -R + 0.2) * CFrame.Angles(0, 0, math.rad(side * -35)),
+				PAL.CobbleDark,
+				Enum.Material.Cobblestone
+			)
+			local toit = Build.wedge(
+				hab,
+				"Toit",
+				Vector3.new(R * 2 + 3, 3.4, R + 2.6),
+				at(side * (R + 2.6) / 2, sol + H + 1.5, 0.5) * CFrame.Angles(0, -side * math.pi / 2, 0),
+				HAB.Toit,
+				Enum.Material.Slate
+			)
+			toit.CanQuery = false
+			local corne = Build.wedge(
+				hab,
+				"Corne",
+				Vector3.new(0.6, 3, 1.4),
+				at(side * (R + 2.2), sol + H + 1.6, -R - 0.4) * CFrame.Angles(math.rad(-20), 0, math.rad(side * 25)),
+				PAL.Gold,
+				Enum.Material.Foil
+			)
+			corne.CanQuery = false
+			-- brasero de fer à l'avant
+			deco(
+				hab,
+				"BraseroPied",
+				Vector3.new(0.5, 3, 0.5),
+				at(side * (R + 0.8), sol + 1.5, -R - 0.9),
+				HAB.Fer,
+				Enum.Material.Metal
+			)
+			local coupe = deco(
+				hab,
+				"Brasero",
+				Vector3.new(0.8, 1.6, 1.6),
+				at(side * (R + 0.8), sol + 3.1, -R - 0.9) * CFrame.Angles(0, 0, math.pi / 2),
+				HAB.Fer,
+				Enum.Material.Metal
+			)
+			coupe.Shape = Enum.PartType.Cylinder
+			local fl = deco(
+				hab,
+				"Flamme",
+				Vector3.new(0.9, 1.1, 0.9),
+				at(side * (R + 0.8), sol + 4, -R - 0.9) * CFrame.Angles(0, math.rad(45), 0),
+				HAB.Flamme,
+				Enum.Material.Neon,
+				{ Transparency = 0.2, CanCollide = false, CastShadow = false }
+			)
+			if side == 1 then
+				lumiere = fl
+			end
+		end
+		deco(hab, "Ecu", Vector3.new(2.6, 3.2, 0.4), at(0, sol + H * 0.62, R - 0.05), PAL.Gold, Enum.Material.Foil)
+		deco(
+			hab,
+			"EcuCoeur",
+			Vector3.new(1.4, 1.8, 0.2),
+			at(0, sol + H * 0.62, R - 0.3),
+			HAB.Toit,
+			Enum.Material.Fabric
+		)
+	elseif h.forme == "PicRocheux" then
+		-- nid au sommet d'un pic : aiguilles de roche autour, bannière
+		for k = 0, 2 do
+			local a = math.rad(70 + k * 55)
+			deco(
+				hab,
+				"Aiguille",
+				Vector3.new(2, 7 - k, 2),
+				at(math.cos(a) * (R + 0.2), sol + (7 - k) / 2 - 0.5, math.sin(a) * (R + 0.2))
+					* CFrame.Angles(math.rad(-10), a, math.rad(10)),
+				HAB.RocheSombre,
+				Enum.Material.Rock
+			)
+		end
+		deco(hab, "Hampe", Vector3.new(0.4, 9, 0.4), at(-R + 0.4, sol + 4.5, R - 0.6), HAB.Bois, Enum.Material.Wood)
+		deco(
+			hab,
+			"Banniere",
+			Vector3.new(0.15, 3.6, 2.4),
+			at(-R + 0.4, sol + 7, R + 0.6),
+			PAL.Banner,
+			Enum.Material.Fabric,
+			{ CanCollide = false }
+		)
+		crystalCluster(hab, at(R - 1, sol, R - 1), Color3.fromRGB(255, 190, 120), 0.8)
+		lumiere = deco(
+			hab,
+			"LueurCristal",
+			Vector3.one * 0.4,
+			at(R - 1, sol + 2.2, R - 1),
+			Color3.new(1, 1, 1),
+			Enum.Material.Neon,
+			{ Transparency = 1, CanCollide = false }
+		)
+	end
+	local eclairage = if lumiere then Build.light(lumiere, Color3.fromRGB(255, 190, 120), 14, 0.7) else nil
+	-- Fermeture des habitats non débloqués : grille de fer + lierre + cadenas (aucune collision : ne piège personne)
+	for k = -2, 2 do
+		deco(
+			verrou,
+			"Barreau",
+			Vector3.new(0.3, 5.5, 0.3),
+			at(k * 1.8, sol + 2.75, -R + 0.3),
+			HAB.Fer,
+			Enum.Material.Metal,
+			{ CanCollide = false }
+		)
+	end
+	for _, y in { 1.2, 4.6 } do
+		deco(
+			verrou,
+			"Traverse",
+			Vector3.new(8, 0.35, 0.35),
+			at(0, sol + y, -R + 0.3),
+			HAB.Fer,
+			Enum.Material.Metal,
+			{ CanCollide = false }
+		)
+	end
+	for k = 0, 5 do
+		deco(
+			verrou,
+			"Lierre",
+			Vector3.new(1.6 + (k % 2), 0.3, 1.2),
+			at(-3.4 + k * 1.35, sol + 5 - (k % 3) * 1.4, -R + 0.15) * CFrame.Angles(math.rad(80), 0, math.rad(k * 25)),
+			HAB.Lierre,
+			Enum.Material.Grass,
+			{ CanCollide = false, CastShadow = false }
+		)
+	end
+	deco(
+		verrou,
+		"Cadenas",
+		Vector3.new(1.1, 1.3, 0.5),
+		at(0, sol + 2.6, -R),
+		PAL.Gold,
+		Enum.Material.Foil,
+		{ CanCollide = false }
+	)
+	-- Pièce de gameplay : le dessus du lit, orientée vers le collecteur (LookVector)
+	local slot = Build.part(
+		model,
+		"Perchoir" .. i,
+		Vector3.new(5, 1, 5),
+		frame * CFrame.new(0, sol - 0.5, 0),
+		Color3.fromRGB(90, 90, 100),
+		Enum.Material.Slate,
+		{ Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }
+	)
+	slot:SetAttribute("Slot", i)
+	slot:SetAttribute("Habitat", h.forme)
+	local function sync()
+		local ouvert = slot:GetAttribute("Unlocked") == true
+		for _, d in verrou:GetChildren() do
+			if d:IsA("BasePart") then
+				d.Transparency = if ouvert then 1 else 0
+			end
+		end
+		if eclairage then
+			eclairage.Enabled = ouvert
+		end
+	end
+	slot:GetAttributeChangedSignal("Unlocked"):Connect(sync)
+	sync()
+	return slot
+end
+
 local function buildBase(root: Instance, index: number): BaseRefs
 	local origin = Layout.Bases[index]
 	local model = Build.make("Model", { Name = "Base" .. index, Parent = root }) :: Model
@@ -1276,7 +1654,8 @@ local function buildBase(root: Instance, index: number): BaseRefs
 		Enum.Material.Grass
 	)
 	Build.part(model, "Dalle", Vector3.new(90, 0.4, 100), at(Vector3.new(0, 0.2, 0)), stone, Enum.Material.Cobblestone)
-	-- Clôture blanche autour de la parcelle (maquette 06), ouverte à l'avant vers la place
+	-- Rempart bas crénelé autour de la parcelle (2026-12-17 : remplace la clôture blanche ; inspiré de la Forteresse
+	-- draconique de CONCEPTS/bases_v3), ouvert à l'avant vers la place (Layout.GateHalf inchangé)
 	local half = Layout.BaseSize.X / 2 - 1
 	for _, seg in
 		{
@@ -1288,48 +1667,60 @@ local function buildBase(root: Instance, index: number): BaseRefs
 		} :: { { Vector3 } }
 	do
 		local len, mid = seg[1], seg[2]
-		local size = Vector3.new(math.max(len.X, 0.6), 0.6, math.max(len.Z, 0.6))
-		Build.part(model, "Cloture", size, at(mid + Vector3.new(0, 3.2, 0)), Palette.Fence, Enum.Material.Wood)
-		Build.part(model, "Cloture", size, at(mid + Vector3.new(0, 1.8, 0)), Palette.Fence, Enum.Material.Wood)
-		local n = math.floor(math.max(len.X, len.Z) / 6)
+		local size = Vector3.new(math.max(len.X, 1.8), 3.4, math.max(len.Z, 1.8))
+		Build.part(model, "Rempart", size, at(mid + Vector3.new(0, 1.7, 0)), PAL.Cobble, Enum.Material.Cobblestone)
+		Build.part(
+			model,
+			"RempartChaperon",
+			size + Vector3.new(0.4, -3.1, 0.4),
+			at(mid + Vector3.new(0, 3.55, 0)),
+			PAL.CobbleDark,
+			Enum.Material.Slate,
+			{ CanQuery = false }
+		)
+		local n = math.floor(math.max(len.X, len.Z) / 5)
 		for k = 0, n do
 			local f = if n == 0 then 0.5 else k / n
 			local p = mid
 				+ (if len.X > 0 then Vector3.new((f - 0.5) * len.X, 0, 0) else Vector3.new(0, 0, (f - 0.5) * len.Z))
-			Build.part(
+			deco(
 				model,
-				"Piquet",
-				Vector3.new(0.8, 4.4, 0.8),
-				at(p + Vector3.new(0, 2.2, 0)),
-				Palette.Fence,
-				Enum.Material.Wood
+				"Merlon",
+				Vector3.new(1.6, 1.4, 1.6),
+				at(p + Vector3.new(0, 4.4, 0)),
+				PAL.Cobble,
+				Enum.Material.Cobblestone
 			)
 		end
 	end
-	-- Perchoirs (21) : seuls les achetés sont colorés (attribut Unlocked mis par BaseService)
-	local slots: { BasePart } = {}
-	for i = 1, GameConfig.Base.MaxProductionSlots do
-		local p = Layout.slotLocal(i)
-		local pillar = Build.shape(
+	-- Deux tours d'angle au fond, toits rouges (repères visibles de loin)
+	for side = -1, 1, 2 do
+		local c = Vector3.new(side * (half - 1), 0, half - 1)
+		Build.shape(
 			model,
-			"Perchoir" .. i,
+			"Tour",
 			Enum.PartType.Cylinder,
-			Vector3.new(p.Y, 7, 7),
-			at(Vector3.new(p.X, p.Y / 2, p.Z)) * CFrame.Angles(0, 0, math.pi / 2),
-			Color3.fromRGB(120, 120, 140),
-			Enum.Material.Slate
+			Vector3.new(11, 7, 7),
+			at(c + Vector3.new(0, 5.5, 0)) * CFrame.Angles(0, 0, math.pi / 2),
+			PAL.Cobble,
+			Enum.Material.Cobblestone
 		)
-		pillar:SetAttribute("Slot", i)
-		slots[i] = pillar
-		-- Dalle carrée de l'emplacement (grille de la maquette 06)
-		Build.part(
-			model,
-			"Dalle" .. i,
-			Vector3.new(10.5, 0.5, 10.5),
-			at(Vector3.new(p.X, 0.45, p.Z)),
-			Color3.fromRGB(205, 190, 235),
-			Enum.Material.Marble
-		)
+		for k = 0, 3 do
+			local w = Build.wedge(
+				model,
+				"TourToit",
+				Vector3.new(7.6, 4, 3.8),
+				at(c + Vector3.new(0, 13, 0)) * CFrame.Angles(0, k * math.pi / 2, 0) * CFrame.new(0, 0, -1.9),
+				HAB.Toit,
+				Enum.Material.Slate
+			)
+			w.CanQuery = false
+		end
+	end
+	-- Habitats de dragons (2026-12-17) : au plus 8, variés (voir buildHabitat). Attribut Unlocked mis par BaseService.
+	local slots: { BasePart } = {}
+	for i = 1, nbHabitats() do
+		slots[i] = buildHabitat(model, origin, i)
 	end
 	-- Vortex : simple repère invisible ; la tornade animée est construite côté client (VortexFx),
 	-- en Beams et particules, et évolue à chaque Rebirth.
@@ -1342,68 +1733,6 @@ local function buildBase(root: Instance, index: number): BaseRefs
 		nil,
 		{ Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }
 	)
-	-- Entonnoir doré en forme de coupe : disques empilés, du col étroit au bord large
-	local funnelCF = at(Layout.Local.Funnel)
-	for k = 0, 5 do
-		Build.shape(
-			model,
-			if k == 5 then "Entonnoir" else "EntonnoirEtage",
-			Enum.PartType.Cylinder,
-			Vector3.new(1.8, 6 + k * 3.2, 6 + k * 3.2),
-			funnelCF * CFrame.new(0, -4 + k * 1.6, 0) * CFrame.Angles(0, 0, math.pi / 2),
-			Palette.Gold,
-			Enum.Material.Foil
-		)
-	end
-	Build.shape(
-		model,
-		"EntonnoirCol",
-		Enum.PartType.Cylinder,
-		Vector3.new(10, 5, 5),
-		funnelCF * CFrame.new(0, -6, 0) * CFrame.Angles(0, 0, math.pi / 2),
-		Color3.fromRGB(200, 160, 70),
-		Enum.Material.Metal
-	)
-	-- Goulotte (CQ V4) : canal de pierre à rebords dorés et fond de verre ambré, de l'entonnoir au réceptacle
-	local chute = at(Vector3.new(0, 2.4, 1)) * CFrame.Angles(math.rad(-9), 0, 0)
-	Build.part(model, "Goulotte", Vector3.new(4.4, 0.8, 17), chute, PAL.CobbleDark, Enum.Material.Slate)
-	Build.part(
-		model,
-		"GoulotteFond",
-		Vector3.new(3, 0.1, 16.6),
-		chute * CFrame.new(0, 0.45, 0),
-		Color3.fromRGB(255, 196, 110),
-		Enum.Material.Glass,
-		{ Transparency = 0.45, CanCollide = false, CastShadow = false }
-	)
-	for side = -1, 1, 2 do
-		Build.part(
-			model,
-			"GoulotteRebord",
-			Vector3.new(0.7, 1.2, 17),
-			chute * CFrame.new(side * 1.9, 0.6, 0),
-			PAL.Cobble,
-			Enum.Material.Cobblestone
-		)
-		Build.part(
-			model,
-			"GoulotteOr",
-			Vector3.new(0.8, 0.18, 17.1),
-			chute * CFrame.new(side * 1.9, 1.25, 0),
-			PAL.Gold,
-			Enum.Material.Foil
-		)
-	end
-	for k = -1, 1, 2 do
-		Build.part(
-			model,
-			"GoulottePied",
-			Vector3.new(1.2, 2.6, 1.2),
-			at(Vector3.new(0, 1, 1 + k * 5.5)),
-			PAL.Cobble,
-			Enum.Material.Slate
-		)
-	end
 	-- Réceptacle magique (CQ V4) : bassin de pierre à rebord doré, fond de verre ambré, piliers à cristaux.
 	-- Plus de plaque Neon : la lumière vient d'une PointLight douce et des orbes elles-mêmes.
 	local col = Layout.Local.Collector
@@ -1465,6 +1794,30 @@ local function buildBase(root: Instance, index: number): BaseRefs
 		end
 	end
 	Build.light(collector, Color3.fromRGB(255, 200, 120), 14, 0.8)
+	-- Collecteur magique (2026-12-17 : remplace l'entonnoir jaune) : cristal flottant au-dessus du bassin, où plonge
+	-- la queue de la tornade (Layout.Local.Funnel) ; anneau de runes au sol. Les dragons déposent leurs lots au-dessus.
+	local cristal = Build.part(
+		model,
+		"CristalCollecteur",
+		Vector3.new(1.8, 3.6, 1.8),
+		at(Layout.Local.Funnel) * CFrame.Angles(0, math.rad(45), 0),
+		Color3.fromRGB(255, 205, 120),
+		Enum.Material.Glass,
+		{ Transparency = 0.15, CanCollide = false, CanQuery = false, CastShadow = false }
+	)
+	Build.light(cristal, Color3.fromRGB(255, 215, 150), 12, 0.6)
+	for k = 0, 7 do
+		local a = k / 8 * math.pi * 2
+		deco(
+			model,
+			"RuneCollecteur",
+			Vector3.new(1.2, 0.12, 1.2),
+			at(col + Vector3.new(math.cos(a) * 8.6, -0.38, math.sin(a) * 6.8)) * CFrame.Angles(0, a + math.rad(45), 0),
+			Color3.fromRGB(255, 200, 110),
+			Enum.Material.Neon,
+			{ Transparency = 0.35, CanCollide = false, CastShadow = false }
+		)
+	end
 	Build.billboard(
 		collector,
 		"Collecte",
@@ -1550,7 +1903,7 @@ local function buildBase(root: Instance, index: number): BaseRefs
 			"StandPoteau",
 			Vector3.new(0.8, 9, 0.8),
 			at(stall + Vector3.new(side * 7, 4.5, 0)),
-			Palette.Fence,
+			HAB.Bois, -- 2026-12-17 : plus de bois blanc
 			Enum.Material.Wood
 		)
 	end

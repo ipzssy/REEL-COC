@@ -1,0 +1,89 @@
+Blender 4.5.10 LTS (hash 6dc0b208d1b5 built 2026-05-19 01:33:42)
+RNA_float_get: NodeSocket.default_value not found.
+RNA_float_set: NodeSocket.default_value not found.
+Fra:1 Mem:224.80M (Peak 228.63M) | Time:00:05.36 | Rendering 1 / 48 samples
+Fra:1 Mem:224.80M (Peak 228.63M) | Time:00:06.37 | Rendering 25 / 48 samples
+Fra:1 Mem:224.80M (Peak 228.63M) | Time:00:07.26 | Rendering 48 / 48 samples
+Fra:1 Mem:189.81M (Peak 240.06M) | Time:00:07.34 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\sanctuaire_dessus_2.jpg'
+Time: 00:07.56 (Saving: 00:00.08)
+
+Fra:1 Mem:226.82M (Peak 230.41M) | Time:00:01.04 | Rendering 1 / 48 samples
+Fra:1 Mem:226.82M (Peak 230.41M) | Time:00:02.03 | Rendering 25 / 48 samples
+Fra:1 Mem:226.82M (Peak 230.41M) | Time:00:03.01 | Rendering 48 / 48 samples
+Fra:1 Mem:189.95M (Peak 242.08M) | Time:00:03.08 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\sanctuaire_dessus_4.jpg'
+Time: 00:03.20 (Saving: 00:00.04)
+
+Fra:1 Mem:230.84M (Peak 235.35M) | Time:00:00.49 | Rendering 1 / 48 samples
+Fra:1 Mem:230.84M (Peak 235.35M) | Time:00:01.31 | Rendering 25 / 48 samples
+Fra:1 Mem:230.84M (Peak 235.35M) | Time:00:02.04 | Rendering 48 / 48 samples
+Fra:1 Mem:193.26M (Peak 246.09M) | Time:00:02.09 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\sanctuaire_dessus_6.jpg'
+Time: 00:02.19 (Saving: 00:00.04)
+
+Fra:1 Mem:231.54M (Peak 236.90M) | Time:00:00.60 | Rendering 1 / 48 samples
+Fra:1 Mem:231.54M (Peak 236.90M) | Time:00:01.23 | Rendering 25 / 48 samples
+Fra:1 Mem:231.54M (Peak 236.90M) | Time:00:01.90 | Rendering 48 / 48 samples
+Fra:1 Mem:193.27M (Peak 246.80M) | Time:00:01.95 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\sanctuaire_dessus_8.jpg'
+Time: 00:02.08 (Saving: 00:00.05)
+
+Fra:1 Mem:238.22M (Peak 242.76M) | Time:00:00.44 | Rendering 1 / 48 samples
+Fra:1 Mem:238.22M (Peak 242.76M) | Time:00:00.92 | Rendering 25 / 48 samples
+Fra:1 Mem:238.22M (Peak 242.76M) | Time:00:01.43 | Rendering 48 / 48 samples
+Fra:1 Mem:200.63M (Peak 260.20M) | Time:00:01.50 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\sanctuaire_aerien_6.jpg'
+Time: 00:01.65 (Saving: 00:00.06)
+
+Fra:1 Mem:239.50M (Peak 244.07M) | Time:00:00.55 | Rendering 1 / 48 samples
+Fra:1 Mem:239.50M (Peak 244.07M) | Time:00:01.10 | Rendering 25 / 48 samples
+Fra:1 Mem:239.50M (Peak 244.07M) | Time:00:01.54 | Rendering 48 / 48 samples
+Fra:1 Mem:201.87M (Peak 261.47M) | Time:00:01.61 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\sanctuaire_joueur_arrivee.jpg'
+Time: 00:01.75 (Saving: 00:00.05)
+
+Fra:1 Mem:239.50M (Peak 244.07M) | Time:00:00.50 | Rendering 1 / 48 samples
+Fra:1 Mem:239.50M (Peak 244.07M) | Time:00:01.02 | Rendering 25 / 48 samples
+Fra:1 Mem:239.50M (Peak 244.07M) | Time:00:01.59 | Rendering 48 / 48 samples
+Fra:1 Mem:201.87M (Peak 261.47M) | Time:00:01.67 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\sanctuaire_joueur_habitat1.jpg'
+Time: 00:01.92 (Saving: 00:00.09)
+
+Fra:1 Mem:239.50M (Peak 244.08M) | Time:00:00.85 | Rendering 1 / 48 samples
+Fra:1 Mem:239.50M (Peak 244.08M) | Time:00:01.39 | Rendering 25 / 48 samples
+Fra:1 Mem:239.50M (Peak 244.08M) | Time:00:01.91 | Rendering 48 / 48 samples
+Fra:1 Mem:201.88M (Peak 261.48M) | Time:00:01.97 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\sanctuaire_joueur_habitat5.jpg'
+Time: 00:02.13 (Saving: 00:00.06)
+
+Fra:1 Mem:237.26M (Peak 241.40M) | Time:00:00.59 | Rendering 1 / 48 samples
+Fra:1 Mem:237.26M (Peak 241.40M) | Time:00:01.27 | Rendering 25 / 48 samples
+Fra:1 Mem:237.26M (Peak 241.40M) | Time:00:01.95 | Rendering 48 / 48 samples
+Fra:1 Mem:199.87M (Peak 259.23M) | Time:00:02.02 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\sanctuaire_vol.jpg'
+Time: 00:02.18 (Saving: 00:00.07)
+
+Fra:1 Mem:241.10M (Peak 244.77M) | Time:00:00.62 | Rendering 1 / 48 samples
+Fra:1 Mem:241.10M (Peak 244.77M) | Time:00:01.13 | Rendering 25 / 48 samples
+Fra:1 Mem:241.10M (Peak 244.77M) | Time:00:01.61 | Rendering 48 / 48 samples
+Fra:1 Mem:204.08M (Peak 263.08M) | Time:00:01.66 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\sanctuaire_echelle.jpg'
+Time: 00:01.86 (Saving: 00:00.10)
+
+BlenderMCP addon registered
+BlenderMCP addon unregistered
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\sanctuaire_dessus_2.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\sanctuaire_dessus_4.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\sanctuaire_dessus_6.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\sanctuaire_dessus_8.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\sanctuaire_aerien_6.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\sanctuaire_joueur_arrivee.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\sanctuaire_joueur_habitat1.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\sanctuaire_joueur_habitat5.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\sanctuaire_vol.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\sanctuaire_echelle.jpg
+[bases_v4] sanctuaire terminé
+
+Blender quit
+Error: Not freed memory blocks: 12, total unfreed memory 0.050774 MB

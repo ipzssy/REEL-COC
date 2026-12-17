@@ -30,6 +30,7 @@ for _, name in
 		"progressioninfo",
 		"balancef4",
 		"profileschema",
+		"migration_emplacements",
 		"movecheck",
 		"assistance",
 		"securite_reseau",
@@ -38,6 +39,8 @@ for _, name in
 		"recuperation",
 		"volmonture",
 		"entrainementforce",
+		"volsgroupes",
+		"trajectoirevol",
 	}
 do
 	T.suite(name, require(`./{name}.spec`))

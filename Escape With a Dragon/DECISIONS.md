@@ -1,11 +1,21 @@
 # DECISIONS.md
 
+## Bases compactes : économie et sauvegardes (2026-12-17)
+- [V] Abandon des 21 emplacements visibles (propriétaire, citation : « Nous autorisons officiellement l'abandon des 21
+  emplacements de dragons visibles dans chaque base »). Inventaire indépendant des dragons actifs. Aucun dragon supprimé.
+- [P] `Base.MaxProductionSlots = 8` (6 possible), 2 gratuits, prix `150 × 2^(n−3)` (150 → 4 800), « Dragons producteurs »
+  Max 6 (calculé), Renaissance : 4 / 6 / 8 emplacements, **+100 % par Renaissance** (au lieu de +50 %) pour garder les
+  mêmes moments de Renaissance (±10 % jusqu'à R10). Chiffres : ECONOMY.md « Bases compactes ».
+- [P] Migration v3 : emplacements retirés remboursés à l'ancien prix (`Base.RembourserEmplacementsRetires`), dragons
+  au-delà du plafond rangés dans l'inventaire.
+- [P] Test de progression : accès aux biomes jugé avec un joueur simulé qui achète la force/vitesse ouvrant un biome
+  si elle est rentable en 10 min (`biomeHorizon = 600`) ; le joueur d'origine atteint le biome 8 vers 19,5 h au lieu de 13,5 h.
+
 ## Interfaces V3 et chantiers parallèles (2026-12-17 nuit)
 - [V] DA des icônes V2 validée (ChatGPT, planche du commit dc95eb7) et étendue à toutes les icônes.
 - [P] 23 icônes V3, kit de cadres V3, maquettes HUD : à valider avant tout envoi sur Roblox.
 - [P] Boutons du HUD ≥ 48 px ; 24 px réservé aux compteurs (lisibilité constatée).
-- [À DÉCIDER] Bases à 4/6/8 emplacements : contredit la règle validée des 21 emplacements
-  (`GameConfig.Base.MaxProductionSlots`) — accord écrit du propriétaire nécessaire ; impacts dans `CONCEPTS/bases_v3/README.md`.
+- [V] Bases à 4/6/8 emplacements : accord écrit du propriétaire le 2026-12-17 (section « Bases compactes » ci-dessus).
 - [À DÉCIDER] Dragon de départ = Brindeflamme (pas Braisillon) ; variante recommandée « Braise malicieuse » ; style
   « mascotte » différent du catalogue à facettes v4 ; statistiques inchangées (production = médiane des Communs).
 

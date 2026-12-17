@@ -32,6 +32,7 @@ GROUPES_IMAGES = [
     ("Interfaces V3 — maquettes HUD et menu (PROPOSITION)", ["UI/maquettes_hud_v3/export/hud_*.png", "UI/maquettes_hud_v3/export/menu_*.png"], True),
     ("Icônes V3 — les 23 icônes du jeu (PROPOSITION)", ["UI/icones_v3/export/_planche.png", "UI/icones_v3/export/_lisibilite.png", "UI/icones_v3/export/icon_*[!6].png"], True),
     ("Cadres, boutons, fenêtres V3 (PROPOSITION)", ["UI/cadres_v3/export/_planche.png", "UI/cadres_v3/export/*[!6].png"], True),
+    ("Bases V4 — 3 concepts × 2/4/6/8 habitats, échelle réelle (PROPOSITION)", ["CONCEPTS/bases_v4/*.png", "CONCEPTS/bases_v4/plans/*.jpg", "CONCEPTS/bases_v4/rendus/*.jpg"], True),
     ("Concepts de base V3 (PROPOSITION)", ["CONCEPTS/bases_v3/*.png", "CONCEPTS/bases_v3/**/*.png"], True),
     ("Dragon de départ — concepts (PROPOSITION)", ["CONCEPTS/dragon_depart/*.png", "CONCEPTS/dragon_depart/**/*.png"], True),
     ("Icônes V2 — refonte draconique (PROPOSITION)", ["UI/icones_v2/export/_planche.png", "UI/icones_v2/export/icon_*[!6].png"], True),

@@ -1,10 +1,10 @@
 --!strict
--- Production d'orbes : chaque dragon placé fait des allers-retours vortex -> entonnoir, UNE orbe par voyage.
--- Le serveur gère uniquement les minuteries et l'économie ; le vol est animé côté client à partir des
--- attributs TripStart/TripDuration du perchoir (aucune réplication de CFrame par image pour 84 dragons).
+-- Production d'orbes en VOLS GROUPÉS (2026-12-17, PROVISOIRE) : l'habitat de chaque dragon placé produit les orbes
+-- au même rythme qu'avant (une par durée d'« aller-retour », jour/nuit compris), le dragon les emporte par lots au
+-- collecteur. Le serveur gère uniquement les minuteries et l'économie ; le vol est animé côté client
+-- (Controllers/Visuals) à partir des attributs du perchoir (aucune réplication de CFrame par image).
 
 local Workspace = game:GetService("Workspace")
-local TweenService = game:GetService("TweenService")
 local Players = game:GetService("Players")
 
 local Shared = game.ReplicatedStorage.Shared
@@ -14,14 +14,15 @@ local Catalog = require(Shared.Catalog)
 local Economy = require(Shared.Logic.Economy)
 local DayNight = require(Shared.Logic.DayNight)
 local MutationStats = require(Shared.Logic.MutationStats)
+local VolsGroupes = require(Shared.Logic.VolsGroupes)
+local TrajectoireVol = require(Shared.Logic.TrajectoireVol)
+local HabitatsVol = require(Shared.Config.HabitatsVol)
 local Session = require(script.Parent.Session)
+local DataService = require(script.Parent.DataService)
 local BaseService = require(script.Parent.BaseService)
 local WorldBuilder = require(script.Parent.Parent.World.WorldBuilder)
 
 local ProductionService = {}
-
-export type Trip = { start: number, duration: number }
-local trips: { [Player]: { [string]: Trip } } = {}
 
 ProductionService.ORB_COLORS = {
 	Feu = Color3.fromRGB(255, 110, 40),
@@ -83,6 +84,7 @@ function ProductionService.flightSpeed(dragon: { [string]: any }): number
 	)
 end
 
+-- Durée de production d'UNE orbe (l'ancienne durée d'aller-retour, inchangée : le taux ne bouge pas).
 function ProductionService.tripDuration(dragon: { [string]: any }): number
 	local species = Catalog.Dragons[dragon.species]
 	local p = GameConfig.Production
@@ -185,86 +187,140 @@ function ProductionService.refreshCollector(player: Player)
 	base.collector:SetAttribute("Count", profile.collector)
 end
 
-local function depositOrb(
-	player: Player,
-	base: WorldBuilder.BaseRefs,
-	profile: { [string]: any },
-	dragon: { [string]: any }
-)
-	local value = ProductionService.orbValue(dragon)
-	profile.collector += 1
-	profile.collectorValue += value
-	Session.fact(player, "orb_produced")
-	-- Orbe visible qui descend de l'entonnoir vers la collecte
-	local species = Catalog.Dragons[dragon.species]
-	local orb = makeOrb(ProductionService.ORB_COLORS[species.orbType] or Color3.new(1, 1, 1), 2)
-	local from = Layout.toWorld(base.index, Layout.Local.Funnel)
-	local mid = Layout.toWorld(base.index, Layout.Local.FunnelOutlet)
-	orb.CFrame = CFrame.new(from)
-	orb.Parent = Workspace
-	local t1 = TweenService:Create(
-		orb,
-		TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
-		{ CFrame = CFrame.new(mid) }
-	)
-	t1:Play()
-	t1.Completed:Once(function()
-		local t2 = TweenService:Create(
-			orb,
-			TweenInfo.new(0.7, Enum.EasingStyle.Sine),
-			{ CFrame = base.collector.CFrame * CFrame.new(0, 1.5, 0) }
-		)
-		t2:Play()
-		t2.Completed:Once(function()
-			orb:Destroy()
-			ProductionService.refreshCollector(player)
-		end)
-	end)
+-- ===== Vols groupés (2026-12-17, PROVISOIRE : Shared/Config/HabitatsVol, Shared/Logic/VolsGroupes) =====
+-- L'habitat produit les orbes une à une (même minuterie qu'avant), le dragon les emporte par lots.
+-- Attributs publiés sur le perchoir (aucune CFrame répliquée ; le client anime tout à partir d'eux) :
+--   DragonSpecies, Mutation · VolDebut, VolDuree, VolArrivee (heure serveur et durées du dernier vol ; la position
+--   se recalcule à tout instant, un client arrivé en retard reprend à la bonne phase) · OrbesHabitat (orbes prêtes
+--   autour de l'habitat) · OrbesPortees (lot emporté) · Waiting (bloqué : collecteur ou habitat plein).
+
+local function versV3(p: Vector3): TrajectoireVol.V3
+	return TrajectoireVol.v(p.X, p.Y, p.Z)
+end
+
+-- Perchoir (lit de l'habitat) en repère local de base : même convention que le client (dessus du lit + 1).
+function ProductionService.perchoirLocal(slot: number): TrajectoireVol.V3
+	local h = HabitatsVol.habitat(slot)
+	return TrajectoireVol.v(h.x, h.sol + 1, h.z)
+end
+
+-- Longueur du trajet aller de chaque habitat (ne dépend que de la géométrie : calculée une fois).
+local longueurs: { [number]: number } = {}
+local function longueurAller(slot: number): number
+	local l = longueurs[slot]
+	if not l then
+		local perchoir = ProductionService.perchoirLocal(slot)
+		local stat = TrajectoireVol.stationnaire(versV3(Layout.Local.Collector), perchoir, HabitatsVol.Vol)
+		l = TrajectoireVol.chemin(
+			TrajectoireVol.pointsAller(perchoir, stat, HabitatsVol.habitat(slot).sortie, HabitatsVol.Vol)
+		).longueur
+		longueurs[slot] = l
+	end
+	return l
+end
+
+-- Durées d'un vol de ce dragon depuis cet habitat : (durée totale, arrivée au-dessus du collecteur).
+function ProductionService.flightTimes(dragon: { [string]: any }, slot: number): (number, number)
+	local aller = TrajectoireVol.dureeAller(longueurAller(slot), ProductionService.flightSpeed(dragon), HabitatsVol.Vol)
+	return TrajectoireVol.duree(aller, HabitatsVol.Vol)
+end
+
+type Suivi = { etat: VolsGroupes.Etat, slot: number, valeur: number }
+local suivis: { [Player]: { [string]: Suivi } } = {}
+
+-- Crédite des orbes au collecteur (dépôt d'un lot, ou orbes rendues quand un dragon quitte son habitat).
+local function crediter(player: Player, profile: { [string]: any }, n: number, valeur: number)
+	if n <= 0 then
+		return
+	end
+	profile.collector += n
+	profile.collectorValue += valeur * n
+	for _ = 1, n do
+		Session.fact(player, "orb_produced")
+	end
+end
+
+local function publier(slot: BasePart, nom: string, valeur: any)
+	if slot:GetAttribute(nom) ~= valeur then
+		slot:SetAttribute(nom, valeur)
+	end
 end
 
 local function tick()
 	local now = Workspace:GetServerTimeNow()
+	local cfg = HabitatsVol.Production
 	Session.forEach(function(player, profile, _v)
 		local base = BaseService.baseOf(player)
 		if not base then
 			return
 		end
-		local mine = trips[player]
+		local mine = suivis[player]
 		if not mine then
 			mine = {}
-			trips[player] = mine
+			suivis[player] = mine
 		end
+		local plein = profile.collector >= GameConfig.Production.MaxOrbsWaitingInCollector
+		local depose = false
 		local active = {}
 		for uid, d in profile.dragons do
-			if d.slot and d.slot <= profile.productionSlots then
-				active[uid] = true
-				local slot = base.slots[d.slot]
-				local trip = mine[uid]
-				if not trip then
-					trip = { start = now, duration = ProductionService.tripDuration(d) }
-					mine[uid] = trip
-				elseif now >= trip.start + trip.duration then
-					if profile.collector >= GameConfig.Production.MaxOrbsWaitingInCollector then
-						slot:SetAttribute("Waiting", true)
-						continue -- le dragon attend que la collecte se vide
-					end
-					slot:SetAttribute("Waiting", false)
-					depositOrb(player, base, profile, d)
-					trip.start = now
-					trip.duration = ProductionService.tripDuration(d)
-				end
-				slot:SetAttribute("Mutation", d.mutation) -- immédiat après une fiole ou une fusion (phase 7)
-				if slot:GetAttribute("TripStart") ~= trip.start then
-					slot:SetAttribute("DragonSpecies", d.species)
-					slot:SetAttribute("TripStart", trip.start)
-					slot:SetAttribute("TripDuration", trip.duration)
-				end
+			local slot = d.slot and d.slot <= profile.productionSlots and base.slots[d.slot]
+			if not slot then
+				continue -- pas placé (ou habitat inexistant : MaxProductionSlots > nombre d'habitats construits)
 			end
+			active[uid] = true
+			local s: Suivi? = mine[uid]
+			if s and s.slot ~= d.slot then
+				-- déplacé vers un autre habitat : rien n'est perdu, le vol en cours est abandonné
+				crediter(player, profile, VolsGroupes.vider(s.etat), s.valeur)
+				depose = true
+				s = nil
+			end
+			local dureeOrbe = ProductionService.tripDuration(d)
+			if not s then
+				s = {
+					etat = VolsGroupes.nouveau(now, dureeOrbe, cfg.ReposMin),
+					slot = d.slot,
+					valeur = 0,
+				}
+				mine[uid] = s
+			end
+			local suivi = s :: Suivi
+			suivi.valeur = ProductionService.orbValue(d)
+			local volDuree, volArrivee = ProductionService.flightTimes(d, d.slot)
+			local e = suivi.etat
+			local _, deposees = VolsGroupes.avancer(e, now, {
+				dureeOrbe = dureeOrbe,
+				volDuree = volDuree,
+				volArrivee = volArrivee,
+				depot = HabitatsVol.Vol.Depot,
+				collecteurPlein = plein,
+			}, cfg)
+			if deposees > 0 then
+				crediter(player, profile, deposees, suivi.valeur)
+				depose = true
+				plein = profile.collector >= GameConfig.Production.MaxOrbsWaitingInCollector
+			end
+			publier(slot, "Mutation", d.mutation) -- immédiat après une fiole ou une fusion (phase 7)
+			publier(slot, "DragonSpecies", d.species)
+			if e.volDebut > 0 then
+				publier(slot, "VolDuree", e.volDuree)
+				publier(slot, "VolArrivee", e.volArrivee)
+				publier(slot, "VolDebut", e.volDebut) -- en dernier : le client lit un vol complet
+			end
+			publier(slot, "OrbesHabitat", e.enAttente)
+			publier(slot, "OrbesPortees", e.portees)
+			publier(slot, "Waiting", e.attend)
 		end
-		for uid in mine do
+		for uid, s in mine do
 			if not active[uid] then
+				-- dragon retiré, vendu ou fusionné : ses orbes en attente ou en vol sont livrées
+				crediter(player, profile, VolsGroupes.vider(s.etat), s.valeur)
+				depose = depose or s.valeur > 0
 				mine[uid] = nil
 			end
+		end
+		if depose then
+			ProductionService.refreshCollector(player)
 		end
 		for i, slot in base.slots do
 			local occupied = false
@@ -275,15 +331,33 @@ local function tick()
 				end
 			end
 			if not occupied and slot:GetAttribute("DragonSpecies") then
-				slot:SetAttribute("DragonSpecies", nil)
+				for _, nom in { "DragonSpecies", "VolDebut", "VolDuree", "VolArrivee", "OrbesHabitat", "OrbesPortees" } do
+					slot:SetAttribute(nom, nil)
+				end
+				slot:SetAttribute("Waiting", false)
 			end
 		end
 	end)
 end
 
 function ProductionService.start()
+	-- Orbes encore à l'habitat ou en vol : créditées AVANT la sauvegarde finale (DataService.Releasing est déclenché
+	-- juste avant DataService.save, contrairement à PlayerRemoving dont l'ordre n'est pas garanti).
+	DataService.Releasing.Event:Connect(function(p: Player, profile: { [string]: any })
+		local mine = suivis[p]
+		if mine then
+			for _, s in mine do
+				local n = VolsGroupes.vider(s.etat)
+				if n > 0 then
+					profile.collector += n
+					profile.collectorValue += s.valeur * n
+				end
+			end
+		end
+		suivis[p] = nil
+	end)
 	Players.PlayerRemoving:Connect(function(p)
-		trips[p] = nil
+		suivis[p] = nil
 	end)
 	task.spawn(function()
 		while true do

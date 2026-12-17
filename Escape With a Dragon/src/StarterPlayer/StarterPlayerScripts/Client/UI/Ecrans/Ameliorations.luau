@@ -153,7 +153,7 @@ local function avantage(id: string, n: number, s: any): string
 	elseif id == "LizardSlots" then
 		return "Plus de lézards au travail"
 	elseif id == "ProductionSlots" then
-		return "Une dalle de plus pour un dragon"
+		return "Un habitat de plus pour un dragon"
 	end
 	return "Un Roll de plus en même temps"
 end

@@ -1,0 +1,111 @@
+{
+ "concept": "celeste",
+ "centre": [
+  0.0,
+  -16.0
+ ],
+ "cote": 164.0,
+ "habitats": [
+  {
+   "n": 1,
+   "x": -40.0,
+   "z": -27.0,
+   "nom": "Pavillon à coupole",
+   "taille": "Moyen",
+   "hauteur": 1.5
+  },
+  {
+   "n": 2,
+   "x": 40.0,
+   "z": -27.0,
+   "nom": "Nid de nuage",
+   "taille": "Petit",
+   "hauteur": 4.6
+  },
+  {
+   "n": 3,
+   "x": -43.0,
+   "z": 5.0,
+   "nom": "Belvédère",
+   "taille": "Grand",
+   "hauteur": 9.0
+  },
+  {
+   "n": 4,
+   "x": 42.0,
+   "z": 5.0,
+   "nom": "Temple à fronton",
+   "taille": "Moyen",
+   "hauteur": 1.2
+  },
+  {
+   "n": 5,
+   "x": -32.0,
+   "z": 35.0,
+   "nom": "Îlot flottant bas",
+   "taille": "Gros",
+   "hauteur": 5.0
+  },
+  {
+   "n": 6,
+   "x": 33.0,
+   "z": 35.0,
+   "nom": "Anneau solaire",
+   "taille": "Moyen",
+   "hauteur": 3.0
+  },
+  {
+   "n": 7,
+   "x": -11.0,
+   "z": 44.0,
+   "nom": "Îlot haut",
+   "taille": "Grand",
+   "hauteur": 9.0
+  },
+  {
+   "n": 8,
+   "x": 11.0,
+   "z": 47.0,
+   "nom": "Îlot sommital",
+   "taille": "DemiGrand",
+   "hauteur": 14.0
+  }
+ ],
+ "elements": [
+  {
+   "type": "collecteur",
+   "x": 0.0,
+   "z": 2.0,
+   "r": 9.5,
+   "nom": "Astrolabe solaire"
+  },
+  {
+   "type": "incubateur",
+   "x": -14.0,
+   "z": -40.0,
+   "r": 5,
+   "nom": "Autel du soleil"
+  },
+  {
+   "type": "vente",
+   "x": 14.0,
+   "z": -40.0,
+   "r": 4.6,
+   "nom": "Kiosque"
+  },
+  {
+   "type": "station",
+   "x": -34.0,
+   "z": -72.0,
+   "r": 7,
+   "nom": "Arène des vents (Force)"
+  },
+  {
+   "type": "entree",
+   "x": 0,
+   "z": -55,
+   "r": 22,
+   "nom": "Arche céleste"
+  }
+ ]
+}

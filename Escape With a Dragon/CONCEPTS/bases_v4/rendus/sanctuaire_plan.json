@@ -1,0 +1,111 @@
+{
+ "concept": "sanctuaire",
+ "centre": [
+  0.0,
+  -16.0
+ ],
+ "cote": 164.0,
+ "habitats": [
+  {
+   "n": 1,
+   "x": -41.0,
+   "z": -27.0,
+   "nom": "Grotte du rocher",
+   "taille": "Moyen",
+   "hauteur": 0.6
+  },
+  {
+   "n": 2,
+   "x": 41.0,
+   "z": -27.0,
+   "nom": "Nid des racines",
+   "taille": "Petit",
+   "hauteur": 0.6
+  },
+  {
+   "n": 3,
+   "x": -44.0,
+   "z": 6.0,
+   "nom": "Terrier de la colline",
+   "taille": "Grand",
+   "hauteur": 0.6
+  },
+  {
+   "n": 4,
+   "x": 43.0,
+   "z": 6.0,
+   "nom": "Rocher de la cascade",
+   "taille": "Moyen",
+   "hauteur": 6.2
+  },
+  {
+   "n": 5,
+   "x": -33.0,
+   "z": 34.0,
+   "nom": "Grotte de cristal",
+   "taille": "Gros",
+   "hauteur": 0.6
+  },
+  {
+   "n": 6,
+   "x": 33.0,
+   "z": 35.0,
+   "nom": "Saule pleureur",
+   "taille": "Moyen",
+   "hauteur": 0.8
+  },
+  {
+   "n": 7,
+   "x": -10.0,
+   "z": 41.0,
+   "nom": "Creux de l'arbre-mère",
+   "taille": "Grand",
+   "hauteur": 0.6
+  },
+  {
+   "n": 8,
+   "x": 12.0,
+   "z": 42.0,
+   "nom": "Branche haute de l'arbre-mère",
+   "taille": "DemiGrand",
+   "hauteur": 12.2
+  }
+ ],
+ "elements": [
+  {
+   "type": "collecteur",
+   "x": 0.0,
+   "z": 2.0,
+   "r": 10.5,
+   "nom": "Puits de lune"
+  },
+  {
+   "type": "incubateur",
+   "x": -14.0,
+   "z": -40.0,
+   "r": 4.5,
+   "nom": "Nid de racines"
+  },
+  {
+   "type": "vente",
+   "x": 14.0,
+   "z": -40.0,
+   "r": 4,
+   "nom": "Comptoir-champignon"
+  },
+  {
+   "type": "station",
+   "x": -34.0,
+   "z": -72.0,
+   "r": 6.5,
+   "nom": "Cercle des menhirs (Force)"
+  },
+  {
+   "type": "entree",
+   "x": 0,
+   "z": -55,
+   "r": 22,
+   "nom": "Arche de racines"
+  }
+ ]
+}

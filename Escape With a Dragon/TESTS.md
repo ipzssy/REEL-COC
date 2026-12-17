@@ -1,5 +1,13 @@
 # TESTS.md
 
+## Bases compactes — 2026-12-18
+- check.sh : TOUT EST VERT (StyLua, luau-lsp, 39 825 assertions Lune, rojo build).
+- Nouveaux tests : volsgroupes (taux identique à l'ancien système sur 10 min / 1 h, jour, nuit, transitions ; aucune orbe
+  perdue), trajectoirevol (continuité toutes les 0,01 s, reprise d'un client en retard), migration_emplacements (21 → 8,
+  30 dragons conservés, idempotence, doublons, plafond 6).
+- progression.spec : jalons adaptés (4 emplacements < 20 min, 6 < 1 h) ; accès aux biomes jugé avec `biomeHorizon` (PROVISOIRE).
+- NON testé en jeu : habitats, vols, collisions, Tutoriel, migration d'un vrai profil, performances 4 bases × 8 dragons.
+
 ## Interfaces V3, bases, dragon — 2026-12-17 (nuit)
 - Icônes : 23 PNG 512² transparents ; lisibilité examinée à 24/32/48/64/128 px (planche) ; 3 itérations (gantelet,
   cornes, amis, lune refaits). Non testées dans Roblox.

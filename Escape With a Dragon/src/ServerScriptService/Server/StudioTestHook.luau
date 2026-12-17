@@ -101,8 +101,11 @@ local function fillOthers(): string
 			if slot then
 				slot:SetAttribute("Unlocked", true)
 				slot:SetAttribute("DragonSpecies", species[(i + b * 5) % #species + 1])
-				slot:SetAttribute("TripDuration", 8 + (i % 5))
-				slot:SetAttribute("TripStart", now - (i * 0.7) % 8)
+				-- vols groupés (2026-12-17) : vols factices décalés, de ~11 s, toutes les ~40 s
+				slot:SetAttribute("VolDuree", 11)
+				slot:SetAttribute("VolArrivee", 4.5)
+				slot:SetAttribute("VolDebut", now - (i * 5.3) % 40)
+				slot:SetAttribute("OrbesHabitat", i % 5)
 			end
 		end
 		local f = base:FindFirstChild("Travailleurs") or Instance.new("Folder")

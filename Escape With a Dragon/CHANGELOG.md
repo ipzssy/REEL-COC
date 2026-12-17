@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## Bases compactes — 2026-12-18
+- Économie (`GameConfig`) : MaxProductionSlots 8, SlotPriceGrowth 2, ProductionSlots.Max 6, Rebirth 4/2, ×(1+1·R),
+  `RembourserEmplacementsRetires`. `tools/sim_emplacements.luau`.
+- Sauvegardes : `ProfileSchema` v3 (`clampSlots`), contrôle à chaque chargement (`DataService`) ; `tests/migration_emplacements.spec.luau`.
+- Vols groupés : `Logic/VolsGroupes`, `Logic/TrajectoireVol`, `Config/HabitatsVol` ; `ProductionService` (lots, attributs
+  VolDebut/VolDuree/VolArrivee/OrbesHabitat/OrbesPortees/Waiting ; orbes en attente créditées sur DataService.Releasing).
+- Habitats : `WorldBuilder.buildHabitat` (8 habitats variés, fermés tant que non débloqués), rempart crénelé, collecteur
+  à cristal ; `Visuals.updateDragons` (repos autonome, décollage, courbes lissées, dépôt, atterrissage amorti).
+- `CONCEPTS/bases_v4/` : 3 concepts × 2/4/6/8 habitats, vues aériennes, vues joueur, planche d'échelle.
+
 ## Interfaces V3, bases V3, premier dragon — 2026-12-17 (nuit)
 - `UI/icones_v3/` (23 icônes, `_fabrique.py`, `_lisibilite.png`), `UI/cadres_v3/` (26 éléments, `decoupes.json`),
   `UI/maquettes_hud_v3/` (hud_pc, hud_mobile, menu_dragons_pc).

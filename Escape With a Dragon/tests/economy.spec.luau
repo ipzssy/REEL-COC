@@ -58,6 +58,39 @@ return function(T)
 	for _, r in { 9, 10, 12, 25, 50, 1000 } do
 		T.eq(E.rebirthRequiredSlots(r, 5, 2, 21), 21, "R" .. (r + 1) .. " : condition plafonnée à 21")
 	end
+	do -- bases compactes (2026-12-17) : configuration réelle, condition jamais au-delà du plafond
+		local GC = require("../src/ReplicatedStorage/Shared/Config/GameConfig")
+		local B, RB = GC.Base, GC.Rebirth
+		local function exige(r, max)
+			return E.rebirthRequiredSlots(r, RB.RequiredSlotsBase, RB.RequiredSlotsPerRebirth, max)
+		end
+		T.eq(B.MaxProductionSlots, 8, "plafond par défaut : 8 emplacements")
+		T.eq(B.StartingProductionSlots, 2, "2 emplacements au départ")
+		T.eq(GC.Upgrades.ProductionSlots.Max, 6, "« Dragons producteurs » : 6 achats au plus")
+		T.eq(exige(0, 8), 4, "1re Renaissance : 4 emplacements")
+		T.eq(exige(1, 8), 6, "2e Renaissance : 6 emplacements")
+		T.eq(exige(2, 8), 8, "3e Renaissance et suivantes : 8 emplacements")
+		for _, r in { 0, 1, 2, 3, 10, 50, 1000 } do
+			T.ok(exige(r, 8) <= 8, "R" .. (r + 1) .. " : jamais plus de 8")
+			T.ok(exige(r, 6) <= 6, "R" .. (r + 1) .. " : plafond 6 respecté")
+		end
+		local prix = {}
+		for n = 3, 8 do
+			table.insert(
+				prix,
+				E.slotPrice(
+					n,
+					B.StartingProductionSlots,
+					B.SlotBasePrice,
+					B.SlotPriceGrowth,
+					0,
+					B.SlotRebirthPriceIncrease
+				)
+			)
+		end
+		T.eq(table.concat(prix, " "), "150 300 600 1200 2400 4800", "prix des emplacements 3 à 8")
+		T.eq(RB.MultiplierPerRebirth, 1, "+100 % par Renaissance (compensation)")
+	end
 	-- coût : croissance qui ralentit (10 -> 1,25), toujours croissante, finie et exacte aux grands niveaux
 	T.eq(E.rebirthCost(0, 15000, 10, 1.25, 0.72), 15000, "R1 : coût de base")
 	T.eq(E.rebirthCost(1, 15000, 10, 1.25, 0.72), 150000, "R2 : x10")

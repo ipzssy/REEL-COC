@@ -12,6 +12,8 @@
 --      Z-  ===== Arche / barrière / entrée sauvage (z = -200) =====
 --          | Biome 1 | Biome 2 | ... | Biome 12 |  (vers -Z)
 
+local HabitatsVol = require(script.Parent.HabitatsVol)
+
 local Layout = {}
 
 Layout.WildEntranceZ = -200 -- barrière (NE PAS CHANGER : début du biome 1)
@@ -57,8 +59,10 @@ Layout.GateHalf = 22
 -- Positions LOCALES dans une base (X droite, Y haut, -Z = devant vers la place).
 Layout.Local = {
 	Vortex = Vector3.new(0, 78, 26),
-	Funnel = Vector3.new(0, 14, 18),
-	FunnelOutlet = Vector3.new(0, 3, 6),
+	-- 2026-12-17 : l'entonnoir doré est supprimé ; ce point est désormais le cristal flottant du collecteur magique,
+	-- où plonge la queue de la tornade (VortexFx). FunnelOutlet n'est plus utilisé (gardé pour compatibilité).
+	Funnel = Vector3.new(0, 5.5, -10),
+	FunnelOutlet = Vector3.new(0, 3, -10),
 	Collector = Vector3.new(0, 1, -10),
 	SellZone = Vector3.new(0, 1, -44),
 	UpgradePanel = Vector3.new(-30, 0, -42),
@@ -69,13 +73,11 @@ Layout.Local = {
 	Entrainement = Vector3.new(-34, 0, -72),
 }
 
--- 21 perchoirs de dragons : 3 rangées de 7, en arc à l'arrière de la base.
+-- Habitats de dragons (2026-12-17, PROVISOIRE) : au plus 8, positions variées dans Shared/Config/HabitatsVol
+-- (remplacent les 21 perchoirs en 3 rangées de 7). Renvoie le dessus du lit de l'habitat i.
 function Layout.slotLocal(i: number): Vector3
-	local row = (i - 1) // 7
-	local col = (i - 1) % 7
-	local x = (col - 3) * 12.5
-	local z = 30 + row * 12 - math.abs(col - 3) * 2
-	return Vector3.new(x, 2 + row * 3, z)
+	local h = HabitatsVol.habitat(i)
+	return Vector3.new(h.x, h.sol, h.z)
 end
 
 function Layout.incubatorLocal(i: number): Vector3

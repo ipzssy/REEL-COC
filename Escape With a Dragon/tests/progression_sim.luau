@@ -949,9 +949,12 @@ function Sim.run(opts)
 				mark("acces_" .. ab, t)
 			end
 			local opts2 = {}
-			local function option(name, c, gain, apply)
+			local function option(name, c, gain, apply, progression)
 				if c and gain and gain > 0 and c > 0 then
-					table.insert(opts2, { name = name, cost = c, payback = c / gain, apply = apply })
+					table.insert(
+						opts2,
+						{ name = name, cost = c, payback = c / gain, apply = apply, progression = progression }
+					)
 				end
 			end
 			-- emplacement de production
@@ -1105,7 +1108,7 @@ function Sim.run(opts)
 					end
 					option(id .. " ×" .. kk, c, value, function()
 						st.up[id] = lvl(id) + kk
-					end)
+					end, true)
 				end
 			end
 			table.sort(opts2, function(a, b)
@@ -1115,6 +1118,16 @@ function Sim.run(opts)
 			local horizon = if saving then strat.saveHorizon else 3600
 			local best = opts2[1]
 			local wantsMore = best and best.payback <= horizon
+			-- Bases compactes (2026-12-17) : opts.biomeHorizon -> la force ou la vitesse qui ouvre un biome reste achetée
+			-- pendant l'épargne de la Renaissance si sa rentabilité est sous cet horizon (objectif de progression).
+			if not wantsMore and opts.biomeHorizon then
+				for _, o in opts2 do
+					if o.progression and o.payback <= opts.biomeHorizon then
+						best, wantsMore = o, true
+						break
+					end
+				end
+			end
 			if saving and gateBlocked then
 				st.goal = { name = gateWhy .. " pour la Renaissance", cost = 0 }
 			elseif saving and not wantsMore and not strat.noRebirth then

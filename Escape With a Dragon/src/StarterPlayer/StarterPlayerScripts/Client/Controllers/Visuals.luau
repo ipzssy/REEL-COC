@@ -1,6 +1,6 @@
 --!strict
 -- Animation locale des créatures à partir des minuteries serveur (aucune position répliquée) :
--- dragons producteurs (perchoir -> vortex -> entonnoir -> perchoir), lézards, vortex, œufs rares.
+-- dragons producteurs (vols groupés habitat -> collecteur -> habitat, vie à l'habitat), lézards, vortex, œufs rares.
 -- Niveaux de détail : au-delà de FAR_DISTANCE les modèles sont masqués ; au-delà de MID_DISTANCE, mise à jour à 10 Hz.
 
 local RunService = game:GetService("RunService")
@@ -20,6 +20,8 @@ local GameConfig = require(Shared.Config.GameConfig)
 local DayNight = require(Shared.Logic.DayNight)
 local ComportementDragon = require(Shared.Logic.ComportementDragon)
 local Inclinaison = require(Shared.Logic.Inclinaison)
+local TrajectoireVol = require(Shared.Logic.TrajectoireVol)
+local HabitatsVol = require(Shared.Config.HabitatsVol)
 
 local Visuals = {}
 Visuals.Settings = { hideOthers = false, reducedEffects = false }
@@ -29,11 +31,11 @@ local MID_DISTANCE = 180
 local ANIM_FAR = GraphicsProfile.get().animFar -- LOD : squelettes figés au-delà (CQ V4, mesure 4 bases)
 local LIZARD_FAR = math.min(FAR_DISTANCE, 180) -- les lézards (petits) disparaissent plus tôt
 
+type OrbeHab = { part: Part, nait: number, k: number }
 type DragonVis = {
 	model: Model,
 	species: string,
 	mutation: string,
-	orb: BasePart?,
 	lastUpdate: number,
 	stage: string?,
 	animated: boolean,
@@ -48,6 +50,22 @@ type DragonVis = {
 	-- lot 3 : inclinaison dans les virages
 	cap: number,
 	roulis: number,
+	-- vols groupés (2026-12-17)
+	yaw: number?, -- orientation lissée (nil : à recaler sans rotation visible)
+	tangage: number,
+	volCle: string?, -- vol publié en cache (VolDebut|VolDuree|VolArrivee|habitat)
+	vol: TrajectoireVol.Vol?,
+	lot: number, -- orbes emportées par le vol en cours
+	ailes: string, -- « Vol » ou « Plane »
+	ailesDepuis: number,
+	pasDe: Vector3, -- petit déplacement sur l'habitat (décalage horizontal)
+	pasVers: Vector3,
+	pasT0: number,
+	prochainPas: number,
+	dossier: Folder, -- orbes locales de ce dragon
+	orbesHab: { OrbeHab },
+	absorbees: { { part: Part, de: Vector3, t0: number } },
+	portees: { BasePart },
 }
 local dragonVis: { [Instance]: DragonVis } = {}
 local lizardVis: { [Instance]: Model } = {}
@@ -132,25 +150,6 @@ local function glassOrb(color: Color3, size: number): Part
 	return orb
 end
 
--- Étape d'animation d'un aller-retour (fraction f du trajet, voir tripPose).
--- Découpage d'un aller-retour (CQ V4) : décollage, vol vers le vortex, orbite, plané vers l'entonnoir,
--- atterrissage en arc, puis REPOS visible sur le perchoir (aucune téléportation : chaque étape part du point
--- où la précédente s'arrête, et le trajet suivant repart du perchoir).
-local T_TAKEOFF, T_CLIMB, T_ORBIT, T_GLIDE, T_LAND = 0.08, 0.4, 0.5, 0.76, 0.88
-
-local function tripStage(f: number, waiting: boolean): string
-	if waiting or f <= 0.001 or f >= T_LAND then
-		return "Repos"
-	elseif f < T_TAKEOFF then
-		return "Decollage"
-	elseif f < T_ORBIT then
-		return "Vol"
-	elseif f < T_GLIDE then
-		return "Plane"
-	end
-	return "Atterrissage"
-end
-
 local function folder(): Folder
 	local f = Workspace:FindFirstChild("VisuelsLocaux") :: Folder?
 	if not f then
@@ -160,39 +159,6 @@ local function folder(): Folder
 		return nf
 	end
 	return f
-end
-
-local function bezier(a: Vector3, b: Vector3, c: Vector3, t: number): Vector3
-	return a:Lerp(b, t):Lerp(b:Lerp(c, t), t)
-end
-
--- Position du dragon pour une fraction f du trajet.
-local function tripPose(baseIndex: number, perch: Vector3, f: number): (Vector3, Vector3, boolean)
-	local vortex = Layout.toWorld(baseIndex, Layout.Local.Vortex)
-	local funnel = Layout.toWorld(baseIndex, Layout.Local.Funnel + Vector3.new(0, 6, 0))
-	local up = perch + Vector3.new(0, 14, 0)
-	local swirl = vortex + Vector3.new(0, -6, 0)
-	if f < T_TAKEOFF then
-		local t = f / T_TAKEOFF
-		return perch:Lerp(up, t * t), vortex, false
-	elseif f < T_CLIMB then
-		local t = (f - T_TAKEOFF) / (T_CLIMB - T_TAKEOFF)
-		return bezier(up, (up + vortex) / 2 + Vector3.new(0, 20, 0), swirl, t), vortex, false
-	elseif f < T_ORBIT then
-		local a = (f - T_CLIMB) / (T_ORBIT - T_CLIMB) * math.pi * 2
-		return swirl + Vector3.new(math.cos(a) * 8, 0, math.sin(a) * 8) - Vector3.new(8, 0, 0),
-			swirl + Vector3.new(math.cos(a + 0.4) * 8, 0, math.sin(a + 0.4) * 8) - Vector3.new(8, 0, 0),
-			true
-	elseif f < T_GLIDE then
-		local t = (f - T_ORBIT) / (T_GLIDE - T_ORBIT)
-		return bezier(swirl, (swirl + funnel) / 2 + Vector3.new(10, 0, 0), funnel, t), funnel, true
-	elseif f < T_LAND then
-		-- atterrissage en arc (remontée puis descente douce sur le perchoir)
-		local t = (f - T_GLIDE) / (T_LAND - T_GLIDE)
-		local e = 1 - (1 - t) * (1 - t)
-		return bezier(funnel, (funnel + perch) / 2 + Vector3.new(0, 8, 0), perch, e), perch + (perch - funnel), false
-	end
-	return perch, perch + (perch - funnel), false
 end
 
 -- Emplacements occupables de chaque base, relevés deux fois par seconde : parcourir tous les objets des bases à chaque
@@ -220,6 +186,151 @@ local function releverBases(clock: number)
 	end
 end
 
+-- ===== Vols groupés et vie à l'habitat (2026-12-17, PROVISOIRE : Shared/Config/HabitatsVol) =====
+-- Le serveur publie VolDebut / VolDuree / VolArrivee / OrbesHabitat / OrbesPortees sur le perchoir ; la position est
+-- recalculée à chaque image par Shared/Logic/TrajectoireVol (fonction continue du temps : aucune téléportation, un
+-- client arrivé en retard reprend à la bonne phase). Orientation, tangage et roulis sont lissés image par image.
+local CFG_VOL = HabitatsVol.Vol
+local CFG_REPOS = HabitatsVol.Repos
+
+local function versV3(p: Vector3): TrajectoireVol.V3
+	return TrajectoireVol.v(p.X, p.Y, p.Z)
+end
+local function versVector3(p: TrajectoireVol.V3): Vector3
+	return Vector3.new(p.x, p.y, p.z)
+end
+
+-- Cap (rotation Y) qui regarde dans la direction horizontale d.
+local function capVers(d: Vector3, defaut: number): number
+	if d.X * d.X + d.Z * d.Z < 1e-6 then
+		return defaut
+	end
+	return math.atan2(-d.X, -d.Z)
+end
+
+-- Rapproche un angle de sa cible en douceur (taux en 1/s), par le chemin le plus court.
+local function lisserAngle(a: number, cible: number, taux: number, dt: number): number
+	return a + Inclinaison.ecart(a, cible) * math.min(1, taux * dt)
+end
+
+-- Petite orbe lumineuse d'habitat (une seule pièce : 8 habitats × 10 orbes × 4 bases restent légers).
+local function petiteOrbe(color: Color3, parent: Instance): Part
+	local p = Instance.new("Part")
+	p.Name = "OrbeHabitat"
+	p.Shape = Enum.PartType.Ball
+	p.Size = Vector3.one * 0.7
+	p.Material = Enum.Material.Neon
+	p.Color = color:Lerp(Color3.new(1, 1, 1), 0.1)
+	p.Transparency = 0.1
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Parent = parent
+	return p
+end
+
+local function viderOrbes(v: DragonVis)
+	for _, o in v.orbesHab do
+		o.part:Destroy()
+	end
+	table.clear(v.orbesHab)
+	for _, o in v.absorbees do
+		o.part:Destroy()
+	end
+	table.clear(v.absorbees)
+	for _, o in v.portees do
+		o:Destroy()
+	end
+	table.clear(v.portees)
+end
+
+-- Orbes autour de l'habitat (accumulation visible) ; quand le dragon emporte le lot, elles filent vers lui.
+local function majOrbesHabitat(
+	v: DragonVis,
+	n: number,
+	perch: Vector3,
+	color: Color3,
+	clock: number,
+	dragonPos: Vector3
+)
+	n = math.min(n, HabitatsVol.Production.OrbesVisibles)
+	while #v.orbesHab > n do
+		local o = table.remove(v.orbesHab) :: OrbeHab
+		table.insert(v.absorbees, { part = o.part, de = o.part.Position, t0 = clock })
+	end
+	while #v.orbesHab < n do
+		table.insert(v.orbesHab, { part = petiteOrbe(color, v.dossier), nait = clock, k = #v.orbesHab })
+	end
+	local rayon = HabitatsVol.RayonLit - 1.2
+	for _, o in v.orbesHab do
+		local a = o.k * 2.4 + v.graine * 6 -- angle d'or : orbes bien réparties
+		local croit = math.clamp((clock - o.nait) / 0.45, 0, 1)
+		local h = 0.9 + (o.k % 3) * 0.5 + math.sin(clock * 1.6 + o.k) * 0.15
+		o.part.Size = Vector3.one * (0.7 * (0.2 + 0.8 * croit * (2 - croit)))
+		o.part.Position = perch + Vector3.new(math.cos(a) * rayon, h - 1, math.sin(a) * rayon)
+	end
+	for i = #v.absorbees, 1, -1 do
+		local o = v.absorbees[i]
+		local x = (clock - o.t0) / 0.5
+		if x >= 1 then
+			o.part:Destroy()
+			table.remove(v.absorbees, i)
+		else
+			o.part.Position = o.de:Lerp(dragonPos, x * x)
+			o.part.Size = Vector3.one * 0.7 * (1 - x * 0.6)
+		end
+	end
+end
+
+-- Lot porté sous le dragon, puis lâché orbe par orbe dans le bassin pendant le dépôt.
+local function majOrbesPortees(
+	v: DragonVis,
+	lot: number,
+	t: number,
+	ph: TrajectoireVol.Phases,
+	cf: CFrame,
+	bassin: Vector3,
+	color: Color3
+)
+	local m = math.min(lot, HabitatsVol.Production.OrbesPorteesVisibles)
+	local porte = t >= ph.accroupi and t < ph.finDepot + 0.7
+	if not porte then
+		m = 0
+	end
+	while #v.portees > m do
+		(table.remove(v.portees) :: BasePart):Destroy()
+	end
+	while #v.portees < m do
+		local o = glassOrb(color, 0.9)
+		o.Parent = v.dossier
+		table.insert(v.portees, o)
+	end
+	for k, o in v.portees do
+		local sous = cf * CFrame.new(((k - 1) % 3 - 1) * 0.7, -1.5 - ((k - 1) // 3) * 0.6, -0.8)
+		local lache = ph.finAller + (ph.finDepot - ph.finAller) * (k / (m + 1))
+		if t < lache then
+			o.CFrame = sous
+		else
+			local x = math.clamp((t - lache) / 0.6, 0, 1)
+			local cible = bassin + Vector3.new(((k * 7) % 5 - 2) * 0.9, 0, ((k * 3) % 3 - 1) * 0.9)
+			o.CFrame = CFrame.new(sous.Position:Lerp(cible, x * x))
+			o.Transparency = if x >= 1 then 1 else 0.3
+			local coeur = o:FindFirstChild("Coeur") :: BasePart?
+			if coeur then
+				coeur.Transparency = if x >= 1 then 1 else 0
+			end
+		end
+	end
+end
+
+-- Vitesse de croisière déduite du vol publié (le client ne connaît pas les améliorations du dragon).
+local function croisiere(vol: TrajectoireVol.Vol): number
+	local ph = vol.phases
+	return vol.aller.longueur / math.max(0.1, ph.finAller - ph.accroupi) / (1 - CFG_VOL.Acceleration / 2)
+end
+
 local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 	local dn = GameConfig.DayNight
 	local nuit = DayNight.forced(
@@ -230,12 +341,14 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 		local species = slot:GetAttribute("DragonSpecies")
 		if not slot.Parent or species ~= vis.species or slot:GetAttribute("Mutation") ~= vis.mutation then
 			vis.model:Destroy()
+			vis.dossier:Destroy()
 			dragonVis[slot] = nil
 		end
 	end
 	for _, vue in bases do
 		local base, baseIndex = vue.base, vue.index
 		local mine = base:GetAttribute("OwnerUserId") == game.Players.LocalPlayer.UserId
+		local origine = Layout.Bases[baseIndex]
 		for _, slot in vue.slots do
 			local species = slot:GetAttribute("DragonSpecies") :: string?
 			if not species then
@@ -249,11 +362,13 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 				end
 				local model = ModelFactory.dragon(data :: any, slot:GetAttribute("Mutation") :: string?)
 				model.Parent = folder()
+				local dossier = Instance.new("Folder")
+				dossier.Name = "OrbesDragon"
+				dossier.Parent = folder()
 				vis = {
 					model = model,
 					species = species,
 					mutation = slot:GetAttribute("Mutation") :: string,
-					orb = nil,
 					lastUpdate = 0,
 					stage = nil,
 					animated = CreatureAnim.has(model),
@@ -265,24 +380,45 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 					caresse = nil,
 					cap = 0,
 					roulis = 0,
+					yaw = nil,
+					tangage = 0,
+					volCle = nil,
+					vol = nil,
+					lot = 0,
+					ailes = "Vol",
+					ailesDepuis = 0,
+					pasDe = Vector3.zero,
+					pasVers = Vector3.zero,
+					pasT0 = -math.huge,
+					prochainPas = frameClock + CFG_REPOS.PasDelaiMin * (0.5 + math.random()),
+					dossier = dossier,
+					orbesHab = {},
+					absorbees = {},
+					portees = {},
 				}
 				dragonVis[slot] = vis
 			end
 			local v = vis :: DragonVis
-			local perch = slot.Position + Vector3.new(0, slot.Size.X / 2 + 1, 0)
+			local index = (slot:GetAttribute("Slot") :: number?) or 1
+			local habitat = HabitatsVol.habitat(index)
+			local perchL = TrajectoireVol.v(habitat.x, habitat.sol + 1, habitat.z)
+			local perch = origine:PointToWorldSpace(versVector3(perchL))
 			local dist = (perch - camPos).Magnitude
 			local hidden = dist > FAR_DISTANCE or (Visuals.Settings.hideOthers and not mine)
 			if hidden then
 				if v.model.Parent then
 					v.model.Parent = nil
+					v.dossier.Parent = nil
 				end
 				continue
 			elseif not v.model.Parent then
 				v.model.Parent = folder()
+				v.dossier.Parent = folder()
+				v.yaw = nil -- reprise : orientation recalée sans rotation visible (le modèle était masqué)
 			end
 			local root = v.model.PrimaryPart :: BasePart
 			local visible = Champ.visible(root.Position)
-			local fige = false -- phase 3 : squelette en pause, aucune animation ne peut démarrer
+			local fige = false -- squelette en pause, aucune animation ne peut démarrer
 			if v.animated then
 				local far = not visible
 					or dist > ANIM_FAR
@@ -299,33 +435,160 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 				continue
 			end
 			v.lastUpdate = frameClock
-			local start = slot:GetAttribute("TripStart") :: number? or now
-			local dur = slot:GetAttribute("TripDuration") :: number? or 8
-			local f = math.clamp((now - start) / dur, 0, 0.999)
-			if slot:GetAttribute("Waiting") then
-				f = 0
+			local dt = math.clamp(ecoule, 0, 0.5)
+			local details = dist <= HabitatsVol.Lod.DetailsVol
+			-- vol publié (le dernier ; recalculé seulement quand il change)
+			local volDebut = slot:GetAttribute("VolDebut") :: number?
+			local volDuree = slot:GetAttribute("VolDuree") :: number?
+			local volArrivee = slot:GetAttribute("VolArrivee") :: number?
+			local cle = if volDebut
+					and volDuree
+					and volArrivee
+				then `{volDebut}|{volDuree}|{volArrivee}|{index}`
+				else nil
+			if cle ~= v.volCle then
+				v.volCle = cle
+				v.vol = if cle
+					then TrajectoireVol.vol(
+						perchL,
+						versV3(Layout.Local.Collector),
+						habitat.sortie,
+						volDuree :: number,
+						volArrivee :: number,
+						CFG_VOL
+					)
+					else nil
+				v.lot = 0
 			end
-			local pos, look, carrying = tripPose(baseIndex, perch, f)
-			-- animation Blender adaptée à l'étape du trajet (gestes de transition en surimpression)
-			local stage = tripStage(f, slot:GetAttribute("Waiting") == true)
-			-- (pendant la pause, une boucle demandée serait ignorée puis jamais relancée : on attend le retour)
-			if v.animated and not fige and stage ~= v.stage then
-				v.boucleRepos = nil
-				if stage == "Decollage" then
-					CreatureAnim.oneShot(v.model, "Decollage")
-					CreatureAnim.loop(v.model, "Vol")
-				elseif stage == "Atterrissage" then
-					CreatureAnim.oneShot(v.model, "Atterrissage")
-					CreatureAnim.loop(v.model, "Repos", nil, 0.6)
-					v.boucleRepos = "Repos"
-					v.geste = frameClock + ComportementDragon.delai(math.random()) -- pas de geste juste après le dépôt
-				elseif stage ~= "Repos" then
-					CreatureAnim.loop(v.model, stage)
+			local vol = v.vol
+			local t = if vol and volDebut then now - volDebut else -1
+			local phase = if vol then TrajectoireVol.nomPhase(t, vol.phases) else "Repos"
+			local enVol = phase ~= "Repos"
+			local portees = slot:GetAttribute("OrbesPortees") :: number? or 0
+			if portees > 0 then
+				v.lot = portees -- mémorisé : l'attribut retombe à 0 au dépôt, l'animation des orbes continue
+			end
+			-- position (repère local -> monde)
+			local posL = if vol then TrajectoireVol.position(vol, t, CFG_VOL) else perchL
+			local pos = origine:PointToWorldSpace(versVector3(posL))
+			local yawRepos = capVers(
+				origine:VectorToWorldSpace(versVector3(TrajectoireVol.dirH(perchL, versV3(Layout.Local.Collector)))),
+				0
+			)
+			local dort = false
+			local cibleYaw, cibleTangage = yawRepos, 0
+			local vy, vh = 0, 0
+			if enVol then
+				local suivant =
+					origine:PointToWorldSpace(versVector3(TrajectoireVol.position(vol :: any, t + 0.1, CFG_VOL)))
+				local d = suivant - pos
+				vy = d.Y / 0.1
+				vh = Vector3.new(d.X, 0, d.Z).Magnitude / 0.1
+				if phase == "Depot" or phase == "Accroupi" then
+					local versCol = origine:PointToWorldSpace(Layout.Local.Collector) - pos
+					cibleYaw = if phase == "Depot" then capVers(versCol, v.yaw or yawRepos) else yawRepos
+				else
+					cibleYaw = capVers(d, v.yaw or yawRepos)
+					cibleTangage = math.clamp(
+						math.atan2(d.Y, math.max(0.05, Vector3.new(d.X, 0, d.Z).Magnitude)) * 0.5,
+						-0.35,
+						0.35
+					)
 				end
-				v.stage = stage
+				-- petit pas en cours : ramené sur le lit pendant l'accroupissement (pas de saut au décollage)
+				if phase == "Accroupi" then
+					local x = math.clamp(t / CFG_VOL.Accroupi, 0, 1)
+					pos += v.pasVers * (1 - x)
+				else
+					v.pasDe, v.pasVers, v.pasT0 = Vector3.zero, Vector3.zero, -math.huge
+				end
+			else
+				-- repos : petits pas sur l'habitat, regard qui se promène, respiration
+				local dispo: { [string]: number } = if v.animated then CreatureAnim.dispo(v.model) else {}
+				dort = v.animated and ComportementDragon.boucle(dispo, nuit, v.graine) == "Sommeil"
+				local x = (frameClock - v.pasT0) / CFG_REPOS.PasDuree
+				if x >= 1 and details and not dort and frameClock >= v.prochainPas then
+					local a = math.random() * math.pi * 2
+					local r = math.random() * CFG_REPOS.PasRayon
+					v.pasDe = v.pasVers
+					v.pasVers = Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
+					v.pasT0 = frameClock
+					v.prochainPas = frameClock
+						+ CFG_REPOS.PasDelaiMin
+						+ math.random() * (CFG_REPOS.PasDelaiMax - CFG_REPOS.PasDelaiMin)
+					x = 0
+					if v.animated and not fige and dispo.Marche then
+						CreatureAnim.loop(v.model, "Marche", 0.5, 0.3)
+						v.boucleRepos = nil -- la boucle de repos reprendra après le pas
+					end
+				end
+				local marche = x >= 0 and x < 1
+				local e = math.clamp(x, 0, 1)
+				e = e * e * (3 - 2 * e)
+				pos += v.pasDe:Lerp(v.pasVers, e)
+				if marche then
+					cibleYaw = capVers(v.pasVers - v.pasDe, v.yaw or yawRepos)
+				elseif not dort then
+					cibleYaw = yawRepos
+						+ CFG_REPOS.RegardAmplitude
+							* math.sin(frameClock * 0.21 + v.graine * 9)
+							* math.sin(frameClock * 0.07 + v.graine * 3)
+				end
+				if not v.animated or dort then
+					pos += Vector3.new(
+						0,
+						math.sin(frameClock * (if dort then 0.9 else 1.6) + v.graine * 5) * CFG_REPOS.Respiration,
+						0
+					)
+				end
 			end
-			-- phase 3 : posé, le dragon vit (sommeil la nuit pour une partie d'entre eux, gestes calmes sinon)
-			if v.animated and not fige and stage == "Repos" then
+			-- orientation lissée (jamais de rotation instantanée), tangage, roulis dans les virages
+			if v.yaw == nil then
+				v.yaw = cibleYaw
+				v.cap = cibleYaw
+			end
+			local yaw = lisserAngle(v.yaw :: number, cibleYaw, CFG_VOL.LissageCap * (if enVol then 1 else 0.5), dt)
+			v.yaw = yaw
+			v.tangage += (cibleTangage - v.tangage) * math.min(1, dt * 4)
+			v.roulis = Inclinaison.suivante(v.roulis, v.cap, yaw, dt, enVol and phase ~= "Depot")
+			v.cap = yaw
+			local cf = CFrame.new(pos) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(v.tangage, 0, 0)
+			if math.abs(v.roulis) > 0.002 then
+				cf *= CFrame.Angles(0, 0, v.roulis)
+			end
+			if enVol and not v.animated then
+				cf += Vector3.new(0, math.sin(now * 8) * 0.4, 0) -- sans animation : le corps ondule au rythme des ailes
+			end
+			-- animations : battements liés à la montée et à la vitesse, plané, gestes de décollage, dépôt, atterrissage
+			local stage = if phase == "Retour" then "Vol" else phase
+			if v.animated and not fige then
+				if stage ~= v.stage then
+					if stage == "Accroupi" then
+						CreatureAnim.oneShot(v.model, "Collecte", 1.2, 0.6) -- rassemble ses orbes
+					elseif stage == "Decollage" then
+						CreatureAnim.oneShot(v.model, "Decollage")
+					elseif stage == "Depot" then
+						CreatureAnim.oneShot(v.model, "Depot", 1.2, 0.65)
+					elseif stage == "Atterrissage" then
+						CreatureAnim.oneShot(v.model, "Atterrissage")
+					elseif stage == "Repos" and v.stage ~= nil then
+						v.geste = frameClock + ComportementDragon.delai(math.random()) -- pas de geste juste après
+						v.boucleRepos = nil
+					end
+					v.stage = stage
+				end
+				if enVol then
+					local voulu, cadence = TrajectoireVol.ailes(phase, vy, vh, croisiere(vol :: any), CFG_VOL)
+					if voulu ~= v.ailes and frameClock - v.ailesDepuis >= CFG_VOL.TenuePlane then
+						v.ailes, v.ailesDepuis = voulu, frameClock
+					end
+					CreatureAnim.loop(v.model, v.ailes, if v.ailes == "Plane" then 1 else cadence, 0.35)
+					v.boucleRepos = nil
+				end
+			end
+			-- vie au repos (phase 3) : sommeil la nuit pour une partie, gestes calmes, salut et caresse
+			local enPas = (frameClock - v.pasT0) < CFG_REPOS.PasDuree
+			if v.animated and not fige and not enVol and not enPas then
 				local dispo = CreatureAnim.dispo(v.model)
 				local voulu = ComportementDragon.boucle(dispo, nuit, v.graine)
 				if voulu ~= v.boucleRepos then
@@ -342,42 +605,20 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 					end
 					v.geste = frameClock + ComportementDragon.delai(math.random())
 				end
-			end
-			local dir = look - pos
-			local cf = if dir.Magnitude > 0.1
-				then CFrame.lookAt(pos, pos + Vector3.new(dir.X, dir.Y * 0.3, dir.Z))
-				else CFrame.new(pos)
-			-- léger roulis vertical en vol (les ailes battent via l'animation ; plus marqué sans animation)
-			if f > 0.02 and f < 0.98 and (not v.animated or stage == "Vol") then
-				cf += Vector3.new(0, math.sin(now * 8) * (if v.animated then 0.15 else 0.4), 0)
-			end
-			-- lot 3 : s'incline dans les virages (tour du vortex surtout), revient à plat posé
-			local _, cap = cf:ToOrientation()
-			v.roulis = Inclinaison.suivante(v.roulis, v.cap, cap, ecoule, f > 0.02 and f < 0.98)
-			v.cap = cap
-			if math.abs(v.roulis) > 0.002 then
-				cf *= CFrame.Angles(0, 0, v.roulis)
+			elseif v.caresse then
+				v.caresse.Enabled = false
 			end
 			v.model:PivotTo(cf)
-			if carrying and not v.orb then
-				local orb = glassOrb(
-					ModelFactory.ElementColors[(Catalog.Dragons[species] :: any).element] or Color3.new(1, 1, 1),
-					1.4
-				)
-				orb.Parent = v.model
-				v.orb = orb
-				if v.animated then
-					CreatureAnim.oneShot(v.model, "Collecte", 1.2, 0.65) -- phase 3 : saisit l'orbe au vortex
+			-- orbes : accumulation à l'habitat, lot porté, chute dans le collecteur (détails proches seulement)
+			local couleur = ModelFactory.ElementColors[(Catalog.Dragons[species] :: any).element] or Color3.new(1, 1, 1)
+			if details and dist <= HabitatsVol.Lod.OrbesHabitat then
+				majOrbesHabitat(v, slot:GetAttribute("OrbesHabitat") :: number? or 0, perch, couleur, frameClock, pos)
+				if vol then
+					local bassin = origine:PointToWorldSpace(Layout.Local.Collector + Vector3.new(0, 1.6, 0))
+					majOrbesPortees(v, v.lot, t, vol.phases, cf, bassin, couleur)
 				end
-			elseif not carrying and v.orb then
-				if v.animated then
-					CreatureAnim.oneShot(v.model, "Depot", 1.2, 0.65) -- phase 3 : lâche l'orbe dans l'entonnoir
-				end
-				(v.orb :: BasePart):Destroy()
-				v.orb = nil
-			end
-			if v.orb then
-				(v.orb :: BasePart).CFrame = cf * CFrame.new(0, -1.2, -2.2)
+			elseif #v.orbesHab + #v.portees + #v.absorbees > 0 then
+				viderOrbes(v)
 			end
 		end
 	end

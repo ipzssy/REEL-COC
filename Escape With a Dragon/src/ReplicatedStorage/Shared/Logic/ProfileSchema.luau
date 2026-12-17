@@ -3,7 +3,8 @@
 --
 -- Règles :
 -- - une migration par version (1 -> 2, 2 -> 3, ...), appliquées dans l'ordre, jamais sautées ;
--- - une migration AJOUTE ou CONVERTIT, elle ne supprime jamais une donnée du joueur ;
+-- - une migration AJOUTE ou CONVERTIT, elle ne supprime jamais une donnée du joueur (v3 : les emplacements au-delà du
+--   plafond disparaissent, remboursés selon le réglage ; les dragons qui y étaient posés reviennent dans l'inventaire) ;
 -- - une sauvegarde d'une version FUTURE (serveur plus ancien que la sauvegarde) n'est pas modifiée : le serveur
 --   la charge en lecture seule et refuse de l'écrire (évite de perdre des champs inconnus) ;
 -- - `check` repère les incohérences (identifiants en double, compteur nextUid en retard, nombres invalides) et ne
@@ -14,7 +15,7 @@
 
 local ProfileSchema = {}
 
-ProfileSchema.CURRENT = 2
+ProfileSchema.CURRENT = 3
 
 export type Report = {
 	from: number,
@@ -65,9 +66,9 @@ local NIVEAUX = { complet = true, discret = true, aucun = true }
 ProfileSchema.AssistanceLevels = NIVEAUX
 
 -- Migrations : MIGRATIONS[n] fait passer une sauvegarde de la version n à n + 1.
-local MIGRATIONS: { [number]: (data: any) -> string } = {}
+local MIGRATIONS: { [number]: (data: any, ctx: any) -> string } = {}
 
-MIGRATIONS[1] = function(data: any): string
+MIGRATIONS[1] = function(data: any, _ctx: any): string
 	local added = {}
 	for k, v in ProfileSchema.defaultsV2() do
 		if data[k] == nil then
@@ -87,6 +88,117 @@ MIGRATIONS[1] = function(data: any): string
 	return "v1->v2 : ajout " .. (if #added > 0 then table.concat(added, ", ") else "(rien, déjà présent)")
 end
 
+-- ===== v2 -> v3 : bases compactes (décision du propriétaire, 2026-12-17) =====
+-- Contexte de la migration, fourni par DataService (GameConfig) ; valeurs par défaut = décision du 2026-12-17.
+export type SlotsContext = {
+	maxSlots: number, -- plafond des emplacements de production (GameConfig.Base.MaxProductionSlots)
+	startSlots: number, -- emplacements gratuits (GameConfig.Base.StartingProductionSlots)
+	refund: boolean, -- rembourser les emplacements retirés (GameConfig.Base.RembourserEmplacementsRetires)
+}
+ProfileSchema.SLOTS_DEFAULT = { maxSlots = 8, startSlots = 2, refund = true } :: SlotsContext
+
+-- Prix payé pour le n-ième emplacement AVANT les bases compactes (historique, ne pas modifier) :
+-- 150 × 1,55^(n − 3) × (1 + 0,10 × Renaissances), comme Economy.slotPrice avec les réglages du 2026-12-16.
+function ProfileSchema.ancienPrixEmplacement(n: number, rebirths: number): number
+	if n <= 2 then
+		return 0
+	end
+	return math.floor(150 * 1.55 ^ (n - 3) * (1 + rebirths * 0.10))
+end
+
+export type SlotsReport = { removedSlots: number, freedDragons: number, refund: number }
+
+-- Ramène une sauvegarde au plafond d'emplacements, SANS jamais supprimer de dragon (idempotent) :
+-- - productionSlots est ramené dans [startSlots, maxSlots] (valeur invalide -> startSlots) ;
+-- - un dragon posé sur un emplacement inexistant, invalide ou déjà occupé retourne dans l'inventaire (slot = nil) ;
+--   les dragons sont parcourus par identifiant croissant : en cas de doublon, le plus ancien garde sa place ;
+-- - upgrades.ProductionSlots (niveau affiché) ne dépasse jamais productionSlots − startSlots ;
+-- - priceOf(n) (facultatif) : pièces rendues pour chaque emplacement n retiré, ajoutées à data.money.
+function ProfileSchema.clampSlots(
+	data: any,
+	maxSlots: number,
+	startSlots: number,
+	priceOf: ((n: number) -> number)?
+): SlotsReport
+	local report: SlotsReport = { removedSlots = 0, freedDragons = 0, refund = 0 }
+	local lu = tonumber(data.productionSlots)
+	local slots: number = startSlots
+	if lu and lu == lu and lu ~= math.huge and lu ~= -math.huge then
+		slots = math.floor(lu)
+	end
+	if slots > maxSlots then
+		report.removedSlots = slots - maxSlots
+		if priceOf then
+			for n = maxSlots + 1, slots do
+				report.refund += math.max(0, priceOf(n))
+			end
+		end
+		slots = maxSlots
+	end
+	slots = math.max(startSlots, slots)
+	data.productionSlots = slots
+	if type(data.upgrades) ~= "table" then
+		data.upgrades = {}
+	end
+	local achetes = tonumber(data.upgrades.ProductionSlots)
+	if report.removedSlots > 0 or (achetes and achetes > slots - startSlots) then
+		data.upgrades.ProductionSlots = slots - startSlots
+	end
+	if report.refund > 0 then
+		data.money = (tonumber(data.money) or 0) + report.refund
+	end
+	if type(data.dragons) == "table" then
+		local uids = {}
+		for uid in data.dragons do
+			table.insert(uids, uid)
+		end
+		table.sort(uids, function(a, b)
+			local na, nb = tonumber(a), tonumber(b)
+			if na and nb and na ~= nb then
+				return na < nb
+			end
+			return tostring(a) < tostring(b)
+		end)
+		local taken: { [number]: boolean } = {}
+		for _, uid in uids do
+			local d = data.dragons[uid]
+			if type(d) == "table" and d.slot ~= nil then
+				local sl = d.slot
+				local valid = type(sl) == "number" and sl == math.floor(sl) and sl >= 1 and sl <= slots
+				if valid and not taken[sl] then
+					taken[sl] = true
+				else
+					d.slot = nil
+					report.freedDragons += 1
+				end
+			end
+		end
+	end
+	return report
+end
+
+MIGRATIONS[2] = function(data: any, ctx: SlotsContext): string
+	local before = tonumber(data.productionSlots) or ctx.startSlots
+	local r = ProfileSchema.clampSlots(
+		data,
+		ctx.maxSlots,
+		ctx.startSlots,
+		if ctx.refund
+			then function(n: number): number
+				return ProfileSchema.ancienPrixEmplacement(n, tonumber(data.rebirths) or 0)
+			end
+			else nil
+	)
+	return string.format(
+		"v2->v3 : emplacements %d -> %d (plafond %d), %d dragon(s) rangé(s) dans l'inventaire, %d pièces rendues",
+		before,
+		data.productionSlots,
+		ctx.maxSlots,
+		r.freedDragons,
+		r.refund
+	)
+end
+
 -- Version d'une sauvegarde : absente = 1 (toutes les sauvegardes d'avant la refonte portaient schema = 1).
 function ProfileSchema.versionOf(data: any): number
 	local v = data and data.schema
@@ -97,7 +209,8 @@ function ProfileSchema.versionOf(data: any): number
 end
 
 -- Migre en place jusqu'à CURRENT. Ne touche à rien si la version est future.
-function ProfileSchema.migrate(data: any): Report
+-- ctx : réglages des emplacements (v2 -> v3) ; par défaut SLOTS_DEFAULT.
+function ProfileSchema.migrate(data: any, ctx: SlotsContext?): Report
 	local from = ProfileSchema.versionOf(data)
 	local report: Report = { from = from, to = from, applied = {}, future = false }
 	if from > ProfileSchema.CURRENT then
@@ -108,7 +221,7 @@ function ProfileSchema.migrate(data: any): Report
 	while v < ProfileSchema.CURRENT do
 		local step = MIGRATIONS[v]
 		assert(step, "migration manquante depuis la version " .. v)
-		table.insert(report.applied, step(data))
+		table.insert(report.applied, step(data, ctx or ProfileSchema.SLOTS_DEFAULT))
 		v += 1
 		data.schema = v
 	end

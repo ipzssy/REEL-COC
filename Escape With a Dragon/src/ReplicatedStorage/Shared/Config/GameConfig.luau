@@ -21,12 +21,18 @@ GameConfig.Backpack = {
 	Capacity = 15, -- validé
 }
 
+-- Bases compactes (décision du propriétaire, 2026-12-17) : abandon des 21 emplacements visibles. 2 au départ, 4 après
+-- les premières améliorations, 6 = objectif principal, 8 au maximum seulement si la qualité visuelle reste excellente.
+-- Les dragons possédés (inventaire) ne sont pas limités. Simulation : tools/sim_emplacements.luau, ECONOMY.md.
 GameConfig.Base = {
-	MaxProductionSlots = 21, -- validé
+	MaxProductionSlots = 8, -- PROVISOIRE : plafond 6 ou 8 (8 par défaut) ; tout le reste s'y adapte
 	StartingProductionSlots = 2, -- PROVISOIRE
-	SlotBasePrice = 150, -- PROVISOIRE
-	SlotPriceGrowth = 1.55, -- PROVISOIRE : prix(n) = base * growth^(n - start)
+	SlotBasePrice = 150, -- PROVISOIRE : 3e emplacement
+	SlotPriceGrowth = 2, -- PROVISOIRE : prix(n) = base * growth^(n - 3) -> 150, 300, 600, 1 200, 2 400, 4 800
 	SlotRebirthPriceIncrease = 0.10, -- PROVISOIRE : +10 % par Rebirth
+	-- Sauvegardes d'avant les bases compactes : emplacements achetés au-delà du plafond remboursés en pièces (ancien
+	-- prix payé). false = aucun dédommagement. PROVISOIRE (choix à valider par le propriétaire).
+	RembourserEmplacementsRetires = true,
 }
 
 GameConfig.Production = {
@@ -83,10 +89,12 @@ GameConfig.Rebirth = {
 	CostGrowth = 7, -- PROVISOIRE (simulation, phase 7) : multiplicateur du 1er palier (R0 -> R1)
 	MinCostGrowth = 1.15, -- PROVISOIRE (choix utilisateur, CQ phase 6) : multiplicateur visé en fin de partie
 	CostGrowthDecay = 0.76, -- PROVISOIRE : l'écart au minimum diminue de 24 % par palier
-	MultiplierPerRebirth = 0.5, -- PROVISOIRE : multiplicateur permanent = 1 + 0.5 * rebirths
+	-- Bases compactes (2026-12-17) : +100 % au lieu de +50 % par Renaissance, pour compenser les dragons actifs en moins
+	-- (8 au lieu de 21) ; mêmes moments de Renaissance qu'avant à ±10 % jusqu'à R10 (tools/sim_emplacements).
+	MultiplierPerRebirth = 1, -- PROVISOIRE : multiplicateur permanent = 1 + 1 * rebirths
 	-- Phase 6 : condition en plus du coût — emplacements de production débloqués (preuve de progression)
-	RequiredSlotsBase = 6, -- PROVISOIRE : 6 emplacements pour la 1re Renaissance
-	RequiredSlotsPerRebirth = 2, -- PROVISOIRE : +2 par Renaissance déjà faite (plafond 21)
+	RequiredSlotsBase = 4, -- PROVISOIRE : 4 emplacements pour la 1re Renaissance
+	RequiredSlotsPerRebirth = 2, -- PROVISOIRE : +2 par Renaissance déjà faite (6 pour la 2e), plafond MaxProductionSlots
 }
 
 -- Phase 6 : améliorations INDIVIDUELLES d'un dragon (achetées dans « Mes dragons », conservées au Rebirth).
@@ -233,7 +241,7 @@ GameConfig.Upgrades = {
 		Base = 0,
 		Growth = 1,
 		PerLevel = 1,
-		Max = 19,
+		Max = GameConfig.Base.MaxProductionSlots - GameConfig.Base.StartingProductionSlots, -- 6 (bases compactes)
 		Unit = "",
 		UsesSlotPricing = true,
 	},

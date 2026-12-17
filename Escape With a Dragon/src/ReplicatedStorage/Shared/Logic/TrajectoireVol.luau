@@ -1,0 +1,355 @@
+--!strict
+-- Trajectoire d'un vol groupé habitat -> collecteur -> habitat (2026-12-17, PROVISOIRE). Logique pure (vecteurs en
+-- tables {x, y, z}, aucune API Roblox), testée par tests/trajectoirevol.spec.luau.
+--
+-- Le serveur ne publie que des durées (VolDebut, VolDuree, VolArrivee) ; serveur et client recalculent la même
+-- trajectoire en repère LOCAL de base. La position est une fonction CONTINUE du temps : un client qui arrive en
+-- retard (joueur qui entre dans la zone) reprend directement à la bonne phase, sans téléportation.
+--
+-- Phases : Accroupi -> Decollage -> Vol (aller) -> Depot (stationnaire) -> Retour -> Atterrissage -> Repos.
+-- Trajets : spline de Catmull-Rom centripète (pas de boucle parasite), reparamétrée par la longueur d'arc, parcourue
+-- avec un profil de vitesse trapézoïdal (accélération, croisière, freinage : vitesse nulle aux deux bouts).
+
+local TrajectoireVol = {}
+
+export type V3 = { x: number, y: number, z: number }
+
+local function v(x: number, y: number, z: number): V3
+	return { x = x, y = y, z = z }
+end
+local function add(a: V3, b: V3): V3
+	return v(a.x + b.x, a.y + b.y, a.z + b.z)
+end
+local function sub(a: V3, b: V3): V3
+	return v(a.x - b.x, a.y - b.y, a.z - b.z)
+end
+local function mul(a: V3, k: number): V3
+	return v(a.x * k, a.y * k, a.z * k)
+end
+local function len(a: V3): number
+	return math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z)
+end
+local function lerp(a: V3, b: V3, t: number): V3
+	return v(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t)
+end
+TrajectoireVol.v, TrajectoireVol.add, TrajectoireVol.sub, TrajectoireVol.mul, TrajectoireVol.len, TrajectoireVol.lerp =
+	v, add, sub, mul, len, lerp
+
+-- Direction horizontale unitaire de a vers b (repli : -Z).
+local function dirH(a: V3, b: V3): V3
+	local d = v(b.x - a.x, 0, b.z - a.z)
+	local l = len(d)
+	if l < 1e-6 then
+		return v(0, 0, -1)
+	end
+	return mul(d, 1 / l)
+end
+TrajectoireVol.dirH = dirH
+
+export type ConfigVol = {
+	Accroupi: number,
+	Decollage: number,
+	Depot: number,
+	Atterrissage: number,
+	VitesseMult: number,
+	AllerMin: number,
+	AllerMax: number,
+	AltitudeCroisiere: number,
+	HauteurSortie: number,
+	HauteurStationnaire: number,
+	EcartStationnaire: number,
+	EcartRetour: number,
+	Acceleration: number,
+	BalancementDepot: number,
+	SecousseAmplitude: number,
+	SecousseDuree: number,
+	Accroupissement: number,
+	CadenceDecollage: number,
+	CadenceAtterrissage: number,
+	CadenceStationnaire: number,
+	CadenceMin: number,
+	CadenceMax: number,
+	MonteeCadence: number,
+	DescentePlane: number,
+	[string]: any,
+}
+
+-- ===== Spline de Catmull-Rom centripète =====
+local function noeud(t: number, a: V3, b: V3): number
+	return t + math.max(1e-4, math.sqrt(len(sub(b, a))))
+end
+
+local function segment(p0: V3, p1: V3, p2: V3, p3: V3, u: number): V3
+	local t0 = 0
+	local t1 = noeud(t0, p0, p1)
+	local t2 = noeud(t1, p1, p2)
+	local t3 = noeud(t2, p2, p3)
+	local t = t1 + (t2 - t1) * u
+	local a1 = add(mul(p0, (t1 - t) / (t1 - t0)), mul(p1, (t - t0) / (t1 - t0)))
+	local a2 = add(mul(p1, (t2 - t) / (t2 - t1)), mul(p2, (t - t1) / (t2 - t1)))
+	local a3 = add(mul(p2, (t3 - t) / (t3 - t2)), mul(p3, (t - t2) / (t3 - t2)))
+	local b1 = add(mul(a1, (t2 - t) / (t2 - t0)), mul(a2, (t - t0) / (t2 - t0)))
+	local b2 = add(mul(a2, (t3 - t) / (t3 - t1)), mul(a3, (t - t1) / (t3 - t1)))
+	return add(mul(b1, (t2 - t) / (t2 - t1)), mul(b2, (t - t1) / (t2 - t1)))
+end
+
+export type Chemin = { points: { V3 }, us: { number }, cumul: { number }, longueur: number }
+
+local ECHANTILLONS = 16 -- par segment
+
+local function evalU(points: { V3 }, u: number): V3
+	local n = #points
+	local nseg = n - 1
+	local k = math.clamp(math.floor(u), 0, nseg - 1)
+	local f = math.clamp(u - k, 0, 1)
+	local i = k + 1 -- segment points[i] -> points[i + 1]
+	local p1, p2 = points[i], points[i + 1]
+	local p0 = if i > 1 then points[i - 1] else sub(mul(p1, 2), p2)
+	local p3 = if i + 2 <= n then points[i + 2] else sub(mul(p2, 2), p1)
+	if f <= 0 then
+		return p1
+	elseif f >= 1 then
+		return p2
+	end
+	return segment(p0, p1, p2, p3, f)
+end
+
+-- Chemin passant par tous les points (au moins 2), avec table de longueur d'arc.
+function TrajectoireVol.chemin(points: { V3 }): Chemin
+	local nseg = #points - 1
+	local us, cumul = { 0 }, { 0 }
+	local prev = points[1]
+	local total = 0
+	for k = 0, nseg - 1 do
+		for s = 1, ECHANTILLONS do
+			local u = k + s / ECHANTILLONS
+			local p = evalU(points, u)
+			total += len(sub(p, prev))
+			prev = p
+			table.insert(us, u)
+			table.insert(cumul, total)
+		end
+	end
+	return { points = points, us = us, cumul = cumul, longueur = total }
+end
+
+-- Position à la fraction s (0..1) de la LONGUEUR du chemin (vitesse uniforme le long de la courbe).
+function TrajectoireVol.surChemin(c: Chemin, s: number): V3
+	if s <= 0 then
+		return c.points[1]
+	elseif s >= 1 then
+		return c.points[#c.points]
+	end
+	local cible = s * c.longueur
+	local lo, hi = 1, #c.cumul
+	while hi - lo > 1 do
+		local mid = (lo + hi) // 2
+		if c.cumul[mid] < cible then
+			lo = mid
+		else
+			hi = mid
+		end
+	end
+	local l0, l1 = c.cumul[lo], c.cumul[hi]
+	local f = if l1 > l0 then (cible - l0) / (l1 - l0) else 0
+	return evalU(c.points, c.us[lo] + (c.us[hi] - c.us[lo]) * f)
+end
+
+-- Profil de vitesse trapézoïdal : x (temps 0..1) -> s (distance 0..1). Vitesse nulle en 0 et en 1, dérivée continue.
+function TrajectoireVol.profil(x: number, a: number): number
+	x = math.clamp(x, 0, 1)
+	if a <= 0 then
+		return x
+	end
+	a = math.min(a, 0.5)
+	local vmax = 1 / (1 - a)
+	if x < a then
+		return 0.5 * vmax * x * x / a
+	elseif x <= 1 - a then
+		return 0.5 * vmax * a + vmax * (x - a)
+	end
+	local y = 1 - x
+	return 1 - 0.5 * vmax * y * y / a
+end
+
+-- ===== Points de passage =====
+
+-- Point de dépôt au-dessus du collecteur, décalé vers l'habitat (deux dragons ne se superposent pas).
+function TrajectoireVol.stationnaire(collecteur: V3, perchoir: V3, cfg: ConfigVol): V3
+	local d = dirH(collecteur, perchoir)
+	return add(add(collecteur, mul(d, cfg.EcartStationnaire)), v(0, cfg.HauteurStationnaire, 0))
+end
+
+-- Côté du retour (perpendiculaire horizontale à l'aller) : le dragon décrit une boucle.
+local function cote(a: V3, b: V3): V3
+	local d = dirH(a, b)
+	return v(-d.z, 0, d.x)
+end
+
+function TrajectoireVol.pointsAller(perchoir: V3, stat: V3, sortie: number?, cfg: ConfigVol): { V3 }
+	local fwd = dirH(perchoir, stat)
+	local h = sortie or cfg.HauteurSortie
+	local haut = math.max(perchoir.y, stat.y) + cfg.AltitudeCroisiere
+	local a1 = add(add(perchoir, v(0, h, 0)), mul(fwd, 1.5))
+	local milieu = lerp(perchoir, stat, 0.5)
+	local a2 = v(milieu.x, haut, milieu.z)
+	local a3 = add(add(stat, mul(fwd, -6)), v(0, 2.5, 0)) -- arrive un peu haut, côté habitat, puis freine
+	return { perchoir, a1, a2, a3, stat }
+end
+
+function TrajectoireVol.pointsRetour(stat: V3, perchoir: V3, sortie: number?, cfg: ConfigVol): { V3 }
+	local fwd = dirH(stat, perchoir)
+	local c = cote(stat, perchoir)
+	local h = sortie or cfg.HauteurSortie
+	local haut = math.max(perchoir.y, stat.y) + cfg.AltitudeCroisiere
+	local b1 = add(add(stat, v(0, 3, 0)), mul(c, 3))
+	local milieu = lerp(stat, perchoir, 0.5)
+	local b2 = add(v(milieu.x, haut + 2, milieu.z), mul(c, cfg.EcartRetour))
+	-- approche : face à l'habitat, un peu au-dessus du lit, puis descente freinée
+	local b3 = add(add(perchoir, mul(fwd, -4)), v(0, math.max(2.5, h * 0.8), 0))
+	return { stat, b1, b2, b3, perchoir }
+end
+
+-- Durée du trajet aller (hors accroupi et décollage) pour une longueur et une vitesse de vol (studs/s).
+function TrajectoireVol.dureeAller(longueur: number, vitesse: number, cfg: ConfigVol): number
+	local vit = math.max(1, vitesse * cfg.VitesseMult)
+	-- profil trapézoïdal : vitesse moyenne = (1 - a / 2) × vitesse de croisière... arrondi au dixième
+	local moyen = vit * (1 - math.min(cfg.Acceleration, 0.5) / 2)
+	local t = longueur / moyen - cfg.Decollage
+	return math.floor(math.clamp(t, cfg.AllerMin, cfg.AllerMax) * 10 + 0.5) / 10
+end
+
+-- Durées publiées par le serveur : (durée totale, arrivée au-dessus du collecteur).
+function TrajectoireVol.duree(aller: number, cfg: ConfigVol): (number, number)
+	local arrivee = cfg.Accroupi + cfg.Decollage + aller
+	return arrivee + cfg.Depot + aller + cfg.Atterrissage, arrivee
+end
+
+-- ===== Phases =====
+export type Phases = {
+	accroupi: number,
+	finAller: number, -- = arrivée au-dessus du collecteur
+	finDepot: number,
+	debutAtterrissage: number,
+	total: number,
+	decollage: number,
+}
+
+function TrajectoireVol.phases(volDuree: number, volArrivee: number, cfg: ConfigVol): Phases
+	local finDepot = volArrivee + cfg.Depot
+	local total = math.max(volDuree, finDepot + 0.1)
+	return {
+		accroupi = cfg.Accroupi,
+		decollage = cfg.Accroupi + cfg.Decollage,
+		finAller = volArrivee,
+		finDepot = finDepot,
+		debutAtterrissage = math.max(finDepot, total - cfg.Atterrissage),
+		total = total,
+	}
+end
+
+-- Nom de la phase à l'instant t (secondes depuis VolDebut ; t < 0 ou t >= total : « Repos »).
+function TrajectoireVol.nomPhase(t: number, ph: Phases): string
+	if t < 0 or t >= ph.total then
+		return "Repos"
+	elseif t < ph.accroupi then
+		return "Accroupi"
+	elseif t < ph.decollage then
+		return "Decollage"
+	elseif t < ph.finAller then
+		return "Vol"
+	elseif t < ph.finDepot then
+		return "Depot"
+	elseif t < ph.debutAtterrissage then
+		return "Retour"
+	end
+	return "Atterrissage"
+end
+
+export type Vol = { aller: Chemin, retour: Chemin, phases: Phases, perchoir: V3, stat: V3 }
+
+function TrajectoireVol.vol(
+	perchoir: V3,
+	collecteur: V3,
+	sortie: number?,
+	volDuree: number,
+	volArrivee: number,
+	cfg: ConfigVol
+): Vol
+	local stat = TrajectoireVol.stationnaire(collecteur, perchoir, cfg)
+	return {
+		aller = TrajectoireVol.chemin(TrajectoireVol.pointsAller(perchoir, stat, sortie, cfg)),
+		retour = TrajectoireVol.chemin(TrajectoireVol.pointsRetour(stat, perchoir, sortie, cfg)),
+		phases = TrajectoireVol.phases(volDuree, volArrivee, cfg),
+		perchoir = perchoir,
+		stat = stat,
+	}
+end
+
+-- Écrasement amorti à l'atterrissage (0 au contact, 0 à la fin, continu) ; t = secondes depuis le contact.
+function TrajectoireVol.secousse(t: number, cfg: ConfigVol): number
+	local d = cfg.SecousseDuree
+	if t <= 0 or t >= d then
+		return 0
+	end
+	local x = t / d
+	return -cfg.SecousseAmplitude * math.sin(x * math.pi * 3) * (1 - x) * (1 - x)
+end
+
+-- Position (repère local de base) à l'instant t depuis VolDebut. Continue sur tout l'axe du temps.
+function TrajectoireVol.position(vol: Vol, t: number, cfg: ConfigVol): V3
+	local ph = vol.phases
+	if t < 0 then
+		return vol.perchoir
+	elseif t < ph.accroupi then
+		-- le corps se ramasse (descend puis remonte au moment du saut) : 0 aux deux bouts
+		local x = t / ph.accroupi
+		return add(vol.perchoir, v(0, -cfg.Accroupissement * math.sin(x * math.pi), 0))
+	elseif t < ph.finAller then
+		local x = (t - ph.accroupi) / (ph.finAller - ph.accroupi)
+		return TrajectoireVol.surChemin(vol.aller, TrajectoireVol.profil(x, cfg.Acceleration))
+	elseif t < ph.finDepot then
+		local x = (t - ph.finAller) / (ph.finDepot - ph.finAller)
+		local env = math.sin(x * math.pi) -- balancement nul aux deux bouts
+		return add(
+			vol.stat,
+			v(
+				math.sin(x * math.pi * 2) * cfg.BalancementDepot * 0.6 * env,
+				math.sin(x * math.pi * 4) * cfg.BalancementDepot * env,
+				0
+			)
+		)
+	elseif t < ph.total then
+		local x = (t - ph.finDepot) / (ph.total - ph.finDepot)
+		return TrajectoireVol.surChemin(vol.retour, TrajectoireVol.profil(x, cfg.Acceleration))
+	end
+	return add(vol.perchoir, v(0, TrajectoireVol.secousse(t - ph.total, cfg), 0))
+end
+
+-- Battements d'ailes selon la phase et le mouvement (même idée que MountFx) : (animation, cadence).
+-- vy = vitesse verticale (studs/s), vitesse = vitesse horizontale, croisiere = vitesse de croisière.
+function TrajectoireVol.ailes(
+	phase: string,
+	vy: number,
+	vitesse: number,
+	croisiere: number,
+	cfg: ConfigVol
+): (string, number)
+	if phase == "Decollage" or phase == "Accroupi" then
+		return "Vol", cfg.CadenceDecollage
+	elseif phase == "Depot" then
+		return "Vol", cfg.CadenceStationnaire
+	elseif phase == "Atterrissage" then
+		return "Vol", cfg.CadenceAtterrissage
+	elseif phase == "Vol" or phase == "Retour" then
+		local relatif = if croisiere > 0 then vitesse / croisiere else 0
+		if vy < cfg.DescentePlane and relatif > 0.45 then
+			return "Plane", 1
+		end
+		local c = 0.9 + 0.25 * relatif + math.max(0, vy) / cfg.MonteeCadence
+		return "Vol", math.clamp(c, cfg.CadenceMin, cfg.CadenceMax)
+	end
+	return "Repos", 1
+end
+
+return TrajectoireVol

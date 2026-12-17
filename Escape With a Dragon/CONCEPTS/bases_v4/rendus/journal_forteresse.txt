@@ -1,0 +1,89 @@
+Blender 4.5.10 LTS (hash 6dc0b208d1b5 built 2026-05-19 01:33:42)
+RNA_float_get: NodeSocket.default_value not found.
+RNA_float_set: NodeSocket.default_value not found.
+Fra:1 Mem:202.01M (Peak 205.34M) | Time:00:04.65 | Rendering 1 / 48 samples
+Fra:1 Mem:202.01M (Peak 205.34M) | Time:00:05.21 | Rendering 25 / 48 samples
+Fra:1 Mem:202.01M (Peak 205.34M) | Time:00:05.76 | Rendering 48 / 48 samples
+Fra:1 Mem:167.04M (Peak 217.26M) | Time:00:05.83 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\forteresse_dessus_2.jpg'
+Time: 00:05.97 (Saving: 00:00.06)
+
+Fra:1 Mem:207.32M (Peak 210.76M) | Time:00:00.59 | Rendering 1 / 48 samples
+Fra:1 Mem:207.32M (Peak 210.76M) | Time:00:01.05 | Rendering 25 / 48 samples
+Fra:1 Mem:207.32M (Peak 210.76M) | Time:00:01.55 | Rendering 48 / 48 samples
+Fra:1 Mem:170.64M (Peak 222.58M) | Time:00:01.61 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\forteresse_dessus_4.jpg'
+Time: 00:01.73 (Saving: 00:00.04)
+
+Fra:1 Mem:211.45M (Peak 215.80M) | Time:00:00.45 | Rendering 1 / 48 samples
+Fra:1 Mem:211.45M (Peak 215.80M) | Time:00:01.01 | Rendering 25 / 48 samples
+Fra:1 Mem:211.45M (Peak 215.80M) | Time:00:01.47 | Rendering 48 / 48 samples
+Fra:1 Mem:174.07M (Peak 226.71M) | Time:00:01.54 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\forteresse_dessus_6.jpg'
+Time: 00:01.65 (Saving: 00:00.04)
+
+Fra:1 Mem:215.08M (Peak 220.32M) | Time:00:00.47 | Rendering 1 / 48 samples
+Fra:1 Mem:215.08M (Peak 220.32M) | Time:00:01.26 | Rendering 25 / 48 samples
+Fra:1 Mem:215.08M (Peak 220.32M) | Time:00:01.89 | Rendering 48 / 48 samples
+Fra:1 Mem:176.96M (Peak 230.34M) | Time:00:01.97 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\forteresse_dessus_8.jpg'
+Time: 00:02.08 (Saving: 00:00.03)
+
+Fra:1 Mem:218.26M (Peak 222.61M) | Time:00:00.92 | Rendering 1 / 48 samples
+Fra:1 Mem:218.26M (Peak 222.61M) | Time:00:01.51 | Rendering 25 / 48 samples
+Fra:1 Mem:218.26M (Peak 222.61M) | Time:00:02.35 | Rendering 48 / 48 samples
+Fra:1 Mem:180.88M (Peak 240.23M) | Time:00:02.42 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\forteresse_aerien_6.jpg'
+Time: 00:02.56 (Saving: 00:00.05)
+
+Fra:1 Mem:219.53M (Peak 223.92M) | Time:00:00.54 | Rendering 1 / 48 samples
+Fra:1 Mem:219.53M (Peak 223.92M) | Time:00:01.22 | Rendering 25 / 48 samples
+Fra:1 Mem:219.53M (Peak 223.92M) | Time:00:01.65 | Rendering 48 / 48 samples
+Fra:1 Mem:182.12M (Peak 241.51M) | Time:00:01.74 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\forteresse_joueur_arrivee.jpg'
+Time: 00:01.88 (Saving: 00:00.05)
+
+Fra:1 Mem:219.54M (Peak 223.92M) | Time:00:00.40 | Rendering 1 / 48 samples
+Fra:1 Mem:219.54M (Peak 223.92M) | Time:00:00.71 | Rendering 25 / 48 samples
+Fra:1 Mem:219.54M (Peak 223.92M) | Time:00:01.01 | Rendering 48 / 48 samples
+Fra:1 Mem:182.12M (Peak 241.51M) | Time:00:01.06 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\forteresse_joueur_habitat1.jpg'
+Time: 00:01.20 (Saving: 00:00.04)
+
+Fra:1 Mem:219.54M (Peak 223.92M) | Time:00:00.45 | Rendering 1 / 48 samples
+Fra:1 Mem:219.54M (Peak 223.92M) | Time:00:00.82 | Rendering 25 / 48 samples
+Fra:1 Mem:219.54M (Peak 223.92M) | Time:00:01.24 | Rendering 48 / 48 samples
+Fra:1 Mem:182.13M (Peak 241.51M) | Time:00:01.31 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\forteresse_joueur_habitat5.jpg'
+Time: 00:01.49 (Saving: 00:00.06)
+
+Fra:1 Mem:217.30M (Peak 221.25M) | Time:00:00.41 | Rendering 1 / 48 samples
+Fra:1 Mem:217.30M (Peak 221.25M) | Time:00:00.68 | Rendering 25 / 48 samples
+Fra:1 Mem:217.30M (Peak 221.25M) | Time:00:00.94 | Rendering 48 / 48 samples
+Fra:1 Mem:180.12M (Peak 239.27M) | Time:00:01.00 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\forteresse_vol.jpg'
+Time: 00:01.18 (Saving: 00:00.07)
+
+Fra:1 Mem:215.84M (Peak 219.18M) | Time:00:00.67 | Rendering 1 / 48 samples
+Fra:1 Mem:215.84M (Peak 219.18M) | Time:00:01.01 | Rendering 25 / 48 samples
+Fra:1 Mem:215.84M (Peak 219.18M) | Time:00:01.29 | Rendering 48 / 48 samples
+Fra:1 Mem:179.13M (Peak 237.81M) | Time:00:01.36 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\forteresse_echelle.jpg'
+Time: 00:01.57 (Saving: 00:00.10)
+
+BlenderMCP addon registered
+BlenderMCP addon unregistered
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\forteresse_dessus_2.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\forteresse_dessus_4.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\forteresse_dessus_6.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\forteresse_dessus_8.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\forteresse_aerien_6.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\forteresse_joueur_arrivee.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\forteresse_joueur_habitat1.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\forteresse_joueur_habitat5.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\forteresse_vol.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\forteresse_echelle.jpg
+[bases_v4] forteresse terminée
+
+Blender quit
+Error: Not freed memory blocks: 12, total unfreed memory 0.050774 MB

@@ -4,7 +4,7 @@ Formules : `Shared/Logic/Economy.luau` (testées). Paramètres : `Shared/Config/
 
 ## Valeur d'une orbe
 `base × rareté × mutation × taille × (1 + puissance/100) × (1 + 0,12 × (niveau−1))`
-puis à la vente : `× (1 + 0,10 × niv. valeur) × (1 + 0,5 × Rebirth) × (1 + bonus amis)`.
+puis à la vente : `× (1 + 0,10 × niv. valeur) × (1 + 1 × Rebirth) × (1 + bonus amis)` (+50 % par Rebirth avant le 2026-12-17).
 
 | Rareté | ×prod | Rareté | ×prod |
 |---|---|---|---|
@@ -20,17 +20,18 @@ Tailles (puissance) : 1 / 1,15 / 1,3 / 1,5 / 1,8 ; fréquence 40/30/17/9/4 %.
 
 ## Rythme
 - Trajet : `tripSeconds × 16 / vitesse`, ÷2 la nuit, minimum 1,5 s. Dragon de départ ≈ 8-9 s → ~7 orbes/min.
-- Emplacement n (au-delà des 2 gratuits) : `150 × 1,55^(n−3) × (1 + 0,10 × Rebirth)` → 21e ≈ 400 k.
+- Emplacement n (au-delà des 2 gratuits, 8 au plus depuis le 2026-12-17) : `150 × 2^(n−3) × (1 + 0,10 × Rebirth)` →
+  150, 300, 600, 1 200, 2 400, 4 800 (avant : `150 × 1,55^(n−3)`, 21e ≈ 400 k). Voir « Bases compactes ».
 - Rebirth (corrigé en phase 7, 2026-12-11, NON validé) : le prix de la Renaissance suivante, quand on en a déjà fait r,
   vaut `25 000 × Π_{i<r} (1,15 + 5,85 × 0,76^i)` (`Economy.rebirthCost(r, …)`) : ×7 entre la 1re et la 2e, puis
   multiplicateur dégressif vers ×1,15 (plancher choisi par l'utilisateur, conservé). **Et** au moins
-  `min(21, 6 + 2 r)` emplacements débloqués.
+  `min(8, 4 + 2 r)` emplacements débloqués (avant le 2026-12-17 : `min(21, 6 + 2 r)`).
 
   | Renaissance n° | 1re | 2e | 3e | 6e | 11e | 21e | 51e |
   |---|---|---|---|---|---|---|---|
   | Coût actuel | **25 000** | 175 000 | 979 k | ≈ 51,1 M | ≈ 1,82 B | ≈ 23,7 B | ≈ 1,71 T |
   | Avant (phase 6) | 15 000 | 150 000 | 1,12 M | ≈ 101 M | ≈ 4,07 B | ≈ 41,1 B | ≈ 2,83 T |
-  Multiplicateur permanent `1 + 0,5 r`. Perdus : argent + emplacements achetés. Conservés : dragons (niveaux et
+  Multiplicateur permanent `1 + r` (avant le 2026-12-17 : `1 + 0,5 r`). Perdus : argent + emplacements achetés. Conservés : dragons (niveaux et
   vitesse de vol compris), mutations, collection, Index, lézards, œufs, améliorations du panneau.
 - Améliorations : `base × croissance^niveau` (tableau dans GameConfig.Upgrades).
 - Améliorations individuelles d'un dragon (phase 6, `GameConfig.DragonUpgrades`) — prix `base × ×prod rareté ×
@@ -38,6 +39,49 @@ Tailles (puissance) : 1 / 1,15 / 1,3 / 1,5 / 1,8 ; fréquence 40/30/17/9/4 %.
   - Niveau : base 40, croissance 1,42, +12 % de valeur d'orbe par niveau, max 30 ;
   - Vitesse de vol : base 60, croissance 1,6, +5 % de vitesse par niveau (trajets plus courts), max 12.
 - Lézard : prix `250 × 4,2^rang` ; poids de Roll `1000 / 3,1^rang` ; chance +8 %/niveau/rang.
+
+## Bases compactes (décision du propriétaire, 2026-12-17) — `tools/sim_emplacements.luau`
+Abandon des 21 emplacements visibles : 2 au départ, 4 après les premières améliorations, 6 = objectif principal,
+8 au plus (6 possible : `Base.MaxProductionSlots`). Inventaire illimité, indépendant des dragons actifs.
+Compensation retenue (la plus simple, testée contre un multiplicateur fixe de valeur d'orbe et un bonus par habitat) :
+**+100 % de vente par Renaissance au lieu de +50 %**. Raison : la perte n'apparaît qu'après la 2e Renaissance (l'ancien
+modèle exigeait 10, 12... 21 emplacements) ; un bonus fixe ou par habitat gonflait le début de partie (×2,5 à ×4 à 30 min).
+
+Joueur « actif », médianes sur 6 graines (7, 3, 11, 29, 41, 57), heures de jeu :
+
+| | Revenu 10 min | 1 h | 3 h | 10 h | 24 h | R1 | R2 | R3 | R5 | R8 | R10 | R12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Avant (21 empl., +50 %) | 282/min | 7,0 K | 150 K | 2,42 M | 32,9 M | 0,68 h | 1,14 | 1,66 | 4,29 | 10,8 | 15,7 | 20,7 |
+| 8 empl., sans compensation | 282 | 5,8 K | 111 K | 638 K | 5,6 M | 0,72 | 1,26 | 1,73 | 4,73 | 15,9 | > 24 h | > 24 h |
+| **8 empl., +100 % (retenu)** | 282 | 12,1 K | 246 K | 2,60 M | 20,6 M | 0,69 | 1,10 | 1,50 | 3,39 | 10,7 | 16,2 | 23,4 |
+| 6 empl., +100 % | 282 | 12,1 K | 230 K | 2,29 M | 21,0 M | 0,69 | 1,10 | 1,49 | 3,42 | 10,6 | 17,2 | > 24 h |
+Le revenu en pièces/min n'est pas comparable d'une ligne à l'autre après R1 (multiplicateur différent) : ce sont les
+moments des Renaissances qui comptent (même coût). Écart retenu/avant : ±10 % jusqu'à R10, R5 un peu plus tôt, R12 +13 %.
+
+| Emplacement | 3e | 4e | 5e | 6e | 7e | 8e | 9e → 21e |
+|---|---|---|---|---|---|---|---|
+| Prix avant (R0) | 150 | 232 | 360 | 558 | 865 | 1 340 | 2 080 → 400 K |
+| **Prix retenu (R0)** | 150 | 300 | 600 | 1 200 | 2 400 | 4 800 | — |
+| Atteint vers (graine 7 / médiane 8 graines) | 6 min | 12 / 15 min | 29 / 39 min | 32 / 44 min | — | 74 / 87 min | — |
+Condition de Renaissance : R1 4 emplacements, R2 6, R3 et suivantes 8 (jamais au-delà du plafond, testé avec 6 et 8).
+Le prix des emplacements pèse peu (croissance 1,55, 2, 2,5 ou 3 : mêmes Renaissances à ±5 %).
+
+Biomes (joueur simulé, 120 h, médianes 6 graines) — sensibles au modèle d'achat :
+| | Biome 7 | Biome 8 | Biome 10 | Biome 12 | R20 | R50 |
+|---|---|---|---|---|---|---|
+| Avant, joueur d'origine | 9,5 h | 13,5 h | 27,7 h | 45,6 h | 41,6 h | 86,5 h |
+| Retenu, joueur d'origine | 13,7 h | 19,5 h | 32,6 h | 40,5 h | 39,5 h | 75,8 h |
+| Avant, force/vitesse rentables en 10 min* | 8,8 h | 10,6 h | 18,6 h | 33,0 h | 34,0 h | 74,4 h |
+| Retenu, force/vitesse rentables en 10 min* | 8,3 h | 11,2 h | 17,5 h | 30,2 h | 32,0 h | 64,0 h |
+*Le joueur simulé d'origine n'achète force et vitesse qu'en dehors de l'épargne de la Renaissance, c'est-à-dire surtout
+pendant le long rachat des 21 emplacements ; avec 8 emplacements ce rachat est court et le biome 8 recule. Avec la
+règle `biomeHorizon = 600` (la force/vitesse qui ouvre un biome reste achetée si rentable en 10 min), les deux modèles
+sont équivalents : `tests/progression.spec.luau` juge désormais l'accès aux biomes avec cette règle (médiane 8, minimum 8).
+
+Migration des sauvegardes (schéma v3, `ProfileSchema.clampSlots`, test `tests/migration_emplacements.spec.luau`) :
+emplacements ramenés à 8 ; dragons posés au-delà (ou en double, ou sur un emplacement invalide) rangés dans
+l'inventaire, **aucun dragon supprimé** ; emplacements retirés remboursés à l'ancien prix payé (21 → 8 : 1,12 M à R0,
+1,46 M à R3, 2,25 M à R10). Contrôle refait à chaque chargement (si le plafond passe à 6, les 7e-8e sont rendus au prix actuel).
 
 ## Incubation
 Interpolation géométrique entre petit et gros (tableau du brief). Exemple Commun : 15 s, 32 s, 67 s, 141 s, 300 s.
@@ -155,8 +199,10 @@ sur les 12 biomes) ; les bonus ne déséquilibrent pas la courbe. Ils récompens
 | Multiplicateur du 1er palier | `Rebirth.CostGrowth` (7) | écart 1re → 2e |
 | Multiplicateur de fin de partie | `Rebirth.MinCostGrowth` (1,15) | longueur de la fin de partie |
 | Vitesse de transition | `Rebirth.CostGrowthDecay` (0,76) | plus petit = arrive plus vite au plancher |
-| Bonus permanent | `Rebirth.MultiplierPerRebirth` (0,5) | +50 % de vente par Renaissance |
-| Emplacements exigés | `Rebirth.RequiredSlotsBase/PerRebirth` (6 / 2, plafond 21) | condition hors argent |
+| Bonus permanent | `Rebirth.MultiplierPerRebirth` (1) | +100 % de vente par Renaissance (0,5 avant les bases compactes) |
+| Emplacements exigés | `Rebirth.RequiredSlotsBase/PerRebirth` (4 / 2, plafond `Base.MaxProductionSlots`) | condition hors argent |
+| Plafond d'emplacements | `Base.MaxProductionSlots` (8 ; 6 possible) | « Dragons producteurs » s'y adapte |
+| Remboursement migration | `Base.RembourserEmplacementsRetires` (true) | emplacements retirés rendus en pièces |
 | Améliorations | `Upgrades.*`, `DragonUpgrades.*` (Base, Growth, PerLevel, Max) | prix et effets |
 | Hors ligne | `Offline.Efficiency/MaxSeconds` | 60 %, 12 h |
 Après chaque modification : `bash tools/check.sh` (jalons de `tests/progression.spec.luau`) puis

@@ -12,7 +12,7 @@ local function profilV1(extra)
 		orbsSold = 420,
 		orbsHarvested = 512,
 		rebirths = 2,
-		productionSlots = 9,
+		productionSlots = 6,
 		upgrades = { Speed = 3, Strength = 2 },
 		items = { FioleFeu = 2 },
 		saddles = { SelleCuir = true },
@@ -75,7 +75,7 @@ local function deepEq(a, b)
 end
 
 return function(T)
-	T.eq(S.CURRENT, 2, "schéma courant = 2")
+	T.eq(S.CURRENT, 3, "schéma courant = 3 (bases compactes)")
 	T.eq(S.TUTO_FINISHED, Tuto.Finished, "fin de l'ancien tutoriel alignée sur Tutorial.Finished")
 
 	-- 1. Migration v1 -> v2 : aucune donnée existante modifiée ni perdue
@@ -84,9 +84,9 @@ return function(T)
 	local fp0 = S.fingerprint(p)
 	local rep = S.migrate(p)
 	T.eq(rep.from, 1, "version de départ 1")
-	T.eq(rep.to, 2, "version d'arrivée 2")
-	T.eq(#rep.applied, 1, "une étape appliquée")
-	T.eq(p.schema, 2, "schema écrit = 2")
+	T.eq(rep.to, 3, "version d'arrivée 3")
+	T.eq(#rep.applied, 2, "deux étapes appliquées (v1->v2, v2->v3)")
+	T.eq(p.schema, 3, "schema écrit = 3")
 	for k, v in avant do
 		if k ~= "schema" then
 			T.ok(deepEq(v, p[k]), "champ conservé à l'identique : " .. k)
@@ -123,7 +123,7 @@ return function(T)
 	for k, v in fp1 do
 		T.eq(fp2[k], v, "JSON : empreinte conservée " .. k)
 	end
-	T.eq(S.versionOf(relu), 2, "JSON : version conservée")
+	T.eq(S.versionOf(relu), 3, "JSON : version conservée")
 
 	-- 5. Ancien tutoriel terminé ou passé -> assistance discrète
 	local fini = profilV1({ tutorial = { step = Tuto.Finished, count = 0, paused = false, skipped = false } })
@@ -141,7 +141,7 @@ return function(T)
 	local vieux = profilV1()
 	vieux.schema = nil
 	T.eq(S.versionOf(vieux), 1, "version absente = 1")
-	T.eq(S.migrate(vieux).to, 2, "version absente migrée en 2")
+	T.eq(S.migrate(vieux).to, 3, "version absente migrée en 3")
 
 	-- 7. Une structure v2 déjà présente (essai partiel) n'est jamais écrasée
 	local partiel = profilV1({ favorites = { dragons = { ["1"] = true }, lizards = {} } })
@@ -149,7 +149,7 @@ return function(T)
 	T.eq(partiel.favorites.dragons["1"], true, "favori existant conservé")
 
 	-- 8. Version future : rien n'est touché, signalé
-	local futur = profilV1({ schema = 3, champInconnu = { a = 1 } })
+	local futur = profilV1({ schema = 4, champInconnu = { a = 1 } })
 	local copieFutur = S.deepCopy(futur)
 	local rf = S.migrate(futur)
 	T.ok(rf.future, "version future détectée")

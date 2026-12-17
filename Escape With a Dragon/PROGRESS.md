@@ -1,5 +1,11 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-18 — BASES COMPACTES (21 → 8 emplacements) : ÉCRIT, VÉRIFIÉ PAR TESTS, NON TESTÉ EN JEU.** Abandon des 21
+emplacements validé par le propriétaire. Code : 8 habitats variés au plus (2 gratuits), production en vols groupés (même
+taux), vol naturel côté client, nouvelle économie (+100 % par Renaissance, R1 = 4 emplacements, R2 = 6, puis 8), migration
+des sauvegardes v3 sans perte de dragon (remboursement des emplacements retirés). check.sh TOUT EST VERT (39 825 assertions).
+Visuels : `CONCEPTS/bases_v4` (3 concepts × 2/4/6/8, vues joueur, échelle). Reste : test jouable dans la place privée.
+
 **2026-12-17 (nuit) — INTERFACES V3, BASES V3, PREMIER DRAGON : PROPOSITIONS VISUELLES À COMPARER.** DA des icônes V2
 validée par ChatGPT. Livrés (rien n'est intégré au jeu) : 23 icônes V3 + test de lisibilité (`UI/icones_v3`), kit de
 cadres/boutons/fenêtres 9-slice (`UI/cadres_v3`), maquettes HUD PC, téléphone et menu (`UI/maquettes_hud_v3`) ; 3 concepts

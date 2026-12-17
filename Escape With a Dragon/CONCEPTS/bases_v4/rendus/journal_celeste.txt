@@ -1,0 +1,89 @@
+Blender 4.5.10 LTS (hash 6dc0b208d1b5 built 2026-05-19 01:33:42)
+RNA_float_get: NodeSocket.default_value not found.
+RNA_float_set: NodeSocket.default_value not found.
+Fra:1 Mem:206.34M (Peak 211.49M) | Time:00:03.74 | Rendering 1 / 48 samples
+Fra:1 Mem:206.34M (Peak 211.49M) | Time:00:04.30 | Rendering 25 / 48 samples
+Fra:1 Mem:206.34M (Peak 211.49M) | Time:00:04.79 | Rendering 48 / 48 samples
+Fra:1 Mem:171.40M (Peak 221.60M) | Time:00:04.86 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\celeste_dessus_2.jpg'
+Time: 00:04.99 (Saving: 00:00.05)
+
+Fra:1 Mem:212.25M (Peak 216.61M) | Time:00:00.48 | Rendering 1 / 48 samples
+Fra:1 Mem:212.25M (Peak 216.61M) | Time:00:01.08 | Rendering 25 / 48 samples
+Fra:1 Mem:212.25M (Peak 216.61M) | Time:00:01.61 | Rendering 48 / 48 samples
+Fra:1 Mem:174.79M (Peak 227.51M) | Time:00:01.67 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\celeste_dessus_4.jpg'
+Time: 00:01.82 (Saving: 00:00.05)
+
+Fra:1 Mem:215.11M (Peak 220.26M) | Time:00:00.38 | Rendering 1 / 48 samples
+Fra:1 Mem:215.11M (Peak 220.26M) | Time:00:00.92 | Rendering 25 / 48 samples
+Fra:1 Mem:215.11M (Peak 220.26M) | Time:00:01.46 | Rendering 48 / 48 samples
+Fra:1 Mem:177.06M (Peak 230.37M) | Time:00:01.51 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\celeste_dessus_6.jpg'
+Time: 00:01.68 (Saving: 00:00.07)
+
+Fra:1 Mem:217.35M (Peak 223.23M) | Time:00:00.37 | Rendering 1 / 48 samples
+Fra:1 Mem:217.35M (Peak 223.23M) | Time:00:00.99 | Rendering 25 / 48 samples
+Fra:1 Mem:217.35M (Peak 223.23M) | Time:00:01.50 | Rendering 48 / 48 samples
+Fra:1 Mem:178.74M (Peak 232.61M) | Time:00:01.55 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\celeste_dessus_8.jpg'
+Time: 00:01.66 (Saving: 00:00.05)
+
+Fra:1 Mem:221.92M (Peak 227.06M) | Time:00:00.40 | Rendering 1 / 48 samples
+Fra:1 Mem:221.92M (Peak 227.06M) | Time:00:01.05 | Rendering 25 / 48 samples
+Fra:1 Mem:221.92M (Peak 227.06M) | Time:00:01.65 | Rendering 48 / 48 samples
+Fra:1 Mem:183.86M (Peak 243.89M) | Time:00:01.72 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\celeste_aerien_6.jpg'
+Time: 00:01.87 (Saving: 00:00.06)
+
+Fra:1 Mem:223.19M (Peak 228.38M) | Time:00:00.39 | Rendering 1 / 48 samples
+Fra:1 Mem:223.19M (Peak 228.38M) | Time:00:01.06 | Rendering 25 / 48 samples
+Fra:1 Mem:223.19M (Peak 228.38M) | Time:00:01.52 | Rendering 48 / 48 samples
+Fra:1 Mem:185.11M (Peak 245.16M) | Time:00:01.57 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\celeste_joueur_arrivee.jpg'
+Time: 00:01.69 (Saving: 00:00.04)
+
+Fra:1 Mem:223.19M (Peak 228.38M) | Time:00:00.37 | Rendering 1 / 48 samples
+Fra:1 Mem:223.19M (Peak 228.38M) | Time:00:00.87 | Rendering 25 / 48 samples
+Fra:1 Mem:223.19M (Peak 228.38M) | Time:00:01.33 | Rendering 48 / 48 samples
+Fra:1 Mem:185.11M (Peak 245.16M) | Time:00:01.37 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\celeste_joueur_habitat1.jpg'
+Time: 00:01.49 (Saving: 00:00.04)
+
+Fra:1 Mem:223.19M (Peak 228.38M) | Time:00:00.36 | Rendering 1 / 48 samples
+Fra:1 Mem:223.19M (Peak 228.38M) | Time:00:01.04 | Rendering 25 / 48 samples
+Fra:1 Mem:223.19M (Peak 228.38M) | Time:00:01.68 | Rendering 48 / 48 samples
+Fra:1 Mem:185.11M (Peak 245.17M) | Time:00:01.72 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\celeste_joueur_habitat5.jpg'
+Time: 00:01.84 (Saving: 00:00.04)
+
+Fra:1 Mem:220.95M (Peak 225.71M) | Time:00:00.37 | Rendering 1 / 48 samples
+Fra:1 Mem:220.95M (Peak 225.71M) | Time:00:00.84 | Rendering 25 / 48 samples
+Fra:1 Mem:220.95M (Peak 225.71M) | Time:00:01.34 | Rendering 48 / 48 samples
+Fra:1 Mem:183.11M (Peak 242.92M) | Time:00:01.41 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\celeste_vol.jpg'
+Time: 00:01.54 (Saving: 00:00.04)
+
+Fra:1 Mem:222.07M (Peak 226.47M) | Time:00:00.38 | Rendering 1 / 48 samples
+Fra:1 Mem:222.07M (Peak 226.47M) | Time:00:00.82 | Rendering 25 / 48 samples
+Fra:1 Mem:222.07M (Peak 226.47M) | Time:00:01.26 | Rendering 48 / 48 samples
+Fra:1 Mem:184.50M (Peak 244.05M) | Time:00:01.34 | Compositing
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\celeste_echelle.jpg'
+Time: 00:01.48 (Saving: 00:00.04)
+
+BlenderMCP addon registered
+BlenderMCP addon unregistered
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\celeste_dessus_2.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\celeste_dessus_4.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\celeste_dessus_6.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\celeste_dessus_8.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\celeste_aerien_6.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\celeste_joueur_arrivee.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\celeste_joueur_habitat1.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\celeste_joueur_habitat5.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\celeste_vol.jpg
+[bases_v4] rendu : C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CONCEPTS\bases_v4\rendus\celeste_echelle.jpg
+[bases_v4] royaume céleste terminé
+
+Blender quit
+Error: Not freed memory blocks: 12, total unfreed memory 0.050774 MB

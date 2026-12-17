@@ -18,6 +18,31 @@ local HttpService = game:GetService("HttpService")
 
 local GameConfig = require(game.ReplicatedStorage.Shared.Config.GameConfig)
 local ProfileSchema = require(game.ReplicatedStorage.Shared.Logic.ProfileSchema)
+local Economy = require(game.ReplicatedStorage.Shared.Logic.Economy)
+
+-- Bases compactes (2026-12-17) : réglages de la migration v2 -> v3 (emplacements au-delà du plafond).
+local SLOTS_CTX: ProfileSchema.SlotsContext = {
+	maxSlots = GameConfig.Base.MaxProductionSlots,
+	startSlots = GameConfig.Base.StartingProductionSlots,
+	refund = GameConfig.Base.RembourserEmplacementsRetires == true,
+}
+-- Prix ACTUEL du n-ième emplacement : rendu si le plafond baisse encore plus tard (8 -> 6), après la migration v3.
+local function prixActuel(profile: any): ((n: number) -> number)?
+	if not SLOTS_CTX.refund then
+		return nil
+	end
+	local b = GameConfig.Base
+	return function(n: number): number
+		return Economy.slotPrice(
+			n,
+			b.StartingProductionSlots,
+			b.SlotBasePrice,
+			b.SlotPriceGrowth,
+			tonumber(profile.rebirths) or 0,
+			b.SlotRebirthPriceIncrease
+		)
+	end
+end
 
 -- Refonte V2 (phase 1) : schéma versionné. Les sauvegardes v1 sont migrées au chargement (ProfileSchema.migrate,
 -- sans aucune suppression) ; une sauvegarde d'une version FUTURE est chargée en lecture seule et jamais réécrite.
@@ -215,7 +240,7 @@ function DataService.load(player: Player): Profile?
 		end)
 		if ok and result and not lockedByOther then
 			local data = result.data
-			local report = ProfileSchema.migrate(data)
+			local report = ProfileSchema.migrate(data, SLOTS_CTX)
 			readOnly[player.UserId] = if report.future then true else nil
 			if report.future then
 				warn(
@@ -238,6 +263,18 @@ function DataService.load(player: Player): Profile?
 			end
 			reconcile(data)
 			if not report.future then
+				-- Plafond d'emplacements à chaque chargement (idempotent) : aucun dragon supprimé, ceux posés au-delà
+				-- reviennent dans l'inventaire.
+				local rs = ProfileSchema.clampSlots(data, SLOTS_CTX.maxSlots, SLOTS_CTX.startSlots, prixActuel(data))
+				if rs.removedSlots > 0 or rs.freedDragons > 0 then
+					print(
+						"[DataService] emplacements ramenés au plafond",
+						player.UserId,
+						rs.removedSlots,
+						rs.freedDragons,
+						rs.refund
+					)
+				end
 				local issues = ProfileSchema.check(data, true)
 				if #issues > 0 then
 					warn(
