@@ -15,6 +15,16 @@
 --             bouton de saut décolle aussi.
 -- Caméra : recul et champ de vision qui suivent la vitesse, léger roulis dans les virages, tout amorti.
 -- Capture en vol (attribut ChuteControlee) : chute freinée jusqu'au sol, ramenée vers le chemin si aucun sol dessous.
+-- V253 suite (2026-12-18, ÉCRIT, NON TESTÉ EN JEU) : « game feel » (Shared/Logic/SensationsVol, Config/Sensations,
+-- PROVISOIRE) :
+--  * énergie de pente : le piqué accélère au-delà de la croisière, la montée ralentit, l'excédent se dissipe à plat ;
+--  * ailes visibles : relances régulières en plané, battements rapides en élan, montée et vol sur place ;
+--  * caméra de poursuite : se replace en douceur derrière la monture, légèrement au-dessus (regard plongeant), anticipe
+--    les virages (décalage VISUEL seulement, retiré avant la lecture des commandes : aucune boucle de direction),
+--    suspendue dès que le joueur tourne lui-même la caméra (souris, doigt, stick droit) puis reprise progressivement ;
+--    champ de vision qui s'élargit avec la vitesse (vent) ; roulis léger ; retour propre à l'atterrissage.
+--    La caméra reste celle de Roblox (Custom) : souris, tactile et manette fonctionnent comme d'habitude.
+--  * « Réduire les animations » (Réglages) atténue roulis, anticipation et champ de vision.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -26,6 +36,9 @@ local GameConfig = require(Shared.Config.GameConfig)
 local Vol = require(Shared.Config.Vol)
 local Espace = require(Shared.Config.Espace)
 local VolMonture = require(Shared.Logic.VolMonture)
+local SensationsVol = require(Shared.Logic.SensationsVol)
+local Sensations = require(Shared.Config.Sensations)
+local State = require(script.Parent.State)
 local DragonRoles = require(Shared.Logic.DragonRoles)
 local Net = require(Shared.Net)
 
@@ -42,6 +55,22 @@ local sautTenu = 0 -- secondes de saut maintenu en l'air (décollage au saut)
 local champBase: number? = nil
 local recul = 0
 local rollCam = 0
+-- V253 suite : sensations
+local SV, SC = Sensations.Vol, Sensations.Camera
+local excedent = 0 -- énergie de pente (studs/s ajoutés à la vitesse du modèle de vol)
+local vitesseTotale = 0
+local vyCourant = 0
+local elanTenu = false
+local dernierControle = -math.huge -- horloge du dernier mouvement manuel de la caméra
+local anticipation = 0 -- décalage visuel (rad) appliqué à la caméra cette image
+local anticipationAppliquee = 0 -- part réellement appliquée (retirée avant la lecture des commandes)
+local focusApplique: Vector3? = nil
+
+local function reduit(): boolean
+	local s = State.Current
+	local r = s and s.settings
+	return type(r) == "table" and r.reduceMotion == true
+end
 
 type Pieces = { att: Attachment, lv: LinearVelocity, ao: AlignOrientation }
 local pieces: Pieces? = nil
@@ -295,6 +324,7 @@ local function sortir(hum: Humanoid?)
 	if etat.etat ~= "Sol" then
 		etat = VolMonture.nouveau(etat.cap)
 	end
+	excedent, vitesseTotale, vyCourant, elanTenu = 0, 0, 0, false
 	if lp:GetAttribute("EnVol") then
 		Net.event("VolMonture"):FireServer("atterrir")
 	end
@@ -319,10 +349,15 @@ local function camera(dt: number, vitesse: number, croisiere: number, elan: numb
 	local frac = if enVol
 		then math.clamp((vitesse - croisiere * 0.5) / math.max(1, elan - croisiere * 0.5), 0, 1)
 		else 0
+	-- V253 suite : champ relatif au réglage du joueur, élargi par la vitesse et le piqué (vent)
 	local champCible = if enVol
-		then Vol.Camera.ChampBase + (Vol.Camera.ChampElan - Vol.Camera.ChampBase) * frac
+		then (champBase or SC.ChampBase)
+			+ SensationsVol.champ(vitesse, croisiere, elan, vyCourant, reduit(), SC :: any)
+			- SC.ChampBase
 		else (champBase or cam.FieldOfView)
+	k = SensationsVol.lissage(SC.LissageChamp, dt)
 	cam.FieldOfView += (champCible - cam.FieldOfView) * k
+	k = 1 - math.exp(-Vol.Camera.Lissage * dt)
 	if not enVol and champBase and math.abs(cam.FieldOfView - champBase) < 0.2 then
 		cam.FieldOfView = champBase
 		champBase = nil
@@ -472,6 +507,28 @@ local function pas(dt: number)
 		basculer = demande,
 	}, params, Vol :: any, dt)
 	dernierParams = params
+	-- V253 suite : énergie de pente (piqué = plus vite, montée = plus lent), seulement en vol battu ou plané
+	elanTenu = actions.elan:GetState() == true
+	if etat.etat == "Vol" or etat.etat == "Plane" then
+		excedent = SensationsVol.energie(
+			excedent,
+			etat.vitesse,
+			vy,
+			dt,
+			params.croisiere,
+			params.elan,
+			Vol.VitesseMax,
+			SV :: any
+		)
+	else
+		excedent = 0
+	end
+	if excedent ~= 0 then
+		local total = math.max(0, etat.vitesse + excedent)
+		vx, vz = -math.sin(etat.cap) * total, -math.cos(etat.cap) * total
+	end
+	vitesseTotale = math.max(0, etat.vitesse + excedent)
+	vyCourant = vy
 
 	if VolMonture.enVol(etat) then
 		if not actif then
@@ -489,7 +546,7 @@ local function pas(dt: number)
 	elseif actif then
 		sortir(hum)
 	end
-	camera(dt, etat.vitesse, params.croisiere, params.elan)
+	camera(dt, vitesseTotale, params.croisiere, params.elan)
 end
 
 -- ===== API pour MountFx (ailes synchronisées, inclinaison) =====
@@ -498,7 +555,17 @@ function VolFx.animation(): (string?, number?)
 	if not VolMonture.enVol(etat) or not dernierParams then
 		return nil, nil
 	end
-	return VolMonture.animation(etat, dernierParams :: VolMonture.Params)
+	local p = dernierParams :: VolMonture.Params
+	local anim, cadence = VolMonture.animation(etat, p)
+	-- V253 suite : ailes toujours visibles (relances en plané, battements rapides en élan, montée, sur place)
+	return SensationsVol.ailes(anim, cadence, os.clock(), etat.vy, vitesseTotale, elanTenu, p.montee, SV :: any)
+end
+
+-- V253 suite : effort du vol local (MountFx : traînées au bout des ailes, son des battements).
+-- (vitesse horizontale réelle, vitesse d'élan permise, élan demandé)
+function VolFx.effort(): (number, number, boolean)
+	local p = dernierParams
+	return vitesseTotale, if p then p.elan else 40, elanTenu
 end
 
 function VolFx.inclinaison(): (number, number)
@@ -534,11 +601,70 @@ function VolFx.start()
 	RunService.PreSimulation:Connect(function(dt)
 		pas(math.min(dt, 0.1))
 	end)
-	-- léger roulis de la caméra dans les virages, appliqué après la caméra de Roblox (autour de l'axe de visée :
-	-- ne change pas la direction regardée)
+	-- V253 suite : mouvements MANUELS de la caméra (souris clic droit ou verrouillée, doigt hors boutons, stick droit) :
+	-- le suivi automatique se suspend, puis reprend progressivement (Sensations.Camera.RepriseApresControle)
+	UserInputService.InputChanged:Connect(function(input, traite)
+		local t = input.UserInputType
+		if t == Enum.UserInputType.MouseMovement then
+			if
+				UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2)
+				or UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter
+			then
+				dernierControle = os.clock()
+			end
+		elseif t == Enum.UserInputType.Touch then
+			if not traite then
+				dernierControle = os.clock()
+			end
+		elseif input.KeyCode == Enum.KeyCode.Thumbstick2 then
+			if input.Position.Magnitude > 0.25 then
+				dernierControle = os.clock()
+			end
+		end
+	end)
+	-- Avant la lecture des commandes (déplacement relatif à la caméra) : on retire le décalage VISUEL d'anticipation
+	-- de l'image précédente, pour que la direction demandée ne dépende jamais de lui (pas de virage qui s'entretient).
+	RunService:BindToRenderStep("VolCameraAvant", Enum.RenderPriority.First.Value, function()
+		local cam = Workspace.CurrentCamera
+		if cam and focusApplique and math.abs(anticipationAppliquee) > 1e-5 then
+			local f = focusApplique :: Vector3
+			cam.CFrame = CFrame.new(f) * CFrame.Angles(0, -anticipationAppliquee, 0) * CFrame.new(-f) * cam.CFrame
+		end
+		anticipationAppliquee, focusApplique = 0, nil
+	end)
+	-- Après la caméra de Roblox : suivi amorti derrière la monture (persistant, sans anticipation), puis anticipation
+	-- visuelle et léger roulis (autour de l'axe de visée : ne change pas la direction regardée).
 	RunService:BindToRenderStep("VolCameraRoulis", Enum.RenderPriority.Camera.Value + 1, function(dt)
 		local cam = Workspace.CurrentCamera
-		local cible = if actif and not chute then -etat.roulis * 0.22 else 0
+		local enVol = actif and not chute
+		local moinsDeMouvements = reduit()
+		if cam and enVol and cam.CameraType == Enum.CameraType.Custom and dernierParams then
+			local p = dernierParams :: VolMonture.Params
+			local focus = cam.Focus.Position
+			local distance = (cam.CFrame.Position - focus).Magnitude
+			local poids = SensationsVol.poidsSuivi(os.clock() - dernierControle, SC :: any)
+			if poids > 0 and distance > 0.5 then
+				local look = cam.CFrame.LookVector
+				local yaw, pitch = SensationsVol.angles(look.X, look.Y, look.Z)
+				local yawC, pitchC = SensationsVol.regard(etat.cap, 0, etat.tangage, moinsDeMouvements, SC :: any)
+				local taux = SensationsVol.tauxSuivi(vitesseTotale, p.croisiere, p.elan, SC :: any)
+				local k = SensationsVol.lissage(taux, dt) * poids
+				yaw, pitch = SensationsVol.suivre(yaw, pitch, yawC, pitchC, k)
+				local dx, dy, dz = SensationsVol.direction(yaw, pitch)
+				local dir = Vector3.new(dx, dy, dz)
+				cam.CFrame = CFrame.lookAt(focus - dir * distance, focus)
+			end
+			local yawA = SensationsVol.regard(0, etat.roulis, 0, moinsDeMouvements, SC :: any)
+			anticipation += (yawA - anticipation) * SensationsVol.lissage(Vol.Camera.Lissage, dt)
+		else
+			anticipation += (0 - anticipation) * SensationsVol.lissage(Vol.Camera.Lissage * 1.5, dt)
+		end
+		if cam and math.abs(anticipation) > 1e-4 and cam.CameraType == Enum.CameraType.Custom then
+			local f = cam.Focus.Position
+			cam.CFrame = CFrame.new(f) * CFrame.Angles(0, anticipation, 0) * CFrame.new(-f) * cam.CFrame
+			anticipationAppliquee, focusApplique = anticipation, f
+		end
+		local cible = if enVol then SensationsVol.roulisCamera(etat.roulis, moinsDeMouvements, SC :: any) else 0
 		rollCam += (cible - rollCam) * (1 - math.exp(-Vol.Camera.Lissage * dt))
 		if cam and math.abs(rollCam) > 0.0005 then
 			cam.CFrame *= CFrame.Angles(0, 0, rollCam)

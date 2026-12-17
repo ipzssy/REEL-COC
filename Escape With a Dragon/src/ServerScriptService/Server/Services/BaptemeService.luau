@@ -66,11 +66,14 @@ local function connu(p: { [string]: any }): boolean
 			monture = true
 		end
 	end
+	local a = p.assistance
 	return Bapteme.connu({
 		eclosions = (p.stats and p.stats.eggsHatched) or 0,
 		selles = selles,
 		rebirths = tonumber(p.rebirths) or 0,
 		monture = monture,
+		-- V253 suite : le joueur a déjà décollé librement sur son dragon : le baptême (facultatif) n'a plus lieu d'être
+		volLibre = type(a) == "table" and type(a.done) == "table" and a.done.voler_libre == true,
 	})
 end
 
@@ -130,10 +133,12 @@ local function poseChezLui(player: Player): boolean
 	return math.abs(rel.X) <= Layout.BaseSize.X / 2 and math.abs(rel.Z) <= Layout.BaseSize.Z / 2
 end
 
+-- V253 suite : à la fin du baptême, on invite à voler LIBREMENT (bouton Monture, harnais d'apprenti gratuit)
 local MESSAGES = {
-	fin = "Fin du baptême de l'air : ton dragon t'a ramené à ta base. Une selle te permettra de revoler !",
-	joueur = "Bel atterrissage ! Une selle te permettra de revoler.",
-	hors_zone = "Ton dragon reste au-dessus du village pour son baptême : il t'a ramené à ta base.",
+	fin = "Fin du baptême de l'air ! Touche Monture pour remonter sur ton dragon et voler librement.",
+	joueur = "Bel atterrissage ! Touche Monture quand tu veux pour voler librement.",
+	hors_zone = "Ton dragon reste au-dessus du village pour son baptême : il t'a ramené à ta base. "
+		.. "Touche Monture pour voler librement !",
 }
 
 -- Fin du baptême (fin du temps, bouton « Atterrir », sortie de zone prolongée).

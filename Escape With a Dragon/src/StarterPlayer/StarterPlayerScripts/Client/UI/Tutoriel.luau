@@ -18,6 +18,7 @@ local Net = require(Shared.Net)
 
 local UI = script.Parent
 local State = require(UI.Parent.Controllers.State)
+local VolFx = require(UI.Parent.Controllers.VolFx)
 local Cartes = require(UI.Cartes)
 local Donnees = require(UI.Donnees)
 local Fenetre = require(UI.Fenetre)
@@ -159,6 +160,10 @@ local function viser(n: number, s: { [string]: any }, pos: Vector3): Cible?
 			return base(Layout.slotLocal(d.slot) + Vector3.new(0, 5, 0))
 		end
 		return nil
+	elseif n == ID.monter_dragon then
+		return { ui = Hud.cible("monture") } -- V253 suite : bouton Monture du HUD
+	elseif n == ID.voler_libre then
+		return if s.mounted then nil else { ui = Hud.cible("monture") } -- en selle : aucune flèche, la vue reste libre
 	elseif n == ID.premiere_orbe then
 		return { monde = Layout.toWorld(b, L.Vortex - Vector3.new(0, 12, 0)) }
 	elseif n == ID.lezard_transporte then
@@ -229,6 +234,8 @@ local function consigne(n: number, s: { [string]: any }): string
 		if i and reste > 0 then
 			return "Ton œuf couve. Continue à vendre des orbes en l'attendant."
 		end
+	elseif n == ID.voler_libre and not s.mounted then
+		return "Monte sur ton dragon (bouton Monture), puis décolle : touche F, bouton « Voler » ou saut maintenu."
 	elseif n == ID.adopter_lezard then
 		local prix = prixRoll(s)
 		if prix and s.money < prix then
@@ -368,6 +375,25 @@ local function construireBulle(n: number, s: { [string]: any })
 		}, function()
 			Net.event("Bapteme"):FireServer("commencer")
 		end)
+	end
+	if n == ID.monter_dragon or n == ID.voler_libre then
+		-- V253 suite : intentions seulement (le serveur décide : MountService, ToggleMount / VolMonture)
+		local haut = Kit.zone(c, { LayoutOrder = 6, Size = dim(1, 0, 0, if tel then 3.4 else 3.1) })
+		local enSelle = s.mounted == true
+		Kit.bouton(
+			haut,
+			if n == ID.voler_libre and enSelle then "Décoller !" else "Monter !",
+			{ cle = "MonterDragon", c = "vert", t = 1.2 },
+			{ Name = "MonterDragon", Size = UDim2.fromScale(1, 1) },
+			function()
+				local etat = State.Current
+				if n == ID.voler_libre and etat and etat.mounted then
+					VolFx.demanderDecollage()
+				elseif not (etat and etat.mounted) then
+					Net.event("ToggleMount"):FireServer()
+				end
+			end
+		)
 	end
 	if depliee then
 		local bas = Kit.zone(c, { LayoutOrder = 7, Size = dim(1, 0, 0, if tel then 3.2 else 2.9) })

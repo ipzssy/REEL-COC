@@ -23,6 +23,14 @@ La V2 vise :
   FredokaOne ou LuckiestGuy).
 - Rien n'est envoyé sur Roblox ni branché dans le jeu avant validation.
 
+## V253 (2026-12-17 soir) : cadres allégés
+Cases du HUD et boutons Accueil / Sauvage dans un même cadre LÉGER (`Royaume.LEGER`, `Royaume.caseV3`,
+`Royaume.navV3`) : contour fin, liseré d'or mince, émail large, ombre douce, plus d'anneau de fer ni de cornières.
+Images `cadres_v3/export/case_<émail>_v2.png` (facultatives, dessin par code identique). Icônes `speedPlayer` et
+`speedLizard` ajoutées (25 icônes V3). Aperçus avant / après : `maquettes_hud_v3/apercus_integration/apercu_hud_v3_pc.png`
+(avant) et `apercu_hud_v253_pc_leger.png`, `apercu_hud_v253_telephone_leger.png` (après) ; générateur
+`apercu_hud_v3.py <racine> <sortie> [noms]`.
+
 ## Série d'essai `icones_v2/` (4 icônes, validée)
 Pièce draconique, œuf de dragon, orbe tenu par des serres, Rebirth (médaillon de fer, vortex, ailes).
 - Sources : `icones_v2/source/*.svg`. Le kit de matériaux commun est `_kit.svg` (dégradés, motif d'écailles, filtres

@@ -74,12 +74,37 @@ Sans elles, les cases sont dessinées par code dans les mêmes couleurs (`Royaum
 4. Vérifier en jeu (PC et téléphone) : chaque icône porte l'attribut `Serie` (« V3 », « V2 » ou « V1 ») qui montre quelle
    image est réellement affichée.
 
-## Encore sans version V3
+## V253 (2026-12-17, soir) : 8 nouveaux fichiers À TÉLÉVERSER
 
-`speedPlayer` (botte ailée, « Vitesse du joueur ») et `speedLizard` (« Vitesse des lézards »), dans l'écran Améliorations,
-restent en V2 : la V3 n'a qu'une icône « speed » (ailes). Deux icônes V3 à dessiner pour finir l'harmonisation.
+### Les deux icônes de vitesse (terminent la série : 25 icônes V3)
+Même fabrique et même kit que les 23 autres (`UI/icones_v3/source/_fabrique.py`, contour #1a0b04, relief, halo cyan
+et traînées de vent de la famille « speed »). Lisibilité vérifiée à 24, 32, 48, 64 et 128 px (`export/_lisibilite.png`) :
+la botte et le lézard en course restent reconnaissables à 24 px (silhouette), détails dès 32 px. Utilisées par l'écran
+Améliorations (la forge) ; tant que l'id est vide, l'icône actuelle reste affichée.
 
-## Téléversement réalisé (V253, 2026-12-17)
+| Clé (`IconesV3.Ids`) | Fichier à téléverser | Sujet | id |
+|---|---|---|---|
+| speedPlayer | `UI/icones_v3/export/icon_speedPlayer_256.png` | botte de cuir ailée (Vitesse du joueur) | |
+| speedLizard | `UI/icones_v3/export/icon_speedLizard_256.png` | lézard vert lancé en pleine course (Vitesse des lézards) | |
+
+### Les 6 cases ALLÉGÉES du HUD (remplacent les cases lourdes)
+Plus d'anneau de fer ni de griffes : contour fin, liseré d'or mince, émail plus large, ombre douce
+(`UI/cadres_v3/source/_fabrique.py`, bloc « Cases du HUD ALLÉGÉES »). Tant que les ids sont vides, `Royaume.caseV3`
+dessine déjà ce cadre allégé par code : aucune urgence, le rendu est le même. Les anciennes cases (`case_<émail>.png`,
+ids ci-dessous) ne sont plus lues ; elles restent dans le dépôt et dans `IconesV3.Cadres` pour revenir en arrière.
+
+| Clé (`IconesV3.Cadres`) | Fichier à téléverser (176 px) | Boutons | id |
+|---|---|---|---|
+| case_bleu_v2 | `UI/cadres_v3/export/case_bleu_v2.png` | Index | |
+| case_vert_v2 | `UI/cadres_v3/export/case_vert_v2.png` | Monture, Lézards | |
+| case_rouge_v2 | `UI/cadres_v3/export/case_rouge_v2.png` | Dragons | |
+| case_orange_v2 | `UI/cadres_v3/export/case_orange_v2.png` | Réglages, Sac | |
+| case_violet_v2 | `UI/cadres_v3/export/case_violet_v2.png` | Rebirth, Améliorer | |
+| case_or_v2 | `UI/cadres_v3/export/case_or_v2.png` | Œufs | |
+
+Accueil et Sauvage n'ont pas besoin d'image : ils sont dessinés par code dans le même cadre léger (`Royaume.navV3`).
+
+## Téléversement réalisé (V253, 2026-12-17, après-midi) — cases lourdes, plus utilisées depuis le soir
 
 Les 23 icônes (256 px) et les 6 cases `UI/cadres_v3/export/case_<émail>.png` ont été téléversées depuis la place
 privée de test (outil `upload_image` de Studio, aucune dépense). Ids renseignés dans `Shared/Config/IconesV3.luau`,

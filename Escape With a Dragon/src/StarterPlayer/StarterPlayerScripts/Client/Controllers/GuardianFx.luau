@@ -27,6 +27,10 @@ local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local CreatureAnim = require(script.Parent.CreatureAnim)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
 local GuardianPose = require(ReplicatedStorage.Shared.Logic.GuardianPose)
+local GuardianHit = require(ReplicatedStorage.Shared.Logic.GuardianHit)
+local Sensations = require(ReplicatedStorage.Shared.Logic.Sensations)
+local SensationsJeu = require(ReplicatedStorage.Shared.Config.SensationsJeu)
+local SensationsFx = require(script.Parent.SensationsFx)
 
 local GuardianFx = {}
 
@@ -997,6 +1001,78 @@ local function animateExclusive(v: Vis, part: BasePart, dt: number, chasing: boo
 	end
 end
 
+-- ===== V253 « game feel » : ressenti de la poursuite du joueur LOCAL (aucune règle changée) =====
+-- Le serveur publie « CibleId » (UserId du voleur poursuivi) sur la boîte du gardien. Tension 0..1 selon la distance
+-- au corps (Logic/Sensations) : vignette rouge, battements de cœur qui accélèrent, boucle de tension, indicateur
+-- « Il te talonne ! / Il se rapproche / Tu le distances » avec une jauge sans chiffre. Secousse discrète quand on
+-- est rattrapé ; « Échappé ! » (son + éclat) quand le gardien abandonne alors qu'on tient toujours l'œuf.
+local PS = SensationsJeu.Poursuite
+local suivi: Sensations.Suivi = {}
+local prochainCoeur = 0
+local rattrapeA = 0
+
+local function estMaCible(part: BasePart): boolean
+	if part:GetAttribute("Chasing") ~= true then
+		return false
+	end
+	local cible = part:GetAttribute("CibleId")
+	if cible ~= nil then
+		return cible == Players.LocalPlayer.UserId
+	end
+	-- serveur plus ancien (sans CibleId) : tout gardien en chasse compte si je porte un œuf
+	return Players.LocalPlayer:GetAttribute("CarryingEgg") == true
+end
+
+local function distanceAuCorps(part: BasePart, pos: Vector3): number
+	local lp_ = part.CFrame:PointToObjectSpace(pos)
+	local h = part.Size / 2
+	return GuardianHit.distanceToBox(lp_.X, lp_.Y, lp_.Z, h.X, h.Y, h.Z)
+end
+
+local function poursuiteLocale(distance: number?)
+	local now = os.clock()
+	local joueur = Players.LocalPlayer
+	local porte = joueur:GetAttribute("CarryingEgg") == true
+	local surete = joueur:GetAttribute("EggSecured") == true
+	local rattrape = now - rattrapeA < 0.5
+	local etat, ev = Sensations.suiviPoursuite(suivi, distance ~= nil, porte, surete, rattrape, now, PS)
+	suivi = etat
+	if ev == "debut" then
+		SensationsFx.flash(Color3.fromRGB(200, 20, 30), 0.82, 0.5)
+		SensationsFx.pouls(1)
+		prochainCoeur = now + 0.4
+	elseif ev == "rattrape" then
+		rattrapeA = 0 -- l'impact lui-même est joué à la réception de « EtourdiFin » (voir start)
+	elseif ev == "echappe" then
+		SensationsFx.son("Echappe", 0.9)
+		SensationsFx.flash(Color3.fromRGB(255, 225, 120), 0.8, 0.6)
+		SensationsFx.bandeau("Échappé !", Color3.fromRGB(255, 220, 90), "Le gardien abandonne", 1.5)
+		local char = joueur.Character
+		local hrp = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if hrp then
+			SensationsFx.eclat(hrp.Position + Vector3.new(0, 2, 0), 40, Color3.fromRGB(255, 220, 90), 16)
+		end
+	end
+	if distance == nil then
+		if ev ~= nil then
+			SensationsFx.vignette(0)
+			SensationsFx.indicateur(nil, 0)
+			SensationsFx.tension(0)
+		end
+		return
+	end
+	local t = Sensations.tension(distance, PS)
+	SensationsFx.vignette(Sensations.vignette(t, PS))
+	SensationsFx.indicateur(Sensations.libelleDistance(distance, PS), t)
+	SensationsFx.tension(PS.VolumeTension * t)
+	local iv = Sensations.intervalleBattement(t, PS)
+	if iv and now >= prochainCoeur then
+		prochainCoeur = now + iv
+		SensationsFx.pouls(t)
+		SensationsFx.son("Coeur", 0.5 + 0.5 * t)
+	end
+end
+
 local function update(dt: number)
 	local cam = Workspace.CurrentCamera
 	if not cam then
@@ -1005,9 +1081,16 @@ local function update(dt: number)
 	local camPos = cam.CFrame.Position
 	local char = Players.LocalPlayer.Character
 	local hrp = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local distMoi: number? = nil -- V253 : distance au gardien qui me poursuit (le plus proche)
 	for _, part in CollectionService:GetTagged("Gardien") do
 		if not part:IsA("BasePart") then
 			continue
+		end
+		if hrp and estMaCible(part) then
+			local d = distanceAuCorps(part, hrp.Position)
+			if distMoi == nil or d < distMoi then
+				distMoi = d
+			end
 		end
 		local entry = vis[part]
 		if entry == nil then
@@ -1108,6 +1191,7 @@ local function update(dt: number)
 		local bob = if state == "Repos" then 0 else math.sin(os.clock() * 4) * 0.35
 		v.model:PivotTo(part.CFrame * CFrame.new(0, -part.Size.Y / 2 + v.foot + v.hover + bob, 0))
 	end
+	poursuiteLocale(distMoi)
 	for part, entry in vis do
 		if not part.Parent then
 			if entry ~= false then
@@ -1120,6 +1204,15 @@ end
 
 function GuardianFx.start()
 	RunService.RenderStepped:Connect(update)
+	-- V253 : rattrapé (le serveur publie la fin de l'étourdissement à chaque capture)
+	Players.LocalPlayer:GetAttributeChangedSignal("EtourdiFin"):Connect(function()
+		if Players.LocalPlayer:GetAttribute("EtourdiFin") ~= nil then
+			rattrapeA = os.clock()
+			SensationsFx.flash(Color3.fromRGB(255, 40, 40), 0.55, 0.6)
+			SensationsFx.son("Impact", 0.8)
+			shake(PS.SecousseImpact, PS.DureeImpact)
+		end
+	end)
 	-- essais de taille : un changement d'échelle reconstruit tous les gardiens (sinon le modèle en cache resterait)
 	Workspace:GetAttributeChangedSignal("EchelleGardiens"):Connect(function()
 		for part, entry in vis do

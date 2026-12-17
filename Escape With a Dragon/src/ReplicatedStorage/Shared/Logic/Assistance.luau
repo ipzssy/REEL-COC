@@ -36,6 +36,10 @@ export type Facts = {
 	upgradeBlocksAdopt: boolean?, -- l'amélioration conseillée empêcherait l'adoption recommandée juste après
 	baptemeDispo: boolean?, -- V253 : baptême de l'air proposable maintenant (Shared/Logic/Bapteme.proposable)
 	baptemeConnu: boolean?, -- V253 : joueur qui vole déjà ou a largement joué (Bapteme.connu) : jamais proposé
+	-- V253 suite : monture rapide du dragon de départ (Shared/Logic/MontureDepart)
+	revenu: number?, -- pièces gagnées depuis la création du profil (totalEarned)
+	montureDispo: boolean?, -- une monture (ou le dragon de départ avec son harnais) peut être montée maintenant
+	montureConnue: boolean?, -- monture choisie, selle possédée ou Renaissance : le joueur sait déjà monter
 }
 export type Context = {
 	carryingEgg: boolean, -- vol en cours (le gardien poursuit le porteur) : silence
@@ -58,6 +62,7 @@ type Hint = {
 	known: ((Facts) -> boolean)?, -- validation automatique par la sauvegarde
 	can: ((Facts, Context) -> boolean)?, -- faisable maintenant ?
 	hidden: boolean?, -- jamais affichée (silence), seulement apprise et rangée dans le grimoire
+	monte: boolean?, -- V253 suite : seule sorte d'indication montrée à dos de dragon (apprendre à voler)
 }
 
 Assistance.Levels = { "complet", "discret", "aucun" }
@@ -231,6 +236,27 @@ Assistance.Hints = {
 			return f.baptemeDispo == true
 		end,
 	},
+	{ -- V253 suite : monter son dragon de départ dès le premier revenu (harnais d'apprenti gratuit, bouton Monture)
+		id = "monter_dragon",
+		event = "monte_dragon",
+		known = function(f)
+			return f.montureConnue == true
+		end,
+		can = function(f)
+			return f.montureDispo == true and (f.revenu or 0) > 0
+		end,
+	},
+	{ -- V253 suite : apprendre à voler librement (vrai système de vol) ; montrée aussi en selle, validée au décollage
+		id = "voler_libre",
+		event = "vol_libre",
+		monte = true,
+		known = function(f)
+			return f.montureConnue == true
+		end,
+		can = function(f)
+			return f.montureDispo == true and (f.revenu or 0) > 0
+		end,
+	},
 } :: { Hint }
 
 Assistance.Index = {} :: { [string]: number }
@@ -273,8 +299,15 @@ end
 -- V253 : la caresse du dragon de départ passe juste après la pose (apparition -> salut -> caresse -> 1re orbe...).
 Assistance.Ordre = {} :: { number }
 do
-	local deplaces = { ameliorer_lezards = true, caresser_dragon = true, bapteme = true }
+	local deplaces =
+		{ ameliorer_lezards = true, caresser_dragon = true, bapteme = true, monter_dragon = true, voler_libre = true }
 	for i, h in Assistance.Hints do
+		-- V253 suite : monter son dragon et voler librement passent AVANT le baptême de l'air (facultatif) : le vrai
+		-- vol est proposé dès le 1er revenu ; le baptême ne vient qu'ensuite, s'il n'est pas devenu inutile
+		if h.id == "zone_sauvage" then
+			table.insert(Assistance.Ordre, Assistance.Index.monter_dragon)
+			table.insert(Assistance.Ordre, Assistance.Index.voler_libre)
+		end
 		-- V253 : le baptême de l'air passe avant la zone sauvage (il n'est proposable qu'après la 1re amélioration ou
 		-- 3 min de jeu : il ne coupe jamais le début, et découvrir le vol au village précède la 1re poursuite)
 		if h.id == "zone_sauvage" then
@@ -293,11 +326,14 @@ end
 
 -- L'indication à montrer maintenant (nil : rien). Ne modifie pas l'état.
 function Assistance.pick(s: State, f: Facts, c: Context): string?
-	if s.level == "aucun" or c.carryingEgg or c.duel or c.mounted or c.busy then
+	if s.level == "aucun" or c.carryingEgg or c.duel or c.busy then
 		return nil
 	end
 	for _, i in Assistance.Ordre do
 		local h = Assistance.Hints[i]
+		if c.mounted and not h.monte then
+			continue -- à dos de dragon : seulement « apprends à voler »
+		end
 		if not h.hidden and not s.done[h.id] and not (h.known and h.known(f)) then
 			local report = c.snoozed and c.snoozed[h.id]
 			if (not report or report <= c.now) and (not h.can or h.can(f, c)) then

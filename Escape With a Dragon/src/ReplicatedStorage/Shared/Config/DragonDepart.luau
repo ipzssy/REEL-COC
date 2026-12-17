@@ -1,0 +1,51 @@
+--!strict
+-- Dragon de départ : variante visuelle PROPOSÉE (blender/dragon_depart_v2, Brindeflamme « Braise malicieuse » v2).
+-- Seuls le modèle et les animations changent : statistiques, rareté, élément et famille restent ceux du catalogue.
+--
+-- Branchement INERTE tant que l'asset manque : ModelFactory n'utilise la variante que si
+-- ReplicatedStorage.Assets.DragonsVariantes.<Espece>_<Variante> existe (posé par tools/studio/install_dragon_depart_v2.luau)
+-- et porte l'attribut VarianteDepart = Variante. Sinon : modèle actuel, aucune erreur.
+-- Les identifiants d'animation à 0 sont ignorés : la variante joue alors la piste de la famille (Dragon_Quadrupede).
+
+export type Config = {
+	Variante: string?, -- nil = modèle actuel partout
+	Espece: string, -- l'espèce concernée (doit rester égale à GameConfig.StarterDragon)
+	JeuAnimations: string, -- clé ajoutée dans Animations.Sets
+	Animations: { [string]: number },
+}
+
+local DragonDepart: Config = {
+	Variante = "BraiseMalicieuseV2", -- PROVISOIRE : en attente de validation du propriétaire (mettre nil pour couper)
+	Espece = "Brindeflamme",
+	JeuAnimations = "Dragon_BraiseMalicieuseV2",
+	-- PROVISOIRE : identifiants des .rbxmx de blender/dragon_depart_v2/anims/ une fois envoyés (0 = piste de la famille)
+	Animations = {
+		-- refaites pour v2
+		Repos = 0,
+		Vol = 0,
+		Plane = 0,
+		Accueil = 0, -- nouvelle piste courte (non bouclée, 3 s) : à jouer à la remise du dragon (non branchée)
+		-- pistes de la famille dont seul le repli des ailes est adapté (grandes ailes v2) : facultatives
+		Decollage = 0,
+		Atterrissage = 0,
+		Rugissement = 0,
+		Presentation = 0,
+		Marche = 0,
+		Course = 0,
+		Collecte = 0,
+		Depot = 0,
+		Regard = 0,
+		Etirement = 0,
+		Secoue = 0,
+		Toilettage = 0,
+		Sommeil = 0,
+		Content = 0,
+		Baillement = 0,
+		Caresse = 0,
+		Salut = 0,
+		Gratte = 0,
+		Flaire = 0,
+	},
+}
+
+return DragonDepart

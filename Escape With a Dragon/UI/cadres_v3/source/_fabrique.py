@@ -64,6 +64,23 @@ for nom in ["bleu", "orange", "rouge", "vert", "or", "violet"]:
         + P(rr(46, 42, 84, 22, 11), "#fff", extra='opacity=".25"')
         + griffes)
 
+# --- Cases du HUD ALLÉGÉES (V253, 2026-12-17, demande du propriétaire) : nouveaux fichiers case_<émail>_v2, les cases
+# ci-dessus restent. Plus d'anneau de fer ni de griffes : contour sombre fin, liseré d'or mince (7 px sur 176, 4 %),
+# émail sur 76 % du côté au lieu de 57 %, écailles plus discrètes, ombre plus douce (filtre local ombre_douce).
+OMBRE_DOUCE = ('<defs><filter id="ombre_douce" x="-20%" y="-20%" width="140%" height="150%">'
+               '<feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#160700" flood-opacity=".35"/></filter></defs>')
+for nom in ["bleu", "orange", "rouge", "vert", "or", "violet"]:
+    s = 176
+    E[f"case_{nom}_v2"] = doc(s, s, OMBRE_DOUCE + '<g filter="url(#ombre_douce)">'
+        + P(rr(10, 10, 156, 156, 30), C)
+        + P(rr(13, 13, 150, 150, 27), "url(#or)", "relief")
+        + P(rr(20, 20, 136, 136, 22), C, extra='opacity=".6"')
+        + P(rr(21.5, 21.5, 133, 133, 21), f"url(#email_{nom})", "relief_doux")
+        + f'<clipPath id="c{nom}2"><path d="{rr(21.5, 21.5, 133, 133, 21)}"/></clipPath>'
+        + f'<rect x="21" y="21" width="134" height="134" fill="url(#motif_ecailles)" opacity=".13" clip-path="url(#c{nom}2)"/>'
+        + P(rr(32, 26, 112, 26, 13), "#fff", extra='opacity=".2"')
+        + '</g>', ombre=False)
+
 # --- Plaque de monnaie : cuir sombre, liseré d'or, logement rond pour l'icône
 E["plaque_monnaie"] = doc(480, 140,
     P(rr(58, 16, 410, 108, 44), C)

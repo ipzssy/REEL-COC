@@ -1,5 +1,13 @@
 # DECISIONS.md
 
+## V256 : suite de la validation conditionnelle (2026-12-17 nuit) — PROVISOIRE, À FAIRE VALIDER
+- Harnais d'apprenti : le dragon de départ est montable sans selle achetée ; vole avec les statistiques de la selle de cuir.
+  La règle validée « selle compatible obligatoire » (GAME_DESIGN 13 quater) n'est respectée qu'en considérant le harnais
+  comme une selle gratuite : À VALIDER.
+- Dragon de départ v2 choisi par `Config/DragonDepart.Variante` ; `nil` = modèle actuel (retour arrière).
+- Îles flottantes du village retirées (`ILES_VILLAGE = false`, réversible).
+- Toutes les valeurs de ressenti dans `Config/Sensations` et `Config/SensationsJeu` ; aucune règle d'équilibrage changée.
+
 ## V253 : corrections groupées, priorité à l'expérience du joueur (2026-12-17 nuit) — PROVISOIRE
 - Première expérience : le dragon de départ est POSÉ AUTOMATIQUEMENT dans l'habitat 1 ; apparition au point local
   (0,3,-22), dégagé, tournée vers lui ; accueil de 5,5 s sautable ; la première caresse fait partir le premier lot

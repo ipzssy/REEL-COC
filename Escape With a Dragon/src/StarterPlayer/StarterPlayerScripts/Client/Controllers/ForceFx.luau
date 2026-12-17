@@ -22,6 +22,8 @@ local SoundService = game:GetService("SoundService")
 local Shared = game.ReplicatedStorage.Shared
 local CFG = require(Shared.Config.EntrainementForce)
 local Net = require(Shared.Net)
+local SensationsJeu = require(Shared.Config.SensationsJeu)
+local SensationsFx = require(script.Parent.SensationsFx)
 
 local ForceFx = {}
 local lp = Players.LocalPlayer
@@ -714,6 +716,13 @@ local function repValidee(sv: Suivi)
 		if sv.player == lp then
 			secouer(0.12)
 			son(CFG.SonRepetition, 0.5, 1)
+			-- V253 : la jauge pulse et s'illumine à chaque répétition validée (progression visible)
+			local j = jauge
+			if j and j.Parent and j.Parent:IsA("GuiObject") then
+				SensationsFx.pulser(j.Parent, SensationsJeu.Entrainement.PulsationJauge)
+				j.BackgroundColor3 = Color3.new(1, 1, 1)
+				TweenService:Create(j, TweenInfo.new(0.35), { BackgroundColor3 = BRAISE }):Play()
+			end
 		end
 	end)
 end
@@ -746,6 +755,18 @@ local function niveauGagne(sv: Suivi)
 	if sv.player == lp then
 		secouer(0.45)
 		son(CFG.SonNiveau, 0.7, 1)
+		-- V253 : jauge pleine qui flamboie, panneau qui pulse, voile doré bref
+		local j = jauge
+		if j then
+			j.Size = UDim2.fromScale(1, 1)
+			j.BackgroundColor3 = Color3.new(1, 1, 1)
+			TweenService:Create(j, TweenInfo.new(0.9), { BackgroundColor3 = BRAISE }):Play()
+			local cadre = j.Parent and j.Parent.Parent
+			if cadre and cadre:IsA("GuiObject") then
+				SensationsFx.pulser(cadre, SensationsJeu.Entrainement.PulsationPalier)
+			end
+		end
+		SensationsFx.flash(OR, 0.85, 0.5)
 	end
 end
 

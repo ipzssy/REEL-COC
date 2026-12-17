@@ -217,6 +217,19 @@ local Sets: { [string]: AnimSet } = {
 	},
 }
 
+-- Dragon de départ, variante v2 PROPOSÉE (Config/DragonDepart) : copie de Dragon_Quadrupede, surchargée par les
+-- identifiants non nuls de DragonDepart.Animations. Tant qu'ils valent 0, ce jeu est identique à celui de la famille.
+do
+	local DragonDepart = require(script.Parent.DragonDepart)
+	local jeu: AnimSet = table.clone(Sets.Dragon_Quadrupede)
+	for nom, id in DragonDepart.Animations do
+		if id ~= 0 then
+			jeu[nom] = id
+		end
+	end
+	Sets[DragonDepart.JeuAnimations] = jeu
+end
+
 -- Remplacements quand un jeu n'a pas l'animation demandée (ex. le serpentin n'a pas de « Vol »).
 local Fallback: { [string]: { string } } = {
 	Decollage = { "Vol", "Nage" },

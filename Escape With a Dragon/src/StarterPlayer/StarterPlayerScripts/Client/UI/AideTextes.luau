@@ -108,6 +108,20 @@ local AideTextes = {
 		q = "Monter : Espace · Descendre : Ctrl · Élan : Maj. Il te ramène à ta base à la fin.",
 		puce = "Ton dragon",
 	},
+	-- V253 suite : monture rapide du dragon de départ et vrai vol libre (même ordre qu'Assistance.Hints)
+	{
+		t = "Monte sur ton dragon",
+		x = "Touche le bouton Monture (ou « Monter ! ») : Brindeflamme te prend sur son dos.",
+		q = "Son harnais d'apprenti est gratuit. Pendant la balade, il ne produit pas ; il rentre à son habitat quand tu descends.",
+		puce = "Bouton Monture",
+		interface = true,
+	},
+	{
+		t = "Apprends à voler",
+		x = "Décolle : touche F, bouton « Voler » ou maintiens le saut. Puis vole où tu veux !",
+		q = "Monter : Espace · Descendre / piqué : Ctrl · Élan : Maj · Atterrir : F. Manette : A, B, R2, Y.",
+		puce = "Ton dragon",
+	},
 } :: { Etape }
 
 return AideTextes

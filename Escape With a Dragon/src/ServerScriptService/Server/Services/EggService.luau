@@ -369,6 +369,10 @@ function EggService.refreshFlight(player: Player)
 		-- V253 : baptême de l'air, statistiques de la selle la plus lente quelle que soit la selle équipée
 		selle = Vol.Selles[GameConfig.PremiereExperience.Bapteme.Selle] or Vol.Selles[Vol.SelleParDefaut]
 	end
+	if v.mount.selleVol then
+		-- V256 : harnais d'apprenti du dragon de départ, statistiques de vol de la selle de cuir quelle que soit la selle possédée
+		selle = Vol.Selles[v.mount.selleVol] or selle
+	end
 	if c and not Vol.Oeuf.Permis then
 		player:SetAttribute("VolPermis", false)
 		player:SetAttribute("EnVol", nil)
@@ -880,6 +884,8 @@ local function setTarget(g: GuardianState, player: Player?)
 	end
 	g.target = player
 	g.part:SetAttribute("Chasing", player ~= nil) -- le client joue le rugissement puis le vol
+	-- V253 « game feel » : le voleur poursuivi reconnaît SON gardien (tension, vignette, « Échappé ! ») ; affichage seul
+	g.part:SetAttribute("CibleId", if player then player.UserId else nil)
 end
 
 -- Renfort : même corps, même vitesse, même réveil que le gardien du biome, de l'autre côté du chemin.
@@ -887,6 +893,7 @@ local function spawnExtra(main: GuardianState, rank: number): GuardianState
 	local body = main.part:Clone()
 	body.Name = "GardienRenfort"
 	body:SetAttribute("Chasing", nil)
+	body:SetAttribute("CibleId", nil)
 	local side = if rank % 2 == 1 then -1 else 1
 	local at = Vector3.new(main.home.X * side, main.home.Y, main.home.Z - (rank // 2) * main.part.Size.Z)
 	body.CFrame = CFrame.lookAt(at, Vector3.new(0, at.Y, at.Z))

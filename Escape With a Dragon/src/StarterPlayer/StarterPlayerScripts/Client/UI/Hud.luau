@@ -709,8 +709,15 @@ local function construireHud()
 	})
 	Kit.ligne(nav, 0.8, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Top)
 	local tb = dim(0, if tel then 10.2 else 12.6, 0, hNav)
-	local accueil = Kit.bouton(
-		nav,
+	-- V253 : avec les cases V3, Accueil et Sauvage prennent le même cadre léger (liseré d'or, émail bleu / vert des
+	-- maquettes, icônes V3 home / wild) ; gris = indisponible (transport d'un œuf, zone sauvage fermée la nuit)
+	local function boutonNav(texte: string, o: { [string]: any }, p: { [string]: any }, clic: () -> ()): Kit.Bouton
+		if stylesV3() then
+			return Royaume.navV3(nav, o.cle, texte, { c = o.c, i = o.i, h = hNav, tt = o.t }, p, clic)
+		end
+		return Kit.bouton(nav, texte, o, p, clic)
+	end
+	local accueil = boutonNav(
 		"Accueil",
 		{ cle = "accueil", c = "bleu", i = "home", gros = not tel, t = if tel then 1.3 else 1.45 },
 		{
@@ -725,8 +732,7 @@ local function construireHud()
 			envoyer("Teleport", "Home")
 		end
 	)
-	local sauvage = Kit.bouton(
-		nav,
+	local sauvage = boutonNav(
 		"Sauvage",
 		{ cle = "sauvage", c = "vert", i = "wild", gros = not tel, t = if tel then 1.3 else 1.45 },
 		{ LayoutOrder = 2, Size = tb },
@@ -838,11 +844,18 @@ local function construireHud()
 			{ "ameliorer", "upgrade", "Améliorer", "ameliorations", "Ameliorations" },
 		} :: { { string } }
 	do
-		local p = carre(barre, x[1], x[2], x[3], x[4], i, function()
+		local p, bouton = carre(barre, x[1], x[2], x[3], x[4], i, function()
 			Hud.open(x[5])
 		end)
 		if x[1] == "oeufs" then
 			pastilleOeufs = p
+			-- V256 : la case Œufs pulse quand on attrape un œuf (SensationsFx.PriseOeuf)
+			if typeof(bouton) == "Instance" and bouton:IsA("GuiObject") then
+				local SensationsFx = require(UI.Parent.Controllers.SensationsFx)
+				SensationsFx.PriseOeuf.Event:Connect(function()
+					SensationsFx.pulser(bouton, 1.25)
+				end)
+			end
 		end
 	end
 

@@ -1,5 +1,23 @@
 # CHANGELOG.md
 
+## V256 — validation conditionnelle V253 : dragon de départ, game feel, cohérence (2026-12-17, écrit, non testé en jeu)
+- Dragon de départ v2 « Braise malicieuse » : 8 824 triangles, 43 os (37 de la famille + paupières, oreilles), envergure
+  18,6 studs, écailles (couleur + rugosité + normale), 23 pistes dont Repos/Vol/Plane/Accueil refaites.
+  `Config/DragonDepart.luau`, `ModelFactory`, `Animations` ; installeur `tools/studio/install_dragon_depart_v2.luau`.
+- Monture de départ : Brindeflamme montable (`saddleCompatible`) avec un harnais d'apprenti gratuit (stats de la selle de
+  cuir, jamais sauvegardé) ; retour au perchoir ; conseils « Monte sur ton dragon » / « Apprends à voler » ; baptême
+  toujours facultatif et plus proposé après un vol libre (`MontureDepart`, `MountService`, `Assistance`, `Bapteme`).
+  EggService : vitesse du harnais forcée sur Cuir.
+- Vol : piqué/montée, battements visibles et sonores, traînées, poussière, FOV, caméra de poursuite amortie
+  (`Config/Sensations`, `Logic/SensationsVol`, `VolFx`, `MountFx`).
+- Prise d'œuf (arrêt sur image, saut de l'œuf), poursuite (vignette, cœur, « Échappé ! »), éclosion graduée par rareté,
+  entraînement animé (`Config/SensationsJeu`, `Logic/Sensations`, `SensationsFx`, `RisqueOeuf`, `GuardianFx`,
+  `HatchReveal`, `TrainingFx`, `ForceFx`) ; 9 sons originaux dans `blender/sensations/` (à téléverser) ; la case Œufs du
+  HUD pulse à la prise.
+- Cadre léger des cases (`Royaume.LEGER`), Accueil/Sauvage en `Royaume.navV3`, icônes `speedPlayer`/`speedLizard` et cases
+  `_v2` produites (à téléverser), structures flottantes corrigées (`WorldBuilder`, `ILES_VILLAGE = false`).
+- Tests : suites `sensations`, `sensationsvol`, `monturedepart`.
+
 ## V253 — synchronisation Studio et icônes V3 téléversées (2026-12-17)
 - Les 35 fichiers V253 copiés dans la place privée (version 261) ; tailles contrôlées.
 - 23 icônes V3 et 6 cases V3 téléversées ; ids dans `Shared/Config/IconesV3.luau` et `UI/icones_v3/A_TELEVERSER.md`.

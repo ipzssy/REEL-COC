@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CollectionService = game:GetService("CollectionService")
 
 local Accroches = require(script.Parent.Parent.Config.Accroches)
+local DragonDepart = require(script.Parent.Parent.Config.DragonDepart)
 
 local ModelFactory = {}
 
@@ -118,6 +119,17 @@ function ModelFactory.dragon(species: { [string]: any }, mutation: string?): Mod
 	-- modèle propre à l'espèce (phase 7), sinon modèle de la famille
 	local especes = asset and asset:FindFirstChild("Dragons")
 	local propre = especes and especes:FindFirstChild(species.id)
+	-- dragon de départ : variante PROVISOIRE (Config/DragonDepart), seulement si son asset est installé
+	local animSet: string? = nil
+	local voulu = DragonDepart.Variante
+	if voulu and species.id == DragonDepart.Espece then
+		local variantes = asset and asset:FindFirstChild("DragonsVariantes")
+		local v = variantes and variantes:FindFirstChild(species.id .. "_" .. voulu)
+		if v and v:IsA("Model") and v:GetAttribute("VarianteDepart") == voulu then
+			propre = v
+			animSet = DragonDepart.JeuAnimations
+		end
+	end
 	local custom = propre or (asset and asset:FindFirstChild(species.model))
 	if custom and custom:IsA("Model") then
 		-- modèle Blender texturé (SurfaceAppearance) : les veines lumineuses prennent la couleur de l'élément
@@ -126,7 +138,7 @@ function ModelFactory.dragon(species: { [string]: any }, mutation: string?): Mod
 		-- CQ V4 : dragon plus imposant que le joueur (lisibilité sur le perchoir et en vol)
 		m:ScaleTo(m:GetScale() * ModelFactory.DragonScale)
 		-- jeu d'animations (Shared/Config/Animations)
-		m:SetAttribute("AnimSet", ANIM_PAR_FAMILLE[species.archetype] or custom.Name)
+		m:SetAttribute("AnimSet", animSet or ANIM_PAR_FAMILLE[species.archetype] or custom.Name)
 		m:SetAttribute("Famille", species.archetype) -- profil de mouvement (Animations.Profils)
 		local elem = if propre and species.neonColor
 			then Color3.fromHex(species.neonColor)

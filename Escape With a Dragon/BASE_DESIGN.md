@@ -113,3 +113,18 @@ Contrôle qualité V248 : refaire l'architecture sur UNE base de référence ava
 - **À vérifier en jeu** : invites (collecte, vente, couveuses, lézards, améliorations, fusion), œuf posé dans la paille,
   décollage des dragons sous les toits (habitats 1, 3, 4, 5, 6), escaliers et terrasse, nom du propriétaire sur la
   passerelle, éclairage de nuit, FPS avec 4 joueurs.
+
+## Structures flottantes — V253 (2026-12-17, écrit, non testé en jeu)
+Outils : `tools/structures_flottantes.luau` (Lune, hors Studio, après `lune run tests/run.luau` ; option `strict`) et
+`tools/studio/structures_flottantes.luau` (barre de commande de Studio, lancers de rayons, modèles Blender compris).
+Village et bases seulement ; les 12 biomes ne sont pas analysés.
+- Village : 5 îles flottantes d'arrière-plan + cascades (disque d'herbe sur un caillou, cascades qui s'arrêtent dans le
+  vide : les îlots vus en haut à gauche de la capture CQ V253) **retirées** (`ILES_VILLAGE = false`, PROVISOIRE, dans
+  `WorldBuilder.luau`). Elles appartenaient au village, pas à un biome.
+- Village : plaque « Le Gardien d'Or » qui flottait 1,3 stud devant le socle de la statue → plaquée sur le socle.
+- Base 1 (référence) : 2 poteaux du balcon de l'habitat 7 dépassaient le bord de la terrasse et flottaient à 2,5 studs
+  → tous les poteaux descendent au sol (aucune pièce ajoutée).
+- Bases 2 à 4 (ancienne architecture) : les 5 stations Roll (bas à y 1) flottaient 0,6 stud au-dessus du dallage →
+  socle de pierre plat `RollSocle` sous chacune (sans collision). L'architecture de la base 1 n'est pas généralisée.
+Résultat hors Studio : 0 ensemble sans appui (hors vortex, tornade, cristaux magiques, lanternes à chaîne, bannières).
+

@@ -51,6 +51,12 @@ puis `clampSlots`), sans jamais toucher la sauvegarde réelle `P_<UserId>` du pr
    décor des bases), et référence finale (stabilité). Masquages LOCAUX et restaurés ; rien n'est répliqué ni sauvegardé.
 4. Résultat aussi dans l'attribut local `workspace.MesurePerfResultat` (JSON).
 
+## V256 — 2026-12-17 (nuit, fin), hors Studio
+- `lune run tests/run.luau` : 115 473 assertions OK, 0 suite en échec (nouvelles suites sensations, sensationsvol,
+  monturedepart). Analyse hors Studio des structures flottantes : 9 ensembles → 0.
+- RIEN n'est testé en jeu : scénarios de vérification dans les rapports (PROGRESS / CHANGELOG V256) à jouer pendant la
+  séance filmée.
+
 ## V253 — 2026-12-17 (nuit), DANS STUDIO (place privée, version 261)
 - Synchronisation : 35 fichiers, contrôle de taille de chaque Source après patch : tous OK.
 - Démarrage Play : « serveur prêt », aucune erreur de script (seul avertissement : rbxassetid://203785492, type

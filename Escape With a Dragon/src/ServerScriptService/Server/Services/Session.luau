@@ -20,7 +20,17 @@ export type Volatile = {
 	chasedBy: number?, -- index de biome du gardien qui poursuit
 	stunnedUntil: number,
 	-- à dos de dragon (MountService) ; bapteme : monture temporaire du baptême de l'air (BaptemeService)
-	mount: { uid: string, speed: number, strength: number, bapteme: boolean? }?,
+	-- V253 suite : depart = dragon de départ monté sans rôle (il a quitté son habitat `perchoir`) ; selleVol = clé de
+	-- Config/Vol.Selles imposée (harnais d'apprenti : selle la plus lente)
+	mount: {
+		uid: string,
+		speed: number,
+		strength: number,
+		bapteme: boolean?,
+		depart: boolean?,
+		perchoir: number?,
+		selleVol: string?,
+	}?,
 	inWildAtNightfall: boolean,
 	friendCount: number,
 	joinedAt: number,

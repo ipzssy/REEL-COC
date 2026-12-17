@@ -39,7 +39,15 @@ export type Infos = {
 }
 
 -- Joueur qui vole déjà ou qui a largement joué : le baptême ne lui est pas proposé (connu d'office).
-export type Experience = { eclosions: number, selles: number, rebirths: number, monture: boolean }
+-- V253 suite : volLibre = le joueur a déjà décollé librement sur sa monture (conseil « voler_libre » appris) :
+-- le baptême, facultatif, ne remplace jamais le vrai vol et n'est plus proposé.
+export type Experience = {
+	eclosions: number,
+	selles: number,
+	rebirths: number,
+	monture: boolean,
+	volLibre: boolean?,
+}
 
 -- Ce que le serveur vérifie au moment de COMMENCER (intention du client).
 export type Demande = {
@@ -54,7 +62,7 @@ export type Demande = {
 }
 
 function Bapteme.connu(x: Experience): boolean
-	return x.monture or x.selles >= 1 or x.rebirths >= 1 or x.eclosions >= 4
+	return x.volLibre == true or x.monture or x.selles >= 1 or x.rebirths >= 1 or x.eclosions >= 4
 end
 
 function Bapteme.proposable(i: Infos, cfg: Config): boolean

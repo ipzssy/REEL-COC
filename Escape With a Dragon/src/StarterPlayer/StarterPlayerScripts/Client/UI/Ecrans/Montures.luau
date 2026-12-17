@@ -136,7 +136,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local f1 = Kit.bande(c, en(x0, ht + 0.8, l1, hi))
 	local ti = hi - 1.4
 	if selle then
-		Kit.image(f1, "S_" .. selle.id, { Position = dim(0, 0.6, 0, 0.7), Size = dim(0, ti, 0, ti) })
+		Kit.image(f1, Donnees.imageSelle(selle), { Position = dim(0, 0.6, 0, 0.7), Size = dim(0, ti, 0, ti) })
 	else
 		Kit.icone(f1, "mount", ti * 0.8, { Position = dim(0, 0.9, 0, 1) })
 	end
@@ -177,6 +177,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	-- actions
 	local y = ctx.h - 4.4
 	local estM = choix.uid == uidM
+	-- V253 suite : dragon de départ monté sans rôle (harnais d'apprenti) : « Ne plus monter » n'a pas de sens
+	local balade = estM and Donnees.montureDepart(s)
 	local principal, coul = "Choisir comme monture", "vert"
 	local act = function()
 		ctx.envoyer("SetDragonRole", choix.uid, "mount")
@@ -207,11 +209,11 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	)
 	Kit.bouton(
 		c,
-		if estM then "Ne plus monter" else "Voir les selles",
+		if estM and not balade then "Ne plus monter" else "Voir les selles",
 		{ cle = "Desseller", c = "blanc", gros = true, t = 1.2 },
 		en(x0 + ld * 0.6 + 0.4, y, ld * 0.4 - 0.4, 4.2),
 		function()
-			if estM then
+			if estM and not balade then
 				ctx.envoyer("SetDragonRole", choix.uid, "none")
 			else
 				ctx.ouvrir("Selles")

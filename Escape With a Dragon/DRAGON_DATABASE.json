@@ -234,7 +234,7 @@
    },
    "baseSize": 0.96,
    "baseWeightKg": 65,
-   "saddleCompatible": false,
+   "saddleCompatible": true,
    "canFly": true,
    "model": "Dragon_Draconet",
    "status": "PROVISOIRE",

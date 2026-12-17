@@ -1,5 +1,7 @@
 # Aperçu (MAQUETTE, pas une capture en jeu) du HUD tel que Hud.luau + Royaume.caseV3 le construisent avec
 # IconesV3.Actif = true. Mêmes formules que le code (rem, tailles, positions). Rendu par Edge sans fenêtre.
+# V253 : style="leger" reproduit le cadre allégé (Royaume.LEGER, cases ET boutons Accueil / Sauvage) ; style="lourd"
+# l'ancien (anneau de fer, cornières). Usage : python apercu_hud_v3.py <racine> <sortie> [nom_aperçu ...]
 import subprocess, sys
 from pathlib import Path
 
@@ -20,7 +22,7 @@ EMAUX_HUD = dict(index="bleu", rebirth="violet", monture="vert", reglages="orang
                  lezards="vert", oeufs="or", ameliorer="violet")
 
 
-def page(fmt, w, h, serie, titre):
+def page(fmt, w, h, serie, titre, style="lourd"):
     e = ECRANS[fmt]
     R = min(w / e[0], h / e[1])
     tel = fmt == "Phone"
@@ -45,7 +47,31 @@ def page(fmt, w, h, serie, titre):
     t = au_moins(5.15 if tel else 7.3, 48)
     ecart = 1.25 if tel else 1.8
 
+    def cadre_leger(x, y, W, H, em, cote=None):
+        c = cote or min(W, H)
+        r, m = 0.16 * c, 0.045 * c
+        return (f'<div class="a" style="left:{x}px;top:{y + 0.03 * c}px;width:{W}px;height:{H}px;border-radius:{r}px;background:rgba(42,20,6,.2)"></div>'
+                f'<div class="a or" style="left:{x}px;top:{y}px;width:{W}px;height:{H}px;border-radius:{r}px;box-shadow:0 0 0 {P(0.1):.1f}px #2a1406">'
+                f'<div class="a" style="left:{m}px;top:{m}px;right:{m}px;bottom:{m}px;border-radius:{r - 0.6 * m}px;'
+                f'background:linear-gradient(#{em[0]},#{em[1]} 50%,#{em[2]});box-shadow:0 0 0 {P(0.05):.1f}px rgba(42,20,6,.65);overflow:hidden">'
+                f'<div class="a" style="left:8%;top:{0.025 * c}px;width:84%;height:34%;border-radius:{0.06 * c}px;'
+                f'background:linear-gradient(rgba(255,255,255,.38),rgba(255,255,255,0))"></div></div></div>')
+
+    def case_legere(x, y, cle, ic, nom):
+        # Royaume.LEGER : rayon 0,16, liseré d'or 0,045, contour 0,1 rem, ombre 0,03 à 80 % de transparence, icône 70 %
+        em = EMAUX[EMAUX_HUD[cle]]
+        T = P(t)
+        s = [cadre_leger(x, y, T, T, em)]
+        ti = 0.7 * T
+        s.append(f'<img class="a ic" src="{icone(ic)}" style="left:{x + (T - ti) / 2}px;top:{y + 0.09 * T}px;width:{ti}px;height:{ti}px">')
+        fs = corps(t * 0.2)
+        s.append(f'<div class="t c" style="left:{x - P(0.5)}px;width:{T + P(1)}px;top:{y + T + 0.08 * T - fs * 1.22}px;font-size:{fs}px;'
+                 f'-webkit-text-stroke:{P(0.12) * 2:.1f}px #2a1406">{nom}</div>')
+        return "".join(s)
+
     def case(x, y, cle, ic, nom):
+        if style == "leger":
+            return case_legere(x, y, cle, ic, nom)
         em = EMAUX[EMAUX_HUD[cle]]
         T = P(t)
         s = []
@@ -95,6 +121,13 @@ def page(fmt, w, h, serie, titre):
     for i, (nom, img, ic) in enumerate((("Accueil", "bouton_bleu", "home"), ("Sauvage", "bouton_vert", "wild"))):
         x = x0 + i * P(lb + 0.8)
         hp = P(hNav)
+        if style == "leger":  # Royaume.navV3 : même cadre que les cases, icône à 78 % de la hauteur
+            em = EMAUX["bleu" if i == 0 else "vert"]
+            out.append(cadre_leger(x, P(ynav), P(lb), hp, em, hp))
+            out.append(f'<div class="a fl c2" style="left:{x}px;top:{P(ynav)}px;width:{P(lb)}px;height:{hp}px;gap:{P(0.45)}px">'
+                       f'<img class="ic" src="{icone(ic)}" style="width:{hp * 0.78}px"><span class="t2" style="font-size:{corps(tt)}px;'
+                       f'-webkit-text-stroke:{P(0.11) * 2:.1f}px #2a1406">{nom}</span></div>')
+            continue
         out.append(f'<div class="a fl c2" style="left:{x}px;top:{P(ynav)}px;width:{P(lb)}px;height:{hp}px;border-style:solid;'
                    f'border-image:url({uri(V2 + img + ".png")}) 52 60 60 60 fill / {hp * 52 / 150}px {hp * 60 / 150}px {hp * 60 / 150}px stretch;'
                    f'gap:{P(0.4)}px;padding-bottom:{P(0.42)}px">'
@@ -156,14 +189,19 @@ def page(fmt, w, h, serie, titre):
     return f'<!DOCTYPE html><html><head><meta charset="utf-8"><style>{css}</style></head><body style="width:{w}px;height:{h}px">{"".join(out)}</body></html>'
 
 
-for nom, fmt, w, h, serie, titre in (
-    ("apercu_hud_v3_pc", "PC", 1920, 1080, "V3", "HUD V3 PC, icônes V3 téléversées"),
-    ("apercu_hud_v3_pc_repli", "PC", 1920, 1080, "V2", "HUD V3 PC, REPLI : ids V3 vides (icônes V2 actuelles)"),
-    ("apercu_hud_v3_telephone", "Phone", 1688, 780, "V3", "HUD V3 téléphone"),
-    ("apercu_hud_v3_petit_telephone", "Phone", 667, 375, "V3", "petit téléphone : minimum tactile 48 px"),
+CHOIX = set(sys.argv[3:])
+for nom, fmt, w, h, serie, titre, style in (
+    ("apercu_hud_v3_pc", "PC", 1920, 1080, "V3", "HUD V3 PC, icônes V3 téléversées", "lourd"),
+    ("apercu_hud_v3_pc_repli", "PC", 1920, 1080, "V2", "HUD V3 PC, REPLI : ids V3 vides (icônes V2 actuelles)", "lourd"),
+    ("apercu_hud_v3_telephone", "Phone", 1688, 780, "V3", "HUD V3 téléphone", "lourd"),
+    ("apercu_hud_v3_petit_telephone", "Phone", 667, 375, "V3", "petit téléphone : minimum tactile 48 px", "lourd"),
+    ("apercu_hud_v253_pc_leger", "PC", 1920, 1080, "V3", "V253 : cadres allégés + Accueil / Sauvage harmonisés", "leger"),
+    ("apercu_hud_v253_telephone_leger", "Phone", 1688, 780, "V3", "V253 téléphone : cadres allégés", "leger"),
 ):
+    if CHOIX and nom not in CHOIX:
+        continue
     f = SORTIE / f"{nom}.html"
-    f.write_text(page(fmt, w, h, serie, titre), encoding="utf8")
+    f.write_text(page(fmt, w, h, serie, titre, style), encoding="utf8")
     import time
     png = SORTIE / (nom + ".png")
     for essai in range(4):

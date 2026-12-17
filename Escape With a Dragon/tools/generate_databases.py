@@ -88,6 +88,8 @@ ELEMENT_ORB = {"Feu": "Feu", "Glace": "Glace", "Foudre": "Electricite", "Nature"
                "Terre": "Terre", "Vent": "Vent", "Lumiere": "Lumiere", "Tenebres": "Tenebres", "Cristal": "Cristal",
                "Cosmos": "Cosmos", "Neant": "Neant", "Poison": "Poison", "Metal": "Metal"}
 
+STARTER_DRAGON = "Brindeflamme"  # = GameConfig.StarterDragon (dragon de départ, montable)
+
 # (nom, élément, archétype) — 93 espèces
 DRAGONS = {
  "Commun": [("Brindeflamme","Feu","Draconet"),("Pousse-Écaille","Nature","Draconet"),("Galopin des Brises","Vent","Wyverne"),
@@ -193,7 +195,9 @@ def build_dragons():
                               "tripSeconds": round(9 - min(4, ri * 0.3), 1)},
                 "baseSize": round(rng.uniform(0.9, 1.1) * (1 + ri * 0.06), 2),
                 "baseWeightKg": round(rng.uniform(40, 80) * (1 + ri * 0.15)),
-                "saddleCompatible": arch not in ("Draconet", "Spectral") and ri >= 2,
+                # V253 suite : le dragon de départ se monte dès les premières minutes (harnais d'apprenti gratuit,
+                # Config/Sensations.Monture.Depart) ; ses statistiques de débutant ne changent pas.
+                "saddleCompatible": (arch not in ("Draconet", "Spectral") and ri >= 2) or name == STARTER_DRAGON,
                 "canFly": True,
                 "model": f"Dragon_{arch}", "status": "PROVISOIRE",
             })

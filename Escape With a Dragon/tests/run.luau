@@ -46,6 +46,9 @@ for _, name in
 		"vortexlod",
 		"corpsvivant",
 		"bapteme",
+		"sensations",
+		"sensationsvol",
+		"monturedepart",
 		"basereference",
 	}
 do

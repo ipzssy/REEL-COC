@@ -5,6 +5,11 @@
 -- §0.4 (2026-12-16 nuit) : le vrai vol du joueur local est piloté par Controllers/VolFx ; ici, les ailes suivent
 -- l'état de vol (Decollage, Vol avec cadence selon montée et élan, Plane, Atterrissage ; le Serpentin ondule) et la
 -- monture s'incline (roulis et tangage). Pour les autres joueurs : attribut serveur « EnVol » et vitesse observée.
+-- V253 suite (2026-12-18, ÉCRIT, NON TESTÉ EN JEU, valeurs PROVISOIRES : Config/Sensations) : son des battements
+-- synchronisé sur la boucle d'ailes réellement jouée (CreatureAnim.phaseBoucle + CorpsVivant.battementPasse +
+-- CreatureSons.evenement, mêmes fonctions que Visuals), sons de décollage et d'atterrissage, poussière au décollage,
+-- traînées au bout des ailes en élan (jamais en « Réduire les animations » ni en profil Faible), relances de
+-- battements en plané (Shared/Logic/SensationsVol), harnais d'apprenti dessiné avec la selle de cuir.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
@@ -17,6 +22,12 @@ local DragonRoles = require(Shared.Logic.DragonRoles)
 local Inclinaison = require(Shared.Logic.Inclinaison)
 local ModelFactory = require(Shared.Util.ModelFactory)
 local CreatureAnim = require(script.Parent.CreatureAnim)
+local CreatureSons = require(script.Parent.CreatureSons)
+local State = require(script.Parent.State)
+local CorpsVivant = require(Shared.Logic.CorpsVivant)
+local SensationsVol = require(Shared.Logic.SensationsVol)
+local Sensations = require(Shared.Config.Sensations)
+local HabitatsVol = require(Shared.Config.HabitatsVol)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
 local Visuals = require(script.Parent.Visuals)
 local VolFx = require(script.Parent.VolFx)
@@ -24,6 +35,14 @@ local Vol = require(Shared.Config.Vol)
 
 local MountFx = {}
 local lp = Players.LocalPlayer
+local SV = Sensations.Vol
+local CORPS = HabitatsVol.Corps
+
+local function reduit(): boolean
+	local s = State.Current
+	local r = s and s.settings
+	return type(r) == "table" and r.reduceMotion == true
+end
 local FAR = math.min(GraphicsProfile.get().creatureFar, 260)
 
 -- Os qui porte la selle, et hauteur du dos au-dessus de cet os (modèle non agrandi, échelle de jeu).
@@ -62,6 +81,9 @@ type MountVis = {
 	vol: boolean, -- §0.4 : en vol à l'image précédente
 	volAt: number, -- début du vol (décollage)
 	poseAt: number?, -- fin du vol (atterrissage)
+	phaseAile: number?, -- V253 suite : avancement de la boucle d'ailes à l'image précédente (son des battements)
+	trainees: { Trail }, -- V253 suite : traînées au bout des ailes (élan)
+	traineesOn: boolean,
 }
 type CompanionVis = {
 	key: string,
@@ -98,6 +120,9 @@ local SADDLE_SCALE = 1.3 -- selle modelée pour un cavalier de 5 studs, élargie
 local function buildSaddle(id: string, rx: number, rz: number): Model
 	local m = Instance.new("Model")
 	m.Name = "Selle" .. id
+	if id == Sensations.Monture.Depart.Selle.id then
+		id = Sensations.Monture.Depart.VisuelSelle -- harnais d'apprenti : modèle de la selle de cuir
+	end
 	local assets = game.ReplicatedStorage:FindFirstChild("Assets")
 	local objets = assets and assets:FindFirstChild("Objets")
 	local function poser(nom: string, k: Vector3): BasePart?
@@ -254,6 +279,49 @@ local function poseSerpent(v: MountVis, links: { Link }, rootCf: CFrame): Vector
 	return seatAt
 end
 
+-- V253 suite : traînées au bout des ailes. Os « Doigt… » le plus éloigné de l'axe, de chaque côté (aucun : rien).
+local function wingTrails(model: Model): { Trail }
+	local pivot = model:GetPivot()
+	local tips: { [string]: Bone } = {}
+	local far: { [string]: number } = {}
+	for _, d in model:GetDescendants() do
+		if d:IsA("Bone") and string.find(d.Name, "^Doigt") then
+			local side = if string.find(d.Name, "%.L$") then "L" elseif string.find(d.Name, "%.R$") then "R" else nil
+			if side then
+				local x = math.abs(pivot:PointToObjectSpace(d.WorldPosition).X)
+				if x > (far[side] or -1) then
+					far[side], tips[side] = x, d
+				end
+			end
+		end
+	end
+	local list = {}
+	for _, bone in tips do
+		local a0 = Instance.new("Attachment")
+		a0.Name = "TraineeHaut"
+		a0.Position = Vector3.new(0, 0.35, 0)
+		a0.Parent = bone
+		local a1 = Instance.new("Attachment")
+		a1.Name = "TraineeBas"
+		a1.Position = Vector3.new(0, -0.35, 0)
+		a1.Parent = bone
+		local t = Instance.new("Trail")
+		t.Name = "TraineeAile"
+		t.Attachment0, t.Attachment1 = a0, a1
+		t.Lifetime = SV.TraineesDuree
+		t.MinLength = 0.2
+		t.FaceCamera = true
+		t.LightEmission = 0.35
+		t.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255))
+		t.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 1) })
+		t.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.2) })
+		t.Enabled = false
+		t.Parent = bone
+		table.insert(list, t)
+	end
+	return list
+end
+
 local function makeMount(p: Player, key: string): MountVis?
 	local f = string.split(key, "|")
 	local sp = Catalog.Dragons[f[1]]
@@ -334,6 +402,9 @@ local function makeMount(p: Player, key: string): MountVis?
 		vol = false,
 		volAt = 0,
 		poseAt = nil,
+		phaseAile = nil,
+		trainees = wingTrails(model),
+		traineesOn = false,
 	}
 	mounts[p] = v
 	if p == lp then
@@ -436,8 +507,12 @@ local function updateMount(p: Player, dt: number, camPos: Vector3)
 	local enVol = if p == lp then animLocal ~= nil else p:GetAttribute("EnVol") ~= nil
 	if enVol and not v.vol then
 		v.volAt = now
+		-- V253 suite : décollage : son et poussière soulevée par les ailes (si le sol est proche)
+		CreatureSons.evenement(v.model, "Decollage")
+		v.dust:Emit(math.floor(SV.PoussiereDecollage * GraphicsProfile.get().particles))
 	elseif not enVol and v.vol then
 		v.poseAt = now
+		CreatureSons.evenement(v.model, "Atterrissage", 1)
 	end
 	v.vol = enVol
 	local stage, cadence = "Repos", 1
@@ -452,6 +527,8 @@ local function updateMount(p: Player, dt: number, camPos: Vector3)
 		else
 			stage, cadence = "Vol", math.clamp(1 + vy / 25, 0.8, 1.6)
 		end
+		-- V253 suite : autres joueurs, mêmes relances de battements en plané que la monture locale
+		stage, cadence = SensationsVol.ailes(stage, cadence, now, vy, v.speed, false, 14, SV :: any)
 	elseif v.poseAt and now - v.poseAt < 0.5 then
 		stage = "Atterrissage"
 	elseif airborne then
@@ -462,6 +539,36 @@ local function updateMount(p: Player, dt: number, camPos: Vector3)
 		stage, cadence = "Nage", if enVol then math.clamp(0.8 + v.speed / 50, 0.8, 1.8) else 1
 	end
 	setFlight(v, stage, cadence)
+	-- V253 suite : son du battement à l'instant de l'abaissement des ailes réellement dessinées
+	local phase: number? = nil
+	if enVol and (stage == "Vol" or stage == "Decollage") then
+		phase = CreatureAnim.phaseBoucle(v.model, stage)
+		if not phase and not CreatureAnim.has(v.model) then
+			phase = (now * 1.3 * cadence) % 1 -- modèle sans pistes : rythme régulier
+		end
+	end
+	if phase and CorpsVivant.battementPasse(v.phaseAile, phase, CORPS) then
+		CreatureSons.evenement(v.model, "Battement", SensationsVol.forceBattement(stage, cadence, SV :: any))
+	end
+	v.phaseAile = phase
+	-- V253 suite : traînées au bout des ailes en élan / à grande vitesse
+	if #v.trainees > 0 then
+		local vitesse, elan, tenu = v.speed, 40, false
+		if p == lp then
+			vitesse, elan, tenu = VolFx.effort()
+		else
+			local e = p:GetAttribute("VolElan")
+			elan = if type(e) == "number" then e else 40
+		end
+		local on = enVol
+			and SensationsVol.trainees(vitesse, elan, tenu, reduit(), GraphicsProfile.get().particles, SV :: any)
+		if on ~= v.traineesOn then
+			v.traineesOn = on
+			for _, t in v.trainees do
+				t.Enabled = on
+			end
+		end
+	end
 	local _, yaw = root.CFrame:ToOrientation()
 	local ground = pos.Y - DragonRoles.rootHeight(hum.HipHeight, root.Size.Y, hum.RigType == Enum.HumanoidRigType.R6)
 	ground += v.lift

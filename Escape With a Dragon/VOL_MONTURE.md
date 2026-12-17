@@ -4,6 +4,25 @@
 valeurs sont PROVISOIRES (`src/ReplicatedStorage/Shared/Config/Vol.luau`). Plan des dépendances :
 `VOL_ET_POURSUITES_AERIENNES.md` (D1 à D9).
 
+## V253 suite (2026-12-18) : monture rapide et sensations de vol — ÉCRIT, NON TESTÉ EN JEU
+Valeurs PROVISOIRES : `Shared/Config/Sensations.luau` (sections `Vol`, `Camera`, `Monture`). Logique pure :
+`Shared/Logic/SensationsVol.luau` (`tests/sensationsvol.spec.luau`) et `Shared/Logic/MontureDepart.luau`
+(`tests/monturedepart.spec.luau`).
+- **Monture de départ** : sans monture choisie, le bouton Monture fait monter Brindeflamme avec le **harnais d'apprenti**
+  gratuit (aucun bonus, vol à la vitesse de la selle de cuir, rien d'enregistré dans la sauvegarde). Il quitte son habitat
+  pendant la balade (il ne produit pas) et y revient quand le joueur descend, se fait attraper, réapparaît ou se déconnecte
+  (son habitat s'il est libre, sinon le premier libre, sinon « Mes dragons »). `saddleCompatible` de Brindeflamme = vrai
+  (`tools/generate_databases.py`), statistiques inchangées.
+- **Assistance** : « Monte sur ton dragon » dès le 1er revenu, puis « Apprends à voler » (seul conseil montré en selle,
+  validé au premier décollage), tous deux AVANT le baptême de l'air. Le baptême reste facultatif (« Plus tard » respecté) et
+  n'est plus proposé une fois le vol libre appris ; sa fin invite à voler librement.
+- **Sensations** : piqué qui accélère / montée qui ralentit (énergie de pente), battements de relance en plané, battements
+  rapides en élan / montée / sur place, son de battement calé sur la boucle d'ailes jouée, sons de décollage et
+  d'atterrissage, poussière au décollage, traînées au bout des ailes en élan, champ de vision élargi par la vitesse.
+- **Caméra** : reste la caméra Custom de Roblox ; en vol, elle se replace en douceur derrière la monture, légèrement
+  au-dessus, anticipe les virages (décalage visuel retiré avant la lecture des commandes), se suspend dès que le joueur la
+  tourne (souris, doigt, stick droit) ; « Réduire les animations » atténue roulis, anticipation et champ de vision.
+
 ## Ce qui a été fait
 | Brique | Fichiers | Résumé |
 |---|---|---|

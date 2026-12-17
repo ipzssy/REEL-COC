@@ -1,6 +1,6 @@
 --!strict
 -- Icônes V3 « Royaume draconique » (UI/icones_v3, PROPOSITION 2026-12-17) : les 23 icônes du jeu, mêmes clés que
--- Config/Icons.luau. Fichiers à téléverser et tableau des ids : UI/icones_v3/A_TELEVERSER.md (version 256 px).
+-- Config/Icons.luau, + speedPlayer et speedLizard (V253). Fichiers à téléverser et tableau des ids : UI/icones_v3/A_TELEVERSER.md (version 256 px).
 --
 -- Renseigner un id : coller "rbxassetid://<nombre>" dans Ids[<clé>]. Une clé vide garde l'icône actuelle
 -- (V2 des maquettes dans le thème Royaume, sinon l'icône d'origine d'Icons.luau) : on peut donc téléverser
@@ -35,14 +35,21 @@ IconesV3.Ids = {
 	settings = "rbxassetid://102362898865068",
 	sparkle = "rbxassetid://111253027749405",
 	speed = "rbxassetid://94063058492997",
+	-- V253 : les deux icônes de vitesse de la Forge (UI/icones_v3/export/icon_speedPlayer_256.png et
+	-- icon_speedLizard_256.png), À TÉLÉVERSER. Vides : l'écran Améliorations garde l'icône actuelle (V2, sinon « speed »).
+	speedPlayer = "",
+	speedLizard = "",
 	stats = "rbxassetid://78313017279685",
 	strength = "rbxassetid://72635719948728",
 	upgrade = "rbxassetid://72731277104417",
 	wild = "rbxassetid://79545033732548",
 } :: { [string]: string }
 
--- Cases V3 du HUD (UI/cadres_v3/export/case_<émail>.png, 176 px, image carrée étirée en entier) : facultatives.
--- Tant que l'id est vide, la case est dessinée par code (UIGradient, UIStroke, UICorner) dans les mêmes couleurs.
+-- Cases V3 du HUD, image carrée étirée en entier (176 px) : facultatives. Tant que l'id est vide, la case est dessinée
+-- par code (UIGradient, UIStroke, UICorner) dans les mêmes couleurs.
+-- V253 (2026-12-17) : cadres ALLÉGÉS case_<émail>_v2 (UI/cadres_v3/export/case_<émail>_v2.png, À TÉLÉVERSER) ; seuls
+-- ceux-là sont lus par Royaume.caseV3. Les cases lourdes case_<émail> (ids ci-dessous) ne servent plus, conservées
+-- pour revenir en arrière (remettre "case_" .. email dans Royaume.caseV3).
 -- tranche : réservé aux futurs cadres 9 tranches (SliceCenter de UI/cadres_v3/decoupes.json), inutilisé pour les cases.
 export type Cadre = { id: string, tranche: { number }? }
 IconesV3.Cadres = {
@@ -52,6 +59,12 @@ IconesV3.Cadres = {
 	case_orange = { id = "rbxassetid://124236170422350" },
 	case_violet = { id = "rbxassetid://114665946425893" },
 	case_or = { id = "rbxassetid://132375087325756" },
+	case_bleu_v2 = { id = "" },
+	case_vert_v2 = { id = "" },
+	case_rouge_v2 = { id = "" },
+	case_orange_v2 = { id = "" },
+	case_violet_v2 = { id = "" },
+	case_or_v2 = { id = "" },
 } :: { [string]: Cadre }
 
 -- Noms V2 (InterfaceV2, « icone_<nom> ») → clé V3 : un écran qui demande directement une icône V2 reçoit aussi la V3.

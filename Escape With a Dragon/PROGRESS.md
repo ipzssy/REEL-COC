@@ -1,5 +1,12 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-17 (nuit, fin) — V256 « VALIDATION CONDITIONNELLE ET SUITE » ÉCRITE HORS STUDIO (non testée en jeu).**
+Priorités 2 à 4 du propriétaire : dragon de départ v2 (Blender, `blender/dragon_depart_v2/`, branché mais inerte tant que le
+modèle n'est pas téléversé), monture rapide du dragon de départ (harnais d'apprenti gratuit, non sauvegardé), sensations de
+vol et caméra, prise d'œuf / poursuite / éclosion / entraînement plus expressives, cadres allégés, Accueil/Sauvage
+harmonisés, 2 icônes de vitesse, structures flottantes corrigées (îles du village retirées par interrupteur). Tests Lune
+verts. Priorité 1 (partie filmée de 10-15 min, téléphone, FPS au premier plan) : en attente de l'accord du propriétaire.
+
 **2026-12-17 (nuit, suite) — V253 SYNCHRONISÉE DANS STUDIO ET ESSAYÉE (place privée, version 261).** Les 35 fichiers
 du lot sont dans Studio, tailles identiques à GitHub ; aucune erreur de script au démarrage. Icônes V3 : 23 icônes + 6 cases
 téléversées, ids dans IconesV3 (dépôt et Studio) ; les 28 icônes du HUD sont en V3. Nouveau profil (essai_v253_a) : apparition

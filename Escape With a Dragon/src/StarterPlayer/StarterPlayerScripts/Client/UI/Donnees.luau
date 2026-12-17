@@ -1,6 +1,7 @@
 --!strict
 -- Tout ce que l'interface affiche, calculé avec les mêmes formules que le serveur (Economy, MutationStats, DragonRoles).
 -- Aucun chiffre n'est inventé ici ; le serveur reste seul à décider.
+local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
 local Shared = game.ReplicatedStorage.Shared
@@ -15,6 +16,7 @@ local EggFamilies = require(Shared.Logic.EggFamilies)
 local MutationStats = require(Shared.Logic.MutationStats)
 local Transport = require(Shared.Logic.Transport)
 local Layout = require(Shared.Config.Layout)
+local Sensations = require(Shared.Config.Sensations)
 
 local Donnees = {}
 
@@ -246,20 +248,52 @@ function Donnees.compagnon(d: { [string]: any }): (string, number)
 		DragonRoles.companionValue(Catalog.rarityRank(sp.rarity), Catalog.mutationRank(d.mutation), cfg)
 end
 function Donnees.selle(s: { [string]: any }): any
+	local equipee = nil
 	for _, z in GameConfig.Saddles do
 		if z.id == s.saddle and (s.saddles or {})[z.id] then
-			return z
+			equipee = z
 		end
 	end
-	return nil
+	-- V253 suite : sans selle qui lui va, le dragon de départ porte le harnais d'apprenti gratuit (même règle que
+	-- le serveur : Shared/Logic/MontureDepart)
+	local _, d = Donnees.monture(s)
+	local sp = d and Catalog.Dragons[d.species]
+	if
+		sp
+		and Sensations.Monture.Depart.Actif
+		and d.species == GameConfig.StarterDragon
+		and not (equipee and DragonRoles.fits(equipee, sp.archetype))
+	then
+		return Sensations.Monture.Depart.Selle
+	end
+	return equipee
 end
+-- Monture choisie (rôle « mount ») ; sinon, V253 suite, le dragon de départ montable avec son harnais (attribut
+-- serveur « MontureDepart », MountService.publierDepart).
 function Donnees.monture(s: { [string]: any }): (string?, any)
 	for uid, d in s.dragons do
 		if DragonRoles.roleOf(d) == "mount" then
 			return uid, d
 		end
 	end
+	local uid = Players.LocalPlayer:GetAttribute("MontureDepart")
+	if type(uid) == "string" and s.dragons[uid] then
+		return uid, s.dragons[uid]
+	end
 	return nil, nil
+end
+-- Vrai si la monture actuelle est le dragon de départ monté sans rôle (balade : il quitte son habitat).
+function Donnees.montureDepart(s: { [string]: any }): boolean
+	local uid = Players.LocalPlayer:GetAttribute("MontureDepart")
+	local d = if type(uid) == "string" then s.dragons[uid] else nil
+	return d ~= nil and DragonRoles.roleOf(d) ~= "mount"
+end
+-- Image d'une selle (le harnais d'apprenti reprend celle de son modèle visuel).
+function Donnees.imageSelle(z: any): string
+	if z.id == Sensations.Monture.Depart.Selle.id then
+		return "S_" .. Sensations.Monture.Depart.VisuelSelle
+	end
+	return "S_" .. z.id
 end
 
 -- vitesse à pied, hors monture (même calcul que Session.speedBonus)

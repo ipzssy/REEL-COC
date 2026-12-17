@@ -422,9 +422,11 @@ function Royaume.plaque(parent: Instance, p: Kit.Props, rayon: number): Frame
 end
 
 -- ===== case V3 du HUD (maquettes UI/maquettes_hud_v3, PROPOSITION 2026-12-17) =====
--- Case carrée : anneau de fer, cornières blanches, liseré d'or, émail de couleur, icône à 72 % et nom à cheval
--- sur le bord bas. Image UI/cadres_v3/export/case_<émail>.png si elle est téléversée (Config/IconesV3.Cadres),
--- sinon le même dessin par code (UIGradient, UIStroke, UICorner) : jamais d'image vide.
+-- V253 (2026-12-17, demande du propriétaire « alléger les cadres des boutons ») : cadre LÉGER. Plus d'anneau de fer ni
+-- de cornières ; un contour sombre fin, un liseré d'or mince, l'émail occupe 90 % de la case, ombre plus douce : l'icône
+-- respire. Image UI/cadres_v3/export/case_<émail>_v2.png si elle est téléversée (Config/IconesV3.Cadres,
+-- clés case_<émail>_v2), sinon le même dessin par code (UIGradient, UIStroke, UICorner) : jamais d'image vide.
+-- Les anciennes cases lourdes (case_<émail>.png, ids conservés dans IconesV3.Cadres) ne sont plus utilisées.
 -- Émail de chaque bouton : celui des maquettes V3.
 Royaume.EMAUX_HUD = {
 	index = "bleu",
@@ -459,6 +461,73 @@ local function emailProche(c: Color3): string
 	end
 	return meilleur
 end
+-- émail neutre des boutons indisponibles (transport d'un œuf, zone sauvage fermée la nuit)
+Royaume.EMAIL_ETEINT = { hex("d2cec6"), hex("9a958c"), hex("625e57") }
+Royaume.OR_ETEINT = { hex("e6e2da"), hex("b4aea4"), hex("7a746a") }
+-- Réglages du cadre léger (PROPOSITION V253), en fraction du côté (case) ou de la hauteur (bouton de navigation)
+Royaume.LEGER = {
+	rayon = 0.16, -- arrondi extérieur
+	lisere = 0.045, -- épaisseur du liseré d'or
+	contour = 0.1, -- trait sombre extérieur (rem)
+	contourEmail = 0.05, -- trait sombre intérieur (rem), à demi transparent
+	ombre = 0.03, -- décalage de l'ombre
+	ombreTransparence = 0.8,
+	reflet = 0.62, -- transparence du reflet vitré (0 = blanc plein)
+}
+
+-- Cadre léger commun aux cases du HUD et aux boutons Accueil / Sauvage : ombre douce, liseré d'or mince, émail.
+-- cote : longueur de référence (côté de la case ou hauteur du bouton), en rem. Renvoie l'or et l'émail (couleurs
+-- modifiables ensuite par Royaume.teinter).
+local function cadreLeger(b: GuiObject, cote: number, email: { Color3 }): (Frame, Frame)
+	local L = Royaume.LEGER
+	local ombre = creer("Frame", b, {
+		Name = "Ombre",
+		Position = dim(0, 0, 0, cote * L.ombre),
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Royaume.CONTOUR,
+		BackgroundTransparency = L.ombreTransparence,
+		ZIndex = 1,
+	})
+	Kit.coin(ombre, cote * L.rayon)
+	local orl = creer("Frame", b, { Name = "Or", Size = UDim2.fromScale(1, 1), ZIndex = 2 })
+	Kit.coin(orl, cote * L.rayon)
+	degrade(orl, 90, 0, Royaume.OR_CLAIR, 0.5, Royaume.OR, 1, Royaume.OR_SOMBRE)
+	Kit.contour(orl, L.contour, Royaume.CONTOUR)
+	local m = cote * L.lisere
+	local emaille = creer("Frame", orl, {
+		Name = "Email",
+		Position = dim(0, m, 0, m),
+		Size = dim(1, -2 * m, 1, -2 * m),
+		ZIndex = 2,
+	})
+	Kit.coin(emaille, cote * (L.rayon - L.lisere * 0.6))
+	degrade(emaille, 90, 0, email[1], 0.5, email[2], 1, email[3])
+	local c = Kit.contour(emaille, L.contourEmail, Royaume.CONTOUR)
+	c.Transparency = 0.35
+	-- reflet vitré, discret, en haut de l'émail
+	local reflet = creer("Frame", emaille, {
+		Name = "Reflet",
+		Position = dim(0.08, 0, 0, cote * 0.025),
+		Size = dim(0.84, 0, 0.34, 0),
+		BackgroundTransparency = L.reflet,
+		ZIndex = 2,
+	})
+	Kit.coin(reflet, cote * 0.06)
+	creer("UIGradient", reflet, { Rotation = 90, Transparency = NumberSequence.new(0.2, 1) })
+	return orl, emaille
+end
+-- change les couleurs d'un cadre léger (or ou or éteint, émail)
+function Royaume.teinter(orl: Frame, emaille: Frame, email: { Color3 }, eteint: boolean?)
+	local o = if eteint then Royaume.OR_ETEINT else { Royaume.OR_CLAIR, Royaume.OR, Royaume.OR_SOMBRE }
+	local go, ge = orl:FindFirstChildOfClass("UIGradient"), emaille:FindFirstChildOfClass("UIGradient")
+	if go then
+		go.Color = ColorSequence.new({ k(0, o[1]), k(0.5, o[2]), k(1, o[3]) })
+	end
+	if ge then
+		ge.Color = ColorSequence.new({ k(0, email[1]), k(0.5, email[2]), k(1, email[3]) })
+	end
+end
+
 function Royaume.caseV3(
 	parent: Instance,
 	cle: string,
@@ -479,18 +548,17 @@ function Royaume.caseV3(
 		BackgroundTransparency = 1,
 	})
 	b:SetAttribute("Email", email)
-	-- ombre portée (maquettes : drop-shadow sous la case)
-	local ombre = creer("Frame", b, {
-		Name = "Ombre",
-		Position = dim(0, 0, 0, t * 0.05),
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Royaume.CONTOUR,
-		BackgroundTransparency = 0.6,
-		ZIndex = 1,
-	})
-	Kit.coin(ombre, t * 0.16)
-	local image = Kit.IconesV3.cadre("case_" .. email)
+	local image = Kit.IconesV3.cadre("case_" .. email .. "_v2")
 	if image then
+		local ombre = creer("Frame", b, {
+			Name = "Ombre",
+			Position = dim(0, 0, 0, t * Royaume.LEGER.ombre),
+			Size = UDim2.fromScale(1, 1),
+			BackgroundColor3 = Royaume.CONTOUR,
+			BackgroundTransparency = 1, -- l'ombre douce est dans l'image
+			ZIndex = 1,
+		})
+		Kit.coin(ombre, t * Royaume.LEGER.rayon)
 		creer("ImageLabel", b, {
 			Name = "CaseV3",
 			BackgroundTransparency = 1,
@@ -499,61 +567,12 @@ function Royaume.caseV3(
 			ZIndex = 2,
 		})
 	else
-		-- anneau de fer
-		local fer = creer("Frame", b, { Name = "Fer", Size = UDim2.fromScale(1, 1), ZIndex = 2 })
-		Kit.coin(fer, t * 0.16)
-		degrade(fer, 90, 0, Royaume.FER[1], 0.5, Royaume.FER[2], 1, Royaume.FER[3])
-		Kit.contour(fer, 0.2, Royaume.CONTOUR)
-		-- liseré d'or
-		local m1 = t * 0.09
-		local orl = creer("Frame", fer, {
-			Name = "Or",
-			Position = dim(0, m1, 0, m1),
-			Size = dim(1, -2 * m1, 1, -2 * m1),
-			ZIndex = 2,
-		})
-		Kit.coin(orl, t * 0.12)
-		degrade(orl, 90, 0, Royaume.OR_CLAIR, 0.5, Royaume.OR, 1, Royaume.OR_SOMBRE)
-		Kit.contour(orl, 0.12, Royaume.CONTOUR)
-		-- émail
-		local m2 = t * 0.075
-		local emaille = creer("Frame", orl, {
-			Name = "Email",
-			Position = dim(0, m2, 0, m2),
-			Size = dim(1, -2 * m2, 1, -2 * m2),
-			ZIndex = 2,
-		})
-		Kit.coin(emaille, t * 0.08)
-		degrade(emaille, 90, 0, e[1], 0.5, e[2], 1, e[3])
-		Kit.contour(emaille, 0.1, Royaume.CONTOUR)
-		-- reflet vitré en haut de l'émail
-		local reflet = creer("Frame", emaille, {
-			Name = "Reflet",
-			Position = dim(0.06, 0, 0, t * 0.03),
-			Size = dim(0.88, 0, 0.38, 0),
-			BackgroundTransparency = 0.5,
-			ZIndex = 2,
-		})
-		Kit.coin(reflet, t * 0.06)
-		creer("UIGradient", reflet, { Rotation = 90, Transparency = NumberSequence.new(0.2, 1) })
-		-- cornières blanches aux quatre coins
-		for _, c in { Vector2.new(0, 0), Vector2.new(1, 0), Vector2.new(0, 1), Vector2.new(1, 1) } do
-			Royaume.losange(fer, t * 0.13, hex("ffffff"), {
-				Name = "Corniere",
-				Position = UDim2.new(
-					c.X,
-					if c.X == 0 then px(t * 0.05) else -px(t * 0.05),
-					c.Y,
-					if c.Y == 0 then px(t * 0.05) else -px(t * 0.05)
-				),
-				ZIndex = 3,
-			})
-		end
+		cadreLeger(b, t, e)
 	end
-	-- icône : 72 % de la case, à 14 % du bord gauche et 10 % du haut (maquette V3)
-	Kit.icone(b, icone, t * 0.72, {
+	-- icône : 70 % de la case, centrée, à 9 % du haut (l'émail plus large la laisse respirer)
+	Kit.icone(b, icone, t * 0.7, {
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = dim(0.5, 0, 0.1, 0),
+		Position = dim(0.5, 0, 0.09, 0),
 		ZIndex = 4,
 	})
 	-- nom à cheval sur le bord bas (texte 20 % de la case, au moins le minimum du Kit)
@@ -563,10 +582,75 @@ function Royaume.caseV3(
 		Position = dim(0.5, 0, 1, t * 0.08),
 		Size = dim(1, 1, 0, t * 0.3),
 		ZIndex = 5,
-	}, { contour = 0.13, ajuste = true, x = Enum.TextXAlignment.Center })
+	}, { contour = 0.12, ajuste = true, x = Enum.TextXAlignment.Center })
 	Kit.cliquable(b, cle, clic)
 	b.Parent = parent
 	return Kit.pastille(b), b
+end
+
+-- Bouton de navigation V3 (Accueil, Sauvage), V253 : même famille que les cases (cadre léger, liseré d'or, émail
+-- des maquettes), icône V3 à gauche et nom à droite. Mêmes fonctions que Kit.bouton pour le HUD : couleur(nom) avec
+-- « bleu », « vert », … (émail) ou « gris » (indisponible : émail de pierre, liseré éteint, texte et icône atténués) ;
+-- icone(cle) (« cad » = cadenas). h : hauteur du bouton en rem ; tt : taille du texte en rem.
+function Royaume.navV3(
+	parent: Instance,
+	cle: string,
+	nom: string,
+	o: { c: string, i: string?, h: number, tt: number },
+	p: { [string]: any },
+	clic: () -> ()
+): Kit.Bouton
+	local h = o.h
+	local b = creer("TextButton", nil, {
+		Text = "",
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+	})
+	for kk, v in p do
+		b[kk] = v
+	end
+	local orl, emaille = cadreLeger(b, h, Royaume.EMAUX[o.c] or Royaume.EMAUX.bleu)
+	local contenu = Kit.zone(b, { Name = "Contenu", ZIndex = 4 })
+	Kit.ligne(contenu, 0.45, Enum.HorizontalAlignment.Center)
+	local lab = Kit.titre(contenu, nom, o.tt, { LayoutOrder = 2, Name = "Texte", ZIndex = 5 }, { contour = 0.11 })
+	local ic: GuiObject? = nil
+	local eteint = false
+	local self: Kit.Bouton = { o = b } :: any
+	function self.couleur(n: string)
+		eteint = n == "gris" or Royaume.EMAUX[n] == nil
+		Royaume.teinter(orl, emaille, if eteint then Royaume.EMAIL_ETEINT else Royaume.EMAUX[n], eteint)
+		b:SetAttribute("Etat", if eteint then "indisponible" else "disponible")
+		lab.TextTransparency = if eteint then 0.2 else 0
+		if ic and ic:IsA("ImageLabel") then
+			ic.ImageTransparency = if eteint then 0.3 else 0
+		end
+	end
+	function self.texte(v: string)
+		lab.Text = v
+		lab.Visible = v ~= ""
+	end
+	function self.prix(_v: string?) end
+	function self.icone(n: string?)
+		if ic then
+			ic:Destroy()
+			ic = nil
+		end
+		if n then
+			local i = Kit.picto(contenu, n, h * 0.78, Kit.BLANC, { LayoutOrder = 1, ZIndex = 5 })
+			i:SetAttribute("Cle", n)
+			if eteint then
+				i.ImageTransparency = 0.3
+			end
+			ic = i
+		end
+	end
+	self.couleur(o.c)
+	if o.i then
+		self.icone(o.i)
+	end
+	Kit.cliquable(b, cle, clic)
+	b.Parent = parent
+	return self
 end
 
 -- Écusson du HUD (bouton de menu) : blason à pointe, couleur du menu, liseré d'or, icône, nom.

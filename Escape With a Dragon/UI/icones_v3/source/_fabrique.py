@@ -106,6 +106,41 @@ I["speed"] = svg(
     + L("M286 112 L232 248", "#fffbe0", 5, .8),
     '<circle cx="256" cy="260" r="220" fill="url(#halo_cyan)" opacity=".7"/>')
 
+# --- Vitesse du joueur (V253) : botte de cuir ailée, revers et coque d'or, semelle de fer, aile membraneuse au talon,
+# traînées de vent (même famille que « speed » : membrane_vent, halo cyan, traits #9ff6ff)
+aile_botte = "M196 214 L74 96 L40 132 Q92 160 58 196 Q118 200 96 238 Q150 236 160 272 Q182 254 200 262 Z"
+I["speedPlayer"] = svg(
+    L("M18 300 H96 M30 350 H128 M50 404 H150 M22 452 H120", "#9ff6ff", 10, .55)
+    + O(aile_botte, "url(#membrane_vent)", "relief_doux", 11)
+    + L("M196 214 L74 96 M74 96 L40 132 M74 96 L58 196 M74 96 L96 238 M74 96 L160 272", "#0a2a55", 7)
+    + O("M74 96 Q62 70 82 54 Q82 78 92 90 Z", "url(#ivoire)", "relief_doux", 5)
+    + O("M196 120 H316 Q326 120 326 132 L330 276 Q338 304 378 316 L426 330 Q466 342 464 380 L462 404 H182 Q172 404 172 392 L184 132 Q186 120 196 120 Z", "url(#cuir)")
+    + O("M380 318 L426 330 Q466 342 464 380 L462 404 H398 Q408 352 380 318 Z", "url(#or)", sw=9)
+    + L("M330 182 L270 196 M330 222 L268 236 M332 262 L276 276", "#f4d9a0", 7, .9)
+    + L("M196 300 Q260 318 330 300", "#f4d9a0", 4, .7, 'stroke-dasharray="10 8"')
+    + O("M176 404 H464 Q470 404 468 418 L464 434 Q462 444 450 444 H186 Q170 444 170 430 Z", "url(#fer)", sw=9)
+    + O("M182 86 H332 Q344 86 344 100 V136 Q344 148 332 148 H182 Q170 148 170 136 V100 Q170 86 182 86 Z", "url(#or)", sw=10)
+    + gemme(257, 117, 14, "gemme_cyan")
+    + rivets([(190, 430), (446, 430)], 6)
+    + reflet(222, 200, 20, 60, 8, .3),
+    '<circle cx="270" cy="270" r="226" fill="url(#halo_cyan)" opacity=".6"/>')
+
+# --- Vitesse des lézards (V253) : lézard vert lancé de profil, pattes en pleine course, crête rouge, traînées de vent
+# (lecture à 24 px : silhouette allongée en diagonale, distincte de la tête « lizard »)
+I["speedLizard"] = svg(
+    L("M14 292 H92 M28 346 H122 M10 402 H100", "#9ff6ff", 10, .55)
+    + O("M342 300 L388 360 L414 356 L408 376 L376 380 L326 318 Z M214 330 L176 392 L154 392 L160 410 L190 410 L234 344 Z", "#1f6a2a", "relief_doux", 8)
+    + O("M176 296 Q110 304 78 262 Q54 226 74 184 Q90 230 124 250 Q150 262 186 262 Z", "url(#vert)", sw=10)
+    + O("M162 300 Q196 236 286 228 Q350 222 392 200 Q434 180 470 204 Q496 224 478 254 Q460 276 424 278 Q384 290 344 318 Q284 352 206 342 Q164 336 162 300 Z", "url(#vert)")
+    + O("M214 232 l18 -30 18 26 Z M262 224 l20 -32 18 28 Z M312 216 l20 -30 16 26 Z M356 204 l18 -28 14 26 Z", "url(#tissu_rouge)", "relief_doux", 6)
+    + O("M360 296 L436 330 L462 322 L458 342 L428 348 L348 318 Z M236 330 L254 398 L278 402 L266 418 L240 414 L214 340 Z", "url(#vert)", sw=8)
+    + L("M200 322 Q280 330 350 300 Q400 280 440 262", "#0a3510", 6, .7)
+    + "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#0f4a1e" opacity=".55"/>' for x, y, r in [(236, 270, 12), (290, 262, 10), (200, 296, 8), (330, 250, 8)])
+    + '<circle cx="436" cy="222" r="17" fill="url(#braise)" stroke="#1a0b04" stroke-width="6"/><ellipse cx="438" cy="223" rx="4" ry="11" fill="#1a0402"/><circle cx="432" cy="216" r="4" fill="#fff"/>'
+    + '<ellipse cx="480" cy="236" rx="5" ry="3" fill="#0a3510"/>'
+    + reflet(300, 240, 54, 12, -10, .35),
+    '<circle cx="280" cy="280" r="226" fill="url(#halo_cyan)" opacity=".6"/>')
+
 # --- Tête de dragon (rouge, cornes d'ivoire, œil de braise, crocs)
 I["dragon"] = svg(
     O("M180 196 Q120 150 70 150 Q40 152 30 130 Q90 110 150 136 Q196 150 226 176 Z", "url(#ivoire)", sw=11)

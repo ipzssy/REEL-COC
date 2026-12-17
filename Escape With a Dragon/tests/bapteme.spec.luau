@@ -111,7 +111,8 @@ return function(t)
 	t.ok(cfg.GraceHorsZone > 0 and cfg.GraceHorsZone < cfg.Duree, "retour doux rapide")
 
 	-- conseil : nouvelle indication en FIN de liste (les anciens numéros ne bougent pas), proposée avant la zone sauvage
-	t.eq(A.Hints[#A.Hints].id, "bapteme", "ajouté en fin de liste")
+	-- (V253 suite : « monter_dragon » et « voler_libre » sont ajoutés après lui)
+	t.ok(A.Index.bapteme > A.AnciennesEtapes, "ajouté après les anciennes étapes")
 	local posB, posZ
 	for k, i in A.Ordre do
 		if A.Hints[i].id == "bapteme" then

@@ -5,12 +5,20 @@
 -- §0.4 (2026-12-16 nuit) : vrai vol. Le serveur publie les vitesses de vol permises (EggService.refreshFlight :
 -- VolPermis, VolCroisiere, VolElan, VolMontee…) et l'état « EnVol » (intention du client validée ici) ; le client
 -- pilote la physique de son personnage (Controllers/VolFx) ; MoveWatchService contrôle en 3D, sans sanction.
+-- V253 suite (2026-12-18, ÉCRIT, NON TESTÉ EN JEU) : monture RAPIDE du dragon de départ (Shared/Logic/MontureDepart,
+-- Config/Sensations.Monture.Depart, PROVISOIRE). Sans monture choisie, le bouton Monture fait monter le dragon de
+-- départ avec le harnais d'apprenti gratuit (aucun bonus, rien d'enregistré). Il quitte son habitat le temps de la
+-- balade (il ne produit pas pendant qu'il porte son joueur) et y retourne quand le joueur descend (ou se déconnecte).
+-- Attribut du joueur « MontureDepart » = uid du dragon de départ montable (lu par UI/Donnees : HUD et écran Montures).
+-- Faits d'assistance : « monte_dragon » (en selle), « vol_libre » (premier décollage hors baptême).
 local Players = game:GetService("Players")
 
 local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
 local Catalog = require(Shared.Catalog)
 local DragonRoles = require(Shared.Logic.DragonRoles)
+local MontureDepart = require(Shared.Logic.MontureDepart)
+local Sensations = require(Shared.Config.Sensations)
 local Guard = require(script.Parent.Guard)
 local Session = require(script.Parent.Session)
 local DataService = require(script.Parent.DataService)
@@ -25,19 +33,11 @@ for _, s in GameConfig.Saddles do
 end
 
 local COLLIDER = "CollisionMonture"
+local DEPART = Sensations.Monture.Depart
 
 local function refreshSpeed(player: Player)
 	Session.refreshWalkSpeed(player)
 	EggService.refreshCarrySpeed(player)
-end
-
-local function mountUid(profile: { [string]: any }): string?
-	for uid, d in profile.dragons do
-		if DragonRoles.roleOf(d) == "mount" then
-			return uid
-		end
-	end
-	return nil
 end
 
 -- Descend de la monture (sans effet si le joueur est à pied).
@@ -46,7 +46,19 @@ function MountService.dismount(player: Player)
 	if not v or not v.mount then
 		return
 	end
+	local m = v.mount
 	v.mount = nil
+	if m.depart then
+		-- retour au perchoir : son habitat s'il est libre, sinon le premier libre, sinon « Mes dragons »
+		local profile = Session.profile(player)
+		local d = profile and profile.dragons[m.uid]
+		if profile and d and not d.slot and d.role ~= "mount" then
+			d.slot = MontureDepart.retour(profile.dragons, m.uid, m.perchoir, profile.productionSlots)
+			if not d.slot and player.Parent then
+				Session.notify(player, "Info", "Aucun habitat libre : ton dragon t'attend dans « Mes dragons ».")
+			end
+		end
+	end
 	player:SetAttribute("Monture", nil)
 	player:SetAttribute("Plane", nil)
 	player:SetAttribute("EnVol", nil)
@@ -73,7 +85,7 @@ local function seat(
 	saddleId: string,
 	speed: number,
 	strength: number,
-	bapteme: boolean
+	extra: { bapteme: boolean?, depart: boolean?, perchoir: number?, selleVol: string? }
 ): boolean
 	local profile, v = Session.profile(player), Session.Volatile[player]
 	local char = player.Character
@@ -104,7 +116,15 @@ local function seat(
 	weld.Part0, weld.Part1 = root, box
 	weld.Parent = box
 	box.Parent = char
-	v.mount = { uid = uid, speed = speed, strength = strength, bapteme = if bapteme then true else nil }
+	v.mount = {
+		uid = uid,
+		speed = speed,
+		strength = strength,
+		bapteme = extra.bapteme,
+		depart = extra.depart,
+		perchoir = extra.perchoir,
+		selleVol = extra.selleVol,
+	}
 	player:SetAttribute("Plane", nil) -- §0.4 : l'ancien plané (saut maintenu) est remplacé par le vrai vol
 	player:SetAttribute("Monture", table.concat({ d.species, d.mutation, d.size, saddleId }, "|"))
 	refreshSpeed(player)
@@ -125,18 +145,51 @@ function MountService.mount(player: Player): (boolean, string?)
 	if os.clock() < v.stunnedUntil then
 		return false, "Tu es étourdi"
 	end
-	local uid = mountUid(profile)
-	if not uid then
-		return false, "Choisis d'abord une monture dans « Mes dragons »"
-	end
-	local d = profile.dragons[uid]
-	local sp = Catalog.Dragons[d.species]
 	local saddle = if profile.saddles[profile.saddle] then SADDLES[profile.saddle] else nil
-	local ok, why = DragonRoles.canRide(sp.saddleCompatible, sp.archetype, saddle)
-	if not ok or not saddle then
+	local function selleVa(espece: string): boolean
+		local sp = Catalog.Dragons[espece]
+		return sp ~= nil and saddle ~= nil and (DragonRoles.canRide(sp.saddleCompatible, sp.archetype, saddle))
+	end
+	local function raison(espece: string): string?
+		local sp = Catalog.Dragons[espece]
+		if not sp then
+			return "Dragon introuvable"
+		end
+		local _, why = DragonRoles.canRide(sp.saddleCompatible, sp.archetype, saddle)
+		return why
+	end
+	-- V253 suite : monture choisie (comme avant), sinon dragon de départ avec le harnais d'apprenti
+	local plan, why = MontureDepart.plan(profile.dragons, GameConfig.StarterDragon, DEPART.Actif, selleVa, raison)
+	if not plan then
 		return false, why
 	end
-	seat(player, uid, profile.saddle, saddle.speed, saddle.strength, false)
+	local uid = plan.uid
+	local d = profile.dragons[uid]
+	local perchoir: number? = nil
+	if plan.depart then
+		perchoir = d.slot
+		d.slot = nil -- il quitte son habitat le temps de la balade (ProductionService rend ses orbes en cours)
+	end
+	local ok
+	if plan.harnais then
+		ok = seat(player, uid, DEPART.Selle.id, 0, 0, {
+			depart = plan.depart or nil,
+			perchoir = perchoir,
+			selleVol = DEPART.SelleVol,
+		})
+	elseif saddle then
+		ok = seat(player, uid, profile.saddle, saddle.speed, saddle.strength, {
+			depart = plan.depart or nil,
+			perchoir = perchoir,
+		})
+	end
+	if not ok then
+		if plan.depart and not d.slot then
+			d.slot = perchoir -- rien n'a changé
+		end
+		return false, nil
+	end
+	Session.fact(player, "monte_dragon")
 	return true, nil
 end
 
@@ -149,7 +202,7 @@ function MountService.mountBapteme(player: Player, uid: string, saddleId: string
 	if not v or v.mount or not hum or hum.Health <= 0 then
 		return false
 	end
-	return seat(player, uid, saddleId, 0, 0, true)
+	return seat(player, uid, saddleId, 0, 0, { bapteme = true })
 end
 
 -- Branché par BaptemeService : la demande de descente (bouton Monture) pendant un baptême passe par lui.
@@ -181,20 +234,44 @@ function MountService.refresh(player: Player)
 		if not profile.dragons[v.mount.uid] then
 			MountService.dismount(player)
 		end
+	elseif v.mount and v.mount.depart then
+		-- monture de départ : descend si le dragon a disparu, a été reposé ou choisi comme vraie monture
+		local d = profile.dragons[v.mount.uid]
+		if not d or d.slot ~= nil or d.role == "mount" then
+			MountService.dismount(player)
+		end
 	elseif v.mount then
 		local d = profile.dragons[v.mount.uid]
 		local key = player:GetAttribute("Monture")
+		local selle = if v.mount.selleVol then DEPART.Selle.id else profile.saddle -- harnais : clé fixe
 		if
 			not d
 			or DragonRoles.roleOf(d) ~= "mount"
-			or key ~= table.concat({ d.species, d.mutation, d.size, profile.saddle }, "|")
+			or key ~= table.concat({ d.species, d.mutation, d.size, selle }, "|")
 		then
 			MountService.dismount(player)
 		end
 	end
 	publishCompanions(player, profile)
+	MountService.publierDepart(player)
 	refreshSpeed(player)
 	Session.sync(player)
+end
+
+-- Attribut « MontureDepart » : uid du dragon de départ montable avec le harnais (aucune monture choisie), sinon nil.
+function MountService.publierDepart(player: Player)
+	local profile, v = Session.profile(player), Session.Volatile[player]
+	local uid: string? = nil
+	if profile and DEPART.Actif then
+		if v and v.mount and v.mount.depart then
+			uid = v.mount.uid
+		elseif not MontureDepart.monture(profile.dragons) then
+			uid = MontureDepart.dragonDepart(profile.dragons, GameConfig.StarterDragon)
+		end
+	end
+	if player:GetAttribute("MontureDepart") ~= uid then
+		player:SetAttribute("MontureDepart", uid)
+	end
 end
 
 function MountService.setRole(player: Player, uid: string, role: string): (boolean, string?)
@@ -278,6 +355,9 @@ function MountService.start()
 			player:SetAttribute("EnVol", nil)
 		elseif action == "decoller" then
 			if v and v.mount and player:GetAttribute("VolPermis") == true and os.clock() >= v.stunnedUntil then
+				if not v.mount.bapteme and player:GetAttribute("EnVol") ~= true then
+					Session.fact(player, "vol_libre") -- V253 suite : premier vrai vol (assistance)
+				end
 				player:SetAttribute("EnVol", true)
 			else
 				player:SetAttribute("EnVol", nil)
@@ -301,6 +381,10 @@ function MountService.start()
 	DataService.Loaded.Event:Connect(function(player: Player)
 		task.wait(1)
 		MountService.refresh(player)
+	end)
+	-- V253 suite : avant la sauvegarde finale, le dragon de départ monté retourne à son habitat
+	DataService.Releasing.Event:Connect(function(player: Player)
+		MountService.dismount(player)
 	end)
 end
 

@@ -12,6 +12,8 @@ local GameConfig = require(Shared.Config.GameConfig)
 local Layout = require(Shared.Config.Layout)
 local Assistance = require(Shared.Logic.Assistance)
 local Economy = require(Shared.Logic.Economy)
+local MontureDepart = require(Shared.Logic.MontureDepart)
+local Sensations = require(Shared.Config.Sensations)
 local DataService = require(script.Parent.DataService)
 local Session = require(script.Parent.Session)
 local Guard = require(script.Parent.Guard)
@@ -36,6 +38,32 @@ end
 
 -- V253 : branché par BaptemeService ; (profil) -> (baptême proposable maintenant, baptême connu d'office)
 AssistanceService.faitsBapteme = nil :: (({ [string]: any }) -> (boolean, boolean))?
+
+-- V253 suite : monture rapide du dragon de départ. Joueur qui sait déjà monter : monture choisie, selle, Renaissance.
+local function montureConnue(p: { [string]: any }): boolean
+	if (tonumber(p.rebirths) or 0) >= 1 then
+		return true
+	end
+	for _, possede in p.saddles or {} do
+		if possede then
+			return true
+		end
+	end
+	for _, d in p.dragons or {} do
+		if d.role == "mount" and not d.slot then
+			return true
+		end
+	end
+	return false
+end
+-- Une monture choisie, ou le dragon de départ (harnais d'apprenti gratuit), peut être montée.
+function AssistanceService.montureDispo(p: { [string]: any }): boolean
+	local dragons = p.dragons or {}
+	if MontureDepart.monture(dragons) then
+		return true
+	end
+	return Sensations.Monture.Depart.Actif and MontureDepart.dragonDepart(dragons, GameConfig.StarterDragon) ~= nil
+end
 
 function AssistanceService.facts(p: { [string]: any }): Assistance.Facts
 	local U = GameConfig.Upgrades.LizardHarvestSpeed
@@ -95,6 +123,9 @@ function AssistanceService.facts(p: { [string]: any }): Assistance.Facts
 		upgradeBlocksAdopt = coutAdoption ~= nil and nbLezards <= 1 and p.money - coutAmelioration < coutAdoption,
 		baptemeDispo = baptemeDispo,
 		baptemeConnu = baptemeConnu,
+		revenu = tonumber(p.totalEarned) or 0,
+		montureDispo = AssistanceService.montureDispo(p),
+		montureConnue = montureConnue(p),
 	}
 end
 

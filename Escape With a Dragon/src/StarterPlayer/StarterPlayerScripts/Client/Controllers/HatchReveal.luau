@@ -23,6 +23,10 @@ local Net = require(Shared.Net)
 local ModelFactory = require(Shared.Util.ModelFactory)
 local EggFamilies = require(game.ReplicatedStorage.Shared.Logic.EggFamilies)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
+local CreatureAnim = require(script.Parent.CreatureAnim)
+local SensationsFx = require(script.Parent.SensationsFx)
+local Sensations = require(Shared.Logic.Sensations)
+local SensationsJeu = require(Shared.Config.SensationsJeu)
 local State = require(script.Parent.State)
 local Donnees = require(script.Parent.Parent.UI.Donnees)
 local Resultat = require(script.Parent.Parent.UI.Resultat)
@@ -569,7 +573,12 @@ local function play(r: Reveal)
 		return
 	end
 	local prof = GraphicsProfile.get()
-	local speed = prof.cutsceneSpeed
+	-- V253 « game feel » : rythme selon la rareté (Logic/Sensations) : Commun court, Épique / Légendaire et plus
+	-- longs et riches (plus de tremblements, montée sonore, suspense, geste de présentation)
+	local rareInfo = Catalog.Rarities[species.rarity]
+	local sens =
+		Sensations.eclosion(if rareInfo then rareInfo.order else 1, SensationsJeu.Eclosion, SensationsJeu.RaretesMax)
+	local speed = prof.cutsceneSpeed / sens.duree
 	local tier = tierOf(species.rarity)
 	local rcol = Catalog.rarityColor(species.rarity)
 	local elemCol = (ModelFactory.ElementColors :: any)[species.element] or rcol
@@ -627,12 +636,18 @@ local function play(r: Reveal)
 	)
 	local ok = wait_(1.6, speed)
 
-	-- 3. rotation et vacillement
+	-- 3. rotation et vacillement : l'œuf tremble DE PLUS EN PLUS (amplitude croissante, rythme qui s'accélère)
 	if ok then
-		for i = 1, 3 do
-			local a = if i % 2 == 0 then -12 else 12
-			tween(egg, 0.22 / speed, { CFrame = eggHome * CFrame.Angles(0, math.rad(60 * i), math.rad(a)) })
-			ok = wait_(0.26, speed)
+		local n = sens.tremblements
+		for i = 1, n do
+			local amp = Sensations.tremblement(i, n, sens.amplitude)
+			local a = if i % 2 == 0 then -amp else amp
+			local pas = 0.26 - 0.12 * (i - 1) / math.max(1, n - 1)
+			tween(egg, pas * 0.85 / speed, { CFrame = eggHome * CFrame.Angles(0, math.rad(40 * i), math.rad(a)) })
+			if i == n - 1 or i % 3 == 0 then
+				sfx(gui, "fissure", 0.25, 0.7 + 0.1 * i / n) -- craquements sourds annonciateurs
+			end
+			ok = wait_(pas, speed)
 			if not ok then
 				break
 			end
@@ -700,6 +715,20 @@ local function play(r: Reveal)
 	if ok then
 		attract.Enabled = true
 		sfx(gui, "charge", 0.55)
+		if sens.montee then
+			-- montée sonore : la hauteur grimpe jusqu'à l'explosion (son original, sinon « charge » déjà importé)
+			local m = SensationsFx.son("MonteeEclosion", 0.8)
+			if m then
+				local fin = m.PlaybackSpeed * 1.6
+				TweenService:Create(m, TweenInfo.new(2.6 / speed, Enum.EasingStyle.Quad), { PlaybackSpeed = fin })
+					:Play()
+				task.delay(3.2 / speed, function()
+					if m.Parent then
+						TweenService:Create(m, TweenInfo.new(0.25), { Volume = 0 }):Play()
+					end
+				end)
+			end
+		end
 		if prof.beams and tier >= 2 then
 			local a1 = Instance.new("Attachment")
 			a1.Parent = egg
@@ -751,6 +780,14 @@ local function play(r: Reveal)
 			cameraShake(cam, cam.CFrame, 0.25, 0.8 / speed)
 		end
 		ok = ok and wait_(0.35, speed)
+		-- suspense (raretés hautes) : l'œuf se fige, sa lumière culmine, un instant de silence avant l'explosion
+		if ok and sens.suspense > 0 then
+			egg.CFrame = eggHome * CFrame.new(0, 0.6, 0)
+			if light then
+				tween(light, sens.suspense / speed, { Brightness = 5, Range = 26 })
+			end
+			ok = wait_(sens.suspense, speed)
+		end
 	end
 
 	-- 7. ouverture de la coquille + 8. explosion
@@ -834,6 +871,28 @@ local function play(r: Reveal)
 	tween(scaleVal, if ok then 0.6 / speed else 0.01, { Value = full * fit }, Enum.EasingStyle.Back)
 	if ok then
 		sfx(gui, "revelation", 0.6)
+		-- le dragon s'anime aussitôt : boucle de repos puis son geste (salut, rugissement ou présentation)
+		CreatureAnim.loop(dragon, "Repos")
+		task.delay(0.45 / speed, function()
+			if dragon.Parent and not skipRequested then
+				CreatureAnim.oneShot(dragon, sens.geste)
+			end
+		end)
+		if sens.riche then
+			-- second éclat coloré et halo de rareté pendant la présentation
+			task.delay(0.6 / speed, function()
+				if gui.Parent and not skipRequested then
+					flash.BackgroundColor3 = rcol
+					flash.BackgroundTransparency = 0.72
+					tween(flash, 0.5 / speed, { BackgroundTransparency = 1 })
+				end
+			end)
+			local halo = Instance.new("PointLight")
+			halo.Color = rcol
+			halo.Range = 20
+			halo.Brightness = 2.5
+			halo.Parent = scene:FindFirstChild("Socle")
+		end
 	end
 	emitter(scene:FindFirstChild("Socle") :: BasePart, elemCol, {
 		Speed = NumberRange.new(1, 3),
@@ -848,7 +907,7 @@ local function play(r: Reveal)
 	if ok then
 		local t0 = os.clock()
 		local pivot = dragon:GetPivot()
-		local dur = (if tier >= 3 then 3.2 else 2.4) / speed
+		local dur = sens.presentation / prof.cutsceneSpeed
 		while os.clock() - t0 < dur and not skipRequested do
 			local k = (os.clock() - t0) / dur
 			dragon:PivotTo(pivot * CFrame.Angles(0, math.rad(40 * math.sin(k * math.pi)), 0))

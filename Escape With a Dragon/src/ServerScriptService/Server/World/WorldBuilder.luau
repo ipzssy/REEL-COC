@@ -469,6 +469,7 @@ local function dragonStatue(parent: Instance, at: Vector3)
 end
 
 -- Îles flottantes + cascades en arrière-plan (hors zone jouable, sans collision)
+local ILES_VILLAGE = false -- PROVISOIRE (V253) : îles flottantes d'arrière-plan du village
 local function floatingIsland(parent: Instance, at: Vector3, s: number)
 	local props = { CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }
 	Build.shape(
@@ -581,7 +582,10 @@ local function buildVillage(root: Instance)
 			cherryTree(village, p, rng:NextNumber(0.9, 1.4))
 		end
 	end
-	-- Arrière-plan : îles flottantes et cascades (décor VOLONTAIRE, sans collision, hors des murs du village)
+	-- Arrière-plan : îles flottantes et cascades (décor sans collision, hors des murs du village). V253 (2026-12-17) :
+	-- retirées (ILES_VILLAGE = false, PROVISOIRE) — vues depuis la place (capture CQ V253), un disque d'herbe posé sur
+	-- un caillou et des cascades qui s'arrêtent dans le vide lisaient comme des structures flottantes involontaires.
+	-- true les rétablit telles quelles (aucune autre dépendance).
 	for i, at in
 		{
 			Vector3.new(-half.X - 60, 90, pc.Z + 60),
@@ -591,7 +595,9 @@ local function buildVillage(root: Instance)
 			Vector3.new(0, 150, Layout.VillageNorthZ + 250),
 		}
 	do
-		floatingIsland(village, at, 0.9 + (i % 3) * 0.3)
+		if ILES_VILLAGE then
+			floatingIsland(village, at, 0.9 + (i % 3) * 0.3)
+		end
 	end
 	-- Panneaux de classement (contenu rempli par LeaderboardService, phase 10)
 	for i, title in { "Meilleurs récolteurs", "Richesse", "Collection", "Rebirth" } do
@@ -2905,12 +2911,14 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 				Enum.Material.Wood
 			)
 			for _, s in { -1, 1 } do
-				local hp = sol - 1.2 - pied
+				-- V253 : poteaux descendus jusqu'au sol de la base (y 0) ; un poteau partait de la terrasse (pied) et
+				-- flottait à 2,5 studs au-dessus de l'herbe là où il dépasse le bord de la terrasse
+				local hp = sol - 1.2
 				rPart(
 					hab,
 					"Poteau",
 					Vector3.new(0.7, hp, 0.7),
-					at(s * (R + 0.6), pied + hp / 2, z),
+					at(s * (R + 0.6), hp / 2, z),
 					REF.Bois,
 					Enum.Material.Wood,
 					true
@@ -4469,6 +4477,16 @@ local function buildBase(root: Instance, index: number): BaseRefs
 		)
 		st:SetAttribute("RollSlot", i)
 		rolls[i] = st
+		-- V253 : la station (bas à y 1) flottait 0,6 stud au-dessus du dallage (haut à y 0,4) : socle de pierre
+		Build.part(
+			model,
+			"RollSocle",
+			Vector3.new(8.6, 0.6, 8.6),
+			at(Layout.rollLocal(i) + Vector3.new(0, -0.3, 0)),
+			PAL.CobbleDark,
+			Enum.Material.Cobblestone,
+			{ CanCollide = false, CastShadow = false }
+		)
 	end
 	local signPart = Build.part(
 		model,
@@ -4647,7 +4665,7 @@ local function dressVillageV5(village: Instance, f: Instance)
 		f,
 		"Plaque",
 		Vector3.new(7, 2.4, 0.4),
-		CFrame.new(pc + Vector3.new(0, 7.6, -6.3)),
+		CFrame.new(pc + Vector3.new(0, 7.6, -5.2)), -- V253 : plaquée sur la face avant du socle (z -5), plus en l'air
 		gold,
 		Enum.Material.Foil,
 		free
