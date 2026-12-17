@@ -16,9 +16,9 @@
 local AS = game:GetService("AssetService")
 local RS = game:GetService("ReplicatedStorage")
 
-local MODELE = 0 -- PROVISOIRE : identifiant du FBX envoyé
-local COULEUR, RUGOSITE = 0, 0 -- PROVISOIRE : identifiants des deux images
-local NORMALE = 0 -- PROVISOIRE : identifiant de la carte normale (facultatif)
+local MODELE = 97563173846103 -- téléversé le 2026-12-17 (Open Cloud)
+local COULEUR, RUGOSITE = 139710267882489, 72425922490958 -- téléversées le 2026-12-17
+local NORMALE = 93602846155629 -- téléversée le 2026-12-17
 -- Même échelle que v1 (9 studs pour 10,955 unités Blender) : la plus grande dimension du maillage v2 est l'envergure
 -- de liaison (16,732 unités, ailes ouvertes) -> 13,75 studs ; le corps (12,935 unités) mesure 10,6 studs. ×1,35 en jeu.
 local LONGUEUR = 16.732 * 9 / 10.955

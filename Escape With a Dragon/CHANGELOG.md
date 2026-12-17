@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## Environnement de développement (2026-12-17)
+- `PLUGINS_ROBLOX.md` : MCP Roblox (capacités essayées), 13 plugins vérifiés sur sources officielles, outils d'optimisation,
+  mesures SceneAnalysisService (579 k triangles / 359 appels hors ombres, 84 lumières actives).
+- Dragon de départ v2 téléversé (modèle 97563173846103, 3 textures) et installé dans la place privée (v263) :
+  `ReplicatedStorage.Assets.DragonsVariantes.Brindeflamme_BraiseMalicieuseV2`, 43 os. Code V256 pas encore synchronisé.
+- Essais MCP rangés dans `ServerStorage.EssaisMCP` (tour procédurale, lanterne générée) ; matériau `EWAD_EssaiPaveChateau`.
+
 ## V256 — validation conditionnelle V253 : dragon de départ, game feel, cohérence (2026-12-17, écrit, non testé en jeu)
 - Dragon de départ v2 « Braise malicieuse » : 8 824 triangles, 43 os (37 de la famille + paupières, oreilles), envergure
   18,6 studs, écailles (couleur + rugosité + normale), 23 pistes dont Repos/Vol/Plane/Accueil refaites.

@@ -16,6 +16,7 @@ https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/
 | Juger la sélection SFXMint | `../SONS/SELECTION_V1.md` + `../SONS/selection_v1.json` (événement, sons candidats, écartés, lacunes) | les pages `sfxmint.com/sounds/<nom>` donnent titre, description et licence |
 | Règles de cohérence sonore | `../SONS/CHARTE_SONORE.md` | texte |
 | Comparatif des outils de design | `../OUTILS_DESIGN_ALTERNATIVES.md` | texte |
+| Plugins Roblox, MCP, mesures de performance | `../PLUGINS_ROBLOX.md` | texte |
 
 ## Limites (à connaître)
 - ChatGPT ne peut **pas écouter** un son à partir d'un lien GitHub. Pour une vraie écoute, le propriétaire télécharge

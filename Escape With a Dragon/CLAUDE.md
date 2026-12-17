@@ -74,6 +74,11 @@ Interfaces sans abonnement : `OUTILS_DESIGN_ALTERNATIVES.md`. Sons : `SONS/CHART
 `POUR_CHATGPT/` (relancer `python tools/index_ressources.py` avant chaque commit de visuels ou de sons ; `tools/rendu_ui.py`
 le fait déjà). Interfaces et icônes : lire `UI/LIRE_MOI.md` (DA des icônes V2 ; V1 refusée et archivée). Penpot : `OUTILS_EXTERNES.md`.
 
+## Plugins Roblox et IA (2026-12-17)
+Lire `PLUGINS_ROBLOX.md` avant toute création 3D, effet, animation ou optimisation : MCP officiel déjà branché (ne pas
+réinstaller), capacités essayées, plugins tiers vérifiés (ids officiels, prix, aucun achat), mesures SceneAnalysisService.
+Installer un plugin tiers = action du propriétaire (Creator Store ou permission `studio.plugin:apis`).
+
 ## Outils
 - `tools/setup_toolchain.sh` (Linux) ou `rokit install` (Windows/Mac) : rojo, lune, stylua, luau-lsp.
 - `tools/check.sh` : StyLua + luau-lsp (types de l'API Roblox réelle) + tests Lune + `rojo build`.
