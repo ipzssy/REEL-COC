@@ -22,7 +22,8 @@ Texte de la demande : `GAME_DESIGN.md` §0. Dépendances du vol : `VOL_ET_POURSU
 - **Réglage manuel** dans Studio : `Workspace.PlayerScriptsUseInputActionSystem = Enabled` (non modifiable par script).
 
 ## Restant
-- Captures avant/après de la zone des bases et vidéos de jeu réel : exigent Studio au premier plan (accord du propriétaire).
+- Captures réelles « après » et vidéos faites le 2026-12-17 (`SUIVI_VISUEL/2026-12-17_corrections_reel`). Aucune capture
+  réelle « avant » n'existe ; capture en l'air par la gardienne pas encore filmée.
 - Vrais appareils (téléphone, tablette, console) non essayés. Sons de la Force en modération.
 - Message console « rbxassetid://203785492 » d'origine inconnue.
 

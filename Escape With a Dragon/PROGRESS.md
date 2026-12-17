@@ -1,5 +1,9 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-17 — SÉANCE FILMÉE (Studio au premier plan, accord).** Captures réelles de la zone des bases (après),
+station et séance de Force, vol en monture, vol d'œuf et fuite avec gardienne en vol : `SUIVI_VISUEL/2026-12-17_corrections_reel`.
+Pas de capture réelle « avant » (n'existait pas). Capture en l'air par la gardienne non filmée. Non validé.
+
 **2026-12-17 (nuit) — CORRECTIONS PRIORITAIRES INTÉGRÉES ET ESSAYÉES EN JEU (place v242, sans image).** Force du
 personnage (4 stations gratuites, cadence vérifiée), village compact, 30 murs invisibles, récupération des chutes
 (3 cas vérifiés), vrai vol en monture (décollage, montée, élan, atterrissage vérifiés), gardiens volants (décollage

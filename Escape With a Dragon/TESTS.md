@@ -1,5 +1,19 @@
 # TESTS.md
 
+## Corrections prioritaires — séance FILMÉE 2026-12-17, Studio AU PREMIER PLAN (accord), place v242
+Vraies touches du clavier envoyées au jeu ; profil d'essai ; jour imposé puis remis.
+- Force : touche E → répétitions validées (barre 15 / 144), personnage animé, panneau affiché. Vu à l'image.
+- Vol : F décolle, Espace monte, W avance, Maj élan, A vire, C descend, F atterrit (posé, EnVol nil). Vu à l'image,
+  caméra du jeu qui suit la monture, ailes déployées.
+- Œuf sur la monture : E maintenu 1 s à moins de 12 studs → œuf pris ; vol jusqu'au village → « sécurisé », « Bravo ».
+  À 12,7 studs le nid ne réagit pas (distance d'activation 12 : voulu).
+- Gardienne du biome 1 : décolle pendant la fuite (relevé y 42 à 54, état « vol »), puis revient se poser au repaire.
+  Les trois fuites ont réussi : capture en l'air NON filmée (vérifiée seulement par journal, voir plus bas).
+- Console : aucune erreur de script ; `rbxassetid://203785492` toujours présent.
+- Défaut de MA méthode (pas du jeu) : un premier essai de vol avait une caméra bloquée par mon réglage de caméra de la
+  séance de Force ; refait dans une partie propre.
+- Non vérifiés : vrai téléphone, tablette, manette ; son.
+
 ## Corrections prioritaires — 2026-12-17 (nuit), place v242, Studio en ARRIÈRE-PLAN (aucune image)
 - Synchronisation Studio : 28 fichiers, chacun vérifié par somme de contrôle (« OK »).
 - `tools/check.sh` : TOUT EST VERT (28 102 assertions, 0 suite en échec, rojo build OK ; tests `entrainementforce`, `recuperation`, `volmonture` compris).

@@ -110,11 +110,22 @@ Dossier : [CAPTURES/VISITE_COMPLETE](https://github.com/ipzssy/REEL-COC/tree/cla
 
 <!-- fin:CAPTURES/VISITE_COMPLETE -->
 
+<!-- debut:SUIVI_VISUEL/2026-12-17_corrections_reel -->
+## Suivi visuel — corrections prioritaires, CAPTURES RÉELLES Studio (2026-12-17, place v242)
+Studio au premier plan avec accord ; vraies touches du clavier. Aucune capture réelle « avant » n'existe (plan calculé seulement).
+- Zone des bases APRÈS : [vue haute](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-17_corrections_reel/apres_bases_vue_haute.jpg) · [dessus](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-17_corrections_reel/apres_bases_dessus.jpg) · [nuit](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-17_corrections_reel/apres_bases_nuit.jpg) · avant = [plan calculé](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_corrections_village/plan_avant.png)
+- Force : [station](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-17_corrections_reel/station_force.jpg) · [séance](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-17_corrections_reel/station_force_seance.jpg) · [vidéo](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-17_corrections_reel/force_seance.mp4)
+- Vol : [vidéo du vol](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-17_corrections_reel/vol_monture.mp4)
+- Œufs et gardienne : [œuf, nid proche](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-17_corrections_reel/vol_oeuf_nid_proche.mp4) · [fuite, gardienne en vol](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-17_corrections_reel/vol_oeuf_fuite_gardienne.mp4) · [vue de côté](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-17_corrections_reel/poursuite_gardienne_vue_cote.mp4) · [notes et défauts](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-17_corrections_reel/README.md)
+
+  ![zone des bases après](https://raw.githubusercontent.com/ipzssy/REEL-COC/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-17_corrections_reel/apres_bases_vue_haute.jpg)
+<!-- fin:SUIVI_VISUEL/2026-12-17_corrections_reel -->
+
 <!-- debut:SUIVI_VISUEL/2026-12-16_corrections_village -->
 ## Suivi visuel — corrections prioritaires : village compact (2026-12-17) — PLAN CALCULÉ, pas une capture
 Plans dessinés à partir des coordonnées du jeu (`tools/plan_village.py`), pas des images de Studio.
 - [Plan avant](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_corrections_village/plan_avant.png) · [plan après](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_corrections_village/plan_apres.png) · [comparaison](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_corrections_village/plan_comparaison.png) · [distances](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_corrections_village/distances.md) · [notes](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_corrections_village/README.md)
-- Reste à faire : captures et vidéos réelles avant/après (Studio au premier plan, accord du propriétaire).
+- Captures réelles « après » et vidéos : bloc 2026-12-17 ci-dessus. Aucune capture réelle « avant ».
 <!-- fin:SUIVI_VISUEL/2026-12-16_corrections_village -->
 
 <!-- debut:SUIVI_VISUEL/2026-12-16_lezards_v8 -->
