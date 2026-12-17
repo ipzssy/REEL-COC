@@ -1,5 +1,14 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-17 (soir) — V248 SYNCHRONISÉE ET ESSAYÉE CÔTÉ SERVEUR (place privée).** Les 12 fichiers du lot V248 sont
+dans Studio, identiques à GitHub. Constaté en jeu : base 1 construite avec l'architecture de référence (1 484 pièces,
+12 lumières, 8 habitats, enseigne gravée « Base de … »), aucune erreur de script. **Migration réelle 21 -> 8 : CONFORME**
+(DataStore réel, clé d'essai, 30 dragons conservés, 8 posés, 13 rangés, remboursement 1 460 539 une seule fois ; 2e chargement
+sans nouvelle migration). Serveur à 60 Hz ; zone sauvage = 145 lumières et 60 particules sur 253 lumières au total (suspect
+n° 1 pour les 47,6 images/s, À CONFIRMER côté client). Nouveau joueur passif : 0 pièce en 3 min, dragon non posé tant que le
+joueur n'agit pas. RESTE (demande le premier plan de Studio, autorisation à demander) : images/s client, partie réelle de
+10 min, vidéo rapprochée du cycle d'un dragon, captures de la base de référence et du vortex.
+
 **2026-12-18 — CONTRÔLE QUALITÉ V248 (ÉCRIT, NON TESTÉ EN JEU).** Base de référence (base 1 seulement, réglage
 BaseReference PROVISOIRE) : remparts de grès, donjon, échoppe, forge, 8 habitats naturels et médiévaux, végétation, chemins,
 signalétique gravée ; 1 492 pièces, 12 lumières. Vortex à profondeur (3 couches, gorge sombre, runes). Éclat des dragons placés

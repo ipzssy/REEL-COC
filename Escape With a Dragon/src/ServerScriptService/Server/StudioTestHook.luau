@@ -463,10 +463,25 @@ local function verifierMigration(): string
 		)
 	)
 	-- argent : remboursement des emplacements retirés, une seule fois (les gains depuis le chargement s'ajoutent)
+	-- Essai du 2026-12-17 : à la 2e session (idempotence), l'argent contient aussi les gains de la 1re session, ce qui
+	-- dépasse vite le remboursement : le contrôle n'est alors qu'indicatif (l'idempotence se lit à l'absence d'une
+	-- seconde ligne « [DataService] migration » : la migration v2 -> v3 ne s'applique qu'à un profil de version 2).
+	local premiere = temoin.verifieLe == nil
+	if premiere then
+		temoin.verifieLe = os.time()
+	end
 	local rembourse = attendu.money - avant.money
 	local ecart = (tonumber(p.money) or 0) - attendu.money
+	if not premiere then
+		table.insert(
+			lignes,
+			("INFO   argent %s (session suivante : gains des sessions précédentes inclus, contrôle indicatif ; "):format(
+				tostring(p.money)
+			) .. "vérifier qu'aucune nouvelle ligne « [DataService] migration » n'apparaît dans la sortie)"
+		)
+	end
 	verifier(
-		ecart >= 0 and ecart < math.max(1, rembourse),
+		not premiere or (ecart >= 0 and ecart < math.max(1, rembourse)),
 		("argent avant %d -> après %s ; remboursement attendu %d ; écart %d (gains depuis le chargement : production, "):format(
 			avant.money,
 			tostring(p.money),

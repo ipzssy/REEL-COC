@@ -51,6 +51,21 @@ puis `clampSlots`), sans jamais toucher la sauvegarde réelle `P_<UserId>` du pr
    décor des bases), et référence finale (stabilité). Masquages LOCAUX et restaurés ; rien n'est répliqué ni sauvegardé.
 4. Résultat aussi dans l'attribut local `workspace.MesurePerfResultat` (JSON).
 
+## Résultats réels V248 — 2026-12-17 (soir, place privée, sans premier plan)
+| Essai | Résultat |
+|---|---|
+| Démarrage serveur après synchronisation | OK, aucune erreur de script (seul avertissement connu : rbxassetid://203785492, type de ressource) |
+| Base de référence (base 1) | construite : 1 484 pièces, 12 lumières, 8 Perchoir, enseigne gravée « Base de Aisko_hm » ; bases 2-4 : 714 pièces, 19 lumières (ancienne architecture) |
+| `preparerMigration("migr21")` | DataStore réel = true ; profil v2 écrit sous `ESSAI_migr21_<UserId>` |
+| Chargement migr21 | sortie : `[DataService] migration 2 -> 3 … emplacements 21 -> 8 (plafond 8), 13 dragon(s) rangé(s) dans l'inventaire, 1460539 pièces rendues` |
+| `verifierMigration` (1re session) | **MIGRATION RÉELLE : TOUT EST CONFORME** (version 3, 8 emplacements, niveau 6, 30/30 dragons, 8 posés, 3 lézards, 0 incohérence) |
+| Idempotence (2e chargement) | aucune nouvelle ligne de migration ; valeurs identiques. Contrôle d'argent en ÉCHEC = fausse alerte de l'outil (gains de la 1re session ; revenu mesuré ≈ 36 000 pièces/s, ventes par paquets de ~1,9 M) → outil corrigé |
+| `mesurePerf` (serveur, après `fillOthers`) | 60,0 Hz. Base1 1 554 pièces / 12 lumières / 17 GUI 3D ; Base2-4 758-815 pièces / 19-28 lumières ; Monde.ZoneSauvage 5 472 pièces (4 747 maillages), **145 lumières, 60 particules** ; monde entier 9 947 pièces, 253 lumières, 66 particules |
+| Nouveau joueur passif (`neuf_20261217_1`, 2 min 56) | profil NEUF ; 0 pièce, 1 dragon non posé, temps mort continu : le début dépend d'un geste du joueur (à jouer pour de vrai) |
+| NON FAIT (premier plan de Studio requis) | images/s client (`mesure_perf_client.luau`), partie réelle de 10 min, vidéo du cycle d'un dragon, captures |
+
+ProfilVierge remis à nil à la fin.
+
 ## Essai en jeu des bases compactes — 2026-12-18 (place privée v248)
 - Serveur : 8 perchoirs et 8 habitats par base ; Unlocked 2 au départ ; fillBase -> vols publiés (VolDuree 9,4 à 14,4 s), OrbesHabitat 0 à 7, aucun Waiting.
 - Visuel (Studio au premier plan, autorisé) : vidéos de 30 s ; trajectoires courbes, orbes portées, dépôt au-dessus du collecteur.

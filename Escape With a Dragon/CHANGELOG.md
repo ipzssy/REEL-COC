@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## V248 synchronisée et essayée côté serveur — 2026-12-17 (soir)
+- Place privée : WorldBuilder, BaseReference, VortexFx, Visuals, CreatureAnim, MutationFx, Monde9Lod, HabitatsVol,
+  TrajectoireVol, ProductionService, GameConfig, StudioTestHook identiques à GitHub.
+- StudioTestHook.verifierMigration : contrôle d'argent indicatif aux sessions suivantes (fausse alerte constatée à
+  l'essai d'idempotence : les gains de la 1re session dépassaient le remboursement).
+
 ## Contrôle qualité V248 — 2026-12-18
 - WorldBuilder : architecture de la base de référence (BaseReference.Bases = {[1]=true}) ; textes flottants retirés sur cette base.
 - VortexFx réécrit ; Visuals.attenuerEclat ; CreatureAnim graine par dragon ; TrajectoireVol.placesDepot (serveur aligné) ; Monde9Lod masque le décor hors couloir vu du village.
