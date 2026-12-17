@@ -1,5 +1,56 @@
 # TESTS.md
 
+## Contrôle qualité V248 — outils d'essai (2026-12-18)
+Commandes du crochet Studio (`src/ServerScriptService/Server/StudioTestHook.luau`, Studio uniquement), appelées côté
+serveur par `game.ServerStorage.StudioTest:Invoke(...)`. Tests Lune : `tests/outils_studio.spec.luau` (même DataStore et
+même forme de clé que DataService, préfixe d'essai, verrou ; migration après aller-retour JSON, idempotence),
+`tests/debutant.spec.luau` (première expérience simulée). **Aucun de ces outils n'a encore été lancé dans Studio.**
+
+### Migration réelle 21 → 8 — procédure
+But : prouver la migration v2 → v3 par le VRAI chemin (DataStore réel, `DataService.load`, verrou, `ProfileSchema.migrate`
+puis `clampSlots`), sans jamais toucher la sauvegarde réelle `P_<UserId>` du propriétaire.
+1. Prérequis : place enregistrée dans le cloud, « Enable Studio Access to API Services » activé. Sans DataStore réel
+   (`Invoke("info")` → « DataStore réel=false »), `preparerMigration` refuse : en mémoire, rien ne survit à l'arrêt du test.
+2. En mode édition : `game.ServerStorage:SetAttribute("ProfilVierge", "outil")` (n'importe quel nom SAUF celui de
+   l'essai). Lancer Play. `preparerMigration` refuse si la session utilise la vraie sauvegarde.
+3. Côté serveur : `game.ServerStorage.StudioTest:Invoke("preparerMigration", "migr21")`. Écrit sous
+   `ESSAI_migr21_<UserId>` (DataStore `EWAD_Profiles_v1`) un profil v2 : schéma 2, 21 emplacements,
+   `upgrades.ProductionSlots = 19`, 30 dragons variés dont 21 posés sur 1..21, 3 lézards, 50 000 pièces, Renaissance 3.
+   Refus : verrou de session de moins de 180 s sur la clé, session en cours sur cette clé (ProfilVierge = migr21), clé
+   contenant une sauvegarde d'essai non préparée par l'outil (conservée). La réponse donne l'état ATTENDU et le journal.
+4. Arrêter le test. `game.ServerStorage:SetAttribute("ProfilVierge", "migr21")`. Relancer Play.
+   Sortie attendue : `[DataService] migration 2 -> 3 <UserId> v2->v3 : emplacements 21 -> 8 (plafond 8), 13 dragon(s)
+   rangé(s) dans l'inventaire, <N> pièces rendues`.
+5. `Invoke("verifierMigration")` : version, emplacements (8), niveau « Dragons producteurs » (6), 30 dragons (aucun
+   manquant ni modifié), posés ≤ 8 uniques et valides (mêmes que la migration attendue), lézards/œufs conservés, argent
+   avant → après avec le remboursement attendu (1,46 M environ à R3 ; un écart ≥ remboursement = remboursé deux fois),
+   incohérences, journal. Première ligne : « MIGRATION RÉELLE : TOUT EST CONFORME » ou le nombre d'échecs.
+6. Idempotence : arrêter, relancer (toujours ProfilVierge = migr21), `Invoke("verifierMigration")` : mêmes valeurs,
+   aucune nouvelle ligne de migration, argent sans second remboursement.
+7. Recommencer : `preparerMigration` accepte de réécrire une clé qu'il a lui-même préparée (aucun verrou actif).
+8. Fin : remettre `ProfilVierge` à la valeur habituelle (ou l'effacer pour revenir à la vraie sauvegarde, à éviter).
+
+### Vrai nouveau joueur (sans injection) — procédure
+1. `game.ServerStorage:SetAttribute("ProfilVierge", "neuf_<date>_<n>")` (nom JAMAIS utilisé : profil vierge), Play.
+2. Jouer réellement 10 minutes sans `grant`, `fillBase`, `upgrade` ni `assist argent=` (aucune ressource donnée).
+3. `Invoke("journalNouveauJoueur")` (ou `"json"`) : horodatages depuis le chargement (dragon posé, 1re orbe déposée,
+   1er revenu, 1re vente par un lézard / à la main, zone sauvage, œuf pris / ramené / couvé, éclosion, habitat n° k
+   acheté, 1re amélioration du panneau, 1re amélioration d'un dragon, dragon n° k, Roll, lézard adopté), compteurs et
+   temps morts (> 60 s sans jalon). Lecture seule. Première ligne : « profil NEUF au chargement » attendu.
+4. Comparer à `lune run tools/sim_debutant 10` (tableau d'ECONOMY.md « Première expérience »). `"reset"` remet t = 0.
+
+### Performances 4 bases — procédure
+1. Play, côté serveur : `Invoke("fillBase")`, `Invoke("fillOthers")`, puis `Invoke("mesurePerf")` : instances par base
+   (pièces, maillages, lumières, particules, Beam, Trail, GUI 3D, modèles animés), dragons et lézards que chaque client
+   devra dessiner, 10 ensembles les plus lourds du monde, cadence du serveur (Hz).
+2. Fenêtre Studio AU PREMIER PLAN (accord du propriétaire), PC au repos, caméra fixe voyant les 4 bases.
+3. Côté CLIENT : coller `tools/studio/mesure_perf_client.luau` (execute_luau en contexte client ou barre de commande
+   sur « Client »). Il rend la main aussitôt et imprime `[mesurePerf]` pendant ~2 min 30 : inventaire des visuels
+   locaux, images/s de référence, puis sans vortex, sans dragons des autres bases, sans aucun dragon, sans lézards, sans
+   décor des bases, sans le reste du monde, sans lumières, sans particules/Beam/Trail, sans tout (vortex + créatures +
+   décor des bases), et référence finale (stabilité). Masquages LOCAUX et restaurés ; rien n'est répliqué ni sauvegardé.
+4. Résultat aussi dans l'attribut local `workspace.MesurePerfResultat` (JSON).
+
 ## Essai en jeu des bases compactes — 2026-12-18 (place privée v248)
 - Serveur : 8 perchoirs et 8 habitats par base ; Unlocked 2 au départ ; fillBase -> vols publiés (VolDuree 9,4 à 14,4 s), OrbesHabitat 0 à 7, aucun Waiting.
 - Visuel (Studio au premier plan, autorisé) : vidéos de 30 s ; trajectoires courbes, orbes portées, dépôt au-dessus du collecteur.

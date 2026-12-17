@@ -1,0 +1,21 @@
+{
+ "maillage": "Brindeflamme",
+ "fps": 24.0,
+ "animations": {
+  "Plane": {
+   "frames": 25,
+   "duree": 2.0,
+   "boucle": true
+  },
+  "Repos": {
+   "frames": 25,
+   "duree": 2.0,
+   "boucle": true
+  },
+  "Vol": {
+   "frames": 13,
+   "duree": 1.0,
+   "boucle": true
+  }
+ }
+}

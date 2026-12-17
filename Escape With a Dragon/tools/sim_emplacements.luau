@@ -1,7 +1,7 @@
 --!nocheck
 -- Bases compactes (décision du propriétaire, 2026-12-17) : compare l'ancien modèle à 21 emplacements et un réglage
 -- d'emplacements, sur plusieurs graines (stratégie « actif », médianes).
--- lune run tools/sim_emplacements <réglage> [max prixBase croissance exigésBase exigésPar bonusRenaissance]
+-- lune run tools/sim_emplacements <réglage> [max prixBase croissance exigésBase exigésPar bonusRenaissance prixLezard]
 -- Réglages : « avant » (21 emplacements, valeurs du 2026-12-16) ; « actuel » (GameConfig tel quel) ;
 -- « plafond6 » (GameConfig avec 6 emplacements au plus). Arguments numériques facultatifs : remplacent les valeurs.
 local Sim = require("../tests/progression_sim")
@@ -31,6 +31,7 @@ n(4, "SlotPriceGrowth", GC.Base)
 n(5, "RequiredSlotsBase", GC.Rebirth)
 n(6, "RequiredSlotsPerRebirth", GC.Rebirth)
 n(7, "MultiplierPerRebirth", GC.Rebirth)
+n(8, "Base", GC.Upgrades.LizardSlots) -- V248 : prix du 1er lézard actif supplémentaire (essai « première expérience »)
 
 local SNAP = { 10 * 60, 30 * 60, 3600, 3 * 3600, 10 * 3600, 24 * 3600 }
 local SEEDS = { 7, 3, 11, 29, 41, 57 }

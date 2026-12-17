@@ -92,4 +92,35 @@ function HabitatsVol.habitat(i: number): Habitat
 	return HabitatsVol.Habitats[((i - 1) % n) + 1]
 end
 
+-- ===== Contrôle qualité V248 : dépôts, désynchronisation, éclat des dragons placés (PROVISOIRE) =====
+-- Section ajoutée le 2026-12-18 (effets et animations) ; ne modifie ni les positions des habitats ni les règles.
+
+-- Places de dépôt (Shared/Logic/TrajectoireVol.placesDepot, client Visuals) : directions étalées et étages alternés.
+HabitatsVol.Depots = {
+	Etalement = math.rad(70), -- PROVISOIRE : demi-éventail des directions de dépôt autour du collecteur
+	Etage = 3.5, -- PROVISOIRE : studs entre deux étages de dépôt
+	Etages = 3, -- PROVISOIRE : nombre d'étages (voisins d'angle toujours à des étages différents)
+}
+
+-- Désynchronisation des animations (client, Controllers/CreatureAnim) : graine stable par dragon.
+HabitatsVol.Desynchro = {
+	Vitesse = 0.08, -- PROVISOIRE : ±8 % sur la cadence des boucles (repos, battements, marche)
+	Gestes = 0.05, -- PROVISOIRE : ±5 % sur la vitesse des gestes ponctuels
+}
+
+-- Éclat des dragons PLACÉS dans les habitats (client, Visuals.attenuerEclat) : on voit l'anatomie, la mutation et la
+-- rareté restent lisibles mais discrètes. Aucune statistique ni règle n'est touchée.
+HabitatsVol.Eclat = {
+	VeinesTransparence = 0.55, -- PROVISOIRE : veines lumineuses (pièce « Neon ») plus transparentes
+	VeinesAssombrir = 0.4, -- PROVISOIRE : part de noir mélangée à leur couleur
+	GrandNeon = 0.3, -- PROVISOIRE : une pièce Néon plus grande que cette part du corps redevient mate (plus de néon pleine surface)
+	PetitNeonTransparence = 0.35, -- PROVISOIRE : petits éléments Néon (yeux exceptés) un peu voilés
+	OrnementsNeonTransparence = 0.45, -- PROVISOIRE : ornements de mutation en Néon (cloques, flammes, étoiles)
+	LumiereFacteur = 0.4, -- PROVISOIRE : luminosité de la lumière de mutation × ce facteur
+	LumierePortee = 5, -- PROVISOIRE : portée maximale de cette lumière (studs)
+	ParticulesTaux = 0.4, -- PROVISOIRE : taux des particules de mutation × ce facteur
+	ParticulesEmission = 0.2, -- PROVISOIRE : LightEmission des particules de mutation
+	ParticulesTaille = 0.7, -- PROVISOIRE : taille des particules × ce facteur
+}
+
 return HabitatsVol

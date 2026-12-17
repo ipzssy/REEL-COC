@@ -139,7 +139,9 @@ local function step(t: number, couleurs: boolean)
 		end
 		if couleurs then
 			if e.light and mut == "Radioactif" then
-				e.light.Brightness = 0.4 + 0.8 * (0.5 + 0.5 * math.sin(t * 4))
+				-- V248 : dragon placé dans un habitat : pulsation atténuée (Visuals pose « EclatMutation »)
+				local eclat = (model:GetAttribute("EclatMutation") :: number?) or 1
+				e.light.Brightness = (0.4 + 0.8 * (0.5 + 0.5 * math.sin(t * 4))) * eclat
 			elseif e.light and mut == "ArcEnCiel" then
 				e.light.Color = Color3.fromHSV((t * 0.2) % 1, 0.6, 1)
 			elseif mut == "Spectral" and e.corps then

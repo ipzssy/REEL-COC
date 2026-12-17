@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## Contrôle qualité V248 — 2026-12-18
+- WorldBuilder : architecture de la base de référence (BaseReference.Bases = {[1]=true}) ; textes flottants retirés sur cette base.
+- VortexFx réécrit ; Visuals.attenuerEclat ; CreatureAnim graine par dragon ; TrajectoireVol.placesDepot (serveur aligné) ; Monde9Lod masque le décor hors couloir vu du village.
+- StudioTestHook : preparerMigration, verifierMigration, journalNouveauJoueur, mesurePerf ; tools/studio/mesure_perf_client.luau ; Sim.debutant.
+- GameConfig.Upgrades.LizardSlots.Base 1000 -> 500 (PROVISOIRE). blender/dragon_depart_v1/ + tools/studio/install_dragon_depart_v1.luau.
+
 ## Essai en jeu des bases compactes — 2026-12-18
 - `Layout.Local.QueueVortex` : la queue de la tornade descend presque verticalement au fond (ne traverse plus la cour).
 - `HabitatsVol.Vol.EcartStationnaire` 4,5 -> 8 : dépôts côte à côte. Captures `CAPTURES/bases_compactes_2026-12-18/`.

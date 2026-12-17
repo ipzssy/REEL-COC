@@ -1341,4 +1341,495 @@ function Sim.run(opts)
 	}
 end
 
+-- ===== Contrôle qualité V248 : les 30 PREMIÈRES MINUTES d'un vrai nouveau joueur (SIMULATION, pas de 2 en 2 s) =====
+-- Modèle à événements discrets (pas de 0,25 s, comme le serveur) avec les VRAIS modules : vols groupés
+-- (Shared/Logic/VolsGroupes + Config/HabitatsVol.Production), durée de vol (Shared/Logic/TrajectoireVol + habitats réels),
+-- lézards (capacité, vitesse, trajet collecteur -> vente de LizardService), prix et effets de GameConfig, catalogues.
+-- Aucune injection : 0 pièce, le Brindeflamme Moyen de départ (à poser soi-même) et un Lézardeau.
+-- Hypothèses de comportement (PROVISOIRES, à comparer à Invoke("journalNouveauJoueur") en jeu) :
+--  * arrivée à la base 15 s, pose du dragon 5 s ; un œuf du biome 1 : aller-retour 64 s (vitesse 18, œuf Moyen),
+--    réussite 90 % ; 5 s pour le mettre à couver ; la zone sauvage est fermée la nuit (pas de départ si le vol ne
+--    finit pas avant la nuit) ; 3 couveuses ; 1er œuf éclos en 30 s au plus (Assistance.firstEggFast) ;
+--  * vendMain : le joueur ramasse le collecteur (sac de 15) et vend lui-même quand il n'a rien d'autre à faire
+--    et qu'au moins 4 orbes attendent (8 s) ; sinon seuls les lézards vendent ;
+--  * achats : le moins cher des achats rentables en moins de `horizon` s (900 par défaut) (habitat seulement s'il a un dragon à poser,
+--    ou s'il en manque pour la 1re Renaissance) ;
+--  * temps mort = plus de 60 s d'affilée sans aucune action possible ni récompense notable (achat, éclosion, œuf).
+-- opts : phase (secondes dans le cycle jour/nuit au départ), minutes, vendMain, seed, horizon,
+--        prod = { remplace HabitatsVol.Production }, base = { remplace GameConfig.Base }, venteParNiveau.
+function Sim.debutant(opts)
+	opts = opts or {}
+	local HV = require("../src/ReplicatedStorage/Shared/Config/HabitatsVol")
+	local VG = require("../src/ReplicatedStorage/Shared/Logic/VolsGroupes")
+	local okT, TV = pcall(require, "../src/ReplicatedStorage/Shared/Logic/TrajectoireVol")
+	local volsDe0
+	local cfg = table.clone(HV.Production)
+	for k, v in (opts.prod or {}) :: any do
+		cfg[k] = v
+	end
+	local B = table.clone(GC.Base)
+	for k, v in (opts.base or {}) :: any do
+		B[k] = v
+	end
+	local U = GC.Upgrades
+	local rand = rng(opts.seed or 7)
+	local DT = 0.25
+	local FIN = (opts.minutes or 30) * 60
+	local HOR = opts.horizon or 900 -- un débutant achète ce qui se rembourse en moins de 15 min
+	local COLLECTEUR = { x = 0, y = 1, z = -10 } -- Layout.Local.Collector
+	local CHEMIN_LEZARD = 34 -- |Collector - SellZone| (Layout.Local)
+	local VOL_OEUF, P_OEUF, POSE, VENTE_MAIN = 64, 0.9, 5, 8
+
+	local cacheVols = {}
+	local function volsDe(slot, vitesse)
+		local cle = slot .. "|" .. vitesse
+		local c = cacheVols[cle]
+		if c then
+			return c[1], c[2]
+		end
+		local a, b = volsDe0(slot, vitesse)
+		cacheVols[cle] = { a, b }
+		return a, b
+	end
+	function volsDe0(slot, vitesse)
+		local h = HV.habitat(slot)
+		local V = HV.Vol
+		if okT then
+			local ok, a, b = pcall(function()
+				local per = TV.v(h.x, h.sol + 1, h.z)
+				local stat = TV.stationnaire(TV.v(COLLECTEUR.x, COLLECTEUR.y, COLLECTEUR.z), per, V)
+				local l = TV.chemin(TV.pointsAller(per, stat, h.sortie, V)).longueur
+				return TV.duree(TV.dureeAller(l, vitesse, V), V)
+			end)
+			if ok and a then
+				return a, b
+			end
+		end
+		local l = math.sqrt(h.x ^ 2 + (h.z - COLLECTEUR.z) ^ 2) + 15
+		local aller = math.clamp(l / vitesse, V.AllerMin, V.AllerMax)
+		return V.Accroupi + V.Decollage + 2 * aller + V.Depot + V.Atterrissage,
+			V.Accroupi + V.Decollage + aller + V.Depot
+	end
+
+	-- dragons : valeur d'une orbe (pièces brutes) et durée d'une orbe, comme ProductionService
+	local function dragonDe(sp, sizeId)
+		local z
+		for _, s in SIZES do
+			if s.id == sizeId then
+				z = s
+			end
+		end
+		return {
+			sp = sp,
+			size = z,
+			power = math.floor(sp.baseStats.power * z.powerMult),
+			level = 1,
+			speedLevel = 0,
+			slot = nil,
+		}
+	end
+	local function valeur(d)
+		return E.orbValue(
+			{ species = "", level = d.level, sizeMult = d.size.powerMult, mutation = "", power = d.power },
+			{
+				rarityMult = RAR[d.sp.rarity].mult,
+				mutationMult = 1,
+				baseProduction = d.sp.baseStats.baseProduction,
+				sellUpgradeLevel = 0,
+				sellPerLevel = 0,
+				rebirths = 0,
+				rebirthPerLevel = 0,
+				friendBonus = 0,
+				boostMult = 1,
+				indexBonus = 0,
+			}
+		)
+	end
+	local function vitesse(d)
+		return E.dragonSpeed(d.sp.baseStats.speed, d.speedLevel, GC.DragonUpgrades.Speed.PerLevel)
+	end
+	local function dureeOrbe(d, nuit)
+		return E.tripSeconds(
+			d.sp.baseStats.tripSeconds,
+			vitesse(d),
+			GC.Production.ReferenceSpeed,
+			nuit,
+			DN.NightProductionMult
+		)
+	end
+	local starter
+	for _, d in D.dragons do
+		if d.id == GC.StarterDragon then
+			starter = d
+		end
+	end
+	local st = {
+		money = 0,
+		gagne = 0,
+		slots = B.StartingProductionSlots,
+		up = {},
+		dragons = { dragonDe(starter, "Moyen") },
+		lezards = { { cap = LSTAT.Commun.cap, vit = LSTAT.Commun.speed, phase = "aller", fin = 0, porte = 0, val = 0 } },
+		collecteur = 0,
+		collVal = 0,
+		couveuses = {},
+		eclos = 0,
+	}
+	local lv = function(id)
+		return st.up[id] or 0
+	end
+	local function multVente()
+		return 1 + lv("OrbSellValue") * (opts.venteParNiveau or U.OrbSellValue.PerLevel)
+	end
+	local jalons, ordre = {}, {}
+	local function jalon(cle, t, texte)
+		if not jalons[cle] then
+			jalons[cle] = t
+			table.insert(ordre, { t = t, cle = cle, texte = texte or cle })
+		end
+	end
+	local function vendre(n, val, t, parMain)
+		if n <= 0 then
+			return
+		end
+		local p = val * multVente()
+		st.money += p
+		st.gagne += p
+		jalon("revenu", t, "1er revenu")
+		if parMain then
+			jalon("venteMain", t, "1re vente à la main")
+		end
+	end
+	-- revenu stable (pièces/s) des dragons posés, limité par le débit des lézards (+ main si vendMain)
+	local function debitLezards()
+		local bonus = 1 + lv("LizardHarvestSpeed") * U.LizardHarvestSpeed.PerLevel
+		local tot = 0
+		for i = 1, math.min(#st.lezards, GC.Lizards.StartingActiveSlots + lv("LizardSlots")) do
+			local l = st.lezards[i]
+			tot += l.cap / (2 * (CHEMIN_LEZARD / (l.vit * bonus) + 0.25))
+		end
+		return tot
+	end
+	local function revenu()
+		local prod, val = 0, 0
+		for _, d in st.dragons do
+			if d.slot then
+				local du = dureeOrbe(d, false)
+				prod += 1 / du
+				val += valeur(d) / du
+			end
+		end
+		if prod <= 0 then
+			return 0
+		end
+		local livre = math.min(prod, debitLezards() + (if opts.vendMain then 15 / 60 else 0))
+		return livre * val / prod * multVente()
+	end
+	local function poser(t)
+		local pris = {}
+		for _, d in st.dragons do
+			if d.slot then
+				pris[d.slot] = true
+			end
+		end
+		for _, d in st.dragons do
+			if not d.slot then
+				for s = 1, st.slots do
+					if not pris[s] then
+						d.slot, pris[s] = s, true
+						d.etat = nil
+						jalon("habitatOccupe" .. s, t, ("habitat %d occupé"):format(s))
+						break
+					end
+				end
+			end
+		end
+	end
+	-- options d'achat : { nom, prix, gain (pièces/s), appliquer }
+	local function options()
+		local base, out = revenu(), {}
+		local function opt(nom, prix, gain, f)
+			if prix and gain and gain > 0 then
+				table.insert(out, { nom = nom, prix = prix, retour = prix / gain, f = f })
+			end
+		end
+		local libres = 0
+		for _, d in st.dragons do
+			if not d.slot then
+				libres += 1
+			end
+		end
+		if st.slots < B.MaxProductionSlots then
+			local prix = E.slotPrice(
+				st.slots + 1,
+				B.StartingProductionSlots,
+				B.SlotBasePrice,
+				B.SlotPriceGrowth,
+				0,
+				B.SlotRebirthPriceIncrease
+			)
+			local gain = 0
+			if libres > 0 then
+				-- gain réel : un dragon de plus ne rapporte rien si les lézards sont déjà le goulot
+				local libre
+				for _, d in st.dragons do
+					if not d.slot then
+						libre = d
+					end
+				end
+				libre.slot = st.slots + 1
+				gain = revenu() - base
+				libre.slot = nil
+			end
+			if gain <= 0 and st.slots < GC.Rebirth.RequiredSlotsBase then
+				gain = math.max(base, 0.1) * 0.05
+			end
+			opt("habitat " .. (st.slots + 1), prix, gain, function()
+				st.slots += 1
+			end)
+		end
+		for _, id in { "OrbSellValue", "LizardHarvestSpeed" } do
+			if lv(id) < U[id].Max then
+				st.up[id] = lv(id) + 1
+				local g = revenu() - base
+				st.up[id] -= 1
+				opt(id, E.upgradeCost(U[id].Base, U[id].Growth, lv(id)), g, function()
+					st.up[id] = lv(id) + 1
+				end)
+			end
+		end
+		if lv("LizardSlots") < U.LizardSlots.Max then
+			local prix = E.upgradeCost(U.LizardSlots.Base, U.LizardSlots.Growth, lv("LizardSlots")) + LSTAT.Commun.price
+			st.up.LizardSlots = lv("LizardSlots") + 1
+			table.insert(
+				st.lezards,
+				{ cap = LSTAT.Commun.cap, vit = LSTAT.Commun.speed, phase = "aller", fin = 0, porte = 0, val = 0 }
+			)
+			local g = revenu() - base
+			table.remove(st.lezards)
+			st.up.LizardSlots -= 1
+			opt("LizardSlots", prix, g, function()
+				st.up.LizardSlots = lv("LizardSlots") + 1
+				table.insert(
+					st.lezards,
+					{ cap = LSTAT.Commun.cap, vit = LSTAT.Commun.speed, phase = "aller", fin = 0, porte = 0, val = 0 }
+				)
+			end)
+		end
+		for _, d in st.dragons do
+			if d.slot then
+				for _, k in { "Level", "Speed" } do
+					local u = GC.DragonUpgrades[k]
+					local cle = if k == "Level" then "level" else "speedLevel"
+					local idx = if k == "Level" then d.level - 1 else d.speedLevel
+					if idx < u.Max then
+						d[cle] += 1
+						local g = revenu() - base
+						d[cle] -= 1
+						opt(
+							"dragon " .. k,
+							E.dragonUpgradeCost(u.Base, u.Growth, idx, RAR[d.sp.rarity].mult, d.size.powerMult),
+							g,
+							function()
+								d[cle] += 1
+							end
+						)
+					end
+				end
+			end
+		end
+		return out
+	end
+
+	local phase0 = opts.phase or 0
+	local joueur = { action = "marche", fin = 15, oeuf = nil }
+	local mortDepuis, morts, totalMort = nil, {}, 0
+	local achats = {}
+	local t = 0
+	while t < FIN do
+		t += DT
+		local cyc = (phase0 + t) % DN.CycleSeconds
+		local nuit = cyc >= DN.DaySeconds
+		local now = t
+		-- 1. production (vrais vols groupés)
+		for _, d in st.dragons do
+			if d.slot then
+				local du = dureeOrbe(d, nuit)
+				local vd, va = volsDe(d.slot, vitesse(d))
+				if not d.etat then
+					d.etat = VG.nouveau(now, du, cfg.ReposMin)
+				end
+				local _, dep = VG.avancer(d.etat, now, {
+					dureeOrbe = du,
+					volDuree = vd,
+					volArrivee = va,
+					depot = HV.Vol.Depot,
+					collecteurPlein = st.collecteur >= GC.Production.MaxOrbsWaitingInCollector,
+				}, cfg)
+				if d.etat.enVol then
+					jalon("decollage", t, "1er décollage (lot de " .. d.etat.portees .. " orbes)")
+				end
+				if dep > 0 then
+					st.collecteur += dep
+					st.collVal += dep * valeur(d)
+					jalon("depot", t, "1re orbe déposée au collecteur")
+				end
+			end
+		end
+		-- 2. lézards (LizardService : aller au collecteur, prendre, aller vendre)
+		local bonus = 1 + lv("LizardHarvestSpeed") * U.LizardHarvestSpeed.PerLevel
+		for i = 1, math.min(#st.lezards, GC.Lizards.StartingActiveSlots + lv("LizardSlots")) do
+			local l = st.lezards[i]
+			local leg = CHEMIN_LEZARD / (l.vit * bonus)
+			if t >= l.fin then
+				if l.phase == "aller" or l.phase == "attente" then
+					if st.collecteur > 0 then
+						local n = math.min(l.cap, st.collecteur)
+						local v = st.collVal / st.collecteur * n
+						st.collecteur -= n
+						st.collVal -= v
+						l.porte, l.val, l.phase, l.fin = n, v, "vente", t + leg + 0.25
+					else
+						l.phase, l.fin = "attente", t + 1
+					end
+				elseif l.phase == "vente" then
+					vendre(l.porte, l.val, t, false)
+					jalon("lezardVend", t, "1re vente par un lézard")
+					l.porte, l.val, l.phase, l.fin = 0, 0, "aller", t + leg + 0.25
+				end
+			end
+		end
+		-- 3. couveuses
+		for i = #st.couveuses, 1, -1 do
+			local c = st.couveuses[i]
+			if t >= c.fin then
+				table.remove(st.couveuses, i)
+				table.insert(st.dragons, c.dragon)
+				st.eclos += 1
+				jalon(
+					"eclosion" .. st.eclos,
+					t,
+					("éclosion n° %d (%s %s)"):format(st.eclos, c.dragon.sp.rarity, c.dragon.size.id)
+				)
+				poser(t)
+			end
+		end
+		-- 4. joueur
+		local recompense = false
+		if t >= joueur.fin then
+			if joueur.action == "marche" then
+				joueur.action, joueur.fin = "pose", t + POSE
+			elseif joueur.action == "pose" then
+				st.dragons[1].slot = 1
+				jalon("pose", t, "dragon de départ posé")
+				joueur.action = "libre"
+			elseif joueur.action == "oeuf" then
+				if rand() < P_OEUF then
+					local egg = EG.eggs[1]
+					local rarity = pickWeighted(egg.rarityWeights, rand())
+					local pool = {}
+					for _, d in SPECIES[rarity] do
+						if d.homeBiome == egg.biome then
+							table.insert(pool, d)
+						end
+					end
+					if #pool == 0 then
+						pool = SPECIES[rarity]
+					end
+					local sp = pool[math.clamp(math.floor(rand() * #pool) + 1, 1, #pool)]
+					local sw = {}
+					for i, z in SIZES do
+						sw[i] = z.spawnPercent
+					end
+					local z = SIZES[pickWeighted(sw, rand())]
+					local tq = EG.incubationSeconds[rarity]
+					local du = tq.small * (tq.big / tq.small) ^ z.incubationT * 6 / 7
+					if st.eclos == 0 and #st.couveuses == 0 then
+						du = math.min(du, GC.Eggs.TutorialIncubationSeconds)
+					end
+					table.insert(st.couveuses, { fin = t + POSE + du, dragon = dragonDe(sp, z.id) })
+					jalon(
+						"oeuf" .. (st.eclos + #st.couveuses),
+						t,
+						("œuf n° %d ramené (%s %s)"):format(st.eclos + #st.couveuses, rarity, z.id)
+					)
+				else
+					jalon("oeufPerdu", t, "1er œuf perdu (rattrapé)")
+				end
+				recompense = true
+				joueur.action, joueur.fin = "libre", t + POSE
+			elseif joueur.action == "vente" then
+				vendre(joueur.n, joueur.v, t, true)
+				joueur.action = "libre"
+			elseif joueur.action == "achat" then
+				joueur.action = "libre"
+			end
+		end
+		if joueur.action == "libre" and t >= joueur.fin then
+			local agi = false
+			-- achats (le moins cher des rentables)
+			local meilleur
+			for _, o in (if t >= (joueur.prochainChoix or 0) then options() else {}) do
+				if o.retour <= HOR and o.prix <= st.money and (not meilleur or o.prix < meilleur.prix) then
+					meilleur = o
+				end
+			end
+			if meilleur then
+				st.money -= meilleur.prix
+				meilleur.f()
+				poser(t)
+				table.insert(achats, { t = t, nom = meilleur.nom, prix = meilleur.prix })
+				if string.sub(meilleur.nom, 1, 7) == "habitat" then
+					jalon(meilleur.nom, t, meilleur.nom .. " acheté (" .. meilleur.prix .. ")")
+				else
+					jalon("amelioration", t, "1re amélioration (" .. meilleur.nom .. ", " .. meilleur.prix .. ")")
+				end
+				joueur.action, joueur.fin, agi, recompense = "achat", t + 2, true, true
+			elseif not nuit and #st.couveuses < GC.Eggs.MaxIncubators and DN.DaySeconds - cyc >= VOL_OEUF then
+				jalon("sauvage", t, "1er départ en zone sauvage")
+				joueur.action, joueur.fin, agi = "oeuf", t + VOL_OEUF, true
+			elseif opts.vendMain and st.collecteur >= 4 then
+				local n = math.min(15, st.collecteur)
+				local v = st.collVal / st.collecteur * n
+				st.collecteur -= n
+				st.collVal -= v
+				joueur.action, joueur.fin, joueur.n, joueur.v, agi = "vente", t + VENTE_MAIN, n, v, true
+			end
+			if not meilleur then
+				joueur.prochainChoix = t + 2 -- le joueur regarde ses achats toutes les 2 s
+			end
+			if not agi then
+				mortDepuis = mortDepuis or t
+			end
+		end
+		if joueur.action ~= "libre" or recompense then
+			if mortDepuis and t - mortDepuis > 60 then
+				table.insert(morts, { de = mortDepuis, a = t })
+				totalMort += t - mortDepuis
+			end
+			mortDepuis = nil
+		end
+	end
+	if mortDepuis and t - mortDepuis > 60 then
+		table.insert(morts, { de = mortDepuis, a = t, enCours = true })
+		totalMort += t - mortDepuis
+	end
+	table.sort(ordre, function(a, b)
+		return a.t < b.t
+	end)
+	return {
+		jalons = jalons,
+		ordre = ordre,
+		morts = morts,
+		totalMort = totalMort,
+		achats = achats,
+		argent = st.money,
+		gagne = st.gagne,
+		slots = st.slots,
+		dragons = #st.dragons,
+		revenuMin = revenu() * 60,
+		premierLot = cfg.PremierLot,
+	}
+end
+
 return Sim

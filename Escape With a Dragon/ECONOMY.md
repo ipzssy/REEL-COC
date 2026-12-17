@@ -38,6 +38,7 @@ Tailles (puissance) : 1 / 1,15 / 1,3 / 1,5 / 1,8 ; fréquence 40/30/17/9/4 %.
   ×puissance taille × croissance^index` :
   - Niveau : base 40, croissance 1,42, +12 % de valeur d'orbe par niveau, max 30 ;
   - Vitesse de vol : base 60, croissance 1,6, +5 % de vitesse par niveau (trajets plus courts), max 12.
+- Lézards actifs (CQ V248) : `500 × 3,2^niveau` (avant 1 000, voir « Première expérience »).
 - Lézard : prix `250 × 4,2^rang` ; poids de Roll `1000 / 3,1^rang` ; chance +8 %/niveau/rang.
 
 ## Bases compactes (décision du propriétaire, 2026-12-17) — `tools/sim_emplacements.luau`
@@ -82,6 +83,56 @@ Migration des sauvegardes (schéma v3, `ProfileSchema.clampSlots`, test `tests/m
 emplacements ramenés à 8 ; dragons posés au-delà (ou en double, ou sur un emplacement invalide) rangés dans
 l'inventaire, **aucun dragon supprimé** ; emplacements retirés remboursés à l'ancien prix payé (21 → 8 : 1,12 M à R0,
 1,46 M à R3, 2,25 M à R10). Contrôle refait à chaque chargement (si le plafond passe à 6, les 7e-8e sont rendus au prix actuel).
+
+## Première expérience — 30 premières minutes (CQ V248, 2026-12-18) — `tools/sim_debutant.luau`
+Simulation à événements discrets (`Sim.debutant`, pas de 0,25 s comme le serveur) avec les VRAIS modules : vols
+groupés (`VolsGroupes` + `HabitatsVol.Production` : 1er lot 2 orbes, puis ~36 s), durée de vol (`TrajectoireVol`,
+habitats réels), lézards (`LizardService` : 1 orbe par voyage pour le Lézardeau, trajet de 34 studs), prix de GameConfig.
+Aucune injection : 0 pièce, Brindeflamme Moyen à poser soi-même, un Lézardeau. Hypothèses (PROVISOIRES, à confronter à
+`Invoke("journalNouveauJoueur")`) : base atteinte en 15 s, pose 5 s, œuf du biome 1 en 64 s aller-retour (réussite 90 %),
+zone sauvage fermée la nuit, 1er œuf éclos en ≤ 30 s, achats rentables en moins de 15 min. Médianes de 18 parties
+(6 heures d'arrivée dans le cycle jour/nuit × 3 graines). « Temps mort » = plus de 60 s sans action possible ni
+récompense notable (le revenu passif des lézards ne compte pas).
+
+| Moment (min:s) | Lézards seuls, avant | Lézards seuls, **retenu** | Vente à la main, avant | Vente à la main, **retenu** |
+|---|---|---|---|---|
+| Dragon de départ posé | 0:20 | 0:20 | 0:20 | 0:20 |
+| 1er décollage / 1re orbe déposée | 0:41 / 0:47 | 0:41 / 0:47 | 0:41 / 0:47 | 0:41 / 0:47 |
+| 1er revenu | 0:51 | 0:51 | 0:51 | 0:51 |
+| 1er œuf ramené / 1re éclosion | 2:04 / 2:30 | 2:04 / 2:30 | 2:04 / 2:30 | 2:04 / 2:30 |
+| 1re amélioration (niveau du dragon, 46) | 2:38 | 2:38 | 2:38 | 2:38 |
+| 3e habitat acheté (150) | 8:09 | 8:09 | 6:46 | 6:46 |
+| 4e habitat acheté (300) | 13:33 | 13:33 (1/18 après 30 min) | 13:14 | 13:14 |
+| Temps morts > 60 s (nombre, total) | 5, 6:32 | 5, 6:30 | 0 | 0 |
+| Gagné en 30 min | 2 677 | **4 022** | 7 652 | **9 318** |
+| Revenu à 30 min (pièces/min) | 266 | **312** | 348 | **540** |
+
+Constats :
+1. **Goulot du Lézardeau** : 1 orbe par voyage (~0,14 orbe/s), soit à peu près la production d'un seul dragon. Dès le
+   2e dragon, le joueur qui ne vend pas à la main voit son collecteur se remplir sans gagner plus.
+2. **Temps morts = la nuit** : chaque cycle de 6 min laisse ~70 à 84 s sans rien à faire (nuit de 60 s + fin de jour
+   trop courte pour un vol de 64 s) au joueur qui ne vend pas à la main ; aucun temps mort s'il ramasse et vend.
+3. Les vols groupés retardent la 1re orbe de ~27 s après la pose (lot de 2 orbes de 10,3 s + vol). `PremierLot = 1`
+   l'avancerait de 11 s (0:47 → 0:36) sans rien changer d'autre (proposition, fichier `HabitatsVol.luau` d'un autre chantier).
+4. Le prix du 3e habitat compte peu : 100 au lieu de 150 → 6:04 au lieu de 6:46 (vente à la main), R1 0,73 h au lieu
+   de 0,69 h : **non appliqué**.
+5. La simulation longue (`Sim.run`, pas de 2 s, modèle continu) est plus optimiste au début (282/min à 10 min,
+   1,2 K/min à 30 min) : elle suppose des lézards toujours suffisants et des achats immédiats.
+6. Biomes (simulation longue v10, règle « porte ») : biomes 1 à 4 accessibles dès le départ, biome 5 vers 49 min ; le
+   joueur simulé reste au biome 1 puis vole son 1er œuf hors biome 1 vers 63 min (biomes 2-4 peu rentables pour lui).
+
+**Appliqué (PROVISOIRE)** : `GameConfig.Upgrades.LizardSlots.Base` 1 000 → **500** (2e lézard actif = 500 + 250 pour
+l'adopter). Gain net sur 30 min (+50 % gagné, lézards seuls ; +22 % à la main) et Renaissances inchangées
+(`lune run tools/sim_emplacements actuel x x x x x x 500`, 6 graines) :
+
+| | Revenu 10 min | 30 min | 1 h | R1 | R2 | R3 | R5 | R8 | R10 | R12 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Avant (1 000) | 282/min | 1,21 K | 12,1 K | 0,69 h | 1,10 | 1,50 | 3,39 | 10,74 | 16,24 | 23,43 |
+| Retenu (500) | 382/min | 1,18 K | 11,9 K | 0,68 h | 1,07 | 1,52 | 3,39 | 10,75 | 16,24 | 23,41 |
+
+Propositions non appliquées (hors de mes fichiers ou de mon mandat) : `HabitatsVol.Production.PremierLot = 1` ; une
+activité de nuit pour le débutant (la vente à la main, le Roll gratuit et les éclosions sont déjà possibles la nuit :
+l'assistance pourrait les proposer quand l'arche se ferme) ; Lézardeau de départ à 2 orbes par voyage (catalogue généré).
 
 ## Incubation
 Interpolation géométrique entre petit et gros (tableau du brief). Exemple Commun : 15 s, 32 s, 67 s, 141 s, 300 s.

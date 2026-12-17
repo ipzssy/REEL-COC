@@ -78,3 +78,38 @@ au-delà de 120-150 studs, squelettes figés selon `Champ`.
 des montures, trajectoires (aucune traversée de toit d'alcôve, du rempart ou d'un autre habitat), dépôts simultanés,
 cadence des ailes et plané, secousse, petits pas (glissement ?), performances 4 bases × 8 dragons, ordre de la
 sauvegarde au départ du joueur (orbes en attente créditées seulement si le profil est encore en mémoire).
+
+## Base de référence V248 — architecture médiévale naturelle (2026-12-17, PROVISOIRE, écrit, non testé en jeu)
+Contrôle qualité V248 : refaire l'architecture sur UNE base de référence avant de la généraliser.
+- **Réglage** : `Shared/Config/BaseReference.luau`, `Bases = { [1] = true }` (PROVISOIRE). Les autres bases gardent
+  l'ancienne architecture. Généraliser = ajouter les index (ex. `{ [1] = true, [2] = true, [3] = true, [4] = true }`).
+- **Code** : `WorldBuilder.luau`, aides `r*` + palette `REF` (avant `buildEvolution`), `habitatReference` et
+  `buildBaseReference` (avant `buildBase`). `buildBase` délègue à `buildBaseReference` pour une base de référence ;
+  `DecorKit.apply` n'est pas appliqué à cette base (décor propre, pièces de gameplay invisibles).
+- **Gameplay inchangé** : mêmes noms, positions, tailles et attributs pour `Collecteur`, `ZoneVente`,
+  `PanneauAmeliorations` (invisible), `Incubateur<i>` (invisible, l'œuf repose dans la paille de la couveuse),
+  `Roll<i>` (invisible), `Perchoir<i>` (Unlocked), `StationFusion`, `Vortex`, `Enseigne` (Label du billboard, désactivé,
+  recopié sur l'enseigne gravée de la passerelle), `Dalle` / `Dalle<i>` (teintées par `buildEvolution`).
+  Invites (ProximityPrompt) conservées. `Shared/Config/HabitatsVol.luau` non modifié (positions et hauteurs identiques).
+- **Architecture** : remparts de grès crénelés, 4 tours rondes à toits coniques de tuiles, châtelet d'entrée (tours carrées,
+  bannières, torches, passerelle de bois), terrasse haute au fond (escaliers latéraux, jardinières, lierre), donjon avec
+  fenêtres éclairées et échauguettes.
+- **Stands** : échoppe de vente à colombages (toit de tuiles, auvent rayé, enseigne « Vente », tonneaux, caisses, coffre),
+  forge des améliorations (atelier à colombages, toit d'ardoise, cheminée, foyer, enclume), couveuses (socle de pierre,
+  nid de paille, auvent de tuiles), enclos des lézards (bains de sable, pierre chaude), autel de fusion avec panneau.
+- **Habitats (8, tous différents)** : 1 grotte moussue, 2 nid dans les racines d'un chêne, 3 écurie à colombages,
+  4 tour-nid crénelée avec pavillon, 5 grande alcôve du donjon (arc clavé, escalier monumental), 6 salle voûtée (toit
+  d'ardoise, oculus), 7 balcon de bois fleuri (auvent rayé), 8 pic rocheux (cascade, conifère, cristaux). Fermé : planches
+  clouées, cadenas, ronces (sans collision), lumière éteinte.
+- **Signalétique** : plus de grands textes flottants sur cette base (« Collecte », « VENTE », « FUSION »,
+  « AMÉLIORATIONS », nom du propriétaire) → planches de bois gravées (SurfaceGui, MaxDistance 140). Aucun texte flottant
+  ne vient de `Client/Controllers/Visuals.luau`.
+- **Végétation et relief** : chemins de dalles irrégulières, cour pavée, cour des lézards en terre battue (paniers au lieu
+  des cases dorées), murets de pierres sèches, talus herbeux, arbres, cerisiers, buissons fleuris, herbes hautes, rochers
+  moussus, lierre, massifs de fleurs, lanternes de bois (sans lumière).
+- **Budget mesuré** (outil Lune hors Studio, sans modèles Blender) : base de référence **1 492 pièces, 12 PointLight,
+  0 BillboardGui actif** ; ancienne base **687 pièces + modèles du DecorKit, 19 lumières, 5 BillboardGui**. Aucun
+  ParticleEmitter ajouté. Petits décors : CanCollide/CanQuery/CanTouch = false, CastShadow = false.
+- **À vérifier en jeu** : invites (collecte, vente, couveuses, lézards, améliorations, fusion), œuf posé dans la paille,
+  décollage des dragons sous les toits (habitats 1, 3, 4, 5, 6), escaliers et terrasse, nom du propriétaire sur la
+  passerelle, éclairage de nuit, FPS avec 4 joueurs.

@@ -174,10 +174,54 @@ end
 
 -- ===== Points de passage =====
 
+-- Place de dépôt propre à un habitat (V248) : direction (angle autour du collecteur) et étage (studs en plus).
+export type PlaceDepot = { angle: number, etage: number }
+export type ConfigDepots = { Etalement: number, Etage: number, Etages: number }
+
+-- Angle horizontal de la direction d (0 = +Z, sens de +X).
+local function angleDe(d: V3): number
+	return math.atan2(d.x, d.z)
+end
+
+-- Places de dépôt de tous les habitats (V248, contrôle qualité : « éviter que plusieurs dragons se superposent ») :
+-- habitats triés par angle autour du collecteur ; leurs directions de dépôt sont réparties régulièrement sur
+-- ±Etalement autour de la direction moyenne (deux habitats presque alignés ne déposent plus au même point) et les
+-- voisins de ce tri sont étagés (0, Etage, 2 × Etage… sur Etages niveaux) : deux dépôts simultanés ne se chevauchent
+-- pas. Fonction pure des positions : identique sur tous les clients, stable dans le temps (aucun saut).
+function TrajectoireVol.placesDepot(
+	habitats: { any }, -- au moins { x, z } (HabitatsVol.Habitats)
+	collecteur: V3,
+	cfg: ConfigDepots
+): { PlaceDepot }
+	local n = #habitats
+	local ordre: { { i: number, a: number } } = {}
+	for i, h in habitats do
+		table.insert(ordre, { i = i, a = angleDe(dirH(collecteur, v(h.x, 0, h.z))) })
+	end
+	table.sort(ordre, function(p, q)
+		if p.a == q.a then
+			return p.i < q.i
+		end
+		return p.a < q.a
+	end)
+	local places: { PlaceDepot } = {}
+	local amin, amax = if n > 0 then ordre[1].a else 0, if n > 0 then ordre[n].a else 0
+	-- habitats tout autour du collecteur (écart > 180°) : on garde les angles propres, seuls les étages changent
+	local etaler = n > 1 and amax - amin <= math.pi
+	local centre = (amin + amax) / 2
+	for rang, o in ordre do
+		local a = if etaler then centre - cfg.Etalement + 2 * cfg.Etalement * (rang - 1) / (n - 1) else o.a
+		places[o.i] = { angle = a, etage = ((rang - 1) % math.max(1, cfg.Etages)) * cfg.Etage }
+	end
+	return places
+end
+
 -- Point de dépôt au-dessus du collecteur, décalé vers l'habitat (deux dragons ne se superposent pas).
-function TrajectoireVol.stationnaire(collecteur: V3, perchoir: V3, cfg: ConfigVol): V3
-	local d = dirH(collecteur, perchoir)
-	return add(add(collecteur, mul(d, cfg.EcartStationnaire)), v(0, cfg.HauteurStationnaire, 0))
+-- place (facultative, V248) : direction et étage propres à l'habitat (placesDepot) ; sans place : direction de l'habitat.
+function TrajectoireVol.stationnaire(collecteur: V3, perchoir: V3, cfg: ConfigVol, place: PlaceDepot?): V3
+	local d = if place then v(math.sin(place.angle), 0, math.cos(place.angle)) else dirH(collecteur, perchoir)
+	local etage = if place then place.etage else 0
+	return add(add(collecteur, mul(d, cfg.EcartStationnaire)), v(0, cfg.HauteurStationnaire + etage, 0))
 end
 
 -- Côté du retour (perpendiculaire horizontale à l'aller) : le dragon décrit une boucle.
@@ -274,9 +318,10 @@ function TrajectoireVol.vol(
 	sortie: number?,
 	volDuree: number,
 	volArrivee: number,
-	cfg: ConfigVol
+	cfg: ConfigVol,
+	place: PlaceDepot?
 ): Vol
-	local stat = TrajectoireVol.stationnaire(collecteur, perchoir, cfg)
+	local stat = TrajectoireVol.stationnaire(collecteur, perchoir, cfg, place)
 	return {
 		aller = TrajectoireVol.chemin(TrajectoireVol.pointsAller(perchoir, stat, sortie, cfg)),
 		retour = TrajectoireVol.chemin(TrajectoireVol.pointsRetour(stat, perchoir, sortie, cfg)),

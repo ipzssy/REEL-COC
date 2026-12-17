@@ -25,6 +25,19 @@
 --                                  par le vrai BaseService jusqu'à n au total. Clé d'essai seulement (jamais P_<UserId>).
 --   Invoke("securite")          : tests de sécurité réels (CQ phase 1) : prise simultanée, déconnexion et reconnexion
 --                                  avec un œuf, téléportations du jeu et grande vitesse donnée par le serveur.
+-- Contrôle qualité V248 (procédures détaillées dans TESTS.md) :
+--   Invoke("preparerMigration", nom) : écrit dans le VRAI DataStore, sous la clé d'ESSAI « ESSAI_<nom>_<UserId> »
+--                                  (jamais P_<UserId>), un profil au format v2 d'AVANT (21 emplacements, 30 dragons dont
+--                                  21 posés, Renaissance 3). Refusé si un verrou de session est actif sur cette clé, si
+--                                  la session en cours l'utilise, ou si la clé contient une sauvegarde d'essai étrangère.
+--   Invoke("verifierMigration")   : après relance avec ProfilVierge = nom, compare le profil chargé (migré par le vrai
+--                                  DataService) à l'état d'avant : version, emplacements, dragons, posés, argent, journal.
+--   Invoke("journalNouveauJoueur", "json"|"reset"?) : horodatage des premiers événements RÉELS de la session (faits du
+--                                  jeu + changements du profil : habitat acheté, amélioration, œuf, éclosion...) et
+--                                  temps morts (> 60 s sans jalon). Lecture seule : rien n'est donné au joueur.
+--   Invoke("mesurePerf")          : instances par base côté serveur (pièces, lumières, particules, Beam, modèles
+--                                  animés) et cadence du serveur. Les dragons, lézards et vortex sont dessinés par le
+--                                  CLIENT : mesure des images/s avec tools/studio/mesure_perf_client.luau.
 
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
@@ -140,10 +153,715 @@ end
 
 local misDeCote: { [string]: any } = {} -- dragons retirés temporairement par « limiterDragons »
 
+-- ===== Contrôle qualité V248 : migration réelle 21 -> 8 =====
+local ProfileSchema = require(Shared.Logic.ProfileSchema)
+local DataStoreService = game:GetService("DataStoreService")
+local RunService = game:GetService("RunService")
+
+-- Doivent rester identiques à DataService (STORE_NAME et keyFor) : vérifié par tests/outils_studio.spec.luau.
+local STORE_NAME = "EWAD_Profiles_v1"
+local PREFIXE_ESSAI = "ESSAI_"
+local MARQUE_MIGRATION = "_essaiMigration" -- témoin rangé dans le profil préparé : état d'AVANT (JSON), date, nom
+
+local function cleEssai(nom: string, userId: number): string
+	return PREFIXE_ESSAI .. nom .. "_" .. userId
+end
+
+-- Réglages de la migration : les MÊMES que DataService (SLOTS_CTX).
+local function contexteEmplacements(): ProfileSchema.SlotsContext
+	return {
+		maxSlots = GameConfig.Base.MaxProductionSlots,
+		startSlots = GameConfig.Base.StartingProductionSlots,
+		refund = GameConfig.Base.RembourserEmplacementsRetires == true,
+	}
+end
+
+-- Profil v2 d'AVANT les bases compactes : 21 emplacements (19 achetés), 30 dragons variés dont 21 posés sur 1..21,
+-- 3 lézards, 50 000 pièces, Renaissance 3. Mêmes champs que DataService.template() de l'époque (schéma 2).
+local function profilAvant(): { [string]: any }
+	local especes, tailles = sortedKeys(Catalog.Dragons), sortedKeys(Catalog.Sizes)
+	local now = os.time()
+	local dragons: { [string]: any } = {}
+	local index: { [string]: any } = { dragons = {}, lizards = {}, mutations = {}, sizes = {}, eggs = {}, fusions = {} }
+	index.mutations.Normal = true
+	for i = 1, 30 do
+		local sp, sz = especes[(i * 7) % #especes + 1], tailles[i % #tailles + 1]
+		local s, z = Catalog.Dragons[sp], Catalog.Sizes[sz]
+		dragons[tostring(i)] = {
+			species = sp,
+			level = 1 + i % 12,
+			speedLevel = i % 4,
+			size = sz,
+			mutation = "Normal",
+			power = math.floor(s.baseStats.power * z.powerMult),
+			slot = if i <= 21 then i else nil,
+			obtainedAt = now - 86400 + i,
+		}
+		index.dragons[sp] = true
+		index.sizes[sz] = true
+	end
+	local lezards: { [string]: any } = {}
+	local liste = sortedKeys(Catalog.Lizards)
+	for k = 1, 3 do
+		local sp = liste[(k * 5) % #liste + 1]
+		lezards[tostring(30 + k)] = { species = sp, obtainedAt = now - 3600 }
+		index.lizards[sp] = true
+	end
+	local data: { [string]: any } = {
+		schema = 2,
+		money = 50_000,
+		totalEarned = 3_000_000,
+		orbsSold = 120_000,
+		orbsHarvested = 4_000,
+		rebirths = 3,
+		productionSlots = 21,
+		upgrades = { ProductionSlots = 19, OrbSellValue = 8, LizardSlots = 2, LizardHarvestSpeed = 5 },
+		items = {},
+		saddles = {},
+		saddle = "",
+		dragons = dragons,
+		lizards = lezards,
+		explorerSlots = 0,
+		training = { level = 0, progress = 0, unlocked = 0 },
+		eggs = {},
+		nextUid = 34,
+		rollSlots = {},
+		tutoRollGaranti = true,
+		backpack = 0,
+		backpackValue = 0,
+		collector = 0,
+		collectorValue = 0,
+		index = index,
+		lastSeen = now,
+		createdAt = now - 7 * 86400,
+		playtimeSeconds = 36_000,
+		playtimeClaimed = {},
+		daily = { streakIndex = 0, lastClaimDay = -1 },
+		settings = {},
+		receipts = {},
+		receiptOrder = {},
+		stats = { eggsStolen = 40, guardianEscapes = 12, robuxSpentBuckets = 0 },
+		seasonXp = 0,
+	}
+	for k, v in ProfileSchema.defaultsV2() do
+		data[k] = v
+	end
+	data.assistance.level = "discret"
+	return data
+end
+
+local function compterTable(t: any): number
+	local n = 0
+	for _ in (if type(t) == "table" then t else {}) :: any do
+		n += 1
+	end
+	return n
+end
+
+local function preparerMigration(nom: any): string
+	if not RunService:IsStudio() then
+		return "refusé : Studio uniquement"
+	end
+	if type(nom) ~= "string" or not string.match(nom, "^[%w_]+$") or #nom > 40 then
+		return 'refusé : nom d\'essai attendu (lettres, chiffres, _ ; 40 caractères au plus), ex. Invoke("preparerMigration", "migr21")'
+	end
+	if not DataService.usingRealStore() then
+		return "refusé : DataStore réel indisponible (accès API désactivé ?). En mémoire, la sauvegarde ne survit pas à "
+			.. "l'arrêt du test : activer « Enable Studio Access to API Services » puis relancer."
+	end
+	local player = Players:GetPlayers()[1]
+	if not player then
+		return "refusé : aucun joueur (lancer un test Play)"
+	end
+	if not DataService.isTrialKey(player) then
+		return "refusé : la session en cours utilise la VRAIE sauvegarde (P_<UserId>). Poser d'abord "
+			.. 'ServerStorage:SetAttribute("ProfilVierge", "outil") puis relancer le test.'
+	end
+	if ServerStorage:GetAttribute("ProfilVierge") == nom then
+		return "refusé : la session en cours tient déjà cette clé (ProfilVierge = "
+			.. nom
+			.. "). Utiliser un autre "
+			.. "ProfilVierge pour préparer, puis relancer avec ProfilVierge = "
+			.. nom
+			.. "."
+	end
+	local cle = cleEssai(nom, player.UserId)
+	if string.sub(cle, 1, #PREFIXE_ESSAI) ~= PREFIXE_ESSAI or string.sub(cle, 1, 2) == "P_" then
+		return "refusé : clé hors préfixe d'essai (" .. cle .. ")"
+	end
+	local data = profilAvant()
+	local avantJson = HttpService:JSONEncode(data)
+	data[MARQUE_MIGRATION] = { nom = nom, prepareLe = os.time(), avant = avantJson }
+	-- état attendu après la migration (même logique que DataService.load : migrate puis clampSlots idempotent)
+	local attendu = ProfileSchema.deepCopy(HttpService:JSONDecode(avantJson))
+	local rep = ProfileSchema.migrate(attendu, contexteEmplacements())
+	local poses = 0
+	for _, d in attendu.dragons do
+		if d.slot ~= nil then
+			poses += 1
+		end
+	end
+	local refus: string? = nil
+	local store = DataStoreService:GetDataStore(STORE_NAME)
+	local ok, err = pcall(function()
+		store:UpdateAsync(cle, function(stored: any): any
+			refus = nil
+			if type(stored) == "table" then
+				local lock = stored.lock
+				if
+					type(lock) == "table"
+					and os.time() - (tonumber(lock.time) or 0) < DataService.LOCK_STALE_SECONDS
+				then
+					refus = ("refusé : verrou de session actif sur %s (serveur %s, posé il y a %d s). Arrêter la session "):format(
+						cle,
+						tostring(lock.jobId),
+						os.time() - (tonumber(lock.time) or 0)
+					) .. ("qui la tient ou attendre %d s."):format(DataService.LOCK_STALE_SECONDS)
+					return nil
+				end
+				if type(stored.data) == "table" and stored.data[MARQUE_MIGRATION] == nil then
+					refus = "refusé : "
+						.. cle
+						.. " contient une sauvegarde d'essai qui n'a pas été préparée par cet "
+						.. "outil (conservée). Choisir un autre nom."
+					return nil
+				end
+			end
+			return { data = data, lock = nil }
+		end)
+	end)
+	if not ok then
+		return "erreur DataStore : " .. tostring(err)
+	end
+	if refus then
+		return refus :: string
+	end
+	return table.concat({
+		("préparé : %s (DataStore réel %s) — schéma 2, 21 emplacements, 30 dragons dont 21 posés, %d pièces, R%d"):format(
+			cle,
+			STORE_NAME,
+			data.money,
+			data.rebirths
+		),
+		("attendu après chargement : schéma %d, %d emplacements, 30 dragons, %d posés, %d pièces (+%d remboursées)"):format(
+			ProfileSchema.CURRENT,
+			attendu.productionSlots,
+			poses,
+			attendu.money,
+			attendu.money - data.money
+		),
+		"journal attendu : " .. table.concat(rep.applied, " | "),
+		('suite : arrêter le test, ServerStorage:SetAttribute("ProfilVierge", "%s"), relancer, puis '):format(nom)
+			.. 'Invoke("verifierMigration")',
+	}, "\n")
+end
+
+local function verifierMigration(): string
+	local player = Players:GetPlayers()[1]
+	local p = player and Session.profile(player)
+	if not player or not p then
+		return "pas de profil"
+	end
+	if not DataService.isTrialKey(player) then
+		return "refusé : profil d'essai requis (ProfilVierge = nom préparé)"
+	end
+	local temoin = p[MARQUE_MIGRATION]
+	if type(temoin) ~= "table" or type(temoin.avant) ~= "string" then
+		return 'ce profil n\'a pas été préparé par Invoke("preparerMigration", nom) (ProfilVierge = '
+			.. tostring(ServerStorage:GetAttribute("ProfilVierge"))
+			.. ")"
+	end
+	local avant = HttpService:JSONDecode(temoin.avant)
+	local attendu = ProfileSchema.deepCopy(avant)
+	local rep = ProfileSchema.migrate(attendu, contexteEmplacements())
+	local lignes, echecs = {}, 0
+	local function verifier(okCond: boolean, texte: string)
+		if not okCond then
+			echecs += 1
+		end
+		table.insert(lignes, (if okCond then "OK     " else "ÉCHEC  ") .. texte)
+	end
+	verifier(
+		p.schema == ProfileSchema.CURRENT,
+		("version %s (attendu %d, avant %s)"):format(tostring(p.schema), ProfileSchema.CURRENT, tostring(avant.schema))
+	)
+	verifier(
+		p.productionSlots == attendu.productionSlots,
+		("emplacements %s (avant %s, attendu %s)"):format(
+			tostring(p.productionSlots),
+			tostring(avant.productionSlots),
+			tostring(attendu.productionSlots)
+		)
+	)
+	local achetes = tonumber(p.upgrades and p.upgrades.ProductionSlots) or 0
+	verifier(
+		achetes == p.productionSlots - GameConfig.Base.StartingProductionSlots,
+		("niveau « Dragons producteurs » %d (avant %s)"):format(achetes, tostring(avant.upgrades.ProductionSlots))
+	)
+	-- dragons : aucun supprimé, aucun modifié
+	local manquants, modifies = 0, 0
+	for uid, d in avant.dragons do
+		local apres = p.dragons[uid]
+		if not apres then
+			manquants += 1
+		elseif
+			apres.species ~= d.species
+			or apres.level ~= d.level
+			or apres.size ~= d.size
+			or apres.mutation ~= d.mutation
+		then
+			modifies += 1
+		end
+	end
+	local n = compterTable(p.dragons)
+	verifier(
+		n == compterTable(avant.dragons) and manquants == 0 and modifies == 0,
+		("dragons %d (avant %d) ; manquants %d ; modifiés %d"):format(
+			n,
+			compterTable(avant.dragons),
+			manquants,
+			modifies
+		)
+	)
+	-- posés : au plus le plafond, emplacements uniques et valides, mêmes dragons que la migration attendue
+	local poses, doublons, invalides, differents = 0, 0, 0, 0
+	local pris: { [number]: boolean } = {}
+	for uid, d in p.dragons do
+		if d.slot ~= nil then
+			poses += 1
+			local s = d.slot
+			if type(s) ~= "number" or s < 1 or s > p.productionSlots then
+				invalides += 1
+			elseif pris[s] then
+				doublons += 1
+			else
+				pris[s] = true
+			end
+			local att = attendu.dragons[uid]
+			if not att or att.slot ~= s then
+				differents += 1
+			end
+		end
+	end
+	verifier(
+		poses <= GameConfig.Base.MaxProductionSlots and doublons == 0 and invalides == 0,
+		("posés %d (avant 21, plafond %d) ; doublons %d ; invalides %d ; écarts avec la migration attendue %d"):format(
+			poses,
+			GameConfig.Base.MaxProductionSlots,
+			doublons,
+			invalides,
+			differents
+		) .. (if differents > 0 then " (le joueur a pu déplacer des dragons depuis le chargement)" else "")
+	)
+	verifier(
+		compterTable(p.lizards) >= compterTable(avant.lizards) and compterTable(p.eggs) >= compterTable(avant.eggs),
+		("lézards %d (avant %d) ; œufs %d (avant %d)"):format(
+			compterTable(p.lizards),
+			compterTable(avant.lizards),
+			compterTable(p.eggs),
+			compterTable(avant.eggs)
+		)
+	)
+	-- argent : remboursement des emplacements retirés, une seule fois (les gains depuis le chargement s'ajoutent)
+	local rembourse = attendu.money - avant.money
+	local ecart = (tonumber(p.money) or 0) - attendu.money
+	verifier(
+		ecart >= 0 and ecart < math.max(1, rembourse),
+		("argent avant %d -> après %s ; remboursement attendu %d ; écart %d (gains depuis le chargement : production, "):format(
+			avant.money,
+			tostring(p.money),
+			rembourse,
+			ecart
+		) .. "hors ligne ; un écart >= au remboursement = remboursé deux fois)"
+	)
+	local issues = ProfileSchema.check(p, false)
+	verifier(#issues == 0, ("incohérences : %d %s"):format(#issues, table.concat(issues, " | ")))
+	table.insert(lignes, "journal (recalculé, identique à la ligne « [DataService] migration » de la sortie) :")
+	for _, l in rep.applied do
+		table.insert(lignes, "  " .. l)
+	end
+	table.insert(
+		lignes,
+		("préparé le %s ; lecture seule %s"):format(
+			os.date("!%Y-%m-%d %H:%M:%S UTC", tonumber(temoin.prepareLe) or 0),
+			tostring(DataService.readOnly[player.UserId] == true)
+		)
+	)
+	table.insert(
+		lignes,
+		1,
+		if echecs == 0 then "MIGRATION RÉELLE : TOUT EST CONFORME" else `MIGRATION RÉELLE : {echecs} ÉCHEC(S)`
+	)
+	return table.concat(lignes, "\n")
+end
+
+-- ===== Contrôle qualité V248 : journal d'un VRAI nouveau joueur (lecture seule) =====
+-- Faits du jeu (Session.fact) et changements du profil relevés deux fois par seconde. Rien n'est donné ni modifié.
+local NOMS_FAITS: { [string]: string } = {
+	entered_base = "entre dans sa base",
+	dragon_placed = "dragon posé dans un habitat",
+	orb_produced = "orbe déposée au collecteur (1er lot)",
+	lizard_delivered = "lézard livre des orbes à la vente",
+	money_changed = "premier revenu (pièces)",
+	orb_picked = "orbes ramassées à la main",
+	orbs_sold = "vente à la main",
+	entered_wild = "entre dans la zone sauvage",
+	egg_stolen = "œuf pris dans un nid",
+	egg_lost = "œuf perdu (rattrapé)",
+	egg_secured = "œuf ramené à la base",
+	egg_incubated = "œuf mis à couver",
+	egg_hatched = "éclosion",
+	rolled = "Roll",
+	lizard_bought = "lézard adopté",
+	lizard_upgrade = "amélioration des lézards",
+	index_opened = "Index ouvert",
+}
+-- faits répétitifs : seul le premier est un jalon (les suivants sont comptés)
+type Journal = {
+	t0: number,
+	nouveau: boolean,
+	jalons: { { t: number, nom: string } },
+	vus: { [string]: boolean },
+	compte: { [string]: number },
+	etat: { slots: number, dragons: number, niveaux: number, rebirths: number, upgrades: { [string]: number } },
+}
+local journaux: { [number]: Journal } = {}
+
+local function etatProfil(p: any): any
+	local niveaux, n = 0, 0
+	for _, d in p.dragons do
+		n += 1
+		niveaux += (tonumber(d.level) or 1) + (tonumber(d.speedLevel) or 0)
+	end
+	local ups = {}
+	for k, v in p.upgrades do
+		ups[k] = tonumber(v) or 0
+	end
+	return {
+		slots = tonumber(p.productionSlots) or 0,
+		dragons = n,
+		niveaux = niveaux,
+		rebirths = tonumber(p.rebirths) or 0,
+		upgrades = ups,
+	}
+end
+
+local function nouveauJournal(p: any): Journal
+	return {
+		t0 = os.clock(),
+		nouveau = (tonumber(p.totalEarned) or 0) == 0 and (tonumber(p.orbsSold) or 0) == 0,
+		jalons = {},
+		vus = {},
+		compte = {},
+		etat = etatProfil(p),
+	}
+end
+
+local function journalDe(player: Player): Journal?
+	local j = journaux[player.UserId]
+	if not j then
+		local p = Session.profile(player)
+		if not p then
+			return nil
+		end
+		j = nouveauJournal(p)
+		journaux[player.UserId] = j
+	end
+	return j
+end
+
+local function jalon(j: Journal, cle: string, nom: string)
+	if not j.vus[cle] then
+		j.vus[cle] = true
+		table.insert(j.jalons, { t = os.clock() - j.t0, nom = nom })
+	end
+end
+
+local function noterFait(player: Player, event: string, amount: number)
+	local j = journalDe(player)
+	if not j then
+		return
+	end
+	j.compte[event] = (j.compte[event] or 0) + (if event == "orb_produced" then 1 else amount)
+	local nom = NOMS_FAITS[event]
+	if nom then
+		jalon(j, "fait:" .. event, nom)
+	end
+end
+
+local function sonderProfils()
+	for _, player in Players:GetPlayers() do
+		local p = Session.profile(player)
+		local j = p and journalDe(player)
+		if not p or not j then
+			continue
+		end
+		local avant, apres = j.etat, etatProfil(p)
+		for s = avant.slots + 1, apres.slots do
+			jalon(j, "habitat" .. s, ("habitat n° %d acheté"):format(s))
+		end
+		for id, lv in apres.upgrades do
+			if id ~= "ProductionSlots" and lv > (avant.upgrades[id] or 0) then
+				jalon(j, "amelioration", "première amélioration du panneau (" .. id .. ")")
+				jalon(j, "amelioration:" .. id, ("amélioration %s niveau %d"):format(id, lv))
+			end
+		end
+		if apres.niveaux > avant.niveaux and apres.dragons <= avant.dragons then
+			jalon(j, "dragonAmeliore", "première amélioration d'un dragon (niveau ou vitesse de vol)")
+		end
+		if apres.dragons > avant.dragons then
+			jalon(j, "dragons" .. apres.dragons, ("dragon n° %d obtenu"):format(apres.dragons))
+		end
+		if apres.rebirths > avant.rebirths then
+			jalon(j, "rebirth" .. apres.rebirths, ("Renaissance %d"):format(apres.rebirths))
+		end
+		j.etat = apres
+	end
+end
+
+local function journalTexte(player: Player, mode: string?): string
+	local j = journalDe(player)
+	local p = Session.profile(player)
+	if not j or not p then
+		return "pas de profil"
+	end
+	if mode == "reset" then
+		journaux[player.UserId] = nouveauJournal(p)
+		return "journal remis à zéro (t = 0 maintenant)"
+	end
+	local maintenant = os.clock() - j.t0
+	-- temps morts : plus de 60 s entre deux jalons (début et instant présent compris)
+	local morts = {}
+	local prec = 0
+	for _, e in j.jalons do
+		if e.t - prec > 60 then
+			table.insert(morts, { de = prec, a = e.t })
+		end
+		prec = e.t
+	end
+	if maintenant - prec > 60 then
+		table.insert(morts, { de = prec, a = maintenant, enCours = true })
+	end
+	if mode == "json" then
+		return HttpService:JSONEncode({
+			duree = maintenant,
+			nouveau = j.nouveau,
+			essai = DataService.isTrialKey(player),
+			jalons = j.jalons,
+			compte = j.compte,
+			tempsMorts = morts,
+			argent = p.money,
+			gagne = p.totalEarned,
+			emplacements = p.productionSlots,
+		})
+	end
+	local function mmss(t: number): string
+		return ("%02d:%02d"):format(t // 60, math.floor(t % 60))
+	end
+	local lignes = {
+		("Journal nouveau joueur — %s de jeu ; profil %s ; sauvegarde d'essai %s"):format(
+			mmss(maintenant),
+			if j.nouveau then "NEUF au chargement" else "NON neuf (déjà des gains au chargement)",
+			tostring(DataService.isTrialKey(player))
+		),
+	}
+	for _, e in j.jalons do
+		table.insert(lignes, ("  %s  %s"):format(mmss(e.t), e.nom))
+	end
+	local cs = {}
+	for k, v in j.compte do
+		table.insert(cs, k .. "=" .. v)
+	end
+	table.sort(cs)
+	table.insert(lignes, "Compteurs : " .. table.concat(cs, " "))
+	table.insert(
+		lignes,
+		("État : %d pièces, %d gagnées, %d emplacements, %d dragons"):format(
+			p.money,
+			p.totalEarned,
+			p.productionSlots,
+			compterTable(p.dragons)
+		)
+	)
+	if #morts == 0 then
+		table.insert(lignes, "Temps morts (> 60 s sans jalon) : aucun")
+	else
+		for _, m in morts do
+			table.insert(
+				lignes,
+				("Temps mort : %s -> %s (%d s)%s"):format(
+					mmss(m.de),
+					mmss(m.a),
+					math.floor(m.a - m.de),
+					if m.enCours then " en cours" else ""
+				)
+			)
+		end
+	end
+	return table.concat(lignes, "\n")
+end
+
+-- ===== Contrôle qualité V248 : instances par base (serveur) =====
+type Compte = { [string]: number }
+local function compterInstances(racine: Instance): Compte
+	local c: Compte = {
+		total = 0,
+		parties = 0,
+		maillages = 0,
+		lumieres = 0,
+		particules = 0,
+		beams = 0,
+		trails = 0,
+		guis = 0,
+		decals = 0,
+		sons = 0,
+		animes = 0,
+	}
+	for _, d in racine:GetDescendants() do
+		c.total += 1
+		if d:IsA("BasePart") then
+			c.parties += 1
+			if d:IsA("MeshPart") then
+				c.maillages += 1
+			end
+		elseif d:IsA("Light") then
+			c.lumieres += 1
+		elseif d:IsA("ParticleEmitter") then
+			c.particules += 1
+		elseif d:IsA("Beam") then
+			c.beams += 1
+		elseif d:IsA("Trail") then
+			c.trails += 1
+		elseif d:IsA("SurfaceGui") or d:IsA("BillboardGui") then
+			c.guis += 1
+		elseif d:IsA("Decal") then
+			c.decals += 1
+		elseif d:IsA("Sound") then
+			c.sons += 1
+		elseif d:IsA("AnimationController") or d:IsA("Humanoid") then
+			c.animes += 1
+		end
+	end
+	return c
+end
+
+local function ligneCompte(nom: string, c: Compte): string
+	return ("%-10s total %6d · pièces %5d (maillages %4d) · lumières %3d · particules %3d · Beam %3d · Trail %2d · "):format(
+		nom,
+		c.total,
+		c.parties,
+		c.maillages,
+		c.lumieres,
+		c.particules,
+		c.beams,
+		c.trails
+	) .. ("GUI 3D %3d · décalques %3d · sons %3d · modèles animés %2d"):format(
+		c.guis,
+		c.decals,
+		c.sons,
+		c.animes
+	)
+end
+
+local function mesurePerf(): string
+	local lignes = { "mesurePerf (serveur) — instances par base" }
+	local monde = workspace:FindFirstChild("Monde")
+	for b = 1, 4 do
+		local base = monde and monde:FindFirstChild("Base" .. b)
+		if base then
+			local dragons, lezards = 0, 0
+			for _, s in base:GetChildren() do
+				if string.match(s.Name, "^Perchoir%d+$") and s:GetAttribute("DragonSpecies") then
+					dragons += 1
+				end
+			end
+			local tr = base:FindFirstChild("Travailleurs")
+			lezards = if tr then #tr:GetChildren() else 0
+			table.insert(lignes, ligneCompte("Base" .. b, compterInstances(base)))
+			table.insert(
+				lignes,
+				("           propriétaire %s · Renaissances %s · dragons à dessiner %d · lézards à dessiner %d"):format(
+					tostring(base:GetAttribute("OwnerUserId") or "-"),
+					tostring(base:GetAttribute("Rebirths") or 0),
+					dragons,
+					lezards
+				)
+			)
+		end
+	end
+	-- autres grands ensembles du monde (biomes, village...) : les 10 plus lourds
+	local autres = {}
+	for _, enfant in workspace:GetChildren() do
+		if enfant ~= monde and not enfant:IsA("Terrain") and not enfant:IsA("Camera") then
+			table.insert(autres, { nom = enfant.Name, c = compterInstances(enfant) })
+		end
+	end
+	if monde then
+		for _, enfant in monde:GetChildren() do
+			if not string.match(enfant.Name, "^Base%d$") then
+				table.insert(autres, { nom = "Monde." .. enfant.Name, c = compterInstances(enfant) })
+			end
+		end
+	end
+	table.sort(autres, function(a, b)
+		return a.c.total > b.c.total
+	end)
+	table.insert(lignes, "Autres ensembles (10 plus lourds) :")
+	for i = 1, math.min(10, #autres) do
+		table.insert(lignes, ligneCompte(string.sub(autres[i].nom, 1, 24), autres[i].c))
+	end
+	table.insert(lignes, ligneCompte("workspace", compterInstances(workspace)))
+	-- cadence du serveur sur 2 s
+	local images, t0 = 0, os.clock()
+	local conn = RunService.Heartbeat:Connect(function()
+		images += 1
+	end)
+	task.wait(2)
+	conn:Disconnect()
+	table.insert(
+		lignes,
+		("Serveur : %.1f Hz (Heartbeat sur 2 s). Dragons, lézards et vortex sont dessinés par le CLIENT : "):format(
+			images / (os.clock() - t0)
+		) .. "lancer tools/studio/mesure_perf_client.luau pour les images/s."
+	)
+	return table.concat(lignes, "\n")
+end
+
 function StudioTestHook.start()
 	local fn = Instance.new("BindableFunction")
 	fn.Name = "StudioTest"
+	-- V248 : journal du nouveau joueur. Chaîné devant le branchement d'AssistanceService (démarré avant ce crochet).
+	local faitOriginal = Session.onFact
+	Session.onFact = function(player: Player, event: string, amount: number)
+		pcall(noterFait, player, event, amount)
+		if faitOriginal then
+			faitOriginal(player, event, amount)
+		end
+	end
+	DataService.Loaded.Event:Connect(function(player: Player, p)
+		journaux[player.UserId] = nouveauJournal(p)
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		journaux[player.UserId] = nil
+	end)
+	task.spawn(function()
+		while true do
+			task.wait(0.5)
+			pcall(sonderProfils)
+		end
+	end)
 	fn.OnInvoke = function(command: string, userId: number?)
+		local arg: any = userId
+		if command == "preparerMigration" then
+			return preparerMigration(arg)
+		elseif command == "verifierMigration" then
+			return verifierMigration()
+		elseif command == "journalNouveauJoueur" then
+			local player = Players:GetPlayers()[1]
+			return if player then journalTexte(player, if type(arg) == "string" then arg else nil) else "aucun joueur"
+		elseif command == "mesurePerf" then
+			return mesurePerf()
+		end
 		if command == "limiterDragons" then
 			local player = Players:GetPlayers()[1]
 			local profile = player and Session.profile(player)

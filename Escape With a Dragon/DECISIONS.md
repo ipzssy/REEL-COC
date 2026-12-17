@@ -1,5 +1,15 @@
 # DECISIONS.md
 
+## Contrôle qualité V248 : économie de la première expérience et outils d'essai (2026-12-18)
+- [P] `Upgrades.LizardSlots.Base` 1 000 → 500 : le Lézardeau de départ (1 orbe par voyage) bride le débutant dès le
+  2e dragon ; gain de 50 % sur 30 min (lézards seuls), moments des Renaissances inchangés (±0,03 h). ECONOMY.md
+  « Première expérience ».
+- [P] Prix du 3e habitat inchangé (150) : 100 ne fait gagner que ~40 s et retarde légèrement R1.
+- [À DÉCIDER] `HabitatsVol.Production.PremierLot = 1` (1re orbe 11 s plus tôt) ; activité proposée la nuit au débutant
+  (temps morts de 70 à 84 s par cycle quand il ne vend pas à la main).
+- [P] Outils Studio `preparerMigration` / `verifierMigration` / `journalNouveauJoueur` / `mesurePerf` : clés d'essai
+  seulement (`ESSAI_`), verrou de session respecté, lecture seule pour le journal. Procédures : TESTS.md.
+
 ## Bases compactes : économie et sauvegardes (2026-12-17)
 - [V] Abandon des 21 emplacements visibles (propriétaire, citation : « Nous autorisons officiellement l'abandon des 21
   emplacements de dragons visibles dans chaque base »). Inventaire indépendant des dragons actifs. Aucun dragon supprimé.

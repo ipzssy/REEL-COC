@@ -13,6 +13,14 @@ local Workspace = game:GetService("Workspace")
 local RunService = game:GetService("RunService")
 
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
+local Layout = require(game.ReplicatedStorage.Shared.Config.Layout)
+
+-- V248 (contrôle qualité : « éléments flottants visibles depuis les bases ») : le relief des biomes (U_Terrain<i>,
+-- 841 studs de large) s'arrête net à l'entrée de la zone sauvage, sans face côté village ; vu du village, ce bord
+-- est invisible (faces arrière) et les arbres des collines extérieures (|x| jusqu'à 370, y de 30 à 100) semblent
+-- flotter dans le ciel. Les biomes ne sont PAS modifiés : seule la caméra située dans le village masque le décor
+-- étiqueté posé hors du couloir jouable. Dans la zone sauvage, tout réapparaît (en quelques images).
+local HORS_COULOIR = Layout.BiomeWidth / 2 + 20 -- PROVISOIRE : |x| au-delà duquel le décor est masqué depuis le village
 
 local Monde9Lod = {}
 
@@ -86,6 +94,9 @@ function Monde9Lod.start()
 			-- distance horizontale : le couloir est long, la hauteur de la caméra ne doit pas tout masquer
 			local dx, dz = e.pos.X - camPos.X, e.pos.Z - camPos.Z
 			local show = visible(e.level, math.sqrt(dx * dx + dz * dz), p)
+			if show and camPos.Z > Layout.WildEntranceZ and math.abs(e.pos.X) > HORS_COULOIR then
+				show = false -- caméra au village : collines extérieures des biomes masquées (voir HORS_COULOIR)
+			end
 			if show ~= e.shown then
 				e.shown = show
 				-- une pièce entièrement transparente n'est pas dessinée (aucun triangle envoyé au rendu)

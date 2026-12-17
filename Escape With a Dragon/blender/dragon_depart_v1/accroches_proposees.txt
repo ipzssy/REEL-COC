@@ -1,0 +1,13 @@
+-- PROPOSITION (variante BraiseMalicieuse) : NE PAS recopier tant que la variante n'est pas adoptée.
+-- Même format que src/ReplicatedStorage/Shared/Config/Accroches.luau (entrée Brindeflamme).
+	Brindeflamme = {
+		Bassin = { -0.000, 0.064, -0.049 },
+		Ventre = { -0.000, 0.071, -0.049 },
+		Torse = { -0.000, 0.084, -0.033 },
+		Cou1 = { -0.000, 0.124, -0.013 },
+		Tete = { -0.000, 0.020, -0.111 },
+		Queue1 = { -0.000, 0.041, 0.042 },
+		Queue2 = { -0.000, 0.035, 0.045 },
+		Queue3 = { -0.000, 0.025, 0.048 },
+		Queue4 = { -0.000, 0.023, 0.045 },
+	},

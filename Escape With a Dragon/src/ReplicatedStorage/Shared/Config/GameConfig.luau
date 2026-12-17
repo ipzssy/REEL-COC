@@ -222,7 +222,10 @@ GameConfig.Upgrades = {
 		Unit = "%",
 	},
 	OrbSellValue = { Name = "Valeur des orbes", Base = 300, Growth = 1.65, PerLevel = 0.10, Max = 40, Unit = "%" },
-	LizardSlots = { Name = "Lézards actifs", Base = 1_000, Growth = 3.2, PerLevel = 1, Max = 9, Unit = "" },
+	-- CQ V248 (première expérience) : Base 1 000 -> 500, PROVISOIRE. Un seul Lézardeau (1 orbe par voyage) bride le
+	-- débutant dès le 2e dragon ; le 2e lézard actif arrive plus tôt. Simulation (tools/sim_debutant, sim_emplacements) :
+	-- revenu à 30 min +50 % (lézards seuls), Renaissances R1-R12 inchangées (±0,03 h). Voir ECONOMY.md.
+	LizardSlots = { Name = "Lézards actifs", Base = 500, Growth = 3.2, PerLevel = 1, Max = 9, Unit = "" },
 	-- Corrections du propriétaire (2026-12-16) : la Force se GAGNE à la station d'entraînement (gratuit, illimité ;
 	-- Config/EntrainementForce, Services/ForceService). Elle ne se vend plus au panneau (Entrainement = true) ; Base et
 	-- Growth restent pour le simulateur (référence « achat ») et la variante économique C. Niveaux achetés conservés.

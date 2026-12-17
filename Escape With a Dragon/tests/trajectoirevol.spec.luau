@@ -62,6 +62,40 @@ return function(T)
 		T.ok(dist(TV.position(vol, total * 0.37, CFG), TV.position(vol2, total * 0.37, CFG)) < 1e-9, "reprise exacte")
 	end
 
+	-- V248 : places de dépôt étalées et étagées (deux dépôts simultanés ne se superposent pas)
+	local places = TV.placesDepot(HV.Habitats, COLLECTEUR, HV.Depots)
+	T.eq(#places, #HV.Habitats, "une place par habitat")
+	local stats = {}
+	for i, h in HV.Habitats do
+		local perchoir = TV.v(h.x, h.sol + 1, h.z)
+		stats[i] = TV.stationnaire(COLLECTEUR, perchoir, CFG, places[i])
+		T.ok(stats[i].y >= COLLECTEUR.y + CFG.HauteurStationnaire - 1e-9, `place {i} : au-dessus du bassin`)
+		-- même trajectoire continue avec la place : aucun saut, passages obligés
+		local aller = TV.chemin(TV.pointsAller(perchoir, stats[i], h.sortie, CFG))
+		local total, arrivee = TV.duree(TV.dureeAller(aller.longueur, 16, CFG), CFG)
+		local vol = TV.vol(perchoir, COLLECTEUR, h.sortie, total, arrivee, CFG, places[i])
+		T.ok(dist(TV.position(vol, arrivee, CFG), stats[i]) < 1e-6, `place {i} : dépôt à sa place`)
+		T.ok(dist(TV.position(vol, total, CFG), perchoir) < 1e-6, `place {i} : retour sur le lit`)
+		local t, p = -0.5, TV.position(vol, -0.5, CFG)
+		while t < total + 1 do
+			t += 0.01
+			local q = TV.position(vol, t, CFG)
+			T.ok(dist(p, q) < 1.2, `place {i} : saut à t = {t}`)
+			p = q
+		end
+	end
+	-- deux places quelconques : écart d'au moins 3 studs (étage ou côté)
+	for i = 1, #stats do
+		for j = i + 1, #stats do
+			T.ok(dist(stats[i], stats[j]) >= 3, `places {i} et {j} trop proches ({dist(stats[i], stats[j])})`)
+		end
+	end
+	-- sans place : comportement d'avant (serveur)
+	local h1 = HV.Habitats[1]
+	local p1 = TV.v(h1.x, h1.sol + 1, h1.z)
+	local avant = TV.stationnaire(COLLECTEUR, p1, CFG)
+	T.ok(math.abs(avant.y - (COLLECTEUR.y + CFG.HauteurStationnaire)) < 1e-9, "sans place : hauteur d'origine")
+
 	-- phases dans l'ordre
 	local total, arrivee = TV.duree(4, CFG)
 	local ph = TV.phases(total, arrivee, CFG)

@@ -1,5 +1,12 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-18 — CONTRÔLE QUALITÉ V248 (ÉCRIT, NON TESTÉ EN JEU).** Base de référence (base 1 seulement, réglage
+BaseReference PROVISOIRE) : remparts de grès, donjon, échoppe, forge, 8 habitats naturels et médiévaux, végétation, chemins,
+signalétique gravée ; 1 492 pièces, 12 lumières. Vortex à profondeur (3 couches, gorge sombre, runes). Éclat des dragons placés
+atténué. Animations désynchronisées, dépôts étalés sur 3 étages. Décor du biome 1 masqué vu du village (Monde9Lod, biomes intacts).
+Outils Studio : preparerMigration / verifierMigration / journalNouveauJoueur / mesurePerf. Prix du 2e lézard 1 000 -> 500 (PROVISOIRE).
+Dragon de départ « Braise malicieuse » v1 (6 538 triangles, PROPOSITION, non installé) : blender/dragon_depart_v1/.
+
 **2026-12-18 — BASES COMPACTES TESTÉES EN JEU (place privée, version 248).** 12 fichiers synchronisés (identiques à
 GitHub), sauvegarde d'essai ProfilVierge (remise à nil). Constaté : 8 habitats par base (2 ouverts au départ, fermés
 visibles ensuite), vols publiés par le serveur, orbes qui s'accumulent, dépôts au collecteur, écran Améliorations

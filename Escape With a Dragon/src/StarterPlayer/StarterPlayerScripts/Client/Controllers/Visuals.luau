@@ -192,12 +192,66 @@ end
 -- client arrivé en retard reprend à la bonne phase). Orientation, tangage et roulis sont lissés image par image.
 local CFG_VOL = HabitatsVol.Vol
 local CFG_REPOS = HabitatsVol.Repos
+local ECLAT = HabitatsVol.Eclat
 
 local function versV3(p: Vector3): TrajectoireVol.V3
 	return TrajectoireVol.v(p.X, p.Y, p.Z)
 end
 local function versVector3(p: TrajectoireVol.V3): Vector3
 	return Vector3.new(p.x, p.y, p.z)
+end
+
+-- V248 : places de dépôt (directions étalées, étages alternés) : deux dragons qui déposent en même temps ne se
+-- superposent plus. Calculées une fois (fonction pure des positions des habitats, identique sur tous les clients).
+local PLACES = TrajectoireVol.placesDepot(HabitatsVol.Habitats, versV3(Layout.Local.Collector), HabitatsVol.Depots)
+local function placeDepot(index: number): TrajectoireVol.PlaceDepot?
+	return PLACES[((index - 1) % #HabitatsVol.Habitats) + 1]
+end
+
+-- V248 : graine stable d'un emplacement (même valeur sur tous les clients et à chaque reconstruction du modèle).
+local function graineDe(nom: string): number
+	local h = 5381
+	for i = 1, #nom do
+		h = (h * 33 + string.byte(nom, i)) % 2147483647
+	end
+	return (h % 100003) / 100003
+end
+
+-- V248 (contrôle qualité : « réduire les effets lumineux excessifs sur les dragons pour mieux apprécier leur
+-- anatomie ») : dragon PLACÉ dans un habitat seulement (l'éclosion, la vitrine et l'exploration gardent leur éclat).
+-- Plus de Néon pleine surface ; veines, ornements, lumière et particules de mutation atténués mais encore lisibles.
+local function attenuerEclat(model: Model)
+	local corps = model:FindFirstChild("Corps") :: BasePart?
+	local taille = if corps then corps.Size.Magnitude else model:GetExtentsSize().Magnitude
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			if d.Material ~= Enum.Material.Neon or d.Name == "Oeil" or d.Name == "Pupille" then
+				continue
+			end
+			if d.Name == "Neon" then
+				d.Color = d.Color:Lerp(Color3.new(0, 0, 0), ECLAT.VeinesAssombrir)
+				d.Transparency = math.max(d.Transparency, ECLAT.VeinesTransparence)
+			elseif d.Parent and d.Parent.Name == "Ornements" then
+				d.Transparency = math.max(d.Transparency, ECLAT.OrnementsNeonTransparence)
+			elseif d.Size.Magnitude > ECLAT.GrandNeon * taille then
+				d.Material = Enum.Material.SmoothPlastic -- surface entière : couleur gardée, plus d'éblouissement
+			else
+				d.Transparency = math.max(d.Transparency, ECLAT.PetitNeonTransparence)
+			end
+		elseif d:IsA("PointLight") then
+			d.Brightness *= ECLAT.LumiereFacteur
+			d.Range = math.min(d.Range, ECLAT.LumierePortee)
+		elseif d:IsA("ParticleEmitter") then
+			d.Rate *= ECLAT.ParticulesTaux
+			d.LightEmission = math.min(d.LightEmission, ECLAT.ParticulesEmission)
+			local pts = {}
+			for _, k in d.Size.Keypoints do
+				table.insert(pts, NumberSequenceKeypoint.new(k.Time, k.Value * ECLAT.ParticulesTaille, k.Envelope))
+			end
+			d.Size = NumberSequence.new(pts)
+		end
+	end
+	model:SetAttribute("EclatMutation", ECLAT.LumiereFacteur) -- MutationFx : pulsation de lumière atténuée d'autant
 end
 
 -- Cap (rotation Y) qui regarde dans la direction horizontale d.
@@ -361,6 +415,9 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 					continue
 				end
 				local model = ModelFactory.dragon(data :: any, slot:GetAttribute("Mutation") :: string?)
+				local graine = graineDe(slot:GetFullName())
+				model:SetAttribute("GraineAnim", graine) -- CreatureAnim : phase et cadence propres à ce dragon
+				attenuerEclat(model)
 				model.Parent = folder()
 				local dossier = Instance.new("Folder")
 				dossier.Name = "OrbesDragon"
@@ -373,7 +430,7 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 					stage = nil,
 					animated = CreatureAnim.has(model),
 					geste = frameClock + ComportementDragon.delai(math.random()),
-					graine = math.random(),
+					graine = graine,
 					boucleRepos = nil,
 					salut = -math.huge,
 					proprioLoin = true,
@@ -455,7 +512,8 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 						habitat.sortie,
 						volDuree :: number,
 						volArrivee :: number,
-						CFG_VOL
+						CFG_VOL,
+						placeDepot(index)
 					)
 					else nil
 				v.lot = 0
@@ -507,7 +565,9 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 				local dispo: { [string]: number } = if v.animated then CreatureAnim.dispo(v.model) else {}
 				dort = v.animated and ComportementDragon.boucle(dispo, nuit, v.graine) == "Sommeil"
 				local x = (frameClock - v.pasT0) / CFG_REPOS.PasDuree
-				if x >= 1 and details and not dort and frameClock >= v.prochainPas then
+				-- V248 : sans piste de marche (Amphiptère, Raie), pas de petits pas : le dragon ne glisse pas sur son lit
+				local peutMarcher = not v.animated or CreatureAnim.resout(v.model, "Marche") ~= nil
+				if x >= 1 and details and not dort and peutMarcher and frameClock >= v.prochainPas then
 					local a = math.random() * math.pi * 2
 					local r = math.random() * CFG_REPOS.PasRayon
 					v.pasDe = v.pasVers
@@ -517,7 +577,7 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 						+ CFG_REPOS.PasDelaiMin
 						+ math.random() * (CFG_REPOS.PasDelaiMax - CFG_REPOS.PasDelaiMin)
 					x = 0
-					if v.animated and not fige and dispo.Marche then
+					if v.animated and not fige then
 						CreatureAnim.loop(v.model, "Marche", 0.5, 0.3)
 						v.boucleRepos = nil -- la boucle de repos reprendra après le pas
 					end

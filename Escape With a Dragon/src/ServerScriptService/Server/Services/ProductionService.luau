@@ -210,7 +210,11 @@ local function longueurAller(slot: number): number
 	local l = longueurs[slot]
 	if not l then
 		local perchoir = ProductionService.perchoirLocal(slot)
-		local stat = TrajectoireVol.stationnaire(versV3(Layout.Local.Collector), perchoir, HabitatsVol.Vol)
+		-- même place de dépôt que le client (Visuals : placesDepot, V248) : durée exacte du trajet dessiné
+		local places =
+			TrajectoireVol.placesDepot(HabitatsVol.Habitats, versV3(Layout.Local.Collector), HabitatsVol.Depots)
+		local stat =
+			TrajectoireVol.stationnaire(versV3(Layout.Local.Collector), perchoir, HabitatsVol.Vol, places[slot])
 		l = TrajectoireVol.chemin(
 			TrajectoireVol.pointsAller(perchoir, stat, HabitatsVol.habitat(slot).sortie, HabitatsVol.Vol)
 		).longueur

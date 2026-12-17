@@ -1,0 +1,287 @@
+{
+ "triangles": {
+  "Corps": 6386,
+  "Neon": 152
+ },
+ "total": 6538,
+ "os": 37,
+ "noms_os": [
+  "Racine",
+  "Bassin",
+  "Ventre",
+  "Torse",
+  "Cou1",
+  "Cou2",
+  "Tete",
+  "Machoire",
+  "AileBras.L",
+  "AileAvantBras.L",
+  "Doigt1.L",
+  "Doigt2.L",
+  "Doigt3.L",
+  "Doigt4.L",
+  "Epaule.L",
+  "AvantBras.L",
+  "Main.L",
+  "AileBras.R",
+  "AileAvantBras.R",
+  "Doigt1.R",
+  "Doigt2.R",
+  "Doigt3.R",
+  "Doigt4.R",
+  "Epaule.R",
+  "AvantBras.R",
+  "Main.R",
+  "Queue1",
+  "Queue2",
+  "Queue3",
+  "Queue4",
+  "Queue5",
+  "Cuisse.L",
+  "Tibia.L",
+  "Pied.L",
+  "Cuisse.R",
+  "Tibia.R",
+  "Pied.R"
+ ],
+ "boite_blender": [
+  [
+   -4.849308967590332,
+   -4.168455123901367,
+   0.20592936873435974
+  ],
+  [
+   4.849308967590332,
+   6.786413192749023,
+   5.5114569664001465
+  ]
+ ],
+ "longueur_max": 10.955,
+ "pistes": {
+  "Atterrissage_famille": {
+   "ailes": 152,
+   "pattes": 75,
+   "tete": 26,
+   "queue": 4,
+   "corps": 0,
+   "deplacement_racine": 0.2,
+   "duree_s": 1.25
+  },
+  "Baillement_famille": {
+   "ailes": 13,
+   "pattes": 0,
+   "tete": 38,
+   "queue": 8,
+   "corps": 0,
+   "deplacement_racine": 0.0,
+   "duree_s": 2.0
+  },
+  "Caresse_famille": {
+   "ailes": 11,
+   "pattes": 10,
+   "tete": 33,
+   "queue": 36,
+   "corps": 5,
+   "deplacement_racine": 0.0,
+   "duree_s": 3.0
+  },
+  "Collecte_famille": {
+   "ailes": 0,
+   "pattes": 8,
+   "tete": 38,
+   "queue": 12,
+   "corps": 0,
+   "deplacement_racine": 0.08,
+   "duree_s": 1.5
+  },
+  "Content_famille": {
+   "ailes": 70,
+   "pattes": 15,
+   "tete": 21,
+   "queue": 35,
+   "corps": 0,
+   "deplacement_racine": 0.34,
+   "duree_s": 1.5
+  },
+  "Course_famille": {
+   "ailes": 12,
+   "pattes": 76,
+   "tete": 0,
+   "queue": 28,
+   "corps": 7,
+   "deplacement_racine": 0.1,
+   "duree_s": 1.0
+  },
+  "Decollage_famille": {
+   "ailes": 153,
+   "pattes": 75,
+   "tete": 26,
+   "queue": 18,
+   "corps": 0,
+   "deplacement_racine": 0.25,
+   "duree_s": 1.5
+  },
+  "Depot_famille": {
+   "ailes": 0,
+   "pattes": 0,
+   "tete": 30,
+   "queue": 16,
+   "corps": 0,
+   "deplacement_racine": 0.0,
+   "duree_s": 1.5
+  },
+  "Etirement_famille": {
+   "ailes": 133,
+   "pattes": 30,
+   "tete": 14,
+   "queue": 16,
+   "corps": 12,
+   "deplacement_racine": 0.12,
+   "duree_s": 2.5
+  },
+  "Flaire_famille": {
+   "ailes": 0,
+   "pattes": 6,
+   "tete": 31,
+   "queue": 10,
+   "corps": 0,
+   "deplacement_racine": 0.05,
+   "duree_s": 2.0
+  },
+  "Gratte_famille": {
+   "ailes": 0,
+   "pattes": 0,
+   "tete": 20,
+   "queue": 12,
+   "corps": 3,
+   "deplacement_racine": 0.0,
+   "duree_s": 2.0
+  },
+  "Marche_famille": {
+   "ailes": 0,
+   "pattes": 44,
+   "tete": 6,
+   "queue": 20,
+   "corps": 8,
+   "deplacement_racine": 0.04,
+   "duree_s": 2.0
+  },
+  "Plane": {
+   "ailes": 18,
+   "pattes": 12,
+   "tete": 19,
+   "queue": 14,
+   "corps": 16,
+   "deplacement_racine": 0.24,
+   "duree_s": 2.0
+  },
+  "Plane_famille": {
+   "ailes": 8,
+   "pattes": 0,
+   "tete": 0,
+   "queue": 10,
+   "corps": 18,
+   "deplacement_racine": 0.0,
+   "duree_s": 2.0
+  },
+  "Presentation_famille": {
+   "ailes": 152,
+   "pattes": 0,
+   "tete": 34,
+   "queue": 16,
+   "corps": 0,
+   "deplacement_racine": 0.25,
+   "duree_s": 3.0
+  },
+  "Regard_famille": {
+   "ailes": 0,
+   "pattes": 0,
+   "tete": 35,
+   "queue": 10,
+   "corps": 0,
+   "deplacement_racine": 0.0,
+   "duree_s": 3.0
+  },
+  "Repos": {
+   "ailes": 6,
+   "pattes": 3,
+   "tete": 20,
+   "queue": 18,
+   "corps": 5,
+   "deplacement_racine": 0.08,
+   "duree_s": 2.0
+  },
+  "Repos_famille": {
+   "ailes": 0,
+   "pattes": 0,
+   "tete": 6,
+   "queue": 14,
+   "corps": 3,
+   "deplacement_racine": 0.0,
+   "duree_s": 2.0
+  },
+  "Rugissement_famille": {
+   "ailes": 26,
+   "pattes": 0,
+   "tete": 32,
+   "queue": 20,
+   "corps": 0,
+   "deplacement_racine": 0.0,
+   "duree_s": 1.67
+  },
+  "Salut_famille": {
+   "ailes": 92,
+   "pattes": 0,
+   "tete": 18,
+   "queue": 32,
+   "corps": 0,
+   "deplacement_racine": 0.06,
+   "duree_s": 2.0
+  },
+  "Secoue_famille": {
+   "ailes": 40,
+   "pattes": 0,
+   "tete": 26,
+   "queue": 36,
+   "corps": 13,
+   "deplacement_racine": 0.0,
+   "duree_s": 1.5
+  },
+  "Sommeil_famille": {
+   "ailes": 0,
+   "pattes": 0,
+   "tete": 3,
+   "queue": 3,
+   "corps": 5,
+   "deplacement_racine": 0.0,
+   "duree_s": 4.0
+  },
+  "Toilettage_famille": {
+   "ailes": 33,
+   "pattes": 0,
+   "tete": 40,
+   "queue": 10,
+   "corps": 8,
+   "deplacement_racine": 0.0,
+   "duree_s": 3.0
+  },
+  "Vol": {
+   "ailes": 110,
+   "pattes": 24,
+   "tete": 14,
+   "queue": 20,
+   "corps": 12,
+   "deplacement_racine": 0.64,
+   "duree_s": 1.0
+  },
+  "Vol_famille": {
+   "ailes": 84,
+   "pattes": 0,
+   "tete": 8,
+   "queue": 18,
+   "corps": 0,
+   "deplacement_racine": 0.7,
+   "duree_s": 1.0
+  }
+ }
+}

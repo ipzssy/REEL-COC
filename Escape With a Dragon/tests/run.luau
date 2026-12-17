@@ -41,6 +41,8 @@ for _, name in
 		"entrainementforce",
 		"volsgroupes",
 		"trajectoirevol",
+		"outils_studio",
+		"debutant",
 	}
 do
 	T.suite(name, require(`./{name}.spec`))
