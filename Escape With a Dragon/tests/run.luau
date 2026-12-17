@@ -43,6 +43,10 @@ for _, name in
 		"trajectoirevol",
 		"outils_studio",
 		"debutant",
+		"vortexlod",
+		"corpsvivant",
+		"bapteme",
+		"basereference",
 	}
 do
 	T.suite(name, require(`./{name}.spec`))

@@ -34,6 +34,9 @@ local function compter(t: { [string]: any }, f: ((any) -> boolean)?): number
 	return n
 end
 
+-- V253 : branché par BaptemeService ; (profil) -> (baptême proposable maintenant, baptême connu d'office)
+AssistanceService.faitsBapteme = nil :: (({ [string]: any }) -> (boolean, boolean))?
+
 function AssistanceService.facts(p: { [string]: any }): Assistance.Facts
 	local U = GameConfig.Upgrades.LizardHarvestSpeed
 	local lv = p.upgrades.LizardHarvestSpeed or 0
@@ -60,6 +63,11 @@ function AssistanceService.facts(p: { [string]: any }): Assistance.Facts
 		end
 	end
 	local coutAmelioration = Economy.upgradeCost(U.Base, U.Growth, lv)
+	local baptemeDispo, baptemeConnu = false, false
+	local fb = AssistanceService.faitsBapteme
+	if fb then
+		baptemeDispo, baptemeConnu = fb(p)
+	end
 	return {
 		placedDragons = compter(p.dragons, function(d)
 			return d.slot ~= nil
@@ -85,6 +93,8 @@ function AssistanceService.facts(p: { [string]: any }): Assistance.Facts
 		rollAffordable = rollOk,
 		adoptPending = prixAttente ~= nil,
 		upgradeBlocksAdopt = coutAdoption ~= nil and nbLezards <= 1 and p.money - coutAmelioration < coutAdoption,
+		baptemeDispo = baptemeDispo,
+		baptemeConnu = baptemeConnu,
 	}
 end
 

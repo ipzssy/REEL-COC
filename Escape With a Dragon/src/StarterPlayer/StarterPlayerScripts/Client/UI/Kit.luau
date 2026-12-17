@@ -12,6 +12,7 @@ local Shared = game.ReplicatedStorage.Shared
 local Icons = require(Shared.Config.Icons)
 local Images = require(Shared.Config.Images)
 local InterfaceV2 = require(Shared.Config.InterfaceV2)
+local IconesV3 = require(Shared.Config.IconesV3)
 
 local Kit = {}
 
@@ -382,6 +383,17 @@ function Kit.iconeV2(cle: string): string?
 	local r = InterfaceV2["icone_" .. (ICONES_V2[cle] or cle)]
 	return if r then r.id else nil
 end
+-- Icônes V3 (Config/IconesV3) : prioritaires dans TOUS les thèmes dès que l'interrupteur est actif et l'id renseigné,
+-- pour qu'un même objet ait la même image partout (HUD Royaume, menus Grand Ciel, notifications). Repli : V2 dans le
+-- thème Royaume, sinon l'icône d'origine (Icons.luau, recadrée).
+Kit.IconesV3 = IconesV3
+function Kit.iconeV3(cle: string): string?
+	return IconesV3.id(cle)
+end
+-- une image en couleur existe pour cette clé (V3, V2 du thème, ou icône d'origine) ?
+function Kit.aImage(cle: string): boolean
+	return IconesV3.id(cle) ~= nil or Icons[cle] ~= nil or (Kit.theme == "royaume" and Kit.iconeV2(cle) ~= nil)
+end
 -- image redimensionnable sans déformation (9 tranches) ; ech = pixels d'écran par pixel de l'image
 function Kit.tranches(parent: Instance?, nom: string, ech: number, p: Props?): ImageLabel
 	local r = InterfaceV2[nom]
@@ -406,15 +418,17 @@ end
 Kit.InterfaceV2 = InterfaceV2
 function Kit.icone(parent: Instance, cle: string, rem: number, p: Props?): ImageLabel
 	local ic: Icons.Icon? = Icons[cle] or Icons[REPLI_ICONE[cle] or ""]
-	local v2 = if Kit.theme == "royaume" then Kit.iconeV2(cle) else nil
+	local v3 = IconesV3.id(cle)
+	local v2 = if not v3 and Kit.theme == "royaume" then Kit.iconeV2(cle) else nil
 	local i = creer("ImageLabel", nil, {
 		Name = "Icone",
 		BackgroundTransparency = 1,
 		Size = dim(0, rem, 0, rem),
-		Image = v2 or (if ic then ic.id else ""),
+		Image = v3 or v2 or (if ic then ic.id else ""),
 		ScaleType = Enum.ScaleType.Fit,
 	})
-	if v2 then
+	i:SetAttribute("Serie", if v3 then "V3" elseif v2 then "V2" elseif ic then "V1" else "aucune")
+	if v3 or v2 then
 		ic = nil -- image entière, sans recadrage
 	end
 	if ic and ic.rect then
@@ -459,7 +473,7 @@ function Kit.symbole(parent: Instance, nom: string, rem: number, couleur: Color3
 end
 -- pictogramme : icône en couleur du jeu si elle existe, sinon symbole au trait
 function Kit.picto(parent: Instance, nom: string, rem: number, couleur: Color3?, p: Props?): ImageLabel
-	if Icons[nom] or (Kit.theme == "royaume" and Kit.iconeV2(nom)) then
+	if Kit.aImage(nom) then
 		return Kit.icone(parent, nom, rem, p)
 	end
 	return Kit.symbole(parent, nom, rem, couleur, p)
@@ -731,7 +745,8 @@ function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { 
 		lab.TextColor3, montant.TextColor3 = couleurTexte, couleurTexte
 		trait.Enabled, trait2.Enabled = not c[3], not c[3]
 		local cle: string = if ic then (ic:GetAttribute("Cle") :: string?) or "" else ""
-		if ic and not Icons[cle] and not (royal and Kit.iconeV2(cle)) then
+		-- thème capturé à la création (royal) : un changement de couleur plus tard, hors du thème, ne teinte pas l'image
+		if ic and not (IconesV3.id(cle) or Icons[cle] or (royal and Kit.iconeV2(cle))) then
 			ic.ImageColor3 = couleurTexte
 		end
 	end
@@ -749,7 +764,7 @@ function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { 
 			ic = nil
 		end
 		if nom then
-			local image = Icons[nom] or (royal and Kit.iconeV2(nom))
+			local image = IconesV3.id(nom) or Icons[nom] or (royal and Kit.iconeV2(nom))
 			local n = Kit.picto(contenu, nom, t * (if image then 1.45 else 1.1), couleurTexte, { LayoutOrder = 1 })
 			n:SetAttribute("Cle", nom)
 			ic = n

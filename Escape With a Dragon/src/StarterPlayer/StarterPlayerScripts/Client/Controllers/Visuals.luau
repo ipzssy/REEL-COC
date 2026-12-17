@@ -22,6 +22,8 @@ local ComportementDragon = require(Shared.Logic.ComportementDragon)
 local Inclinaison = require(Shared.Logic.Inclinaison)
 local TrajectoireVol = require(Shared.Logic.TrajectoireVol)
 local HabitatsVol = require(Shared.Config.HabitatsVol)
+local CorpsVivant = require(Shared.Logic.CorpsVivant)
+local CreatureSons = require(script.Parent.CreatureSons)
 
 local Visuals = {}
 Visuals.Settings = { hideOthers = false, reducedEffects = false }
@@ -66,6 +68,14 @@ type DragonVis = {
 	orbesHab: { OrbeHab },
 	absorbees: { { part: Part, de: Vector3, t0: number } },
 	portees: { BasePart },
+	-- V253 : corps vivant, sons synchronisés, niveaux de détail
+	taille: number, -- diagonale de la boîte englobante (cadence des ailes, roulis, hauteur des sons)
+	corpsT: number, -- horloge de la dernière pose procédurale
+	corpsActif: boolean, -- des os sont décalés (à remettre au repos en s'éloignant)
+	phaseAile: number?, -- avancement de la boucle d'ailes à l'image précédente (son de battement)
+	tPrec: number, -- instant du vol à l'image précédente (son d'atterrissage au contact)
+	phasePrec: string,
+	dernierCf: CFrame?, -- dernière CFrame posée (aucun PivotTo si rien ne bouge)
 }
 local dragonVis: { [Instance]: DragonVis } = {}
 local lizardVis: { [Instance]: Model } = {}
@@ -91,7 +101,7 @@ local function relation(v: DragonVis, root: BasePart, dispo: { [string]: any }, 
 		p.ObjectText = (Catalog.Dragons[v.species] :: any).name or v.species
 		p.KeyboardKeyCode = Enum.KeyCode.F -- E reste réservé aux œufs et aux bassins
 		p.HoldDuration = 0
-		p.MaxActivationDistance = 9
+		p.MaxActivationDistance = 12
 		p.RequiresLineOfSight = false
 		p.Style = Enum.ProximityPromptStyle.Default
 		p.Triggered:Connect(function()
@@ -116,6 +126,9 @@ type LizardState = {
 	seed: number,
 	yaw: number?,
 	life: any,
+	-- V253 (mesure : masquer les lézards = +11 images/s) : fréquence selon la distance, PivotTo seulement s'il bouge
+	prochain: number, -- horloge locale de la prochaine mise à jour
+	dernierCf: CFrame?,
 }
 local lizardState: { [Instance]: LizardState } = {}
 
@@ -192,6 +205,8 @@ end
 -- client arrivé en retard reprend à la bonne phase). Orientation, tangage et roulis sont lissés image par image.
 local CFG_VOL = HabitatsVol.Vol
 local CFG_REPOS = HabitatsVol.Repos
+local CORPS = HabitatsVol.Corps -- V253 : corps vivant (PROVISOIRE)
+local LOD = HabitatsVol.Lod
 local ECLAT = HabitatsVol.Eclat
 
 local function versV3(p: Vector3): TrajectoireVol.V3
@@ -416,6 +431,11 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 				end
 				local model = ModelFactory.dragon(data :: any, slot:GetAttribute("Mutation") :: string?)
 				local graine = graineDe(slot:GetFullName())
+				-- V253 : ailes proportionnées à la morphologie (PROVISOIRE, HabitatsVol.Ailes) avant toute pose
+				CreatureAnim.allongerAiles(
+					model,
+					CorpsVivant.facteurAiles(species, (data :: any).archetype or "", HabitatsVol.Ailes)
+				)
 				model:SetAttribute("GraineAnim", graine) -- CreatureAnim : phase et cadence propres à ce dragon
 				attenuerEclat(model)
 				model.Parent = folder()
@@ -452,6 +472,13 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 					orbesHab = {},
 					absorbees = {},
 					portees = {},
+					taille = model:GetExtentsSize().Magnitude,
+					corpsT = -math.huge,
+					corpsActif = false,
+					phaseAile = nil,
+					tPrec = -1,
+					phasePrec = "Repos",
+					dernierCf = nil,
 				}
 				dragonVis[slot] = vis
 			end
@@ -472,6 +499,7 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 				v.model.Parent = folder()
 				v.dossier.Parent = folder()
 				v.yaw = nil -- reprise : orientation recalée sans rotation visible (le modèle était masqué)
+				v.dernierCf = nil
 			end
 			local root = v.model.PrimaryPart :: BasePart
 			local visible = Champ.visible(root.Position)
@@ -488,7 +516,11 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 				end
 			end
 			local ecoule = frameClock - v.lastUpdate
-			if (dist > MID_DISTANCE and ecoule < 0.1) or (not visible and ecoule < Champ.HORS_CHAMP) then
+			if
+				(dist > MID_DISTANCE and ecoule < 0.1)
+				or (dist > LOD.DragonMi and ecoule < 1 / LOD.DragonMiHz) -- V253 : palier intermédiaire
+				or (not visible and ecoule < Champ.HORS_CHAMP)
+			then
 				continue
 			end
 			v.lastUpdate = frameClock
@@ -588,13 +620,13 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 				pos += v.pasDe:Lerp(v.pasVers, e)
 				if marche then
 					cibleYaw = capVers(v.pasVers - v.pasDe, v.yaw or yawRepos)
-				elseif not dort then
+				elseif not dort and dist <= LOD.ReposFige then
 					cibleYaw = yawRepos
 						+ CFG_REPOS.RegardAmplitude
 							* math.sin(frameClock * 0.21 + v.graine * 9)
 							* math.sin(frameClock * 0.07 + v.graine * 3)
 				end
-				if not v.animated or dort then
+				if (not v.animated or dort) and dist <= LOD.ReposFige then -- V253 : loin, corps immobile (aucun PivotTo)
 					pos += Vector3.new(
 						0,
 						math.sin(frameClock * (if dort then 0.9 else 1.6) + v.graine * 5) * CFG_REPOS.Respiration,
@@ -609,16 +641,46 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 			end
 			local yaw = lisserAngle(v.yaw :: number, cibleYaw, CFG_VOL.LissageCap * (if enVol then 1 else 0.5), dt)
 			v.yaw = yaw
+			-- V253 : cabré pendant le freinage de l'atterrissage ; un grand dragon s'incline moins
+			cibleTangage += CorpsVivant.cabre(t, if vol then vol.phases else nil, CORPS)
 			v.tangage += (cibleTangage - v.tangage) * math.min(1, dt * 4)
-			v.roulis = Inclinaison.suivante(v.roulis, v.cap, yaw, dt, enVol and phase ~= "Depot")
+			v.roulis = Inclinaison.suivante(
+				v.roulis,
+				v.cap,
+				yaw,
+				dt,
+				enVol and phase ~= "Depot",
+				Inclinaison.MAX * CorpsVivant.roulisTaille(v.taille, CORPS)
+			)
 			v.cap = yaw
 			local cf = CFrame.new(pos) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(v.tangage, 0, 0)
 			if math.abs(v.roulis) > 0.002 then
 				cf *= CFrame.Angles(0, 0, v.roulis)
 			end
-			if enVol and not v.animated then
-				cf += Vector3.new(0, math.sin(now * 8) * 0.4, 0) -- sans animation : le corps ondule au rythme des ailes
+			-- V253 : rebond du corps et son de battement synchronisés sur la boucle d'ailes réellement jouée
+			local phaseAile: number? = nil
+			local effort = if phase == "Decollage" or phase == "Accroupi" then 1 else 0.6
+			if enVol and v.ailes ~= "Plane" and phase ~= "Accroupi" then
+				if v.animated then
+					phaseAile = if fige then nil else CreatureAnim.phaseBoucle(v.model, "Vol")
+				else
+					phaseAile = (now * 1.3 * CorpsVivant.cadenceTaille(v.taille, CORPS) + v.graine) % 1
+				end
 			end
+			if phaseAile then
+				cf += Vector3.new(0, CorpsVivant.rebond(phaseAile, effort, CORPS) * (if v.animated then 1 else 2), 0)
+				if visible and CorpsVivant.battementPasse(v.phaseAile, phaseAile, CORPS) then
+					CreatureSons.evenement(v.model, "Battement", effort)
+				end
+			end
+			v.phaseAile = phaseAile
+			if vol and v.tPrec < vol.phases.total and t >= vol.phases.total and t < vol.phases.total + 1 then
+				CreatureSons.evenement(v.model, "Atterrissage", math.clamp(v.taille / CORPS.TailleRef, 0.6, 1.3))
+			end
+			if phase == "Decollage" and v.phasePrec ~= "Decollage" and (not v.animated or fige) then
+				CreatureSons.evenement(v.model, "Decollage") -- avec animation : joué par le geste « Decollage »
+			end
+			v.tPrec, v.phasePrec = t, phase
 			-- animations : battements liés à la montée et à la vitesse, plané, gestes de décollage, dépôt, atterrissage
 			local stage = if phase == "Retour" then "Vol" else phase
 			if v.animated and not fige then
@@ -642,7 +704,9 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 					if voulu ~= v.ailes and frameClock - v.ailesDepuis >= CFG_VOL.TenuePlane then
 						v.ailes, v.ailesDepuis = voulu, frameClock
 					end
-					CreatureAnim.loop(v.model, v.ailes, if v.ailes == "Plane" then 1 else cadence, 0.35)
+					-- V253 : grand dragon = battements plus lents (et plus amples à l'œil : rebond du corps)
+					local c = if v.ailes == "Plane" then 1 else cadence * CorpsVivant.cadenceTaille(v.taille, CORPS)
+					CreatureAnim.loop(v.model, v.ailes, c, 0.35)
 					v.boucleRepos = nil
 				end
 			end
@@ -668,7 +732,67 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 			elseif v.caresse then
 				v.caresse.Enabled = false
 			end
-			v.model:PivotTo(cf)
+			-- V253 : corps vivant (pattes repliées puis tendues, respiration, regard, queue, clignements), par-dessus
+			-- les pistes. Niveaux de détail : complet de près, pattes seulement à mi-distance, rien au-delà.
+			local corpsVoulu = not fige and visible and dist <= LOD.CorpsSimple
+			if corpsVoulu then
+				local complet = dist <= LOD.CorpsComplet
+				if complet or frameClock - v.corpsT >= 1 / LOD.CorpsSimpleHz then
+					v.corpsT = frameClock
+					local ph = if vol then vol.phases else nil
+					local depuisContact = if vol and volDebut then now - volDebut - vol.phases.total else math.huge
+					if depuisContact < 0 then
+						depuisContact = math.huge -- en vol
+					end
+					local regard, regardBas = 0, 0
+					if phase == "Depot" then
+						regardBas = CORPS.RegardDepot
+					elseif not enVol and not dort and complet then
+						-- suit des yeux le joueur local qui passe tout près (tête et cou seulement)
+						local perso = game.Players.LocalPlayer.Character
+						local hrp = perso and perso:FindFirstChild("HumanoidRootPart") :: BasePart?
+						if hrp and (hrp.Position - pos).Magnitude <= CORPS.RegardJoueur then
+							regard = Inclinaison.ecart(yaw, capVers(hrp.Position - pos, yaw))
+						end
+					end
+					local horloge = now + v.graine * 100
+					local clign = if dort or not complet then 0 else CorpsVivant.clignement(horloge, v.graine, CORPS)
+					local pose = CorpsVivant.pose({
+						horloge = horloge,
+						graine = v.graine,
+						phase = phase,
+						repli = CorpsVivant.repliPattes(t, ph, CORPS),
+						respiration = CorpsVivant.respiration(
+							if dort then horloge * 0.6 else horloge,
+							v.graine,
+							depuisContact,
+							enVol,
+							CORPS
+						),
+						roulis = v.roulis,
+						regard = if dort then 0 else regard,
+						regardBas = regardBas,
+						clignement = clign,
+						complet = complet,
+					}, CORPS)
+					CreatureAnim.corps(v.model, pose, clign)
+					v.corpsActif = true
+				end
+			elseif v.corpsActif then
+				CreatureAnim.corps(v.model, nil)
+				v.corpsActif = false
+			end
+			-- V253 : aucun PivotTo si le dragon n'a pas bougé (posé loin : regard figé, LOD.ReposFige)
+			local avant = v.dernierCf
+			if
+				not avant
+				or (avant.Position - cf.Position).Magnitude > 0.002
+				or avant.LookVector:Dot(cf.LookVector) < 0.99999
+				or avant.UpVector:Dot(cf.UpVector) < 0.99999
+			then
+				v.model:PivotTo(cf)
+				v.dernierCf = cf
+			end
 			-- orbes : accumulation à l'habitat, lot porté, chute dans le collecteur (détails proches seulement)
 			local couleur = ModelFactory.ElementColors[(Catalog.Dragons[species] :: any).element] or Color3.new(1, 1, 1)
 			if details and dist <= HabitatsVol.Lod.OrbesHabitat then
@@ -794,7 +918,22 @@ local function bezier3(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, t: nu
 	return p0 * (u * u * u) + p1 * (3 * u * u * t) + p2 * (3 * u * t * t) + p3 * (t * t * t)
 end
 
-local function updateLizards(now: number, camPos: Vector3)
+-- V253 : liste triée des travailleurs d'une base, recalculée seulement quand elle change (ou chaque seconde).
+local listesLezards: { [Instance]: { n: number, t: number, liste: { Instance } } } = setmetatable({}, { __mode = "k" }) :: any
+local function travailleursTries(workers: Instance, clock: number): { Instance }
+	local c = listesLezards[workers]
+	local enfants = workers:GetChildren()
+	if c and c.n == #enfants and clock - c.t < 1 then
+		return c.liste
+	end
+	table.sort(enfants, function(x, y)
+		return x.Name < y.Name
+	end)
+	listesLezards[workers] = { n = #enfants, t = clock, liste = enfants }
+	return enfants
+end
+
+local function updateLizards(now: number, camPos: Vector3, frameClock: number)
 	for obj, model in lizardVis do
 		if not obj.Parent then
 			model:Destroy()
@@ -811,10 +950,7 @@ local function updateLizards(now: number, camPos: Vector3)
 		-- CQ V5 : circulation sans chevauchement (purement visuelle, durées serveur inchangées).
 		-- Chaque lézard a SA place d'attente devant le réceptacle et devant l'estrade (2 arcs de 5),
 		-- l'aller vers la vente emprunte la voie droite, le retour la voie gauche (2 sous-voies chacune).
-		local list = workers:GetChildren()
-		table.sort(list, function(x, y)
-			return x.Name < y.Name
-		end)
+		local list = travailleursTries(workers, frameClock)
 		local o = Layout.Bases[baseIndex]
 		local recs = {}
 		for i, obj in list do
@@ -856,6 +992,8 @@ local function updateLizards(now: number, camPos: Vector3)
 					lastT = now,
 					speed = 0,
 					seed = i * 1.7,
+					prochain = 0,
+					dernierCf = nil,
 				}
 				lizardState[obj] = st
 			end
@@ -867,6 +1005,18 @@ local function updateLizards(now: number, camPos: Vector3)
 			CreatureAnim.setPaused(m, pause)
 			if not visible and now - s.lastT < Champ.HORS_CHAMP then
 				continue
+			end
+			-- V253 : fréquence de mise à jour selon la distance (pleine de près, 20 Hz, puis 8 Hz)
+			local dl = ((s.lastPos or o.Position) - camPos).Magnitude
+			if visible then
+				if frameClock < s.prochain then
+					continue
+				end
+				local hz = if dl <= LOD.LezardProche
+					then LOD.LezardPleinHz
+					elseif dl <= LOD.LezardMi then LOD.LezardMiHz
+					else LOD.LezardLoinHz
+				s.prochain = frameClock + 1 / hz - 0.002
 			end
 			local park = parkSlot(i)
 			local localPos: Vector3, localLook: Vector3
@@ -928,6 +1078,7 @@ local function updateLizards(now: number, camPos: Vector3)
 				local orb = glassOrb(Color3.fromRGB(255, 205, 90), 1.1)
 				orb.Parent = m
 				s.orb = orb
+				s.dernierCf = nil -- V253 : l'orbe sera posée sur le dos dès cette image
 			elseif phase ~= "ToSell" and s.orb then
 				(s.orb :: BasePart):Destroy()
 				s.orb = nil
@@ -943,12 +1094,21 @@ local function updateLizards(now: number, camPos: Vector3)
 			yaw += math.clamp(dyaw, -maxStep, maxStep)
 			s.yaw = yaw
 			local cf = CFrame.new(world + Vector3.new(0, hop, 0)) * CFrame.Angles(0, yaw, 0)
-			if s.speed < 0.6 then
-				-- à l'arrêt : léger balancement du corps (la tête fait l'essentiel, voir lizardLife)
+			local proche = (world - camPos).Magnitude
+			if s.speed < 0.6 and proche <= LOD.LezardProche then
+				-- à l'arrêt : léger balancement du corps (la tête fait l'essentiel, voir lizardLife) ; de près seulement
 				cf *= CFrame.Angles(0, math.sin(now * 0.7 + s.seed) * 0.08, 0)
 			end
-			m:PivotTo(cf)
-			if r.vif and (world - camPos).Magnitude < 70 then -- détails (regard, paupières) invisibles de plus loin
+			-- V253 : un lézard immobile (attente au réceptacle) n'est plus déplacé à chaque image
+			local avant = s.dernierCf
+			local bouge = not avant
+				or (avant.Position - cf.Position).Magnitude > 0.002
+				or avant.LookVector:Dot(cf.LookVector) < 0.99999
+			if bouge then
+				m:PivotTo(cf)
+				s.dernierCf = cf
+			end
+			if r.vif and proche < LOD.LezardVie then -- détails (regard, paupières) invisibles de plus loin
 				if s.life == nil then
 					s.life = lifeOf(m) or false
 				end
@@ -956,7 +1116,7 @@ local function updateLizards(now: number, camPos: Vector3)
 					lizardLife(s.life :: Life, now, s.seed, s.speed >= 0.6, s.temper)
 				end
 			end
-			if s.orb then
+			if s.orb and bouge then
 				-- CQ V4 : posée sur le dos (la boîte englobante inclut crêtes et épines)
 				(s.orb :: BasePart).CFrame = cf * CFrame.new(0, s.back, 0.35)
 			end
@@ -990,7 +1150,7 @@ function Visuals.start()
 		Champ.image(clock)
 		releverBases(clock)
 		updateDragons(now, cam.CFrame.Position, clock)
-		updateLizards(now, cam.CFrame.Position)
+		updateLizards(now, cam.CFrame.Position, clock)
 		acc += dt
 		if acc > 0.05 then
 			updateBases(acc, now, cam.CFrame.Position)

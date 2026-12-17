@@ -34,10 +34,32 @@ return function(t)
 		return c
 	end
 
-	-- mêmes identifiants, même ordre que l'ancien tutoriel (textes et anciennes sauvegardes réutilisés)
-	t.eq(#A.Hints, #Tuto.Steps, "autant d'indications que d'anciennes étapes")
-	for i, h in A.Hints do
-		t.eq(h.id, Tuto.Steps[i].id, "identifiant " .. i)
+	-- mêmes identifiants, même ordre que l'ancien tutoriel (textes et anciennes sauvegardes réutilisés) ;
+	-- V253 : les nouvelles indications viennent APRÈS les anciennes étapes (leurs numéros ne bougent pas)
+	t.ok(#A.Hints >= #Tuto.Steps, "au moins autant d'indications que d'anciennes étapes")
+	for i, step in Tuto.Steps do
+		t.eq(A.Hints[i].id, step.id, "identifiant " .. i)
+	end
+
+	-- V253 : dragon de départ posé d'office -> la 1re indication est la caresse, puis la 1re orbe
+	do
+		local sn = A.new()
+		local fn = facts({ placedDragons = 1, unplacedDragons = 0 })
+		A.learn(sn, fn)
+		t.eq(A.pick(sn, fn, JOUR), "caresser_dragon", "nouveau profil : caresser son dragon d'abord")
+		A.event(sn, "dragon_caresse", fn)
+		t.ok(sn.done.caresser_dragon, "la caresse valide le conseil")
+		t.eq(A.pick(sn, fn, JOUR), "premiere_orbe", "puis la première orbe")
+		-- un joueur qui a déjà joué ne voit jamais ce conseil
+		local sv = A.new()
+		local fv = facts({ placedDragons = 3, unplacedDragons = 0, money = 5000, lizards = 2, orbsSold = 40 })
+		A.learn(sv, fv)
+		t.ok(sv.done.caresser_dragon, "profil existant : conseil de caresse déjà connu")
+		-- ancien tutoriel en cours : seules les étapes passées sont connues ; terminé : tout est connu
+		t.eq(A.AnciennesEtapes, #Tuto.Steps, "nombre d'étapes de l'ancien tutoriel")
+		local st = A.new()
+		A.fromTutorial(st, Tuto.Index.incuber)
+		t.ok(not st.done.caresser_dragon, "tutoriel en cours : les nouvelles indications restent à découvrir")
 	end
 
 	-- nouveau joueur : une seule indication, la première

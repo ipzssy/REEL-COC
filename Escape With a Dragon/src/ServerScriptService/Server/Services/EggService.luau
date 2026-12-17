@@ -365,6 +365,10 @@ function EggService.refreshFlight(player: Player)
 	end
 	local c = carried[player]
 	local selle = Vol.Selles[profile.saddle] or Vol.Selles[Vol.SelleParDefaut]
+	if v.mount.bapteme then
+		-- V253 : baptême de l'air, statistiques de la selle la plus lente quelle que soit la selle équipée
+		selle = Vol.Selles[GameConfig.PremiereExperience.Bapteme.Selle] or Vol.Selles[Vol.SelleParDefaut]
+	end
 	if c and not Vol.Oeuf.Permis then
 		player:SetAttribute("VolPermis", false)
 		player:SetAttribute("EnVol", nil)
@@ -406,6 +410,11 @@ function EggService.pickUp(player: Player, n: NestState)
 	end
 	if (head.Position - n.model.Position).Magnitude > 16 then
 		return -- validation de distance côté serveur
+	end
+	if v.mount and v.mount.bapteme then
+		-- V253 : le baptême de l'air ne sert jamais à voler un œuf (zone limitée au village de toute façon)
+		Session.notify(player, "Error", "Pas pendant ton baptême de l'air : atterris d'abord.")
+		return
 	end
 	local content = n.content :: EggContent
 	local model = n.model :: BasePart

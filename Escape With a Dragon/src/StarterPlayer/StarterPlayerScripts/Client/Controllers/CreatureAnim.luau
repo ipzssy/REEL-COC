@@ -211,4 +211,118 @@ function CreatureAnim.has(model: Model): boolean
 	return entry(model) ~= nil
 end
 
+-- V253 : avancement (0..1) de la boucle d'état en cours si c'est « nom » (ou son remplacement), sinon nil.
+-- Sert à synchroniser le rebond du corps et le son des battements sur les ailes réellement dessinées.
+function CreatureAnim.phaseBoucle(model: Model, nom: string): number?
+	local e = entry(model)
+	if not e or e.paused or not e.loop then
+		return nil
+	end
+	if e.loop ~= resolve(e, nom) then
+		return nil
+	end
+	local t = e.tracks[e.loop]
+	if not t or not t.IsPlaying or t.Length <= 0 then
+		return nil
+	end
+	return (t.TimePosition / t.Length) % 1
+end
+
+-- ===== V253 : corps vivant (os procéduraux superposés aux pistes ; Shared/Logic/CorpsVivant) =====
+-- Les décalages sont écrits dans Bone.CFrame (pose de repos) : l'Animator applique ses pistes par-dessus
+-- (Bone.Transform), donc pattes repliées, respiration, regard et queue s'ajoutent aux battements d'ailes sans les
+-- remplacer. Conversion Blender -> Roblox : F·R·F avec F = diag(-1, 1, -1) (export_anims.py) : X et Z changent de
+-- signe, Y est conservé. Paupières : convention des lézards (déjà dans le repère Roblox).
+type Squelette = {
+	os: { [string]: Bone },
+	repos: { [string]: CFrame },
+	touches: { [string]: boolean }, -- os actuellement décalés (à remettre au repos)
+	yeux: { { part: BasePart, taille: Vector3 } }, -- repli des clignements sans os de paupière
+	yeuxFermes: boolean,
+	ailes: number, -- facteur d'allongement déjà appliqué
+}
+local squelettes: { [Model]: Squelette } = setmetatable({}, { __mode = "k" }) :: any
+
+local function squelette(model: Model): Squelette
+	local s = squelettes[model]
+	if s then
+		return s
+	end
+	local liste: { [string]: Bone }, repos: { [string]: CFrame } = {}, {}
+	local yeux = {}
+	for _, d in model:GetDescendants() do
+		if d:IsA("Bone") then
+			if not liste[d.Name] then
+				liste[d.Name] = d
+				repos[d.Name] = d.CFrame
+			end
+		elseif d:IsA("BasePart") and d.Name == "Oeil" then
+			table.insert(yeux, { part = d, taille = d.Size })
+		end
+	end
+	local ns: Squelette = { os = liste, repos = repos, touches = {}, yeux = yeux, yeuxFermes = false, ailes = 1 }
+	squelettes[model] = ns
+	return ns
+end
+
+-- Os de l'aile éloignés de leur parent (membrane plus grande). À appeler UNE fois, avant tout corps().
+-- Retourne le nombre d'os modifiés (0 : squelette sans aile ou facteur 1).
+function CreatureAnim.allongerAiles(model: Model, facteur: number): number
+	local s = squelette(model)
+	if facteur <= 1.001 or s.ailes ~= 1 then
+		return 0
+	end
+	local n = 0
+	for _, d in model:GetDescendants() do
+		if d:IsA("Bone") and (string.find(d.Name, "^AileAvantBras") or string.find(d.Name, "^Doigt")) then
+			local cf = d.CFrame
+			d.CFrame = cf - cf.Position + cf.Position * facteur
+			if s.os[d.Name] == d then
+				s.repos[d.Name] = d.CFrame
+			end
+			n += 1
+		end
+	end
+	s.ailes = facteur
+	return n
+end
+
+local RAD = math.pi / 180
+
+-- Applique une pose procédurale (degrés, convention Blender) ; nil : remet les os touchés au repos.
+function CreatureAnim.corps(model: Model, pose: { [string]: { x: number, y: number, z: number } }?, clignement: number?)
+	local s = squelette(model)
+	for nom in s.touches do
+		if not pose or not pose[nom] then
+			local b = s.os[nom]
+			if b then
+				b.CFrame = s.repos[nom]
+			end
+			s.touches[nom] = nil
+		end
+	end
+	if pose then
+		for nom, a in pose do
+			local b = s.os[nom]
+			if b then
+				local rot = if string.find(nom, "^Paupiere")
+					then CFrame.Angles(0, 0, a.z / 100 * 1.8) -- clignement (0..100) comme les lézards
+					else CFrame.Angles(-a.x * RAD, a.y * RAD, -a.z * RAD)
+				b.CFrame = s.repos[nom] * rot
+				s.touches[nom] = true
+			end
+		end
+	end
+	-- clignement sans os de paupière : les yeux (pièces « Oeil ») s'aplatissent un instant
+	if #s.yeux > 0 and not s.os["Paupiere.L"] then
+		local c = if pose then clignement or 0 else 0
+		if c > 0.05 or s.yeuxFermes then
+			for _, o in s.yeux do
+				o.part.Size = Vector3.new(o.taille.X, o.taille.Y * (1 - 0.85 * c), o.taille.Z)
+			end
+			s.yeuxFermes = c > 0.05
+		end
+	end
+end
+
 return CreatureAnim

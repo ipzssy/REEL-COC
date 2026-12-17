@@ -65,6 +65,52 @@ function MountService.dismount(player: Player)
 	refreshSpeed(player)
 end
 
+-- Pose le cavalier sur le dragon `uid` (selle `saddleId` pour le visuel, bonus de vitesse et de Force donnés).
+-- Contrôles (rôle, selle, compatibilité) faits par l'appelant.
+local function seat(
+	player: Player,
+	uid: string,
+	saddleId: string,
+	speed: number,
+	strength: number,
+	bapteme: boolean
+): boolean
+	local profile, v = Session.profile(player), Session.Volatile[player]
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local d = profile and profile.dragons[uid]
+	if not profile or not v or not char or not hum or not root or not d then
+		return false
+	end
+	local sp = Catalog.Dragons[d.species]
+	local seatH = DragonRoles.mountSeat(sp.archetype, d.size, GameConfig.Mounts)
+	hum:SetAttribute("HauteurNormale", hum.HipHeight)
+	-- corps de la monture : bloc invisible sous le cavalier, pour buter sur les murs et le décor comme un vrai dragon
+	local box = Instance.new("Part")
+	box.Name = COLLIDER
+	box.Size = Vector3.new(3.5, math.max(1, seatH - 2), 7)
+	box.Transparency = 1
+	box.Massless = true
+	box.CanQuery = false
+	box.CanTouch = false
+	root.CFrame += Vector3.new(0, seatH, 0) -- évite de faire naître le bloc dans le sol
+	local r6 = hum.RigType == Enum.HumanoidRigType.R6
+	hum.HipHeight = DragonRoles.riderHip(seatH, r6) -- bassin posé sur la selle, jambes de part et d'autre
+	-- le bloc va de 2 studs au-dessus du sol (marches et bordures passent) jusqu'au dos du dragon
+	local groundToRoot = DragonRoles.rootHeight(hum.HipHeight, root.Size.Y, r6)
+	box.CFrame = root.CFrame * CFrame.new(0, (seatH + 2) / 2 - groundToRoot, 0)
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0, weld.Part1 = root, box
+	weld.Parent = box
+	box.Parent = char
+	v.mount = { uid = uid, speed = speed, strength = strength, bapteme = if bapteme then true else nil }
+	player:SetAttribute("Plane", nil) -- §0.4 : l'ancien plané (saut maintenu) est remplacé par le vrai vol
+	player:SetAttribute("Monture", table.concat({ d.species, d.mutation, d.size, saddleId }, "|"))
+	refreshSpeed(player)
+	return true
+end
+
 function MountService.mount(player: Player): (boolean, string?)
 	local profile, v = Session.profile(player), Session.Volatile[player]
 	local char = player.Character
@@ -90,32 +136,24 @@ function MountService.mount(player: Player): (boolean, string?)
 	if not ok or not saddle then
 		return false, why
 	end
-	local seat = DragonRoles.mountSeat(sp.archetype, d.size, GameConfig.Mounts)
-	hum:SetAttribute("HauteurNormale", hum.HipHeight)
-	-- corps de la monture : bloc invisible sous le cavalier, pour buter sur les murs et le décor comme un vrai dragon
-	local box = Instance.new("Part")
-	box.Name = COLLIDER
-	box.Size = Vector3.new(3.5, math.max(1, seat - 2), 7)
-	box.Transparency = 1
-	box.Massless = true
-	box.CanQuery = false
-	box.CanTouch = false
-	root.CFrame += Vector3.new(0, seat, 0) -- évite de faire naître le bloc dans le sol
-	local r6 = hum.RigType == Enum.HumanoidRigType.R6
-	hum.HipHeight = DragonRoles.riderHip(seat, r6) -- bassin posé sur la selle, jambes de part et d'autre
-	-- le bloc va de 2 studs au-dessus du sol (marches et bordures passent) jusqu'au dos du dragon
-	local groundToRoot = DragonRoles.rootHeight(hum.HipHeight, root.Size.Y, r6)
-	box.CFrame = root.CFrame * CFrame.new(0, (seat + 2) / 2 - groundToRoot, 0)
-	local weld = Instance.new("WeldConstraint")
-	weld.Part0, weld.Part1 = root, box
-	weld.Parent = box
-	box.Parent = char
-	v.mount = { uid = uid, speed = saddle.speed, strength = saddle.strength }
-	player:SetAttribute("Plane", nil) -- §0.4 : l'ancien plané (saut maintenu) est remplacé par le vrai vol
-	player:SetAttribute("Monture", table.concat({ d.species, d.mutation, d.size, saddle.id }, "|"))
-	refreshSpeed(player)
+	seat(player, uid, profile.saddle, saddle.speed, saddle.strength, false)
 	return true, nil
 end
+
+-- V253, baptême de l'air (BaptemeService décide de tout avant l'appel) : monture TEMPORAIRE sur n'importe quel dragon
+-- du joueur, même sans rôle de monture ni selle compatible. Aucun bonus de selle (vitesse et Force à 0) ; la vitesse de
+-- vol suit la selle la plus lente (EggService.refreshFlight).
+function MountService.mountBapteme(player: Player, uid: string, saddleId: string): boolean
+	local v = Session.Volatile[player]
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if not v or v.mount or not hum or hum.Health <= 0 then
+		return false
+	end
+	return seat(player, uid, saddleId, 0, 0, true)
+end
+
+-- Branché par BaptemeService : la demande de descente (bouton Monture) pendant un baptême passe par lui.
+MountService.surDescenteBapteme = nil :: ((Player) -> ())?
 
 -- Compagnons visibles par tous : « espèce|mutation|taille;… » (même règle que le bonus).
 local function publishCompanions(player: Player, profile: { [string]: any })
@@ -138,7 +176,12 @@ function MountService.refresh(player: Player)
 	if not profile or not v then
 		return
 	end
-	if v.mount then
+	if v.mount and v.mount.bapteme then
+		-- baptême : seule la disparition du dragon y met fin ici (le reste est surveillé par BaptemeService)
+		if not profile.dragons[v.mount.uid] then
+			MountService.dismount(player)
+		end
+	elseif v.mount then
 		local d = profile.dragons[v.mount.uid]
 		local key = player:GetAttribute("Monture")
 		if
@@ -218,7 +261,10 @@ function MountService.start()
 	end)
 	Guard.on("ToggleMount", {}, function(player)
 		local v = Session.Volatile[player]
-		if v and v.mount then
+		local fin = MountService.surDescenteBapteme
+		if v and v.mount and v.mount.bapteme and fin then
+			fin(player)
+		elseif v and v.mount then
 			MountService.dismount(player)
 		else
 			report(player, MountService.mount(player))

@@ -1,77 +1,106 @@
 --!strict
 -- Vortex magique de Rebirth au-dessus de chaque base, entièrement local au client.
--- Refonte V248 (contrôle qualité du propriétaire : « une véritable sensation de profondeur et de magie ») :
---   * trois COQUES concentriques de bras en spirale, chacune sur son propre rotor : la coque extérieure (bord
---     lumineux, couleur du stade) tourne lentement, la coque médiane en sens inverse, la coque intérieure (sombre)
---     tourne le plus vite, comme un vrai tourbillon (vitesse angulaire plus forte près de l'axe) ;
---   * les bras se resserrent et se tordent en descendant, la texture défile vers le bas : la spirale « s'enfonce » ;
---   * anneaux horizontaux étagés du clair (haut, bord) au sombre (bas, gorge) : effet de perspective, de puits ;
---   * cœur sombre (gorge) au centre, bord lumineux en haut, halo doux (particules très transparentes) ;
---   * runes (glyphes dessinés en interface 3D) et étincelles qui tournent autour, éclairs selon le stade.
--- Les stades (Shared/Config/VortexStages) gardent leurs couleurs, leur échelle, leurs filaments, éclairs, orbiteurs,
--- couronne et arc-en-ciel. Aucune pièce collidable ni interrogeable. Niveaux de détail : complet de près, allégé à
--- distance moyenne (ou téléphone / effets réduits), coques extérieure et intérieure seules au loin.
+-- Refonte V253 (contrôle qualité du 2026-12-17 : le vortex V248 n'est pas validé — segments plats visibles « comme des
+-- planches », grands anneaux flottants au loin, 598 Beam / 21 émetteurs / 26 interfaces pour 4 vortex, 41 -> 53 im/s
+-- en les masquant). Demande : « un tourbillon magique fluide, profond et élégant, avec beaucoup moins de Beams ».
+--   * Bras LISSES : chaque bras est une spirale descendante tracée en 2 arcs de Bézier (Beam courbes) dont les
+--     attachements suivent la tangente : aucune cassure, aucun « segment plat ». Texture de fumée qui s'écoule du bord
+--     vers la gorge (TextureSpeed) : la matière est aspirée.
+--   * PROFONDEUR : bras sombres intérieurs plus rapides (cisaillement des couches), colonne centrale sombre (gorge)
+--     prolongée par la queue lumineuse qui descend vers la base (Layout.Local.QueueVortex), bord lumineux au sommet.
+--   * Particules maîtrisées : étincelles aspirées en spirale (émetteur cylindrique solidaire d'une pièce tournante),
+--     brume douce, tourbillon à l'embouchure de la queue. Plus aucune rune en interface 3D (BillboardGui).
+--   * Niveaux de détail (Shared/Logic/VortexLod, testé) selon la distance à la caméra, avec hystérésis, choisis 4 fois
+--     par seconde ; hors du champ : animation et particules en pause. Profil graphique faible : version légère seule.
+--   * Rotation fluide (chaque image) seulement pour les vortex visibles.
+-- Le rendu dépend UNIQUEMENT du stade de Rebirth (Shared/Config/VortexStages : couleurs, nombre de bras, éclairs,
+-- orbiteurs, couronne, arc-en-ciel, échelle) : deux bases au même stade ont le même vortex.
+-- Points de passage des dragons inchangés : ils volent vers Layout.Local.Vortex (module Layout, non modifié ici).
 -- Valeurs visuelles PROVISOIRES (table V) : à régler en jeu puis à valider par le propriétaire.
 
 local Workspace = game:GetService("Workspace")
-local Debris = game:GetService("Debris")
+local RunService = game:GetService("RunService")
 
 local Shared = game.ReplicatedStorage.Shared
 local Layout = require(Shared.Config.Layout)
-local GraphicsProfile = require(script.Parent.GraphicsProfile)
 local VortexStages = require(Shared.Config.VortexStages)
+local VortexLod = require(Shared.Logic.VortexLod)
+local GraphicsProfile = require(script.Parent.GraphicsProfile)
 
 local VortexFx = {}
 
+-- Textures intégrées à Roblox (aucun téléversement) : fumée douce pour l'écoulement, étincelles pour le bord et la queue
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
-local BOTTOM_Y = 38 -- hauteur locale du bas du vortex (au-dessus des caméras ; la queue descend dans le collecteur)
-local POINTS = 9 -- attachements par bras (8 segments)
+local BOTTOM_Y = 38 -- hauteur locale du bas du vortex (au-dessus des caméras ; la queue descend vers la base)
+local TAU = math.pi * 2
 
--- PROVISOIRE : réglages visuels du vortex V248
+-- PROVISOIRE : réglages visuels et de performance du vortex V253
 local V = {
-	-- coques : facteur de rayon, vitesse relative au spin du stade, torsion totale (tours), profondeur sous le bas
-	-- (part de la hauteur : la coque intérieure plonge dans la gorge), transparence haut/bas
-	Coques = {
-		{ rayon = 1.0, vitesse = 0.55, torsion = 0.85, profondeur = 0, tHaut = 0.72, tBas = 0.42, largeur = 1.0 },
-		{ rayon = 0.7, vitesse = -0.9, torsion = -1.05, profondeur = 0.06, tHaut = 0.62, tBas = 0.32, largeur = 0.8 },
-		{ rayon = 0.4, vitesse = 1.7, torsion = 1.4, profondeur = 0.14, tHaut = 0.5, tBas = 0.12, largeur = 0.65 },
-	},
-	BrasInterieurs = 3, -- bras de la coque sombre
-	Anneaux = 5, -- anneaux horizontaux étagés (perspective)
-	PointsAnneau = 12,
+	-- niveaux de détail (studs) : complet en deçà de GraphicsProfile.vortexNear, léger au-delà de Leger, minimal
+	-- au-delà de Minimal ; Marge = hystérésis ; Frequence = choix du niveau (fois par seconde)
+	Leger = 250,
+	Minimal = 900,
+	Marge = 25,
+	Frequence = 4,
+	-- bras lumineux : tours de spiral du bord à la gorge, hauteur relative atteinte en bas, largeurs (× échelle)
+	BrasTours = 0.85,
+	BrasBas = 0.04,
+	BrasLargeurHaut = 9,
+	BrasLargeurBas = 1.4,
+	BrasTexture = 16, -- longueur de répétition de la fumée (studs)
+	BrasEcoulement = 0.9, -- vitesse d'écoulement de base (s'ajoute au spin du stade)
+	-- bras sombres intérieurs : du milieu jusque sous le bas du vortex (ils plongent dans la gorge)
+	IntHaut = 0.6,
+	IntBas = -0.12,
+	IntRayon = 0.5,
+	IntTours = 0.55,
+	IntLargeurHaut = 6.5,
+	IntLargeurBas = 1.2,
+	-- rotation (part du spin du stade) : l'intérieur tourne plus vite que le bord, comme un vrai tourbillon
+	RotorBras = 0.45,
+	RotorInterieur = 1.1,
+	RotorAspiration = 0.8,
 	Sombre = Color3.fromRGB(10, 5, 22), -- teinte de la gorge (mélangée au cœur du stade)
-	PartSombre = 0.8, -- part de sombre dans la coque intérieure et la gorge
-	EclatMax = 0.5, -- LightEmission maximale (CQ V4 : 1 saturait sous le bloom ; « magique mais pas aveuglant »)
-	Runes = 6, -- runes autour du vortex (+1 tous les 2 stades, au plus RunesMax)
-	RunesMax = 12,
-	RuneTaille = 2.4, -- studs
-	RuneVitesse = -0.18, -- tours/s (sens inverse, lent)
-	RuneHauteur = 0.5, -- part de la hauteur
-	RuneDistance = 300, -- studs : au-delà, runes masquées
-	HaloTaux = 1.2, -- particules/s du halo doux
-	Lumiere = 1.0, -- luminosité de la PointLight
+	PartSombre = 0.8,
+	EclatMax = 0.5, -- LightEmission maximale (CQ V4 : 1 saturait sous le bloom)
+	BordLargeur = 2.2,
+	CouronneLargeur = 3.2, -- stades à couronne : bord plus large et étincelant
+	-- particules : débits (par seconde, avant le facteur du profil graphique)
+	EtincellesMax = 24,
+	EtincellesPart = 0.5, -- part de VortexStages.sparkRate
+	BrumeTaux = 1.0,
+	EmbouchureTaux = 4,
+	Lumiere = 1.0,
+	PorteeLumiere = 36,
+	EclairDistance = 300, -- studs : pas d'éclair au-delà
+	EclairDuree = 0.12,
 }
 
-type Rotor = { part: Part, vitesse: number, angle: number }
-type Lod = { beam: Beam?, gui: BillboardGui?, niveau: number } -- niveau : 0 = détail complet seulement, 1 = jusqu'au palier 1
+type Rotor = { part: Part, vitesse: number, angle: number, decalage: CFrame }
 
-type Fx = {
-	baseIndex: number,
+type Etat = {
 	stage: number,
+	spin: number,
+	signature: string,
+	niveau: number,
+	dossier: Folder,
+	fixe: Part,
 	rotors: { Rotor },
-	runeRotor: Rotor,
-	fixed: BasePart,
-	strands: { Attachment },
-	emitters: { ParticleEmitter },
-	orbiters: { BasePart },
-	runes: { { att: Attachment, phase: number, y: number } },
-	lods: { Lod },
-	tier: number,
+	emetteurs: { ParticleEmitter },
+	orbiteurs: { BasePart },
+	eclair: Beam?,
+	eclairA: Attachment?,
+	eclairB: Attachment?,
+	finEclair: number,
 	nextBolt: number,
+	visible: boolean,
+	height: number,
 }
 
-local fxByBase: { [number]: Fx } = {}
+local etats: { [number]: Etat } = {}
+local prochainChoix = 0
+local connexion: RBXScriptConnection? = nil
 
 local function anchorPart(name: string, parent: Instance, cf: CFrame, size: Vector3?): Part
 	local p = Instance.new("Part")
@@ -88,10 +117,6 @@ local function anchorPart(name: string, parent: Instance, cf: CFrame, size: Vect
 	return p
 end
 
-local function seq(a: Color3, b: Color3): ColorSequence
-	return ColorSequence.new(a, b)
-end
-
 local function beam(a0: Attachment, a1: Attachment, parent: Instance, props: { [string]: any }): Beam
 	local b = Instance.new("Beam")
 	b.Attachment0 = a0
@@ -99,7 +124,7 @@ local function beam(a0: Attachment, a1: Attachment, parent: Instance, props: { [
 	b.FaceCamera = true
 	b.LightEmission = 0.4
 	b.LightInfluence = 0 -- couleur indépendante du soleil : vortex lisible en plein jour
-	b.Segments = 10
+	b.Segments = 24 -- courbes longues : assez de segments pour rester lisses
 	for k, v in props do
 		(b :: any)[k] = v
 	end
@@ -112,362 +137,340 @@ local function radiusAt(t: number, scale: number): number
 	return (3 + 24 * math.max(0, t) ^ 1.5) * scale
 end
 
-local function clearFx(fx: Fx)
-	for _, r in fx.rotors do
-		r.part:Destroy()
-	end
-	fx.runeRotor.part:Destroy()
-	fx.fixed:Destroy()
-end
-
--- Luminance perçue (0..1) : les stades clairs (Céleste, Glacier) saturaient en blanc sous le bloom
+-- Luminance perçue (0..1) : les stades clairs saturaient en blanc sous le bloom
 local function lum(c: Color3): number
 	return 0.3 * c.R + 0.59 * c.G + 0.11 * c.B
 end
 
--- Rune : glyphe dessiné avec des cadres (losange + barres), aucune image ni police particulière requise
-local function rune(att: Attachment, couleur: Color3, variante: number): BillboardGui
-	local g = Instance.new("BillboardGui")
-	g.Name = "Rune"
-	g.Size = UDim2.fromScale(V.RuneTaille, V.RuneTaille)
-	g.LightInfluence = 0
-	g.Brightness = 1.4
-	g.MaxDistance = V.RuneDistance
-	g.AlwaysOnTop = false
-	local function barre(x: number, y: number, w: number, h: number, rot: number)
-		local f = Instance.new("Frame")
-		f.AnchorPoint = Vector2.new(0.5, 0.5)
-		f.Position = UDim2.fromScale(x, y)
-		f.Size = UDim2.fromScale(w, h)
-		f.Rotation = rot
-		f.BackgroundColor3 = couleur
-		f.BackgroundTransparency = 0.15
-		f.BorderSizePixel = 0
-		f.Parent = g
+-- Interpolation linéaire par morceaux : points = { {u, valeur}, ... } triés par u
+local function interp(points: { { number } }, u: number): number
+	if u <= points[1][1] then
+		return points[1][2]
 	end
-	-- cercle doux derrière le glyphe (lueur)
-	local lueur = Instance.new("Frame")
-	lueur.AnchorPoint = Vector2.new(0.5, 0.5)
-	lueur.Position = UDim2.fromScale(0.5, 0.5)
-	lueur.Size = UDim2.fromScale(0.95, 0.95)
-	lueur.BackgroundColor3 = couleur
-	lueur.BackgroundTransparency = 0.82
-	lueur.BorderSizePixel = 0
-	local coin = Instance.new("UICorner")
-	coin.CornerRadius = UDim.new(0.5, 0)
-	coin.Parent = lueur
-	lueur.Parent = g
-	-- tige centrale + deux branches selon la variante (5 glyphes différents)
-	barre(0.5, 0.5, 0.09, 0.7, 0)
-	local v = variante % 5
-	if v == 0 then
-		barre(0.38, 0.32, 0.08, 0.34, 40)
-		barre(0.62, 0.32, 0.08, 0.34, -40)
-	elseif v == 1 then
-		barre(0.62, 0.3, 0.08, 0.3, -45)
-		barre(0.62, 0.55, 0.08, 0.3, 45)
-	elseif v == 2 then
-		barre(0.5, 0.5, 0.34, 0.34, 45) -- losange plein, évidé par la lueur : lecture « œil »
-		barre(0.5, 0.5, 0.2, 0.2, 45)
-	elseif v == 3 then
-		barre(0.38, 0.68, 0.08, 0.34, -40)
-		barre(0.62, 0.68, 0.08, 0.34, 40)
-	else
-		barre(0.5, 0.36, 0.42, 0.07, 0)
-		barre(0.5, 0.64, 0.42, 0.07, 0)
+	for k = 2, #points do
+		local a, b = points[k - 1], points[k]
+		if u <= b[1] then
+			return a[2] + (b[2] - a[2]) * (u - a[1]) / (b[1] - a[1])
+		end
 	end
-	g.Adornee = att
-	g.Parent = att
-	return g
+	return points[#points][2]
 end
 
-local function build(baseIndex: number, rebirths: number, parent: Instance): Fx
+-- Repère d'un attachement : axe X = tangente de la courbe (Beam : poignées de Bézier le long de l'axe X)
+local function repere(p: Vector3, tangente: Vector3): CFrame
+	local t = if tangente.Magnitude > 1e-6 then tangente.Unit else Vector3.yAxis
+	local up = if math.abs(t:Dot(Vector3.yAxis)) > 0.98 then Vector3.xAxis else Vector3.yAxis
+	local z = t:Cross(up).Unit
+	local y = z:Cross(t).Unit
+	return CFrame.fromMatrix(p, t, y)
+end
+
+-- Courbe lisse en nSeg Beam : f(u) (u de 0 à 1) en coordonnées locales de `host`, angleTotal = angle balayé autour
+-- de l'axe (radians) pour régler les poignées. props(k, u0, u1) donne les propriétés du k-ième Beam.
+local function courbe(
+	host: BasePart,
+	f: (number) -> Vector3,
+	nSeg: number,
+	angleTotal: number,
+	props: (number, number, number) -> { [string]: any }
+): { Beam }
+	local atts: { Attachment } = {}
+	local vitesses: { number } = {}
+	local e = 1e-3
+	for k = 0, nSeg do
+		local u = k / nSeg
+		local u0, u1 = math.max(0, u - e), math.min(1, u + e)
+		local d = (f(u1) - f(u0)) / (u1 - u0) -- dérivée dp/du
+		local att = Instance.new("Attachment")
+		att.CFrame = repere(f(u), d)
+		att.Parent = host
+		atts[k + 1] = att
+		vitesses[k + 1] = d.Magnitude
+	end
+	local du = 1 / nSeg
+	local dTheta = math.abs(angleTotal) / nSeg
+	-- poignée = |dp/du| · du · facteur ; facteur = 1/3 (Hermite) pour un segment droit, optimal pour un arc de cercle
+	local facteur = if dTheta > 0.01 then VortexLod.poignee(dTheta) / dTheta else 1 / 3
+	local beams: { Beam } = {}
+	for k = 1, nSeg do
+		local p = props(k, (k - 1) * du, k * du)
+		p.CurveSize0 = vitesses[k] * du * facteur
+		p.CurveSize1 = vitesses[k + 1] * du * facteur
+		table.insert(beams, beam(atts[k], atts[k + 1], host, p))
+	end
+	return beams
+end
+
+-- Séquences sur un Beam couvrant [u0, u1] d'une courbe : 3 points (début, milieu, fin)
+local function couleurs(f: (number) -> Color3, u0: number, u1: number): ColorSequence
+	return ColorSequence.new({
+		ColorSequenceKeypoint.new(0, f(u0)),
+		ColorSequenceKeypoint.new(0.5, f((u0 + u1) / 2)),
+		ColorSequenceKeypoint.new(1, f(u1)),
+	})
+end
+
+local function transparences(f: (number) -> number, u0: number, u1: number): NumberSequence
+	local function c(x: number): number
+		return math.clamp(x, 0, 1)
+	end
+	return NumberSequence.new({
+		NumberSequenceKeypoint.new(0, c(f(u0))),
+		NumberSequenceKeypoint.new(0.5, c(f((u0 + u1) / 2))),
+		NumberSequenceKeypoint.new(1, c(f(u1))),
+	})
+end
+
+type Options = { niveau: number, particules: number, lumiere: boolean }
+
+local function construire(baseIndex: number, rebirths: number, opt: Options, parent: Instance, ancien: Etat?): Etat
 	local st = VortexStages.forRebirths(rebirths)
+	local plan = VortexLod.plan(opt.niveau, st.strands, st.lightning)
+	if opt.particules <= 0 then
+		plan.particules = 0
+	end
 	local moyenne = st.edge:Lerp(st.core, 0.5)
 	local glow = V.EclatMax * (1 - 0.7 * lum(moyenne))
 	local voile = 0.06 + 0.16 * lum(moyenne) -- stades clairs : un peu plus transparents
 	local sombre = st.core:Lerp(V.Sombre, V.PartSombre)
 	local bord = st.edge:Lerp(st.spark, 0.3)
 	local origin = Layout.Bases[baseIndex]
-	local top = Layout.Local.Vortex.Y + 8
-	local height = (top - BOTTOM_Y) * st.scale
+	local height = (Layout.Local.Vortex.Y + 8 - BOTTOM_Y) * st.scale
 	local center = origin * CFrame.new(0, BOTTOM_Y, Layout.Local.Vortex.Z)
-	local fixed = anchorPart("VortexFlux", parent, center)
-	local rotors: { Rotor } = {}
-	for i, c in V.Coques do
-		table.insert(rotors, { part = anchorPart("VortexCoque" .. i, parent, center), vitesse = c.vitesse, angle = 0 })
-	end
-	local runeRotor: Rotor = { part = anchorPart("VortexRunes", parent, center), vitesse = V.RuneVitesse, angle = 0 }
-	local strands: { Attachment } = {}
-	local emitters: { ParticleEmitter } = {}
-	local lods: { Lod } = {}
 
-	-- 1. Coques de bras en spirale : extérieure (bord lumineux), médiane (cœur du stade), intérieure (sombre)
-	for ci, c in V.Coques do
-		local host = rotors[ci].part
-		local bras = if ci == 3 then V.BrasInterieurs elseif ci == 2 then math.max(3, st.strands - 1) else st.strands
-		for s = 1, bras do
-			local phase = (s - 1) / bras * math.pi * 2 + ci * 0.9
-			local prev: Attachment? = nil
-			for k = 0, POINTS - 1 do
-				local t = k / (POINTS - 1)
-				-- y : la coque intérieure descend plus bas que les autres (elle plonge dans la gorge)
-				local y = (t * (1 + c.profondeur) - c.profondeur) * height
-				local r = radiusAt(t, st.scale) * c.rayon
-				-- torsion plus forte en bas : la spirale se resserre en s'enfonçant
-				local a = phase + (1 - t) ^ 1.3 * c.torsion * math.pi * 2
-				local att = Instance.new("Attachment")
-				att.Position = Vector3.new(math.cos(a) * r, y, math.sin(a) * r)
-				att.Parent = host
-				if ci == 1 then
-					table.insert(strands, att)
-				end
-				if prev then
-					local t1 = math.min(1, t)
-					local t0 = math.max(0, t - 1 / (POINTS - 1))
-					local c0: Color3, c1: Color3
-					if ci == 3 then
-						c0, c1 = sombre, sombre:Lerp(st.core, 0.35 * t1)
-					elseif st.rainbow then
-						c0 = Color3.fromHSV(((s / bras) + t0 * 0.3 + ci * 0.1) % 1, 0.65, 1)
-						c1 = Color3.fromHSV(((s / bras) + t1 * 0.3 + ci * 0.1) % 1, 0.65, 1)
-					elseif ci == 1 then
-						-- bas : couleur du cœur assombrie ; haut : bord lumineux
-						c0, c1 = sombre:Lerp(bord, 0.35 + 0.65 * t0), sombre:Lerp(bord, 0.35 + 0.65 * t1)
-					else
-						c0, c1 = sombre:Lerp(st.core, 0.3 + 0.7 * t0), sombre:Lerp(st.core, 0.3 + 0.7 * t1)
-					end
-					local b = beam(prev, att, host, {
-						Color = seq(c0, c1),
-						Width0 = (1.2 + 6 * t0) * st.scale * c.largeur,
-						Width1 = (1.2 + 6 * t1) * st.scale * c.largeur,
-						Transparency = NumberSequence.new(
-							math.min(0.95, voile + c.tBas + (c.tHaut - c.tBas) * t0),
-							math.min(0.95, voile + c.tBas + (c.tHaut - c.tBas) * t1)
-						),
-						Texture = SMOKE,
-						TextureMode = Enum.TextureMode.Wrap,
-						TextureLength = 6,
-						-- défilement vers le bas (de Attachment1 vers Attachment0) : la matière est aspirée
-						TextureSpeed = -(1.2 + st.spin) * (1 + 0.4 * ci),
-						CurveSize0 = r * 0.25,
-						CurveSize1 = -r * 0.25,
-						LightEmission = if ci == 3 then 0 else glow * (if ci == 1 then 1 else 0.7),
-					})
-					-- coque médiane : un bras sur deux seulement à distance moyenne
-					if ci == 2 and s % 2 == 0 then
-						table.insert(lods, { beam = b, niveau = 0 })
-					elseif ci == 2 then
-						table.insert(lods, { beam = b, niveau = 1 })
-					end
-				end
-				prev = att
+	local dossier = Instance.new("Folder")
+	dossier.Name = "VortexBase" .. baseIndex -- préfixe « Vortex » : reconnu par tools/studio/mesure_perf_client
+	local fixe = anchorPart("VortexFixe", dossier, center)
+	local function angleDe(k: number): number
+		return if ancien and ancien.rotors[k] then ancien.rotors[k].angle else 0
+	end
+	local yAsp = height * 0.85
+	local rotors: { Rotor } = {
+		{
+			part = anchorPart("VortexBras", dossier, center),
+			vitesse = V.RotorBras,
+			angle = angleDe(1),
+			decalage = CFrame.identity,
+		},
+		{
+			part = anchorPart("VortexGorge", dossier, center),
+			vitesse = V.RotorInterieur,
+			angle = angleDe(2),
+			decalage = CFrame.identity,
+		},
+	}
+	local emetteurs: { ParticleEmitter } = {}
+
+	-- 1. Bras lumineux en spirale : du bord (haut, lumineux) à la gorge (bas, sombre), 2 arcs lisses par bras
+	if plan.bras > 0 then
+		local host = rotors[1].part
+		for s = 1, plan.bras do
+			local phase = (s - 1) / plan.bras * TAU
+			local function f(u: number): Vector3
+				local t = 1 + (V.BrasBas - 1) * u
+				local a = phase + u * V.BrasTours * TAU
+				local r = radiusAt(t, st.scale)
+				return Vector3.new(math.cos(a) * r, t * height, math.sin(a) * r)
 			end
+			local function couleur(u: number): Color3
+				if st.rainbow then
+					return Color3.fromHSV((s / plan.bras + u * 0.3) % 1, 0.65, 1 - 0.6 * u * u)
+				elseif u < 0.5 then
+					return bord:Lerp(st.core, u / 0.5)
+				end
+				return st.core:Lerp(sombre, (u - 0.5) / 0.5)
+			end
+			local function alpha(u: number): number
+				-- bord externe doux, matière dense au milieu, s'efface dans la gorge
+				return voile + interp({ { 0, 0.78 }, { 0.22, 0.3 }, { 0.7, 0.38 }, { 1, 0.72 } }, u)
+			end
+			local function largeur(u: number): number
+				return (V.BrasLargeurHaut + (V.BrasLargeurBas - V.BrasLargeurHaut) * u ^ 0.8) * st.scale
+			end
+			courbe(host, f, plan.segmentsBras, V.BrasTours * TAU, function(_k, u0, u1)
+				return {
+					Name = "Bras",
+					Color = couleurs(couleur, u0, u1),
+					Transparency = transparences(alpha, u0, u1),
+					Width0 = largeur(u0),
+					Width1 = largeur(u1),
+					Texture = SMOKE,
+					TextureMode = Enum.TextureMode.Wrap,
+					TextureLength = V.BrasTexture * st.scale,
+					-- défilement de Attachment0 (bord) vers Attachment1 (gorge) : la matière est aspirée
+					TextureSpeed = V.BrasEcoulement + st.spin,
+					LightEmission = glow * 0.8,
+				}
+			end)
 		end
 	end
 
-	-- 2. Anneaux étagés : du sombre (bas, gorge) au lumineux (haut, bord) -> perspective de puits
-	for k = 1, V.Anneaux do
-		local t = 0.18 + 0.8 * (k - 1) / math.max(1, V.Anneaux - 1)
-		local ri = if k % 2 == 0 then 2 else 1
-		local host = rotors[ri].part
-		local r = radiusAt(t, st.scale) * (0.55 + 0.4 * t)
-		local atts: { Attachment } = {}
-		for q = 0, V.PointsAnneau - 1 do
-			local a = q / V.PointsAnneau * math.pi * 2 + k * 0.7
-			local att = Instance.new("Attachment")
-			att.Position = Vector3.new(math.cos(a) * r, t * height + math.sin(a * 2) * 0.6, math.sin(a) * r)
-			att.Parent = host
-			atts[q + 1] = att
-		end
-		local c = if st.rainbow then Color3.fromHSV((k / V.Anneaux) % 1, 0.55, 1) else sombre:Lerp(bord, t ^ 1.4)
-		for q = 1, V.PointsAnneau do
-			local b = beam(atts[q], atts[q % V.PointsAnneau + 1], host, {
-				Color = seq(c, c:Lerp(st.spark, 0.2 * t)),
-				Width0 = (0.8 + 2.6 * t) * st.scale,
-				Width1 = (0.8 + 2.6 * t) * st.scale,
-				Transparency = NumberSequence.new({
-					NumberSequenceKeypoint.new(0, 0.7 - 0.25 * t),
-					NumberSequenceKeypoint.new(0.5, 0.5 - 0.25 * t),
-					NumberSequenceKeypoint.new(1, 0.7 - 0.25 * t),
-				}),
-				LightEmission = glow * t,
-				CurveSize0 = r * 0.13,
-				CurveSize1 = -r * 0.13,
-				Segments = 6,
-			})
-			table.insert(lods, { beam = b, niveau = if k % 2 == 0 then 0 else 1 })
+	-- 2. Bras sombres intérieurs (gorge) : tournent plus vite, plongent sous le bas du vortex -> profondeur
+	if plan.interieur > 0 then
+		local host = rotors[2].part
+		for s = 1, plan.interieur do
+			local phase = (s - 1) / plan.interieur * TAU + 0.8
+			local function f(u: number): Vector3
+				local t = V.IntHaut + (V.IntBas - V.IntHaut) * u
+				local a = phase + u * V.IntTours * TAU
+				local r = radiusAt(t, st.scale) * V.IntRayon
+				return Vector3.new(math.cos(a) * r, t * height, math.sin(a) * r)
+			end
+			local function couleur(u: number): Color3
+				return sombre:Lerp(V.Sombre, u)
+			end
+			local function alpha(u: number): number
+				return interp({ { 0, 0.8 }, { 0.3, 0.35 }, { 1, 0.2 } }, u)
+			end
+			local function largeur(u: number): number
+				return (V.IntLargeurHaut + (V.IntLargeurBas - V.IntLargeurHaut) * u) * st.scale
+			end
+			courbe(host, f, 1, V.IntTours * TAU, function(_k, u0, u1)
+				return {
+					Name = "Interieur",
+					Color = couleurs(couleur, u0, u1),
+					Transparency = transparences(alpha, u0, u1),
+					Width0 = largeur(u0),
+					Width1 = largeur(u1),
+					Texture = SMOKE,
+					TextureMode = Enum.TextureMode.Wrap,
+					TextureLength = 10 * st.scale,
+					TextureSpeed = 1.4 + st.spin,
+					LightEmission = 0, -- mélange normal : assombrit réellement le centre
+				}
+			end)
 		end
 	end
 
-	-- 3. Bord lumineux au sommet (toujours) + couronne du stade (st.halo) un peu au-dessus
-	do
-		local n = 10
+	-- 3. Bord lumineux au sommet : 2 demi-cercles parfaitement ronds ; stades à couronne : plus large, étincelant
+	if plan.bord > 0 then
 		local r = radiusAt(1, st.scale) * 1.02
-		local atts: { Attachment } = {}
-		for k = 0, n - 1 do
-			local a = k / n * math.pi * 2
-			local att = Instance.new("Attachment")
-			att.Position = Vector3.new(math.cos(a) * r, height, math.sin(a) * r)
-			att.Parent = rotors[1].part
-			atts[k + 1] = att
+		local function f(u: number): Vector3
+			local a = u * TAU
+			return Vector3.new(math.cos(a) * r, height, math.sin(a) * r)
 		end
-		for k = 1, n do
-			beam(atts[k], atts[k % n + 1], rotors[1].part, {
-				Color = seq(bord, st.spark),
-				Width0 = 1.6 * st.scale,
-				Width1 = 1.6 * st.scale,
-				Transparency = NumberSequence.new(0.3 + voile),
-				Texture = SPARKLE,
+		courbe(rotors[1].part, f, plan.bord, TAU, function(_k, _u0, _u1)
+			return {
+				Name = "Bord",
+				Color = ColorSequence.new(bord, st.spark),
+				Transparency = NumberSequence.new(math.clamp(0.3 + voile, 0, 1)),
+				Width0 = (if st.halo then V.CouronneLargeur else V.BordLargeur) * st.scale,
+				Width1 = (if st.halo then V.CouronneLargeur else V.BordLargeur) * st.scale,
+				Texture = if st.halo then SPARKLE else SMOKE,
+				TextureMode = Enum.TextureMode.Wrap,
+				TextureLength = if st.halo then 5 else 12,
 				TextureSpeed = 1.5,
-				TextureLength = 5,
 				LightEmission = glow,
-				CurveSize0 = r * 0.105,
-				CurveSize1 = -r * 0.105,
-				Segments = 8,
-			})
-		end
-	end
-	if st.halo then
-		local n = 8
-		local r = radiusAt(1, st.scale) * 1.12
-		local atts: { Attachment } = {}
-		for k = 0, n - 1 do
-			local a = k / n * math.pi * 2
-			local att = Instance.new("Attachment")
-			att.Position = Vector3.new(math.cos(a) * r, height + 2.5, math.sin(a) * r)
-			att.Parent = runeRotor.part
-			atts[k + 1] = att
-		end
-		for k = 1, n do
-			beam(atts[k], atts[k % n + 1], runeRotor.part, {
-				Color = seq(st.spark, st.edge),
-				Width0 = 1.1,
-				Width1 = 1.1,
-				Transparency = NumberSequence.new(0.2),
-				LightEmission = glow,
-				CurveSize0 = r * 0.13,
-				CurveSize1 = -r * 0.13,
-			})
-		end
+			}
+		end)
 	end
 
-	-- 4. Gorge sombre : colonne centrale opaque en bas, qui s'efface vers le haut (le « vide » au cœur du vortex)
-	local coreB = Instance.new("Attachment")
-	coreB.Position = Vector3.new(0, -0.14 * height, 0)
-	coreB.Parent = fixed
-	local coreT = Instance.new("Attachment")
-	coreT.Position = Vector3.new(0, height * 0.95, 0)
-	coreT.Parent = fixed
-	beam(coreB, coreT, fixed, {
-		Color = seq(V.Sombre, sombre),
-		Width0 = 2.5 * st.scale,
-		Width1 = radiusAt(0.95, st.scale) * 0.7,
-		Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.05),
-			NumberSequenceKeypoint.new(0.5, 0.35),
-			NumberSequenceKeypoint.new(1, 0.85),
-		}),
-		Texture = SMOKE,
-		TextureSpeed = -0.6,
-		TextureLength = 12,
-		LightEmission = 0,
-	})
-	-- point de lumière au fond de la gorge (l'œil du vortex) : petit, doux
-	local oeil = Instance.new("ParticleEmitter")
-	oeil.Texture = SPARKLE
-	oeil.Color = seq(st.spark, st.core)
-	oeil.LightEmission = 0.6
-	oeil.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.5),
-		NumberSequenceKeypoint.new(0.5, 2.2 * st.scale),
-		NumberSequenceKeypoint.new(1, 0.3),
-	})
-	oeil.Transparency = NumberSequence.new(0.35, 1)
-	oeil.Lifetime = NumberRange.new(0.8, 1.2)
-	oeil.Speed = NumberRange.new(0)
-	oeil.Rate = 3
-	oeil.RotSpeed = NumberRange.new(-90, 90)
-	oeil.Parent = coreB
-	table.insert(emitters, oeil)
-
-	-- 5. Queue : 3 filaments hélicoïdaux qui se resserrent jusque dans le collecteur (Layout.Local.QueueVortex)
-	local funnelAtt = Instance.new("Attachment")
-	funnelAtt.Parent = fixed
-	funnelAtt.WorldPosition = (origin * CFrame.new(Layout.Local.QueueVortex)).Position
-	local tailTop = Vector3.zero
-	local tailBottom = fixed.CFrame:PointToObjectSpace(funnelAtt.WorldPosition + Vector3.new(0, 1, 0))
-	for s = 1, 3 do
-		local phase = s / 3 * math.pi * 2
-		local prev: Attachment? = nil
-		for k = 0, 6 do
-			local t = k / 6 -- 0 = embouchure, 1 = bas du vortex
-			local r = 0.8 + radiusAt(0, st.scale) * t
-			local a = phase + t * math.pi * 2.4
-			local att = Instance.new("Attachment")
-			att.Position = tailBottom:Lerp(tailTop, t) + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
-			att.Parent = fixed
-			if prev then
-				beam(prev, att, fixed, {
-					Color = seq(st.spark:Lerp(st.core, t), st.core:Lerp(sombre, 0.4)),
-					Width0 = 0.7 + 1.4 * t,
-					Width1 = 0.7 + 1.4 * (t + 1 / 6),
-					Transparency = NumberSequence.new(0.35),
-					LightEmission = 0.35,
-					CurveSize0 = r * 0.4,
-					CurveSize1 = -r * 0.4,
-				})
-			end
-			prev = att
-		end
+	-- 4. Gorge : colonne centrale, lumineuse au bout de la queue, très sombre au cœur, effacée vers le haut
+	local queueLocale = Layout.Local.QueueVortex - Vector3.new(0, BOTTOM_Y, Layout.Local.Vortex.Z)
+	local haut = Vector3.new(0, height * 0.92, 0)
+	if plan.gorge > 0 then
+		local a0 = Instance.new("Attachment")
+		a0.CFrame = repere(queueLocale, Vector3.yAxis)
+		a0.Parent = fixe
+		local a1 = Instance.new("Attachment")
+		a1.CFrame = repere(haut, Vector3.yAxis)
+		a1.Parent = fixe
+		local total = (haut - queueLocale).Magnitude
+		local fq = math.clamp(queueLocale.Magnitude / math.max(1, total), 0.05, 0.6) -- part « queue » de la colonne
+		beam(a0, a1, fixe, {
+			Name = "Gorge",
+			Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, st.spark:Lerp(st.core, 0.4)),
+				ColorSequenceKeypoint.new(fq, st.core:Lerp(sombre, 0.5)),
+				ColorSequenceKeypoint.new(math.min(0.95, fq + 0.15), V.Sombre),
+				ColorSequenceKeypoint.new(1, sombre),
+			}),
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.45),
+				NumberSequenceKeypoint.new(fq, 0.3),
+				NumberSequenceKeypoint.new(math.min(0.95, fq + 0.15), 0.08),
+				NumberSequenceKeypoint.new(1, 0.88),
+			}),
+			Width0 = 1.4,
+			Width1 = radiusAt(0.92, st.scale) * 0.75,
+			Texture = SMOKE,
+			TextureMode = Enum.TextureMode.Wrap,
+			TextureLength = 14,
+			TextureSpeed = -0.6, -- défilement vers le bas
+			LightEmission = 0,
+			CurveSize0 = 0,
+			CurveSize1 = 0,
+		})
 	end
-	beam(coreB, funnelAtt, fixed, {
-		Color = seq(st.core, st.spark),
-		Width0 = 2.2,
-		Width1 = 1.2,
-		Transparency = NumberSequence.new(0.35, 0.6),
-		Texture = SPARKLE,
-		TextureSpeed = -2.5,
-		TextureLength = 4,
-	})
-	local mouth = Instance.new("Attachment")
-	mouth.Parent = fixed
-	mouth.WorldPosition = funnelAtt.WorldPosition + Vector3.new(0, 2, 0)
-	local swirl = Instance.new("ParticleEmitter")
-	swirl.Texture = SMOKE
-	swirl.Shape = Enum.ParticleEmitterShape.Disc
-	swirl.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
-	swirl.ShapeInOut = Enum.ParticleEmitterShapeInOut.InAndOut
-	swirl.Color = seq(st.core, st.spark)
-	swirl.LightEmission = 0.35
-	swirl.Size = NumberSequence.new(2, 0.5)
-	swirl.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(0.3, 0.65),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	swirl.Lifetime = NumberRange.new(1, 1.6)
-	swirl.Speed = NumberRange.new(1, 2)
-	swirl.Acceleration = Vector3.new(0, 3, 0)
-	swirl.Rate = 6
-	swirl.RotSpeed = NumberRange.new(90, 160)
-	swirl.Parent = mouth
-	table.insert(emitters, swirl)
 
-	-- 6. Étincelles aspirées : émises du bord supérieur vers l'intérieur et le bas ; la coque tourne -> spirales
-	for k = 1, 4 do
-		local a = k / 4 * math.pi * 2
-		local r = radiusAt(0.92, st.scale)
-		local att = Instance.new("Attachment")
-		local pos = Vector3.new(math.cos(a) * r, height * 0.92, math.sin(a) * r)
-		-- axe Y de l'attachement : vers l'axe du vortex et vers le bas
-		local dir = (Vector3.new(-math.cos(a), -0.9, -math.sin(a))).Unit
-		att.CFrame = CFrame.fromMatrix(pos, dir:Cross(Vector3.yAxis).Unit, dir)
-		att.Parent = rotors[1].part
+	-- 5. Filament lumineux de la queue : demi-tour d'hélice du bas du vortex jusqu'au bout de la queue
+	if plan.queue > 0 then
+		local depart = Vector3.new(0, height * 0.06, 0)
+		local r0 = radiusAt(0, st.scale) * 0.9
+		local function f(u: number): Vector3
+			local a = u * math.pi
+			local r = r0 + (0.5 - r0) * u
+			return depart:Lerp(queueLocale, u) + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
+		end
+		courbe(fixe, f, 1, math.pi, function(_k, _u0, _u1)
+			return {
+				Name = "Queue",
+				Color = ColorSequence.new(st.core, st.spark),
+				Transparency = NumberSequence.new(0.3, 0.5),
+				Width0 = 2.2 * st.scale,
+				Width1 = 0.8,
+				Texture = SPARKLE,
+				TextureMode = Enum.TextureMode.Wrap,
+				TextureLength = 4,
+				TextureSpeed = 2.5, -- de Attachment0 (vortex) vers Attachment1 (queue) : la magie descend
+				LightEmission = 0.4,
+			}
+		end)
+	end
+
+	-- 6. Éclair (stades à éclairs) : UN Beam réutilisé, allumé brièvement entre deux points du tourbillon
+	local eclair: Beam?, eclairA: Attachment?, eclairB: Attachment? = nil, nil, nil
+	if plan.eclair > 0 then
+		local a = Instance.new("Attachment")
+		a.Parent = fixe
+		local b = Instance.new("Attachment")
+		b.Parent = fixe
+		eclair = beam(a, b, fixe, {
+			Name = "Eclair",
+			Color = ColorSequence.new(st.spark, st.edge),
+			Width0 = 0.5,
+			Width1 = 0.25,
+			Transparency = NumberSequence.new(0.1),
+			LightEmission = 0.6,
+			Segments = 5, -- légèrement anguleux : lecture « électrique »
+			Enabled = false,
+		})
+		eclairA, eclairB = a, b
+	end
+
+	-- 7. Particules maîtrisées
+	if plan.particules >= 1 then
+		-- étincelles aspirées : émises par la paroi d'un cylindre solidaire d'une pièce TOURNANTE (LockedToPart),
+		-- elles partent vers l'axe en tournant -> vraie spirale d'aspiration
+		local r = radiusAt(0.85, st.scale) * 0.95
+		local asp =
+			anchorPart("VortexAspiration", dossier, center * CFrame.new(0, yAsp, 0), Vector3.new(2 * r, 6, 2 * r))
+		table.insert(rotors, {
+			part = asp,
+			vitesse = V.RotorAspiration,
+			angle = angleDe(3),
+			decalage = CFrame.new(0, yAsp, 0),
+		})
 		local pe = Instance.new("ParticleEmitter")
+		pe.Name = "Etincelles"
 		pe.Texture = SPARKLE
-		pe.Color = seq(st.spark, st.core)
-		pe.LightEmission = 0.55
+		pe.Shape = Enum.ParticleEmitterShape.Cylinder
+		pe.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+		pe.ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward
+		pe.LockedToPart = true
+		pe.Color = ColorSequence.new(st.spark, st.core)
+		pe.LightEmission = 0.6
+		pe.LightInfluence = 0
 		pe.Size = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 0.2),
 			NumberSequenceKeypoint.new(0.3, 0.9 * st.scale),
@@ -475,196 +478,291 @@ local function build(baseIndex: number, rebirths: number, parent: Instance): Fx
 		})
 		pe.Transparency = NumberSequence.new(0.1, 1)
 		pe.Lifetime = NumberRange.new(1.6, 2.4)
-		pe.Speed = NumberRange.new(9, 14)
-		pe.SpreadAngle = Vector2.new(12, 12)
-		pe.EmissionDirection = Enum.NormalId.Top
-		pe.Drag = 0.6
-		pe.Rate = st.sparkRate / 4
+		pe.Speed = NumberRange.new(5, 9)
+		pe.Acceleration = Vector3.new(0, -6, 0)
+		pe.Drag = 0.5
+		pe.Rate = math.min(V.EtincellesMax, st.sparkRate * V.EtincellesPart) * opt.particules
 		pe.RotSpeed = NumberRange.new(-180, 180)
-		pe.Parent = att
-		table.insert(emitters, pe)
+		pe.Parent = asp
+		table.insert(emetteurs, pe)
 	end
-
-	-- 7. Halo doux : grandes particules très transparentes autour du haut du vortex
-	local haloAtt = Instance.new("Attachment")
-	haloAtt.Position = Vector3.new(0, height * 0.75, 0)
-	haloAtt.Parent = fixed
-	local halo = Instance.new("ParticleEmitter")
-	halo.Texture = SMOKE
-	halo.Color = seq(st.edge, st.core)
-	halo.LightEmission = 0.3
-	halo.LightInfluence = 0
-	halo.Size = NumberSequence.new(radiusAt(0.75, st.scale) * 1.8, radiusAt(1, st.scale) * 2.2)
-	halo.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(0.4, 0.88),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	halo.Lifetime = NumberRange.new(4, 5)
-	halo.Speed = NumberRange.new(0.5, 1)
-	halo.Rate = V.HaloTaux
-	halo.RotSpeed = NumberRange.new(-15, 15)
-	halo.Parent = haloAtt
-	table.insert(emitters, halo)
-
-	-- 8. Runes qui tournent lentement autour de la taille du vortex (sens inverse, légère ondulation)
-	local runes: { { att: Attachment, phase: number, y: number } } = {}
-	local nRunes = math.min(V.RunesMax, V.Runes + math.floor(st.index / 2))
-	local yRune = height * V.RuneHauteur
-	local rRune = radiusAt(V.RuneHauteur, st.scale) * 1.2 + 2
-	for k = 1, nRunes do
-		local a = k / nRunes * math.pi * 2
+	if plan.particules >= 2 then
+		-- brume douce : grandes particules très transparentes autour du haut du vortex
 		local att = Instance.new("Attachment")
-		att.Position = Vector3.new(math.cos(a) * rRune, yRune, math.sin(a) * rRune)
-		att.Parent = runeRotor.part
-		local c = if st.rainbow then Color3.fromHSV(k / nRunes, 0.5, 1) else st.spark:Lerp(st.edge, 0.25)
-		local g = rune(att, c, k)
-		table.insert(lods, { gui = g, niveau = 1 })
-		table.insert(runes, { att = att, phase = a, y = yRune })
+		att.Position = Vector3.new(0, height * 0.75, 0)
+		att.Parent = fixe
+		local pe = Instance.new("ParticleEmitter")
+		pe.Name = "Brume"
+		pe.Texture = SMOKE
+		pe.Color = ColorSequence.new(st.edge, st.core)
+		pe.LightEmission = 0.3
+		pe.LightInfluence = 0
+		pe.Size = NumberSequence.new(radiusAt(0.75, st.scale) * 1.8, radiusAt(1, st.scale) * 2.2)
+		pe.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.4, 0.88),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		pe.Lifetime = NumberRange.new(4, 5)
+		pe.Speed = NumberRange.new(0.5, 1)
+		pe.Rate = V.BrumeTaux * opt.particules
+		pe.RotSpeed = NumberRange.new(-15, 15)
+		pe.Parent = att
+		table.insert(emetteurs, pe)
+	end
+	if plan.particules >= 3 then
+		-- tourbillon à l'embouchure de la queue
+		local att = Instance.new("Attachment")
+		att.Position = queueLocale + Vector3.new(0, 2, 0)
+		att.Parent = fixe
+		local pe = Instance.new("ParticleEmitter")
+		pe.Name = "Embouchure"
+		pe.Texture = SMOKE
+		pe.Shape = Enum.ParticleEmitterShape.Disc
+		pe.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+		pe.ShapeInOut = Enum.ParticleEmitterShapeInOut.InAndOut
+		pe.Color = ColorSequence.new(st.core, st.spark)
+		pe.LightEmission = 0.35
+		pe.LightInfluence = 0
+		pe.Size = NumberSequence.new(2, 0.5)
+		pe.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.3, 0.65),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		pe.Lifetime = NumberRange.new(1, 1.6)
+		pe.Speed = NumberRange.new(1, 2)
+		pe.Acceleration = Vector3.new(0, 3, 0)
+		pe.Rate = V.EmbouchureTaux * opt.particules
+		pe.RotSpeed = NumberRange.new(90, 160)
+		pe.Parent = att
+		table.insert(emetteurs, pe)
 	end
 
-	-- 9. Orbes en orbite (stades avancés) : plus petites, discrètes
-	local orbiters: { BasePart } = {}
-	for k = 1, st.orbiters do
-		local o = anchorPart("Orbiteur", fixed, center, Vector3.one * 1.1 * st.scale)
-		o.Shape = Enum.PartType.Ball
-		o.Material = Enum.Material.Glass
-		o.Color = if st.rainbow then Color3.fromHSV(k / st.orbiters, 0.6, 1) else st.spark
-		o.Transparency = 0.35
-		o:SetAttribute("Phase", k / st.orbiters * math.pi * 2)
-		table.insert(orbiters, o)
+	-- 8. Orbes en orbite (stades avancés) : petites, discrètes
+	local orbiteurs: { BasePart } = {}
+	if plan.orbiteurs then
+		for k = 1, st.orbiters do
+			local o = anchorPart("Orbiteur", dossier, center, Vector3.one * 1.1 * st.scale)
+			o.Shape = Enum.PartType.Ball
+			o.Material = Enum.Material.Glass
+			o.Color = if st.rainbow then Color3.fromHSV(k / st.orbiters, 0.6, 1) else st.spark
+			o.Transparency = 0.35
+			o:SetAttribute("Phase", k / st.orbiters * TAU)
+			table.insert(orbiteurs, o)
+		end
 	end
 
-	local light = Instance.new("PointLight")
-	light.Color = st.core
-	light.Range = 36
-	light.Brightness = V.Lumiere
-	light.Parent = fixed
+	-- 9. Lumière douce (une seule par vortex, de près, si le profil graphique l'autorise)
+	if plan.lumiere > 0 and opt.lumiere then
+		local att = Instance.new("Attachment")
+		att.Position = Vector3.new(0, height * 0.4, 0)
+		att.Parent = fixe
+		local light = Instance.new("PointLight")
+		light.Color = st.core
+		light.Range = V.PorteeLumiere
+		light.Brightness = V.Lumiere
+		light.Parent = att
+	end
+
+	-- comptage lisible en jeu (Propriétés du dossier) : vérification du budget
+	dossier:SetAttribute("Stade", st.index)
+	dossier:SetAttribute("NomStade", st.name)
+	dossier:SetAttribute("Niveau", opt.niveau)
+	dossier:SetAttribute("Beams", VortexLod.beams(plan))
+	dossier:SetAttribute("Emetteurs", #emetteurs)
+	dossier.Parent = parent
 
 	return {
-		baseIndex = baseIndex,
 		stage = rebirths,
+		spin = st.spin,
+		signature = "",
+		niveau = opt.niveau,
+		dossier = dossier,
+		fixe = fixe,
 		rotors = rotors,
-		runeRotor = runeRotor,
-		fixed = fixed,
-		strands = strands,
-		emitters = emitters,
-		orbiters = orbiters,
-		runes = runes,
-		lods = lods,
-		tier = -1,
+		emetteurs = emetteurs,
+		orbiteurs = orbiteurs,
+		eclair = eclair,
+		eclairA = eclairA,
+		eclairB = eclairB,
+		finEclair = 0,
 		nextBolt = 0,
+		visible = true,
+		height = height,
 	}
 end
 
-local function bolt(fx: Fx, st: VortexStages.Stage, now: number)
-	if not st.lightning or now < fx.nextBolt or #fx.strands < 2 then
-		return
-	end
-	fx.nextBolt = now + (if st.index >= 8 then 0.6 else 1.3) + math.random() * 1.2
-	local a = fx.strands[math.random(1, #fx.strands)]
-	local b = fx.strands[math.random(1, #fx.strands)]
-	if a == b then
-		return
-	end
-	local p0, p1 = a.WorldPosition, b.WorldPosition
-	local prev = Instance.new("Attachment")
-	prev.Parent = fx.fixed -- parent d'abord : WorldPosition hors parent = décalage de toute la position de la base
-	prev.WorldPosition = p0
-	local created: { Instance } = { prev }
-	for k = 1, 4 do
-		local att = Instance.new("Attachment")
-		local p = if k == 4
-			then p1
-			else p0:Lerp(p1, k / 4) + Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 5
-		att.Parent = fx.fixed
-		att.WorldPosition = p
-		local bm = beam(prev, att, fx.fixed, {
-			Color = ColorSequence.new(st.spark, st.edge),
-			Width0 = 0.5,
-			Width1 = 0.3,
-			Transparency = NumberSequence.new(0.1),
-			LightEmission = 0.6,
-			Segments = 1,
-		})
-		table.insert(created, att)
-		table.insert(created, bm)
-		prev = att
-	end
-	for _, inst in created do
-		Debris:AddItem(inst, 0.12)
+-- Animation à chaque image, seulement pour les vortex visibles (rotation fluide des couches, orbes, fin d'éclair)
+local function animer(dt: number)
+	local horloge = os.clock()
+	for _, e in etats do
+		if e.dossier.Parent == nil then
+			continue -- masqué (outil de mesure) ou détruit
+		end
+		local ec = e.eclair
+		if ec and ec.Enabled and horloge >= e.finEclair then
+			ec.Enabled = false
+		end
+		if not e.visible or e.niveau >= VortexLod.MINIMAL then
+			continue
+		end
+		local c = e.fixe.CFrame
+		for _, r in e.rotors do
+			r.angle = (r.angle + dt * e.spin * r.vitesse * TAU) % TAU
+			r.part.CFrame = c * r.decalage * CFrame.Angles(0, r.angle, 0)
+		end
+		if #e.orbiteurs > 0 then
+			local st = VortexStages.forRebirths(e.stage)
+			for _, o in e.orbiteurs do
+				local ph = (o:GetAttribute("Phase") :: number) + horloge * 0.9
+				local h = (0.35 + 0.25 * math.sin(horloge * 0.7 + ph)) * e.height
+				local r = radiusAt(h / e.height, st.scale) + 3
+				o.CFrame = c * CFrame.new(math.cos(ph) * r, h, math.sin(ph) * r)
+			end
+		end
 	end
 end
 
--- Appelé ~20 fois par seconde par Visuals (attribut Rebirths de chaque base, qualité)
-function VortexFx.update(dt: number, now: number, camPos: Vector3, reduced: boolean)
+-- Éclair : deux points au hasard sur la paroi du tourbillon, courbure aléatoire, allumé V.EclairDuree secondes
+local function eclairer(e: Etat, st: VortexStages.Stage, horloge: number)
+	local ec, a, b = e.eclair, e.eclairA, e.eclairB
+	if not ec or not a or not b or horloge < e.nextBolt then
+		return
+	end
+	e.nextBolt = horloge + (if st.index >= 8 then 0.6 else 1.3) + math.random() * 1.2
+	local function point(): Vector3
+		local t = 0.3 + math.random() * 0.65
+		local ang = math.random() * TAU
+		local r = radiusAt(t, st.scale) * (0.6 + 0.4 * math.random())
+		return Vector3.new(math.cos(ang) * r, t * e.height, math.sin(ang) * r)
+	end
+	local p0, p1 = point(), point()
+	local function axe(): CFrame
+		return CFrame.Angles(math.random() * TAU, math.random() * TAU, math.random() * TAU)
+	end
+	a.CFrame = CFrame.new(p0) * axe()
+	b.CFrame = CFrame.new(p1) * axe()
+	local d = (p1 - p0).Magnitude
+	ec.CurveSize0 = (math.random() - 0.5) * d * 0.8
+	ec.CurveSize1 = (math.random() - 0.5) * d * 0.8
+	ec.Enabled = true
+	e.finEclair = horloge + V.EclairDuree
+end
+
+-- Demi-angle (radians) de la diagonale du champ de la caméra
+local function demiChamp(cam: Camera): number
+	local vp = cam.ViewportSize
+	local aspect = vp.X / math.max(1, vp.Y)
+	return math.atan(math.tan(math.rad(cam.FieldOfView) / 2) * math.sqrt(1 + aspect * aspect))
+end
+
+-- Appelé ~20 fois par seconde par Visuals (attribut Rebirths de chaque base, effets réduits). API inchangée.
+function VortexFx.update(_dt: number, _now: number, camPos: Vector3, reduced: boolean)
 	local monde = Workspace:FindFirstChild("Monde")
 	if not monde then
 		return
 	end
+	if not connexion then
+		connexion = RunService.Heartbeat:Connect(animer)
+	end
 	local parent = Workspace:FindFirstChild("VisuelsLocaux") or Workspace
+	local horloge = os.clock()
+	local choix = horloge >= prochainChoix -- niveaux et champ : V.Frequence fois par seconde seulement
+	if choix then
+		prochainChoix = horloge + 1 / V.Frequence
+	end
+	local prof = GraphicsProfile.get()
+	local cam = Workspace.CurrentCamera
+	local seuils = VortexLod.seuils(prof.vortexNear, V.Leger, V.Minimal)
+	local plancher = if prof.vortexNear <= 0
+		then VortexLod.LEGER
+		elseif reduced then VortexLod.ALLEGE
+		else VortexLod.COMPLET
+	local particules = if reduced or GraphicsProfile.sansEffets then 0 else prof.particles
 	for i = 1, #Layout.Bases do
 		local base = monde:FindFirstChild("Base" .. i)
 		if not base then
 			continue
 		end
 		local reb = (base:GetAttribute("Rebirths") :: number?) or 0
-		local existing: Fx? = fxByBase[i]
-		if existing and existing.stage ~= reb then
-			clearFx(existing)
-			existing = nil
+		local e: Etat? = etats[i]
+		if e and e.dossier.Parent == nil then
+			continue -- masqué par l'outil de mesure : ne pas le reconstruire
 		end
-		local f: Fx = if existing then existing else build(i, reb, parent)
-		fxByBase[i] = f
 		local st = VortexStages.forRebirths(reb)
-		local c = f.fixed.CFrame
-		-- chaque coque tourne à sa propre vitesse (l'intérieure le plus vite) : couches qui glissent -> profondeur
-		for _, r in f.rotors do
-			r.angle = (r.angle + dt * st.spin * r.vitesse * math.pi * 2) % (math.pi * 2)
-			r.part.CFrame = c * CFrame.Angles(0, r.angle, 0)
-		end
-		local rr = f.runeRotor
-		rr.angle = (rr.angle + dt * rr.vitesse * math.pi * 2) % (math.pi * 2)
-		rr.part.CFrame = c * CFrame.Angles(0, rr.angle, 0)
-		-- Niveaux de détail : particules coupées au loin ou en mode effets réduits
-		local dist = (c.Position - camPos).Magnitude
-		local on = dist < 420 and not reduced
-		for _, pe in f.emitters do
-			pe.Enabled = on
-		end
-		local prof = GraphicsProfile.get()
-		local near = prof.vortexNear -- 0 (faible) … 320 (ultra)
-		local tier = if dist > math.max(420, near) then 2 elseif dist > near or reduced then 1 else 0
-		if tier ~= f.tier then
-			f.tier = tier
-			for _, l in f.lods do
-				local actif = tier <= l.niveau
-				if l.beam then
-					l.beam.Enabled = actif
-				end
-				if l.gui then
-					l.gui.Enabled = actif
-				end
-			end
-		end
-		if tier <= 1 then
-			-- runes : légère ondulation verticale
-			for _, r in f.runes do
-				local p = r.att.Position
-				r.att.Position = Vector3.new(p.X, r.y + math.sin(now * 1.3 + r.phase * 2) * 0.8, p.Z)
-			end
-		end
 		local height = (Layout.Local.Vortex.Y + 8 - BOTTOM_Y) * st.scale
-		for _, o in f.orbiters do
-			local ph = (o:GetAttribute("Phase") :: number) + now * 0.9
-			local h = (0.35 + 0.25 * math.sin(now * 0.7 + ph)) * height
-			local r = radiusAt(h / height, st.scale) + 3
-			o.CFrame = c * CFrame.new(math.cos(ph) * r, h, math.sin(ph) * r)
+		local centre = Layout.Bases[i]:PointToWorldSpace(Vector3.new(0, BOTTOM_Y + height * 0.4, Layout.Local.Vortex.Z))
+		local dist = (centre - camPos).Magnitude
+		local niveau = if e then e.niveau else nil
+		if choix or not e or e.stage ~= reb then
+			niveau = VortexLod.choisir(niveau, dist, seuils, V.Marge, plancher)
 		end
-		if on and dist < 300 then
-			bolt(f, st, now)
+		local n: number = niveau or VortexLod.COMPLET
+		local lumiere = prof.lights
+		local signature = `{reb}|{n}|{particules}|{lumiere}`
+		if not e or e.signature ~= signature then
+			local ancien = e
+			local nouveau =
+				construire(i, reb, { niveau = n, particules = particules, lumiere = lumiere }, parent, ancien)
+			nouveau.signature = signature
+			if ancien then
+				nouveau.nextBolt = ancien.nextBolt
+				ancien.dossier:Destroy()
+			end
+			etats[i] = nouveau
+			e = nouveau
+		end
+		local f = e :: Etat
+		-- hors du champ : pause de l'animation et des particules (les Beam hors champ ne sont pas dessinés)
+		if choix and cam then
+			local rayon = math.max(height * 0.6, radiusAt(1, st.scale)) + 10
+			local vers = centre - camPos
+			local cosA = if dist > 1e-3 then cam.CFrame.LookVector:Dot(vers / dist) else 1
+			local visible = VortexLod.dansChamp(cosA, dist, rayon, demiChamp(cam))
+			if visible ~= f.visible then
+				f.visible = visible
+				for _, pe in f.emetteurs do
+					pe.Enabled = visible
+				end
+			end
+		end
+		if f.visible and dist < V.EclairDistance then
+			eclairer(f, st, horloge)
 		end
 	end
+end
+
+-- Comptage des instances des vortex (vérification du budget en jeu ; aussi visible en attributs des dossiers
+-- VisuelsLocaux/VortexBaseN : Niveau, Beams, Emetteurs)
+export type Comptage = {
+	beams: number,
+	emetteurs: number,
+	interfaces: number,
+	lumieres: number,
+	vortex: { [number]: { niveau: number, beams: number, emetteurs: number, visible: boolean } },
+}
+
+function VortexFx.compter(): Comptage
+	local res: Comptage = { beams = 0, emetteurs = 0, interfaces = 0, lumieres = 0, vortex = {} }
+	for i, e in etats do
+		local b, pe = 0, 0
+		for _, d in e.dossier:GetDescendants() do
+			if d:IsA("Beam") then
+				b += 1
+			elseif d:IsA("ParticleEmitter") then
+				pe += 1
+			elseif d:IsA("BillboardGui") or d:IsA("SurfaceGui") then
+				res.interfaces += 1
+			elseif d:IsA("PointLight") then
+				res.lumieres += 1
+			end
+		end
+		res.beams += b
+		res.emetteurs += pe
+		res.vortex[i] = { niveau = e.niveau, beams = b, emetteurs = pe, visible = e.visible }
+	end
+	return res
 end
 
 return VortexFx

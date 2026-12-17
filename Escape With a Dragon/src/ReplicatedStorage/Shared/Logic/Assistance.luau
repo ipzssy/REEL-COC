@@ -34,6 +34,8 @@ export type Facts = {
 	rollAffordable: boolean,
 	adoptPending: boolean?, -- un lézard tiré au Roll attend d'être adopté
 	upgradeBlocksAdopt: boolean?, -- l'amélioration conseillée empêcherait l'adoption recommandée juste après
+	baptemeDispo: boolean?, -- V253 : baptême de l'air proposable maintenant (Shared/Logic/Bapteme.proposable)
+	baptemeConnu: boolean?, -- V253 : joueur qui vole déjà ou a largement joué (Bapteme.connu) : jamais proposé
 }
 export type Context = {
 	carryingEgg: boolean, -- vol en cours (le gardien poursuit le porteur) : silence
@@ -205,6 +207,30 @@ Assistance.Hints = {
 			return f.hatched >= 1 and not f.adoptPending
 		end,
 	},
+	-- ===== Ajouts APRÈS les 16 étapes de l'ancien tutoriel (V253) : leurs numéros ne bougent pas (fromTutorial,
+	-- AideTextes). L'ordre de PROPOSITION est fixé par Assistance.Ordre ci-dessous.
+	{ -- V253 : 1re interaction, le dragon de départ (posé d'office) attend une caresse avant de décoller
+		id = "caresser_dragon",
+		event = "dragon_caresse",
+		-- un joueur qui a déjà joué n'a pas besoin de ce conseil
+		known = function(f)
+			return f.orbsSold >= 1 or f.hatched >= 1 or f.lizards >= 2 or f.lizardUpgrades >= 1 or f.money >= 100
+		end,
+		can = function(f)
+			return f.placedDragons >= 1
+		end,
+	},
+	{ -- V253 : baptême de l'air (une fois par profil), après la 1re amélioration ou 3 min de jeu après le 1er revenu.
+		-- Conditions calculées par Shared/Logic/Bapteme (AssistanceService) ; validé au décollage (« bapteme_fait »).
+		id = "bapteme",
+		event = "bapteme_fait",
+		known = function(f)
+			return f.baptemeConnu == true
+		end,
+		can = function(f)
+			return f.baptemeDispo == true
+		end,
+	},
 } :: { Hint }
 
 Assistance.Index = {} :: { [string]: number }
@@ -244,14 +270,22 @@ end
 
 -- CQ final phase 1 : ordre de PROPOSITION (l'ordre de Hints reste celui de l'ancien tutoriel : il sert aux textes
 -- et à la conversion des anciennes sauvegardes). Le Roll et l'adoption passent avant la première amélioration.
+-- V253 : la caresse du dragon de départ passe juste après la pose (apparition -> salut -> caresse -> 1re orbe...).
 Assistance.Ordre = {} :: { number }
 do
-	local avant = { ameliorer_lezards = true }
+	local deplaces = { ameliorer_lezards = true, caresser_dragon = true, bapteme = true }
 	for i, h in Assistance.Hints do
-		if not avant[h.id] then
+		-- V253 : le baptême de l'air passe avant la zone sauvage (il n'est proposable qu'après la 1re amélioration ou
+		-- 3 min de jeu : il ne coupe jamais le début, et découvrir le vol au village précède la 1re poursuite)
+		if h.id == "zone_sauvage" then
+			table.insert(Assistance.Ordre, Assistance.Index.bapteme)
+		end
+		if not deplaces[h.id] then
 			table.insert(Assistance.Ordre, i)
 		end
-		if h.id == "adopter_lezard" then
+		if h.id == "poser_dragon" then
+			table.insert(Assistance.Ordre, Assistance.Index.caresser_dragon)
+		elseif h.id == "adopter_lezard" then
 			table.insert(Assistance.Ordre, Assistance.Index.ameliorer_lezards)
 		end
 	end
@@ -275,9 +309,12 @@ function Assistance.pick(s: State, f: Facts, c: Context): string?
 end
 
 -- Ancien tutoriel -> connaissances : toutes les étapes déjà passées sont connues (rien n'est perdu ni refait).
+-- V253 : un tutoriel TERMINÉ (step > AnciennesEtapes) rend aussi connues les indications ajoutées depuis.
+Assistance.AnciennesEtapes = 16 -- nombre d'étapes de l'ancien tutoriel (Shared/Logic/Tutorial, vérifié par le test)
 function Assistance.fromTutorial(s: State, step: number?)
+	local fini = step ~= nil and step > Assistance.AnciennesEtapes
 	for i, h in Assistance.Hints do
-		if step and i < step then
+		if step and (i < step or fini) then
 			s.done[h.id] = true
 			s.grimoire[h.id] = true
 		end

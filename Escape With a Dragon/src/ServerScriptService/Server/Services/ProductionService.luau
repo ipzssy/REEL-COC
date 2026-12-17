@@ -15,9 +15,11 @@ local Economy = require(Shared.Logic.Economy)
 local DayNight = require(Shared.Logic.DayNight)
 local MutationStats = require(Shared.Logic.MutationStats)
 local VolsGroupes = require(Shared.Logic.VolsGroupes)
+local PremiereExperience = require(Shared.Logic.PremiereExperience)
 local TrajectoireVol = require(Shared.Logic.TrajectoireVol)
 local HabitatsVol = require(Shared.Config.HabitatsVol)
 local Session = require(script.Parent.Session)
+local Guard = require(script.Parent.Guard)
 local DataService = require(script.Parent.DataService)
 local BaseService = require(script.Parent.BaseService)
 local WorldBuilder = require(script.Parent.Parent.World.WorldBuilder)
@@ -229,8 +231,21 @@ function ProductionService.flightTimes(dragon: { [string]: any }, slot: number):
 	return TrajectoireVol.duree(aller, HabitatsVol.Vol)
 end
 
-type Suivi = { etat: VolsGroupes.Etat, slot: number, valeur: number }
+type Suivi = { etat: VolsGroupes.Etat, slot: number, valeur: number, accelere: boolean? }
 local suivis: { [Player]: { [string]: Suivi } } = {}
+
+-- Première expérience (V253, PROVISOIRE : GameConfig.PremiereExperience, Shared/Logic/PremiereExperience) : le dragon
+-- de départ d'un NOUVEAU profil attend le joueur (accueil, caresse) puis part avec un 1er lot avancé, une seule fois.
+local premieres: { [Player]: PremiereExperience.Etat } = {}
+local function premiereDe(player: Player, now: number): PremiereExperience.Etat?
+	local pe = premieres[player]
+	local uid = BaseService.Nouveaux[player]
+	if not pe and uid then
+		pe = PremiereExperience.nouvelle(uid, now, GameConfig.PremiereExperience)
+		premieres[player] = pe
+	end
+	return pe
+end
 
 -- Crédite des orbes au collecteur (dépôt d'un lot, ou orbes rendues quand un dragon quitte son habitat).
 local function crediter(player: Player, profile: { [string]: any }, n: number, valeur: number)
@@ -279,16 +294,48 @@ local function tick()
 				depose = true
 				s = nil
 			end
-			local dureeOrbe = ProductionService.tripDuration(d)
+			local dureeNormale = ProductionService.tripDuration(d)
+			local pe = if not s then premiereDe(player, now) else nil
+			if pe and pe.uid == uid then
+				if not PremiereExperience.liberee(pe, now) then
+					-- il attend son joueur, posé sur son lit : dessiné par les clients, aucune orbe produite
+					publier(slot, "Mutation", d.mutation)
+					publier(slot, "DragonSpecies", d.species)
+					publier(slot, "OrbesHabitat", 0)
+					publier(slot, "OrbesPortees", 0)
+					publier(slot, "Waiting", false)
+					continue
+				end
+				premieres[player] = nil
+				BaseService.Nouveaux[player] = nil -- une seule fois par profil
+				local premier: Suivi = {
+					etat = VolsGroupes.nouveau(
+						now,
+						PremiereExperience.dureeOrbe(true, true, dureeNormale, GameConfig.PremiereExperience),
+						cfg.ReposMin
+					),
+					slot = d.slot,
+					valeur = 0,
+					accelere = true,
+				}
+				s = premier
+				mine[uid] = premier
+			end
 			if not s then
 				s = {
-					etat = VolsGroupes.nouveau(now, dureeOrbe, cfg.ReposMin),
+					etat = VolsGroupes.nouveau(now, dureeNormale, cfg.ReposMin),
 					slot = d.slot,
 					valeur = 0,
 				}
 				mine[uid] = s
 			end
 			local suivi = s :: Suivi
+			local dureeOrbe = PremiereExperience.dureeOrbe(
+				suivi.accelere == true,
+				suivi.etat.premier,
+				dureeNormale,
+				GameConfig.PremiereExperience
+			)
 			suivi.valeur = ProductionService.orbValue(d)
 			local volDuree, volArrivee = ProductionService.flightTimes(d, d.slot)
 			local e = suivi.etat
@@ -299,6 +346,11 @@ local function tick()
 				depot = HabitatsVol.Vol.Depot,
 				collecteurPlein = plein,
 			}, cfg)
+			if suivi.accelere and not e.premier then
+				-- 1er lot parti : l'orbe suivante reprend la durée normale (aucune orbe avancée de plus)
+				suivi.accelere = nil
+				e.prodDuree = dureeNormale
+			end
 			if deposees > 0 then
 				crediter(player, profile, deposees, suivi.valeur)
 				depose = true
@@ -362,7 +414,33 @@ function ProductionService.start()
 	end)
 	Players.PlayerRemoving:Connect(function(p)
 		suivis[p] = nil
+		premieres[p] = nil
 	end)
+	-- « vue » : l'accueil du dragon (client, Controllers/Bienvenue) est fini ou sauté, une fois par profil ;
+	-- « caresse » : le joueur a caressé un de ses dragons (invite locale « Caresser »). Aucun effet économique :
+	-- seulement l'heure de départ du 1er lot (jamais plus tard que prévu) et la validation du conseil.
+	Guard.on("Bienvenue", { { kind = "string", oneOf = { "vue", "caresse" } } }, function(player, action: string)
+		local profile = Session.profile(player)
+		if not profile then
+			return
+		end
+		local now = Workspace:GetServerTimeNow()
+		local pe = premiereDe(player, now)
+		if action == "vue" then
+			if type(profile.assistance) == "table" and type(profile.assistance.done) == "table" then
+				profile.assistance.done.bienvenue = true
+			end
+			if pe then
+				PremiereExperience.bienvenue(pe, now, GameConfig.PremiereExperience)
+			end
+			Session.sync(player)
+		else
+			if pe then
+				PremiereExperience.caresse(pe, now, GameConfig.PremiereExperience)
+			end
+			Session.fact(player, "dragon_caresse")
+		end
+	end, { Count = 3, Window = 2 })
 	task.spawn(function()
 		while true do
 			task.wait(0.25)

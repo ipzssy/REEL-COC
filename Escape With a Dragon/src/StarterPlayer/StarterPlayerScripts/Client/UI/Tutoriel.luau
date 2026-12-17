@@ -142,6 +142,23 @@ local function viser(n: number, s: { [string]: any }, pos: Vector3): Cible?
 	elseif n == ID.poser_dragon then
 		local i = dalleLibre(s)
 		return if i then base(Layout.slotLocal(i) + Vector3.new(0, 4, 0)) else { ui = Hud.cible("dragons") }
+	elseif n == ID.caresser_dragon then
+		-- V253 : vers le premier dragon posé (dragon de départ, habitat 1)
+		local mieux: number? = nil
+		for _, d in s.dragons do
+			if d.slot and (not mieux or d.slot < mieux) then
+				mieux = d.slot
+			end
+		end
+		return base(Layout.slotLocal(mieux or 1) + Vector3.new(0, 5, 0))
+	elseif n == ID.bapteme then
+		-- V253 : vers l'habitat du dragon qui emmène le joueur (invite « Voler » de Controllers/BaptemeFx)
+		local uid = lp:GetAttribute("BaptemeDispo")
+		local d = if type(uid) == "string" then s.dragons[uid] else nil
+		if d and d.slot then
+			return base(Layout.slotLocal(d.slot) + Vector3.new(0, 5, 0))
+		end
+		return nil
 	elseif n == ID.premiere_orbe then
 		return { monde = Layout.toWorld(b, L.Vortex - Vector3.new(0, 12, 0)) }
 	elseif n == ID.lezard_transporte then
@@ -234,7 +251,7 @@ local carte: GuiObject? = nil
 local pas: { BasePart } = {}
 local montree, depliee, finDepliee = 0, true, 0
 local majBulle: (({ [string]: any }) -> ())? = nil
-local invite: ProximityPrompt? = nil
+local repereInvite: Attachment? = nil -- V253 : point de l'invite « Poser », au-dessus du lit (visible)
 
 local function envoyer(action: string)
 	Net.event("Assistance"):FireServer(action)
@@ -342,6 +359,16 @@ local function construireBulle(n: number, s: { [string]: any })
 		Kit.marge(q, 0.8, 0.5)
 		Kit.texte(q, e.q, { t = 1.05, multi = true, couleur = Color3.fromHex("33496c") })
 	end
+	if n == ID.bapteme then
+		-- V253 : l'intention « commencer » est envoyée au serveur, qui décide de tout (BaptemeService)
+		local haut = Kit.zone(c, { LayoutOrder = 6, Size = dim(1, 0, 0, if tel then 3.4 else 3.1) })
+		Kit.bouton(haut, "Voler !", { cle = "VolerBapteme", c = "vert", t = 1.2 }, {
+			Name = "VolerBapteme",
+			Size = UDim2.fromScale(1, 1),
+		}, function()
+			Net.event("Bapteme"):FireServer("commencer")
+		end)
+	end
 	if depliee then
 		local bas = Kit.zone(c, { LayoutOrder = 7, Size = dim(1, 0, 0, if tel then 3.2 else 2.9) })
 		Kit.bouton(
@@ -402,29 +429,58 @@ local function majInvite(s: { [string]: any })
 	local base = monde and monde:FindFirstChild("Base" .. tostring(s.baseIndex))
 	local dalle = if i and uid and base then base:FindFirstChild("Perchoir" .. i) else nil
 	if not dalle or not uid or not i then
-		if invite then
-			invite:Destroy()
-			invite = nil
+		if repereInvite then
+			repereInvite:Destroy() -- emporte l'invite et le repère
+			repereInvite = nil
 		end
 		return
 	end
-	if invite and invite.Parent == dalle then
+	if repereInvite and repereInvite.Parent == dalle then
 		return
 	end
-	if invite then
-		invite:Destroy()
+	if repereInvite then
+		repereInvite:Destroy()
 	end
+	-- V253 (CQ V248 : invite invisible même à 5 studs, E fonctionnait). Cause : l'invite était au centre du perchoir,
+	-- pièce invisible au ras du lit (sol − 0,5) ; vue de derrière le personnage, ce point tombe en bas de l'écran,
+	-- sous la barre du sac et les boutons du HUD (une ScreenGui passe devant l'invite), ou sous le toit d'un habitat
+	-- couvert. Elle est désormais portée par un repère 4,5 studs au-dessus du lit, avec un marqueur « Poser ici ».
+	local repere = Instance.new("Attachment")
+	repere.Name = "RepereInvitePoser"
+	repere.Position = Vector3.new(0, 4.5, 0)
 	local p = Instance.new("ProximityPrompt")
 	p.Name = "InvitePoser"
 	p.ActionText = "Poser"
 	p.ObjectText = sp.name
 	p.MaxActivationDistance = 14
 	p.RequiresLineOfSight = false
+	p.Exclusivity = Enum.ProximityPromptExclusivity.AlwaysShow -- jamais masquée par une autre invite sur E
 	p.Triggered:Connect(function()
 		Net.event("AssignDragon"):FireServer(uid, i)
 	end)
-	p.Parent = dalle
-	invite = p
+	p.Parent = repere
+	local marque = Instance.new("BillboardGui")
+	marque.Name = "MarquePoser"
+	marque.AlwaysOnTop = true
+	marque.LightInfluence = 0
+	marque.Size = UDim2.fromOffset(150, 34)
+	marque.StudsOffsetWorldSpace = Vector3.new(0, 2.6, 0)
+	marque.MaxDistance = 90
+	local etiquette = Instance.new("TextLabel")
+	etiquette.Size = UDim2.fromScale(1, 1)
+	etiquette.BackgroundColor3 = JAUNE
+	etiquette.BackgroundTransparency = 0.1
+	etiquette.Font = Enum.Font.FredokaOne
+	etiquette.TextScaled = true
+	etiquette.TextColor3 = Color3.fromRGB(60, 35, 10)
+	etiquette.Text = "Habitat libre : poser ici"
+	local coin = Instance.new("UICorner")
+	coin.CornerRadius = UDim.new(0.5, 0)
+	coin.Parent = etiquette
+	etiquette.Parent = marque
+	marque.Parent = repere
+	repere.Parent = dalle
+	repereInvite = repere
 end
 
 function dessiner()

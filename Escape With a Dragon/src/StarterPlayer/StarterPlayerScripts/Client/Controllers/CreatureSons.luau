@@ -5,6 +5,7 @@
 -- PROVISOIRE : volumes et portée à régler à l'écoute en jeu.
 
 local SoundService = game:GetService("SoundService")
+local HabitatsVol = require(game.ReplicatedStorage.Shared.Config.HabitatsVol)
 
 local CreatureSons = {}
 
@@ -16,6 +17,19 @@ CreatureSons.PAR_GESTE = {
 	Gratte = { "rbxassetid://121613661527566", 0.45 },
 	Decollage = { "rbxassetid://80845176996769", 0.4 },
 } :: { [string]: { any } }
+-- V253 : sons du cycle de vol (déclenchés par Visuals, synchronisés sur les mouvements). Bruitages ORIGINAUX déjà
+-- importés pour les gardiens (tools/synth_guardian_sounds.py) : battement d'ailes et pas lourd (contact au sol).
+-- PROVISOIRE : à remplacer par des prises SFXMint dédiées (SONS/SELECTION_V1.md : ailes_battement, atterrissage).
+CreatureSons.EVENEMENTS = {
+	Battement = { "rbxassetid://121157025402918", 0.32 },
+	Atterrissage = { "rbxassetid://111758387104647", 0.5 },
+} :: { [string]: { any } }
+local SONS = HabitatsVol.Sons
+local PORTEES: { [string]: number } = {
+	Battement = SONS.PorteeBattement,
+	Atterrissage = SONS.PorteeAtterrissage,
+	Decollage = SONS.PorteeDecollage,
+}
 local PORTEE = 70 -- studs
 local INTERVALLE = 0.8 -- au plus un son par créature dans cet intervalle
 
@@ -34,32 +48,89 @@ for nom, def in CreatureSons.PAR_GESTE do
 	s.Parent = dossier
 	modeles[nom] = s
 end
+for nom, def in CreatureSons.EVENEMENTS do
+	local s = Instance.new("Sound")
+	s.Name = nom
+	s.SoundId = def[1]
+	s.Volume = def[2]
+	s.RollOffMode = Enum.RollOffMode.InverseTapered
+	s.RollOffMinDistance = 8
+	s.RollOffMaxDistance = PORTEES[nom] or PORTEE
+	s.Parent = dossier
+	modeles[nom] = s
+end
 local dernier: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 
-function CreatureSons.jouer(model: Model, geste: string)
-	local m = modeles[geste]
+-- V253 : nombre de sons de créatures en cours (limite globale) et de battements (limite propre).
+local actifs, battements = 0, 0
+local tailles: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+local function tailleDe(model: Model): number
+	local t = tailles[model]
+	if not t then
+		local _, ext = model:GetBoundingBox()
+		t = ext.Magnitude
+		tailles[model] = t
+	end
+	return t
+end
+
+-- Joue un son de cycle (« Battement », « Atterrissage », « Decollage ») sur la créature, si elle est assez proche et
+-- si les limites de sons simultanés le permettent. force (0..1, facultatif) : volume relatif (battement puissant au
+-- décollage, plus doux en croisière).
+function CreatureSons.evenement(model: Model, nom: string, force: number?): boolean
+	local m = modeles[nom]
 	local racine = model.PrimaryPart
 	if not m or not racine then
-		return
+		return false
 	end
 	local camera = workspace.CurrentCamera
-	if camera and (camera.CFrame.Position - racine.Position).Magnitude > PORTEE then
+	if camera and (camera.CFrame.Position - racine.Position).Magnitude > (PORTEES[nom] or PORTEE) then
+		return false
+	end
+	local estBattement = nom == "Battement"
+	if actifs >= SONS.MaxSimultanes or (estBattement and battements >= SONS.MaxBattements) then
+		return false
+	end
+	actifs += 1
+	if estBattement then
+		battements += 1
+	end
+	local s = m:Clone()
+	s.SoundGroup = SoundService:FindFirstChild("Effets") :: SoundGroup?
+	s.Volume = m.Volume * math.clamp(force or 1, 0.2, 1.3)
+	-- grand dragon = plus grave ; légère variation à chaque battement (jamais deux fois le même son)
+	s.PlaybackSpeed = math.clamp(7 / math.max(tailleDe(model), 1), 0.6, 1.25) * (0.93 + math.random() * 0.14)
+	s.Parent = racine
+	s:Play()
+	local fini = false
+	local function liberer()
+		if fini then
+			return
+		end
+		fini = true
+		actifs -= 1
+		if estBattement then
+			battements -= 1
+		end
+		s:Destroy()
+	end
+	s.Ended:Once(liberer)
+	task.delay(3, liberer) -- garde-fou : son jamais chargé ou parent détruit
+	return true
+end
+
+function CreatureSons.jouer(model: Model, geste: string)
+	if not CreatureSons.PAR_GESTE[geste] then
 		return
 	end
 	local maintenant = os.clock()
 	if maintenant - (dernier[model] or -math.huge) < INTERVALLE then
 		return
 	end
-	dernier[model] = maintenant
-	local _, taille = model:GetBoundingBox()
-	local s = m:Clone()
-	s.SoundGroup = SoundService:FindFirstChild("Effets") :: SoundGroup?
-	s.PlaybackSpeed = math.clamp(7 / math.max(taille.Magnitude, 1), 0.75, 1.25) * (0.95 + math.random() * 0.1)
-	s.Parent = racine
-	s:Play()
-	s.Ended:Once(function()
-		s:Destroy()
-	end)
+	-- V253 : même chemin que les sons du cycle (portée, limite de sons simultanés, hauteur selon la taille)
+	if CreatureSons.evenement(model, geste) then
+		dernier[model] = maintenant
+	end
 end
 
 return CreatureSons

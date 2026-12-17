@@ -71,6 +71,8 @@ export type ConfigVol = {
 	CadenceMax: number,
 	MonteeCadence: number,
 	DescentePlane: number,
+	SortieRampe: number,
+	SortieMontee: number,
 	[string]: any,
 }
 
@@ -230,25 +232,63 @@ local function cote(a: V3, b: V3): V3
 	return v(-d.z, 0, d.x)
 end
 
-function TrajectoireVol.pointsAller(perchoir: V3, stat: V3, sortie: number?, cfg: ConfigVol): { V3 }
+-- Sortie d'habitat (V253) : hauteur = hauteur de vol au sortir du lit ; avant = distance HORIZONTALE parcourue vers
+-- l'avant (vers le collecteur) à cette faible hauteur avant de monter. avant = 0 : habitat ouvert, montée directe.
+-- Habitats couverts (voûte, plafond, appentis, auvent) : le dragon quitte l'abri à l'horizontale avant de prendre de
+-- l'altitude (contrôle qualité V248 : décollage vertical à travers le plafond du donjon), et revient de même.
+export type Sortie = { hauteur: number, avant: number }
+
+local function sortieDe(sortie: Sortie?, cfg: ConfigVol): (number, number)
+	if sortie then
+		return sortie.hauteur, math.max(0, sortie.avant)
+	end
+	return cfg.HauteurSortie, 0
+end
+TrajectoireVol.sortieDe = sortieDe
+
+-- Points de la sortie horizontale (depuis le lit, dans la direction fwd) : bas, puis début de la montée.
+local function pointsSortie(perchoir: V3, fwd: V3, h: number, avant: number, cfg: ConfigVol): { V3 }
+	return {
+		add(add(perchoir, mul(fwd, avant * 0.45)), v(0, h * 0.75, 0)), -- bond vers l'avant, encore sous l'abri
+		add(add(perchoir, mul(fwd, avant)), v(0, h, 0)), -- bord de l'abri : toujours bas
+		add(add(perchoir, mul(fwd, avant + cfg.SortieRampe)), v(0, h + cfg.SortieMontee, 0)), -- dehors : la montée commence
+	}
+end
+
+function TrajectoireVol.pointsAller(perchoir: V3, stat: V3, sortie: Sortie?, cfg: ConfigVol): { V3 }
 	local fwd = dirH(perchoir, stat)
-	local h = sortie or cfg.HauteurSortie
+	local h, avant = sortieDe(sortie, cfg)
 	local haut = math.max(perchoir.y, stat.y) + cfg.AltitudeCroisiere
-	local a1 = add(add(perchoir, v(0, h, 0)), mul(fwd, 1.5))
 	local milieu = lerp(perchoir, stat, 0.5)
 	local a2 = v(milieu.x, haut, milieu.z)
 	local a3 = add(add(stat, mul(fwd, -6)), v(0, 2.5, 0)) -- arrive un peu haut, côté habitat, puis freine
+	if avant > 0 then
+		local pts = { perchoir }
+		for _, p in pointsSortie(perchoir, fwd, h, avant, cfg) do
+			table.insert(pts, p)
+		end
+		table.insert(pts, a2)
+		table.insert(pts, a3)
+		table.insert(pts, stat)
+		return pts
+	end
+	local a1 = add(add(perchoir, v(0, h, 0)), mul(fwd, 1.5))
 	return { perchoir, a1, a2, a3, stat }
 end
 
-function TrajectoireVol.pointsRetour(stat: V3, perchoir: V3, sortie: number?, cfg: ConfigVol): { V3 }
+function TrajectoireVol.pointsRetour(stat: V3, perchoir: V3, sortie: Sortie?, cfg: ConfigVol): { V3 }
 	local fwd = dirH(stat, perchoir)
 	local c = cote(stat, perchoir)
-	local h = sortie or cfg.HauteurSortie
+	local h, avant = sortieDe(sortie, cfg)
 	local haut = math.max(perchoir.y, stat.y) + cfg.AltitudeCroisiere
 	local b1 = add(add(stat, v(0, 3, 0)), mul(c, 3))
 	local milieu = lerp(stat, perchoir, 0.5)
 	local b2 = add(v(milieu.x, haut + 2, milieu.z), mul(c, cfg.EcartRetour))
+	if avant > 0 then
+		-- arrivée basse devant l'abri, puis entrée horizontale jusqu'au lit (sortie parcourue à l'envers)
+		local sortiePts = pointsSortie(perchoir, mul(fwd, -1), h, avant, cfg)
+		return { stat, b1, b2, sortiePts[3], sortiePts[2], sortiePts[1], perchoir }
+	end
 	-- approche : face à l'habitat, un peu au-dessus du lit, puis descente freinée
 	local b3 = add(add(perchoir, mul(fwd, -4)), v(0, math.max(2.5, h * 0.8), 0))
 	return { stat, b1, b2, b3, perchoir }
@@ -315,7 +355,7 @@ export type Vol = { aller: Chemin, retour: Chemin, phases: Phases, perchoir: V3,
 function TrajectoireVol.vol(
 	perchoir: V3,
 	collecteur: V3,
-	sortie: number?,
+	sortie: Sortie?,
 	volDuree: number,
 	volArrivee: number,
 	cfg: ConfigVol,

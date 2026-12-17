@@ -24,6 +24,7 @@ local order = {
 	"TrainingService",
 	"ForceService", -- corrections du propriétaire : entraînement de FORCE du personnage
 	"AssistanceService", -- refonte V2 : remplace TutorialService (ordre imposé)
+	"BaptemeService", -- V253 : baptême de l'air (monture temporaire, une fois par profil)
 	"OfflineService",
 	"LeaderboardService",
 	"AdminService",

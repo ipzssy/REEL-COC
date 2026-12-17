@@ -51,6 +51,11 @@ puis `clampSlots`), sans jamais toucher la sauvegarde réelle `P_<UserId>` du pr
    décor des bases), et référence finale (stabilité). Masquages LOCAUX et restaurés ; rien n'est répliqué ni sauvegardé.
 4. Résultat aussi dans l'attribut local `workspace.MesurePerfResultat` (JSON).
 
+## V253 — 2026-12-17 (nuit), hors Studio
+check.sh TOUT EST VERT, 115 105 assertions. sim_debutant (médianes de 18 parties) : 1re interaction 0:09, 1er revenu 0:22
+(avant 0:51), 1re amélioration 2:27 (avant 2:38), gain 30 min inchangé à ±1 %. Base 1 : 898 pièces (avant 1 485), 12
+lumières, rond d'apparition et sorties d'habitats sans obstacle (test basereference). **Rien n'est encore vérifié en jeu.**
+
 ## Résultats réels V248 — 2026-12-17 (soir, place privée, sans premier plan)
 | Essai | Résultat |
 |---|---|

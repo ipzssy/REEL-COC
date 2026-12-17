@@ -228,7 +228,7 @@ local function showCard(gui: ScreenGui, r: Reveal, species: any, rarityColor: Co
 			{ "speed", "Vitesse de vol", species.baseStats.speed },
 		},
 		boutons = {
-			if libre then { "Poser sur une dalle", "vert", "home", poser } else { "Continuer", "vert", "ok" },
+			if libre then { "Poser dans un habitat", "vert", "home", poser } else { "Continuer", "vert", "ok" },
 		},
 		duree = if libre then 25 else 12,
 	})

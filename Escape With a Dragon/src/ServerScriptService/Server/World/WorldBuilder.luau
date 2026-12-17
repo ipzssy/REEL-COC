@@ -1034,7 +1034,7 @@ local TERRASSE_Y = 2.55 -- dessus de la terrasse haute
 local SOL_Y = 0.1 -- dessus du sol de la parcelle (Sol : BaseSize.Y = 1 à y = -0,4)
 local ROT_Z = CFrame.Angles(0, 0, math.pi / 2)
 
--- Finitions communes : décor sans collision, ni requête, ni contact ; pas d'ombre sous 4 studs.
+-- Finitions communes : décor sans collision, ni requête, ni contact ; pas d'ombre sous 5 studs (V253 : 4 -> 5).
 local function rFinir(p: BasePart, collision: boolean?)
 	p.CanCollide = collision == true
 	p.CanTouch = false
@@ -1042,7 +1042,7 @@ local function rFinir(p: BasePart, collision: boolean?)
 		p.CanQuery = false
 	end
 	local s = p.Size
-	if math.max(s.X, s.Y, s.Z) < 4 then
+	if math.max(s.X, s.Y, s.Z) < 5 then
 		p.CastShadow = false
 	end
 end
@@ -1152,14 +1152,14 @@ local function rPoutre(
 end
 
 -- Inscription peinte sur une planche (SurfaceGui, lisible mais petite) : remplace les grands textes flottants.
-local function rTexte(planche: BasePart, face: Enum.NormalId, texte: string): TextLabel
+local function rTexte(planche: BasePart, face: Enum.NormalId, texte: string, distance: number?): TextLabel
 	local gui = Instance.new("SurfaceGui")
 	gui.Name = "Inscription" .. face.Name
 	gui.Face = face
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	gui.PixelsPerStud = 40
 	gui.LightInfluence = 0.35
-	gui.MaxDistance = 140
+	gui.MaxDistance = distance or 120 -- V253 : 140 -> 120 (plaques des habitats : 90, nom du propriétaire : 160)
 	gui.Parent = planche
 	local l = Instance.new("TextLabel")
 	l.Name = "Label"
@@ -1185,12 +1185,13 @@ local function rEnseigne(
 	texte: string,
 	w: number,
 	h: number,
-	dos: boolean?
+	dos: boolean?,
+	distance: number?
 ): (Part, TextLabel, TextLabel?)
 	rPart(parent, "EnseigneCadre", Vector3.new(w + 0.45, h + 0.45, 0.2), cf, REF.BoisSombre, Enum.Material.Wood)
 	local planche = rPart(parent, "EnseignePlanche", Vector3.new(w, h, 0.32), cf, REF.Planche, Enum.Material.WoodPlanks)
-	local avant = rTexte(planche, Enum.NormalId.Front, texte)
-	local arriere = if dos then rTexte(planche, Enum.NormalId.Back, texte) else nil
+	local avant = rTexte(planche, Enum.NormalId.Front, texte, distance)
+	local arriere = if dos then rTexte(planche, Enum.NormalId.Back, texte, distance) else nil
 	return planche, avant, arriere
 end
 
@@ -1230,7 +1231,8 @@ local function rPanneau(parent: Instance, g: CFrame, texte: string, w: number, h
 	return label
 end
 
--- Toit à deux pans (tuiles) : cf = centre à la hauteur de l'égout, faîtage le long de X de cf.
+-- Toit à deux pans (tuiles) : cf = centre à la hauteur de l'égout, faîtage le long de X de cf. V253 : les deux rives
+-- (baguettes d'égout presque invisibles) sont retirées, le faîtage reste.
 local function rToit2Pans(
 	parent: Instance,
 	cf: CFrame,
@@ -1238,7 +1240,8 @@ local function rToit2Pans(
 	d: number,
 	h: number,
 	color: Color3,
-	mat: Enum.Material
+	mat: Enum.Material,
+	sansFaitage: boolean?
 )
 	for _, s in { -1, 1 } do
 		local c = cf * CFrame.new(0, h / 2, s * d / 4)
@@ -1246,14 +1249,9 @@ local function rToit2Pans(
 			c *= CFrame.Angles(0, math.pi, 0)
 		end
 		rCoin(parent, "Toit", Vector3.new(w, h, d / 2), c, color, mat).CastShadow = true
-		rPart(
-			parent,
-			"Rive",
-			Vector3.new(w + 0.1, 0.35, 0.28),
-			cf * CFrame.new(0, 0.12, s * (d / 2 + 0.06)),
-			REF.BoisSombre,
-			Enum.Material.Wood
-		)
+	end
+	if sansFaitage then
+		return
 	end
 	rPart(
 		parent,
@@ -1277,7 +1275,7 @@ local function rToitCone(parent: Instance, cf: CFrame, a: number, h: number, col
 end
 
 -- Fenêtre à croisillons éclairée de l'intérieur (verre ambré) ; cf : -Z vers l'extérieur.
-local function rFenetre(parent: Instance, cf: CFrame, w: number, h: number): Part
+local function rFenetre(parent: Instance, cf: CFrame, w: number, h: number, simple: boolean?): Part
 	rPart(parent, "FenetreCadre", Vector3.new(w + 0.5, h + 0.5, 0.45), cf, REF.BoisSombre, Enum.Material.Wood)
 	local vitre = rPart(
 		parent,
@@ -1288,18 +1286,13 @@ local function rFenetre(parent: Instance, cf: CFrame, w: number, h: number): Par
 		Enum.Material.Neon
 	)
 	vitre.Transparency = 0.2
+	if simple then -- V253 : fenêtres hautes vues de loin (tours d'angle) : cadre et lueur seulement
+		return vitre
+	end
 	rPart(
 		parent,
 		"Croisillon",
 		Vector3.new(0.18, h, 0.14),
-		cf * CFrame.new(0, 0, -0.32),
-		REF.BoisSombre,
-		Enum.Material.Wood
-	)
-	rPart(
-		parent,
-		"Croisillon",
-		Vector3.new(w, 0.18, 0.14),
 		cf * CFrame.new(0, 0, -0.32),
 		REF.BoisSombre,
 		Enum.Material.Wood
@@ -1347,16 +1340,18 @@ local function rColombage(parent: Instance, cf: CFrame, w: number, h: number)
 	end
 end
 
--- Lanterne suspendue (chaîne, chapeau, verre ambré, fond) sous un point d'attache. Renvoie le verre (porte la lumière).
+-- Lanterne suspendue (chaîne, chapeau, verre ambré ; V253 : le fond est retiré) sous un point d'attache. Renvoie le verre (porte la lumière).
 local function rLanterneSuspendue(parent: Instance, cfHaut: CFrame, chaine: number): Part
-	rPart(
-		parent,
-		"Chaine",
-		Vector3.new(0.12, chaine, 0.12),
-		cfHaut * CFrame.new(0, -chaine / 2, 0),
-		REF.Fer,
-		Enum.Material.Metal
-	)
+	if chaine >= 0.5 then -- V253 : chaînes de moins d'un demi-stud omises (invisibles)
+		rPart(
+			parent,
+			"Chaine",
+			Vector3.new(0.12, chaine, 0.12),
+			cfHaut * CFrame.new(0, -chaine / 2, 0),
+			REF.Fer,
+			Enum.Material.Metal
+		)
+	end
 	rPart(
 		parent,
 		"LanterneChapeau",
@@ -1374,14 +1369,6 @@ local function rLanterneSuspendue(parent: Instance, cfHaut: CFrame, chaine: numb
 		Enum.Material.Neon
 	)
 	verre.Transparency = 0.1
-	rPart(
-		parent,
-		"LanterneFond",
-		Vector3.new(0.9, 0.22, 0.9),
-		cfHaut * CFrame.new(0, -chaine - 1.35, 0),
-		REF.Fer,
-		Enum.Material.Metal
-	)
 	return verre
 end
 
@@ -1393,14 +1380,6 @@ local function rLanterne(parent: Instance, g: CFrame): Part
 		"LanternePotence",
 		Vector3.new(0.32, 0.32, 2.1),
 		g * CFrame.new(0, 6.3, -0.85),
-		REF.BoisSombre,
-		Enum.Material.Wood
-	)
-	rPart(
-		parent,
-		"LanterneCoiffe",
-		Vector3.new(0.8, 0.35, 0.8),
-		g * CFrame.new(0, 6.75, 0),
 		REF.BoisSombre,
 		Enum.Material.Wood
 	)
@@ -1434,31 +1413,12 @@ local function rTorche(parent: Instance, cf: CFrame): Part
 		Enum.Material.Neon
 	)
 	f.Transparency = 0.15
-	rPart(
-		parent,
-		"TorcheCoeur",
-		Vector3.new(0.22, 0.5, 0.22),
-		cf * CFrame.new(0, 0.66, -1),
-		REF.FlammeCoeur,
-		Enum.Material.Neon
-	)
 	return f
 end
 
--- Brasero de fer sur trépied ; g = point au sol.
+-- Brasero de fer sur fût (V253 : un fût au lieu du trépied de 3 barres) ; g = point au sol.
 local function rBrasero(parent: Instance, g: CFrame, haut: number): Part
-	for k = 0, 2 do
-		local a = k * 2.094
-		rPoutre(
-			parent,
-			"BraseroPied",
-			(g * CFrame.new(math.cos(a) * 0.95, 0.05, math.sin(a) * 0.95)).Position,
-			(g * CFrame.new(math.cos(a) * 0.45, haut - 0.3, math.sin(a) * 0.45)).Position,
-			0.22,
-			REF.Fer,
-			Enum.Material.Metal
-		)
-	end
+	rCyl(parent, "BraseroPied", haut - 0.2, 0.55, g * CFrame.new(0, (haut - 0.2) / 2, 0), REF.Fer, Enum.Material.Metal)
 	rCyl(parent, "BraseroCoupe", 0.6, 1.7, g * CFrame.new(0, haut, 0), REF.Fer, Enum.Material.Metal)
 	rCyl(parent, "BraseroBraises", 0.15, 1.3, g * CFrame.new(0, haut + 0.32, 0), REF.Flamme, Enum.Material.Neon)
 	local f = rPart(
@@ -1470,14 +1430,6 @@ local function rBrasero(parent: Instance, g: CFrame, haut: number): Part
 		Enum.Material.Neon
 	)
 	f.Transparency = 0.15
-	rPart(
-		parent,
-		"BraseroCoeur",
-		Vector3.new(0.35, 0.75, 0.35),
-		g * CFrame.new(-0.2, haut + 0.8, 0.1),
-		REF.FlammeCoeur,
-		Enum.Material.Neon
-	)
 	return f
 end
 
@@ -1489,36 +1441,13 @@ local function rArbre(parent: Instance, rng: Random, g: CFrame, s: number, fleur
 		* CFrame.new(0, 4.8 * s, 0)
 		* CFrame.Angles(math.rad(rng:NextNumber(5, 11)), 0, math.rad(rng:NextNumber(-6, 6)))
 	rCyl(parent, "Tronc", 4.4 * s, 1.25 * s, haut * CFrame.new(0, 2 * s, 0), REF.Bois, Enum.Material.Wood)
-	for k = 0, 2 do
-		rCoin(
-			parent,
-			"Racine",
-			Vector3.new(0.7, 1.4, 1.9) * s,
-			base * CFrame.Angles(0, k * 2.1, 0) * CFrame.new(0, 0.7 * s, -1.75 * s),
-			REF.Bois,
-			Enum.Material.Wood
-		)
-	end
-	local sommet = (haut * CFrame.new(0, 3.8 * s, 0)).Position
-	for _, sx in { -1, 1 } do
-		rPoutre(
-			parent,
-			"Branche",
-			(haut * CFrame.new(0, 2.6 * s, 0)).Position,
-			sommet + base:VectorToWorldSpace(Vector3.new(sx * 2.6, -0.4, sx * 0.8) * s),
-			0.55 * s,
-			REF.Bois,
-			Enum.Material.Wood
-		)
-	end
+	local sommet = (haut * CFrame.new(0, 3.8 * s, 0)).Position -- V253 : branches retirées (cachées par la couronne)
 	local teintes = if fleuri then REF.Fleuri else REF.Feuilles
 	for k, c in
 		{
-			{ 0, 1.8, 0, 7.6 },
-			{ 2.9, 0.7, 1.1, 6 },
-			{ -2.8, 1, -0.9, 6.2 },
-			{ 0.7, 3.6, -1.3, 5.4 },
-			{ -1.2, 0.3, 2.6, 5.2 },
+			{ 0, 1.9, 0, 8.6 },
+			{ 2.9, 0.6, 1.1, 6.4 },
+			{ -2.8, 0.9, -0.9, 6.6 },
 		}
 	do
 		rBoule(
@@ -1534,7 +1463,7 @@ end
 
 -- Buisson (3 volumes) avec quelques fleurs.
 local function rBuisson(parent: Instance, rng: Random, g: CFrame, s: number, fleurs: boolean)
-	for k, b in { { 0, 1.1, 0, 2.8 }, { 1.2, 0.85, 0.5, 2.1 }, { -1.1, 0.8, -0.4, 2 } } do
+	for k, b in { { 0, 1.1, 0, 2.9 }, { 1.3, 0.85, 0.5, 2.2 } } do
 		rBoule(
 			parent,
 			"Buisson",
@@ -1545,7 +1474,7 @@ local function rBuisson(parent: Instance, rng: Random, g: CFrame, s: number, fle
 		)
 	end
 	if fleurs then
-		for k = 1, 3 do
+		for k = 1, 1 do
 			local a = rng:NextNumber(0, math.pi * 2)
 			rBoule(
 				parent,
@@ -1559,17 +1488,17 @@ local function rBuisson(parent: Instance, rng: Random, g: CFrame, s: number, fle
 	end
 end
 
--- Touffe d'herbes hautes (3 brins).
+-- Touffe d'herbes hautes (2 brins, V253 : 3 -> 2).
 local function rTouffe(parent: Instance, rng: Random, g: CFrame, s: number)
 	local teintes = { REF.Herbe, REF.HerbeSombre, Cr(160, 206, 96) }
-	for k = 0, 2 do
+	for k = 0, 1 do
 		local hauteur = rng:NextNumber(1.3, 2.2) * s
 		local c = g
-			* CFrame.Angles(0, k * 2.1 + rng:NextNumber(-0.4, 0.4), 0)
+			* CFrame.Angles(0, k * 2.6 + rng:NextNumber(-0.4, 0.4), 0)
 			* CFrame.new(0.25, 0, 0)
 			* CFrame.Angles(math.rad(rng:NextNumber(-12, 4)), 0, 0)
 			* CFrame.new(0, hauteur / 2, 0)
-		rCoin(parent, "HerbeHaute", Vector3.new(0.22, hauteur, 0.75 * s), c, teintes[k + 1], Enum.Material.Grass)
+		rCoin(parent, "HerbeHaute", Vector3.new(0.26, hauteur, 0.95 * s), c, teintes[k + 1], Enum.Material.Grass)
 	end
 end
 
@@ -1600,7 +1529,7 @@ local function rRocher(parent: Instance, rng: Random, g: CFrame, s: number, mous
 	end
 end
 
--- Lierre plaqué sur un mur ; cf au centre de la plaque, -Z vers l'extérieur du mur.
+-- Lierre plaqué sur un mur ; cf au centre de la plaque, -Z vers l'extérieur du mur. V253 : 2 plaques (au lieu de 3).
 local function rLierre(parent: Instance, rng: Random, cf: CFrame, w: number, h: number)
 	rPart(
 		parent,
@@ -1616,14 +1545,6 @@ local function rLierre(parent: Instance, rng: Random, cf: CFrame, w: number, h: 
 		Vector3.new(w * 0.55, h * 0.55, 0.24),
 		cf * CFrame.new(w * 0.3, -h * 0.4, -0.16) * CFrame.Angles(0, 0, rng:NextNumber(-0.3, 0.3)),
 		REF.Feuilles[1],
-		Enum.Material.LeafyGrass
-	)
-	rPart(
-		parent,
-		"Lierre",
-		Vector3.new(0.6, h * 0.7, 0.2),
-		cf * CFrame.new(-w * 0.32, -h * 0.55, -0.14),
-		REF.Feuilles[2],
 		Enum.Material.LeafyGrass
 	)
 end
@@ -1648,7 +1569,7 @@ local function rMuret(parent: Instance, rng: Random, o: CFrame, a: Vector3, b: V
 			Enum.Material.Cobblestone,
 			true
 		)
-		if k % 2 == 0 then
+		if k % 3 == 0 then
 			rPart(
 				parent,
 				"MuretMousse",
@@ -1661,7 +1582,8 @@ local function rMuret(parent: Instance, rng: Random, o: CFrame, a: Vector3, b: V
 	end
 end
 
--- Chemin de dalles irrégulières (tailles, teintes et angles variés) sur une bande de terre battue, de a à b (local).
+-- Chemin pavé de a à b (local) : une bande de pavés (matériau Cobblestone, teinte variée par chemin) posée sur le sol.
+-- V253 (optimisation, 1 484 -> <= 900 pièces) : 1 pièce par chemin au lieu d'une bande de terre + ~10 dalles.
 local function rChemin(parent: Instance, rng: Random, o: CFrame, a: Vector3, b: Vector3, w: number, y0: number)
 	local d = Vector3.new(b.X - a.X, 0, b.Z - a.Z)
 	local len = d.Magnitude
@@ -1672,33 +1594,13 @@ local function rChemin(parent: Instance, rng: Random, o: CFrame, a: Vector3, b: 
 	local cf = o * CFrame.lookAt(mid, mid + d)
 	rPart(
 		parent,
-		"CheminTerre",
-		Vector3.new(w + 0.8, 0.24, len + 0.8),
-		cf * CFrame.new(0, 0.02, 0),
-		REF.TerreClaire,
-		Enum.Material.Ground,
+		"CheminPave",
+		Vector3.new(w + 0.4, 0.26, len + 0.8),
+		cf * CFrame.new(0, 0.05, 0),
+		REF.Pave[rng:NextInteger(1, #REF.Pave)],
+		Enum.Material.Cobblestone,
 		true
 	)
-	local rangs = math.max(1, math.floor(len / 2.4))
-	local cols = math.max(1, math.floor(w / 2.3))
-	local pasZ, pasX = len / rangs, w / cols
-	for r = 0, rangs - 1 do
-		local decal = if r % 2 == 0 then 0.35 else -0.35
-		for c = 0, cols - 1 do
-			if rng:NextNumber() < 0.9 then
-				local x = -w / 2 + pasX * (c + 0.5) + decal + rng:NextNumber(-0.25, 0.25)
-				local z = -len / 2 + pasZ * (r + 0.5) + rng:NextNumber(-0.2, 0.2)
-				rPart(
-					parent,
-					"Pave",
-					Vector3.new(pasX * rng:NextNumber(0.68, 0.9), 0.2, pasZ * rng:NextNumber(0.62, 0.86)),
-					cf * CFrame.new(x, 0.17, z) * CFrame.Angles(0, rng:NextNumber(-0.22, 0.22), 0),
-					REF.Pave[rng:NextInteger(1, #REF.Pave)],
-					if rng:NextNumber() < 0.7 then Enum.Material.Slate else Enum.Material.Pavement
-				)
-			end
-		end
-	end
 end
 
 -- Marches de pierre (montée <= 0,75 stud) descendant du lit (sol) vers l'avant jusqu'au niveau bas ; renvoie la
@@ -2402,6 +2304,38 @@ end
 -- lumière éteinte. Chaque habitat a une seule PointLight (8 au total).
 local STYLES_HABITAT = { "Grotte", "Chene", "Ecurie", "TourNid", "Donjon", "Voute", "Balcon", "Pic" }
 
+-- Trois prismes de cristal (verre) ; renvoie le plus grand (peut porter la lumière de l'habitat).
+local function rCristaux(parent: Instance, cf: CFrame, color: Color3, s: number): Part
+	local grand: Part? = nil
+	for k, d in { { 0, 0, 3, 0 }, { 0.9, 0.5, 2, 18 }, { -0.8, -0.4, 1.6, -22 } } do
+		local c = rPart(
+			parent,
+			"Cristal",
+			Vector3.new(0.8, d[3], 0.8) * s,
+			cf
+				* CFrame.new(d[1] * s, d[3] * s / 2 - 0.15, d[2] * s)
+				* CFrame.Angles(math.rad(d[4]), math.rad(45 + k * 30), math.rad(d[4] * 0.5)),
+			color,
+			Enum.Material.Glass
+		)
+		c.Transparency = 0.15
+		if k == 1 then
+			grand = c
+		end
+	end
+	return grand :: Part
+end
+
+-- V253 (contrôle qualité V248, retours du propriétaire) : « les dragons doivent rester visibles », « éviter les obstacles
+-- qui cachent les créatures et bloquent la caméra ». Règles communes aux 8 habitats (vérifiées hors Studio par
+-- tests/basereference.spec.luau) :
+--   * rien au-dessus du lit jusqu'à 6 studs (colonne de rayon 4,5) ; plafonds, toits et voûtes supprimés ou reculés
+--     derrière le lit ;
+--   * rien devant l'ouverture sur 10 studs (sortie horizontale des dragons, largeur 10, jusqu'à 6 studs au-dessus du lit),
+--     y compris le décor des AUTRES habitats (l'écurie 3 est sous la sortie de la voûte 6, la tour 4 sous celle du balcon 7,
+--     la grotte 1 à côté de celle de l'écurie 3 : leurs éléments hauts sont donc sur le côté opposé) ;
+--   * les grands volumes sont derrière ou sur les côtés : ils encadrent le dragon sans le cacher depuis la cour et depuis
+--     le point d'apparition.
 local function habitatReference(model: Model, origin: CFrame, i: number, rng: Random): (BasePart, Vector3)
 	local h = HabitatsVol.habitat(i)
 	local col = Layout.Local.Collector
@@ -2417,7 +2351,8 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 	local function pt(x: number, y: number, z: number): Vector3
 		return frame:PointToWorldSpace(Vector3.new(x, y, z))
 	end
-	-- Lit commun : liseré de pierre (teinté par buildEvolution), paille, couronne de brindilles ouverte vers l'avant
+	-- Lit commun : liseré de pierre (teinté par buildEvolution), paille, 2 brindilles (arrière, l'avant reste ouvert vers
+	-- le collecteur)
 	local lisere = Build.shape(
 		hab,
 		"Dalle" .. i,
@@ -2430,13 +2365,13 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 	lisere.CanQuery = false
 	lisere.CanTouch = false
 	rCyl(hab, "Lit", 0.4, R * 2 - 0.6, at(0, sol + 0.05, 0), REF.Paille, Enum.Material.Sand)
-	for k = 0, 5 do
-		local a = math.rad(-45 + k * 54) -- de -45° à 225° : l'avant (270°) reste ouvert vers le collecteur
+	for k = 0, 1 do
+		local a = math.rad(30 + k * 120) -- 30° : arrière droit, 150° : arrière gauche
 		local b = Build.shape(
 			hab,
 			"Brindille",
 			Enum.PartType.Cylinder,
-			Vector3.new(3, 0.5, 0.5),
+			Vector3.new(3.6, 0.55, 0.55),
 			at(math.cos(a) * (R - 0.3), sol + 0.4, math.sin(a) * (R - 0.3))
 				* CFrame.Angles(0, -a + math.pi / 2, math.rad(if k % 2 == 0 then 12 else -9)),
 			REF.Bois,
@@ -2446,27 +2381,25 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 	end
 	local lueur: Part? = nil
 	local escalier: { dz0: number, largeur: number, bas: number }? = nil
-	-- Socle rocheux irrégulier (grotte, chêne, pic) : bloc principal + rochers moussus autour (jamais l'avant)
+	local plaqueP = Vector3.new(-(R + 0.9), sol, -R * 0.45) -- plaque numérotée : à gauche, hors de la sortie
+	local plaqueBas = sol -- pied du piquet (sur l'estrade, le podium ou la tour)
+	-- Socle rocheux irrégulier : bloc principal + 3 rochers bas autour (côtés et arrière, jamais l'avant)
 	local function socleRoche(materiau: Enum.Material, couleur: Color3)
 		local hs = sol - pied
 		if hs < 0.3 then
 			return
 		end
 		rCyl(hab, "Socle", hs + 0.1, R * 2 + 0.6, at(0, pied + hs / 2 - 0.05, 0.2), couleur, materiau, true)
-		for k = 0, 3 do
-			local a = math.rad(15 + k * 50 + rng:NextNumber(-8, 8))
-			local t = Vector3.new(3.2 + (k % 2) * 1.4, hs + rng:NextNumber(0.3, 1.1), 2.8 + (k % 3) * 0.6)
+		for k = 0, 2 do
+			local a = math.rad(20 + k * 70 + rng:NextNumber(-8, 8))
+			local t = Vector3.new(3.4 + (k % 2) * 1.2, hs + rng:NextNumber(0.1, 0.45), 2.8 + (k % 2) * 0.6)
 			rPart(
 				hab,
 				"SocleRocher",
 				t,
-				at(math.cos(a) * (R + 0.7), pied + t.Y / 2 - 0.1, math.sin(a) * (R + 0.7))
-					* CFrame.Angles(
-						math.rad(rng:NextNumber(-6, 6)),
-						a + rng:NextNumber(-0.3, 0.3),
-						math.rad(rng:NextNumber(-6, 6))
-					),
-				if k % 2 == 0 then REF.Roche else REF.RocheSombre,
+				at(math.cos(a) * (R + 0.9), pied + t.Y / 2 - 0.1, math.sin(a) * (R + 0.9))
+					* CFrame.Angles(0, a + rng:NextNumber(-0.3, 0.3), 0),
+				if k % 2 == 0 then REF.Roche else REF.PierreOmbre,
 				Enum.Material.Rock,
 				true
 			)
@@ -2474,65 +2407,57 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 	end
 
 	if style == "Grotte" then
-		-- 1. Grotte moussue : parois de grands rochers, voûte de pierre couverte de mousse, lierre pendant, lanterne
+		-- 1. Grotte aux cristaux : dolmen moussu DERRIÈRE le lit (deux pierres levées, linteau, lierre pendant), cristaux
+		-- bleus lumineux sur le côté droit. Plus de parois sombres autour du joueur ni de voûte au-dessus du lit.
+		-- Côté gauche bas : la sortie de l'écurie 3 passe à côté.
 		socleRoche(Enum.Material.Rock, REF.Roche)
-		for k, a in { 58, 90, 122 } do
-			local r = math.rad(a)
-			local t = Vector3.new(5 + k * 0.4, 9.5 + (k % 2) * 1.5, 3.6)
-			rPart(
-				hab,
-				"Paroi",
-				t,
-				at(math.cos(r) * (R + 1.3), sol + t.Y / 2 - 0.6, math.sin(r) * (R + 1.3))
-					* CFrame.Angles(math.rad(-6), -r + math.pi / 2, math.rad(4 - k * 3)),
-				if k == 2 then REF.RocheSombre else REF.Roche,
-				Enum.Material.Rock,
-				true
-			)
-		end
 		for _, s in { -1, 1 } do
 			rPart(
 				hab,
-				"Paroi",
-				Vector3.new(3.2, 8.6, 4.4),
-				at(s * (R + 1.2), sol + 3.7, 1.2) * CFrame.Angles(0, s * 0.18, math.rad(s * -4)),
-				REF.RocheSombre,
+				"PierreLevee",
+				Vector3.new(2.5, 5.6, 2.3),
+				at(s * 3.6, sol + 2.5, R + 1.4) * CFrame.Angles(0, s * 0.12, math.rad(s * 3)),
+				REF.Roche,
 				Enum.Material.Rock,
 				true
 			)
-			rTouffe(hab, rng, at(s * (R + 0.9), pied, -R + 0.6), 1)
 		end
 		rPart(
 			hab,
-			"Voute",
-			Vector3.new(R * 2 + 5, 2.2, 8.5),
-			at(0, sol + 10.6, R + 0.8) * CFrame.Angles(math.rad(-5), 0, 0),
-			REF.Roche,
+			"Linteau",
+			Vector3.new(10.2, 1.6, 2.9),
+			at(0, sol + 5.9, R + 1.4) * CFrame.Angles(0, 0, math.rad(2)),
+			REF.PierreOmbre,
 			Enum.Material.Rock,
 			true
 		)
 		rPart(
 			hab,
-			"VouteMousse",
-			Vector3.new(R * 2 + 4, 0.6, 7.6),
-			at(0, sol + 11.9, R + 0.9) * CFrame.Angles(math.rad(-5), 0, 0),
+			"LinteauMousse",
+			Vector3.new(9.6, 0.45, 2.5),
+			at(0, sol + 6.9, R + 1.4),
 			REF.Herbe,
 			Enum.Material.LeafyGrass
 		)
-		for k, x in { -4.6, -3.4, 4.4 } do
+		for k, x in { -2.2, 2.4 } do
 			rPart(
 				hab,
 				"LierrePendant",
-				Vector3.new(0.35, 2.4 + k * 0.5, 0.5),
-				at(x, sol + 8.4 - k * 0.25, 1.9),
+				Vector3.new(0.9, 1.6 + k * 0.4, 0.3),
+				at(x, sol + 4.4 - k * 0.2, R - 0.15),
 				REF.Feuilles[k],
 				Enum.Material.LeafyGrass
 			)
 		end
-		lueur = rLanterneSuspendue(hab, at(R - 0.6, sol + 9.5, 2.6), 1.1)
+		lueur = rCristaux(hab, at(R + 2.2, pied, 0.8), Cr(120, 226, 255), 1.15)
+		rCristaux(hab, at(1.6, sol, R + 0.3), Cr(150, 236, 255), 0.55)
+		rTouffe(hab, rng, at(R + 1.3, pied, -R + 0.8), 1)
+		rTouffe(hab, rng, at(-(R + 1.1), pied, 1.5), 0.9)
+		plaqueBas = pied
 		escalier = { dz0 = R + 0.6, largeur = 4.5, bas = SOL_Y }
 	elseif style == "Chene" then
-		-- 2. Nid dans les racines d'un grand chêne : tronc, racines qui enserrent le lit, couronne haute, champignons
+		-- 2. Nid dans les racines d'un grand chêne : tronc DERRIÈRE le lit, racines basses qui l'enserrent, couronne haute,
+		-- lanterne sur une branche latérale, champignons rouges
 		socleRoche(Enum.Material.LeafyGrass, REF.HerbeSombre)
 		rCyl(hab, "ChenePied", 3, 6.6, at(0, pied + 1.5, R + 3.4), REF.Bois, Enum.Material.Wood, true)
 		rCyl(hab, "CheneTronc", 17, 4.6, at(0, pied + 9.5, R + 3.4), REF.Bois, Enum.Material.Wood, true)
@@ -2540,18 +2465,18 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 			rPoutre(
 				hab,
 				"Racine",
-				pt(s * 2.2, pied + 2.2, R + 2.4),
-				pt(s * (R + 1.1), pied + 0.9, R * 0.25),
-				1.15,
+				pt(s * 2.2, pied + 1.3, R + 2.4),
+				pt(s * (R + 1.1), pied + 0.7, R * 0.25),
+				1.1,
 				REF.Bois,
 				Enum.Material.Wood
 			)
 			rPoutre(
 				hab,
 				"Racine",
-				pt(s * (R + 1.1), pied + 0.9, R * 0.25),
-				pt(s * (R + 0.3), pied + 0.3, -R * 0.6),
-				0.9,
+				pt(s * (R + 1.1), pied + 0.7, R * 0.25),
+				pt(s * (R + 0.4), pied + 0.3, -R * 0.6),
+				0.85,
 				REF.Bois,
 				Enum.Material.Wood
 			)
@@ -2567,11 +2492,10 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 		end
 		for k, c in
 			{
-				{ 0, 19.5, R + 4, 11 },
-				{ 4.8, 17.2, R + 2.6, 9 },
-				{ -4.6, 17.6, R + 3, 9 },
-				{ 1.5, 21.8, R + 6, 8 },
-				{ -2, 16.2, R + 7.5, 7.5 },
+				{ 0, 19.5, R + 4.4, 11.5 },
+				{ 4.8, 17.4, R + 3, 9 },
+				{ -4.6, 17.8, R + 3.4, 9 },
+				{ 1, 21.6, R + 6.4, 8.5 },
 			}
 		do
 			rBoule(
@@ -2583,7 +2507,7 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 				Enum.Material.LeafyGrass
 			)
 		end
-		-- branche basse portant la lanterne, sur le côté (jamais au-dessus du lit : décollage vertical)
+		-- branche basse portant la lanterne, sur le côté (jamais au-dessus du lit)
 		rPoutre(
 			hab,
 			"BrancheBasse",
@@ -2595,7 +2519,7 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 		)
 		lueur = rLanterneSuspendue(hab, at(-R - 1.5, pied + 10, R * 0.3), 1.2)
 		for k = 0, 1 do
-			local x, z = R * 0.95 - k * 1.1, R + 0.9 + k * 0.6
+			local x, z = R * 0.95 - k * 1.1, R + 1.2 + k * 0.6
 			rCyl(
 				hab,
 				"ChampignonPied",
@@ -2614,10 +2538,13 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 				Enum.Material.SmoothPlastic
 			)
 		end
-		rBuisson(hab, rng, at(R + 1.6, pied, -1), 0.8, true)
+		rBuisson(hab, rng, at(R + 2, pied, -1.2), 0.8, true)
+		plaqueBas = pied
 		escalier = { dz0 = R + 0.8, largeur = 4, bas = SOL_Y }
 	elseif style == "Ecurie" then
-		-- 3. Écurie à colombages : soubassement maçonné, murs de torchis et pans de bois, appentis de tuiles, foin
+		-- 3. Écurie : estrade maçonnée, stalle BASSE à l'arrière (la sortie de la voûte 6 passe juste au-dessus), appentis
+		-- à colombages et toit de tuiles sur le CÔTÉ gauche (la sortie du pic 8 passe à droite), foin, fer à cheval doré,
+		-- fenêtre, abreuvoir à droite, lanterne pendue au poteau de l'appentis.
 		local hs = sol - pied
 		rPart(
 			hab,
@@ -2637,107 +2564,168 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 			Enum.Material.Slate,
 			true
 		)
-		local H = 10
-		rColombage(hab, at(0, sol + H / 2, R + 1.3), R * 2 + 3, H)
-		for _, s in { -1, 1 } do
-			rColombage(hab, at(s * (R + 1.6), sol + H / 2, 2.6) * CFrame.Angles(0, -s * math.pi / 2, 0), R + 2.4, H)
+		rPart(
+			hab,
+			"Stalle",
+			Vector3.new(R * 2 + 1.6, 1.3, 0.5),
+			at(0, sol + 0.65, R + 1.2),
+			REF.Planche,
+			Enum.Material.WoodPlanks,
+			true
+		)
+		for _, x in { -(R + 0.6), 0, R + 0.6 } do
+			rPart(
+				hab,
+				"StallePoteau",
+				Vector3.new(0.5, 1.7, 0.6),
+				at(x, sol + 0.85, R + 1.2),
+				REF.BoisSombre,
+				Enum.Material.Wood
+			)
+		end
+		-- appentis latéral (x de -(R + 1,3) à -(R + 6,7))
+		local xs = -(R + 4)
+		rPart(
+			hab,
+			"AppentisSol",
+			Vector3.new(5.6, hs + 0.1, 8),
+			at(xs, pied + hs / 2 - 0.05, 1.8),
+			REF.PierreOmbre,
+			Enum.Material.Cobblestone,
+			true
+		)
+		rColombage(hab, at(xs, sol + 3.6, R + 1.6), 5.4, 7.2)
+		for _, dx in { -2.4, 2.4 } do
+			rPart(
+				hab,
+				"AppentisPoteau",
+				Vector3.new(0.6, 7, 0.6),
+				at(xs + dx, sol + 3.5, -1.8),
+				REF.BoisSombre,
+				Enum.Material.Wood
+			)
 		end
 		rCoin(
 			hab,
 			"Appentis",
-			Vector3.new(R * 2 + 5, 2.6, R + 4.4),
-			at(0, sol + H + 1.3, 3.2),
+			Vector3.new(6.4, 1.8, 8.4),
+			at(xs, sol + 7.9, 1.8),
 			REF.Tuile,
 			Enum.Material.ClayRoofTiles
 		).CastShadow =
 			true
+		rFenetre(hab, at(xs, sol + 4.6, R + 1.15), 1.5, 1.3)
 		rPart(
 			hab,
-			"AppentisRive",
-			Vector3.new(R * 2 + 5, 0.4, 0.3),
-			at(0, sol + H + 0.1, 3.2 - (R + 4.4) / 2),
-			REF.BoisSombre,
-			Enum.Material.Wood
+			"FerACheval",
+			Vector3.new(0.9, 1, 0.15),
+			at(xs + 1.9, sol + 5.8, R + 1.15),
+			REF.Or,
+			Enum.Material.Foil
 		)
-		rFenetre(hab, at(R + 1.98, sol + 5.6, 3) * CFrame.Angles(0, -math.pi / 2, 0), 1.8, 1.6)
 		rPart(
 			hab,
 			"Foin",
-			Vector3.new(2.4, 1.4, 1.6),
-			at(-R + 0.4, sol + 0.75, R - 0.2) * CFrame.Angles(0, 0.35, 0),
+			Vector3.new(2.6, 1.4, 1.8),
+			at(xs - 0.3, sol + 0.75, 3) * CFrame.Angles(0, 0.3, 0),
 			REF.Paille,
 			Enum.Material.Sand
 		)
 		rPart(
 			hab,
 			"Foin",
-			Vector3.new(2.2, 1.3, 1.5),
-			at(-R + 0.6, sol + 2.05, R - 0.1) * CFrame.Angles(0, -0.2, 0),
+			Vector3.new(2.2, 1.3, 1.6),
+			at(xs - 0.6, sol + 2.05, 3.2) * CFrame.Angles(0, -0.2, 0),
 			REF.Paille,
 			Enum.Material.Sand
 		)
 		rPart(
 			hab,
 			"Abreuvoir",
-			Vector3.new(3, 0.9, 1.2),
-			at(R - 0.5, sol + 0.45, R - 0.1),
+			Vector3.new(1.2, 0.9, 3),
+			at(R + 0.9, sol + 0.45, -0.8),
 			REF.Planche,
 			Enum.Material.WoodPlanks
 		)
+		local eau = rPart(
+			hab,
+			"AbreuvoirEau",
+			Vector3.new(0.9, 0.12, 2.7),
+			at(R + 0.9, sol + 0.86, -0.8),
+			REF.Eau,
+			Enum.Material.Glass
+		)
+		eau.Transparency = 0.3
+		-- lanterne pendue au poteau avant de l'appentis (hors des sorties des habitats 3, 6 et 8)
+		lueur = rLanterneSuspendue(hab, at(xs + 2.4, sol + 6.4, -2.5), 0.4)
 		rPart(
 			hab,
 			"Potence",
-			Vector3.new(0.3, 0.3, 1.6),
-			at(-R - 1.6, sol + 7.2, -0.9),
+			Vector3.new(0.3, 0.3, 1),
+			at(xs + 2.4, sol + 6.55, -2.2),
 			REF.BoisSombre,
 			Enum.Material.Wood
 		)
-		lueur = rLanterneSuspendue(hab, at(-R - 1.6, sol + 7.05, -1.55), 0.4)
+		plaqueP = Vector3.new(R + 0.9, sol, -R * 0.45 + 1.6)
 		escalier = { dz0 = R + 0.6, largeur = 4, bas = SOL_Y }
 	elseif style == "TourNid" then
-		-- 4. Tour-nid : tour ronde basse crénelée, pavillon de joute en tissu à l'arrière, brasero, fanion
+		-- 4. Tour-nid : tour ronde basse, couronne de merlons bas à l'arrière (la sortie du balcon 7 passe au-dessus),
+		-- échauguette à toit conique et fanion sur le CÔTÉ gauche, brasero à l'avant gauche, lierre
 		local hs = sol - pied
 		rCyl(hab, "Tour", hs + 0.05, R * 2 + 2.4, at(0, pied + hs / 2, 0), REF.Pierre, Enum.Material.Cobblestone, true)
 		rCyl(hab, "TourCouvre", 0.45, R * 2 + 3, at(0, sol - 0.2, 0), REF.PierreOmbre, Enum.Material.Slate, true)
 		for k = 0, 4 do
-			local a = math.rad(5 + k * 42.5)
+			local a = math.rad(15 + k * 37.5)
 			rPart(
 				hab,
 				"Merlon",
-				Vector3.new(1.6, 1.3, 1.1),
-				at(math.cos(a) * (R + 0.9), sol + 0.6, math.sin(a) * (R + 0.9)) * CFrame.Angles(0, -a + math.pi / 2, 0),
+				Vector3.new(1.7, 1.2, 1.1),
+				at(math.cos(a) * (R + 0.9), sol + 0.55, math.sin(a) * (R + 0.9)) * CFrame.Angles(0, -a + math.pi / 2, 0),
 				REF.Pierre,
 				Enum.Material.Cobblestone,
 				true
 			)
 		end
-		for _, s in { -1, 1 } do
-			rPart(
-				hab,
-				"PavillonMat",
-				Vector3.new(0.4, 10, 0.4),
-				at(s * 3.4, sol + 5, R - 0.2),
-				REF.BoisSombre,
-				Enum.Material.Wood
-			)
-		end
-		rToit2Pans(hab, at(0, sol + 9.6, R - 1), 8.4, 5, 2.2, REF.Rouge, Enum.Material.Fabric)
-		rPart(hab, "Fanion", Vector3.new(0.12, 1.2, 2.2), at(0, sol + 12.6, R + 0.1), REF.Bleu, Enum.Material.Fabric)
+		local xe, ze = -(R + 2.6), 1.2
+		local he = sol - pied + 6.5
+		rCyl(hab, "Echauguette", he, 3.4, at(xe, pied + he / 2, ze), REF.PierreClaire, Enum.Material.Cobblestone, true)
+		rCyl(hab, "EchauguetteCorniche", 0.5, 4, at(xe, pied + he, ze), REF.PierreOmbre, Enum.Material.Slate)
+		rToitCone(hab, at(xe, pied + he + 0.2, ze), 2, 3.6, REF.Ardoise, 6)
+		local m = rPart(
+			hab,
+			"Meurtriere",
+			Vector3.new(0.35, 1.3, 0.2),
+			at(xe + 0.9, sol + 3.6, ze - 1.4) * CFrame.Angles(0, math.rad(32), 0),
+			REF.Vitre,
+			Enum.Material.Neon
+		)
+		m.Transparency = 0.2
+		rPart(
+			hab,
+			"Fanion",
+			Vector3.new(0.12, 1.2, 2.2),
+			at(xe, pied + he + 5.6, ze + 1.1),
+			REF.Bleu,
+			Enum.Material.Fabric
+		)
 		rPart(
 			hab,
 			"FanionHampe",
 			Vector3.new(0.25, 2.4, 0.25),
-			at(0, sol + 12.4, R - 1),
+			at(xe, pied + he + 5.4, ze),
 			REF.BoisSombre,
 			Enum.Material.Wood
 		)
-		lueur = rBrasero(hab, at(R + 0.3, sol, -1.8), 2.4)
-		local a = math.rad(235)
+		lueur = rBrasero(hab, at(-(R + 1.7), sol, -2.6), 2.2)
+		local a = math.rad(300)
 		local p = Vector3.new(math.cos(a) * (R + 1.25), pied + hs * 0.55, math.sin(a) * (R + 1.25))
 		rLierre(hab, rng, at(p.X, p.Y, p.Z) * CFrame.Angles(0, -a - math.pi / 2, 0), 2.4, hs * 0.8)
+		plaqueP = Vector3.new(R + 0.9, sol, -R * 0.45)
 		escalier = { dz0 = R + 1.3, largeur = 4, bas = SOL_Y }
 	elseif style == "Donjon" then
-		-- 5. Grande alcôve du donjon : podium, piédroits, arc clavé à clé dorée, plafond, toit à pignon, bannière, torches
+		-- 5. Estrade d'honneur du donjon : podium, tapis rouge, arc clavé à clé dorée PLAQUÉ contre le donjon (derrière
+		-- le lit), bannière, torches, braseros sur les côtés, lanterne sous la clé. Plus de plafond ni de piédroits
+		-- latéraux : le dragon est visible de toute la cour et décolle sans obstacle.
 		local hs = sol - pied
 		rPart(
 			hab,
@@ -2757,19 +2745,20 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 			Enum.Material.Slate,
 			true
 		)
-		local ouv = R + 2.3 -- axe des piédroits
+		rPart(hab, "Tapis", Vector3.new(3.4, 0.08, 2), at(0, sol + 0.04, -5.6), REF.Rouge, Enum.Material.Fabric)
+		local ouv, za = R + 2, R + 0.7
 		for _, s in { -1, 1 } do
 			rPart(
 				hab,
-				"Piedroit",
-				Vector3.new(2.4, 15.4, 11.8),
-				at(s * (ouv + 0.2), sol + 7.7, -0.3),
-				REF.Pierre,
+				"Pilastre",
+				Vector3.new(2.2, 7.4, 2),
+				at(s * ouv, sol + 3.6, za),
+				REF.PierreClaire,
 				Enum.Material.Cobblestone,
 				true
 			)
-			rTorche(hab, at(s * (R + 1.2), sol + 4.6, 5.3))
-			rBrasero(hab, at(s * (R - 0.2), sol, -5.3), 1.8)
+			rTorche(hab, at(s * ouv, sol + 4.8, za - 1))
+			rBrasero(hab, at(s * (R + 2.2), sol, -4.2), 1.8)
 			-- joues de l'escalier monumental
 			rCoin(
 				hab,
@@ -2781,13 +2770,13 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 				true
 			)
 		end
-		for k = 0, 6 do
-			local a = k * math.pi / 6
+		for k = 0, 4 do
+			local a = k * math.pi / 4
 			rPart(
 				hab,
-				if k == 3 then "Clef" else "Claveau",
-				Vector3.new(if k == 3 then 2.6 else 2.2, 4, 2.4),
-				at(math.cos(a) * ouv, sol + 7 + math.sin(a) * ouv, -5.4) * CFrame.Angles(0, 0, a),
+				if k == 2 then "Clef" else "Claveau",
+				Vector3.new(if k == 2 then 3 else 2.8, 3.4, 2),
+				at(math.cos(a) * ouv, sol + 7.3 + math.sin(a) * ouv, za) * CFrame.Angles(0, 0, a),
 				if k % 2 == 0 then REF.PierreClaire else REF.Pierre,
 				Enum.Material.Cobblestone,
 				true
@@ -2797,51 +2786,25 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 			hab,
 			"ClefEcu",
 			Vector3.new(1.3, 1.3, 0.3),
-			at(0, sol + 7 + ouv, -6.7) * CFrame.Angles(0, 0, math.rad(45)),
+			at(0, sol + 7.3 + ouv, za - 1.15) * CFrame.Angles(0, 0, math.rad(45)),
 			REF.Or,
 			Enum.Material.Foil
 		)
-		rPart(
-			hab,
-			"Plafond",
-			Vector3.new(ouv * 2 + 2, 1.2, 11.8),
-			at(0, sol + 15.4, -0.3),
-			REF.PierreOmbre,
-			Enum.Material.Slate,
-			true
-		)
-		rToit2Pans(
-			hab,
-			at(0, sol + 16, -0.3) * CFrame.Angles(0, math.pi / 2, 0),
-			13.4,
-			ouv * 2 + 3.6,
-			4.2,
-			REF.Tuile,
-			Enum.Material.ClayRoofTiles
-		)
-		rPart(hab, "PignonEcu", Vector3.new(2.4, 2.8, 0.3), at(0, sol + 17.6, -7.15), REF.Or, Enum.Material.Foil)
-		rPart(
-			hab,
-			"PignonEcuCoeur",
-			Vector3.new(1.4, 1.7, 0.15),
-			at(0, sol + 17.6, -7.35),
-			REF.Rouge,
-			Enum.Material.Fabric
-		)
-		rPart(hab, "Banniere", Vector3.new(4, 6.4, 0.15), at(0, sol + 7.2, 5.3), REF.Rouge, Enum.Material.Fabric)
-		rPart(hab, "BanniereLisere", Vector3.new(4.2, 0.4, 0.2), at(0, sol + 4.1, 5.25), REF.Or, Enum.Material.Foil)
+		rPart(hab, "Banniere", Vector3.new(4, 6.4, 0.15), at(0, sol + 8.4, R + 1.6), REF.Rouge, Enum.Material.Fabric)
+		rPart(hab, "BanniereLisere", Vector3.new(4.2, 0.4, 0.2), at(0, sol + 5.3, R + 1.55), REF.Or, Enum.Material.Foil)
 		rPart(
 			hab,
 			"BanniereEmbleme",
 			Vector3.new(1.6, 1.6, 0.1),
-			at(0, sol + 7.8, 5.2) * CFrame.Angles(0, 0, math.rad(45)),
+			at(0, sol + 9, R + 1.5) * CFrame.Angles(0, 0, math.rad(45)),
 			REF.Or,
 			Enum.Material.Foil
 		)
-		lueur = rLanterneSuspendue(hab, at(0, sol + 14.8, 2.2), 2.2)
+		lueur = rLanterneSuspendue(hab, at(0, sol + 7.3 + ouv - 1.7, za - 0.4), 1.2)
 		escalier = { dz0 = R + 1.2, largeur = 7, bas = SOL_Y }
 	elseif style == "Voute" then
-		-- 6. Salle voûtée d'angle : murs de pierre, arc en plein cintre, toit d'ardoise à pignon, oculus éclairé, écus
+		-- 6. Chapelle voûtée d'angle : murs latéraux et toit d'ardoise RECULÉS derrière le milieu du lit, arc en plein
+		-- cintre au-dessus du dragon (à plus de 6 studs), oculus éclairé dans le pignon, écus, torche, lierre
 		local hs = sol - pied
 		rPart(
 			hab,
@@ -2852,13 +2815,13 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 			Enum.Material.Cobblestone,
 			true
 		)
-		local ouv = R + 1.6
+		local ouv, zf = R + 1.6, -0.6
 		for _, s in { -1, 1 } do
 			rPart(
 				hab,
 				"Mur",
-				Vector3.new(1.8, 12, R * 2 + 2.4),
-				at(s * ouv, sol + 6, 0.5),
+				Vector3.new(1.8, 9.6, R + 2.5 - zf),
+				at(s * ouv, sol + 4.8, (zf + R + 2.5) / 2),
 				REF.Pierre,
 				Enum.Material.Cobblestone,
 				true
@@ -2866,8 +2829,8 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 			rPart(
 				hab,
 				"Ecoincon",
-				Vector3.new(2.6, 4.4, 1.8),
-				at(s * (ouv - 1), sol + 10.4, -R - 0.3),
+				Vector3.new(2.6, 3.2, 1.8),
+				at(s * (ouv - 0.6), sol + 11.2, zf),
 				REF.Pierre,
 				Enum.Material.Cobblestone,
 				true
@@ -2876,19 +2839,19 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 		rPart(
 			hab,
 			"MurFond",
-			Vector3.new(R * 2 + 5, 12, 1.8),
-			at(0, sol + 6, R + 1.6),
+			Vector3.new(R * 2 + 5, 9.6, 1.8),
+			at(0, sol + 4.8, R + 1.6),
 			REF.Pierre,
 			Enum.Material.Cobblestone,
 			true
 		)
-		for k = 0, 6 do
-			local a = k * math.pi / 6
+		for k = 0, 4 do
+			local a = k * math.pi / 4
 			rPart(
 				hab,
-				if k == 3 then "Clef" else "Claveau",
-				Vector3.new(1.9, 3.6, 2),
-				at(math.cos(a) * ouv, sol + 5.4 + math.sin(a) * ouv, -R - 0.3) * CFrame.Angles(0, 0, a),
+				if k == 2 then "Clef" else "Claveau",
+				Vector3.new(2.6, 3.4, 2),
+				at(math.cos(a) * ouv, sol + 7.2 + math.sin(a) * ouv, zf) * CFrame.Angles(0, 0, a),
 				if k % 2 == 0 then REF.PierreClaire else REF.PierreOmbre,
 				Enum.Material.Cobblestone,
 				true
@@ -2896,33 +2859,33 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 		end
 		rToit2Pans(
 			hab,
-			at(0, sol + 12, 0.5) * CFrame.Angles(0, math.pi / 2, 0),
-			R * 2 + 4,
+			at(0, sol + 12.4, (zf + R + 2.5) / 2) * CFrame.Angles(0, math.pi / 2, 0),
+			R + 3.5 - zf,
 			ouv * 2 + 3,
-			4.2,
+			4,
 			REF.Ardoise,
 			Enum.Material.RoofShingles
 		)
-		rDisque(hab, "OculusCadre", 0.4, 2.6, at(0, sol + 13.7, -R - 1.7), REF.BoisSombre, Enum.Material.Wood)
-		local oc = rDisque(hab, "OculusLueur", 0.3, 2, at(0, sol + 13.7, -R - 1.9), REF.Vitre, Enum.Material.Neon)
+		rDisque(hab, "OculusCadre", 0.4, 2.4, at(0, sol + 14, zf - 0.9), REF.BoisSombre, Enum.Material.Wood)
+		local oc = rDisque(hab, "OculusLueur", 0.3, 1.8, at(0, sol + 14, zf - 1.1), REF.Vitre, Enum.Material.Neon)
 		oc.Transparency = 0.2
 		for _, s in { -1, 1 } do
-			rPart(hab, "Ecu", Vector3.new(1.8, 2.2, 0.3), at(s * 2.6, sol + 6.5, R + 0.6), REF.Or, Enum.Material.Foil)
+			rPart(hab, "Ecu", Vector3.new(1.8, 2.2, 0.3), at(s * 2.6, sol + 5.6, R + 0.6), REF.Or, Enum.Material.Foil)
 			rPart(
 				hab,
 				"EcuCoeur",
 				Vector3.new(1, 1.4, 0.15),
-				at(s * 2.6, sol + 6.5, R + 0.4),
+				at(s * 2.6, sol + 5.6, R + 0.4),
 				if s < 0 then REF.Rouge else REF.Bleu,
 				Enum.Material.Fabric
 			)
 		end
-		lueur = rTorche(hab, at(-(ouv - 0.9), sol + 5.2, 1.5) * CFrame.Angles(0, -math.pi / 2, 0))
-		rLierre(hab, rng, at(ouv + 0.95, sol + 4, 2) * CFrame.Angles(0, -math.pi / 2, 0), 3, 6)
+		lueur = rTorche(hab, at(-(ouv - 0.9), sol + 4.6, 3.2) * CFrame.Angles(0, -math.pi / 2, 0))
+		rLierre(hab, rng, at(ouv + 0.95, sol + 3.6, 3) * CFrame.Angles(0, -math.pi / 2, 0), 3, 5.5)
 		escalier = { dz0 = R + 0.7, largeur = 4, bas = TERRASSE_Y }
 	elseif style == "Balcon" then
-		-- 7. Balcon du chemin de ronde : plancher sur poteaux et jambes de force, garde-corps fleuris, mur à porte et
-		-- fenêtre, auvent rayé
+		-- 7. Balcon fleuri du chemin de ronde : plancher sur poteaux, garde-corps et jardinières, mur à porte et fenêtre,
+		-- auvent rayé bleu et crème au-dessus de l'arrière du lit (à plus de 8 studs)
 		rPart(
 			hab,
 			"Plancher",
@@ -2932,7 +2895,7 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 			Enum.Material.WoodPlanks,
 			true
 		)
-		for k, z in { -R + 0.2, 0.4, R + 0.6 } do
+		for _, z in { -R + 0.2, R + 0.6 } do
 			rPart(
 				hab,
 				"Solive",
@@ -2941,19 +2904,17 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 				REF.BoisSombre,
 				Enum.Material.Wood
 			)
-			if k ~= 2 then
-				for _, s in { -1, 1 } do
-					local hp = sol - 1.2 - pied
-					rPart(
-						hab,
-						"Poteau",
-						Vector3.new(0.7, hp, 0.7),
-						at(s * (R + 0.6), pied + hp / 2, z),
-						REF.Bois,
-						Enum.Material.Wood,
-						true
-					)
-				end
+			for _, s in { -1, 1 } do
+				local hp = sol - 1.2 - pied
+				rPart(
+					hab,
+					"Poteau",
+					Vector3.new(0.7, hp, 0.7),
+					at(s * (R + 0.6), pied + hp / 2, z),
+					REF.Bois,
+					Enum.Material.Wood,
+					true
+				)
 			end
 		end
 		for _, s in { -1, 1 } do
@@ -2966,12 +2927,12 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 				REF.BoisSombre,
 				Enum.Material.Wood
 			)
-			for k = 0, 2 do
+			for k = 0, 1 do
 				rPart(
 					hab,
 					"Balustre",
 					Vector3.new(0.32, 1.6, 0.32),
-					at(s * (R + 0.9), sol + 0.8, -R + 0.4 + k * R),
+					at(s * (R + 0.9), sol + 0.8, -R + 0.4 + k * R * 2),
 					REF.Bois,
 					Enum.Material.Wood
 				)
@@ -2987,18 +2948,18 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 			rPart(
 				hab,
 				"Jardiniere",
-				Vector3.new(0.8, 0.6, 2),
-				at(s * (R + 1.35), sol + 1.6, -R + 1.4),
+				Vector3.new(0.8, 0.6, 2.4),
+				at(s * (R + 1.35), sol + 1.6, -R + 1.6),
 				REF.Bois,
 				Enum.Material.WoodPlanks
 			)
-			for k = 0, 2 do
+			for k = 0, 0 do
 				rBoule(
 					hab,
 					"Fleur",
-					Vector3.one * 0.6,
-					at(s * (R + 1.35), sol + 2.1, -R + 0.8 + k * 0.6),
-					REF.Fleurs[(k + i) % #REF.Fleurs + 1],
+					Vector3.new(0.9, 0.8, 2),
+					at(s * (R + 1.35), sol + 2.05, -R + 1.6),
+					REF.Fleurs[(k + i + (s + 1)) % #REF.Fleurs + 1],
 					Enum.Material.SmoothPlastic
 				)
 			end
@@ -3029,12 +2990,12 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 			Enum.Material.Slate
 		)
 		rFenetre(hab, at(2.8, sol + 4.4, R + 1), 1.6, 1.8)
-		for k = 0, 4 do
+		for k = 0, 2 do
 			rPart(
 				hab,
 				"Auvent",
-				Vector3.new((R * 2 + 3) / 5, 0.18, 5.6),
-				at(-(R * 2 + 3) / 2 + (k + 0.5) * (R * 2 + 3) / 5, sol + 8.85, R - 1.6)
+				Vector3.new((R * 2 + 3) / 3, 0.18, 4.6),
+				at(-(R * 2 + 3) / 2 + (k + 0.5) * (R * 2 + 3) / 3, sol + 8.85, R - 1.1)
 					* CFrame.Angles(math.rad(-13), 0, 0),
 				if k % 2 == 0 then REF.Bleu else REF.Creme,
 				Enum.Material.Fabric
@@ -3050,9 +3011,10 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 		)
 		lueur = rLanterneSuspendue(hab, at(R - 0.6, sol + 6.45, R - 0.2), 0.4)
 		rLierre(hab, rng, at(-R - 0.6, sol + 6.5, R + 1.05), 2.2, 4.5)
+		plaqueP = Vector3.new(-(R + 0.9), sol, -R * 0.75)
 	else
-		-- 8. Pic rocheux moussu : rochers empilés, éclats, corniche de mousse, petit conifère, filet d'eau et vasque,
-		-- bannière ; seuls les dragons y accèdent (pas d'escalier)
+		-- 8. Pic rocheux moussu : rochers empilés CLAIRS (plus de gros bloc sombre), corniche de mousse à l'avant avec
+		-- cristaux violets, éclats derrière seulement, conifère et cascade sur les côtés, bannière ; dragons seulement
 		rPart(
 			hab,
 			"PicBase",
@@ -3066,22 +3028,23 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 		rPart(
 			hab,
 			"PicMilieu",
-			Vector3.new(8.6, hm, 7.8),
+			Vector3.new(8.4, hm, 7.6),
 			at(-0.4, pied + 3.2 + hm / 2, 0.6) * CFrame.Angles(0, math.rad(-18), 0),
-			REF.RocheSombre,
+			REF.PierreOmbre,
 			Enum.Material.Rock,
 			true
 		)
 		rCyl(hab, "PicSommet", 0.6, R * 2 + 1, at(0, sol - 0.3, 0), REF.Roche, Enum.Material.Rock, true)
-		for k, a in { 80, 140, 200 } do
+		for k, a in { 70, 118 } do
 			local r = math.rad(a)
+			local hh = sol - pied + 0.4 - k * 0.8
 			rPart(
 				hab,
 				"Eclat",
-				Vector3.new(2, sol - pied + 2.5 - k, 2),
-				at(math.cos(r) * (R + 0.6), pied + (sol - pied + 2.5 - k) / 2, math.sin(r) * (R + 0.6))
+				Vector3.new(2, hh, 2),
+				at(math.cos(r) * (R + 1), pied + hh / 2, math.sin(r) * (R + 1))
 					* CFrame.Angles(math.rad(-8), r, math.rad(9)),
-				REF.RocheSombre,
+				REF.Roche,
 				Enum.Material.Rock,
 				true
 			)
@@ -3094,20 +3057,21 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 			REF.HerbeSombre,
 			Enum.Material.LeafyGrass
 		)
-		rCyl(hab, "SapinTronc", 2.4, 0.5, at(R - 0.2, pied + 4.6, 2), REF.Bois, Enum.Material.Wood)
+		rCristaux(hab, at(2, pied + 3.7, -3.8), Cr(196, 156, 255), 0.9)
+		rCyl(hab, "SapinTronc", 3, 0.6, at(R + 2.2, pied + 1.5, 2.2), REF.Bois, Enum.Material.Wood)
 		rBoule(
 			hab,
 			"Sapin",
-			Vector3.new(2.6, 3.2, 2.6),
-			at(R - 0.2, pied + 6.4, 2),
+			Vector3.new(3.2, 4.2, 3.2),
+			at(R + 2.2, pied + 4.6, 2.2),
 			REF.Feuilles[3],
 			Enum.Material.LeafyGrass
 		)
 		rBoule(
 			hab,
 			"Sapin",
-			Vector3.new(1.8, 2.4, 1.8),
-			at(R - 0.2, pied + 8, 2),
+			Vector3.new(2.2, 3, 2.2),
+			at(R + 2.2, pied + 7, 2.2),
 			REF.Feuilles[1],
 			Enum.Material.LeafyGrass
 		)
@@ -3127,7 +3091,7 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 			hab,
 			"Hampe",
 			Vector3.new(0.3, 9, 0.3),
-			at(-R + 1.6, sol + 4.5, R - 1.6),
+			at(-R + 1.2, sol + 4.5, R - 1.2),
 			REF.BoisSombre,
 			Enum.Material.Wood
 		)
@@ -3135,20 +3099,21 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 			hab,
 			"Banniere",
 			Vector3.new(0.15, 3.6, 2.4),
-			at(-R + 1.6, sol + 7, R - 0.3),
+			at(-R + 1.2, sol + 7, R + 0.1),
 			REF.Rouge,
 			Enum.Material.Fabric
 		)
 		rPart(
 			hab,
 			"Traverse",
-			Vector3.new(1.8, 0.25, 0.25),
-			at(-R + 2.4, sol + 8.4, R - 1.6),
+			Vector3.new(2, 0.25, 0.25),
+			at(-R + 0.3, sol + 8.4, R - 1.2),
 			REF.BoisSombre,
 			Enum.Material.Wood
 		)
-		lueur = rLanterneSuspendue(hab, at(-R + 3.1, sol + 8.3, R - 1.6), 0.4)
-		crystalCluster(hab, at(R - 1, sol, R - 1), Color3.fromRGB(190, 150, 255), 0.8)
+		lueur = rLanterneSuspendue(hab, at(-R - 0.5, sol + 8.3, R - 1.2), 0.4)
+		plaqueP = Vector3.new(-2.6, pied + 3.7, -4.3)
+		plaqueBas = pied + 3.7
 	end
 
 	-- Escalier vers l'avant (le propriétaire peut monter voir son dragon) et pied du chemin
@@ -3156,59 +3121,39 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 	if escalier then
 		pas = rMarches(hab, frame, sol, escalier.bas, escalier.dz0, escalier.largeur)
 	end
-	-- Plaque numérotée (bois), au bord du lit, à gauche
-	local pq = at(-R * 0.78, sol, -R * 0.62)
+	-- Plaque numérotée (bois) sur un piquet, à gauche du lit (hors de la sortie des dragons)
+	local plaque = at(plaqueP.X, plaqueP.Y, plaqueP.Z)
+	local hp = plaqueP.Y - plaqueBas + 2.2
 	rPart(
 		hab,
 		"PlaquePiquet",
-		Vector3.new(0.3, 2.2, 0.3),
-		pq * CFrame.new(0, 1.1, 0.15),
+		Vector3.new(0.3, hp, 0.3),
+		plaque * CFrame.new(0, 2.2 - hp / 2, 0.15),
 		REF.BoisSombre,
 		Enum.Material.Wood
 	)
-	local plaque = rPart(
+	local planche = rPart(
 		hab,
 		"PlaqueNumero",
 		Vector3.new(1.3, 1.4, 0.22),
-		pq * CFrame.new(0, 1.95, 0),
+		plaque * CFrame.new(0, 1.95, 0),
 		REF.Planche,
 		Enum.Material.WoodPlanks
 	)
-	rTexte(plaque, Enum.NormalId.Front, tostring(i))
-	-- Fermeture : planches clouées en croix, cadenas, ronces (aucune collision)
+	rTexte(planche, Enum.NormalId.Front, tostring(i), 90)
+	-- Fermeture : deux planches clouées (une en écharpe, une horizontale) et un gros cadenas doré (aucune collision ;
+	-- transparentes une fois ouvert)
 	local z = -R + 0.1
-	for _, s in { -1, 1 } do
-		rPart(
-			verrou,
-			"PlancheCroisee",
-			Vector3.new(0.55, 7.2, 0.3),
-			at(0, sol + 3.2, z) * CFrame.Angles(0, 0, math.rad(36 * s)),
-			REF.Planche,
-			Enum.Material.WoodPlanks
-		)
-	end
-	for _, y in { 1.3, 5.2 } do
-		rPart(
-			verrou,
-			"Planche",
-			Vector3.new(8.6, 0.75, 0.3),
-			at(0, sol + y, z - 0.18),
-			REF.Bois,
-			Enum.Material.WoodPlanks
-		)
-	end
-	rPart(verrou, "Cadenas", Vector3.new(1, 1.1, 0.5), at(0, sol + 3, z - 0.45), REF.Or, Enum.Material.Foil)
-	rPart(verrou, "CadenasAnse", Vector3.new(0.7, 0.6, 0.2), at(0, sol + 3.8, z - 0.45), REF.Fer, Enum.Material.Metal)
-	for k = 0, 1 do
-		rPart(
-			verrou,
-			"Ronce",
-			Vector3.new(2.6, 0.55, 0.4),
-			at(-3 + k * 6, sol + 0.6 + k * 4.4, z - 0.3) * CFrame.Angles(0, 0, math.rad(-25 + k * 50)),
-			REF.Feuilles[3],
-			Enum.Material.LeafyGrass
-		)
-	end
+	rPart(
+		verrou,
+		"PlancheCroisee",
+		Vector3.new(0.7, 8.4, 0.3),
+		at(0, sol + 3.2, z) * CFrame.Angles(0, 0, math.rad(48)),
+		REF.Planche,
+		Enum.Material.WoodPlanks
+	)
+	rPart(verrou, "Planche", Vector3.new(8.6, 0.9, 0.3), at(0, sol + 2.2, z - 0.18), REF.Bois, Enum.Material.WoodPlanks)
+	rPart(verrou, "Cadenas", Vector3.new(1.2, 1.3, 0.5), at(0, sol + 3.2, z - 0.45), REF.Or, Enum.Material.Foil)
 	local eclairage = if lueur then Build.light(lueur, REF.Lumiere, 16, 0.75) else nil
 	-- Pièce de gameplay : identique à buildHabitat (dessus du lit, orientée vers le collecteur)
 	local slot = Build.part(
@@ -3337,14 +3282,14 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 			true
 		)
 		local along = if s.axeX then Vector3.new(1, 0, 0) else Vector3.new(0, 0, 1)
-		local n = math.floor(s.len / 5)
+		local n = math.floor(s.len / 9.5) -- V253 : un merlon tous les ~9,5 studs (au lieu de 5), plus larges
 		for k = 0, n do
 			local p = s.c + along * ((k / n - 0.5) * (s.len - 2)) + s.n * (EP / 2 - 0.45)
 			if libre(p) then
 				rPart(
 					A,
 					"Merlon",
-					if s.axeX then Vector3.new(2, 1.6, 0.9) else Vector3.new(0.9, 1.6, 2),
+					if s.axeX then Vector3.new(3.2, 1.8, 1) else Vector3.new(1, 1.8, 3.2),
 					LV(p + Vector3.new(0, H_MUR + 1.3, 0)),
 					REF.Pierre,
 					Enum.Material.Cobblestone
@@ -3355,12 +3300,11 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 	-- Tours d'angle rondes, toits coniques de tuiles, fenêtre éclairée vers la cour, fanion
 	for _, c in tours do
 		rCyl(A, "Tour", 13, 9, LV(c + Vector3.new(0, 6.5, 0)), REF.Pierre, Enum.Material.Cobblestone, true)
-		rCyl(A, "TourSocle", 1.4, 9.7, LV(c + Vector3.new(0, 0.7, 0)), REF.PierreOmbre, Enum.Material.Cobblestone, true)
 		rCyl(A, "TourCorniche", 0.8, 10.4, LV(c + Vector3.new(0, 13.2, 0)), REF.PierreOmbre, Enum.Material.Slate)
-		rToitCone(A, LV(c + Vector3.new(0, 13.6, 0)), 5.5, 8, REF.Tuile)
+		rToitCone(A, LV(c + Vector3.new(0, 13.6, 0)), 5.5, 8, REF.Tuile, 6)
 		local vc = Vector3.new(-c.X, 0, -c.Z).Unit
 		local fp = c + vc * 4.45 + Vector3.new(0, 8.6, 0)
-		rFenetre(A, face(fp, vc), 1.3, 2.2)
+		rFenetre(A, face(fp, vc), 1.3, 2.2, true)
 		rPart(
 			A,
 			"Fanion",
@@ -3389,15 +3333,6 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 			Vector3.new(7, 15, 7),
 			LV(c + Vector3.new(0, 7.5, 0)),
 			REF.Pierre,
-			Enum.Material.Cobblestone,
-			true
-		)
-		rPart(
-			A,
-			"TourPorteSocle",
-			Vector3.new(7.6, 1.4, 7.6),
-			LV(c + Vector3.new(0, 0.7, 0)),
-			REF.PierreOmbre,
 			Enum.Material.Cobblestone,
 			true
 		)
@@ -3444,7 +3379,6 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 			Enum.Material.Foil
 		)
 		rTorche(A, face(c + Vector3.new(-s * 3.5, 6.5, -2.2), Vector3.new(-s, 0, 0)))
-		rTorche(A, face(c + Vector3.new(-s * 1.5, 6.5, 3.5), VERS_COUR))
 		rLierre(A, rng, face(c + Vector3.new(s * 1.2, 3.2, 3.52), VERS_COUR), 3, 4.5)
 	end
 	local portee = 2 * gx - 7
@@ -3474,12 +3408,12 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 			REF.BoisSombre,
 			Enum.Material.Wood
 		)
-		for k = 0, 5 do
+		for k = 0, 2 do
 			rPart(
 				A,
 				"GardeCorpsPoteau",
-				Vector3.new(0.35, 1.4, 0.35),
-				L(-portee / 2 + 1 + k * (portee - 2) / 5, 14.9, -bord + z),
+				Vector3.new(0.4, 1.4, 0.4),
+				L(-portee / 2 + 1 + k * (portee - 2) / 2, 14.9, -bord + z),
 				REF.Bois,
 				Enum.Material.Wood
 			)
@@ -3495,9 +3429,8 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 			REF.BoisSombre,
 			Enum.Material.Wood
 		)
-		rPart(A, "EnseigneChaine", Vector3.new(0.14, 0.5, 0.14), L(s * 6, 12.0, -bord), REF.Fer, Enum.Material.Metal)
 	end
-	local _, nomAvant, nomArriere = rEnseigne(A, L(0, 10.4, -bord), "Base libre", 15, 2.8, true)
+	local _, nomAvant, nomArriere = rEnseigne(A, L(0, 10.4, -bord), "Base libre", 15, 2.8, true, 160)
 	-- BaseRefs.sign (BaseService écrit « Base de … » dans son Label) : billboard DÉSACTIVÉ, recopié sur l'enseigne gravée
 	local signPart = Build.part(
 		model,
@@ -3597,20 +3530,12 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 			Enum.Material.WoodPlanks,
 			true
 		)
-		rPart(
-			V,
-			"JardiniereTerre",
-			Vector3.new(8.6, 0.2, 1.1),
-			L(x, 1.15, TERRASSE_Z - 0.75),
-			REF.Terre,
-			Enum.Material.Ground
-		)
-		for k = 0, 5 do
+		for k = 0, 3 do
 			rBoule(
 				V,
 				"Fleur",
-				Vector3.one * rng:NextNumber(0.6, 0.85),
-				L(x - 3.7 + k * 1.5, 1.5, TERRASSE_Z - 0.75 + rng:NextNumber(-0.25, 0.25)),
+				Vector3.one * rng:NextNumber(0.8, 1.05),
+				L(x - 3.3 + k * 2.2, 1.5, TERRASSE_Z - 0.75 + rng:NextNumber(-0.2, 0.2)),
 				REF.Fleurs[(k + index) % #REF.Fleurs + 1],
 				Enum.Material.SmoothPlastic
 			)
@@ -3629,7 +3554,6 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 		Enum.Material.Cobblestone,
 		true
 	)
-	rPart(A, "DonjonCordon", Vector3.new(24.4, 0.5, 5.7), L(0, 15.5, 53.3), REF.PierreOmbre, Enum.Material.Slate)
 	rPart(A, "DonjonCouronne", Vector3.new(25, 0.8, 6.2), L(0, yb + 24.9, 53.3), REF.PierreOmbre, Enum.Material.Slate)
 	for k = 0, 5 do
 		rPart(
@@ -3647,8 +3571,7 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 			rFenetre(A, L(s * 9.8, y, 50.55), 1.4, 2.4)
 		end
 		rCyl(A, "Echauguette", 9, 4.2, L(s * 12.6, 20.6, 51.4), REF.Pierre, Enum.Material.Cobblestone)
-		rCyl(A, "EchauguetteCulot", 1.2, 3, L(s * 12.6, 15.5, 51.4), REF.PierreOmbre, Enum.Material.Cobblestone)
-		rToitCone(A, L(s * 12.6, 25.1, 51.4), 2.6, 5, REF.Tuile, 6)
+		rToitCone(A, L(s * 12.6, 25.1, 51.4), 2.6, 5, REF.Tuile, 4)
 	end
 	rPart(A, "Fanion", Vector3.new(0.12, 1.6, 3), L(-12.6, 32, 52.9), REF.Rouge, Enum.Material.Fabric)
 	rPart(A, "FanionHampe", Vector3.new(0.25, 3.4, 0.25), L(-12.6, 31.6, 51.4), REF.BoisSombre, Enum.Material.Wood)
@@ -3676,7 +3599,8 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 	local col = Layout.Local.Collector
 	local collector =
 		Build.part(model, "Collecteur", Vector3.new(12, 1, 8), LV(col), Cr(96, 84, 78), Enum.Material.Slate)
-	for _, e in { { 0, 4.6, 14, 1.4 }, { 0, -4.6, 14, 1.4 }, { 6.6, 0, 1.4, 8 }, { -6.6, 0, 1.4, 8 } } do
+	-- V253 : margelle avant amincie (1,4 -> 0,9) pour laisser le rond d'apparition (7 studs autour de (0, -22)) dégagé
+	for _, e in { { 0, 4.6, 14, 1.4 }, { 0, -4.35, 14, 0.9 }, { 6.6, 0, 1.4, 8 }, { -6.6, 0, 1.4, 8 } } do
 		rPart(
 			A,
 			"Margelle",
@@ -3741,18 +3665,25 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 		{ Transparency = 0.15, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }
 	)
 	Build.light(cristal, Cr(255, 210, 140), 14, 0.6)
-	for k = 0, 9 do
-		local a = k / 10 * math.pi * 2
+	for k = 0, 3 do
+		local a = (k + 0.5) / 4 * math.pi * 2
 		rPart(
 			A,
 			"DalleGravee",
-			Vector3.new(2.2, 0.16, 1.4),
+			Vector3.new(2.6, 0.16, 1.6),
 			L(col.X + math.cos(a) * 9.4, 0.4, col.Z + math.sin(a) * 7.4) * CFrame.Angles(0, -a, 0),
 			if k % 2 == 0 then REF.PierreSombre else REF.PierreOmbre,
 			Enum.Material.Slate
 		)
 	end
-	rEnseigne(A, face(Vector3.new(col.X, 1.05, col.Z - 5.42), VERS_PLACE), "Collecte", 4.4, 1.1)
+	-- plaque « Collecte » posée en pupitre sur la margelle avant (lisible depuis l'apparition, hors du rond dégagé)
+	rEnseigne(
+		A,
+		face(Vector3.new(col.X, 2.55, col.Z - 4.2), VERS_PLACE) * CFrame.Angles(math.rad(50), 0, 0),
+		"Collecte",
+		4.4,
+		1.1
+	)
 
 	-- 9. Cour des lézards (terre battue, murets de pierres sèches) et paniers de dépôt (au lieu des cases dorées)
 	rPart(A, "CheminLezards", Vector3.new(46, 0.26, 30), L(0, 0.25, -27), REF.Terre, Enum.Material.Ground, true)
@@ -3763,16 +3694,7 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 	for k = 0, 4 do
 		for _, sgn in { -1, 1 } do
 			local x = sgn * (2.2 + k * 4.4)
-			rCyl(A, "Panier", 1, 2, L(x, 0.85, Layout.Local.SellZone.Z + 6.4), REF.Paille, Enum.Material.WoodPlanks)
-			rCyl(
-				A,
-				"PanierBord",
-				0.25,
-				2.2,
-				L(x, 1.35, Layout.Local.SellZone.Z + 6.4),
-				REF.BoisSombre,
-				Enum.Material.Wood
-			)
+			rCyl(A, "Panier", 1.1, 2.1, L(x, 0.9, Layout.Local.SellZone.Z + 6.4), REF.Paille, Enum.Material.WoodPlanks)
 		end
 	end
 
@@ -3814,12 +3736,12 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 		)
 	end
 	rPart(A, "Jardiniere", Vector3.new(12, 0.7, 1), L(0, 4.45, zb - 0.9), REF.Planche, Enum.Material.WoodPlanks)
-	for k = 0, 6 do
+	for k = 0, 3 do
 		rBoule(
 			A,
 			"Fleur",
-			Vector3.one * 0.75,
-			L(-5.4 + k * 1.8, 5, zb - 0.9),
+			Vector3.one * 0.95,
+			L(-4.8 + k * 3.2, 5, zb - 0.9),
 			REF.Fleurs[k % #REF.Fleurs + 1],
 			Enum.Material.SmoothPlastic
 		)
@@ -3854,12 +3776,12 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 	)
 	rPart(A, "ComptoirPlateau", Vector3.new(14.6, 0.3, 1.7), L(0, 2.95, zb + 4.6), REF.Bois, Enum.Material.Wood)
 	rToit2Pans(A, L(0, 8, zb + 2.4), 18.4, 7.6, 3.2, REF.Tuile, Enum.Material.ClayRoofTiles)
-	for k = 0, 5 do
+	for k = 0, 3 do
 		rPart(
 			A,
 			"Auvent",
-			Vector3.new(16 / 6, 0.2, 5.4),
-			L(-8 + (k + 0.5) * 16 / 6, 6.65, zb + 7.85) * CFrame.Angles(math.rad(16.7), 0, 0),
+			Vector3.new(16 / 4, 0.2, 5.4),
+			L(-8 + (k + 0.5) * 16 / 4, 6.65, zb + 7.85) * CFrame.Angles(math.rad(16.7), 0, 0),
 			if k % 2 == 0 then REF.Rouge else REF.Creme,
 			Enum.Material.Fabric
 		)
@@ -3868,17 +3790,8 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 	rEnseigne(A, face(Vector3.new(0, 9, zb + 6.4), VERS_COUR) * CFrame.Angles(math.rad(12), 0, 0), "Vente", 6, 1.8)
 	for _, t in { { -6, 2.6, zb + 1.6 }, { 6.2, 2.6, zb + 1.2 } } do
 		rCyl(A, "Tonneau", 2.2, 1.8, L(t[1], t[2], t[3]), REF.Bois, Enum.Material.WoodPlanks)
-		rCyl(A, "TonneauCercle", 0.2, 1.9, L(t[1], t[2] + 0.5, t[3]), REF.Fer, Enum.Material.Metal)
 	end
 	rPart(A, "Caisse", Vector3.new(1.6, 1.6, 1.6), L(-3.8, 2.3, zb + 1), REF.Planche, Enum.Material.WoodPlanks)
-	rPart(
-		A,
-		"Caisse",
-		Vector3.new(1.3, 1.3, 1.3),
-		L(-3.6, 3.75, zb + 1.1) * CFrame.Angles(0, 0.4, 0),
-		REF.Planche,
-		Enum.Material.WoodPlanks
-	)
 	rPart(A, "CoffrePieces", Vector3.new(1.8, 1, 1.1), L(3, 3.6, zb + 4.6), REF.Bois, Enum.Material.Wood)
 	rPart(A, "Pieces", Vector3.new(1.5, 0.35, 0.8), L(3, 4.2, zb + 4.6), REF.Or, Enum.Material.Foil)
 	local lueurVente = rLanterneSuspendue(A, L(6.4, 7.6, zb + 5.6), 0.5)
@@ -3890,9 +3803,6 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 	rColombage(A, face(Vector3.new(fx, 3.35, -45.2), VERS_COUR), 15, 6.5)
 	rColombage(A, face(Vector3.new(fx + 7.5, 3.35, fz), VERS_DROITE), 7.2, 6.5)
 	rPart(A, "ForgePorte", Vector3.new(2.6, 4.2, 0.3), L(fx + 3, 2.2, -44.8), REF.BoisSombre, Enum.Material.WoodPlanks)
-	for _, y in { 1.2, 3.2 } do
-		rPart(A, "ForgePenture", Vector3.new(2.2, 0.2, 0.12), L(fx + 3, y, -44.62), REF.Fer, Enum.Material.Metal)
-	end
 	rFenetre(A, face(Vector3.new(fx - 3.5, 3.8, -44.95), VERS_COUR), 2.4, 1.8)
 	rToit2Pans(A, L(fx, 6.6, fz), 16.6, 9.2, 3.4, REF.Ardoise, Enum.Material.RoofShingles)
 	rPart(A, "Cheminee", Vector3.new(2, 7.5, 2), L(fx - 4, 7.5, fz - 1.7), REF.PierreOmbre, Enum.Material.Cobblestone)
@@ -3962,23 +3872,10 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 		inc.CanCollide = false
 		inc:SetAttribute("Incubator", i)
 		incubators[i] = inc
-		rCyl(A, "CouveuseSocle", 1.2, 7, L(p.X, 0.7, p.Z), REF.PierreOmbre, Enum.Material.Cobblestone, true)
-		rCyl(A, "CouveuseTambour", 1.4, 5.6, L(p.X, 1.9, p.Z), REF.Pierre, Enum.Material.Cobblestone, true)
+		rCyl(A, "CouveuseTambour", 2.6, 6, L(p.X, 1.3, p.Z), REF.Pierre, Enum.Material.Cobblestone, true)
 		rCyl(A, "CouveusePaille", 0.4, 4.6, L(p.X, 2.65, p.Z), REF.Paille, Enum.Material.Sand)
-		for k = 0, 4 do
-			local a = k / 5 * math.pi * 2
-			local b = Build.shape(
-				A,
-				"Brindille",
-				Enum.PartType.Cylinder,
-				Vector3.new(1.8, 0.35, 0.35),
-				L(p.X + math.cos(a) * 2.3, 2.95, p.Z + math.sin(a) * 2.3)
-					* CFrame.Angles(0, -a + math.pi / 2, math.rad(10)),
-				REF.Bois,
-				Enum.Material.Wood
-			)
-			rFinir(b, false)
-		end
+		-- V253 : bourrelet de brindilles d'une pièce (au lieu de 5 brindilles)
+		rCyl(A, "CouveuseBourrelet", 0.5, 5.2, L(p.X, 2.75, p.Z), REF.Bois, Enum.Material.Wood)
 		for _, d in
 			{
 				Vector3.new(-2.3, 0, -2.3),
@@ -4003,7 +3900,8 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 			6.6,
 			1.8,
 			REF.Tuile,
-			Enum.Material.ClayRoofTiles
+			Enum.Material.ClayRoofTiles,
+			true
 		)
 		if i == 2 then
 			Build.light(rLanterneSuspendue(A, L(p.X + 2.3, 7.2, p.Z), 0.5), REF.Lumiere, 20, 0.7)
@@ -4037,7 +3935,6 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 			REF.Roche,
 			Enum.Material.Slate
 		)
-		rTouffe(V, rng, L(p.X + 3.4, 0.1, p.Z - 2.6), 0.8)
 	end
 	rPanneau(A, face(Vector3.new(36.2, 0.1, 18.6), VERS_GAUCHE), "Lézards", 3.6, 1.2)
 
@@ -4092,8 +3989,9 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 	rArbre(V, rng, L(31.5, SOL_Y, -26), 0.85, false)
 	rArbre(V, rng, L(-48, SOL_Y, 25), 1.1, false)
 	rArbre(V, rng, L(48, SOL_Y, 24), 1.1, false)
-	rArbre(V, rng, L(-22, SOL_Y, 9), 0.75, true)
-	rArbre(V, rng, L(22, SOL_Y, 10), 0.75, true)
+	-- V253 : cerisiers déplacés de (±22, 9) vers (±30, -5) : ils cachaient les habitats 3, 4, 6 et 7 depuis l'apparition
+	rArbre(V, rng, L(-30, SOL_Y, -5), 0.75, true)
+	rArbre(V, rng, L(30, SOL_Y, -5), 0.75, true)
 	for _, b in
 		{
 			{ -50, -17, 0 },
@@ -4113,17 +4011,10 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 		{
 			{ 43, -44, 0 },
 			{ -29, -36, 0 },
-			{ 33.5, -27.5, 0 },
 			{ -46, 27, 0 },
 			{ 46, 22, 0 },
-			{ -20, 11, 0 },
-			{ 20, 12, 0 },
-			{ -50, 12, 1.2 },
-			{ 50, -30, 1.2 },
 			{ -36, 48, TERRASSE_Y },
 			{ 30, 47, TERRASSE_Y },
-			{ 6.5, 36.4, 0 },
-			{ -6.5, 36.4, 0 },
 		}
 	do
 		rTouffe(V, rng, L(t[1], t[3] + 0.05, t[2]), rng:NextNumber(0.9, 1.2))
@@ -4140,8 +4031,6 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 	do
 		rRocher(V, rng, L(r[1], r[3], r[2]), r[4], true)
 	end
-	rLierre(V, rng, face(Vector3.new(-33, 5, 52.25), VERS_PLACE), 4, 4.5)
-	rLierre(V, rng, face(Vector3.new(30, 4.8, 52.25), VERS_PLACE), 3.5, 4)
 	rLierre(V, rng, face(Vector3.new(-52.25, 4, -6), VERS_DROITE), 4, 5.5)
 	rLierre(V, rng, face(Vector3.new(-52.25, 4.6, 30), VERS_DROITE), 3, 4.5)
 	rLierre(V, rng, face(Vector3.new(52.25, 4.5, -24), VERS_GAUCHE), 4, 5)
@@ -4149,10 +4038,9 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 	rLierre(V, rng, face(Vector3.new(40, 4, -52.25), VERS_COUR), 3.5, 5)
 	rLierre(V, rng, face(Vector3.new(-44, 1.25, TERRASSE_Z - 0.12), VERS_PLACE), 5, 2.2)
 	rLierre(V, rng, face(Vector3.new(44, 1.25, TERRASSE_Z - 0.12), VERS_PLACE), 4, 2.2)
-	rLierre(V, rng, face(Vector3.new(-11.2, 6.2, 50.5), VERS_PLACE), 1.8, 5)
 	-- massifs ronds bordés de pierres au bord de la cour pavée
 	for _, s in { -1, 1 } do
-		local p = Vector3.new(s * 14.5, 0, 9)
+		local p = Vector3.new(s * 17, 0, 8)
 		rCyl(V, "MassifBord", 0.7, 4.2, L(p.X, 0.4, p.Z), REF.PierreOmbre, Enum.Material.Cobblestone, true)
 		rCyl(V, "MassifTerre", 0.2, 3.6, L(p.X, 0.8, p.Z), REF.Terre, Enum.Material.Ground)
 		rBoule(
@@ -4163,12 +4051,12 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 			REF.Feuilles[2],
 			Enum.Material.LeafyGrass
 		)
-		for k = 0, 4 do
-			local a = k / 5 * math.pi * 2
+		for k = 0, 2 do
+			local a = k / 3 * math.pi * 2
 			rBoule(
 				V,
 				"Fleur",
-				Vector3.one * 0.7,
+				Vector3.one * 0.85,
 				L(p.X + math.cos(a) * 1.2, 1.75, p.Z + math.sin(a) * 1.2),
 				REF.Fleurs[(k + s + 2) % #REF.Fleurs + 1],
 				Enum.Material.SmoothPlastic
@@ -4183,10 +4071,6 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 	end
 	lanterne(-25.5, -12.5, VERS_DROITE)
 	lanterne(25.5, -12.5, VERS_GAUCHE)
-	lanterne(-30, 4.5, VERS_PLACE)
-	lanterne(30, 4.5, VERS_PLACE)
-	lanterne(-5.5, 27.5, VERS_GAUCHE)
-	lanterne(5.5, 27.5, VERS_DROITE)
 	lanterne(-24.5, 39.8, VERS_DROITE)
 	lanterne(20, 40.5, VERS_GAUCHE)
 

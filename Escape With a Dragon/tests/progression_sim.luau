@@ -1355,12 +1355,21 @@ end
 --  * achats : le moins cher des achats rentables en moins de `horizon` s (900 par défaut) (habitat seulement s'il a un dragon à poser,
 --    ou s'il en manque pour la 1re Renaissance) ;
 --  * temps mort = plus de 60 s d'affilée sans aucune action possible ni récompense notable (achat, éclosion, œuf).
--- opts : phase (secondes dans le cycle jour/nuit au départ), minutes, vendMain, seed, horizon,
+-- V253 (première expérience, GameConfig.PremiereExperience) : si PoseAuto, le dragon de départ est posé d'office
+-- (habitat 1) et attend le joueur ; hypothèses PROVISOIRES : accueil Bienvenue.Duree s, puis 3,5 s de marche et une
+-- caresse (opts.caresse = false : le joueur ne caresse pas, départ au plafond AttenteApresBienvenue) ; 1er lot avancé
+-- (PremiereExperience.dureeOrbe). opts.premiere = false rend l'ancien début (marche 15 s, pose 5 s).
+-- opts : phase (secondes dans le cycle jour/nuit au départ), minutes, vendMain, seed, horizon, premiere, caresse,
 --        prod = { remplace HabitatsVol.Production }, base = { remplace GameConfig.Base }, venteParNiveau.
 function Sim.debutant(opts)
 	opts = opts or {}
 	local HV = require("../src/ReplicatedStorage/Shared/Config/HabitatsVol")
 	local VG = require("../src/ReplicatedStorage/Shared/Logic/VolsGroupes")
+	local PE = require("../src/ReplicatedStorage/Shared/Logic/PremiereExperience")
+	local PEC = GC.PremiereExperience
+	local premiere = PEC.PoseAuto and opts.premiere ~= false
+	local MARCHE_DRAGON = 3.5 -- PROVISOIRE : du point d'apparition à portée de caresse (~40 studs)
+	local etatPE = if premiere then PE.nouvelle("depart", 0, PEC) else nil
 	local okT, TV = pcall(require, "../src/ReplicatedStorage/Shared/Logic/TrajectoireVol")
 	local volsDe0
 	local cfg = table.clone(HV.Production)
@@ -1643,6 +1652,12 @@ function Sim.debutant(opts)
 
 	local phase0 = opts.phase or 0
 	local joueur = { action = "marche", fin = 15, oeuf = nil }
+	if premiere then
+		st.dragons[1].slot = 1
+		st.dragons[1].premiere = true
+		jalon("pose", 0, "dragon de départ posé d'office (habitat 1)")
+		joueur.action, joueur.fin = "accueil", PEC.Bienvenue.Duree
+	end
 	local mortDepuis, morts, totalMort = nil, {}, 0
 	local achats = {}
 	local t = 0
@@ -1653,12 +1668,14 @@ function Sim.debutant(opts)
 		local now = t
 		-- 1. production (vrais vols groupés)
 		for _, d in st.dragons do
-			if d.slot then
-				local du = dureeOrbe(d, nuit)
+			if d.slot and not (d.premiere and etatPE and not PE.liberee(etatPE, now)) then
+				local normale = dureeOrbe(d, nuit)
 				local vd, va = volsDe(d.slot, vitesse(d))
 				if not d.etat then
-					d.etat = VG.nouveau(now, du, cfg.ReposMin)
+					d.accelere = d.premiere == true
+					d.etat = VG.nouveau(now, PE.dureeOrbe(d.accelere, true, normale, PEC), cfg.ReposMin)
 				end
+				local du = PE.dureeOrbe(d.accelere == true, d.etat.premier, normale, PEC)
 				local _, dep = VG.avancer(d.etat, now, {
 					dureeOrbe = du,
 					volDuree = vd,
@@ -1666,6 +1683,10 @@ function Sim.debutant(opts)
 					depot = HV.Vol.Depot,
 					collecteurPlein = st.collecteur >= GC.Production.MaxOrbsWaitingInCollector,
 				}, cfg)
+				if d.accelere and not d.etat.premier then
+					d.accelere = false
+					d.etat.prodDuree = normale -- comme ProductionService : une seule orbe avancée par orbe du 1er lot
+				end
 				if d.etat.enVol then
 					jalon("decollage", t, "1er décollage (lot de " .. d.etat.portees .. " orbes)")
 				end
@@ -1717,7 +1738,18 @@ function Sim.debutant(opts)
 		-- 4. joueur
 		local recompense = false
 		if t >= joueur.fin then
-			if joueur.action == "marche" then
+			if joueur.action == "accueil" then
+				PE.bienvenue(etatPE, t, PEC)
+				jalon("accueil", t, "fin de l'accueil du dragon")
+				joueur.action, joueur.fin = "versDragon", t + MARCHE_DRAGON
+			elseif joueur.action == "versDragon" then
+				if opts.caresse ~= false then
+					PE.caresse(etatPE, t, PEC)
+					jalon("caresse", t, "1re caresse (1re interaction)")
+				end
+				recompense = true
+				joueur.action = "libre"
+			elseif joueur.action == "marche" then
 				joueur.action, joueur.fin = "pose", t + POSE
 			elseif joueur.action == "pose" then
 				st.dragons[1].slot = 1

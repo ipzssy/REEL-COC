@@ -4,6 +4,8 @@
 -- Import > Images), coller l'identifiant "rbxassetid://<nombre>" dans `id` : toute étiquette dont le texte
 -- commence par l'emoji affiche alors l'image (Theme.iconize), sans autre modification du HUD.
 -- rect = { x, y, cote } : recadrage carre (pixels de l'image 512) calcule sur la zone opaque.
+-- 2026-12-17 (V253) : les icônes V3 (Config/IconesV3) passent devant ces images dès que leur id est renseigné
+-- (Kit.icone) ; celles-ci restent le repli et ne doivent pas être supprimées.
 export type Icon = { emoji: string, id: string, rect: { number }? }
 
 local Icons: { [string]: Icon } = {

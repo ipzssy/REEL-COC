@@ -421,8 +421,156 @@ function Royaume.plaque(parent: Instance, p: Kit.Props, rayon: number): Frame
 	return f
 end
 
+-- ===== case V3 du HUD (maquettes UI/maquettes_hud_v3, PROPOSITION 2026-12-17) =====
+-- Case carrée : anneau de fer, cornières blanches, liseré d'or, émail de couleur, icône à 72 % et nom à cheval
+-- sur le bord bas. Image UI/cadres_v3/export/case_<émail>.png si elle est téléversée (Config/IconesV3.Cadres),
+-- sinon le même dessin par code (UIGradient, UIStroke, UICorner) : jamais d'image vide.
+-- Émail de chaque bouton : celui des maquettes V3.
+Royaume.EMAUX_HUD = {
+	index = "bleu",
+	rebirth = "violet",
+	monture = "vert",
+	reglages = "orange",
+	sac = "orange",
+	dragons = "rouge",
+	lezards = "vert",
+	oeufs = "or",
+	ameliorer = "violet",
+} :: { [string]: string }
+-- haut (clair), milieu, bas (sombre) de chaque émail ; repris des PNG case_*.png
+Royaume.EMAUX = {
+	bleu = { hex("9ae8ff"), hex("3aa8f0"), hex("1c56b8") },
+	vert = { hex("c4ffa0"), hex("5fd24a"), hex("1f8a26") },
+	rouge = { hex("ffb4a0"), hex("f2564a"), hex("a8141e") },
+	orange = { hex("ffe0a0"), hex("ff9a2a"), hex("c4500a") },
+	violet = { hex("f0c4ff"), hex("b46af0"), hex("5a1eb0") },
+	["or"] = { hex("fff6b0"), hex("ffd03a"), hex("d08a0a") },
+} :: { [string]: { Color3 } }
+Royaume.FER = { hex("f2f5f8"), hex("a8b0bc"), hex("4e5560") }
+-- émail le plus proche d'une couleur de menu (boutons sans émail attitré)
+local function emailProche(c: Color3): string
+	local meilleur, d = "or", math.huge
+	for nom, e in Royaume.EMAUX do
+		local m = e[2]
+		local v = (m.R - c.R) ^ 2 + (m.G - c.G) ^ 2 + (m.B - c.B) ^ 2
+		if v < d then
+			meilleur, d = nom, v
+		end
+	end
+	return meilleur
+end
+function Royaume.caseV3(
+	parent: Instance,
+	cle: string,
+	icone: string,
+	nom: string,
+	couleur: Color3,
+	ordre: number,
+	t: number,
+	clic: () -> ()
+): ((string?) -> (), TextButton)
+	local email = Royaume.EMAUX_HUD[cle] or emailProche(couleur)
+	local e = Royaume.EMAUX[email]
+	local b = creer("TextButton", nil, {
+		Name = cle,
+		Text = "",
+		LayoutOrder = ordre,
+		Size = dim(0, t, 0, t),
+		BackgroundTransparency = 1,
+	})
+	b:SetAttribute("Email", email)
+	-- ombre portée (maquettes : drop-shadow sous la case)
+	local ombre = creer("Frame", b, {
+		Name = "Ombre",
+		Position = dim(0, 0, 0, t * 0.05),
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Royaume.CONTOUR,
+		BackgroundTransparency = 0.6,
+		ZIndex = 1,
+	})
+	Kit.coin(ombre, t * 0.16)
+	local image = Kit.IconesV3.cadre("case_" .. email)
+	if image then
+		creer("ImageLabel", b, {
+			Name = "CaseV3",
+			BackgroundTransparency = 1,
+			Image = image.id,
+			Size = UDim2.fromScale(1, 1),
+			ZIndex = 2,
+		})
+	else
+		-- anneau de fer
+		local fer = creer("Frame", b, { Name = "Fer", Size = UDim2.fromScale(1, 1), ZIndex = 2 })
+		Kit.coin(fer, t * 0.16)
+		degrade(fer, 90, 0, Royaume.FER[1], 0.5, Royaume.FER[2], 1, Royaume.FER[3])
+		Kit.contour(fer, 0.2, Royaume.CONTOUR)
+		-- liseré d'or
+		local m1 = t * 0.09
+		local orl = creer("Frame", fer, {
+			Name = "Or",
+			Position = dim(0, m1, 0, m1),
+			Size = dim(1, -2 * m1, 1, -2 * m1),
+			ZIndex = 2,
+		})
+		Kit.coin(orl, t * 0.12)
+		degrade(orl, 90, 0, Royaume.OR_CLAIR, 0.5, Royaume.OR, 1, Royaume.OR_SOMBRE)
+		Kit.contour(orl, 0.12, Royaume.CONTOUR)
+		-- émail
+		local m2 = t * 0.075
+		local emaille = creer("Frame", orl, {
+			Name = "Email",
+			Position = dim(0, m2, 0, m2),
+			Size = dim(1, -2 * m2, 1, -2 * m2),
+			ZIndex = 2,
+		})
+		Kit.coin(emaille, t * 0.08)
+		degrade(emaille, 90, 0, e[1], 0.5, e[2], 1, e[3])
+		Kit.contour(emaille, 0.1, Royaume.CONTOUR)
+		-- reflet vitré en haut de l'émail
+		local reflet = creer("Frame", emaille, {
+			Name = "Reflet",
+			Position = dim(0.06, 0, 0, t * 0.03),
+			Size = dim(0.88, 0, 0.38, 0),
+			BackgroundTransparency = 0.5,
+			ZIndex = 2,
+		})
+		Kit.coin(reflet, t * 0.06)
+		creer("UIGradient", reflet, { Rotation = 90, Transparency = NumberSequence.new(0.2, 1) })
+		-- cornières blanches aux quatre coins
+		for _, c in { Vector2.new(0, 0), Vector2.new(1, 0), Vector2.new(0, 1), Vector2.new(1, 1) } do
+			Royaume.losange(fer, t * 0.13, hex("ffffff"), {
+				Name = "Corniere",
+				Position = UDim2.new(
+					c.X,
+					if c.X == 0 then px(t * 0.05) else -px(t * 0.05),
+					c.Y,
+					if c.Y == 0 then px(t * 0.05) else -px(t * 0.05)
+				),
+				ZIndex = 3,
+			})
+		end
+	end
+	-- icône : 72 % de la case, à 14 % du bord gauche et 10 % du haut (maquette V3)
+	Kit.icone(b, icone, t * 0.72, {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = dim(0.5, 0, 0.1, 0),
+		ZIndex = 4,
+	})
+	-- nom à cheval sur le bord bas (texte 20 % de la case, au moins le minimum du Kit)
+	Kit.titre(b, nom, t * 0.2, {
+		Name = "Nom",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = dim(0.5, 0, 1, t * 0.08),
+		Size = dim(1, 1, 0, t * 0.3),
+		ZIndex = 5,
+	}, { contour = 0.13, ajuste = true, x = Enum.TextXAlignment.Center })
+	Kit.cliquable(b, cle, clic)
+	b.Parent = parent
+	return Kit.pastille(b), b
+end
+
 -- Écusson du HUD (bouton de menu) : blason à pointe, couleur du menu, liseré d'or, icône, nom.
--- Renvoie le réglage de la pastille et le bouton.
+-- Renvoie le réglage de la pastille et le bouton. Interrupteur IconesV3 actif : case V3 (ci-dessus).
 function Royaume.ecusson(
 	parent: Instance,
 	cle: string,
@@ -433,6 +581,9 @@ function Royaume.ecusson(
 	t: number,
 	clic: () -> ()
 ): ((string?) -> (), TextButton)
+	if Kit.IconesV3.Actif then
+		return Royaume.caseV3(parent, cle, icone, nom, couleur, ordre, t, clic)
+	end
 	local b = creer("TextButton", nil, {
 		Text = "",
 		LayoutOrder = ordre,

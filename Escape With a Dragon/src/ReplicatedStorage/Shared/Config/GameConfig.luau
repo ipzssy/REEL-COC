@@ -450,4 +450,32 @@ GameConfig.UI = {
 GameConfig.StarterDragon = "Brindeflamme"
 GameConfig.StarterLizard = "Lezardeau" -- PROVISOIRE (phase 8) : lézard offert, nécessaire à l'étape 4 du tutoriel
 
+-- Première expérience (V253, 2026-12-18) : TOUT EST PROVISOIRE, à régler avec un vrai nouveau profil en jeu.
+-- Logique pure : Shared/Logic/PremiereExperience (tests/premiereexperience.spec.luau). Statistiques du dragon de départ
+-- inchangées ; seul le TOUT PREMIER lot d'orbes du profil est avancé (2 orbes, une seule fois : ~20 pièces).
+GameConfig.PremiereExperience = {
+	PoseAuto = true, -- PROVISOIRE : le dragon de départ est posé dans l'habitat 1 à la création du profil
+	DureeOrbePremierLot = 1, -- PROVISOIRE : secondes par orbe du 1er lot du profil (normal : ~10,3 s pour Brindeflamme)
+	AttenteMax = 20, -- PROVISOIRE : le dragon attend au plus 20 s après le chargement (client muet, ancien client)
+	AttenteApresBienvenue = 8, -- PROVISOIRE : après l'accueil, il attend au plus 8 s une caresse avant de décoller
+	DelaiApresCaresse = 1.2, -- PROVISOIRE : la caresse se joue avant le départ (le 1er lot part ~2 s après)
+	Bienvenue = { -- client (Controllers/Bienvenue) : courte scène d'accueil, sautable, une fois par profil
+		Duree = 5.5, -- PROVISOIRE : ≤ 6 s demandées
+		RecuCamera = 11, -- PROVISOIRE : studs entre la caméra et le dragon pendant le salut
+		AuraSecondes = 25, -- PROVISOIRE : aura dorée discrète autour du dragon de départ (vue par ce joueur seul)
+	},
+	-- Baptême de l'air (logique pure : Shared/Logic/Bapteme, tests/bapteme.spec.luau ; serveur : BaptemeService).
+	-- Une fois par profil, monture temporaire sur le dragon de départ, sans bonus de selle, vol limité au village.
+	Bapteme = {
+		Actif = true,
+		Duree = 45, -- PROVISOIRE : secondes de vol
+		Selle = "Cuir", -- PROVISOIRE : statistiques de vol de la selle la plus lente (Config/Vol.Selles), aucun bonus
+		DelaiSecours = 180, -- PROVISOIRE : proposé après 3 min de jeu si la 1re amélioration n'est pas encore achetée
+		GraceHorsZone = 3, -- PROVISOIRE : secondes hors du village avant le retour doux à la base
+		Marge = 6, -- studs en retrait des murs du village et de l'arche
+		MargePlafond = 10, -- studs tolérés au-dessus du plafond de vol du village
+		FonduSecondes = 0.5, -- fondu au noir avant le retour à la base (atterrissage automatique)
+	},
+}
+
 return GameConfig

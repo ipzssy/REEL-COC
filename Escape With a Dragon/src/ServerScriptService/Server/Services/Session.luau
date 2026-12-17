@@ -19,7 +19,8 @@ export type Volatile = {
 	carryingEgg: { [string]: any }?,
 	chasedBy: number?, -- index de biome du gardien qui poursuit
 	stunnedUntil: number,
-	mount: { uid: string, speed: number, strength: number }?, -- à dos de dragon (MountService)
+	-- à dos de dragon (MountService) ; bapteme : monture temporaire du baptême de l'air (BaptemeService)
+	mount: { uid: string, speed: number, strength: number, bapteme: boolean? }?,
 	inWildAtNightfall: boolean,
 	friendCount: number,
 	joinedAt: number,

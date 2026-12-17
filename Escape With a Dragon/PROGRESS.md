@@ -1,5 +1,12 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-17 (nuit) — V253 CORRECTIONS GROUPÉES ÉCRITES, NON TESTÉES EN JEU.** check.sh TOUT EST VERT (115 105 assertions).
+Première expérience (apparition (0,3,-22) dégagée face au dragon posé automatiquement, accueil 5,5 s, caresse → 1er revenu
+simulé 0:22), baptême de l'air 45 s (village + bases, ramassage d'œuf refusé), animations vivantes (sortie horizontale des
+abris, pattes repliées, respiration, tête, queue, sons calés, LOD lézards/dragons), vortex refait (≤ 60 Beam pour 4 bases au
+lieu de 598, 4 niveaux de détail), base de référence 1 485 → 898 pièces (habitats dégagés, test basereference), icônes V3
+branchées avec repli (ids à téléverser). Studio fermé : synchronisation et vérification en jeu à faire (accord requis).
+
 **2026-12-17 (soir, séance au premier plan avec accord) — V248 VUE EN JEU.** Preuves : CAPTURES/cq_v248_2026-12-17/
 (LIRE_MOI.md). 41 images/s avec 4 bases remplies (décor des bases +17, vortex V248 +12 avec 598 Beam, lézards +11,
 dragons +10). Vidéo rapprochée du cycle d'un dragon faite. DÉFAUTS : nouveau joueur qui apparaît dans l'échoppe, invite

@@ -44,6 +44,8 @@ Net.Events = {
 	"Tutorial", -- C->S : ("pause" | "resume" | "skip") — phase 8
 	"IndexOpened", -- C->S : () ouverture de l'Index (assistance) — phase 8
 	"Assistance", -- C->S : ("complet" | "discret" | "aucun" | "chemin_on" | "chemin_off" | "plus_tard") — refonte V2
+	"Bienvenue", -- C->S : ("vue" | "caresse") — V253 première expérience (accueil du dragon de départ, 1re caresse)
+	"Bapteme", -- C->S : ("commencer" | "atterrir") — V253 baptême de l'air (intention ; BaptemeService décide)
 	"ForceTraining", -- C->S : ("start" | "rep" | "stop") — entraînement de FORCE du personnage (ForceService)
 	"UseMutationItem", -- C->S : (itemId, "dragon" | "egg", uid) — phase 7, fiole de mutation garantie
 }

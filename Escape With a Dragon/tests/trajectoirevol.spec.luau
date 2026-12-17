@@ -124,4 +124,55 @@ return function(T)
 	a, c = TV.ailes("Vol", 30, 10, 16, CFG)
 	T.eq(c, CFG.CadenceMax, "montée : cadence plafonnée")
 	T.eq((TV.ailes("Repos", 0, 0, 16, CFG)), "Repos", "posé")
+
+	-- V253 : sortie HORIZONTALE des habitats couverts (Grotte, Écurie, Donjon, Voûte, Balcon) avant la montée, et
+	-- entrée horizontale à l'atterrissage. Vérifié sur la trajectoire réellement dessinée (avec la place de dépôt).
+	local couverts = 0
+	for i, h in HV.Habitats do
+		local sortie = h.sortie
+		if not sortie or sortie.avant <= 0 then
+			continue
+		end
+		couverts += 1
+		local perchoir = TV.v(h.x, h.sol + 1, h.z)
+		local aller = TV.chemin(TV.pointsAller(perchoir, stats[i], sortie, CFG))
+		local total, arrivee = TV.duree(TV.dureeAller(aller.longueur, 16, CFG), CFG)
+		local vol = TV.vol(perchoir, COLLECTEUR, sortie, total, arrivee, CFG, places[i])
+		-- l'habitat regarde le collecteur : avancée et écart latéral mesurés dans CE repère
+		local avantH = TV.dirH(perchoir, COLLECTEUR)
+		local lateralH = TV.v(-avantH.z, 0, avantH.x)
+		local function mesure(q)
+			local d = TV.sub(q, perchoir)
+			return d.x * avantH.x + d.z * avantH.z, d.x * lateralH.x + d.z * lateralH.z, d.y
+		end
+		local maxLat = 0
+		local function verifie(q, quand)
+			local av, lat, dy = mesure(q)
+			if av < sortie.avant - 0.5 and av > -1 then
+				T.ok(dy <= sortie.hauteur + 0.6, `habitat {i} ({quand}) : trop haut sous l'abri ({dy} studs à {av})`)
+				T.ok(dy >= -CFG.Accroupissement - 0.6, `habitat {i} ({quand}) : sous le lit ({dy})`)
+				maxLat = math.max(maxLat, math.abs(lat))
+			end
+		end
+		local t = 0
+		while t < arrivee do
+			verifie(TV.position(vol, t, CFG), "sortie")
+			t += 0.01
+		end
+		t = vol.phases.finDepot
+		while t <= total do
+			verifie(TV.position(vol, t, CFG), "entrée")
+			t += 0.01
+		end
+		T.ok(maxLat < 2.5, `habitat {i} : sortie de biais ({maxLat} studs)`)
+		-- le dragon a bien quitté l'abri avant de monter haut
+		local av, _, dy = mesure(TV.surChemin(vol.aller, 0.5))
+		T.ok(av > sortie.avant or dy > sortie.hauteur, `habitat {i} : la montée commence dehors`)
+	end
+	T.ok(couverts >= 5, "habitats couverts : sortie horizontale définie")
+	-- habitat ouvert : trajectoire d'origine (montée directe)
+	local ouvert = HV.Habitats[2]
+	T.eq(ouvert.sortie, nil, "habitat 2 (chêne) ouvert")
+	local po = TV.v(ouvert.x, ouvert.sol + 1, ouvert.z)
+	T.eq(#TV.pointsAller(po, TV.stationnaire(COLLECTEUR, po, CFG), nil, CFG), 5, "ouvert : 5 points (inchangé)")
 end

@@ -514,6 +514,30 @@ local function plaque(p: Kit.Props, rayon: number, violet: boolean?): Frame
 	return f
 end
 
+-- ===== tailles du HUD =====
+-- Cases V3 (UI/maquettes_hud_v3, PROPOSITION) : 140 px sur l'écran PC de 1920 px (7,3 rem), 109 px sur le téléphone
+-- de 1688 px (5,15 rem). Écrans tactiles : jamais un bouton sous 48 px, jamais une icône de compteur sous 24 px
+-- (planche UI/icones_v3/export/_lisibilite.png : 24 px réservé aux compteurs, 48 px et plus pour les boutons).
+local MIN_BOUTON, MIN_COMPTEUR = 48, 24 -- pixels, PROVISOIRE
+local function stylesV3(): boolean
+	return Kit.theme == "royaume" and Kit.IconesV3.Actif
+end
+local function tactile(): boolean
+	return Kit.format == "Phone" or Kit.format == "Tablet"
+end
+-- taille en rem, relevée au minimum en pixels sur écran tactile
+local function auMoins(rem: number, pixels: number): number
+	return if tactile() then math.max(rem, pixels / Kit.rem) else rem
+end
+local function tailleCase(): number
+	local tel = Kit.tel()
+	local t = if stylesV3() then (if tel then 5.15 else 7.3) else (if tel then 4.8 else 5.6)
+	return auMoins(t, MIN_BOUTON)
+end
+local function ecartCase(): number
+	return if stylesV3() then (if Kit.tel() then 1.25 else 1.8) else 1
+end
+
 -- bouton carré du HUD : couleur du menu, icône qui dépasse, nom
 local function carre(
 	parent: Instance,
@@ -525,7 +549,7 @@ local function carre(
 	clic: () -> ()
 ): ((string?) -> (), GuiObject)
 	local tel = Kit.tel()
-	local t = if tel then 4.8 else 5.6
+	local t = tailleCase()
 	local m = Kit.MENU[menu]
 	if Kit.theme == "royaume" then -- maquettes V2 : écusson à pointe, liseré d'or
 		return Royaume.ecusson(parent, cle, icone, nom, m, ordre, t, clic)
@@ -560,10 +584,10 @@ local function colonne(x: number, droite: boolean, y: number): Frame
 		Name = if droite then "Droite" else "Gauche",
 		AnchorPoint = Vector2.new(if droite then 1 else 0, 0),
 		Position = dim(if droite then 1 else 0, if droite then -x else x, 0, y),
-		Size = dim(0, 5.6, 0, 14),
+		Size = dim(0, tailleCase(), 0, 14),
 		ZIndex = 2,
 	})
-	Kit.pile(z, 1, nil, if droite then Enum.HorizontalAlignment.Right else nil)
+	Kit.pile(z, ecartCase(), nil, if droite then Enum.HorizontalAlignment.Right else nil)
 	return z
 end
 
@@ -634,13 +658,20 @@ local function construireHud()
 	local alerteLezards = Kit.boite(pa, {
 		Name = "AlerteLezards",
 		Position = dim(0, 0.4, 1, 0.4),
-		Size = dim(0, 0, 0, 1.9),
+		Size = dim(0, 0, 0, auMoins(1.9, MIN_COMPTEUR + 4)),
 		AutomaticSize = Enum.AutomaticSize.X,
 		Visible = false,
 	}, { fond = hex("ff8a1f"), coin = 0.95, trait = 0.13 })
+	if stylesV3() then -- maquettes V3 : pastille d'alerte rouge-orange, contour sombre, liseré d'or
+		Royaume.degrade(alerteLezards, 90, 0, hex("ffb07a"), 0.5, hex("f2563a"), 1, hex("a8201a"))
+		local trait = alerteLezards:FindFirstChildOfClass("UIStroke")
+		if trait then
+			trait.Color = Royaume.CONTOUR
+		end
+	end
 	Kit.marge(alerteLezards, 0.25, 0, 0.7, 0)
 	Kit.ligne(alerteLezards, 0.3)
-	Kit.icone(alerteLezards, "lizard", 1.6, { LayoutOrder = 1 })
+	Kit.icone(alerteLezards, "lizard", auMoins(1.6, MIN_COMPTEUR), { LayoutOrder = 1 })
 	local texteAlerte = Kit.texte(
 		alerteLezards,
 		"Lézards débordés",
@@ -667,16 +698,17 @@ local function construireHud()
 		)
 	end)
 
-	-- Accueil / Sauvage
+	-- Accueil / Sauvage (au moins 48 px de haut sur écran tactile)
+	local hNav = auMoins(if tel then 3.6 else 4.2, MIN_BOUTON)
 	local nav = Kit.zone(coque, {
 		Name = "Navigation",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = dim(0.5, 0, 0, if tel then 0.7 else 0.9),
-		Size = dim(0, if tel then 22 else 27, 0, 4.2),
+		Size = dim(0, if tel then 22 else 27, 0, hNav),
 		ZIndex = 2,
 	})
 	Kit.ligne(nav, 0.8, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Top)
-	local tb = if tel then dim(0, 10.2, 0, 3.6) else dim(0, 12.6, 0, 4.2)
+	local tb = dim(0, if tel then 10.2 else 12.6, 0, hNav)
 	local accueil = Kit.bouton(
 		nav,
 		"Accueil",
@@ -719,7 +751,7 @@ local function construireHud()
 	}, hj / 2)
 	Kit.marge(pj, 0.6, 0)
 	Kit.ligne(pj, 0.45)
-	local ti = math.min(2.2, hj - 0.5)
+	local ti = auMoins(math.min(2.2, hj - 0.5), MIN_COMPTEUR)
 	local i1 = Kit.icone(pj, "day", ti, { LayoutOrder = 1 })
 	local i1n = Kit.icone(pj, "night", ti, { LayoutOrder = 1, Visible = false })
 	local lj = Kit.texte(pj, "", { t = 1 }, { LayoutOrder = 2, Name = "Quand" })
@@ -775,13 +807,19 @@ local function construireHud()
 		ZIndex = 6,
 	})
 	local texteMonture = etatMonture:FindFirstChildWhichIsA("TextLabel", true)
+	if stylesV3() then -- maquettes V3 : étiquette sombre cerclée d'or, comme les compteurs
+		local trait = etatMonture:FindFirstChildOfClass("UIStroke")
+		if trait then
+			trait.Color = hex("e09a1c")
+		end
+	end
 	carre(droite, "reglages", "settings", "Réglages", "parametres", 2, function()
 		Hud.open("Parametres")
 	end)
 	pIndex(nil)
 
 	-- barre du bas
-	local t = if tel then 4.8 else 5.6
+	local t = tailleCase()
 	local barre = Kit.zone(coque, {
 		Name = "Barre",
 		AnchorPoint = Vector2.new(0.5, 1),
@@ -866,7 +904,10 @@ local function construireHud()
 		local f = plaque({
 			Name = "Objectif",
 			AnchorPoint = if touche then Vector2.new(1, 0) else Vector2.new(1, 1),
-			Position = if touche then dim(1, -1.4, 0, yd + (if tel then 12 else 13.2)) else dim(1, -1.4, 1, -bas),
+			-- sous la colonne de droite, quelle que soit la taille des cases
+			Position = if touche
+				then dim(1, -1.4, 0, yd + 2 * tailleCase() + ecartCase() + (if tel then 1.4 else 1.6))
+				else dim(1, -1.4, 1, -bas),
 			Size = dim(0, largeur, 0, 5.8),
 			Visible = false,
 			ClipsDescendants = true,
@@ -928,7 +969,7 @@ local function construireHud()
 	local pr = plaque({
 		Name = "DifficulteOeuf",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = dim(0.5, 0, 0, (if tel then 0.7 else 0.9) + (if tel then 4.2 else 5)),
+		Position = dim(0.5, 0, 0, (if tel then 0.7 else 0.9) + hNav + (if tel then 0.6 else 0.8)),
 		Size = dim(0, if tel then 19 else 22, 0, 2.6),
 		Visible = false,
 	}, 1.3)

@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## V253 — corrections groupées (écrites, non testées en jeu)
+- Première expérience : Layout.Local.Spawn (0,3,-22), pose automatique du dragon de départ, Bienvenue.luau (accueil), remote
+  Bienvenue (Guard.on), premier lot accéléré une fois (GameConfig.PremiereExperience, PROVISOIRE), invite « Poser » relevée.
+- Baptême de l'air : Bapteme.luau, BaptemeService, BaptemeFx, remote Bapteme, étape d'assistance en fin de liste.
+- Animations : CorpsVivant.luau, sorties horizontales (HabitatsVol), CreatureAnim/Sons/Visuals, LOD d'animation.
+- Vortex : VortexFx réécrit, VortexLod.luau (logique pure).
+- Base de référence : WorldBuilder (habitats, cour, chemins, remparts), 898 pièces.
+- Interfaces : IconesV3.luau, Kit/Royaume/Hud (cases V3, tailles tactiles), UI/icones_v3/A_TELEVERSER.md.
+- Tests : vortexlod, corpsvivant, bapteme, basereference, premiereexperience ; debutant et assistance adaptés.
+
 ## Preuves en jeu V248 — 2026-12-17 (soir)
 - CAPTURES/cq_v248_2026-12-17/ : captures, vidéo du cycle d'un dragon, planche, mesure d'images/s. Aucun code modifié.
 

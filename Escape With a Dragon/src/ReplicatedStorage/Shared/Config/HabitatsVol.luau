@@ -30,7 +30,10 @@ HabitatsVol.Vol = {
 	AllerMin = 2.5, -- PROVISOIRE : bornes du trajet aller (hors accroupi et décollage)
 	AllerMax = 7,
 	AltitudeCroisiere = 9, -- PROVISOIRE : au-dessus du plus haut des deux points (évite habitats et remparts)
-	HauteurSortie = 5, -- PROVISOIRE : montée verticale du décollage (les alcôves ont leur propre valeur)
+	HauteurSortie = 5, -- PROVISOIRE : montée verticale du décollage des habitats OUVERTS (sortie = nil)
+	-- V253 : habitats couverts (Habitats[i].sortie) : après la sortie horizontale, rampe de montée progressive
+	SortieRampe = 4, -- PROVISOIRE : studs parcourus vers l'avant pendant le début de la montée
+	SortieMontee = 2.5, -- PROVISOIRE : studs gagnés sur cette rampe (ensuite : vers l'altitude de croisière)
 	HauteurStationnaire = 10, -- PROVISOIRE : au-dessus du bassin du collecteur
 	EcartStationnaire = 8, -- PROVISOIRE : point de dépôt décalé vers l'habitat (4,5 -> 8 le 2026-12-18 : dragons superposés vus en jeu)
 	EcartRetour = 7, -- PROVISOIRE : le retour passe à côté de l'aller (boucle, pas la même ligne)
@@ -65,22 +68,142 @@ HabitatsVol.Repos = {
 HabitatsVol.Lod = {
 	OrbesHabitat = 150, -- PROVISOIRE : au-delà, pas d'orbes autour des habitats
 	DetailsVol = 120, -- PROVISOIRE : au-delà, ni orbes portées ni secousse ni petits pas
+	-- V253 : animation procédurale du corps (Shared/Logic/CorpsVivant, Controllers/CreatureAnim.corps)
+	CorpsComplet = 55, -- PROVISOIRE : en deçà, tout le corps (pattes, tête, queue, respiration, clignements)
+	CorpsSimple = 110, -- PROVISOIRE : en deçà, pattes repliées / tendues seulement (silhouette) ; au-delà, pose des pistes
+	CorpsSimpleHz = 15, -- PROVISOIRE : fréquence des os procéduraux entre CorpsComplet et CorpsSimple
+	DragonMiHz = 20, -- PROVISOIRE : mise à jour des dragons au-delà de DragonMi (10 Hz au-delà de 180, inchangé)
+	DragonMi = 90,
+	ReposFige = 120, -- PROVISOIRE : au-delà, un dragon posé ne « regarde » plus autour (aucun PivotTo s'il ne bouge pas)
+	-- lézards (mesure réelle : les masquer = +11 images/s) : fréquence selon la distance, aucun PivotTo s'ils sont immobiles
+	LezardPleinHz = 60, -- PROVISOIRE : à moins de LezardProche
+	LezardProche = 45,
+	LezardMiHz = 20, -- PROVISOIRE : jusqu'à LezardMi
+	LezardMi = 100,
+	LezardLoinHz = 8, -- PROVISOIRE : au-delà
+	LezardVie = 45, -- PROVISOIRE : regard, paupières, queue (était 70)
+}
+
+-- ===== V253 : corps vivant (Shared/Logic/CorpsVivant ; client CreatureAnim.corps) — TOUT PROVISOIRE =====
+-- Angles en DEGRÉS, convention des os Blender (blender/scripts/phase3_familles_anims.py : X = plier / baisser, Z =
+-- tourner, Y = pencher). Les décalages s'ajoutent à la pose de repos des os ; les pistes Blender jouent par-dessus.
+HabitatsVol.Corps = {
+	-- pattes repliées en vol (1 = repli complet) ; os absents (Serpentin, Amphiptère, Raie) : ignorés
+	Repli = {
+		Cuisse = 35, -- cuisse vers l'arrière
+		Tibia = 55, -- genou plié
+		Pied = -30, -- pied rabattu
+		Epaule = 25, -- bras vers l'arrière
+		AvantBras = -65, -- avant-bras replié contre le poitrail
+		Main = 45,
+	},
+	RepliDebut = 0.35, -- part du décollage passée au sol (poussée des pattes) avant de replier
+	RepliDuree = 0.5, -- secondes pour replier
+	ExtensionAvance = 0.7, -- secondes AVANT le début de l'atterrissage où les pattes commencent à se tendre
+	ExtensionTendue = -0.3, -- valeur atteinte juste avant le contact (< 0 : pattes tendues vers l'avant, prêtes)
+	Amorti = 0.35, -- secondes après le contact pour revenir à la pose de repos (absorption)
+	-- respiration (os Torse, Bassin, Cou1)
+	RespirationRepos = 1.6, -- degrés
+	RespirationFreq = 0.24, -- Hz au repos
+	Essoufflement = 2.2, -- degrés en plus juste après l'atterrissage
+	EssoufflementFreq = 0.32, -- Hz en plus juste après l'atterrissage
+	EssoufflementDuree = 7, -- secondes pour retrouver le souffle
+	-- tête et cou
+	RegardMax = 45, -- degrés : rotation maximale tête + cou vers une cible (joueur proche, collecteur, virage)
+	RegardJoueur = 18, -- studs : le dragon posé suit des yeux un joueur plus proche
+	RegardVirage = 0.8, -- la tête regarde dans le virage (× roulis)
+	TeteNiveau = 0.6, -- la tête compense ce part du roulis (horizon stable)
+	RegardDepot = 14, -- degrés : museau baissé vers le collecteur pendant le dépôt
+	RegardFlane = 9, -- degrés : flânerie de la tête au repos (deux fréquences, jamais identique)
+	-- queue (os Queue1..Queue5 : onde de la base vers la pointe)
+	QueueRepos = 5,
+	QueueVol = 7,
+	QueueFreqRepos = 0.35, -- Hz
+	QueueFreqVol = 0.7,
+	QueueVirage = 0.35, -- contre-courbure dans les virages (× roulis, croît vers la pointe)
+	QueueTangage = 6, -- degrés : queue relevée en vol (équilibre)
+	-- clignements (os Paupiere.L/R s'ils existent ; sinon pièces « Oeil » aplaties ; sinon rien)
+	ClignePeriode = 3.6, -- secondes en moyenne
+	ClignDuree = 0.16,
+	ClignDouble = 0.15, -- part de doubles clignements
+	-- ailes : réglage de pose par phase (s'ajoute aux pistes)
+	AilesFreinage = 14, -- degrés de balayage vers l'avant à l'atterrissage (freinage)
+	AilesStationnaire = 8, -- degrés d'ouverture en plus en vol stationnaire au-dessus du collecteur
+	SensBalayage = 1, -- PROVISOIRE : -1 si le freinage part vers l'arrière en jeu
+	-- tangage du corps : redressement (cabré) pendant le freinage de l'atterrissage
+	Cabre = 0.28, -- radians
+	-- battements selon la taille : grand dragon = battements plus lents et plus amples
+	TailleRef = 14, -- studs (diagonale de la boîte englobante) d'un dragon « moyen »
+	CadenceTailleMin = 0.72,
+	CadenceTailleMax = 1.15,
+	RoulisTaille = 0.6, -- un très grand dragon s'incline moins (× MAX, interpolé)
+	Rebond = 0.18, -- studs : le corps monte à chaque abaissement d'ailes (× effort)
+	DecalageBattement = 0.25, -- PROVISOIRE : instant de l'abaissement des ailes dans la boucle « Vol » (0..1)
+}
+
+-- Ailes proportionnées (V253, CQ : « ailes petites pour sa taille ») : les os de l'aile (AileAvantBras*, Doigt*) sont
+-- éloignés de leur os parent de ce facteur ; la membrane suit (maillage déformé par les os). PROVISOIRE : la vraie
+-- correction est dans Blender (TRIPO_BLENDER_PIPELINE.md) ; ce facteur ne touche que les dragons PLACÉS.
+HabitatsVol.Ailes = {
+	Familles = {
+		Behemoth = 1.3, -- corps massif, ailes du modèle trop courtes
+		Hydre = 1.2,
+		Quadrupede = 1.1,
+		Cristallin = 1.1,
+		Astral = 1.1,
+		Draconet = 1,
+		Plume = 1,
+		Wyverne = 1,
+		Spectral = 1,
+		Amphiptere = 1,
+		Raie = 1, -- l'aile EST le corps : jamais allongée
+		Serpentin = 1,
+	} :: { [string]: number },
+	Especes = {
+		ArdentEternel = 1.35, -- vidéo CQ V248 (04_cycle_dragon_rapproche) : ailes petites pour sa taille
+	} :: { [string]: number },
+	Max = 1.45, -- borne de sécurité (au-delà, la membrane se déforme trop)
+}
+
+-- Sons du cycle (client, Controllers/CreatureSons) : battements synchronisés, décollage, atterrissage.
+HabitatsVol.Sons = {
+	MaxSimultanes = 6, -- PROVISOIRE : sons de créatures joués en même temps, toutes créatures confondues
+	MaxBattements = 3, -- PROVISOIRE : dont battements d'ailes
+	PorteeBattement = 55, -- PROVISOIRE : studs (au-delà : aucun son lancé)
+	PorteeDecollage = 80,
+	PorteeAtterrissage = 70,
 }
 
 -- Habitats : au plus 8 (GameConfig.Base.MaxProductionSlots en construit au plus #Habitats). Formes et hauteurs
--- variées, orientés vers le collecteur (Layout.Local.Collector). sol = hauteur du lit (le dragon s'y pose),
--- sortie = montée verticale au décollage (nil = Vol.HauteurSortie). Les 2 premiers sont bas et près du collecteur
--- (départ), puis les côtés (4), le fond (6), les plus hauts en dernier (8). Inspiré de CONCEPTS/bases_v3
--- (Forteresse draconique : alcôves dans le rempart du fond, cour libre au centre).
-export type Habitat = { x: number, z: number, sol: number, forme: string, sortie: number? }
+-- variées, orientés vers le collecteur (Layout.Local.Collector). sol = hauteur du lit (le dragon s'y pose).
+-- sortie (V253, PROVISOIRE) : { hauteur, avant } = le dragon quitte son lit à « hauteur » studs et parcourt « avant »
+-- studs À L'HORIZONTALE vers le collecteur avant de monter (même chemin à l'envers à l'atterrissage) ; nil = habitat
+-- ouvert, montée directe de Vol.HauteurSortie. Distances relevées sur la géométrie de WorldBuilder.habitatReference
+-- (STYLES_HABITAT, repère de l'habitat tourné vers le collecteur, -Z = avant) : bord avant de l'abri + longueur du
+-- corps et de la queue d'un grand dragon. Les noms « forme » sont ceux de l'ancien décor (encore lus par WorldBuilder).
+export type Habitat = {
+	x: number,
+	z: number,
+	sol: number,
+	forme: string,
+	sortie: { hauteur: number, avant: number }?,
+}
 HabitatsVol.Habitats = {
-	{ x = -14, z = 24, sol = 1.2, forme = "NidRoche" },
+	-- 1. Grotte : voûte de roche (sol + 10,6) dont le bord avant est à ~1,5 stud derrière le centre du lit
+	{ x = -14, z = 24, sol = 1.2, forme = "NidRoche", sortie = { hauteur = 2.5, avant = 6 } },
+	-- 2. Chêne : couronne haute et lanterne sur le côté, lit dégagé
 	{ x = 14, z = 26, sol = 1.6, forme = "NidRacines" },
-	{ x = -32, z = 33, sol = 3.2, forme = "NidRacines" },
+	-- 3. Écurie : appentis de tuiles (sol + 11,3) jusqu'à 1,5 stud devant le centre du lit
+	{ x = -32, z = 33, sol = 3.2, forme = "NidRacines", sortie = { hauteur = 2.5, avant = 7 } },
+	-- 4. Tour-nid : plateforme ouverte
 	{ x = 32, z = 35, sol = 2.6, forme = "NidRoche" },
-	{ x = 0, z = 45, sol = 6, forme = "Alcove", sortie = 3 },
-	{ x = -42, z = 44, sol = 4.5, forme = "Alcove", sortie = 3 },
-	{ x = 42, z = 44, sol = 5.5, forme = "Alcove", sortie = 3 },
+	-- 5. Donjon : plafond (sol + 15,4) jusqu'à 6,2 studs devant, arc clavé à 5,4, pignon à 7,35 (vidéo CQ V248)
+	{ x = 0, z = 45, sol = 6, forme = "Alcove", sortie = { hauteur = 2.5, avant = 10 } },
+	-- 6. Salle voûtée : toit d'ardoise (sol + 12) et arc jusqu'à 5,7 studs devant
+	{ x = -42, z = 44, sol = 4.5, forme = "Alcove", sortie = { hauteur = 2.5, avant = 8 } },
+	-- 7. Balcon : auvent rayé bas (sol + 8,85) au-dessus de l'arrière du lit
+	{ x = 42, z = 44, sol = 5.5, forme = "Alcove", sortie = { hauteur = 2, avant = 5 } },
+	-- 8. Pic rocheux : sommet ouvert
 	{ x = -20, z = 49, sol = 8.5, forme = "PicRocheux" },
 } :: { Habitat }
 

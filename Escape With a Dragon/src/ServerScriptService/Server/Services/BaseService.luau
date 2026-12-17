@@ -24,10 +24,21 @@ function BaseService.baseOf(player: Player): WorldBuilder.BaseRefs?
 	return if v then WorldBuilder.Bases[v.baseIndex] else nil
 end
 
+-- V253 : apparition dans la cour, personnage tourné vers l'habitat 1 (dragon de départ), à l'horizontale. Le repère
+-- de chaque base (Layout.Bases) gère l'orientation : base 1, -Z local = +X monde ; les bases d'en face sont tournées.
 function BaseService.homeCFrame(baseIndex: number): CFrame
 	local origin = Layout.Bases[baseIndex]
-	return origin * CFrame.new(Layout.Local.Spawn) * CFrame.Angles(0, math.pi, 0)
+	local de = Layout.Local.Spawn
+	local vers = Layout.slotLocal(1)
+	local cible = Vector3.new(vers.X, de.Y, vers.Z)
+	if (cible - de).Magnitude < 0.1 then
+		return origin * CFrame.new(de) * CFrame.Angles(0, math.pi, 0)
+	end
+	return origin * CFrame.lookAt(de, cible)
 end
+
+-- Nouveaux profils de la session : joueur -> uid du dragon de départ (ProductionService, première expérience).
+BaseService.Nouveaux = {} :: { [Player]: string }
 
 -- Crée une instance de dragon dans le profil (unique point de création).
 function BaseService.createDragon(
@@ -138,13 +149,23 @@ local function onLoaded(player: Player, profile: { [string]: any })
 	label.Text = "Base de " .. player.DisplayName
 	-- Dragon de départ (nouveau joueur)
 	if next(profile.dragons) == nil then
-		-- phase 8 : le joueur pose lui-même son premier dragon (étape 2 du tutoriel) et un lézard l'attend
+		-- V253 (PROVISOIRE) : le dragon de départ est posé d'office dans l'habitat 1, face au point d'apparition ; la
+		-- 1re interaction devient la caresse (avant, phase 8 : le joueur le posait lui-même, invite peu visible, 60 s
+		-- de temps mort constatés). PoseAuto = false rend l'ancien comportement.
 		local uid = BaseService.createDragon(profile, GameConfig.StarterDragon, "Moyen", "Normal")
 		if uid then
-			profile.dragons[uid].slot = nil
+			if GameConfig.PremiereExperience.PoseAuto then
+				profile.dragons[uid].slot = 1
+				BaseService.Nouveaux[player] = uid
+			else
+				profile.dragons[uid].slot = nil
+			end
 		end
 		profile.lizards[DataService.newUid(profile)] = { species = GameConfig.StarterLizard, obtainedAt = os.time() }
 		Session.discover(profile, "lizards", GameConfig.StarterLizard)
+	elseif type(profile.assistance) == "table" and type(profile.assistance.done) == "table" then
+		-- profil existant : l'accueil du dragon de départ (une fois par profil) n'est jamais joué (ajout sans perte)
+		profile.assistance.done.bienvenue = true
 	end
 	local ls = Instance.new("Folder")
 	ls.Name = "leaderstats"
@@ -206,6 +227,7 @@ local function onRemoving(player: Player)
 		end
 	end
 	Guard.forget(player)
+	BaseService.Nouveaux[player] = nil
 	task.defer(function()
 		Session.Volatile[player] = nil
 		refreshFriends()

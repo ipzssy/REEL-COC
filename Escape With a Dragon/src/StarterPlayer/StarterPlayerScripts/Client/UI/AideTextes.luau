@@ -13,13 +13,13 @@ local AideTextes = {
 	},
 	{
 		t = "Ton premier dragon",
-		x = "Pose Brindeflamme sur une dalle libre de ta base.",
+		x = "Pose ton dragon dans un habitat libre de ta base (invite Poser).",
 		q = "Un dragon posé travaille seul, même quand tu es loin.",
 	},
 	{
 		t = "La première orbe",
-		x = "Ton dragon vole jusqu'au vortex et revient avec une orbe.",
-		q = "L'orbe tombe ensuite dans le bassin de collecte.",
+		x = "Ton dragon emporte ses orbes jusqu'au bassin de collecte.",
+		q = "Il repart dès que son habitat en a produit assez.",
 		puce = "Observe",
 	},
 	{
@@ -94,6 +94,19 @@ local AideTextes = {
 		x = "Ouvre l'Index et choisis ton prochain objectif.",
 		q = "Compléter une rareté donne un bonus permanent.",
 		interface = true,
+	},
+	-- V253 : ajouts après les 16 étapes de l'ancien tutoriel (même ordre qu'Assistance.Hints)
+	{
+		t = "Dis bonjour !",
+		x = "Approche-toi de Brindeflamme et caresse-le.",
+		q = "Content, il part aussitôt chercher ses premières orbes. Ordinateur : touche F.",
+		puce = "Ton dragon",
+	},
+	{ -- V253 : baptême de l'air (bouton « Voler ! » dans la bulle, ou invite « Voler » sur le dragon)
+		t = "Baptême de l'air",
+		x = "Ton dragon t'invite à voler 45 secondes au-dessus du village. Touche « Voler ! ».",
+		q = "Monter : Espace · Descendre : Ctrl · Élan : Maj. Il te ramène à ta base à la fin.",
+		puce = "Ton dragon",
 	},
 } :: { Etape }
 

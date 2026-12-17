@@ -509,6 +509,14 @@ function VolFx.enVol(): boolean
 	return VolMonture.enVol(etat)
 end
 
+-- V253 : décollage demandé par le jeu (baptême de l'air, Controllers/BaptemeFx) ; même chemin que la touche F
+-- (intention « decoller » envoyée au serveur, qui valide). Sans effet si le vol n'est pas permis.
+function VolFx.demanderDecollage()
+	if not VolMonture.enVol(etat) then
+		basculer = true
+	end
+end
+
 function VolFx.start()
 	boutons = creerBoutons()
 	actions = creerActions(boutons)

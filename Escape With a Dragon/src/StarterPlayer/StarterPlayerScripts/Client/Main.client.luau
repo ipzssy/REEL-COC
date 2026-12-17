@@ -8,6 +8,7 @@ require(UI.Hud).start()
 require(UI.Tutoriel).start()
 require(UI.AdminPanel).start() -- équipe seulement : rien n'est construit sans réponse du serveur
 require(Controllers.Visuals).start()
+require(Controllers.Bienvenue).start() -- V253 : accueil du dragon de départ (une fois par profil), 1re caresse
 require(Controllers.HatchReveal).start()
 require(Controllers.GuardianFx).start()
 task.spawn(require(Controllers.GraphicsProfile).start) -- niveau graphique automatique (FPS mesurés)
@@ -20,6 +21,7 @@ require(Controllers.MutationFx).start()
 require(Controllers.FusionFx).start()
 require(Controllers.VolFx).start() -- §0.4 : vrai vol à dos de dragon (Input Action System, caméra, chute contrôlée)
 require(Controllers.MountFx).start()
+require(Controllers.BaptemeFx).start() -- V253 : baptême de l'air (invite « Voler », compteur, « Atterrir »)
 require(Controllers.ExplorerFx).start() -- phase 9 : lézards explorateurs
 require(Controllers.TrainingFx).start() -- phase 9 : station d'entraînement de vol
 require(Controllers.ForceFx).start() -- corrections du propriétaire : entraînement de FORCE du personnage

@@ -69,7 +69,9 @@ Layout.Local = {
 	Collector = Vector3.new(0, 1, -10),
 	SellZone = Vector3.new(0, 1, -44),
 	UpgradePanel = Vector3.new(-30, 0, -42),
-	Spawn = Vector3.new(0, 3, -36),
+	-- V253 (PROVISOIRE) : apparition au bord sud de la cour pavée, rond dégagé de 7 studs, tournée vers l'habitat 1
+	-- (BaseService.homeCFrame). Avant : (0, 3, -36), dans l'échoppe de vente (caméra bloquée derrière le comptoir).
+	Spawn = Vector3.new(0, 3, -22),
 	Showcase = Vector3.new(30, 0, -38),
 	-- Corrections du propriétaire (2026-12-16 nuit) : station d'entraînement de FORCE du personnage, juste devant la
 	-- base, à gauche de l'entrée (hors clôture). La zone du village doit laisser ~30 studs libres devant chaque base.

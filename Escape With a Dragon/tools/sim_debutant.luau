@@ -3,12 +3,14 @@
 -- lune run tools/sim_debutant [minutes] [cle=valeur ...]
 --   cles : premierLot, intervalle (HabitatsVol.Production), prix3 (GameConfig.Base.SlotBasePrice), croissance,
 --          lezBase (GameConfig.Upgrades.LizardSlots.Base), horizon (achats, défaut 900 s), main=0|1 (vente à la main ; défaut : les deux variantes)
+--          premiere=0|1 (V253 : 0 = ancien début, pose à la main ; défaut GameConfig.PremiereExperience.PoseAuto),
+--          caresse=0|1 (V253 : 0 = le joueur ne caresse pas son dragon, départ au plafond)
 -- Médianes sur 6 moments d'arrivée dans le cycle jour/nuit (0, 60, ..., 300 s) et 3 graines.
 local Sim = require("../tests/progression_sim")
 local GC = require("../src/ReplicatedStorage/Shared/Config/GameConfig")
 local args = require("@lune/process").args
 local minutes = tonumber(args[1]) or 30
-local prod, base, horizon, main = {}, {}, 900, nil
+local prod, base, horizon, main, premiere, caresse = {}, {}, 900, nil, nil, nil
 for i = 2, #args do
 	local k, v = string.match(args[i], "^(%w+)=([%d%.]+)$")
 	v = tonumber(v)
@@ -26,10 +28,15 @@ for i = 2, #args do
 		GC.Upgrades.LizardSlots.Base = v
 	elseif k == "main" then
 		main = v == 1
+	elseif k == "premiere" then
+		premiere = v == 1
+	elseif k == "caresse" then
+		caresse = v == 1
 	end
 end
 local CLES = {
 	{ "pose", "dragon de départ posé" },
+	{ "caresse", "1re caresse (interaction)" },
 	{ "decollage", "1er décollage" },
 	{ "depot", "1re orbe déposée" },
 	{ "revenu", "1er revenu" },
@@ -70,6 +77,8 @@ local function lot(vendMain)
 				prod = prod,
 				base = base,
 				horizon = horizon,
+				premiere = premiere,
+				caresse = caresse,
 			})
 			exemple = exemple or r
 			for _, c in CLES do
