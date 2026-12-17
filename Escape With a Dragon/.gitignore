@@ -21,3 +21,5 @@ CAPTURES/refonte_v2_phase1_cq/capture_longue/*_ORIGINAL_*.mp4
 
 # textures de lézards v8 avant regroupement (régénérables ; les atlas sont conservés)
 blender/lezards_v8/textures/
+blender/_sync/
+tools/studio/.paquet_id

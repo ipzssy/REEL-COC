@@ -34,6 +34,15 @@ avec les maquettes · corriger les défauts · documenter · enregistrer des cap
 Jamais « terminé » sans test. Jamais de placeholder définitif pour un élément important. Valeurs non validées :
 configuration modifiable, marquée PROVISOIRE.
 
+## Méthode économe (demandée le 2026-12-17)
+- Réutiliser scripts, outils et ressources existants (`tools/`, `tools/studio/`) ; automatiser localement le répétitif.
+- Ne jamais relire tout le projet : `grep` puis lecture ciblée (offset/limit) des seuls fichiers utiles.
+- Sous-agents seulement pour les tâches vraiment complexes ou parallèles.
+- Rapports synthétiques ; captures et résultats regroupés en planches (un envoi par lot).
+- Pas de test répété sans changement du code concerné ; `check.sh` une fois avant commit.
+- Décisions importantes : DECISIONS.md + mémoire du projet, une ligne par décision.
+- Ne pas bloquer le développement pour étudier de nouveaux outils.
+
 ## Langue
 Répondre EXCLUSIVEMENT en français (exigence répétée de l'utilisateur).
 
@@ -84,6 +93,8 @@ Installer un plugin tiers = action du propriétaire (Creator Store ou permission
 - `tools/check.sh` : StyLua + luau-lsp (types de l'API Roblox réelle) + tests Lune + `rojo build`.
 - Blender : `python blender/scripts/build_assets.py` (module bpy) ou `blender -b -P ...`.
 - Synchronisation Studio : `rojo serve` + plugin Rojo dans Studio (voir ARCHITECTURE.md).
+- Synchronisation économe sans Rojo : `tools/studio/paquet_sync.py <commit>` -> modèle privé (nouvelle révision) ->
+  `tools/studio/appliquer_paquet.luau` (aucun code collé dans la conversation).
 
 ## Mettre à jour après chaque modification
 PROGRESS.md, CHANGELOG.md, TESTS.md, et le document du domaine concerné.
