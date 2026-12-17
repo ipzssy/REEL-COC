@@ -13,31 +13,32 @@ local IconesV3 = {}
 
 IconesV3.Actif = true -- PROVISOIRE
 
--- clé → "rbxassetid://…" ("" tant que l'image n'est pas téléversée)
+-- clé → "rbxassetid://…" ("" tant que l'image n'est pas téléversée). V253 : les 23 téléversées le 2026-12-17 (place
+-- privée de test, fichiers icon_<clé>_256.png) ; cases V3 aussi (case_<émail>.png).
 IconesV3.Ids = {
-	backpack = "",
-	coin = "",
-	day = "",
-	dragon = "",
-	egg = "",
-	friends = "",
-	fusion = "",
-	home = "",
-	index = "",
-	lizard = "",
-	lock = "",
-	mount = "",
-	night = "",
-	orb = "",
-	rebirth = "",
-	roll = "",
-	settings = "",
-	sparkle = "",
-	speed = "",
-	stats = "",
-	strength = "",
-	upgrade = "",
-	wild = "",
+	backpack = "rbxassetid://109547333673806",
+	coin = "rbxassetid://121505713863647",
+	day = "rbxassetid://92667916803972",
+	dragon = "rbxassetid://98694492034461",
+	egg = "rbxassetid://89834952165620",
+	friends = "rbxassetid://80909956471831",
+	fusion = "rbxassetid://114076252738820",
+	home = "rbxassetid://114457118787913",
+	index = "rbxassetid://86521527178239",
+	lizard = "rbxassetid://83229949860913",
+	lock = "rbxassetid://104583898978608",
+	mount = "rbxassetid://99811576923230",
+	night = "rbxassetid://112227382730769",
+	orb = "rbxassetid://101465678858398",
+	rebirth = "rbxassetid://127171453770076",
+	roll = "rbxassetid://117953576590815",
+	settings = "rbxassetid://102362898865068",
+	sparkle = "rbxassetid://111253027749405",
+	speed = "rbxassetid://94063058492997",
+	stats = "rbxassetid://78313017279685",
+	strength = "rbxassetid://72635719948728",
+	upgrade = "rbxassetid://72731277104417",
+	wild = "rbxassetid://79545033732548",
 } :: { [string]: string }
 
 -- Cases V3 du HUD (UI/cadres_v3/export/case_<émail>.png, 176 px, image carrée étirée en entier) : facultatives.
@@ -45,12 +46,12 @@ IconesV3.Ids = {
 -- tranche : réservé aux futurs cadres 9 tranches (SliceCenter de UI/cadres_v3/decoupes.json), inutilisé pour les cases.
 export type Cadre = { id: string, tranche: { number }? }
 IconesV3.Cadres = {
-	case_bleu = { id = "" },
-	case_vert = { id = "" },
-	case_rouge = { id = "" },
-	case_orange = { id = "" },
-	case_violet = { id = "" },
-	case_or = { id = "" },
+	case_bleu = { id = "rbxassetid://94200689459645" },
+	case_vert = { id = "rbxassetid://108484868856527" },
+	case_rouge = { id = "rbxassetid://74170408418212" },
+	case_orange = { id = "rbxassetid://124236170422350" },
+	case_violet = { id = "rbxassetid://114665946425893" },
+	case_or = { id = "rbxassetid://132375087325756" },
 } :: { [string]: Cadre }
 
 -- Noms V2 (InterfaceV2, « icone_<nom> ») → clé V3 : un écran qui demande directement une icône V2 reçoit aussi la V3.

@@ -25,29 +25,29 @@ ci-dessous. Une clé laissée vide garde l'icône actuelle : on peut téléverse
 
 | Clé | Fichier à téléverser | Poids | id |
 |---|---|---|---|
-| backpack | `UI/icones_v3/export/icon_backpack_256.png` | 56 Ko | |
-| coin | `UI/icones_v3/export/icon_coin_256.png` | 70 Ko | |
-| day | `UI/icones_v3/export/icon_day_256.png` | 83 Ko | |
-| dragon | `UI/icones_v3/export/icon_dragon_256.png` | 58 Ko | |
-| egg | `UI/icones_v3/export/icon_egg_256.png` | 80 Ko | |
-| friends | `UI/icones_v3/export/icon_friends_256.png` | 45 Ko | |
-| fusion | `UI/icones_v3/export/icon_fusion_256.png` | 67 Ko | |
-| home | `UI/icones_v3/export/icon_home_256.png` | 47 Ko | |
-| index | `UI/icones_v3/export/icon_index_256.png` | 44 Ko | |
-| lizard | `UI/icones_v3/export/icon_lizard_256.png` | 54 Ko | |
-| lock | `UI/icones_v3/export/icon_lock_256.png` | 33 Ko | |
-| mount | `UI/icones_v3/export/icon_mount_256.png` | 42 Ko | |
-| night | `UI/icones_v3/export/icon_night_256.png` | 61 Ko | |
-| orb | `UI/icones_v3/export/icon_orb_256.png` | 70 Ko | |
-| rebirth | `UI/icones_v3/export/icon_rebirth_256.png` | 89 Ko | |
-| roll | `UI/icones_v3/export/icon_roll_256.png` | 41 Ko | |
-| settings | `UI/icones_v3/export/icon_settings_256.png` | 66 Ko | |
-| sparkle | `UI/icones_v3/export/icon_sparkle_256.png` | 84 Ko | |
-| speed | `UI/icones_v3/export/icon_speed_256.png` | 90 Ko | |
-| stats | `UI/icones_v3/export/icon_stats_256.png` | 36 Ko | |
-| strength | `UI/icones_v3/export/icon_strength_256.png` | 70 Ko | |
-| upgrade | `UI/icones_v3/export/icon_upgrade_256.png` | 52 Ko | |
-| wild | `UI/icones_v3/export/icon_wild_256.png` | 53 Ko | |
+| backpack | `UI/icones_v3/export/icon_backpack_256.png` | 56 Ko | rbxassetid://109547333673806 |
+| coin | `UI/icones_v3/export/icon_coin_256.png` | 70 Ko | rbxassetid://121505713863647 |
+| day | `UI/icones_v3/export/icon_day_256.png` | 83 Ko | rbxassetid://92667916803972 |
+| dragon | `UI/icones_v3/export/icon_dragon_256.png` | 58 Ko | rbxassetid://98694492034461 |
+| egg | `UI/icones_v3/export/icon_egg_256.png` | 80 Ko | rbxassetid://89834952165620 |
+| friends | `UI/icones_v3/export/icon_friends_256.png` | 45 Ko | rbxassetid://80909956471831 |
+| fusion | `UI/icones_v3/export/icon_fusion_256.png` | 67 Ko | rbxassetid://114076252738820 |
+| home | `UI/icones_v3/export/icon_home_256.png` | 47 Ko | rbxassetid://114457118787913 |
+| index | `UI/icones_v3/export/icon_index_256.png` | 44 Ko | rbxassetid://86521527178239 |
+| lizard | `UI/icones_v3/export/icon_lizard_256.png` | 54 Ko | rbxassetid://83229949860913 |
+| lock | `UI/icones_v3/export/icon_lock_256.png` | 33 Ko | rbxassetid://104583898978608 |
+| mount | `UI/icones_v3/export/icon_mount_256.png` | 42 Ko | rbxassetid://99811576923230 |
+| night | `UI/icones_v3/export/icon_night_256.png` | 61 Ko | rbxassetid://112227382730769 |
+| orb | `UI/icones_v3/export/icon_orb_256.png` | 70 Ko | rbxassetid://101465678858398 |
+| rebirth | `UI/icones_v3/export/icon_rebirth_256.png` | 89 Ko | rbxassetid://127171453770076 |
+| roll | `UI/icones_v3/export/icon_roll_256.png` | 41 Ko | rbxassetid://117953576590815 |
+| settings | `UI/icones_v3/export/icon_settings_256.png` | 66 Ko | rbxassetid://102362898865068 |
+| sparkle | `UI/icones_v3/export/icon_sparkle_256.png` | 84 Ko | rbxassetid://111253027749405 |
+| speed | `UI/icones_v3/export/icon_speed_256.png` | 90 Ko | rbxassetid://94063058492997 |
+| stats | `UI/icones_v3/export/icon_stats_256.png` | 36 Ko | rbxassetid://78313017279685 |
+| strength | `UI/icones_v3/export/icon_strength_256.png` | 70 Ko | rbxassetid://72635719948728 |
+| upgrade | `UI/icones_v3/export/icon_upgrade_256.png` | 52 Ko | rbxassetid://72731277104417 |
+| wild | `UI/icones_v3/export/icon_wild_256.png` | 53 Ko | rbxassetid://79545033732548 |
 
 Total ≈ 1,4 Mo de fichiers.
 
@@ -78,3 +78,19 @@ Sans elles, les cases sont dessinées par code dans les mêmes couleurs (`Royaum
 
 `speedPlayer` (botte ailée, « Vitesse du joueur ») et `speedLizard` (« Vitesse des lézards »), dans l'écran Améliorations,
 restent en V2 : la V3 n'a qu'une icône « speed » (ailes). Deux icônes V3 à dessiner pour finir l'harmonisation.
+
+## Téléversement réalisé (V253, 2026-12-17)
+
+Les 23 icônes (256 px) et les 6 cases `UI/cadres_v3/export/case_<émail>.png` ont été téléversées depuis la place
+privée de test (outil `upload_image` de Studio, aucune dépense). Ids renseignés dans `Shared/Config/IconesV3.luau`,
+dans le dépôt ET dans Studio (place enregistrée, version 261). Contrôle en jeu : les 28 icônes du HUD portent
+l'attribut `Serie = "V3"` (aucune V2 ni V1 restante).
+
+| Case | id |
+|---|---|
+| case_bleu | rbxassetid://94200689459645 |
+| case_vert | rbxassetid://108484868856527 |
+| case_rouge | rbxassetid://74170408418212 |
+| case_orange | rbxassetid://124236170422350 |
+| case_violet | rbxassetid://114665946425893 |
+| case_or | rbxassetid://132375087325756 |

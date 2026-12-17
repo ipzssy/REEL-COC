@@ -1,5 +1,15 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-17 (nuit, suite) — V253 SYNCHRONISÉE DANS STUDIO ET ESSAYÉE (place privée, version 261).** Les 35 fichiers
+du lot sont dans Studio, tailles identiques à GitHub ; aucune erreur de script au démarrage. Icônes V3 : 23 icônes + 6 cases
+téléversées, ids dans IconesV3 (dépôt et Studio) ; les 28 icônes du HUD sont en V3. Nouveau profil (essai_v253_a) : apparition
+au point (0,3,-22) de la base 1, regard et caméra tournés vers Brindeflamme posé dans l'habitat 1. Base 1 : 896 pièces
+(1 484 avant). Vortex : 34 Beam, 6 émetteurs, 0 interface pour les 4 (598 Beam, 21 émetteurs, 26 interfaces en V248).
+Images/s avec 4 bases remplies : 60,0 (plafond de Studio ; 41,1 en V248), p95 18 ms ; DOUTE : Studio a été réduit pendant
+la séance (le propriétaire utilisait son PC), donc une partie des mesures a pu être prise fenêtre réduite. NON FAIT (séance
+interrompue par respect du propriétaire) : partie réelle de 10 min, vidéos, captures rapprochées, réglages réduits, aperçu
+téléphone. ProfilVierge remis à nil.
+
 **2026-12-17 (nuit) — V253 CORRECTIONS GROUPÉES ÉCRITES, NON TESTÉES EN JEU.** check.sh TOUT EST VERT (115 105 assertions).
 Première expérience (apparition (0,3,-22) dégagée face au dragon posé automatiquement, accueil 5,5 s, caresse → 1er revenu
 simulé 0:22), baptême de l'air 45 s (village + bases, ramassage d'œuf refusé), animations vivantes (sortie horizontale des

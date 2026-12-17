@@ -51,6 +51,25 @@ puis `clampSlots`), sans jamais toucher la sauvegarde réelle `P_<UserId>` du pr
    décor des bases), et référence finale (stabilité). Masquages LOCAUX et restaurés ; rien n'est répliqué ni sauvegardé.
 4. Résultat aussi dans l'attribut local `workspace.MesurePerfResultat` (JSON).
 
+## V253 — 2026-12-17 (nuit), DANS STUDIO (place privée, version 261)
+- Synchronisation : 35 fichiers, contrôle de taille de chaque Source après patch : tous OK.
+- Démarrage Play : « serveur prêt », aucune erreur de script (seul avertissement : rbxassetid://203785492, type
+  d'asset incorrect, antérieur à V253).
+- Nouveau profil `essai_v253_a` (attribut ProfilVierge) : apparition (-118 ; 3,3 ; -105) = local (0,3,-22) de la base 1,
+  regard (-0,96 ; 0 ; -0,29) vers le dragon de départ ; 1 dragon posé, 2 emplacements ; aucun temps mort > 60 s à 0:21.
+- HUD : 28 icônes, attribut Serie = V3 pour les 28 (cases V3 avec images téléversées). Capture
+  CAPTURES/cq_v253_2026-12-17/01_quatre_bases_remplies_hud_v3_pc.jpg.
+- mesurePerf serveur (4 bases remplies, fillBase + fillOthers) : Base1 896 pièces, 12 lumières, 17 GUI 3D ; serveur 54 Hz.
+- Vortex (client) : 34 Beam, 6 émetteurs, 0 interface ; bases 1 et 3 niveau Complet (12 Beam, 3 émetteurs),
+  bases 2 et 4 niveau Léger (5 Beam).
+- Images/s client (caméra fixe au-dessus du village, 4 bases visibles, 10 s par scénario) : référence 60,0 (p95 18,3 ms) ;
+  sans vortex 60,0 ; sans dragons 60,0 ; sans lézards 60,0 ; sans vortex + créatures + décor 60,0 ; fin 59,9. Plafond de
+  Studio atteint : la marge réelle n'est pas mesurable ainsi. Vue rapprochée du vortex stade 9 (base 4) : 60,0, p95 17,9 ms.
+  RÉSERVE : la fenêtre de Studio a été réduite par le propriétaire pendant la séance (vue 3D noire sur certaines
+  captures) ; refaire la mesure fenêtre visible pour la confirmer.
+- NON TESTÉ : partie de 10 minutes, baptême de l'air, accueil (bandeau non vu : déjà terminé au moment du contrôle),
+  vidéos et sons, réglages réduits, émulation téléphone. Aucun appareil mobile réel disponible.
+
 ## V253 — 2026-12-17 (nuit), hors Studio
 check.sh TOUT EST VERT, 115 105 assertions. sim_debutant (médianes de 18 parties) : 1re interaction 0:09, 1er revenu 0:22
 (avant 0:51), 1re amélioration 2:27 (avant 2:38), gain 30 min inchangé à ±1 %. Base 1 : 898 pièces (avant 1 485), 12

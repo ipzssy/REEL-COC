@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## V253 — synchronisation Studio et icônes V3 téléversées (2026-12-17)
+- Les 35 fichiers V253 copiés dans la place privée (version 261) ; tailles contrôlées.
+- 23 icônes V3 et 6 cases V3 téléversées ; ids dans `Shared/Config/IconesV3.luau` et `UI/icones_v3/A_TELEVERSER.md`.
+- Essai en jeu : voir TESTS.md (60 images/s avec 4 bases remplies, sous réserve ; base 1 : 896 pièces ; vortex : 34 Beam).
+
 ## V253 — corrections groupées (écrites, non testées en jeu)
 - Première expérience : Layout.Local.Spawn (0,3,-22), pose automatique du dragon de départ, Bienvenue.luau (accueil), remote
   Bienvenue (Guard.on), premier lot accéléré une fois (GameConfig.PremiereExperience, PROVISOIRE), invite « Poser » relevée.

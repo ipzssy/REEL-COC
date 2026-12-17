@@ -1,5 +1,17 @@
 # DECISIONS.md
 
+## V253 : corrections groupées, priorité à l'expérience du joueur (2026-12-17 nuit) — PROVISOIRE
+- Première expérience : le dragon de départ est POSÉ AUTOMATIQUEMENT dans l'habitat 1 ; apparition au point local
+  (0,3,-22), dégagé, tournée vers lui ; accueil de 5,5 s sautable ; la première caresse fait partir le premier lot
+  (accéléré). Valeurs dans `GameConfig.PremiereExperience` (PROVISOIRE).
+- Baptême de l'air : 45 s au-dessus du village, proposé après la première amélioration ou au bout de 180 s ; ramassage
+  d'œuf refusé pendant le baptême (PROVISOIRE).
+- Vortex : budget de 15 Beam par vortex au plus (60 pour 4), 3 émetteurs, aucune interface 3D ; 4 niveaux de détail ;
+  le rendu dépend toujours du seul stade de Rebirth.
+- Base de référence (base 1 seulement) : budget de 900 pièces ; rien au-dessus du lit sur 6 studs ni devant la sortie sur
+  10 studs (test `basereference`). Les autres bases ne sont pas touchées. Les 12 biomes ne sont pas modifiés.
+- Icônes V3 actives (`IconesV3.Actif = true`) avec repli V2/V1 si un id manque ; cases V3 en image téléversée.
+
 ## Contrôle qualité V248 : économie de la première expérience et outils d'essai (2026-12-18)
 - [P] `Upgrades.LizardSlots.Base` 1 000 → 500 : le Lézardeau de départ (1 orbe par voyage) bride le débutant dès le
   2e dragon ; gain de 50 % sur 30 min (lézards seuls), moments des Renaissances inchangés (±0,03 h). ECONOMY.md
