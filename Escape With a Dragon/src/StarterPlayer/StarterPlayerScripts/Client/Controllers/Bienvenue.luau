@@ -238,7 +238,7 @@ local function jouer(s: { [string]: any })
 	local fiche: any = Catalog.Dragons[espece or ""]
 	local nom: string = if fiche and fiche.name then fiche.name else "Ton dragon"
 	if reglages.skipCutscenes or reglages.reduceMotion then
-		geste(dragon, { "Salut", "Content" })
+		geste(dragon, { "Accueil", "Salut", "Content" }) -- Accueil : piste du dragon de départ v2
 		terminer()
 		return
 	end
@@ -291,7 +291,7 @@ local function jouer(s: { [string]: any })
 		local t = os.clock() - t0
 		if not salue and t >= 0.6 then
 			salue = true
-			geste(dragon, { "Salut", "Content" })
+			geste(dragon, { "Accueil", "Salut", "Content" })
 		elseif not joie and t >= 2.8 then
 			joie = true
 			geste(dragon, { "Rugissement", "Content", "Secoue" })
