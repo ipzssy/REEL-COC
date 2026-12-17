@@ -1,5 +1,12 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-18 — BASES COMPACTES TESTÉES EN JEU (place privée, version 248).** 12 fichiers synchronisés (identiques à
+GitHub), sauvegarde d'essai ProfilVierge (remise à nil). Constaté : 8 habitats par base (2 ouverts au départ, fermés
+visibles ensuite), vols publiés par le serveur, orbes qui s'accumulent, dépôts au collecteur, écran Améliorations
+« Dragons producteurs 6/6 · 8 · Maximum », 47,6 images/s avec 4 bases pleines. Corrigé en jeu : queue de la tornade qui
+traversait la cour (point QueueVortex), dragons superposés au dépôt (EcartStationnaire 8). Captures : CAPTURES/bases_compactes_2026-12-18.
+NON testé en jeu : migration d'une vraie sauvegarde à 21 emplacements (tests Lune seulement), tutoriel, téléphone.
+
 **2026-12-18 — BASES COMPACTES (21 → 8 emplacements) : ÉCRIT, VÉRIFIÉ PAR TESTS, NON TESTÉ EN JEU.** Abandon des 21
 emplacements validé par le propriétaire. Code : 8 habitats variés au plus (2 gratuits), production en vols groupés (même
 taux), vol naturel côté client, nouvelle économie (+100 % par Renaissance, R1 = 4 emplacements, R2 = 6, puis 8), migration

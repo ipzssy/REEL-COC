@@ -62,6 +62,9 @@ Layout.Local = {
 	-- 2026-12-17 : l'entonnoir doré est supprimé ; ce point est désormais le cristal flottant du collecteur magique,
 	-- où plonge la queue de la tornade (VortexFx). FunnelOutlet n'est plus utilisé (gardé pour compatibilité).
 	Funnel = Vector3.new(0, 5.5, -10),
+	-- Bas de la queue de la tornade (2026-12-18, PROVISOIRE) : presque à la verticale sous la tornade (Vortex), au-dessus
+	-- des habitats et des vols ; elle ne traverse plus la cour jusqu'au collecteur (vu en jeu le 2026-12-18).
+	QueueVortex = Vector3.new(0, 24, 22),
 	FunnelOutlet = Vector3.new(0, 3, -10),
 	Collector = Vector3.new(0, 1, -10),
 	SellZone = Vector3.new(0, 1, -44),

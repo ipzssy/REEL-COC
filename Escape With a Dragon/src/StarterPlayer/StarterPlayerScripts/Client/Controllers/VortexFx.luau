@@ -166,7 +166,7 @@ local function build(baseIndex: number, rebirths: number, parent: Instance): Fx
 	-- Flux descendant vers l'entonnoir (là où tombent les orbes)
 	local funnelAtt = Instance.new("Attachment")
 	funnelAtt.Parent = fixed
-	funnelAtt.WorldPosition = (origin * CFrame.new(Layout.Local.Funnel + Vector3.new(0, 4, 0))).Position
+	funnelAtt.WorldPosition = (origin * CFrame.new(Layout.Local.QueueVortex)).Position
 	-- Queue de la tornade (CQ V4) : 3 filaments hélicoïdaux qui se resserrent jusque dans l'embouchure,
 	-- fixes (le rotor tourne autour d'un axe décalé de l'entonnoir), le défilement de texture les anime -> la tornade « plonge » visiblement dans l'entonnoir (plus de vide entre les deux)
 	local tailTop = Vector3.zero

@@ -1,5 +1,13 @@
 # TESTS.md
 
+## Essai en jeu des bases compactes — 2026-12-18 (place privée v248)
+- Serveur : 8 perchoirs et 8 habitats par base ; Unlocked 2 au départ ; fillBase -> vols publiés (VolDuree 9,4 à 14,4 s), OrbesHabitat 0 à 7, aucun Waiting.
+- Visuel (Studio au premier plan, autorisé) : vidéos de 30 s ; trajectoires courbes, orbes portées, dépôt au-dessus du collecteur.
+- Défauts trouvés et corrigés : queue de tornade en diagonale dans la cour ; dragons superposés au point de dépôt.
+- Performances : 47,6 images/s (base pleine + 3 bases remplies visuellement).
+- Écran Améliorations : « Dragons producteurs » 6/6, 8, texte « Un habitat de plus pour un dragon ».
+- Non vérifié en jeu : migration réelle 21 -> 8, tutoriel avec les habitats, téléphone, collisions avec montures.
+
 ## Bases compactes — 2026-12-18
 - check.sh : TOUT EST VERT (StyLua, luau-lsp, 39 825 assertions Lune, rojo build).
 - Nouveaux tests : volsgroupes (taux identique à l'ancien système sur 10 min / 1 h, jour, nuit, transitions ; aucune orbe

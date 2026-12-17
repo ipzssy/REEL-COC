@@ -1,5 +1,9 @@
 # CHANGELOG.md
 
+## Essai en jeu des bases compactes — 2026-12-18
+- `Layout.Local.QueueVortex` : la queue de la tornade descend presque verticalement au fond (ne traverse plus la cour).
+- `HabitatsVol.Vol.EcartStationnaire` 4,5 -> 8 : dépôts côte à côte. Captures `CAPTURES/bases_compactes_2026-12-18/`.
+
 ## Bases compactes — 2026-12-18
 - Économie (`GameConfig`) : MaxProductionSlots 8, SlotPriceGrowth 2, ProductionSlots.Max 6, Rebirth 4/2, ×(1+1·R),
   `RembourserEmplacementsRetires`. `tools/sim_emplacements.luau`.
