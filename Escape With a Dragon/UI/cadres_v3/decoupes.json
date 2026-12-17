@@ -1,0 +1,111 @@
+{
+ "$description": "SliceCenter Roblox (Rect x0,y0,x1,y1 en pixels de l'image) pour chaque élément étirable. PROPOSITION 2026-12-17.",
+ "bouton_or": [
+  56,
+  44,
+  328,
+  92
+ ],
+ "bouton_vert": [
+  56,
+  44,
+  328,
+  92
+ ],
+ "bouton_bleu": [
+  56,
+  44,
+  328,
+  92
+ ],
+ "bouton_rouge": [
+  56,
+  44,
+  328,
+  92
+ ],
+ "bouton_violet": [
+  56,
+  44,
+  328,
+  92
+ ],
+ "plaque_monnaie": [
+  150,
+  48,
+  420,
+  92
+ ],
+ "pastille_alerte": [
+  40,
+  30,
+  340,
+  54
+ ],
+ "fenetre": [
+  232,
+  232,
+  792,
+  536
+ ],
+ "bandeau_titre": [
+  150,
+  20,
+  610,
+  134
+ ],
+ "barre_cadre": [
+  40,
+  40,
+  600,
+  44
+ ],
+ "barre_remplissage": [
+  18,
+  18,
+  578,
+  18
+ ],
+ "case_objet_commune": [
+  40,
+  40,
+  136,
+  136
+ ],
+ "case_objet_rare": [
+  40,
+  40,
+  136,
+  136
+ ],
+ "case_objet_epique": [
+  40,
+  40,
+  136,
+  136
+ ],
+ "case_objet_legendaire": [
+  40,
+  40,
+  136,
+  136
+ ],
+ "onglet_actif": [
+  48,
+  40,
+  208,
+  92
+ ],
+ "onglet_inactif": [
+  48,
+  40,
+  208,
+  92
+ ],
+ "bulle_conseil": [
+  120,
+  60,
+  660,
+  170
+ ]
+}

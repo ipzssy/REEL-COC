@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="176" height="176">
+<!--KIT-->
+<g filter="url(#ombre)"><path d="M36 10 H140 Q166 10 166 36 V140 Q166 166 140 166 H36 Q10 166 10 140 V36 Q10 10 36 10 Z" fill="#1a0b04" /><path d="M36 14 H140 Q162 14 162 36 V140 Q162 162 140 162 H36 Q14 162 14 140 V36 Q14 14 36 14 Z" fill="url(#email_violet)" filter="url(#relief)" /><path d="M42 28 H134 Q148 28 148 42 V134 Q148 148 134 148 H42 Q28 148 28 134 V42 Q28 28 42 28 Z" fill="#1a0b04" /><path d="M43 31 H133 Q145 31 145 43 V133 Q145 145 133 145 H43 Q31 145 31 133 V43 Q31 31 43 31 Z" fill="url(#creux)" /><circle cx="146" cy="30" r="18" fill="#1a0b04"/><circle cx="146" cy="30" r="13" fill="url(#gemme_violette)"/></g>
+</svg>

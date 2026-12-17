@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## Interfaces V3, bases V3, premier dragon — 2026-12-17 (nuit)
+- `UI/icones_v3/` (23 icônes, `_fabrique.py`, `_lisibilite.png`), `UI/cadres_v3/` (26 éléments, `decoupes.json`),
+  `UI/maquettes_hud_v3/` (hud_pc, hud_mobile, menu_dragons_pc).
+- `tools/rendu_ui.py` : taille HTML par `<meta name="taille">`, planche en grille, planche de lisibilité 24→128 px.
+- `CONCEPTS/bases_v3/` : Sanctuaire enchanté, Forteresse draconique, Royaume céleste ; rendus Blender (JPEG), 9 plans
+  légendés, planches, README avec 11 questions d'économie.
+- `CONCEPTS/dragon_depart/` : Braise malicieuse (recommandée), Petit protecteur, Éclaireur des vents ; planche
+  d'expressions ; 5 MP4 (repos, battement, décollage, plané en virage, atterrissage) ; `SENSATIONS_DE_VOL.md`.
+- Index ChatGPT : nouveaux groupes (interfaces, icônes, cadres V3, bases, dragon de départ).
+
 ## Penpot et icônes V2 — 2026-12-17 (soir)
 - Serveur MCP `penpot` ajouté (portée utilisateur) ; procédure de connexion dans `OUTILS_EXTERNES.md`.
 - `ARCHIVES/icones_v1_2026-12-17/` + tag `icones-v1-sauvegarde`.

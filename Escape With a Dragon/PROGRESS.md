@@ -1,5 +1,11 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-17 (nuit) — INTERFACES V3, BASES V3, PREMIER DRAGON : PROPOSITIONS VISUELLES À COMPARER.** DA des icônes V2
+validée par ChatGPT. Livrés (rien n'est intégré au jeu) : 23 icônes V3 + test de lisibilité (`UI/icones_v3`), kit de
+cadres/boutons/fenêtres 9-slice (`UI/cadres_v3`), maquettes HUD PC, téléphone et menu (`UI/maquettes_hud_v3`) ; 3 concepts
+de base × 4/6/8 emplacements (`CONCEPTS/bases_v3`) ; 3 variantes du dragon de départ Brindeflamme + expressions + 5
+animations (`CONCEPTS/dragon_depart`). Penpot toujours en attente de connexion. Biomes inchangés.
+
 **2026-12-17 (soir) — PENPOT INSTALLÉ, REFONTE DES ICÔNES LANCÉE EN ESSAI.** Chaîne Penpot + HTML/CSS + SVG + Blender
 validée par le propriétaire et ChatGPT. Penpot MCP installé (connexion du compte à faire). Icônes V1 sauvegardées
 (`ARCHIVES/icones_v1_2026-12-17`, tag `icones-v1-sauvegarde`). Série d'essai de 4 icônes V2 draconiques (`UI/icones_v2`),

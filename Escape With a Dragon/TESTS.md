@@ -1,5 +1,13 @@
 # TESTS.md
 
+## Interfaces V3, bases, dragon — 2026-12-17 (nuit)
+- Icônes : 23 PNG 512² transparents ; lisibilité examinée à 24/32/48/64/128 px (planche) ; 3 itérations (gantelet,
+  cornes, amis, lune refaits). Non testées dans Roblox.
+- Cadres : 26 PNG, découpes appliquées en CSS border-image dans les maquettes (équivalent SliceCenter, non vérifié dans Roblox).
+- Maquettes HUD : rendues et examinées à l'image (PC 1920×1080, téléphone 1688×780, menu). Pas un test d'appareil réel.
+- Penpot : `claude mcp get penpot` → « Needs authentication » ; création/modification/export NON testés.
+- Bases et dragon : rendus Blender examinés par les agents puis par le coordinateur (planches) ; aucun test en jeu.
+
 ## Penpot et icônes V2 — 2026-12-17 (soir)
 - `claude mcp get penpot` : « Needs authentication » ; aucun outil Penpot visible → création, modification et export
   Penpot NON testés (connexion du compte en attente).

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 100" width="256" height="100">
+<!--KIT-->
+<g filter="url(#ombre)"><path d="M14 92 V36 Q14 12 38 12 H218 Q242 12 242 36 V92 Z" fill="#1a0b04" /><path d="M19 92 V38 Q19 17 40 17 H216 Q237 17 237 38 V92 Z" fill="url(#cuir_nuit)" filter="url(#relief_doux)" /><path d="M22 38 Q22 20 40 20 H216 Q234 20 234 38" fill="none" stroke="url(#or)" stroke-width="5"/></g>
+</svg>

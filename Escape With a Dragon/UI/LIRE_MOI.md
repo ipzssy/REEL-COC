@@ -9,7 +9,21 @@ La V2 vise :
 - des couleurs vives, du relief (biseau et éclat spéculaire), le grain de la matière, un contour sombre épais (#1a0b04),
   une lumière venant d'en haut à gauche, une ombre portée, et un halo pour ce qui est magique.
 
-## Série d'essai `icones_v2/` (4 icônes)
+## INTERFACES V3 (2026-12-17 soir, PROPOSITION — DA des icônes validée par ChatGPT sur la planche V2)
+- `icones_v3/` : **les 23 icônes du jeu** (mêmes clés que `Config/Icons.luau`). Sources générées par
+  `icones_v3/source/_fabrique.py` (coin, egg, orb, rebirth = copies des V2 validées). Nouveaux objets demandés :
+  sac à dos d'aventurier (`backpack`), gantelet draconique (`strength`), ailes (`speed`).
+  `export/_lisibilite.png` : chaque icône à 24, 32, 48, 64 et 128 px sur fond sombre et clair.
+- `cadres_v3/` : boutons (or, vert, bleu, rouge, violet), cases du HUD (6 émaux), plaque de monnaie, pastille d'alerte,
+  fenêtre, bandeau de titre, bouton de fermeture, barre de progression (cadre + remplissage), cases d'objet par
+  rareté, onglets, bulle de conseil, fond de menu. Découpes 9-slice : `cadres_v3/decoupes.json` (SliceCenter Roblox).
+- `maquettes_hud_v3/` : HUD PC 1920 × 1080, HUD téléphone 1688 × 780 (zones joystick et saut de Roblox réservées),
+  menu « Mes dragons » ouvert. Fond = capture réelle du biome 1 ; contenu = HUD actuel (`Hud.luau`), habillage V3.
+  Les valeurs du menu sont des exemples. Police de la maquette : Segoe UI Black ; police Roblox à choisir (PROPOSITION :
+  FredokaOne ou LuckiestGuy).
+- Rien n'est envoyé sur Roblox ni branché dans le jeu avant validation.
+
+## Série d'essai `icones_v2/` (4 icônes, validée)
 Pièce draconique, œuf de dragon, orbe tenu par des serres, Rebirth (médaillon de fer, vortex, ailes).
 - Sources : `icones_v2/source/*.svg`. Le kit de matériaux commun est `_kit.svg` (dégradés, motif d'écailles, filtres
   de relief).
@@ -18,6 +32,11 @@ Pièce draconique, œuf de dragon, orbe tenu par des serres, Rebirth (médaillon
 - Couleurs du kit : `jetons_v2.json` (format W3C, importable dans Penpot).
 - Les icônes ne sont **pas** envoyées sur Roblox et ne sont pas branchées dans le jeu : elles attendent la validation
   du propriétaire et de ChatGPT.
+
+## Lisibilité constatée (planche `_lisibilite.png`)
+Toutes les icônes restent reconnaissables à 32 px. À 24 px, les silhouettes tiennent mais les détails (écailles de
+l'œuf, barres des statistiques, pépins du dé) disparaissent : 24 px est à réserver aux compteurs, les boutons du HUD
+utilisent 48 px ou plus.
 
 ## Commandes
 - `python tools/rendu_ui.py [serie]` : injecte le kit, rend chaque SVG ou HTML en PNG (Edge ou Chrome, sans fenêtre),

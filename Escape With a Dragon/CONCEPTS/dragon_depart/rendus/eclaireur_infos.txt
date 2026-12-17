@@ -1,0 +1,2 @@
+Éclaireur des vents
+triangles=44660

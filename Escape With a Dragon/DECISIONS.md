@@ -1,5 +1,14 @@
 # DECISIONS.md
 
+## Interfaces V3 et chantiers parallèles (2026-12-17 nuit)
+- [V] DA des icônes V2 validée (ChatGPT, planche du commit dc95eb7) et étendue à toutes les icônes.
+- [P] 23 icônes V3, kit de cadres V3, maquettes HUD : à valider avant tout envoi sur Roblox.
+- [P] Boutons du HUD ≥ 48 px ; 24 px réservé aux compteurs (lisibilité constatée).
+- [À DÉCIDER] Bases à 4/6/8 emplacements : contredit la règle validée des 21 emplacements
+  (`GameConfig.Base.MaxProductionSlots`) — accord écrit du propriétaire nécessaire ; impacts dans `CONCEPTS/bases_v3/README.md`.
+- [À DÉCIDER] Dragon de départ = Brindeflamme (pas Braisillon) ; variante recommandée « Braise malicieuse » ; style
+  « mascotte » différent du catalogue à facettes v4 ; statistiques inchangées (production = médiane des Communs).
+
 ## Chaîne graphique et icônes (2026-12-17 soir)
 - [V] Combinaison Penpot + HTML/CSS + SVG + Blender (propriétaire + ChatGPT). Chaîne HTML → PNG conservée.
 - [V] Icônes V1 refusées (trop génériques, sans identité draconique) : refonte complète de leur direction artistique,

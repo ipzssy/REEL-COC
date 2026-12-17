@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" width="760" height="170">
+<!--KIT-->
+<g filter="url(#ombre)"><path d="M20 70 H130 V150 H20 L60 110 Z" fill="#1a0b04" /><path d="M26 76 H124 V144 H30 L64 110 Z" fill="#7a0e10" filter="url(#relief_doux)" /><path d="M740 70 H630 V150 H740 L700 110 Z" fill="#1a0b04" /><path d="M734 76 H636 V144 H730 L696 110 Z" fill="#7a0e10" filter="url(#relief_doux)" /><path d="M100 20 H660 Q676 20 676 36 V118 Q676 134 660 134 H100 Q84 134 84 118 V36 Q84 20 100 20 Z" fill="#1a0b04" /><path d="M104 26 H656 Q670 26 670 40 V114 Q670 128 656 128 H104 Q90 128 90 114 V40 Q90 26 104 26 Z" fill="url(#tissu_rouge)" filter="url(#relief_doux)" /><path d="M96 40 H664 M96 114 H664" stroke="url(#or)" stroke-width="7"/><path d="M110 50 H650" stroke="#fff" stroke-width="10" opacity=".18" stroke-linecap="round"/></g>
+</svg>

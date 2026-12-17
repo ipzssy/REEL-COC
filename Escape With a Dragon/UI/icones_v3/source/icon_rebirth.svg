@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<!--KIT-->
+<defs>
+  <linearGradient id="membrane" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a3d"/><stop offset=".6" stop-color="#c2261a"/><stop offset="1" stop-color="#5a0808"/></linearGradient>
+  <g id="aile">
+    <path d="M200 236 L118 118 L40 108 Q80 156 30 190 Q76 222 52 264 Q104 266 150 304 L178 302 Z" fill="#1a0b04" stroke="#1a0b04" stroke-width="22" stroke-linejoin="round"/>
+    <path d="M200 236 L118 118 L40 108 Q80 156 30 190 Q76 222 52 264 Q104 266 150 304 L178 302 Z" fill="url(#membrane)" filter="url(#relief_doux)"/>
+    <path d="M200 236 L118 118 M118 118 L40 108 M118 118 L30 190 M118 118 L52 264" stroke="#3a0606" stroke-width="8" stroke-linecap="round"/>
+    <path d="M118 118 Q104 92 120 78" fill="none" stroke="#1a0b04" stroke-width="12" stroke-linecap="round"/>
+    <path d="M118 118 Q104 92 120 78" fill="none" stroke="#f4e4c0" stroke-width="5" stroke-linecap="round"/>
+  </g>
+</defs>
+<circle cx="256" cy="256" r="210" fill="url(#halo_violet)"/>
+<g filter="url(#ombre)">
+  <use href="#aile"/>
+  <use href="#aile" transform="translate(512 0) scale(-1 1)"/>
+  <circle cx="256" cy="256" r="152" fill="#1a0b04"/>
+  <circle cx="256" cy="256" r="142" fill="url(#fer)" filter="url(#relief)"/>
+  <g fill="#ffe9a8" stroke="#2a1404" stroke-width="3">
+    <circle cx="256" cy="128" r="8"/><circle cx="256" cy="384" r="8"/><circle cx="128" cy="256" r="8"/><circle cx="384" cy="256" r="8"/>
+  </g>
+  <circle cx="256" cy="256" r="112" fill="#1a0b04"/>
+  <circle cx="256" cy="256" r="104" fill="url(#gemme_violette)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M256 256 m0 -84 a84 84 0 0 1 72 128 a64 64 0 0 1 -100 -8 a40 40 0 0 1 48 -54 a18 18 0 0 1 4 30" stroke="#f6d0ff" stroke-width="9" opacity=".85"/>
+    <path d="M256 256 m0 84 a84 84 0 0 1 -72 -128 a64 64 0 0 1 100 8 a40 40 0 0 1 -48 54" stroke="#c070ff" stroke-width="7" opacity=".9"/>
+  </g>
+  <circle cx="256" cy="256" r="26" fill="url(#braise)"/>
+  <g filter="url(#relief)" stroke="#1a0b04" stroke-width="7" stroke-linejoin="round" fill="url(#or)">
+    <path d="M150 196 A118 118 0 0 1 300 142 L306 118 L346 168 L290 182 L296 160 A98 98 0 0 0 170 206 Z"/>
+    <path d="M362 316 A118 118 0 0 1 212 370 L206 394 L166 344 L222 330 L216 352 A98 98 0 0 0 342 306 Z"/>
+  </g>
+  <ellipse cx="200" cy="180" rx="38" ry="18" fill="#fff" opacity=".35" transform="rotate(-35 200 180)"/>
+</g>
+</svg>

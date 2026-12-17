@@ -1,0 +1,69 @@
+{
+ "concept": "forteresse",
+ "emplacements": 4,
+ "centre": [
+  0.0,
+  -16.0
+ ],
+ "cote": 164.0,
+ "elements": [
+  {
+   "type": "entree",
+   "x": 0,
+   "z": -55,
+   "r": 22
+  },
+  {
+   "type": "taniere",
+   "n": 1,
+   "x": -16,
+   "z": 42,
+   "r": 8.0
+  },
+  {
+   "type": "taniere",
+   "n": 2,
+   "x": 16,
+   "z": 42,
+   "r": 8.0
+  },
+  {
+   "type": "taniere",
+   "n": 3,
+   "x": -42,
+   "z": 14,
+   "r": 8.0
+  },
+  {
+   "type": "taniere",
+   "n": 4,
+   "x": 42,
+   "z": 14,
+   "r": 8.0
+  },
+  {
+   "type": "collecteur",
+   "x": 0.0,
+   "z": 4.0,
+   "r": 10
+  },
+  {
+   "type": "incubateur",
+   "x": -27.0,
+   "z": -30.0,
+   "r": 5
+  },
+  {
+   "type": "station",
+   "x": -34.0,
+   "z": -72.0,
+   "r": 6.5
+  },
+  {
+   "type": "vente",
+   "x": 27.0,
+   "z": -34.0,
+   "r": 4
+  }
+ ]
+}
