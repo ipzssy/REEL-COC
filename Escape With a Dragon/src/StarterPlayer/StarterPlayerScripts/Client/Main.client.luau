@@ -22,5 +22,6 @@ require(Controllers.VolFx).start() -- §0.4 : vrai vol à dos de dragon (Input A
 require(Controllers.MountFx).start()
 require(Controllers.ExplorerFx).start() -- phase 9 : lézards explorateurs
 require(Controllers.TrainingFx).start() -- phase 9 : station d'entraînement de vol
+require(Controllers.ForceFx).start() -- corrections du propriétaire : entraînement de FORCE du personnage
 require(Controllers.RisqueOeuf).start() -- CQ final phase 1 : Accessible / Risqué / Très difficile avant le vol
 require(Controllers.Mobilite).start() -- CQ final phase 1 : jamais immobilisé après une capture

@@ -7,6 +7,9 @@
 - Vrai vol en monture (remplace « pas de vol libre, plané en maintenant le saut »).
 - Vol avec œuf et gardiens volants (remplace « un joueur qui porte un œuf ne peut pas voler »), réglages après simulation.
 - Organisation : dépendances du vol établies avant les phases concernées (`VOL_ET_POURSUITES_AERIENNES.md`).
+- [P] Choix provisoires en attente de validation (2026-12-17) : achat de la Force en pièces désactivé
+  (`Strength.Entrainement = true`) ; stations de Force ouvertes à tous ; toutes les selles volent ; règle R5 des
+  gardiens volants ; œuf conservé lors d'une récupération de chute ; liste complète dans `CORRECTIONS_PRIORITAIRES.md`.
 
 ## Rebirth et vortex — préparation livrée, DÉCISIONS EN ATTENTE du propriétaire (2026-12-16 nuit)
 Dossier `PREPARATION/REBIRTH_VORTEX/README.md`. Rien n'est intégré. À trancher :

@@ -1,5 +1,27 @@
 # TESTS.md
 
+## Corrections prioritaires — 2026-12-17 (nuit), place v242, Studio en ARRIÈRE-PLAN (aucune image)
+- Synchronisation Studio : 28 fichiers, chacun vérifié par somme de contrôle (« OK »).
+- `tools/check.sh` : TOUT EST VERT (28 102 assertions, 0 suite en échec, rojo build OK ; tests `entrainementforce`, `recuperation`, `volmonture` compris).
+- En jeu, clé d'essai (`ProfilVierge` posé en Edit AVANT le lancement, remis à nil après) :
+  - Monde : 4 stations de Force (`Monde/StationsForce`, (−68, −139), (68, −71), (−68, −19), (68, 49)) ; 30 murs
+    dans `Monde/Limites`.
+  - Force : séance ouverte à la station 1, 6 répétitions à 0,85 s → 6 acceptées (reps 0 → 6 / 144), panneau et barre
+    présents ; rafale de 8 messages → 2 acceptées (crédit maximal) ; « stop » ferme la séance et le panneau.
+  - Récupération : chute à y −60 au village → replacé au dernier sol sûr (0, 4, −120) ; sortie au-delà du mur est
+    → récupéré (le joueur est d'abord tombé sous le seuil) ; chute au biome 3 → (0, 4, −700). Journal serveur correct.
+  - Vol (NueeBlanche, selle Voltige) : VolPermis, croisière 36,9, élan 51,7, montée 20 publiés. Décollage (y 7,8 →
+    31,7, EnVol, PlatformStand), montée 1,5 s → y 58, altitude tenue, descente → atterrissage automatique (EnVol nil).
+    Vol en avant : élan mesuré 52,6 studs/s ; arrêté par le mur ouest du village (x −208) ; « Atterrir » → posé.
+    Commandes déclenchées par `InputAction:Fire` (pas de vrai clavier, tactile ni manette).
+  - Poursuite aérienne (voleur de test au nid 1 du biome 1, soulevé à +25 studs) : 1er essai, le gardien ne décollait
+    pas (défaut trouvé : le rayon touchait le corps du voleur) ; corrigé ; 2e essai : décollage à t = 2,0 s, vol à
+    y 34, capture en l'air à t = 7,6 s, œuf rendu, `ChuteControlee` posé.
+  - Console : aucune erreur de script. Message « rbxassetid://203785492 Asset type does not match » ×6, introuvable
+    dans les instances de la place (origine inconnue, à suivre).
+- NON vérifié : rendu à l'écran (stations, effets, ailes, caméra de vol), animation du gardien qui se pose, vrais
+  appareils (téléphone, tablette, console), réglage `PlayerScriptsUseInputActionSystem`, sons (en modération).
+
 ## Phase 3 grande livraison — 2026-12-16 (nuit), place v232, Studio en ARRIÈRE-PLAN
 - (v233) `tools/check.sh` : TOUT EST VERT après l'ajout des 69 animations.
 - (v233) En jeu, client : les 69 animations se chargent (PreloadAsync : Wyverne 15/15, Hydre 15/15, Serpentin 13/13,

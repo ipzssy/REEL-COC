@@ -1,5 +1,12 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-17 (nuit) — CORRECTIONS PRIORITAIRES INTÉGRÉES ET ESSAYÉES EN JEU (place v242, sans image).** Force du
+personnage (4 stations gratuites, cadence vérifiée), village compact, 30 murs invisibles, récupération des chutes
+(3 cas vérifiés), vrai vol en monture (décollage, montée, élan, atterrissage vérifiés), gardiens volants (décollage
+et capture en l'air vérifiés après un correctif). Restent : captures avant/après et vidéos réelles (Studio au premier
+plan = accord du propriétaire), vrais appareils, réglage manuel `PlayerScriptsUseInputActionSystem`, décisions
+listées dans `CORRECTIONS_PRIORITAIRES.md`. Non validé.
+
 **2026-12-16 (nuit) — CORRECTIONS PRIORITAIRES DU PROPRIÉTAIRE EN COURS.** Inscrites au cahier des charges
 (`GAME_DESIGN.md` §0, suivi `CORRECTIONS_PRIORITAIRES.md`) : entraînement de Force du personnage (gratuit, illimité,
 devant chaque base), village et bases compacts (biomes inchangés), défauts de la carte + récupération des chutes,

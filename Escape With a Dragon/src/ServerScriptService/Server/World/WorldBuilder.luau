@@ -16,6 +16,7 @@ local WorldAmbience = require(script.Parent.WorldAmbience)
 local BiomeDressing = require(script.Parent.BiomeDressing)
 local Monde9 = require(script.Parent.Monde9)
 local VortexStages = require(Shared.Config.VortexStages)
+local Espace = require(Shared.Config.Espace)
 
 local WorldBuilder = {}
 
@@ -126,6 +127,7 @@ WorldBuilder.Bases = {} :: { BaseRefs }
 WorldBuilder.Biomes = {} :: { BiomeRefs }
 WorldBuilder.Barrier = nil :: BasePart?
 WorldBuilder.Village = nil :: Model?
+WorldBuilder.Limits = nil :: Instance?
 
 local rng = Random.new(7)
 
@@ -497,7 +499,9 @@ end
 local function buildVillage(root: Instance)
 	local village = Build.make("Model", { Name = "Village", Parent = root }) :: Model
 	WorldBuilder.Village = village
-	local center = Vector3.new(0, -1, (Layout.WildEntranceZ + 260) / 2)
+	-- Village compact (corrections du propriétaire 2026-12-16) : sol limité au village, place au centre des 4 entrées.
+	local center = Layout.VillageCenter - Vector3.new(0, 1, 0)
+	local pc = Layout.PlazaCenter
 	Build.part(
 		village,
 		"Sol",
@@ -511,7 +515,7 @@ local function buildVillage(root: Instance)
 		"Place",
 		Enum.PartType.Cylinder,
 		Vector3.new(1, Layout.PlazaRadius * 2, Layout.PlazaRadius * 2),
-		CFrame.new(0, 0.1, 0) * CFrame.Angles(0, 0, math.pi / 2),
+		CFrame.new(pc + Vector3.new(0, 0.1, 0)) * CFrame.Angles(0, 0, math.pi / 2),
 		PAL.Cobble,
 		Enum.Material.Cobblestone
 	)
@@ -521,7 +525,7 @@ local function buildVillage(root: Instance)
 		"Fontaine",
 		Enum.PartType.Cylinder,
 		Vector3.new(4, 18, 18),
-		CFrame.new(0, 2, 0) * CFrame.Angles(0, 0, math.pi / 2),
+		CFrame.new(pc + Vector3.new(0, 2, 0)) * CFrame.Angles(0, 0, math.pi / 2),
 		Color3.fromRGB(90, 180, 255),
 		Enum.Material.Glass
 	)
@@ -531,18 +535,20 @@ local function buildVillage(root: Instance)
 		"FontaineBord",
 		Enum.PartType.Cylinder,
 		Vector3.new(3, 22, 22),
-		CFrame.new(0, 1.5, 0) * CFrame.Angles(0, 0, math.pi / 2),
+		CFrame.new(pc + Vector3.new(0, 1.5, 0)) * CFrame.Angles(0, 0, math.pi / 2),
 		PAL.CobbleDark,
 		Enum.Material.Marble
 	)
-	dragonStatue(village, Vector3.new(0, 4, 0))
+	dragonStatue(village, pc + Vector3.new(0, 4, 0))
 	-- Couronne de cerisiers, lanternes et bannières autour de la place (maquette 02)
 	local ring = Layout.PlazaRadius + 8
 	for i = 0, 11 do
 		local a = i / 12 * math.pi * 2
-		local p = Vector3.new(math.cos(a) * ring, 0, math.sin(a) * ring)
-		local nearPath = math.abs(p.X) < Layout.PathWidth / 2 + 6 and p.Z < 0
-		if not nearPath then
+		local p = pc + Vector3.new(math.cos(a) * ring, 0, math.sin(a) * ring)
+		local nearPath = math.abs(p.X) < Layout.PathWidth / 2 + 6 and p.Z < pc.Z
+		local avenue = math.abs(p.X) < Layout.AvenueHalf + 6 and p.Z > pc.Z
+		-- village compact : rien dans la bande libre devant les bases
+		if not nearPath and not avenue and not Layout.inBaseArea(p, 5) then
 			if i % 2 == 0 then
 				cherryTree(village, p, 1.1)
 			else
@@ -554,43 +560,41 @@ local function buildVillage(root: Instance)
 		local a = (i + 0.5) / 8 * math.pi * 2
 		banner(
 			village,
-			Vector3.new(math.cos(a) * (Layout.PlazaRadius - 2), 0, math.sin(a) * (Layout.PlazaRadius - 2)),
+			pc + Vector3.new(math.cos(a) * (Layout.PlazaRadius - 2), 0, math.sin(a) * (Layout.PlazaRadius - 2)),
 			-a
 		)
 	end
-	-- Cerisiers épars dans le village, hors allées
-	for _ = 1, 26 do
-		local x = rng:NextNumber(-260, 260)
-		local z = rng:NextNumber(Layout.WildEntranceZ + 20, 240)
-		local inBase = false
-		for _, o in Layout.Bases do
-			if (Vector3.new(x, 0, z) - o.Position).Magnitude < 85 then
-				inBase = true
-			end
-		end
-		if not inBase and math.abs(x) > Layout.PathWidth / 2 + 8 and Vector3.new(x, 0, z).Magnitude > ring + 14 then
-			cherryTree(village, Vector3.new(x, 0, z), rng:NextNumber(0.9, 1.4))
+	-- Cerisiers épars dans le village, hors parcelles, bandes libres, allées, place et réserves (Layout.villageFree).
+	-- Village compact : plus dense qu'avant (40 essais sur une surface deux fois plus petite).
+	local half = Layout.VillageSize / 2
+	for _ = 1, 40 do
+		local x = rng:NextNumber(-half.X + 10, half.X - 10)
+		local z = rng:NextNumber(Layout.WildEntranceZ + 10, Layout.VillageNorthZ - 10)
+		local p = Vector3.new(x, 0, z)
+		if Layout.villageFree(p, 7) then
+			cherryTree(village, p, rng:NextNumber(0.9, 1.4))
 		end
 	end
-	-- Arrière-plan : îles flottantes et cascades
+	-- Arrière-plan : îles flottantes et cascades (décor VOLONTAIRE, sans collision, hors des murs du village)
 	for i, at in
 		{
-			Vector3.new(-330, 90, 120),
-			Vector3.new(320, 110, 40),
-			Vector3.new(-300, 130, -120),
-			Vector3.new(340, 80, 230),
-			Vector3.new(0, 150, 330),
+			Vector3.new(-half.X - 60, 90, pc.Z + 60),
+			Vector3.new(half.X + 50, 110, pc.Z - 20),
+			Vector3.new(-half.X - 45, 130, Layout.WildEntranceZ + 40),
+			Vector3.new(half.X + 60, 80, Layout.VillageNorthZ + 20),
+			Vector3.new(0, 150, Layout.VillageNorthZ + 250),
 		}
 	do
 		floatingIsland(village, at, 0.9 + (i % 3) * 0.3)
 	end
 	-- Panneaux de classement (contenu rempli par LeaderboardService, phase 10)
 	for i, title in { "Meilleurs récolteurs", "Richesse", "Collection", "Rebirth" } do
-		-- Deux panneaux de chaque côté de la place, tournés vers la fontaine (vue dégagée vers l'arche)
+		-- Village compact : « avenue des classements » au nord de la place (vers le futur Colisée), deux panneaux de
+		-- chaque côté, tournés vers l'axe central (avant : de part et d'autre de la place, à x = ±76).
 		local side = if i <= 2 then -1 else 1
-		local z = if i % 2 == 1 then -16 else 16
-		local x = side * (Layout.PlazaRadius + 30)
-		local cf = CFrame.lookAt(Vector3.new(x, 14, z), Vector3.new(0, 14, z * 0.4))
+		local z = pc.Z + Layout.PlazaRadius + (if i % 2 == 1 then 26 else 52)
+		local x = side * (Layout.AvenueHalf + 8)
+		local cf = CFrame.lookAt(Vector3.new(x, 14, z), Vector3.new(0, 14, z))
 		-- CQ V4 : panneau lisible = cadre de bois sombre, liseré doré, petit toit, poteaux ; texte sur SurfaceGui
 		-- (titre + 5 lignes) rempli par LeaderboardService. Plus de billboard flottant (chevauchements).
 		local board = Build.part(
@@ -677,12 +681,13 @@ local function buildVillage(root: Instance)
 		end
 		board:SetAttribute("Leaderboard", title)
 	end
-	-- Chemin vers la zone sauvage
+	-- Chemin vers la zone sauvage (de l'arche au centre de la place)
+	local alleeLen = pc.Z - Layout.WildEntranceZ
 	Build.part(
 		village,
 		"Allee",
-		Vector3.new(Layout.PathWidth, 0.2, 200),
-		CFrame.new(0, 0.05, Layout.WildEntranceZ + 100),
+		Vector3.new(Layout.PathWidth, 0.2, alleeLen),
+		CFrame.new(0, 0.05, Layout.WildEntranceZ + alleeLen / 2),
 		PAL.Cobble,
 		Enum.Material.Cobblestone
 	)
@@ -743,17 +748,72 @@ local function buildVillage(root: Instance)
 		}
 	)
 	WorldBuilder.Barrier = barrier
-	-- Murs invisibles du village
-	local half = Layout.VillageSize / 2
-	for _, w in
-		{
-			{ Vector3.new(2, 80, Layout.VillageSize.Z), Vector3.new(-half.X, 40, center.Z) },
-			{ Vector3.new(2, 80, Layout.VillageSize.Z), Vector3.new(half.X, 40, center.Z) },
-			{ Vector3.new(Layout.VillageSize.X, 80, 2), Vector3.new(0, 40, center.Z + half.Z) },
-		}
-	do
-		Build.part(village, "Limite", w[1], CFrame.new(w[2]), Color3.new(), nil, { Transparency = 1, CanQuery = false })
+	-- Prairie de réserve du futur Colisée, au nord, derrière le mur du village (rien n'y est posé ; collines
+	-- de WorldAmbience écartées). Sol visuel seulement tant que l'arène n'est pas intégrée.
+	local cz, rs = Layout.ColiseeCenter, Layout.ColiseeReserve
+	local zSud = Layout.VillageNorthZ
+	local zNordRes = cz.Z + 70 + 12
+	Build.part(
+		village,
+		"ReserveColisee",
+		Vector3.new(math.max(rs.X + 40, Layout.VillageSize.X), 2, zNordRes - zSud),
+		CFrame.new(cz.X, -1, (zSud + zNordRes) / 2),
+		Color3.fromRGB(120, 200, 100),
+		Enum.Material.Grass,
+		{ CanCollide = false, CanQuery = false, CanTouch = false }
+	)
+end
+
+-- ===== Limites invisibles (corrections du propriétaire 2026-12-16 : chutes hors de la carte) =====
+-- Murs invisibles jusqu'à Espace.HauteurMurs autour du village, au-dessus des falaises des 12 biomes et au fond du
+-- biome 12 : on ne sort plus en sautant, en planant ou en volant. Volumes AJOUTÉS (aucun décor de biome modifié).
+-- CanCollide pour les personnages et les montures ; CanQuery coupé : invisibles pour les lancers de rayons du jeu
+-- (caméra, sol des gardiens, visée) ; CanTouch coupé.
+local function buildLimits(root: Instance)
+	local folder = Build.make("Folder", { Name = "Limites", Parent = root })
+	local H = Espace.HauteurMurs
+	local props = { Transparency = 1, CanQuery = false, CanTouch = false, CastShadow = false }
+	local function wall(name: string, size: Vector3, at: Vector3)
+		local p = Build.part(folder, name, size, CFrame.new(at), Color3.new(), Enum.Material.SmoothPlastic, props)
+		p.CanCollide = true
 	end
+	local yc = (H - 20) / 2 -- de -20 à H
+	local hy = H + 20
+	-- village : flancs est / ouest, nord (le tronçon central s'ouvrira vers le Colisée), sud de part et d'autre de
+	-- l'entrée du biome 1 (au-delà des falaises du biome 1 : vide avant cette correction)
+	local half = Layout.VillageSize / 2
+	local vc = Layout.VillageCenter
+	local t = 4
+	wall("LimiteVillageO", Vector3.new(t, hy, Layout.VillageSize.Z + 2 * t), Vector3.new(-half.X - t / 2, yc, vc.Z))
+	wall("LimiteVillageE", Vector3.new(t, hy, Layout.VillageSize.Z + 2 * t), Vector3.new(half.X + t / 2, yc, vc.Z))
+	wall(
+		"LimiteVillageN",
+		Vector3.new(Layout.VillageSize.X + 2 * t, hy, t),
+		Vector3.new(0, yc, Layout.VillageNorthZ + t / 2)
+	)
+	local inner = Layout.BiomeWidth / 2
+	local sudLen = half.X - inner
+	for _, side in { -1, 1 } do
+		wall(
+			"LimiteVillageS",
+			Vector3.new(sudLen + t, hy, t),
+			Vector3.new(side * (inner + sudLen / 2 + t / 2), yc, Layout.WildEntranceZ - t / 2)
+		)
+	end
+	-- biomes : au-dessus et le long des falaises (face intérieure à x = ±100), un tronçon par biome (taille < 2048)
+	for i = 1, Layout.BiomeCount do
+		local c = Layout.biomeCenter(i)
+		for _, side in { -1, 1 } do
+			wall(
+				string.format("LimiteBiome%02d", i),
+				Vector3.new(10, hy, Layout.BiomeLength + 2),
+				Vector3.new(side * (inner + 5), yc, c.Z)
+			)
+		end
+	end
+	-- fond du biome 12 (le mur « FinDuMonde » ne faisait que 80 studs de haut)
+	wall("LimiteFin", Vector3.new(Layout.BiomeWidth + 20, hy, 10), Vector3.new(0, yc, Layout.EndZ - 5))
+	WorldBuilder.Limits = folder
 end
 
 local Palette = PAL
@@ -1669,6 +1729,22 @@ local function buildBiome(root: Instance, index: number): BiomeRefs
 		theme.accent,
 		Enum.Material.Neon
 	)
+	-- Corrections du propriétaire (2026-12-16) : le linteau flottait à 31,5 studs sans appui (biomes 10-12) et, rendu
+	-- invisible par Monde9 (biomes 1-9), restait une barre SOLIDE en l'air (gênante pour le vol). Linteau sans
+	-- collision + deux piliers posés au sol sous ses extrémités, hors du chemin (|x| = 41 > 35). Monde9 masque et
+	-- rend traversables ces piliers là où le seuil sculpté de la maquette les remplace.
+	gate.CanCollide = false
+	gate.CanQuery = false
+	for _, side in { -1, 1 } do
+		Build.part(
+			model,
+			"PortePilier",
+			Vector3.new(4, 31.6, 4),
+			CFrame.new(side * (Layout.PathWidth / 2 + 6), 15.8, gateZ),
+			theme.accent:Lerp(Color3.new(0, 0, 0), 0.45),
+			Enum.Material.Slate
+		)
+	end
 	Build.billboard(
 		gate,
 		string.format("%d · %s", index, Catalog.Biomes[index].name),
@@ -1731,13 +1807,14 @@ end
 local function dressVillageV5(village: Instance, f: Instance)
 	local gold, marble = PAL.Gold, Color3.fromRGB(236, 232, 245)
 	local free = { CanCollide = false, CastShadow = false }
+	local pc = Layout.PlazaCenter -- village compact : tout ce qui était centré en (0, 0, 0) suit la place
 	-- 1) Statue : gradins de marbre autour du socle, liserés d'or, plaque, jets d'eau, fleurs
 	for k, r in { 15, 13.2 } do
 		local step = deco(
 			f,
 			"Gradin",
 			Vector3.new(k * 0.9, r * 2, r * 2),
-			CFrame.new(0, k * 0.45 + 0.1, 0) * CFrame.Angles(0, 0, math.pi / 2),
+			CFrame.new(pc + Vector3.new(0, k * 0.45 + 0.1, 0)) * CFrame.Angles(0, 0, math.pi / 2),
 			marble:Lerp(PAL.CobbleDark, 0.15 * k),
 			Enum.Material.Marble,
 			{ CanCollide = false }
@@ -1747,14 +1824,22 @@ local function dressVillageV5(village: Instance, f: Instance)
 			f,
 			"GradinOr",
 			Vector3.new(0.3, r * 2 + 0.3, r * 2 + 0.3),
-			CFrame.new(0, k * 0.9 - 0.12, 0) * CFrame.Angles(0, 0, math.pi / 2),
+			CFrame.new(pc + Vector3.new(0, k * 0.9 - 0.12, 0)) * CFrame.Angles(0, 0, math.pi / 2),
 			gold,
 			Enum.Material.Foil,
 			free
 		)
 		trim.Shape = Enum.PartType.Cylinder
 	end
-	local plaque = deco(f, "Plaque", Vector3.new(7, 2.4, 0.4), CFrame.new(0, 7.6, -6.3), gold, Enum.Material.Foil, free)
+	local plaque = deco(
+		f,
+		"Plaque",
+		Vector3.new(7, 2.4, 0.4),
+		CFrame.new(pc + Vector3.new(0, 7.6, -6.3)),
+		gold,
+		Enum.Material.Foil,
+		free
+	)
 	local sg = Instance.new("SurfaceGui")
 	sg.Face = Enum.NormalId.Front
 	sg.CanvasSize = Vector2.new(350, 120)
@@ -1776,7 +1861,7 @@ local function dressVillageV5(village: Instance, f: Instance)
 			f,
 			"Jet",
 			Vector3.new(0.6, 0.6, 0.6),
-			CFrame.new(math.cos(ang) * 9.5, 3.5, math.sin(ang) * 9.5),
+			CFrame.new(pc + Vector3.new(math.cos(ang) * 9.5, 3.5, math.sin(ang) * 9.5)),
 			Color3.fromRGB(150, 220, 255),
 			Enum.Material.Glass,
 			{ CanCollide = false, Transparency = 1 }
@@ -1802,7 +1887,7 @@ local function dressVillageV5(village: Instance, f: Instance)
 			"FleurStatue",
 			Enum.PartType.Ball,
 			Vector3.one * 1.2,
-			CFrame.new(math.cos(ang) * 16.2, 1.4, math.sin(ang) * 16.2),
+			CFrame.new(pc + Vector3.new(math.cos(ang) * 16.2, 1.4, math.sin(ang) * 16.2)),
 			FLOWER_COLORS[k % #FLOWER_COLORS + 1],
 			Enum.Material.SmoothPlastic,
 			{ CanCollide = false, CanQuery = false, CanTouch = false }
@@ -1884,7 +1969,8 @@ local function dressVillageV5(village: Instance, f: Instance)
 		for k = 0, 5 do
 			local z = Layout.WildEntranceZ + 24 + k * 26
 			local x = side * (Layout.PathWidth / 2 + 3)
-			if Vector3.new(x, 0, z).Magnitude > Layout.PlazaRadius + 4 then
+			-- village compact : les haies s'arrêtent avant les arches fleuries des allées des bases
+			if z < pc.Z - Layout.PlazaRadius - 8 then
 				deco(
 					f,
 					"Haie",
@@ -1901,8 +1987,8 @@ local function dressVillageV5(village: Instance, f: Instance)
 	-- 4) Arches fleuries au-dessus des allées des bases (hauteur libre 14 studs)
 	for _, o in Layout.Bases do
 		local entrance = o:PointToWorldSpace(Vector3.new(0, 0, -58))
-		local dir = Vector3.new(entrance.X, 0, entrance.Z).Unit
-		local mid = dir * (Layout.PlazaRadius + 8)
+		local dir = (Vector3.new(entrance.X, 0, entrance.Z) - pc).Unit
+		local mid = pc + dir * (Layout.PlazaRadius + 8)
 		local cf = CFrame.lookAt(mid, mid + dir)
 		for _, sx in { -7.5, 7.5 } do
 			deco(
@@ -1940,8 +2026,8 @@ local function dressVillageV5(village: Instance, f: Instance)
 	-- 5) Grandes formations de cristaux aux quatre coins de la place
 	for k = 0, 3 do
 		local ang = (k + 0.5) / 4 * math.pi * 2
-		local p = Vector3.new(math.cos(ang), 0, math.sin(ang)) * (Layout.PlazaRadius + 18)
-		if math.abs(p.X) > Layout.PathWidth / 2 + 6 or p.Z > 0 then
+		local p = pc + Vector3.new(math.cos(ang), 0, math.sin(ang)) * (Layout.PlazaRadius + 18)
+		if (math.abs(p.X) > Layout.PathWidth / 2 + 6 or p.Z > pc.Z) and not Layout.inBaseArea(p, 6) then
 			crystalCluster(f, CFrame.new(p) * CFrame.Angles(0, ang, 0), Color3.fromRGB(150, 220, 255), 2.4)
 		end
 	end
@@ -1950,10 +2036,11 @@ end
 local function dressVillage(village: Instance)
 	local f = Build.make("Folder", { Name = "Habillage", Parent = village })
 	local pave = Color3.fromRGB(214, 196, 168)
+	local pc = Layout.PlazaCenter
 	for _, o in Layout.Bases do
 		-- allée de la place à l'entrée de la base (devant = -Z local de la base)
 		local entrance = o:PointToWorldSpace(Vector3.new(0, 0, -58))
-		local from = Vector3.new(entrance.X, 0, entrance.Z).Unit * (Layout.PlazaRadius - 2)
+		local from = pc + (Vector3.new(entrance.X, 0, entrance.Z) - pc).Unit * (Layout.PlazaRadius - 2)
 		local to = Vector3.new(entrance.X, 0, entrance.Z)
 		local len = (to - from).Magnitude
 		local cf = CFrame.lookAt((from + to) / 2 + Vector3.new(0, 0.12, 0), to + Vector3.new(0, 0.12, 0))
@@ -1971,21 +2058,27 @@ local function dressVillage(village: Instance)
 		for k = 1, 2 do
 			local p = cf * CFrame.new(0, 0, -len / 2 + k * len / 3)
 			for side = -1, 1, 2 do
-				lantern(f, (p * CFrame.new(side * 7.5, 0, 0)).Position - Vector3.new(0, 0.12, 0))
+				local lp = (p * CFrame.new(side * 7.5, 0, 0)).Position - Vector3.new(0, 0.12, 0)
+				if not Layout.inBaseArea(lp, 1) then -- bande libre devant la base : aucun poteau
+					lantern(f, lp)
+				end
 			end
 		end
 	end
 	-- cristaux et massifs de fleurs autour de la place, entre les cerisiers
 	for i = 0, 7 do
 		local a = (i + 0.25) / 8 * math.pi * 2
-		local p = Vector3.new(math.cos(a), 0, math.sin(a)) * (Layout.PlazaRadius + 3)
-		if math.abs(p.X) < Layout.PathWidth / 2 + 4 and p.Z < 0 then
+		local p = pc + Vector3.new(math.cos(a), 0, math.sin(a)) * (Layout.PlazaRadius + 3)
+		if math.abs(p.X) < Layout.PathWidth / 2 + 4 and p.Z < pc.Z then
+			continue
+		end
+		if math.abs(p.X) < Layout.AvenueHalf and p.Z > pc.Z then
 			continue
 		end
 		if i % 2 == 0 then
 			crystalCluster(f, CFrame.new(p) * CFrame.Angles(0, a, 0), Color3.fromRGB(170, 140, 255), 1.6)
 		else
-			flowerBed(f, CFrame.lookAt(p, Vector3.zero) * CFrame.Angles(0, math.pi / 2, 0), 10)
+			flowerBed(f, CFrame.lookAt(p, pc) * CFrame.Angles(0, math.pi / 2, 0), 10)
 		end
 	end
 	dressVillageV5(village, f)
@@ -1995,6 +2088,7 @@ function WorldBuilder.build()
 	local root = Workspace:FindFirstChild("Monde") or Build.make("Folder", { Name = "Monde", Parent = Workspace })
 	WorldAmbience.build()
 	buildVillage(root)
+	buildLimits(root)
 	dressVillage(root:FindFirstChild("Village") :: Instance)
 	for i = 1, #Layout.Bases do
 		WorldBuilder.Bases[i] = buildBase(root, i)

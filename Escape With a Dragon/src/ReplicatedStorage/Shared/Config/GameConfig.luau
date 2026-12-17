@@ -215,7 +215,18 @@ GameConfig.Upgrades = {
 	},
 	OrbSellValue = { Name = "Valeur des orbes", Base = 300, Growth = 1.65, PerLevel = 0.10, Max = 40, Unit = "%" },
 	LizardSlots = { Name = "Lézards actifs", Base = 1_000, Growth = 3.2, PerLevel = 1, Max = 9, Unit = "" },
-	Strength = { Name = "Force", Base = 250, Growth = 1.55, PerLevel = 2, Max = 50, Unit = "" },
+	-- Corrections du propriétaire (2026-12-16) : la Force se GAGNE à la station d'entraînement (gratuit, illimité ;
+	-- Config/EntrainementForce, Services/ForceService). Elle ne se vend plus au panneau (Entrainement = true) ; Base et
+	-- Growth restent pour le simulateur (référence « achat ») et la variante économique C. Niveaux achetés conservés.
+	Strength = {
+		Name = "Force",
+		Base = 250,
+		Growth = 1.55,
+		PerLevel = 2,
+		Max = 50,
+		Unit = "",
+		Entrainement = true, -- PROVISOIRE (décision du propriétaire à confirmer) : false = achat en pièces rétabli
+	},
 	Speed = { Name = "Vitesse", Base = 250, Growth = 1.6, PerLevel = 0.6, Max = 30, Unit = "" },
 	ProductionSlots = {
 		Name = "Dragons producteurs",

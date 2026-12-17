@@ -1,0 +1,28 @@
+--!strict
+-- Corrections du propriétaire (2026-12-16 nuit) : limites de l'espace aérien et récupération des chutes.
+-- Partagé serveur / client. PROPRIÉTAIRE DU FICHIER : chantier « Village et carte » (valeurs) ; le vol et les
+-- poursuites aériennes ne font que LIRE ce module (API stable ci-dessous). PROVISOIRE : valeurs à mesurer en jeu.
+local Layout = require(script.Parent.Layout)
+
+local Espace = {}
+
+-- Altitude (Y) au-dessous de laquelle un joueur est considéré comme tombé dans le vide.
+Espace.SeuilChute = -40 -- PROVISOIRE
+
+-- Plafond de vol (Y absolu) à une position donnée. Au-dessus, le vol est ramené vers le bas.
+function Espace.plafond(pos: Vector3): number
+	if Layout.biomeAt(pos) == 0 then
+		return 140 -- PROVISOIRE : village
+	end
+	return 120 -- PROVISOIRE : couloirs des biomes
+end
+
+-- Demi-largeur (X) praticable en vol à une position donnée (au-delà : mur invisible).
+function Espace.demiLargeur(pos: Vector3): number
+	if Layout.biomeAt(pos) == 0 then
+		return Layout.VillageSize.X / 2
+	end
+	return Layout.BiomeWidth / 2
+end
+
+return Espace

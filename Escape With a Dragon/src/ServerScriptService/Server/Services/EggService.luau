@@ -963,7 +963,13 @@ end
 
 -- Hauteur de la cible au-dessus du sol (studs, pieds du personnage) ; grande valeur au-dessus du vide.
 local function hauteurAuSol(r: BasePart, hum: Humanoid?): number
-	rayons.FilterDescendantsInstances = ignorer()
+	local list = ignorer()
+	-- le personnage de la cible elle-même (joueur ou personnage de test) ne doit jamais servir de « sol »
+	local modele = r:FindFirstAncestorOfClass("Model")
+	if modele then
+		table.insert(list, modele)
+	end
+	rayons.FilterDescendantsInstances = list
 	local hit = workspace:Raycast(r.Position, Vector3.new(0, -400, 0), rayons)
 	local pieds = r.Size.Y / 2 + (if hum then hum.HipHeight else 2)
 	if not hit then

@@ -110,6 +110,13 @@ Dossier : [CAPTURES/VISITE_COMPLETE](https://github.com/ipzssy/REEL-COC/tree/cla
 
 <!-- fin:CAPTURES/VISITE_COMPLETE -->
 
+<!-- debut:SUIVI_VISUEL/2026-12-16_corrections_village -->
+## Suivi visuel — corrections prioritaires : village compact (2026-12-17) — PLAN CALCULÉ, pas une capture
+Plans dessinés à partir des coordonnées du jeu (`tools/plan_village.py`), pas des images de Studio.
+- [Plan avant](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_corrections_village/plan_avant.png) · [plan après](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_corrections_village/plan_apres.png) · [comparaison](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_corrections_village/plan_comparaison.png) · [distances](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_corrections_village/distances.md) · [notes](https://github.com/ipzssy/REEL-COC/blob/claude/escape-dragon-roblox-game-xn099v/Escape%20With%20a%20Dragon/SUIVI_VISUEL/2026-12-16_corrections_village/README.md)
+- Reste à faire : captures et vidéos réelles avant/après (Studio au premier plan, accord du propriétaire).
+<!-- fin:SUIVI_VISUEL/2026-12-16_corrections_village -->
+
 <!-- debut:SUIVI_VISUEL/2026-12-16_lezards_v8 -->
 ## Suivi visuel — lézards v8 (2026-12-16 nuit) — installés dans la place privée, non vus en jeu
 Rendus Blender hors jeu.

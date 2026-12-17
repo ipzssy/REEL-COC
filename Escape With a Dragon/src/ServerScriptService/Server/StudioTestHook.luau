@@ -286,6 +286,7 @@ function StudioTestHook.start()
 		elseif command == "mutShowcase" then
 			-- Invoke("mutShowcase", "Braisillon") : la même espèce avec les 8 mutations, alignée au village (captures)
 			local ModelFactory = require(game.ReplicatedStorage.Shared.Util.ModelFactory)
+			local Layout = require(game.ReplicatedStorage.Shared.Config.Layout)
 			local old = workspace:FindFirstChild("VitrineMutations")
 			if old then
 				old:Destroy()
@@ -295,7 +296,8 @@ function StudioTestHook.start()
 			local sp = Catalog.Dragons[tostring(userId)] or Catalog.DragonList[1]
 			for i, m in Catalog.MutationList do
 				local model = ModelFactory.dragon(sp :: any, m.id)
-				model:PivotTo(CFrame.new(-56 + (i - 1) * 16, 3, -120) * CFrame.Angles(0, math.pi, 0))
+				-- village compact : alignés au nord de l'avenue des classements, tournés vers la place
+				model:PivotTo(CFrame.new(-42 + (i - 1) * 12, 3, Layout.PlazaCenter.Z + 112))
 				model.Parent = folder
 			end
 			folder.Parent = workspace

@@ -1,0 +1,9 @@
+Prix cumulé de la Force achetée : F2 637 · F5 3.61K · F10 35.9K · F15 325K · F20 2.91M · F25 26.0M · F30 233M · F35 2.08B · F40 18.6B · F45 166B · F50 1.49T
+Entraînement cumulé (cadence maximale) : F2 22 rép. / 0 min · F5 80 rép. / 1 min · F10 389 rép. / 5 min · F15 1280 rép. / 17 min · F20 3207 rép. / 43 min · F25 6707 rép. / 89 min · F30 12385 rép. / 165 min · F35 20910 rép. / 279 min · F40 33008 rép. / 440 min · F45 49460 rép. / 659 min · F50 71095 rép. / 948 min
+== ACHAT (jeu actuel) (profil base, 12 graines)
+  temps de jeu médian pour atteindre la Force : F2 2.6 h (12/12) · F5 4.5 h (12/12) · F10 6.8 h (12/12) · F15 10.4 h (12/12) · F20 13.8 h (12/12) · F25 27.0 h (8/12) · F30 34.8 h (1/12) · F35 — (0/12) · F40 — (0/12) · F45 — (0/12) · F50 — (0/12)
+  à  1 h : biome volé méd. 2 · Renaissances méd. 1 · Force méd. 1 · gagné méd. 207K
+  à  5 h : biome volé méd. 11 · Renaissances méd. 5 · Force méd. 6 · gagné méd. 68.6M
+  à 10 h : biome volé méd. 12 · Renaissances méd. 9 · Force méd. 14 · gagné méd. 1.91B
+  à 25 h : biome volé méd. 12 · Renaissances méd. 23 · Force méd. 23 · gagné méd. 459B
+  à 50 h : biome volé méd. 12 · Renaissances méd. 46 · Force méd. 26 · gagné méd. 10.3T

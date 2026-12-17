@@ -1,5 +1,27 @@
 # CHANGELOG.md
 
+## Corrections prioritaires du propriétaire — 2026-12-16/17 (nuit), place v242 — EN COURS, non validé
+- **Force du personnage** : `Config/EntrainementForce`, `Logic/EntrainementForce` (+ test), `Services/ForceService`,
+  `Controllers/ForceFx`. Une station devant chaque base (estrade, râtelier, monolithe runique), gratuite et illimitée,
+  1 répétition / 0,8 s au plus (seau de jetons), progression sauvegardée (`profile.forceTraining`), niveaux achetés
+  conservés ; animation procédurale R15/R6, barre runique, étincelles, onde, « +1 », grand effet de niveau, panneau
+  PC / tactile / manette. Achat de la Force en pièces désactivé (`Strength.Entrainement = true`, PROVISOIRE).
+  Sons originaux `blender/force/*.wav` (138017947823073, 121247814490694). `tools/sim_force.luau`, `ENTRAINEMENT_FORCE.md`.
+- **Village compact** : `Layout` (bases parallèles x ±140, z −105 / 15, place (0, 0, −45), village 420 × 280, réserve
+  du Colisée au nord), `WorldBuilder`, `WorldAmbience` ; biomes et `WildEntranceZ` inchangés. `VILLAGE_COMPACT.md`,
+  `tools/plan_village.py`.
+- **Carte** : `Config/Espace` (seuil de chute, plafonds, hauteur des murs), 30 murs invisibles (`Monde/Limites`),
+  linteau de porte sans collision + piliers posés au sol, berges invisibles le long des falaises (`World/BergesBiomes`,
+  `tools/berges_monde9.py`). Récupération automatique : `Logic/Recuperation` (+ test), `Services/RecuperationService`
+  (dernier sol sûr, œuf conservé, jamais de raccourci, aucune sanction).
+- **Vol en monture** (commit f92d494, intégré ici) : `Config/Vol`, `Logic/VolMonture` (+ test), `Controllers/VolFx`
+  (Input Action System, caméra, chute contrôlée), `MountService` (intention `VolMonture`), `MoveCheck` 3D, `MountFx`
+  (battements synchronisés, roulis, tangage).
+- **Poursuites aériennes** : `EggService` (gardien qui décolle, vole avec évitement par rayons, se pose, capture en 3D),
+  `Logic/GuardianChase` (règle R5), `GuardianFx` (ailes, lévitation des terrestres).
+- Correctif après essai en jeu : la mesure de hauteur de la cible exclut désormais le personnage de la cible lui-même
+  (le rayon touchait le corps d'un personnage de test et le gardien ne décollait jamais).
+
 ## Phase 3, grande livraison (lots 4 à 8 regroupés) — 2026-12-16 (nuit), place v232 — EN COURS
 - Dragons v4 : `blender/scripts/dragon_especes_v4.py` (surcouche, v3 conservée) — pupilles, reflets, cornes cerclées,
   écailles des flancs, runes et braises des raretés hautes ; 10 lots envoyés et installés (`install_dragons_v4.luau`).

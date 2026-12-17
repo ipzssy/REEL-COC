@@ -22,11 +22,13 @@ local order = {
 	"FusionService",
 	"MountService",
 	"TrainingService",
+	"ForceService", -- corrections du propriétaire : entraînement de FORCE du personnage
 	"AssistanceService", -- refonte V2 : remplace TutorialService (ordre imposé)
 	"OfflineService",
 	"LeaderboardService",
 	"AdminService",
 	"MoveWatchService",
+	"RecuperationService", -- corrections du propriétaire : récupération des chutes
 }
 for _, name in order do
 	local ok, err = pcall(function()

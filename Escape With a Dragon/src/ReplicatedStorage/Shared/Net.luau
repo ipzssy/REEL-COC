@@ -31,6 +31,7 @@ Net.Events = {
 	"BuySaddle", -- C->S : (id de selle)
 	"EquipSaddle", -- C->S : (id de selle)
 	"ToggleMount", -- C->S : () monter / descendre
+	"VolMonture", -- C->S : ("decoller" | "atterrir") — §0.4 vol en monture (intention ; le serveur valide)
 	"FuseDragons", -- C->S : (uidA, uidB, confirmé: boolean) — phase 7
 	"ToggleDragonLock", -- C->S : (uid) — phase 7, cadenas anti-suppression
 	"FusionReveal", -- S->C : résultat d'une fusion (affichage)
@@ -43,6 +44,7 @@ Net.Events = {
 	"Tutorial", -- C->S : ("pause" | "resume" | "skip") — phase 8
 	"IndexOpened", -- C->S : () ouverture de l'Index (assistance) — phase 8
 	"Assistance", -- C->S : ("complet" | "discret" | "aucun" | "chemin_on" | "chemin_off" | "plus_tard") — refonte V2
+	"ForceTraining", -- C->S : ("start" | "rep" | "stop") — entraînement de FORCE du personnage (ForceService)
 	"UseMutationItem", -- C->S : (itemId, "dragon" | "egg", uid) — phase 7, fiole de mutation garantie
 }
 Net.Functions = {

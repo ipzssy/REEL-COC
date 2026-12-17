@@ -2,28 +2,54 @@
 -- Plan de la carte, partagé serveur/client (aucune position n'a besoin d'être répliquée).
 -- Axe -Z = vers la zone sauvage. Les 12 biomes sont COLLÉS bout à bout le long de -Z (carte linéaire).
 --
---      Z+  [Base 3]   [Base 4]
---          [Base 1] Place [Base 2]
---      Z-  ===== Barrière / entrée sauvage =====
+-- Corrections du propriétaire (2026-12-16 nuit) : VILLAGE COMPACT (voir VILLAGE_COMPACT.md). Les 12 biomes, la
+-- barrière d'entrée (WildEntranceZ) et leurs dimensions sont INCHANGÉS ; seuls la zone des bases et le village bougent.
+--
+--      Z+        (réserve du futur Colisée, au nord, hors des murs actuels)
+--          [Base 3] →  avenue des classements  ← [Base 4]
+--                         ( Place )
+--          [Base 1] →     allée principale    ← [Base 2]
+--      Z-  ===== Arche / barrière / entrée sauvage (z = -200) =====
 --          | Biome 1 | Biome 2 | ... | Biome 12 |  (vers -Z)
 
 local Layout = {}
 
-Layout.VillageSize = Vector3.new(560, 2, 460)
-Layout.PlazaRadius = 46
+Layout.WildEntranceZ = -200 -- barrière (NE PAS CHANGER : début du biome 1)
 
--- Origine de chaque base (le devant de la base regarde la place centrale).
+-- Place centrale : au milieu des 4 entrées de base (avant : centre (0, 0, 0), rayon 46).
+Layout.PlazaCenter = Vector3.new(0, 0, -45)
+Layout.PlazaRadius = 40
+
+-- Bases parallèles, face à l'axe central (BASES_MONDE §1.6, option A) : plus aucun chevauchement des parcelles
+-- (avant : lookAt(0, 0, z × 0,2) → parcelles 1/3 et 2/4 superposées de 12,4 studs). Écart entre parcelles : 10 studs.
+Layout.BaseOffsetX = 140 -- centre de parcelle à x = ±140 (avant ±170)
+Layout.BaseOffsetZ = 60 -- centres à z = place ± 60 (avant z = 60 et 180)
 local function baseCF(x: number, z: number): CFrame
 	local pos = Vector3.new(x, 0, z)
-	return CFrame.lookAt(pos, Vector3.new(0, 0, z * 0.2))
+	return CFrame.lookAt(pos, Vector3.new(0, 0, z))
 end
 Layout.Bases = {
-	baseCF(-170, 60),
-	baseCF(170, 60),
-	baseCF(-170, 180),
-	baseCF(170, 180),
+	baseCF(-Layout.BaseOffsetX, Layout.PlazaCenter.Z - Layout.BaseOffsetZ),
+	baseCF(Layout.BaseOffsetX, Layout.PlazaCenter.Z - Layout.BaseOffsetZ),
+	baseCF(-Layout.BaseOffsetX, Layout.PlazaCenter.Z + Layout.BaseOffsetZ),
+	baseCF(Layout.BaseOffsetX, Layout.PlazaCenter.Z + Layout.BaseOffsetZ),
 }
 Layout.BaseSize = Vector3.new(110, 1, 110)
+-- Bande libre devant chaque parcelle (z local de -55 à -88) : station de Force (Local.Entrainement), arrivée des
+-- joueurs, futures portes de base. Aucun décor de village n'y est posé.
+Layout.FrontReserve = 33
+
+-- Bord nord du village (les parcelles 3/4 s'arrêtent à z = 70) et emprise du village (murs invisibles).
+Layout.VillageNorthZ = 80
+Layout.VillageSize = Vector3.new(420, 2, Layout.VillageNorthZ - Layout.WildEntranceZ) -- avant 560 × 460
+Layout.VillageCenter = Vector3.new(0, 0, (Layout.WildEntranceZ + Layout.VillageNorthZ) / 2)
+-- Avenue nord (des classements vers le futur Colisée) : demi-largeur laissée libre sur l'axe central.
+Layout.AvenueHalf = 16
+-- Réserve du Colisée (PREPARATION/ARENE : emprise 150 × 190 parvis compris, centre proposé). Son corps (±70) passe
+-- au nord des parcelles 3/4 ; le parvis (z 53 → 82) prolonge l'avenue. À l'intégration, le mur nord du village
+-- est déplacé au-delà (VillageNorthZ) et la prairie de réserve devient le sol de l'arène. Rien n'est posé dedans.
+Layout.ColiseeCenter = Vector3.new(0, 0, 180)
+Layout.ColiseeReserve = Vector3.new(150, 0, 197) -- x ±75, z de 53 à 250
 -- Demi-ouverture de la clôture à l'avant. Le stand de vente occupe le milieu (± 8) : il reste un passage libre de
 -- chaque côté, assez large pour une grande monture (CQ phase 7 : à 12, le stand fermait l'entrée des 4 bases).
 Layout.GateHalf = 22
@@ -38,6 +64,9 @@ Layout.Local = {
 	UpgradePanel = Vector3.new(-30, 0, -42),
 	Spawn = Vector3.new(0, 3, -36),
 	Showcase = Vector3.new(30, 0, -38),
+	-- Corrections du propriétaire (2026-12-16 nuit) : station d'entraînement de FORCE du personnage, juste devant la
+	-- base, à gauche de l'entrée (hors clôture). La zone du village doit laisser ~30 studs libres devant chaque base.
+	Entrainement = Vector3.new(-34, 0, -72),
 }
 
 -- 21 perchoirs de dragons : 3 rangées de 7, en arc à l'arrière de la base.
@@ -68,12 +97,12 @@ function Layout.toWorld(baseIndex: number, localPos: Vector3): Vector3
 	return Layout.Bases[baseIndex]:PointToWorldSpace(localPos)
 end
 
--- Phase 9 : station d'entraînement de vol, au village, à droite du chemin vers la zone sauvage (zone libre vérifiée).
+-- Phase 9 : station d'entraînement de vol, au village, à droite de l'allée près de l'arche (village compact :
+-- avant (80, 0, -120), désormais entre l'arche et la base 2, hors de la bande libre de la base 2).
 -- -Z local = le pupitre et l'invite, tournés vers la place centrale.
-Layout.TrainingStation = CFrame.new(80, 0, -120) * CFrame.Angles(0, math.pi, 0)
+Layout.TrainingStation = CFrame.new(62, 0, -178) * CFrame.Angles(0, math.pi, 0)
 
--- Zone sauvage
-Layout.WildEntranceZ = -200 -- barrière
+-- Zone sauvage (WildEntranceZ est défini en tête de fichier)
 Layout.WildSpawn = CFrame.new(0, 4, -185) * CFrame.Angles(0, 0, 0)
 Layout.BiomeLength = 260
 Layout.BiomeWidth = 200
@@ -97,6 +126,67 @@ function Layout.nestLocal(nestIndex: number): Vector3
 	local side = if nestIndex % 2 == 0 then 1 else -1
 	local z = (nestIndex - 2) * 70
 	return Vector3.new(side * 62, 1, z)
+end
+
+-- Fin de la carte (fond du biome 12).
+Layout.EndZ = Layout.WildEntranceZ - Layout.BiomeLength * Layout.BiomeCount
+
+-- Village compact : vrai si la position (XZ) tombe sur une parcelle de base ou sa bande libre avant (marge en studs).
+function Layout.inBaseArea(pos: Vector3, margin: number): boolean
+	local half = Layout.BaseSize.X / 2 + margin
+	for _, o in Layout.Bases do
+		local l = o:PointToObjectSpace(Vector3.new(pos.X, 0, pos.Z))
+		if
+			math.abs(l.X) <= half
+			and l.Z <= Layout.BaseSize.Z / 2 + margin
+			and l.Z >= -(Layout.BaseSize.Z / 2 + Layout.FrontReserve) - margin
+		then
+			return true
+		end
+	end
+	return false
+end
+
+-- Vrai si un décor de village peut être posé en pos (rayon d'encombrement r) : hors parcelles et bandes libres,
+-- hors allée principale et avenue nord, hors place, hors station de vol, hors réserve du Colisée, dans les murs.
+function Layout.villageFree(pos: Vector3, r: number): boolean
+	local p = Vector3.new(pos.X, 0, pos.Z)
+	local half = Layout.VillageSize.X / 2
+	if math.abs(p.X) > half - r - 4 or p.Z < Layout.WildEntranceZ + r + 4 or p.Z > Layout.VillageNorthZ - r - 4 then
+		return false
+	end
+	if Layout.inBaseArea(p, r) then
+		return false
+	end
+	local pc = Layout.PlazaCenter
+	if (p - pc).Magnitude < Layout.PlazaRadius + 12 + r then
+		return false -- place et sa couronne (cerisiers, lanternes, cristaux)
+	end
+	if p.Z < pc.Z and math.abs(p.X) < Layout.PathWidth / 2 + r + 2 then
+		return false -- allée principale (arche → place)
+	end
+	if p.Z >= pc.Z and math.abs(p.X) < Layout.AvenueHalf + 14 + r then
+		return false -- avenue nord et ses panneaux de classement (x = ±24)
+	end
+	for _, o in Layout.Bases do
+		-- allée pavée de la place à l'entrée de la base (WorldBuilder.dressVillage), 11 studs de large
+		local e = o:PointToWorldSpace(Vector3.new(0, 0, -58))
+		local to = Vector3.new(e.X, 0, e.Z)
+		local seg = to - pc
+		local t = math.clamp((p - pc):Dot(seg) / seg:Dot(seg), 0, 1)
+		if (pc + seg * t - p).Magnitude < 8 + r then
+			return false
+		end
+	end
+	local ts = Layout.TrainingStation.Position
+	if (Vector3.new(ts.X, 0, ts.Z) - p).Magnitude < 22 + r then
+		return false
+	end
+	local c, s = Layout.ColiseeCenter, Layout.ColiseeReserve
+	if math.abs(p.X - c.X) < s.X / 2 + r and p.Z > c.Z - 127 - r then
+		return false
+	end
+	return true
 end
 
 return Layout

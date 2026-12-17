@@ -35,6 +35,9 @@ for _, name in
 		"securite_reseau",
 		"meilleursdragons",
 		"economievariante",
+		"recuperation",
+		"volmonture",
+		"entrainementforce",
 	}
 do
 	T.suite(name, require(`./{name}.spec`))

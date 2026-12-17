@@ -34,6 +34,10 @@ Les 9 autres archétypes de dragon restent en primitives tant qu'ils n'ont pas d
 | Tenebres | 72133759393645 | 72278705808956 | 98888199688817 |
 | Cosmique | 78812686243913 | 114596539784602 | 108518310131141 |
 
+## Sons de l'entraînement de Force (2026-12-16, `tools/synth_force_sounds.py` -> `blender/force/`, assets Audio, en modération)
+- force_repetition.wav : 138017947823073
+- force_niveau.wav : 121247814490694
+
 ## Sons originaux de l'éclosion (CQ V5, `tools/synth_hatch_sounds.py` -> `blender/sons/`, assets Audio)
 | Son | Audio |
 |---|---|

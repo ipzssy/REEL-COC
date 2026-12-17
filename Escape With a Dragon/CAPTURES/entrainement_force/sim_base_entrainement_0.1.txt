@@ -1,0 +1,9 @@
+Prix cumulé de la Force achetée : F2 637 · F5 3.61K · F10 35.9K · F15 325K · F20 2.91M · F25 26.0M · F30 233M · F35 2.08B · F40 18.6B · F45 166B · F50 1.49T
+Entraînement cumulé (cadence maximale) : F2 21 rép. / 0 min · F5 73 rép. / 1 min · F10 334 rép. / 4 min · F15 1069 rép. / 14 min · F20 2648 rép. / 35 min · F25 5509 rép. / 73 min · F30 10143 rép. / 135 min · F35 17097 rép. / 228 min · F40 26964 rép. / 360 min · F45 40378 rép. / 538 min · F50 58016 rép. / 774 min
+== ENTRAÎNEMENT gratuit, 10 % du temps de jeu à la station (profil base, 12 graines)
+  temps de jeu médian pour atteindre la Force : F2 0.1 h (12/12) · F5 0.2 h (12/12) · F10 0.8 h (12/12) · F15 2.4 h (12/12) · F20 5.9 h (12/12) · F25 12.3 h (12/12) · F30 22.6 h (12/12) · F35 38.0 h (12/12) · F40 — (0/12) · F45 — (0/12) · F50 — (0/12)
+  à  1 h : biome volé méd. 1 · Renaissances méd. 1 · Force méd. 11 · gagné méd. 191K
+  à  5 h : biome volé méd. 10 · Renaissances méd. 5 · Force méd. 19 · gagné méd. 43.1M
+  à 10 h : biome volé méd. 12 · Renaissances méd. 9 · Force méd. 23 · gagné méd. 2.13B
+  à 25 h : biome volé méd. 12 · Renaissances méd. 23 · Force méd. 30 · gagné méd. 582B
+  à 50 h : biome volé méd. 12 · Renaissances méd. 44 · Force méd. 37 · gagné méd. 9.26T

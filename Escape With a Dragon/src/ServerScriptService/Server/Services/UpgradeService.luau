@@ -97,6 +97,13 @@ function UpgradeService.start()
 			BaseService.refreshSlots(player)
 			return true
 		end
+		-- Corrections du propriétaire (2026-12-16) : la Force se gagne à la station d'entraînement, plus en pièces
+		if (u :: any).Entrainement then
+			if premier then
+				Session.notify(player, "Info", "La Force s'entraîne gratuitement à la station devant ta base.")
+			end
+			return false
+		end
 		local level = Session.upgradeLevel(profile, id)
 		if level >= u.Max then
 			return false

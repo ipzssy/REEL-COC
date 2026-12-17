@@ -234,10 +234,16 @@ end
 
 -- Cache l'ancien visuel du biome (collisions et attributs conservés) et archive l'habillage prototype.
 local function retire(model: Model, index: number)
-	for _, name in { "Sol", "Chemin", "Falaise", "Porte" } do
+	for _, name in { "Sol", "Chemin", "Falaise", "Porte", "PortePilier" } do
 		for _, p in model:GetChildren() do
 			if p.Name == name and p:IsA("BasePart") then
 				p.Transparency = 1
+				if name == "PortePilier" then
+					-- le seuil sculpté de la maquette (Seuil<i>) a ses propres piliers, sans collision : un pilier
+					-- invisible mais solide serait un obstacle fantôme
+					p.CanCollide = false
+					p.CanQuery = false
+				end
 				-- l'ancien titre flottant de la porte doublerait le panneau sculpté de la maquette
 				for _, g in p:GetChildren() do
 					if g:IsA("BillboardGui") or g:IsA("SurfaceGui") then
@@ -281,6 +287,50 @@ local function retire(model: Model, index: number)
 		old.Parent = arch
 	end
 end
+
+-- Corrections du propriétaire (2026-12-16) : le relief visuel de la maquette remonte entre |x| = 92 et la falaise
+-- (|x| = 100) alors que le sol de collision reste plat (y = 0) : on s'enfonçait de 1 à 8 studs dans la pente, et
+-- les décors posés sur elle semblaient flotter. Rampes de collision invisibles (coins) qui suivent la pente mesurée
+-- (World/BergesBiomes, généré par tools/berges_monde9.py), par tronçons de 10 studs. Rien n'est posé sur le chemin
+-- ni près des nids (|x| ≥ 93). Seulement si le décor Monde9 du biome est réellement posé.
+local BERGE_SEG = 10
+local BERGE_X0, BERGE_X1 = 93, 100
+function Monde9.berges(model: Model, index: number)
+	local mod = script.Parent:FindFirstChild("BergesBiomes")
+	if not mod or not mod:IsA("ModuleScript") then
+		return
+	end
+	local data = ((require :: any)(mod) :: { [number]: { gauche: { number }, droite: { number } } })[index]
+	if not data then
+		return
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = "Berges"
+	local top = Layout.biomeCenter(index).Z + Layout.BiomeLength / 2
+	local width = BERGE_X1 - BERGE_X0
+	for _, side in { -1, 1 } do
+		local hs: { number } = if side < 0 then data.gauche else data.droite
+		for k, h in ipairs(hs) do
+			if h < 0.4 then
+				continue
+			end
+			local z = top - (k - 0.5) * BERGE_SEG
+			local center = Vector3.new(side * (BERGE_X0 + width / 2), h / 2, z)
+			local w = Instance.new("WedgePart")
+			w.Name = "Berge"
+			w.Anchored = true
+			w.Transparency = 1
+			w.CanTouch = false
+			w.CastShadow = false
+			-- le côté haut d'un coin est à +Z local : on le tourne vers la falaise
+			w.Size = Vector3.new(BERGE_SEG + 0.2, h, width)
+			w.CFrame = CFrame.lookAt(center, center - Vector3.new(side, 0, 0))
+			w.Parent = folder
+		end
+	end
+	folder.Parent = model
+end
+local berges = Monde9.berges
 
 function Monde9.apply(model: Model, index: number): boolean
 	if not table.find(GameConfig.Monde9.Biomes, index) then
@@ -347,6 +397,7 @@ function Monde9.apply(model: Model, index: number): boolean
 		pl.Parent = a
 	end
 	retire(model, index)
+	berges(model, index)
 	folder:SetAttribute("DecorRetire", retires) -- CQ V10 final : décors non posés devant nids et gardien
 	folder.Parent = model
 	model:SetAttribute("Monde9", count)

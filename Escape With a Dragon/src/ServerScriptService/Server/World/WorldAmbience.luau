@@ -92,37 +92,41 @@ local BIOME_MATS: { { top: Enum.Material, core: Enum.Material } } = {
 function WorldAmbience.buildTerrain()
 	local t = Workspace.Terrain
 	local rng = Random.new(20261209)
-	-- Couronne de collines autour du village (hors parcelles : |x| > 240 ou z > 250)
-	local halfX = Layout.VillageSize.X / 2
-	local zMax = Layout.WildEntranceZ + Layout.VillageSize.Z
+	-- Village compact (corrections du propriétaire 2026-12-16) : on efface d'abord tout relief déjà présent sur
+	-- l'emprise du village (anciennes buttes à (±100, -40) et (±90, 120) qui tomberaient maintenant sur les
+	-- parcelles), puis on repose la couronne de collines HORS des murs. Une colline de rayon r a une emprise au sol
+	-- de 0,84 r (boule centrée 0,55 r sous le sol) : son centre est placé à 0,84 r + 4 au-delà du mur, jamais dedans.
+	local half = Layout.VillageSize / 2
+	local zSud, zNord = Layout.WildEntranceZ, Layout.VillageNorthZ
+	t:FillBlock(
+		CFrame.new(0, 50, (zSud + zNord) / 2),
+		Vector3.new(Layout.VillageSize.X - 2, 140, Layout.VillageSize.Z - 2),
+		Enum.Material.Air
+	)
+	local function hors(r: number): number
+		return 0.84 * r + 4 + rng:NextNumber(0, 10)
+	end
+	local cz, rs = Layout.ColiseeCenter, Layout.ColiseeReserve
+	local zColisee = cz.Z + 70 + 12 -- fond de la réserve du Colisée
+	-- flancs est / ouest (du sud du village jusqu'au fond de la réserve du Colisée)
 	for i = 0, 15 do
-		local z = Layout.WildEntranceZ + 20 + i * (Layout.VillageSize.Z / 15)
+		local z = zSud + 10 + i * ((zColisee - zSud) / 15)
 		for _, side in { -1, 1 } do
-			hill(
-				t,
-				Vector3.new(side * (halfX + rng:NextNumber(10, 40)), 0, z),
-				rng:NextNumber(38, 60),
-				rng:NextNumber(30, 70),
-				rng,
-				i % 3 == 0
-			)
+			local r = rng:NextNumber(38, 60)
+			hill(t, Vector3.new(side * (half.X + hors(r)), 0, z), r, rng:NextNumber(30, 70), rng, i % 3 == 0)
 		end
 	end
+	-- nord : de part et d'autre de la réserve du Colisée (laissée libre), puis derrière elle
 	for i = 0, 12 do
-		local x = -halfX + i * (Layout.VillageSize.X / 12)
-		hill(
-			t,
-			Vector3.new(x, 0, zMax + rng:NextNumber(10, 40)),
-			rng:NextNumber(40, 64),
-			rng:NextNumber(30, 80),
-			rng,
-			i % 4 == 1
-		)
+		local x = -half.X + i * (Layout.VillageSize.X / 12)
+		local r = rng:NextNumber(40, 64)
+		if math.abs(x) - 0.84 * r > rs.X / 2 + 16 then
+			hill(t, Vector3.new(x, 0, zNord + hors(r)), r, rng:NextNumber(30, 80), rng, i % 4 == 1)
+		end
+		hill(t, Vector3.new(x, 0, zColisee + hors(r)), r, rng:NextNumber(30, 80), rng, i % 4 == 1)
 	end
-	-- Petites buttes entre les bases et la place (jamais sur la parcelle ni sur la place)
-	for _, p in
-		{ Vector3.new(-90, 0, 120), Vector3.new(90, 0, 120), Vector3.new(-100, 0, -40), Vector3.new(100, 0, -40) }
-	do
+	-- Petites buttes entre l'arche et les bases 1 / 2 (hors parcelles, bandes libres et station de vol)
+	for _, p in { Vector3.new(-150, 0, -182), Vector3.new(150, 0, -182) } do
 		hill(t, p, 16, 6, rng, false)
 	end
 	-- Biomes : crêtes continues de chaque côté (remplacent visuellement les falaises plates)

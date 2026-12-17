@@ -4,11 +4,27 @@ Texte de la demande : `GAME_DESIGN.md` §0. Dépendances du vol : `VOL_ET_POURSU
 
 | # | Correction | Statut | Responsable |
 |---|---|---|---|
-| 1 | Entraînement de Force du personnage, station devant chaque base, gratuit et illimité | en cours | agent « Force » |
-| 2 | Zone des bases et village compacts (biomes inchangés) | en cours | agent « Village et carte » |
-| 3 | Défauts de la carte + récupération automatique des chutes | relevé fait (ci-dessous), corrections en cours | agent « Village et carte » |
-| 4 | Vrai vol en monture | en cours | agent « Vol » |
-| 5 | Œufs et poursuites aériennes | après le vol et la carte (dépendances D6 à D9) | agent « Vol », ensuite |
+| 1 | Entraînement de Force du personnage, station devant chaque base, gratuit et illimité | intégré, essayé en jeu (v242) ; non vu à l'écran | agent « Force » |
+| 2 | Zone des bases et village compacts (biomes inchangés) | intégré (v242) ; plan calculé seulement, captures réelles à faire | agent « Village et carte » |
+| 3 | Défauts de la carte + récupération automatique des chutes | intégré, récupération essayée en jeu (3 cas) | agent « Village et carte » |
+| 4 | Vrai vol en monture | intégré, essayé en jeu (commandes simulées) | agent « Vol » |
+| 5 | Œufs et poursuites aériennes | intégré, décollage et capture en l'air essayés en jeu | agent « Vol » |
+
+
+## Décisions attendues du propriétaire (2026-12-17)
+- **Force** : achat en pièces supprimé (niveaux achetés conservés) ? courbe `10 + 0,22·L^2,5` répétitions (F20 en
+  35 min, F50 en 12,9 h de séance) ? stations ouvertes à tous (`AnyBase`) ? avenir de l'ancienne station de vitesse ?
+- **Vol** : toutes les selles volent (l'écran Selles affiche encore « Plané ») ; règle R5 des gardiens (débutant 28 %
+  de captures au sol / 26 % en vol haut ; gros œuf : 72 % au sol / 55 % en vol) ; touches (F, Espace, Ctrl/C, Maj ;
+  manette Y, A, B, R2 ; boutons tactiles).
+- **Village** : plan compact ; réserve du Colisée hors des murs actuels ; œuf conservé en cas de chute ; berges
+  invisibles ; valeurs d'`Espace` (seuil −40, plafonds 150 / 120).
+- **Réglage manuel** dans Studio : `Workspace.PlayerScriptsUseInputActionSystem = Enabled` (non modifiable par script).
+
+## Restant
+- Captures avant/après de la zone des bases et vidéos de jeu réel : exigent Studio au premier plan (accord du propriétaire).
+- Vrais appareils (téléphone, tablette, console) non essayés. Sons de la Force en modération.
+- Message console « rbxassetid://203785492 » d'origine inconnue.
 
 ## Relevé de la carte dans Studio (place v233, partie de test, journal uniquement)
 Mesures automatiques sur le monde construit en jeu (`workspace.Monde`). Studio en arrière-plan : aucune image.
