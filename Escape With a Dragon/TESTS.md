@@ -66,6 +66,9 @@ puis `clampSlots`), sans jamais toucher la sauvegarde réelle `P_<UserId>` du pr
 
 ProfilVierge remis à nil à la fin.
 
+Séance au premier plan (même soir) : images/s client 41,1 (détail et défauts dans CAPTURES/cq_v248_2026-12-17/LIRE_MOI.md) ;
+vrai nouveau joueur `neuf_20261217_2` : dragon posé 1:00, 1re orbe 1:28, 1er revenu 1:31 ; apparition dans l'échoppe (défaut).
+
 ## Essai en jeu des bases compactes — 2026-12-18 (place privée v248)
 - Serveur : 8 perchoirs et 8 habitats par base ; Unlocked 2 au départ ; fillBase -> vols publiés (VolDuree 9,4 à 14,4 s), OrbesHabitat 0 à 7, aucun Waiting.
 - Visuel (Studio au premier plan, autorisé) : vidéos de 30 s ; trajectoires courbes, orbes portées, dépôt au-dessus du collecteur.

@@ -1,5 +1,11 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+**2026-12-17 (soir, séance au premier plan avec accord) — V248 VUE EN JEU.** Preuves : CAPTURES/cq_v248_2026-12-17/
+(LIRE_MOI.md). 41 images/s avec 4 bases remplies (décor des bases +17, vortex V248 +12 avec 598 Beam, lézards +11,
+dragons +10). Vidéo rapprochée du cycle d'un dragon faite. DÉFAUTS : nouveau joueur qui apparaît dans l'échoppe, invite
+« Poser » invisible, vortex en segments plats, décollage sous la voûte de l'habitat 5, pattes figées en vol. Vrai nouveau
+joueur : 1er revenu à 1:31. Rien corrigé dans ce lot : attendre l'avis du propriétaire.
+
 **2026-12-17 (soir) — V248 SYNCHRONISÉE ET ESSAYÉE CÔTÉ SERVEUR (place privée).** Les 12 fichiers du lot V248 sont
 dans Studio, identiques à GitHub. Constaté en jeu : base 1 construite avec l'architecture de référence (1 484 pièces,
 12 lumières, 8 habitats, enseigne gravée « Base de … »), aucune erreur de script. **Migration réelle 21 -> 8 : CONFORME**

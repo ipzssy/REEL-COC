@@ -1,5 +1,8 @@
 # CHANGELOG.md
 
+## Preuves en jeu V248 — 2026-12-17 (soir)
+- CAPTURES/cq_v248_2026-12-17/ : captures, vidéo du cycle d'un dragon, planche, mesure d'images/s. Aucun code modifié.
+
 ## V248 synchronisée et essayée côté serveur — 2026-12-17 (soir)
 - Place privée : WorldBuilder, BaseReference, VortexFx, Visuals, CreatureAnim, MutationFx, Monde9Lod, HabitatsVol,
   TrajectoireVol, ProductionService, GameConfig, StudioTestHook identiques à GitHub.
