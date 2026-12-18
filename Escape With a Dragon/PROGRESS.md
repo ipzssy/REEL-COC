@@ -581,3 +581,4 @@ Rapport : CAPTURES/cq_v10_final/RAPPORT_FINAL.md.
 - 2026-12-18 : validation finale V1 en jeu faite (partie complète profil neuf, interfaces, téléphone simulé, perfs) ; tag `v1-candidate-finale`, place v294. Reste : vrais appareils, 4 joueurs, intégration et publication sur accord.
 - 2026-12-18 : V294 validée par le propriétaire comme candidate aux essais joueurs. Guide ACCES_JOUEURS_ET_TESTEURS.md (testeurs anticipés Roblox, mode Essai, rien de public). Caresse : enquête en cours (Studio fermé).
 - 2026-12-18 : caresse corrigée et vérifiée (V296), place privée publiée en mode Essai (toujours PRIVATE). À faire par le propriétaire : taille de serveur 4, inviter les testeurs, essai téléphone réel et à 4.
+- 2026-12-18 soir : bases compactes, panneaux physiques d'amélioration, entraînements automatiques — écrits, testés en jeu sans affichage ; captures et vidéo à faire (Studio affiché).

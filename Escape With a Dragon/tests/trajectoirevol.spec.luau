@@ -3,7 +3,8 @@ local TV = require("../src/ReplicatedStorage/Shared/Logic/TrajectoireVol")
 local HV = require("../src/ReplicatedStorage/Shared/Config/HabitatsVol")
 
 local CFG = HV.Vol
-local COLLECTEUR = TV.v(0, 1, -10)
+local E = require("../src/ReplicatedStorage/Shared/Config/EchelleBase")
+local COLLECTEUR = TV.v(0, 1 * E, -10 * E) -- Layout.Local.Collector (bases compactes)
 
 local function dist(a, b)
 	return TV.len(TV.sub(a, b))

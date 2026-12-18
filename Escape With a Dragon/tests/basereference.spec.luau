@@ -1,8 +1,9 @@
+-- Cotes de CONSTRUCTION (Layout.LocalBrut, HabitatsVol.habitatBrut) : la base est réduite ensuite d un bloc (EchelleBase).
 -- Base de référence V253 (Shared/Config/BaseReference, WorldBuilder.buildBaseReference) : budget et dégagements.
 -- Construit le VRAI WorldBuilder hors Studio (place produite par `rojo build`, DataModel émulé par Lune) et vérifie :
 --   * budget : <= 900 pièces, <= 12 lumières, aucun BillboardGui actif dans la base 1 ;
 --   * rond d'apparition : aucune pièce au-dessus du sol (y > 0,6) jusqu'à 20 studs dans un rayon de 7 studs autour de
---     Layout.Local.Spawn (0, 3, -22) (point fixé pour la première expérience) ;
+--     Layout.LocalBrut.Spawn (0, 3, -22) (point fixé pour la première expérience) ;
 --   * sortie des dragons : pour chaque habitat, rien (hors verrou, lit et brindilles) dans la colonne au-dessus du lit
 --     (rayon 4,5, de sol + 0,6 à sol + 6) ni devant l'ouverture (largeur 10, 10 studs au-delà du lit, même hauteur),
 --     décor des autres habitats compris ;
@@ -174,8 +175,8 @@ return function(T)
 	end
 
 	-- 2. Rond d'apparition (rayon 7, du sol à 20 studs)
-	local sp = Layout.Local.Spawn
-	T.ok(sp ~= nil, "Layout.Local.Spawn défini")
+	local sp = Layout.LocalBrut.Spawn
+	T.ok(sp ~= nil, "Layout.LocalBrut.Spawn défini")
 	local centre = Vector3.new(0, 3, -22)
 	local intrus = {}
 	for _, d in b1:GetDescendants() do
@@ -190,10 +191,10 @@ return function(T)
 	T.eq(#intrus, 0, "rond d'apparition dégagé (" .. table.concat(intrus, ", ") .. ")")
 
 	-- 3. Colonne au-dessus du lit et sortie horizontale devant chaque habitat
-	local col = Layout.Local.Collector
+	local col = Layout.LocalBrut.Collector
 	local ignores = { Lit = true, Brindille = true }
 	for i = 1, #HV.Habitats do
-		local h = HV.habitat(i)
+		local h = HV.habitatBrut(i)
 		if b1:FindFirstChild("Perchoir" .. i) then
 			local frame = origin * CFrame.lookAt(Vector3.new(h.x, 0, h.z), Vector3.new(col.X, 0, col.Z))
 			local fautes = {}
@@ -264,7 +265,7 @@ return function(T)
 	end
 	for nom, oeil in { apparition = Vector3.new(0, 5.5, -22), cour = Vector3.new(0, 6, 0) } do
 		for i = 1, #HV.Habitats do
-			local h = HV.habitat(i)
+			local h = HV.habitatBrut(i)
 			local hab = b1:FindFirstChild("Habitat" .. i)
 			local caches = {}
 			for _, hy in { 2.5, 5 } do

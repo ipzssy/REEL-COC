@@ -1,9 +1,13 @@
 --!strict
--- Phase 9 (CQ V4) : station d'entraînement de vitesse au village (serveur autoritaire).
--- Le joueur paie un palier en pièces, monte sur le dragon de la station et vole sur place pendant une courte séance.
--- La progression est enregistrée en continu : une interruption (bouton, déconnexion, éloignement) ne perd rien.
--- Le dragon, le vent et les anneaux sont dessinés par chaque client (Controllers/TrainingFx) à partir de l'attribut
--- « Entrainement » du joueur ; le serveur ne fait qu'immobiliser le cavalier à la hauteur de la selle.
+-- Entraînement de VITESSE du personnage (serveur autoritaire). Station au village (Layout.TrainingStation).
+-- 2026-12-18 (corrections du propriétaire) : « automatique, gratuit et illimité en durée. Le joueur entre dans la zone,
+-- son personnage s'entraîne automatiquement et gagne progressivement de la vitesse, sans devoir cliquer. Lorsqu'il quitte
+-- la zone, l'entraînement s'arrête. » Plus de séance payante ni de vol sur le dragon de la station.
+-- Le temps passé dans le cercle (GameConfig.Training.Rayon) s'accumule (profile.training.progress, sauvegardé) ; chaque
+-- palier (SpeedBonus.trainingAutoSeconds) donne PerLevel studs/s pour toujours. Aucun gain hors ligne : seul le temps
+-- réellement passé dans le cercle, mesuré par le serveur, compte. Interdit en portant un œuf ou à dos de dragon.
+-- Attributs publiés au joueur (Controllers/TrainingFx) : « Entrainement » (« zone » pendant l'entraînement),
+-- « EntrainementProgres » (0..1 vers le palier suivant).
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
@@ -13,29 +17,10 @@ local Layout = require(Shared.Config.Layout)
 local SpeedBonus = require(Shared.Logic.SpeedBonus)
 local Guard = require(script.Parent.Guard)
 local Session = require(script.Parent.Session)
-local MountService = require(script.Parent.MountService)
 
 local TrainingService = {}
 
 local cfg = GameConfig.Training :: any
--- Hauteur du centre du cavalier au-dessus du sol : dragon posé, puis en vol sur place (le dragon client suit le cavalier).
-local REST_ROOT = 8.6
-local FLY_ROOT = 16
-local SEAT_HEIGHT = FLY_ROOT
-
--- Montée / descente progressive (le cavalier est ancré : aucune physique ne le déplace pendant le vol)
-local function glide(root: BasePart, from: number, to: number, seconds: number, still: () -> boolean)
-	local steps = math.max(1, math.floor(seconds * 30))
-	for i = 1, steps do
-		if not still() or not root.Parent then
-			return
-		end
-		local a = i / steps
-		local e = a * a * (3 - 2 * a)
-		root.CFrame = Layout.TrainingStation * CFrame.new(0, from + (to - from) * e, 0)
-		task.wait(seconds / steps)
-	end
-end
 
 local function state(profile: { [string]: any }): SpeedBonus.Training
 	local t = profile.training
@@ -52,7 +37,19 @@ local function rootOf(player: Player): BasePart?
 end
 
 local function publish(player: Player, t: SpeedBonus.Training)
-	player:SetAttribute("EntrainementProgres", t.progress / cfg.SessionSeconds)
+	local besoin = SpeedBonus.trainingAutoSeconds(t.level, cfg)
+	player:SetAttribute("EntrainementProgres", if besoin then math.clamp(t.progress / besoin, 0, 1) else 1)
+end
+
+-- vrai si le joueur se tient dans le cercle d'entraînement (et peut s'entraîner)
+local function dansLaZone(player: Player): boolean
+	local v = Session.Volatile[player]
+	local root = rootOf(player)
+	if not v or not root or v.carryingEgg or v.mount then
+		return false
+	end
+	local rel = Layout.TrainingStation:PointToObjectSpace(root.Position)
+	return Vector2.new(rel.X, rel.Z).Magnitude <= cfg.Rayon and rel.Y > -2 and rel.Y < 12
 end
 
 function TrainingService.stop(player: Player, why: string?)
@@ -61,96 +58,11 @@ function TrainingService.stop(player: Player, why: string?)
 		return
 	end
 	v.training = nil
-	player:SetAttribute("EntrainementDescente", true)
-	local root = rootOf(player)
-	if root and root.Anchored then
-		task.spawn(function()
-			glide(root, root.Position.Y - Layout.TrainingStation.Position.Y, REST_ROOT, 1.1, function()
-				return not v.training
-			end)
-			if not v.training then
-				player:SetAttribute("Entrainement", nil)
-				player:SetAttribute("EntrainementDescente", nil)
-				if root.Parent then
-					root.Anchored = false -- pied à terre devant le pupitre, tourné vers le dragon
-					root.CFrame = Layout.TrainingStation * CFrame.new(0, 3.5, -15) * CFrame.Angles(0, math.pi, 0)
-				end
-			end
-		end)
-	else
-		player:SetAttribute("Entrainement", nil)
-		player:SetAttribute("EntrainementDescente", nil)
-	end
+	player:SetAttribute("Entrainement", nil)
 	if why then
 		Session.notify(player, "Info", why)
 	end
 	Session.sync(player)
-end
-
--- Paye le palier suivant (pièces du jeu). Rien n'est dépensé si une séance est déjà payée ou au maximum.
-function TrainingService.buy(player: Player): (boolean, string?)
-	local profile = Session.profile(player)
-	if not profile then
-		return false, nil
-	end
-	local t = state(profile)
-	if t.unlocked > t.level then
-		return true, nil -- déjà payée : la séance reprend où elle s'était arrêtée
-	end
-	local price = SpeedBonus.trainingPrice(t.level, cfg)
-	if not price then
-		return false, "Entraînement terminé : tu as atteint la vitesse maximale de la station."
-	end
-	if not Session.spend(player, price) then
-		return false, `Il te faut {price} pièces pour cette séance.`
-	end
-	t.unlocked = t.level + 1
-	t.progress = 0
-	return true, nil
-end
-
-function TrainingService.begin(player: Player): (boolean, string?)
-	local v = Session.Volatile[player]
-	local profile = Session.profile(player)
-	local root = rootOf(player)
-	if not v or not profile or not root then
-		return false, nil
-	end
-	if v.training then
-		return true, nil
-	end
-	if v.carryingEgg then
-		return false, "Rapporte d'abord ton œuf."
-	end
-	if (root.Position - Layout.TrainingStation.Position).Magnitude > cfg.Reach then
-		return false, "Approche-toi de la station d'entraînement."
-	end
-	for _, p in Players:GetPlayers() do -- une seule selle : un cavalier à la fois
-		local pv = Session.Volatile[p]
-		if p ~= player and pv and pv.training then
-			return false, `{p.DisplayName} s'entraîne déjà. Attends ton tour !`
-		end
-	end
-	local ok, msg = TrainingService.buy(player)
-	if not ok then
-		return false, msg
-	end
-	MountService.dismount(player)
-	v.training = { last = os.clock() + 1.2 } -- la séance compte une fois en l'air
-	local session = v.training
-	root.Anchored = true
-	root.CFrame = Layout.TrainingStation * CFrame.new(0, REST_ROOT, 0)
-	player:SetAttribute("EntrainementDescente", nil)
-	player:SetAttribute("Entrainement", cfg.Species)
-	task.spawn(function()
-		task.wait(0.35) -- le dragon déploie ses ailes
-		glide(root, REST_ROOT, FLY_ROOT, 1.1, function()
-			return v.training == session
-		end)
-	end)
-	publish(player, state(profile))
-	Session.sync(player)
-	return true, nil
 end
 
 local function tick()
@@ -158,30 +70,38 @@ local function tick()
 	for _, player in Players:GetPlayers() do
 		local v = Session.Volatile[player]
 		local profile = Session.profile(player)
-		if not v or not v.training or not profile then
+		if not v or not profile then
 			continue
 		end
-		local root = rootOf(player)
-		if not root or (root.Position - Layout.TrainingStation.Position).Magnitude > cfg.Reach + SEAT_HEIGHT + 4 then
-			TrainingService.stop(player, nil) -- téléporté ou personnage réinitialisé : progression conservée
+		if not dansLaZone(player) then
+			if v.training then
+				TrainingService.stop(player, nil) -- progression conservée
+			end
 			continue
 		end
 		local t = state(profile)
-		local nextT, gained = SpeedBonus.trainingAdvance(t, math.max(0, now - v.training.last), cfg)
-		v.training.last = math.max(v.training.last, now)
+		if not v.training then
+			v.training = { last = now }
+			player:SetAttribute("Entrainement", "zone")
+			publish(player, t)
+			continue
+		end
+		local dt = math.clamp(now - v.training.last, 0, 1) -- jamais de rattrapage (pause du serveur)
+		v.training.last = now
+		local nextT, gained = SpeedBonus.trainingAutoAdvance(t, dt, cfg)
 		t.level, t.progress, t.unlocked = nextT.level, nextT.progress, nextT.unlocked
 		publish(player, t)
 		if gained > 0 then
 			Session.refreshWalkSpeed(player)
+			Session.sync(player)
 			local total = SpeedBonus.trainingFlat(t.level, cfg)
-			TrainingService.stop(player, nil)
 			local txt = string.gsub(string.format("%.2f", total), "%.", ",")
 			Session.notify(player, "Reward", `Palier {t.level} atteint ! Vitesse permanente +{txt} stud/s.`)
 		end
 	end
 end
 
--- Station : plateforme ronde, piliers runiques et invite d'action. Les effets animés sont côté client.
+-- Station : plateforme ronde, piliers runiques et panneau. Les effets animés sont côté client.
 local function build()
 	local model = Instance.new("Model")
 	model.Name = "StationEntrainement"
@@ -266,39 +186,17 @@ local function build()
 	label.TextScaled = true
 	label.Font = Enum.Font.FredokaOne
 	label.TextColor3 = Color3.fromRGB(255, 240, 200)
-	label.Text = "Entraînement\nde vol"
+	label.Text = "Vitesse\nGratuit · auto"
 	label.Parent = gui
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "Entrainer"
-	prompt.ActionText = "S'entraîner"
-	prompt.ObjectText = "Dragon de la station"
-	prompt.HoldDuration = 0.3
-	prompt.MaxActivationDistance = cfg.Reach
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = sign
-	prompt.Triggered:Connect(function(player)
-		local ok, msg = TrainingService.begin(player)
-		if msg then
-			Session.notify(player, if ok then "Info" else "Error", msg)
-		end
-	end)
 	model.Parent = Workspace:FindFirstChild("Monde") or Workspace
 end
 
 function TrainingService.start()
 	build()
+	-- ancienne remote (séances payantes) : seul « stop » reste accepté, sans effet sur la sauvegarde
 	Guard.on("Training", { { kind = "string", maxLen = 8 } }, function(player, action: string)
-		local ok, msg = true, nil
-		if action == "start" then
-			ok, msg = TrainingService.begin(player)
-		elseif action == "stop" then
-			TrainingService.stop(player, "Séance interrompue : ta progression est gardée.")
-		elseif action == "buy" then
-			ok, msg = TrainingService.buy(player)
-			Session.sync(player)
-		end
-		if msg then
-			Session.notify(player, if ok then "Info" else "Error", msg)
+		if action == "stop" then
+			TrainingService.stop(player, nil)
 		end
 	end)
 	local function watch(player: Player)
@@ -315,7 +213,7 @@ function TrainingService.start()
 	end)
 	task.spawn(function()
 		while true do
-			task.wait(0.5)
+			task.wait(0.25)
 			xpcall(tick, function(err)
 				warn("[Training]", err)
 			end)

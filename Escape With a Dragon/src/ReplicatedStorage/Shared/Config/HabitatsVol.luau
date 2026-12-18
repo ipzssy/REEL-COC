@@ -188,7 +188,7 @@ export type Habitat = {
 	forme: string,
 	sortie: { hauteur: number, avant: number }?,
 }
-HabitatsVol.Habitats = {
+HabitatsVol.HabitatsBruts = {
 	-- 1. Grotte : voûte de roche (sol + 10,6) dont le bord avant est à ~1,5 stud derrière le centre du lit
 	{ x = -14, z = 24, sol = 1.2, forme = "NidRoche", sortie = { hauteur = 2.5, avant = 6 } },
 	-- 2. Chêne : couronne haute et lanterne sur le côté, lit dégagé
@@ -207,12 +207,35 @@ HabitatsVol.Habitats = {
 	{ x = -20, z = 49, sol = 8.5, forme = "PicRocheux" },
 } :: { Habitat }
 
-HabitatsVol.RayonLit = 5 -- PROVISOIRE : rayon du lit d'un habitat (dragon compris)
+-- Bases compactes (2026-12-18) : HabitatsBruts = cotes de construction (WorldBuilder) ; le jeu (vols, dépôts, lézards)
+-- lit Habitats, les mêmes habitats réduits du facteur de Config/EchelleBase (la base entière est réduite d'un bloc).
+-- (dans Roblox : le module voisin ; dans les tests Lune, où « script » n'existe pas : le même fichier par son chemin)
+local ECHELLE: number = if script ~= nil
+	then require(script.Parent.EchelleBase) :: any
+	else (require :: any)("./EchelleBase")
+HabitatsVol.Habitats = {} :: { Habitat }
+for _, h in HabitatsVol.HabitatsBruts do
+	local s = h.sortie
+	table.insert(HabitatsVol.Habitats, {
+		x = h.x * ECHELLE,
+		z = h.z * ECHELLE,
+		sol = h.sol * ECHELLE,
+		forme = h.forme,
+		sortie = if s then { hauteur = s.hauteur, avant = s.avant * ECHELLE } else nil, -- hauteur : taille du dragon (non réduite)
+	})
+end
+
+HabitatsVol.RayonLitBrut = 5 -- PROVISOIRE : rayon du lit d'un habitat (dragon compris), cotes de construction
+HabitatsVol.RayonLit = HabitatsVol.RayonLitBrut * ECHELLE
 
 -- Habitat i (au-delà de #Habitats, réutilise la liste : ne devrait pas arriver si MaxProductionSlots <= 8).
 function HabitatsVol.habitat(i: number): Habitat
 	local n = #HabitatsVol.Habitats
 	return HabitatsVol.Habitats[((i - 1) % n) + 1]
+end
+function HabitatsVol.habitatBrut(i: number): Habitat
+	local n = #HabitatsVol.HabitatsBruts
+	return HabitatsVol.HabitatsBruts[((i - 1) % n) + 1]
 end
 
 -- ===== Contrôle qualité V248 : dépôts, désynchronisation, éclat des dragons placés (PROVISOIRE) =====

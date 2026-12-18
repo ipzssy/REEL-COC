@@ -62,6 +62,42 @@ function SpeedBonus.trainingAdvance(t: Training, seconds: number, cfg: TrainingC
 	return n, gained
 end
 
+-- ===== Entraînement AUTOMATIQUE (2026-12-18, corrections du propriétaire) =====
+-- Gratuit et sans limite de durée : le joueur se tient dans le cercle de la station, le temps passé s'accumule et chaque
+-- palier atteint donne PerLevel studs/s pour toujours. Paliers de plus en plus longs (AutoSecondsBase × AutoGrowth^niveau).
+-- Le champ « unlocked » des anciennes sauvegardes (séances payées) n'est plus utilisé ; rien n'est perdu.
+export type AutoCfg = { PerLevel: number, MaxLevel: number, AutoSecondsBase: number, AutoGrowth: number }
+
+-- secondes de présence pour passer du palier level au palier level + 1 ; nil au maximum
+function SpeedBonus.trainingAutoSeconds(level: number, cfg: AutoCfg): number?
+	if level >= cfg.MaxLevel then
+		return nil
+	end
+	return math.floor(cfg.AutoSecondsBase * cfg.AutoGrowth ^ math.max(0, level) + 0.5)
+end
+
+-- avance de « seconds » secondes dans le cercle ; renvoie l'état suivant et le nombre de paliers gagnés
+function SpeedBonus.trainingAutoAdvance(t: Training, seconds: number, cfg: AutoCfg): (Training, number)
+	local n = { level = math.max(0, math.floor(t.level or 0)), progress = math.max(0, t.progress or 0), unlocked = 0 }
+	local gained = 0
+	local besoin = SpeedBonus.trainingAutoSeconds(n.level, cfg)
+	if not besoin then
+		n.progress = 0
+		return n, 0
+	end
+	n.progress += math.max(0, seconds)
+	while besoin and n.progress >= besoin do
+		n.progress -= besoin
+		n.level += 1
+		gained += 1
+		besoin = SpeedBonus.trainingAutoSeconds(n.level, cfg)
+	end
+	if not besoin then
+		n.progress = 0
+	end
+	return n, gained
+end
+
 -- ===== Explorateurs =====
 
 function SpeedBonus.explorerValue(rarityRank: number, level: number, cfg: ExplorerCfg): number

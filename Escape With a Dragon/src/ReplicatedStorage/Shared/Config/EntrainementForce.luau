@@ -11,6 +11,10 @@ return {
 	RepsBase = 10, -- PROVISOIRE : socle par niveau
 	RepsPente = 0.22, -- PROVISOIRE
 	RepsExposant = 2.5, -- PROVISOIRE : croissance douce
+	-- 2026-12-18 (corrections du propriétaire) : entraînement AUTOMATIQUE. Le serveur compte seul une répétition toutes les
+	-- AutoRepSeconds tant que le joueur reste dans le cercle (Reach) : aucun clic. Un peu plus lent que la cadence maximale
+	-- au clic (0,8 s) puisqu'il ne demande plus d'effort : l'équilibrage reste proche (niveau 10 en ~7 min au lieu de ~6).
+	AutoRepSeconds = 1.0, -- PROVISOIRE
 	Reach = 12, -- distance max (studs) entre le joueur et le centre d'une station, vérifiée serveur
 	IdleStopSeconds = 6, -- séance close sans répétition pendant ce temps
 	-- Sons ORIGINAUX (tools/synth_force_sounds.py -> blender/force/*.wav) : identifiants à coller après téléversement

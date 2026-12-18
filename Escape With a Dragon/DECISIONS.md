@@ -569,3 +569,6 @@ Les grands décors Monde9 posés devant un nid ou la place du gardien ne sont pl
 - 2026-12-18 : version candidate définitive = tag `v1-candidate-def` + place privée v292 ; l'intégration doit copier `ReplicatedStorage/Assets` et `ServerStorage/Monde9Meshes` (absents du dépôt), jamais les archives et essais.
 - 2026-12-18 : toute RemoteFunction passe par `Guard.func` (même règle que Guard.on).
 - 2026-12-18 : essais joueurs sur la place privée en mode Essai (testeurs anticipés Roblox), jamais en public sans accord. V294 = point de restauration ; V296 = version d'essai.
+- 2026-12-18 : bases réduites d'un bloc (EchelleBase 0,8, PROVISOIRE) plutôt que redessinées : géométrie cohérente, aucune pièce oubliée ; dragons et joueurs gardent leur taille.
+- 2026-12-18 : panneaux d'amélioration devant l'entrée (miroir de la station de Force) : la cour reste aux lézards, aux vols et à l'accueil.
+- 2026-12-18 : entraînements de Force et de vitesse automatiques et gratuits ; Force 1 rép./s (au lieu de 0,8 s au clic), vitesse 30 × 1,25^palier s.

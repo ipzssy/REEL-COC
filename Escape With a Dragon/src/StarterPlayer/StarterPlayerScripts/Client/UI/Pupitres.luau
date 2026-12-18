@@ -1,12 +1,19 @@
 --!strict
--- Panneaux physiques d'amélioration (PREPARATION/ECLOSIONS_PANNEAUX §2, intégrés le 2026-12-18, phase de finalisation).
--- Version finale sobre : un pupitre de pierre par amélioration EXISTANTE (aucune amélioration ni valeur nouvelle),
--- alignés devant l'ancien panneau (qui ouvre toujours « La forge »). Construits côté client, dans SA base seulement.
---  * « Améliorer » (maintien 0,35 s, touche E / bouton X) -> BuyUpgrade(id, 1) : même intention que le menu, le serveur
---    recalcule prix, maximum et argent (aucune nouvelle remote).
---  * « Détails » (touche F / bouton Y) -> ouvre la forge.
---  * Plaque : icône, nom, niveau actuel -> suivant, prix ; effet et son seulement quand le serveur confirme le niveau.
--- La Force n'a pas de pupitre : elle se gagne à la station d'entraînement (Upgrades.Strength.Entrainement).
+-- Panneaux physiques d'amélioration (corrections du propriétaire après son essai de la V296, 2026-12-18) :
+-- « de véritables panneaux physiques d'amélioration […] pas simplement un pupitre qui ouvre un menu. Les améliorations
+-- doivent être directement visibles et achetables sur les panneaux : grandes icônes, couleurs vives, textes épais avec
+-- contours noirs, valeur actuelle → prochaine valeur et prix. Adapte le design à notre univers médiéval draconique. »
+--
+-- Un grand tableau de bois par amélioration EXISTANTE (aucune amélioration ni valeur nouvelle), disposés en hémicycle
+-- dans SA base (construits côté client) : poteaux de chêne, fronton à tête de dragon, gemme de la couleur de
+-- l'amélioration, et un affichage lisible de loin (bannière, grande icône, niveau, valeur actuelle → suivante, prix).
+--  * Bouton ACHETER sur le panneau (clic / toucher) et invite « Améliorer » (maintien 0,35 s, E / bouton X) ->
+--    BuyUpgrade(id, 1) : même intention que le menu, le serveur recalcule prix, maximum et argent (aucune nouvelle remote).
+--  * Invite « Détails » (F / bouton Y) -> écran « La forge » (×5, ×10, Max).
+--  * Effet et son seulement quand le serveur confirme le nouveau niveau.
+-- La Force n'a pas de panneau : elle se gagne gratuitement à la station d'entraînement (Upgrades.Strength.Entrainement).
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = game.ReplicatedStorage.Shared
@@ -18,34 +25,56 @@ local Donnees = require(UI.Donnees)
 local State = require(UI.Parent.Controllers.State)
 
 local Pupitres = {}
+local lp = Players.LocalPlayer
 
--- id, icône, nom court, couleur (mêmes icônes que l'écran Améliorations)
+-- id, icône, nom (2 lignes au plus), couleur vive de la bannière
 local LISTE = {
-	{ "OrbSellValue", "orb", "Valeur des orbes", "29b6f6" },
-	{ "LizardHarvestSpeed", "speedLizard", "Vitesse des lézards", "12a474" },
-	{ "LizardSlots", "lizard", "Lézards actifs", "7fd35a" },
-	{ "ProductionSlots", "production", "Dragons producteurs", "ff8d6b" },
-	{ "Speed", "speedPlayer", "Vitesse du joueur", "ffd75c" },
-	{ "RollLuck", "chance", "Chance de Roll", "58cfc0" },
-	{ "RollSlots", "roll", "Stations de Roll", "ffc27a" },
+	{ "OrbSellValue", "orb", "VALEUR DES ORBES", "1fa2ff" },
+	{ "LizardHarvestSpeed", "speedLizard", "VITESSE DES LÉZARDS", "12c47a" },
+	{ "LizardSlots", "lizard", "LÉZARDS ACTIFS", "7ed321" },
+	{ "ProductionSlots", "production", "DRAGONS PRODUCTEURS", "ff5a36" },
+	{ "Speed", "speedPlayer", "VITESSE DU JOUEUR", "ffb400" },
+	{ "RollLuck", "chance", "CHANCE DE ROLL", "b44dff" },
+	{ "RollSlots", "roll", "STATIONS DE ROLL", "ff3d8b" },
 }
--- PROVISOIRE : groupés autour de la forge (coin de l'ancien panneau), tournés vers le centre de la base. Emplacements
--- trouvés en jeu le 2026-12-18 par recherche automatique de zones libres (pupitre + place du lecteur) dans la base de
--- référence ; dans les bases 2 à 4, seul le sol est touché (le pupitre 1 est écarté du vieux panneau violet).
-local PLACES = {
-	Vector3.new(-36, 0, -39),
-	Vector3.new(-26, 0, -47),
-	Vector3.new(-36, 0, -34),
-	Vector3.new(-29, 0, -32),
-	Vector3.new(-20, 0, -48),
-	Vector3.new(-42, 0, -42),
-	Vector3.new(-33, 0, -28),
-}
-local REGARD = Vector3.new(0, 0, -10) -- centre de la cour (collecteur)
 
-type Pupitre = { id: string, modele: Model, plateau: BasePart, niveau: TextLabel, prix: TextLabel, n: number? }
-local pupitres: { Pupitre } = {}
+-- PROVISOIRE (réglé en jeu le 2026-12-18 dans les bases compactes) : hémicycle de panneaux DEVANT l'entrée, à droite
+-- de l'allée, en miroir de la station de Force (à gauche) : la cour intérieure reste aux lézards, aux vols et à l'accueil.
+-- Zone vérifiée libre dans les 4 bases (relevé de cases libres en jeu). Repère LOCAL de base (positions réduites).
+local ARC = {
+	centre = Vector3.new(27, 0, -61), -- centre de l'hémicycle (au sol) ; le joueur s'y tient et voit tout
+	rayon = 12,
+	ouverture = Vector3.new(-1, 0, 0), -- ouvert vers l'allée d'entrée
+	etendue = math.rad(180), -- angle couvert par les 7 panneaux
+}
+local LARGEUR, HAUTEUR = 4.6, 6 -- tableau (studs)
+local PIED = 1.4 -- hauteur du bas du tableau au-dessus du sol
+
+local BOIS = Color3.fromRGB(92, 58, 34)
+local BOIS_CLAIR = Color3.fromRGB(138, 92, 52)
+local FER = Color3.fromRGB(58, 56, 60)
+local PIERRE = Color3.fromRGB(128, 120, 110)
+local NOIR = Color3.new(0, 0, 0)
+local VERT = Color3.fromRGB(70, 220, 70)
+local ROUGE = Color3.fromRGB(230, 60, 50)
+local OR = Color3.fromRGB(255, 205, 40)
+
+type Panneau = {
+	id: string,
+	modele: Model,
+	gemme: BasePart,
+	niveau: TextLabel,
+	avant: TextLabel,
+	apres: TextLabel,
+	fleche: TextLabel,
+	bouton: TextButton,
+	prix: TextLabel,
+	n: number?,
+	cadre: Frame,
+}
+local panneaux: { Panneau } = {}
 local dossier: Folder? = nil
+local guis: Folder? = nil
 local baseFaite: number? = nil
 
 local function part(
@@ -54,7 +83,8 @@ local function part(
 	taille: Vector3,
 	cf: CFrame,
 	couleur: Color3,
-	mat: Enum.Material
+	mat: Enum.Material,
+	forme: Enum.PartType?
 ): Part
 	local p = Instance.new("Part")
 	p.Name = nom
@@ -65,105 +95,342 @@ local function part(
 	p.Material = mat
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
+	if forme then
+		p.Shape = forme
+	end
 	p.Parent = parent
 	return p
 end
 
-local function texte(parent: Instance, t: string, y: number, h: number, taille: number, couleur: Color3): TextLabel
+local function coin(o: GuiObject, r: number)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(r, 0)
+	c.Parent = o
+end
+
+local function contour(o: GuiObject, epaisseur: number, couleur: Color3?, bord: boolean?)
+	local s = Instance.new("UIStroke")
+	s.Thickness = epaisseur
+	s.Color = couleur or NOIR
+	s.LineJoinMode = Enum.LineJoinMode.Round
+	if bord then
+		s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	end
+	s.Parent = o
+end
+
+-- texte épais blanc (ou de couleur) à contour noir, ajusté à sa boîte
+local function texte(parent: Instance, t: string, pos: UDim2, taille: UDim2, couleur: Color3, max: number): TextLabel
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
-	l.Position = UDim2.fromScale(0.04, y)
-	l.Size = UDim2.fromScale(0.92, h)
+	l.AnchorPoint = Vector2.new(0.5, 0.5)
+	l.Position = pos
+	l.Size = taille
 	l.Font = Enum.Font.FredokaOne
 	l.Text = t
 	l.TextColor3 = couleur
 	l.TextScaled = true
-	l.TextStrokeTransparency = 0.4
+	l.TextWrapped = true
 	l.Parent = parent
 	local c = Instance.new("UITextSizeConstraint")
-	c.MaxTextSize = taille
+	c.MaxTextSize = max
 	c.Parent = l
+	contour(l, 4)
 	return l
+end
+
+-- Affichage d'un panneau (SurfaceGui dans le PlayerGui, rattaché au tableau : le bouton est cliquable et tactile)
+local function affichage(tableau: BasePart, x: { any }, achat: () -> ()): Panneau
+	local couleur = Color3.fromHex(x[4])
+	local sg = Instance.new("SurfaceGui")
+	sg.Name = "Panneau_" .. x[1]
+	sg.Adornee = tableau
+	sg.Face = Enum.NormalId.Front
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	sg.PixelsPerStud = 70
+	sg.LightInfluence = 0
+	sg.Brightness = 1.15
+	sg.MaxDistance = 90
+	sg.ResetOnSpawn = false
+	sg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	sg.Parent = guis
+	-- fond : bois peint sombre, bordure épaisse de la couleur de l'amélioration
+	local cadre = Instance.new("Frame")
+	cadre.Name = "Cadre"
+	cadre.Size = UDim2.fromScale(1, 1)
+	cadre.BackgroundColor3 = Color3.fromRGB(40, 26, 18)
+	cadre.Parent = sg
+	coin(cadre, 0.06)
+	contour(cadre, 10, couleur, true)
+	local degrade = Instance.new("UIGradient")
+	degrade.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(150, 130, 120))
+	degrade.Rotation = 90
+	degrade.Parent = cadre
+	-- bannière de titre
+	local banniere = Instance.new("Frame")
+	banniere.Name = "Banniere"
+	banniere.AnchorPoint = Vector2.new(0.5, 0)
+	banniere.Position = UDim2.fromScale(0.5, 0.035)
+	banniere.Size = UDim2.fromScale(0.9, 0.17)
+	banniere.BackgroundColor3 = couleur
+	banniere.Parent = cadre
+	coin(banniere, 0.25)
+	contour(banniere, 4, NOIR, true)
+	local brillant = Instance.new("UIGradient")
+	brillant.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 190))
+	brillant.Rotation = 90
+	brillant.Parent = banniere
+	texte(banniere, x[3], UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.94, 0.9), Color3.new(1, 1, 1), 46)
+	-- grande icône sur un médaillon
+	local medaillon = Instance.new("Frame")
+	medaillon.AnchorPoint = Vector2.new(0.5, 0.5)
+	medaillon.Position = UDim2.fromScale(0.5, 0.39)
+	medaillon.Size = UDim2.fromScale(0.5, 0.29)
+	medaillon.SizeConstraint = Enum.SizeConstraint.RelativeXY
+	medaillon.BackgroundColor3 = Color3.fromRGB(255, 240, 200)
+	medaillon.BackgroundTransparency = 0.82
+	medaillon.Parent = cadre
+	coin(medaillon, 0.5)
+	local icone = Instance.new("ImageLabel")
+	icone.BackgroundTransparency = 1
+	icone.Image = Kit.iconeV3(x[2]) or ""
+	icone.AnchorPoint = Vector2.new(0.5, 0.5)
+	icone.Position = UDim2.fromScale(0.5, 0.5)
+	icone.Size = UDim2.fromScale(1.15, 1.15)
+	icone.ScaleType = Enum.ScaleType.Fit
+	icone.Parent = medaillon
+	-- niveau (pastille)
+	local pastille = Instance.new("Frame")
+	pastille.AnchorPoint = Vector2.new(0.5, 0.5)
+	pastille.Position = UDim2.fromScale(0.8, 0.27)
+	pastille.Size = UDim2.fromScale(0.3, 0.085)
+	pastille.BackgroundColor3 = Color3.fromRGB(30, 20, 14)
+	pastille.Parent = cadre
+	coin(pastille, 0.5)
+	contour(pastille, 3, couleur, true)
+	local niveau = texte(pastille, "NIV. 0", UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.9, 0.85), OR, 30)
+	-- valeur actuelle -> prochaine
+	local ligne = Instance.new("Frame")
+	ligne.BackgroundTransparency = 1
+	ligne.AnchorPoint = Vector2.new(0.5, 0.5)
+	ligne.Position = UDim2.fromScale(0.5, 0.635)
+	ligne.Size = UDim2.fromScale(0.94, 0.13)
+	ligne.Parent = cadre
+	local avant = texte(ligne, "", UDim2.fromScale(0.21, 0.5), UDim2.fromScale(0.42, 1), Color3.new(1, 1, 1), 48)
+	local fleche = texte(ligne, "➜", UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.16, 0.9), OR, 48)
+	local apres = texte(ligne, "", UDim2.fromScale(0.79, 0.5), UDim2.fromScale(0.42, 1), VERT, 48)
+	-- bouton ACHETER + prix
+	local bouton = Instance.new("TextButton")
+	bouton.Name = "Acheter"
+	bouton.Text = ""
+	bouton.AutoButtonColor = true
+	bouton.AnchorPoint = Vector2.new(0.5, 0.5)
+	bouton.Position = UDim2.fromScale(0.5, 0.85)
+	bouton.Size = UDim2.fromScale(0.88, 0.2)
+	bouton.BackgroundColor3 = VERT
+	bouton.Parent = cadre
+	coin(bouton, 0.3)
+	contour(bouton, 5, NOIR, true)
+	local reflet = Instance.new("UIGradient")
+	reflet.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(170, 170, 170))
+	reflet.Rotation = 90
+	reflet.Parent = bouton
+	local piece = Instance.new("ImageLabel")
+	piece.BackgroundTransparency = 1
+	piece.Image = Kit.iconeV3("coin") or ""
+	piece.AnchorPoint = Vector2.new(0, 0.5)
+	piece.Position = UDim2.fromScale(0.04, 0.5)
+	piece.Size = UDim2.fromScale(0.24, 0.8)
+	piece.ScaleType = Enum.ScaleType.Fit
+	piece.Parent = bouton
+	local prix = texte(bouton, "", UDim2.fromScale(0.62, 0.5), UDim2.fromScale(0.7, 0.86), Color3.new(1, 1, 1), 54)
+	bouton.Activated:Connect(achat)
+	return {
+		id = x[1],
+		modele = nil :: any,
+		gemme = nil :: any,
+		niveau = niveau,
+		avant = avant,
+		apres = apres,
+		fleche = fleche,
+		bouton = bouton,
+		prix = prix,
+		n = nil,
+		cadre = cadre,
+	}
+end
+
+-- Structure 3D d'un panneau (pièces Roblox, modèle original) : socle de pierre, deux poteaux de chêne, fronton à tête
+-- de dragon, cornières de fer, gemme lumineuse. pied = repère au sol, -Z tourné vers le joueur.
+local function structure(parent: Instance, nom: string, pied: CFrame, couleur: Color3): (Model, BasePart, BasePart)
+	local m = Instance.new("Model")
+	m.Name = nom
+	local demi = LARGEUR / 2
+	part(m, "Socle", Vector3.new(LARGEUR + 1.2, 0.5, 1.6), pied * CFrame.new(0, 0.25, 0), PIERRE, Enum.Material.Slate)
+	for _, sx in { -1, 1 } do
+		part(
+			m,
+			"Poteau",
+			Vector3.new(0.55, PIED + HAUTEUR + 1.4, 0.55),
+			pied * CFrame.new(sx * (demi + 0.3), (PIED + HAUTEUR + 1.4) / 2, 0.1),
+			BOIS,
+			Enum.Material.Wood
+		)
+		local pommeau = part(
+			m,
+			"Pommeau",
+			Vector3.new(0.75, 0.75, 0.75),
+			pied * CFrame.new(sx * (demi + 0.3), PIED + HAUTEUR + 1.7, 0.1),
+			couleur,
+			Enum.Material.Neon,
+			Enum.PartType.Ball
+		)
+		pommeau.CanCollide = false
+	end
+	local tableau = part(
+		m,
+		"Tableau",
+		Vector3.new(LARGEUR, HAUTEUR, 0.3),
+		pied * CFrame.new(0, PIED + HAUTEUR / 2, 0),
+		BOIS_CLAIR,
+		Enum.Material.WoodPlanks
+	)
+	-- cadre de fer
+	for _, sy in { -1, 1 } do
+		part(
+			m,
+			"Ferrure",
+			Vector3.new(LARGEUR + 0.2, 0.18, 0.42),
+			pied * CFrame.new(0, PIED + HAUTEUR / 2 + sy * (HAUTEUR / 2 + 0.05), 0),
+			FER,
+			Enum.Material.Metal
+		)
+	end
+	-- fronton : poutre, toiture à deux pans et tête de dragon sculptée
+	part(
+		m,
+		"Fronton",
+		Vector3.new(LARGEUR + 1.4, 0.45, 0.9),
+		pied * CFrame.new(0, PIED + HAUTEUR + 0.45, 0.1),
+		BOIS,
+		Enum.Material.Wood
+	)
+	for _, sx in { -1, 1 } do
+		local pan = Instance.new("WedgePart")
+		pan.Name = "Toit"
+		pan.Anchored = true
+		pan.Size = Vector3.new(1.2, 0.9, (LARGEUR + 1.6) / 2)
+		pan.CFrame = pied
+			* CFrame.new(sx * (LARGEUR + 1.6) / 4, PIED + HAUTEUR + 1.1, 0.1)
+			* CFrame.Angles(0, sx * math.pi / 2, 0)
+		pan.Color = Color3.fromRGB(120, 40, 36)
+		pan.Material = Enum.Material.Slate
+		pan.Parent = m
+	end
+	local tete = part(
+		m,
+		"TeteDragon",
+		Vector3.new(0.9, 0.7, 1.1),
+		pied * CFrame.new(0, PIED + HAUTEUR + 1.75, -0.2),
+		Color3.fromRGB(70, 66, 62),
+		Enum.Material.Basalt
+	)
+	tete.CanCollide = false
+	local museau = Instance.new("WedgePart")
+	museau.Name = "Museau"
+	museau.Anchored = true
+	museau.CanCollide = false
+	museau.Size = Vector3.new(0.7, 0.45, 0.8)
+	museau.CFrame = tete.CFrame * CFrame.new(0, -0.1, -0.9) * CFrame.Angles(0, math.pi, 0)
+	museau.Color = tete.Color
+	museau.Material = Enum.Material.Basalt
+	museau.Parent = m
+	for _, sx in { -1, 1 } do
+		local corne = part(
+			m,
+			"Corne",
+			Vector3.new(0.18, 0.7, 0.18),
+			tete.CFrame * CFrame.new(sx * 0.3, 0.5, 0.3) * CFrame.Angles(math.rad(-30), 0, sx * math.rad(-20)),
+			Color3.fromRGB(230, 220, 190),
+			Enum.Material.SmoothPlastic
+		)
+		corne.CanCollide = false
+	end
+	local gemme = part(
+		m,
+		"Gemme",
+		Vector3.new(0.6, 0.6, 0.6),
+		tete.CFrame * CFrame.new(0, 0.05, -0.56),
+		couleur,
+		Enum.Material.Neon,
+		Enum.PartType.Ball
+	)
+	gemme.CanCollide = false
+	local lumiere = Instance.new("PointLight")
+	lumiere.Color = couleur
+	lumiere.Range = 7
+	lumiere.Brightness = 1.2
+	lumiere.Parent = gemme
+	m.PrimaryPart = tableau
+	m.Parent = parent
+	return m, tableau, gemme
 end
 
 local function construire(baseIndex: number)
 	if dossier then
 		dossier:Destroy()
 	end
-	table.clear(pupitres)
+	if guis then
+		guis:Destroy()
+	end
+	table.clear(panneaux)
 	local f = Instance.new("Folder")
-	f.Name = "PupitresAmeliorations"
+	f.Name = "PanneauxAmeliorations"
 	dossier = f
+	local g = Instance.new("Folder")
+	g.Name = "PanneauxAmeliorations"
+	g.Parent = lp:WaitForChild("PlayerGui")
+	guis = g
 	local origine = Layout.Bases[baseIndex]
-	local pierre, bord = Color3.fromRGB(150, 140, 128), Color3.fromRGB(96, 78, 60)
+	local ouv = ARC.ouverture.Unit
+	local a0 = math.atan2(ouv.Z, ouv.X)
 	for i, x in LISTE do
 		local id = x[1]
-		-- face avant du pupitre (-Z du modèle) tournée vers le centre de la cour
-		local pied = origine * CFrame.lookAt(PLACES[i], REGARD)
-		local m = Instance.new("Model")
-		m.Name = "Pupitre_" .. id
-		part(m, "Socle", Vector3.new(3.4, 0.6, 2.6), pied * CFrame.new(0, 0.3, 0), bord, Enum.Material.Slate)
-		part(m, "Colonne", Vector3.new(1.4, 2.6, 1.2), pied * CFrame.new(0, 1.9, 0), pierre, Enum.Material.Cobblestone)
-		local plateau = part(
-			m,
-			"Plateau",
-			Vector3.new(3.6, 2.5, 0.3),
-			pied * CFrame.new(0, 4.35, 0) * CFrame.Angles(math.rad(15), 0, 0), -- penché en arrière
-			Color3.fromRGB(120, 92, 62),
-			Enum.Material.Wood
-		)
+		-- hémicycle : le panneau i est sur l'arc, opposé à l'ouverture, face tournée vers le centre
+		local t = if #LISTE > 1 then (i - 1) / (#LISTE - 1) else 0.5
+		local a = a0 + math.pi + (t - 0.5) * ARC.etendue
+		local pos = ARC.centre + Vector3.new(math.cos(a), 0, math.sin(a)) * ARC.rayon
+		local pied = origine * CFrame.lookAt(pos, Vector3.new(ARC.centre.X, 0, ARC.centre.Z))
 		local couleur = Color3.fromHex(x[4])
-		local gemme =
-			part(m, "Gemme", Vector3.new(0.7, 0.7, 0.7), pied * CFrame.new(0, 6, 0.35), couleur, Enum.Material.Neon)
-		gemme.Shape = Enum.PartType.Ball
-		gemme.CanCollide = false
-		local sg = Instance.new("SurfaceGui")
-		sg.Face = Enum.NormalId.Front
-		sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-		sg.PixelsPerStud = 60
-		sg.LightInfluence = 0
-		sg.MaxDistance = 40
-		sg.Parent = plateau
-		local fond = Instance.new("Frame")
-		fond.Size = UDim2.fromScale(1, 1)
-		fond.BackgroundColor3 = Color3.fromRGB(40, 30, 22)
-		fond.BackgroundTransparency = 0.15
-		fond.Parent = sg
-		local icone = Instance.new("ImageLabel")
-		icone.BackgroundTransparency = 1
-		icone.Image = Kit.iconeV3(x[2]) or ""
-		icone.Size = UDim2.fromScale(0.26, 0.4)
-		icone.Position = UDim2.fromScale(0.37, 0.02)
-		icone.ScaleType = Enum.ScaleType.Fit
-		icone.Parent = fond
-		texte(fond, x[3], 0.42, 0.18, 40, Color3.fromRGB(255, 236, 190))
-		local niveau = texte(fond, "", 0.6, 0.18, 36, couleur)
-		local prix = texte(fond, "", 0.79, 0.18, 36, Color3.fromRGB(255, 215, 92))
-		-- invites : acheter (maintien) et détails
-		local achat = Instance.new("ProximityPrompt")
-		achat.Name = "Ameliorer"
-		achat.ActionText = "Améliorer"
-		achat.ObjectText = x[3]
-		achat.HoldDuration = 0.35
-		achat.KeyboardKeyCode = Enum.KeyCode.E
-		achat.GamepadKeyCode = Enum.KeyCode.ButtonX
-		achat.MaxActivationDistance = 9
-		achat.RequiresLineOfSight = false
-		achat.UIOffset = Vector2.new(0, 30)
-		achat.Parent = plateau
-		achat.Triggered:Connect(function()
+		local modele, tableau, gemme = structure(f, "Panneau_" .. id, pied, couleur)
+		local function acheter()
 			Net.event("BuyUpgrade"):FireServer(id, 1)
-		end)
+		end
+		local p = affichage(tableau, x, acheter)
+		p.modele, p.gemme = modele, gemme
+		-- invites : acheter (maintien, clavier et manette) et détails (la forge : ×5, ×10, Max)
+		local invite = Instance.new("ProximityPrompt")
+		invite.Name = "Ameliorer"
+		invite.ActionText = "Améliorer"
+		invite.ObjectText = x[3]
+		invite.HoldDuration = 0.35
+		invite.KeyboardKeyCode = Enum.KeyCode.E
+		invite.GamepadKeyCode = Enum.KeyCode.ButtonX
+		invite.MaxActivationDistance = 8
+		invite.RequiresLineOfSight = false
+		invite.UIOffset = Vector2.new(0, 40)
+		invite.Parent = tableau
+		invite.Triggered:Connect(acheter)
 		local details = Instance.new("ProximityPrompt")
 		details.Name = "Details"
-		details.ActionText = "Détails"
+		details.ActionText = "Détails (×5, ×10, Max)"
 		details.ObjectText = ""
 		details.KeyboardKeyCode = Enum.KeyCode.F
 		details.GamepadKeyCode = Enum.KeyCode.ButtonY
-		details.MaxActivationDistance = 9
+		details.MaxActivationDistance = 8
 		details.RequiresLineOfSight = false
 		details.UIOffset = Vector2.new(0, -40)
-		details.Parent = plateau
+		details.Parent = tableau
 		details.Triggered:Connect(function()
 			local Hud = require(UI.Hud) :: any
 			Hud.open("Ameliorations")
@@ -172,39 +439,50 @@ local function construire(baseIndex: number)
 		brille.Enabled = false
 		brille.Color = ColorSequence.new(couleur)
 		brille.LightEmission = 1
-		brille.Size = NumberSequence.new(0.5, 0)
-		brille.Lifetime = NumberRange.new(0.5, 0.9)
-		brille.Speed = NumberRange.new(6, 10)
+		brille.Size = NumberSequence.new(0.6, 0)
+		brille.Lifetime = NumberRange.new(0.5, 1)
+		brille.Speed = NumberRange.new(7, 12)
 		brille.SpreadAngle = Vector2.new(180, 180)
 		brille.Parent = gemme
-		m.PrimaryPart = plateau
-		m.Parent = f
-		table.insert(
-			pupitres,
-			{ id = id, modele = m, plateau = plateau, niveau = niveau, prix = prix, n = nil } :: Pupitre
-		)
+		table.insert(panneaux, p)
 	end
 	f.Parent = Workspace
 	baseFaite = baseIndex
 end
 
 local function rafraichir(s: { [string]: any })
-	for _, p in pupitres do
+	for _, p in panneaux do
 		local n, max = Donnees.amelioration(s, p.id)
+		p.niveau.Text = "NIV. " .. n
 		if n >= max then
-			p.niveau.Text = "Niv. " .. n .. " · MAX"
-			p.prix.Text = "Maximum"
+			p.avant.Text = Donnees.valeurAmelioration(p.id, n)
+			p.fleche.Text = ""
+			p.apres.Text = ""
+			p.prix.Text = "MAXIMUM"
+			p.bouton.BackgroundColor3 = OR
+			p.bouton.AutoButtonColor = false
 		else
 			local _, cout = Donnees.achats(s, p.id, 1)
-			p.niveau.Text = "Niv. " .. n .. " → " .. (n + 1)
-			p.prix.Text = Donnees.fmt(cout) .. " pièces" .. (if cout > (s.money or 0) then " (manque)" else "")
+			local riche = cout <= (s.money or 0)
+			p.avant.Text = Donnees.valeurAmelioration(p.id, n)
+			p.fleche.Text = "➜"
+			p.apres.Text = Donnees.valeurAmelioration(p.id, n + 1)
+			p.prix.Text = Donnees.fmt(cout)
+			p.bouton.BackgroundColor3 = if riche then VERT else ROUGE
+			p.bouton.AutoButtonColor = true
 		end
 		if p.n ~= nil and n > p.n then -- confirmé par le serveur : effet d'achat
-			local e = p.modele:FindFirstChild("Gemme")
-			local em = e and e:FindFirstChildWhichIsA("ParticleEmitter")
+			local em = p.gemme:FindFirstChildWhichIsA("ParticleEmitter")
 			if em then
-				em:Emit(25)
+				em:Emit(30)
 			end
+			p.cadre.Size = UDim2.fromScale(0.92, 0.92)
+			p.cadre.Position = UDim2.fromScale(0.04, 0.04)
+			TweenService:Create(
+				p.cadre,
+				TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+				{ Size = UDim2.fromScale(1, 1), Position = UDim2.fromScale(0, 0) }
+			):Play()
 			Kit.son("enclume")
 		end
 		p.n = n

@@ -69,10 +69,16 @@ GameConfig.Explorers = {
 GameConfig.Training = {
 	PerLevel = 0.25, -- studs/s permanents par palier
 	MaxLevel = 12, -- plafond +3 studs/s
-	SessionSeconds = 20, -- durée d'une séance
-	PriceBase = 1_500,
-	PriceGrowth = 1.6,
-	Reach = 16, -- distance max (studs) pour commencer, vérifiée serveur
+	-- 2026-12-18 (corrections du propriétaire) : AUTOMATIQUE, gratuit, sans limite de durée. Se tenir dans le cercle de la
+	-- station suffit ; palier L -> L+1 en AutoSecondsBase × AutoGrowth^L secondes (30 s, 38 s, … ~5 min 50 ; +3 studs/s
+	-- en ~27 min de présence). Les anciennes séances payantes (SessionSeconds, prix) ne servent plus.
+	AutoSecondsBase = 30, -- PROVISOIRE
+	AutoGrowth = 1.25, -- PROVISOIRE
+	Rayon = 9.5, -- PROVISOIRE : rayon (studs) du cercle d'entraînement (anneau bleu de la plateforme)
+	SessionSeconds = 20, -- ancien (séances payantes), plus utilisé
+	PriceBase = 1_500, -- ancien
+	PriceGrowth = 1.6, -- ancien
+	Reach = 16, -- distance (studs) d'affichage du panneau de progression
 	Species = "Braisillon", -- dragon de la station (modèle du catalogue, aucun achat)
 }
 

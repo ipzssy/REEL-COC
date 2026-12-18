@@ -129,7 +129,7 @@ export type BiomeRefs = { index: number, model: Model, nests: { BasePart } }
 WorldBuilder.Bases = {} :: { BaseRefs }
 -- Habitats construits par base : GameConfig.Base.MaxProductionSlots, au plus le nombre d'habitats dessinés (8).
 local function nbHabitats(): number
-	return math.min(GameConfig.Base.MaxProductionSlots, #HabitatsVol.Habitats)
+	return math.min(GameConfig.Base.MaxProductionSlots, #HabitatsVol.HabitatsBruts)
 end
 WorldBuilder.Biomes = {} :: { BiomeRefs }
 WorldBuilder.Barrier = nil :: BasePart?
@@ -1632,7 +1632,35 @@ end
 
 -- ===== Évolution visible de la base à chaque Rebirth (CQ V4) =====
 -- Paliers cumulés ; la couleur d'accent suit le stade du vortex. Reconstruit à chaque changement d'attribut.
+-- Bases compactes (2026-12-18, Config/EchelleBase) : réduit d'un bloc les instances données autour de l'origine de la base
+-- (positions, tailles, maillages, particules, lumières : Model:ScaleTo). Les pièces sont construites aux cotes brutes.
+local function compacter(instances: { Instance }, origin: CFrame)
+	if Layout.Echelle == 1 or #instances == 0 then
+		return
+	end
+	local parents: { [Instance]: Instance? } = {}
+	local tmp = Instance.new("Model")
+	for _, x in instances do
+		parents[x] = x.Parent
+		x.Parent = tmp
+	end
+	tmp.WorldPivot = origin
+	tmp:ScaleTo(Layout.Echelle)
+	for _, x in instances do
+		x.Parent = parents[x]
+	end
+	tmp:Destroy()
+end
+
+local buildEvolutionBrut: (Model, CFrame, number) -> ()
 local function buildEvolution(model: Model, origin: CFrame, rebirths: number)
+	buildEvolutionBrut(model, origin, rebirths)
+	local evo = model:FindFirstChild("Evolution")
+	if evo and model:GetAttribute("Compactee") then
+		compacter({ evo }, origin) -- reconstruite à un Rebirth, après la réduction de la base
+	end
+end
+function buildEvolutionBrut(model: Model, origin: CFrame, rebirths: number)
 	local old = model:FindFirstChild("Evolution")
 	if old then
 		old:Destroy()
@@ -1713,11 +1741,11 @@ local function buildEvolution(model: Model, origin: CFrame, rebirths: number)
 	-- Socles des perchoirs : anneau doré au sol dès le palier 3, lueur du stade dès le palier 6 (plat : ne gêne pas)
 	if rebirths >= 3 then
 		for i = 1, nbHabitats() do
-			local sp = Layout.slotLocal(i)
+			local sp = Layout.slotLocalBrut(i)
 			local ring = deco(
 				f,
 				"AnneauSocle",
-				Vector3.new(0.3, HabitatsVol.RayonLit * 2 + 2, HabitatsVol.RayonLit * 2 + 2),
+				Vector3.new(0.3, HabitatsVol.RayonLitBrut * 2 + 2, HabitatsVol.RayonLitBrut * 2 + 2),
 				at(Vector3.new(sp.X, sp.Y + 0.05, sp.Z)) * CFrame.Angles(0, 0, math.pi / 2),
 				if rebirths >= 6 then stageCore else PAL.Gold,
 				if rebirths >= 6 then Enum.Material.Neon else Enum.Material.Foil,
@@ -1733,10 +1761,10 @@ local function buildEvolution(model: Model, origin: CFrame, rebirths: number)
 	if rebirths >= 2 then
 		local spots = {}
 		for i = 1, GameConfig.Eggs.MaxIncubators do
-			table.insert(spots, Layout.incubatorLocal(i))
+			table.insert(spots, Layout.incubatorLocalBrut(i))
 		end
 		for i = 1, 3 do
-			table.insert(spots, Layout.rollLocal(i))
+			table.insert(spots, Layout.rollLocalBrut(i))
 		end
 		for _, sp in spots do
 			local ring = deco(
@@ -1794,7 +1822,7 @@ local function buildEvolution(model: Model, origin: CFrame, rebirths: number)
 			crystalCluster(f, at(p), accent, 1.3)
 		end
 	end
-	-- Palier 4 : couronne de cristaux flottants au-dessus du collecteur (Layout.Local.Funnel, 2026-12-17)
+	-- Palier 4 : couronne de cristaux flottants au-dessus du collecteur (Layout.LocalBrut.Funnel, 2026-12-17)
 	if rebirths >= 4 then
 		for k = 0, 5 do
 			local a = k / 6 * math.pi * 2
@@ -1802,7 +1830,7 @@ local function buildEvolution(model: Model, origin: CFrame, rebirths: number)
 				f,
 				"CristalFlottant",
 				Vector3.new(1.2, 3.4, 1.2),
-				at(Layout.Local.Funnel + Vector3.new(math.cos(a) * 14, 8 + (k % 2) * 2, math.sin(a) * 14))
+				at(Layout.LocalBrut.Funnel + Vector3.new(math.cos(a) * 14, 8 + (k % 2) * 2, math.sin(a) * 14))
 					* CFrame.Angles(0, a, math.rad(15)),
 				accent,
 				Enum.Material.Glass,
@@ -1877,7 +1905,7 @@ end
 -- Station de fusion physique (phase 7, CQ) : deux autels, griffes de pierre et cœur de cristal (blender/objets_v7).
 -- Le cœur et l'anneau sont animés par chaque client (Controllers/FusionFx). L'interaction ouvre le menu Fusion.
 local function buildFusionStation(model: Model, index: number, sansEtiquette: boolean?)
-	local cf = Layout.fusionCFrame(index)
+	local cf = Layout.fusionCFrameBrut(index)
 	local k = Layout.FusionScale
 	local st = Build.make("Model", { Name = "StationFusion", Parent = model }) :: Model
 	st:SetAttribute("Base", index)
@@ -1950,13 +1978,13 @@ local HAB = {
 }
 
 local function buildHabitat(model: Model, origin: CFrame, i: number): BasePart
-	local h = HabitatsVol.habitat(i)
-	local col = Layout.Local.Collector
+	local h = HabitatsVol.habitatBrut(i)
+	local col = Layout.LocalBrut.Collector
 	local frame = origin * CFrame.lookAt(Vector3.new(h.x, 0, h.z), Vector3.new(col.X, 0, col.Z))
 	local hab = Build.make("Model", { Name = "Habitat" .. i, Parent = model }) :: Model
 	local verrou = Build.make("Folder", { Name = "Verrou", Parent = hab }) :: Folder
 	local sol = h.sol
-	local R = HabitatsVol.RayonLit
+	local R = HabitatsVol.RayonLitBrut
 	local function at(x: number, y: number, z: number): CFrame
 		return frame * CFrame.new(x, y, z)
 	end
@@ -2344,12 +2372,12 @@ end
 --   * les grands volumes sont derrière ou sur les côtés : ils encadrent le dragon sans le cacher depuis la cour et depuis
 --     le point d'apparition.
 local function habitatReference(model: Model, origin: CFrame, i: number, rng: Random): (BasePart, Vector3)
-	local h = HabitatsVol.habitat(i)
-	local col = Layout.Local.Collector
+	local h = HabitatsVol.habitatBrut(i)
+	local col = Layout.LocalBrut.Collector
 	local frame = origin * CFrame.lookAt(Vector3.new(h.x, 0, h.z), Vector3.new(col.X, 0, col.Z))
 	local hab = Build.make("Model", { Name = "Habitat" .. i, Parent = model }) :: Model
 	local verrou = Build.make("Folder", { Name = "Verrou", Parent = hab }) :: Folder
-	local sol, R = h.sol, HabitatsVol.RayonLit
+	local sol, R = h.sol, HabitatsVol.RayonLitBrut
 	local pied = if h.z >= TERRASSE_Z then TERRASSE_Y else SOL_Y
 	local style = STYLES_HABITAT[i] or "Grotte"
 	local function at(x: number, y: number, z: number): CFrame
@@ -3217,7 +3245,7 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 	local VERS_DROITE, VERS_GAUCHE = Vector3.new(1, 0, 0), Vector3.new(-1, 0, 0)
 
 	-- 1. Sol herbeux et cour pavée autour du collecteur (« Dalle » : teintée à chaque palier de Rebirth)
-	Build.part(model, "Sol", Layout.BaseSize, L(0, -0.4, 0), REF.Herbe, Enum.Material.LeafyGrass)
+	Build.part(model, "Sol", Layout.BaseSizeBrut, L(0, -0.4, 0), REF.Herbe, Enum.Material.LeafyGrass)
 	local dalle = Build.shape(
 		model,
 		"Dalle",
@@ -3597,7 +3625,7 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 		model,
 		"Vortex",
 		Vector3.new(2, 2, 2),
-		LV(Layout.Local.Vortex),
+		LV(Layout.LocalBrut.Vortex),
 		Color3.new(1, 1, 1),
 		nil,
 		{ Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }
@@ -3605,7 +3633,7 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 
 	-- 8. Collecteur : bassin de pierre taillée (pièce de gameplay inchangée), margelle, piliers à braseros, cristal
 	-- flottant (magie), dallage rayonnant gravé (plus de runes néon), plaque « Collecte »
-	local col = Layout.Local.Collector
+	local col = Layout.LocalBrut.Collector
 	local collector =
 		Build.part(model, "Collecteur", Vector3.new(12, 1, 8), LV(col), Cr(96, 84, 78), Enum.Material.Slate)
 	-- V253 : margelle avant amincie (1,4 -> 0,9) pour laisser le rond d'apparition (7 studs autour de (0, -22)) dégagé
@@ -3668,7 +3696,7 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 		model,
 		"CristalCollecteur",
 		Vector3.new(1.6, 3.2, 1.6),
-		LV(Layout.Local.Funnel) * CFrame.Angles(0, math.rad(45), 0),
+		LV(Layout.LocalBrut.Funnel) * CFrame.Angles(0, math.rad(45), 0),
 		Cr(255, 205, 120),
 		Enum.Material.Glass,
 		{ Transparency = 0.15, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }
@@ -3703,13 +3731,21 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 	for k = 0, 4 do
 		for _, sgn in { -1, 1 } do
 			local x = sgn * (2.2 + k * 4.4)
-			rCyl(A, "Panier", 1.1, 2.1, L(x, 0.9, Layout.Local.SellZone.Z + 6.4), REF.Paille, Enum.Material.WoodPlanks)
+			rCyl(
+				A,
+				"Panier",
+				1.1,
+				2.1,
+				L(x, 0.9, Layout.LocalBrut.SellZone.Z + 6.4),
+				REF.Paille,
+				Enum.Material.WoodPlanks
+			)
 		end
 	end
 
 	-- 10. Comptoir des marchands (vente) : estrade (pièce de gameplay « ZoneVente », vente au contact), échoppe à
 	-- colombages, toit de tuiles, auvent rayé, enseigne « Vente », tonneaux, caisses, coffre de pièces
-	local sz = Layout.Local.SellZone
+	local sz = Layout.LocalBrut.SellZone
 	local sell = Build.part(model, "ZoneVente", Vector3.new(16, 1, 10), LV(sz), REF.Planche, Enum.Material.WoodPlanks)
 	for _, e in { { 0, 5.2, 16.8, 0.8 }, { 8.2, 0, 0.8, 10 }, { -8.2, 0, 0.8, 10 } } do
 		rPart(
@@ -3807,7 +3843,7 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 	Build.light(lueurVente, REF.Lumiere, 16, 0.8)
 
 	-- 11. Forge des améliorations : atelier à colombages contre le rempart, toit d'ardoise, cheminée, foyer, enclume,
-	-- panneau « Améliorations » (la pièce de gameplay reste à Layout.Local.UpgradePanel, invisible)
+	-- panneau « Améliorations » (la pièce de gameplay reste à Layout.LocalBrut.UpgradePanel, invisible)
 	local fx, fz = -39.3, -48.8
 	rColombage(A, face(Vector3.new(fx, 3.35, -45.2), VERS_COUR), 15, 6.5)
 	rColombage(A, face(Vector3.new(fx + 7.5, 3.35, fz), VERS_DROITE), 7.2, 6.5)
@@ -3852,7 +3888,7 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 		model,
 		"PanneauAmeliorations",
 		Vector3.new(16, 12, 1.2),
-		LV(Layout.Local.UpgradePanel + Vector3.new(0, 7, 0)),
+		LV(Layout.LocalBrut.UpgradePanel + Vector3.new(0, 7, 0)),
 		Cr(60, 50, 110),
 		Enum.Material.SmoothPlastic,
 		{ Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }
@@ -3867,7 +3903,7 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 	-- part.Position.Y + 0,3 (EggService.showIncubating), juste dans la paille.
 	local incubators: { BasePart } = {}
 	for i = 1, GameConfig.Eggs.MaxIncubators do
-		local p = Layout.incubatorLocal(i)
+		local p = Layout.incubatorLocalBrut(i)
 		local inc = Build.shape(
 			model,
 			"Incubateur" .. i,
@@ -3922,7 +3958,7 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 	-- Pièces « Roll<i> » inchangées (invites du client), invisibles.
 	local rolls: { BasePart } = {}
 	for i = 1, GameConfig.Roll.MaxRollSlots do
-		local p = Layout.rollLocal(i)
+		local p = Layout.rollLocalBrut(i)
 		local st = Build.part(
 			model,
 			"Roll" .. i,
@@ -4116,7 +4152,7 @@ local function buildBase(root: Instance, index: number): BaseRefs
 	Build.part(
 		model,
 		"Sol",
-		Layout.BaseSize,
+		Layout.BaseSizeBrut,
 		at(Vector3.new(0, -0.4, 0)),
 		Color3.fromRGB(150, 220, 130),
 		Enum.Material.Grass
@@ -4124,12 +4160,12 @@ local function buildBase(root: Instance, index: number): BaseRefs
 	Build.part(model, "Dalle", Vector3.new(90, 0.4, 100), at(Vector3.new(0, 0.2, 0)), stone, Enum.Material.Cobblestone)
 	-- Rempart bas crénelé autour de la parcelle (2026-12-17 : remplace la clôture blanche ; inspiré de la Forteresse
 	-- draconique de CONCEPTS/bases_v3), ouvert à l'avant vers la place (Layout.GateHalf inchangé)
-	local half = Layout.BaseSize.X / 2 - 1
+	local half = Layout.BaseSizeBrut.X / 2 - 1
 	for _, seg in
 		{
-			{ Vector3.new(Layout.BaseSize.X - 2, 0, 0), Vector3.new(0, 0, half) },
-			{ Vector3.new(0, 0, Layout.BaseSize.Z - 2), Vector3.new(-half, 0, 0) },
-			{ Vector3.new(0, 0, Layout.BaseSize.Z - 2), Vector3.new(half, 0, 0) },
+			{ Vector3.new(Layout.BaseSizeBrut.X - 2, 0, 0), Vector3.new(0, 0, half) },
+			{ Vector3.new(0, 0, Layout.BaseSizeBrut.Z - 2), Vector3.new(-half, 0, 0) },
+			{ Vector3.new(0, 0, Layout.BaseSizeBrut.Z - 2), Vector3.new(half, 0, 0) },
 			{ Vector3.new(half - Layout.GateHalf, 0, 0), Vector3.new(-(half + Layout.GateHalf) / 2, 0, -half) },
 			{ Vector3.new(half - Layout.GateHalf, 0, 0), Vector3.new((half + Layout.GateHalf) / 2, 0, -half) },
 		} :: { { Vector3 } }
@@ -4196,14 +4232,14 @@ local function buildBase(root: Instance, index: number): BaseRefs
 		model,
 		"Vortex",
 		Vector3.new(2, 2, 2),
-		at(Layout.Local.Vortex),
+		at(Layout.LocalBrut.Vortex),
 		Color3.new(1, 1, 1),
 		nil,
 		{ Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }
 	)
 	-- Réceptacle magique (CQ V4) : bassin de pierre à rebord doré, fond de verre ambré, piliers à cristaux.
 	-- Plus de plaque Neon : la lumière vient d'une PointLight douce et des orbes elles-mêmes.
-	local col = Layout.Local.Collector
+	local col = Layout.LocalBrut.Collector
 	local collector = Build.part(
 		model,
 		"Collecteur",
@@ -4263,12 +4299,12 @@ local function buildBase(root: Instance, index: number): BaseRefs
 	end
 	Build.light(collector, Color3.fromRGB(255, 200, 120), 14, 0.8)
 	-- Collecteur magique (2026-12-17 : remplace l'entonnoir jaune) : cristal flottant au-dessus du bassin, où plonge
-	-- la queue de la tornade (Layout.Local.Funnel) ; anneau de runes au sol. Les dragons déposent leurs lots au-dessus.
+	-- la queue de la tornade (Layout.LocalBrut.Funnel) ; anneau de runes au sol. Les dragons déposent leurs lots au-dessus.
 	local cristal = Build.part(
 		model,
 		"CristalCollecteur",
 		Vector3.new(1.8, 3.6, 1.8),
-		at(Layout.Local.Funnel) * CFrame.Angles(0, math.rad(45), 0),
+		at(Layout.LocalBrut.Funnel) * CFrame.Angles(0, math.rad(45), 0),
 		Color3.fromRGB(255, 205, 120),
 		Enum.Material.Glass,
 		{ Transparency = 0.15, CanCollide = false, CanQuery = false, CastShadow = false }
@@ -4295,7 +4331,7 @@ local function buildBase(root: Instance, index: number): BaseRefs
 	).MaxDistance =
 		90 -- CQ V4 : les étiquettes des bases voisines ne se superposent plus de loin
 	-- Zone de vente intégrée au stand : estrade en planches, tapis rouge et or, coffres de pièces.
-	local sz = Layout.Local.SellZone
+	local sz = Layout.LocalBrut.SellZone
 	local sell = Build.part(
 		model,
 		"ZoneVente",
@@ -4356,7 +4392,7 @@ local function buildBase(root: Instance, index: number): BaseRefs
 	Build.billboard(sell, "VENTE", Color3.fromRGB(255, 255, 255), UDim2.fromOffset(160, 44), Vector3.new(0, 11, 0)).MaxDistance =
 		90
 	-- Stand de vente à auvent rayé rouge et blanc (maquette 06)
-	local stall = Layout.Local.SellZone + Vector3.new(0, 0, -7)
+	local stall = Layout.LocalBrut.SellZone + Vector3.new(0, 0, -7)
 	Build.part(
 		model,
 		"Comptoir",
@@ -4418,7 +4454,7 @@ local function buildBase(root: Instance, index: number): BaseRefs
 		model,
 		"ComptoirVente",
 		Vector3.new(46, 0.35, 4),
-		at(Vector3.new(0, 0.5, Layout.Local.SellZone.Z + 5)),
+		at(Vector3.new(0, 0.5, Layout.LocalBrut.SellZone.Z + 5)),
 		Color3.fromRGB(150, 105, 65),
 		Enum.Material.WoodPlanks
 	)
@@ -4428,7 +4464,7 @@ local function buildBase(root: Instance, index: number): BaseRefs
 				model,
 				"CaseDepot",
 				Vector3.new(2.4, 0.38, 2.4),
-				at(Vector3.new(sgn * (2.2 + k * 4.4), 0.52, Layout.Local.SellZone.Z + 5)),
+				at(Vector3.new(sgn * (2.2 + k * 4.4), 0.52, Layout.LocalBrut.SellZone.Z + 5)),
 				Palette.Gold,
 				Enum.Material.Metal
 			)
@@ -4439,7 +4475,7 @@ local function buildBase(root: Instance, index: number): BaseRefs
 		model,
 		"PanneauAmeliorations",
 		Vector3.new(16, 12, 1.2),
-		at(Layout.Local.UpgradePanel + Vector3.new(0, 7, 0)),
+		at(Layout.LocalBrut.UpgradePanel + Vector3.new(0, 7, 0)),
 		Color3.fromRGB(60, 50, 110),
 		Enum.Material.SmoothPlastic
 	)
@@ -4460,7 +4496,7 @@ local function buildBase(root: Instance, index: number): BaseRefs
 			"Incubateur" .. i,
 			Enum.PartType.Cylinder,
 			Vector3.new(3, 8, 8),
-			at(Layout.incubatorLocal(i) + Vector3.new(0, 1.5, 0)) * CFrame.Angles(0, 0, math.pi / 2),
+			at(Layout.incubatorLocalBrut(i) + Vector3.new(0, 1.5, 0)) * CFrame.Angles(0, 0, math.pi / 2),
 			Color3.fromRGB(255, 160, 80),
 			Enum.Material.Neon
 		)
@@ -4472,7 +4508,7 @@ local function buildBase(root: Instance, index: number): BaseRefs
 			model,
 			"Roll" .. i,
 			Vector3.new(8, 2, 8),
-			at(Layout.rollLocal(i) + Vector3.new(0, 1, 0)),
+			at(Layout.rollLocalBrut(i) + Vector3.new(0, 1, 0)),
 			Color3.fromRGB(90, 200, 255),
 			Enum.Material.Neon
 		)
@@ -4483,7 +4519,7 @@ local function buildBase(root: Instance, index: number): BaseRefs
 			model,
 			"RollSocle",
 			Vector3.new(8.6, 0.6, 8.6),
-			at(Layout.rollLocal(i) + Vector3.new(0, -0.3, 0)),
+			at(Layout.rollLocalBrut(i) + Vector3.new(0, -0.3, 0)),
 			PAL.CobbleDark,
 			Enum.Material.Cobblestone,
 			{ CanCollide = false, CastShadow = false }
@@ -4928,6 +4964,11 @@ function WorldBuilder.build()
 		if not BaseReference.estReference(i) then
 			DecorKit.apply(WorldBuilder.Bases[i].model)
 		end
+		-- bases compactes : toute la base est réduite d'un bloc autour de son origine
+		local m = WorldBuilder.Bases[i].model
+		m.WorldPivot = WorldBuilder.Bases[i].origin
+		m:ScaleTo(Layout.Echelle)
+		m:SetAttribute("Compactee", true)
 	end
 	local wild = Build.make("Folder", { Name = "ZoneSauvage", Parent = root })
 	for i = 1, Layout.BiomeCount do

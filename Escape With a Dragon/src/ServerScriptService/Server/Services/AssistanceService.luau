@@ -269,7 +269,10 @@ function AssistanceService.start()
 				if p and v and r then
 					local a = state(p)
 					if not a.done.rejoindre_base then
-						if (Layout.toWorld(v.baseIndex, Vector3.new(0, 3, 4)) - r.Position).Magnitude < 24 then
+						if
+							(Layout.toWorld(v.baseIndex, Vector3.new(0, 3, 4) * Layout.Echelle) - r.Position).Magnitude
+							< 24
+						then
 							AssistanceService.fact(player, "entered_base", 1)
 						end
 					end

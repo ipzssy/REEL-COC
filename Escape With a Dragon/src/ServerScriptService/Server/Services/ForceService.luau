@@ -2,9 +2,10 @@
 -- Corrections du propriétaire (2026-12-16) : entraînement de FORCE du PERSONNAGE (et non du dragon). Serveur autoritaire.
 -- - Une station devant chacune des 4 bases (Layout.Local.Entrainement), construite à l'exécution (pièces Roblox,
 --   modèle original) dans workspace.Monde.StationsForce.
--- - Gratuit et illimité : aucune pièce, aucune limite quotidienne. Seule la cadence est bornée (seau de jetons,
---   Shared/Logic/EntrainementForce.cadence) : un message accepté = UNE répétition, jamais de rattrapage ni de gain
---   hors ligne.
+-- - Gratuit et illimité : aucune pièce, aucune limite quotidienne ni de durée.
+-- - AUTOMATIQUE (2026-12-18, corrections du propriétaire) : entrer dans le cercle d'une station lance la séance ; le
+--   serveur compte UNE répétition toutes les Config.AutoRepSeconds tant que le joueur y reste ; sortir l'arrête. Aucun
+--   clic, aucune répétition envoyée par le client, aucun gain hors ligne.
 -- - Le niveau gagné est le niveau « Strength » existant (profile.upgrades.Strength) : niveaux achetés conservés, effets
 --   inchangés (EggService, Session.strength). La progression vers le niveau suivant est sauvegardée dans
 --   profile.forceTraining = { reps, total } (créé à la demande : aucune migration nécessaire).
@@ -29,8 +30,9 @@ local ForceService = {}
 local MAX = GameConfig.Upgrades.Strength.Max
 local MARGE = 3 -- studs de tolérance pendant une séance (le personnage bouge un peu en soulevant)
 
-type Seance = { station: number, credit: number, derniere: number, activite: number }
+type Seance = { station: number, derniere: number }
 local seances: { [Player]: Seance } = {}
+local sortis: { [Player]: boolean } = {} -- a demandé l'arrêt : pas de relance avant d'avoir quitté le cercle
 
 -- Repère d'une station : origine au sol, -Z local tourné vers la place (comme la base).
 function ForceService.stationCFrame(i: number): CFrame
@@ -126,7 +128,7 @@ function ForceService.begin(player: Player, station: number?): (boolean, string?
 		end
 	end
 	local now = os.clock()
-	seances[player] = { station = i, credit = 1, derniere = now, activite = now }
+	seances[player] = { station = i, derniere = now }
 	publier(player, profile)
 	player:SetAttribute("ForceStation", i)
 	if Session.upgradeLevel(profile, "Strength") >= MAX then
@@ -151,13 +153,7 @@ local function repetition(player: Player)
 		ForceService.stop(player, nil)
 		return
 	end
-	local now = os.clock()
-	local ok, credit = EF.cadence(s.credit, s.derniere, now, CFG)
-	s.credit, s.derniere = credit, math.max(s.derniere, now)
-	if not ok then
-		return -- trop rapide : ignorée sans bruit (le client est cadencé de la même façon)
-	end
-	s.activite = now
+	s.derniere = os.clock()
 	local avant = Session.upgradeLevel(profile, "Strength")
 	local niveau, e, gagne = EF.repetition(avant, etat(profile), MAX, CFG)
 	profile.forceTraining = e
@@ -279,27 +275,13 @@ local function construire(i: number, dossier: Folder)
 	label.TextScaled = true
 	label.Font = Enum.Font.FredokaOne
 	label.TextColor3 = Color3.fromRGB(255, 235, 200)
-	label.Text = "Force\nGratuit"
+	label.Text = "Force\nGratuit · auto"
 	label.Parent = gui
-	-- centre d'interaction (invisible) : l'invite marche au clavier, à la manette et au toucher
+	-- centre (invisible) : repère de la zone ; plus d'invite, l'entraînement démarre en entrant dans le cercle
 	local centre = part("Centre", Vector3.new(2, 2, 2), cf * CFrame.new(0, 2, 0), braise, Enum.Material.SmoothPlastic)
 	centre.Transparency = 1
 	centre.CanCollide = false
 	centre.CanQuery = false
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.Name = "EntrainerForce"
-	prompt.ActionText = "S'entraîner (gratuit)"
-	prompt.ObjectText = "Station de Force"
-	prompt.HoldDuration = 0
-	prompt.MaxActivationDistance = CFG.Reach
-	prompt.RequiresLineOfSight = false
-	prompt.Parent = centre
-	prompt.Triggered:Connect(function(player)
-		local ok, msg = ForceService.begin(player, i)
-		if msg then
-			Session.notify(player, if ok then "Info" else "Error", msg)
-		end
-	end)
 	model.PrimaryPart = centre
 	model.Parent = dossier
 end
@@ -319,8 +301,20 @@ local function surveiller()
 			not root or distanceH(root.Position, ForceService.stationCFrame(s.station).Position) > CFG.Reach + MARGE
 		then
 			ForceService.stop(player, nil)
-		elseif now - s.activite > CFG.IdleStopSeconds then
-			ForceService.stop(player, nil)
+		elseif now - s.derniere >= CFG.AutoRepSeconds then
+			repetition(player) -- automatique : une répétition par AutoRepSeconds, comptée par le serveur seul
+		end
+	end
+	-- entrer dans le cercle d'une station lance la séance (sauf après un « stop » volontaire, jusqu'à la sortie)
+	for _, player in Players:GetPlayers() do
+		if seances[player] then
+			continue
+		end
+		local dedans = stationProche(player, 0) ~= nil
+		if not dedans then
+			sortis[player] = nil
+		elseif not sortis[player] and not interdit(player) then
+			ForceService.begin(player, nil)
 		end
 	end
 	-- niveau affiché (jauge des clients) : publié dès que le profil est chargé, puis à chaque changement
@@ -349,13 +343,14 @@ function ForceService.start()
 		{ { kind = "string", oneOf = { "start", "rep", "stop" } } },
 		function(player, action: string)
 			if action == "rep" then
-				repetition(player)
+				return -- ignoré : les répétitions sont automatiques (comptées par le serveur)
 			elseif action == "start" then
 				local ok, msg = ForceService.begin(player, nil)
 				if msg then
 					Session.notify(player, if ok then "Info" else "Error", msg)
 				end
 			else
+				sortis[player] = true
 				ForceService.stop(player, nil)
 			end
 		end,
@@ -372,10 +367,11 @@ function ForceService.start()
 	end
 	Players.PlayerRemoving:Connect(function(p)
 		seances[p] = nil
+		sortis[p] = nil
 	end)
 	task.spawn(function()
 		while true do
-			task.wait(1)
+			task.wait(0.25)
 			xpcall(surveiller, function(err)
 				warn("[Force]", err)
 			end)

@@ -13,6 +13,7 @@
 --          | Biome 1 | Biome 2 | ... | Biome 12 |  (vers -Z)
 
 local HabitatsVol = require(script.Parent.HabitatsVol)
+local ECHELLE = require(script.Parent.EchelleBase)
 
 local Layout = {}
 
@@ -24,8 +25,11 @@ Layout.PlazaRadius = 40
 
 -- Bases parallèles, face à l'axe central (BASES_MONDE §1.6, option A) : plus aucun chevauchement des parcelles
 -- (avant : lookAt(0, 0, z × 0,2) → parcelles 1/3 et 2/4 superposées de 12,4 studs). Écart entre parcelles : 10 studs.
-Layout.BaseOffsetX = 140 -- centre de parcelle à x = ±140 (avant ±170)
-Layout.BaseOffsetZ = 60 -- centres à z = place ± 60 (avant z = 60 et 180)
+-- Bases compactes (2026-12-18, EchelleBase 0,8) : centres rapprochés pour que l'entrée reste au même endroit (x = ±85) ;
+-- chaque nouvelle parcelle tient dans l'ancienne (aucun décor du village ne se retrouve dessus).
+Layout.Echelle = ECHELLE
+Layout.BaseOffsetX = 85 + 55 * ECHELLE -- centre de parcelle à x = ±129 (avant ±140)
+Layout.BaseOffsetZ = 50 -- centres à z = place ± 50 (avant ± 60)
 local function baseCF(x: number, z: number): CFrame
 	local pos = Vector3.new(x, 0, z)
 	return CFrame.lookAt(pos, Vector3.new(0, 0, z))
@@ -36,7 +40,8 @@ Layout.Bases = {
 	baseCF(-Layout.BaseOffsetX, Layout.PlazaCenter.Z + Layout.BaseOffsetZ),
 	baseCF(Layout.BaseOffsetX, Layout.PlazaCenter.Z + Layout.BaseOffsetZ),
 }
-Layout.BaseSize = Vector3.new(110, 1, 110)
+Layout.BaseSizeBrut = Vector3.new(110, 1, 110) -- cotes de construction (WorldBuilder), avant réduction
+Layout.BaseSize = Layout.BaseSizeBrut * ECHELLE
 -- Bande libre devant chaque parcelle (z local de -55 à -88) : station de Force (Local.Entrainement), arrivée des
 -- joueurs, futures portes de base. Aucun décor de village n'y est posé.
 Layout.FrontReserve = 33
@@ -56,8 +61,9 @@ Layout.ColiseeReserve = Vector3.new(150, 0, 197) -- x ±75, z de 53 à 250
 -- chaque côté, assez large pour une grande monture (CQ phase 7 : à 12, le stand fermait l'entrée des 4 bases).
 Layout.GateHalf = 22
 
--- Positions LOCALES dans une base (X droite, Y haut, -Z = devant vers la place).
-Layout.Local = {
+-- Positions LOCALES dans une base (X droite, Y haut, -Z = devant vers la place), aux cotes de CONSTRUCTION (brutes).
+-- Le jeu lit Layout.Local (mêmes points, réduits de Layout.Echelle) ; seul WorldBuilder lit Layout.LocalBrut.
+Layout.LocalBrut = {
 	Vortex = Vector3.new(0, 78, 26),
 	-- 2026-12-17 : l'entonnoir doré est supprimé ; ce point est désormais le cristal flottant du collecteur magique,
 	-- où plonge la queue de la tornade (VortexFx). FunnelOutlet n'est plus utilisé (gardé pour compatibilité).
@@ -77,6 +83,12 @@ Layout.Local = {
 	-- base, à gauche de l'entrée (hors clôture). La zone du village doit laisser ~30 studs libres devant chaque base.
 	Entrainement = Vector3.new(-34, 0, -72),
 }
+Layout.Local = {} :: { [string]: Vector3 }
+for k, v in Layout.LocalBrut :: any do
+	Layout.Local[k] = v * ECHELLE
+end
+-- La station de Force reste à la même distance devant l'entrée (elle est construite à taille réelle, hors base)
+Layout.Local.Entrainement = Vector3.new(-34 * ECHELLE, 0, -55 * ECHELLE - 17)
 
 -- Habitats de dragons (2026-12-17, PROVISOIRE) : au plus 8, positions variées dans Shared/Config/HabitatsVol
 -- (remplacent les 21 perchoirs en 3 rangées de 7). Renvoie le dessus du lit de l'habitat i.
@@ -85,19 +97,35 @@ function Layout.slotLocal(i: number): Vector3
 	return Vector3.new(h.x, h.sol, h.z)
 end
 
-function Layout.incubatorLocal(i: number): Vector3
-	return Vector3.new(-42, 1, 12 - (i - 1) * 11)
+function Layout.slotLocalBrut(i: number): Vector3
+	local h = HabitatsVol.habitatBrut(i)
+	return Vector3.new(h.x, h.sol, h.z)
 end
 
-function Layout.rollLocal(i: number): Vector3
+function Layout.incubatorLocalBrut(i: number): Vector3
+	return Vector3.new(-42, 1, 12 - (i - 1) * 11)
+end
+function Layout.incubatorLocal(i: number): Vector3
+	return Layout.incubatorLocalBrut(i) * ECHELLE
+end
+
+function Layout.rollLocalBrut(i: number): Vector3
 	return Vector3.new(42, 1, 12 - (i - 1) * 11)
+end
+function Layout.rollLocal(i: number): Vector3
+	return Layout.rollLocalBrut(i) * ECHELLE
 end
 
 -- Station de fusion (phase 7) : le long de la clôture gauche, entre le panneau et les incubateurs. Son axe X suit la
 -- clôture ; son axe Z regarde l'intérieur de la base (côté caméra et joueur).
 Layout.FusionScale = 0.85
-function Layout.fusionCFrame(baseIndex: number): CFrame
+function Layout.fusionCFrameBrut(baseIndex: number): CFrame
 	return Layout.Bases[baseIndex] * CFrame.new(-44.5, 0.3, -27) * CFrame.Angles(0, math.pi / 2, 0)
+end
+function Layout.fusionCFrame(baseIndex: number): CFrame
+	return Layout.Bases[baseIndex]
+		* CFrame.new(Vector3.new(-44.5, 0.3, -27) * ECHELLE)
+		* CFrame.Angles(0, math.pi / 2, 0)
 end
 
 function Layout.toWorld(baseIndex: number, localPos: Vector3): Vector3
@@ -177,7 +205,7 @@ function Layout.villageFree(pos: Vector3, r: number): boolean
 	end
 	for _, o in Layout.Bases do
 		-- allée pavée de la place à l'entrée de la base (WorldBuilder.dressVillage), 11 studs de large
-		local e = o:PointToWorldSpace(Vector3.new(0, 0, -58))
+		local e = o:PointToWorldSpace(Vector3.new(0, 0, -58 * ECHELLE))
 		local to = Vector3.new(e.X, 0, e.Z)
 		local seg = to - pc
 		local t = math.clamp((p - pc):Dot(seg) / seg:Dot(seg), 0, 1)

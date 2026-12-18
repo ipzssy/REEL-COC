@@ -881,3 +881,18 @@
 ## 2026-12-18 — V296 (place privée, publiée en mode Essai)
 - Caresse du dragon de départ : le dragon attend 14 s (au lieu de 8) après l'accueil ; pas de conseil de caresse la nuit.
 - Guide ACCES_JOUEURS_ET_TESTEURS.md (jouer hors Studio, testeurs anticipés).
+
+## 2026-12-18 soir — corrections après l'essai de la V296 (V296 = sauvegarde)
+- Bases plus compactes : facteur unique `Config/EchelleBase` = 0,8 (110 → 88 studs). WorldBuilder construit aux cotes
+  d'origine (`Layout.LocalBrut`, `HabitatsVol.HabitatsBruts`) puis réduit chaque base d'un bloc (`Model:ScaleTo`) ; le jeu
+  lit `Layout.Local` / `HabitatsVol.Habitats` déjà réduits. Centres rapprochés (x ±129, z place ± 50) : l'entrée reste à
+  x = ±85 et chaque parcelle tient dans l'ancienne. Biomes, village et barrière inchangés.
+- Panneaux physiques d'amélioration (UI/Pupitres) : 7 grands tableaux de bois médiévaux (poteaux, fronton à tête de dragon,
+  gemme), en hémicycle devant l'entrée à droite. Bannière de couleur vive, grande icône, NIV., valeur actuelle ➜ suivante,
+  bouton ACHETER avec le prix (vert / rouge si trop cher / doré au maximum), textes épais à contour noir. Achat direct
+  par clic/toucher ou invite E (manette X) ; « Détails » F ouvre la forge (×5, ×10, Max).
+- Entraînement de Force automatique : entrer dans le cercle lance la séance, le serveur compte 1 répétition par seconde
+  (`AutoRepSeconds`, PROVISOIRE), sortir l'arrête. Plus de bouton SOULEVER ni de clic.
+- Entraînement de vitesse automatique, gratuit, sans limite de durée : se tenir dans le cercle de la station (rayon 9,5) ;
+  palier L → L+1 en 30 × 1,25^L s (PROVISOIRE), +0,25 stud/s par palier, +3 au maximum (~27 min). Plus de séance payante
+  ni de vol sur le dragon de la station ; course sur place et vent autour du joueur.

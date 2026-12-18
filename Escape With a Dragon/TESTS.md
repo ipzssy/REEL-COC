@@ -1127,3 +1127,13 @@ Deux profils vierges (`ProfilVierge`), aucune ressource injectée. Planches : `C
 - Correction (V296) : attente après l'accueil 8 -> 14 s ; pas de conseil « caresse » la nuit (test Lune ajouté).
 - Vérifié en jeu, profil neuf : conseil affiché, invite vue après 4,4 s de marche (48 studs), caresse comptée avant le
   départ du dragon, le tutoriel passe à l'étape suivante. Cas « nuit » : vérifié par le test Lune seulement.
+
+## Corrections après l'essai de la V296 (2026-12-18, Studio, place privée, Studio réduit)
+- Lune : 113 777 assertions, 0 échec (nouveaux cas : vitesse automatique dans `speedbonus.spec`).
+- Bases : les 4 bases construites puis réduites (échelle 0,80, boîte ~91 × 91), centres (±129, -95 / 5).
+- Panneaux : 7 construits devant l'entrée de la base 1, aucun contact avec le décor ni entre eux ; achat envoyé comme le
+  bouton : « NIV. 0 · +0 % ➜ +10 % · 300 » devient « NIV. 1 · +10 % ➜ +20 % · 495 ».
+- Force : 5 répétitions en 6 s sans aucun clic dans le cercle ; 0 après la sortie (séance close).
+- Vitesse : palier 1 gagné après 30 s dans le cercle (marche 18 → 18,25) ; arrêt à la sortie.
+- NON VÉRIFIÉ À L'ÉCRAN (Studio réduit, vue 3D non rendue) : apparence des bases et des panneaux, clic sur le bouton
+  ACHETER, invite E, animations d'entraînement. Captures et vidéo à faire avec Studio affiché.

@@ -388,6 +388,23 @@ function Donnees.amelioration(s: { [string]: any }, id: string): (number, number
 	return n, u.Max, EconomieActive.coutAmelioration(id, u, n) -- CQ V3 : même formule que le serveur
 end
 -- achat par 1, par 5 ou au maximum (99) : nombre réellement achetable (au moins 1) et prix total
+-- valeur affichée d'une amélioration au niveau n (écran « La forge » et panneaux physiques)
+function Donnees.valeurAmelioration(id: string, n: number): string
+	local u = (GameConfig.Upgrades :: any)[id]
+	if id == "LizardSlots" then
+		return tostring(GameConfig.Lizards.StartingActiveSlots + n)
+	elseif id == "ProductionSlots" then
+		return tostring(GameConfig.Base.StartingProductionSlots + n)
+	elseif id == "RollSlots" then
+		return tostring(GameConfig.Roll.StartingRollSlots + n)
+	elseif id == "RollLuck" then
+		return "+" .. math.floor(n * GameConfig.Roll.LuckPerLevel * 100 + 0.5) .. " %"
+	elseif u.Unit == "%" then
+		return "+" .. math.floor(n * u.PerLevel * 100 + 0.5) .. " %"
+	end
+	return "+" .. Donnees.net(n * u.PerLevel)
+end
+
 function Donnees.achats(s: { [string]: any }, id: string, voulu: number): (number, number)
 	local n, max = Donnees.amelioration(s, id)
 	local total, k = 0, 0

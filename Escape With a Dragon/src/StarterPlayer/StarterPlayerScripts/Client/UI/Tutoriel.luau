@@ -659,7 +659,7 @@ local function dansBase(b: number, p: Vector3): boolean
 end
 local function chemin(b: number, de: Vector3, a: Vector3): Vector3
 	if dansBase(b, de) ~= dansBase(b, a) then
-		local porte = Layout.toWorld(b, Vector3.new(15, 0, -58))
+		local porte = Layout.toWorld(b, Vector3.new(15, 0, -58) * Layout.Echelle)
 		if (porte - de).Magnitude > 10 then
 			return porte
 		end

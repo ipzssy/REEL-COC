@@ -11,7 +11,6 @@
 -- Pour le joueur local : panneau (niveau, jauge, aide selon l'appareil), commandes PC / tactile / manette,
 -- répétition au maintien (cadencée comme le serveur), arrêt en marchant ou par bouton.
 -- Écrit, NON TESTÉ EN JEU.
-local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -21,7 +20,6 @@ local SoundService = game:GetService("SoundService")
 
 local Shared = game.ReplicatedStorage.Shared
 local CFG = require(Shared.Config.EntrainementForce)
-local Net = require(Shared.Net)
 local SensationsJeu = require(Shared.Config.SensationsJeu)
 local SensationsFx = require(script.Parent.SensationsFx)
 
@@ -464,9 +462,6 @@ local jauge: Frame? = nil
 local txtNiveau: TextLabel? = nil
 local txtJauge: TextLabel? = nil
 local txtAide: TextLabel? = nil
-local maintenu = false
-local prochaine = 0
-local enMarche = 0
 
 local function appareil(): string
 	local t = UserInputService:GetLastInputType()
@@ -479,11 +474,11 @@ local function appareil(): string
 	return "pc"
 end
 
-local AIDE = {
-	pc = "Clic ou E : soulever (maintiens pour enchaîner) · Avance ou Q : arrêter",
-	tactile = "Touche SOULEVER (maintiens pour enchaîner) · Bouge pour arrêter",
-	manette = "R2 ou X : soulever (maintiens pour enchaîner) · B : arrêter",
-}
+-- 2026-12-18 (corrections du propriétaire) : entraînement AUTOMATIQUE, gratuit et sans limite de durée : le serveur
+-- compte les répétitions tant que le joueur reste sur l'estrade ; aucun clic, aucune touche.
+local AIDE_AUTO =
+	"Automatique et gratuit : reste dans le cercle, ton personnage s'entraîne tout seul. Sors du cercle pour arrêter."
+local AIDE = { pc = AIDE_AUTO, tactile = AIDE_AUTO, manette = AIDE_AUTO }
 
 local function majPanneau()
 	if not gui then
@@ -505,46 +500,6 @@ local function majPanneau()
 	if txtAide then
 		txtAide.Text = AIDE[appareil()]
 	end
-end
-
-local function envoyerRep()
-	local now = os.clock()
-	if now < prochaine then
-		return
-	end
-	prochaine = now + CFG.RepIntervalSeconds
-	local sv = suivis[lp]
-	if sv then
-		sv.debutRep = now -- animation tout de suite ; les effets attendent la validation du serveur
-	end
-	Net.event("ForceTraining"):FireServer("rep")
-end
-
-local function arreter()
-	maintenu = false
-	Net.event("ForceTraining"):FireServer("stop")
-end
-
-local function bouton(parent: Instance, texte: string, couleur: Color3, pos: UDim2, taille: UDim2): TextButton
-	local b = Instance.new("TextButton")
-	b.Text = texte
-	b.Font = Enum.Font.FredokaOne
-	b.TextScaled = true
-	b.TextColor3 = Color3.new(1, 1, 1)
-	b.BackgroundColor3 = couleur
-	b.Position = pos
-	b.Size = taille
-	b.AutoButtonColor = true
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0.25, 0)
-	c.Parent = b
-	local st = Instance.new("UIStroke")
-	st.Thickness = 2.5
-	st.Color = Color3.fromRGB(60, 30, 15)
-	st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	st.Parent = b
-	b.Parent = parent
-	return b
 end
 
 local function ouvrirPanneau()
@@ -619,76 +574,23 @@ local function ouvrirPanneau()
 	tj.ZIndex = 2
 	tj.Parent = fond
 	txtJauge = tj
-	txtAide = label("Aide", UDim2.fromScale(0.04, 0.68), UDim2.fromScale(0.6, 0.22), Color3.fromRGB(240, 225, 205))
-	local soulever =
-		bouton(cadre, "SOULEVER", Color3.fromRGB(230, 110, 40), UDim2.fromScale(0.67, 0.08), UDim2.fromScale(0.3, 0.55))
-	soulever.Name = "Soulever"
-	soulever.InputBegan:Connect(function(io)
-		if io.UserInputType == Enum.UserInputType.MouseButton1 or io.UserInputType == Enum.UserInputType.Touch then
-			maintenu = true
-			envoyerRep()
-		end
-	end)
-	soulever.InputEnded:Connect(function(io)
-		if io.UserInputType == Enum.UserInputType.MouseButton1 or io.UserInputType == Enum.UserInputType.Touch then
-			maintenu = false
-		end
-	end)
-	local stop = bouton(
-		cadre,
-		"Arrêter",
-		Color3.fromRGB(120, 110, 105),
-		UDim2.fromScale(0.67, 0.68),
-		UDim2.fromScale(0.3, 0.24)
-	)
-	stop.Name = "Arreter"
-	stop.Activated:Connect(arreter)
+	local aide = label("Aide", UDim2.fromScale(0.04, 0.64), UDim2.fromScale(0.92, 0.3), Color3.fromRGB(240, 225, 205))
+	aide.TextXAlignment = Enum.TextXAlignment.Center
+	txtAide = aide
+	local auto = label("Auto", UDim2.fromScale(0.67, 0.08), UDim2.fromScale(0.3, 0.5), Color3.fromRGB(120, 255, 120))
+	auto.Text = "AUTO ✓"
+	auto.TextXAlignment = Enum.TextXAlignment.Center
 	g.Parent = lp:WaitForChild("PlayerGui")
 	gui = g
 	majPanneau()
-	-- commandes clavier / manette (prioritaires pendant la séance : le saut à la manette est neutralisé)
-	ContextActionService:BindActionAtPriority("ForceSoulever", function(_, etat)
-		if etat == Enum.UserInputState.Begin then
-			maintenu = true
-			envoyerRep()
-		elseif etat == Enum.UserInputState.End or etat == Enum.UserInputState.Cancel then
-			maintenu = false
-		end
-		return Enum.ContextActionResult.Sink
-	end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.E, Enum.KeyCode.ButtonR2, Enum.KeyCode.ButtonX)
-	ContextActionService:BindActionAtPriority("ForceArreter", function(_, etat)
-		if etat == Enum.UserInputState.Begin then
-			arreter()
-		end
-		return Enum.ContextActionResult.Sink
-	end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.Q, Enum.KeyCode.ButtonB)
 end
 
 local function fermerPanneau()
-	maintenu = false
-	ContextActionService:UnbindAction("ForceSoulever")
-	ContextActionService:UnbindAction("ForceArreter")
 	if gui then
 		gui:Destroy()
 	end
 	gui, jauge, txtNiveau, txtJauge, txtAide = nil, nil, nil, nil, nil
 end
-
--- clic gauche dans le monde (PC) : soulever, sans gêner l'interface (gameProcessed)
-UserInputService.InputBegan:Connect(function(io, traite)
-	if traite or not gui then
-		return
-	end
-	if io.UserInputType == Enum.UserInputType.MouseButton1 then
-		maintenu = true
-		envoyerRep()
-	end
-end)
-UserInputService.InputEnded:Connect(function(io)
-	if io.UserInputType == Enum.UserInputType.MouseButton1 then
-		maintenu = false
-	end
-end)
 
 -- ===== réactions aux attributs (tous les joueurs) =====
 local function repValidee(sv: Suivi)
@@ -697,9 +599,7 @@ local function repValidee(sv: Suivi)
 	if not root then
 		return
 	end
-	if sv.player ~= lp then
-		sv.debutRep = os.clock() -- les autres joueurs : animation au rythme des validations
-	end
+	sv.debutRep = os.clock() -- animation au rythme des répétitions comptées par le serveur (automatique)
 	-- éclat quand la barre arrive en haut (≈ 45 % de l'animation)
 	local depuis = os.clock() - sv.debutRep
 	local attente = math.max(0, DUREE_REP * 0.45 - depuis)
@@ -861,22 +761,6 @@ function ForceFx.start()
 		if invitesVisibles ~= (local_ == nil) then
 			invitesVisibles = local_ == nil
 			invites(invitesVisibles)
-		end
-		if local_ then
-			if maintenu then
-				envoyerRep()
-			end
-			-- marcher arrête la séance (après 0,3 s, pour ne pas couper sur un petit glissement)
-			local hum = lp.Character and lp.Character:FindFirstChildOfClass("Humanoid")
-			if hum and hum.MoveDirection.Magnitude > 0.5 then
-				enMarche += dt
-				if enMarche > 0.3 then
-					enMarche = 0
-					arreter()
-				end
-			else
-				enMarche = 0
-			end
 		end
 	end)
 	-- petite secousse de caméra, appliquée APRÈS le script de caméra

@@ -25,6 +25,25 @@ return function(T)
 	s, g = B.trainingAdvance({ level = 1, progress = 5, unlocked = 2 }, -40, tc)
 	T.ok(g == 0 and s.progress == 5, "durée négative ignorée")
 
+	-- entraînement automatique (gratuit, sans limite de durée)
+	local ac = { PerLevel = 0.25, MaxLevel = 12, AutoSecondsBase = 30, AutoGrowth = 1.25 }
+	T.eq(B.trainingAutoSeconds(0, ac), 30, "premier palier : 30 s")
+	T.eq(B.trainingAutoSeconds(1, ac), 38, "paliers de plus en plus longs")
+	T.ok(B.trainingAutoSeconds(12, ac) == nil, "rien au maximum")
+	local a, ga = B.trainingAutoAdvance({ level = 0, progress = 0, unlocked = 0 }, 29, ac)
+	T.ok(ga == 0 and a.progress == 29, "progression conservée sous le palier")
+	a, ga = B.trainingAutoAdvance(a, 1, ac)
+	T.ok(ga == 1 and a.level == 1 and a.progress == 0, "palier gagné sans rien payer")
+	a, ga = B.trainingAutoAdvance({ level = 0, progress = 0, unlocked = 0 }, 100000, ac)
+	T.ok(a.level == 12 and a.progress == 0, "plafonné au maximum")
+	a, ga = B.trainingAutoAdvance({ level = 2, progress = 5, unlocked = 3 }, -10, ac)
+	T.ok(ga == 0 and a.progress == 5 and a.level == 2, "durée négative ignorée, ancienne sauvegarde lue")
+	local total = 0
+	for l = 0, 11 do
+		total += B.trainingAutoSeconds(l, ac) :: number
+	end
+	T.ok(total > 20 * 60 and total < 40 * 60, "+3 studs/s en 20 à 40 minutes de présence")
+
 	local ec = {
 		Base = 0.01,
 		PerRarity = 0.0027,
