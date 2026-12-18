@@ -869,3 +869,7 @@
 - 6 vols réels chronométrés au biome 1 (`mesures/chronometrages_studio.csv`) : 2 à 3 captures sur 5 essais valables. Cause de l'écart avec le simulateur : la capture se mesure depuis la boîte du corps du gardien (portée réelle ≈ 4 + demi-longueur du corps = 18 studs au biome 1), et non depuis son centre. Simulateur corrigé avec cette règle, 100 graines relancées.
 - Le robot de test se bloque parfois dans le village (pathfinding, rayon 2) : ses temps d'aller ne servent pas au calibrage ; seule la vitesse sur chemin droit (18,0) est retenue.
 - Audio : `rbxassetid://203785492` échoue en Studio (« Asset type does not match requested type », 6 fois au lancement). Non modifié, en attente de la confirmation de son origine.
+
+## 2026-12-18 — Version candidate définitive (tag `v1-candidate-def`)
+- Studio : catalogue des dragons resynchronisé (Brindeflamme peut porter une selle, comme dans le dépôt depuis la V256).
+- INTEGRATION_ET_TESTEURS.md : composition de la version, ressources propres à la place, procédure d'intégration, accès testeurs, réserves.

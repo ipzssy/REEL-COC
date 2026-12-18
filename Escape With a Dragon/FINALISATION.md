@@ -49,6 +49,6 @@ serveur local + 2 clients tient sur 8 Go mais ne laisse que 0,6 à 0,8 Go libres
 
 ## Point de reprise
 V1 candidate prête (tag v1-candidate) ; icônes V4 = base provisoire (UI/icones_v4), remplacées progressivement par
-les créations premium validées avec ChatGPT. Place privée v291. En attente du propriétaire : moment où Studio peut
+les créations premium validées avec ChatGPT. Place privée v292 (version candidate définitive, tag `v1-candidate-def`, voir INTEGRATION_ET_TESTEURS.md). En attente du propriétaire : moment où Studio peut
 être affiché (captures du HUD PC et téléphone avec les icônes V4), vrais appareils / 4 joueurs, intégration puis
 publication. Aucune autre tâche de finalisation autorisée ne reste sans affichage de Studio.

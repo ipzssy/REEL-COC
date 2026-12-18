@@ -1101,3 +1101,9 @@ Deux profils vierges (`ProfilVierge`), aucune ressource injectée. Planches : `C
 | Argent V3 validée inchangée (fichier identique) | OK |
 | HUD PC en jeu : icône Arène affichée dans sa case, sans chevauchement | OK (capture, décor non rendu : fenêtre Studio en arrière-plan) |
 | check.sh (types, tests, build) | TOUT EST VERT |
+
+## Vérification finale en arrière-plan (2026-12-18, Studio jamais affiché)
+- Scripts place privée = dépôt : 178/178 identiques après correction de `Data/Dragons` (Brindeflamme `saddleCompatible`).
+- Ressources : 223/223 trouvées sur Roblox (192 images, 31 sons) via MarketplaceService ; le préchargement en Studio non affiché échoue pour toutes, y compris celles déjà vues à l'écran : il n'est pas probant.
+- Sauvegardes : tests verts ; verrou de session, BindToClose, crochet de test limité à Studio, commandes de test limitées à la place privée ; univers séparés vérifiés.
+- Non fait (exige Studio affiché) : captures du HUD PC et téléphone avec icônes V4.
