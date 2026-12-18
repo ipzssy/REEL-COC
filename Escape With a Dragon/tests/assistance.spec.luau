@@ -47,6 +47,8 @@ return function(t)
 		local fn = facts({ placedDragons = 1, unplacedDragons = 0 })
 		A.learn(sn, fn)
 		t.eq(A.pick(sn, fn, JOUR), "caresser_dragon", "nouveau profil : caresser son dragon d'abord")
+		local NUIT = { carryingEgg = false, duel = false, night = true, now = 0 }
+		t.ok(A.pick(sn, fn, NUIT) ~= "caresser_dragon", "la nuit, le dragon dort : pas de conseil de caresse")
 		A.event(sn, "dragon_caresse", fn)
 		t.ok(sn.done.caresser_dragon, "la caresse valide le conseil")
 		t.eq(A.pick(sn, fn, JOUR), "premiere_orbe", "puis la première orbe")

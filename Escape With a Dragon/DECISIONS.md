@@ -568,3 +568,4 @@ Les grands décors Monde9 posés devant un nid ou la place du gardien ne sont pl
 - 2026-12-18 : l'inactivité du PC n'autorise JAMAIS à prendre l'écran ; Studio n'est affiché que sur annonce explicite du propriétaire.
 - 2026-12-18 : version candidate définitive = tag `v1-candidate-def` + place privée v292 ; l'intégration doit copier `ReplicatedStorage/Assets` et `ServerStorage/Monde9Meshes` (absents du dépôt), jamais les archives et essais.
 - 2026-12-18 : toute RemoteFunction passe par `Guard.func` (même règle que Guard.on).
+- 2026-12-18 : essais joueurs sur la place privée en mode Essai (testeurs anticipés Roblox), jamais en public sans accord. V294 = point de restauration ; V296 = version d'essai.

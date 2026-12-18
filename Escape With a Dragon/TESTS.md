@@ -1119,3 +1119,11 @@ Deux profils vierges (`ProfilVierge`), aucune ressource injectée. Planches : `C
 - Réserves : la caresse n'a pas été enregistrée par le serveur lors de l'essai (appui trop loin, puis dragon endormi la nuit) ;
   le tutoriel continue sans elle. Alertes MoveWatch dues à la navigation accélérée de l'outil d'essai (journal seulement).
   Erreur de chargement `rbxassetid://203785492` : absente du projet et de la place (avatar ou Roblox).
+
+## Caresse du dragon de départ (2026-12-18, Studio, profils neufs)
+- Reproduit : caresse comptée par le serveur (`dragon_caresse`) quand elle est faite à moins de 12 studs du dragon posé,
+  MAIS fenêtre très courte : le dragon repart 8 s après l'accueil, puis l'invite n'existe que lorsqu'il est posé
+  (~33 s sur 60) et jamais la nuit (il dort) ; le conseil se retire seul au bout de 60 s.
+- Correction (V296) : attente après l'accueil 8 -> 14 s ; pas de conseil « caresse » la nuit (test Lune ajouté).
+- Vérifié en jeu, profil neuf : conseil affiché, invite vue après 4,4 s de marche (48 studs), caresse comptée avant le
+  départ du dragon, le tutoriel passe à l'étape suivante. Cas « nuit » : vérifié par le test Lune seulement.

@@ -877,3 +877,7 @@
 ## 2026-12-18 — Validation finale V1 (tag `v1-candidate-finale`, place privée v294)
 - Guard.func : limite de fréquence et validation des types pour les RemoteFunctions ; PreviewRebirth et GetCatalogOdds y passent.
 - Captures, planche et 2 vidéos de validation : CAPTURES/validation_v1_finale_2026-12-18 ; HUD PC et téléphone simulé dans UI/icones_v4/export.
+
+## 2026-12-18 — V296 (place privée, publiée en mode Essai)
+- Caresse du dragon de départ : le dragon attend 14 s (au lieu de 8) après l'accueil ; pas de conseil de caresse la nuit.
+- Guide ACCES_JOUEURS_ET_TESTEURS.md (jouer hors Studio, testeurs anticipés).

@@ -1,13 +1,14 @@
 # Jouer à la V294 hors Studio et inviter 3 testeurs (2026-12-18)
 
-Version candidate pour les essais joueurs : **V294** de la place privée (tag git `v1-candidate-finale`, point de
-restauration). Le jeu reste en mode **Essai** (« Playtest ») : seuls toi, les éditeurs et les testeurs invités peuvent
+Version jouée par les testeurs : **V296** de la place privée = V294 + correction de la caresse du dragon
+(publiée le 2026-12-18 par Claude, avec ton accord, en mode Essai). Point de restauration : **V294** (tag git
+`v1-candidate-finale`). Le jeu reste en mode **Essai** (« Playtest ») : seuls toi, les éditeurs et les testeurs invités peuvent
 y entrer. **Rien n'est rendu public.**
 
 - Place privée : **106636963352161** (expérience 10783922406), lien direct : https://www.roblox.com/games/106636963352161
 - Jeu principal 106866125914148 : **non touché**. Les sauvegardes de la place privée sont séparées (autre expérience).
 
-## 1. Rendre la V294 jouable (une seule fois)
+## 1. Rendre une version jouable (déjà fait pour la V296 ; à refaire après chaque nouvelle version)
 Dans Studio, l'enregistrement (« Save », Team Create) crée une version mais ne change pas celle que reçoivent les
 joueurs. Il faut **publier la place privée** (cela met à jour le jeu privé, sans le rendre public) :
 1. Ouvrir Roblox Studio > la place « EWAD - Stockage de données de test (privé) ».
@@ -43,6 +44,10 @@ Ne pas leur donner la permission **Modifier** (Edit) : elle ouvre la place dans 
 rôle dans `AdminRoles` (le panneau d'administration reste réservé au propriétaire).
 
 ## 5. Partie à 4
+0. **À régler une fois par toi** : Creator Hub > Créations > l'expérience privée > Places > la place > Configurer >
+   **Taille du serveur = 4** (actuellement **50**, lu le 2026-12-18). Sinon un 5e joueur entre dans le serveur et le jeu
+   l'exclut (« Serveur complet. ») au lieu de l'envoyer dans un autre serveur. (Claude n'a pas le droit
+   `universe-place:write` pour le faire.)
 1. Toi : lancer le jeu en premier.
 2. Les testeurs : ton profil Roblox > **Rejoindre** pendant que tu joues (le plus sûr pour arriver dans ton serveur),
    ou le lien du jeu. Le jeu est prévu pour 4 joueurs par serveur (réglage « joueurs max » de la place à vérifier

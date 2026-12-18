@@ -221,8 +221,9 @@ Assistance.Hints = {
 		known = function(f)
 			return f.orbsSold >= 1 or f.hatched >= 1 or f.lizards >= 2 or f.lizardUpgrades >= 1 or f.money >= 100
 		end,
-		can = function(f)
-			return f.placedDragons >= 1
+		-- V294 (2026-12-18) : jamais la nuit, le dragon dort et l'invite « Caresser » est coupée (conseil impossible)
+		can = function(f, c)
+			return not c.night and f.placedDragons >= 1
 		end,
 	},
 	{ -- V253 : baptême de l'air (une fois par profil), après la 1re amélioration ou 3 min de jeu après le 1er revenu.
