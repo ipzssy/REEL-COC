@@ -4,7 +4,8 @@
 - Ailes devant la caméra : un dragon d'habitat placé entre la caméra et le joueur (ou contre la caméra) devient
   translucide pour ce joueur (`Controllers/Visuals.luau`, `degagerVue`, 0,75 PROVISOIRE) ; jamais en selle, et sans
   annuler un masquage déjà fait par un autre effet (baptême de l'air, fusion).
-- Téléphone et tablette : la bulle de conseil se place à droite de la colonne Index / Rebirth (`UI/Tutoriel.luau`).
+- Téléphone et tablette : la bulle de conseil se place à droite de la colonne Index / Rebirth et au-dessus de la
+  barre Sac / Dragons / Lézards / Œufs / Améliorer quand elle la chevaucherait (`UI/Tutoriel.luau`, `placer`).
 - Éclosion : l'œuf révélé est celui du nid et de l'incubateur (famille du biome, champ `famille` envoyé par
   `EggService`, repli sur l'élément du dragon dans `HatchReveal`).
 

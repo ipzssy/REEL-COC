@@ -1044,5 +1044,5 @@ Deux profils vierges (`ProfilVierge`), aucune ressource injectée. Planches : `C
 | Correction | Résultat |
 |---|---|
 | Dragon entre caméra et joueur : translucide | OK (0,75) ; dragon simplement devant le joueur : opaque (0) |
-| Bulle de conseil au téléphone | OK : bulle à x = 172, colonne Index / Rebirth jusqu'à x = 142 ; elle touche encore le bord du bouton Sac |
+| Bulle de conseil au téléphone | OK : bulle x 172..694, y 127..584 ; colonne jusqu'à x = 142 ; barre du bas dès y = 614 (capture `bulle_telephone_corrigee.jpg`) |
 | Œuf de la révélation | OK : famille « Nature » envoyée et œuf `Assets.Oeufs.Nature` affiché, comme au nid de la Prairie |

@@ -3,7 +3,7 @@
 ## État au 2026-12-18 — V256 testée en jeu (profil vierge)
 Dragon de départ v2 en jeu : apparence, animations, caresse, monture, décollage et vol OK ; boucle complète
 (orbes → œuf sauvage → poursuite → éclosion) OK. Les trois défauts vus (ailes, bulle au téléphone, œuf de la révélation) sont corrigés et
-vérifiés (v271) ; « Monter ! » fonctionne. Reste : la bulle touche le bord du bouton Sac au téléphone.
+vérifiés (v271) ; « Monter ! » fonctionne. Bulle au téléphone : plus aucun chevauchement (vérifié, place v273).
 Arc VFX / Brushtool : en attente de la permission `studio.plugin:apis` (action du propriétaire). Détail : TESTS.md.
 
 **2026-12-17 (nuit, fin) — V256 « VALIDATION CONDITIONNELLE ET SUITE » ÉCRITE HORS STUDIO (non testée en jeu).**

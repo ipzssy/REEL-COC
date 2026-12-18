@@ -606,17 +606,34 @@ local function placer(b: GuiObject, g: ScreenGui, r: { number }?, menu: boolean)
 	end
 	-- 2026-12-18 : au doigt, la bulle ne recouvre plus la colonne Index / Rebirth (elle se place à sa droite)
 	local gx = m + Kit.px(0.6)
+	-- 2026-12-18 : en bas, la bulle passe au-dessus de la barre Sac / Dragons / ... si elle la chevaucherait
+	local function yBas(x: number): number
+		return H - h - bas
+	end
 	if Kit.format ~= "PC" and Kit.format ~= "Console" then
 		local col = g:FindFirstChild("Gauche", true) :: GuiObject?
 		if col and col.Visible then
 			gx = math.max(gx, col.AbsolutePosition.X - g.AbsolutePosition.X + col.AbsoluteSize.X + m)
 		end
+		local barre = g:FindFirstChild("Barre", true) :: GuiObject?
+		if barre and barre.Visible then
+			local bx = barre.AbsolutePosition.X - g.AbsolutePosition.X
+			local by = barre.AbsolutePosition.Y - g.AbsolutePosition.Y
+			local bw = barre.AbsoluteSize.X
+			yBas = function(x: number): number
+				local y = H - h - bas
+				if x < bx + bw + m and x + w > bx - m then
+					y = math.max(haut + Kit.px(1), math.min(y, by - h - m))
+				end
+				return y
+			end
+		end
 	end
-	local mieux, note = Vector2.new(gx, H - h - bas), -math.huge
+	local mieux, note = Vector2.new(gx, yBas(gx)), -math.huge
 	for _, p in
 		{
-			Vector2.new(gx, H - h - bas),
-			Vector2.new(W - w - m, H - h - bas),
+			Vector2.new(gx, yBas(gx)),
+			Vector2.new(W - w - m, yBas(W - w - m)),
 			Vector2.new(gx, haut + Kit.px(1)),
 			Vector2.new(W - w - m, haut + Kit.px(1)),
 		}
