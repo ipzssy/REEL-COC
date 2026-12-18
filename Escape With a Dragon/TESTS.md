@@ -1091,3 +1091,13 @@ Deux profils vierges (`ProfilVierge`), aucune ressource injectée. Planches : `C
 | Performances, Studio affiché | 59 images/s ; 2 clients : 0,6-0,8 Go libres sur 8 Go |
 | Reconnexion après coupure (20 s) | non prévue en V1 (défaite immédiate) |
 | Vrais appareils, 4 joueurs | NON testé (propriétaire) |
+
+## 2026-12-18 — Icônes V4
+| Test | Résultat |
+|---|---|
+| Transparence des 31 PNG (4 coins alpha = 0) | OK |
+| Marges : symbole entre 76 % et 98 % du carré | OK |
+| Lisibilité 32 / 48 / 64 / 128 px, fonds sombre et clair | OK ; Arène la plus chargée à 32 px mais reconnaissable |
+| Argent V3 validée inchangée (fichier identique) | OK |
+| HUD PC en jeu : icône Arène affichée dans sa case, sans chevauchement | OK (capture, décor non rendu : fenêtre Studio en arrière-plan) |
+| check.sh (types, tests, build) | TOUT EST VERT |

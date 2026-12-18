@@ -12,7 +12,7 @@ local hex = Color3.fromHex
 
 local Ecran = {
 	titre = "Arène",
-	icone = "strength",
+	icone = "arena",
 	couleur = "dragons",
 	taille = { PC = { 74, 45 }, Tablet = { 74, 45 }, Phone = { 74, 35 }, Console = { 74, 43 } },
 }

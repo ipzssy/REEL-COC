@@ -1,5 +1,9 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+## 2026-12-18 — ICÔNES V4 (place privée)
+31 icônes cohérentes, 11 téléversées, branchées par clé (Arène, Incubation, Chance, Production, Compagnons, Détails,
+Fusion, vitesses). Planches : `UI/icones_v4/export/`. Détail : `UI/icones_v4/LIRE_MOI.md`.
+
 ## 2026-12-18 — VERSION CANDIDATE V1 (tag v1-candidate, place privée v288)
 Contrôle qualité groupé fait avec images : duel à 2 joueurs, déconnexion, récompenses, classement, téléphone, éclosions,
 Renaissance, Colisée. Correctifs : HUD masqué en duel, écran Arène au téléphone, accents, plan de Renaissance.

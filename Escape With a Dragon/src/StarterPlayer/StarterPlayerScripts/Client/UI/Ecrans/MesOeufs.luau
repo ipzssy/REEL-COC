@@ -114,9 +114,15 @@ function MesOeufs.construire(ctx: Fenetre.Ctx)
 			end
 		)
 	else
-		Kit.bouton(f, "Incuber", { cle = "Incuber", c = "vert", i = "egg", t = 1.2 }, en(m, yb, li, 3.7), function()
-			ctx.envoyer("PlaceEgg", choix.uid) -- le serveur vérifie la distance à un incubateur libre
-		end)
+		Kit.bouton(
+			f,
+			"Incuber",
+			{ cle = "Incuber", c = "vert", i = "incubation", t = 1.2 },
+			en(m, yb, li, 3.7),
+			function()
+				ctx.envoyer("PlaceEgg", choix.uid) -- le serveur vérifie la distance à un incubateur libre
+			end
+		)
 		if not tel then
 			Kit.texte(
 				f,

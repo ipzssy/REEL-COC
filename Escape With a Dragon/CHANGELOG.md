@@ -1,5 +1,10 @@
 # CHANGELOG.md
 
+## Icônes V4, finalisation (2026-12-18, place privée, après v288)
+- 31 icônes d'une même famille (`UI/icones_v4`) : 6 nouvelles (arène, chance, production, incubation, médaille,
+  récompenses), 3 redessinées (compagnons, détails / quêtes, fusion), vitesses du joueur et des lézards téléversées ;
+  Argent V3 validée inchangée. Branchées par clé seulement (aucune interface refaite) ; repli sur l'ancienne icône.
+
 ## Finalisation accélérée V1, contrôle qualité et version candidate (2026-12-18, place privée v288, tag v1-candidate)
 - Arène : l'interface du jeu est masquée pendant un duel et rendue à la fin ; écran Arène lisible au téléphone
   (boutons dans l'écran) ; marque « IA » sur l'adversaire.

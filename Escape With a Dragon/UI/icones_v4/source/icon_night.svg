@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<!--KIT-->
+<circle cx="180" cy="300" r="200" fill="url(#halo_cyan)" opacity=".25"/><g filter="url(#ombre)">
+<path d="M300 56 A206 206 0 1 0 456 330 A160 160 0 1 1 300 56 Z" fill="#1a0b04" stroke="#1a0b04" stroke-width="24" stroke-linejoin="round" /><path d="M300 56 A206 206 0 1 0 456 330 A160 160 0 1 1 300 56 Z" fill="url(#lune)" filter="url(#relief)" /><g opacity=".35" fill="#3a4a86"><circle cx="150" cy="300" r="22"/><circle cx="200" cy="390" r="14"/><circle cx="132" cy="210" r="11"/></g><path d="M380 102 Q387.6 132.4 418 140 Q387.6 147.6 380 178 Q372.4 147.6 342 140 Q372.4 132.4 380 102Z" fill="url(#or)"/><path d="M440 214 Q444.4 231.6 462 236 Q444.4 240.4 440 258 Q435.6 240.4 418 236 Q435.6 231.6 440 214Z" fill="#fffbe0"/><path d="M332 48 Q335.2 60.8 348 64 Q335.2 67.2 332 80 Q328.8 67.2 316 64 Q328.8 60.8 332 48Z" fill="#fffbe0"/><ellipse cx="160" cy="160" rx="60" ry="18" fill="#fff" opacity="0.35" transform="rotate(-50 160 160)"/>
+</g>
+</svg>

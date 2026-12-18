@@ -11,7 +11,7 @@ local MesOeufs = require(script.Parent.MesOeufs)
 local dim, en, creer = Kit.dim, Kit.en, Kit.creer
 local hex = Color3.fromHex
 
-local Ecran = { titre = "Incubateurs", icone = "egg", couleur = "incubateurs", groupe = "oeufs" }
+local Ecran = { titre = "Incubateurs", icone = "incubation", couleur = "incubateurs", groupe = "oeufs" }
 
 function Ecran.signature(s: { [string]: any }, etat: { [string]: any }): string
 	return MesOeufs.signature(s, etat) .. tostring(etat.triOeufs)

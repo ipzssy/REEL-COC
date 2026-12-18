@@ -21,8 +21,8 @@ IconesV3.Ids = {
 	day = "rbxassetid://92667916803972",
 	dragon = "rbxassetid://98694492034461",
 	egg = "rbxassetid://89834952165620",
-	friends = "rbxassetid://80909956471831",
-	fusion = "rbxassetid://114076252738820",
+	friends = "rbxassetid://86124048480579", -- V4 (cœur ailé) ; V3 : 80909956471831
+	fusion = "rbxassetid://106574696404847", -- V4 (deux essences → gemme) ; V3 : 114076252738820
 	home = "rbxassetid://114457118787913",
 	index = "rbxassetid://86521527178239",
 	lizard = "rbxassetid://83229949860913",
@@ -37,12 +37,20 @@ IconesV3.Ids = {
 	speed = "rbxassetid://94063058492997",
 	-- V253 : les deux icônes de vitesse de la Forge (UI/icones_v3/export/icon_speedPlayer_256.png et
 	-- icon_speedLizard_256.png), À TÉLÉVERSER. Vides : l'écran Améliorations garde l'icône actuelle (V2, sinon « speed »).
-	speedPlayer = "",
-	speedLizard = "",
-	stats = "rbxassetid://78313017279685",
+	speedPlayer = "rbxassetid://110635432442540", -- V4 : téléversées le 2026-12-18
+	speedLizard = "rbxassetid://105367370708880",
+	stats = "rbxassetid://78132950296380", -- V4 (parchemin scellé) ; V3 : 78313017279685
 	strength = "rbxassetid://72635719948728",
 	upgrade = "rbxassetid://72731277104417",
 	wild = "rbxassetid://79545033732548",
+	-- V4 (finalisation des icônes, 2026-12-18, UI/icones_v4) : fonctions qui n'avaient pas d'icône propre.
+	-- Repli si l'id est vide ou l'interrupteur coupé : Kit.REPLI_ICONE (strength, sparkle, dragon, egg, coin).
+	arena = "rbxassetid://73875871204008",
+	chance = "rbxassetid://106894529507033",
+	production = "rbxassetid://76097518009073",
+	incubation = "rbxassetid://107932287373045",
+	medal = "rbxassetid://90966371530801",
+	reward = "rbxassetid://70556900679742",
 } :: { [string]: string }
 
 -- Cases V3 du HUD, image carrée étirée en entier (176 px) : facultatives. Tant que l'id est vide, la case est dessinée

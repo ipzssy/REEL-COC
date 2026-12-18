@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<!--KIT-->
+<defs><clipPath id="coque"><path d="M256 40 C340 40 410 170 410 290 C410 392 340 472 256 472 C172 472 102 392 102 290 C102 170 172 40 256 40 Z"/></clipPath></defs>
+<g filter="url(#ombre)">
+  <path d="M256 40 C340 40 410 170 410 290 C410 392 340 472 256 472 C172 472 102 392 102 290 C102 170 172 40 256 40 Z" fill="#1a0b04" stroke="#1a0b04" stroke-width="28" stroke-linejoin="round"/>
+  <path d="M256 40 C340 40 410 170 410 290 C410 392 340 472 256 472 C172 472 102 392 102 290 C102 170 172 40 256 40 Z" fill="url(#ecaille_rouge)" filter="url(#relief_doux)"/>
+  <g clip-path="url(#coque)">
+    <rect x="90" y="30" width="340" height="460" fill="url(#motif_ecailles)"/>
+    <path d="M90 282 Q256 336 430 282 L430 338 Q256 394 90 338 Z" fill="#1a0b04"/>
+    <path d="M90 292 Q256 346 430 292 L430 328 Q256 384 90 328 Z" fill="url(#or)" filter="url(#relief)"/>
+    <g fill="#fff1b0" stroke="#5a2a04" stroke-width="3">
+      <circle cx="140" cy="318" r="7"/><circle cx="198" cy="334" r="7"/><circle cx="256" cy="339" r="7"/><circle cx="314" cy="334" r="7"/><circle cx="372" cy="318" r="7"/>
+    </g>
+    <path d="M232 340 l24 -26 24 26 -24 40z" fill="url(#gemme_cyan)" stroke="#1a0b04" stroke-width="5" stroke-linejoin="round"/>
+  </g>
+  <g stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <path d="M188 96 L222 132 L204 164 L246 188 L232 226 L262 246 M222 132 L252 122 M246 188 L282 178" stroke="#ff9a00" stroke-width="30" filter="url(#lueur)" opacity=".95"/>
+    <path d="M188 96 L222 132 L204 164 L246 188 L232 226 L262 246 M222 132 L252 122 M246 188 L282 178" stroke="#2a0402" stroke-width="13"/>
+    <path d="M188 96 L222 132 L204 164 L246 188 L232 226 L262 246 M222 132 L252 122 M246 188 L282 178" stroke="#ffd23a" stroke-width="6"/>
+    <path d="M188 96 L222 132 L204 164 L246 188 L232 226 L262 246" stroke="#fffbe0" stroke-width="2.5"/>
+  </g>
+  <ellipse cx="190" cy="150" rx="34" ry="64" fill="#fff" opacity=".3" transform="rotate(20 190 150)"/>
+  <path d="M402 86 l7 19 19 7 -19 7 -7 19 -7 -19 -19 -7 19 -7z" fill="#fffbe0"/>
+</g>
+</svg>

@@ -9,6 +9,9 @@ La V2 vise :
 - des couleurs vives, du relief (biseau et éclat spéculaire), le grain de la matière, un contour sombre épais (#1a0b04),
   une lumière venant d'en haut à gauche, une ombre portée, et un halo pour ce qui est magique.
 
+## ICÔNES V4 (2026-12-18) : collection finale
+Voir `icones_v4/LIRE_MOI.md` : 31 icônes, 6 nouvelles, 3 redessinées, planches et ids. La V3 reste la source des icônes inchangées.
+
 ## INTERFACES V3 (2026-12-17 soir, PROPOSITION — DA des icônes validée par ChatGPT sur la planche V2)
 - `icones_v3/` : **les 23 icônes du jeu** (mêmes clés que `Config/Icons.luau`). Sources générées par
   `icones_v3/source/_fabrique.py` (coin, egg, orb, rebirth = copies des V2 validées). Nouveaux objets demandés :

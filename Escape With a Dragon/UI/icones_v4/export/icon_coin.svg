@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+  <!-- Or martelé -->
+  <linearGradient id="or" x1="0" y1="0" x2="0.35" y2="1">
+    <stop offset="0" stop-color="#fff7c2"/><stop offset=".25" stop-color="#ffd54a"/>
+    <stop offset=".6" stop-color="#e09a1c"/><stop offset="1" stop-color="#7a3a06"/>
+  </linearGradient>
+  <linearGradient id="or_sombre" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#d48a16"/><stop offset="1" stop-color="#5a2a04"/>
+  </linearGradient>
+  <!-- Fer forgé -->
+  <linearGradient id="fer" x1="0" y1="0" x2="0.3" y2="1">
+    <stop offset="0" stop-color="#e6edf2"/><stop offset=".35" stop-color="#9aa9b6"/>
+    <stop offset=".75" stop-color="#55626e"/><stop offset="1" stop-color="#262e36"/>
+  </linearGradient>
+  <!-- Cuir -->
+  <linearGradient id="cuir" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#d98a4a"/><stop offset=".55" stop-color="#9a4f22"/><stop offset="1" stop-color="#5a260c"/>
+  </linearGradient>
+  <!-- Écailles de dragon rouge -->
+  <radialGradient id="ecaille_rouge" cx="38%" cy="30%" r="80%">
+    <stop offset="0" stop-color="#ffb36b"/><stop offset=".35" stop-color="#f2502a"/>
+    <stop offset=".75" stop-color="#a8160e"/><stop offset="1" stop-color="#4c0506"/>
+  </radialGradient>
+  <linearGradient id="ecaille_unite" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffb07a" stop-opacity=".35"/><stop offset=".55" stop-color="#e8402a" stop-opacity="0"/><stop offset="1" stop-color="#3a0303" stop-opacity=".75"/>
+  </linearGradient>
+  <pattern id="motif_ecailles" width="60" height="40" patternUnits="userSpaceOnUse"><path d="M0 -20 A30 30 0 0 0 60 -20 Z" fill="url(#ecaille_unite)"/><path d="M0 -20 A30 30 0 0 0 60 -20" fill="none" stroke="#3a0404" stroke-width="3" stroke-opacity=".7"/><path d="M12 -12 A20 20 0 0 0 36 0" fill="none" stroke="#ffd0a0" stroke-width="2.5" stroke-opacity=".45" stroke-linecap="round"/><path d="M-30 0 A30 30 0 0 0 30 0 Z" fill="url(#ecaille_unite)"/><path d="M-30 0 A30 30 0 0 0 30 0" fill="none" stroke="#3a0404" stroke-width="3" stroke-opacity=".7"/><path d="M-18 8 A20 20 0 0 0 6 20" fill="none" stroke="#ffd0a0" stroke-width="2.5" stroke-opacity=".45" stroke-linecap="round"/><path d="M30 0 A30 30 0 0 0 90 0 Z" fill="url(#ecaille_unite)"/><path d="M30 0 A30 30 0 0 0 90 0" fill="none" stroke="#3a0404" stroke-width="3" stroke-opacity=".7"/><path d="M42 8 A20 20 0 0 0 66 20" fill="none" stroke="#ffd0a0" stroke-width="2.5" stroke-opacity=".45" stroke-linecap="round"/><path d="M0 20 A30 30 0 0 0 60 20 Z" fill="url(#ecaille_unite)"/><path d="M0 20 A30 30 0 0 0 60 20" fill="none" stroke="#3a0404" stroke-width="3" stroke-opacity=".7"/><path d="M12 28 A20 20 0 0 0 36 40" fill="none" stroke="#ffd0a0" stroke-width="2.5" stroke-opacity=".45" stroke-linecap="round"/><path d="M-30 40 A30 30 0 0 0 30 40 Z" fill="url(#ecaille_unite)"/><path d="M-30 40 A30 30 0 0 0 30 40" fill="none" stroke="#3a0404" stroke-width="3" stroke-opacity=".7"/><path d="M-18 48 A20 20 0 0 0 6 60" fill="none" stroke="#ffd0a0" stroke-width="2.5" stroke-opacity=".45" stroke-linecap="round"/><path d="M30 40 A30 30 0 0 0 90 40 Z" fill="url(#ecaille_unite)"/><path d="M30 40 A30 30 0 0 0 90 40" fill="none" stroke="#3a0404" stroke-width="3" stroke-opacity=".7"/><path d="M42 48 A20 20 0 0 0 66 60" fill="none" stroke="#ffd0a0" stroke-width="2.5" stroke-opacity=".45" stroke-linecap="round"/></pattern>
+  <!-- Gemmes -->
+  <radialGradient id="gemme_cyan" cx="35%" cy="30%" r="75%">
+    <stop offset="0" stop-color="#f4ffff"/><stop offset=".2" stop-color="#8ff3ff"/>
+    <stop offset=".55" stop-color="#18a9e6"/><stop offset=".85" stop-color="#0a3f8c"/><stop offset="1" stop-color="#061a45"/>
+  </radialGradient>
+  <radialGradient id="gemme_violette" cx="40%" cy="35%" r="75%">
+    <stop offset="0" stop-color="#ffe6ff"/><stop offset=".25" stop-color="#e38cff"/>
+    <stop offset=".6" stop-color="#8a2bd9"/><stop offset="1" stop-color="#2a0757"/>
+  </radialGradient>
+  <radialGradient id="halo_cyan" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#9ff6ff" stop-opacity=".9"/><stop offset="1" stop-color="#2ad0ff" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="halo_violet" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#f2b8ff" stop-opacity=".95"/><stop offset="1" stop-color="#9b3df0" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="braise" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#fffbe0"/><stop offset=".4" stop-color="#ffd23a"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/>
+  </radialGradient>
+<radialGradient id="vert" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#e6ff9a"/><stop offset="0.35" stop-color="#6fd83f"/><stop offset="0.75" stop-color="#1f7a26"/><stop offset="1" stop-color="#0a3510"/></radialGradient>
+<linearGradient id="bois" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#d39456"/><stop offset="0.55" stop-color="#8a5428"/><stop offset="1" stop-color="#4a2a10"/></linearGradient>
+<linearGradient id="parchemin" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#fff8de"/><stop offset="0.6" stop-color="#f0d79a"/><stop offset="1" stop-color="#b8853e"/></linearGradient>
+<linearGradient id="pierre" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#ece6da"/><stop offset="0.5" stop-color="#a89e8c"/><stop offset="1" stop-color="#5a5246"/></linearGradient>
+<radialGradient id="ivoire" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#f3ead2"/><stop offset="1" stop-color="#b8a679"/></radialGradient>
+<radialGradient id="lune" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.4" stop-color="#dbe8ff"/><stop offset="0.8" stop-color="#8fa6d8"/><stop offset="1" stop-color="#3a4a86"/></radialGradient>
+<linearGradient id="feuillage" x1="0" y1="0" x2="0.1" y2="1"><stop offset="0" stop-color="#8ff06a"/><stop offset="0.5" stop-color="#2f9a3a"/><stop offset="1" stop-color="#0f4a1e"/></linearGradient>
+<linearGradient id="tissu_rouge" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#ff7a5a"/><stop offset="0.5" stop-color="#c21f2a"/><stop offset="1" stop-color="#5a0812"/></linearGradient>
+<linearGradient id="tissu_bleu" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#7ad4ff"/><stop offset="0.5" stop-color="#1f6ad1"/><stop offset="1" stop-color="#0a2a66"/></linearGradient>
+<radialGradient id="soleil" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fffbe0"/><stop offset="0.35" stop-color="#ffe14a"/><stop offset="0.75" stop-color="#ff9a1c"/><stop offset="1" stop-color="#c8460a"/></radialGradient>
+<linearGradient id="membrane_vent" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#d8fbff"/><stop offset="0.45" stop-color="#3cc4f0"/><stop offset="1" stop-color="#0a4a8c"/></linearGradient>
+<radialGradient id="gemme_rouge" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fff0f0"/><stop offset="0.25" stop-color="#ff7a8a"/><stop offset="0.6" stop-color="#d4142e"/><stop offset="1" stop-color="#4a0210"/></radialGradient>
+<radialGradient id="gemme_verte" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#f0fff0"/><stop offset="0.25" stop-color="#8affa0"/><stop offset="0.6" stop-color="#18b04a"/><stop offset="1" stop-color="#053a18"/></radialGradient>
+<radialGradient id="verre" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#cfefff"/><stop offset="1" stop-color="#7fb4d8"/></radialGradient>
+<radialGradient id="peau" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#ffe8d0"/><stop offset=".6" stop-color="#f2b88a"/><stop offset="1" stop-color="#b8744a"/></radialGradient>
+  <!-- Relief : biseau + éclat spéculaire + grain de matière -->
+  <filter id="relief" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="flou"/>
+    <feSpecularLighting in="flou" surfaceScale="7" specularConstant="1" specularExponent="24" lighting-color="#fff4d6" result="eclat">
+      <fePointLight x="140" y="40" z="300"/>
+    </feSpecularLighting>
+    <feComposite in="eclat" in2="SourceAlpha" operator="in" result="eclat2"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="bruit"/>
+    <feColorMatrix in="bruit" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 -.02" result="grain"/>
+    <feComposite in="grain" in2="SourceAlpha" operator="in" result="grain2"/>
+    <feComposite in="SourceGraphic" in2="grain2" operator="over" result="mat"/>
+    <feComposite in="eclat2" in2="mat" operator="arithmetic" k1="0" k2=".75" k3="1" k4="0"/>
+  </filter>
+  <!-- Relief doux (grandes surfaces lisses) -->
+  <filter id="relief_doux" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="flou"/>
+    <feSpecularLighting in="flou" surfaceScale="5" specularConstant=".8" specularExponent="18" lighting-color="#ffffff" result="eclat">
+      <fePointLight x="150" y="60" z="320"/>
+    </feSpecularLighting>
+    <feComposite in="eclat" in2="SourceAlpha" operator="in" result="eclat2"/>
+    <feComposite in="eclat2" in2="SourceGraphic" operator="arithmetic" k1="0" k2=".55" k3="1" k4="0"/>
+  </filter>
+  <!-- Ombre portée de l'icône entière -->
+  <filter id="ombre" x="-20%" y="-20%" width="140%" height="150%">
+    <feDropShadow dx="0" dy="12" stdDeviation="9" flood-color="#160700" flood-opacity=".6"/>
+  </filter>
+  <filter id="lueur" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="10"/>
+  </filter>
+</defs>
+<g filter="url(#ombre)">
+  <circle cx="256" cy="250" r="214" fill="#1a0b04"/>
+  <circle cx="256" cy="250" r="200" fill="url(#or)" filter="url(#relief)"/>
+  <circle cx="256" cy="250" r="186" fill="none" stroke="#7a3a06" stroke-width="12" stroke-dasharray="7 13" opacity=".7"/>
+  <circle cx="256" cy="250" r="158" fill="#1a0b04"/>
+  <circle cx="256" cy="250" r="150" fill="url(#or_sombre)" filter="url(#relief_doux)"/>
+  <circle cx="256" cy="250" r="138" fill="none" stroke="#ffd36a" stroke-width="3" opacity=".55"/>
+  <g filter="url(#relief)" stroke="#4a2003" stroke-linejoin="round" fill="url(#or)">
+    <path d="M190 296 L160 290 L188 276 M198 266 L170 254 L200 246 M212 240 L192 222 L220 222" stroke-width="6"/>
+    <path d="M176 352 C176 300 190 262 214 236 C192 212 176 176 170 128 C198 166 222 194 246 208 C248 194 250 176 246 152 C264 176 274 192 282 204 C304 200 330 206 350 216 L382 222 C390 228 388 240 376 244 L344 248 L302 254 L354 278 C338 296 306 302 286 296 C274 312 270 330 270 352 Z" stroke-width="8"/>
+  </g>
+  <path d="M312 251 l5 11 5 -11 Z M330 249 l5 11 5 -11 Z M318 268 l5 -9 5 9 Z" fill="#fffbe0" stroke="#3a1002" stroke-width="2"/>
+  <path d="M286 214 Q304 204 324 214" fill="none" stroke="#4a2003" stroke-width="7" stroke-linecap="round"/>
+  <path d="M294 224 Q308 216 322 224 Q308 232 294 224 Z" fill="#ff4a1c" stroke="#3a1002" stroke-width="3"/>
+  <path d="M306 219 L308 229" stroke="#1a0402" stroke-width="3"/>
+  <circle cx="368" cy="231" r="3.5" fill="#4a2003"/>
+  <ellipse cx="190" cy="140" rx="70" ry="28" fill="#fff" opacity=".28" transform="rotate(-35 190 140)"/>
+  <path d="M392 92 l8 22 22 8 -22 8 -8 22 -8 -22 -22 -8 22 -8z" fill="#fffbe0"/>
+</g>
+</svg>

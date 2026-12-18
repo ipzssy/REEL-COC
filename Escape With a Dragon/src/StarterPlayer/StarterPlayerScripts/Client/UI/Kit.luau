@@ -378,7 +378,17 @@ local ICONES_V2: { [string]: string } = {
 	fusion = "fusion",
 }
 -- icônes V3 sans équivalent dans l'ancien atlas : image de repli hors du thème Royaume
-local REPLI_ICONE: { [string]: string } = { speedPlayer = "speed", speedLizard = "speed" }
+local REPLI_ICONE: { [string]: string } = {
+	speedPlayer = "speed",
+	speedLizard = "speed",
+	-- icônes V4 (2026-12-18) : repli sur l'icône utilisée avant
+	arena = "strength",
+	chance = "sparkle",
+	production = "dragon",
+	incubation = "egg",
+	medal = "sparkle",
+	reward = "coin",
+}
 function Kit.iconeV2(cle: string): string?
 	local r = InterfaceV2["icone_" .. (ICONES_V2[cle] or cle)]
 	return if r then r.id else nil

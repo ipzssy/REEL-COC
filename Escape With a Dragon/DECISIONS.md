@@ -563,3 +563,4 @@ Les grands décors Monde9 posés devant un nid ou la place du gardien ne sont pl
   intermédiaire ; bonus économiques des stades de Renaissance conservés tels quels ; arène limitée au duel 1 contre 1.
 - 2026-12-18 : version candidate V1 = tag `v1-candidate` + place privée v288 ; intégration dans la place principale et publication réservées à l'accord du propriétaire.
 - 2026-12-18 : pendant un duel d'arène, toutes les interfaces du jeu sont masquées (lisibilité, surtout au téléphone).
+- 2026-12-18 : icônes V4 = famille V3 complétée (pas de refonte de style) ; chaque fonction a sa propre icône ; Argent V3 validée conservée ; sauvegarde V3 = tag `icones-v3-sauvegarde`.

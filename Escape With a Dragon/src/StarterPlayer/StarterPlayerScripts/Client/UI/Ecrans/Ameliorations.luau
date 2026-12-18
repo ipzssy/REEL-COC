@@ -18,10 +18,10 @@ local LISTE = {
 	{ "OrbSellValue", "orb", "Valeur des orbes", "29b6f6" },
 	{ "LizardHarvestSpeed", "speedLizard", "Vitesse des lézards", "12a474" },
 	{ "LizardSlots", "lizard", "Lézards actifs", "7fd35a" },
-	{ "ProductionSlots", "dragon", "Dragons producteurs", "ff8d6b" },
+	{ "ProductionSlots", "production", "Dragons producteurs", "ff8d6b" },
 	{ "Strength", "strength", "Force", "ff9aa3" },
 	{ "Speed", "speedPlayer", "Vitesse du joueur", "ffd75c" },
-	{ "RollLuck", "sparkle", "Chance de Roll", "58cfc0" },
+	{ "RollLuck", "chance", "Chance de Roll", "58cfc0" },
 	{ "RollSlots", "roll", "Stations de Roll", "ffc27a" },
 } :: { { string } }
 
