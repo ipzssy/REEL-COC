@@ -1717,6 +1717,47 @@ function StudioTestHook.start()
 				p:Kick("Test : fermeture inattendue du serveur (Studio)")
 			end
 			return "serveur gelé, joueurs expulsés sans sauvegarde"
+		elseif command == "aventurePiste" then
+			-- 2026-12-18 nuit : XP de piste pendant une VRAIE poursuite (profil d'essai) : vrai ramassage d'un œuf par
+			-- EggService.pickUp (biome 1, nid 1), le joueur garde l'œuf N secondes (défaut 12) ; avant / après lus
+			-- dans le vrai profil. Le transport et la remise de l'œuf restent ceux du jeu (rien n'est simulé ici).
+			local EggService = require(script.Parent.Services.EggService) :: any
+			local player = Players:GetPlayers()[1]
+			local v = player and Session.Volatile[player] :: any
+			local profile = player and Session.profile(player)
+			local char = player and player.Character
+			if not (v and profile and char) then
+				return "aucun joueur prêt"
+			end
+			local duree = tonumber(tostring(userId)) or 12
+			local function etat(): string
+				local e = profile.piste or {}
+				return `niveau {tostring(e.level)} progrès {string.format("%.3f", tonumber(e.progress) or 0)}`
+			end
+			local avant = etat()
+			EggService.testReset(1)
+			local nest
+			for _ = 1, 40 do
+				nest = EggService.nestAt(1, 1)
+				if nest and nest.model then
+					break
+				end
+				task.wait(0.5)
+			end
+			if not (nest and nest.model) then
+				return "aucun nid prêt dans le biome 1"
+			end
+			char:PivotTo(CFrame.new(nest.part.Position + Vector3.new(0, 4, 0)))
+			task.wait(0.4)
+			EggService.pickUp(player, nest)
+			task.wait(0.2)
+			if not v.carryingEgg then
+				return "œuf non ramassé (nuit ? distance ?) ; " .. avant
+			end
+			task.wait(duree)
+			return `avant : {avant} | œuf porté {duree} s | après : {etat()} | porte encore : {tostring(
+				v.carryingEgg ~= nil
+			)}`
 		elseif command == "phase2" then
 			-- Validation conditionnelle phase 1 : vérifications RÉELLES sur les vrais services, avec le joueur de Studio
 			-- (profil de test « ProfilVierge » uniquement) : nuit avec un œuf porté, capture normale puis mobilité,

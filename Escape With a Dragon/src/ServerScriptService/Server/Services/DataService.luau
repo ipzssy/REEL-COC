@@ -197,13 +197,42 @@ end
 
 -- Studio uniquement : ServerStorage:SetAttribute("ProfilVierge", "nom") avant de lancer le test utilise une sauvegarde
 -- à part (joueur tout neuf la première fois). La vraie sauvegarde du testeur n'est ni lue ni écrite.
+-- 2026-12-18 nuit (isolement STRICT demandé par le propriétaire après un accès accidentel) : dans Studio, SANS
+-- ProfilVierge, on prend un profil d'essai par défaut (« ESSAI_studio_… »), jamais « P_<UserId> ». La vraie
+-- sauvegarde n'est utilisable dans Studio que si le propriétaire pose lui-même ServerStorage « ProfilReelStudio » = true.
+-- La clé est figée au premier appel pour toute la session du joueur (un changement d'attribut en cours de partie ne
+-- fait jamais écrire ailleurs).
+local clesFigees: { [Player]: string } = {}
 local function keyFor(player: Player): string
-	local essai = if RunService:IsStudio() then game:GetService("ServerStorage"):GetAttribute("ProfilVierge") else nil
-	if typeof(essai) == "string" and essai ~= "" then
-		return "ESSAI_" .. essai .. "_" .. player.UserId
+	local deja = clesFigees[player]
+	if deja then
+		return deja
 	end
-	return "P_" .. player.UserId
+	local cle = "P_" .. player.UserId
+	if RunService:IsStudio() then
+		local ss = game:GetService("ServerStorage")
+		local essai = ss:GetAttribute("ProfilVierge")
+		if typeof(essai) == "string" and essai ~= "" then
+			cle = "ESSAI_" .. essai .. "_" .. player.UserId
+		elseif ss:GetAttribute("ProfilReelStudio") ~= true then
+			cle = "ESSAI_studio_" .. player.UserId
+			warn(
+				"[DataService] Studio : profil d'essai par défaut ("
+					.. cle
+					.. "), la vraie sauvegarde n'est pas touchée"
+			)
+		end
+	end
+	clesFigees[player] = cle
+	return cle
 end
+game:GetService("Players").PlayerRemoving:Connect(function(p)
+	task.delay(30, function() -- après la dernière sauvegarde de départ
+		if not p.Parent then
+			clesFigees[p] = nil
+		end
+	end)
+end)
 
 -- Studio uniquement (tests de sauvegarde, CQ phase 6) : absence DÉCLARÉE, posée avant le lancement par
 -- ServerStorage:SetAttribute("StudioAbsenceSeconds", n) (+ « StudioEggRemainingSeconds » : temps d'incubation qui

@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## Retours ChatGPT sur la V307 (2026-12-18 nuit, place privée V309)
+- `Pupitres` : cases entièrement colorées (plus de fond noir), icônes, valeurs et niveau agrandis, bois clair.
+- `SoclesFx` : autel médiéval (marches octogonales, fût sculpté, serres, pilier à tête de dragon gueule ouverte,
+  cristaux sur rochers, runes gravées) ; lézards ×1,4 ; plaque d'infos en SurfaceGui tournée vers la caméra ; carte
+  parchemin, probabilités repliées, dépliées vers la gauche.
+- `PisteService` : 48 dalles en deux rangées, 12 runes gravées, statues ×1,8 sur colonnes, allée pavée d'entrée.
+- `GraphicsProfile.allegerOmbres` : ombres coupées sur les pièces de moins de 3 studs (bases, piste, autels).
+- `DataService.keyFor` : Studio sans ProfilVierge = « ESSAI_studio_<id> » ; clé figée par session. Test Lune.
+- `StudioTestHook` : commande `aventurePiste` (vrai ramassage d'œuf, XP mesurée).
+
 ## Corrections groupées (2026-12-18 nuit, place privée V307)
 - Roll sur socles : `RollService` réécrit (remote `LancerRoll`, tirage par socle, doublons en pièces), `Logic/RollSocles`
   + test, `Controllers/SoclesFx` (autels, révélation, carte de lancement) ; écran Roll retiré du menu ; migration des

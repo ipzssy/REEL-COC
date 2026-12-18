@@ -13,8 +13,17 @@ return function(T)
 	T.ok(store ~= nil, "STORE_NAME trouvé dans DataService")
 	T.eq(string.match(HOOK, 'local STORE_NAME = "([^"]+)"'), store, "même DataStore que DataService")
 	T.ok(
-		string.find(DS, 'return "ESSAI_" .. essai .. "_" .. player.UserId', 1, true) ~= nil,
+		string.find(DS, 'cle = "ESSAI_" .. essai .. "_" .. player.UserId', 1, true) ~= nil,
 		"clé d'essai de DataService"
+	)
+	-- 2026-12-18 nuit : isolement strict, Studio sans ProfilVierge = profil d'essai par défaut, jamais P_<UserId>
+	T.ok(
+		string.find(DS, 'cle = "ESSAI_studio_" .. player.UserId', 1, true) ~= nil,
+		"profil d'essai par défaut dans Studio"
+	)
+	T.ok(
+		string.find(DS, 'GetAttribute("ProfilReelStudio") ~= true', 1, true) ~= nil,
+		"vraie sauvegarde seulement sur accord explicite"
 	)
 	T.ok(string.find(HOOK, 'local PREFIXE_ESSAI = "ESSAI_"', 1, true) ~= nil, "préfixe d'essai du crochet")
 	T.ok(string.find(HOOK, 'return PREFIXE_ESSAI .. nom .. "_" .. userId', 1, true) ~= nil, "même forme de clé")

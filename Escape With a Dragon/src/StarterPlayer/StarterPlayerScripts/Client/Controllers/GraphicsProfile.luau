@@ -228,7 +228,42 @@ function GraphicsProfile.get(): Profile
 end
 
 -- adaptation automatique : FPS médian sur 8 s ; descend si < 85 % de l'objectif, remonte si > 98 % pendant 3 mesures
+-- 2026-12-18 nuit (mesure V307, 4 bases pleines) : 2 193 PETITES pièces décoratives projetaient une ombre (créneaux,
+-- fleurs, branches des bases, dalles et runes de la piste, détails des autels). Leur ombre fait moins d'un studio :
+-- invisible en jeu mais calculée à chaque image. On la coupe localement (pièces < 3 studs, bases / pistes / socles ;
+-- jamais les 12 biomes). Les grosses pièces (murs, toits, arbres, statues) gardent leur ombre.
+local ZONES_ALLEGEES = { "Base1", "Base2", "Base3", "Base4", "PistesDraconiques" }
+local function allegerOmbre(d: Instance)
+	if d:IsA("BasePart") and d.CastShadow and d.Size.Magnitude < 3 then
+		d.CastShadow = false
+	end
+end
+local function allegerZone(z: Instance)
+	for _, d in z:GetDescendants() do
+		allegerOmbre(d)
+	end
+	z.DescendantAdded:Connect(allegerOmbre)
+end
+function GraphicsProfile.allegerOmbres()
+	task.spawn(function()
+		local monde = Workspace:WaitForChild("Monde", 60)
+		if monde then
+			for _, nom in ZONES_ALLEGEES do
+				local z = monde:WaitForChild(nom, 60)
+				if z then
+					allegerZone(z)
+				end
+			end
+		end
+		local socles = Workspace:WaitForChild("SoclesRoll", 60)
+		if socles then
+			allegerZone(socles)
+		end
+	end)
+end
+
 function GraphicsProfile.start()
+	GraphicsProfile.allegerOmbres()
 	local frames: { number } = {}
 	local good = 0
 	RunService.RenderStepped:Connect(function(dt)

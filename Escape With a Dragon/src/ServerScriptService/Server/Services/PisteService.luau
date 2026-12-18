@@ -179,7 +179,7 @@ local function disque(
 end
 
 -- petite statue de dragon assis (≈ 2,6 studs), tournée vers le centre de la piste
-local function statue(m: Instance, at: CFrame)
+local function statue(m: Instance, at: CFrame): Model
 	local s = Instance.new("Model")
 	s.Name = "StatueDragon"
 	part(s, "Socle", Vector3.new(1.6, 0.6, 1.6), at * CFrame.new(0, 0.3, 0), PIERRE_SOMBRE, Enum.Material.Slate)
@@ -278,6 +278,7 @@ local function statue(m: Instance, at: CFrame)
 		part(s, "RuneSocle", Vector3.new(0.5, 0.35, 0.05), at * CFrame.new(0, 0.32, -0.82), RUNE, Enum.Material.Neon)
 	rune.CanCollide = false
 	s.Parent = m
+	return s
 end
 
 local function construire(i: number, dossier: Folder)
@@ -316,10 +317,67 @@ local function construire(i: number, dossier: Folder)
 		)
 		g.CanCollide = false
 	end
-	-- quatre petites statues autour ; l entrée (côté allée, +X local) reste libre
+	-- 2026-12-18 nuit (retour ChatGPT V307) : vrai parcours PAVÉ — 24 dalles par rangée, deux rangées décalées,
+	-- teintes alternées, posées en léger relief sur le couloir (sans collision : la course reste fluide)
+	local DALLES = 24
+	for rang = 0, 1 do
+		local rr = R + 0.45 + rang * 0.95
+		for k = 0, DALLES - 1 do
+			local a = (k + 0.5 * rang) * 2 * math.pi / DALLES
+			local arc = 2 * math.pi * rr / DALLES
+			local d = part(
+				m,
+				"Dalle",
+				Vector3.new(0.85, 0.08, arc - 0.12),
+				o * CFrame.Angles(0, a, 0) * CFrame.new(rr, 0.66, 0) * CFrame.Angles(0, (k % 3 - 1) * 0.04, 0),
+				if (k + rang) % 2 == 0 then Color3.fromRGB(146, 128, 110) else Color3.fromRGB(124, 110, 98),
+				Enum.Material.Slate
+			)
+			d.CanCollide = false
+		end
+	end
+	-- runes GRAVÉES dans la bordure : une entaille sombre et le glyphe ambré au fond (12 autour)
+	for k = 0, 11 do
+		local a = (k + 0.5) * math.pi / 6
+		local g = o * CFrame.Angles(0, a, 0) * CFrame.new(R + 1.85, 0.51, 0)
+		local creux =
+			part(m, "Gravure", Vector3.new(0.7, 0.03, 0.5), g, Color3.fromRGB(52, 44, 40), Enum.Material.Slate)
+		creux.CanCollide = false
+		local t1 =
+			part(m, "RuneGravee", Vector3.new(0.5, 0.035, 0.08), g * CFrame.Angles(0, 0.6, 0), RUNE, Enum.Material.Neon)
+		local t2 = part(
+			m,
+			"RuneGravee",
+			Vector3.new(0.08, 0.035, 0.36),
+			g * CFrame.new(0.08 * (k % 3 - 1), 0, 0),
+			RUNE,
+			Enum.Material.Neon
+		)
+		t1.CanCollide, t2.CanCollide = false, false
+	end
+	-- statues VISIBLES : sur une colonne de pierre, à 1,8 fois la taille d'avant ; l'entrée (+X local) reste libre
 	for _, a in { math.rad(150), math.rad(210), math.rad(270), math.rad(90) } do
-		local pos = o * CFrame.Angles(0, a, 0) * CFrame.new(R + 2.35, 0, 0)
-		statue(m, CFrame.lookAt(pos.Position, o.Position))
+		local pos = o * CFrame.Angles(0, a, 0) * CFrame.new(R + 2.6, 0, 0)
+		local base = CFrame.lookAt(pos.Position, o.Position)
+		part(m, "Colonne", Vector3.new(1.9, 1.4, 1.9), base * CFrame.new(0, 0.7, 0), PIERRE_SOMBRE, Enum.Material.Slate)
+		part(m, "Chapiteau", Vector3.new(2.3, 0.25, 2.3), base * CFrame.new(0, 1.5, 0), PIERRE, Enum.Material.Slate)
+		local st = statue(m, base * CFrame.new(0, 1.62, 0))
+		st:ScaleTo(1.8)
+		local boite, taille = st:GetBoundingBox() -- reposer la statue agrandie sur le chapiteau
+		local dessus = (base * CFrame.new(0, 1.625, 0)).Position.Y
+		st:PivotTo(st:GetPivot() + Vector3.new(0, dessus - (boite.Position.Y - taille.Y / 2), 0))
+	end
+	-- allée pavée qui relie l'entrée à la cour de la base (+X local)
+	for k = 0, 3 do
+		local d = part(
+			m,
+			"Allee",
+			Vector3.new(1.1, 0.1, 2.2),
+			o * CFrame.new(R + 2.6 + k * 1.2, 0.06, 0),
+			if k % 2 == 0 then Color3.fromRGB(146, 128, 110) else Color3.fromRGB(124, 110, 98),
+			Enum.Material.Slate
+		)
+		d.CanCollide = false
 	end
 	-- panneau de bois à l'entrée
 	local poteau = o * CFrame.Angles(0, math.rad(-30), 0) * CFrame.new(R + 2.4, 0, 0)

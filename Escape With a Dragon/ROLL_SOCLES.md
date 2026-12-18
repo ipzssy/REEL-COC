@@ -42,3 +42,7 @@ maximum refusé, sauvegarde après reconnexion (5 socles, chance 1, 9 lézards).
 d'informations au-dessus des lézards (actifs et dimensionnés selon le moteur, mais l'outil de capture n'affiche aucun
 panneau flottant, même un panneau de test) — à vérifier par le propriétaire.
 Captures : `CAPTURES/2026-12-18_corrections_groupees/`.
+
+## Retours V307 (V309)
+Autel médiéval (plus d'anneau lumineux), lézards plus grands, informations sur une plaque tournée vers la caméra,
+carte parchemin cohérente avec les menus, probabilités repliées (bouton « ◀ Probabilités », ouverture à gauche).

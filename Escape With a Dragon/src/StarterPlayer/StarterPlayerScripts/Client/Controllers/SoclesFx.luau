@@ -44,7 +44,8 @@ type Autel = { modele: Model, runes: { BasePart }, cristaux: { BasePart }, lumie
 local autels: { [number]: { [number]: Autel } } = {} -- [base][socle]
 local dossier = Instance.new("Folder")
 dossier.Name = "SoclesRoll"
-local resultats: { [number]: { modele: Model, info: BillboardGui } } = {}
+type Resultat = { modele: Model, info: SurfaceGui, ancre: Part }
+local resultats: { [number]: Resultat } = {}
 local passer = false
 local animEnCours = false
 local odds: { [string]: number } = {}
@@ -106,61 +107,86 @@ local function repere(base: number, i: number): CFrame
 	return o * CFrame.lookAt(Vector3.new(p.X, 0, p.Z), centre)
 end
 
--- Autel draconique (pièces Roblox, modèle original)
+-- Autel draconique (pièces Roblox, modèle original). 2026-12-18 nuit, retour ChatGPT V307 (« trop futuriste ») :
+-- plus d'anneau ni de barres lumineuses ; marches octogonales de pierre taillée, fût sculpté, quatre serres de dragon,
+-- pilier arrière surmonté d'une tête de dragon gueule ouverte, deux grappes de cristaux sur rochers, runes GRAVÉES
+-- (petits glyphes ambrés incrustés) qui prennent la couleur de la rareté.
+local PIERRE_CLAIRE = Color3.fromRGB(150, 140, 126)
+local AMBRE = Color3.fromRGB(255, 176, 70)
+local function octogone(m: Instance, nom: string, cote: number, h: number, cf: CFrame, c: Color3, mat: Enum.Material)
+	part(m, nom, Vector3.new(cote, h, cote), cf, c, mat)
+	part(m, nom, Vector3.new(cote, h, cote), cf * CFrame.Angles(0, math.pi / 4, 0), c, mat)
+end
 local function construireAutel(base: number, i: number): Autel
 	local m = Instance.new("Model")
 	m.Name = "Socle" .. i
 	local o = repere(base, i)
-	cylindre(m, "Base", 2.7, 0.7, o * CFrame.new(0, 0.35, 0), PIERRE_SOMBRE, Enum.Material.Slate)
-	cylindre(m, "Fut", 2.15, 0.9, o * CFrame.new(0, 1.1, 0), PIERRE, Enum.Material.Slate)
-	cylindre(m, "Plateau", 2.45, 0.35, o * CFrame.new(0, 1.72, 0), PIERRE_SOMBRE, Enum.Material.Slate)
+	octogone(m, "Marche", 6.0, 0.5, o * CFrame.new(0, 0.25, 0), PIERRE_SOMBRE, Enum.Material.Cobblestone)
+	octogone(m, "Socle", 4.7, 0.6, o * CFrame.new(0, 0.8, 0), PIERRE, Enum.Material.Slate)
+	cylindre(m, "Fut", 1.9, 1.2, o * CFrame.new(0, 1.7, 0), PIERRE_SOMBRE, Enum.Material.Slate)
+	for k = 0, 3 do -- moulures sculptées autour du fût
+		part(
+			m,
+			"Moulure",
+			Vector3.new(0.5, 1.2, 0.5),
+			o * CFrame.Angles(0, k * math.pi / 2 + math.pi / 4, 0) * CFrame.new(0, 1.7, -1.85),
+			PIERRE_CLAIRE,
+			Enum.Material.Slate
+		)
+	end
+	cylindre(m, "Plateau", 2.5, 0.45, o * CFrame.new(0, 2.5, 0), PIERRE_CLAIRE, Enum.Material.Slate)
+	cylindre(m, "Bordure", 2.62, 0.14, o * CFrame.new(0, 2.32, 0), PIERRE_SOMBRE, Enum.Material.Slate)
 	local runes: { BasePart } = {}
-	local anneau = cylindre(m, "AnneauRunes", 2.5, 0.08, o * CFrame.new(0, 1.62, 0), NEUTRE, Enum.Material.Neon)
-	anneau.CanCollide = false
-	table.insert(runes, anneau)
-	for k = 0, 7 do -- runes gravées sur le fût
+	for k = 0, 7 do -- runes gravées sur la tranche du plateau (glyphes en deux traits)
 		local a = k * math.pi / 4
-		local r = part(
+		local g = o * CFrame.Angles(0, a, 0) * CFrame.new(0, 2.5, -2.52)
+		local r1 =
+			part(m, "Rune", Vector3.new(0.09, 0.32, 0.05), g * CFrame.Angles(0, 0, 0.35), AMBRE, Enum.Material.Neon)
+		local r2 = part(
 			m,
 			"Rune",
-			Vector3.new(0.22, 0.5, 0.06),
-			o * CFrame.Angles(0, a, 0) * CFrame.new(0, 1.1, -2.17) * CFrame.Angles(0, 0, (k % 2) * 0.6),
-			NEUTRE,
+			Vector3.new(0.22, 0.07, 0.05),
+			g * CFrame.new(0, 0.04 * (k % 3 - 1), 0),
+			AMBRE,
 			Enum.Material.Neon
 		)
-		r.CanCollide = false
-		table.insert(runes, r)
+		r1.CanCollide, r2.CanCollide = false, false
+		table.insert(runes, r1)
+		table.insert(runes, r2)
 	end
-	-- quatre griffes de dragon agrippées au plateau
+	-- quatre serres de dragon qui agrippent le plateau
 	for k = 0, 3 do
 		local a = math.pi / 4 + k * math.pi / 2
 		local g = o * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -2.55)
 		local doigt = Instance.new("WedgePart")
-		doigt.Name = "Griffe"
+		doigt.Name = "Serre"
 		doigt.Anchored = true
-		doigt.Size = Vector3.new(0.5, 1.3, 0.7)
-		doigt.CFrame = g * CFrame.new(0, 1.25, 0) * CFrame.Angles(math.rad(-12), 0, 0)
+		doigt.Size = Vector3.new(0.75, 1.9, 1.1)
+		doigt.CFrame = g * CFrame.new(0, 1.75, 0.05) * CFrame.Angles(math.rad(-10), 0, 0)
 		doigt.Color = PIERRE_SOMBRE
 		doigt.Material = Enum.Material.Slate
 		doigt.Parent = m
 		local ongle = part(
 			m,
 			"Ongle",
-			Vector3.new(0.22, 0.6, 0.22),
-			g * CFrame.new(0, 2.05, 0.3) * CFrame.Angles(math.rad(35), 0, 0),
+			Vector3.new(0.28, 0.85, 0.28),
+			g * CFrame.new(0, 2.85, 0.45) * CFrame.Angles(math.rad(48), 0, 0),
 			OS_IVOIRE,
 			Enum.Material.Marble
 		)
 		ongle.CanCollide = false
 	end
-	-- tête de dragon sculptée à l'arrière (côté clôture), yeux lumineux
-	local t = o * CFrame.new(0, 1.9, 2.3)
-	part(m, "Crane", Vector3.new(1.2, 1, 1.3), t, PIERRE, Enum.Material.Slate)
+	-- pilier arrière (côté clôture) et tête de dragon gueule ouverte, yeux ambrés
+	part(m, "Pilier", Vector3.new(1.3, 4.6, 1.3), o * CFrame.new(0, 2.3, 3.3), PIERRE, Enum.Material.Slate)
+	part(m, "Chapiteau", Vector3.new(1.8, 0.4, 1.8), o * CFrame.new(0, 4.7, 3.3), PIERRE_SOMBRE, Enum.Material.Slate)
+	local t = o * CFrame.new(0, 5.55, 3.0)
+	part(m, "Crane", Vector3.new(1.6, 1.2, 1.9), t, PIERRE, Enum.Material.Slate)
+	part(m, "Museau", Vector3.new(1.1, 0.55, 1.2), t * CFrame.new(0, 0.05, -1.35), PIERRE, Enum.Material.Slate)
 	part(
 		m,
 		"Machoire",
-		Vector3.new(0.9, 0.45, 1.2),
-		t * CFrame.new(0, -0.45, -0.75),
+		Vector3.new(1.0, 0.35, 1.3),
+		t * CFrame.new(0, -0.6, -1.2) * CFrame.Angles(math.rad(18), 0, 0),
 		PIERRE_SOMBRE,
 		Enum.Material.Slate
 	)
@@ -168,9 +194,9 @@ local function construireAutel(base: number, i: number): Autel
 		local oeil = part(
 			m,
 			"Oeil",
-			Vector3.new(0.18, 0.18, 0.1),
-			t * CFrame.new(0.32 * sx, 0.15, -0.66),
-			NEUTRE,
+			Vector3.new(0.22, 0.2, 0.1),
+			t * CFrame.new(0.42 * sx, 0.28, -0.96),
+			AMBRE,
 			Enum.Material.Neon
 		)
 		oeil.CanCollide = false
@@ -178,34 +204,58 @@ local function construireAutel(base: number, i: number): Autel
 		local corne = part(
 			m,
 			"Corne",
-			Vector3.new(0.2, 1, 0.2),
-			t * CFrame.new(0.42 * sx, 0.75, 0.25) * CFrame.Angles(math.rad(-35), 0, math.rad(-18 * sx)),
+			Vector3.new(0.26, 1.3, 0.26),
+			t * CFrame.new(0.5 * sx, 0.95, 0.45) * CFrame.Angles(math.rad(-40), 0, math.rad(-18 * sx)),
 			OS_IVOIRE,
 			Enum.Material.Marble
 		)
 		corne.CanCollide = false
-	end
-	-- cristaux colorés autour (couleur de la rareté obtenue)
-	local cristaux: { BasePart } = {}
-	for k, a in { -2.1, 2.1, 3.14 } do
-		local c = part(
+		local croc = part(
 			m,
-			"Cristal",
-			Vector3.new(0.45, 1.3 + 0.25 * k, 0.45),
-			o * CFrame.Angles(0, a, 0) * CFrame.new(0, 0.95 + 0.12 * k, -2.85) * CFrame.Angles(0.2, 0.6, 0.15),
-			NEUTRE,
-			Enum.Material.Neon
+			"Croc",
+			Vector3.new(0.12, 0.32, 0.12),
+			t * CFrame.new(0.3 * sx, -0.32, -1.75),
+			OS_IVOIRE,
+			Enum.Material.Marble
 		)
-		c.CanCollide = false
-		table.insert(cristaux, c)
+		croc.CanCollide = false
+	end
+	-- deux grappes de cristaux sur rochers, à l'avant (couleur de la rareté obtenue)
+	local cristaux: { BasePart } = {}
+	for sx = -1, 1, 2 do
+		local c0 = o * CFrame.new(3.0 * sx, 0, -1.9)
+		part(
+			m,
+			"Rocher",
+			Vector3.new(1.3, 0.7, 1.2),
+			c0 * CFrame.new(0, 0.35, 0) * CFrame.Angles(0, 0.4 * sx, 0.1),
+			PIERRE_SOMBRE,
+			Enum.Material.Rock
+		)
+		for k = 1, 3 do
+			local c = part(
+				m,
+				"Cristal",
+				Vector3.new(0.38, 0.9 + 0.35 * k, 0.38),
+				c0
+					* CFrame.new(0.25 * (k - 2), 0.9 + 0.15 * k, 0.15 * (k % 2))
+					* CFrame.Angles(0.25 * (k - 2), 0.5 * k, 0.3 * (k - 2) * sx),
+				NEUTRE,
+				Enum.Material.Glass
+			)
+			c.CanCollide = false
+			c.Transparency = 0.15
+			table.insert(cristaux, c)
+		end
 	end
 	local lumiere = Instance.new("PointLight")
-	lumiere.Color = NEUTRE
-	lumiere.Range = 10
-	lumiere.Brightness = 0.6
-	lumiere.Parent = anneau
+	lumiere.Color = AMBRE
+	lumiere.Range = 9
+	lumiere.Brightness = 0.5
+	lumiere.Shadows = false
+	lumiere.Parent = runes[1]
 	m.Parent = dossier
-	return { modele = m, runes = runes, cristaux = cristaux, lumiere = lumiere, dessus = o * CFrame.new(0, 1.9, 0) }
+	return { modele = m, runes = runes, cristaux = cristaux, lumiere = lumiere, dessus = o * CFrame.new(0, 2.75, 0) }
 end
 
 local function teinter(a: Autel, c: Color3)
@@ -250,10 +300,8 @@ end
 local function retirerResultats()
 	for _, r in resultats do
 		r.modele:Destroy()
-		local porteur = r.info.Parent -- le panneau vit sur sa pièce d'ancrage, à côté du modèle
-		if porteur then
-			porteur:Destroy()
-		end
+		r.info:Destroy()
+		r.ancre:Destroy()
 	end
 	table.clear(resultats)
 end
@@ -284,7 +332,7 @@ local function probaTexte(p: number?): string
 	return "1 sur " .. Donnees.fmt(math.floor(1 / p + 0.5))
 end
 
-local function poserLezard(base: number, i: number, r: { [string]: any }): { modele: Model, info: BillboardGui }?
+local function poserLezard(base: number, i: number, r: { [string]: any }): Resultat?
 	local a = autels[base] and autels[base][i]
 	local species = Catalog.Lizards[r.lizard]
 	if not a or not species then
@@ -301,31 +349,48 @@ local function poserLezard(base: number, i: number, r: { [string]: any }): { mod
 	end
 	local taille = m:GetExtentsSize()
 	local long = math.max(taille.X, taille.Z, 0.1)
-	m:ScaleTo(m:GetScale() * math.clamp(3.2 / long, 0.5, 3))
+	m:ScaleTo(m:GetScale() * math.clamp(4.6 / long, 0.5, 4)) -- 2026-12-18 nuit : lézards plus grands sur l'autel
 	m:PivotTo(a.dessus * CFrame.Angles(0, math.pi, 0)) -- tourné vers la cour
 	m.Parent = dossier
-	-- pièce invisible au-dessus du socle qui porte le panneau (même méthode que SensationsFx.texte3D, rendue partout)
+	-- 2026-12-18 nuit : plaque d'informations = pièce invisible + SurfaceGui tournée vers la caméra à chaque image
+	-- (un BillboardGui ne s'affichait dans aucune capture : impossible à vérifier). Rendu comme les panneaux, qui
+	-- apparaissent bien à l'écran. Placée au-dessus du lézard, dans le PlayerGui (comme Pupitres).
 	local ancre = Instance.new("Part")
-	ancre.Name = "AncreInfo"
+	ancre.Name = "PlaqueInfo"
 	ancre.Anchored, ancre.CanCollide, ancre.CanQuery, ancre.CanTouch = true, false, false, false
 	ancre.Transparency = 1
-	ancre.Size = Vector3.new(0.2, 0.2, 0.2)
-	ancre.CFrame = a.dessus * CFrame.new(0, 4.6, 0)
+	ancre.Size = Vector3.new(4.6, 2.6, 0.05)
+	ancre.CFrame = a.dessus * CFrame.new(0, 3.6, 0)
 	ancre.Parent = dossier
-	local bb = Instance.new("BillboardGui")
+	local bb = Instance.new("SurfaceGui")
 	bb.Name = "InfoLezard"
-	bb.Size = UDim2.fromOffset(210, 118)
+	bb.Face = Enum.NormalId.Front
+	bb.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	bb.PixelsPerStud = 46
 	bb.AlwaysOnTop = true
 	bb.LightInfluence = 0
-	bb.MaxDistance = 70
+	bb.MaxDistance = 80
 	bb.Adornee = ancre
+	local fond = Instance.new("Frame") -- cartouche de parchemin, bordure de la couleur de la rareté
+	fond.Size = UDim2.fromScale(1, 1)
+	fond.BackgroundColor3 = Color3.fromRGB(70, 44, 26)
+	fond.BackgroundTransparency = 0.15
+	fond.Parent = bb
+	local k = Instance.new("UICorner")
+	k.CornerRadius = UDim.new(0.12, 0)
+	k.Parent = fond
+	local st = Instance.new("UIStroke")
+	st.Thickness = 5
+	st.Color = couleur
+	st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	st.Parent = fond
 	bb.Enabled = false
 	local rang = Catalog.rarityRank(species.rarity)
-	etiquette(bb, species.name, 0, 0.22, Color3.new(1, 1, 1))
-	etiquette(bb, string.upper(Donnees.rarete(species.rarity)), 0.22, 0.2, couleur)
-	etiquette(bb, "Chance : " .. probaTexte(odds[species.id]), 0.42, 0.16, Color3.fromRGB(255, 230, 150))
+	etiquette(fond, species.name, 0, 0.22, Color3.new(1, 1, 1))
+	etiquette(fond, string.upper(Donnees.rarete(species.rarity)), 0.22, 0.2, couleur)
+	etiquette(fond, "Chance : " .. probaTexte(odds[species.id]), 0.42, 0.16, Color3.fromRGB(255, 230, 150))
 	etiquette(
-		bb,
+		fond,
 		"Valeur "
 			.. Donnees.fmt(species.price)
 			.. " · "
@@ -338,7 +403,7 @@ local function poserLezard(base: number, i: number, r: { [string]: any }): { mod
 		Color3.fromRGB(200, 235, 255)
 	)
 	etiquette(
-		bb,
+		fond,
 		if r.doublon
 			then "Doublon : +"
 				.. Donnees.fmt(RollSocles.remboursement(State.Current and State.Current.rebirths, CFG))
@@ -348,7 +413,7 @@ local function poserLezard(base: number, i: number, r: { [string]: any }): { mod
 		0.15,
 		if r.doublon then Color3.fromRGB(255, 200, 90) else Color3.fromRGB(190, 190, 190)
 	)
-	bb.Parent = ancre
+	bb.Parent = lp:WaitForChild("PlayerGui")
 	if rang >= 4 and not GraphicsProfile.sansEffets then -- lézards rares : gerbe de lumière (courte)
 		local e = Instance.new("ParticleEmitter")
 		e.Color = ColorSequence.new(couleur)
@@ -365,7 +430,7 @@ local function poserLezard(base: number, i: number, r: { [string]: any }): { mod
 			e:Destroy()
 		end)
 	end
-	return { modele = m, info = bb }
+	return { modele = m, info = bb, ancre = ancre }
 end
 
 local function revelation(s: { [string]: any })
@@ -446,6 +511,16 @@ end
 -- animation idle légère (respiration, regard) en plus de la boucle d'animation
 RunService.Heartbeat:Connect(function()
 	local t = os.clock()
+	local cam = Workspace.CurrentCamera
+	if cam then
+		for _, r in resultats do
+			if r.info.Enabled then
+				local p = r.ancre.Position
+				local v = cam.CFrame.Position
+				r.ancre.CFrame = CFrame.lookAt(p, Vector3.new(v.X, p.Y, v.Z)) -- tourne sur l'axe vertical seulement
+			end
+		end
+	end
 	for i, r in resultats do
 		local base = State.Current and State.Current.baseIndex
 		local a = base and autels[base] and autels[base][i]
@@ -524,6 +599,13 @@ local function lancer()
 	Net.event("LancerRoll"):FireServer()
 end
 
+-- 2026-12-18 nuit (retour ChatGPT V307) : plus de fenêtre noire. Carte « parchemin » comme les autres menus
+-- (crème, bordure dorée, contour d'encre, bandeau de titre en relief), texte brun foncé ; les probabilités sont
+-- repliées par défaut dans une section dépliable (« Probabilités ▼ ») pour ne pas encombrer l'écran.
+local CREME = Color3.fromRGB(252, 236, 196)
+local ENCRE = Color3.fromRGB(58, 34, 18)
+local OR_BORD = Color3.fromRGB(232, 166, 48)
+local HAUT_REPLIE, LARGE_REPLIE, LARGE_DEPLIE = 214, 300, 572 -- dépliée vers la GAUCHE (Réglages reste libre)
 local function construireUi()
 	local g = Instance.new("ScreenGui")
 	g.Name = "SoclesRoll"
@@ -535,58 +617,149 @@ local function construireUi()
 	-- en bas à droite : la colonne de boutons (Monture, Réglages) et la barre de menus restent libres, même au téléphone
 	f.AnchorPoint = Vector2.new(1, 1)
 	f.Position = UDim2.new(1, -12, 1, -12)
-	f.Size = UDim2.fromOffset(300, 330)
-	f.BackgroundColor3 = Color3.fromRGB(40, 26, 18)
-	f.BackgroundTransparency = 0.05
+	f.Size = UDim2.fromOffset(LARGE_REPLIE, HAUT_REPLIE)
+	f.BackgroundColor3 = OR_BORD
 	f.Parent = g
 	local k = Instance.new("UICorner")
-	k.CornerRadius = UDim.new(0, 14)
+	k.CornerRadius = UDim.new(0, 18)
 	k.Parent = f
 	local s = Instance.new("UIStroke")
 	s.Thickness = 4
-	s.Color = Color3.fromRGB(255, 61, 139)
+	s.Color = ENCRE
 	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	s.Parent = f
+	local interieur = Instance.new("Frame") -- parchemin dans le cadre doré
+	interieur.Name = "Parchemin"
+	interieur.Position = UDim2.fromOffset(7, 7)
+	interieur.Size = UDim2.new(1, -14, 1, -14)
+	interieur.BackgroundColor3 = CREME
+	interieur.Parent = f
+	local k2 = Instance.new("UICorner")
+	k2.CornerRadius = UDim.new(0, 13)
+	k2.Parent = interieur
+	local gr = Instance.new("UIGradient")
+	gr.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(236, 214, 170))
+	gr.Rotation = 90
+	gr.Parent = interieur
 	local echelle = Instance.new("UIScale")
 	echelle.Parent = f
 	ui.echelle = echelle
+	ui.panneau = f
+	-- contenu principal collé au bord droit ; la colonne des probabilités s'ouvre à sa gauche
+	local principal = Instance.new("Frame")
+	principal.Name = "Principal"
+	principal.BackgroundTransparency = 1
+	principal.AnchorPoint = Vector2.new(1, 0)
+	principal.Position = UDim2.fromScale(1, 0)
+	principal.Size = UDim2.new(0, 286, 1, 0)
+	principal.Parent = interieur
+	-- bandeau de titre en relief (débordant en haut, comme les onglets des menus)
+	local bandeau = Instance.new("Frame")
+	bandeau.Name = "Bandeau"
+	bandeau.AnchorPoint = Vector2.new(0.5, 0.5)
+	bandeau.Position = UDim2.new(0.5, 0, 0, 4)
+	bandeau.Size = UDim2.fromOffset(236, 38)
+	bandeau.BackgroundColor3 = Color3.fromRGB(196, 60, 200)
+	bandeau.Parent = f
+	local k3 = Instance.new("UICorner")
+	k3.CornerRadius = UDim.new(0, 12)
+	k3.Parent = bandeau
+	local s3 = Instance.new("UIStroke")
+	s3.Thickness = 3
+	s3.Color = ENCRE
+	s3.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s3.Parent = bandeau
+	local g3 = Instance.new("UIGradient")
+	g3.Color = ColorSequence.new(Color3.fromRGB(255, 140, 255), Color3.fromRGB(150, 40, 170))
+	g3.Rotation = 90
+	g3.Parent = bandeau
 	texte(
-		f,
+		bandeau,
 		"ROLL DES LÉZARDS",
-		UDim2.fromOffset(12, 8),
-		UDim2.fromOffset(276, 26),
-		Color3.fromRGB(255, 214, 120),
+		UDim2.fromOffset(8, 4),
+		UDim2.new(1, -16, 1, -8),
+		Color3.new(1, 1, 1),
 		26,
 		Enum.TextXAlignment.Center
 	)
-	ui.socles = texte(f, "", UDim2.fromOffset(12, 40), UDim2.fromOffset(140, 24), Color3.new(1, 1, 1), 22)
-	ui.chance = texte(
-		f,
-		"",
-		UDim2.fromOffset(150, 40),
-		UDim2.fromOffset(138, 24),
-		Color3.fromRGB(200, 140, 255),
-		22,
-		Enum.TextXAlignment.Right
+	-- pastilles socles / chance (texte brun sur crème, pas de contour)
+	local function pastille(x: number, c: Color3): TextLabel
+		local p = Instance.new("Frame")
+		p.Position = UDim2.fromOffset(x, 34)
+		p.Size = UDim2.fromOffset(134, 32)
+		p.BackgroundColor3 = c
+		p.Parent = principal
+		local kp = Instance.new("UICorner")
+		kp.CornerRadius = UDim.new(0, 10)
+		kp.Parent = p
+		local sp = Instance.new("UIStroke")
+		sp.Thickness = 2.5
+		sp.Color = ENCRE
+		sp.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		sp.Parent = p
+		return texte(
+			p,
+			"",
+			UDim2.fromOffset(6, 3),
+			UDim2.new(1, -12, 1, -6),
+			Color3.new(1, 1, 1),
+			22,
+			Enum.TextXAlignment.Center
+		)
+	end
+	ui.socles = pastille(6, Color3.fromRGB(50, 160, 230))
+	ui.chance = pastille(146, Color3.fromRGB(150, 80, 230))
+	ui.lancer = bouton(
+		principal,
+		"Lancer",
+		"LANCER",
+		UDim2.fromOffset(6, 76),
+		UDim2.fromOffset(274, 58),
+		Color3.fromRGB(70, 200, 60)
 	)
-	ui.probas = texte(f, "", UDim2.fromOffset(12, 70), UDim2.fromOffset(276, 150), Color3.fromRGB(230, 230, 230), 17)
+	ui.lancer.Activated:Connect(lancer)
+	ui.info =
+		texte(principal, "", UDim2.fromOffset(8, 138), UDim2.fromOffset(270, 22), ENCRE, 15, Enum.TextXAlignment.Center)
+	ui.info.TextWrapped = true
+	local trait = ui.info:FindFirstChildOfClass("UIStroke")
+	if trait then
+		trait.Enabled = false
+	end
+	-- section dépliable des probabilités
+	local depli = Instance.new("TextButton")
+	depli.Name = "Probabilites"
+	depli.Position = UDim2.fromOffset(60, 164)
+	depli.Size = UDim2.fromOffset(166, 26)
+	depli.BackgroundColor3 = Color3.fromRGB(240, 200, 120)
+	depli.Font = FONT
+	depli.TextSize = 17
+	depli.TextColor3 = ENCRE
+	depli.Text = "◀ Probabilités"
+	depli.Parent = principal
+	local kd = Instance.new("UICorner")
+	kd.CornerRadius = UDim.new(0, 10)
+	kd.Parent = depli
+	local sd = Instance.new("UIStroke")
+	sd.Thickness = 2
+	sd.Color = ENCRE
+	sd.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	sd.Parent = depli
+	ui.probas = texte(interieur, "", UDim2.fromOffset(12, 28), UDim2.fromOffset(262, 168), ENCRE, 17)
 	ui.probas.TextYAlignment = Enum.TextYAlignment.Top
 	ui.probas.TextScaled = false
 	ui.probas.TextSize = 16
 	ui.probas.RichText = true
-	ui.lancer =
-		bouton(f, "Lancer", "LANCER", UDim2.fromOffset(12, 226), UDim2.fromOffset(276, 56), Color3.fromRGB(70, 220, 70))
-	ui.lancer.Activated:Connect(lancer)
-	ui.info = texte(
-		f,
-		"",
-		UDim2.fromOffset(12, 288),
-		UDim2.fromOffset(276, 34),
-		Color3.fromRGB(255, 230, 150),
-		16,
-		Enum.TextXAlignment.Center
-	)
-	ui.info.TextWrapped = true
+	ui.probas.Visible = false
+	local tp = ui.probas:FindFirstChildOfClass("UIStroke")
+	if tp then
+		tp.Enabled = false
+	end
+	depli.Activated:Connect(function()
+		ui.probas.Visible = not ui.probas.Visible
+		depli.Text = if ui.probas.Visible then "Probabilités ▶" else "◀ Probabilités"
+		f.Size = UDim2.fromOffset(if ui.probas.Visible then LARGE_DEPLIE else LARGE_REPLIE, HAUT_REPLIE)
+	end)
+	ui.depli = depli
 	ui.gui = g
 	g.Parent = lp:WaitForChild("PlayerGui")
 end
@@ -610,7 +783,7 @@ local function majUi(s: { [string]: any })
 	local n = RollSocles.socles((s.upgrades or {}).RollSlots, CFG)
 	local niv = (s.upgrades or {}).RollLuck or 0
 	local prix = RollSocles.prixLancement(n, s.rebirths, CFG)
-	ui.socles.Text = "Socles : " .. n .. " / " .. CFG.MaxRollSlots
+	ui.socles.Text = "Socles " .. n .. " / " .. CFG.MaxRollSlots
 	ui.chance.Text = "Chance " .. RollSocles.texteChance(niv * CFG.LuckPerLevel)
 	if animEnCours then
 		ui.lancer.Text = "PASSER"
@@ -640,7 +813,7 @@ local function majUi(s: { [string]: any })
 			break
 		end
 	end
-	ui.probas.Text = "Probabilités par socle :\n" .. table.concat(lignes, "\n")
+	ui.probas.Text = "<b>Par socle :</b>\n" .. table.concat(lignes, "\n")
 	local res = {}
 	for i = 1, n do
 		local r = s.rollSlots and s.rollSlots[tostring(i)]

@@ -1,5 +1,17 @@
 # TESTS.md
 
+## Retours V307 — 2026-12-18 nuit (place privée V309, profil d'essai `visuels_…`)
+| Essai | Résultat |
+|---|---|
+| Tests Lune (dont isolement des profils) | VERT, 113 876 assertions |
+| Poursuite réelle : vrai ramassage d'œuf (EggService.pickUp, biome 1), 15 s | OK : piste niveau 0 (0,66 s) → niveau 1 (+1,47 s) ; œuf repris en route |
+| Plaques d'infos (5 socles) | 5 SurfaceGui actives, 211 × 119 px ; **non vues à l'image** (Studio non affiché) |
+| Couloirs d'envol des 32 habitats (4 bases) contre autels, panneaux, piste | aucun obstacle (contrôle géométrique, pas de vol filmé) |
+| HUD téléphone simulé, carte repliée | dans l'écran, aucun chevauchement |
+| HUD téléphone simulé, probabilités dépliées | chevauchait Réglages → dépliage vers la gauche (corrigé, non remesuré) |
+| Performances 4 bases pleines | cause trouvée : 2 193 petites pièces projetant une ombre (2 052 coupées) ; gain NON mesurable (Studio non affiché : 60 i/s sans rendu) |
+| Captures « après » | NON FAITES : la 3D est noire quand Studio n'est pas à l'écran |
+
 ## Corrections groupées — 2026-12-18 nuit (place privée V307, profil vierge `groupees_…`)
 | Essai | Résultat |
 |---|---|

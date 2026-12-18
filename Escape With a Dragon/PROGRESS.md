@@ -1,5 +1,11 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+## 2026-12-18 nuit — RETOURS V307 (place privée V309, rien publié ; V307 = sauvegarde)
+Panneaux à fonds colorés, autels médiévaux, lézards agrandis, carte du Roll en parchemin (probabilités dépliables),
+piste pavée avec runes gravées et statues sur colonnes, ombres des petits décors coupées, profils d'essai isolés.
+Vérifié par les données : poursuite réelle (XP), couloirs d'envol, HUD téléphone. **Captures après : à faire avec
+Studio affiché (accord du propriétaire)** — la 3D n'est pas rendue quand Studio n'est pas à l'écran.
+
 ## 2026-12-18 nuit — CORRECTIONS GROUPÉES (place privée V307, rien publié ; V302 = restauration)
 Roll en 3D sur 1 à 5 socles physiques (un lancement, tirages indépendants, prix affiché), chance indépendante,
 2 grands panneaux physiques (Production, Progression), piste accélérée (niveau 30 en 31 min) avec XP d'aventure et

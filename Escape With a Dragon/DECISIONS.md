@@ -1,5 +1,11 @@
 # DECISIONS.md
 
+## Retours V307 (2026-12-18 nuit)
+- Isolement strict : dans Studio, la vraie sauvegarde n'est jamais utilisée sauf si le propriétaire pose lui-même
+  ServerStorage « ProfilReelStudio » = true. Sans ProfilVierge : profil « ESSAI_studio_<UserId> ».
+- Informations des lézards : SurfaceGui sur pièce tournée vers la caméra (au lieu d'un BillboardGui jamais capturé).
+- Ombres coupées sous 3 studs dans bases / piste / autels (jamais dans les 12 biomes).
+
 ## Corrections groupées (2026-12-18 nuit) — PROVISOIRE, À FAIRE VALIDER
 - Roll payant au lancement : 250 × socles × (1 + Renaissances) ; plus d'adoption ; doublon > 10 exemplaires = 50 % d'un socle.
 - Socles 1 500 ×5 (max 5) ; chance 400 ×1,7 (30 niveaux, +0,08 par niveau, affichée ×1,08) ; indépendantes, côte à côte.

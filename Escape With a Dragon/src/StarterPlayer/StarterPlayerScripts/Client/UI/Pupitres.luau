@@ -206,12 +206,14 @@ local function caseUi(surface: Frame, c: Case, achat: () -> ()): Panneau
 	cadre.Name = "Case_" .. c.id
 	cadre.Position = UDim2.fromScale(c.x + 0.012, TITRE + c.y * (1 - TITRE) + 0.01)
 	cadre.Size = UDim2.fromScale(c.l - 0.024, c.h * (1 - TITRE) - 0.02)
-	cadre.BackgroundColor3 = Color3.fromRGB(40, 26, 18)
+	-- 2026-12-18 nuit (retour ChatGPT V307) : fond ENTIÈREMENT de la couleur de l'amélioration (plus de case noire),
+	-- dégradé clair en haut, plus soutenu en bas, épais contour noir façon dessin animé
+	cadre.BackgroundColor3 = couleur
 	cadre.Parent = surface
 	coin(cadre, 0.08)
-	contour(cadre, 8, couleur, true)
+	contour(cadre, 7, NOIR, true)
 	local degrade = Instance.new("UIGradient")
-	degrade.Color = ColorSequence.new(couleur:Lerp(Color3.new(0, 0, 0), 0.55), Color3.fromRGB(30, 20, 14))
+	degrade.Color = ColorSequence.new(couleur:Lerp(Color3.new(1, 1, 1), 0.3), couleur:Lerp(Color3.new(0, 0, 0), 0.22))
 	degrade.Rotation = 90
 	degrade.Parent = cadre
 	-- bannière de titre de la couleur de l'amélioration
@@ -219,7 +221,7 @@ local function caseUi(surface: Frame, c: Case, achat: () -> ()): Panneau
 	banniere.AnchorPoint = Vector2.new(0.5, 0)
 	banniere.Position = UDim2.fromScale(0.5, 0.04)
 	banniere.Size = UDim2.fromScale(0.94, 0.2)
-	banniere.BackgroundColor3 = couleur
+	banniere.BackgroundColor3 = couleur:Lerp(Color3.new(0, 0, 0), 0.35)
 	banniere.Parent = cadre
 	coin(banniere, 0.3)
 	contour(banniere, 4, NOIR, true)
@@ -228,21 +230,23 @@ local function caseUi(surface: Frame, c: Case, achat: () -> ()): Panneau
 	-- Kit.icone : icône V3 si son image existe, sinon V2 / icône d'origine (le panneau n'est jamais vide)
 	local icone = Kit.icone(cadre, c.icone, 10, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.2, 0.45),
-		Size = UDim2.fromScale(0.34, 0.36),
+		Position = UDim2.fromScale(0.2, 0.47),
+		Size = UDim2.fromScale(0.4, 0.46),
 	})
 	local ratio = Instance.new("UIAspectRatioConstraint")
 	ratio.Parent = icone
-	local niveau = texte(cadre, "NIV. 0", UDim2.fromScale(0.2, 0.68), UDim2.fromScale(0.34, 0.1), OR, 44)
+	local niveau =
+		texte(cadre, "NIV. 0", UDim2.fromScale(0.19, 0.79), UDim2.fromScale(0.32, 0.12), Color3.new(1, 1, 1), 60)
 	-- valeur actuelle > suivante
-	local avant = texte(cadre, "", UDim2.fromScale(0.5, 0.45), UDim2.fromScale(0.3, 0.24), Color3.new(1, 1, 1), 110)
-	local fleche = texte(cadre, ">", UDim2.fromScale(0.68, 0.45), UDim2.fromScale(0.08, 0.2), OR, 100)
-	local apres = texte(cadre, "", UDim2.fromScale(0.85, 0.45), UDim2.fromScale(0.28, 0.24), VERT, 110)
+	local avant = texte(cadre, "", UDim2.fromScale(0.53, 0.46), UDim2.fromScale(0.3, 0.32), Color3.new(1, 1, 1), 150)
+	local fleche = texte(cadre, ">", UDim2.fromScale(0.71, 0.46), UDim2.fromScale(0.08, 0.26), OR, 140)
+	local apres =
+		texte(cadre, "", UDim2.fromScale(0.87, 0.46), UDim2.fromScale(0.26, 0.32), Color3.fromRGB(255, 245, 120), 150)
 	-- bouton en relief + prix
 	local socle = Instance.new("Frame") -- ombre portée sous le bouton (relief)
 	socle.AnchorPoint = Vector2.new(0.5, 0.5)
-	socle.Position = UDim2.fromScale(0.62, 0.86)
-	socle.Size = UDim2.fromScale(0.7, 0.2)
+	socle.Position = UDim2.fromScale(0.67, 0.87)
+	socle.Size = UDim2.fromScale(0.6, 0.2)
 	socle.BackgroundColor3 = Color3.fromRGB(20, 60, 20)
 	socle.Parent = cadre
 	coin(socle, 0.35)
@@ -251,8 +255,8 @@ local function caseUi(surface: Frame, c: Case, achat: () -> ()): Panneau
 	bouton.Text = ""
 	bouton.AutoButtonColor = true
 	bouton.AnchorPoint = Vector2.new(0.5, 0.5)
-	bouton.Position = UDim2.fromScale(0.62, 0.83)
-	bouton.Size = UDim2.fromScale(0.7, 0.2)
+	bouton.Position = UDim2.fromScale(0.67, 0.84)
+	bouton.Size = UDim2.fromScale(0.6, 0.2)
 	bouton.BackgroundColor3 = VERT
 	bouton.Parent = cadre
 	coin(bouton, 0.35)
@@ -436,7 +440,7 @@ local function construire(baseIndex: number)
 		sg.Parent = guis
 		local surface = Instance.new("Frame")
 		surface.Size = UDim2.fromScale(1, 1)
-		surface.BackgroundColor3 = Color3.fromRGB(46, 30, 20)
+		surface.BackgroundColor3 = Color3.fromRGB(122, 80, 46) -- bois clair (plus de fond noir)
 		surface.Parent = sg
 		coin(surface, 0.03)
 		contour(surface, 12, couleur, true)
