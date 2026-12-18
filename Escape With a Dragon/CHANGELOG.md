@@ -873,3 +873,7 @@
 ## 2026-12-18 — Version candidate définitive (tag `v1-candidate-def`)
 - Studio : catalogue des dragons resynchronisé (Brindeflamme peut porter une selle, comme dans le dépôt depuis la V256).
 - INTEGRATION_ET_TESTEURS.md : composition de la version, ressources propres à la place, procédure d'intégration, accès testeurs, réserves.
+
+## 2026-12-18 — Validation finale V1 (tag `v1-candidate-finale`, place privée v294)
+- Guard.func : limite de fréquence et validation des types pour les RemoteFunctions ; PreviewRebirth et GetCatalogOdds y passent.
+- Captures, planche et 2 vidéos de validation : CAPTURES/validation_v1_finale_2026-12-18 ; HUD PC et téléphone simulé dans UI/icones_v4/export.

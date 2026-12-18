@@ -71,6 +71,40 @@ function Guard.on(
 	end)
 end
 
+-- Équivalent de Guard.on pour les RemoteFunctions (lecture seule) : même limite de fréquence, mêmes types ;
+-- refus ou erreur -> nil (le client ne reste jamais bloqué).
+function Guard.func(
+	funcName: string,
+	specs: { ArgSpec },
+	handler: (Player, ...any) -> any,
+	limit: { Count: number, Window: number }?
+)
+	local l = limit or GameConfig.RateLimits.Default
+	local limiter = RateLimiter.new(l.Count, l.Window)
+	limiters[funcName] = limiter
+	Net.func(funcName).OnServerInvoke = function(player: Player, ...: any): any
+		if not DataService.Profiles[player] then
+			return nil
+		end
+		if not limiter:allow(player, os.clock()) then
+			return nil
+		end
+		local args = table.pack(...)
+		if args.n > #specs then
+			return nil
+		end
+		for i, spec in specs do
+			if not valid(spec, args[i]) then
+				return nil
+			end
+		end
+		local ok, res = xpcall(handler, function(err)
+			warn(`[Guard] {funcName} a échoué pour {player.UserId} : {err}`)
+		end, player, table.unpack(args, 1, #specs))
+		return if ok then res else nil
+	end
+end
+
 function Guard.forget(player: Player)
 	for _, l in limiters do
 		l:forget(player)

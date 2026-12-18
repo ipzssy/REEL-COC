@@ -8,7 +8,6 @@ local Catalog = require(Shared.Catalog)
 local WeightedRoll = require(Shared.Logic.WeightedRoll)
 local Tutorial = require(Shared.Logic.Tutorial)
 local Assistance = require(Shared.Logic.Assistance)
-local Net = require(Shared.Net)
 local Session = require(script.Parent.Session)
 local Guard = require(script.Parent.Guard)
 local DataService = require(script.Parent.DataService)
@@ -97,13 +96,13 @@ function RollService.start()
 		Session.sync(player)
 	end, GameConfig.RateLimits.Purchase)
 
-	Net.func("GetCatalogOdds").OnServerInvoke = function(player: Player, kind: any)
+	Guard.func("GetCatalogOdds", { { kind = "string", oneOf = { "Lizards" } } }, function(player: Player, _kind: string)
 		local profile = Session.profile(player)
-		if not profile or kind ~= "Lizards" then
+		if not profile then
 			return nil
 		end
 		return WeightedRoll.probabilities(RollService.entries(profile))
-	end
+	end)
 end
 
 return RollService

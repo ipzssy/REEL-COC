@@ -578,3 +578,4 @@ Rapport : CAPTURES/cq_v10_final/RAPPORT_FINAL.md.
 - F4 : relance finale des 11 profils × 100 graines en cours.
 
 - 2026-12-18 : version candidate définitive préparée en arrière-plan (tag `v1-candidate-def`, place privée v292) ; intégration et accès testeurs : INTEGRATION_ET_TESTEURS.md. Reste : captures HUD (Studio affiché), vrais appareils, intégration et publication sur accord.
+- 2026-12-18 : validation finale V1 en jeu faite (partie complète profil neuf, interfaces, téléphone simulé, perfs) ; tag `v1-candidate-finale`, place v294. Reste : vrais appareils, 4 joueurs, intégration et publication sur accord.

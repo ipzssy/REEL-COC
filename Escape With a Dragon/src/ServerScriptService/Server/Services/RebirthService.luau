@@ -5,7 +5,6 @@
 local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
 local Economy = require(Shared.Logic.Economy)
-local Net = require(Shared.Net)
 local Session = require(script.Parent.Session)
 local Guard = require(script.Parent.Guard)
 local BaseService = require(script.Parent.BaseService)
@@ -56,10 +55,10 @@ function RebirthService.preview(profile: { [string]: any })
 end
 
 function RebirthService.start()
-	Net.func("PreviewRebirth").OnServerInvoke = function(player: Player)
+	Guard.func("PreviewRebirth", {}, function(player: Player)
 		local profile = Session.profile(player)
 		return if profile then RebirthService.preview(profile) else nil
-	end
+	end)
 	Guard.on("Rebirth", {}, function(player)
 		local profile = Session.profile(player)
 		if not profile then

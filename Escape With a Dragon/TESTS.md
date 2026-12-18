@@ -1107,3 +1107,15 @@ Deux profils vierges (`ProfilVierge`), aucune ressource injectée. Planches : `C
 - Ressources : 223/223 trouvées sur Roblox (192 images, 31 sons) via MarketplaceService ; le préchargement en Studio non affiché échoue pour toutes, y compris celles déjà vues à l'écran : il n'est pas probant.
 - Sauvegardes : tests verts ; verrou de session, BindToClose, crochet de test limité à Studio, commandes de test limitées à la place privée ; univers séparés vérifiés.
 - Non fait (exige Studio affiché) : captures du HUD PC et téléphone avec icônes V4.
+
+## Validation finale V1 en jeu (2026-12-18, Studio affiché avec accord, place privée v294)
+- Partie complète, profil neuf sans injection (voir CAPTURES/validation_v1_finale_2026-12-18/LIRE_MOI.md) : OK.
+- Brindeflamme : monté (statut « Montée ») et en vol (12,8 m, 30,5 m/s, EnVol) ; écran Montures avec harnais d'apprenti : OK.
+- `Guard.func` (PreviewRebirth, GetCatalogOdds) : écrans Rebirth et Roll alimentés en jeu ; check.sh vert.
+- Interfaces PC : Lézards, Roll, Rebirth, Index, Arène, Forge, Dragons, Montures, Incubateurs, Réglages : s'ouvrent, aucun chevauchement vu.
+- Téléphone SIMULÉ (FormatEssai) : HUD et Forge lisibles. Vrais téléphones : NON testés.
+- Performances (PC du propriétaire, 1 joueur) : 60 images/s, pire image 30 ms, 545 Mo, 78 551 instances, ping 1 ms.
+- Sons : 35 chargés, ambiance en lecture, aucun son en échec (non écoutés). Animations : 4 pistes actives + cinématique d'éclosion vue.
+- Réserves : la caresse n'a pas été enregistrée par le serveur lors de l'essai (appui trop loin, puis dragon endormi la nuit) ;
+  le tutoriel continue sans elle. Alertes MoveWatch dues à la navigation accélérée de l'outil d'essai (journal seulement).
+  Erreur de chargement `rbxassetid://203785492` : absente du projet et de la place (avatar ou Roblox).

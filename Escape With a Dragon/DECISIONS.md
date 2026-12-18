@@ -567,3 +567,4 @@ Les grands décors Monde9 posés devant un nid ou la place du gardien ne sont pl
 - 2026-12-18 : icônes V4 conservées comme base PROVISOIRE (examinées par ChatGPT) ; aucune nouvelle refonte ; les icônes principales seront remplacées une à une par les créations premium validées avec ChatGPT.
 - 2026-12-18 : l'inactivité du PC n'autorise JAMAIS à prendre l'écran ; Studio n'est affiché que sur annonce explicite du propriétaire.
 - 2026-12-18 : version candidate définitive = tag `v1-candidate-def` + place privée v292 ; l'intégration doit copier `ReplicatedStorage/Assets` et `ServerStorage/Monde9Meshes` (absents du dépôt), jamais les archives et essais.
+- 2026-12-18 : toute RemoteFunction passe par `Guard.func` (même règle que Guard.on).
