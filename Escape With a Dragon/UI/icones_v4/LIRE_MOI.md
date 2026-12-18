@@ -1,5 +1,8 @@
 # Icônes V4 — finalisation (2026-12-18)
 
+**Statut : base PROVISOIRE** (examinée par ChatGPT). Pas de nouvelle refonte : les icônes principales seront
+remplacées une à une par les créations premium validées avec ChatGPT (même clé, nouvel id dans `IconesV3.luau`).
+
 Collection complète de **31 icônes**, une seule famille visuelle : celle des V3 (contour sombre épais #1a0b04, lumière
 en haut à gauche, biseau et éclat spéculaire, ombre portée douce, halo réservé au magique, couleur dominante propre à
 chaque fonction, pas de cadre doré autour du symbole). Le symbole occupe 76 à 98 % du carré.

@@ -564,3 +564,5 @@ Les grands décors Monde9 posés devant un nid ou la place du gardien ne sont pl
 - 2026-12-18 : version candidate V1 = tag `v1-candidate` + place privée v288 ; intégration dans la place principale et publication réservées à l'accord du propriétaire.
 - 2026-12-18 : pendant un duel d'arène, toutes les interfaces du jeu sont masquées (lisibilité, surtout au téléphone).
 - 2026-12-18 : icônes V4 = famille V3 complétée (pas de refonte de style) ; chaque fonction a sa propre icône ; Argent V3 validée conservée ; sauvegarde V3 = tag `icones-v3-sauvegarde`.
+- 2026-12-18 : icônes V4 conservées comme base PROVISOIRE (examinées par ChatGPT) ; aucune nouvelle refonte ; les icônes principales seront remplacées une à une par les créations premium validées avec ChatGPT.
+- 2026-12-18 : l'inactivité du PC n'autorise JAMAIS à prendre l'écran ; Studio n'est affiché que sur annonce explicite du propriétaire.

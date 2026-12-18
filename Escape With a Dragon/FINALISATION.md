@@ -48,5 +48,7 @@ serveur local + 2 clients tient sur 8 Go mais ne laisse que 0,6 à 0,8 Go libres
   4. en cas de problème : Historique des versions > version précédente > Restaurer.
 
 ## Point de reprise
-V1 candidate prête. Restent au propriétaire : essai sur vrais appareils / 4 joueurs, permission `studio.plugin:apis`,
-décision d'intégration puis de publication.
+V1 candidate prête (tag v1-candidate) ; icônes V4 = base provisoire (UI/icones_v4), remplacées progressivement par
+les créations premium validées avec ChatGPT. Place privée v291. En attente du propriétaire : moment où Studio peut
+être affiché (captures du HUD PC et téléphone avec les icônes V4), vrais appareils / 4 joueurs, intégration puis
+publication. Aucune autre tâche de finalisation autorisée ne reste sans affichage de Studio.
