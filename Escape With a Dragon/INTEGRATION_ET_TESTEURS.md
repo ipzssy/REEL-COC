@@ -35,6 +35,7 @@ Les profils d'essai et le crochet de test ne fonctionnent que dans Studio ; les 
 seulement dans la place privée (`AdminRoles.TestPlaces`, le jeu principal n'y figure pas).
 
 ## 3. Accès testeurs (recommandé : place privée, sans publication)
+- **Procédure pas à pas (jouer hors Studio sur PC et téléphone, inviter 3 testeurs) : `ACCES_JOUEURS_ET_TESTEURS.md`.**
 - La place privée (106636963352161) reste le terrain d'essai : les sauvegardes y sont séparées du jeu principal
   (univers 10783922406, contre 10783330512 pour le jeu principal : DataStores séparés, vérifié).
 - Donner l'accès : Creator Hub > expérience de test > Collaborateurs (ou partage de l'expérience privée avec des comptes
