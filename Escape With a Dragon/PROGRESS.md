@@ -1,5 +1,11 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+## État au 2026-12-18 — V256 testée en jeu (profil vierge)
+Dragon de départ v2 en jeu : apparence, animations, caresse, monture, décollage et vol OK ; boucle complète
+(orbes → œuf sauvage → poursuite → éclosion) OK. Défauts ouverts : ailes devant la caméra au perchoir, bulle de conseil
+trop large sur téléphone, couleur d'œuf à la révélation, bouton « Monter ! » du conseil à vérifier à la main.
+Arc VFX / Brushtool : en attente de la permission `studio.plugin:apis` (action du propriétaire). Détail : TESTS.md.
+
 **2026-12-17 (nuit, fin) — V256 « VALIDATION CONDITIONNELLE ET SUITE » ÉCRITE HORS STUDIO (non testée en jeu).**
 Priorités 2 à 4 du propriétaire : dragon de départ v2 (Blender, `blender/dragon_depart_v2/`, branché mais inerte tant que le
 modèle n'est pas téléversé), monture rapide du dragon de départ (harnais d'apprenti gratuit, non sauvegardé), sensations de

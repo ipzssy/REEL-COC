@@ -1022,3 +1022,20 @@ Studio 16:01 : arrêt par manque de mémoire après 5 h (16,5 Go virtuels). Plac
 - Audio : 9 ambiances, 9 bruitages, réglages indépendants et sauvegardés : vérifiés techniquement (non écoutés).
 - HUD cycle imposé : « Jour imposé » vérifié ; cycle normal rétabli dans la place (v157).
 - F4, 11 profils × 100 graines : biome 12 à 10 h pour presque tous ; le profil sans amélioration vole au biome 12 → défaut d'équilibrage du gardien hors biome (calculé, NON vérifié dans Roblox). Aucune valeur modifiée.
+
+## 2026-12-18 — Séance V256 : dragon de départ v2 et partie vierge (place privée 106636963352161)
+Deux profils vierges (`ProfilVierge`), aucune ressource injectée. Planches : `CAPTURES/seance_v256_2026-12-18/`.
+| Test | Résultat |
+|---|---|
+| Dragon v2 au perchoir (modèle, textures, échelle) | OK (gros plans d1 à d5) |
+| Animations v2 (Repos joué, Accueil à la caresse) | OK, pistes vérifiées dans l'Animator |
+| Caresse (invite F) | OK |
+| Monture par le bouton HUD, production à 0/min pendant la balade, retour au perchoir | OK |
+| Décollage, vol, virages, élan | OK (46 i/s pendant l'enregistrement) |
+| Bouton « Monter ! » du conseil | NON CONFIRMÉ : clic de l'outil MCP décalé de la barre du haut (58 px) ; à vérifier à la main |
+| Orbes du bassin Collecte | OK |
+| Vol d'œuf, poursuite (« Il te talonne ! »), boutons de voyage verrouillés | OK |
+| Retour à la base, pose de l'œuf, éclosion (30 s), révélation et carte | OK (Ventelot, Commun) |
+| Format téléphone (`FormatEssai = Phone`) | OK, mais la bulle de conseil masque le bouton Rebirth |
+| Performances | 40 à 46 i/s avec ffmpeg actif ; mémoire client 486 Mo (Studio total 1 062 Mo) |
+| Plugins Arc / Brushtool | NON INSTALLÉS : `studio.plugin:apis` toujours refusé |

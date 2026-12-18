@@ -551,3 +551,7 @@ Les grands décors Monde9 posés devant un nid ou la place du gardien ne sont pl
 - Économie : configuration C retenue (consigne). Mesures séparées : temps sans Renaissance et temps sans progrès
   SIGNIFICATIF (Renaissance, nouveau biome volé, nouvelle entrée d'Index, collection complète ; les achats ne comptent
   pas). Étoiles de maîtrise : proposition « activités variées » simulée (P2_K), non intégrée, aucun prix fixé.
+
+- 2026-12-18 : dragon de départ v2 conservé en jeu (testé sur profil vierge) ; défauts à corriger : ailes devant la caméra
+  près du perchoir, bulle de conseil trop large sur téléphone (masque Rebirth), œuf de la révélation d'une autre couleur
+  que l'œuf volé (à vérifier). Tests MCP : se déplacer par PathfindingService (character_navigation a bloqué 16 min).

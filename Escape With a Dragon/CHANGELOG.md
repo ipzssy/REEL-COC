@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## Séance V256 — dragon de départ v2 en jeu (2026-12-18, place privée, deux profils vierges)
+- V256 synchronisée dans Studio par paquet (`tools/studio/paquet_sync.py`, 32 scripts) ; 7 animations v2 branchées
+  (`Config/DragonDepart.luau`), geste « Accueil » joué à la caresse (`Controllers/Bienvenue.luau`).
+- `tools/studio/filmer.sh` : enregistrement ffmpeg de la fenêtre Studio avec le son.
+- Vidéos locales (non versionnées, trop lourdes) : `CAPTURES/seance_v256_2026-12-18/partie_complete.mp4`, `partie2.mp4`.
+
 ## Environnement de développement (2026-12-17)
 - `PLUGINS_ROBLOX.md` : MCP Roblox (capacités essayées), 13 plugins vérifiés sur sources officielles, outils d'optimisation,
   mesures SceneAnalysisService (579 k triangles / 359 appels hors ombres, 84 lumières actives).
