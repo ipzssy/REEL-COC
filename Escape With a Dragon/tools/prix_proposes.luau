@@ -35,20 +35,17 @@ local b = GC.Base
 for _, r in { 0, 5, 10 } do
 	local l = {}
 	for n = b.StartingProductionSlots + 1, b.MaxProductionSlots do
-		table.insert(
-			l,
-			{
-				emplacement = n,
-				prix = E.slotPrice(
-					n,
-					b.StartingProductionSlots,
-					b.SlotBasePrice,
-					b.SlotPriceGrowth,
-					r,
-					b.SlotRebirthPriceIncrease
-				),
-			}
-		)
+		table.insert(l, {
+			emplacement = n,
+			prix = E.slotPrice(
+				n,
+				b.StartingProductionSlots,
+				b.SlotBasePrice,
+				b.SlotPriceGrowth,
+				r,
+				b.SlotRebirthPriceIncrease
+			),
+		})
 	end
 	out.emplacements["R" .. r] = l
 end

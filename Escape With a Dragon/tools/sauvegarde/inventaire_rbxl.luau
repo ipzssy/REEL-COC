@@ -63,7 +63,9 @@ while p <= #data do
 	else
 		local raw = string.sub(data, p, p + clen - 1)
 		p += clen
-		body = if string.sub(raw, 1, 4) == "\x28\xb5\x2f\xfd" then serde.decompress("zstd", raw) else lz4Block(raw, ulen)
+		body = if string.sub(raw, 1, 4) == "\x28\xb5\x2f\xfd"
+			then serde.decompress("zstd", raw)
+			else lz4Block(raw, ulen)
 	end
 	if name == "INST" then
 		local cid, ln = string.unpack("<I4I4", body)
@@ -100,7 +102,10 @@ for id, e in ids do
 	end
 	table.sort(ps)
 	e.list = table.concat(ps, " ")
-	local kind = if string.find(e.list, "MeshPart.MeshContent", 1, true) then "maillage" elseif string.find(e.list, "Source") then "script" else "texture"
+	local kind = if string.find(e.list, "MeshPart.MeshContent", 1, true)
+		then "maillage"
+		elseif string.find(e.list, "Source") then "script"
+		else "texture"
 	kinds[kind] += 1
 	e.kind = kind
 end
@@ -118,10 +123,30 @@ for _, c in counts do
 	total += c
 end
 print("instances", total)
-for _, c in { "MeshPart", "Bone", "SurfaceAppearance", "Script", "LocalScript", "ModuleScript", "KeyframeSequence", "Animation", "Sound" } do
+for _, c in
+	{
+		"MeshPart",
+		"Bone",
+		"SurfaceAppearance",
+		"Script",
+		"LocalScript",
+		"ModuleScript",
+		"KeyframeSequence",
+		"Animation",
+		"Sound",
+	}
+do
 	print("  " .. c, counts[c] or 0)
 end
-print(string.format("identifiants distincts %d (maillages %d, textures %d, cités dans les scripts %d)", #keys, kinds.maillage, kinds.texture, kinds.script))
+print(
+	string.format(
+		"identifiants distincts %d (maillages %d, textures %d, cités dans les scripts %d)",
+		#keys,
+		kinds.maillage,
+		kinds.texture,
+		kinds.script
+	)
+)
 
 -- somme de contrôle des maillages (comparable à la place vivante dans Studio)
 local h = 0

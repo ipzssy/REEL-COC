@@ -111,14 +111,15 @@ function Session.explorerBonus(profile: { [string]: any }, carrying: boolean): n
 	return SpeedBonus.explorerTotal(values, carrying, cfg)
 end
 
-function Session.speedBonus(profile: { [string]: any }): number
+function Session.speedBonus(profile: { [string]: any }, avecOeuf: boolean?): number
 	local t = profile.training
 	local flat = Session.upgradeLevel(profile, "Speed") * GameConfig.Upgrades.Speed.PerLevel
 		+ PisteDraconique.vitesse(
-			if type(profile.piste) == "table" then profile.piste.level or 0 else 0,
-			if t then SpeedBonus.trainingFlat(t.level or 0, GameConfig.Training :: any) else 0,
-			CFG_PISTE
-		) -- 2026-12-18 : Piste draconique (l'ancienne station de vitesse reste un plancher)
+				if type(profile.piste) == "table" then profile.piste.level or 0 else 0,
+				if t then SpeedBonus.trainingFlat(t.level or 0, GameConfig.Training :: any) else 0,
+				CFG_PISTE
+			) -- 2026-12-18 : Piste draconique (l'ancienne station de vitesse reste un plancher)
+			* (if avecOeuf then CFG_PISTE.VitesseAvecOeuf else 1) -- un œuf porté : bonus réduit (poursuites tendues)
 	-- bonus d'Index en % de la vitesse totale (base + améliorations)
 	return flat
 		+ (GameConfig.Player.BaseWalkSpeed + flat)
@@ -131,7 +132,8 @@ function Session.freeSpeed(player: Player): number
 	if v and v.adminSpeed then
 		return v.adminSpeed
 	end
-	local base = GameConfig.Player.BaseWalkSpeed + (if profile then Session.speedBonus(profile) else 0)
+	local base = GameConfig.Player.BaseWalkSpeed
+		+ (if profile then Session.speedBonus(profile, v ~= nil and v.carryingEgg ~= nil) else 0)
 	if profile then
 		base *= 1 + Session.explorerBonus(profile, v ~= nil and v.carryingEgg ~= nil)
 	end

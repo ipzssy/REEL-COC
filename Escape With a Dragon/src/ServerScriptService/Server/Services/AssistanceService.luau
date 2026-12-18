@@ -7,10 +7,10 @@
 local Players = game:GetService("Players")
 
 local Shared = game.ReplicatedStorage.Shared
-local Catalog = require(Shared.Catalog)
 local GameConfig = require(Shared.Config.GameConfig)
 local Layout = require(Shared.Config.Layout)
 local Assistance = require(Shared.Logic.Assistance)
+local RollSocles = require(game.ReplicatedStorage.Shared.Logic.RollSocles)
 local Economy = require(Shared.Logic.Economy)
 local MontureDepart = require(Shared.Logic.MontureDepart)
 local Sensations = require(Shared.Config.Sensations)
@@ -68,28 +68,14 @@ end
 function AssistanceService.facts(p: { [string]: any }): Assistance.Facts
 	local U = GameConfig.Upgrades.LizardHarvestSpeed
 	local lv = p.upgrades.LizardHarvestSpeed or 0
-	local rollOk = false
-	local prixAttente: number? = nil -- lézard tiré, pas encore adopté (le moins cher)
-	for _, r in p.rollSlots or {} do
-		local l = r and Catalog.Lizards[r.lizard]
-		if l and l.price and p.money >= l.price then
-			rollOk = true
-		end
-		if l and l.price and (not prixAttente or l.price < prixAttente) then
-			prixAttente = l.price
-		end
-	end
-	-- CQ final phase 1 : ne pas conseiller une amélioration qui empêcherait l'adoption recommandée juste après
-	-- (capture longue : 200 dépensés, puis lézard à 250 inadoptable). Premier lézard : prix du Commun garanti.
+	-- 2026-12-18 nuit : Roll sur socles PAYANT (un lancement pour tous les socles), plus d'adoption en attente
+	local socles = RollSocles.socles(p.upgrades.RollSlots, GameConfig.Roll :: any)
+	local prixLancement = RollSocles.prixLancement(socles, p.rebirths, GameConfig.Roll :: any)
+	local rollOk = p.money >= prixLancement
+	local prixAttente: number? = nil
+	-- CQ final phase 1 : ne pas conseiller une amélioration qui empêcherait le premier lancement recommandé juste après
 	local nbLezards = compter(p.lizards)
-	local coutAdoption = prixAttente
-	if not coutAdoption and nbLezards <= 1 then
-		for _, l in Catalog.LizardList do -- le premier Roll donne un Commun : son prix le plus bas
-			if l.rarity == "Commun" and l.price and (not coutAdoption or l.price < coutAdoption) then
-				coutAdoption = l.price
-			end
-		end
-	end
+	local coutAdoption: number? = if nbLezards <= 1 then prixLancement else nil
 	local coutAmelioration = Economy.upgradeCost(U.Base, U.Growth, lv)
 	local baptemeDispo, baptemeConnu = false, false
 	local fb = AssistanceService.faitsBapteme

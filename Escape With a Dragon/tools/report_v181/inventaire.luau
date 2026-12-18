@@ -9,7 +9,18 @@ local function empreinte(s)
 	return #s, h
 end
 local lignes = {}
-for _, nom in { "Workspace", "ReplicatedStorage", "ServerScriptService", "ServerStorage", "StarterPlayer", "StarterGui", "Lighting", "SoundService" } do
+for _, nom in
+	{
+		"Workspace",
+		"ReplicatedStorage",
+		"ServerScriptService",
+		"ServerStorage",
+		"StarterPlayer",
+		"StarterGui",
+		"Lighting",
+		"SoundService",
+	}
+do
 	local svc = game:GetService(nom)
 	local n, scripts, octets, hh, maillages = 0, 0, 0, 0, 0
 	for _, d in svc:GetDescendants() do
@@ -23,7 +34,18 @@ for _, nom in { "Workspace", "ReplicatedStorage", "ServerScriptService", "Server
 			maillages += 1
 		end
 	end
-	table.insert(lignes, string.format("%-20s objets %7d  scripts %4d  code %8d o  empreinte %10d  MeshParts %5d", nom, n, scripts, octets, hh, maillages))
+	table.insert(
+		lignes,
+		string.format(
+			"%-20s objets %7d  scripts %4d  code %8d o  empreinte %10d  MeshParts %5d",
+			nom,
+			n,
+			scripts,
+			octets,
+			hh,
+			maillages
+		)
+	)
 end
 table.insert(lignes, "PlaceVersion " .. tostring(game.PlaceVersion) .. "  PlaceId " .. tostring(game.PlaceId))
 return table.concat(lignes, "\n")

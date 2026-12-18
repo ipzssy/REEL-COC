@@ -13,6 +13,7 @@ local Shared = game.ReplicatedStorage.Shared
 local Catalog = require(Shared.Catalog)
 local GameConfig = require(Shared.Config.GameConfig)
 local Layout = require(Shared.Config.Layout)
+local RollSocles = require(Shared.Logic.RollSocles)
 local Assistance = require(Shared.Logic.Assistance)
 local Net = require(Shared.Net)
 
@@ -120,10 +121,7 @@ local function viser(n: number, s: { [string]: any }, pos: Vector3): Cible?
 				ui = if menu == "Ameliorations" then dans(fen, "Acheter_LizardHarvestSpeed") else dans(fen, "Fermer"),
 			}
 		elseif n == ID.roll or n == ID.adopter_lezard then
-			if menu == "Roll" then
-				return { ui = dans(fen, if n == ID.adopter_lezard then "Adopter" else "Lancer", "Relancer", "Lancer") }
-			end
-			return { ui = dans(fen, "Onglet_Roll", "Fermer") }
+			return { ui = dans(fen, "Fermer") } -- le Roll se lance sur les socles de la base
 		elseif n == ID.ouvrir_index then
 			return { ui = dans(fen, "Fermer") }
 		end
@@ -177,7 +175,7 @@ local function viser(n: number, s: { [string]: any }, pos: Vector3): Cible?
 	elseif n == ID.ameliorer_lezards then
 		return { ui = Hud.cible("ameliorer") }
 	elseif n == ID.roll or n == ID.adopter_lezard then
-		return { ui = Hud.cible("lezards") }
+		return base(Layout.rollLocal(1) + Vector3.new(0, 6, 0)) -- 2026-12-18 nuit : socles de Roll en 3D
 	elseif n == ID.zone_sauvage or (n == ID.voler_oeuf and pos.Z > Layout.WildEntranceZ) or n == ID.oeuf_a_l_abri then
 		return { monde = ARCHE, sol = true }
 	elseif n == ID.voler_oeuf then
@@ -200,11 +198,10 @@ local function viser(n: number, s: { [string]: any }, pos: Vector3): Cible?
 	return { ui = Hud.cible("index") }
 end
 
--- prix du lézard tiré dans le premier emplacement de Roll (nil : rien de tiré)
+-- prix du lancement sur tous les socles (2026-12-18 nuit : le Roll se paie au lancement)
 local function prixRoll(s: { [string]: any }): number?
-	local r = s.rollSlots and s.rollSlots["1"]
-	local l = r and Catalog.Lizards[r.lizard]
-	return l and l.price or nil
+	local R = GameConfig.Roll :: any
+	return RollSocles.prixLancement(RollSocles.socles((s.upgrades or {}).RollSlots, R), s.rebirths, R)
 end
 
 -- progression montrée sous la consigne : part, texte

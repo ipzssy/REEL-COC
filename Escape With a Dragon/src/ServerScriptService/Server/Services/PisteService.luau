@@ -6,6 +6,7 @@
 --   - seul le temps RÉELLEMENT passé sur la piste, mesuré ici, fait monter le niveau (aucun gain hors ligne) ;
 --   - un niveau de piste = un niveau de Force (upgrades.Strength, jamais baissé) + VitesseParNiveau stud/s (Session) ;
 --   - interdit en portant un œuf, à dos de dragon ou en duel. Gratuit, aucun clic.
+--   - porter un véritable œuf pendant les aventures fait aussi progresser (CFG.TauxAventure du rythme de la piste).
 -- Migration : profile.piste absent -> niveau = Force déjà acquise (achats + ancienne station) ; l'ancien bonus de vitesse
 -- (profile.training.level) reste un plancher (PisteDraconique.vitesse). Rien n'est retiré.
 -- Attributs publiés : « Entrainement » = "piste" pendant la course, « PisteBase » (indice de la piste), « PisteNiveau »,
@@ -73,6 +74,28 @@ function PisteService.stop(player: Player)
 	player:SetAttribute("PisteBase", nil)
 end
 
+local aventure: { [Player]: number } = {} -- horloge du dernier tick avec un œuf porté (XP d'aventure)
+
+-- applique dt secondes de piste (× taux) ; annonce et applique les gains de niveau
+local function progresser(player: Player, profile: { [string]: any }, dt: number, source: string)
+	local suivant, gagne = Piste.avancer(PisteService.etat(profile), dt, CFG)
+	profile.piste = suivant
+	publier(player, suivant)
+	if gagne > 0 then
+		profile.upgrades.Strength = Piste.force(suivant.level, Session.upgradeLevel(profile, "Strength"))
+		Session.refreshWalkSpeed(player)
+		Session.sync(player)
+		local t = profile.training
+		local vit = Piste.vitesse(suivant.level, if t then (t.level or 0) * 0.25 else 0, CFG)
+		local txt = string.gsub(string.format("%.1f", vit), "%.", ",")
+		Session.notify(
+			player,
+			"Reward",
+			`{source} niveau {suivant.level} ! Force {profile.upgrades.Strength} · vitesse +{txt} stud/s.`
+		)
+	end
+end
+
 local function tick()
 	local now = os.clock()
 	for _, player in Players:GetPlayers() do
@@ -84,6 +107,16 @@ local function tick()
 		local e = PisteService.etat(profile)
 		if player:GetAttribute("PisteNiveau") ~= e.level then
 			publier(player, e)
+		end
+		-- expérience d'AVENTURE : porter un véritable œuf (à pied ou en vol) fait progresser la piste, à taux réduit
+		if v.carryingEgg then
+			local d = math.clamp(now - (aventure[player] or now), 0, 1)
+			aventure[player] = now
+			if d > 0 then
+				progresser(player, profile, d * CFG.TauxAventure, "Entraînement d'aventure :")
+			end
+		else
+			aventure[player] = nil
 		end
 		local i = pisteSous(player)
 		if not i then
@@ -105,22 +138,7 @@ local function tick()
 		end
 		local dt = math.clamp(now - v.training.last, 0, 1) -- jamais de rattrapage (pause du serveur)
 		v.training.last = now
-		local suivant, gagne = Piste.avancer(e, dt, CFG)
-		profile.piste = suivant
-		publier(player, suivant)
-		if gagne > 0 then
-			profile.upgrades.Strength = Piste.force(suivant.level, Session.upgradeLevel(profile, "Strength"))
-			Session.refreshWalkSpeed(player)
-			Session.sync(player)
-			local t = profile.training
-			local vit = Piste.vitesse(suivant.level, if t then (t.level or 0) * 0.25 else 0, CFG)
-			local txt = string.gsub(string.format("%.1f", vit), "%.", ",")
-			Session.notify(
-				player,
-				"Reward",
-				`Piste niveau {suivant.level} ! Force {profile.upgrades.Strength} · vitesse +{txt} stud/s.`
-			)
-		end
+		progresser(player, profile, dt, "Piste")
 	end
 end
 
@@ -215,6 +233,50 @@ local function statue(m: Instance, at: CFrame)
 		PIERRE,
 		Enum.Material.Slate
 	)
+	-- 2026-12-18 nuit : statues plus détaillées — pattes griffues, crête dorsale, queue en deux segments, rune au socle
+	for sx = -1, 1, 2 do
+		part(
+			s,
+			"Patte",
+			Vector3.new(0.3, 0.55, 0.35),
+			at * CFrame.new(0.35 * sx, 0.85, -0.45),
+			PIERRE_SOMBRE,
+			Enum.Material.Slate
+		)
+		for g = -1, 1 do
+			local griffe = part(
+				s,
+				"Griffe",
+				Vector3.new(0.07, 0.07, 0.2),
+				at * CFrame.new(0.35 * sx + 0.09 * g, 0.62, -0.68),
+				Color3.fromRGB(230, 220, 200),
+				Enum.Material.Marble
+			)
+			griffe.CanCollide = false
+		end
+	end
+	for k = 0, 3 do
+		local crete = Instance.new("WedgePart")
+		crete.Name = "Crete"
+		crete.Anchored = true
+		crete.CanCollide = false
+		crete.Size = Vector3.new(0.08, 0.28 - 0.04 * k, 0.3)
+		crete.CFrame = at * CFrame.new(0, 2.05 - 0.28 * k, -0.05 + 0.32 * k) * CFrame.Angles(-0.3, 0, 0)
+		crete.Color = PIERRE_SOMBRE
+		crete.Material = Enum.Material.Slate
+		crete.Parent = s
+	end
+	part(
+		s,
+		"QueueBout",
+		Vector3.new(0.22, 0.2, 0.8),
+		at * CFrame.new(-0.2, 0.68, 1.6) * CFrame.Angles(0, -0.6, 0),
+		PIERRE,
+		Enum.Material.Slate
+	)
+	local rune =
+		part(s, "RuneSocle", Vector3.new(0.5, 0.35, 0.05), at * CFrame.new(0, 0.32, -0.82), RUNE, Enum.Material.Neon)
+	rune.CanCollide = false
 	s.Parent = m
 end
 
@@ -324,6 +386,7 @@ function PisteService.start()
 	end
 	Players.PlayerRemoving:Connect(function(p)
 		sortis[p] = nil
+		aventure[p] = nil
 	end)
 	task.spawn(function()
 		while true do

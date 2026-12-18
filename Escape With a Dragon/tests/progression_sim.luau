@@ -458,12 +458,17 @@ function Sim.run(opts)
 		local mul = if team and st.rebirths >= 1 then 1 + team.companionStat else 1
 		return (5 + lvl("Strength") * U.Strength.PerLevel) * mul
 	end
+	-- Piste draconique (2026-12-18) : opts.pisteVitesse = function(niveauDeForce) -> studs/s ajoutés à la marche
+	-- (le niveau de piste = le niveau de Force acquis). Absent : 0 (comportement antérieur inchangé).
+	local function vitessePiste(): number
+		return if opts.pisteVitesse then opts.pisteVitesse(lvl("Strength")) else 0
+	end
 	local unifiedBest: (() -> number)? = nil -- refonte V2 : opts.unified -> même poursuite que les vols
 	local function bestBiome()
 		if unifiedBest then
 			return unifiedBest()
 		end
-		local walk = (GC.Player.BaseWalkSpeed + lvl("Speed") * U.Speed.PerLevel) * flightMult()
+		local walk = (GC.Player.BaseWalkSpeed + lvl("Speed") * U.Speed.PerLevel + vitessePiste()) * flightMult()
 		if strat.team and st.rebirths >= 1 then
 			walk *= 1 + strat.team.mountSpeed * GC.Mounts.CarryFactor
 		end
@@ -497,7 +502,7 @@ function Sim.run(opts)
 	local BIOME_LEN = CAL.biomeLen or 259 -- mesuré : +259 studs par biome
 	local FIXE = CAL.fixe or 8 -- s : prise de l'œuf (0,6 s), recherche du nid, dépôt
 	local function walkSpeed()
-		local w = (GC.Player.BaseWalkSpeed + lvl("Speed") * U.Speed.PerLevel) * flightMult()
+		local w = (GC.Player.BaseWalkSpeed + lvl("Speed") * U.Speed.PerLevel + vitessePiste()) * flightMult()
 		if strat.team and st.rebirths >= 1 then
 			w *= 1 + strat.team.mountSpeed * GC.Mounts.CarryFactor
 		end

@@ -326,4 +326,5 @@ end
 return Ecran
 ]=====]
 local l2, h2 = empreinte(cible.Source)
-return "Ameliorations : " .. (if l2 == 11262 and h2 == 563856235 then "reporté et vérifié" else "ÉCHEC de vérification après écriture")
+return "Ameliorations : "
+	.. (if l2 == 11262 and h2 == 563856235 then "reporté et vérifié" else "ÉCHEC de vérification après écriture")

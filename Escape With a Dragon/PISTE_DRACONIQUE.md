@@ -39,18 +39,30 @@ son de niveau. Bras en avant (pose appliquée après l'animation de course, R15 
 Panneau en haut au centre : niveau, barre de progression (couleur de l'œuf), vitesse actuelle réelle, Force et kilos
 portés sans ralentir, bouton Quitter. Annonce animée « NIVEAU N ! Force N · Vitesse +x » à chaque gain.
 
-## Équilibrage (PROVISOIRE)
-Temps d'un niveau : 6 + 1,2 × P^1,7 secondes — rapide au début, plus exigeant ensuite.
+## Équilibrage (PROVISOIRE, revu le 2026-12-18 nuit : niveau 30 en 31 min au lieu de 72)
+Temps d'un niveau : 4 + 0,5 × P^1,7 secondes — rapide au début, plus exigeant ensuite (`tools/tableau_piste.luau`).
 
 | Niveau | Temps du niveau | Cumul | Vitesse | Porte sans ralentir |
 |---|---|---|---|---|
-| 1 | 7 s | 0,1 min | +0,1 | 4 kg |
-| 5 | 25 s | 0,9 min | +0,5 | 8 kg |
-| 10 | 66 s | 4,2 min | +1,0 | 12 kg |
-| 15 | 126 s | 11,6 min | +1,5 | 18 kg |
-| 20 | 201 s | 24,5 min | +2,0 | 22 kg |
-| 30 | 395 s | 72 min | +3,0 (max) | 32 kg |
-| 50 | — | 284 min | +3,0 | 52 kg |
+| 1 | 5 s | 0,1 min | +0,1 | 4 kg |
+| 5 | 12 s | 0,5 min | +0,5 | 8 kg |
+| 10 | 29 s | 2,0 min | +1,0 | 12 kg |
+| 15 | 54 s | 5,2 min | +1,5 | 18 kg |
+| 20 | 85 s | 10,7 min | +2,0 | 22 kg |
+| 30 | 166 s | 30,7 min | +3,0 (max) | 32 kg |
+| 50 | — | 119,5 min | +3,0 | 52 kg |
+
+**Entraînement d'aventure** : porter un VRAI œuf pendant une poursuite fait progresser la piste à 50 % du rythme de la
+piste (`TauxAventure`). La piste reste complémentaire, jamais obligatoire.
+**Vitesse avec un œuf** : le bonus de vitesse de la piste compte à moitié quand on porte un œuf (`VitesseAvecOeuf`).
+Simulation (profil base, 6 graines, 5 % du temps sur la piste) : biome médian atteint à 5 h = 12 avec le bonus entier
+(progression trop rapide), 10 sans bonus, **10 avec le bonus à moitié** (retenu : la vitesse aide sans casser les
+poursuites). Le simulateur intègre maintenant ce bonus (`tests/progression_sim`, option `pisteVitesse`).
+
+**Œufs** : six silhouettes distinctes, pas seulement des couleurs — pierre fissurée, mousse à feuilles, givre à pointes
+de glace, améthyste à cristaux, or à deux anneaux runiques, braise à cornes et flammes ; traînée de vent dès le 2e.
+L'œuf rebondit à chaque foulée et tourne sur lui-même ; la foulée est plus grave et plus forte à chaque œuf.
+Statues : pattes griffues, crête dorsale, queue en deux segments, rune lumineuse au socle.
 
 Les cinq premiers niveaux tiennent en moins d'une minute : on n'attend pas sur la piste avant de s'amuser.
 
@@ -82,7 +94,7 @@ contre 14 à 30,5 studs/s pour les gardiens) : effet faible, non mesuré.
 4 pistes construites, aucune collision avec le décor des bases ; entrée → attribut « piste », œuf, interface ;
 course automatique sur le cercle (rayon mesuré 4,0) ; niveaux 1 → 5 gagnés en direct, vitesse 18,0 → 18,5 ;
 œuf passé de pierre à mousse au niveau 5 ; bouton Quitter : œuf et interface retirés, niveau conservé ; retour
-dans le cercle : reprise. Captures et vidéo : `captures/2026-12-18_piste_draconique/`.
+dans le cercle : reprise. Captures et vidéo : `CAPTURES/2026-12-18_piste_draconique/`.
 
 ## Réserves
 - Correctif du fondu de l'annonce (contour du texte qui restait visible) appliqué et synchronisé, **non revu à l'écran**.

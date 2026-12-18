@@ -3971,15 +3971,8 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 		st:SetAttribute("RollSlot", i)
 		rolls[i] = st
 		rCyl(A, "EnclosBord", 0.45, 7.8, L(p.X, 0.32, p.Z), REF.PierreOmbre, Enum.Material.Cobblestone, true)
-		rCyl(A, "EnclosSable", 0.3, 6.6, L(p.X, 0.5, p.Z), Cr(236, 206, 150), Enum.Material.Sand, true)
-		rPart(
-			A,
-			"PierreChaude",
-			Vector3.new(2.8, 0.8, 2),
-			L(p.X + 1.6, 0.9, p.Z + 1.4) * CFrame.Angles(0, rng:NextNumber(0, 3), math.rad(4)),
-			REF.Roche,
-			Enum.Material.Slate
-		)
+		-- 2026-12-18 nuit : le sable et la pierre chaude laissent la place aux AUTELS des socles de Roll (construits par
+		-- le client, Controllers/SoclesFx) ; l'anneau de pierre marque la place réservée à chacun des 5 socles.
 	end
 	rPanneau(A, face(Vector3.new(36.2, 0.1, 18.6), VERS_GAUCHE), "Lézards", 3.6, 1.2)
 
@@ -4031,12 +4024,16 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 	-- 16. Végétation : arbres, cerisiers en fleurs, buissons, herbes hautes, rochers moussus, lierre, massifs
 	rArbre(V, rng, L(45, SOL_Y, -46), 1.15, false)
 	rArbre(V, rng, L(-30, SOL_Y, -21), 0.85, false) -- finalisation : déplacé de (-31,-34), il bloquait 2 pupitres
-	rArbre(V, rng, L(31.5, SOL_Y, -26), 0.85, false)
+	-- 2026-12-18 nuit : arbre retiré (il cachait les socles de Roll). Construit hors du monde pour garder la même
+	-- suite de tirages aléatoires (le reste du décor, biomes compris, ne bouge pas).
+	rArbre(Instance.new("Folder"), rng, L(31.5, SOL_Y, -26), 0.85, false)
 	rArbre(V, rng, L(-48, SOL_Y, 25), 1.1, false)
 	rArbre(V, rng, L(48, SOL_Y, 24), 1.1, false)
 	-- V253 : cerisiers déplacés de (±22, 9) vers (±30, -5) : ils cachaient les habitats 3, 4, 6 et 7 depuis l'apparition
 	rArbre(V, rng, L(-30, SOL_Y, -5), 0.75, true)
-	rArbre(V, rng, L(30, SOL_Y, -5), 0.75, true)
+	-- 2026-12-18 nuit : arbre retiré (il cachait les socles de Roll). Construit hors du monde pour garder la même
+	-- suite de tirages aléatoires (le reste du décor, biomes compris, ne bouge pas).
+	rArbre(Instance.new("Folder"), rng, L(30, SOL_Y, -5), 0.75, true)
 	for _, b in
 		{
 			{ -50, -17, 0 },

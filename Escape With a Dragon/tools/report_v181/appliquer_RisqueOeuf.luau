@@ -82,4 +82,5 @@ end
 return RisqueOeuf
 ]=====]
 local l2, h2 = empreinte(cible.Source)
-return "RisqueOeuf : " .. (if l2 == 2868 and h2 == 20887583 then "reporté et vérifié" else "ÉCHEC de vérification après écriture")
+return "RisqueOeuf : "
+	.. (if l2 == 2868 and h2 == 20887583 then "reporté et vérifié" else "ÉCHEC de vérification après écriture")

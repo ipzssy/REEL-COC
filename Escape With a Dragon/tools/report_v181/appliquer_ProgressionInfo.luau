@@ -101,4 +101,5 @@ P.LibelleRisque = { Accessible = "Accessible", Risque = "Risqué", TresDifficile
 return P
 ]=====]
 local l2, h2 = empreinte(cible.Source)
-return "ProgressionInfo : " .. (if l2 == 3425 and h2 == 759262966 then "reporté et vérifié" else "ÉCHEC de vérification après écriture")
+return "ProgressionInfo : "
+	.. (if l2 == 3425 and h2 == 759262966 then "reporté et vérifié" else "ÉCHEC de vérification après écriture")

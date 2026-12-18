@@ -6,7 +6,7 @@ local GC = require("../src/ReplicatedStorage/Shared/Config/GameConfig")
 return function(T)
 	T.eq(CFG.Max, GC.Upgrades.Strength.Max, "niveau max = Force max")
 	-- progression rapide au début, puis plus exigeante
-	T.eq(P.secondes(0, CFG), 6, "niveau 1 en 6 s")
+	T.eq(P.secondes(0, CFG), CFG.SecondesBase, "niveau 1 en SecondesBase")
 	local prec = 0
 	for L = 0, CFG.Max - 1 do
 		local s = P.secondes(L, CFG)
@@ -17,7 +17,9 @@ return function(T)
 	T.ok(P.secondesCumulees(5, CFG) <= 90, "niveau 5 en moins de 1 min 30")
 	T.ok(P.secondesCumulees(10, CFG) <= 300, "niveau 10 en moins de 5 min")
 	local total = P.secondesCumulees(CFG.Max, CFG)
-	T.ok(total >= 3 * 3600 and total <= 8 * 3600, "maximum entre 3 et 8 h de piste (" .. total .. " s)")
+	T.ok(total >= 1.5 * 3600 and total <= 4 * 3600, "maximum entre 1 h 30 et 4 h de piste (" .. total .. " s)")
+	local t30 = P.secondesCumulees(30, CFG)
+	T.ok(t30 >= 20 * 60 and t30 <= 45 * 60, "niveau 30 entre 20 et 45 min (" .. t30 .. " s)")
 	-- avancer : cumul exact, plusieurs niveaux d'un coup, plafond, durées négatives ignorées
 	local e, g = P.avancer({ level = 0, progress = 0 }, 6, CFG)
 	T.eq(e.level, 1, "6 s -> niveau 1")

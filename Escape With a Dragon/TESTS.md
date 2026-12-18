@@ -1,5 +1,23 @@
 # TESTS.md
 
+## Corrections groupées — 2026-12-18 nuit (place privée V307, profil vierge `groupees_…`)
+| Essai | Résultat |
+|---|---|
+| Tests Lune (dont rollsocles, pistedraconique, transactions « double lancement ») | VERT, 113 874 assertions |
+| Roll avec 1 socle | OK : 1 lézard posé, couleur de rareté |
+| Achat du 2e socle puis de la chance, lancement à 2 socles | OK : 2 tirages, prix 2 × 250, chance niveau 1 |
+| Achat jusqu'à 5 socles, 6e achat | OK : 5 socles construits ; 6e refusé (MAXIMUM affiché) |
+| Lancement à 5 socles (vidéo réelle) | OK : 5 tirages indépendants (Commun, Peu commun, Rare…), carte « LANCER 5× · 1,25 K », « PASSER » |
+| Probabilités affichées | OK : par rareté, chance ×1,08 appliquée (Commun 70,37 %, Rare 6,406 %…) |
+| Panneaux d'infos des lézards | actifs et dimensionnés (moteur) ; **non visibles à la capture** (aucun BillboardGui capturé, même un test) |
+| 2 panneaux, achats directs | OK : 7 cases, icônes, actuel > suivant, prix, MAXIMUM |
+| Entraînement automatique sur la piste | OK : entrée = course, niveau 2 en quelques secondes, annonce |
+| XP d'aventure | test Lune seulement (pas de poursuite jouée dans Studio) |
+| Sauvegarde après reconnexion | OK : 5 socles, chance 1, 9 lézards |
+| 4 bases pleines | 41,8 images/s (Studio en arrière-plan, indicatif), serveur 44,6 Hz |
+| Format téléphone simulé (FormatEssai) | carte déplacée en bas à droite après chevauchement de Monture ; vrais appareils NON testés |
+| Collisions des dragons (décollage, vol, atterrissage) | non rejouées : implantation des habitats inchangée |
+
 
 ## Finalisation accélérée V1 — 2026-12-18 (place privée v281, essais réels dans Studio, Studio réduit)
 | Essai | Résultat |
@@ -1139,7 +1157,7 @@ Deux profils vierges (`ProfilVierge`), aucune ressource injectée. Planches : `C
   ACHETER, invite E, animations d'entraînement. Captures et vidéo à faire avec Studio affiché.
 
 ### Vérification à l'écran (2026-12-18, Studio affiché avec accord, place privée enregistrée en V301, rien publié)
-- Base compacte vue du ciel : conforme (captures/2026-12-18_corrections/1_base_compacte.jpg).
+- Base compacte vue du ciel : conforme (CAPTURES/2026-12-18_corrections/1_base_compacte.jpg).
 - Panneaux : icônes chargées après quelques secondes ; agrandis (5,4 × 6,8 studs, valeurs plus grosses, chevron « > »
   car la police n'affiche pas ➜) ; 7 panneaux, aucun contact.
 - VRAI clic souris sur ACHETER (Chance de Roll) : NIV. 0 -> NIV. 1, « +8 % > +16 % » ; panneau trop cher en rouge.
@@ -1151,4 +1169,4 @@ Deux profils vierges (`ProfilVierge`), aucune ressource injectée. Planches : `C
 - Lune : test `pistedraconique` (courbe, migration, vitesse, paliers d'œuf) ; suite complète verte.
 - En jeu : 4 pistes sans collision ; entrée → œuf + interface ; course auto (rayon 4,0) ; niveaux 1 → 5 en direct,
   vitesse 18,0 → 18,5 ; œuf pierre → mousse au niveau 5 ; Quitter → œuf et interface retirés, niveau gardé ; reprise.
-- Captures et vidéo (16 s) : `captures/2026-12-18_piste_draconique/`. Non revu à l'écran : correctif du fondu de l'annonce.
+- Captures et vidéo (16 s) : `CAPTURES/2026-12-18_piste_draconique/`. Non revu à l'écran : correctif du fondu de l'annonce.

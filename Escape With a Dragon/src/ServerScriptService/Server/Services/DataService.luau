@@ -17,6 +17,7 @@ local RunService = game:GetService("RunService")
 local HttpService = game:GetService("HttpService")
 
 local GameConfig = require(game.ReplicatedStorage.Shared.Config.GameConfig)
+local RollSocles = require(game.ReplicatedStorage.Shared.Logic.RollSocles)
 local ProfileSchema = require(game.ReplicatedStorage.Shared.Logic.ProfileSchema)
 local Economy = require(game.ReplicatedStorage.Shared.Logic.Economy)
 local AreneProgression = require(game.ReplicatedStorage.Shared.Logic.AreneProgression)
@@ -155,6 +156,9 @@ local function reconcile(data: Profile)
 			data[k] = v
 		end
 	end
+	-- 2026-12-18 nuit : Roll sur socles. Les anciens tirages gratuits non adoptés n'ont rien coûté : effacés.
+	-- Les niveaux « RollSlots » (anciens emplacements) deviennent des socles tels quels (plafond 5, déjà la limite).
+	data.rollSlots = RollSocles.migrerResultats(data.rollSlots)
 	for kind, v in t.index do -- catégories d'Index ajoutées après coup (ex. fusions, phase 7)
 		if data.index[kind] == nil then
 			data.index[kind] = v

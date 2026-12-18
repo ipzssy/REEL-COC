@@ -73,7 +73,7 @@ local ONGLETS = {
 		{ "Selles", "Selles" },
 		{ "Compagnons", "Compagnons" },
 	},
-	lezards = { { "Lezards", "Mon équipe" }, { "Roll", "Roll" } },
+	lezards = { { "Lezards", "Mon équipe" } }, -- 2026-12-18 nuit : le Roll se fait sur les socles (SoclesFx)
 	index = {
 		{ "Index", "Dragons" },
 		{ "IndexLezards", "Lézards" },
@@ -1337,13 +1337,7 @@ local function bindBasePrompts(baseIndex: number)
 			end)
 			return
 		end
-		local n = tonumber(string.match(child.Name, "^Roll(%d)$"))
-		if n and n <= GameConfig.Roll.MaxRollSlots then
-			prompt(child, "Roll des lézards", function()
-				etatDe("lezards").station = n
-				ouvrir("Roll")
-			end)
-		end
+		-- 2026-12-18 nuit : plus de fenêtre de Roll ; le lancement se fait sur les socles (Controllers/SoclesFx)
 	end
 	for _, child in base:GetChildren() do
 		essayer(child)

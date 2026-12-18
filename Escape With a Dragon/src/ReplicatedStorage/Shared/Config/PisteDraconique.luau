@@ -10,10 +10,17 @@
 -- puis plus exigeant). Simulation : tools/sim_piste.luau (PISTE_DRACONIQUE.md). TOUTES LES VALEURS SONT PROVISOIRES.
 return {
 	Max = 50, -- = GameConfig.Upgrades.Strength.Max (niveau de Force maximal)
-	SecondesBase = 6, -- PROVISOIRE : niveau 1 en 6 s, niveau 5 en ~1 min, niveau 10 en ~4 min
-	SecondesPente = 1.2, -- PROVISOIRE
-	SecondesExposant = 1.7, -- PROVISOIRE : niveau 20 en ~23 min, niveau 30 en ~70 min, niveau 50 en ~5 h
+	-- Corrections groupées (2026-12-18 nuit) : « revois les 72 minutes du niveau 30 » -> environ 30 min sur la piste
+	SecondesBase = 4, -- PROVISOIRE : niveau 1 en 4 s, niveau 5 en ~35 s, niveau 10 en ~2 min
+	SecondesPente = 0.5, -- PROVISOIRE
+	SecondesExposant = 1.7, -- PROVISOIRE : niveau 20 en ~10 min, niveau 30 en ~31 min, niveau 50 en ~2 h
+	-- Expérience gagnée en AVENTURE (2026-12-18 nuit) : porter un véritable œuf fait aussi progresser la piste, à ce
+	-- taux du rythme de la piste (l'entraînement complète le jeu, il ne le précède pas). PROVISOIRE.
+	TauxAventure = 0.5,
 	VitesseParNiveau = 0.1, -- PROVISOIRE : studs/s permanents par niveau de piste
+	-- Simulation (2026-12-18 nuit) : le bonus entier pendant les poursuites amenait le biome 12 vers 5 h de jeu au lieu
+	-- de 10 h. Avec un œuf porté, il compte à moitié (comme le bonus des explorateurs). PROVISOIRE.
+	VitesseAvecOeuf = 0.5,
 	VitesseMax = 3, -- même plafond que l'ancienne station de vitesse (+3 studs/s), atteint au niveau 30
 	-- Géométrie (repère LOCAL de base, positions réduites ; voir Layout.Local.Piste)
 	RayonCourse = 4.6, -- cercle suivi par le coureur

@@ -19,7 +19,8 @@ Net.Events = {
 	"BuySlot", -- C->S : ()
 	"Teleport", -- C->S : ("Home" | "Wild")
 	"RollLizard", -- C->S : (rollSlot: number)
-	"BuyRolledLizard", -- C->S : (rollSlot: number)
+	"BuyRolledLizard", -- ancien (adoption retirée le 2026-12-18) : plus écouté
+	"LancerRoll", -- C->S : () — Roll sur socles : un lancement pour tous les socles (RollService)
 	"Rebirth", -- C->S : ()
 	"PlaceEgg", -- C->S : (eggUid: string)
 	"HatchReady", -- C->S : () éclore tous les œufs prêts

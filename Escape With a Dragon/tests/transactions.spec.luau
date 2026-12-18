@@ -245,14 +245,14 @@ return function(T)
 	end
 	T.ok(reussies > 100, "assez de fusions testées : " .. reussies)
 
-	-- 10. Achat du même lézard deux fois dans la même image
+	-- 10. Deux lancements de Roll dans la même image (2026-12-18 nuit : Roll sur socles) : un seul est joué et payé
 	local q = joueurs[1]
 	local prof = C.profil(q)
 	prof.money = 1e9
-	prof.rollSlots["1"] = { lizard = cat.LizardList[1].id, rolledAt = 0 }
-	local nb = compter(prof.lizards)
-	C.envoyer("BuyRolledLizard", q, 1)
-	C.envoyer("BuyRolledLizard", q, 1)
-	T.eq(compter(prof.lizards), nb + 1, "double achat : un seul lézard")
+	local rolls = prof.stats.rolls or 0
+	C.envoyer("LancerRoll", q)
+	C.envoyer("LancerRoll", q)
+	T.eq(prof.stats.rolls or 0, rolls + 1, "double lancement : un seul Roll joué")
+	T.ok(prof.rollSlots["1"] ~= nil and prof.rollSlots["1"].obtenu, "le socle 1 porte son résultat")
 	C.fermer()
 end

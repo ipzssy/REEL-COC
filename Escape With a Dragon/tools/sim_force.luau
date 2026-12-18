@@ -127,6 +127,14 @@ local function run(seed: number, mode: string, part: number?)
 		strategy = strat,
 		eggModel = "v10",
 		unified = true,
+		-- PISTE=1 : le bonus de vitesse de la piste (niveau de piste = niveau de Force) entre dans les poursuites
+		pisteVitesse = if PISTE
+				and mode == "entrainement"
+				and process.env.SANS_VITESSE ~= "1"
+			then function(n)
+				return PL.vitesse(n, 0, PCFG) * PCFG.VitesseAvecOeuf -- poursuites : un œuf est porté
+			end
+			else nil,
 		chaseRule = "porte",
 		chaseFactor = 1.2,
 		skill = hz.skill,
@@ -223,10 +231,7 @@ end
 print("Prix cumulé de la Force achetée : " .. table.concat(lignes, " · "))
 local tl = {}
 for _, L in NIVEAUX do
-	table.insert(
-		tl,
-		string.format("F%d %.0f min", L, cumulSecondes(L) / 60)
-	)
+	table.insert(tl, string.format("F%d %.0f min", L, cumulSecondes(L) / 60))
 end
 print("Entraînement cumulé (cadence maximale) : " .. table.concat(tl, " · "))
 

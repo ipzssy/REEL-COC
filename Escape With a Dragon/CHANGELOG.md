@@ -1,5 +1,15 @@
 # CHANGELOG.md
 
+## Corrections groupées (2026-12-18 nuit, place privée V307)
+- Roll sur socles : `RollService` réécrit (remote `LancerRoll`, tirage par socle, doublons en pièces), `Logic/RollSocles`
+  + test, `Controllers/SoclesFx` (autels, révélation, carte de lancement) ; écran Roll retiré du menu ; migration des
+  anciens tirages ; tutoriel, aide et assistance au prix du lancement ; chance affichée « ×1,08 ».
+- `Pupitres` : 7 tableaux remplacés par 2 grands panneaux à cases (achat direct, invite par case, MAXIMUM).
+- Piste : niveaux plus rapides, XP en portant un vrai œuf, bonus de vitesse à moitié avec un œuf, 6 œufs distincts,
+  course animée, foulée par œuf, statues détaillées ; simulateur avec le bonus de vitesse.
+- Base : sable des enclos et 2 arbres retirés devant les socles (même suite aléatoire : décor et biomes inchangés).
+- Liens des captures : `CAPTURES/` en majuscules (404 sur GitHub corrigés).
+
 ## Piste draconique (2026-12-18, place privée V302)
 - Nouveau système d'entraînement unique : `PisteService`, `PisteFx`, `Config/Logic PisteDraconique`, test Lune.
 - Retirés : ForceService, TrainingService, ForceFx, TrainingFx et la station du village ; remote « Piste » ajoutée.

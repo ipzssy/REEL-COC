@@ -1,5 +1,11 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+## 2026-12-18 nuit — CORRECTIONS GROUPÉES (place privée V307, rien publié ; V302 = restauration)
+Roll en 3D sur 1 à 5 socles physiques (un lancement, tirages indépendants, prix affiché), chance indépendante,
+2 grands panneaux physiques (Production, Progression), piste accélérée (niveau 30 en 31 min) avec XP d'aventure et
+6 œufs distincts. Testé en jeu : achats, 5 socles, sauvegarde après reconnexion, perfs 4 bases. Reste à voir à
+l'écran : panneaux d'infos des lézards (capture impossible). Détail : ROLL_SOCLES.md, PISTE_DRACONIQUE.md.
+
 ## 2026-12-18 — PISTE DRACONIQUE (place privée V302, rien publié)
 Les deux stations (Force et vitesse) sont remplacées par une seule Piste draconique dans chaque base : course
 automatique avec un œuf évolutif, un niveau = +1 Force et +0,1 vitesse, migration sans perte. Testée en jeu, capture

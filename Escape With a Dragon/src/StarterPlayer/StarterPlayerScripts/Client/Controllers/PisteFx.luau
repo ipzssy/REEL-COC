@@ -53,6 +53,155 @@ local function niveauDe(p: Player): number
 end
 
 -- ===== Œuf d'entraînement évolutif =====
+-- 2026-12-18 nuit (corrections groupées) : six œufs aux SILHOUETTES distinctes, pas seulement des couleurs.
+-- 1 pierre : coque nue fendillée · 2 mousse : feuilles · 3 givre : pointes de glace · 4 améthyste : cristaux ·
+-- 5 or : deux anneaux runiques · 6 braise : cornes et flammes.
+local function piece(
+	m: Model,
+	coque: BasePart,
+	nom: string,
+	taille: Vector3,
+	cf: CFrame,
+	c: Color3,
+	mat: Enum.Material,
+	forme: Enum.PartType?
+): BasePart
+	local t = Instance.new("Part")
+	t.Name = nom
+	t.Size = taille
+	t.Color = c
+	t.Material = mat
+	if forme then
+		t.Shape = forme
+	end
+	t.CanCollide, t.CanQuery, t.CanTouch, t.Massless = false, false, false, true
+	t.CastShadow = false
+	local w = Instance.new("Weld")
+	w.Part0, w.Part1 = coque, t
+	w.C0 = cf
+	w.Parent = t
+	t.Parent = m
+	return t
+end
+
+local function ornements(m: Model, coque: BasePart, palier: number, k: number, couleur: Color3)
+	local r = 0.6 * k
+	local h = 0.77 * k
+	if palier == 1 then
+		for i = 1, 3 do -- fissures sombres
+			piece(
+				m,
+				coque,
+				"Fissure",
+				Vector3.new(0.05, 0.45 * k, 0.03),
+				CFrame.Angles(0, i * 2.1, 0) * CFrame.new(0, 0.1 * i - 0.1, -r) * CFrame.Angles(0, 0, 0.5 * i),
+				Color3.fromRGB(70, 64, 58),
+				Enum.Material.Slate
+			)
+		end
+	elseif palier == 2 then
+		for i = 1, 5 do -- feuilles enroulées
+			local f = Instance.new("WedgePart")
+			f.Name = "Feuille"
+			f.Size = Vector3.new(0.06, 0.5 * k, 0.3 * k)
+			f.Color = Color3.fromRGB(70, 170, 60)
+			f.Material = Enum.Material.Grass
+			f.CanCollide, f.CanQuery, f.CanTouch, f.Massless = false, false, false, true
+			local w = Instance.new("Weld")
+			w.Part0, w.Part1 = coque, f
+			w.C0 = CFrame.Angles(0, i * 1.26, 0) * CFrame.new(0, -0.25 * k, -r * 0.95) * CFrame.Angles(-0.4, 0, 0)
+			w.Parent = f
+			f.Parent = m
+		end
+	elseif palier == 3 then
+		for i = 1, 6 do -- pointes de glace
+			local a = i * 1.05
+			piece(
+				m,
+				coque,
+				"Glace",
+				Vector3.new(0.14, 0.55 * k, 0.14),
+				CFrame.Angles(0, a, 0) * CFrame.new(0, 0.15 * k, -r * 0.92) * CFrame.Angles(-1.0, 0, 0),
+				Color3.fromRGB(200, 240, 255),
+				Enum.Material.Glass
+			)
+		end
+		piece(
+			m,
+			coque,
+			"Glace",
+			Vector3.new(0.16, 0.5 * k, 0.16),
+			CFrame.new(0, h, 0),
+			Color3.fromRGB(220, 248, 255),
+			Enum.Material.Glass
+		)
+	elseif palier == 4 then
+		for i = 1, 4 do -- cristaux violets
+			piece(
+				m,
+				coque,
+				"Cristal",
+				Vector3.new(0.2, 0.7 * k, 0.2),
+				CFrame.Angles(0, i * 1.57 + 0.4, 0) * CFrame.new(0, 0.35 * k, -r * 0.7) * CFrame.Angles(-0.55, 0, 0.2),
+				couleur:Lerp(Color3.new(1, 1, 1), 0.2),
+				Enum.Material.Neon
+			)
+		end
+	elseif palier == 5 then
+		for i = 0, 1 do -- deux anneaux runiques dorés (tournent avec l'œuf)
+			local an = piece(
+				m,
+				coque,
+				"Anneau",
+				Vector3.new(0.08, 1.5 * k, 1.5 * k),
+				CFrame.Angles(0, i * 1.57, 0.35 + 0.5 * i),
+				Color3.fromRGB(255, 214, 80),
+				Enum.Material.Neon,
+				Enum.PartType.Cylinder
+			)
+			an.Transparency = 0.15
+			local trou = Instance.new("SpecialMesh")
+			trou.MeshType = Enum.MeshType.Cylinder
+			trou.Scale = Vector3.new(1, 1, 1)
+			trou.Parent = an
+		end
+	elseif palier >= 6 then
+		for sx = -1, 1, 2 do -- cornes de braise
+			piece(
+				m,
+				coque,
+				"Corne",
+				Vector3.new(0.16, 0.6 * k, 0.16),
+				CFrame.new(0.28 * k * sx, h * 0.8, 0) * CFrame.Angles(0, 0, -0.45 * sx),
+				Color3.fromRGB(40, 20, 16),
+				Enum.Material.Basalt
+			)
+		end
+		local feu = Instance.new("Fire")
+		feu.Color = couleur
+		feu.SecondaryColor = Color3.fromRGB(255, 220, 90)
+		feu.Size = 2.5 * k
+		feu.Heat = 6
+		feu.Parent = coque
+	end
+	if palier >= 2 then -- traînée de vent derrière l'œuf
+		local a0 = Instance.new("Attachment")
+		a0.Position = Vector3.new(-0.5 * k, 0, 0)
+		a0.Parent = coque
+		local a1 = Instance.new("Attachment")
+		a1.Position = Vector3.new(0.5 * k, 0, 0)
+		a1.Parent = coque
+		local tr = Instance.new("Trail")
+		tr.Attachment0, tr.Attachment1 = a0, a1
+		tr.Color = ColorSequence.new(couleur)
+		tr.LightEmission = 0.7
+		tr.Lifetime = 0.25 + 0.05 * palier
+		tr.Transparency = NumberSequence.new(0.35, 1)
+		tr.MinLength = 0.2
+		tr.Parent = coque
+	end
+end
+
 local function creerOeuf(root: BasePart, palier: number): Model
 	local d = CFG.Oeufs[palier]
 	local couleur = Color3.fromHex(d.couleur)
@@ -107,7 +256,9 @@ local function creerOeuf(root: BasePart, palier: number): Model
 		e.SpreadAngle = Vector2.new(180, 180)
 		e.Parent = coque
 	end
+	ornements(m, coque, palier, d.taille, couleur)
 	local w = Instance.new("Weld")
+	w.Name = "Porte"
 	w.Part0, w.Part1 = root, coque
 	w.C0 = CFrame.new(0, 0.1, -1.25)
 	w.Parent = coque
@@ -386,13 +537,24 @@ local function courir(dt: number)
 		local a = math.atan2(rel.Z, rel.X) + 0.55 -- un peu en avant sur le cercle
 		hum:MoveTo((c * CFrame.new(math.cos(a) * CFG.RayonCourse, 0, math.sin(a) * CFG.RayonCourse)).Position)
 	end
+	-- course originale : l'œuf serré contre le torse rebondit à chaque foulée et tourne lentement sur lui-même
+	local oeuf = char:FindFirstChild("OeufEntrainement")
+	local coque = oeuf and oeuf:FindFirstChild("Coque")
+	local porte = coque and coque:FindFirstChild("Porte") :: Weld?
+	if porte then
+		local t = now * 9
+		porte.C0 = CFrame.new(0, 0.1 + 0.12 * math.abs(math.sin(t)), -1.25)
+			* CFrame.Angles(0.12 * math.sin(t), now * 1.5, 0)
+	end
 	-- foulées synchronisées avec la distance réellement parcourue
 	local pos = root.Position
 	if derniere then
 		parcours += Vector2.new(pos.X - derniere.X, pos.Z - derniere.Z).Magnitude
 		if parcours >= 3.4 then
 			parcours = 0
-			son(CFG.SonFoulee, 0.22, 1.5 + math.random() * 0.2)
+			-- son propre à chaque œuf : plus l'œuf est évolué, plus la foulée est grave et puissante
+			local palier = Piste.palierOeuf(niveauDe(lp), CFG.Oeufs)
+			son(CFG.SonFoulee, 0.2 + 0.03 * palier, 1.65 - 0.08 * palier + math.random() * 0.15)
 		end
 	end
 	derniere = pos

@@ -83,10 +83,16 @@ GameConfig.Training = {
 }
 
 GameConfig.Roll = {
-	StartingRollSlots = 1, -- validé
-	MaxRollSlots = 5, -- validé (ajustable)
-	RerollCooldownSeconds = 12, -- PROVISOIRE : le Roll est gratuit mais cadencé
-	LuckPerLevel = 0.08, -- PROVISOIRE : +8 % de poids relatif par rang de rareté et par niveau
+	StartingRollSlots = 1, -- validé : 1 socle gratuit
+	MaxRollSlots = 5, -- validé : 5 socles au plus
+	-- Corrections groupées (2026-12-18 nuit) : Roll en 3D sur des SOCLES physiques. Un lancement active tous les socles
+	-- débloqués (tirages indépendants) et se paie en pièces du jeu ; les lézards obtenus rejoignent la collection.
+	PrixParSocle = 250, -- PROVISOIRE : prix d'un tirage sur un socle (= prix de l'ancienne adoption d'un Commun)
+	PrixParRenaissance = 1, -- PROVISOIRE : prix × (1 + 1 × Renaissances), comme le multiplicateur de revenus
+	RerollCooldownSeconds = 4, -- PROVISOIRE : durée minimale entre deux lancements (animation comprise)
+	LuckPerLevel = 0.08, -- PROVISOIRE : chance ×(1 + 0,08 × niveau) par rang de rareté (affichée « ×1,08 »)
+	CopiesMax = 10, -- PROVISOIRE : au-delà de 10 exemplaires d'une espèce, le doublon est converti en pièces
+	RemboursementDoublon = 0.5, -- PROVISOIRE : part du prix du socle rendue pour un doublon converti
 }
 
 GameConfig.Rebirth = {
@@ -254,8 +260,9 @@ GameConfig.Upgrades = {
 		Unit = "",
 		UsesSlotPricing = true,
 	},
-	RollLuck = { Name = "Chance de Roll", Base = 500, Growth = 1.8, PerLevel = 1, Max = 30, Unit = "niv." },
-	RollSlots = { Name = "Emplacements de Roll", Base = 5_000, Growth = 8, PerLevel = 1, Max = 4, Unit = "" },
+	-- 2026-12-18 nuit : chance et socles sont INDÉPENDANTS (aucun prérequis, prix et progression propres). PROVISOIRE.
+	RollLuck = { Name = "Chance de Roll", Base = 400, Growth = 1.7, PerLevel = 1, Max = 30, Unit = "niv." },
+	RollSlots = { Name = "Socles de Roll", Base = 1_500, Growth = 5, PerLevel = 1, Max = 4, Unit = "" },
 }
 
 GameConfig.RateLimits = { -- requêtes max par fenêtre de secondes, par joueur et par remote

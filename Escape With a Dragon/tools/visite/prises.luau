@@ -22,7 +22,8 @@ local function biome(n)
 	pcall(function()
 		game.Players.LocalPlayer:RequestStreamAroundAsync(approx, 5)
 	end)
-	local m = workspace:FindFirstChild("Monde") and workspace.Monde.ZoneSauvage:FindFirstChild(string.format("Biome%02d", n))
+	local m = workspace:FindFirstChild("Monde")
+		and workspace.Monde.ZoneSauvage:FindFirstChild(string.format("Biome%02d", n))
 	if m and #m:GetDescendants() > 0 then
 		local cf = m:GetBoundingBox()
 		return cf.Position
@@ -67,10 +68,34 @@ end)
 -- Vitrine LOCALE (rien côté serveur) : tous les dragons par famille, une rangée de mutations et les lézards, posés
 -- loin au-dessus du monde (y = 1400) et animés en Repos. Prises « vitrine_<Famille> », « vitrine_mutations »,
 -- « vitrine_lezards ». Supprimée par P.liberer().
-local FAMILLES = { "Draconet", "Quadrupede", "Behemoth", "Plume", "Cristallin", "Astral", "Wyverne", "Spectral",
-	"Hydre", "Amphiptere", "Raie", "Serpentin" }
-local RANGS = { "Commun", "PeuCommun", "Rare", "Epique", "Legendaire", "Mythique", "Divin", "Cosmique", "Celeste",
-	"Transcendant", "Secret", "Primordial" }
+local FAMILLES = {
+	"Draconet",
+	"Quadrupede",
+	"Behemoth",
+	"Plume",
+	"Cristallin",
+	"Astral",
+	"Wyverne",
+	"Spectral",
+	"Hydre",
+	"Amphiptere",
+	"Raie",
+	"Serpentin",
+}
+local RANGS = {
+	"Commun",
+	"PeuCommun",
+	"Rare",
+	"Epique",
+	"Legendaire",
+	"Mythique",
+	"Divin",
+	"Cosmique",
+	"Celeste",
+	"Transcendant",
+	"Secret",
+	"Primordial",
+}
 local MUTATIONS = { "Normal", "Or", "Diamant", "ArcEnCiel", "Radioactif", "Galactique", "Spectral", "Astral" }
 local ORIGINE, PAS_X, PAS_Z = Vector3.new(4000, 1400, 0), 22, 34
 local function rangee(r)
@@ -130,11 +155,16 @@ local function vitrine()
 	return dossier
 end
 for r, f in FAMILLES do
-	ajoute("vitrine_" .. f, "05_dragons", "Vitrine en jeu : famille " .. f .. " (de Commun à la rareté la plus haute)", function()
-		vitrine()
-		local c = rangee(r) + Vector3.new(PAS_X * 6, 4, 0)
-		return c + Vector3.new(0, 26, -95), c
-	end)
+	ajoute(
+		"vitrine_" .. f,
+		"05_dragons",
+		"Vitrine en jeu : famille " .. f .. " (de Commun à la rareté la plus haute)",
+		function()
+			vitrine()
+			local c = rangee(r) + Vector3.new(PAS_X * 6, 4, 0)
+			return c + Vector3.new(0, 26, -95), c
+		end
+	)
 end
 ajoute("vitrine_mutations", "05_dragons", "Vitrine en jeu : Infernus avec les 8 mutations", function()
 	vitrine()

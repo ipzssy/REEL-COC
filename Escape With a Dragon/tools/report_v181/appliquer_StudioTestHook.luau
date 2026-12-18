@@ -1145,4 +1145,5 @@ end
 return StudioTestHook
 ]=====]
 local l2, h2 = empreinte(cible.Source)
-return "StudioTestHook : " .. (if l2 == 43294 and h2 == 787492382 then "reporté et vérifié" else "ÉCHEC de vérification après écriture")
+return "StudioTestHook : "
+	.. (if l2 == 43294 and h2 == 787492382 then "reporté et vérifié" else "ÉCHEC de vérification après écriture")

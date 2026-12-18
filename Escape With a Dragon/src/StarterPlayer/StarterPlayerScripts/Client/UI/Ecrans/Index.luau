@@ -501,8 +501,8 @@ local function ecran(genre: string): Fenetre.Ecran
 					Size = dim(0, 14, 0, 2.7),
 				},
 				function()
-					if genre == "lizards" then
-						ctx.ouvrir("Roll")
+					if genre == "lizards" then -- 2026-12-18 nuit : le Roll se lance sur les socles de la base
+						ctx.notifier("Info", "Les lézards s'obtiennent aux socles de Roll de ta base.")
 						return
 					end
 					local d = Fenetre.dialogue(
