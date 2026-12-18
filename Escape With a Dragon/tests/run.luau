@@ -51,6 +51,7 @@ for _, name in
 		"monturedepart",
 		"basereference",
 		"arene_combat", -- finalisation : arène (formule du duel, fichier d'or de la simulation)
+		"pistedraconique", -- 2026-12-18 : Piste draconique (entraînement unique Force + vitesse)
 		"arene_regles", -- finalisation : arène (match, rangs, médailles, récompenses, file, migration)
 	}
 do

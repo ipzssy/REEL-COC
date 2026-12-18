@@ -18,6 +18,13 @@ local E = require("../src/ReplicatedStorage/Shared/Logic/Economy")
 local EF = require("../src/ReplicatedStorage/Shared/Logic/EntrainementForce")
 local CFG = require("../src/ReplicatedStorage/Shared/Config/EntrainementForce")
 local process = require("@lune/process")
+-- PISTE=1 (2026-12-18) : courbe de la Piste draconique (système unique) à la place de l'ancienne station de Force
+local PISTE = process.env.PISTE == "1"
+local PCFG = require("../src/ReplicatedStorage/Shared/Config/PisteDraconique")
+local PL = require("../src/ReplicatedStorage/Shared/Logic/PisteDraconique")
+local function cumulSecondes(L: number): number
+	return if PISTE then PL.secondesCumulees(L, PCFG) else EF.secondesCumulees(L, CFG)
+end
 GC.Balance.Active = "F4"
 
 local S = Sim.STRATEGIES
@@ -108,7 +115,7 @@ local function run(seed: number, mode: string, part: number?)
 		E.upgradeCost = function(b, g, lv)
 			if b == SENTINELLE then
 				-- niveau lv+1 disponible quand le temps d'entraînement cumulé (÷ part du temps de jeu) est écoulé
-				local besoin = EF.secondesCumulees(lv + 1, CFG) / (partActive :: number)
+				local besoin = cumulSecondes(lv + 1) / (partActive :: number)
 				return if horloge >= besoin then 0.001 else math.huge
 			end
 			return coutReel(b, g, lv)
@@ -218,7 +225,7 @@ local tl = {}
 for _, L in NIVEAUX do
 	table.insert(
 		tl,
-		string.format("F%d %d rép. / %.0f min", L, EF.repetitionsCumulees(L, CFG), EF.secondesCumulees(L, CFG) / 60)
+		string.format("F%d %.0f min", L, cumulSecondes(L) / 60)
 	)
 end
 print("Entraînement cumulé (cadence maximale) : " .. table.concat(tl, " · "))

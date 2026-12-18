@@ -87,8 +87,11 @@ Layout.Local = {} :: { [string]: Vector3 }
 for k, v in Layout.LocalBrut :: any do
 	Layout.Local[k] = v * ECHELLE
 end
--- La station de Force reste à la même distance devant l'entrée (elle est construite à taille réelle, hors base)
+-- Ancienne station de Force (retirée le 2026-12-18) : sa place, devant l'entrée à gauche, accueille la Piste draconique
 Layout.Local.Entrainement = Vector3.new(-34 * ECHELLE, 0, -55 * ECHELLE - 17)
+-- Piste draconique (2026-12-18) : centre au sol, devant l'entrée à gauche (miroir des panneaux d'amélioration, à droite).
+-- Zone vérifiée libre dans les 4 bases (relevé de cases en jeu). PROVISOIRE.
+Layout.Local.Piste = Vector3.new(-27, 0, -61)
 
 -- Habitats de dragons (2026-12-17, PROVISOIRE) : au plus 8, positions variées dans Shared/Config/HabitatsVol
 -- (remplacent les 21 perchoirs en 3 rangées de 7). Renvoie le dessus du lit de l'habitat i.

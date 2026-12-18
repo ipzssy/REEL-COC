@@ -419,23 +419,19 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			end)
 			continue
 		end
-		-- Corrections du propriétaire (2026-12-16) : la Force se gagne GRATUITEMENT à la station devant la base
-		-- (Services/ForceService) ; la carte montre la progression au lieu d'un prix.
+		-- 2026-12-18 : la Force se gagne GRATUITEMENT sur la Piste draconique devant la base (Services/PisteService) ;
+		-- la carte montre la progression au lieu d'un prix.
 		if
 			GameConfig.Upgrades[id] == GameConfig.Upgrades.Strength
 			and (GameConfig.Upgrades.Strength :: any).Entrainement
 		then
 			local function station(): string
 				local lp = game:GetService("Players").LocalPlayer
-				local r = (lp:GetAttribute("ForceReps") :: number?) or 0
-				local b = (lp:GetAttribute("ForceBesoin") :: number?) or 0
-				return if b > 0 then string.format("Station %d / %d", r, b) else "Station"
+				local pr = (lp:GetAttribute("PisteProgres") :: number?) or 0
+				return string.format("Piste %d %%", math.floor(pr * 100))
 			end
 			local bs = Kit.bouton(f, station(), { cle = "Acheter_" .. id, c = "bleu", i = "strength" }, pb, function()
-				ctx.notifier(
-					"Info",
-					"Force : entraîne-toi gratuitement à la station devant ta base (ou devant n'importe quelle base)."
-				)
+				ctx.notifier("Info", "Force et vitesse : cours gratuitement sur la Piste draconique devant ta base.")
 			end)
 			bs.o:SetAttribute("Entrainement", true)
 			ctx.vif(function()

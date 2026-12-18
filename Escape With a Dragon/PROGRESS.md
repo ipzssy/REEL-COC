@@ -1,5 +1,10 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+## 2026-12-18 — PISTE DRACONIQUE (place privée V302, rien publié)
+Les deux stations (Force et vitesse) sont remplacées par une seule Piste draconique dans chaque base : course
+automatique avec un œuf évolutif, un niveau = +1 Force et +0,1 vitesse, migration sans perte. Testée en jeu, capture
+et vidéo réelles. Bases compactes et panneaux d'amélioration conservés. Détail : PISTE_DRACONIQUE.md.
+
 ## 2026-12-18 — ICÔNES V4 (place privée)
 31 icônes cohérentes, 11 téléversées, branchées par clé (Arène, Incubation, Chance, Production, Compagnons, Détails,
 Fusion, vitesses). Planches : `UI/icones_v4/export/`. Détail : `UI/icones_v4/LIRE_MOI.md`.

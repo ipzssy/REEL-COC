@@ -8,6 +8,8 @@ local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
 local Catalog = require(Shared.Catalog)
 local SpeedBonus = require(game.ReplicatedStorage.Shared.Logic.SpeedBonus)
+local PisteDraconique = require(game.ReplicatedStorage.Shared.Logic.PisteDraconique)
+local CFG_PISTE = require(game.ReplicatedStorage.Shared.Config.PisteDraconique) :: any
 local DayNight = require(Shared.Logic.DayNight)
 local DragonRoles = require(Shared.Logic.DragonRoles)
 local Economy = require(Shared.Logic.Economy)
@@ -466,7 +468,11 @@ function Donnees.mesuresPortage(s: any, dv: number, df: number): (number, number
 	local nf = Donnees.amelioration(s, "Strength") + df
 	local t = s.training
 	local flat = nv * GameConfig.Upgrades.Speed.PerLevel
-		+ (if t then SpeedBonus.trainingFlat(t.level or 0, GameConfig.Training :: any) else 0)
+		+ PisteDraconique.vitesse(
+			if type(s.piste) == "table" then s.piste.level or 0 else 0,
+			if t then SpeedBonus.trainingFlat(t.level or 0, GameConfig.Training :: any) else 0,
+			CFG_PISTE
+		)
 	local v = (GameConfig.Player.BaseWalkSpeed + flat) * (1 + bonus("speed"))
 	v *= 1 + (s.explorerBonus or 0) * (GameConfig.Explorers :: any).WithEgg
 	local f = (5 + nf * GameConfig.Upgrades.Strength.PerLevel) * (1 + bonus("strength"))

@@ -10,6 +10,8 @@ local Catalog = require(Shared.Catalog)
 local Economy = require(Shared.Logic.Economy)
 local IndexBonus = require(Shared.Logic.IndexBonus)
 local SpeedBonus = require(Shared.Logic.SpeedBonus)
+local PisteDraconique = require(Shared.Logic.PisteDraconique)
+local CFG_PISTE = require(Shared.Config.PisteDraconique) :: any
 local DragonRoles = require(Shared.Logic.DragonRoles)
 local Net = require(Shared.Net)
 local DataService = require(script.Parent.DataService)
@@ -112,7 +114,11 @@ end
 function Session.speedBonus(profile: { [string]: any }): number
 	local t = profile.training
 	local flat = Session.upgradeLevel(profile, "Speed") * GameConfig.Upgrades.Speed.PerLevel
-		+ (if t then SpeedBonus.trainingFlat(t.level or 0, GameConfig.Training :: any) else 0)
+		+ PisteDraconique.vitesse(
+			if type(profile.piste) == "table" then profile.piste.level or 0 else 0,
+			if t then SpeedBonus.trainingFlat(t.level or 0, GameConfig.Training :: any) else 0,
+			CFG_PISTE
+		) -- 2026-12-18 : Piste draconique (l'ancienne station de vitesse reste un plancher)
 	-- bonus d'Index en % de la vitesse totale (base + améliorations)
 	return flat
 		+ (GameConfig.Player.BaseWalkSpeed + flat)
@@ -260,6 +266,7 @@ function Session.sync(player: Player)
 		explorerSlots = profile.explorerSlots or 0, -- phase 9
 		explorerBonus = Session.explorerBonus(profile, false),
 		training = profile.training,
+		piste = profile.piste, -- 2026-12-18 : Piste draconique
 		eggs = eggs,
 		rollSlots = profile.rollSlots,
 		index = profile.index,

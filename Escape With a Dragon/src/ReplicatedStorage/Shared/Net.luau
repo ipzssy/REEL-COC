@@ -46,7 +46,8 @@ Net.Events = {
 	"Assistance", -- C->S : ("complet" | "discret" | "aucun" | "chemin_on" | "chemin_off" | "plus_tard") — refonte V2
 	"Bienvenue", -- C->S : ("vue" | "caresse") — V253 première expérience (accueil du dragon de départ, 1re caresse)
 	"Bapteme", -- C->S : ("commencer" | "atterrir") — V253 baptême de l'air (intention ; BaptemeService décide)
-	"ForceTraining", -- C->S : ("start" | "rep" | "stop") — entraînement de FORCE du personnage (ForceService)
+	"ForceTraining", -- ancien (station de Force retirée le 2026-12-18) : plus écouté
+	"Piste", -- C->S : ("quitter") — Piste draconique (PisteService) : quitter la piste tout de suite
 	"UseMutationItem", -- C->S : (itemId, "dragon" | "egg", uid) — phase 7, fiole de mutation garantie
 	-- Arène « Colisée des Blasons » (finalisation, ArenaService) : intentions seulement, tout est revalidé serveur
 	"ArenaSetTeam", -- C->S : (place 1-3, dragonUid: string ; "" = vider)

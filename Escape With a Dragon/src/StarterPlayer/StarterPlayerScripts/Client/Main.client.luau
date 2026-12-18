@@ -24,8 +24,7 @@ require(Controllers.VolFx).start() -- §0.4 : vrai vol à dos de dragon (Input A
 require(Controllers.MountFx).start()
 require(Controllers.BaptemeFx).start() -- V253 : baptême de l'air (invite « Voler », compteur, « Atterrir »)
 require(Controllers.ExplorerFx).start() -- phase 9 : lézards explorateurs
-require(Controllers.TrainingFx).start() -- phase 9 : station d'entraînement de vol
-require(Controllers.ForceFx).start() -- corrections du propriétaire : entraînement de FORCE du personnage
+require(Controllers.PisteFx).start() -- 2026-12-18 : Piste draconique (course avec l'œuf, effets, interface)
 require(Controllers.RisqueOeuf).start() -- CQ final phase 1 : Accessible / Risqué / Très difficile avant le vol
 require(Controllers.Mobilite).start() -- CQ final phase 1 : jamais immobilisé après une capture
 require(Controllers.RenaissanceFx).start() -- finalisation : cinématique de Renaissance (locale, passable)

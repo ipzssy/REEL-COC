@@ -1,0 +1,338 @@
+--!strict
+-- PISTE DRACONIQUE (2026-12-18, système d'entraînement unique validé par le propriétaire ; remplace ForceService et
+-- TrainingService). Serveur autoritaire :
+--   - une petite piste circulaire devant CHAQUE base (Layout.Local.Piste), construite ici (décor visible de tous) ;
+--   - entrer dans le cercle (Config/PisteDraconique.RayonZone) lance l'entraînement ; en sortir l'arrête aussitôt ;
+--   - seul le temps RÉELLEMENT passé sur la piste, mesuré ici, fait monter le niveau (aucun gain hors ligne) ;
+--   - un niveau de piste = un niveau de Force (upgrades.Strength, jamais baissé) + VitesseParNiveau stud/s (Session) ;
+--   - interdit en portant un œuf, à dos de dragon ou en duel. Gratuit, aucun clic.
+-- Migration : profile.piste absent -> niveau = Force déjà acquise (achats + ancienne station) ; l'ancien bonus de vitesse
+-- (profile.training.level) reste un plancher (PisteDraconique.vitesse). Rien n'est retiré.
+-- Attributs publiés : « Entrainement » = "piste" pendant la course, « PisteBase » (indice de la piste), « PisteNiveau »,
+-- « PisteProgres » (0..1). Remote « Piste » : "quitter" (pas de relance avant d'être sorti du cercle).
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+
+local Shared = game.ReplicatedStorage.Shared
+local Layout = require(Shared.Config.Layout)
+local CFG = require(Shared.Config.PisteDraconique)
+local Piste = require(Shared.Logic.PisteDraconique)
+local Guard = require(script.Parent.Guard)
+local Session = require(script.Parent.Session)
+
+local PisteService = {}
+
+local sortis: { [Player]: boolean } = {}
+
+function PisteService.centre(i: number): CFrame
+	return Layout.Bases[i] * CFrame.new(Layout.Local.Piste)
+end
+
+local function rootOf(player: Player): BasePart?
+	local char = player.Character
+	return char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+-- état de la piste (migration des anciennes sauvegardes à la première lecture)
+function PisteService.etat(profile: { [string]: any }): Piste.Etat
+	if type(profile.piste) ~= "table" then
+		profile.piste = Piste.migrer(Session.upgradeLevel(profile, "Strength"), CFG)
+	end
+	local e = Piste.normaliser(profile.piste, CFG)
+	profile.piste = e
+	return e
+end
+
+local function publier(player: Player, e: Piste.Etat)
+	player:SetAttribute("PisteNiveau", e.level)
+	player:SetAttribute("PisteProgres", Piste.fraction(e, CFG))
+end
+
+-- indice de la piste sous le joueur (nil = hors de toute piste ou entraînement interdit)
+local function pisteSous(player: Player): number?
+	local v = Session.Volatile[player]
+	local root = rootOf(player)
+	if not v or not root or v.carryingEgg or v.mount or player:GetAttribute("EnDuel") == true then
+		return nil
+	end
+	for i in Layout.Bases do
+		local rel = PisteService.centre(i):PointToObjectSpace(root.Position)
+		if Vector2.new(rel.X, rel.Z).Magnitude <= CFG.RayonZone and rel.Y > -2 and rel.Y < 12 then
+			return i
+		end
+	end
+	return nil
+end
+
+function PisteService.stop(player: Player)
+	local v = Session.Volatile[player]
+	if v then
+		v.training = nil
+	end
+	player:SetAttribute("Entrainement", nil)
+	player:SetAttribute("PisteBase", nil)
+end
+
+local function tick()
+	local now = os.clock()
+	for _, player in Players:GetPlayers() do
+		local v = Session.Volatile[player]
+		local profile = Session.profile(player)
+		if not v or not profile then
+			continue
+		end
+		local e = PisteService.etat(profile)
+		if player:GetAttribute("PisteNiveau") ~= e.level then
+			publier(player, e)
+		end
+		local i = pisteSous(player)
+		if not i then
+			sortis[player] = nil
+			if v.training then
+				PisteService.stop(player) -- progression conservée
+			end
+			continue
+		end
+		if sortis[player] then
+			continue
+		end
+		if not v.training then
+			v.training = { last = now }
+			player:SetAttribute("Entrainement", "piste")
+			player:SetAttribute("PisteBase", i)
+			publier(player, e)
+			continue
+		end
+		local dt = math.clamp(now - v.training.last, 0, 1) -- jamais de rattrapage (pause du serveur)
+		v.training.last = now
+		local suivant, gagne = Piste.avancer(e, dt, CFG)
+		profile.piste = suivant
+		publier(player, suivant)
+		if gagne > 0 then
+			profile.upgrades.Strength = Piste.force(suivant.level, Session.upgradeLevel(profile, "Strength"))
+			Session.refreshWalkSpeed(player)
+			Session.sync(player)
+			local t = profile.training
+			local vit = Piste.vitesse(suivant.level, if t then (t.level or 0) * 0.25 else 0, CFG)
+			local txt = string.gsub(string.format("%.1f", vit), "%.", ",")
+			Session.notify(
+				player,
+				"Reward",
+				`Piste niveau {suivant.level} ! Force {profile.upgrades.Strength} · vitesse +{txt} stud/s.`
+			)
+		end
+	end
+end
+
+-- ===== Construction : piste compacte, sol de runes, petites statues de dragons =====
+local PIERRE = Color3.fromRGB(150, 140, 128)
+local PIERRE_SOMBRE = Color3.fromRGB(96, 88, 82)
+local PAVE = Color3.fromRGB(118, 104, 92)
+local RUNE = Color3.fromRGB(255, 170, 60)
+
+local function part(m: Instance, nom: string, taille: Vector3, cf: CFrame, couleur: Color3, mat: Enum.Material): Part
+	local p = Instance.new("Part")
+	p.Name = nom
+	p.Anchored = true
+	p.Size = taille
+	p.CFrame = cf
+	p.Color = couleur
+	p.Material = mat
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Parent = m
+	return p
+end
+
+local function disque(
+	m: Instance,
+	nom: string,
+	r: number,
+	h: number,
+	y: number,
+	o: CFrame,
+	c: Color3,
+	mat: Enum.Material
+)
+	local p =
+		part(m, nom, Vector3.new(h, 2 * r, 2 * r), o * CFrame.new(0, y, 0) * CFrame.Angles(0, 0, math.pi / 2), c, mat)
+	p.Shape = Enum.PartType.Cylinder
+	return p
+end
+
+-- petite statue de dragon assis (≈ 2,6 studs), tournée vers le centre de la piste
+local function statue(m: Instance, at: CFrame)
+	local s = Instance.new("Model")
+	s.Name = "StatueDragon"
+	part(s, "Socle", Vector3.new(1.6, 0.6, 1.6), at * CFrame.new(0, 0.3, 0), PIERRE_SOMBRE, Enum.Material.Slate)
+	local corps =
+		part(s, "Corps", Vector3.new(1.1, 1.2, 1.4), at * CFrame.new(0, 1.15, 0.1), PIERRE, Enum.Material.Slate)
+	corps.Shape = Enum.PartType.Ball
+	part(
+		s,
+		"Cou",
+		Vector3.new(0.45, 0.9, 0.45),
+		at * CFrame.new(0, 1.85, -0.35) * CFrame.Angles(-0.35, 0, 0),
+		PIERRE,
+		Enum.Material.Slate
+	)
+	part(s, "Tete", Vector3.new(0.6, 0.5, 0.85), at * CFrame.new(0, 2.35, -0.65), PIERRE, Enum.Material.Slate)
+	part(s, "Museau", Vector3.new(0.4, 0.3, 0.4), at * CFrame.new(0, 2.28, -1.15), PIERRE, Enum.Material.Slate)
+	for sx = -1, 1, 2 do
+		local corne = part(
+			s,
+			"Corne",
+			Vector3.new(0.14, 0.5, 0.14),
+			at * CFrame.new(0.2 * sx, 2.7, -0.5) * CFrame.Angles(0.5, 0, -0.3 * sx),
+			Color3.fromRGB(230, 220, 200),
+			Enum.Material.Marble
+		)
+		corne.CanCollide = false
+		local oeil = part(
+			s,
+			"Oeil",
+			Vector3.new(0.12, 0.12, 0.12),
+			at * CFrame.new(0.2 * sx, 2.42, -1.06),
+			RUNE,
+			Enum.Material.Neon
+		)
+		oeil.CanCollide = false
+		local aile = Instance.new("WedgePart")
+		aile.Name = "Aile"
+		aile.Anchored = true
+		aile.CanCollide = false
+		aile.Size = Vector3.new(0.12, 1.1, 1.3)
+		aile.CFrame = at * CFrame.new(0.6 * sx, 1.7, 0.35) * CFrame.Angles(0, 0, -0.45 * sx)
+		aile.Color = PIERRE_SOMBRE
+		aile.Material = Enum.Material.Slate
+		aile.Parent = s
+	end
+	part(
+		s,
+		"Queue",
+		Vector3.new(0.35, 0.3, 1.1),
+		at * CFrame.new(0.25, 0.75, 0.95) * CFrame.Angles(0, 0.5, 0),
+		PIERRE,
+		Enum.Material.Slate
+	)
+	s.Parent = m
+end
+
+local function construire(i: number, dossier: Folder)
+	local m = Instance.new("Model")
+	m.Name = "PisteDraconique" .. i
+	local o = PisteService.centre(i)
+	local R = CFG.RayonCourse
+	disque(m, "Socle", R + 2.1, 0.5, 0.25, o, PIERRE_SOMBRE, Enum.Material.Slate)
+	disque(m, "Couloir", R + 1.3, 0.12, 0.56, o, PAVE, Enum.Material.Cobblestone)
+	local bordExt = disque(m, "RunesExterieures", R + 1.45, 0.06, 0.53, o, RUNE, Enum.Material.Neon)
+	bordExt.CanCollide = false
+	local bordInt = disque(m, "RunesInterieures", R - 1.0, 0.08, 0.6, o, RUNE, Enum.Material.Neon)
+	bordInt.CanCollide = false
+	disque(m, "Centre", R - 1.2, 0.14, 0.62, o, PIERRE, Enum.Material.Slate)
+	-- runes gravées au centre (étoile à 6 branches) et glyphes le long du couloir
+	for k = 0, 2 do
+		local g = part(
+			m,
+			"Glyphe",
+			Vector3.new(0.18, 0.05, 2.6),
+			o * CFrame.new(0, 0.7, 0) * CFrame.Angles(0, k * math.pi / 3, 0),
+			RUNE,
+			Enum.Material.Neon
+		)
+		g.CanCollide = false
+	end
+	for k = 0, 11 do
+		local a = k * math.pi / 6
+		local g = part(
+			m,
+			"RuneCouloir",
+			Vector3.new(0.5, 0.05, 0.16),
+			o * CFrame.Angles(0, a, 0) * CFrame.new(R + 1.0, 0.63, 0) * CFrame.Angles(0, k * 0.7, 0),
+			RUNE,
+			Enum.Material.Neon
+		)
+		g.CanCollide = false
+	end
+	-- quatre petites statues autour ; l entrée (côté allée, +X local) reste libre
+	for _, a in { math.rad(150), math.rad(210), math.rad(270), math.rad(90) } do
+		local pos = o * CFrame.Angles(0, a, 0) * CFrame.new(R + 2.35, 0, 0)
+		statue(m, CFrame.lookAt(pos.Position, o.Position))
+	end
+	-- panneau de bois à l'entrée
+	local poteau = o * CFrame.Angles(0, math.rad(-30), 0) * CFrame.new(R + 2.4, 0, 0)
+	local pied = CFrame.lookAt(poteau.Position, o.Position) * CFrame.Angles(0, math.pi, 0)
+	part(
+		m,
+		"Poteau",
+		Vector3.new(0.3, 3, 0.3),
+		pied * CFrame.new(0, 1.5, 0),
+		Color3.fromRGB(90, 62, 40),
+		Enum.Material.Wood
+	)
+	local planche = part(
+		m,
+		"Enseigne",
+		Vector3.new(3.2, 1.5, 0.2),
+		pied * CFrame.new(0, 3.1, 0),
+		Color3.fromRGB(120, 84, 52),
+		Enum.Material.WoodPlanks
+	)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Back
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 60
+	gui.Parent = planche
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 1)
+	t.BackgroundTransparency = 1
+	t.TextScaled = true
+	t.Font = Enum.Font.FredokaOne
+	t.TextColor3 = Color3.fromRGB(255, 226, 150)
+	t.Text = "Piste draconique\nForce + Vitesse · gratuit"
+	local st = Instance.new("UIStroke")
+	st.Thickness = 3
+	st.Parent = t
+	t.Parent = gui
+	m.Parent = dossier
+end
+
+function PisteService.start()
+	local monde = Workspace:FindFirstChild("Monde") or Workspace
+	local ancien = monde:FindFirstChild("PistesDraconiques")
+	if ancien then
+		ancien:Destroy()
+	end
+	local dossier = Instance.new("Folder")
+	dossier.Name = "PistesDraconiques"
+	for i in Layout.Bases do
+		construire(i, dossier)
+	end
+	dossier.Parent = monde
+	Guard.on("Piste", { { kind = "string", oneOf = { "quitter" } } }, function(player)
+		sortis[player] = true
+		PisteService.stop(player)
+	end)
+	local function suivre(player: Player)
+		player.CharacterRemoving:Connect(function()
+			PisteService.stop(player)
+		end)
+	end
+	Players.PlayerAdded:Connect(suivre)
+	for _, p in Players:GetPlayers() do
+		suivre(p)
+	end
+	Players.PlayerRemoving:Connect(function(p)
+		sortis[p] = nil
+	end)
+	task.spawn(function()
+		while true do
+			task.wait(0.25)
+			xpcall(tick, function(err)
+				warn("[Piste]", err)
+			end)
+		end
+	end)
+end
+
+return PisteService

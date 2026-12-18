@@ -572,3 +572,9 @@ Les grands décors Monde9 posés devant un nid ou la place du gardien ne sont pl
 - 2026-12-18 : bases réduites d'un bloc (EchelleBase 0,8, PROVISOIRE) plutôt que redessinées : géométrie cohérente, aucune pièce oubliée ; dragons et joueurs gardent leur taille.
 - 2026-12-18 : panneaux d'amélioration devant l'entrée (miroir de la station de Force) : la cour reste aux lézards, aux vols et à l'accueil.
 - 2026-12-18 : entraînements de Force et de vitesse automatiques et gratuits ; Force 1 rép./s (au lieu de 0,8 s au clic), vitesse 30 × 1,25^palier s.
+
+## [P] 2026-12-18 — Piste draconique : un seul entraînement (demande du propriétaire)
+Un niveau de piste = +1 Force et +0,1 stud/s (plafond +3 au niveau 30) ; temps 6 + 1,2 × P^1,7 s ; migration :
+niveau = Force acquise, ancienne vitesse en plancher. La piste remplace la station de Force devant chaque base
+(à gauche de l'entrée). Les 7 panneaux d'amélioration sont gardés tels quels (le message parle de « deux grands
+panneaux » : à confirmer). Valeurs PROVISOIRES. Détail : PISTE_DRACONIQUE.md.

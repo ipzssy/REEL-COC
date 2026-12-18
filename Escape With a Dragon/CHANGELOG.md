@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## Piste draconique (2026-12-18, place privée V302)
+- Nouveau système d'entraînement unique : `PisteService`, `PisteFx`, `Config/Logic PisteDraconique`, test Lune.
+- Retirés : ForceService, TrainingService, ForceFx, TrainingFx et la station du village ; remote « Piste » ajoutée.
+- Vitesse (Session, Donnees) : bonus de piste, l'ancienne station de vitesse devient un plancher. Carte Force de
+  l'écran Améliorer : progression de la piste. `tools/tableau_piste.luau` ; `tools/sim_force.luau` mode `PISTE=1`.
+
 ## Icônes V4, finalisation (2026-12-18, place privée, après v288)
 - 31 icônes d'une même famille (`UI/icones_v4`) : 6 nouvelles (arène, chance, production, incubation, médaille,
   récompenses), 3 redessinées (compagnons, détails / quêtes, fusion), vitesses du joueur et des lézards téléversées ;

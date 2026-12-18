@@ -1146,3 +1146,9 @@ Deux profils vierges (`ProfilVierge`), aucune ressource injectée. Planches : `C
 - VRAIE touche E maintenue devant « Valeur des orbes » : achat fait (1,52 K -> 1,22 K). L'invite n'apparaît que si le
   panneau est à l'écran (caméra derrière le joueur).
 - Vidéo réelle 30 s (video_corrections_studio_720p.mp4) : base, achats, Force AUTO 1/10 -> 7/10 sans clic, vitesse automatique.
+
+## Piste draconique (2026-12-18, Studio, profil vierge, place privée enregistrée V302, rien publié)
+- Lune : test `pistedraconique` (courbe, migration, vitesse, paliers d'œuf) ; suite complète verte.
+- En jeu : 4 pistes sans collision ; entrée → œuf + interface ; course auto (rayon 4,0) ; niveaux 1 → 5 en direct,
+  vitesse 18,0 → 18,5 ; œuf pierre → mousse au niveau 5 ; Quitter → œuf et interface retirés, niveau gardé ; reprise.
+- Captures et vidéo (16 s) : `captures/2026-12-18_piste_draconique/`. Non revu à l'écran : correctif du fondu de l'annonce.

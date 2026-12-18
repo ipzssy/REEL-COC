@@ -21,8 +21,7 @@ local order = {
 	"MutationService",
 	"FusionService",
 	"MountService",
-	"TrainingService",
-	"ForceService", -- corrections du propriétaire : entraînement de FORCE du personnage
+	"PisteService", -- 2026-12-18 : Piste draconique (remplace TrainingService et ForceService)
 	"AssistanceService", -- refonte V2 : remplace TutorialService (ordre imposé)
 	"BaptemeService", -- V253 : baptême de l'air (monture temporaire, une fois par profil)
 	"OfflineService",

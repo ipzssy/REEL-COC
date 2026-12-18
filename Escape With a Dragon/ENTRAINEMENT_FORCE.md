@@ -1,5 +1,7 @@
 # Entraînement de FORCE du personnage
 
+> **REMPLACÉ le 2026-12-18 par la Piste draconique (`PISTE_DRACONIQUE.md`).** Document conservé comme historique.
+
 Correction prioritaire du propriétaire (2026-12-16, GAME_DESIGN.md §0.1) : c'est le **personnage** qui s'entraîne
 pour gagner de la Force, pas son dragon. Une station devant chaque base. **Gratuit et illimité**, sans limite
 quotidienne. Progression équilibrée, animations et effets satisfaisants.
