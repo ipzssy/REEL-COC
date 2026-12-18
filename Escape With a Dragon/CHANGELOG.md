@@ -1,5 +1,19 @@
 # CHANGELOG.md
 
+## Finalisation accélérée V1, livraison 2 (2026-12-18, place privée v281)
+- Éclosions (`HatchReveal`, système existant amélioré) : bandes cinéma (masquées sur téléphone), bannière du nom de la
+  rareté à sa couleur, contre-jour qui s'éclaire pour les raretés 5+, Échap / B / retour arrière pour passer dès 0,5 s,
+  version express (×2,2) quand d'autres éclosions attendent.
+- Cinématiques : la caméra est toujours rendue libre à la fin (bug réel : caméra figée si une cinématique démarrait
+  pendant la bienvenue). Titre de la Renaissance avec contour noir.
+- Pupitres : arbre de la base déplacé de (-31,-34) à (-30,-21) ; il occupait la place devant 2 pupitres.
+- Arène « Colisée des Blasons » (préparation PREPARATION/ARENE réutilisée) : Colisée en primitives dans la réserve
+  (0,0,180) + pupitre et stèles sur le parvis ; duel 1 contre 1 en 2 manches gagnantes, 3 dragons, choix caché ;
+  statistiques normalisées (seuls famille et élément comptent : aucun avantage payant ni de rareté) ; cote Elo, 8 rangs,
+  médailles, titres et blasons ; file avec fenêtre qui s'élargit, Reflet IA après 20 s, entraînement 3 difficultés ;
+  abandon / déconnexion = défaite sans perte matérielle. Logique pure `Shared/Logic/Arene*` + 2 suites Lune ;
+  `ArenaService`, `Colisee`, `AreneFx`, écran `Arene`, bouton « Arène » du HUD. Valeurs PROVISOIRES (`Config/Arene`).
+
 ## Finalisation, livraison 1 (2026-12-18, place privée v276)
 - Inventaire des fonctionnalités prévues non terminées : `FINALISATION.md`.
 - Cinématique de Renaissance (`Controllers/RenaissanceFx.luau`) : locale, déclenchée quand le nombre de Renaissances

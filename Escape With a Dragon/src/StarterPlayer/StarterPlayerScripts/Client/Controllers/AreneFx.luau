@@ -1,0 +1,838 @@
+--!strict
+-- Arène (finalisation) : côté client du duel. N'affiche que ce que le serveur envoie et ne transmet que des
+-- intentions (choix du dragon, Esquive, Capacité, Ultime, abandon). PROVISOIRE, écrit, non testé en jeu.
+-- - Interface de combat (maquettes PREPARATION/ARENE 02 et 03) : cartes des combattants, PV, jauge d'ultime, chrono,
+--   manches, rappel d'affinité, alerte de télégraphe, 3 gros boutons (même ordre et mêmes couleurs partout),
+--   « Abandonner » à gauche, loin des actions ; choix caché du dragon ; écran de résultat.
+-- - Commandes : Espace / B = Esquive, Q / X = Capacité, E / Y = Ultime, 1-2-3 = choix (ContextActionService).
+-- - Caméra : plan latéral trois-quarts fixe du côté du joueur (README §4.3), rendue à la fin.
+-- - Effets (tous les joueurs, y compris spectateurs proches) : cercle de télégraphe au sol, éclats, chiffres de dégâts,
+--   « Esquive ! », runes qui s'allument pendant un ultime, marque cyan « REFLET · IA » sur un dragon piloté par l'IA.
+-- - Garde le dernier profil d'arène reçu (écran Arène).
+
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local ContextActionService = game:GetService("ContextActionService")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local Shared = game.ReplicatedStorage.Shared
+local Net = require(Shared.Net)
+local Cfg = require(Shared.Config.Arene)
+local AreneCombat = require(Shared.Logic.AreneCombat)
+local CreatureAnim = require(script.Parent.CreatureAnim)
+
+local AreneFx = {}
+AreneFx.profil = nil :: { [string]: any }?
+AreneFx.version = 0
+AreneFx.surProfil = nil :: (() -> ())?
+
+local player = Players.LocalPlayer
+local hex = Color3.fromHex
+local FONT_T, FONT = Enum.Font.FredokaOne, Enum.Font.BuilderSansExtraBold
+local ENCRE = hex("1b2238")
+local COUL = { esquive = hex("2490ff"), capacite = hex("ff8a1f"), ultime = hex("9b4dff") }
+
+type Combat = {
+	gui: ScreenGui,
+	toi: string,
+	info: { [string]: any },
+	cartes: { [string]: { [string]: any } },
+	vues: { [string]: any },
+	actif: { [string]: any }?, -- cartes de la manche en cours (A, B)
+	boutons: { [string]: { b: TextButton, voile: Frame } },
+	choix: Frame,
+	annonce: TextLabel,
+	alerte: TextLabel,
+	affinite: TextLabel,
+	chrono: TextLabel,
+	score: TextLabel,
+	resultat: Frame,
+	quitter: TextButton,
+	phase: string,
+}
+local combat: Combat? = nil
+
+-- ===== petites aides d'interface (échelle : tout en proportions, lisible sur téléphone) =====
+local function creer(classe: string, parent: Instance?, p: { [string]: any }): any
+	local o = Instance.new(classe)
+	for k, v in p do
+		(o :: any)[k] = v
+	end
+	if parent then
+		o.Parent = parent
+	end
+	return o
+end
+local function coin(o: Instance, r: number?)
+	creer("UICorner", o, { CornerRadius = UDim.new(r or 0.2, 0) })
+end
+local function trait(o: Instance, c: Color3?, e: number?)
+	creer("UIStroke", o, { Color = c or ENCRE, Thickness = e or 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+end
+local function texte(parent: Instance, t: string, p: { [string]: any }): TextLabel
+	local l = creer("TextLabel", parent, {
+		BackgroundTransparency = 1,
+		Font = FONT,
+		Text = t,
+		TextScaled = true,
+		TextColor3 = Color3.new(1, 1, 1),
+	})
+	creer("UIStroke", l, { Color = ENCRE, Thickness = 1.5 })
+	for k, v in p do
+		(l :: any)[k] = v
+	end
+	return l
+end
+local function barre(parent: Instance, couleur: Color3, p: { [string]: any }): Frame
+	local f = creer("Frame", parent, { BackgroundColor3 = hex("2a3150") })
+	for k, v in p do
+		(f :: any)[k] = v
+	end
+	coin(f, 0.5)
+	trait(f, ENCRE, 1.5)
+	local plein = creer("Frame", f, { Name = "Plein", BackgroundColor3 = couleur, Size = UDim2.fromScale(1, 1) })
+	coin(plein, 0.5)
+	return f
+end
+local function remplir(f: Frame, x: number)
+	local p = f:FindFirstChild("Plein") :: Frame?
+	if p then
+		p.Size = UDim2.fromScale(math.clamp(if x == x then x else 0, 0, 1), 1)
+	end
+end
+
+local function nomElement(e: string): string
+	return Cfg.NomsElements[e] or e
+end
+
+local function envoyer(nom: string, ...: any)
+	Net.event(nom):FireServer(...)
+end
+
+-- ===== caméra =====
+local function cameraCombat(centre: Vector3, toi: string)
+	local cam = Workspace.CurrentCamera
+	local c = Cfg.Colisee.Camera
+	local s = if toi == "A" then 1 else -1
+	local tel = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	cam.CameraType = Enum.CameraType.Scriptable
+	cam.FieldOfView = if tel then c.FovTelephone else c.Fov
+	local pos = centre + Vector3.new(s * c.Distance * 0.35, c.Hauteur, -c.Distance)
+	local cf = CFrame.lookAt(pos, centre + Vector3.new(0, 4, 0))
+	TweenService:Create(cam, TweenInfo.new(0.8, Enum.EasingStyle.Sine), { CFrame = cf }):Play()
+end
+local function cameraNormale()
+	local cam = Workspace.CurrentCamera
+	cam.CameraType = Enum.CameraType.Custom
+	cam.FieldOfView = 70
+end
+
+-- ===== commandes =====
+local ACTIONS = { "AreneEsquive", "AreneCapacite", "AreneUltime", "AreneChoix" }
+local function lier()
+	local function agir(action: string)
+		return function(_: string, etat: Enum.UserInputState, _o: InputObject): Enum.ContextActionResult
+			if etat == Enum.UserInputState.Begin and combat and combat.phase == "combat" then
+				envoyer("ArenaAction", action)
+			end
+			return Enum.ContextActionResult.Sink
+		end
+	end
+	local prio = Enum.ContextActionPriority.High.Value
+	ContextActionService:BindActionAtPriority(
+		"AreneEsquive",
+		agir("esquive"),
+		false,
+		prio,
+		Enum.KeyCode.Space,
+		Enum.KeyCode.ButtonB
+	)
+	ContextActionService:BindActionAtPriority(
+		"AreneCapacite",
+		agir("capacite"),
+		false,
+		prio,
+		Enum.KeyCode.Q,
+		Enum.KeyCode.ButtonX
+	)
+	ContextActionService:BindActionAtPriority(
+		"AreneUltime",
+		agir("ultime"),
+		false,
+		prio,
+		Enum.KeyCode.E,
+		Enum.KeyCode.ButtonY
+	)
+	ContextActionService:BindActionAtPriority("AreneChoix", function(_, etat, o)
+		if etat == Enum.UserInputState.Begin and combat and combat.phase == "choix" then
+			local n = if o.KeyCode == Enum.KeyCode.One
+				then 1
+				elseif o.KeyCode == Enum.KeyCode.Two then 2
+				elseif o.KeyCode == Enum.KeyCode.Three then 3
+				else nil
+			if n then
+				envoyer("ArenaPick", n)
+			end
+		end
+		return Enum.ContextActionResult.Pass
+	end, false, prio, Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three)
+end
+local function delier()
+	for _, a in ACTIONS do
+		ContextActionService:UnbindAction(a)
+	end
+end
+
+-- ===== interface de combat =====
+local function carteCombattant(parent: Instance, droite: boolean): { [string]: any }
+	local f = creer("Frame", parent, {
+		AnchorPoint = Vector2.new(if droite then 1 else 0, 0),
+		Position = UDim2.fromScale(if droite then 0.99 else 0.01, 0.02),
+		Size = UDim2.fromScale(0.33, 0.15),
+		BackgroundColor3 = hex("3b1d1d"),
+		BackgroundTransparency = 0.1,
+	})
+	coin(f, 0.15)
+	trait(f, hex("ffc42e"), 2)
+	local nom = texte(f, "", { Position = UDim2.fromScale(0.04, 0.04), Size = UDim2.fromScale(0.92, 0.26) })
+	local sous = texte(f, "", {
+		Position = UDim2.fromScale(0.04, 0.3),
+		Size = UDim2.fromScale(0.92, 0.18),
+		Font = Enum.Font.BuilderSansBold,
+		TextColor3 = hex("ffe6a8"),
+	})
+	local pv = barre(f, hex("45c21f"), { Position = UDim2.fromScale(0.04, 0.52), Size = UDim2.fromScale(0.92, 0.2) })
+	local pvT = texte(pv, "", { Size = UDim2.fromScale(1, 1), ZIndex = 3 })
+	local jauge = barre(f, COUL.ultime, { Position = UDim2.fromScale(0.04, 0.78), Size = UDim2.fromScale(0.92, 0.14) })
+	local ia = texte(f, "REFLET · IA", {
+		AnchorPoint = Vector2.new(if droite then 1 else 0, 0),
+		Position = UDim2.fromScale(if droite then 1 else 0, 1.04),
+		Size = UDim2.fromScale(0.5, 0.24),
+		BackgroundTransparency = 0,
+		BackgroundColor3 = hex("1aa6c4"),
+		Visible = false,
+	})
+	coin(ia, 0.3)
+	return { f = f, nom = nom, sous = sous, pv = pv, pvT = pvT, jauge = jauge, ia = ia }
+end
+
+local function boutonAction(
+	parent: Instance,
+	cle: string,
+	titre: string,
+	touche: string,
+	x: number,
+	y: number,
+	t: number
+): { b: TextButton, voile: Frame }
+	local b = creer("TextButton", parent, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(x, y),
+		Size = UDim2.fromScale(t, t),
+		BackgroundColor3 = COUL[cle],
+		Text = "",
+		AutoButtonColor = true,
+	})
+	creer("UIAspectRatioConstraint", b, { AspectRatio = 1, DominantAxis = Enum.DominantAxis.Height })
+	coin(b, 0.5)
+	trait(b, Color3.new(1, 1, 1), 3)
+	texte(b, titre, { Position = UDim2.fromScale(0.08, 0.3), Size = UDim2.fromScale(0.84, 0.3), Font = FONT_T })
+	texte(b, touche, {
+		Position = UDim2.fromScale(0.25, 0.64),
+		Size = UDim2.fromScale(0.5, 0.18),
+		TextColor3 = hex("ffe6a8"),
+		Visible = not (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled),
+	})
+	local voile = creer("Frame", b, {
+		Name = "Voile",
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 0.45,
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = UDim2.fromScale(1, 0),
+		ZIndex = 4,
+	})
+	coin(voile, 0.5)
+	b.Activated:Connect(function()
+		if combat and combat.phase == "combat" then
+			envoyer("ArenaAction", cle)
+		end
+	end)
+	return { b = b, voile = voile }
+end
+
+local function fermerCombat()
+	local c = combat
+	if not c then
+		return
+	end
+	combat = nil
+	delier()
+	c.gui:Destroy()
+	cameraNormale()
+end
+
+local function construireCombat(info: { [string]: any }): Combat
+	local gui = creer("ScreenGui", player:WaitForChild("PlayerGui"), {
+		Name = "AreneCombat",
+		ResetOnSpawn = false,
+		IgnoreGuiInset = false,
+		DisplayOrder = 40,
+		ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
+	})
+	local racine = creer("Frame", gui, { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) })
+	local moi = carteCombattant(racine, false)
+	local lui = carteCombattant(racine, true)
+	lui.ia.Visible = info.adversaire.ia
+	lui.ia.Text = if info.adversaire.reflet then "REFLET · IA" else "IA"
+	local chrono = texte(racine, "", {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.fromScale(0.5, 0.02),
+		Size = UDim2.fromScale(0.16, 0.07),
+		Font = FONT_T,
+	})
+	local score = texte(racine, "0 - 0", {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.fromScale(0.5, 0.09),
+		Size = UDim2.fromScale(0.12, 0.05),
+		TextColor3 = hex("ffc42e"),
+	})
+	local affinite = texte(racine, "", {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.fromScale(0.5, 0.15),
+		Size = UDim2.fromScale(0.42, 0.04),
+		Font = Enum.Font.BuilderSansBold,
+	})
+	local annonce = texte(racine, "", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.4),
+		Size = UDim2.fromScale(0.6, 0.1),
+		Font = FONT_T,
+		TextColor3 = hex("ffc42e"),
+	})
+	local alerte = texte(racine, "", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.55),
+		Size = UDim2.fromScale(0.5, 0.07),
+		Font = FONT_T,
+		TextColor3 = hex("ff4d4d"),
+	})
+	local boutons = {
+		esquive = boutonAction(racine, "esquive", "Esquive", "Espace", 0.66, 0.84, 0.16),
+		capacite = boutonAction(racine, "capacite", "Capacité", "Q", 0.78, 0.7, 0.16),
+		ultime = boutonAction(racine, "ultime", "Ultime", "E", 0.9, 0.84, 0.2),
+	}
+	local quitter = creer("TextButton", racine, {
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0.02, 0.97),
+		Size = UDim2.fromScale(0.2, 0.07),
+		BackgroundColor3 = hex("5a6478"),
+		Font = FONT,
+		TextScaled = true,
+		TextColor3 = Color3.new(1, 1, 1),
+		Text = if info.mode == "classe" then "Abandonner (sans perte)" else "Quitter l'entraînement",
+	})
+	coin(quitter, 0.3)
+	trait(quitter)
+	local confirme = 0
+	quitter.Activated:Connect(function()
+		if os.clock() - confirme < 3 then
+			envoyer("ArenaForfeit")
+			return
+		end
+		confirme = os.clock()
+		quitter.Text = if info.mode == "classe" then "Confirmer : défaite classée" else "Confirmer"
+		task.delay(3, function()
+			if quitter.Parent then
+				quitter.Text = if info.mode == "classe" then "Abandonner (sans perte)" else "Quitter l'entraînement"
+			end
+		end)
+	end)
+	local choix = creer("Frame", racine, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.6),
+		Size = UDim2.fromScale(0.8, 0.36),
+		BackgroundColor3 = hex("2a1414"),
+		BackgroundTransparency = 0.15,
+		Visible = false,
+	})
+	coin(choix, 0.08)
+	trait(choix, hex("ffc42e"), 2)
+	local resultat = creer("Frame", racine, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.56, 0.6),
+		BackgroundColor3 = hex("2a1414"),
+		Visible = false,
+		ZIndex = 10,
+	})
+	coin(resultat, 0.06)
+	trait(resultat, hex("ffc42e"), 3)
+	return {
+		gui = gui,
+		toi = info.toi,
+		info = info,
+		cartes = {},
+		vues = { moi = moi, lui = lui },
+		actif = nil,
+		boutons = boutons,
+		choix = choix,
+		annonce = annonce,
+		alerte = alerte,
+		affinite = affinite,
+		chrono = chrono,
+		score = score,
+		resultat = resultat,
+		quitter = quitter,
+		phase = "intro",
+	}
+end
+
+local function montrerChoix(c: Combat, data: { [string]: any })
+	c.phase = "choix"
+	local f = c.choix
+	for _, x in f:GetChildren() do
+		if not x:IsA("UICorner") and not x:IsA("UIStroke") then
+			x:Destroy()
+		end
+	end
+	f.Visible = true
+	texte(f, `Manche {data.manche} : choisis ton dragon ({data.temps} s)`, {
+		Position = UDim2.fromScale(0.03, 0.03),
+		Size = UDim2.fromScale(0.94, 0.16),
+		Font = FONT_T,
+	})
+	local eq = c.info.moi.equipe
+	for i, carte in eq do
+		local dispo = table.find(data.disponibles, i) ~= nil
+		local b = creer("TextButton", f, {
+			Position = UDim2.fromScale(0.03 + (i - 1) * 0.325, 0.24),
+			Size = UDim2.fromScale(0.3, 0.7),
+			BackgroundColor3 = if dispo then hex("7a2a1a") else hex("3a3a3a"),
+			Text = "",
+			AutoButtonColor = dispo,
+		})
+		coin(b, 0.1)
+		trait(b, hex("ffc42e"), 2)
+		texte(b, `{i}. {carte.nom}`, { Position = UDim2.fromScale(0.05, 0.05), Size = UDim2.fromScale(0.9, 0.22) })
+		texte(b, `{carte.famille} · {nomElement(carte.element)}`, {
+			Position = UDim2.fromScale(0.05, 0.3),
+			Size = UDim2.fromScale(0.9, 0.16),
+			Font = Enum.Font.BuilderSansBold,
+		})
+		texte(b, `{carte.capacite} / {carte.ultime}`, {
+			Position = UDim2.fromScale(0.05, 0.5),
+			Size = UDim2.fromScale(0.9, 0.14),
+			Font = Enum.Font.BuilderSansBold,
+			TextColor3 = hex("ffe6a8"),
+		})
+		texte(b, if dispo then `Indice {carte.indice}` else "Déjà engagé", {
+			Position = UDim2.fromScale(0.05, 0.72),
+			Size = UDim2.fromScale(0.9, 0.16),
+		})
+		b.Activated:Connect(function()
+			if dispo then
+				envoyer("ArenaPick", i)
+				for _, o in f:GetChildren() do
+					if o:IsA("TextButton") then
+						o.BackgroundTransparency = if o == b then 0 else 0.5
+					end
+				end
+			end
+		end)
+	end
+end
+
+local function majAffinite(c: Combat, a: { [string]: any }, b: { [string]: any })
+	local mien = if c.toi == "A" then a else b
+	local bat, faible = AreneCombat.forceFaiblesse(mien.element, Cfg)
+	c.affinite.Text =
+		`{nomElement(mien.element)} bat {nomElement(bat or "?")} · ta faiblesse : {nomElement(faible or "?")}`
+end
+
+local function montrerResultat(c: Combat, r: { [string]: any })
+	c.phase = "fin"
+	c.choix.Visible = false
+	c.alerte.Text = ""
+	local f = c.resultat
+	f.Visible = true
+	local titre = if r.score == 1 then "Victoire !" elseif r.score == 0 then "Défaite" else "Égalité"
+	texte(f, titre, {
+		Position = UDim2.fromScale(0.05, 0.04),
+		Size = UDim2.fromScale(0.9, 0.16),
+		Font = FONT_T,
+		TextColor3 = if r.score == 1 then hex("ffc42e") else Color3.new(1, 1, 1),
+		ZIndex = 11,
+	})
+	local lignes = {}
+	if r.raison == "abandon" or r.raison == "deconnexion" then
+		table.insert(
+			lignes,
+			if r.abandon == r.toi
+				then "Tu as quitté le duel : défaite classée, aucune perte."
+				else `{r.adversaire} a quitté le duel : victoire.`
+		)
+	end
+	if r.adversaireIA then
+		table.insert(lignes, `Adversaire : {r.adversaire} (IA)`)
+	end
+	local b = r.bilan
+	if r.mode ~= "classe" then
+		table.insert(lignes, "Entraînement : ni points ni médailles.")
+	elseif b then
+		local d = math.floor(b.deltaPoints + 0.5)
+		table.insert(lignes, `Points de rang : {if d >= 0 then "+" else ""}{d}`)
+		table.insert(
+			lignes,
+			`Médailles draconiques : +{b.medailles}` .. (if b.premiereDuJour then " (1re victoire du jour)" else "")
+		)
+		if b.palierApres > b.palierAvant then
+			table.insert(lignes, "Nouveau rang : " .. Cfg.Paliers[b.palierApres].nom .. " !")
+		end
+		for _, id in b.debloques do
+			for _, rec in Cfg.Recompenses do
+				if rec.id == id then
+					table.insert(lignes, "Débloqué : " .. rec.nom)
+				end
+			end
+		end
+	end
+	for i, l in lignes do
+		texte(f, l, {
+			Position = UDim2.fromScale(0.06, 0.2 + (i - 1) * 0.1),
+			Size = UDim2.fromScale(0.88, 0.08),
+			Font = Enum.Font.BuilderSansBold,
+			ZIndex = 11,
+		})
+	end
+	local ok = creer("TextButton", f, {
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.fromScale(0.5, 0.95),
+		Size = UDim2.fromScale(0.4, 0.12),
+		BackgroundColor3 = hex("45c21f"),
+		Font = FONT_T,
+		TextScaled = true,
+		TextColor3 = Color3.new(1, 1, 1),
+		Text = "Continuer",
+		ZIndex = 11,
+	})
+	coin(ok, 0.3)
+	trait(ok)
+	ok.Activated:Connect(fermerCombat)
+	task.delay(Cfg.Match.TempsResultat + 6, function()
+		if combat == c then
+			fermerCombat()
+		end
+	end)
+end
+
+-- ===== effets 3D (tous les joueurs) =====
+local function combattants(duel: number): { [string]: Model }
+	local out = {}
+	local monde = Workspace:FindFirstChild("Monde")
+	local col = monde and monde:FindFirstChild("ColiseeDesBlasons")
+	if not col then
+		return out
+	end
+	for _, m in col:GetChildren() do
+		if m:IsA("Model") and m:GetAttribute("AreneDuel") == duel then
+			out[m:GetAttribute("AreneCote") :: string] = m
+		end
+	end
+	return out
+end
+
+local function sol(m: Model): Vector3
+	local cf, t = m:GetBoundingBox()
+	return Vector3.new(cf.Position.X, cf.Position.Y - t.Y / 2 + 0.2, cf.Position.Z)
+end
+
+local function eclat(at: Vector3, couleur: Color3, taille: number, duree: number)
+	local p = creer("Part", Workspace, {
+		Name = "AreneEclat",
+		Anchored = true,
+		CanCollide = false,
+		CanQuery = false,
+		CanTouch = false,
+		Shape = Enum.PartType.Ball,
+		Material = Enum.Material.Neon,
+		Color = couleur,
+		Size = Vector3.one * taille * 0.3,
+		Position = at,
+		Transparency = 0.2,
+	})
+	TweenService:Create(p, TweenInfo.new(duree), { Size = Vector3.one * taille, Transparency = 1 }):Play()
+	task.delay(duree, p.Destroy, p)
+end
+
+local function bulle(m: Model, t: string, couleur: Color3)
+	local cf, taille = m:GetBoundingBox()
+	local a = creer("Part", Workspace, {
+		Name = "AreneTexte",
+		Anchored = true,
+		CanCollide = false,
+		CanQuery = false,
+		Transparency = 1,
+		Size = Vector3.one,
+		Position = cf.Position + Vector3.new(0, taille.Y / 2 + 2, 0),
+	})
+	local bb = creer("BillboardGui", a, { Size = UDim2.fromOffset(160, 50), AlwaysOnTop = true, MaxDistance = 180 })
+	texte(bb, t, { Size = UDim2.fromScale(1, 1), Font = FONT_T, TextColor3 = couleur })
+	TweenService:Create(a, TweenInfo.new(0.9), { Position = a.Position + Vector3.new(0, 4, 0) }):Play()
+	task.delay(0.9, a.Destroy, a)
+end
+
+local function telegraphe(m: Model, kind: string, duree: number, couleur: Color3)
+	local d = if kind == "ultime" then 18 else 11
+	local p = creer("Part", Workspace, {
+		Name = "AreneTelegraphe",
+		Anchored = true,
+		CanCollide = false,
+		CanQuery = false,
+		CanTouch = false,
+		Shape = Enum.PartType.Cylinder,
+		Material = Enum.Material.Neon,
+		Color = couleur,
+		Transparency = 0.55,
+		Size = Vector3.new(0.2, 2, 2),
+		CFrame = CFrame.new(sol(m)) * CFrame.Angles(0, 0, math.pi / 2),
+	})
+	TweenService:Create(p, TweenInfo.new(duree), { Size = Vector3.new(0.2, d, d), Transparency = 0.25 }):Play()
+	task.delay(duree + 0.15, p.Destroy, p)
+end
+
+local function runes(allumer: boolean)
+	local monde = Workspace:FindFirstChild("Monde")
+	local col = monde and monde:FindFirstChild("ColiseeDesBlasons")
+	if not col then
+		return
+	end
+	for _, n in { "RuneExterieure", "RuneInterieure" } do
+		local r = col:FindFirstChild(n) :: BasePart?
+		if r then
+			TweenService:Create(r, TweenInfo.new(0.25), { Transparency = if allumer then 0 else 0.5 }):Play()
+		end
+	end
+end
+
+local function surFx(data: { [string]: any })
+	local mods = combattants(data.duel)
+	for _, e in data.evenements do
+		local att = mods[e.cote]
+		local def = mods[if e.cote == "A" then "B" else "A"]
+		if e.type == "telegraphe" and att and def then
+			telegraphe(def, e.kind, e.valeur or 0.6, if e.kind == "ultime" then COUL.ultime else hex("ff3030"))
+			CreatureAnim.oneShot(att, "Rugissement")
+			if e.kind == "ultime" then
+				runes(true)
+				task.delay(1.4, runes, false)
+			end
+			if combat and e.cote ~= combat.toi then
+				combat.alerte.Text = if e.kind == "ultime"
+					then "ULTIME ADVERSE : ESQUIVE !"
+					else "Capacité adverse : esquive !"
+				task.delay(e.valeur or 0.6, function()
+					if combat then
+						combat.alerte.Text = ""
+					end
+				end)
+			end
+		elseif e.type == "coup" and def then
+			local fort = e.kind ~= "base"
+			eclat(
+				sol(def) + Vector3.new(0, 3, 0),
+				if fort then COUL[e.kind] or hex("ffffff") else hex("fff1c0"),
+				if fort then 10 else 4,
+				0.35
+			)
+			if fort or (combat ~= nil) then
+				bulle(
+					def,
+					"-" .. math.floor((e.valeur or 0) + 0.5),
+					if fort then hex("ffc42e") else Color3.new(1, 1, 1)
+				)
+			end
+		elseif e.type == "esquive" then
+			local m = mods[e.cote]
+			if m then
+				bulle(m, "Esquive !", hex("4fe6ff"))
+			end
+		elseif e.type == "annule" and att then
+			bulle(att, "Étourdi !", hex("ffe14d"))
+		end
+	end
+end
+
+-- marque des dragons pilotés par l'IA (jamais présentés comme des joueurs)
+local function marquerIA(m: Instance)
+	if not m:IsA("Model") or m:GetAttribute("AreneIA") ~= true then
+		return
+	end
+	creer("Highlight", m, {
+		FillTransparency = 1,
+		OutlineColor = hex("4fe6ff"),
+		DepthMode = Enum.HighlightDepthMode.Occluded,
+	})
+	local cf, t = m:GetBoundingBox()
+	local a = creer("Part", m, {
+		Name = "MarqueIA",
+		Anchored = true,
+		CanCollide = false,
+		CanQuery = false,
+		Transparency = 1,
+		Size = Vector3.one,
+		Position = cf.Position + Vector3.new(0, t.Y / 2 + 3, 0),
+	})
+	local bb = creer("BillboardGui", a, { Size = UDim2.fromOffset(150, 36), MaxDistance = 200 })
+	local l = texte(bb, "REFLET · IA", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 0,
+		BackgroundColor3 = hex("1aa6c4"),
+	})
+	coin(l, 0.3)
+end
+
+-- ===== état à 10 Hz =====
+local function surEtat(e: { [string]: any })
+	local c = combat
+	if not c or c.phase ~= "combat" then
+		return
+	end
+	local mien, sien = e[c.toi], e[if c.toi == "A" then "B" else "A"]
+	for _, x in { { c.vues.moi, mien }, { c.vues.lui, sien } } :: { { any } } do
+		local v, s = x[1], x[2]
+		remplir(v.pv, s.pv / s.pvMax)
+		v.pvT.Text = `{math.ceil(s.pv)} / {math.floor(s.pvMax)}`
+		remplir(v.jauge, s.jauge / Cfg.Combat.Jauge)
+	end
+	local reste = math.max(0, Cfg.Combat.DureeMax - e.t)
+	c.chrono.Text = string.format("%d s", math.ceil(reste))
+	local CC = Cfg.Combat
+	local function voile(cle: string, part: number)
+		local b = c.boutons[cle]
+		b.voile.Size = UDim2.fromScale(1, math.clamp(part, 0, 1))
+	end
+	local vit = 1
+	if c.actif then
+		vit = Cfg.Familles[c.actif[c.toi].famille].vit
+	end
+	voile("esquive", mien.rcEsquive / (CC.EsquiveRecharge / vit))
+	voile("capacite", if mien.prep or mien.etourdi then 1 else mien.rcCapacite / CC.CapaciteRecharge)
+	voile("ultime", if mien.prep or mien.etourdi then 1 else 1 - mien.jauge / CC.Jauge)
+end
+
+local function surEvenement(nom: string, data: { [string]: any })
+	if nom == "fx" then
+		surFx(data)
+		return
+	end
+	if nom == "debut" then
+		fermerCombat()
+		local ok, Hud = pcall(require, (script.Parent.Parent :: any).UI.Hud)
+		if ok then
+			pcall((Hud :: any).fermer)
+		end
+		combat = construireCombat(data)
+		lier()
+		if data.centre then
+			cameraCombat(data.centre, data.toi)
+		end
+		local c = combat :: Combat
+		c.vues.moi.nom.Text = player.DisplayName
+		c.vues.lui.nom.Text = data.adversaire.nom
+		c.annonce.Text = if data.mode == "classe" then "Duel classé" else "Entraînement"
+		return
+	end
+	local c = combat
+	if not c then
+		return
+	end
+	if nom == "choix" then
+		c.annonce.Text = ""
+		montrerChoix(c, data)
+	elseif nom == "intro" then
+		c.phase = "intro"
+		c.choix.Visible = false
+		c.actif = { A = data.A, B = data.B }
+		local mien = if c.toi == "A" then data.A else data.B
+		local sien = if c.toi == "A" then data.B else data.A
+		c.vues.moi.sous.Text = `{mien.nom} · {mien.famille} · {nomElement(mien.element)}`
+		c.vues.lui.sous.Text = `{sien.nom} · {sien.famille} · {nomElement(sien.element)}`
+		remplir(c.vues.moi.pv, 1)
+		remplir(c.vues.lui.pv, 1)
+		remplir(c.vues.moi.jauge, 0)
+		remplir(c.vues.lui.jauge, 0)
+		majAffinite(c, data.A, data.B)
+		c.annonce.Text = `Manche {data.manche}`
+		task.delay(math.max(0, (data.duree or 3) - 1), function()
+			if combat == c and c.phase == "intro" then
+				c.annonce.Text = "Combattez !"
+			end
+		end)
+	elseif nom == "combat" then
+		c.phase = "combat"
+		task.delay(0.8, function()
+			if combat == c and c.annonce.Text == "Combattez !" then
+				c.annonce.Text = ""
+			end
+		end)
+	elseif nom == "finManche" then
+		c.phase = "pause"
+		c.annonce.Text = if data.score == 1
+			then "Manche gagnée !"
+			elseif data.score == 0 then "Manche perdue"
+			else "Manche nulle"
+		local v = data.victoires
+		c.score.Text = if c.toi == "A" then `{v.A} - {v.B}` else `{v.B} - {v.A}`
+	elseif nom == "resultat" then
+		montrerResultat(c, data)
+	elseif nom == "fin" and c.phase ~= "fin" then
+		-- match annulé par le serveur (aucune conséquence) : on rend la main
+		task.delay(1, function()
+			if combat == c then
+				fermerCombat()
+			end
+		end)
+	end
+end
+
+function AreneFx.start()
+	Net.event("ArenaProfile").OnClientEvent:Connect(function(p)
+		AreneFx.profil = p
+		AreneFx.version += 1
+		local f = AreneFx.surProfil
+		if f then
+			task.spawn(f)
+		end
+	end)
+	Net.event("ArenaEvent").OnClientEvent:Connect(function(nom, data)
+		local ok, err = pcall(surEvenement :: any, nom, data)
+		if not ok then
+			warn("[AreneFx] " .. tostring(err))
+		end
+	end)
+	Net.event("ArenaState").OnClientEvent:Connect(surEtat)
+	-- pupitre du parvis : ouvre le menu Arène (aucun bâtiment n'est obligatoire : le HUD y mène aussi)
+	ProximityPromptService.PromptTriggered:Connect(function(prompt)
+		if prompt.Name == "InviteArene" then
+			local ok, Hud = pcall(require, (script.Parent.Parent :: any).UI.Hud)
+			if ok then
+				(Hud :: any).open("Arene")
+			end
+		end
+	end)
+	task.spawn(function()
+		local monde = Workspace:WaitForChild("Monde", 60)
+		local col = monde and monde:WaitForChild("ColiseeDesBlasons", 60)
+		if col then
+			col.ChildAdded:Connect(function(m)
+				task.wait(0.2)
+				pcall(marquerIA, m)
+			end)
+		end
+	end)
+end
+
+return AreneFx

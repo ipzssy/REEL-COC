@@ -16,6 +16,7 @@ local CollectionService = game:GetService("CollectionService")
 local WorldAmbience = require(script.Parent.WorldAmbience)
 local BiomeDressing = require(script.Parent.BiomeDressing)
 local Monde9 = require(script.Parent.Monde9)
+local Colisee = require(script.Parent.Colisee) -- finalisation : arène
 local VortexStages = require(Shared.Config.VortexStages)
 local Espace = require(Shared.Config.Espace)
 local BaseReference = require(Shared.Config.BaseReference)
@@ -3993,7 +3994,7 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 
 	-- 16. Végétation : arbres, cerisiers en fleurs, buissons, herbes hautes, rochers moussus, lierre, massifs
 	rArbre(V, rng, L(45, SOL_Y, -46), 1.15, false)
-	rArbre(V, rng, L(-31, SOL_Y, -34), 0.85, false)
+	rArbre(V, rng, L(-30, SOL_Y, -21), 0.85, false) -- finalisation : déplacé de (-31,-34), il bloquait 2 pupitres
 	rArbre(V, rng, L(31.5, SOL_Y, -26), 0.85, false)
 	rArbre(V, rng, L(-48, SOL_Y, 25), 1.1, false)
 	rArbre(V, rng, L(48, SOL_Y, 24), 1.1, false)
@@ -4938,6 +4939,8 @@ function WorldBuilder.build()
 		DecorKit.apply(village)
 	end
 	DecorKit.apply(wild)
+	-- Finalisation : Colisée des Blasons dans la réserve prévue (rien d'autre n'est déplacé)
+	Colisee.build(root)
 	-- Fond de carte : mur final derrière le biome 12
 	local endZ = Layout.WildEntranceZ - Layout.BiomeLength * Layout.BiomeCount
 	Build.part(

@@ -1,5 +1,9 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+## 2026-12-18 — FINALISATION ACCÉLÉRÉE V1, livraison 2 (place privée v283)
+Éclosions améliorées, Renaissance vérifiée de bout en bout (bug de caméra corrigé), pupitres dégagés, arène 1 contre 1
+intégrée et testée à 1 joueur. Reste : contrôle qualité groupé avec images 3D et duel à 2 joueurs. Détail : FINALISATION.md.
+
 ## 2026-12-18 — PHASE DE FINALISATION OUVERTE (inventaire : FINALISATION.md)
 Livraison 1 : cinématique de Renaissance et pupitres d'amélioration intégrés et essayés en jeu (place v276) ; images 3D
 faites (planches dans CAPTURES/finalisation_2026-12-18, place v278). Suivant : éclosions plus spectaculaires (FINALISATION.md n° 3).

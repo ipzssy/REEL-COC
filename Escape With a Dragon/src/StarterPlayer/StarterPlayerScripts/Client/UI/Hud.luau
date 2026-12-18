@@ -56,6 +56,7 @@ local ECRANS = (
 		IndexOeufs = Index.IndexOeufs,
 		IndexMutations = Index.IndexMutations,
 		Rebirth = require(E.Rebirth),
+		Arene = require(E.Arene), -- finalisation : Colisée des Blasons
 		Ameliorations = require(E.Ameliorations),
 		Oeufs = require(E.Incubateurs),
 		MesOeufs = MesOeufs.ecran("Incubateurs", "egg", "incubateurs", "oeufs"),
@@ -803,6 +804,10 @@ local function construireHud()
 	end)
 	local pRebirth = carre(gauche, "rebirth", "rebirth", "Rebirth", "rebirth", 2, function()
 		Hud.open("Rebirth")
+	end)
+	-- finalisation : accès à l'Arène (sous Index et Rebirth ; aucun bouton existant déplacé)
+	carre(gauche, "arene", "strength", "Arène", "dragons", 3, function()
+		Hud.open("Arene")
 	end)
 	local _, bMonture = carre(droite, "monture", "mount", "Monture", "montures", 1, monter)
 	-- phase 2 : état de la monture à gauche de l'écusson (montée, à pied, aucune) ; dessous, il cachait le nom

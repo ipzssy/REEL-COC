@@ -107,7 +107,8 @@ local function jouer(n: number, baseIndex: number)
 			return
 		end
 		fini = true
-		cam.CameraType = ancienType
+		-- jamais rendre une caméra figée (vu en jeu le 2026-12-18 : cinématique lancée pendant la bienvenue)
+		cam.CameraType = if ancienType == Enum.CameraType.Scriptable then Enum.CameraType.Custom else ancienType
 		cam.CFrame = ancienCF
 		cam.FieldOfView = ancienFov
 		if hud then

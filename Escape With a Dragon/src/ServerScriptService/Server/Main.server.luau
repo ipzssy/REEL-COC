@@ -30,6 +30,7 @@ local order = {
 	"AdminService",
 	"MoveWatchService",
 	"RecuperationService", -- corrections du propriétaire : récupération des chutes
+	"ArenaService", -- finalisation : arène « Colisée des Blasons » (duels 1 contre 1)
 }
 for _, name in order do
 	local ok, err = pcall(function()

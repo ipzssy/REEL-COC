@@ -1,0 +1,497 @@
+--!strict
+-- Colisée des Blasons (finalisation) : construit dans la réserve prévue (Layout.ColiseeCenter / ColiseeReserve),
+-- au nord du mur du village. Primitives du projet (Build), d'après PREPARATION/ARENE (README §4, ARENE_V2 §1) :
+-- mur Ø 136 à arcades et frise de bronze, 4 tours à toits d'écailles, 7 rangs de gradins, piste de sable Ø 72 aux
+-- cercles de runes Ø 56 (cyan) et Ø 24 (or), plots Aube (est) et Crépuscule (ouest), porte d'Honneur en gueule de dragon
+-- au sud, loge des Champions au nord, braseros. Dans le village, sur le parvis (z < 80) : pupitre « Entrer dans
+-- l'arène » (ProximityPrompt, ouvre le menu Arène) et 2 stèles du classement. Aucun biome, base ni décor existant touché.
+-- PROVISOIRE : géométrie de prototype (≈ 450 pièces), à remplacer par des modèles modulaires après validation.
+
+local Shared = game.ReplicatedStorage.Shared
+local Build = require(Shared.Util.Build)
+local Layout = require(Shared.Config.Layout)
+local Arene = require(Shared.Config.Arene)
+
+local Colisee = {}
+
+export type Refs = {
+	modele: Model,
+	centre: Vector3,
+	plotA: CFrame, -- dragon du côté A (Aube, est), tourné vers le centre
+	plotB: CFrame,
+	posteA: CFrame, -- où se tient le joueur A pendant le duel
+	posteB: CFrame,
+	runes: { BasePart },
+	steles: { Frame },
+}
+Colisee.Refs = nil :: Refs?
+
+local hex = Color3.fromHex
+local PIERRE = hex("c9a36a")
+local PIERRE_SOMBRE = hex("9c7a4c")
+local SABLE = hex("e6cf98")
+local BRONZE = hex("b07a35")
+local ROUGE = hex("b3242c")
+local OR = hex("ffc42e")
+local CYAN = hex("4fe6ff")
+local NUIT = hex("23305e")
+
+local function dir(theta: number): Vector3
+	return Vector3.new(math.cos(theta), 0, math.sin(theta))
+end
+
+-- angle proche d'une ouverture (sud, est, ouest, nord pour la loge) ?
+local SUD, EST, OUEST, NORD = -math.pi / 2, 0, math.pi, math.pi / 2
+local function ecart(a: number, b: number): number
+	local d = (a - b) % (2 * math.pi)
+	return math.min(d, 2 * math.pi - d)
+end
+
+-- disque horizontal (cylindre couché) dont le dessus est à y
+local function disque(
+	parent: Instance,
+	nom: string,
+	c: Vector3,
+	diametre: number,
+	epaisseur: number,
+	y: number,
+	couleur: Color3,
+	mat: Enum.Material,
+	props: Build.Props?
+): Part
+	return Build.shape(
+		parent,
+		nom,
+		Enum.PartType.Cylinder,
+		Vector3.new(epaisseur, diametre, diametre),
+		CFrame.new(c.X, y - epaisseur / 2, c.Z) * CFrame.Angles(0, 0, math.pi / 2),
+		couleur,
+		mat,
+		props
+	)
+end
+
+-- colonne verticale (cylindre debout) dont la base est à y0
+local function colonne(
+	parent: Instance,
+	nom: string,
+	at: Vector3,
+	diametre: number,
+	h: number,
+	couleur: Color3,
+	mat: Enum.Material
+): Part
+	return Build.shape(
+		parent,
+		nom,
+		Enum.PartType.Cylinder,
+		Vector3.new(h, diametre, diametre),
+		CFrame.new(at.X, at.Y + h / 2, at.Z) * CFrame.Angles(0, 0, math.pi / 2),
+		couleur,
+		mat
+	)
+end
+
+local function brasero(parent: Instance, at: Vector3, haut: number)
+	colonne(parent, "BraseroPied", at, 1.2, haut, PIERRE_SOMBRE, Enum.Material.Slate)
+	local coupe = colonne(parent, "BraseroCoupe", at + Vector3.new(0, haut, 0), 3.4, 1.2, BRONZE, Enum.Material.Metal)
+	local feu = Build.part(
+		parent,
+		"BraseroFeu",
+		Vector3.new(2.2, 1.6, 2.2),
+		CFrame.new(at + Vector3.new(0, haut + 2, 0)),
+		hex("ff8a1f"),
+		Enum.Material.Neon,
+		{ CanCollide = false, CanQuery = false, Transparency = 0.15 }
+	)
+	local f = Instance.new("Fire")
+	f.Size = 4
+	f.Heat = 6
+	f.Parent = feu
+	Build.light(coupe, hex("ffae4a"), 18, 1.2)
+end
+
+local function banniere(parent: Instance, cf: CFrame, couleur: Color3, h: number)
+	Build.part(parent, "Banniere", Vector3.new(4, h, 0.3), cf, couleur, Enum.Material.Fabric, { CanCollide = false })
+	Build.part(
+		parent,
+		"BanniereLisere",
+		Vector3.new(4.4, 0.5, 0.4),
+		cf * CFrame.new(0, h / 2, 0),
+		OR,
+		Enum.Material.Foil,
+		{ CanCollide = false }
+	)
+	Build.part(
+		parent,
+		"BanniereEmbleme",
+		Vector3.new(1.6, 1.6, 0.4),
+		cf * CFrame.new(0, h * 0.15, -0.05) * CFrame.Angles(0, 0, math.pi / 4),
+		OR,
+		Enum.Material.Foil,
+		{ CanCollide = false }
+	)
+end
+
+local function piste(m: Model, c: Vector3): { BasePart }
+	local cfg = Arene.Colisee
+	disque(m, "Sol", c, 2 * (cfg.RayonMur + 6), 2, 0, PIERRE_SOMBRE, Enum.Material.Cobblestone)
+	disque(m, "Piste", c, 2 * cfg.RayonPiste, 1, 0.6, SABLE, Enum.Material.Sand)
+	local runes: { BasePart } = {}
+	local props = { CanCollide = false, CanQuery = false, CanTouch = false }
+	table.insert(runes, disque(m, "RuneExterieure", c, 56, 0.1, 0.68, CYAN, Enum.Material.Neon, props))
+	disque(m, "PisteInterieure", c, 54, 0.1, 0.7, SABLE, Enum.Material.Sand, props)
+	table.insert(runes, disque(m, "RuneInterieure", c, 24, 0.1, 0.78, OR, Enum.Material.Neon, props))
+	disque(m, "PisteCoeur", c, 22, 0.1, 0.8, SABLE, Enum.Material.Sand, props)
+	local blason = disque(m, "Blason", c, 7, 0.1, 0.88, OR, Enum.Material.Foil, props)
+	Build.part(
+		m,
+		"BlasonLosange",
+		Vector3.new(4, 0.12, 4),
+		CFrame.new(c.X, 0.92, c.Z) * CFrame.Angles(0, math.pi / 4, 0),
+		ROUGE,
+		Enum.Material.SmoothPlastic,
+		props
+	)
+	local _ = blason
+	-- 36 glyphes autour du cercle extérieur
+	for i = 0, 35 do
+		local a = i * math.pi * 2 / 36
+		Build.part(
+			m,
+			"Glyphe",
+			Vector3.new(0.6, 0.12, 1.6),
+			CFrame.new(c + dir(a) * 26.2 + Vector3.new(0, 0.76, 0)) * CFrame.Angles(0, -a, 0),
+			CYAN,
+			Enum.Material.Neon,
+			props
+		)
+	end
+	-- plots Aube (soleil d'or, est) et Crépuscule (lune bleue, ouest)
+	for _, x in { { "PlotAube", 1, OR }, { "PlotCrepuscule", -1, hex("7fa8ff") } } :: { { any } } do
+		local p = c + Vector3.new(x[2] * cfg.Plot, 0, 0)
+		disque(m, x[1], p, 9, 0.6, 1.3, PIERRE, Enum.Material.Slate)
+		disque(m, x[1] .. "Rune", p, 7, 0.1, 1.38, x[3], Enum.Material.Neon, props)
+	end
+	return runes
+end
+
+local function gradins(m: Model, c: Vector3)
+	local f = Build.make("Folder", { Name = "Gradins", Parent = m })
+	local n = 24
+	for rang = 1, 7 do
+		local r = 38 + rang * 4 - 2
+		local h = 2.4 * rang
+		local l = 2 * math.pi * r / n * 1.04
+		for i = 0, n - 1 do
+			local a = (i + 0.5) * 2 * math.pi / n
+			if ecart(a, SUD) > 0.3 and ecart(a, EST) > 0.25 and ecart(a, OUEST) > 0.25 and ecart(a, NORD) > 0.3 then
+				local p = c + dir(a) * r
+				Build.part(
+					f,
+					"Rang" .. rang,
+					Vector3.new(l, h, 4),
+					CFrame.lookAt(Vector3.new(p.X, h / 2, p.Z), Vector3.new(c.X, h / 2, c.Z)),
+					if rang % 2 == 0 then PIERRE else PIERRE_SOMBRE,
+					Enum.Material.Sandstone
+				)
+			end
+		end
+	end
+end
+
+local function mur(m: Model, c: Vector3)
+	local cfg = Arene.Colisee
+	local f = Build.make("Folder", { Name = "Mur", Parent = m })
+	local n, r, h = 36, cfg.RayonMur, cfg.HauteurMur
+	local l = 2 * math.pi * r / n * 1.05
+	for i = 0, n - 1 do
+		local a = (i + 0.5) * 2 * math.pi / n
+		local porte = ecart(a, SUD) < 0.15 or ecart(a, EST) < 0.1 or ecart(a, OUEST) < 0.1
+		local p = c + dir(a) * r
+		local regard = function(y: number): CFrame
+			return CFrame.lookAt(Vector3.new(p.X, y, p.Z), Vector3.new(c.X, y, c.Z))
+		end
+		if porte then
+			-- linteau au-dessus du passage (16 de haut)
+			Build.part(
+				f,
+				"Linteau",
+				Vector3.new(l, h - 16, 4),
+				regard(16 + (h - 16) / 2),
+				PIERRE,
+				Enum.Material.Sandstone
+			)
+		else
+			Build.part(f, "Travee", Vector3.new(l, h, 4), regard(h / 2), PIERRE, Enum.Material.Sandstone)
+			-- arcade (creux sombre, face extérieure)
+			Build.part(
+				f,
+				"Arcade",
+				Vector3.new(l * 0.5, 10, 0.4),
+				regard(9) * CFrame.new(0, 0, 2.1),
+				hex("3a2a1a"),
+				Enum.Material.Slate,
+				{ CanCollide = false }
+			)
+			if i % 2 == 0 then
+				Build.part(f, "Merlon", Vector3.new(l * 0.45, 3, 4), regard(h + 1.5), PIERRE, Enum.Material.Sandstone)
+			end
+		end
+		Build.part(
+			f,
+			"Frise",
+			Vector3.new(l, 1.6, 4.6),
+			regard(h - 4),
+			BRONZE,
+			Enum.Material.DiamondPlate,
+			{ CanCollide = false }
+		)
+		if i % 9 == 4 then
+			banniere(f, regard(h - 12) * CFrame.new(0, 0, -2.4), if i % 2 == 0 then ROUGE else NUIT, 12)
+		end
+	end
+	-- herses en mâchoires des portes Aube (est) et Crépuscule (ouest)
+	for _, a in { EST, OUEST } do
+		local p = c + dir(a) * r
+		for k = -3, 3 do
+			Build.part(
+				f,
+				"Herse",
+				Vector3.new(0.5, 14, 0.5),
+				CFrame.lookAt(Vector3.new(p.X, 8, p.Z), Vector3.new(c.X, 8, c.Z)) * CFrame.new(k * 2, 0, 0),
+				hex("2b2b33"),
+				Enum.Material.Metal,
+				{ CanCollide = false }
+			)
+		end
+	end
+	-- 4 tours aux diagonales
+	for i = 0, 3 do
+		local a = math.pi / 4 + i * math.pi / 2
+		local p = c + dir(a) * (r - 2)
+		colonne(f, "Tour", p, 19, 44, PIERRE_SOMBRE, Enum.Material.Sandstone)
+		colonne(f, "ToitTour", p + Vector3.new(0, 44, 0), 22, 4, ROUGE, Enum.Material.Slate)
+		colonne(f, "ToitTour", p + Vector3.new(0, 48, 0), 15, 5, ROUGE, Enum.Material.Slate)
+		colonne(f, "ToitTour", p + Vector3.new(0, 53, 0), 8, 6, ROUGE, Enum.Material.Slate)
+		colonne(f, "Fleche", p + Vector3.new(0, 59, 0), 1.2, 8, OR, Enum.Material.Foil)
+		banniere(
+			f,
+			CFrame.lookAt(Vector3.new(p.X, 30, p.Z), Vector3.new(c.X, 30, c.Z)) * CFrame.new(0, 0, 9.8),
+			ROUGE,
+			14
+		)
+	end
+end
+
+-- porte d'Honneur : gueule de dragon stylisée (sud, côté village)
+local function porteHonneur(m: Model, c: Vector3)
+	local f = Build.make("Folder", { Name = "PorteHonneur", Parent = m })
+	local p = c + dir(SUD) * (Arene.Colisee.RayonMur + 3)
+	-- tournée vers le village (l'avant de la tête, -Z local, regarde vers l'extérieur)
+	local base = CFrame.lookAt(Vector3.new(p.X, 0, p.Z), Vector3.new(p.X, 0, p.Z) + (p - c) * Vector3.new(1, 0, 1))
+	for _, s in { -1, 1 } do
+		Build.part(
+			f,
+			"Machoire",
+			Vector3.new(4, 16, 8),
+			base * CFrame.new(s * 12, 8, 0),
+			PIERRE_SOMBRE,
+			Enum.Material.Slate
+		)
+		Build.part(
+			f,
+			"Corne",
+			Vector3.new(2, 14, 2),
+			base * CFrame.new(s * 10, 40, 2) * CFrame.Angles(0, 0, -s * 0.5),
+			hex("f1e6c8"),
+			Enum.Material.Marble
+		)
+		Build.part(
+			f,
+			"Oeil",
+			Vector3.new(3, 2, 1),
+			base * CFrame.new(s * 6, 28, -4.6),
+			hex("ff5a1f"),
+			Enum.Material.Neon,
+			{ CanCollide = false }
+		)
+	end
+	Build.part(f, "Crane", Vector3.new(28, 16, 9), base * CFrame.new(0, 26, 0), PIERRE_SOMBRE, Enum.Material.Slate)
+	Build.part(f, "Museau", Vector3.new(20, 6, 6), base * CFrame.new(0, 19, -6), PIERRE_SOMBRE, Enum.Material.Slate)
+	for k = -4, 4 do
+		Build.wedge(
+			f,
+			"Croc",
+			Vector3.new(1.2, 3, 1.2),
+			base * CFrame.new(k * 2.2, 14.5, -7) * CFrame.Angles(math.pi, 0, 0),
+			hex("f1e6c8"),
+			Enum.Material.Marble
+		)
+	end
+	Build.billboard(
+		Build.part(
+			f,
+			"Enseigne",
+			Vector3.new(1, 1, 1),
+			base * CFrame.new(0, 36, -6),
+			OR,
+			Enum.Material.Neon,
+			{ Transparency = 1, CanCollide = false }
+		),
+		"COLISÉE DES BLASONS",
+		OR,
+		UDim2.fromOffset(420, 70),
+		Vector3.new(0, 0, 0)
+	)
+end
+
+local function loge(m: Model, c: Vector3)
+	local f = Build.make("Folder", { Name = "LogeChampions", Parent = m })
+	local p = c + dir(NORD) * 54
+	local base = CFrame.lookAt(Vector3.new(p.X, 0, p.Z), Vector3.new(c.X, 0, c.Z))
+	Build.part(f, "Estrade", Vector3.new(30, 14, 16), base * CFrame.new(0, 7, 0), PIERRE, Enum.Material.Sandstone)
+	Build.part(f, "Tapis", Vector3.new(26, 0.2, 12), base * CFrame.new(0, 14.1, 0), ROUGE, Enum.Material.Fabric)
+	for _, x in { -13, 13 } do
+		for _, z in { -6, 6 } do
+			colonne(f, "Pilier", (base * CFrame.new(x, 14, z)).Position, 1.6, 15, hex("f1e6c8"), Enum.Material.Marble)
+		end
+	end
+	Build.part(f, "Dais", Vector3.new(32, 2, 18), base * CFrame.new(0, 30, 0), ROUGE, Enum.Material.Fabric)
+	Build.part(f, "Trone", Vector3.new(4, 7, 3), base * CFrame.new(0, 17.5, 4), OR, Enum.Material.Foil)
+	brasero(f, (base * CFrame.new(-11, 14, -6)).Position, 3)
+	brasero(f, (base * CFrame.new(11, 14, -6)).Position, 3)
+end
+
+-- parvis dans le village : pupitre et stèles du classement d'arène
+local function parvis(village: Instance, c: Vector3): { Frame }
+	local cfg = Arene.Colisee
+	local f = Build.make("Model", { Name = "ParvisArene", Parent = village })
+	local z = cfg.ParvisZ
+	local socle = Build.part(
+		f,
+		"PupitreArene",
+		Vector3.new(5, 3.5, 3),
+		CFrame.new(0, 1.75, z),
+		PIERRE_SOMBRE,
+		Enum.Material.Slate
+	)
+	Build.part(
+		f,
+		"PupitrePlateau",
+		Vector3.new(6, 0.6, 4),
+		CFrame.new(0, 3.9, z - 0.3) * CFrame.Angles(-0.35, 0, 0),
+		BRONZE,
+		Enum.Material.Metal
+	)
+	Build.part(
+		f,
+		"PupitreEmbleme",
+		Vector3.new(2, 2, 0.3),
+		CFrame.new(0, 2.2, z - 1.6) * CFrame.Angles(0, 0, math.pi / 4),
+		OR,
+		Enum.Material.Neon,
+		{ CanCollide = false }
+	)
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "InviteArene"
+	prompt.ActionText = "Entrer dans l'arène"
+	prompt.ObjectText = "Colisée des Blasons"
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = 12
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = socle
+	Build.billboard(socle, "ARÈNE", OR, UDim2.fromOffset(200, 50), Vector3.new(0, 6, 0))
+	local listes = {}
+	for i, x in { -12, 12 } do
+		local cf = CFrame.lookAt(Vector3.new(x, 9, z + 6), Vector3.new(x, 9, z - 20))
+		local stele = Build.part(f, "SteleArene_" .. i, Vector3.new(7, 18, 2), cf, PIERRE_SOMBRE, Enum.Material.Slate)
+		Build.part(
+			f,
+			"SteleCouronne",
+			Vector3.new(8, 1.2, 2.6),
+			cf * CFrame.new(0, 9.6, 0),
+			BRONZE,
+			Enum.Material.Metal
+		)
+		local sg = Instance.new("SurfaceGui")
+		sg.Face = Enum.NormalId.Front
+		sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		sg.PixelsPerStud = 40
+		sg.LightInfluence = 0
+		sg.Parent = stele
+		local liste = Instance.new("Frame")
+		liste.BackgroundTransparency = 1
+		liste.Size = UDim2.fromScale(1, 1)
+		liste.Parent = sg
+		local lay = Instance.new("UIListLayout")
+		lay.Padding = UDim.new(0, 6)
+		lay.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		lay.Parent = liste
+		local titre = Instance.new("TextLabel")
+		titre.Name = "Titre"
+		titre.LayoutOrder = 0
+		titre.BackgroundTransparency = 1
+		titre.Size = UDim2.new(1, -20, 0, 60)
+		titre.Font = Enum.Font.FredokaOne
+		titre.TextScaled = true
+		titre.TextColor3 = OR
+		titre.Text = if i == 1 then "Classement de l'arène" else "Rangs du serveur"
+		titre.Parent = liste
+		for l = 1, 10 do
+			local t = Instance.new("TextLabel")
+			t.Name = "Ligne" .. l
+			t.LayoutOrder = l
+			t.BackgroundTransparency = 1
+			t.Size = UDim2.new(1, -20, 0, 50)
+			t.Font = Enum.Font.BuilderSansBold
+			t.TextScaled = true
+			t.TextColor3 = Color3.new(1, 1, 1)
+			t.Text = ""
+			t.Parent = liste
+		end
+		table.insert(listes, liste)
+	end
+	local _ = c
+	return listes
+end
+
+function Colisee.build(root: Instance): Refs
+	local c = Layout.ColiseeCenter
+	local m = Build.make("Model", { Name = "ColiseeDesBlasons", Parent = root }) :: Model
+	local runes = piste(m, c)
+	gradins(m, c)
+	mur(m, c)
+	porteHonneur(m, c)
+	loge(m, c)
+	for i = 0, 7 do
+		local a = (i + 0.5) * math.pi / 4
+		brasero(m, c + dir(a) * 38, 4)
+	end
+	local village = root:FindFirstChild("Village") or root
+	local steles = parvis(village, c)
+	local cfg = Arene.Colisee
+	local function plot(s: number): CFrame
+		local p = c + Vector3.new(s * cfg.Plot, 1.4, 0)
+		return CFrame.lookAt(p, Vector3.new(c.X, 1.4, c.Z))
+	end
+	local function poste(s: number): CFrame
+		local p = c + Vector3.new(s * (cfg.RayonPiste - 4), 3.8, -6)
+		return CFrame.lookAt(p, Vector3.new(c.X, 3.8, c.Z))
+	end
+	local refs: Refs = {
+		modele = m,
+		centre = c,
+		plotA = plot(1),
+		plotB = plot(-1),
+		posteA = poste(1),
+		posteB = poste(-1),
+		runes = runes,
+		steles = steles,
+	}
+	Colisee.Refs = refs
+	return refs
+end
+
+return Colisee

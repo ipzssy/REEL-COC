@@ -8,7 +8,7 @@
 -- 8+ + ciel étoilé, double onde de choc, teinte d'écran. Bouton « Passer » ; profil allégé sur téléphone.
 -- Effets : ParticleEmitter, Beam, Neon, PointLight — textures de particules par défaut de Roblox tant que les
 -- textures originales (REFERENCES) ne sont pas importées (ids à renseigner dans TEXTURES).
--- ÉCRIT, NON TESTÉ EN JEU (aucun accès Studio depuis l'environnement de développement).
+-- Finalisation (2026-12-18) : bandes cinéma, Échap/B pour passer, version express groupée, bannière de rareté, contre-jour.
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -16,6 +16,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 local Lighting = game:GetService("Lighting")
 local StarterGui = game:GetService("StarterGui")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = game.ReplicatedStorage.Shared
 local Catalog = require(Shared.Catalog)
@@ -203,9 +204,40 @@ local function buildGui(): (ScreenGui, GuiButton, Frame)
 	flash.BackgroundTransparency = 1
 	flash.BorderSizePixel = 0
 	flash.Parent = gui
+	-- finalisation (2026-12-18) : bandes cinéma fines, masquées sur téléphone
+	if Workspace.CurrentCamera.ViewportSize.X > 900 then
+		for _, y in { 0, 1 } do
+			local b = Instance.new("Frame")
+			b.Name = "Bande"
+			b.BackgroundColor3 = Color3.new(0, 0, 0)
+			b.BorderSizePixel = 0
+			b.AnchorPoint = Vector2.new(0, y)
+			b.Position = UDim2.fromScale(0, y)
+			b.Size = UDim2.fromScale(1, 0)
+			b.Parent = gui
+			TweenService:Create(b, TweenInfo.new(0.4), { Size = UDim2.fromScale(1, 0.05) }):Play()
+		end
+	end
 	gui.Parent = player:WaitForChild("PlayerGui")
 	local skip = Resultat.passer(gui, function()
 		skipRequested = true
+	end)
+	-- Échap / B de la manette / retour arrière : même effet que le bouton, dès 0,5 s
+	local debut = os.clock()
+	local touche: RBXScriptConnection
+	touche = UserInputService.InputBegan:Connect(function(i)
+		if not gui.Parent then
+			touche:Disconnect()
+		elseif
+			os.clock() - debut >= 0.5
+			and (
+				i.KeyCode == Enum.KeyCode.Escape
+				or i.KeyCode == Enum.KeyCode.ButtonB
+				or i.KeyCode == Enum.KeyCode.Backspace
+			)
+		then
+			skipRequested = true
+		end
 	end)
 	return gui, skip, flash
 end
@@ -580,6 +612,10 @@ local function play(r: Reveal)
 	local sens =
 		Sensations.eclosion(if rareInfo then rareInfo.order else 1, SensationsJeu.Eclosion, SensationsJeu.RaretesMax)
 	local speed = prof.cutsceneSpeed / sens.duree
+	-- finalisation : éclosions groupées -> version express (×2,2) tant que d'autres révélations attendent
+	if #queue > 0 then
+		speed *= 2.2
+	end
 	local tier = tierOf(species.rarity)
 	local rcol = Catalog.rarityColor(species.rarity)
 	local elemCol = (ModelFactory.ElementColors :: any)[species.element] or rcol
@@ -874,6 +910,25 @@ local function play(r: Reveal)
 	end)
 	tween(scaleVal, if ok then 0.6 / speed else 0.01, { Value = full * fit }, Enum.EasingStyle.Back)
 	if ok then
+		-- finalisation : nom de la rareté en grand, à la couleur de la rareté (lisible sur tout décor)
+		local ban = Instance.new("TextLabel")
+		ban.Name = "Rarete"
+		ban.BackgroundTransparency = 1
+		ban.AnchorPoint = Vector2.new(0.5, 0.5)
+		ban.Position = UDim2.fromScale(0.5, 0.2)
+		ban.Size = UDim2.fromScale(0.6, 0.06)
+		ban.Font = Enum.Font.FredokaOne
+		ban.TextScaled = true
+		ban.Text = string.upper(if rareInfo then rareInfo.name else species.rarity)
+		ban.TextColor3 = rcol
+		ban.TextStrokeTransparency = 0
+		ban.Parent = gui
+		tween(ban, 0.35 / speed, { Size = UDim2.fromScale(0.6, 0.1 + 0.015 * tier) }, Enum.EasingStyle.Back)
+		-- contre-jour (raretés hautes) : la silhouette sombre s'éclaire de face
+		if tier >= 3 then
+			cc.Brightness = -0.35
+			tween(cc, 0.9 / speed, { Brightness = 0 })
+		end
 		sfx(gui, "revelation", 0.6)
 		-- le dragon s'anime aussitôt : boucle de repos puis son geste (salut, rugissement ou présentation)
 		CreatureAnim.loop(dragon, "Repos")
@@ -928,11 +983,15 @@ local function play(r: Reveal)
 	-- 11. fiche
 	skipRequested = false
 	skip:Destroy()
+	local ban = gui:FindFirstChild("Rarete")
+	if ban then
+		ban:Destroy() -- la fiche reprend la rareté
+	end
 	showCard(gui, r, species, rcol)
 	gui:Destroy()
 	scene:Destroy()
 	cc:Destroy()
-	cam.CameraType = oldType
+	cam.CameraType = if oldType == Enum.CameraType.Scriptable then Enum.CameraType.Custom else oldType
 	cam.CFrame = oldCF
 	cam.FieldOfView = oldFov
 	for k, v in oldLight do

@@ -1,5 +1,25 @@
 # TESTS.md
 
+
+## Finalisation accélérée V1 — 2026-12-18 (place privée v281, essais réels dans Studio, Studio réduit)
+| Essai | Résultat |
+|---|---|
+| Vraie Renaissance (2 M pièces d'essai, 2 emplacements achetés, intention `Rebirth`) | OK : cinématique « Renaissance 1 · Azur » (contour), argent remis à 0, Rebirth 1, emplacements remis, pupitre ProductionSlots Niv. 0 |
+| Caméra après la Renaissance | **DÉFAUT trouvé** (restait figée si lancée pendant la bienvenue) → corrigé, Custom après reconnexion |
+| Reconnexion avec le même profil | OK : Rebirth 1 conservé, base au stade 1, cinématique non rejouée |
+| 2 éclosions à la suite (Primordial puis Commun) | OK : bannière « PRIMORDIAL », bandes 40 px, fiche du Commun ensuite (express) |
+| Accès devant les 7 pupitres (boîte 3×5×3 devant chaque plaque) | avant : 5/7 (un tronc) → après déplacement de l'arbre : 7/7, arbre sans contact |
+| Performances (1 joueur, Studio réduit) | 59 images/s, 7 722 instances, 44 émetteurs, 53 lumières sans ombre, 18 Ko/s : rien à corriger |
+| Images 3D des éclosions | NON FAITES (Studio réduit : écran du propriétaire respecté) |
+| Arène : tests Lune (20 duels de référence de la simulation, rangs, file, abandon, migration) | VERT (check.sh) |
+| Arène : construction du Colisée (place v283) | 391 pièces, aucun chevauchement solide avec le reste du monde |
+| Arène : entraînement réel « facile » | OK : téléporté au bord de la piste, 2 manches, 84 effets, résultat « ni points ni médailles », retour parvis, caméra rendue |
+| Arène : duel classé à 1 joueur | OK : Reflet IA après 21 s, défaite, cote 1000→984, 5 médailles, titre Écuyer |
+| Arène : reconnexion | OK : 984 points, 5 médailles, titre conservés |
+| Arène : abandon d'un entraînement | OK : fin + résultat immédiats, caméra rendue |
+| Arène : duel à 2 vrais joueurs, déconnexion en plein match | NON TESTÉ (Studio multi-clients à lancer) ; couvert seulement par les tests Lune |
+| Performances avec le Colisée | 59 images/s, 7 681 instances, 71 lumières |
+
 ## Contrôle qualité V248 — outils d'essai (2026-12-18)
 Commandes du crochet Studio (`src/ServerScriptService/Server/StudioTestHook.luau`, Studio uniquement), appelées côté
 serveur par `game.ServerStorage.StudioTest:Invoke(...)`. Tests Lune : `tests/outils_studio.spec.luau` (même DataStore et

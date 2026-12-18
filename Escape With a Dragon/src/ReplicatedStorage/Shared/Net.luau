@@ -48,6 +48,17 @@ Net.Events = {
 	"Bapteme", -- C->S : ("commencer" | "atterrir") — V253 baptême de l'air (intention ; BaptemeService décide)
 	"ForceTraining", -- C->S : ("start" | "rep" | "stop") — entraînement de FORCE du personnage (ForceService)
 	"UseMutationItem", -- C->S : (itemId, "dragon" | "egg", uid) — phase 7, fiole de mutation garantie
+	-- Arène « Colisée des Blasons » (finalisation, ArenaService) : intentions seulement, tout est revalidé serveur
+	"ArenaSetTeam", -- C->S : (place 1-3, dragonUid: string ; "" = vider)
+	"ArenaQueue", -- C->S : ("classe" | "entrainement", difficulté: string?)
+	"ArenaCancel", -- C->S : () quitter la file
+	"ArenaPick", -- C->S : (indice 1-3 dans l'équipe) dragon de la manche
+	"ArenaAction", -- C->S : ("esquive" | "capacite" | "ultime")
+	"ArenaForfeit", -- C->S : () abandon (défaite classée, sans aucune perte matérielle)
+	"ArenaClaimReward", -- C->S : (rewardId: string) échange en médailles ou porter un titre
+	"ArenaProfile", -- S->C : rang, points, médailles, équipe, récompenses, classement (affichage)
+	"ArenaState", -- S->C : instantané du combat à 10 Hz (PV, jauges, recharges, préparations)
+	"ArenaEvent", -- S->C : phases du match et événements de combat (télégraphes, coups, esquives) pour les effets
 }
 Net.Functions = {
 	"GetCatalogOdds", -- C->S : (kind) -> probabilités affichées

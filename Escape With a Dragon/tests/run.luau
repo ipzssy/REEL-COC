@@ -50,6 +50,8 @@ for _, name in
 		"sensationsvol",
 		"monturedepart",
 		"basereference",
+		"arene_combat", -- finalisation : arène (formule du duel, fichier d'or de la simulation)
+		"arene_regles", -- finalisation : arène (match, rangs, médailles, récompenses, file, migration)
 	}
 do
 	T.suite(name, require(`./{name}.spec`))

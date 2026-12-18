@@ -29,3 +29,4 @@ require(Controllers.ForceFx).start() -- corrections du propriétaire : entraîne
 require(Controllers.RisqueOeuf).start() -- CQ final phase 1 : Accessible / Risqué / Très difficile avant le vol
 require(Controllers.Mobilite).start() -- CQ final phase 1 : jamais immobilisé après une capture
 require(Controllers.RenaissanceFx).start() -- finalisation : cinématique de Renaissance (locale, passable)
+require(Controllers.AreneFx).start() -- finalisation : arène (combat, caméra, effets, pupitre du parvis)

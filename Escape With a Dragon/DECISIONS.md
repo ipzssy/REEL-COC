@@ -559,3 +559,5 @@ Les grands décors Monde9 posés devant un nid ou la place du gardien ne sont pl
 - 2026-12-18 : phase de finalisation (consigne du propriétaire) : finir l'existant par priorité (FINALISATION.md), aucune
   nouvelle fonctionnalité. Pupitres limités aux 7 améliorations existantes, groupés autour de la forge (aucune place
   libre pour une rangée). Cinématique de Renaissance sans bonus de stade (décisions 2-3 toujours en attente). PROVISOIRE.
+- 2026-12-18 : finalisation accélérée V1 (consigne du propriétaire) : enchaîner les chantiers sans validation
+  intermédiaire ; bonus économiques des stades de Renaissance conservés tels quels ; arène limitée au duel 1 contre 1.

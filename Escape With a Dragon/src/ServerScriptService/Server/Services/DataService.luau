@@ -19,6 +19,8 @@ local HttpService = game:GetService("HttpService")
 local GameConfig = require(game.ReplicatedStorage.Shared.Config.GameConfig)
 local ProfileSchema = require(game.ReplicatedStorage.Shared.Logic.ProfileSchema)
 local Economy = require(game.ReplicatedStorage.Shared.Logic.Economy)
+local AreneProgression = require(game.ReplicatedStorage.Shared.Logic.AreneProgression)
+local AreneConfig = require(game.ReplicatedStorage.Shared.Config.Arene)
 
 -- Bases compactes (2026-12-17) : réglages de la migration v2 -> v3 (emplacements au-delà du plafond).
 local SLOTS_CTX: ProfileSchema.SlotsContext = {
@@ -136,6 +138,9 @@ local function template(): Profile
 		receiptOrder = {},
 		stats = { eggsStolen = 0, guardianEscapes = 0, robuxSpentBuckets = 0 },
 		seasonXp = 0,
+		-- Arène (finalisation) : bloc ajouté aux anciennes sauvegardes par reconcile (clé absente = valeurs par défaut),
+		-- complété champ par champ par ArenaService (AreneProgression.normaliser). Aucun changement de version.
+		arena = AreneProgression.defauts(AreneConfig),
 	}
 	for k, v in ProfileSchema.defaultsV2() do -- structures v2 (combat, favoris, médailles, assistance...)
 		t[k] = v
