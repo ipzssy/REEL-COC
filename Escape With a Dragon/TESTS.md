@@ -1057,4 +1057,4 @@ Deux profils vierges (`ProfilVierge`), aucune ressource injectée. Planches : `C
 | Pupitres : collisions | 7/7 sans contact avec le décor (contrôle pièce par pièce, base 1) ; bases 2-4 : sol seulement |
 | Pupitres : plaques | textes justes (niveau, prix, « manque » quand l'argent ne suffit pas) |
 | Pupitres : achat | OK : maintien de E devant « Dragons producteurs » → niveau 0 → 1, 150 pièces débitées, plaque à jour |
-| Images des pupitres et de la cinématique en 3D | NON FAITES : demandent Studio au premier plan (accord du propriétaire) |
+| Images des pupitres et de la cinématique en 3D | FAITES avec accord (Studio au premier plan, puis réduit) : `CAPTURES/finalisation_2026-12-18/planche_pupitres.jpg`, `planche_renaissance.jpg` (vidéo locale 16 s) ; titre rouge peu lisible sur le décor → contour noir ajouté (place v278) |

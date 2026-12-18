@@ -88,6 +88,8 @@ local function jouer(n: number, baseIndex: number)
 		TextXAlignment = Enum.TextXAlignment.Center,
 	})
 	titre.TextColor3 = st.core
+	titre.TextStrokeColor3 = Color3.new(0, 0, 0)
+	titre.TextStrokeTransparency = 0 -- lisible sur n'importe quel décor (vu en jeu le 2026-12-18)
 	local mult = 1 + GameConfig.Rebirth.MultiplierPerRebirth * n
 	local sous = Kit.texte(ecran, "Production ×" .. mult .. " · Pièces remises à 0", { t = 1.3 }, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -97,6 +99,7 @@ local function jouer(n: number, baseIndex: number)
 		TextXAlignment = Enum.TextXAlignment.Center,
 	})
 	sous.TextColor3 = Color3.new(1, 1, 1)
+	sous.TextStrokeTransparency = 0.2
 	ecran.Parent = gui
 
 	local function terminer()
