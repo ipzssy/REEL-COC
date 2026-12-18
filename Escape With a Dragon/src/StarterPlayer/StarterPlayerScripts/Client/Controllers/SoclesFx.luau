@@ -367,7 +367,8 @@ local function poserLezard(base: number, i: number, r: { [string]: any }): Resul
 	bb.Face = Enum.NormalId.Front
 	bb.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	bb.PixelsPerStud = 46
-	bb.AlwaysOnTop = true
+	-- false : vérifié à l'image dans Studio (V309) ; avec true, la plaque ne s'affichait pas.
+	bb.AlwaysOnTop = false
 	bb.LightInfluence = 0
 	bb.MaxDistance = 80
 	bb.Adornee = ancre

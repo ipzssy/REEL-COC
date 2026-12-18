@@ -1,5 +1,18 @@
 # TESTS.md
 
+## Vérifications Studio affiché — 2026-12-19 (place privée V311, profil `visuels2_1797633000`)
+| Essai | Résultat |
+|---|---|
+| Deux panneaux (capture après) | OK : cases colorées, icônes, niveaux, valeurs → suivante lisibles |
+| Roll 5 socles (vidéo) | OK : 5 tirages, lézards posés sur les autels, carte LANCER 5x |
+| Plaques au-dessus des lézards | OK à l'image après `AlwaysOnTop = false` (nom, rareté, chance, valeur, orbes, vitesse, mutation) |
+| Carte Roll PC, probas ouvertes/fermées | OK |
+| Téléphone simulé, carte fermée | OK, aucun chevauchement |
+| Téléphone simulé, probas ouvertes | À SURVEILLER : bord gauche à ~4 px du bouton « Améliorer » (pas de chevauchement mesuré) |
+| Piste, personnage en marche (vidéo) | OK ; poursuite réelle : niveau 0 → 1 (progrès 0,713) en 12 s |
+| FPS 4 bases remplies, vue base 1, 5 s | 44,8 i/s client (V307 : 41,8), serveur 43,5 Hz (V307 : 44,6) — gain faible |
+| Dragon monté puis descendu (vidéo) | OK : altitude 3 → 8, retour au sol (y 2,9). Décollage depuis l'habitat vu en gros plan seulement |
+
 ## Retours V307 — 2026-12-18 nuit (place privée V309, profil d'essai `visuels_…`)
 | Essai | Résultat |
 |---|---|

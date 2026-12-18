@@ -1,5 +1,9 @@
 # DECISIONS.md
 
+## 2026-12-19
+- Plaques d'infos des lézards : `AlwaysOnTop = false` (seul réglage vu à l'image dans Studio).
+- La version jouable privée est publiée par le propriétaire (Fichier > Publier) : l'outil MCP ne fait qu'enregistrer.
+
 ## Retours V307 (2026-12-18 nuit)
 - Isolement strict : dans Studio, la vraie sauvegarde n'est jamais utilisée sauf si le propriétaire pose lui-même
   ServerStorage « ProfilReelStudio » = true. Sans ProfilVierge : profil « ESSAI_studio_<UserId> ».

@@ -1,5 +1,12 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+## 2026-12-19 — VÉRIFICATIONS STUDIO AFFICHÉ (place privée V311, profil d'essai `visuels2_…`, rien publié)
+Captures et vidéos : `CAPTURES/2026-12-18_retours_v307/` (planche `PLANCHE_RECAP_V311.jpg`). Panneaux, autels, Roll à
+5 socles, plaques d'infos lisibles, carte PC et téléphone, piste, montée/descente du dragon : vus à l'image.
+Correctif : plaques d'infos `AlwaysOnTop = false` (avec `true` elles ne se dessinaient pas). FPS 4 bases : 44,8 i/s
+(V307 : 41,8), serveur 43,5 Hz. **Version jouable privée : enregistrée (V311), PAS publiée** — l'outil ne sait
+qu'enregistrer ; la publication de la place privée se fait par Fichier > Publier sur Roblox (propriétaire).
+
 ## 2026-12-18 nuit — RETOURS V307 (place privée V309, rien publié ; V307 = sauvegarde)
 Panneaux à fonds colorés, autels médiévaux, lézards agrandis, carte du Roll en parchemin (probabilités dépliables),
 piste pavée avec runes gravées et statues sur colonnes, ombres des petits décors coupées, profils d'essai isolés.

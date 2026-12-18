@@ -1,5 +1,9 @@
 # CHANGELOG.md
 
+## 2026-12-19 — vérifications Studio affiché (place privée V311)
+- `SoclesFx` : plaque d'infos `AlwaysOnTop = false` (vérifié à l'image ; avec `true` elle ne s'affichait pas).
+- Captures, vidéos et planche : `CAPTURES/2026-12-18_retours_v307/`.
+
 ## Retours ChatGPT sur la V307 (2026-12-18 nuit, place privée V309)
 - `Pupitres` : cases entièrement colorées (plus de fond noir), icônes, valeurs et niveau agrandis, bois clair.
 - `SoclesFx` : autel médiéval (marches octogonales, fût sculpté, serres, pilier à tête de dragon gueule ouverte,
