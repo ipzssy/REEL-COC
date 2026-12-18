@@ -782,6 +782,8 @@ function EggService.hatchReady(player: Player): number
 						uid = dragonUid,
 						slot = rec.slot,
 						nouveau = nouveau,
+						-- 2026-12-18 : même œuf que dans le nid et l'incubateur (famille du biome), affichage seulement
+						famille = EggFamilies.ofBiome(string.sub(e.eggId or "", 5)),
 					})
 					local d = Catalog.Dragons[e.species]
 					Session.notify(

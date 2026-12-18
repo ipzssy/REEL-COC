@@ -400,6 +400,41 @@ local function croisiere(vol: TrajectoireVol.Vol): number
 	return vol.aller.longueur / math.max(0.1, ph.finAller - ph.accroupi) / (1 - CFG_VOL.Acceleration / 2)
 end
 
+-- 2026-12-18 : un dragon posé entre la caméra et le joueur (ou collé à la caméra : ailes au perchoir) devient
+-- translucide pour ce joueur seulement. Jamais en selle (la monture reste visible).
+local VUE_TRANSLUCIDE = 0.75 -- PROVISOIRE
+local function degagerVue(model: Model, camPos: Vector3, tete: Vector3?)
+	local corps = model:FindFirstChildWhichIsA("BasePart", true)
+	if corps and corps.LocalTransparencyModifier > 0.95 then
+		return -- déjà masqué par un autre effet (baptême de l'air, fusion) : ne rien annuler
+	end
+	local voulu = 0
+	if tete and (model:GetPivot().Position - camPos).Magnitude < 45 then
+		local cf, taille = model:GetBoundingBox()
+		local demi = taille / 2
+		local function dedans(q: Vector3, f: number): boolean
+			return math.abs(q.X) <= demi.X * f and math.abs(q.Y) <= demi.Y * f and math.abs(q.Z) <= demi.Z * f
+		end
+		local c, t = cf:PointToObjectSpace(camPos), cf:PointToObjectSpace(tete)
+		local gene = dedans(c, 1.1)
+		for i = 1, 7 do
+			if gene then
+				break
+			end
+			gene = dedans(c:Lerp(t, i / 8), 0.8)
+		end
+		voulu = if gene then VUE_TRANSLUCIDE else 0
+	end
+	if model:GetAttribute("VueDegagee") ~= voulu then
+		model:SetAttribute("VueDegagee", voulu)
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.LocalTransparencyModifier = voulu
+			end
+		end
+	end
+end
+
 local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 	local dn = GameConfig.DayNight
 	local nuit = DayNight.forced(
@@ -413,6 +448,14 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 			vis.dossier:Destroy()
 			dragonVis[slot] = nil
 		end
+	end
+	local persoVue = game.Players.LocalPlayer.Character
+	-- en selle (attribut « Monture ») : la monture n'est jamais effacée
+	local tete = if game.Players.LocalPlayer:GetAttribute("Monture") ~= nil
+		then nil
+		else persoVue and persoVue:FindFirstChild("Head") :: BasePart?
+	for _, vis in dragonVis do
+		degagerVue(vis.model, camPos, tete and tete.Position)
 	end
 	for _, vue in bases do
 		local base, baseIndex = vue.base, vue.index

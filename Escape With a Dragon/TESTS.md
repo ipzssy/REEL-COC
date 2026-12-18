@@ -1032,10 +1032,17 @@ Deux profils vierges (`ProfilVierge`), aucune ressource injectée. Planches : `C
 | Caresse (invite F) | OK |
 | Monture par le bouton HUD, production à 0/min pendant la balade, retour au perchoir | OK |
 | Décollage, vol, virages, élan | OK (46 i/s pendant l'enregistrement) |
-| Bouton « Monter ! » du conseil | NON CONFIRMÉ : clic de l'outil MCP décalé de la barre du haut (58 px) ; à vérifier à la main |
+| Bouton « Monter ! » du conseil | OK (revérifié aux coordonnées exactes du bouton : état « Montée ») |
 | Orbes du bassin Collecte | OK |
 | Vol d'œuf, poursuite (« Il te talonne ! »), boutons de voyage verrouillés | OK |
 | Retour à la base, pose de l'œuf, éclosion (30 s), révélation et carte | OK (Ventelot, Commun) |
 | Format téléphone (`FormatEssai = Phone`) | OK, mais la bulle de conseil masque le bouton Rebirth |
 | Performances | 40 à 46 i/s avec ffmpeg actif ; mémoire client 486 Mo (Studio total 1 062 Mo) |
 | Plugins Arc / Brushtool | NON INSTALLÉS : `studio.plugin:apis` toujours refusé |
+
+## 2026-12-18 — Vérification des trois corrections (place privée, profil vierge, version 271)
+| Correction | Résultat |
+|---|---|
+| Dragon entre caméra et joueur : translucide | OK (0,75) ; dragon simplement devant le joueur : opaque (0) |
+| Bulle de conseil au téléphone | OK : bulle à x = 172, colonne Index / Rebirth jusqu'à x = 142 ; elle touche encore le bord du bouton Sac |
+| Œuf de la révélation | OK : famille « Nature » envoyée et œuf `Assets.Oeufs.Nature` affiché, comme au nid de la Prairie |

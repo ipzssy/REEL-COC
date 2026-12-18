@@ -84,6 +84,7 @@ export type Reveal = {
 	index: number?,
 	uid: string?,
 	slot: number?,
+	famille: string?, -- famille de l'œuf (biome), envoyée par le serveur depuis le 2026-12-18
 	nouveau: boolean?,
 }
 
@@ -582,7 +583,10 @@ local function play(r: Reveal)
 	local tier = tierOf(species.rarity)
 	local rcol = Catalog.rarityColor(species.rarity)
 	local elemCol = (ModelFactory.ElementColors :: any)[species.element] or rcol
-	local family = EggFamilies.ofElement(species.element)
+	-- 2026-12-18 : l'œuf révélé est celui du nid et de l'incubateur (famille du biome) ; repli : élément du dragon
+	local family = if r.famille and table.find(EggFamilies.List, r.famille)
+		then r.famille
+		else EggFamilies.ofElement(species.element)
 	local fcol = FAMILY_COLORS[family] or FAMILY_COLORS.Nature
 	local rnd = Random.new()
 	skipRequested = GraphicsProfile.passerCinematiques -- réglage du joueur : directement le résultat

@@ -604,12 +604,20 @@ local function placer(b: GuiObject, g: ScreenGui, r: { number }?, menu: boolean)
 		end
 		return
 	end
-	local mieux, note = Vector2.new(m, H - h - bas), -math.huge
+	-- 2026-12-18 : au doigt, la bulle ne recouvre plus la colonne Index / Rebirth (elle se place à sa droite)
+	local gx = m + Kit.px(0.6)
+	if Kit.format ~= "PC" and Kit.format ~= "Console" then
+		local col = g:FindFirstChild("Gauche", true) :: GuiObject?
+		if col and col.Visible then
+			gx = math.max(gx, col.AbsolutePosition.X - g.AbsolutePosition.X + col.AbsoluteSize.X + m)
+		end
+	end
+	local mieux, note = Vector2.new(gx, H - h - bas), -math.huge
 	for _, p in
 		{
-			Vector2.new(m + Kit.px(0.6), H - h - bas),
+			Vector2.new(gx, H - h - bas),
 			Vector2.new(W - w - m, H - h - bas),
-			Vector2.new(m + Kit.px(0.6), haut + Kit.px(1)),
+			Vector2.new(gx, haut + Kit.px(1)),
 			Vector2.new(W - w - m, haut + Kit.px(1)),
 		}
 	do
