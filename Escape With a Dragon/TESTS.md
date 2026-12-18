@@ -1137,3 +1137,12 @@ Deux profils vierges (`ProfilVierge`), aucune ressource injectée. Planches : `C
 - Vitesse : palier 1 gagné après 30 s dans le cercle (marche 18 → 18,25) ; arrêt à la sortie.
 - NON VÉRIFIÉ À L'ÉCRAN (Studio réduit, vue 3D non rendue) : apparence des bases et des panneaux, clic sur le bouton
   ACHETER, invite E, animations d'entraînement. Captures et vidéo à faire avec Studio affiché.
+
+### Vérification à l'écran (2026-12-18, Studio affiché avec accord, place privée enregistrée en V301, rien publié)
+- Base compacte vue du ciel : conforme (captures/2026-12-18_corrections/1_base_compacte.jpg).
+- Panneaux : icônes chargées après quelques secondes ; agrandis (5,4 × 6,8 studs, valeurs plus grosses, chevron « > »
+  car la police n'affiche pas ➜) ; 7 panneaux, aucun contact.
+- VRAI clic souris sur ACHETER (Chance de Roll) : NIV. 0 -> NIV. 1, « +8 % > +16 % » ; panneau trop cher en rouge.
+- VRAIE touche E maintenue devant « Valeur des orbes » : achat fait (1,52 K -> 1,22 K). L'invite n'apparaît que si le
+  panneau est à l'écran (caméra derrière le joueur).
+- Vidéo réelle 30 s (video_corrections_studio_720p.mp4) : base, achats, Force AUTO 1/10 -> 7/10 sans clic, vitesse automatique.

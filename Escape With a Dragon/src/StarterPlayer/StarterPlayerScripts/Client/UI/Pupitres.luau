@@ -43,11 +43,11 @@ local LISTE = {
 -- Zone vérifiée libre dans les 4 bases (relevé de cases libres en jeu). Repère LOCAL de base (positions réduites).
 local ARC = {
 	centre = Vector3.new(27, 0, -61), -- centre de l'hémicycle (au sol) ; le joueur s'y tient et voit tout
-	rayon = 12,
+	rayon = 13.5,
 	ouverture = Vector3.new(-1, 0, 0), -- ouvert vers l'allée d'entrée
 	etendue = math.rad(180), -- angle couvert par les 7 panneaux
 }
-local LARGEUR, HAUTEUR = 4.6, 6 -- tableau (studs)
+local LARGEUR, HAUTEUR = 5.4, 6.8 -- tableau (studs) ; agrandi le 2026-12-18 après essai à l écran
 local PIED = 1.4 -- hauteur du bas du tableau au-dessus du sol
 
 local BOIS = Color3.fromRGB(92, 58, 34)
@@ -213,12 +213,12 @@ local function affichage(tableau: BasePart, x: { any }, achat: () -> ()): Pannea
 	local ligne = Instance.new("Frame")
 	ligne.BackgroundTransparency = 1
 	ligne.AnchorPoint = Vector2.new(0.5, 0.5)
-	ligne.Position = UDim2.fromScale(0.5, 0.635)
-	ligne.Size = UDim2.fromScale(0.94, 0.13)
+	ligne.Position = UDim2.fromScale(0.5, 0.64)
+	ligne.Size = UDim2.fromScale(0.96, 0.17)
 	ligne.Parent = cadre
-	local avant = texte(ligne, "", UDim2.fromScale(0.21, 0.5), UDim2.fromScale(0.42, 1), Color3.new(1, 1, 1), 48)
-	local fleche = texte(ligne, "➜", UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.16, 0.9), OR, 48)
-	local apres = texte(ligne, "", UDim2.fromScale(0.79, 0.5), UDim2.fromScale(0.42, 1), VERT, 48)
+	local avant = texte(ligne, "", UDim2.fromScale(0.215, 0.5), UDim2.fromScale(0.43, 1), Color3.new(1, 1, 1), 80)
+	local fleche = texte(ligne, ">", UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.14, 0.9), OR, 80)
+	local apres = texte(ligne, "", UDim2.fromScale(0.785, 0.5), UDim2.fromScale(0.43, 1), VERT, 80)
 	-- bouton ACHETER + prix
 	local bouton = Instance.new("TextButton")
 	bouton.Name = "Acheter"
@@ -243,7 +243,7 @@ local function affichage(tableau: BasePart, x: { any }, achat: () -> ()): Pannea
 	piece.Size = UDim2.fromScale(0.24, 0.8)
 	piece.ScaleType = Enum.ScaleType.Fit
 	piece.Parent = bouton
-	local prix = texte(bouton, "", UDim2.fromScale(0.62, 0.5), UDim2.fromScale(0.7, 0.86), Color3.new(1, 1, 1), 54)
+	local prix = texte(bouton, "", UDim2.fromScale(0.62, 0.5), UDim2.fromScale(0.7, 0.86), Color3.new(1, 1, 1), 80)
 	bouton.Activated:Connect(achat)
 	return {
 		id = x[1],
@@ -465,7 +465,7 @@ local function rafraichir(s: { [string]: any })
 			local _, cout = Donnees.achats(s, p.id, 1)
 			local riche = cout <= (s.money or 0)
 			p.avant.Text = Donnees.valeurAmelioration(p.id, n)
-			p.fleche.Text = "➜"
+			p.fleche.Text = ">" -- chevron : la police n affiche pas ➜
 			p.apres.Text = Donnees.valeurAmelioration(p.id, n + 1)
 			p.prix.Text = Donnees.fmt(cout)
 			p.bouton.BackgroundColor3 = if riche then VERT else ROUGE

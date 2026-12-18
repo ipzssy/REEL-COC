@@ -896,3 +896,4 @@
 - Entraînement de vitesse automatique, gratuit, sans limite de durée : se tenir dans le cercle de la station (rayon 9,5) ;
   palier L → L+1 en 30 × 1,25^L s (PROVISOIRE), +0,25 stud/s par palier, +3 au maximum (~27 min). Plus de séance payante
   ni de vol sur le dragon de la station ; course sur place et vent autour du joueur.
+- 2026-12-18 (soir, suite) : panneaux agrandis après essai à l'écran (5,4 × 6,8, valeurs 80 px max, chevron), hémicycle rayon 13,5. Place privée enregistrée V301.
