@@ -1,5 +1,11 @@
 # CHANGELOG.md
 
+## Finalisation accélérée V1, contrôle qualité et version candidate (2026-12-18, place privée v288, tag v1-candidate)
+- Arène : l'interface du jeu est masquée pendant un duel et rendue à la fin ; écran Arène lisible au téléphone
+  (boutons dans l'écran) ; marque « IA » sur l'adversaire.
+- Éclosions : nom de rareté en majuscules accentuées (« LÉGENDAIRE »). Renaissance : plan final sans obstacle.
+- Duel à 2 joueurs, déconnexion et récompenses vérifiés ; procédure de sauvegarde et de restauration (FINALISATION.md).
+
 ## Finalisation accélérée V1, livraison 2 (2026-12-18, place privée v281)
 - Éclosions (`HatchReveal`, système existant amélioré) : bandes cinéma (masquées sur téléphone), bannière du nom de la
   rareté à sa couleur, contre-jour qui s'éclaire pour les raretés 5+, Échap / B / retour arrière pour passer dès 0,5 s,

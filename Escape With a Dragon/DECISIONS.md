@@ -561,3 +561,5 @@ Les grands décors Monde9 posés devant un nid ou la place du gardien ne sont pl
   libre pour une rangée). Cinématique de Renaissance sans bonus de stade (décisions 2-3 toujours en attente). PROVISOIRE.
 - 2026-12-18 : finalisation accélérée V1 (consigne du propriétaire) : enchaîner les chantiers sans validation
   intermédiaire ; bonus économiques des stades de Renaissance conservés tels quels ; arène limitée au duel 1 contre 1.
+- 2026-12-18 : version candidate V1 = tag `v1-candidate` + place privée v288 ; intégration dans la place principale et publication réservées à l'accord du propriétaire.
+- 2026-12-18 : pendant un duel d'arène, toutes les interfaces du jeu sont masquées (lisibilité, surtout au téléphone).

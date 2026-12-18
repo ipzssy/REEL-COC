@@ -1,5 +1,10 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+## 2026-12-18 — VERSION CANDIDATE V1 (tag v1-candidate, place privée v288)
+Contrôle qualité groupé fait avec images : duel à 2 joueurs, déconnexion, récompenses, classement, téléphone, éclosions,
+Renaissance, Colisée. Correctifs : HUD masqué en duel, écran Arène au téléphone, accents, plan de Renaissance.
+Restent au propriétaire : vrais appareils / 4 joueurs, intégration puis publication. Détail : FINALISATION.md.
+
 ## 2026-12-18 — FINALISATION ACCÉLÉRÉE V1, livraison 2 (place privée v283)
 Éclosions améliorées, Renaissance vérifiée de bout en bout (bug de caméra corrigé), pupitres dégagés, arène 1 contre 1
 intégrée et testée à 1 joueur. Reste : contrôle qualité groupé avec images 3D et duel à 2 joueurs. Détail : FINALISATION.md.

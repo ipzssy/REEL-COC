@@ -1078,3 +1078,16 @@ Deux profils vierges (`ProfilVierge`), aucune ressource injectée. Planches : `C
 | Pupitres : plaques | textes justes (niveau, prix, « manque » quand l'argent ne suffit pas) |
 | Pupitres : achat | OK : maintien de E devant « Dragons producteurs » → niveau 0 → 1, 150 pièces débitées, plaque à jour |
 | Images des pupitres et de la cinématique en 3D | FAITES avec accord (Studio au premier plan, puis réduit) : `CAPTURES/finalisation_2026-12-18/planche_pupitres.jpg`, `planche_renaissance.jpg` (vidéo locale 16 s) ; titre rouge peu lisible sur le décor → contour noir ajouté (place v278) |
+
+## 2026-12-18 — Contrôle qualité V1 (place privée, Studio affiché avec accord, version 288)
+| Test | Résultat |
+|---|---|
+| Duel IA : HUD masqué, marque « IA », retour du HUD | OK (image) |
+| Écran Arène et classement au format téléphone | OK (image) |
+| Duel classé à 2 joueurs (serveur local + 2 clients) | OK : appariement, choix, dégâts des deux côtés |
+| Déconnexion d'un joueur en plein duel | OK : victoire de l'autre, +16 points, +37 médailles, titre débloqué |
+| Classement global (univers privé) | OK : « 1. Aisko_hm Bronze · 984 » |
+| Éclosions, Renaissance, Colisée à l'image | OK (planches) |
+| Performances, Studio affiché | 59 images/s ; 2 clients : 0,6-0,8 Go libres sur 8 Go |
+| Reconnexion après coupure (20 s) | non prévue en V1 (défaite immédiate) |
+| Vrais appareils, 4 joueurs | NON testé (propriétaire) |

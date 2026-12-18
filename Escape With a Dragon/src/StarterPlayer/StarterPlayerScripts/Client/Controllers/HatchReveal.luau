@@ -919,7 +919,24 @@ local function play(r: Reveal)
 		ban.Size = UDim2.fromScale(0.6, 0.06)
 		ban.Font = Enum.Font.FredokaOne
 		ban.TextScaled = true
-		ban.Text = string.upper(if rareInfo then rareInfo.name else species.rarity)
+		local nomR = string.upper(if rareInfo then rareInfo.name else species.rarity)
+		-- string.upper ignore les lettres accentuées (vu à l'image : « LéGENDAIRE »)
+		for min, maj in
+			{
+				["é"] = "É",
+				["è"] = "È",
+				["ê"] = "Ê",
+				["à"] = "À",
+				["â"] = "Â",
+				["ô"] = "Ô",
+				["î"] = "Î",
+				["û"] = "Û",
+				["ç"] = "Ç",
+			}
+		do
+			nomR = (string.gsub(nomR, min :: string, maj :: string))
+		end
+		ban.Text = nomR
 		ban.TextColor3 = rcol
 		ban.TextStrokeTransparency = 0
 		ban.Parent = gui

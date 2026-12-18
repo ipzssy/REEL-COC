@@ -211,7 +211,27 @@ local function jouer(n: number, baseIndex: number)
 		tw(titre, 0.4, { TextTransparency = 0 })
 		tw(sous, 0.4, { TextTransparency = 0 })
 		local tete = joueur.Character and joueur.Character:FindFirstChild("Head") :: BasePart?
-		local fin = if tete then CFrame.lookAt(tete.Position + Vector3.new(0, 6, 14), tete.Position) else ancienCF
+		-- vu à l'image (2026-12-18) : la caméra finissait dans un arbre ; on prend le 1er angle dégagé autour du joueur
+		local fin = ancienCF
+		if tete then
+			local rp = RaycastParams.new()
+			rp.FilterType = Enum.RaycastFilterType.Exclude
+			rp.FilterDescendantsInstances = { joueur.Character :: Instance }
+			for _, d in
+				{
+					Vector3.new(0, 6, 14),
+					Vector3.new(14, 6, 0),
+					Vector3.new(0, 6, -14),
+					Vector3.new(-14, 6, 0),
+					Vector3.new(0, 12, 6),
+				}
+			do
+				if not Workspace:Raycast(tete.Position, d * 1.15, rp) then
+					fin = CFrame.lookAt(tete.Position + d, tete.Position)
+					break
+				end
+			end
+		end
 		plan(orbite(2.8, 55, 14), fin, if courte then 0.8 else 1.7)
 	end
 	entree:Disconnect()

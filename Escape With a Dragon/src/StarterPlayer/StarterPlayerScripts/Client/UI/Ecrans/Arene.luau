@@ -49,8 +49,11 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 
 	-- ===== colonne de gauche : rang et actions =====
 	local lg = ctx.l * 0.34
-	local g = Kit.boite(c, en(0, 0, lg, ctx.h), { fond = hex("7a1f1f"), coin = 1.4, trait = 0.2 })
-	Kit.rayons(g, hex(pal.couleur), 0.6)
+	local cadre = Kit.boite(c, en(0, 0, lg, ctx.h), { fond = hex("7a1f1f"), coin = 1.4, trait = 0.2 })
+	Kit.rayons(cadre, hex(pal.couleur), 0.6)
+	-- contenu dans une zone à part : sinon la pile range aussi les rayons et pousse les boutons hors de l'écran
+	-- (vu au format téléphone le 2026-12-18)
+	local g = Kit.zone(cadre, { ZIndex = 2 })
 	Kit.marge(g, 1, if tel then 0.6 else 1)
 	Kit.pile(g, if tel then 0.3 else 0.5, nil, Enum.HorizontalAlignment.Center)
 	Kit.titre(g, pal.nom, if tel then 2 else 2.4, { LayoutOrder = 1, Size = dim(1, 0, 0, if tel then 2.4 else 3) }, {

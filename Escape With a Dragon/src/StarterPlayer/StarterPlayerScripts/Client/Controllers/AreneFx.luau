@@ -263,6 +263,25 @@ local function boutonAction(
 	return { b = b, voile = voile }
 end
 
+-- interface du jeu masquée pendant le duel (vu à l'image le 2026-12-18 : HUD, sac et conseils par-dessus le combat)
+local masques: { ScreenGui } = {}
+local function masquerHud()
+	for _, g in player:WaitForChild("PlayerGui"):GetChildren() do
+		if g:IsA("ScreenGui") and g.Name ~= "AreneCombat" and g.Enabled and g.Name ~= "Chat" then
+			g.Enabled = false
+			table.insert(masques, g)
+		end
+	end
+end
+local function rendreHud()
+	for _, g in masques do
+		if g.Parent then
+			g.Enabled = true
+		end
+	end
+	table.clear(masques)
+end
+
 local function fermerCombat()
 	local c = combat
 	if not c then
@@ -272,6 +291,7 @@ local function fermerCombat()
 	delier()
 	c.gui:Destroy()
 	cameraNormale()
+	rendreHud()
 end
 
 local function construireCombat(info: { [string]: any }): Combat
@@ -282,6 +302,7 @@ local function construireCombat(info: { [string]: any }): Combat
 		DisplayOrder = 40,
 		ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
 	})
+	masquerHud()
 	local racine = creer("Frame", gui, { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) })
 	local moi = carteCombattant(racine, false)
 	local lui = carteCombattant(racine, true)
