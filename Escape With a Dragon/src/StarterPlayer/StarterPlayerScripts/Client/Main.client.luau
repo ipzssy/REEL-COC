@@ -6,6 +6,7 @@ local UI = script.Parent.UI
 require(Controllers.State).start()
 require(UI.Hud).start()
 require(UI.Tutoriel).start()
+require(UI.Pupitres).start() -- finalisation : panneaux physiques d'amélioration (sa base seulement)
 require(UI.AdminPanel).start() -- équipe seulement : rien n'est construit sans réponse du serveur
 require(Controllers.Visuals).start()
 require(Controllers.Bienvenue).start() -- V253 : accueil du dragon de départ (une fois par profil), 1re caresse
@@ -27,3 +28,4 @@ require(Controllers.TrainingFx).start() -- phase 9 : station d'entraînement de 
 require(Controllers.ForceFx).start() -- corrections du propriétaire : entraînement de FORCE du personnage
 require(Controllers.RisqueOeuf).start() -- CQ final phase 1 : Accessible / Risqué / Très difficile avant le vol
 require(Controllers.Mobilite).start() -- CQ final phase 1 : jamais immobilisé après une capture
+require(Controllers.RenaissanceFx).start() -- finalisation : cinématique de Renaissance (locale, passable)

@@ -1,5 +1,9 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+## 2026-12-18 — PHASE DE FINALISATION OUVERTE (inventaire : FINALISATION.md)
+Livraison 1 : cinématique de Renaissance et pupitres d'amélioration intégrés et essayés en jeu (place v276) ; images
+3D à faire avec Studio au premier plan. Suivant : éclosions plus spectaculaires (FINALISATION.md n° 3).
+
 ## État au 2026-12-18 — V256 testée en jeu (profil vierge)
 Dragon de départ v2 en jeu : apparence, animations, caresse, monture, décollage et vol OK ; boucle complète
 (orbes → œuf sauvage → poursuite → éclosion) OK. Les trois défauts vus (ailes, bulle au téléphone, œuf de la révélation) sont corrigés et

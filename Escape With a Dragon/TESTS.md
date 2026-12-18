@@ -1046,3 +1046,15 @@ Deux profils vierges (`ProfilVierge`), aucune ressource injectée. Planches : `C
 | Dragon entre caméra et joueur : translucide | OK (0,75) ; dragon simplement devant le joueur : opaque (0) |
 | Bulle de conseil au téléphone | OK : bulle x 172..694, y 127..584 ; colonne jusqu'à x = 142 ; barre du bas dès y = 614 (capture `bulle_telephone_corrigee.jpg`) |
 | Œuf de la révélation | OK : famille « Nature » envoyée et œuf `Assets.Oeufs.Nature` affiché, comme au nid de la Prairie |
+
+## 2026-12-18 — Finalisation, livraison 1 (place privée, profils vierges, Studio réduit : scène 3D non visible)
+| Essai | Résultat |
+|---|---|
+| Cinématique longue (stade 1) | OK : caméra scriptée et HUD masqué de 0,4 à 8,6 s, tout rendu à 10,5 s |
+| Version courte (stade déjà vu) | OK (environ 3 s) |
+| « Passer » (Échap après 1,2 s) | OK : fin à 2,3 s, caméra et HUD rendus |
+| Titre et sous-titre | vus à l'image (capture) ; centrage corrigé ensuite, non recapturé |
+| Pupitres : collisions | 7/7 sans contact avec le décor (contrôle pièce par pièce, base 1) ; bases 2-4 : sol seulement |
+| Pupitres : plaques | textes justes (niveau, prix, « manque » quand l'argent ne suffit pas) |
+| Pupitres : achat | OK : maintien de E devant « Dragons producteurs » → niveau 0 → 1, 150 pièces débitées, plaque à jour |
+| Images des pupitres et de la cinématique en 3D | NON FAITES : demandent Studio au premier plan (accord du propriétaire) |

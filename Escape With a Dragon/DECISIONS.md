@@ -555,3 +555,7 @@ Les grands décors Monde9 posés devant un nid ou la place du gardien ne sont pl
 - 2026-12-18 : dragon de départ v2 conservé en jeu (testé sur profil vierge) ; défauts à corriger : ailes devant la caméra
   près du perchoir, bulle de conseil trop large sur téléphone (masque Rebirth), œuf de la révélation d'une autre couleur
   que l'œuf volé (à vérifier). Corrigés le jour même (v271), voir CHANGELOG. Tests MCP : se déplacer par PathfindingService (character_navigation a bloqué 16 min).
+
+- 2026-12-18 : phase de finalisation (consigne du propriétaire) : finir l'existant par priorité (FINALISATION.md), aucune
+  nouvelle fonctionnalité. Pupitres limités aux 7 améliorations existantes, groupés autour de la forge (aucune place
+  libre pour une rangée). Cinématique de Renaissance sans bonus de stade (décisions 2-3 toujours en attente). PROVISOIRE.

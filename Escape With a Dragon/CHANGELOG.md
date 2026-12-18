@@ -1,5 +1,16 @@
 # CHANGELOG.md
 
+## Finalisation, livraison 1 (2026-12-18, place privée v276)
+- Inventaire des fonctionnalités prévues non terminées : `FINALISATION.md`.
+- Cinématique de Renaissance (`Controllers/RenaissanceFx.luau`) : locale, déclenchée quand le nombre de Renaissances
+  augmente ; 7 plans (serment, vortex, éclat, rune du stade, orbite, salut des dragons, titre « Renaissance n · stade »
+  + multiplicateur) ; version courte 3 s si le stade a déjà été vu dans la session ; « Passer » dès 0,8 s (bouton,
+  Échap, B) ; différée en vol, en selle ou avec un œuf. Durées PROVISOIRES.
+- Pupitres d'amélioration (`UI/Pupitres.luau`) : 7 pupitres de pierre autour de la forge, dans sa propre base, pour les
+  améliorations existantes (la Force reste à la station). Plaque : icône, nom, niveau → suivant, prix (« manque »).
+  « Améliorer » (maintien 0,35 s, E / X) = même achat serveur que la forge ; « Détails » (F / Y) ouvre la forge. Effet
+  et son seulement quand le serveur confirme. Emplacements PROVISOIRES trouvés par recherche automatique de zones libres.
+
 ## Corrections après la séance V256 (2026-12-18, testées en jeu, place privée v271)
 - Ailes devant la caméra : un dragon d'habitat placé entre la caméra et le joueur (ou contre la caméra) devient
   translucide pour ce joueur (`Controllers/Visuals.luau`, `degagerVue`, 0,75 PROVISOIRE) ; jamais en selle, et sans
