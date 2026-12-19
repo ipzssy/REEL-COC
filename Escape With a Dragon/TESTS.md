@@ -1,5 +1,19 @@
 # TESTS.md
 
+## V324 corrections — 2026-12-19 (place privée v330, Studio RÉDUIT, profils isolés)
+Invites déclenchées comme un appui sur E (ProximityPrompt:InputHoldBegin côté client), marche par Humanoid:MoveTo.
+| Essai | Résultat |
+|---|---|
+| Intro la nuit (Essai_V324_nuit1, horloge 0 h) | joueur près d'un œuf du biome 1 : PAS renvoyé à la base ; 48 œufs disponibles |
+| Levier du Roll | actionné à 6 studs : argent 0 -> 0 (tirage gratuit), socle « Adopter · 250 » |
+| Sac rempli naturellement + tapis vert (0 lézard) | récolte réelle 15/15 ; marcher sur le tapis : sac 0/15, +696 pièces, sans touche |
+| Adoption du premier lézard | payée au socle, serveur : 1 lézard ; plus aucun socle à adopter (pas de double) |
+| Capture | œuf volé, gardien rattrape : œuf lâché, joueur déplacé de 0,0 stud (aucune téléportation) |
+| Reprise de l'œuf | invite « Reprendre l'œuf » trouvée et utilisée : œuf de nouveau porté |
+| Anciens joueurs (preparerMigration / verifierMigration) | MIGRATION RÉELLE CONFORME : 30 dragons, 3 lézards, argent, intro « libre » |
+| Alertes après retour à la base | NON VÉRIFIÉ : Studio s'est fermé pendant l'essai |
+| Vidéos, nids perchés, crâne v2 vu en jeu, ailes des gardiens, vol rapide | NON FAITS : Studio ne doit pas passer devant Netflix (consigne du propriétaire) |
+
 ## V324 en jeu — 2026-12-19 (place privée v328, profil neuf Essai_V324_c, Studio affiché avec accord)
 | Essai | Résultat |
 |---|---|
