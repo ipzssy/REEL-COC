@@ -16,6 +16,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local HttpService = game:GetService("HttpService")
 
+local AdminRoles = require(script.Parent.Parent.Config.AdminRoles)
 local GameConfig = require(game.ReplicatedStorage.Shared.Config.GameConfig)
 local RollSocles = require(game.ReplicatedStorage.Shared.Logic.RollSocles)
 local ProfileSchema = require(game.ReplicatedStorage.Shared.Logic.ProfileSchema)
@@ -221,6 +222,15 @@ local function keyFor(player: Player): string
 					.. cle
 					.. "), la vraie sauvegarde n'est pas touchée"
 			)
+		end
+	elseif table.find(AdminRoles.TestPlaces, game.PlaceId) then
+		-- V324 corrections (demande du propriétaire : refaire l'introduction depuis Roblox sans effacer sa sauvegarde) :
+		-- PLACE PRIVÉE DE TEST UNIQUEMENT (jamais la place principale) : ServerStorage « ProfilEssaiEnLigne » = "nom"
+		-- donne à chaque joueur un profil d'essai séparé (« ESSAI_nom_<UserId> », tout neuf la première fois).
+		-- La vraie sauvegarde « P_<UserId> » n'est ni lue ni écrite. Retirer l'attribut = retour à la vraie sauvegarde.
+		local essai = game:GetService("ServerStorage"):GetAttribute("ProfilEssaiEnLigne")
+		if typeof(essai) == "string" and essai ~= "" then
+			cle = "ESSAI_" .. essai .. "_" .. player.UserId
 		end
 	end
 	clesFigees[player] = cle

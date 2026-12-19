@@ -1,6 +1,16 @@
 # TESTS.md
 
 
+
+## Profil débutant en ligne — 2026-12-19 nuit (place privée v336, NON publiée)
+
+- DataService : sur la place privée de test (AdminRoles.TestPlaces) seulement, ServerStorage « ProfilEssaiEnLigne » =
+  « Debutant_1 » donne à chaque joueur un profil séparé « ESSAI_Debutant_1_<UserId> » (tout neuf la première fois) ;
+  la vraie sauvegarde « P_<UserId> » n'est ni lue ni écrite. Place principale : code jamais actif.
+- Place privée enregistrée **v336** = v333 + ce réglage, attribut posé. V323 et toutes les versions restent dans
+  l'historique. **Non publiée** : la fenêtre de Studio est réduite et ne peut être restaurée qu'à la main.
+- Pour revenir à la vraie sauvegarde : retirer l'attribut « ProfilEssaiEnLigne » de ServerStorage, enregistrer, publier.
+
 ## V324 corrections — synchronisation et essai (2026-12-19 soir, place privée v333, profil Essai_V324_fin1, accord écran 30 min)
 
 | Étape | Résultat |
