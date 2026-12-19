@@ -67,8 +67,12 @@ local V = {
 	PartSombre = 0.8,
 	EclatMax = 0.62, -- LightEmission maximale (CQ V4 : 1 saturait sous le bloom ; V319 : 0,5 -> 0,62, plus lisible)
 	-- V319 : la tornade, hors de la base, doit se lire de jour comme de nuit dès le stade 0
-	Opacite = 0.16, -- retranché à la transparence des bras et du bord
-	OrbeTaille = 0.75, -- taille de base d'une orbe interne (× échelle du stade)
+	-- (validé à l'image le 2026-12-19 : de jour, le mélange additif se fondait dans le ciel)
+	Opacite = 0.55, -- facteur appliqué à la transparence des bras et du bord (plus opaque)
+	EmissionBras = 0.15, -- LightEmission des bras et du bord : couleurs pleines, lisibles sur le ciel de jour
+	Saturation = 1.6, -- renforcement de la saturation des bras et du bord
+	OrbeTaille = 1.35, -- taille de base d'une orbe interne (× échelle du stade)
+	TraineeLargeur = 2.2, -- largeur de la traînée (× taille de l'orbe)
 	BordLargeur = 2.2,
 	CouronneLargeur = 3.2, -- stades à couronne : bord plus large et étincelant
 	-- particules : débits (par seconde, avant le facteur du profil graphique)
@@ -148,6 +152,12 @@ end
 -- Luminance perçue (0..1) : les stades clairs saturaient en blanc sous le bloom
 local function lum(c: Color3): number
 	return 0.3 * c.R + 0.59 * c.G + 0.11 * c.B
+end
+
+-- V319 : couleur plus saturée et un peu plus sombre (lisible sur le ciel de jour)
+local function sature(c: Color3): Color3
+	local h, s, v = c:ToHSV()
+	return Color3.fromHSV(h, math.min(1, s * V.Saturation + 0.15), v * 0.85)
 end
 
 -- Interpolation linéaire par morceaux : points = { {u, valeur}, ... } triés par u
@@ -280,7 +290,7 @@ local function construire(baseIndex: number, rebirths: number, opt: Options, par
 				local r = radiusAt(t, st.scale)
 				return Vector3.new(math.cos(a) * r, t * height, math.sin(a) * r)
 			end
-			local function couleur(u: number): Color3
+			local function couleurBrute(u: number): Color3
 				if st.rainbow then
 					return Color3.fromHSV((s / plan.bras + u * 0.3) % 1, 0.65, 1 - 0.6 * u * u)
 				elseif u < 0.5 then
@@ -288,9 +298,12 @@ local function construire(baseIndex: number, rebirths: number, opt: Options, par
 				end
 				return st.core:Lerp(sombre, (u - 0.5) / 0.5)
 			end
+			local function couleur(u: number): Color3
+				return sature(couleurBrute(u))
+			end
 			local function alpha(u: number): number
 				-- bord externe doux, matière dense au milieu, s'efface dans la gorge
-				return voile - V.Opacite + interp({ { 0, 0.78 }, { 0.22, 0.3 }, { 0.7, 0.38 }, { 1, 0.72 } }, u)
+				return (voile + interp({ { 0, 0.78 }, { 0.22, 0.3 }, { 0.7, 0.38 }, { 1, 0.72 } }, u)) * V.Opacite
 			end
 			local function largeur(u: number): number
 				return (V.BrasLargeurHaut + (V.BrasLargeurBas - V.BrasLargeurHaut) * u ^ 0.8) * st.scale
@@ -307,7 +320,7 @@ local function construire(baseIndex: number, rebirths: number, opt: Options, par
 					TextureLength = V.BrasTexture * st.scale,
 					-- défilement de Attachment0 (bord) vers Attachment1 (gorge) : la matière est aspirée
 					TextureSpeed = V.BrasEcoulement + st.spin,
-					LightEmission = glow * 0.8,
+					LightEmission = V.EmissionBras,
 				}
 			end)
 		end
@@ -360,15 +373,15 @@ local function construire(baseIndex: number, rebirths: number, opt: Options, par
 		courbe(rotors[1].part, f, plan.bord, TAU, function(_k, _u0, _u1)
 			return {
 				Name = "Bord",
-				Color = ColorSequence.new(bord, st.spark),
-				Transparency = NumberSequence.new(math.clamp(0.3 + voile - V.Opacite, 0, 1)),
+				Color = ColorSequence.new(sature(bord), sature(st.spark)),
+				Transparency = NumberSequence.new(math.clamp((0.3 + voile) * V.Opacite, 0, 1)),
 				Width0 = (if st.halo then V.CouronneLargeur else V.BordLargeur) * st.scale,
 				Width1 = (if st.halo then V.CouronneLargeur else V.BordLargeur) * st.scale,
 				Texture = if st.halo then SPARKLE else SMOKE,
 				TextureMode = Enum.TextureMode.Wrap,
 				TextureLength = if st.halo then 5 else 12,
 				TextureSpeed = 1.5,
-				LightEmission = glow,
+				LightEmission = V.EmissionBras,
 			}
 		end)
 	end
@@ -578,10 +591,10 @@ local function construire(baseIndex: number, rebirths: number, opt: Options, par
 			local c = if st.rainbow then Color3.fromHSV(g, 0.55, 1) else teintes[(k % #teintes) + 1]
 			o.Color = c
 			local a0 = Instance.new("Attachment")
-			a0.Position = Vector3.new(0, taille * 0.4, 0)
+			a0.Position = Vector3.new(0, taille * 0.4 * V.TraineeLargeur, 0)
 			a0.Parent = o
 			local a1 = Instance.new("Attachment")
-			a1.Position = Vector3.new(0, -taille * 0.4, 0)
+			a1.Position = Vector3.new(0, -taille * 0.4 * V.TraineeLargeur, 0)
 			a1.Parent = o
 			local tr = Instance.new("Trail")
 			tr.Attachment0 = a0
@@ -589,11 +602,11 @@ local function construire(baseIndex: number, rebirths: number, opt: Options, par
 			tr.Lifetime = st.trainee
 			tr.MinLength = 0.05
 			tr.FaceCamera = true
-			tr.LightEmission = math.min(1, 0.6 * st.eclat)
+			tr.LightEmission = math.min(1, 0.3 * st.eclat)
 			tr.LightInfluence = 0
 			tr.Color = ColorSequence.new(c, st.core)
-			tr.Transparency = NumberSequence.new(0.15, 1)
-			tr.WidthScale = NumberSequence.new(1, 0.1)
+			tr.Transparency = NumberSequence.new(0, 1)
+			tr.WidthScale = NumberSequence.new(1, 0.2)
 			tr.Parent = o
 			table.insert(orbes, {
 				part = o,

@@ -1,6 +1,12 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
-## 2026-12-19 — V319 PRÊTE À TESTER (place privée, version 321 ; V317 conservée ; rien publié)
+## 2026-12-19 — V319 VUE À L'IMAGE, PRÊTE À TESTER (place privée, version 323 ; V317 conservée ; rien publié)
+Captures (Studio affiché avec l'accord du propriétaire, puis réduit) : `CAPTURES/v319/PLANCHE_V319.jpg`. De jour, la
+première V319 restait trop pâle (mélange additif fondu dans le ciel) : bras et bord plus opaques (×0,55), couleurs
+saturées, LightEmission 0,15, orbes plus grosses (1,35), traînées plus larges et plus longues (0,9 s au stade 0).
+Lisible de jour comme de nuit à l'image. Panneaux sertis vus en jeu : bien intégrés, entrée dégagée.
+
+### Synchronisation précédente (version 321)
 Synchronisée (VortexStages, VortexFx, Pupitres). Essai court en jeu (Studio réduit) : aucune erreur, client 60 i/s,
 tornade proche : 6 orbes à traînées au stade 0 (bases lointaines : version allégée), 2 avant-corps construits.
 Profil d'essai du propriétaire : `ServerStorage.ProfilVierge = "Proprietaire_V319"` (départ débutant, aucune autre

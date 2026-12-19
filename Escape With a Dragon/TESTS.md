@@ -1244,3 +1244,5 @@ Deux profils vierges (`ProfilVierge`), aucune ressource injectée. Planches : `C
 - `vortex` : orbes internes ≥ 6 au stade 0, jamais de recul et toujours un gain à chaque Renaissance, bornées (≤ 34).
 - `progression`, `debutant`, `pistedraconique` : verts ; `tools/sim_sans_vitesse` : médiane biome 8, biome 12 en 36,9 h.
 - `check.sh` : TOUT EST VERT.
+- En jeu (place privée, 2026-12-19) : tornade lisible de jour et de nuit au stade 0 après réglage, panneaux sertis
+  construits et bien intégrés (captures `CAPTURES/v319/`). Non vu : stades élevés à l'image, essai à deux joueurs.

@@ -65,7 +65,7 @@ function VortexStages.forRebirths(rebirths: number): Stage
 		scale = 1 + math.min(r, 30) * 0.035,
 		-- V319 : chaque Renaissance ajoute des orbes, allonge les spirales et intensifie la lumière (PROVISOIRE)
 		orbes = 6 + 2 * i + math.min(extra, 6),
-		trainee = 0.45 + 0.05 * i + math.min(extra, 10) * 0.01,
+		trainee = 0.9 + 0.06 * i + math.min(extra, 10) * 0.01, -- validé à l'image : 0,9 s au stade 0
 		eclat = 1 + 0.08 * i + math.min(extra, 10) * 0.02,
 	}
 end
