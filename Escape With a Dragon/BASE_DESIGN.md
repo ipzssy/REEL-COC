@@ -131,3 +131,7 @@ Résultat hors Studio : 0 ensemble sans appui (hors vortex, tornade, cristaux ma
 ## V318 (2026-12-19)
 - Vortex derrière la base, à l'extérieur du rempart du fond ; les dragons y prennent leurs orbes.
 - Panneaux d'amélioration muraux contre le rempart avant, de part et d'autre de la porte (aucun pied, entrée dégagée).
+
+## V319 (2026-12-19)
+- Tornade : orbes lumineuses à traînées dans l'entonnoir, plus visible dès le stade 0, plus spectaculaire à chaque Renaissance.
+- Panneaux : avant-corps crénelé du rempart avant (pilastres, appui, linteau, clé de voûte à tête de dragon).

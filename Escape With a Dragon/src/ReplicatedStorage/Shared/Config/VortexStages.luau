@@ -17,6 +17,10 @@ export type Stage = {
 	halo: boolean, -- couronne de lumière au sommet
 	rainbow: boolean, -- filaments multicolores
 	scale: number, -- facteur de taille global
+	-- V319 (2026-12-19) : orbes lumineuses qui tournent DANS l'entonnoir (traînées = spirales magiques), dès le stade 0
+	orbes: number, -- nombre d'orbes internes
+	trainee: number, -- secondes de traînée (longueur des spirales)
+	eclat: number, -- facteur de lumière (lumière du vortex, éclat des orbes)
 }
 
 local VortexStages = {}
@@ -59,6 +63,10 @@ function VortexStages.forRebirths(rebirths: number): Stage
 		halo = d[9],
 		rainbow = d[10],
 		scale = 1 + math.min(r, 30) * 0.035,
+		-- V319 : chaque Renaissance ajoute des orbes, allonge les spirales et intensifie la lumière (PROVISOIRE)
+		orbes = 6 + 2 * i + math.min(extra, 6),
+		trainee = 0.45 + 0.05 * i + math.min(extra, 10) * 0.01,
+		eclat = 1 + 0.08 * i + math.min(extra, 10) * 0.02,
 	}
 end
 

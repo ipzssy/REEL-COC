@@ -1,5 +1,13 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+## 2026-12-19 — V319 ÉCRITE (retour ChatGPT sur la V318 ; tests verts ; rien publié)
+Disposition V318 validée (tornades derrière les bases conservées). Tornade plus lisible dès le stade 0 (bras et bord
+plus opaques, plus d'éclat), orbes lumineuses dont les traînées dessinent des spirales dans l'entonnoir (6 au stade 0,
++2 par Renaissance, traînées plus longues et lumière plus forte à chaque palier). Panneaux sertis dans un avant-corps
+crénelé du rempart (pilastres, appui, linteau, clé de voûte), entrée dégagée. Anciens bonus de vitesse conservés,
+sans remboursement (décision du propriétaire). Équilibrage revérifié : médiane biome 8 à 30 h (min 8), biome 12 en
+36,9 h ; piste au maximum : 18 + 16 = 34 studs/s sans œuf (gardien du biome 12 : 30,5).
+
 ## 2026-12-19 — V318 EN JEU (place privée synchronisée ; V317 = sauvegarde ; rien publié)
 Vu en jeu avec un VRAI profil débutant (argent 0, 2 habitats, dragon de départ ; ni grant, ni ripen) : le dragon
 décolle, franchit le rempart du fond, reste en vol stationnaire dans la queue de la tornade derrière la base, revient

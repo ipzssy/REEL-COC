@@ -1239,3 +1239,8 @@ Deux profils vierges (`ProfilVierge`), aucune ressource injectée. Planches : `C
 - En jeu (Studio, place privée, profil débutant neuf) : cycle habitat → vortex → collecteur → habitat filmé ;
   récolte manuelle 0 → 3 orbes, vente 3 → 0 (+20) ; BuyUpgrade « Speed » refusé ; 6 cases sur les panneaux ;
   client 60 i/s, serveur 60 Hz.
+
+## V319 (2026-12-19, Lune)
+- `vortex` : orbes internes ≥ 6 au stade 0, jamais de recul et toujours un gain à chaque Renaissance, bornées (≤ 34).
+- `progression`, `debutant`, `pistedraconique` : verts ; `tools/sim_sans_vitesse` : médiane biome 8, biome 12 en 36,9 h.
+- `check.sh` : TOUT EST VERT.

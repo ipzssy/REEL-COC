@@ -618,3 +618,9 @@ Retours ChatGPT sur la V314 appliqués sans changer la disposition ni les biomes
   Valeurs choisies par simulation (médiane biome 8 à 30 h, biome 12 en 36,9 h). PROVISOIRE.
 - Anciens achats : gardés comme plancher (max(achats, piste)), sans cumul : aucune perte. Pas de remboursement en
   argent pour l'instant (décision du propriétaire attendue).
+
+## [V] 2026-12-19 — V319 : tornades derrière les bases (définitif), aucun remboursement de vitesse
+- Tornades derrière les bases : validées par le propriétaire et ChatGPT, définitives.
+- Anciens bonus de vitesse : conservés comme plancher, sans remboursement supplémentaire (décision du propriétaire).
+- Tornade : orbes internes 6 + 2 par Renaissance (au plus 34), traînées et lumière croissantes. PROVISOIRE (à juger).
+- Panneaux : avant-corps crénelé du rempart de part et d'autre de la porte.

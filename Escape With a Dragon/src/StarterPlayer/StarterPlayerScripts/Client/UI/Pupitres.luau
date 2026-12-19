@@ -105,13 +105,17 @@ local POSES = {
 	{ centre = Vector3.new(18, 0, MUR_Z), vers = Vector3.new(18, 0, 0) },
 }
 local LARGEUR, HAUTEUR = 13.5, 9.5 -- tableau (studs) — V318 : 10,5 -> 9,5 (mural)
-local PIED = 1.4 -- hauteur du bas du tableau au-dessus du sol (aucun pied : le panneau est fixé au mur)
+local PIED = 0.9 -- hauteur du bas du tableau au-dessus du sol (V319 : 1,4 -> 0,9, posé sur l'appui de pierre)
+-- V319 (2026-12-19, retour ChatGPT sur la V318) : chaque panneau est serti dans un AVANT-CORPS du rempart avant (même
+-- grès, même épaisseur que le mur : Layout / WorldBuilder.buildBaseV312), crénelé, avec pilastres, appui et linteau
+-- de pierre ; la tête de dragon sert de clé de voûte. Les deux avant-corps encadrent la porte sans gêner l'entrée.
+local GRES = Color3.fromRGB(222, 196, 158) -- WorldBuilder REF.Pierre (remparts)
+local GRES_SOMBRE = Color3.fromRGB(150, 128, 104)
+local MUR_EPAISSEUR = 2.2 * 0.8 -- épaisseur du rempart en jeu (2,2 brut × échelle des bases)
 local TITRE = 0.14 -- part de la hauteur occupée par le titre du tableau
 
-local BOIS = Color3.fromRGB(92, 58, 34)
 local BOIS_CLAIR = Color3.fromRGB(138, 92, 52)
 local FER = Color3.fromRGB(58, 56, 60)
-local PIERRE = Color3.fromRGB(128, 120, 110)
 local NOIR = Color3.new(0, 0, 0)
 local VERT = Color3.fromRGB(70, 220, 70)
 local ROUGE = Color3.fromRGB(230, 60, 50)
@@ -286,52 +290,105 @@ local function caseUi(surface: Frame, c: Case, achat: () -> ()): Panneau
 	}
 end
 
--- Structure 3D d'un grand panneau (modèle original) : socle de pierre, deux poteaux de chêne, fronton à tête de dragon,
--- ailes sculptées, cornières de fer, gemmes. pied = repère au sol, -Z tourné vers le joueur.
+-- Structure 3D d'un grand panneau (modèle original). V319 : avant-corps crénelé du rempart (grès), niche, pilastres,
+-- appui et linteau de pierre, tête de dragon en clé de voûte, ferrures, gemme. pied = repère au sol, -Z vers le joueur.
 local function structure(parent: Instance, nom: string, pied: CFrame, couleur: Color3): (Model, BasePart, BasePart)
 	local m = Instance.new("Model")
 	m.Name = nom
 	local demi = LARGEUR / 2
-	-- V318 : panneau mural. Cadre de chêne contre le mur (+Z local), deux consoles de pierre scellées dans le rempart
-	-- sous le tableau, pommeaux lumineux en haut du cadre. Rien ne touche le sol.
+	-- V319 : avant-corps du rempart (le dos touche la face intérieure du mur, +Z local = vers le mur)
+	local haut = PIED + HAUTEUR + 3.1 -- sommet du mur surélevé (au-dessus de la clé de voûte)
+	local zMur = 0.5 + MUR_EPAISSEUR / 2 -- axe du rempart (la pose est à 0,5 stud de sa face intérieure)
+	local larg = LARGEUR + 4.2
 	part(
 		m,
-		"Cadre",
-		Vector3.new(LARGEUR + 1, HAUTEUR + 1, 0.3),
-		pied * CFrame.new(0, PIED + HAUTEUR / 2, 0.33),
-		BOIS,
-		Enum.Material.Wood
+		"AvantCorps",
+		Vector3.new(larg, haut, MUR_EPAISSEUR),
+		pied * CFrame.new(0, haut / 2, zMur),
+		GRES,
+		Enum.Material.Cobblestone
 	)
-	for _, sx in { -1, 1 } do
+	part(
+		m,
+		"Couronnement",
+		Vector3.new(larg + 0.4, 0.45, MUR_EPAISSEUR + 0.5),
+		pied * CFrame.new(0, haut + 0.2, zMur),
+		GRES_SOMBRE,
+		Enum.Material.Slate
+	)
+	for k = 0, 4 do -- merlons, comme le reste du rempart
 		part(
 			m,
-			"Console",
-			Vector3.new(1, 0.9, 1.1),
-			pied * CFrame.new(sx * (demi - 1.6), PIED - 0.5, 0.15),
-			PIERRE,
+			"Merlon",
+			Vector3.new(1.3, 1, MUR_EPAISSEUR),
+			pied * CFrame.new(-larg / 2 + 0.65 + k * (larg - 1.3) / 4, haut + 0.9, zMur),
+			GRES,
+			Enum.Material.Cobblestone
+		)
+	end
+	-- niche : fond de pierre sombre légèrement en retrait, qui fait ressortir le tableau
+	part(
+		m,
+		"Niche",
+		Vector3.new(LARGEUR + 1.2, HAUTEUR + 1.2, 0.2),
+		pied * CFrame.new(0, PIED + HAUTEUR / 2, 0.42),
+		GRES_SOMBRE,
+		Enum.Material.Slate
+	)
+	-- appui (rebord sous le tableau) et linteau (au-dessus), pilastres à chapiteau de part et d'autre
+	part(
+		m,
+		"Appui",
+		Vector3.new(LARGEUR + 2.6, 0.5, 1.1),
+		pied * CFrame.new(0, PIED - 0.25, 0),
+		GRES_SOMBRE,
+		Enum.Material.Slate
+	)
+	part(
+		m,
+		"Linteau",
+		Vector3.new(LARGEUR + 2.6, 0.9, 1.1),
+		pied * CFrame.new(0, PIED + HAUTEUR + 0.45, 0),
+		GRES_SOMBRE,
+		Enum.Material.Slate
+	)
+	for _, sx in { -1, 1 } do
+		local x = sx * (demi + 1.0)
+		part(
+			m,
+			"Pilastre",
+			Vector3.new(1.3, PIED + HAUTEUR + 0.9, 1.0),
+			pied * CFrame.new(x, (PIED + HAUTEUR + 0.9) / 2, 0.05),
+			GRES,
+			Enum.Material.Cobblestone
+		)
+		part(
+			m,
+			"Plinthe",
+			Vector3.new(1.7, 0.6, 1.3),
+			pied * CFrame.new(x, 0.3, 0.05),
+			GRES_SOMBRE,
 			Enum.Material.Slate
 		)
+		part(
+			m,
+			"Chapiteau",
+			Vector3.new(1.8, 0.5, 1.4),
+			pied * CFrame.new(x, PIED + HAUTEUR + 1.1, 0.05),
+			GRES_SOMBRE,
+			Enum.Material.Slate
+		)
+		-- lanterne magique à la couleur du panneau, sur le chapiteau
 		local pommeau = part(
 			m,
 			"Pommeau",
-			Vector3.new(1, 1, 1),
-			pied * CFrame.new(sx * (demi + 0.4), PIED + HAUTEUR + 0.6, 0.1),
+			Vector3.new(0.9, 0.9, 0.9),
+			pied * CFrame.new(x, PIED + HAUTEUR + 1.8, 0.05),
 			couleur,
 			Enum.Material.Neon,
 			Enum.PartType.Ball
 		)
 		pommeau.CanCollide = false
-		local aile = Instance.new("WedgePart") -- aile de dragon sculptée sur le côté
-		aile.Name = "Aile"
-		aile.Anchored = true
-		aile.CanCollide = false
-		aile.Size = Vector3.new(0.25, 3.2, 2.2)
-		aile.CFrame = pied
-			* CFrame.new(sx * (demi + 1.5), PIED + HAUTEUR - 0.6, 0.2)
-			* CFrame.Angles(0, sx * math.pi / 2, 0)
-		aile.Color = Color3.fromRGB(150, 40, 36)
-		aile.Material = Enum.Material.Slate
-		aile.Parent = m
 	end
 	local tableau = part(
 		m,
@@ -351,31 +408,11 @@ local function structure(parent: Instance, nom: string, pied: CFrame, couleur: C
 			Enum.Material.Metal
 		)
 	end
-	part(
-		m,
-		"Fronton",
-		Vector3.new(LARGEUR + 1.8, 0.55, 1),
-		pied * CFrame.new(0, PIED + HAUTEUR + 0.5, 0.1),
-		BOIS,
-		Enum.Material.Wood
-	)
-	for _, sx in { -1, 1 } do
-		local pan = Instance.new("WedgePart")
-		pan.Name = "Toit"
-		pan.Anchored = true
-		pan.Size = Vector3.new(1.4, 1.2, (LARGEUR + 2) / 2)
-		pan.CFrame = pied
-			* CFrame.new(sx * (LARGEUR + 2) / 4, PIED + HAUTEUR + 1.35, 0.1)
-			* CFrame.Angles(0, sx * math.pi / 2, 0)
-		pan.Color = Color3.fromRGB(120, 40, 36)
-		pan.Material = Enum.Material.Slate
-		pan.Parent = m
-	end
 	local tete = part(
 		m,
 		"TeteDragon",
 		Vector3.new(1.3, 1, 1.5),
-		pied * CFrame.new(0, PIED + HAUTEUR + 2.2, -0.2),
+		pied * CFrame.new(0, PIED + HAUTEUR + 1.45, -0.2), -- V319 : clé de voûte posée sur le linteau
 		Color3.fromRGB(70, 66, 62),
 		Enum.Material.Basalt
 	)

@@ -65,7 +65,10 @@ local V = {
 	RotorAspiration = 0.8,
 	Sombre = Color3.fromRGB(10, 5, 22), -- teinte de la gorge (mélangée au cœur du stade)
 	PartSombre = 0.8,
-	EclatMax = 0.5, -- LightEmission maximale (CQ V4 : 1 saturait sous le bloom)
+	EclatMax = 0.62, -- LightEmission maximale (CQ V4 : 1 saturait sous le bloom ; V319 : 0,5 -> 0,62, plus lisible)
+	-- V319 : la tornade, hors de la base, doit se lire de jour comme de nuit dès le stade 0
+	Opacite = 0.16, -- retranché à la transparence des bras et du bord
+	OrbeTaille = 0.75, -- taille de base d'une orbe interne (× échelle du stade)
 	BordLargeur = 2.2,
 	CouronneLargeur = 3.2, -- stades à couronne : bord plus large et étincelant
 	-- particules : débits (par seconde, avant le facteur du profil graphique)
@@ -80,6 +83,8 @@ local V = {
 }
 
 type Rotor = { part: Part, vitesse: number, angle: number, decalage: CFrame }
+-- V319 : orbe interne : f = part du rayon (intérieur plus rapide), ph = phase, w/ph2 = montée et descente lentes
+type Orbe = { part: Part, f: number, ph: number, w: number, ph2: number, vit: number }
 
 type Etat = {
 	stage: number,
@@ -91,6 +96,7 @@ type Etat = {
 	rotors: { Rotor },
 	emetteurs: { ParticleEmitter },
 	orbiteurs: { BasePart },
+	orbes: { Orbe },
 	eclair: Beam?,
 	eclairA: Attachment?,
 	eclairB: Attachment?,
@@ -284,7 +290,7 @@ local function construire(baseIndex: number, rebirths: number, opt: Options, par
 			end
 			local function alpha(u: number): number
 				-- bord externe doux, matière dense au milieu, s'efface dans la gorge
-				return voile + interp({ { 0, 0.78 }, { 0.22, 0.3 }, { 0.7, 0.38 }, { 1, 0.72 } }, u)
+				return voile - V.Opacite + interp({ { 0, 0.78 }, { 0.22, 0.3 }, { 0.7, 0.38 }, { 1, 0.72 } }, u)
 			end
 			local function largeur(u: number): number
 				return (V.BrasLargeurHaut + (V.BrasLargeurBas - V.BrasLargeurHaut) * u ^ 0.8) * st.scale
@@ -355,7 +361,7 @@ local function construire(baseIndex: number, rebirths: number, opt: Options, par
 			return {
 				Name = "Bord",
 				Color = ColorSequence.new(bord, st.spark),
-				Transparency = NumberSequence.new(math.clamp(0.3 + voile, 0, 1)),
+				Transparency = NumberSequence.new(math.clamp(0.3 + voile - V.Opacite, 0, 1)),
 				Width0 = (if st.halo then V.CouronneLargeur else V.BordLargeur) * st.scale,
 				Width1 = (if st.halo then V.CouronneLargeur else V.BordLargeur) * st.scale,
 				Texture = if st.halo then SPARKLE else SMOKE,
@@ -555,6 +561,51 @@ local function construire(baseIndex: number, rebirths: number, opt: Options, par
 		end
 	end
 
+	-- 8b. V319 : orbes lumineuses dans l'entonnoir. Elles tournent dans le sens du tourbillon (les plus proches de l'axe
+	-- plus vite), montent et descendent lentement ; leur traînée dessine des spirales magiques. Nombre, longueur des
+	-- traînées et éclat augmentent à chaque Renaissance (VortexStages : orbes, trainee, eclat).
+	local orbes: { Orbe } = {}
+	if plan.orbiteurs then
+		local n = if opt.niveau <= VortexLod.COMPLET then st.orbes else math.ceil(st.orbes / 2)
+		local teintes = { st.spark, st.core:Lerp(st.spark, 0.45), st.edge:Lerp(st.spark, 0.35) }
+		for k = 1, n do
+			local g = (k * 0.618034) % 1
+			local taille = (V.OrbeTaille + 0.45 * ((k * 0.29) % 1)) * st.scale
+			local o = anchorPart("OrbeVortex", dossier, center, Vector3.one * taille)
+			o.Shape = Enum.PartType.Ball
+			o.Material = Enum.Material.Neon
+			o.Transparency = 0
+			local c = if st.rainbow then Color3.fromHSV(g, 0.55, 1) else teintes[(k % #teintes) + 1]
+			o.Color = c
+			local a0 = Instance.new("Attachment")
+			a0.Position = Vector3.new(0, taille * 0.4, 0)
+			a0.Parent = o
+			local a1 = Instance.new("Attachment")
+			a1.Position = Vector3.new(0, -taille * 0.4, 0)
+			a1.Parent = o
+			local tr = Instance.new("Trail")
+			tr.Attachment0 = a0
+			tr.Attachment1 = a1
+			tr.Lifetime = st.trainee
+			tr.MinLength = 0.05
+			tr.FaceCamera = true
+			tr.LightEmission = math.min(1, 0.6 * st.eclat)
+			tr.LightInfluence = 0
+			tr.Color = ColorSequence.new(c, st.core)
+			tr.Transparency = NumberSequence.new(0.15, 1)
+			tr.WidthScale = NumberSequence.new(1, 0.1)
+			tr.Parent = o
+			table.insert(orbes, {
+				part = o,
+				f = 0.3 + 0.62 * g,
+				ph = k / n * TAU,
+				w = 0.18 + 0.16 * ((k * 0.37) % 1),
+				ph2 = (k * 2.39) % TAU,
+				vit = 1.9 - 0.9 * g,
+			})
+		end
+	end
+
 	-- 9. Lumière douce (une seule par vortex, de près, si le profil graphique l'autorise)
 	if plan.lumiere > 0 and opt.lumiere then
 		local att = Instance.new("Attachment")
@@ -562,8 +613,8 @@ local function construire(baseIndex: number, rebirths: number, opt: Options, par
 		att.Parent = fixe
 		local light = Instance.new("PointLight")
 		light.Color = st.core
-		light.Range = V.PorteeLumiere
-		light.Brightness = V.Lumiere
+		light.Range = V.PorteeLumiere * math.min(1.5, st.eclat)
+		light.Brightness = V.Lumiere * st.eclat -- V319 : plus lumineux à chaque Renaissance
 		light.Parent = att
 	end
 
@@ -585,6 +636,7 @@ local function construire(baseIndex: number, rebirths: number, opt: Options, par
 		rotors = rotors,
 		emetteurs = emetteurs,
 		orbiteurs = orbiteurs,
+		orbes = orbes,
 		eclair = eclair,
 		eclairA = eclairA,
 		eclairB = eclairB,
@@ -613,6 +665,20 @@ local function animer(dt: number)
 		for _, r in e.rotors do
 			r.angle = (r.angle + dt * e.spin * r.vitesse * TAU) % TAU
 			r.part.CFrame = c * r.decalage * CFrame.Angles(0, r.angle, 0)
+		end
+		if #e.orbes > 0 then
+			-- V319 : orbes internes (déplacement groupé, une seule écriture par image)
+			local st = VortexStages.forRebirths(e.stage)
+			local parts: { BasePart } = table.create(#e.orbes) :: any
+			local cfs: { CFrame } = table.create(#e.orbes)
+			for k, o in e.orbes do
+				local t = 0.12 + 0.72 * (0.5 + 0.5 * math.sin(horloge * o.w + o.ph2))
+				local a = o.ph + horloge * e.spin * TAU * o.vit
+				local r = radiusAt(t, st.scale) * o.f
+				parts[k] = o.part
+				cfs[k] = c * CFrame.new(math.cos(a) * r, t * e.height, math.sin(a) * r)
+			end
+			Workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
 		end
 		if #e.orbiteurs > 0 then
 			local st = VortexStages.forRebirths(e.stage)

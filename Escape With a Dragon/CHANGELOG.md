@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-12-19 — V319 (retour ChatGPT sur la V318 : tornade et panneaux)
+- `VortexStages` : champs `orbes` (6 au stade 0, +2 par Renaissance), `trainee`, `eclat`. `VortexFx` : orbes lumineuses
+  à traînées qui tournent dans l'entonnoir (spirales magiques, intérieur plus rapide, montée et descente lentes,
+  `BulkMoveTo`), bras et bord plus opaques (`Opacite` 0,16), éclat 0,5 → 0,62, lumière plus forte à chaque Renaissance.
+- `Pupitres` : avant-corps crénelé du rempart (grès, épaisseur du mur), niche, pilastres à chapiteau et lanterne,
+  appui et linteau de pierre, tête de dragon en clé de voûte ; panneau abaissé (pied 1,4 → 0,9).
+
 ## 2026-12-19 — V318 (vortex extérieur, panneaux muraux, vitesse entraînée seulement)
 - `Layout` : vortex derrière la base, hors du rempart du fond (`Vortex` (0,66,66), `QueueVortex` (0,15,62) bruts).
   `VortexFx` : bas de la tornade abaissé (38 → 26) ; stades de Renaissance inchangés.
