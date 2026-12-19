@@ -9,8 +9,9 @@ Vu en jeu, 4 bases remplies (8 dragons, lézards au maximum, 3 œufs qui couvent
 serveur 59,6 Hz, 10 752 pièces dans workspace (839 à 927 par base), mémoire client 2,2 Go.
 Corrigé à l'image : têtes sculptées couchées (pivot faussé par le PrimaryPart importé) → réinstallées debout.
 Films : `CAPTURES/v316/visite_village_base_v316.mp4`, `cycle_production_v316.mp4` (30 s chacun, limite de l'outil) ;
-planche `CAPTURES/v316/PLANCHE_V316.jpg`. Non fait : vente et éclosion filmées de bout en bout (le film montre production,
-transport et collecteur), essai à deux joueurs réels.
+planche `CAPTURES/v316/PLANCHE_V316.jpg`. 3e film `vente_eclosion_v316.mp4` : lézards qui vident le collecteur et vendent (argent 1,43 B → 1,44 B),
+puis éclosion d'un œuf mûri (révélation « Commun », nouveau dragon). Non fait : essai à deux joueurs réels ; récolte
+manuelle au sac non montrée (les lézards avaient déjà vidé le collecteur).
 
 ## 2026-12-19 — V312 SYNCHRONISÉE ET VUE EN JEU (place privée, version 314 enregistrée ; rien publié)
 Profil d'essai neuf (argent 0, 2 habitats). Vu à l'image : base compacte identique ×4 (702 pièces chacune), porte avec
