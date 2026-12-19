@@ -11,6 +11,7 @@ local Shared = game.ReplicatedStorage.Shared
 local Build = require(Shared.Util.Build)
 local Layout = require(Shared.Config.Layout)
 local Arene = require(Shared.Config.Arene)
+local Sculptures = require(script.Parent.Sculptures) -- V315 : têtes de dragon modelées dans Blender
 
 local Colisee = {}
 
@@ -404,7 +405,9 @@ local function statueAssise(parent: Instance, cf: CFrame)
 	Build.part(parent, "StatueSocleOr", Vector3.new(8.4, 0.4, 8.4), cf * CFrame.new(0, 3.1, 0), OR, Enum.Material.Foil)
 	p("StatueCorps", Vector3.new(4, 6, 5), CFrame.new(0, 6.3, 0.6) * CFrame.Angles(math.rad(-12), 0, 0))
 	p("StatueCou", Vector3.new(2.2, 4, 2.4), CFrame.new(0, 10, -1.2) * CFrame.Angles(math.rad(-20), 0, 0))
-	teteSculptee(parent, cf * CFrame.new(0, 12.4, -2.4), 0.55)
+	if not Sculptures.poser(parent, "TeteDragon", cf * CFrame.new(0, 11.1, -1.9), 5.2) then
+		teteSculptee(parent, cf * CFrame.new(0, 12.4, -2.4), 0.55)
+	end
 	for _, sx in { -1, 1 } do
 		p("StatuePatte", Vector3.new(1.4, 3.6, 1.6), CFrame.new(sx * 1.4, 4.9, -2.2))
 		p("StatueCuisse", Vector3.new(1.8, 3, 4), CFrame.new(sx * 2.4, 4.6, 1.2))
@@ -483,7 +486,10 @@ local function entreeMonumentale(village: Instance)
 	l.TextColor3 = hex("5a3a1a")
 	l.Text = "COLISÉE DES BLASONS"
 	l.Parent = sg
-	teteSculptee(f, face * CFrame.new(0, 33, -1.5), 1.25)
+	-- V315 : sculpture monumentale modelée dans Blender (cornes, écailles, crocs, yeux de braise) sur l'arche
+	if not Sculptures.poser(f, "TeteDragon", face * CFrame.new(0, 29, -0.8), 15) then
+		teteSculptee(f, face * CFrame.new(0, 33, -1.5), 1.25)
+	end
 	-- avenue lumineuse depuis la place : braseros alternés et liserés de runes au sol
 	local pc = Layout.PlazaCenter
 	local z0, z1 = pc.Z + Layout.PlazaRadius + 4, zP - 12

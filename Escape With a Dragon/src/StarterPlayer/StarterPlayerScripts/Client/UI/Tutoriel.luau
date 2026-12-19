@@ -283,7 +283,8 @@ end
 local function construireBulle(n: number, s: { [string]: any })
 	local e = ETAPES[n]
 	local tel = Kit.tel()
-	local l = if depliee then (if tel then 24 else 26) elseif tel then 22 else 23 -- CQ V8 : bulle plus étroite
+	-- V315 : repliée = simple pastille (guide + titre de quelques mots), aucun texte à lire
+	local l = if depliee then (if tel then 24 else 26) elseif tel then 15 else 16
 	local b = creer("TextButton", vue, {
 		Name = "Bulle",
 		Text = "",
@@ -332,8 +333,8 @@ local function construireBulle(n: number, s: { [string]: any })
 	local tete = Kit.zone(c, { LayoutOrder = 1, Size = dim(1, 0, 0, 1.9) })
 	Kit.marge(tete, if depliee then 6.4 else 3.6, 0, 0, 0)
 	Kit.ligne(tete, 0.5)
-	Kit.plaque(tete, "Conseil", Kit.ENCRE, Kit.BLANC, 1, { LayoutOrder = 1 })
 	if depliee then
+		Kit.plaque(tete, "Conseil", Kit.ENCRE, Kit.BLANC, 1, { LayoutOrder = 1 })
 		if e.puce then
 			Kit.puce(tete, e.puce, nil, { t = 0.9 }, { LayoutOrder = 2 })
 		end
@@ -345,6 +346,7 @@ local function construireBulle(n: number, s: { [string]: any })
 		Kit.titre(c, e.t, 1.65, { LayoutOrder = 2, Size = dim(1, 0, 0, 2.1) }, { ajuste = true })
 	end
 	local x = Kit.texte(c, consigne(n, s), { t = 1.2, multi = true }, { LayoutOrder = 3, Name = "Consigne" })
+	x.Visible = depliee -- V315 : la consigne écrite seulement si le joueur ouvre la bulle (flèches et chemins guident)
 	local ligne = Kit.zone(c, { LayoutOrder = 4, Size = dim(1, 0, 0, 1.7), Name = "Progression", Visible = false })
 	Kit.ligne(ligne, 0.7)
 	local zj = Kit.zone(ligne, { LayoutOrder = 1, Size = dim(0, 0, 0, 1) })
@@ -566,7 +568,7 @@ function dessiner()
 		-- (Assistance.bubbleScale : au moins 12 px, au plus la moitié de la largeur de l'écran)
 		local remAvant = Kit.rem
 		local cam = workspace.CurrentCamera
-		local largeur = if depliee then (if Kit.tel() then 24 else 26) elseif Kit.tel() then 22 else 23
+		local largeur = if depliee then (if Kit.tel() then 24 else 26) elseif Kit.tel() then 15 else 16
 		Kit.rem = remAvant
 			* Assistance.bubbleScale(remAvant, Kit.tel(), if cam then cam.ViewportSize.X else 800, largeur)
 		local ok, err: any = pcall(function()

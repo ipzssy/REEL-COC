@@ -24,6 +24,7 @@ require(Controllers.VolFx).start() -- §0.4 : vrai vol à dos de dragon (Input A
 require(Controllers.MountFx).start()
 require(Controllers.BaptemeFx).start() -- V253 : baptême de l'air (invite « Voler », compteur, « Atterrir »)
 require(Controllers.ExplorerFx).start() -- phase 9 : lézards explorateurs
+require(Controllers.OrbitesFx).start() -- V315 : orbes du collecteur et lucioles des nids en orbite
 require(Controllers.SoclesFx).start() -- 2026-12-18 nuit : Roll en 3D sur les socles de la base
 require(Controllers.PisteFx).start() -- 2026-12-18 : Piste draconique (course avec l'œuf, effets, interface)
 require(Controllers.RisqueOeuf).start() -- CQ final phase 1 : Accessible / Risqué / Très difficile avant le vol

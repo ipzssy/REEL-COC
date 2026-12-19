@@ -359,14 +359,15 @@ local function construire(i: number, dossier: Folder)
 		)
 		t1.CanCollide, t2.CanCollide = false, false
 	end
-	-- statues VISIBLES : sur une colonne de pierre, à 1,8 fois la taille d'avant ; l'entrée (+X local) reste libre
-	for _, a in { math.rad(150), math.rad(210), math.rad(270), math.rad(90) } do
+	-- statues VISIBLES : sur une colonne de pierre ; l'entrée (+X local) reste libre. V315 : plus que deux statues,
+	-- côté rempart et côté collecteur (celles de l'arrière masquaient les deux premiers habitats), un peu plus basses.
+	for _, a in { math.rad(180), math.rad(90) } do
 		local pos = o * CFrame.Angles(0, a, 0) * CFrame.new(R + 2.6, 0, 0)
 		local base = CFrame.lookAt(pos.Position, o.Position)
 		part(m, "Colonne", Vector3.new(1.9, 1.4, 1.9), base * CFrame.new(0, 0.7, 0), PIERRE_SOMBRE, Enum.Material.Slate)
 		part(m, "Chapiteau", Vector3.new(2.3, 0.25, 2.3), base * CFrame.new(0, 1.5, 0), PIERRE, Enum.Material.Slate)
 		local st = statue(m, base * CFrame.new(0, 1.62, 0))
-		st:ScaleTo(1.8)
+		st:ScaleTo(1.5)
 		local boite, taille = st:GetBoundingBox() -- reposer la statue agrandie sur le chapiteau
 		local dessus = (base * CFrame.new(0, 1.625, 0)).Position.Y
 		st:PivotTo(st:GetPivot() + Vector3.new(0, dessus - (boite.Position.Y - taille.Y / 2), 0))

@@ -249,3 +249,10 @@ Identifiants dans `src/ReplicatedStorage/Shared/Config/Animations.luau` (jeux `D
 - Modèles Lot_01 à Lot_06 : 86295572165796, 118007545393019, 77068879509743, 70821218153061, 101797007740911, 91942185597449
 - Textures Lezards_01 à 15 : 78556805586070, 112590095198280, 93426269993059, 102777532690908, 127349842482226, 130768404104940, 113407413739562, 74673245010937, 109930397933601, 128510037359503, 96984748327754, 127805698110872, 123023280399322, 86254625018547, 96685664080936
 - Animations (24, toutes Approved) : voir `src/ReplicatedStorage/Shared/Config/Animations.luau`, jeux `Lizard_*`.
+
+## Sculptures V315 (2026-12-19, `blender/scripts/sculptures_v315.py` -> `blender/sculptures/`, Assets.Decor.<Nom>)
+Installées par `tools/studio/install_sculptures.luau` (pivot au sol, avant = -Z). Couleurs et matériaux réglés en jeu.
+| Nom | Model | Parties |
+|---|---|---|
+| TeteDragon | 83451179238337 | Tete (pierre), Cornes (ivoire), Yeux (néon) |
+| Griffe | 125243464502037 | Griffe (talon ivoire), Socle (doigt de pierre) |

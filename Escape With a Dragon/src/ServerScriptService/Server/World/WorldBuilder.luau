@@ -17,6 +17,7 @@ local WorldAmbience = require(script.Parent.WorldAmbience)
 local BiomeDressing = require(script.Parent.BiomeDressing)
 local Monde9 = require(script.Parent.Monde9)
 local Colisee = require(script.Parent.Colisee) -- finalisation : arène
+local Sculptures = require(script.Parent.Sculptures) -- V315 : sculptures Blender (repli : pièces)
 local VortexStages = require(Shared.Config.VortexStages)
 local Espace = require(Shared.Config.Espace)
 local BaseReference = require(Shared.Config.BaseReference)
@@ -4251,7 +4252,7 @@ local function teteDragon(parent: Instance, cf: CFrame, s: number, pierre: Color
 end
 
 -- Griffe sculptée qui monte de g (repère au sol) et se recourbe vers -Z. h = hauteur.
-local function griffe(parent: Instance, g: CFrame, h: number, couleur: Color3)
+local function griffePieces(parent: Instance, g: CFrame, h: number, couleur: Color3)
 	local w = h * 0.3
 	rPart(
 		parent,
@@ -4278,6 +4279,29 @@ local function griffe(parent: Instance, g: CFrame, h: number, couleur: Color3)
 		couleur,
 		Enum.Material.Marble
 	)
+end
+
+-- V315 : griffe modelée dans Blender (talon d'ivoire sur un doigt de pierre écailleux) ; repli : assemblage de pièces.
+local function griffe(parent: Instance, g: CFrame, h: number, couleur: Color3)
+	local t: Sculptures.Teintes = {
+		Griffe = { couleur = couleur, matiere = Enum.Material.Marble },
+		Socle = { couleur = REF.PierreSombre, matiere = Enum.Material.Slate },
+	}
+	if not Sculptures.poser(parent, "Griffe", g, h * 1.1, t) then
+		griffePieces(parent, g, h, couleur)
+	end
+end
+
+-- V315 : tête de dragon modelée dans Blender (base posée en sol, museau vers -Z) ; repli : teteDragon (pièces).
+local function teteSculptee(parent: Instance, sol: CFrame, taille: number, pierre: Color3, yeux: Color3)
+	local t: Sculptures.Teintes = {
+		Tete = { couleur = pierre, matiere = Enum.Material.Slate },
+		Cornes = { couleur = V3.Ivoire, matiere = Enum.Material.Marble },
+		Yeux = { couleur = yeux, matiere = Enum.Material.Neon },
+	}
+	if not Sculptures.poser(parent, "TeteDragon", sol, taille, t) then
+		teteDragon(parent, sol * CFrame.new(0, taille * 0.27, 0), taille / 5.6, pierre, yeux)
+	end
 end
 
 -- Anneau de rune au sol (seul le liseré lumineux dépasse). Diamètre d.
@@ -4365,13 +4389,24 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		rPart(A, "PilierSocle", Vector3.new(5, 1.4, 5), L(x, 0.7, zP), REF.PierreSombre, Enum.Material.Slate, true)
 		rPart(A, "Pilier", Vector3.new(3.8, 10, 3.8), L(x, 6.4, zP), REF.Pierre, Enum.Material.Cobblestone, true)
 		rPart(A, "PilierChapiteau", Vector3.new(4.6, 0.8, 4.6), L(x, 11.8, zP), REF.PierreSombre, Enum.Material.Slate)
-		teteDragon(
+		teteSculptee(
 			A,
-			LA(Vector3.new(x, 13.8, zP - 0.6), Vector3.new(x * 0.6, 12.6, zP - 10)),
-			1.05,
+			LA(Vector3.new(x, 12.2, zP - 0.4), Vector3.new(x * 0.6, 12.2, zP - 10)),
+			6.2,
 			REF.Pierre,
 			V3.Rune
 		)
+		-- V315 : pilier sculpté (bagues de pierre, rune verticale gravée en façade, deux griffes qui l'agrippent)
+		for _, yb in { 3.4, 9.6 } do
+			rPart(A, "PilierBague", Vector3.new(4.15, 0.5, 4.15), L(x, yb, zP), REF.PierreSombre, Enum.Material.Slate)
+		end
+		local runeP =
+			rPart(A, "PilierRune", Vector3.new(0.9, 4.6, 0.08), L(x, 6.5, zP - 1.93), V3.Rune, Enum.Material.Neon)
+		runeP.Transparency = 0.3
+		for _, dx in { -1.25, 1.25 } do
+			local pied = L(x + dx, 1.4, zP - 2.7)
+			griffe(A, CFrame.lookAt(pied.Position, L(x, 1.4, zP).Position), 2.6, V3.Ivoire)
+		end
 		rPart(
 			A,
 			"PorteBanniere",
@@ -4526,29 +4561,61 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		REF.PierreSombre,
 		Enum.Material.Slate
 	)
-	for _, e in { { 0, 4.6, 14.4, 1.2 }, { 0, -4.6, 14.4, 1.2 }, { 6.6, 0, 1.2, 8 }, { -6.6, 0, 1.2, 8 } } do
+	-- V315 : bassin draconique en ellipse (12 blocs de margelle à liseré de runes et crocs d'ivoire), eau magique,
+	-- trois griffes sculptées qui portent le cristal, amas de cristaux, orbes en orbite (animées par le client :
+	-- Controllers/OrbitesFx). La pièce « Collecteur » (gameplay) devient le fond invisible du bassin.
+	collector.Transparency = 1
+	local NM = 12
+	local function bord(k: number): Vector3
+		local a = k * 2 * math.pi / NM
+		return Vector3.new(col.X + math.cos(a) * 7, 1, col.Z + math.sin(a) * 5)
+	end
+	for k = 0, NM - 1 do
+		local p1, p2 = bord(k), bord(k + 1)
+		local cfM = LA((p1 + p2) / 2, p2)
+		local long = (p2 - p1).Magnitude + 0.45
 		rPart(
 			A,
 			"Margelle",
-			Vector3.new(e[3], 1.8, e[4]),
-			L(col.X + e[1], 1, col.Z + e[2]),
-			REF.PierreClaire,
+			Vector3.new(1.4, 1.8, long),
+			cfM,
+			if k % 2 == 0 then REF.PierreClaire else REF.Pierre,
 			Enum.Material.Slate,
 			true
 		)
 		local li = rPart(
 			A,
 			"MargelleRune",
-			Vector3.new(e[3] + 0.05, 0.16, e[4] + 0.05),
-			L(col.X + e[1], 1.95, col.Z + e[2]),
+			Vector3.new(1.45, 0.16, long - 0.3),
+			cfM * CFrame.new(0, 0.95, 0),
 			V3.Magie,
 			Enum.Material.Neon
 		)
 		li.Transparency = 0.2
+		if k % 3 == 1 then
+			rPart(
+				A,
+				"MargelleCroc",
+				Vector3.new(0.55, 1.1, 0.55),
+				cfM * CFrame.new(0, 1.45, 0) * CFrame.Angles(0, math.rad(45), 0),
+				V3.Ivoire,
+				Enum.Material.Marble
+			)
+		end
+	end
+	rPart(A, "FondBassin", Vector3.new(10.6, 0.3, 7), L(col.X, 0.35, col.Z), REF.RocheSombre, Enum.Material.Slate)
+	local eau =
+		rPart(A, "EauMagique", Vector3.new(10.4, 0.12, 6.8), L(col.X, 0.62, col.Z), V3.Magie, Enum.Material.Glass)
+	eau.Transparency = 0.35
+	rCyl(A, "PiedCristal", 1.1, 3, L(col.X, 1.05, col.Z), REF.PierreSombre, Enum.Material.Slate)
+	anneauRune(A, L(col.X, 1.6, col.Z), 3.4, V3.Magie, REF.PierreOmbre)
+	for k = 0, 2 do -- trois griffes qui enserrent le cristal flottant
+		local a = k * 2 * math.pi / 3 + math.pi / 6
+		local pied = L(col.X + math.cos(a) * 2.3, 1.6, col.Z + math.sin(a) * 2.3)
+		griffe(A, CFrame.lookAt(pied.Position, L(col.X, 1.6, col.Z).Position), 4.6, V3.Ivoire)
 	end
 	for _, c in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do
-		local p = Vector3.new(col.X + c[1] * 7.6, 0, col.Z + c[2] * 5.4)
-		griffe(A, LA(p, Vector3.new(col.X, 0, col.Z)), 4.4, V3.Ivoire) -- basses : la vue vers les nids reste libre
+		rCristaux(A, L(col.X + c[1] * 5.6, 1.9, col.Z + c[2] * 3.1), if c[2] > 0 then V3.Magie else V3.Violet, 0.5)
 	end
 	local cristal = rPart(
 		model,
@@ -4560,6 +4627,23 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 	)
 	cristal.Transparency = 0.15
 	Build.light(cristal, V3.Magie, 16, 1.1)
+	local centreOrbite = L(col.X, 5.4, col.Z).Position
+	for k = 0, 5 do
+		local orbe = rBoule(
+			A,
+			"OrbeOrbite",
+			Vector3.one * (if k % 2 == 0 then 0.75 else 0.55),
+			CFrame.new(centreOrbite),
+			if k % 3 == 0 then REF.Or else V3.Magie,
+			Enum.Material.Neon
+		)
+		orbe:SetAttribute("Orbite", true)
+		orbe:SetAttribute("OrbiteCentre", centreOrbite)
+		orbe:SetAttribute("OrbiteRayon", 2.9 + (k % 2) * 0.7)
+		orbe:SetAttribute("OrbiteVitesse", 0.9 + (k % 3) * 0.15)
+		orbe:SetAttribute("OrbitePhase", k * math.pi / 3)
+		orbe:SetAttribute("OrbiteHoule", 0.7)
+	end
 	local compteur = rPart(
 		A,
 		"CompteurCollecteur",
@@ -4684,18 +4768,25 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		inc:SetAttribute("Incubator", i)
 		incubators[i] = inc
 		anneauRune(A, g * CFrame.new(0, 0.15, 0), 9.4, V3.Rune, REF.PierreOmbre)
-		rCyl(A, "NidRoche", 1.7, 7, g * CFrame.new(0, 0.85, 0), REF.Roche, Enum.Material.Slate, true)
-		rCyl(A, "NidPaille", 0.3, 5.2, g * CFrame.new(0, 1.8, 0), REF.Paille, Enum.Material.Sand)
+		-- V315 : nid NATUREL. Roche moussue, lit de mousse et de paille au niveau exact où repose l'œuf (y 2,8 :
+		-- Incubateur à y 2,5, œuf posé à +0,3), couronne de branches tressées basse (l'œuf reste entièrement visible).
+		rCyl(A, "NidTerre", 0.3, 8.6, g * CFrame.new(0, 0.15, 0), REF.Terre, Enum.Material.Ground)
+		rCyl(A, "NidRoche", 2.3, 6.6, g * CFrame.new(0, 1.15, 0), REF.Roche, Enum.Material.Rock, true)
+		rCyl(A, "NidMousse", 0.3, 6.9, g * CFrame.new(0, 2.2, 0), REF.HerbeSombre, Enum.Material.Grass)
+		rCyl(A, "NidPaille", 0.4, 4.6, g * CFrame.new(0, 2.6, 0), REF.Paille, Enum.Material.Sand)
+		for k = 0, 2 do
+			rRocher(A, rng, g * CFrame.Angles(0, k * 2.1 + 0.4, 0) * CFrame.new(3.6, 0, 0), 0.42, true)
+		end
 		for k = 0, 11 do
 			local a = k * math.pi / 6
 			rPart(
 				A,
 				"NidBranche",
-				Vector3.new(0.55, 0.55, 2.4),
+				Vector3.new(0.45, 0.45, 2.2),
 				g
 					* CFrame.Angles(0, a, 0)
-					* CFrame.new(2.75, 2.1 + (k % 2) * 0.25, 0)
-					* CFrame.Angles(0, 0, math.rad(18)),
+					* CFrame.new(2.75, 2.75 + (k % 2) * 0.18, 0)
+					* CFrame.Angles(0, 0, math.rad(14)),
 				if k % 2 == 0 then REF.Bois else REF.BoisSombre,
 				Enum.Material.Wood
 			)
@@ -4722,11 +4813,46 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		)
 		lueurPart.Transparency = 1
 		local lueur = Build.light(lueurPart, V3.Rune, 12, 0.5)
-		inc:GetAttributeChangedSignal("EggRarity"):Connect(function()
+		-- V315 : effets d'incubation (seulement quand un œuf couve) : étincelles qui montent de la couleur de la
+		-- rareté et trois lucioles en orbite autour de l'œuf (Controllers/OrbitesFx).
+		local etincelles = Instance.new("ParticleEmitter")
+		etincelles.Name = "Incubation"
+		etincelles.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		etincelles.Rate = 6
+		etincelles.Lifetime = NumberRange.new(1.2, 2)
+		etincelles.Speed = NumberRange.new(1, 2)
+		etincelles.SpreadAngle = Vector2.new(25, 25)
+		etincelles.Size = NumberSequence.new(0.35, 0)
+		etincelles.LightEmission = 0.8
+		etincelles.Enabled = false
+		etincelles.Parent = lueurPart
+		local lucioles: { BasePart } = {}
+		local centreNid = (g * CFrame.new(0, 3.9, 0)).Position
+		for k = 0, 2 do
+			local l = rBoule(A, "Luciole", Vector3.one * 0.35, CFrame.new(centreNid), V3.Rune, Enum.Material.Neon)
+			l.Transparency = 1
+			l:SetAttribute("Orbite", true)
+			l:SetAttribute("OrbiteCentre", centreNid)
+			l:SetAttribute("OrbiteRayon", 2)
+			l:SetAttribute("OrbiteVitesse", 1.3)
+			l:SetAttribute("OrbitePhase", k * 2 * math.pi / 3)
+			l:SetAttribute("OrbiteHoule", 0.5)
+			table.insert(lucioles, l)
+		end
+		local function majIncubation()
 			local r = inc:GetAttribute("EggRarity") :: string?
-			lueur.Color = if r then Catalog.rarityColor(r) else V3.Rune
+			local c = if r then Catalog.rarityColor(r) else V3.Rune
+			lueur.Color = c
 			lueur.Brightness = if r then 1.2 else 0.5
-		end)
+			etincelles.Enabled = r ~= nil
+			etincelles.Color = ColorSequence.new(c)
+			for _, l in lucioles do
+				l.Color = c
+				l.Transparency = if r then 0 else 1
+			end
+		end
+		inc:GetAttributeChangedSignal("EggRarity"):Connect(majIncubation)
+		majIncubation()
 		local pierre = rPart(
 			A,
 			"PierreNid",
@@ -4840,18 +4966,66 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		end
 		rCristaux(ouvertF, frame * CFrame.new(0, sol, 5.4), if i % 2 == 0 then V3.Magie else V3.Violet, 0.6)
 		-- pas de PointLight par nid (budget de 12 lumières par base) : le cristal néon suffit
-		-- sceau (fermé) : dalle au ras du sol, rune et cadenas
-		rCyl(sceauF, "Sceau", 0.25, 6.5, frame * CFrame.new(0, 0.25, 0), REF.PierreOmbre, Enum.Material.Slate)
-		local runeS = rCyl(sceauF, "SceauRune", 0.06, 4.2, frame * CFrame.new(0, 0.4, 0), V3.Violet, Enum.Material.Neon)
-		runeS.Transparency = 0.4
-		rPart(
+		if i <= 2 then -- V315 : les deux premiers habitats mis en valeur (anneau d'or au sol, deux fanions)
+			anneauRune(ouvertF, frame * CFrame.new(0, 0.08, 0), 13, REF.Or, REF.PierreOmbre)
+			for _, sx in { -1, 1 } do
+				local m = frame * CFrame.new(sx * 5.4, 0, 3.4)
+				rCyl(ouvertF, "MatFanion", 7.4, 0.35, m * CFrame.new(0, 3.7, 0), REF.BoisSombre, Enum.Material.Wood)
+				rBoule(ouvertF, "MatPommeau", Vector3.one * 0.7, m * CFrame.new(0, 7.5, 0), REF.Or, Enum.Material.Foil)
+				rPart(
+					ouvertF,
+					"Fanion",
+					Vector3.new(1.9, 3, 0.1),
+					m * CFrame.new(-sx * 1.05, 5.7, 0),
+					if i == 1 then V3.Banniere else REF.Bleu,
+					Enum.Material.Fabric
+				)
+				rPart(
+					ouvertF,
+					"FanionOr",
+					Vector3.new(1.9, 0.25, 0.12),
+					m * CFrame.new(-sx * 1.05, 4.15, 0),
+					REF.Or,
+					Enum.Material.Foil
+				)
+			end
+		end
+		-- V315 : emplacement scellé NATUREL (plus de disque rose) : terre et mousse cerclées de pierres, racines
+		-- croisées, menhir gravé d'une rune qui luit faiblement. Tout disparaît quand l'habitat est débloqué.
+		rCyl(sceauF, "SceauTerre", 0.2, 8.4, frame * CFrame.new(0, 0.12, 0), REF.Terre, Enum.Material.Ground)
+		rCyl(sceauF, "SceauMousse", 0.22, 6, frame * CFrame.new(0.7, 0.15, 0.5), REF.HerbeSombre, Enum.Material.Grass)
+		for k = 0, 4 do
+			local a = k * 2 * math.pi / 5 + 0.3
+			rPart(
+				sceauF,
+				"SceauPierre",
+				Vector3.new(1.5, 0.8 + (k % 3) * 0.3, 1.2),
+				frame * CFrame.Angles(0, a, 0) * CFrame.new(3.9, 0.35, 0) * CFrame.Angles(0.15, 0.7, 0.1),
+				if k % 2 == 0 then REF.Roche else REF.RocheSombre,
+				Enum.Material.Rock
+			)
+		end
+		for k = 0, 1 do
+			rPart(
+				sceauF,
+				"SceauRacine",
+				Vector3.new(0.35, 0.3, 7),
+				frame * CFrame.Angles(0, k * math.pi / 3 + 0.4, 0) * CFrame.new(0, 0.32, 0),
+				REF.BoisSombre,
+				Enum.Material.Wood
+			)
+		end
+		local menhir = frame * CFrame.new(0, 1.3, 5.3) * CFrame.Angles(-0.06, 0, 0.04) -- derrière : sortie dégagée
+		rPart(sceauF, "SceauMenhir", Vector3.new(1.3, 2.6, 0.8), menhir, REF.PierreOmbre, Enum.Material.Slate)
+		local runeS = rPart(
 			sceauF,
-			"SceauCadenas",
-			Vector3.new(1.2, 1.2, 0.5),
-			frame * CFrame.new(0, 0.95, 0) * CFrame.Angles(math.rad(-60), 0, 0),
-			REF.Or,
-			Enum.Material.Foil
+			"SceauRune",
+			Vector3.new(0.5, 1.3, 0.06),
+			menhir * CFrame.new(0, 0.15, -0.42),
+			V3.Violet,
+			Enum.Material.Neon
 		)
+		runeS.Transparency = 0.3
 		local slot = Build.part(
 			model,
 			"Perchoir" .. i,
@@ -4870,6 +5044,12 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 				transparences[d] = d.Transparency
 			end
 		end
+		local transSceau: { [BasePart]: number } = {}
+		for _, d in sceauF:GetDescendants() do
+			if d:IsA("BasePart") then
+				transSceau[d] = d.Transparency
+			end
+		end
 		local function sync()
 			local ouvert = slot:GetAttribute("Unlocked") == true
 			for d, t in transparences do
@@ -4878,10 +5058,9 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 			end
 			dalleI.Transparency = if ouvert then 0 else 1
 			dalleI.CanCollide = ouvert
-			for _, d in sceauF:GetChildren() do
-				if d:IsA("BasePart") then
-					d.Transparency = if ouvert then 1 elseif d.Name == "SceauRune" then 0.4 else 0
-				end
+			for d, t in transSceau do
+				d.Transparency = if ouvert then 1 else t
+				d.CanCollide = false
 			end
 		end
 		slot:GetAttributeChangedSignal("Unlocked"):Connect(sync)
