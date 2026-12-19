@@ -1113,6 +1113,19 @@ local function rFinir(p: BasePart, collision: boolean?)
 	end
 end
 
+-- V324 corrections : groupes de collision « PorteCrane » (piliers invisibles de l'entrée en crâne) et « Monture »
+-- (cavalier et corps de sa monture, MountService) : une monture passe la gueule du crâne sans buter sur un mur invisible.
+local GROUPE_PORTE, GROUPE_MONTURE = "PorteCrane", "Monture"
+pcall(function() -- (Lune : pas de moteur physique, sans effet)
+	local PhysicsService = game:GetService("PhysicsService")
+	for _, g in { GROUPE_PORTE, GROUPE_MONTURE } do
+		if not PhysicsService:IsCollisionGroupRegistered(g) then
+			PhysicsService:RegisterCollisionGroup(g)
+		end
+	end
+	PhysicsService:CollisionGroupSetCollidable(GROUPE_PORTE, GROUPE_MONTURE, false)
+end)
+
 local function rPart(
 	parent: Instance,
 	name: string,
@@ -4532,6 +4545,13 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 				if c:IsA("BasePart") then
 					c.Transparency = 1
 					c.CastShadow = false
+					-- V324 corrections : le linteau invisible arrêtait les dragons en vol sous les cornes du crâne ; les
+					-- piliers restent un bord de gueule à pied, mais une monture les traverse (groupe « PorteCrane »)
+					if c.Name == "Linteau" then
+						c.CanCollide = false
+					elseif c.CanCollide then
+						c.CollisionGroup = GROUPE_PORTE
+					end
 				elseif c:IsA("Light") or c:IsA("ParticleEmitter") or c:IsA("SurfaceGui") or c:IsA("Fire") then
 					(c :: any).Enabled = false
 				end

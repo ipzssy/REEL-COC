@@ -191,6 +191,107 @@ local function premierOeuf(parent: Instance, c: BasePart)
 	rayons.Parent = c
 end
 
+-- V324 corrections : couveuse SPECTACULAIRE pendant les 5 s d'incubation du premier œuf (aucun texte à lire) :
+-- lumière qui enfle, colonne dorée qui monte, tourbillon d'étincelles qui s'accélère, gros chiffres 5…1 au centre.
+local function couveuseSpectacle(parent: Instance, inc: Instance)
+	local p = if inc:IsA("BasePart") then inc else inc:FindFirstChildWhichIsA("BasePart", true)
+	if not p then
+		return
+	end
+	local pret = (inc:GetAttribute("ReadyAt") or p:GetAttribute("ReadyAt")) :: number?
+	local fin = if type(pret) == "number" then pret else Workspace:GetServerTimeNow() + 5
+	local duree = math.max(0.5, fin - Workspace:GetServerTimeNow())
+	local base = p.Position + Vector3.new(0, p.Size.Y / 2, 0)
+	local a = Instance.new("Part")
+	a.Name = "CouveuseLumiere"
+	a.Size = Vector3.one * 0.2
+	a.Transparency = 1
+	a.Anchored, a.CanCollide, a.CanQuery, a.CanTouch, a.CastShadow = true, false, false, false, false
+	a.CFrame = CFrame.new(base + Vector3.new(0, 1.5, 0))
+	a.Parent = parent
+	local l = Instance.new("PointLight")
+	l.Color = OR
+	l.Brightness = 1
+	l.Range = 12
+	l.Shadows = false
+	l.Parent = a
+	TweenService:Create(l, TweenInfo.new(duree, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+		Brightness = 9,
+		Range = 34,
+	}):Play()
+	local col = Instance.new("Part")
+	col.Name = "CouveuseColonne"
+	col.Shape = Enum.PartType.Cylinder
+	col.Material = Enum.Material.Neon
+	col.Color = OR
+	col.Transparency = 0.55
+	col.Anchored, col.CanCollide, col.CanQuery, col.CanTouch, col.CastShadow = true, false, false, false, false
+	col.Size = Vector3.new(0.5, 2.2, 2.2)
+	col.CFrame = CFrame.new(base) * CFrame.Angles(0, 0, math.pi / 2)
+	col.Parent = parent
+	local pe = Instance.new("ParticleEmitter")
+	pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	pe.Color = ColorSequence.new(OR, Color3.new(1, 1, 1))
+	pe.LightEmission = 1
+	pe.Rate = 15
+	pe.Lifetime = NumberRange.new(0.8, 1.4)
+	pe.Speed = NumberRange.new(4, 8)
+	pe.RotSpeed = NumberRange.new(-180, 180)
+	pe.SpreadAngle = Vector2.new(180, 180)
+	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 0) })
+	pe.Parent = a
+	-- gros chiffres au centre de l'écran (ScreenGui, détruit avec le repère)
+	local g = Instance.new("ScreenGui")
+	g.Name = "CompteCouveuse"
+	g.ResetOnSpawn = false
+	g.DisplayOrder = 7
+	g.IgnoreGuiInset = true
+	local chiffre = Instance.new("TextLabel")
+	chiffre.AnchorPoint = Vector2.new(0.5, 0.5)
+	chiffre.Position = UDim2.fromScale(0.5, 0.38)
+	chiffre.Size = UDim2.fromOffset(220, 220)
+	chiffre.BackgroundTransparency = 1
+	chiffre.Font = Enum.Font.FredokaOne
+	chiffre.TextScaled = true
+	chiffre.TextColor3 = OR
+	chiffre.Text = ""
+	chiffre.Parent = g
+	local trait = Instance.new("UIStroke")
+	trait.Color = Color3.fromRGB(60, 30, 0)
+	trait.Thickness = 5
+	trait.Parent = chiffre
+	g.Parent = lp:WaitForChild("PlayerGui")
+	parent.Destroying:Connect(function()
+		g:Destroy()
+	end)
+	local dernier = -1
+	local t0 = os.clock()
+	local con
+	con = RunService.RenderStepped:Connect(function()
+		if not col.Parent then
+			con:Disconnect()
+			g:Destroy()
+			return
+		end
+		local reste = fin - Workspace:GetServerTimeNow()
+		local k = math.clamp(1 - reste / duree, 0, 1)
+		local h = 2 + 40 * k
+		col.Size = Vector3.new(h, 2.2 + 1.5 * k, 2.2 + 1.5 * k)
+		col.CFrame = CFrame.new(base + Vector3.new(0, h / 2, 0)) * CFrame.Angles(0, os.clock() - t0, math.pi / 2)
+		col.Transparency = 0.55 - 0.3 * k
+		pe.Rate = 15 + 120 * k
+		local n = math.max(0, math.ceil(reste))
+		if n ~= dernier then
+			dernier = n
+			chiffre.Text = if n > 0 then tostring(n) else ""
+			chiffre.Size = UDim2.fromOffset(300, 300)
+			TweenService:Create(chiffre, TweenInfo.new(0.35, Enum.EasingStyle.Back), {
+				Size = UDim2.fromOffset(200, 200),
+			}):Play()
+		end
+	end)
+end
+
 local function halo(parent: Instance, objet: Instance)
 	local h = Instance.new("Highlight")
 	h.FillColor = OR
@@ -319,6 +420,9 @@ local function majRepere()
 		local inc = base and base:FindFirstChild("Incubateur1", true)
 		if inc then
 			halo(f, inc)
+			if e == "incubation" then
+				couveuseSpectacle(f, inc)
+			end
 		end
 	elseif e == "envol" then
 		construireAnneaux(f)

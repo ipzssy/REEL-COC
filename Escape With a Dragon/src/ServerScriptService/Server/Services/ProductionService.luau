@@ -16,6 +16,7 @@ local DayNight = require(Shared.Logic.DayNight)
 local MutationStats = require(Shared.Logic.MutationStats)
 local VolsGroupes = require(Shared.Logic.VolsGroupes)
 local PremiereExperience = require(Shared.Logic.PremiereExperience)
+local ProductionMonture = require(Shared.Logic.ProductionMonture)
 local TrajectoireVol = require(Shared.Logic.TrajectoireVol)
 local HabitatsVol = require(Shared.Config.HabitatsVol)
 local Session = require(script.Parent.Session)
@@ -102,8 +103,13 @@ end
 -- Taux théorique (orbes/s, valeur moyenne) utilisé par la progression hors connexion.
 function ProductionService.rates(profile: { [string]: any }): (number, number)
 	local perSecond, valueSum = 0, 0
-	for _, d in profile.dragons do
-		if d.slot and d.slot <= profile.productionSlots then
+	local uidM = ProductionMonture.uid(profile.dragons, nil) -- V324 corrections : monture choisie, rythme réduit
+	for uid, d in profile.dragons do
+		local poids = if d.slot and d.slot <= profile.productionSlots
+			then 1
+			elseif uid == uidM then GameConfig.Production.MontureRatio
+			else 0
+		if poids > 0 then
 			local species = Catalog.Dragons[d.species]
 			local dur = Economy.tripSeconds(
 				species.baseStats.tripSeconds,
@@ -112,8 +118,8 @@ function ProductionService.rates(profile: { [string]: any }): (number, number)
 				false,
 				1
 			)
-			perSecond += 1 / dur
-			valueSum += ProductionService.orbValue(d) / dur
+			perSecond += poids / dur
+			valueSum += poids * ProductionService.orbValue(d) / dur
 		end
 	end
 	return perSecond, if perSecond > 0 then valueSum / perSecond else 0
@@ -274,10 +280,17 @@ local function publier(slot: BasePart, nom: string, valeur: any)
 	end
 end
 
+-- V324 corrections : fraction d'orbe accumulée par la monture (production réduite, Shared/Logic/ProductionMonture)
+type FractionMonture = { uid: string, f: number }
+local fractionsMonture: { [Player]: FractionMonture } = {}
+local dernierTick = 0
+
 local function tick()
 	local now = Workspace:GetServerTimeNow()
+	local dt = if dernierTick > 0 then math.clamp(now - dernierTick, 0, 2) else 0
+	dernierTick = now
 	local cfg = HabitatsVol.Production
-	Session.forEach(function(player, profile, _v)
+	Session.forEach(function(player, profile, v)
 		local base = BaseService.baseOf(player)
 		if not base then
 			return
@@ -378,6 +391,29 @@ local function tick()
 			publier(slot, "OrbesPortees", e.portees)
 			publier(slot, "Waiting", e.attend)
 		end
+		-- V324 corrections : la monture produit à rythme réduit, crédité directement (aucune orbe en vol, aucun double)
+		local monteUid = if v and v.mount then v.mount.uid else nil
+		local uidM = ProductionMonture.uid(profile.dragons, monteUid)
+		local fm = fractionsMonture[player]
+		if uidM then
+			local etatM: FractionMonture = if fm and fm.uid == uidM then fm else { uid = uidM, f = 0 }
+			fractionsMonture[player] = etatM
+			local d = profile.dragons[uidM]
+			local n
+			n, etatM.f = ProductionMonture.avancer(
+				etatM.f,
+				dt,
+				ProductionService.tripDuration(d),
+				GameConfig.Production.MontureRatio,
+				profile.collector >= GameConfig.Production.MaxOrbsWaitingInCollector
+			)
+			if n > 0 then
+				crediter(player, profile, n, ProductionService.orbValue(d))
+				depose = true
+			end
+		elseif fm then
+			fractionsMonture[player] = nil
+		end
 		for uid, s in mine do
 			if not active[uid] then
 				-- dragon retiré, vendu ou fusionné : ses orbes en attente ou en vol sont livrées
@@ -436,6 +472,7 @@ function ProductionService.start()
 	Players.PlayerRemoving:Connect(function(p)
 		suivis[p] = nil
 		premieres[p] = nil
+		fractionsMonture[p] = nil
 	end)
 	-- « vue » : l'accueil du dragon (client, Controllers/Bienvenue) est fini ou sauté, une fois par profil ;
 	-- « caresse » : le joueur a caressé un de ses dragons (invite locale « Caresser »). Aucun effet économique :

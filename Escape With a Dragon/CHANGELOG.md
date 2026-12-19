@@ -1,5 +1,22 @@
 # CHANGELOG.md
 
+
+## 2026-12-19 — V324 corrections (code, non synchronisé dans Studio)
+
+- **Introduction** : le premier œuf incube 5 s (au lieu de 8) puis **éclot tout seul** ; avant, il fallait revenir
+  appuyer sur E (l'essai filmé a attendu ~2 min 30). Pendant l'incubation : lumière qui enfle, colonne dorée qui monte,
+  tourbillon d'étincelles, gros chiffres 5…1 (IntroFx `couveuseSpectacle`).
+- **Vol** : le plané **tient l'altitude** (`Vol.ChutePlane` 4,5 → 0) ; le linteau invisible de l'ancienne porte V312
+  ne collisionne plus ; piliers invisibles dans le groupe `PorteCrane`, cavalier et monture dans le groupe `Monture`
+  (ils ne se heurtent plus) : plus de dragon bloqué sous les cornes du crâne.
+- **Production** : la monture (rôle « mount ») et le dragon de départ pendant la balade produisent à **50 %**
+  (`GameConfig.Production.MontureRatio`), crédités directement au collecteur (aucune orbe en vol, aucun double) ;
+  HUD « +X /min » et gains hors connexion à jour. Voltrave d'un nouveau joueur : 331/min → 166/min à dos de dragon
+  (avant : 0). Logique pure `Shared/Logic/ProductionMonture` + `tests/productionmonture.spec.luau`.
+- **Cadeaux** : croix de fermeture et coche **dessinées** (la police n'a pas ✕ ni ✔ : bouton vide) ; illustrations
+  **3D en relief** (cadeau, tas de pièces, coffre) qui tournent dans chaque carte ; tranche et reflet de relief ;
+  survol qui soulève la carte ; gerbe de pièces à la récupération. Un jour manqué ne fait toujours rien perdre.
+
 ## 2026-12-19 — V324 corrections (essais)
 - `TESTS.md` : intro complète jouée au clavier, essais en arrière-plan (Roll, tapis, capture, reprise, migration).
 - `CAPTURES/v324/finale/` : 7 captures, planche, vidéo de 30 s.

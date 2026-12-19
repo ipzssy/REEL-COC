@@ -33,6 +33,17 @@ for _, s in GameConfig.Saddles do
 end
 
 local COLLIDER = "CollisionMonture"
+-- V324 corrections : même groupe que WorldBuilder (« Monture » ne heurte pas « PorteCrane ») ; enregistré ici aussi
+-- pour ne pas dépendre de l'ordre de chargement des modules
+pcall(function() -- (Lune : pas de moteur physique, sans effet)
+	local PhysicsService = game:GetService("PhysicsService")
+	for _, g in { "PorteCrane", "Monture" } do
+		if not PhysicsService:IsCollisionGroupRegistered(g) then
+			PhysicsService:RegisterCollisionGroup(g)
+		end
+	end
+	PhysicsService:CollisionGroupSetCollidable("PorteCrane", "Monture", false)
+end)
 local DEPART = Sensations.Monture.Depart
 
 local function refreshSpeed(player: Player)
@@ -72,6 +83,13 @@ function MountService.dismount(player: Player)
 		local c = char:FindFirstChild(COLLIDER)
 		if c then
 			c:Destroy()
+		end
+		for _, part in char:GetDescendants() do
+			local avant = part:GetAttribute("GroupeAvantMonture")
+			if part:IsA("BasePart") and type(avant) == "string" then
+				part.CollisionGroup = avant
+				part:SetAttribute("GroupeAvantMonture", nil)
+			end
 		end
 	end
 	refreshSpeed(player)
@@ -116,6 +134,14 @@ local function seat(
 	weld.Part0, weld.Part1 = root, box
 	weld.Parent = box
 	box.Parent = char
+	-- V324 corrections : cavalier et monture dans le groupe « Monture » (WorldBuilder) : ils traversent les piliers
+	-- invisibles de l'entrée en crâne au lieu d'y rester bloqués en vol
+	for _, part in char:GetDescendants() do
+		if part:IsA("BasePart") then
+			part:SetAttribute("GroupeAvantMonture", part.CollisionGroup)
+			part.CollisionGroup = "Monture"
+		end
+	end
 	v.mount = {
 		uid = uid,
 		speed = speed,

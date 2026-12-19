@@ -40,6 +40,11 @@ GameConfig.Production = {
 	ReferenceSpeed = 16,
 	MaxOrbsWaitingInCollector = 60, -- au-delà les dragons attendent (limite instances)
 	OrbLifetimeSeconds = 0, -- 0 = n'expire pas
+	-- V324 corrections : la monture (rôle « mount ») et le dragon de départ pendant la balade produisent à ce ratio de
+	-- leur rythme normal, crédité directement au collecteur (Shared/Logic/ProductionMonture). PROVISOIRE.
+	-- Équilibrage : nouveau joueur, Voltrave 331 pièces/min -> 166/min à dos de dragon (avant : 0) ; un dragon posé
+	-- dans un habitat produit toujours plus (100 %) : placer reste le meilleur choix dès qu'un habitat est libre.
+	MontureRatio = 0.5,
 }
 
 GameConfig.Lizards = {
@@ -136,7 +141,7 @@ GameConfig.Eggs = {
 	MaxIncubators = 3, -- PROVISOIRE (achetables ensuite)
 	-- PROVISOIRE (phase 8, mesure en jeu) : le premier œuf du tutoriel éclot vite, quelle que soit sa taille ou sa
 	-- rareté (sinon jusqu'à 10 minutes d'attente à l'étape « L'éclosion »). Aucun effet hors tutoriel.
-	TutorialIncubationSeconds = 8, -- V324 (brief §1) : le premier œuf incube en quelques secondes
+	TutorialIncubationSeconds = 5, -- V324 corrections : le premier œuf incube 5 s puis éclot tout seul
 	IncubatorReach = 14, -- distance max (studs) pour poser un œuf dans un incubateur de SA base (vérifiée serveur)
 }
 

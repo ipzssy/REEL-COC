@@ -4,6 +4,7 @@
 -- envoie Cadeau("reclamer") : c'est le SERVEUR qui vérifie le jour et paie (CadeauxService). Testé en jeu (V324).
 
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
@@ -44,6 +45,142 @@ end
 local function couleur(i: number): Color3
 	local c = (CFG :: any).Cartes[i].couleur
 	return Color3.fromRGB(c[1], c[2], c[3])
+end
+
+-- ===== V324 corrections : illustrations 3D en relief (cadeau, pièces, coffre) dans des ViewportFrame =====
+-- Construites ici en pièces Roblox (aucune image à téléverser) ; elles tournent doucement tant que la fenêtre est ouverte.
+local vignettes: { { modele: Model, base: CFrame, phase: number } } = {}
+
+local function piece(
+	m: Model,
+	nom: string,
+	taille: Vector3,
+	cf: CFrame,
+	c: Color3,
+	mat: Enum.Material?,
+	forme: Enum.PartType?
+)
+	local p = Instance.new("Part")
+	p.Name = nom
+	p.Size = taille
+	p.CFrame = cf
+	p.Color = c
+	p.Material = mat or Enum.Material.SmoothPlastic
+	p.Shape = forme or Enum.PartType.Block
+	p.Anchored = true
+	p.Parent = m
+	return p
+end
+
+local ORP = Color3.fromRGB(255, 196, 40)
+local function pile(m: Model, x: number, z: number, n: number)
+	for k = 0, n - 1 do
+		piece(
+			m,
+			"Piece",
+			Vector3.new(0.32, 1.5, 1.5),
+			CFrame.new(x, -0.9 + k * 0.34, z) * CFrame.Angles(0, 0, math.pi / 2),
+			ORP,
+			Enum.Material.Foil,
+			Enum.PartType.Cylinder
+		)
+	end
+end
+
+local function modele(nom: string, teinte: Color3): Model
+	local m = Instance.new("Model")
+	if nom == "cadeau" then
+		piece(m, "Boite", Vector3.new(2.6, 2.2, 2.6), CFrame.new(0, -0.3, 0), teinte)
+		piece(m, "Couvercle", Vector3.new(2.9, 0.6, 2.9), CFrame.new(0, 1.05, 0), teinte:Lerp(Color3.new(1, 1, 1), 0.2))
+		for _, r in { Vector3.new(0.5, 2.95, 2.95), Vector3.new(2.95, 2.95, 0.5) } do
+			piece(m, "Ruban", r, CFrame.new(0, 0, 0), ORP, Enum.Material.Foil)
+		end
+		for _, a in { -1, 1 } do
+			piece(
+				m,
+				"Noeud",
+				Vector3.new(1.3, 0.7, 0.7),
+				CFrame.new(a * 0.55, 1.6, 0) * CFrame.Angles(0, 0, a * 0.6),
+				ORP,
+				Enum.Material.Foil,
+				Enum.PartType.Ball
+			)
+		end
+	elseif nom == "coffre" then
+		local bois = Color3.fromRGB(150, 86, 40)
+		piece(m, "Corps", Vector3.new(3.2, 1.8, 2.2), CFrame.new(0, -0.5, 0), bois, Enum.Material.Wood)
+		piece(
+			m,
+			"Couvercle",
+			Vector3.new(3.2, 2.2, 2.2),
+			CFrame.new(0, 0.4, 0) * CFrame.Angles(0, math.pi / 2, math.pi / 2),
+			bois:Lerp(Color3.new(0, 0, 0), 0.1),
+			Enum.Material.Wood,
+			Enum.PartType.Cylinder
+		)
+		for _, x in { -1.1, 1.1 } do
+			piece(m, "Bande", Vector3.new(0.35, 3.05, 2.35), CFrame.new(x, -0.05, 0), ORP, Enum.Material.Foil)
+		end
+		piece(m, "Serrure", Vector3.new(0.6, 0.7, 0.3), CFrame.new(0, 0.3, -1.15), ORP, Enum.Material.Foil)
+		local g = piece(
+			m,
+			"Gemme",
+			Vector3.new(0.5, 0.5, 0.5),
+			CFrame.new(0, 1.55, 0),
+			teinte,
+			Enum.Material.Neon,
+			Enum.PartType.Ball
+		)
+		g.Size = Vector3.one * 0.7
+	else -- pieces
+		pile(m, -0.8, 0.3, 5)
+		pile(m, 0.8, 0.3, 3)
+		pile(m, 0, -0.7, 7)
+	end
+	return m
+end
+
+local function vignette(parent: Instance, nom: string, teinte: Color3, taille: number): ViewportFrame
+	local v = Instance.new("ViewportFrame")
+	v.Name = "Illustration"
+	v.BackgroundTransparency = 1
+	v.AnchorPoint = Vector2.new(0.5, 0)
+	v.Position, v.Size = UDim2.new(0.5, 0, 0, 38), UDim2.fromOffset(taille, taille)
+	v.Ambient = Color3.fromRGB(170, 160, 150)
+	v.LightColor = Color3.fromRGB(255, 244, 220)
+	v.LightDirection = Vector3.new(-1, -2, -1.5)
+	v.Parent = parent
+	local m = modele(nom, teinte)
+	m.Parent = v
+	local cam = Instance.new("Camera")
+	cam.FieldOfView = 40
+	cam.CFrame = CFrame.lookAt(Vector3.new(0, 3.2, -7.2), Vector3.new(0, 0, 0))
+	cam.Parent = v
+	v.CurrentCamera = cam
+	table.insert(vignettes, { modele = m, base = m:GetPivot(), phase = #vignettes * 0.7 })
+	return v
+end
+
+-- croix et coche DESSINÉES (la police ne contient pas les symboles ✕ et ✔ : la V324 montrait un bouton vide)
+local function trace(parent: Instance, couleurTrait: Color3, epaisseur: number, coche: boolean?)
+	local segments: { { number } } = if coche
+		then { { 0.38, 0.62, 0.36, 45 }, { 0.6, 0.48, 0.72, -50 } }
+		else { { 0.5, 0.5, 0.62, 45 }, { 0.5, 0.5, 0.62, -45 } }
+	for _, sg in ipairs(segments) do
+		local b = Instance.new("Frame")
+		b.Name = "Trait"
+		b.AnchorPoint = Vector2.new(0.5, 0.5)
+		b.Position = UDim2.fromScale(sg[1], sg[2])
+		b.Size = UDim2.new(sg[3], 0, 0, epaisseur)
+		b.Rotation = sg[4]
+		b.BackgroundColor3 = couleurTrait
+		b.BorderSizePixel = 0
+		b.ZIndex = 4
+		b.Parent = parent
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(0.5, 0)
+		c.Parent = b
+	end
 end
 
 local function maj()
@@ -170,12 +307,15 @@ local function construire()
 	fermer.AnchorPoint = Vector2.new(1, 0)
 	fermer.Position, fermer.Size = UDim2.new(1, -14, 0, 14), UDim2.fromOffset(56, 56)
 	fermer.BackgroundColor3 = Color3.fromRGB(214, 64, 56)
-	fermer.Font = FONT
-	fermer.TextSize = 32
-	fermer.Text = "✕"
-	fermer.TextColor3 = Color3.new(1, 1, 1)
+	fermer.Text = ""
 	fermer.Parent = f
 	coin(fermer, 28)
+	trace(fermer, Color3.new(1, 1, 1), 7)
+	local sf = Instance.new("UIStroke")
+	sf.Color = Color3.fromRGB(90, 20, 16)
+	sf.Thickness = 3
+	sf.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	sf.Parent = fermer
 	fermer.Activated:Connect(function()
 		ouvrir(false)
 	end)
@@ -198,6 +338,22 @@ local function construire()
 		c.BackgroundColor3 = couleur(i)
 		c.Parent = rang
 		coin(c, 18)
+		-- relief : tranche sombre en bas de la carte (épaisseur) et reflet en haut
+		local tranche = Instance.new("Frame")
+		tranche.Name = "Tranche"
+		tranche.AnchorPoint = Vector2.new(0, 1)
+		tranche.Position, tranche.Size = UDim2.fromScale(0, 1), UDim2.new(1, 0, 0, 9)
+		tranche.BackgroundColor3 = Color3.fromRGB(20, 10, 4)
+		tranche.BackgroundTransparency = 0.55
+		tranche.Parent = c
+		coin(tranche, 18)
+		local reflet = Instance.new("Frame")
+		reflet.Name = "Reflet"
+		reflet.Position, reflet.Size = UDim2.fromOffset(6, 5), UDim2.new(1, -12, 0, 30)
+		reflet.BackgroundColor3 = Color3.new(1, 1, 1)
+		reflet.BackgroundTransparency = 0.78
+		reflet.Parent = c
+		coin(reflet, 14)
 		local e = Instance.new("UIScale")
 		e.Name = "Echelle"
 		e.Parent = c
@@ -211,15 +367,17 @@ local function construire()
 		local j = texte(c, "Jour", 24, Color3.new(1, 1, 1))
 		j.Position, j.Size = UDim2.fromOffset(0, 8), UDim2.new(1, 0, 0, 28)
 		j.Text = "JOUR " .. i
-		local ico = Instance.new("ImageLabel")
-		ico.Name = "Illustration"
-		ico.BackgroundTransparency = 1
-		ico.AnchorPoint = Vector2.new(0.5, 0)
-		local t = if r.grand then 118 else 96
-		ico.Position, ico.Size = UDim2.new(0.5, 0, 0, 40), UDim2.fromOffset(t, t)
-		ico.Image = image(def.image)
-		ico.ScaleType = Enum.ScaleType.Fit
-		ico.Parent = c
+		vignette(c, def.image, couleur(i):Lerp(Color3.new(1, 1, 1), 0.15), if r.grand then 124 else 104)
+		-- survol : la carte se soulève
+		local survol = Instance.new("UIScale")
+		survol.Name = "Survol"
+		survol.Parent = c
+		c.MouseEnter:Connect(function()
+			TweenService:Create(survol, TweenInfo.new(0.15), { Scale = 1.06 }):Play()
+		end)
+		c.MouseLeave:Connect(function()
+			TweenService:Create(survol, TweenInfo.new(0.15), { Scale = 1 }):Play()
+		end)
 		local m = texte(c, "Montant", if r.grand then 30 else 26, Color3.fromRGB(255, 240, 150))
 		m.AnchorPoint = Vector2.new(0, 1)
 		m.Position, m.Size = UDim2.new(0, 0, 1, -34), UDim2.new(1, 0, 0, 34)
@@ -246,10 +404,14 @@ local function construire()
 		pris.Visible = false
 		pris.Parent = c
 		coin(pris, 18)
-		local coche = texte(pris, "Coche", 72, Color3.fromRGB(120, 255, 140))
-		coche.Size = UDim2.fromScale(1, 1)
-		coche.Text = "✔"
-		coche.ZIndex = 2
+		local coche = Instance.new("Frame")
+		coche.Name = "Coche"
+		coche.BackgroundTransparency = 1
+		coche.AnchorPoint = Vector2.new(0.5, 0.5)
+		coche.Position, coche.Size = UDim2.fromScale(0.5, 0.45), UDim2.fromOffset(80, 80)
+		coche.ZIndex = 3
+		coche.Parent = pris
+		trace(coche, Color3.fromRGB(120, 255, 140), 12, true)
 		table.insert(cartes, c)
 	end
 	local function grosBouton(nom: string, x: number, largeur: number, fond: Color3): TextButton
@@ -351,6 +513,18 @@ end
 
 function CadeauxFx.start()
 	construire()
+	-- les illustrations tournent doucement et flottent, seulement quand la fenêtre est visible
+	RunService.RenderStepped:Connect(function()
+		if not (gui and gui.Enabled) then
+			return
+		end
+		local t = os.clock()
+		for _, v in vignettes do
+			v.modele:PivotTo(
+				v.base * CFrame.new(0, 0.15 * math.sin(t * 2 + v.phase), 0) * CFrame.Angles(0, t * 0.8 + v.phase, 0)
+			)
+		end
+	end)
 	State.Changed.Event:Connect(function()
 		maj()
 		essayerOuvrir()
@@ -374,6 +548,32 @@ function CadeauxFx.start()
 			s.Scale = 1.3
 			s.Parent = c
 			TweenService:Create(s, TweenInfo.new(0.4, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		end
+		-- gerbe de pièces qui jaillit de la carte (récompense visible, sans texte)
+		if c and gui then
+			local centre = c.AbsolutePosition + c.AbsoluteSize / 2
+			for k = 1, 14 do
+				local pc = Instance.new("Frame")
+				pc.AnchorPoint = Vector2.new(0.5, 0.5)
+				pc.Size = UDim2.fromOffset(22, 22)
+				pc.Position = UDim2.fromOffset(centre.X, centre.Y)
+				pc.BackgroundColor3 = ORP
+				pc.ZIndex = 10
+				pc.Parent = gui
+				coin(pc, 11)
+				local st = Instance.new("UIStroke")
+				st.Color = Color3.fromRGB(150, 90, 0)
+				st.Thickness = 2
+				st.Parent = pc
+				local a = (k / 14) * math.pi * 2
+				TweenService:Create(pc, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+					Position = UDim2.fromOffset(centre.X + math.cos(a) * 160, centre.Y + math.sin(a) * 120 - 60),
+					BackgroundTransparency = 1,
+				}):Play()
+				task.delay(0.75, function()
+					pc:Destroy()
+				end)
+			end
 		end
 		task.delay(1.4, function()
 			ouvrir(false)

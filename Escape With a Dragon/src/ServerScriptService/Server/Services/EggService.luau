@@ -827,7 +827,8 @@ local function startIncubation(player: Player, e: any, i: number)
 	required = math.max(1, math.floor(required / (1 + Session.indexBonus(profile).incubation)))
 	-- premier œuf du profil : il n'attend jamais plus que la durée prévue (PROVISOIRE, GameConfig). Refonte V2 : ne
 	-- dépend plus d'une étape du tutoriel (valable aussi pour un joueur qui ignore l'aide).
-	if Assistance.firstEggFast(profile.stats.eggsHatched or 0) then
+	local premier = Assistance.firstEggFast(profile.stats.eggsHatched or 0)
+	if premier then
 		required = math.min(required, GameConfig.Eggs.TutorialIncubationSeconds)
 	end
 	local now = os.time()
@@ -839,6 +840,15 @@ local function startIncubation(player: Player, e: any, i: number)
 	EggService.refreshIncubators(player)
 	Session.fact(player, "egg_incubated")
 	Session.sync(player)
+	-- V324 corrections (« introduction dynamique, sans attente inutile ») : le PREMIER œuf éclot tout seul dès qu'il
+	-- est prêt (le joueur n'a pas à revenir appuyer sur E) ; la couveuse joue son animation pendant l'attente (IntroFx)
+	if premier then
+		task.delay(e.readyAt - now + 0.3, function()
+			if player.Parent and e.state == "incubating" then
+				EggService.hatchReady(player)
+			end
+		end)
+	end
 end
 
 -- Incubateur libre de SA base le plus proche du joueur, à portée (vérification serveur).

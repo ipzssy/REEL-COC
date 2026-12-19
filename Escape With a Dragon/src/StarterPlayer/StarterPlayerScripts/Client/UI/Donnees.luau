@@ -13,6 +13,7 @@ local PisteDraconique = require(game.ReplicatedStorage.Shared.Logic.PisteDraconi
 local CFG_PISTE = require(game.ReplicatedStorage.Shared.Config.PisteDraconique) :: any
 local DayNight = require(Shared.Logic.DayNight)
 local DragonRoles = require(Shared.Logic.DragonRoles)
+local ProductionMonture = require(Shared.Logic.ProductionMonture)
 local Economy = require(Shared.Logic.Economy)
 local EconomieActive = require(Shared.EconomieActive)
 local EggFamilies = require(Shared.Logic.EggFamilies)
@@ -214,11 +215,18 @@ function Donnees.dragons(s: { [string]: any }): { Dragon }
 end
 function Donnees.production(s: { [string]: any }): (number, number, number) -- pièces/min, orbes/min, dragons posés
 	local t, o, n = 0, 0, 0
+	-- V324 corrections : la monture produit à rythme réduit (Shared/Logic/ProductionMonture, même règle que le serveur)
+	local monte = if s.mounted then Players.LocalPlayer:GetAttribute("MontureDepart") else nil
+	local uidM = ProductionMonture.uid(s.dragons, if type(monte) == "string" then monte else nil)
+	local ratio = GameConfig.Production.MontureRatio
 	for _, e in Donnees.dragons(s) do
 		if e.d.slot then
 			t += e.v.parMin
 			o += e.v.orbesMin
 			n += 1
+		elseif e.uid == uidM then
+			t += e.v.parMin * ratio
+			o += e.v.orbesMin * ratio
 		end
 	end
 	return t, o, n

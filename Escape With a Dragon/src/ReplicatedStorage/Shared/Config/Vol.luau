@@ -36,7 +36,9 @@ Vol.AccelElan = 1.7 -- l'élan accélère 1,7 × plus fort que la poussée norma
 Vol.ElanDecollage = 0.35 -- au décollage, la monture part déjà à 35 % de sa croisière (bond vers l'avant)
 Vol.DescenteMax = 34 -- studs/s en piqué (descente maintenue)
 Vol.DescenteDouce = 10 -- studs/s : descente demandée en vol battu
-Vol.ChutePlane = 4.5 -- studs/s : perte d'altitude en vol plané (aucune montée demandée)
+-- V324 corrections (retour du propriétaire : « le dragon doit conserver naturellement son altitude lorsqu'il avance ») :
+-- le plané tient l'altitude (avant : 4,5 studs/s de perte, il fallait tenir Espace). Descendre = Ctrl / C / B.
+Vol.ChutePlane = 0 -- studs/s : perte d'altitude en vol plané (aucune montée demandée)
 Vol.DelaiPlane = 1.2 -- s de vol stable sans montée ni élan avant de passer en plané
 Vol.SeuilPlane = 0.55 -- fraction de la croisière au-dessus de laquelle le plané est possible
 Vol.Freinage = 0.35 -- fraction de l'accélération appliquée en ralentissement sans commande (inertie)

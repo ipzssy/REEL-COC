@@ -50,6 +50,7 @@ for _, name in
 		"sensations",
 		"sensationsvol",
 		"monturedepart",
+		"productionmonture",
 		"basereference",
 		"arene_combat", -- finalisation : arène (formule du duel, fichier d'or de la simulation)
 		"pistedraconique", -- 2026-12-18 : Piste draconique (entraînement unique Force + vitesse)

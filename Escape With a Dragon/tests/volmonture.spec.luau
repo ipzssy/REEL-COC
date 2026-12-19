@@ -81,7 +81,7 @@ return function(T)
 	vole(w, C.DelaiPlane + 0.2, entree(0, -1), 60)
 	T.eq(w.etat, "Plane", "vol stable : plané")
 	local altPlane = vole(w, 2, entree(0, -1), 60)
-	T.ok(altPlane < 60 and altPlane > 60 - 2 * C.ChutePlane - 3, "plané : descente douce")
+	T.ok(altPlane <= 60.01 and altPlane > 60 - 2 * C.ChutePlane - 3, "plané : altitude tenue (V324 corrections)")
 	vole(w, 0.1, entree(0, -1, 1), 60)
 	T.eq(w.etat, "Vol", "monter relance les battements")
 	-- Inertie : sans commande, la vitesse décroît lentement
