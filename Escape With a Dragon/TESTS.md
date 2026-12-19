@@ -1,5 +1,20 @@
 # TESTS.md
 
+## V324 en jeu — 2026-12-19 (place privée v328, profil neuf Essai_V324_c, Studio affiché avec accord)
+| Essai | Résultat |
+|---|---|
+| check.sh | TOUT EST VERT (129 431 assertions) |
+| Départ | 0 pièce, 0 dragon, 0 lézard, bulle « Un œuf brille… », compteur de vitesse 18,0 |
+| Introduction complète | vol de l'œuf → fuite → couveuse → éclosion Voltrave RARE (Fulguraile) → monture sans selle → 3 anneaux → libre |
+| Fulguraile | texture Fulguraile dans l'habitat ET sur la monture (SurfaceAppearance vérifiée) |
+| Entrée en crâne | 4 bases, 30,8 × 27,6 × 27,5 studs, « Base de Aisko_hm » sur la plaque, autres bases « Base libre » |
+| Nid perché | 12 nids à y = 30,5, 12 œufs « Nid perché · … », œuf pris à dos de dragon |
+| Cadeaux | ouverture automatique après l'introduction, 150 reçus, 2e réclamation refusée |
+| Capture (essai précédent) | capturé sans téléportation ; délai de reprise allongé à 3,5 s (invite non observée à 0,6 s) |
+| 4 bases remplies | 55,3 images/s, pire image 35 ms, 7 913 pièces, 1 099 Mo (client Studio) |
+| Console | aucune erreur (avertissement connu 203785492, hors de notre code) |
+| Téléphone / tablette / console | non testés (aucun appareil disponible) |
+
 ## V315 en jeu — 2026-12-19 (place privée v316 puis v317)
 | Essai | Résultat |
 |---|---|

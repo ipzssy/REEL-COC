@@ -1,5 +1,14 @@
 # CHANGELOG.md
 
+## 2026-12-19 — V324 (suite : installation, nid perché, simulations, essai en jeu)
+- Fulguraile : `Config/DragonDepart.V324`, `ModelFactory.dragon(sp, mutation, depart)`, attribut d'habitat
+  `DragonDepart`, 5e champ de `Monture`, `depart` dans la révélation d'éclosion ; installeur `tools/studio/install_fulguraile_v324.luau`.
+- Entrée en crâne : `WorldBuilder.buildBaseV312` (porte V312 invisible gardée pour les collisions, crâne sans collision,
+  plaque du nom, `majCrane` aux Renaissances 1/3/6) ; installeur `tools/studio/install_entree_crane_v324.luau`.
+- Nid perché : `Layout.NidPercheLocal`, piton rocheux + nid 4 de chaque biome, `GameConfig.NidPerche.TiragesRarete = 2`.
+- `Capture.DelaiGardien` 0,6 → 3,5 s ; IntroFx : texte de la bulle avant les boutons.
+- Simulation : mode `v324` de `tests/progression_sim.luau` / `tools/sim_debutant.luau` ; `SIMULATIONS_V324.md`.
+
 ## 2026-12-19 — V324 (grande mise à jour gameplay, étape 1 écrite ; rien synchronisé ni publié)
 - Introduction (`Logic/Introduction`, `IntroService`, `Controllers/IntroFx`) : départ sans dragon ni lézard ; œuf
   lumineux, fuite, couveuse (incubation 8 s), éclosion du dragon RARE garanti (Voltrave, drapeau `depart`, une seule

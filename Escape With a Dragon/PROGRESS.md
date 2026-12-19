@@ -1,5 +1,22 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+## 2026-12-19 — V324 SYNCHRONISÉE ET ESSAYÉE EN JEU AVEC UN PROFIL NEUF (place privée v328 ; rien publié)
+check.sh TOUT EST VERT. Place privée synchronisée et sauvegardée (version 328 ; V323 conservée dans l'historique et le
+tag `v323-essai-prive`). Fait depuis l'étape 1 : Fulguraile installé (variante exclusive du dragon `depart`, habitat,
+monture et éclosion), entrée en crâne installée sur les 4 bases (nom gravé, variantes Renaissance 1/3/6, porte V312
+en repli invisible), nid perché par biome (piton rocheux, accessible en vol, double tirage de rareté), délai de reprise
+de l'œuf porté à 3,5 s, simulations du nouveau début (`SIMULATIONS_V324.md`). Le point 18 (panneaux PRODUCTION /
+PROGRESSION) était déjà conforme depuis la V318.
+Essai filmé (Studio affiché avec l'accord du propriétaire, profil `Essai_V324_c`) : départ à 0 pièce sans dragon ni
+lézard → vol de l'œuf → fuite → couveuse → éclosion du Voltrave RARE (apparence Fulguraile) → monture sans selle →
+3 anneaux → fin de l'introduction → cadeaux ouverts tout seuls (150 reçus, double réclamation refusée) → œuf du nid
+perché pris à dos de dragon. 4 bases remplies : 55,3 images/s (V248 : 47,6). Vidéo `CAPTURES/v324/essai_v324_profil_neuf.mp4`,
+planche `CAPTURES/v324/PLANCHE_V324_ESSAI.jpg`.
+Points à vérifier : l'étape « piste » s'est validée pendant un vol scripté au-dessus de la base (piste_gain reçu en
+vol ? à confirmer) ; crâne d'entrée d'aspect « bosselé » (un seul œil bien visible) ; invite « Améliorations » placée
+dans l'entrée ; téléphone, tablette et console non testés (aucun appareil disponible) ; un essai à deux joueurs réels
+n'a pas été fait.
+
 ## 2026-12-19 — V324 ÉTAPE 1 ÉCRITE ET TESTÉE EN LUNE (non synchronisée, non testée en jeu, rien publié)
 check.sh TOUT EST VERT (nouvelles suites : introduction, cadeaux, capture ; transactions et permissions adaptées).
 Fait : points 1 (logique + client), 3, 4, 5, 6 (plaques), 7, 8, 9, 10, 12, 14, 15, 16 (écrits). Modèles Blender 2 et 11

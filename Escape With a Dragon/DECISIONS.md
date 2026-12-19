@@ -1,5 +1,12 @@
 # DECISIONS.md
 
+## 2026-12-19 (V324)
+- Dragon de départ : Voltrave RARE avec apparence exclusive Fulguraile, réservée au dragon marqué `depart` (PROVISOIRE).
+- Entrée de base : crâne de dragon Blender ; la porte V312 reste invisible pour les collisions (pas de collision de maillage).
+- Nid perché : 1 par biome, piton ajouté sans toucher à la disposition ; 2 tirages de rareté (PROVISOIRE).
+- Gardien : 3,5 s avant de reprendre un œuf tombé (PROVISOIRE).
+- Aucune valeur d'économie modifiée après les simulations du nouveau début (−8 % de gains sur 30 min, jugé acceptable).
+
 ## 2026-12-19 (V312)
 - Base compacte commune aux 4 bases ; Forge supprimée ; panneaux d'améliorations dans la base (raccourci HUD gardé).
 - Roll : lancé seulement dans sa base (serveur). Achats : profil de l'acheteur uniquement, sans contrôle de position.
