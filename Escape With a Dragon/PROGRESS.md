@@ -1,5 +1,13 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+## 2026-12-19 — V312 SYNCHRONISÉE ET VUE EN JEU (place privée, version 314 enregistrée ; rien publié)
+Profil d'essai neuf (argent 0, 2 habitats). Vu à l'image : base compacte identique ×4 (702 pièces chacune), porte avec
+« Base de Aisko_hm » gravé, collecteur, vente, nids, habitats ouverts/scellés, lézard face au joueur avec plaque
+réduite, classements autour de la fontaine, entrée de l'arène (nom gravé). Roll : refusé depuis la place, accepté
+dans la base. FPS 4 bases : client 59,9 i/s, serveur 59,8 Hz. Corrigé après l'image : étiquette flottante du Colisée
+retirée. Planche : `CAPTURES/2026-12-19_reorganisation/PLANCHE_V312_EN_JEU.jpg`.
+Non fait : essai à deux joueurs réels (l'outil ne lance qu'un joueur ; couvert par le test `transactions`), vidéo.
+
 ## 2026-12-19 — V312 ÉCRITE (plan validé par le propriétaire et ChatGPT ; NON synchronisée dans Studio, rien publié)
 Une seule base compacte pour les 4 bases (84 studs bruts, 67 en jeu ; avant 110/88) : porte draconique (têtes de dragon,
 nom gravé, gemmes/arc/ailes selon les Renaissances), apparition entre les 2 grands panneaux (dans la base), collecteur

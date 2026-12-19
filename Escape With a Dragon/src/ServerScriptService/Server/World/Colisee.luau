@@ -329,21 +329,8 @@ local function porteHonneur(m: Model, c: Vector3)
 			Enum.Material.Marble
 		)
 	end
-	Build.billboard(
-		Build.part(
-			f,
-			"Enseigne",
-			Vector3.new(1, 1, 1),
-			base * CFrame.new(0, 36, -6),
-			OR,
-			Enum.Material.Neon,
-			{ Transparency = 1, CanCollide = false }
-		),
-		"COLISÉE DES BLASONS",
-		OR,
-		UDim2.fromOffset(420, 70),
-		Vector3.new(0, 0, 0)
-	)
+	-- V312 (2026-12-19) : plus d'étiquette flottante « COLISÉE DES BLASONS » (vue en jeu au-dessus de la nouvelle
+	-- entrée) : le nom est gravé sur le portail du village (entreeMonumentale).
 end
 
 local function loge(m: Model, c: Vector3)

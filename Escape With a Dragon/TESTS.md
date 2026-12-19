@@ -1,5 +1,14 @@
 # TESTS.md
 
+## V312 en jeu — 2026-12-19 (place privée v314)
+| Essai | Résultat |
+|---|---|
+| Roll lancé depuis la place | Refusé (aucun lézard, aucune dépense) |
+| Roll lancé dans sa base | Accepté (−250, +1 lézard) |
+| FPS, 4 bases | client 59,9 i/s, serveur 59,8 Hz |
+| Console | aucune erreur de script (seul avertissement : ancien asset 203785492) |
+| Deux joueurs réels | non fait (un seul joueur possible par l'outil) |
+
 ## V312 — 2026-12-19 (hors Studio)
 | Essai | Résultat |
 |---|---|

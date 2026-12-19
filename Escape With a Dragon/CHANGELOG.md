@@ -1,5 +1,8 @@
 # CHANGELOG.md
 
+## 2026-12-19 — V312 en jeu
+- `Colisee` : étiquette flottante « COLISÉE DES BLASONS » retirée (vue en jeu au-dessus de l'entrée).
+
 ## 2026-12-19 — V312 (réorganisation des bases et du village)
 - `WorldBuilder.buildBaseV312` : base compacte commune aux 4 bases (ancienne `buildBase`/référence et Forge plus construites).
 - `Layout`, `HabitatsVol` : nouvelles cotes (base 84, habitats en double arc, piste interne, socles, nids, fusion).
