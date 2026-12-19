@@ -605,3 +605,7 @@ Un niveau de piste = +1 Force et +0,1 stud/s (plafond +3 au niveau 30) ; temps 6
 niveau = Force acquise, ancienne vitesse en plancher. La piste remplace la station de Force devant chaque base
 (à gauche de l'entrée). Les 7 panneaux d'amélioration sont gardés tels quels (le message parle de « deux grands
 panneaux » : à confirmer). Valeurs PROVISOIRES. Détail : PISTE_DRACONIQUE.md.
+
+## [V] 2026-12-19 — V315 : sculptures Blender pour la porte, les statues et l'arène
+Retours ChatGPT sur la V314 appliqués sans changer la disposition ni les biomes. Les sculptures sont des modèles FBX
+(TeteDragon, Griffe) dans Assets.Decor, avec repli en primitives. Orbes du collecteur animés côté client seulement.

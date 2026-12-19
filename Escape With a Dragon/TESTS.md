@@ -1,5 +1,15 @@
 # TESTS.md
 
+## V315 en jeu — 2026-12-19 (place privée v316 puis v317)
+| Essai | Résultat |
+|---|---|
+| Console | aucune erreur de script (seul avertissement : ancien asset 203785492) |
+| 4 bases remplies (fillBase + fillOthers) | client 60 i/s, pire image 21 ms ; serveur 59,6 Hz ; 10 752 pièces |
+| PlaceEgg ×3 près des nids | 3 nids occupés, EggRarity posé, effets d'incubation visibles |
+| Orientation des sculptures | couchées d'abord → corrigé, debout et face à l'avant (capture) |
+| Films visite + production | faits (30 s chacun) ; vente et éclosion non filmées |
+| Deux joueurs réels | non fait |
+
 ## V312 en jeu — 2026-12-19 (place privée v314)
 | Essai | Résultat |
 |---|---|

@@ -1,5 +1,12 @@
 # CHANGELOG.md
 
+## 2026-12-19 — V315 (sculptures Blender, collecteur, nids, sceaux, tutoriel)
+- Blender `sculptures_v315.py` : TeteDragon et Griffe (assets 83451179238337, 125243464502037) ; `Sculptures.luau` les pose.
+- `WorldBuilder` : porte (têtes, bagues, runes, griffes), collecteur draconique, nids naturels + incubation, sceaux naturels,
+  habitats 1-2 mis en valeur. `Colisee` : têtes sculptées. `PisteService` : 2 statues au lieu de 4.
+- Client : `OrbitesFx` (orbes en orbite, local) ; `Tutoriel` : bulle repliée en pastille.
+- `install_sculptures.luau` : boîte englobante calculée dans le monde, PrimaryPart retiré (têtes couchées vues en jeu).
+
 ## 2026-12-19 — V312 en jeu
 - `Colisee` : étiquette flottante « COLISÉE DES BLASONS » retirée (vue en jeu au-dessus de l'entrée).
 

@@ -26,8 +26,22 @@ for _, s in SCULPTURES do
 			table.insert(parts, d)
 		end
 	end
-	local bcf, bt = m:GetBoundingBox()
-	local centre = bcf.Position
+	-- Boîte englobante calculée dans le MONDE : les MeshPart importées sont tournées, un PrimaryPart (ou
+	-- GetBoundingBox, orienté selon lui) fausserait le haut et l'avant (erreur vue en jeu le 2026-12-19).
+	m.PrimaryPart = nil
+	local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
+	for _, p in parts do
+		local h = p.Size / 2
+		for _, sx in { -1, 1 } do
+			for _, sy in { -1, 1 } do
+				for _, sz in { -1, 1 } do
+					local c = p.CFrame:PointToWorldSpace(Vector3.new(sx * h.X, sy * h.Y, sz * h.Z))
+					lo, hi = lo:Min(c), hi:Max(c)
+				end
+			end
+		end
+	end
+	local centre = (lo + hi) / 2
 	local repere: BasePart? = nil
 	for _, p in parts do
 		if string.find(p.Name, s.avant, 1, true) then
@@ -40,8 +54,7 @@ for _, s in SCULPTURES do
 	if d.Magnitude < 0.01 then
 		d = Vector3.new(0, 0, -1)
 	end
-	local sol = Vector3.new(centre.X, centre.Y - bt.Y / 2, centre.Z)
-	m.PrimaryPart = parts[1]
+	local sol = Vector3.new(centre.X, lo.Y, centre.Z)
 	m.WorldPivot = CFrame.lookAt(sol, sol + d.Unit)
 	m:PivotTo(CFrame.new())
 	m.Name = s.nom
@@ -54,6 +67,6 @@ for _, s in SCULPTURES do
 	for _, p in parts do
 		table.insert(noms, p.Name .. "(" .. #p.MeshId .. ")")
 	end
-	table.insert(rapport, s.nom .. " taille " .. tostring(bt) .. " parties " .. table.concat(noms, ","))
+	table.insert(rapport, s.nom .. " taille " .. tostring(hi - lo) .. " parties " .. table.concat(noms, ","))
 end
 return table.concat(rapport, "\n")

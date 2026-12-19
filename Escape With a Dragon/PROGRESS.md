@@ -1,5 +1,17 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+## 2026-12-19 — V315 EN JEU (place privée, version 317 enregistrée ; V314 conservée dans l'historique ; rien publié)
+Retours ChatGPT sur la V314 traités : tête de dragon et griffe sculptées sous Blender (porte, statues et entrée de l'arène),
+collecteur draconique (griffes, cristaux, eau magique, 6 orbes en orbite), nids naturels (œufs visibles, lucioles et
+particules d'incubation), sceaux naturels des habitats verrouillés, 2 premiers habitats mis en valeur (anneau doré,
+fanions), statues de la piste qui masquaient les habitats 1-2 retirées, tutoriel replié en pastille.
+Vu en jeu, 4 bases remplies (8 dragons, lézards au maximum, 3 œufs qui couvent) : client 60 i/s (pire image 21 ms),
+serveur 59,6 Hz, 10 752 pièces dans workspace (839 à 927 par base), mémoire client 2,2 Go.
+Corrigé à l'image : têtes sculptées couchées (pivot faussé par le PrimaryPart importé) → réinstallées debout.
+Films : `CAPTURES/v316/visite_village_base_v316.mp4`, `cycle_production_v316.mp4` (30 s chacun, limite de l'outil) ;
+planche `CAPTURES/v316/PLANCHE_V316.jpg`. Non fait : vente et éclosion filmées de bout en bout (le film montre production,
+transport et collecteur), essai à deux joueurs réels.
+
 ## 2026-12-19 — V312 SYNCHRONISÉE ET VUE EN JEU (place privée, version 314 enregistrée ; rien publié)
 Profil d'essai neuf (argent 0, 2 habitats). Vu à l'image : base compacte identique ×4 (702 pièces chacune), porte avec
 « Base de Aisko_hm » gravé, collecteur, vente, nids, habitats ouverts/scellés, lézard face au joueur avec plaque
