@@ -28,7 +28,8 @@ Layout.PlazaRadius = 40
 -- Bases compactes (2026-12-18, EchelleBase 0,8) : centres rapprochés pour que l'entrée reste au même endroit (x = ±85) ;
 -- chaque nouvelle parcelle tient dans l'ancienne (aucun décor du village ne se retrouve dessus).
 Layout.Echelle = ECHELLE
-Layout.BaseOffsetX = 85 + 55 * ECHELLE -- centre de parcelle à x = ±129 (avant ±140)
+-- V312 (2026-12-19, test joueur) : bases compactes de 84 studs bruts (67 en jeu) ; centres rapprochés de la place
+Layout.BaseOffsetX = 85 + 42 * ECHELLE -- centre de parcelle à x = ±118,6 (avant ±129)
 Layout.BaseOffsetZ = 50 -- centres à z = place ± 50 (avant ± 60)
 local function baseCF(x: number, z: number): CFrame
 	local pos = Vector3.new(x, 0, z)
@@ -40,7 +41,7 @@ Layout.Bases = {
 	baseCF(-Layout.BaseOffsetX, Layout.PlazaCenter.Z + Layout.BaseOffsetZ),
 	baseCF(Layout.BaseOffsetX, Layout.PlazaCenter.Z + Layout.BaseOffsetZ),
 }
-Layout.BaseSizeBrut = Vector3.new(110, 1, 110) -- cotes de construction (WorldBuilder), avant réduction
+Layout.BaseSizeBrut = Vector3.new(84, 1, 84) -- V312 (avant 110 × 110) -- cotes de construction (WorldBuilder), avant réduction
 Layout.BaseSize = Layout.BaseSizeBrut * ECHELLE
 -- Bande libre devant chaque parcelle (z local de -55 à -88) : station de Force (Local.Entrainement), arrivée des
 -- joueurs, futures portes de base. Aucun décor de village n'y est posé.
@@ -64,20 +65,21 @@ Layout.GateHalf = 22
 -- Positions LOCALES dans une base (X droite, Y haut, -Z = devant vers la place), aux cotes de CONSTRUCTION (brutes).
 -- Le jeu lit Layout.Local (mêmes points, réduits de Layout.Echelle) ; seul WorldBuilder lit Layout.LocalBrut.
 Layout.LocalBrut = {
-	Vortex = Vector3.new(0, 78, 26),
+	-- V312 (2026-12-19) : disposition compacte (PLAN_REORGANISATION_V312.md). Avant : voir l'historique git.
+	Vortex = Vector3.new(0, 78, 22),
 	-- 2026-12-17 : l'entonnoir doré est supprimé ; ce point est désormais le cristal flottant du collecteur magique,
 	-- où plonge la queue de la tornade (VortexFx). FunnelOutlet n'est plus utilisé (gardé pour compatibilité).
-	Funnel = Vector3.new(0, 5.5, -10),
+	Funnel = Vector3.new(0, 5.5, -7.5),
 	-- Bas de la queue de la tornade (2026-12-18, PROVISOIRE) : presque à la verticale sous la tornade (Vortex), au-dessus
 	-- des habitats et des vols ; elle ne traverse plus la cour jusqu'au collecteur (vu en jeu le 2026-12-18).
-	QueueVortex = Vector3.new(0, 24, 22),
-	FunnelOutlet = Vector3.new(0, 3, -10),
-	Collector = Vector3.new(0, 1, -10),
-	SellZone = Vector3.new(0, 1, -44),
-	UpgradePanel = Vector3.new(-30, 0, -42),
+	QueueVortex = Vector3.new(0, 24, 24),
+	FunnelOutlet = Vector3.new(0, 3, -7.5),
+	Collector = Vector3.new(0, 1, -7.5), -- centre de la cour
+	SellZone = Vector3.new(16.5, 1, -7.5), -- comptoir juste à droite du collecteur : le trajet des lézards se voit
+	UpgradePanel = Vector3.new(-14, 0, -21), -- entre les deux grands panneaux (Client/UI/Pupitres)
 	-- V253 (PROVISOIRE) : apparition au bord sud de la cour pavée, rond dégagé de 7 studs, tournée vers l'habitat 1
 	-- (BaseService.homeCFrame). Avant : (0, 3, -36), dans l'échoppe de vente (caméra bloquée derrière le comptoir).
-	Spawn = Vector3.new(0, 3, -22),
+	Spawn = Vector3.new(0, 3, -32), -- V312 : juste derrière la porte, entre les deux panneaux
 	Showcase = Vector3.new(30, 0, -38),
 	-- Corrections du propriétaire (2026-12-16 nuit) : station d'entraînement de FORCE du personnage, juste devant la
 	-- base, à gauche de l'entrée (hors clôture). La zone du village doit laisser ~30 studs libres devant chaque base.
@@ -91,7 +93,7 @@ end
 Layout.Local.Entrainement = Vector3.new(-34 * ECHELLE, 0, -55 * ECHELLE - 17)
 -- Piste draconique (2026-12-18) : centre au sol, devant l'entrée à gauche (miroir des panneaux d'amélioration, à droite).
 -- Zone vérifiée libre dans les 4 bases (relevé de cases en jeu). PROVISOIRE.
-Layout.Local.Piste = Vector3.new(-27, 0, -61)
+Layout.Local.Piste = Vector3.new(0, 0, 9) -- V312 : DANS la base, entre le collecteur et les habitats
 
 -- Habitats de dragons (2026-12-17, PROVISOIRE) : au plus 8, positions variées dans Shared/Config/HabitatsVol
 -- (remplacent les 21 perchoirs en 3 rangées de 7). Renvoie le dessus du lit de l'habitat i.
@@ -106,14 +108,14 @@ function Layout.slotLocalBrut(i: number): Vector3
 end
 
 function Layout.incubatorLocalBrut(i: number): Vector3
-	return Vector3.new(-42, 1, 12 - (i - 1) * 11)
+	return Vector3.new(-34, 1, 6 - (i - 1) * 11) -- V312 : nids le long du rempart gauche
 end
 function Layout.incubatorLocal(i: number): Vector3
 	return Layout.incubatorLocalBrut(i) * ECHELLE
 end
 
 function Layout.rollLocalBrut(i: number): Vector3
-	return Vector3.new(42, 1, 12 - (i - 1) * 11)
+	return Vector3.new(34, 1, 10 - (i - 1) * 10) -- V312 : socles le long du rempart droit
 end
 function Layout.rollLocal(i: number): Vector3
 	return Layout.rollLocalBrut(i) * ECHELLE
@@ -123,12 +125,10 @@ end
 -- clôture ; son axe Z regarde l'intérieur de la base (côté caméra et joueur).
 Layout.FusionScale = 0.85
 function Layout.fusionCFrameBrut(baseIndex: number): CFrame
-	return Layout.Bases[baseIndex] * CFrame.new(-44.5, 0.3, -27) * CFrame.Angles(0, math.pi / 2, 0)
+	return Layout.Bases[baseIndex] * CFrame.new(-30, 0.3, -31) * CFrame.Angles(0, math.pi / 2, 0)
 end
 function Layout.fusionCFrame(baseIndex: number): CFrame
-	return Layout.Bases[baseIndex]
-		* CFrame.new(Vector3.new(-44.5, 0.3, -27) * ECHELLE)
-		* CFrame.Angles(0, math.pi / 2, 0)
+	return Layout.Bases[baseIndex] * CFrame.new(Vector3.new(-30, 0.3, -31) * ECHELLE) * CFrame.Angles(0, math.pi / 2, 0)
 end
 
 function Layout.toWorld(baseIndex: number, localPos: Vector3): Vector3
@@ -208,7 +208,7 @@ function Layout.villageFree(pos: Vector3, r: number): boolean
 	end
 	for _, o in Layout.Bases do
 		-- allée pavée de la place à l'entrée de la base (WorldBuilder.dressVillage), 11 studs de large
-		local e = o:PointToWorldSpace(Vector3.new(0, 0, -58 * ECHELLE))
+		local e = o:PointToWorldSpace(Vector3.new(0, 0, -(Layout.BaseSizeBrut.Z / 2 * ECHELLE + 6))) -- V312 : porte compacte
 		local to = Vector3.new(e.X, 0, e.Z)
 		local seg = to - pc
 		local t = math.clamp((p - pc):Dot(seg) / seg:Dot(seg), 0, 1)

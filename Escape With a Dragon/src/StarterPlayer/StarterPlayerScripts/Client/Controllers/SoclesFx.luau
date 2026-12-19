@@ -103,7 +103,8 @@ end
 local function repere(base: number, i: number): CFrame
 	local o = Layout.Bases[base]
 	local p = Layout.rollLocal(i)
-	local centre = Vector3.new(0, 0, p.Z)
+	-- 2026-12-19 : tourné vers un point de l'allée centrale un peu vers l'entrée (le joueur arrive de là)
+	local centre = Vector3.new(0, 0, p.Z - 8)
 	return o * CFrame.lookAt(Vector3.new(p.X, 0, p.Z), centre)
 end
 
@@ -350,7 +351,9 @@ local function poserLezard(base: number, i: number, r: { [string]: any }): Resul
 	local taille = m:GetExtentsSize()
 	local long = math.max(taille.X, taille.Z, 0.1)
 	m:ScaleTo(m:GetScale() * math.clamp(4.6 / long, 0.5, 4)) -- 2026-12-18 nuit : lézards plus grands sur l'autel
-	m:PivotTo(a.dessus * CFrame.Angles(0, math.pi, 0)) -- tourné vers la cour
+	-- 2026-12-19 (test joueur) : un lézard regarde vers son -Z (comme le personnage, ExplorerFx) ; le repère de l'autel
+	-- a son -Z vers l'allée : AUCUNE demi-rotation (avant : tourné de 180°, le joueur ne voyait que son dos)
+	m:PivotTo(a.dessus)
 	m.Parent = dossier
 	-- 2026-12-18 nuit : plaque d'informations = pièce invisible + SurfaceGui tournée vers la caméra à chaque image
 	-- (un BillboardGui ne s'affichait dans aucune capture : impossible à vérifier). Rendu comme les panneaux, qui
@@ -359,8 +362,8 @@ local function poserLezard(base: number, i: number, r: { [string]: any }): Resul
 	ancre.Name = "PlaqueInfo"
 	ancre.Anchored, ancre.CanCollide, ancre.CanQuery, ancre.CanTouch = true, false, false, false
 	ancre.Transparency = 1
-	ancre.Size = Vector3.new(4.6, 2.6, 0.05)
-	ancre.CFrame = a.dessus * CFrame.new(0, 3.6, 0)
+	ancre.Size = Vector3.new(3.4, 1.35, 0.05) -- 2026-12-19 : plaque réduite (nom, rareté, valeur), ne cache plus le lézard
+	ancre.CFrame = a.dessus * CFrame.new(0, 3.9, 0)
 	ancre.Parent = dossier
 	local bb = Instance.new("SurfaceGui")
 	bb.Name = "InfoLezard"
@@ -387,32 +390,17 @@ local function poserLezard(base: number, i: number, r: { [string]: any }): Resul
 	st.Parent = fond
 	bb.Enabled = false
 	local rang = Catalog.rarityRank(species.rarity)
-	etiquette(fond, species.name, 0, 0.22, Color3.new(1, 1, 1))
-	etiquette(fond, string.upper(Donnees.rarete(species.rarity)), 0.22, 0.2, couleur)
-	etiquette(fond, "Chance : " .. probaTexte(odds[species.id]), 0.42, 0.16, Color3.fromRGB(255, 230, 150))
-	etiquette(
-		fond,
-		"Valeur "
-			.. Donnees.fmt(species.price)
-			.. " · "
-			.. species.capacity
-			.. " orbe(s) · "
-			.. species.moveSpeed
-			.. " st/s",
-		0.58,
-		0.15,
-		Color3.fromRGB(200, 235, 255)
-	)
+	-- 2026-12-19 : l'essentiel seulement ; chance, orbes, vitesse et mutation restent dans l'écran Lézards
+	etiquette(fond, species.name, 0.02, 0.36, Color3.new(1, 1, 1))
+	etiquette(fond, string.upper(Donnees.rarete(species.rarity)), 0.38, 0.3, couleur)
 	etiquette(
 		fond,
 		if r.doublon
-			then "Doublon : +"
-				.. Donnees.fmt(RollSocles.remboursement(State.Current and State.Current.rebirths, CFG))
-				.. " pièces"
-			else "Mutation : aucune",
-		0.74,
-		0.15,
-		if r.doublon then Color3.fromRGB(255, 200, 90) else Color3.fromRGB(190, 190, 190)
+			then "Doublon +" .. Donnees.fmt(RollSocles.remboursement(State.Current and State.Current.rebirths, CFG))
+			else "Valeur " .. Donnees.fmt(species.price),
+		0.68,
+		0.28,
+		if r.doublon then Color3.fromRGB(255, 200, 90) else Color3.fromRGB(255, 230, 150)
 	)
 	bb.Parent = lp:WaitForChild("PlayerGui")
 	if rang >= 4 and not GraphicsProfile.sansEffets then -- lézards rares : gerbe de lumière (courte)
@@ -529,7 +517,7 @@ RunService.Heartbeat:Connect(function()
 			r.modele:PivotTo(
 				a.dessus
 					* CFrame.new(0, 0.05 * math.sin(t * 2 + i), 0)
-					* CFrame.Angles(0, math.pi + 0.25 * math.sin(t * 0.6 + i), 0)
+					* CFrame.Angles(0, 0.25 * math.sin(t * 0.6 + i), 0)
 			)
 		end
 	end

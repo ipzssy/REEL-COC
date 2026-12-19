@@ -364,6 +364,173 @@ local function loge(m: Model, c: Vector3)
 end
 
 -- parvis dans le village : pupitre et stèles du classement d'arène
+-- V312 (2026-12-19, test joueur) : ENTRÉE MONUMENTALE de l'arène, dans le village, adossée au mur nord : portail à
+-- deux tours, tête de dragon sculptée au-dessus de l'arche (yeux de braise), nom gravé « Colisée des Blasons »,
+-- grandes bannières, deux statues de dragons assis, et avenue lumineuse depuis la place (braseros + runes au sol).
+-- Aucun texte flottant. Le pupitre « Entrer dans l'arène » reste au même endroit (Arene.Colisee.ParvisZ).
+local function teteSculptee(parent: Instance, cf: CFrame, s: number)
+	local function p(nom: string, t: Vector3, c: CFrame, couleur: Color3, mat: Enum.Material)
+		Build.part(
+			parent,
+			nom,
+			t * s,
+			cf * CFrame.new(c.Position * s) * c.Rotation,
+			couleur,
+			mat,
+			{ CanCollide = false }
+		)
+	end
+	p("TeteCrane", Vector3.new(6, 4.6, 6.4), CFrame.new(), PIERRE_SOMBRE, Enum.Material.Slate)
+	p("TeteMuseau", Vector3.new(4.2, 2.8, 5), CFrame.new(0, -0.6, -5), PIERRE_SOMBRE, Enum.Material.Slate)
+	p(
+		"TeteMachoire",
+		Vector3.new(3.8, 1.1, 5),
+		CFrame.new(0, -2.5, -4.4) * CFrame.Angles(math.rad(16), 0, 0),
+		PIERRE,
+		Enum.Material.Slate
+	)
+	for _, sx in { -1, 1 } do
+		p("TeteOeil", Vector3.new(1, 0.8, 0.3), CFrame.new(sx * 1.8, 1, -3.3), hex("ff5a1f"), Enum.Material.Neon)
+		p(
+			"TeteCorne",
+			Vector3.new(1.1, 1.1, 6),
+			CFrame.new(sx * 2.3, 2.6, 3) * CFrame.Angles(math.rad(30), math.rad(-16 * sx), 0),
+			hex("f1e6c8"),
+			Enum.Material.Marble
+		)
+		p("TeteCroc", Vector3.new(0.5, 1.4, 0.5), CFrame.new(sx * 1.3, -2.2, -7.2), hex("f1e6c8"), Enum.Material.Marble)
+		p(
+			"TeteCollerette",
+			Vector3.new(0.6, 5, 4),
+			CFrame.new(sx * 3.6, 0.6, 1) * CFrame.Angles(0, 0, math.rad(-20 * sx)),
+			BRONZE,
+			Enum.Material.Metal
+		)
+	end
+end
+
+local function statueAssise(parent: Instance, cf: CFrame)
+	local function p(nom: string, t: Vector3, c: CFrame)
+		Build.part(parent, nom, t, cf * c, PIERRE, Enum.Material.Marble)
+	end
+	p("StatueSocle", Vector3.new(8, 3, 8), CFrame.new(0, 1.5, 0))
+	Build.part(parent, "StatueSocleOr", Vector3.new(8.4, 0.4, 8.4), cf * CFrame.new(0, 3.1, 0), OR, Enum.Material.Foil)
+	p("StatueCorps", Vector3.new(4, 6, 5), CFrame.new(0, 6.3, 0.6) * CFrame.Angles(math.rad(-12), 0, 0))
+	p("StatueCou", Vector3.new(2.2, 4, 2.4), CFrame.new(0, 10, -1.2) * CFrame.Angles(math.rad(-20), 0, 0))
+	teteSculptee(parent, cf * CFrame.new(0, 12.4, -2.4), 0.55)
+	for _, sx in { -1, 1 } do
+		p("StatuePatte", Vector3.new(1.4, 3.6, 1.6), CFrame.new(sx * 1.4, 4.9, -2.2))
+		p("StatueCuisse", Vector3.new(1.8, 3, 4), CFrame.new(sx * 2.4, 4.6, 1.2))
+		p(
+			"StatueAile",
+			Vector3.new(0.5, 6, 5),
+			CFrame.new(sx * 2.6, 9.4, 2.4) * CFrame.Angles(math.rad(25), 0, math.rad(-25 * sx))
+		)
+	end
+	p("StatueQueue", Vector3.new(1.4, 1.2, 6), CFrame.new(0, 3.7, 5))
+end
+
+local function entreeMonumentale(village: Instance)
+	local f = Build.make("Model", { Name = "EntreeArene", Parent = village })
+	local zP = Layout.VillageNorthZ - 5 -- portail adossé au mur nord
+	local face = CFrame.lookAt(Vector3.new(0, 0, zP), Vector3.new(0, 0, zP - 10)) -- -Z vers la place (sud)
+	for _, sx in { -1, 1 } do
+		local t = face * CFrame.new(sx * 22, 0, 0)
+		Build.part(
+			f,
+			"TourSocle",
+			Vector3.new(10, 3, 10),
+			t * CFrame.new(0, 1.5, 0),
+			PIERRE_SOMBRE,
+			Enum.Material.Slate
+		)
+		Build.part(f, "Tour", Vector3.new(8, 26, 8), t * CFrame.new(0, 16, 0), PIERRE, Enum.Material.Cobblestone)
+		Build.part(f, "TourFrise", Vector3.new(8.6, 1.2, 8.6), t * CFrame.new(0, 22, 0), BRONZE, Enum.Material.Metal)
+		for k = -1, 1 do
+			Build.part(
+				f,
+				"TourMerlon",
+				Vector3.new(2.2, 2, 8.6),
+				t * CFrame.new(k * 3, 30, 0),
+				PIERRE,
+				Enum.Material.Cobblestone
+			)
+		end
+		banniere(f, t * CFrame.new(-sx * 4.3, 15, -4.3) * CFrame.Angles(0, sx * math.pi / 4, 0), ROUGE, 14)
+		statueAssise(f, face * CFrame.new(sx * 32, 0, -8) * CFrame.Angles(0, -sx * 0.35, 0))
+	end
+	Build.part(f, "Arche", Vector3.new(36, 6, 6), face * CFrame.new(0, 26, 0), PIERRE, Enum.Material.Cobblestone)
+	Build.part(f, "ArcheFrise", Vector3.new(36.6, 1, 6.6), face * CFrame.new(0, 23, 0), BRONZE, Enum.Material.Metal)
+	local runes = Build.part(
+		f,
+		"ArcheRunes",
+		Vector3.new(30, 0.35, 0.3),
+		face * CFrame.new(0, 22.3, -3.2),
+		OR,
+		Enum.Material.Neon,
+		{ CanCollide = false }
+	)
+	runes.Transparency = 0.1
+	local plaque = Build.part(
+		f,
+		"PlaqueColisee",
+		Vector3.new(22, 3.4, 0.4),
+		face * CFrame.new(0, 26, -3.2),
+		hex("e8dcc0"),
+		Enum.Material.Slate,
+		{ CanCollide = false }
+	)
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = Enum.NormalId.Front
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	sg.PixelsPerStud = 30
+	sg.LightInfluence = 0.3
+	sg.MaxDistance = 220
+	sg.Parent = plaque
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Size = UDim2.fromScale(0.94, 0.8)
+	l.Position = UDim2.fromScale(0.03, 0.1)
+	l.Font = Enum.Font.Fantasy
+	l.TextScaled = true
+	l.TextColor3 = hex("5a3a1a")
+	l.Text = "COLISÉE DES BLASONS"
+	l.Parent = sg
+	teteSculptee(f, face * CFrame.new(0, 33, -1.5), 1.25)
+	-- avenue lumineuse depuis la place : braseros alternés et liserés de runes au sol
+	local pc = Layout.PlazaCenter
+	local z0, z1 = pc.Z + Layout.PlazaRadius + 4, zP - 12
+	-- chemin pavé de la place jusqu'au portail (il n'y avait que de l'herbe entre les deux)
+	Build.part(
+		f,
+		"AvenueArene",
+		Vector3.new(18, 0.2, z1 - z0 + 14),
+		CFrame.new(0, 0.1, (z0 + z1 + 14) / 2),
+		hex("d6c4a8"),
+		Enum.Material.Pavement,
+		{ CanCollide = false }
+	)
+	local n = 4
+	for k = 0, n - 1 do
+		local z = z0 + (z1 - z0) * (k + 0.5) / n
+		for _, sx in { -1, 1 } do
+			brasero(f, Vector3.new(sx * (Layout.AvenueHalf - 3), 0, z), 4)
+		end
+	end
+	for _, sx in { -1, 1 } do
+		local liseret = Build.part(
+			f,
+			"AvenueRunes",
+			Vector3.new(0.4, 0.08, z1 - z0),
+			CFrame.new(sx * 4, 0.22, (z0 + z1) / 2),
+			hex("ffc42e"),
+			Enum.Material.Neon,
+			{ CanCollide = false, CanQuery = false }
+		)
+		liseret.Transparency = 0.35
+	end
+end
+
 local function parvis(village: Instance, c: Vector3): { Frame }
 	local cfg = Arene.Colisee
 	local f = Build.make("Model", { Name = "ParvisArene", Parent = village })
@@ -402,7 +569,7 @@ local function parvis(village: Instance, c: Vector3): { Frame }
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = socle
-	Build.billboard(socle, "ARÈNE", OR, UDim2.fromOffset(200, 50), Vector3.new(0, 6, 0))
+	entreeMonumentale(village) -- V312 : le portail remplace l'étiquette flottante « ARÈNE »
 	local listes = {}
 	for i, x in { -12, 12 } do
 		local cf = CFrame.lookAt(Vector3.new(x, 9, z + 6), Vector3.new(x, 9, z - 20))

@@ -126,6 +126,10 @@ local function state(p: { [string]: any }): Assistance.State
 	if not Assistance.validLevel(a.level) then
 		a.level = "complet"
 	end
+	if a.cheminV312 == nil then -- V312 : une seule fois, le chemin lumineux devient actif (désactivable dans Réglages)
+		a.cheminV312 = true
+		a.path = true
+	end
 	a.path = a.path == true
 	return a
 end

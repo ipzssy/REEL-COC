@@ -11,6 +11,7 @@ local Players = game:GetService("Players")
 
 local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
+local Layout = require(Shared.Config.Layout)
 local Catalog = require(Shared.Catalog)
 local WeightedRoll = require(Shared.Logic.WeightedRoll)
 local RollSocles = require(Shared.Logic.RollSocles)
@@ -136,8 +137,28 @@ local function publierSocles()
 	end
 end
 
+-- Vrai si le personnage se tient dans l'enceinte de SA base (marge de 6 studs pour le seuil de la porte).
+function RollService.dansSaBase(player: Player): boolean
+	local v = Session.Volatile[player]
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local origine = v and v.baseIndex and Layout.Bases[v.baseIndex]
+	if not root or not origine then
+		return false
+	end
+	local rel = origine:PointToObjectSpace(root.Position)
+	local demi = Layout.BaseSize.X / 2 + 6
+	return math.abs(rel.X) <= demi and math.abs(rel.Z) <= demi
+end
+
 function RollService.start()
 	Guard.on("LancerRoll", {}, function(player)
+		-- V312 (2026-12-19) : permission SERVEUR. Les socles sont physiques : on ne lance le Roll que dans SA base.
+		-- (Masquer le panneau côté client ne suffit pas : un client modifié pourrait envoyer la remote d'ailleurs.)
+		if not RollService.dansSaBase(player) then
+			Session.notify(player, "Info", "Reviens dans ta base pour lancer le Roll sur tes socles.")
+			return
+		end
 		local _, msg = RollService.lancer(player)
 		if msg then
 			Session.notify(player, "Error", msg)

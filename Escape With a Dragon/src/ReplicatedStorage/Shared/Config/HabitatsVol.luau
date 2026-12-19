@@ -189,22 +189,18 @@ export type Habitat = {
 	sortie: { hauteur: number, avant: number }?,
 }
 HabitatsVol.HabitatsBruts = {
-	-- 1. Grotte : voûte de roche (sol + 10,6) dont le bord avant est à ~1,5 stud derrière le centre du lit
-	{ x = -14, z = 24, sol = 1.2, forme = "NidRoche", sortie = { hauteur = 2.5, avant = 6 } },
-	-- 2. Chêne : couronne haute et lanterne sur le côté, lit dégagé
-	{ x = 14, z = 26, sol = 1.6, forme = "NidRacines" },
-	-- 3. Écurie : appentis de tuiles (sol + 11,3) jusqu'à 1,5 stud devant le centre du lit
-	{ x = -32, z = 33, sol = 3.2, forme = "NidRacines", sortie = { hauteur = 2.5, avant = 7 } },
-	-- 4. Tour-nid : plateforme ouverte
-	{ x = 32, z = 35, sol = 2.6, forme = "NidRoche" },
-	-- 5. Donjon : plafond (sol + 15,4) jusqu'à 6,2 studs devant, arc clavé à 5,4, pignon à 7,35 (vidéo CQ V248)
-	{ x = 0, z = 45, sol = 6, forme = "Alcove", sortie = { hauteur = 2.5, avant = 10 } },
-	-- 6. Salle voûtée : toit d'ardoise (sol + 12) et arc jusqu'à 5,7 studs devant
-	{ x = -42, z = 44, sol = 4.5, forme = "Alcove", sortie = { hauteur = 2.5, avant = 8 } },
-	-- 7. Balcon : auvent rayé bas (sol + 8,85) au-dessus de l'arrière du lit
-	{ x = 42, z = 44, sol = 5.5, forme = "Alcove", sortie = { hauteur = 2, avant = 5 } },
-	-- 8. Pic rocheux : sommet ouvert
-	{ x = -20, z = 49, sol = 8.5, forme = "PicRocheux" },
+	-- V312 (2026-12-19, test joueur) : nids ouverts en DOUBLE ARC derrière la piste, tous tournés vers le collecteur.
+	-- Arc intérieur (rayon 25 autour de (0, 2,5)) : 1 et 2 au centre, bien visibles depuis l'apparition, puis 3 et 4.
+	-- Arc extérieur (rayon 35, décalé de 15°) sur des rochers plus hauts : 5 à 8. 12,6 studs entre deux nids voisins :
+	-- décollage vertical (sortie = nil) sans se gêner. Les nids fermés ne sont qu'une dalle scellée au ras du sol.
+	{ x = -6.5, z = 26.6, sol = 1.6, forme = "NidRoche" },
+	{ x = 6.5, z = 26.6, sol = 1.6, forme = "NidRacines" },
+	{ x = -17.7, z = 20.2, sol = 1.6, forme = "NidRacines" },
+	{ x = 17.7, z = 20.2, sol = 1.6, forme = "NidRoche" },
+	{ x = -17.5, z = 32.8, sol = 3.4, forme = "NidRoche" },
+	{ x = 17.5, z = 32.8, sol = 3.4, forme = "NidRacines" },
+	{ x = -30.3, z = 20, sol = 3.4, forme = "NidRacines" },
+	{ x = 30.3, z = 20, sol = 3.4, forme = "NidRoche" },
 } :: { Habitat }
 
 -- Bases compactes (2026-12-18) : HabitatsBruts = cotes de construction (WorldBuilder) ; le jeu (vols, dépôts, lézards)

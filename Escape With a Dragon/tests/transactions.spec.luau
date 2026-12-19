@@ -2,6 +2,7 @@
 local Faux = require("./fauxserveur")
 local serde = require("@lune/serde")
 local task = require("@lune/task")
+local Vector3 = (require("@lune/roblox") :: any).Vector3
 
 local function compter(t, garder)
 	local n = 0
@@ -250,6 +251,24 @@ return function(T)
 	local prof = C.profil(q)
 	prof.money = 1e9
 	local rolls = prof.stats.rolls or 0
+	-- V312 : le serveur exige que le joueur soit dans SA base ; d'abord hors de la base (refusé), puis dedans
+	local Layout = C.shared("Config/Layout")
+	local origine = Layout.Bases[C.service("Session").Volatile[q].baseIndex]
+	local pos = origine.Position + Vector3.new(0, 3, 0)
+	local racine = {}
+	rawset(q, "Character", {
+		FindFirstChild = function(_, n)
+			return if n == "HumanoidRootPart" then racine else nil
+		end,
+		FindFirstChildOfClass = function()
+			return nil
+		end,
+	})
+	racine.Position = pos + Vector3.new(400, 0, 0)
+	C.envoyer("LancerRoll", q)
+	T.eq(prof.stats.rolls or 0, rolls, "Roll refusé hors de sa base (contrôle serveur)")
+	C.attendre(3) -- limite de fréquence des achats (Guard) entre les deux essais
+	racine.Position = pos
 	C.envoyer("LancerRoll", q)
 	C.envoyer("LancerRoll", q)
 	T.eq(prof.stats.rolls or 0, rolls + 1, "double lancement : un seul Roll joué")

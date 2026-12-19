@@ -1,5 +1,17 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+## 2026-12-19 — V312 ÉCRITE (plan validé par le propriétaire et ChatGPT ; NON synchronisée dans Studio, rien publié)
+Une seule base compacte pour les 4 bases (84 studs bruts, 67 en jeu ; avant 110/88) : porte draconique (têtes de dragon,
+nom gravé, gemmes/arc/ailes selon les Renaissances), apparition entre les 2 grands panneaux (dans la base), collecteur
+magique au centre + vente dorée collée + cour des lézards, piste dans la base, nids d'incubation (griffes, cristaux,
+runes, temps gravé), socles du Roll le long du rempart, 8 habitats en double arc (2 ouverts, 6 dalles scellées).
+Forge supprimée (plus construite). Lézards face au joueur, plaques réduites (nom, rareté, valeur). Aide : bulle
+repliée + chemin lumineux actif par défaut. Roll : refusé hors de sa base (serveur). Classements autour de la
+fontaine (centre exact du village), podiums et trophées ; entrée monumentale de l'arène + avenue pavée et éclairée.
+Vues aériennes CALCULÉES (pas des captures) : `CAPTURES/2026-12-19_reorganisation/PLANCHE_V312_VUES_AERIENNES.jpg`.
+Reste : synchroniser dans la place privée (Studio fermé), partie avec un profil neuf, essai à 2 joueurs, visite
+filmée, planche avant/après réelle, FPS 4 bases.
+
 ## 2026-12-19 — RETOURS DU TEST JOUEUR (V311 = restauration ; rien publié)
 Plan de réorganisation base + village proposé : `PLAN_REORGANISATION_V312.md` (en attente de validation).
 Fait : piste draconique réservée au propriétaire (serveur) + test `permissions_bases`.

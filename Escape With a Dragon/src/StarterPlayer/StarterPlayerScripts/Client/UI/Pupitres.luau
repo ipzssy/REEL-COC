@@ -103,9 +103,11 @@ local PANNEAUX = {
 
 -- PROVISOIRE (2026-12-18 nuit, bases compactes) : deux tableaux alignés devant l'entrée, à droite de l'allée, tournés
 -- vers elle (repère LOCAL de base, positions réduites). Le joueur les lit depuis l'allée sans détour.
+-- V312 (2026-12-19, test joueur) : les deux grands panneaux sont DANS la base, de part et d'autre de l'apparition
+-- (Layout.Local.Spawn = (0, 3, -25,6) en jeu), tournés vers la porte (lisibles dès l'entrée) : Progression à gauche, Production à droite.
 local POSES = {
-	{ centre = Vector3.new(22, 0, -54.5), vers = Vector3.new(0, 0, -56) },
-	{ centre = Vector3.new(22, 0, -70.5), vers = Vector3.new(0, 0, -67) },
+	{ centre = Vector3.new(-11, 0, -24.5), vers = Vector3.new(0, 0, -40) },
+	{ centre = Vector3.new(11, 0, -24.5), vers = Vector3.new(0, 0, -40) },
 }
 local LARGEUR, HAUTEUR = 13.5, 10.5 -- tableau (studs)
 local PIED = 1.2 -- hauteur du bas du tableau au-dessus du sol

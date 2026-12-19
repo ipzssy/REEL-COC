@@ -1,5 +1,14 @@
 # TESTS.md
 
+## V312 — 2026-12-19 (hors Studio)
+| Essai | Résultat |
+|---|---|
+| `check.sh` (StyLua, luau-lsp, Lune, rojo build) | TOUT EST VERT, 111 376 assertions (moins qu'avant : plus d'habitat couvert à mesurer) |
+| `basereference` (base construite par le vrai WorldBuilder) | ≤ 12 lumières, aucun BillboardGui, vues dégagées depuis l'apparition V312 |
+| `transactions` | Roll refusé hors de sa base, accepté dedans, un seul Roll par double envoi |
+| `permissions_bases` | piste, collecteur, vente, incubateurs, Roll, achats sans indice de base |
+| Studio | **non testé en jeu** (Studio fermé) |
+
 ## Retours du test joueur — 2026-12-19
 | Essai | Résultat |
 |---|---|

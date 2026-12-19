@@ -170,7 +170,8 @@ return function(T)
 		local av, _, dy = mesure(TV.surChemin(vol.aller, 0.5))
 		T.ok(av > sortie.avant or dy > sortie.hauteur, `habitat {i} : la montée commence dehors`)
 	end
-	T.ok(couverts >= 5, "habitats couverts : sortie horizontale définie")
+	-- V312 (2026-12-19) : nids ouverts en double arc, tous à décollage vertical (aucun abri couvert)
+	T.eq(couverts, 0, "V312 : aucun habitat couvert")
 	-- habitat ouvert : trajectoire d'origine (montée directe)
 	local ouvert = HV.Habitats[2]
 	T.eq(ouvert.sortie, nil, "habitat 2 (chêne) ouvert")

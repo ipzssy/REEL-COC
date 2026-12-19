@@ -305,15 +305,15 @@ local function construireBulle(n: number, s: { [string]: any })
 			Rotation = 90,
 			Color = ColorSequence.new(Color3.fromHex("fff6dc"), Color3.fromHex("e6cd98")),
 		})
-		local l = creer("Frame", b, {
+		local lg = creer("Frame", b, {
 			Name = "Lisere",
 			BackgroundTransparency = 1,
 			Position = dim(0, 0.3, 0, 0.3),
 			Size = dim(1, -0.6, 1, -0.6),
 			ZIndex = 5,
 		})
-		Kit.coin(l, 1.3)
-		Kit.contour(l, 0.14, Royaume.LISERE)
+		Kit.coin(lg, 1.3)
+		Kit.contour(lg, 0.14, Royaume.LISERE)
 	end
 	b.SelectionImageObject = Kit.HALO
 	b.Activated:Connect(function()
@@ -516,7 +516,9 @@ function dessiner()
 	end
 	if n ~= montree then
 		montree = n
-		depliee = niveau(s) == "complet" -- discret : la bulle reste repliée (le joueur peut la déplier)
+		-- V312 (2026-12-19, test joueur) : plus de grande fenêtre. La bulle reste REPLIÉE (une ligne) ; la flèche, la
+		-- mise en évidence et le chemin lumineux guident dans le monde ; le détail s'ouvre seulement si on la touche.
+		depliee = false
 		finDepliee = os.clock() + DUREE_DEPLIEE
 	end
 	Hud.avec(function()
@@ -652,11 +654,13 @@ end
 local dernierSol = 0
 local function dansBase(b: number, p: Vector3): boolean
 	local l = Layout.Bases[b]:PointToObjectSpace(p)
-	return math.abs(l.X) < 54 and math.abs(l.Z) < 54
+	local demi = Layout.BaseSize.X / 2 + 2 -- V312 : base compacte (avant : 54 en dur)
+	return math.abs(l.X) < demi and math.abs(l.Z) < demi
 end
 local function chemin(b: number, de: Vector3, a: Vector3): Vector3
 	if dansBase(b, de) ~= dansBase(b, a) then
-		local porte = Layout.toWorld(b, Vector3.new(15, 0, -58) * Layout.Echelle)
+		-- V312 : la porte draconique est au milieu du rempart avant
+		local porte = Layout.toWorld(b, Vector3.new(0, 0, -(Layout.BaseSizeBrut.Z / 2 + 3)) * Layout.Echelle)
 		if (porte - de).Magnitude > 10 then
 			return porte
 		end

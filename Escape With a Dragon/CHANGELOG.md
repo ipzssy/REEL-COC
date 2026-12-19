@@ -1,5 +1,13 @@
 # CHANGELOG.md
 
+## 2026-12-19 — V312 (réorganisation des bases et du village)
+- `WorldBuilder.buildBaseV312` : base compacte commune aux 4 bases (ancienne `buildBase`/référence et Forge plus construites).
+- `Layout`, `HabitatsVol` : nouvelles cotes (base 84, habitats en double arc, piste interne, socles, nids, fusion).
+- `Pupitres` : panneaux dans la base, face à la porte. `SoclesFx` : lézards face au joueur, plaques réduites.
+- `RollService.dansSaBase` : Roll refusé hors de sa base. `Assistance` : chemin lumineux par défaut, bulle repliée.
+- `WorldBuilder` (village) : classements autour de la fontaine + podiums ; `Colisee` : entrée monumentale, avenue.
+- Outils : `tests/construire_monde.luau` (partagé), `tools/vue_dessus_v312.luau` + `.py` (vue aérienne calculée).
+
 ## 2026-12-19 — retours du test joueur
 - `PisteService` : seul le propriétaire de la base s'entraîne sur sa piste (contrôle serveur).
 - Test `tests/permissions_bases.spec.luau` ; plan `PLAN_REORGANISATION_V312.md` et vue aérienne proposée.

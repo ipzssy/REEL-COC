@@ -266,7 +266,8 @@ for i, h in Assistance.Hints do
 end
 
 function Assistance.new(level: string?): State
-	return { level = level or "complet", path = false, done = {}, grimoire = {} }
+	-- V312 (2026-12-19) : chemin lumineux au sol ACTIF par défaut (l'aide passe par le monde, plus par des fenêtres)
+	return { level = level or "complet", path = true, cheminV312 = true, done = {}, grimoire = {} }
 end
 
 -- Valide automatiquement tout ce que la sauvegarde prouve déjà. Modifie `s` ; renvoie vrai si quelque chose a changé.

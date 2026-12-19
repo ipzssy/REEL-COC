@@ -1,5 +1,11 @@
 # DECISIONS.md
 
+## 2026-12-19 (V312)
+- Base compacte commune aux 4 bases ; Forge supprimée ; panneaux d'améliorations dans la base (raccourci HUD gardé).
+- Roll : lancé seulement dans sa base (serveur). Achats : profil de l'acheteur uniquement, sans contrôle de position.
+- Habitats : nids ouverts en double arc, décollage vertical ; fermés = dalle scellée au ras du sol.
+- Aide : chemin lumineux actif par défaut (migration unique `cheminV312`), bulle repliée, détail sur demande.
+
 ## 2026-12-19
 - Installations personnelles : usage réservé au propriétaire, contrôlé côté serveur (piste corrigée).
 - Réorganisation des bases : une seule disposition pour les 4 bases (fin de la base « de référence » isolée), après validation du plan.

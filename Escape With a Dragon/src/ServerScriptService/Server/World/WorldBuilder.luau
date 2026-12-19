@@ -604,10 +604,68 @@ local function buildVillage(root: Instance)
 	for i, title in { "Meilleurs récolteurs", "Richesse", "Collection", "Rebirth" } do
 		-- Village compact : « avenue des classements » au nord de la place (vers le futur Colisée), deux panneaux de
 		-- chaque côté, tournés vers l'axe central (avant : de part et d'autre de la place, à x = ±76).
-		local side = if i <= 2 then -1 else 1
-		local z = pc.Z + Layout.PlazaRadius + (if i % 2 == 1 then 26 else 52)
-		local x = side * (Layout.AvenueHalf + 8)
-		local cf = CFrame.lookAt(Vector3.new(x, 14, z), Vector3.new(0, 14, z))
+		-- V312 (2026-12-19, test joueur) : classements au CENTRE EXACT du village, en couronne autour de la fontaine et
+		-- de la statue dorée, tournés vers elle. Angles ±18,5° de l'est et de l'ouest : l'axe nord (arène), l'axe sud
+		-- (zones sauvages) et les quatre allées diagonales des bases restent libres.
+		local ang =
+			math.rad(if i <= 2 then 180 + (if i == 1 then -18.5 else 18.5) else (if i == 3 then -18.5 else 18.5))
+		local r = 32
+		local pos = pc + Vector3.new(math.cos(ang) * r, 14, math.sin(ang) * r)
+		local cf = CFrame.lookAt(pos, Vector3.new(pc.X, 14, pc.Z))
+		-- podium à trois marches (or, argent, bronze) et trophée, devant chaque panneau
+		local pied = CFrame.lookAt(Vector3.new(pos.X, 0, pos.Z), Vector3.new(pc.X, 0, pc.Z)) * CFrame.new(0, 0, -4.5)
+		for k, m in
+			{
+				{ x = 0, h = 3, c = Color3.fromRGB(255, 205, 60) },
+				{ x = -3.4, h = 2, c = Color3.fromRGB(205, 210, 220) },
+				{ x = 3.4, h = 1.3, c = Color3.fromRGB(205, 130, 70) },
+			}
+		do
+			Build.part(
+				village,
+				"PodiumMarche",
+				Vector3.new(3.2, m.h, 3.2),
+				pied * CFrame.new(m.x, m.h / 2, 0),
+				Color3.fromRGB(235, 228, 212),
+				Enum.Material.Marble
+			)
+			Build.part(
+				village,
+				"PodiumRang" .. k,
+				Vector3.new(3.3, 0.3, 3.3),
+				pied * CFrame.new(m.x, m.h + 0.15, 0),
+				m.c,
+				Enum.Material.Foil
+			)
+		end
+		local coupe = pied * CFrame.new(0, 3.3, 0)
+		Build.part(
+			village,
+			"TropheePied",
+			Vector3.new(0.9, 1.2, 0.9),
+			coupe * CFrame.new(0, 0.6, 0),
+			Color3.fromRGB(255, 205, 60),
+			Enum.Material.Foil
+		)
+		Build.shape(
+			village,
+			"TropheeCoupe",
+			Enum.PartType.Ball,
+			Vector3.new(1.9, 1.7, 1.9),
+			coupe * CFrame.new(0, 1.9, 0),
+			Color3.fromRGB(255, 205, 60),
+			Enum.Material.Foil
+		)
+		for _, sx in { -1, 1 } do
+			Build.part(
+				village,
+				"TropheeAnse",
+				Vector3.new(0.3, 1, 0.3),
+				coupe * CFrame.new(sx * 1.1, 2, 0),
+				Color3.fromRGB(255, 205, 60),
+				Enum.Material.Foil
+			)
+		end
 		-- CQ V4 : panneau lisible = cadre de bois sombre, liseré doré, petit toit, poteaux ; texte sur SurfaceGui
 		-- (titre + 5 lignes) rempli par LeaderboardService. Plus de billboard flottant (chevauchements).
 		local board = Build.part(
@@ -4135,7 +4193,756 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 	return refs
 end
 
+-- ===== V312 (2026-12-19, retours du véritable test joueur) : base compacte COMMUNE aux quatre bases =====
+-- Plan validé : PLAN_REORGANISATION_V312.md. Porte draconique (nom gravé, évolue avec les Renaissances) → apparition
+-- entre les deux grands panneaux (client : UI/Pupitres) → collecteur magique au centre, vente dorée juste à droite,
+-- cour des lézards à gauche → piste (PisteService) → 8 nids en double arc. Socles du Roll (client : SoclesFx) le long du
+-- rempart droit, nids d'incubation le long du rempart gauche. Plus de forge, de donjon ni de texte flottant.
+-- Pièces de gameplay identiques (noms, tailles, attributs) : Collecteur, ZoneVente, Incubateur<i>, Roll<i>,
+-- Perchoir<i>, Vortex, PanneauAmeliorations, Enseigne. Cotes de construction (réduites ensuite par Layout.Echelle).
+local V3 = {
+	Ivoire = Color3.fromRGB(232, 222, 198),
+	Rune = Color3.fromRGB(255, 176, 70),
+	Magie = Color3.fromRGB(110, 220, 255),
+	Violet = Color3.fromRGB(150, 100, 230),
+	Banniere = Color3.fromRGB(170, 40, 50),
+	Sable = Color3.fromRGB(222, 196, 140),
+}
+
+-- Tête de dragon sculptée (pierre), museau vers -Z de cf. s = échelle.
+local function teteDragon(parent: Instance, cf: CFrame, s: number, pierre: Color3, yeux: Color3)
+	local function p(nom: string, t: Vector3, c: CFrame, couleur: Color3, mat: Enum.Material)
+		rPart(parent, nom, t * s, cf * CFrame.new(c.Position * s) * c.Rotation, couleur, mat)
+	end
+	p("Crane", Vector3.new(2.6, 2, 3), CFrame.new(0, 0, 0), pierre, Enum.Material.Slate)
+	p("Museau", Vector3.new(1.8, 1.2, 2.4), CFrame.new(0, -0.2, -2.4), pierre, Enum.Material.Slate)
+	p(
+		"Machoire",
+		Vector3.new(1.6, 0.5, 2.4),
+		CFrame.new(0, -1.1, -2.1) * CFrame.Angles(math.rad(14), 0, 0),
+		pierre,
+		Enum.Material.Slate
+	)
+	p(
+		"Arcade",
+		Vector3.new(2.8, 0.5, 1),
+		CFrame.new(0, 0.85, -1.2) * CFrame.Angles(math.rad(-12), 0, 0),
+		pierre,
+		Enum.Material.Slate
+	)
+	for _, sx in { -1, 1 } do
+		p("Oeil", Vector3.new(0.45, 0.35, 0.2), CFrame.new(0.75 * sx, 0.45, -1.62), yeux, Enum.Material.Neon)
+		p(
+			"Corne",
+			Vector3.new(0.5, 0.5, 2.6),
+			CFrame.new(1 * sx, 1.1, 1.4) * CFrame.Angles(math.rad(28), math.rad(-14 * sx), 0),
+			V3.Ivoire,
+			Enum.Material.Marble
+		)
+		p("Croc", Vector3.new(0.22, 0.6, 0.22), CFrame.new(0.55 * sx, -0.95, -3.35), V3.Ivoire, Enum.Material.Marble)
+		p(
+			"Naseau",
+			Vector3.new(0.3, 0.2, 0.2),
+			CFrame.new(0.45 * sx, 0.12, -3.6),
+			REF.PierreSombre,
+			Enum.Material.Slate
+		)
+	end
+end
+
+-- Griffe sculptée qui monte de g (repère au sol) et se recourbe vers -Z. h = hauteur.
+local function griffe(parent: Instance, g: CFrame, h: number, couleur: Color3)
+	local w = h * 0.3
+	rPart(
+		parent,
+		"GriffeBase",
+		Vector3.new(w, h * 0.55, w),
+		g * CFrame.new(0, h * 0.27, 0),
+		REF.PierreSombre,
+		Enum.Material.Slate,
+		true
+	)
+	rPart(
+		parent,
+		"GriffeMilieu",
+		Vector3.new(w * 0.8, h * 0.4, w * 0.8),
+		g * CFrame.new(0, h * 0.68, -h * 0.1) * CFrame.Angles(math.rad(-30), 0, 0),
+		couleur,
+		Enum.Material.Marble
+	)
+	rPart(
+		parent,
+		"GriffePointe",
+		Vector3.new(w * 0.55, h * 0.35, w * 0.55),
+		g * CFrame.new(0, h * 0.92, -h * 0.32) * CFrame.Angles(math.rad(-68), 0, 0),
+		couleur,
+		Enum.Material.Marble
+	)
+end
+
+-- Anneau de rune au sol (seul le liseré lumineux dépasse). Diamètre d.
+local function anneauRune(parent: Instance, cf: CFrame, d: number, couleur: Color3, pierre: Color3)
+	local r = rCyl(parent, "AnneauRune", 0.06, d, cf * CFrame.new(0, 0.03, 0), couleur, Enum.Material.Neon)
+	r.Transparency = 0.25
+	rCyl(parent, "AnneauRuneCoeur", 0.08, d - 0.6, cf * CFrame.new(0, 0.05, 0), pierre, Enum.Material.Slate)
+end
+
+local function buildBaseV312(root: Instance, index: number): BaseRefs
+	local origin = Layout.Bases[index]
+	local o = origin
+	local rng = Random.new(5200 + index)
+	local model = Build.make("Model", { Name = "Base" .. index, Parent = root }) :: Model
+	model:SetAttribute("ArchitectureReference", true)
+	model:SetAttribute("DispositionV312", true)
+	local A = Build.make("Folder", { Name = "Architecture", Parent = model }) :: Folder
+	local V = Build.make("Folder", { Name = "Vegetation", Parent = model }) :: Folder
+	local function L(x: number, y: number, z: number): CFrame
+		return o * CFrame.new(x, y, z)
+	end
+	local function LA(p: Vector3, cible: Vector3): CFrame
+		return o * CFrame.lookAt(p, cible)
+	end
+	local H = Layout.BaseSizeBrut.X / 2 -- 42
+	local M = H - 1.1 -- axe des remparts
+	local PORTE = 9 -- demi-ouverture de la porte
+
+	-- 1. Sol et cour pavée (« Dalle » : teintée à chaque palier de Renaissance, buildEvolution)
+	Build.part(model, "Sol", Layout.BaseSizeBrut, L(0, -0.4, 0), REF.Herbe, Enum.Material.LeafyGrass)
+	Build.part(model, "Dalle", Vector3.new(58, 0.3, 46), L(0, 0.1, -8), REF.Dalle, Enum.Material.Cobblestone)
+	rPart(A, "AlleePorte", Vector3.new(14, 0.3, 11), L(0, 0.1, -36), REF.Dalle, Enum.Material.Cobblestone, true)
+
+	-- 2. Remparts bas crénelés, tours d'angle
+	local function mur(a: Vector3, b: Vector3)
+		local d = b - a
+		local c = (a + b) / 2
+		local cf = LA(Vector3.new(c.X, 2.5, c.Z), Vector3.new(c.X - d.Z, 2.5, c.Z + d.X))
+		rPart(A, "Rempart", Vector3.new(d.Magnitude, 5, 2.2), cf, REF.Pierre, Enum.Material.Cobblestone, true)
+		rPart(
+			A,
+			"Couronnement",
+			Vector3.new(d.Magnitude + 0.3, 0.5, 2.8),
+			cf * CFrame.new(0, 2.75, 0),
+			REF.PierreSombre,
+			Enum.Material.Slate
+		)
+		local n = math.max(1, math.floor(d.Magnitude / 3.4))
+		for k = 0, n - 1, 2 do
+			rPart(
+				A,
+				"Merlon",
+				Vector3.new(1.5, 1.1, 2.2),
+				cf * CFrame.new(-d.Magnitude / 2 + (k + 0.5) * d.Magnitude / n, 3.55, 0),
+				REF.Pierre,
+				Enum.Material.Cobblestone
+			)
+		end
+	end
+	mur(Vector3.new(-M, 0, -M), Vector3.new(-PORTE - 2, 0, -M))
+	mur(Vector3.new(PORTE + 2, 0, -M), Vector3.new(M, 0, -M))
+	mur(Vector3.new(-M, 0, M), Vector3.new(M, 0, M))
+	mur(Vector3.new(-M, 0, -M), Vector3.new(-M, 0, M))
+	mur(Vector3.new(M, 0, -M), Vector3.new(M, 0, M))
+	for _, c in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do
+		local g = L(c[1] * M, 0, c[2] * M)
+		rCyl(A, "Tour", 8, 6, g * CFrame.new(0, 4, 0), REF.Pierre, Enum.Material.Cobblestone, true)
+		rCyl(A, "TourCouronne", 0.8, 6.8, g * CFrame.new(0, 8.4, 0), REF.PierreSombre, Enum.Material.Slate)
+		rToitCone(A, g * CFrame.new(0, 8.8, 0), 3.6, 4.5, REF.Ardoise, 8)
+		rPart(
+			A,
+			"TourBanniere",
+			Vector3.new(1.8, 3.6, 0.15),
+			LA(Vector3.new(c[1] * M * 0.93, 5, c[2] * M * 0.93), Vector3.new(0, 5, 0)) * CFrame.new(0, 0, -0.1),
+			V3.Banniere,
+			Enum.Material.Fabric
+		)
+	end
+
+	-- 3. PORTE DRACONIQUE : deux piliers à tête de dragon, linteau gravé du nom du propriétaire, arc de runes, braseros.
+	-- Évolue à chaque Renaissance (gemmes, flammes, ailes sculptées au palier 3) : majPorte plus bas.
+	local zP = -M
+	for _, sx in { -1, 1 } do
+		local x = sx * (PORTE + 1.8)
+		rPart(A, "PilierSocle", Vector3.new(5, 1.4, 5), L(x, 0.7, zP), REF.PierreSombre, Enum.Material.Slate, true)
+		rPart(A, "Pilier", Vector3.new(3.8, 10, 3.8), L(x, 6.4, zP), REF.Pierre, Enum.Material.Cobblestone, true)
+		rPart(A, "PilierChapiteau", Vector3.new(4.6, 0.8, 4.6), L(x, 11.8, zP), REF.PierreSombre, Enum.Material.Slate)
+		teteDragon(
+			A,
+			LA(Vector3.new(x, 13.8, zP - 0.6), Vector3.new(x * 0.6, 12.6, zP - 10)),
+			1.05,
+			REF.Pierre,
+			V3.Rune
+		)
+		rPart(
+			A,
+			"PorteBanniere",
+			Vector3.new(2.6, 6, 0.15),
+			L(x - sx * 1.97, 6.6, zP + 1.2) * CFrame.Angles(0, math.pi / 2, 0),
+			V3.Banniere,
+			Enum.Material.Fabric
+		)
+		rPart(
+			A,
+			"PorteBanniereOr",
+			Vector3.new(2.7, 0.35, 0.18),
+			L(x - sx * 1.99, 3.7, zP + 1.2) * CFrame.Angles(0, math.pi / 2, 0),
+			REF.Or,
+			Enum.Material.Foil
+		)
+	end
+	rPart(
+		A,
+		"Linteau",
+		Vector3.new(2 * PORTE + 7.6, 2.6, 3.4),
+		L(0, 11.4, zP),
+		REF.Pierre,
+		Enum.Material.Cobblestone,
+		true
+	)
+	rPart(
+		A,
+		"LinteauCorniche",
+		Vector3.new(2 * PORTE + 8.4, 0.6, 4),
+		L(0, 12.95, zP),
+		REF.PierreSombre,
+		Enum.Material.Slate
+	)
+	for _, sx in { -1, 1 } do -- écoinçons de l'arc
+		rCoin(
+			A,
+			"Ecoincon",
+			Vector3.new(3, 2.6, 3.4),
+			L(sx * (PORTE - 1.5), 8.8, zP) * CFrame.Angles(0, sx * math.pi / 2, math.pi),
+			REF.Pierre,
+			Enum.Material.Cobblestone
+		)
+	end
+	local arc =
+		rPart(A, "ArcRunes", Vector3.new(2 * PORTE - 2, 0.25, 0.3), L(0, 10, zP - 1.75), V3.Rune, Enum.Material.Neon)
+	arc.Transparency = 0.1
+	local plaque =
+		rPart(A, "PlaqueNom", Vector3.new(15, 2, 0.35), L(0, 11.4, zP - 1.85), REF.PierreClaire, Enum.Material.Slate)
+	local nomAvant = rTexte(plaque, Enum.NormalId.Front, "Base libre", 160)
+	local plaqueDos = rPart(
+		A,
+		"PlaqueNomCour",
+		Vector3.new(15, 2, 0.35),
+		L(0, 11.4, zP + 1.85),
+		REF.PierreClaire,
+		Enum.Material.Slate
+	)
+	local nomArriere = rTexte(plaqueDos, Enum.NormalId.Back, "Base libre", 120)
+	local gemmes: { Part } = {}
+	for k = -2, 2 do
+		local gm = rBoule(
+			A,
+			"GemmePorte",
+			Vector3.new(1, 1, 1),
+			L(k * 3.6, 13.6, zP - 1.4),
+			REF.PierreSombre,
+			Enum.Material.Glass
+		)
+		table.insert(gemmes, gm)
+	end
+	local flammes: { Part } = {}
+	for _, sx in { -1, 1 } do
+		local f = rBrasero(A, L(sx * (PORTE + 5.4), 0, zP - 3.2), 3.4)
+		table.insert(flammes, f)
+		Build.light(f, REF.Flamme, 14, 0.9)
+	end
+	local ailes = Build.make("Folder", { Name = "AilesPorte", Parent = A }) :: Folder
+	for _, sx in { -1, 1 } do
+		for k = 0, 2 do
+			local w = rCoin(
+				ailes,
+				"AileSculptee",
+				Vector3.new(0.4, 3.2 - k * 0.7, 4 - k * 0.6),
+				L(sx * (PORTE + 4.6 + k * 1.6), 13.4 + k * 0.5, zP) * CFrame.Angles(0, sx * math.pi / 2, 0),
+				REF.Pierre,
+				Enum.Material.Slate
+			)
+			w.Transparency = 1
+		end
+	end
+	local function majPorte(rebirths: number)
+		local stade = VortexStages.forRebirths(math.max(rebirths, 0)).core
+		for k, gm in gemmes do
+			local allumee = rebirths >= k * 2 - 1 -- 1 gemme aux Renaissances 1, 3, 5, 7, 9
+			gm.Color = if allumee then stade else REF.PierreSombre
+			gm.Material = if allumee then Enum.Material.Neon else Enum.Material.Glass
+		end
+		arc.Color = if rebirths >= 1 then stade else V3.Rune
+		for _, f in flammes do
+			f.Color = if rebirths >= 6 then stade else REF.Flamme
+		end
+		for _, w in ailes:GetChildren() do
+			(w :: BasePart).Transparency = if rebirths >= 3 then 0 else 1
+		end
+	end
+	majPorte(0)
+	model:GetAttributeChangedSignal("Rebirths"):Connect(function()
+		majPorte((model:GetAttribute("Rebirths") :: number?) or 0)
+	end)
+	-- BaseRefs.sign (BaseService y écrit « Base de … ») : billboard DÉSACTIVÉ, recopié sur le linteau gravé
+	local signPart = Build.part(
+		model,
+		"Enseigne",
+		Vector3.new(1, 1, 1),
+		L(0, 13, zP),
+		Color3.new(),
+		nil,
+		{ Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }
+	)
+	local sign = Build.billboard(signPart, "Base libre", Color3.new(1, 1, 1), UDim2.fromOffset(300, 60), Vector3.zero)
+	sign.Enabled = false
+	local signLabel = sign:FindFirstChild("Label") :: TextLabel
+	signLabel:GetPropertyChangedSignal("Text"):Connect(function()
+		nomAvant.Text = signLabel.Text
+		nomArriere.Text = signLabel.Text
+	end)
+
+	-- 4. Apparition : cercle de runes entre les deux panneaux
+	local sp = Layout.LocalBrut.Spawn
+	anneauRune(A, L(sp.X, 0.25, sp.Z), 7.4, V3.Magie, REF.PierreClaire)
+
+	-- 5. Panneau d'améliorations (pièce invisible, les deux grands panneaux sont construits par le client)
+	local panel = Build.part(
+		model,
+		"PanneauAmeliorations",
+		Vector3.new(16, 12, 1.2),
+		L(Layout.LocalBrut.UpgradePanel.X, 7, Layout.LocalBrut.UpgradePanel.Z),
+		Color3.new(),
+		nil,
+		{ Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }
+	)
+
+	-- 6. COLLECTEUR MAGIQUE : bassin taillé (pièce « Collecteur », orbes empilées dedans par ProductionService), margelle
+	-- à liseré lumineux, quatre griffes d'ivoire, cristal flottant (la tornade y plonge), compteur gravé.
+	local col = Layout.LocalBrut.Collector
+	local collector = Build.part(
+		model,
+		"Collecteur",
+		Vector3.new(12, 1, 8),
+		L(col.X, col.Y, col.Z),
+		REF.PierreSombre,
+		Enum.Material.Slate
+	)
+	for _, e in { { 0, 4.6, 14.4, 1.2 }, { 0, -4.6, 14.4, 1.2 }, { 6.6, 0, 1.2, 8 }, { -6.6, 0, 1.2, 8 } } do
+		rPart(
+			A,
+			"Margelle",
+			Vector3.new(e[3], 1.8, e[4]),
+			L(col.X + e[1], 1, col.Z + e[2]),
+			REF.PierreClaire,
+			Enum.Material.Slate,
+			true
+		)
+		local li = rPart(
+			A,
+			"MargelleRune",
+			Vector3.new(e[3] + 0.05, 0.16, e[4] + 0.05),
+			L(col.X + e[1], 1.95, col.Z + e[2]),
+			V3.Magie,
+			Enum.Material.Neon
+		)
+		li.Transparency = 0.2
+	end
+	for _, c in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do
+		local p = Vector3.new(col.X + c[1] * 7.6, 0, col.Z + c[2] * 5.4)
+		griffe(A, LA(p, Vector3.new(col.X, 0, col.Z)), 4.4, V3.Ivoire) -- basses : la vue vers les nids reste libre
+	end
+	local cristal = rPart(
+		model,
+		"CristalCollecteur",
+		Vector3.new(1.3, 2.4, 1.3),
+		L(col.X, 6.6, col.Z) * CFrame.Angles(0, math.rad(45), math.rad(8)),
+		V3.Magie,
+		Enum.Material.Glass
+	)
+	cristal.Transparency = 0.15
+	Build.light(cristal, V3.Magie, 16, 1.1)
+	local compteur = rPart(
+		A,
+		"CompteurCollecteur",
+		Vector3.new(5.6, 1.1, 0.3),
+		L(col.X, 1.25, col.Z - 5.3) * CFrame.Angles(math.rad(-15), 0, 0),
+		REF.PierreClaire,
+		Enum.Material.Slate
+	)
+	local compteurTexte = rTexte(compteur, Enum.NormalId.Front, "Collecteur · 0 orbe", 90)
+	collector:GetAttributeChangedSignal("Count"):Connect(function()
+		local n = (collector:GetAttribute("Count") :: number?) or 0
+		compteurTexte.Text = "Collecteur · " .. n .. (if n > 1 then " orbes" else " orbe")
+	end)
+
+	-- 7. VENTE : estrade dorée (pièce « ZoneVente », vente au contact) collée au collecteur, comptoir, auvent rayé
+	-- or et rouge, coffre de pièces, inscription gravée « Vente » tournée vers l'apparition.
+	local sz = Layout.LocalBrut.SellZone
+	local sell = Build.part(
+		model,
+		"ZoneVente",
+		Vector3.new(16, 1, 10),
+		L(sz.X, sz.Y, sz.Z),
+		REF.Planche,
+		Enum.Material.WoodPlanks
+	)
+	rPart(A, "VenteBordure", Vector3.new(16.6, 0.4, 10.6), L(sz.X, 0.55, sz.Z), REF.Or, Enum.Material.Foil, true)
+	rPart(A, "Comptoir", Vector3.new(2.2, 3, 8), L(sz.X + 6.6, 3, sz.Z), REF.BoisSombre, Enum.Material.WoodPlanks, true)
+	rPart(
+		A,
+		"ComptoirPlateau",
+		Vector3.new(2.8, 0.3, 8.6),
+		L(sz.X + 6.6, 4.6, sz.Z),
+		REF.Planche,
+		Enum.Material.WoodPlanks
+	)
+	rPart(
+		A,
+		"CoffrePieces",
+		Vector3.new(1.8, 1.2, 2.4),
+		L(sz.X + 6.6, 5.35, sz.Z - 1.5),
+		REF.BoisSombre,
+		Enum.Material.Wood
+	)
+	rPart(A, "CoffrePiecesOr", Vector3.new(1.6, 0.5, 2.2), L(sz.X + 6.6, 6.1, sz.Z - 1.5), REF.Or, Enum.Material.Foil)
+	for _, c in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do
+		rPart(
+			A,
+			"AuventPoteau",
+			Vector3.new(0.5, 7, 0.5),
+			L(sz.X + c[1] * 7.6, 4.5, sz.Z + c[2] * 4.6),
+			REF.Bois,
+			Enum.Material.Wood,
+			true
+		)
+	end
+	for k = 0, 5 do
+		rPart(
+			A,
+			"AuventBande",
+			Vector3.new(2.7, 0.25, 10.4),
+			L(sz.X - 6.75 + k * 2.7, 8.2, sz.Z) * CFrame.Angles(0, 0, math.rad(-6)),
+			if k % 2 == 0 then REF.Or else V3.Banniere,
+			Enum.Material.Fabric
+		)
+	end
+	local enseigneVente = rPart(
+		A,
+		"EnseigneVente",
+		Vector3.new(6, 1.4, 0.3),
+		L(sz.X, 7.2, sz.Z - 5.3),
+		REF.Planche,
+		Enum.Material.WoodPlanks
+	)
+	rTexte(enseigneVente, Enum.NormalId.Front, "Vente", 120)
+
+	-- 8. Cour des lézards (reprise des orbes) : bain de sable cerclé de pierres, paniers, abreuvoir
+	local cz = Vector3.new(-16.5, 0, -7.5)
+	rCyl(A, "CourLezards", 0.2, 11, L(cz.X, 0.3, cz.Z), V3.Sable, Enum.Material.Sand, true)
+	for k = 0, 11 do
+		local a = k * math.pi / 6
+		rRocher(A, rng, L(cz.X + math.cos(a) * 5.8, 0, cz.Z + math.sin(a) * 5.8), 0.45, k % 3 == 0)
+	end
+	for k = -1, 1 do
+		rCyl(A, "Panier", 1.1, 2, L(cz.X + k * 2.6, 0.95, cz.Z + 2.4), REF.Paille, Enum.Material.WoodPlanks)
+	end
+	rPart(A, "Abreuvoir", Vector3.new(4, 0.9, 1.6), L(cz.X, 0.75, cz.Z - 2.6), REF.PierreClaire, Enum.Material.Slate)
+	rPart(A, "AbreuvoirEau", Vector3.new(3.4, 0.1, 1.1), L(cz.X, 1.15, cz.Z - 2.6), REF.Eau, Enum.Material.Glass)
+
+	-- 9. Repère du vortex (la tornade est construite par le client : VortexFx)
+	Build.part(
+		model,
+		"Vortex",
+		Vector3.new(2, 2, 2),
+		L(Layout.LocalBrut.Vortex.X, Layout.LocalBrut.Vortex.Y, Layout.LocalBrut.Vortex.Z),
+		Color3.new(1, 1, 1),
+		nil,
+		{ Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }
+	)
+
+	-- 10. Autel de fusion (modèle Blender inchangé), le long du rempart gauche, près de l'entrée
+	buildFusionStation(model, index, true)
+
+	-- 11. NIDS D'INCUBATION : roche, couronne de branches tressées, paille, trois griffes d'ivoire autour de l'œuf,
+	-- cristaux, anneau de runes, lueur de la couleur de l'œuf, pierre gravée du temps restant (mise à jour ci-dessous).
+	-- Pièce « Incubateur<i> » inchangée (invisible ; l'œuf repose à part.Position.Y + 0,3, EggService.showIncubating).
+	local incubators: { BasePart } = {}
+	local plaquesNid: { TextLabel } = {}
+	for i = 1, GameConfig.Eggs.MaxIncubators do
+		local p = Layout.incubatorLocalBrut(i)
+		local g = LA(Vector3.new(p.X, 0, p.Z), Vector3.new(0, 0, p.Z))
+		local inc = Build.shape(
+			model,
+			"Incubateur" .. i,
+			Enum.PartType.Cylinder,
+			Vector3.new(3, 8, 8),
+			L(p.X, p.Y + 1.5, p.Z) * ROT_Z,
+			Cr(255, 160, 80),
+			Enum.Material.SmoothPlastic
+		)
+		inc.Transparency = 1
+		inc.CanCollide = false
+		inc:SetAttribute("Incubator", i)
+		incubators[i] = inc
+		anneauRune(A, g * CFrame.new(0, 0.15, 0), 9.4, V3.Rune, REF.PierreOmbre)
+		rCyl(A, "NidRoche", 1.7, 7, g * CFrame.new(0, 0.85, 0), REF.Roche, Enum.Material.Slate, true)
+		rCyl(A, "NidPaille", 0.3, 5.2, g * CFrame.new(0, 1.8, 0), REF.Paille, Enum.Material.Sand)
+		for k = 0, 11 do
+			local a = k * math.pi / 6
+			rPart(
+				A,
+				"NidBranche",
+				Vector3.new(0.55, 0.55, 2.4),
+				g
+					* CFrame.Angles(0, a, 0)
+					* CFrame.new(2.75, 2.1 + (k % 2) * 0.25, 0)
+					* CFrame.Angles(0, 0, math.rad(18)),
+				if k % 2 == 0 then REF.Bois else REF.BoisSombre,
+				Enum.Material.Wood
+			)
+		end
+		for k = 0, 2 do
+			local a = k * 2 * math.pi / 3 + math.pi / 3
+			local pied = g * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, 3.9)
+			griffe(
+				A,
+				CFrame.lookAt(pied.Position, g.Position + Vector3.new(0, pied.Position.Y - g.Position.Y, 0)),
+				5.2,
+				V3.Ivoire
+			)
+		end
+		rCristaux(A, g * CFrame.new(-3.4, 1.4, 2.6), V3.Violet, 0.55)
+		rCristaux(A, g * CFrame.new(3.4, 1.4, 2.6), V3.Magie, 0.45)
+		local lueurPart = rPart(
+			A,
+			"NidLueur",
+			Vector3.new(0.2, 0.2, 0.2),
+			g * CFrame.new(0, 3.4, 0),
+			Color3.new(),
+			Enum.Material.SmoothPlastic
+		)
+		lueurPart.Transparency = 1
+		local lueur = Build.light(lueurPart, V3.Rune, 12, 0.5)
+		inc:GetAttributeChangedSignal("EggRarity"):Connect(function()
+			local r = inc:GetAttribute("EggRarity") :: string?
+			lueur.Color = if r then Catalog.rarityColor(r) else V3.Rune
+			lueur.Brightness = if r then 1.2 else 0.5
+		end)
+		local pierre = rPart(
+			A,
+			"PierreNid",
+			Vector3.new(3.6, 1.4, 0.35),
+			g * CFrame.new(0, 1.0, -4.6) * CFrame.Angles(math.rad(-22), 0, 0),
+			REF.PierreClaire,
+			Enum.Material.Slate
+		)
+		plaquesNid[i] = rTexte(pierre, Enum.NormalId.Front, "Nid libre", 70)
+	end
+	task.spawn(function() -- temps restant gravé (une fois par seconde, 3 nids par base)
+		while model.Parent do
+			for i, inc in incubators do
+				local pret = inc:GetAttribute("ReadyAt") :: number?
+				local t = plaquesNid[i]
+				if not pret then
+					t.Text = "Nid libre"
+				else
+					local reste = pret - os.time()
+					t.Text = if reste <= 0
+						then "Prêt à éclore !"
+						else string.format("%d:%02d", reste // 60, reste % 60)
+				end
+			end
+			task.wait(1)
+		end
+	end)
+
+	-- 12. Socles du Roll : places réservées (les autels sont construits par le client, Controllers/SoclesFx)
+	local rolls: { BasePart } = {}
+	for i = 1, GameConfig.Roll.MaxRollSlots do
+		local p = Layout.rollLocalBrut(i)
+		local st = Build.part(
+			model,
+			"Roll" .. i,
+			Vector3.new(8, 2, 8),
+			L(p.X, p.Y + 1, p.Z),
+			Cr(90, 200, 255),
+			Enum.Material.SmoothPlastic,
+			{ Transparency = 1, CanCollide = false }
+		)
+		st:SetAttribute("RollSlot", i)
+		rolls[i] = st
+	end
+	rPart(A, "AlleeRoll", Vector3.new(9, 0.26, 52), L(33, 0.13, -10), REF.Dalle, Enum.Material.Cobblestone, true)
+
+	-- 13. HABITATS en double arc (Shared/Config/HabitatsVol) : nid ouvert tourné vers le collecteur (décollage vertical).
+	-- Fermé : seule une dalle scellée au ras du sol (rune et cadenas) ; tout le nid apparaît quand il est débloqué.
+	local slots: { BasePart } = {}
+	for i = 1, nbHabitats() do
+		local h = HabitatsVol.habitatBrut(i)
+		local hab = Build.make("Model", { Name = "Habitat" .. i, Parent = model }) :: Model
+		local ouvertF = Build.make("Folder", { Name = "Ouvert", Parent = hab }) :: Folder
+		local sceauF = Build.make("Folder", { Name = "Sceau", Parent = hab }) :: Folder
+		local frame = LA(Vector3.new(h.x, 0, h.z), Vector3.new(col.X, 0, col.Z))
+		local sol = h.sol
+		if sol > 2 then
+			rCyl(
+				ouvertF,
+				"Promontoire",
+				sol - 0.3,
+				11.5,
+				frame * CFrame.new(0, (sol - 0.3) / 2, 0),
+				REF.Roche,
+				Enum.Material.Slate,
+				true
+			)
+			for k = 0, 4 do
+				rRocher(ouvertF, rng, frame * CFrame.Angles(0, k * 1.3, 0) * CFrame.new(5.8, 0, 0), 0.7, k % 2 == 0)
+			end
+		else
+			rCyl(
+				ouvertF,
+				"Socle",
+				sol - 0.3,
+				11,
+				frame * CFrame.new(0, (sol - 0.3) / 2, 0),
+				REF.PierreSombre,
+				Enum.Material.Slate,
+				true
+			)
+		end
+		rCyl(
+			hab,
+			"Dalle" .. i,
+			0.4,
+			10.2,
+			frame * CFrame.new(0, sol - 0.2, 0),
+			REF.PierreClaire,
+			Enum.Material.Cobblestone,
+			true
+		)
+		rCyl(ouvertF, "LitPaille", 0.2, 8, frame * CFrame.new(0, sol + 0.05, 0), REF.Paille, Enum.Material.Sand)
+		for k = 0, 13 do
+			local a = k * math.pi / 7
+			rPart(
+				ouvertF,
+				"Branche",
+				Vector3.new(0.7, 0.7, 2.9),
+				frame
+					* CFrame.Angles(0, a, 0)
+					* CFrame.new(4.55, sol + 0.4 + (k % 2) * 0.3, 0)
+					* CFrame.Angles(0, 0, math.rad(22)),
+				if k % 2 == 0 then REF.Bois else REF.BoisSombre,
+				Enum.Material.Wood
+			)
+		end
+		for _, sx in { -1, 1 } do -- deux griffes basses à l'arrière : rien au-dessus du lit (envol libre)
+			local pied = frame * CFrame.new(sx * 3.6, sol, 4.4)
+			griffe(ouvertF, CFrame.lookAt(pied.Position, (frame * CFrame.new(0, sol, 0)).Position), 4.2, V3.Ivoire)
+		end
+		rCristaux(ouvertF, frame * CFrame.new(0, sol, 5.4), if i % 2 == 0 then V3.Magie else V3.Violet, 0.6)
+		-- pas de PointLight par nid (budget de 12 lumières par base) : le cristal néon suffit
+		-- sceau (fermé) : dalle au ras du sol, rune et cadenas
+		rCyl(sceauF, "Sceau", 0.25, 6.5, frame * CFrame.new(0, 0.25, 0), REF.PierreOmbre, Enum.Material.Slate)
+		local runeS = rCyl(sceauF, "SceauRune", 0.06, 4.2, frame * CFrame.new(0, 0.4, 0), V3.Violet, Enum.Material.Neon)
+		runeS.Transparency = 0.4
+		rPart(
+			sceauF,
+			"SceauCadenas",
+			Vector3.new(1.2, 1.2, 0.5),
+			frame * CFrame.new(0, 0.95, 0) * CFrame.Angles(math.rad(-60), 0, 0),
+			REF.Or,
+			Enum.Material.Foil
+		)
+		local slot = Build.part(
+			model,
+			"Perchoir" .. i,
+			Vector3.new(5, 1, 5),
+			frame * CFrame.new(0, sol - 0.5, 0),
+			Color3.fromRGB(90, 90, 100),
+			Enum.Material.Slate,
+			{ Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }
+		)
+		slot:SetAttribute("Slot", i)
+		slot:SetAttribute("Habitat", h.forme)
+		local dalleI = hab:FindFirstChild("Dalle" .. i) :: BasePart
+		local transparences: { [BasePart]: number } = {}
+		for _, d in ouvertF:GetDescendants() do
+			if d:IsA("BasePart") then
+				transparences[d] = d.Transparency
+			end
+		end
+		local function sync()
+			local ouvert = slot:GetAttribute("Unlocked") == true
+			for d, t in transparences do
+				d.Transparency = if ouvert then t else 1
+				d.CanCollide = ouvert and d.Name ~= "LitPaille" and (d.Name == "Promontoire" or d.Name == "Socle")
+			end
+			dalleI.Transparency = if ouvert then 0 else 1
+			dalleI.CanCollide = ouvert
+			for _, d in sceauF:GetChildren() do
+				if d:IsA("BasePart") then
+					d.Transparency = if ouvert then 1 elseif d.Name == "SceauRune" then 0.4 else 0
+				end
+			end
+		end
+		slot:GetAttributeChangedSignal("Unlocked"):Connect(sync)
+		sync()
+		slots[i] = slot
+	end
+
+	-- 14. Allée centrale (porte → collecteur → piste) et végétation le long des remparts
+	rPart(
+		A,
+		"AlleeCentrale",
+		Vector3.new(7, 0.32, 18),
+		L(0, 0.12, -22),
+		REF.PierreClaire,
+		Enum.Material.Cobblestone,
+		true
+	)
+	for _, c in { { -35, 36 }, { 35, 36 }, { -36, -36 }, { 36, -36 } } do
+		rArbre(V, rng, L(c[1], 0, c[2]), 0.85, c[2] > 0)
+	end
+	for _, c in
+		{
+			{ -14, -38.5 },
+			{ 14, -38.5 },
+			{ -38.5, -30 },
+			{ 38.5, 30 },
+			{ -38.5, 30 },
+			{ 0, 38.5 },
+			{ -26, 38.5 },
+			{ 26, 38.5 },
+		}
+	do
+		rBuisson(V, rng, L(c[1], 0, c[2]), 0.8, true)
+	end
+	for _, c in { { -7.5, -37 }, { 7.5, -37 } } do
+		rLanterne(A, L(c[1], 0, c[2]))
+	end
+
+	model:GetAttributeChangedSignal("Rebirths"):Connect(function()
+		buildEvolution(model, origin, (model:GetAttribute("Rebirths") :: number?) or 0)
+	end)
+	local refs: BaseRefs = {
+		index = index,
+		model = model,
+		origin = origin,
+		collector = collector,
+		sellZone = sell,
+		panel = panel,
+		slots = slots,
+		incubators = incubators,
+		rollStations = rolls,
+		sign = sign,
+	}
+	return refs
+end
+
 local function buildBase(root: Instance, index: number): BaseRefs
+	-- V312 (2026-12-19) : la MÊME base compacte pour les quatre bases (fin de la base « de référence » isolée)
+	if true then
+		return buildBaseV312(root, index)
+	end
 	-- V248 : architecture de référence (Shared/Config/BaseReference), les autres bases gardent l'ancienne
 	if BaseReference.estReference(index) then
 		return buildBaseReference(root, index)
@@ -4850,7 +5657,7 @@ local function dressVillageV5(village: Instance, f: Instance)
 	end
 	-- 4) Arches fleuries au-dessus des allées des bases (hauteur libre 14 studs)
 	for _, o in Layout.Bases do
-		local entrance = o:PointToWorldSpace(Vector3.new(0, 0, -58))
+		local entrance = o:PointToWorldSpace(Vector3.new(0, 0, -(Layout.BaseSize.Z / 2 + 8))) -- V312 : porte compacte
 		local dir = (Vector3.new(entrance.X, 0, entrance.Z) - pc).Unit
 		local mid = pc + dir * (Layout.PlazaRadius + 8)
 		local cf = CFrame.lookAt(mid, mid + dir)
@@ -4903,7 +5710,7 @@ local function dressVillage(village: Instance)
 	local pc = Layout.PlazaCenter
 	for _, o in Layout.Bases do
 		-- allée de la place à l'entrée de la base (devant = -Z local de la base)
-		local entrance = o:PointToWorldSpace(Vector3.new(0, 0, -58))
+		local entrance = o:PointToWorldSpace(Vector3.new(0, 0, -(Layout.BaseSize.Z / 2 + 8))) -- V312 : porte compacte
 		local from = pc + (Vector3.new(entrance.X, 0, entrance.Z) - pc).Unit * (Layout.PlazaRadius - 2)
 		local to = Vector3.new(entrance.X, 0, entrance.Z)
 		local len = (to - from).Magnitude
@@ -4958,9 +5765,7 @@ function WorldBuilder.build()
 		WorldBuilder.Bases[i] = buildBase(root, i)
 		-- Modèles Blender du kit s'ils ont été importés dans ReplicatedStorage.Assets.Decor (sinon : prototype).
 		-- La base de référence V248 a son propre décor (pièces de gameplay invisibles) : pas de substitution.
-		if not BaseReference.estReference(i) then
-			DecorKit.apply(WorldBuilder.Bases[i].model)
-		end
+		-- V312 : aucune substitution de décor (les quatre bases ont la même architecture)
 		-- bases compactes : toute la base est réduite d'un bloc autour de son origine
 		local m = WorldBuilder.Bases[i].model
 		m.WorldPivot = WorldBuilder.Bases[i].origin
