@@ -653,12 +653,47 @@ local function construireHud()
 		ajuste = true,
 		contour = if royal then 0.1 else nil,
 	}, { Name = "Gain", Position = dim(0, 3.9, 0, 2.3), Size = dim(1, -4.6, 0, 1.4) })
+	-- V324 (brief §8) : compteur PERMANENT de vitesse sous l'argent : icône illustrée, valeur seule (pas de « studs/s »),
+	-- couleur bleu électrique distincte de l'or, courte animation à chaque gain. Compact (lisible au téléphone).
+	local pv = Kit.boite(pa, {
+		Name = "CompteurVitesse",
+		Position = dim(0, 0.2, 1, 0.35),
+		Size = dim(0, 0, 0, auMoins(2.5, MIN_COMPTEUR + 6)),
+		AutomaticSize = Enum.AutomaticSize.X,
+	}, { fond = hex("1d6fd1"), coin = 0.95, trait = 0.13 })
+	if stylesV3() then
+		Royaume.degrade(pv, 90, 0, hex("63d4ff"), 0.5, hex("2a8ff0"), 1, hex("1546a8"))
+		local trait = pv:FindFirstChildOfClass("UIStroke")
+		if trait then
+			trait.Color = Royaume.CONTOUR
+		end
+	end
+	Kit.marge(pv, 0.25, 0, 0.8, 0)
+	Kit.ligne(pv, 0.35)
+	Kit.icone(pv, "speedPlayer", auMoins(2.1, MIN_COMPTEUR + 2), { LayoutOrder = 1 })
+	local vitesse = Kit.texte(pv, "16", {
+		t = 1.15,
+		police = "gras",
+		couleur = Kit.BLANC,
+		contour = if royal then 0.12 else nil,
+	}, { Name = "Vitesse", LayoutOrder = 2, Size = dim(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X })
+	local derniereVitesse = -1
+	table.insert(vifsHud, function(s)
+		local v = tonumber(s.speed) or 0
+		vitesse.Text = Donnees.dec(v, 1)
+		if derniereVitesse >= 0 and v > derniereVitesse + 0.01 and not Kit.reduit then
+			local e = pv:FindFirstChildOfClass("UIScale") or creer("UIScale", pv)
+			e.Scale = 1.18
+			Kit.anime(e, 0.3, { Scale = 1 })
+		end
+		derniereVitesse = v
+	end)
 	-- CQ final phase 1 : les lézards ne suivent plus la production (les orbes s'accumulent au collecteur)
 	local dernierEtat: any = {}
 	-- CQ intégration V2 : pastille compacte (icône lézard + débit) au lieu d'une grande barre rouge ; un clic explique
 	local alerteLezards = Kit.boite(pa, {
 		Name = "AlerteLezards",
-		Position = dim(0, 0.4, 1, 0.4),
+		Position = dim(0, 0.4, 1, 3.4), -- V324 : sous le compteur de vitesse
 		Size = dim(0, 0, 0, auMoins(1.9, MIN_COMPTEUR + 4)),
 		AutomaticSize = Enum.AutomaticSize.X,
 		Visible = false,

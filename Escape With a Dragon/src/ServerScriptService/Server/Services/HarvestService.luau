@@ -107,7 +107,10 @@ function HarvestService.sellBackpack(player: Player)
 	profile.stats.soldByHand = (profile.stats.soldByHand or 0) + n
 	Session.fact(player, "orbs_sold", n)
 	refreshBackpackVisual(player, 0)
-	Session.notify(player, "Money", "+" .. tostring(earned))
+	-- V324 (brief §10) : animation côté client (orbes qui quittent le sac, pièces, son, montant RÉEL)
+	player:SetAttribute("VenteMontant", earned)
+	player:SetAttribute("VenteOrbes", n)
+	player:SetAttribute("VenteId", ((player:GetAttribute("VenteId") :: number?) or 0) + 1)
 	Session.sync(player)
 end
 
@@ -129,18 +132,14 @@ function HarvestService.start()
 				HarvestService.harvest(player)
 			end
 		end)
-		prompt(base.sellZone, "Vendre", "Sac à dos", 0).Triggered:Connect(function(player)
-			if ownsBase(player, base) then
-				HarvestService.sellBackpack(player)
-			end
-		end)
-		-- Vente automatique en marchant sur la zone
+		-- V324 (brief §10) : plus de touche « Vendre » : marcher sur le tapis vert vend tout le sac.
+		-- sellBackpack vide le sac AVANT de payer : deux contacts simultanés ne paient jamais deux fois.
 		local debounce: { [Player]: number } = {}
 		base.sellZone.Touched:Connect(function(hit)
 			local char = hit.Parent
 			local player = char and game.Players:GetPlayerFromCharacter(char)
 			if player and ownsBase(player, base) and (debounce[player] or 0) < os.clock() then
-				debounce[player] = os.clock() + 1
+				debounce[player] = os.clock() + 0.5
 				HarvestService.sellBackpack(player)
 			end
 		end)

@@ -10,6 +10,8 @@ DataService.init()
 
 local order = {
 	"BaseService",
+	"IntroService", -- V324 : introduction des 90 premières secondes
+	"CadeauxService", -- V324 : cadeaux quotidiens
 	"ProductionService",
 	"HarvestService",
 	"LizardService",

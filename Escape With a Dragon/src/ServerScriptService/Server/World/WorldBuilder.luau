@@ -4658,66 +4658,77 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		compteurTexte.Text = "Collecteur · " .. n .. (if n > 1 then " orbes" else " orbe")
 	end)
 
-	-- 7. VENTE : estrade dorée (pièce « ZoneVente », vente au contact) collée au collecteur, comptoir, auvent rayé
-	-- or et rouge, coffre de pièces, inscription gravée « Vente » tournée vers l'apparition.
+	-- 7. VENTE (V324, brief §10) : la maison de vente est remplacée par un TAPIS DE VENTE vert, ouvert et compact.
+	-- Marcher dessus vend tout le sac (HarvestService, sans touche). Pièce de gameplay « ZoneVente » = le tapis lui-même
+	-- (plat, au ras du sol) ; bordure de pierre taillée et d'or, grande pièce d'or gravée au centre, runes et cristaux
+	-- verts aux angles, petite stèle gravée « Vente » tournée vers l'apparition.
 	local sz = Layout.LocalBrut.SellZone
-	local sell = Build.part(
-		model,
-		"ZoneVente",
-		Vector3.new(16, 1, 10),
-		L(sz.X, sz.Y, sz.Z),
-		REF.Planche,
-		Enum.Material.WoodPlanks
-	)
-	rPart(A, "VenteBordure", Vector3.new(16.6, 0.4, 10.6), L(sz.X, 0.55, sz.Z), REF.Or, Enum.Material.Foil, true)
-	rPart(A, "Comptoir", Vector3.new(2.2, 3, 8), L(sz.X + 6.6, 3, sz.Z), REF.BoisSombre, Enum.Material.WoodPlanks, true)
+	local VERT = Color3.fromRGB(46, 160, 82)
+	local VERT_CLAIR = Color3.fromRGB(110, 230, 140)
+	local sell =
+		Build.part(model, "ZoneVente", Vector3.new(12, 0.36, 8), L(sz.X, 0.2, sz.Z), VERT, Enum.Material.Fabric)
+	sell:SetAttribute("TapisVente", true)
+	rPart(A, "TapisCadreOr", Vector3.new(12.8, 0.3, 8.8), L(sz.X, 0.15, sz.Z), REF.Or, Enum.Material.Foil)
 	rPart(
 		A,
-		"ComptoirPlateau",
-		Vector3.new(2.8, 0.3, 8.6),
-		L(sz.X + 6.6, 4.6, sz.Z),
-		REF.Planche,
-		Enum.Material.WoodPlanks
+		"TapisCadrePierre",
+		Vector3.new(14, 0.24, 10),
+		L(sz.X, 0.12, sz.Z),
+		REF.PierreClaire,
+		Enum.Material.Slate,
+		true
 	)
-	rPart(
-		A,
-		"CoffrePieces",
-		Vector3.new(1.8, 1.2, 2.4),
-		L(sz.X + 6.6, 5.35, sz.Z - 1.5),
-		REF.BoisSombre,
-		Enum.Material.Wood
-	)
-	rPart(A, "CoffrePiecesOr", Vector3.new(1.6, 0.5, 2.2), L(sz.X + 6.6, 6.1, sz.Z - 1.5), REF.Or, Enum.Material.Foil)
+	-- grande pièce d'or au centre, gravée d'une couronne de runes
+	rCyl(A, "TapisPiece", 0.08, 4.4, L(sz.X, 0.42, sz.Z), REF.Or, Enum.Material.Foil)
+	rCyl(A, "TapisPieceCoeur", 0.1, 2.6, L(sz.X, 0.44, sz.Z), Color3.fromRGB(255, 214, 90), Enum.Material.Neon)
+	for k = 0, 7 do
+		local a = k * math.pi / 4
+		rPart(
+			A,
+			"TapisRune",
+			Vector3.new(0.5, 0.06, 0.5),
+			L(sz.X + math.cos(a) * 3.4, 0.4, sz.Z + math.sin(a) * 2.6) * CFrame.Angles(0, a + math.rad(45), 0),
+			VERT_CLAIR,
+			Enum.Material.Neon
+		)
+	end
+	-- motif médiéval : bandes dorées le long des grands côtés
+	for _, dz in { -3.3, 3.3 } do
+		rPart(A, "TapisFrise", Vector3.new(10.4, 0.05, 0.35), L(sz.X, 0.4, sz.Z + dz), REF.Or, Enum.Material.Foil)
+	end
+	-- cristaux verts aux quatre angles, posés sur de petits rochers
 	for _, c in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do
+		local x, z = sz.X + c[1] * 6.6, sz.Z + c[2] * 4.6
 		rPart(
 			A,
-			"AuventPoteau",
-			Vector3.new(0.5, 7, 0.5),
-			L(sz.X + c[1] * 7.6, 4.5, sz.Z + c[2] * 4.6),
-			REF.Bois,
-			Enum.Material.Wood,
-			true
+			"TapisRoc",
+			Vector3.new(1.5, 0.7, 1.5),
+			L(x, 0.35, z) * CFrame.Angles(0, 0.6, 0),
+			REF.PierreClaire,
+			Enum.Material.Rock
 		)
+		for h = 0, 2 do
+			rPart(
+				A,
+				"TapisCristal",
+				Vector3.new(0.45, 1.4 + h * 0.5, 0.45),
+				L(x + (h - 1) * 0.3, 1.1 + h * 0.2, z)
+					* CFrame.Angles(math.rad((h - 1) * 14), h, math.rad((h - 1) * -10)),
+				VERT_CLAIR,
+				Enum.Material.Neon
+			)
+		end
 	end
-	for k = 0, 5 do
-		rPart(
-			A,
-			"AuventBande",
-			Vector3.new(2.7, 0.25, 10.4),
-			L(sz.X - 6.75 + k * 2.7, 8.2, sz.Z) * CFrame.Angles(0, 0, math.rad(-6)),
-			if k % 2 == 0 then REF.Or else V3.Banniere,
-			Enum.Material.Fabric
-		)
-	end
-	local enseigneVente = rPart(
+	local stele = rPart(
 		A,
-		"EnseigneVente",
-		Vector3.new(6, 1.4, 0.3),
-		L(sz.X, 7.2, sz.Z - 5.3),
-		REF.Planche,
-		Enum.Material.WoodPlanks
+		"TapisStele",
+		Vector3.new(3.6, 1.6, 0.5),
+		L(sz.X, 0.8, sz.Z - 5.6),
+		REF.PierreClaire,
+		Enum.Material.Slate,
+		true
 	)
-	rTexte(enseigneVente, Enum.NormalId.Front, "Vente", 120)
+	rTexte(stele, Enum.NormalId.Front, "Vente", 120)
 
 	-- 8. Cour des lézards (reprise des orbes) : bain de sable cerclé de pierres, paniers, abreuvoir
 	local cz = Vector3.new(-16.5, 0, -7.5)

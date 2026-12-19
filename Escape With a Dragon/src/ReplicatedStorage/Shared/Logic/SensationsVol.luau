@@ -237,4 +237,118 @@ function SensationsVol.direction(yaw: number, pitch: number): (number, number, n
 	return -math.sin(yaw) * c, math.sin(pitch), -math.cos(yaw) * c
 end
 
+-- ===== V324 (point 14) : spectacle du vol. Valeurs : Config/Sensations.Spectacle =====
+export type CfgSpectacle = {
+	Reduction: { [string]: number },
+	VentDebut: number,
+	VentVolumeMin: number,
+	VentVolumeMax: number,
+	VentHauteurMin: number,
+	VentHauteurMax: number,
+	LignesDebut: number,
+	LignesTaux: number,
+	ElementTaux: number,
+	ElementMin: number,
+	SeuilPassage: number,
+	RearmementPassage: number,
+	DureeRepli: number,
+	TeteVirage: number,
+	TeteTangage: number,
+	TeteMax: number,
+	QueueAmplitude: number,
+	QueueAmplitudeEffort: number,
+	QueueFrequence: number,
+	QueueVirage: number,
+	[string]: any,
+}
+
+-- Niveau des effets de vitesse (0..1) : réglage « Effets visuels » (aucun / legers / complets, défaut complets),
+-- « Réduire les animations », et part de particules du profil graphique (0..1).
+function SensationsVol.niveauEffets(
+	effets: string?,
+	reduireAnimations: boolean,
+	particules: number,
+	cfg: CfgSpectacle
+): number
+	local r = cfg.Reduction
+	local n = r[effets or "complets"] or r.complets or 1
+	if reduireAnimations then
+		n *= r.Animations or 1
+	end
+	return math.clamp(n * math.clamp(particules, 0, 1), 0, 1)
+end
+
+-- Fraction de vitesse (0..1) entre un seuil (fraction de l'élan) et l'élan.
+function SensationsVol.fraction(vitesse: number, elan: number, debut: number): number
+	local e = math.max(1, elan)
+	return math.clamp((vitesse / e - debut) / math.max(0.01, 1 - debut), 0, 1)
+end
+
+-- Vent : (volume, hauteur) de la boucle sonore. Le volume n'est PAS réduit par le niveau d'effets (son), seulement
+-- par le volume des effets du joueur, appliqué par l'appelant.
+function SensationsVol.vent(vitesse: number, elan: number, enVol: boolean, cfg: CfgSpectacle): (number, number)
+	if not enVol then
+		return 0, cfg.VentHauteurMin
+	end
+	local f = SensationsVol.fraction(vitesse, elan, cfg.VentDebut)
+	return cfg.VentVolumeMin + (cfg.VentVolumeMax - cfg.VentVolumeMin) * f,
+		cfg.VentHauteurMin + (cfg.VentHauteurMax - cfg.VentHauteurMin) * f
+end
+
+-- Taux (particules/s) des lignes de vitesse et des particules élémentaires.
+function SensationsVol.tauxEffets(
+	vitesse: number,
+	elan: number,
+	enVol: boolean,
+	niveau: number,
+	cfg: CfgSpectacle
+): (number, number)
+	if not enVol or niveau <= 0 then
+		return 0, 0
+	end
+	local lignes = cfg.LignesTaux * SensationsVol.fraction(vitesse, elan, cfg.LignesDebut) * niveau
+	local f = math.clamp(vitesse / math.max(1, elan), 0, 1)
+	local element = cfg.ElementTaux * (cfg.ElementMin + (1 - cfg.ElementMin) * f) * niveau
+	return lignes, element
+end
+
+-- Effet de passage à grande vitesse : renvoie (armé, déclenché). Se déclenche au franchissement de SeuilPassage × élan
+-- et ne se réarme qu'après être redescendu sous RearmementPassage × élan (pas de répétition en tremblant au seuil).
+function SensationsVol.passage(arme: boolean, vitesse: number, elan: number, cfg: CfgSpectacle): (boolean, boolean)
+	local f = vitesse / math.max(1, elan)
+	if arme and f >= cfg.SeuilPassage then
+		return false, true
+	end
+	if not arme and f < cfg.RearmementPassage then
+		return true, false
+	end
+	return arme, false
+end
+
+-- Repli des pattes (0 = dépliées, 1 = repliées) : progressif après le décollage, dépliées pour se poser.
+function SensationsVol.repliPattes(repli: number, etat: string, dt: number, cfg: CfgSpectacle): number
+	local cible = if etat == "Vol" or etat == "Plane" then 1 else 0
+	local pas = dt / math.max(0.05, cfg.DureeRepli)
+	if repli < cible then
+		return math.min(cible, repli + pas)
+	end
+	return math.max(cible, repli - pas)
+end
+
+-- Tête : (lacet, tangage) en radians ajoutés à l'animation. Elle regarde vers l'intérieur du virage et garde
+-- l'horizon quand la monture pique ou monte.
+function SensationsVol.tete(roulis: number, tangage: number, cfg: CfgSpectacle): (number, number)
+	local lacet = math.clamp(roulis * cfg.TeteVirage, -cfg.TeteMax, cfg.TeteMax)
+	local tang = math.clamp(-tangage * cfg.TeteTangage, -cfg.TeteMax, cfg.TeteMax)
+	return lacet, tang
+end
+
+-- Queue : lacet (rad) du segment k (1 = base) : onde qui se propage vers la pointe, plus ample avec l'effort
+-- (0..1), et contrepoids à l'opposé du virage.
+function SensationsVol.queue(horloge: number, k: number, roulis: number, effort: number, cfg: CfgSpectacle): number
+	local amp = cfg.QueueAmplitude + cfg.QueueAmplitudeEffort * math.clamp(effort, 0, 1)
+	local onde = math.sin(horloge * cfg.QueueFrequence * 2 * math.pi - k * 0.9) * amp
+	return onde - roulis * cfg.QueueVirage * (k / 3)
+end
+
 return SensationsVol

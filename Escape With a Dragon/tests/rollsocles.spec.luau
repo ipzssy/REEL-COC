@@ -29,4 +29,12 @@ return function(T)
 	local m = R.migrerResultats({ ["1"] = { lizard = "x", rolledAt = 1 }, ["2"] = { lizard = "y", obtenu = true } })
 	T.eq(m["1"], nil, "ancien tirage gratuit effacé")
 	T.ok(m["2"] ~= nil, "résultat obtenu gardé")
+	-- V324 : lancement gratuit, adoption payante
+	T.eq(R.prixAdoption(250, 0, CFG), 250, "adoption d'un Commun : prix du catalogue")
+	T.eq(R.prixAdoption(250, 2, CFG), 750, "adoption : × (1 + Renaissances)")
+	T.ok(R.adoptable({ lizard = "x", v = 2 }), "tirage V324 en attente : adoptable")
+	T.ok(not R.adoptable({ lizard = "x", v = 2, adopte = true }), "déjà adopté : plus adoptable")
+	T.ok(not R.adoptable({ lizard = "x", obtenu = true }), "ancien résultat : pas adoptable")
+	local m2 = R.migrerResultats({ ["1"] = { lizard = "x", v = 2 } })
+	T.ok(m2["1"] ~= nil, "tirage V324 en attente conservé au rechargement")
 end

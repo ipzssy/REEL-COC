@@ -63,12 +63,23 @@ function RollSocles.remboursement(renaissances: number?, cfg: Cfg): number
 	return math.floor(RollSocles.prixParSocle(renaissances, cfg) * cfg.RemboursementDoublon + 0.5)
 end
 
+-- V324 (brief du propriétaire) : le LANCEMENT est gratuit ; c'est l'ADOPTION d'un lézard tiré qui coûte des pièces.
+-- Prix d'adoption = prix de l'espèce (catalogue) × (1 + PrixParRenaissance × Renaissances).
+function RollSocles.prixAdoption(prixEspece: number, renaissances: number?, cfg: Cfg): number
+	return math.floor(prixEspece * (1 + cfg.PrixParRenaissance * math.max(0, renaissances or 0)) + 0.5)
+end
+
+-- Un résultat V324 en attente d'adoption : { lizard, v = 2, adopte = false }.
+function RollSocles.adoptable(r: any): boolean
+	return type(r) == "table" and r.v == 2 and r.adopte ~= true and type(r.lizard) == "string"
+end
+
 -- Migration : l'ancien Roll laissait des lézards tirés GRATUITEMENT, non adoptés, dans les emplacements. Ils n'ont rien
 -- coûté : on les efface (aucune perte). Les résultats du nouveau système (marqués `obtenu`) sont gardés.
 function RollSocles.migrerResultats(rollSlots: { [string]: any }?): { [string]: any }
 	local out = {}
 	for k, r in (rollSlots or {}) :: { [string]: any } do
-		if type(r) == "table" and r.obtenu then
+		if type(r) == "table" and (r.obtenu or r.v == 2) then -- V324 : les tirages en attente d'adoption restent
 			out[k] = r
 		end
 	end

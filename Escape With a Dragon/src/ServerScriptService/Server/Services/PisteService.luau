@@ -89,14 +89,12 @@ local function progresser(player: Player, profile: { [string]: any }, dt: number
 		profile.upgrades.Strength = Piste.force(suivant.level, Session.upgradeLevel(profile, "Strength"))
 		Session.refreshWalkSpeed(player)
 		Session.sync(player)
-		local t = profile.training
-		local vit = Piste.vitesse(suivant.level, if t then (t.level or 0) * 0.25 else 0, CFG)
-		local txt = string.gsub(string.format("%.1f", vit), "%.", ",")
-		Session.notify(
-			player,
-			"Reward",
-			`{source} niveau {suivant.level} ! Force {profile.upgrades.Strength} · vitesse +{txt} stud/s.`
-		)
+		-- V324 (brief §7) : plus de notification ni de fenêtre ; le client anime le gain RÉEL autour du personnage
+		-- (attributs « PisteGain » = niveaux gagnés, « PisteGainId » = compteur qui déclenche l'animation)
+		player:SetAttribute("PisteGain", gagne)
+		player:SetAttribute("PisteGainId", ((player:GetAttribute("PisteGainId") :: number?) or 0) + 1)
+		Session.fact(player, "piste_gain", gagne)
+		local _ = source
 	end
 end
 
@@ -384,41 +382,7 @@ local function construire(i: number, dossier: Folder)
 		)
 		d.CanCollide = false
 	end
-	-- panneau de bois à l'entrée
-	local poteau = o * CFrame.Angles(0, math.rad(-30), 0) * CFrame.new(R + 2.4, 0, 0)
-	local pied = CFrame.lookAt(poteau.Position, o.Position) * CFrame.Angles(0, math.pi, 0)
-	part(
-		m,
-		"Poteau",
-		Vector3.new(0.3, 3, 0.3),
-		pied * CFrame.new(0, 1.5, 0),
-		Color3.fromRGB(90, 62, 40),
-		Enum.Material.Wood
-	)
-	local planche = part(
-		m,
-		"Enseigne",
-		Vector3.new(3.2, 1.5, 0.2),
-		pied * CFrame.new(0, 3.1, 0),
-		Color3.fromRGB(120, 84, 52),
-		Enum.Material.WoodPlanks
-	)
-	local gui = Instance.new("SurfaceGui")
-	gui.Face = Enum.NormalId.Back
-	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	gui.PixelsPerStud = 60
-	gui.Parent = planche
-	local t = Instance.new("TextLabel")
-	t.Size = UDim2.fromScale(1, 1)
-	t.BackgroundTransparency = 1
-	t.TextScaled = true
-	t.Font = Enum.Font.FredokaOne
-	t.TextColor3 = Color3.fromRGB(255, 226, 150)
-	t.Text = "Piste draconique\nForce + Vitesse · gratuit"
-	local st = Instance.new("UIStroke")
-	st.Thickness = 3
-	st.Parent = t
-	t.Parent = gui
+	-- V324 (brief §7) : panneau de bois « Piste draconique — Force + Vitesse » supprimé
 	m.Parent = dossier
 end
 

@@ -20,7 +20,10 @@ Net.Events = {
 	"Teleport", -- C->S : ("Home" | "Wild")
 	"RollLizard", -- C->S : (rollSlot: number)
 	"BuyRolledLizard", -- ancien (adoption retirée le 2026-12-18) : plus écouté
-	"LancerRoll", -- C->S : () — Roll sur socles : un lancement pour tous les socles (RollService)
+	"LancerRoll", -- C->S : () — Roll sur socles : un lancement GRATUIT pour tous les socles (RollService, V324)
+	"AdopterLezard", -- C->S : (socle: number) — V324 : adopter le lézard tiré sur ce socle (prix en pièces du jeu)
+	"Intro", -- C->S : ("passer" | "anneaux") — V324 : introduction (IntroService ; le serveur vérifie tout)
+	"Cadeau", -- C->S : ("reclamer") — V324 : cadeau quotidien (CadeauxService ; jour vérifié par le serveur)
 	"Rebirth", -- C->S : ()
 	"PlaceEgg", -- C->S : (eggUid: string)
 	"HatchReady", -- C->S : () éclore tous les œufs prêts

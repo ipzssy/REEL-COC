@@ -1,5 +1,12 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+## 2026-12-19 — V324 ÉTAPE 1 ÉCRITE ET TESTÉE EN LUNE (non synchronisée, non testée en jeu, rien publié)
+check.sh TOUT EST VERT (nouvelles suites : introduction, cadeaux, capture ; transactions et permissions adaptées).
+Fait : points 1 (logique + client), 3, 4, 5, 6 (plaques), 7, 8, 9, 10, 12, 14, 15, 16 (écrits). Modèles Blender 2 et 11
+produits (rendus `CAPTURES/v324/blender/`), pas encore installés. Restent : installation Fulguraile (variante du
+dragon `depart`) et du crâne d'entrée, nids hauts (13), regroupement des pupitres (18), simulations d'équilibrage du
+nouveau départ (19), synchronisation dans la place privée, essai filmé avec profil neuf (accord d'écran requis).
+
 ## 2026-12-19 — V323 PUBLIÉE DANS L'EXPÉRIENCE PRIVÉE (jouable depuis Roblox, sans Studio)
 Validée par ChatGPT sur captures. Publiée par Alt+P (Studio affiché ~1 min avec l'accord du propriétaire, puis réduit) ;
 message de Studio : « a été publié sur Roblox ». Expérience 10783922406 toujours PRIVATE (lu par Open Cloud après

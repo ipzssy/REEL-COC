@@ -148,4 +148,54 @@ return function(T)
 		T.near(x, 0, 1e-9, "cap 0 : vers -Z (x)")
 		T.near(z, -1, 1e-9, "cap 0 : vers -Z (z)")
 	end
+
+	-- ===== V324 (point 14) : spectacle du vol =====
+	local sp = C.Spectacle
+	T.eq(S.niveauEffets("complets", false, 1, sp), 1, "effets complets")
+	T.eq(S.niveauEffets("aucun", false, 1, sp), 0, "effets désactivés")
+	T.ok(S.niveauEffets("legers", false, 1, sp) < 1, "effets légers réduits")
+	T.ok(S.niveauEffets(nil, true, 1, sp) < 1, "« Réduire les animations » réduit aussi")
+	T.ok(S.niveauEffets("complets", false, 0.35, sp) <= 0.35, "profil graphique faible : moins de particules")
+	local v0, h0 = S.vent(10, 60, true, sp)
+	local v1, h1 = S.vent(60, 60, true, sp)
+	T.ok(v1 > v0 and h1 > h0, "le vent forcit et monte dans l'aigu avec la vitesse")
+	T.eq((S.vent(60, 60, false, sp)), 0, "pas de vent au sol")
+	local l0 = S.tauxEffets(20, 60, true, 1, sp)
+	local l1, e1 = S.tauxEffets(60, 60, true, 1, sp)
+	T.eq(l0, 0, "pas de lignes de vitesse en vol lent")
+	T.ok(l1 > 0 and e1 > 0, "lignes et sillage élémentaire à pleine vitesse")
+	T.eq((S.tauxEffets(60, 60, true, 0, sp)), 0, "effets à 0 : aucune particule")
+	-- passage : un seul déclenchement, réarmé seulement après un vrai ralentissement
+	local arme, dec = true, false
+	local n = 0
+	for _, vit in { 50, 56, 57, 55, 56.5, 40, 56 } do
+		arme, dec = S.passage(arme, vit, 60, sp)
+		if dec then
+			n += 1
+		end
+	end
+	T.eq(n, 2, "effet de passage : pas de répétition au seuil, réarmé après ralentissement")
+	-- pattes : repliées en vol, dépliées au sol, progressivement
+	local r = 0
+	for _ = 1, 10 do
+		r = S.repliPattes(r, "Vol", 0.05, sp)
+	end
+	T.ok(r > 0.5 and r < 1, "repli progressif")
+	for _ = 1, 60 do
+		r = S.repliPattes(r, "Vol", 0.05, sp)
+	end
+	T.eq(r, 1, "pattes repliées en vol")
+	for _ = 1, 60 do
+		r = S.repliPattes(r, "Atterrissage", 0.05, sp)
+	end
+	T.eq(r, 0, "pattes dépliées pour se poser")
+	local lacet, tang = S.tete(0.4, 0.2, sp)
+	T.ok(lacet > 0 and tang < 0, "tête vers l'intérieur du virage, horizon gardé")
+	T.ok(math.abs((S.tete(10, 0, sp))) <= sp.TeteMax, "tête bornée")
+	local calme, fort = 0, 0
+	for k = 0, 100 do
+		calme = math.max(calme, math.abs(S.queue(k / 50, 3, 0, 0, sp)))
+		fort = math.max(fort, math.abs(S.queue(k / 50, 3, 0, 1, sp)))
+	end
+	T.ok(fort > calme, "la queue ondule plus fort avec l'effort")
 end

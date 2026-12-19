@@ -14,6 +14,12 @@
 -- §0.5 (2026-12-16 nuit) : poursuites aériennes. Attribut serveur « EnVol » sur la hitbox (decollage | vol |
 -- atterrissage) : ailes déployées et battements amples, pattes repliées, tangage selon la montée ; les gardiens
 -- terrestres (sans ailes) lévitent portés par leur élément. ÉCRIT, NON TESTÉ EN JEU.
+-- V324 §12 : les gardiens SANS AILES (Gardien1 Prairie, Gardien2 Forêt, Gardien4 Marais : modèles sculptés sans
+-- AileG/AileD) décollaient avec un simple flottement : on voyait « un dragon qui vole sans ailes ». Ils ont désormais
+-- un VOL MAGIQUE lisible (colonne de particules de leur élément sous le corps, halo lumineux, ondulation) dès qu'ils
+-- quittent le sol. Détection robuste : attribut « Terrestre » OU aucune aile articulée trouvée dans le modèle.
+-- V324 §16 : l'alerte de poursuite ne suit plus que l'état serveur unique (attribut joueur « Poursuite ») et
+-- s'éteint dans tous les cas (plus de « Il te talonne ! » resté affiché). Recul à l'impact (attribut ReculCapture).
 
 local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
@@ -30,6 +36,8 @@ local GuardianPose = require(ReplicatedStorage.Shared.Logic.GuardianPose)
 local GuardianHit = require(ReplicatedStorage.Shared.Logic.GuardianHit)
 local Sensations = require(ReplicatedStorage.Shared.Logic.Sensations)
 local SensationsJeu = require(ReplicatedStorage.Shared.Config.SensationsJeu)
+local Capture = require(ReplicatedStorage.Shared.Logic.Capture)
+local CaptureCfg = require(ReplicatedStorage.Shared.Config.Capture)
 local SensationsFx = require(script.Parent.SensationsFx)
 
 local GuardianFx = {}
@@ -430,9 +438,112 @@ type Vis = {
 	lastStepIndex: number,
 	vy: number?, -- §0.5 : vitesse verticale lissée de la hitbox
 	volEtat: string?, -- §0.5 : dernier état aérien vu
+	lev: Levitation?, -- V324 §12 : vol magique des gardiens sans ailes
 }
 
 local vis: { [BasePart]: Vis | false } = {}
+
+-- ===== V324 §12 : vol magique des gardiens SANS AILES =====
+-- Cause du bug « des gardiens décollent sans ailes visibles » : 3 des 12 gardiens exclusifs (Gardien1 Prairie,
+-- Gardien2 Forêt, Gardien4 Marais) sont sculptés sans ailes (gardiens5.py : pas de wing_kind -> attribut
+-- « Terrestre »), mais le serveur les fait décoller comme les autres (Vol.Gardien) ; le client ne leur donnait
+-- qu'un flottement de 1 à 1,5 stud et des « ailes » à -0,2 rad… inexistantes. Résultat : un corps qui monte dans
+-- les airs sans rien pour le porter. Le modèle de repli Dragon_Serpentin (biomes 4, 8, 11) n'a pas d'ailes non
+-- plus. Désormais : colonne de particules de leur élément sous le corps, tourbillon d'étincelles, halo lumineux,
+-- allumés seulement en vol (décollage, vol, atterrissage).
+type Levitation = { emitters: { ParticleEmitter }, light: PointLight?, on: boolean }
+
+local function levitation(root: BasePart, colors: { Color3 }, accent: Color3, mult: number): Levitation
+	local at = Instance.new("Attachment")
+	at.Name = "Levitation"
+	at.Position = root.CFrame:PointToObjectSpace(root.Position - Vector3.new(0, root.Size.Y / 2, 0))
+	at.Parent = root
+	local list: { ParticleEmitter } = {}
+	-- colonne : l'élément jaillit sous le corps et le porte
+	local col = Instance.new("ParticleEmitter")
+	col.Name = "ColonneVol"
+	col.Color = ColorSequence.new(colors[1], colors[2] or colors[1])
+	col.LightEmission = 0.7
+	col.LightInfluence = 0.2
+	col.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, root.Size.X * 0.12),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	col.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.2),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	col.Lifetime = NumberRange.new(0.5, 0.9)
+	col.Speed = NumberRange.new(8, 14)
+	col.EmissionDirection = Enum.NormalId.Bottom
+	col.SpreadAngle = Vector2.new(25, 25)
+	col.Acceleration = Vector3.new(0, 12, 0)
+	col.Rate = 40 * mult
+	col.Enabled = false
+	col.Parent = at
+	table.insert(list, col)
+	-- tourbillon d'étincelles autour du corps (magie lisible même de loin)
+	local tour = Instance.new("ParticleEmitter")
+	tour.Name = "TourbillonVol"
+	tour.Texture = SPARK
+	tour.Color = ColorSequence.new(accent)
+	tour.LightEmission = 1
+	tour.LightInfluence = 0
+	tour.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.8),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	tour.Lifetime = NumberRange.new(0.8, 1.4)
+	tour.Speed = NumberRange.new(2, 5)
+	tour.SpreadAngle = Vector2.new(180, 180)
+	tour.RotSpeed = NumberRange.new(-180, 180)
+	tour.Rate = 25 * mult
+	tour.Enabled = false
+	tour.Parent = root
+	table.insert(list, tour)
+	local light: PointLight? = nil
+	if GraphicsProfile.get().lights then
+		local l = Instance.new("PointLight")
+		l.Name = "HaloVol"
+		l.Color = accent
+		l.Range = math.max(12, root.Size.Z)
+		l.Brightness = 1.6
+		l.Shadows = false
+		l.Enabled = false
+		l.Parent = at
+		light = l
+	end
+	return { emitters = list, light = light, on = false }
+end
+
+local function levitationActive(lev: Levitation?, on: boolean)
+	if not lev or lev.on == on then
+		return
+	end
+	lev.on = on
+	for _, e in lev.emitters do
+		e.Enabled = on
+		if on then
+			e:Emit(20) -- bouffée au décollage
+		end
+	end
+	if lev.light then
+		lev.light.Enabled = on
+	end
+end
+
+-- Le modèle a-t-il de vraies ailes ? (pièces nommées Aile… ou Wing…, quelle que soit leur profondeur)
+local function aDesAiles(m: Model): boolean
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			local n = string.lower(d.Name)
+			if string.find(n, "^aile") or string.find(n, "wing") then
+				return true
+			end
+		end
+	end
+	return false
+end
 
 local function footOffset(m: Model): number
 	local cf, size = m:GetBoundingBox()
@@ -488,7 +599,7 @@ local function visualScale(biome: number): number
 	return base * (if type(w) == "number" then w else 1)
 end
 
-local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmitter }, { Wing }?, Extra?)
+local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmitter }, { Wing }?, Extra?, Levitation?)
 	local info = Guardians[biome] or Guardians[1]
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
 	local folder = assets and assets:FindFirstChild("Gardiens")
@@ -498,7 +609,7 @@ local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmi
 		src = assets and assets:FindFirstChild(info.model)
 	end
 	if not src or not src:IsA("Model") then
-		return nil, {}, nil, nil
+		return nil, {}, nil, nil, nil
 	end
 	local m = src:Clone()
 	m.Name = "Gardien_" .. info.name
@@ -688,6 +799,20 @@ local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmi
 			return rank(a) < rank(b)
 		end)
 		wings = list
+		-- V324 §12 : sans aile articulée (attribut « Terrestre » absent d'un ancien modèle, ailes sans charnière),
+		-- le gardien est traité comme terrestre : pose de lévitation et vol magique, jamais « des ailes invisibles »
+		local ailes = false
+		for _, j in list do
+			ailes = ailes or j.kind == "aile"
+		end
+		ex.ground = ex.ground or not ailes
+	end
+	local lev: Levitation? = nil
+	if root and ((extra ~= nil and extra.ground) or (extra == nil and not aDesAiles(m))) then
+		local p = GraphicsProfile.get()
+		local fx = FX[info.fx] or FX.Braises
+		lev =
+			levitation(root, fx.colors, info.accent, p.particles * (if GraphicsProfile.reducedEffects then 0.5 else 1))
 	end
 	m.Parent = Workspace:FindFirstChild("VisuelsLocaux") or Workspace
 	-- Phase 3 (grande livraison) : silhouette lisible dans le décor de son biome (contour à la couleur du gardien,
@@ -699,7 +824,7 @@ local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmi
 	contour.OutlineTransparency = 0.35
 	contour.DepthMode = Enum.HighlightDepthMode.Occluded
 	contour.Parent = m
-	return m, emitters, wings, extra
+	return m, emitters, wings, extra, lev
 end
 
 -- secousse de caméra du rugissement (désactivable : Réglages > Secousses)
@@ -881,12 +1006,16 @@ local function animateExclusive(v: Vis, part: BasePart, dt: number, chasing: boo
 		target.pitch = math.clamp((v.vy or 0) / 45, -0.35, 0.35) - 0.05
 		target.tail = 0.25 * math.sin(now * 3)
 		if ex.ground then
-			-- terrestre sans ailes : lévitation élémentaire, corps qui ondule
-			target.wing = -0.2
+			-- terrestre sans ailes : lévitation élémentaire (V324 §12 : portée visible par son élément), corps qui
+			-- ondule, pattes repliées sous lui comme un nageur ; aucune « aile » à animer
+			target.wing = 0
+			target.hover = 2 + 0.6 * math.sin(now * 2.4)
 			target.breath = 0.25 * math.sin(now * 2.2)
 			target.tail = 0.35 * math.sin(now * 2.5)
+			target.legFold = 0.6 + 0.25 * math.sin(now * 2.4)
 		end
 	end
+	levitationActive(v.lev, volG ~= nil and not demo)
 	local cur = GuardianPose.blend(v.pose or target, target, dt)
 	v.pose = cur
 	v.state = cur.mode
@@ -1015,6 +1144,11 @@ local function estMaCible(part: BasePart): boolean
 	if part:GetAttribute("Chasing") ~= true then
 		return false
 	end
+	-- V324 §16 : l'état serveur unique du joueur fait foi (biome du gardien qui le poursuit)
+	local mien = Players.LocalPlayer:GetAttribute("Poursuite")
+	if mien ~= nil and part:GetAttribute("Guardian") ~= mien then
+		return false
+	end
 	local cible = part:GetAttribute("CibleId")
 	if cible ~= nil then
 		return cible == Players.LocalPlayer.UserId
@@ -1029,11 +1163,18 @@ local function distanceAuCorps(part: BasePart, pos: Vector3): number
 	return GuardianHit.distanceToBox(lp_.X, lp_.Y, lp_.Z, h.X, h.Y, h.Z)
 end
 
+local affiche = false -- V324 §16 : alerte, jauge, vignette ou boucle de tension actuellement montrées
+
 local function poursuiteLocale(distance: number?)
 	local now = os.clock()
 	local joueur = Players.LocalPlayer
 	local porte = joueur:GetAttribute("CarryingEgg") == true
 	local surete = joueur:GetAttribute("EggSecured") == true
+	-- V324 §16 : un seul état serveur (attribut « Poursuite »). Sans lui, sans œuf ou en zone sûre : aucune poursuite,
+	-- quoi que disent les attributs du gardien (réplication décalée, gardien hors de portée de diffusion…)
+	if not Capture.poursuiteActive(joueur:GetAttribute("Poursuite"), porte, surete) then
+		distance = nil
+	end
 	local rattrape = now - rattrapeA < 0.5
 	local etat, ev = Sensations.suiviPoursuite(suivi, distance ~= nil, porte, surete, rattrape, now, PS)
 	suivi = etat
@@ -1054,13 +1195,20 @@ local function poursuiteLocale(distance: number?)
 		end
 	end
 	if distance == nil then
-		if ev ~= nil then
+		-- V324 §16 (bug « Il te talonne ! » resté affiché) : l'ancienne remise à zéro n'avait lieu que sur un
+		-- ÉVÉNEMENT (fin, échappé, rattrapé). Quand l'impact arrivait avant la fin de la chasse (attributs répliqués
+		-- dans un autre ordre), l'événement était consommé alors que l'alerte était encore montrée, puis plus aucun
+		-- événement ne venait : alerte, jauge, vignette et boucle restaient pour toujours. Désormais : remise à zéro
+		-- dès que la poursuite n'est plus active, une fois, sans dépendre d'aucun événement.
+		if affiche or ev ~= nil then
+			affiche = false
 			SensationsFx.vignette(0)
 			SensationsFx.indicateur(nil, 0)
 			SensationsFx.tension(0)
 		end
 		return
 	end
+	affiche = true
 	local t = Sensations.tension(distance, PS)
 	SensationsFx.vignette(Sensations.vignette(t, PS))
 	SensationsFx.indicateur(Sensations.libelleDistance(distance, PS), t)
@@ -1095,7 +1243,7 @@ local function update(dt: number)
 		local entry = vis[part]
 		if entry == nil then
 			local biome = part:GetAttribute("Guardian") :: number? or 1
-			local ok, m, emitters, wings, extra = pcall(buildModel, part, biome)
+			local ok, m, emitters, wings, extra, lev = pcall(buildModel, part, biome)
 			if not ok then
 				warn("GuardianFx : modèle du biome", biome, "non construit :", m)
 				m = nil
@@ -1118,6 +1266,7 @@ local function update(dt: number)
 				fx = emitters,
 				wings = wings,
 				extra = extra,
+				lev = lev,
 				gait = 0,
 				arcAt = 0,
 				lastWing = 0,
@@ -1166,6 +1315,7 @@ local function update(dt: number)
 		end
 		local state = if chasing then "Vol" elseif speed > 1 then "Plane" else "Repos"
 		local volG = part:GetAttribute("EnVol") :: string?
+		levitationActive(v.lev, volG ~= nil) -- V324 §12 : repli sans ailes (Dragon_Serpentin) porté par la magie
 		if volG ~= v.volEtat then
 			if volG == "decollage" then
 				CreatureAnim.oneShot(v.model, "Decollage") -- §0.5 : décollage du gardien
@@ -1211,6 +1361,16 @@ function GuardianFx.start()
 			SensationsFx.flash(Color3.fromRGB(255, 40, 40), 0.55, 0.6)
 			SensationsFx.son("Impact", 0.8)
 			shake(PS.SecousseImpact, PS.DureeImpact)
+			-- V324 §15 : recul court (non graphique) appliqué à MON personnage (le client en est propriétaire) ;
+			-- en vol, la chute contrôlée (VolFx) s'en charge : seulement une poussée horizontale légère
+			local recul = Players.LocalPlayer:GetAttribute("ReculCapture")
+			local char = Players.LocalPlayer.Character
+			local hrp = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if typeof(recul) == "Vector3" and hrp then
+				local auSol = recul.Y > 0.5
+				local h = Vector3.new(recul.X, 0, recul.Z) * CaptureCfg.ReculVitesse * (if auSol then 1 else 0.4)
+				hrp.AssemblyLinearVelocity = h + Vector3.new(0, if auSol then CaptureCfg.ReculHaut else 0, 0)
+			end
 		end
 	end)
 	-- essais de taille : un changement d'échelle reconstruit tous les gardiens (sinon le modèle en cache resterait)

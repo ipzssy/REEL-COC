@@ -197,10 +197,18 @@ end
 -- Faits utiles à l'assistance (branché par AssistanceService) : aucune règle du jeu n'en dépend.
 Session.onFact = nil :: ((Player, string, number) -> ())?
 Session.assistView = nil :: ((Player) -> { [string]: any }?)? -- branché par AssistanceService (refonte V2)
+-- V324 : écouteurs supplémentaires (introduction) : l'assistance garde Session.onFact
+local factListeners: { (Player, string, number) -> () } = {}
+function Session.addFactListener(f: (Player, string, number) -> ())
+	table.insert(factListeners, f)
+end
 function Session.fact(player: Player, event: string, amount: number?)
 	local f = Session.onFact
 	if f then
 		f(player, event, amount or 1)
+	end
+	for _, g in factListeners do
+		task.spawn(g, player, event, amount or 1)
 	end
 end
 
@@ -283,6 +291,8 @@ function Session.sync(player: Player)
 		settings = profile.settings,
 		seasonXp = profile.seasonXp,
 		carryingEgg = v.carryingEgg ~= nil,
+		intro = profile.intro, -- V324 : introduction des 90 premières secondes
+		cadeaux = profile.cadeaux, -- V324 : cadeaux journaliers
 	})
 end
 

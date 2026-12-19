@@ -152,8 +152,9 @@ return function(T)
 
 	-- Vitesses de vol par selle, et poids de l'œuf atténué par la Force
 	local sans = V.vitesses(C.Selles.Voltige, 30, nil, C.Oeuf, C.VitesseMax)
-	T.near(sans.croisiere, 30 * 1.35, 1e-9, "croisière = vitesse montée × vol de la selle")
-	T.near(sans.elan, 30 * 1.35 * 1.4, 1e-9, "élan")
+	local v = C.Selles.Voltige
+	T.near(sans.croisiere, (30 + C.BonusAir) * v.vol, 1e-9, "V324 : croisière = (vitesse montée + BonusAir) × vol")
+	T.near(sans.elan, (30 + C.BonusAir) * v.vol * v.elan, 1e-9, "élan")
 	local royal = V.vitesses(C.Selles.Royale, 60, nil, C.Oeuf, C.VitesseMax)
 	T.eq(royal.elan, C.VitesseMax, "plafond absolu")
 	local faible = E.carrySpeedFactor(16, 5, 0.035, 0.45) -- gros œuf, force de départ
@@ -166,4 +167,42 @@ return function(T)
 	local petit = V.vitesses(C.Selles.Voltige, 20, 1, C.Oeuf, C.VitesseMax)
 	T.ok(petit.croisiere > 20, "petit œuf porté sans peine : voler reste un peu plus rapide")
 	T.ok(petit.croisiere < sans.croisiere, "toujours plus lent qu'à vide")
+
+	-- ===== V324 (point 14) : vol plus rapide et plus nerveux, gardiens toujours utiles =====
+	local course = 18 -- GameConfig.Player.BaseWalkSpeed
+	local depart = V.vitesses(C.Selles.Cuir, course, nil, C.Oeuf, C.VitesseMax) -- dragon de départ, harnais = Cuir
+	T.ok(depart.croisiere >= 1.8 * course, "dragon de départ : croisière ≥ 1,8 × la course")
+	T.ok(depart.elan >= 2.5 * course, "dragon de départ : élan ≥ 2,5 × la course")
+	local fin = V.vitesses(C.Selles.Royale, 60, nil, C.Oeuf, C.VitesseMax)
+	T.eq(fin.croisiere, C.CroisiereMax, "croisière plafonnée (fin de progression)")
+	T.ok(fin.elan <= C.VitesseMax, "élan plafonné")
+	T.ok(
+		V.vitesses(C.Selles.Cuir, 30, nil, C.Oeuf, C.VitesseMax).croisiere > depart.croisiere,
+		"la progression (piste, dragon plus rapide) accélère aussi le vol"
+	)
+	-- avec un œuf : un petit élan, mais toujours sous la vitesse d'un gardien hors de son biome (PorteAir × croisière)
+	for _, f in { 1, 0.85, 0.6 } do
+		local o = V.vitesses(C.Selles.Royale, 40, f, C.Oeuf, C.VitesseMax)
+		T.ok(o.elan > o.croisiere, "élan avec œuf disponible")
+		T.ok(o.elan < C.Gardien.PorteAir * o.croisiere, "le gardien volant reste plus rapide que l'élan avec œuf")
+	end
+	local lourd = V.vitesses(C.Selles.Royale, 20, 0.6, C.Oeuf, C.VitesseMax)
+	T.ok(lourd.elan < 20 * 0.6, "gros œuf : même en élan, voler reste plus lent que courir")
+	-- élan nerveux : on atteint plus vite une vitesse donnée en tenant l'élan
+	local function tempsPour(cible, avecElan)
+		local q = V.nouveau(0)
+		q.etat, q.vitesse = "Vol", 0
+		local dt, t = 1 / 60, 0
+		while q.vitesse < cible and t < 10 do
+			V.pas(q, entree(0, -1, 0, avecElan, false), params(50), C, dt)
+			t += dt
+		end
+		return t
+	end
+	T.ok(tempsPour(38, true) < tempsPour(38, false) * 0.8, "l'élan accélère nettement plus fort")
+	-- décollage : bond vers l'avant
+	local d = V.nouveau(0)
+	V.pas(d, entree(0, -1, 0, false, true), params(0), C, 1 / 60)
+	T.eq(d.etat, "Decollage", "décollage")
+	T.ok(d.vitesse >= 40 * C.ElanDecollage, "le décollage part déjà à une fraction de la croisière")
 end

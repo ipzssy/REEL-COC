@@ -44,7 +44,7 @@ type Autel = { modele: Model, runes: { BasePart }, cristaux: { BasePart }, lumie
 local autels: { [number]: { [number]: Autel } } = {} -- [base][socle]
 local dossier = Instance.new("Folder")
 dossier.Name = "SoclesRoll"
-type Resultat = { modele: Model, info: SurfaceGui, ancre: Part }
+type Resultat = { modele: Model, info: SurfaceGui, ancre: Part, prix: TextLabel?, invite: ProximityPrompt? }
 local resultats: { [number]: Resultat } = {}
 local passer = false
 local animEnCours = false
@@ -108,12 +108,148 @@ local function repere(base: number, i: number): CFrame
 	return o * CFrame.lookAt(Vector3.new(p.X, 0, p.Z), centre)
 end
 
+-- ===== V324 : LEVIER MÉDIÉVAL DRACONIQUE (un seul levier active tous les socles ; le Roll est gratuit) =====
+-- Placé au bout de la rangée, côté allée, tourné vers le joueur. Bras de bois cerclé de fer, pommeau d'ambre lumineux,
+-- montants de pierre coiffés de serres dorées, runes gravées. Animation : le bras bascule vers le bas puis remonte.
+type Levier = {
+	modele: Model,
+	bras: { BasePart },
+	pivot: CFrame,
+	decal: { CFrame },
+	runes: { BasePart },
+	pommeau: BasePart,
+}
+local levier: Levier? = nil
+local OR = Color3.fromRGB(214, 168, 64)
+local BOIS = Color3.fromRGB(104, 66, 38)
+local FER = Color3.fromRGB(70, 70, 78)
+-- couleurs partagées par le levier (V324) et les socles
+local PIERRE_CLAIRE = Color3.fromRGB(150, 140, 126)
+local AMBRE = Color3.fromRGB(255, 176, 70)
+
+local function construireLevier(base: number): Levier
+	local m = Instance.new("Model")
+	m.Name = "LevierRoll"
+	local p1 = Layout.rollLocal(1)
+	local pos = Vector3.new(p1.X - 7.5, 0, p1.Z + 3)
+	local L = Layout.Bases[base] * CFrame.lookAt(pos, Vector3.new(0, 0, pos.Z))
+	part(m, "Marche", Vector3.new(4.6, 0.5, 3.4), L * CFrame.new(0, 0.25, 0), PIERRE_SOMBRE, Enum.Material.Cobblestone)
+	part(m, "Socle", Vector3.new(3.6, 0.7, 2.4), L * CFrame.new(0, 0.85, 0), PIERRE, Enum.Material.Slate)
+	local runes: { BasePart } = {}
+	for k = -1, 1 do
+		local r = part(
+			m,
+			"Rune",
+			Vector3.new(0.35, 0.35, 0.06),
+			L * CFrame.new(k * 1.0, 0.85, -1.22),
+			AMBRE,
+			Enum.Material.Neon
+		)
+		r.CastShadow = false
+		table.insert(runes, r)
+	end
+	for _, x in { -1.25, 1.25 } do
+		part(m, "Montant", Vector3.new(0.6, 3.4, 0.9), L * CFrame.new(x, 2.9, 0), PIERRE_CLAIRE, Enum.Material.Slate)
+		part(
+			m,
+			"Chapiteau",
+			Vector3.new(0.9, 0.35, 1.2),
+			L * CFrame.new(x, 4.75, 0),
+			PIERRE_SOMBRE,
+			Enum.Material.Slate
+		)
+		for g = -1, 1 do -- serre dorée : trois griffes recourbées
+			part(
+				m,
+				"Griffe",
+				Vector3.new(0.18, 0.7, 0.18),
+				L * CFrame.new(x + g * 0.22, 5.2, -0.1) * CFrame.Angles(-0.5, 0, g * 0.25),
+				OR,
+				Enum.Material.Metal
+			)
+		end
+	end
+	local pivot = L * CFrame.new(0, 3.6, 0)
+	local axe = part(m, "Axe", Vector3.new(2.9, 0.5, 0.5), pivot, FER, Enum.Material.Metal, Enum.PartType.Cylinder)
+	axe.CastShadow = false
+	-- bras (décalages mesurés depuis le pivot ; on le fait tourner autour de l'axe X local)
+	local bras: { BasePart } = {}
+	local decal: { CFrame } = {}
+	local function piece(nom: string, taille: Vector3, d: CFrame, c: Color3, mat: Enum.Material, forme: Enum.PartType?)
+		local x = part(m, nom, taille, pivot * d, c, mat, forme)
+		x.CanCollide = false
+		table.insert(bras, x)
+		table.insert(decal, d)
+		return x
+	end
+	piece("Bras", Vector3.new(0.45, 3.2, 0.45), CFrame.new(0, 1.6, 0), BOIS, Enum.Material.Wood)
+	piece("Cerclage", Vector3.new(0.55, 0.18, 0.55), CFrame.new(0, 0.9, 0), FER, Enum.Material.Metal)
+	piece("Cerclage", Vector3.new(0.55, 0.18, 0.55), CFrame.new(0, 2.3, 0), FER, Enum.Material.Metal)
+	local pommeau = piece(
+		"Pommeau",
+		Vector3.new(0.95, 0.95, 0.95),
+		CFrame.new(0, 3.35, 0),
+		AMBRE,
+		Enum.Material.Neon,
+		Enum.PartType.Ball
+	)
+	local lum = Instance.new("PointLight")
+	lum.Color = AMBRE
+	lum.Range = 9
+	lum.Brightness = 1.2
+	lum.Parent = pommeau
+	m.Parent = dossier
+	local lv: Levier = { modele = m, bras = bras, pivot = pivot, decal = decal, runes = runes, pommeau = pommeau }
+	return lv
+end
+
+local function poserBras(lv: Levier, angle: number)
+	local cfs = table.create(#lv.bras)
+	for k, d in lv.decal do
+		cfs[k] = lv.pivot * CFrame.Angles(angle, 0, 0) * d
+	end
+	Workspace:BulkMoveTo(lv.bras, cfs, Enum.BulkMoveMode.FireCFrameChanged)
+end
+
+local ANGLE_HAUT, ANGLE_BAS = -0.55, 0.95
+local levierBouge = false
+local function actionnerLevier()
+	local lv = levier
+	if not lv or levierBouge then
+		return
+	end
+	levierBouge = true
+	task.spawn(function()
+		local function aller(de: number, a: number, duree: number)
+			local t0 = os.clock()
+			while true do
+				local u = math.clamp((os.clock() - t0) / duree, 0, 1)
+				local e = 1 - (1 - u) ^ 3
+				poserBras(lv, de + (a - de) * e)
+				if u >= 1 then
+					break
+				end
+				RunService.Heartbeat:Wait()
+			end
+		end
+		son(SONS.charge, 0.45)
+		aller(ANGLE_HAUT, ANGLE_BAS, 0.32)
+		for _, r in lv.runes do
+			r.Color = Color3.new(1, 1, 1)
+		end
+		task.wait(0.9)
+		aller(ANGLE_BAS, ANGLE_HAUT, 0.6)
+		for _, r in lv.runes do
+			r.Color = AMBRE
+		end
+		levierBouge = false
+	end)
+end
+
 -- Autel draconique (pièces Roblox, modèle original). 2026-12-18 nuit, retour ChatGPT V307 (« trop futuriste ») :
 -- plus d'anneau ni de barres lumineuses ; marches octogonales de pierre taillée, fût sculpté, quatre serres de dragon,
 -- pilier arrière surmonté d'une tête de dragon gueule ouverte, deux grappes de cristaux sur rochers, runes GRAVÉES
 -- (petits glyphes ambrés incrustés) qui prennent la couleur de la rareté.
-local PIERRE_CLAIRE = Color3.fromRGB(150, 140, 126)
-local AMBRE = Color3.fromRGB(255, 176, 70)
 local function octogone(m: Instance, nom: string, cote: number, h: number, cf: CFrame, c: Color3, mat: Enum.Material)
 	part(m, nom, Vector3.new(cote, h, cote), cf, c, mat)
 	part(m, nom, Vector3.new(cote, h, cote), cf * CFrame.Angles(0, math.pi / 4, 0), c, mat)
@@ -362,8 +498,9 @@ local function poserLezard(base: number, i: number, r: { [string]: any }): Resul
 	ancre.Name = "PlaqueInfo"
 	ancre.Anchored, ancre.CanCollide, ancre.CanQuery, ancre.CanTouch = true, false, false, false
 	ancre.Transparency = 1
-	ancre.Size = Vector3.new(3.4, 1.35, 0.05) -- 2026-12-19 : plaque réduite (nom, rareté, valeur), ne cache plus le lézard
-	ancre.CFrame = a.dessus * CFrame.new(0, 3.9, 0)
+	-- V324 : plaque complète (brief §6) : nom, rareté + probabilité réelle, vitesse, capacité, prix d'adoption
+	ancre.Size = Vector3.new(3.8, 2.3, 0.05)
+	ancre.CFrame = a.dessus * CFrame.new(0, 4.6, 0)
 	ancre.Parent = dossier
 	local bb = Instance.new("SurfaceGui")
 	bb.Name = "InfoLezard"
@@ -390,18 +527,52 @@ local function poserLezard(base: number, i: number, r: { [string]: any }): Resul
 	st.Parent = fond
 	bb.Enabled = false
 	local rang = Catalog.rarityRank(species.rarity)
-	-- 2026-12-19 : l'essentiel seulement ; chance, orbes, vitesse et mutation restent dans l'écran Lézards
-	etiquette(fond, species.name, 0.02, 0.36, Color3.new(1, 1, 1))
-	etiquette(fond, string.upper(Donnees.rarete(species.rarity)), 0.38, 0.3, couleur)
+	etiquette(fond, species.name, 0.02, 0.24, Color3.new(1, 1, 1))
 	etiquette(
 		fond,
-		if r.doublon
-			then "Doublon +" .. Donnees.fmt(RollSocles.remboursement(State.Current and State.Current.rebirths, CFG))
-			else "Valeur " .. Donnees.fmt(species.price),
-		0.68,
-		0.28,
-		if r.doublon then Color3.fromRGB(255, 200, 90) else Color3.fromRGB(255, 230, 150)
+		string.upper(Donnees.rarete(species.rarity)) .. " · " .. probaTexte(odds[species.id]),
+		0.26,
+		0.2,
+		couleur
 	)
+	etiquette(
+		fond,
+		"Vitesse "
+			.. Donnees.fmt(species.moveSpeed)
+			.. " · Porte "
+			.. species.capacity
+			.. " orbe"
+			.. (if species.capacity > 1 then "s" else ""),
+		0.48,
+		0.18,
+		Color3.fromRGB(200, 235, 255)
+	)
+	local prixAdoption = RollSocles.prixAdoption(species.price, State.Current and State.Current.rebirths, CFG)
+	local prixLabel = etiquette(
+		fond,
+		if r.adopte or r.obtenu then "ADOPTÉ ✔" else "Adopter : " .. Donnees.fmt(prixAdoption) .. " pièces",
+		0.7,
+		0.27,
+		if r.adopte or r.obtenu then Color3.fromRGB(120, 255, 120) else Color3.fromRGB(255, 220, 90)
+	)
+	local invite: ProximityPrompt? = nil
+	if RollSocles.adoptable(r) then
+		local pi = Instance.new("ProximityPrompt")
+		pi.Name = "Adopter"
+		pi.ActionText = "Adopter · " .. Donnees.fmt(prixAdoption)
+		pi.ObjectText = species.name
+		pi.KeyboardKeyCode = Enum.KeyCode.F
+		pi.GamepadKeyCode = Enum.KeyCode.ButtonY
+		pi.HoldDuration = 0.3
+		pi.MaxActivationDistance = 9
+		pi.RequiresLineOfSight = false
+		pi.Enabled = false -- activée après la révélation
+		pi.Parent = ancre
+		pi.Triggered:Connect(function()
+			Net.event("AdopterLezard"):FireServer(i)
+		end)
+		invite = pi
+	end
 	bb.Parent = lp:WaitForChild("PlayerGui")
 	if rang >= 4 and not GraphicsProfile.sansEffets then -- lézards rares : gerbe de lumière (courte)
 		local e = Instance.new("ParticleEmitter")
@@ -419,16 +590,16 @@ local function poserLezard(base: number, i: number, r: { [string]: any }): Resul
 			e:Destroy()
 		end)
 	end
-	return { modele = m, info = bb, ancre = ancre }
+	return { modele = m, info = bb, ancre = ancre, prix = prixLabel, invite = invite }
 end
 
-local function revelation(s: { [string]: any })
+local function revelation(s: { [string]: any }, rapide: boolean?)
 	local base = s.baseIndex
 	if not base or not autels[base] then
 		return
 	end
 	animEnCours = true
-	passer = false
+	passer = rapide == true
 	retirerResultats()
 	local ok, o = pcall(function()
 		return Net.func("GetCatalogOdds"):InvokeServer("Lizards")
@@ -492,6 +663,9 @@ local function revelation(s: { [string]: any })
 			a.lumiere.Brightness = 1 + 0.25 * Catalog.rarityRank(species.rarity)
 		end
 		p.x.info.Enabled = true
+		if p.x.invite then
+			p.x.invite.Enabled = true
+		end
 		pcall(CreatureAnim.oneShot, p.x.modele, "Recolte")
 	end
 	animEnCours = false
@@ -585,7 +759,13 @@ local function lancer()
 		passer = true
 		return
 	end
-	Net.event("LancerRoll"):FireServer()
+	if levierBouge then
+		return
+	end
+	actionnerLevier()
+	task.delay(0.3, function() -- le bras touche la butée : les socles s'activent
+		Net.event("LancerRoll"):FireServer()
+	end)
 end
 
 -- 2026-12-18 nuit (retour ChatGPT V307) : plus de fenêtre noire. Carte « parchemin » comme les autres menus
@@ -771,17 +951,14 @@ local NOMS_COURTS = {
 local function majUi(s: { [string]: any })
 	local n = RollSocles.socles((s.upgrades or {}).RollSlots, CFG)
 	local niv = (s.upgrades or {}).RollLuck or 0
-	local prix = RollSocles.prixLancement(n, s.rebirths, CFG)
 	ui.socles.Text = "Socles " .. n .. " / " .. CFG.MaxRollSlots
 	ui.chance.Text = "Chance " .. RollSocles.texteChance(niv * CFG.LuckPerLevel)
 	if animEnCours then
 		ui.lancer.Text = "PASSER"
 		ui.lancer.BackgroundColor3 = Color3.fromRGB(255, 180, 0)
 	else
-		ui.lancer.Text = "LANCER " .. n .. "× · " .. Donnees.fmt(prix)
-		ui.lancer.BackgroundColor3 = if (s.money or 0) >= prix
-			then Color3.fromRGB(70, 220, 70)
-			else Color3.fromRGB(230, 60, 50)
+		ui.lancer.Text = "LEVIER · GRATUIT"
+		ui.lancer.BackgroundColor3 = Color3.fromRGB(70, 220, 70)
 	end
 	-- probabilités réelles par rareté (actualisées avec la chance du joueur)
 	local parR = RollSocles.parRarete(odds, function(id)
@@ -803,17 +980,16 @@ local function majUi(s: { [string]: any })
 		end
 	end
 	ui.probas.Text = "<b>Par socle :</b>\n" .. table.concat(lignes, "\n")
-	local res = {}
+	local attente = 0
 	for i = 1, n do
 		local r = s.rollSlots and s.rollSlots[tostring(i)]
-		local l = r and Catalog.Lizards[r.lizard]
-		if l then
-			table.insert(res, Donnees.rarete(l.rarity))
+		if RollSocles.adoptable(r) then
+			attente += 1
 		end
 	end
-	ui.info.Text = if #res > 0
-		then "Derniers : " .. table.concat(res, ", ")
-		else "Chaque socle tire son propre lézard."
+	ui.info.Text = if attente > 0
+		then attente .. " lézard" .. (if attente > 1 then "s" else "") .. " à adopter (F devant le socle)"
+		else "Tirage gratuit · tu choisis qui adopter"
 end
 
 local function pres(s: { [string]: any }): boolean
@@ -848,18 +1024,42 @@ function SoclesFx.start()
 			task.wait(0.5)
 		end
 		local base = (State.Current :: any).baseIndex
-		local a = autels[base][1]
+		local lv = construireLevier(base)
+		levier = lv
+		poserBras(lv, ANGLE_HAUT)
 		local pi = Instance.new("ProximityPrompt")
 		pi.Name = "LancerRoll"
-		pi.ActionText = "Lancer le Roll"
-		pi.ObjectText = "Socles de Roll"
+		pi.ActionText = "Actionner le levier"
+		pi.ObjectText = "Roll gratuit"
 		pi.KeyboardKeyCode = Enum.KeyCode.E
 		pi.GamepadKeyCode = Enum.KeyCode.ButtonX
 		pi.HoldDuration = 0.25
 		pi.MaxActivationDistance = 12
 		pi.RequiresLineOfSight = false
-		pi.Parent = a.runes[1]
+		pi.Parent = lv.pommeau
 		pi.Triggered:Connect(lancer)
+		-- tirages en attente au chargement (reconnexion) : posés tout de suite, sans animation
+		local s0 = State.Current
+		if s0 and s0.rollSlots and next(s0.rollSlots) then
+			task.spawn(revelation, s0, true)
+		end
+	end)
+	-- adoption : la plaque passe à « ADOPTÉ », l'invite disparaît
+	State.Changed.Event:Connect(function(s)
+		for i, x in resultats do
+			local r = s and s.rollSlots and s.rollSlots[tostring(i)]
+			if r and (r.adopte or r.obtenu) then
+				if x.invite then
+					x.invite:Destroy()
+					x.invite = nil
+					son(SONS.eclat, 0.5)
+				end
+				if x.prix then
+					x.prix.Text = "ADOPTÉ ✔"
+					x.prix.TextColor3 = Color3.fromRGB(120, 255, 120)
+				end
+			end
+		end
 	end)
 	lp:GetAttributeChangedSignal("RollLancement"):Connect(function()
 		task.wait(0.15) -- laisse arriver la synchronisation des résultats

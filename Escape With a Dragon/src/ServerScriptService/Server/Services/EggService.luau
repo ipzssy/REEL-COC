@@ -8,7 +8,11 @@
 -- - Au village, l'œuf est « en sécurité » mais reste DANS LES MAINS du joueur : il doit rejoindre SA base et le
 --   poser volontairement dans un incubateur libre (invite de proximité, distance vérifiée serveur). Aucune incubation
 --   automatique. Déconnexion ou mort avec un œuf en sécurité : l'œuf va dans l'inventaire (jamais perdu).
--- - Rattrapé : l'œuf tombe, revient au nid après DropReturnSeconds, le joueur est étourdi brièvement.
+-- - V324 (brief §15) : rattrapé = impact court (recul, étourdissement bref, protection), l'œuf TOMBE au sol à l'endroit
+--   de l'impact (sol valide le plus proche, Logic/Capture), le joueur reste dans la zone sauvage et peut le reprendre ;
+--   le gardien va le chercher et le rapporte à son nid s'il l'atteint avant. Plus aucun renvoi : on retente sur place.
+-- - V324 (brief §16) : état de poursuite UNIQUE publié sur le joueur (attribut « Poursuite » = biome du gardien qui le
+--   cible), recalculé à chaque image : le client ne dépend plus d'événements ponctuels qu'il pourrait rater.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -26,6 +30,8 @@ local Assistance = require(Shared.Logic.Assistance)
 local EggFamilies = require(Shared.Logic.EggFamilies)
 local GuardianHit = require(Shared.Logic.GuardianHit)
 local GuardianChase = require(Shared.Logic.GuardianChase)
+local CaptureCfg = require(Shared.Config.Capture)
+local Capture = require(Shared.Logic.Capture)
 local Guardians = require(Shared.Config.Guardians)
 local DayNight = require(Shared.Logic.DayNight)
 local Build = require(Shared.Util.Build)
@@ -75,10 +81,24 @@ type GuardianState = {
 	sondeAt: number?,
 	evitement: Vector3?, -- direction d'évitement retenue (rayons)
 	evitementAt: number?,
+	-- V324 §15 : œuf tombé à récupérer (recup) puis emporté vers le nid (portant)
+	recup: Dropped?,
+	recupDes: number?, -- horloge à partir de laquelle il part chercher l'œuf
+	portant: Dropped?,
+}
+-- V324 §15 : œuf tombé au sol après une capture. `oeuf.etat` : "sol" (reprenable) | "gardien" (emporté) | "fini".
+type Dropped = {
+	content: EggContent,
+	nest: NestState,
+	model: BasePart,
+	pos: Vector3,
+	oeuf: Capture.OeufSol,
 }
 
 local nests: { NestState } = {}
 local guardians: { GuardianState } = {}
+local dropped: { Dropped } = {} -- V324 §15 : œufs au sol (un seul état à la fois, jamais dupliqués)
+local protegeJusqua: { [Player]: number } = {} -- V324 §15 : protection après un impact (os.clock)
 local carried: {
 	[Player]: {
 		content: EggContent,
@@ -282,13 +302,14 @@ local function eggVisual(content: EggContent, cf: CFrame, parent: Instance, haut
 	return egg
 end
 
-local function spawnNest(n: NestState)
+-- `rendu` (V324 §15) : œuf rapporté au nid par le gardien (même contenu, aucun nouveau tirage).
+local function spawnNest(n: NestState, rendu: EggContent?)
 	if n.model then
 		n.model:Destroy()
 		n.model = nil
 	end
 	local biome = Catalog.Biomes[n.biome]
-	local content = EggService.rollContent("Oeuf" .. biome.id)
+	local content = rendu or EggService.rollContent("Oeuf" .. biome.id)
 	if not content then
 		return
 	end
@@ -315,7 +336,7 @@ local function spawnNest(n: NestState)
 	prompt.Triggered:Connect(function(player)
 		EggService.pickUp(player, n)
 	end)
-	if Catalog.rarityRank(content.rarity) >= Catalog.rarityRank("Legendaire") then
+	if not rendu and Catalog.rarityRank(content.rarity) >= Catalog.rarityRank("Legendaire") then
 		Session.notifyAll("RareEgg", `Œuf {Session.rarityName(content.rarity)} apparu : {biome.name} !`)
 	end
 end
@@ -404,6 +425,46 @@ function EggService.refreshCarrySpeed(player: Player)
 	EggService.refreshFlight(player)
 end
 
+-- Remise de l'œuf dans les mains du joueur (nid ou œuf tombé au sol). Appelée après toutes les vérifications.
+-- `fromZ` : point de départ du contrôle de temps de retour (MoveCheck).
+local function prendre(player: Player, content: EggContent, n: NestState, model: BasePart, fromZ: number)
+	local v = Session.Volatile[player]
+	local char = player.Character
+	local head = char and char:FindFirstChild("Head") :: BasePart?
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not v or not char or not head or not hum then
+		return
+	end
+	local prompt = model:FindFirstChildOfClass("ProximityPrompt")
+	if prompt then
+		prompt:Destroy()
+	end
+	model.Anchored = false
+	model.Massless = true
+	model.CanQuery = false
+	model.CFrame = head.CFrame * CFrame.new(0, 2.5 + model.Size.Y / 2, 0)
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = head
+	weld.Part1 = model
+	weld.Parent = model
+	model.Parent = char
+	carried[player] = {
+		content = content,
+		nest = n,
+		model = model,
+		secured = false,
+		pickedAt = os.clock(), -- refonte V2 : contrôle serveur du temps de retour (MoveCheck)
+		fromZ = fromZ,
+	}
+	v.carryingEgg = content :: any
+	hum.WalkSpeed = carrySpeed(player, content)
+	player:SetAttribute("CarryingEgg", true)
+	EggService.refreshFlight(player) -- §0.5 : le vol avec l'œuf est permis, plus lent
+	Session.notify(player, "Warning", "Cours jusqu'au village ! Les gardiens te poursuivent.")
+	Session.fact(player, "egg_stolen")
+	Session.sync(player)
+end
+
 function EggService.pickUp(player: Player, n: NestState)
 	local v = Session.Volatile[player]
 	local char = player.Character
@@ -424,40 +485,173 @@ function EggService.pickUp(player: Player, n: NestState)
 	local model = n.model :: BasePart
 	n.content, n.model = nil, nil
 	n.respawnAt = math.huge
-	local prompt = model:FindFirstChildOfClass("ProximityPrompt")
-	if prompt then
-		prompt:Destroy()
+	prendre(player, content, n, model, n.part.Position.Z)
+end
+
+-- ===== V324 §15 : œuf tombé au sol (capture), repris par le joueur ou rapporté au nid par le gardien =====
+
+-- L'œuf retourne dans SON nid avec le même contenu (aucun nouveau tirage, aucune duplication). La nuit, le nid se
+-- remplira au jour suivant (nouveau tirage), comme un nid vidé.
+local function rendreAuNid(n: NestState, content: EggContent)
+	if n.model then
+		return -- le nid a déjà un œuf (cas limite) : celui-ci disparaît, rien n'est dupliqué
 	end
-	model.Anchored = false
-	model.Massless = true
+	if DayNightService.IsNight then
+		n.content = nil
+		n.respawnAt = 0
+		return
+	end
+	n.respawnAt = math.huge
+	spawnNest(n, content)
+end
+
+local function finirOeuf(d: Dropped)
+	d.oeuf.etat = "fini"
+	local i = table.find(dropped, d)
+	if i then
+		table.remove(dropped, i)
+	end
+	for _, g in guardians do
+		if g.recup == d then
+			g.recup = nil
+		end
+		if g.portant == d then
+			g.portant = nil
+		end
+	end
+	if d.model.Parent then
+		d.model:Destroy()
+	end
+end
+
+-- Hauteur du sol sous (x, z), personnages et visuels locaux ignorés ; nil au-dessus du vide.
+local solParams = RaycastParams.new()
+solParams.FilterType = Enum.RaycastFilterType.Exclude
+solParams.RespectCanCollide = true
+local function solSous(x: number, z: number, depuis: number): number?
+	local ignore: { Instance } = {}
+	for _, pl in Players:GetPlayers() do
+		if pl.Character then
+			table.insert(ignore, pl.Character)
+		end
+	end
+	local loc = workspace:FindFirstChild("VisuelsLocaux")
+	if loc then
+		table.insert(ignore, loc)
+	end
+	solParams.FilterDescendantsInstances = ignore
+	local hit =
+		workspace:Raycast(Vector3.new(x, depuis, z), Vector3.new(0, -(depuis - Espace.SeuilChute + 10), 0), solParams)
+	return if hit then hit.Position.Y else nil
+end
+
+local function pickUpDropped(player: Player, d: Dropped)
+	local v = Session.Volatile[player]
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not v or not root then
+		return
+	end
+	if v.mount and v.mount.bapteme then
+		return
+	end
+	local ok, raison = Capture.peutReprendre(
+		os.clock(),
+		d.oeuf,
+		player.UserId,
+		v.carryingEgg ~= nil or carried[player] ~= nil,
+		v.stunnedUntil,
+		(root.Position - d.model.Position).Magnitude,
+		CaptureCfg.PorteeReprise + 4, -- marge de latence (invite à 12 studs)
+		CaptureCfg.PrioriteVoleurSecondes
+	)
+	if not ok then
+		if raison == "priorite" then
+			Session.notify(player, "Info", "Cet œuf vient d'échapper à un autre joueur : attends un instant.")
+		end
+		return
+	end
+	-- prise atomique (aucune attente entre la vérification et le changement d'état) : un seul propriétaire
+	d.oeuf.etat = "fini"
+	local i = table.find(dropped, d)
+	if i then
+		table.remove(dropped, i)
+	end
+	for _, g in guardians do
+		if g.recup == d then
+			g.recup = nil
+		end
+	end
+	prendre(player, d.content, d.nest, d.model, d.model.Position.Z)
+	if carried[player] == nil and d.model.Parent then
+		-- remise impossible (personnage disparu entre-temps) : l'œuf rentre au nid
+		d.model:Destroy()
+		rendreAuNid(d.nest, d.content)
+	else
+		Session.notify(player, "Warning", "Œuf repris ! Fonce vers le village !")
+	end
+end
+
+-- Pose l'œuf au sol au plus près de l'impact (sol valide, dans le couloir, hors village). nil : aucun sol valide.
+local function poserAuSol(content: EggContent, n: NestState, impact: Vector3, voleur: Player?): Dropped?
+	local lim: Capture.Limites = {
+		demiLargeur = Espace.demiLargeur(impact),
+		zEntree = Layout.WildEntranceZ,
+		zFin = Espace.ZFin,
+		margeMurs = CaptureCfg.MargeMurs,
+		margeVillage = CaptureCfg.MargeVillage,
+		margeFond = CaptureCfg.MargeFond,
+	}
+	local cands = Capture.candidats(impact.X, impact.Z, lim)
+	local depuis = math.clamp(impact.Y + 4, 8, CaptureCfg.HauteurSolMax + 30)
+	local sols: { number? } = {}
+	for i, p in cands do
+		sols[i] = solSous(p.x, p.z, depuis)
+	end
+	local ref = solSous(0, cands[1].z, depuis)
+	local k = Capture.choisir(sols, #cands, Espace.SeuilChute, CaptureCfg.HauteurSolMax, ref, CaptureCfg.EcartSolMax)
+	if not k then
+		return nil
+	end
+	local p = cands[k]
+	local y = (sols[k] :: number) + CaptureCfg.HauteurOeufAuSol
+	local model = eggVisual(content, CFrame.new(p.x, y, p.z), n.part.Parent :: Instance)
 	model.CanQuery = false
-	model.CFrame = head.CFrame * CFrame.new(0, 2.5 + model.Size.Y / 2, 0)
-	local weld = Instance.new("WeldConstraint")
-	weld.Part0 = head
-	weld.Part1 = model
-	weld.Parent = model
-	model.Parent = char
-	carried[player] = {
+	local d: Dropped = {
 		content = content,
 		nest = n,
 		model = model,
-		secured = false,
-		pickedAt = os.clock(), -- refonte V2 : contrôle serveur du temps de retour (MoveCheck)
-		fromZ = n.part.Position.Z,
+		pos = Vector3.new(p.x, y, p.z),
+		oeuf = { etat = "sol", voleurId = if voleur then voleur.UserId else 0, tombeA = os.clock() },
 	}
-	v.carryingEgg = content :: any
-	hum.WalkSpeed = carrySpeed(player, content)
-	player:SetAttribute("CarryingEgg", true)
-	EggService.refreshFlight(player) -- §0.5 : le vol avec l'œuf est permis, plus lent
-	Session.notify(player, "Warning", "Cours jusqu'au village ! Les gardiens te poursuivent.")
-	Session.fact(player, "egg_stolen")
-	Session.sync(player)
+	model:SetAttribute("OeufTombe", true) -- le client peut le signaler (halo, flèche)
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "ReprendreOeuf"
+	prompt.ActionText = "Reprendre l'œuf"
+	prompt.ObjectText = Session.rarityName(content.rarity) .. " · " .. Catalog.Sizes[content.size].name
+	prompt.HoldDuration = CaptureCfg.MaintienReprise
+	prompt.MaxActivationDistance = CaptureCfg.PorteeReprise
+	prompt.RequiresLineOfSight = false
+	-- mêmes attributs qu'une invite de nid : le client affiche le risque et joue la prise (RisqueOeuf)
+	prompt:SetAttribute("OeufBiome", n.biome)
+	prompt:SetAttribute("OeufNid", n.nest)
+	prompt:SetAttribute("OeufTaille", content.size)
+	prompt:SetAttribute("OeufTexte", prompt.ObjectText)
+	prompt.Parent = model
+	prompt.Triggered:Connect(function(player)
+		pickUpDropped(player, d)
+	end)
+	table.insert(dropped, d)
+	return d
 end
 
-local function release(player: Player, delivered: boolean)
+-- Fin du transport. delivered : livré (incubateur, inventaire). Sinon, avec `impact` : l'œuf tombe au sol à cet
+-- endroit (capture, déconnexion, mort) ; sans `impact` (contrôle de vitesse, essais) : il retourne à son nid.
+-- Renvoie l'œuf tombé, s'il y en a un.
+local function release(player: Player, delivered: boolean, impact: Vector3?): Dropped?
 	local c = carried[player]
 	if not c then
-		return
+		return nil
 	end
 	carried[player] = nil
 	if not delivered then
@@ -469,29 +663,24 @@ local function release(player: Player, delivered: boolean)
 		v.chasedBy = nil
 	end
 	player:SetAttribute("CarryingEgg", nil)
+	player:SetAttribute("EggSecured", nil) -- V324 §16 : jamais d'état « en sécurité » résiduel
+	player:SetAttribute("Poursuite", nil)
 	local profile = Session.profile(player)
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if hum and profile then
 		hum.WalkSpeed = Session.freeSpeed(player)
 	end
 	EggService.refreshFlight(player)
+	c.model:Destroy()
 	if delivered then
-		c.model:Destroy()
 		c.nest.respawnAt = os.clock() + 20
-	else
-		-- l'œuf tombe puis revient au nid
-		local dropCF = c.model.CFrame
-		c.model:Destroy()
-		local dropped =
-			eggVisual(c.content, CFrame.new(dropCF.Position.X, 0.3, dropCF.Position.Z), c.nest.part.Parent :: Instance)
-		task.delay(GameConfig.Eggs.DropReturnSeconds, function()
-			dropped:Destroy()
-			if not c.nest.model then
-				c.nest.content = nil
-				c.nest.respawnAt = 0 -- le nid se remplit au prochain tick (nouveau tirage)
-			end
-		end)
+		return nil
 	end
+	local d = if impact then poserAuSol(c.content, c.nest, impact, player) else nil
+	if not d then
+		rendreAuNid(c.nest, c.content)
+	end
+	return d
 end
 
 -- Crée l'œuf dans le profil (inventaire). Appelé au dépôt dans un incubateur, ou en secours (déconnexion/mort
@@ -575,7 +764,8 @@ local function setSecured(player: Player, secured: boolean)
 	end
 end
 
--- Abandon de l'œuf porté : s'il était en sécurité au village il va dans l'inventaire, sinon il retourne au nid.
+-- Abandon de l'œuf porté : s'il était en sécurité au village il va dans l'inventaire ; sinon (V324 §15) il tombe au
+-- sol à l'endroit où était le joueur (le gardien va le rechercher), ou retourne au nid si aucun sol n'est valide.
 local function dropOrKeep(player: Player)
 	local c = carried[player]
 	if c and c.secured then
@@ -583,9 +773,15 @@ local function dropOrKeep(player: Player)
 		if player.Parent then
 			Session.sync(player)
 		end
-	else
-		release(player, false)
+	elseif c then
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local impact = if root then root.Position elseif c.model.Parent then c.model.Position else nil
+		if impact and Layout.biomeAt(impact) == 0 then
+			impact = nil -- (ne devrait pas arriver : au village l'œuf est en sécurité)
+		end
+		release(player, false, impact)
 	end
+	player:SetAttribute("Poursuite", nil)
 end
 
 -- ===== Incubation =====
@@ -762,8 +958,18 @@ function EggService.hatchReady(player: Player): number
 		if e.state == "incubating" then
 			local _, done = Incubation.progress(e.startedAt, now, e.required, effective)
 			if done then
+				-- V324 (brief §1-2) : le premier œuf éclos pendant l'introduction donne le dragon de départ RARE garanti
+				-- (aucun tirage). IntroService pose le drapeau dragonDonne : jamais deux fois par profil.
+				local IntroService = require(script.Parent.IntroService) :: any
+				local depart = IntroService.especeEclosion(player)
+				if depart then
+					e.species, e.size, e.mutation = depart, "Moyen", "Normal"
+				end
 				local nouveau = not profile.index.dragons[e.species]
 				local dragonUid = BaseService.createDragon(profile, e.species, e.size, e.mutation)
+				if dragonUid and depart then
+					profile.dragons[dragonUid].depart = true
+				end
 				if dragonUid then
 					profile.eggs[uid] = nil
 					hatched += 1
@@ -782,6 +988,7 @@ function EggService.hatchReady(player: Player): number
 						uid = dragonUid,
 						slot = rec.slot,
 						nouveau = nouveau,
+						depart = depart ~= nil, -- V324 : éclosion du dragon de départ (mise en scène complète)
 						-- 2026-12-18 : même œuf que dans le nid et l'incubateur (famille du biome), affichage seulement
 						famille = EggFamilies.ofBiome(string.sub(e.eggId or "", 5)),
 					})
@@ -883,6 +1090,12 @@ local function setTarget(g: GuardianState, player: Player?)
 	if player then
 		g.wakeUntil = os.clock() + GameConfig.Guardian.WakeSeconds
 		g.path, g.pathAt = {}, 0
+		-- V324 §15 : un nouveau voleur pendant qu'il rapporte un œuf : l'œuf rejoint son nid tout de suite
+		local d = g.portant
+		if d then
+			finirOeuf(d)
+			rendreAuNid(d.nest, d.content)
+		end
 	end
 	g.target = player
 	g.part:SetAttribute("Chasing", player ~= nil) -- le client joue le rugissement puis le vol
@@ -955,6 +1168,32 @@ local function assignGuardians()
 		if g.extra and not g.target and (g.part.Position - g.home).Magnitude < 1 then
 			g.part:Destroy()
 			table.remove(guardians, i)
+		end
+	end
+end
+
+-- V324 §16 : état de poursuite UNIQUE de chaque joueur (attribut « Poursuite » = biome du gardien qui le cible),
+-- recalculé à chaque image à partir de l'état réel des gardiens et du transport. Le client (GuardianFx) ne suit que
+-- cet état : alerte, jauge, musique et effets s'éteignent dans tous les cas (œuf sécurisé, perdu, repris par le
+-- gardien, zone sûre, abandon, déconnexion, mort, changement de personnage).
+local function publierPoursuites()
+	local cibles = {}
+	for _, g in guardians do
+		if g.target then
+			table.insert(cibles, { joueur = g.target, biome = g.biome })
+		end
+	end
+	for _, p in Players:GetPlayers() do
+		local c = carried[p]
+		local etat = Capture.etatPoursuite(p, cibles, c ~= nil, c ~= nil and c.secured)
+		if p:GetAttribute("Poursuite") ~= etat then
+			p:SetAttribute("Poursuite", etat)
+		end
+		if etat == nil then
+			local v = Session.Volatile[p]
+			if v and v.chasedBy ~= nil and not c then
+				v.chasedBy = nil
+			end
 		end
 	end
 end
@@ -1085,35 +1324,49 @@ local function stepGuardian(g: GuardianState, dt: number)
 		if
 			GuardianHit.distanceToBox(lp.X, lp.Y, lp.Z, h.X, h.Y, h.Z) <= GameConfig.Guardian.CatchDistance
 			and best:GetAttribute("AdminImmunite") ~= true -- Admin, places de test uniquement (test.immunite)
+			and Capture.capturable(now, protegeJusqua[best]) -- V324 §15 : jamais d'impacts répétés
 		then
-			-- Rattrapé (au sol ou en vol : la capture est en 3D, boîte du corps)
+			-- Rattrapé (au sol ou en vol : la capture est en 3D, boîte du corps). V324 §15 : aucun renvoi à la base ;
+			-- impact court, l'œuf tombe au sol à l'endroit de l'impact, le gardien ira le rechercher.
 			local hum0 = (best.Character :: Model):FindFirstChildOfClass("Humanoid")
 			local enLAir = best:GetAttribute("EnVol") ~= nil or hauteurAuSol(r, hum0) > VG.HauteurDecollage
-			release(best, false)
+			local d = release(best, false, r.Position)
 			EggService.Caught:Fire(best) -- renversé : le joueur tombe de sa monture
 			if enLAir then
 				-- §0.5 : chute contrôlée jusqu'au sol (client : Controllers/VolFx), jamais dans le vide
 				best:SetAttribute("ChuteControlee", workspace:GetServerTimeNow())
 			end
 			g.part:SetAttribute("Capture", workspace:GetServerTimeNow()) -- le client joue la fente de capture
+			local stun = CaptureCfg.EtourdissementSecondes
 			if v then
-				v.stunnedUntil = os.clock() + GameConfig.Eggs.CatchStunSeconds
+				v.stunnedUntil = os.clock() + stun
 			end
+			protegeJusqua[best] = now + CaptureCfg.ProtectionSecondes
+			best:SetAttribute("ProtegeFin", workspace:GetServerTimeNow() + CaptureCfg.ProtectionSecondes)
+			-- recul : direction horizontale du gardien vers le joueur (appliqué par le client à son personnage)
+			local dx, dz = Capture.directionRecul(g.part.Position.X, g.part.Position.Z, r.Position.X, r.Position.Z)
+			best:SetAttribute("ReculCapture", Vector3.new(dx, if enLAir then 0 else 1, dz))
 			-- CQ final phase 1 : fin de l'étourdissement connue du joueur (filet de sécurité de mobilité côté client)
-			best:SetAttribute("EtourdiFin", workspace:GetServerTimeNow() + GameConfig.Eggs.CatchStunSeconds)
+			best:SetAttribute("EtourdiFin", workspace:GetServerTimeNow() + stun)
 			local hum = (best.Character :: Model):FindFirstChildOfClass("Humanoid")
 			if hum then
 				hum.WalkSpeed = 0
-				task.delay(GameConfig.Eggs.CatchStunSeconds, function()
+				task.delay(stun, function()
 					local profile = Session.profile(best)
 					if hum.Parent and profile then
-						-- s'il porte de nouveau un œuf (impossible en principe), vitesse de portage ; sinon vitesse libre
+						-- s'il porte de nouveau un œuf, vitesse de portage ; sinon vitesse libre
 						hum.WalkSpeed = Session.freeSpeed(best)
 						EggService.refreshCarrySpeed(best)
 					end
 				end)
 			end
-			Session.notify(best, "Error", "Rattrapé ! L'œuf retourne au nid.")
+			if d then
+				Session.notify(best, "Error", "Rattrapé ! L'œuf est tombé : reprends-le avant le gardien !")
+				g.recup = d
+				g.recupDes = now + CaptureCfg.DelaiGardien
+			else
+				Session.notify(best, "Error", "Rattrapé ! L'œuf est retourné à son nid.")
+			end
 			setTarget(g, nil)
 			return
 		end
@@ -1221,25 +1474,55 @@ local function stepGuardian(g: GuardianState, dt: number)
 			end
 		end
 	else
-		goal = g.home
+		-- V324 §15 : sans voleur, il va d'abord chercher l'œuf tombé (s'il est encore au sol), sinon il rentre au nid
+		local d = g.recup
+		if d and d.oeuf.etat ~= "sol" then
+			g.recup, d = nil, nil
+		end
+		if d and now < (g.recupDes or 0) then
+			-- se retourne vers l'œuf avant de partir le chercher
+			local p0 = g.part.Position
+			local vers = Vector3.new(d.pos.X, p0.Y, d.pos.Z)
+			if (vers - p0).Magnitude > 0.5 then
+				g.part.CFrame = CFrame.lookAt(p0, vers)
+			end
+			return
+		end
+		local dest = if d then Vector3.new(d.pos.X, g.home.Y, d.pos.Z) else g.home
+		if d then
+			local p0 = g.part.Position
+			local horiz = Vector3.new(d.pos.X - p0.X, 0, d.pos.Z - p0.Z).Magnitude
+			if Capture.gardienAtteint(d.oeuf, horiz, g.part.Size.Z / 2, CaptureCfg.PorteeGardien) then
+				-- il ramasse l'œuf : plus reprenable, il le rapporte au nid
+				d.oeuf.etat = "gardien"
+				local prompt = d.model:FindFirstChildOfClass("ProximityPrompt")
+				if prompt then
+					prompt:Destroy()
+				end
+				g.recup, g.portant = nil, d
+				dest = g.home
+			end
+		end
+		goal = dest
 		g.path = {}
 		g.hauteDepuis, g.basseDepuis = nil, nil
-		-- §0.5 : resté en l'air (cible perdue ou capturée en vol) : rentre en volant puis se pose au nid
+		-- §0.5 : resté en l'air (cible perdue ou capturée en vol) : rentre en volant puis se pose (au nid ou près de
+		-- l'œuf tombé)
 		if g.part.Position.Y > g.home.Y + 0.05 then
 			if g.air == nil or g.air == "sol" or g.air == "decollage" then
 				setAir(g, "vol")
 			end
 			local pos = g.part.Position
-			local flat = Vector3.new(g.home.X - pos.X, 0, g.home.Z - pos.Z)
+			local flat = Vector3.new(dest.X - pos.X, 0, dest.Z - pos.Z)
 			if flat.Magnitude < 3 then
 				setAir(g, "atterrissage")
 				local y = math.max(g.home.Y, pos.Y - VG.Montee * dt)
 				g.part.CFrame = CFrame.lookAt(Vector3.new(pos.X, y, pos.Z), Vector3.new(0, y, pos.Z))
 			else
-				-- vole au-dessus du nid à son altitude actuelle (au plus), puis descend
+				-- vole au-dessus du nid (ou de l'œuf) à son altitude actuelle (au plus), puis descend
 				voler(
 					g,
-					Vector3.new(g.home.X, math.max(g.home.Y, pos.Y - 2), g.home.Z),
+					Vector3.new(dest.X, math.max(g.home.Y, pos.Y - 2), dest.Z),
 					g.speed * 0.6 * VG.FacteurAir,
 					dt,
 					minZ
@@ -1254,12 +1537,17 @@ local function stepGuardian(g: GuardianState, dt: number)
 	local flat = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)
 	if flat.Magnitude < 0.5 then
 		if not best then
-			-- revenu au nid : se retourne face au chemin
+			-- revenu au nid : se retourne face au chemin ; V324 §15 : dépose l'œuf rapporté dans son nid
 			g.part.CFrame = CFrame.lookAt(pos, Vector3.new(0, pos.Y, pos.Z))
+			local d = g.portant
+			if d and not g.recup then
+				finirOeuf(d)
+				rendreAuNid(d.nest, d.content)
+			end
 		end
 		return
 	end
-	local speed = if best then g.speed else g.speed * 0.6
+	local speed = if best then g.speed elseif g.recup then g.speed * CaptureCfg.FacteurVitesseGardien else g.speed * 0.6
 	if best then
 		-- hors de son biome : règle GameConfig.Guardian.OutsideRule (PROVISOIRE ; « actuelle » par défaut). Refonte V2 :
 		-- les variantes ne s'essaient que dans Studio (attribut workspace « RegleGardien »), jamais appliquées seules.
@@ -1344,6 +1632,12 @@ end
 -- Essais Studio (refonte V2, CQ phase 1) : remet le gardien du biome à son repaire, sans cible, et fait recharger tout
 -- de suite les nids vides du biome. Appelé uniquement par StudioTestHook (jamais en jeu publié).
 function EggService.testReset(biome: number)
+	-- V324 §15 : œufs tombés du biome retirés (leurs nids se remplissent ci-dessous, nouveau tirage)
+	for _, d in table.clone(dropped) do
+		if d.nest.biome == biome then
+			finirOeuf(d)
+		end
+	end
 	for _, g in guardians do
 		if g.biome == biome then
 			setTarget(g, nil)
@@ -1362,6 +1656,15 @@ function EggService.testReset(biome: number)
 			end
 		end
 	end
+end
+
+-- V324 §15 (essais Studio) : œufs tombés au sol, état de chacun.
+function EggService.testDropped(): { { biome: number, etat: string, pos: Vector3 } }
+	local out = {}
+	for _, d in dropped do
+		table.insert(out, { biome = d.nest.biome, etat = d.oeuf.etat :: string, pos = d.pos })
+	end
+	return out
 end
 
 -- Corps du gardien principal d'un biome (essais Studio : distance au voleur).
@@ -1423,8 +1726,34 @@ function EggService.start()
 			assignGuardians()
 		end
 		for _, g in table.clone(guardians) do
-			if g.target or (g.part.Position - g.home).Magnitude > 0.3 then
+			if g.target or g.recup or g.portant or (g.part.Position - g.home).Magnitude > 0.3 then
 				stepGuardian(g, dt)
+			end
+			-- V324 §15 : l'œuf rapporté suit le gardien (au-dessus de sa tête, côté museau)
+			local d = g.portant
+			if d and d.model.Parent then
+				local s = g.part.Size
+				d.model.CFrame = g.part.CFrame * CFrame.new(0, s.Y / 2 + d.model.Size.Y / 2 + 0.5, -s.Z * 0.3)
+			end
+		end
+		publierPoursuites()
+	end)
+
+	-- V324 §15 : un œuf resté trop longtemps au sol (gardien occupé, bloqué) retourne seul à son nid
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			local now = os.clock()
+			for _, d in table.clone(dropped) do
+				if Capture.expire(now, d.oeuf, CaptureCfg.DureeMaxSol) then
+					finirOeuf(d)
+					rendreAuNid(d.nest, d.content)
+				end
+			end
+			for p, t in protegeJusqua do
+				if now >= t or not p.Parent then
+					protegeJusqua[p] = nil
+				end
 			end
 		end
 	end)

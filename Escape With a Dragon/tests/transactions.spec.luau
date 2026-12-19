@@ -200,6 +200,9 @@ return function(T)
 			table.insert(ids, uid)
 		end
 		local function tirer()
+			if #ids == 0 then -- V324 : un profil neuf commence sans dragon
+				return "0"
+			end
 			return ids[math.random(#ids)] or "0"
 		end
 		local action = math.random(7)
@@ -272,6 +275,22 @@ return function(T)
 	C.envoyer("LancerRoll", q)
 	C.envoyer("LancerRoll", q)
 	T.eq(prof.stats.rolls or 0, rolls + 1, "double lancement : un seul Roll joué")
-	T.ok(prof.rollSlots["1"] ~= nil and prof.rollSlots["1"].obtenu, "le socle 1 porte son résultat")
+	-- V324 : le tirage est GRATUIT ; le lézard s'ADOPTE ensuite contre des pièces, une seule fois
+	local r1 = prof.rollSlots["1"]
+	T.ok(r1 ~= nil and r1.v == 2 and r1.adopte == false, "le socle 1 porte son tirage (à adopter)")
+	local avant, argent = 0, prof.money
+	for _ in prof.lizards do
+		avant += 1
+	end
+	C.attendre(3)
+	C.envoyer("AdopterLezard", q, 1)
+	C.attendre(3)
+	C.envoyer("AdopterLezard", q, 1)
+	local apres = 0
+	for _ in prof.lizards do
+		apres += 1
+	end
+	T.eq(apres, avant + 1, "adoption : un seul lézard ajouté malgré la double demande")
+	T.ok(prof.money < argent and r1.adopte == true, "adoption payée en pièces et marquée")
 	C.fermer()
 end

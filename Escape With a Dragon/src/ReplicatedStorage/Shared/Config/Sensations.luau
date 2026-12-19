@@ -52,6 +52,41 @@ Sensations.Camera = {
 	ReduireMouvements = 0.35, -- facteur appliqué au roulis, à l'anticipation et au champ si « Réduire les animations »
 }
 
+-- ===== V324 (point 14) : vol spectaculaire. PROVISOIRE, écrit, NON TESTÉ EN JEU. Logique : Shared/Logic/SensationsVol =====
+-- Réduction : Réglages > « Effets visuels » (aucun / légers / complets) et « Réduire les animations », combinés au profil
+-- graphique (GraphicsProfile.particles) par SensationsVol.niveauEffets. 0 = aucun effet de vitesse.
+Sensations.Spectacle = {
+	Reduction = { aucun = 0, legers = 0.45, complets = 1, Animations = 0.5 }, -- facteurs multipliés entre eux
+	-- Vent : boucle sonore dont le volume et la hauteur suivent la vitesse (son déjà importé, voir MountFx)
+	VentDebut = 0.3, -- fraction de l'élan sous laquelle le vent est presque muet
+	VentVolumeMin = 0.05,
+	VentVolumeMax = 0.6,
+	VentHauteurMin = 0.8,
+	VentHauteurMax = 1.35,
+	-- Lignes de vitesse et filets d'air autour du cavalier (ParticleEmitter local)
+	LignesDebut = 0.55, -- fraction de l'élan où les lignes apparaissent
+	LignesTaux = 70, -- particules/s à pleine vitesse (× niveau d'effets)
+	-- Particules élémentaires (couleur de l'élément du dragon, ModelFactory.ElementColors) derrière la monture
+	ElementTaux = 22, -- particules/s à pleine vitesse (× niveau d'effets) ; un peu même en croisière
+	ElementMin = 0.25, -- part du taux en vol lent
+	-- Effet de passage : franchir ce seuil de l'élan déclenche un souffle (son + élargissement bref du champ)
+	SeuilPassage = 0.92,
+	RearmementPassage = 0.8, -- il faut redescendre sous 80 % de l'élan pour le réarmer
+	ChampPassage = 6, -- degrés ajoutés un instant
+	DureePassage = 0.45, -- s
+	-- Corps : pattes repliées en vol, tête vers l'intérieur du virage, queue qui ondule avec l'effort
+	PattesRepli = math.rad(55), -- rotation des épaules / cuisses repliées (sens à vérifier en jeu par squelette)
+	PattesRepliBas = math.rad(-40), -- avant-bras / tibias ramenés sous le ventre
+	DureeRepli = 0.6, -- s après le décollage (et pour les déplier avant l'atterrissage)
+	TeteVirage = 0.6, -- rad de lacet de la tête par rad de roulis
+	TeteTangage = 0.5, -- part du tangage compensée (la tête regarde l'horizon)
+	TeteMax = math.rad(25),
+	QueueAmplitude = math.rad(7), -- ondulation de base de la queue en vol
+	QueueAmplitudeEffort = math.rad(9), -- ajoutée à pleine vitesse
+	QueueFrequence = 1.6, -- Hz
+	QueueVirage = 0.5, -- la queue part à l'opposé du virage (contrepoids)
+}
+
 -- ===== Monture de départ =====
 -- Le dragon de départ (GameConfig.StarterDragon) peut être monté dès les premières minutes, sans rien acheter :
 -- harnais d'apprenti GRATUIT, jamais enregistré dans la sauvegarde (aucune migration, rien de retiré).

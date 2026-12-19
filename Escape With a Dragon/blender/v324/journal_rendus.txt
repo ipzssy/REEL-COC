@@ -1,0 +1,94 @@
+Blender 4.5.10 LTS (hash 6dc0b208d1b5 built 2026-05-19 01:33:42)
+Read blend: "C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\blender\v324\dragon_fulguraile\Fulguraile.blend"
+Fra:0 Mem:81.15M (Peak 81.49M) | Time:00:03.72 | Rendering 1 / 64 samples
+Fra:0 Mem:81.15M (Peak 81.49M) | Time:00:03.92 | Rendering 25 / 64 samples
+Fra:0 Mem:81.15M (Peak 81.49M) | Time:00:04.09 | Rendering 50 / 64 samples
+Fra:0 Mem:81.15M (Peak 81.49M) | Time:00:04.18 | Rendering 64 / 64 samples
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\fulguraile_trois_quarts.png'
+Time: 00:04.74 (Saving: 00:00.50)
+
+[rendu] C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\fulguraile_trois_quarts.png
+Fra:0 Mem:81.14M (Peak 81.55M) | Time:00:00.13 | Rendering 1 / 64 samples
+Fra:0 Mem:81.14M (Peak 81.55M) | Time:00:00.29 | Rendering 25 / 64 samples
+Fra:0 Mem:81.14M (Peak 81.55M) | Time:00:00.46 | Rendering 50 / 64 samples
+Fra:0 Mem:81.14M (Peak 81.55M) | Time:00:00.55 | Rendering 64 / 64 samples
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\fulguraile_profil.png'
+Time: 00:00.75 (Saving: 00:00.16)
+
+[rendu] C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\fulguraile_profil.png
+Fra:0 Mem:81.14M (Peak 81.92M) | Time:00:00.10 | Rendering 1 / 64 samples
+Fra:0 Mem:81.14M (Peak 81.92M) | Time:00:00.30 | Rendering 25 / 64 samples
+Fra:0 Mem:81.14M (Peak 81.92M) | Time:00:00.50 | Rendering 50 / 64 samples
+Fra:0 Mem:81.14M (Peak 81.92M) | Time:00:00.61 | Rendering 64 / 64 samples
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\fulguraile_tete.png'
+Time: 00:00.82 (Saving: 00:00.17)
+
+[rendu] C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\fulguraile_tete.png
+Fra:56 Mem:81.73M (Peak 82.51M) | Time:00:00.12 | Rendering 1 / 64 samples
+Fra:56 Mem:81.73M (Peak 82.51M) | Time:00:00.28 | Rendering 25 / 64 samples
+Fra:56 Mem:81.73M (Peak 82.51M) | Time:00:00.44 | Rendering 50 / 64 samples
+Fra:56 Mem:81.73M (Peak 82.51M) | Time:00:00.54 | Rendering 64 / 64 samples
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\fulguraile_eclosion_rugissement.png'
+Time: 00:00.75 (Saving: 00:00.17)
+
+[rendu] C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\fulguraile_eclosion_rugissement.png
+Fra:96 Mem:81.73M (Peak 82.51M) | Time:00:00.11 | Rendering 1 / 64 samples
+Fra:96 Mem:81.73M (Peak 82.51M) | Time:00:00.29 | Rendering 25 / 64 samples
+Fra:96 Mem:81.73M (Peak 82.51M) | Time:00:00.47 | Rendering 50 / 64 samples
+Fra:96 Mem:81.73M (Peak 82.51M) | Time:00:00.58 | Rendering 64 / 64 samples
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\fulguraile_eclosion_ailes_deployees.png'
+Time: 00:00.79 (Saving: 00:00.16)
+
+[rendu] C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\fulguraile_eclosion_ailes_deployees.png
+Fra:0 Mem:81.73M (Peak 82.51M) | Time:00:00.11 | Rendering 1 / 64 samples
+Fra:0 Mem:81.73M (Peak 82.51M) | Time:00:00.32 | Rendering 25 / 64 samples
+Fra:0 Mem:81.73M (Peak 82.51M) | Time:00:00.53 | Rendering 50 / 64 samples
+Fra:0 Mem:81.73M (Peak 82.51M) | Time:00:00.65 | Rendering 64 / 64 samples
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\fulguraile_eclosion_debut.png'
+Time: 00:01.07 (Saving: 00:00.37)
+
+[rendu] C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\fulguraile_eclosion_debut.png
+Read blend: "C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\blender\v324\entree_crane\EntreeCrane.blend"
+Fra:1 Mem:63.60M (Peak 63.60M) | Time:00:00.13 | Rendering 1 / 64 samples
+Fra:1 Mem:63.60M (Peak 63.60M) | Time:00:00.25 | Rendering 25 / 64 samples
+Fra:1 Mem:63.60M (Peak 63.60M) | Time:00:00.37 | Rendering 50 / 64 samples
+Fra:1 Mem:63.60M (Peak 63.60M) | Time:00:00.44 | Rendering 64 / 64 samples
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\entree_crane_face.png'
+Time: 00:00.68 (Saving: 00:00.19)
+
+[rendu] C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\entree_crane_face.png
+Fra:1 Mem:64.43M (Peak 65.43M) | Time:00:00.14 | Rendering 1 / 64 samples
+Fra:1 Mem:64.43M (Peak 65.43M) | Time:00:00.30 | Rendering 25 / 64 samples
+Fra:1 Mem:64.43M (Peak 65.43M) | Time:00:00.47 | Rendering 50 / 64 samples
+Fra:1 Mem:64.43M (Peak 65.43M) | Time:00:00.57 | Rendering 64 / 64 samples
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\entree_crane_trois_quarts.png'
+Time: 00:00.89 (Saving: 00:00.26)
+
+[rendu] C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\entree_crane_trois_quarts.png
+Fra:1 Mem:64.43M (Peak 65.43M) | Time:00:00.32 | Rendering 1 / 64 samples
+Fra:1 Mem:64.43M (Peak 65.43M) | Time:00:00.47 | Rendering 25 / 64 samples
+Fra:1 Mem:64.43M (Peak 65.43M) | Time:00:00.62 | Rendering 50 / 64 samples
+Fra:1 Mem:64.43M (Peak 65.43M) | Time:00:00.71 | Rendering 64 / 64 samples
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\entree_crane_profil.png'
+Time: 00:00.99 (Saving: 00:00.22)
+
+[rendu] C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\entree_crane_profil.png
+Fra:1 Mem:64.10M (Peak 64.96M) | Time:00:00.15 | Rendering 1 / 64 samples
+Fra:1 Mem:64.10M (Peak 64.96M) | Time:00:00.30 | Rendering 25 / 64 samples
+Fra:1 Mem:64.10M (Peak 64.96M) | Time:00:00.45 | Rendering 50 / 64 samples
+Fra:1 Mem:64.10M (Peak 64.96M) | Time:00:00.54 | Rendering 64 / 64 samples
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\entree_crane_base_sans_variante.png'
+Time: 00:00.79 (Saving: 00:00.21)
+
+[rendu] C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\entree_crane_base_sans_variante.png
+Fra:1 Mem:64.43M (Peak 65.43M) | Time:00:00.14 | Rendering 1 / 64 samples
+Fra:1 Mem:64.43M (Peak 65.43M) | Time:00:00.29 | Rendering 25 / 64 samples
+Fra:1 Mem:64.43M (Peak 65.43M) | Time:00:00.45 | Rendering 50 / 64 samples
+Fra:1 Mem:64.43M (Peak 65.43M) | Time:00:00.54 | Rendering 64 / 64 samples
+Saved: 'C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\entree_crane_toutes_variantes.png'
+Time: 00:00.78 (Saving: 00:00.19)
+
+[rendu] C:\Users\micha\OneDrive\Bureau\claude roblox\reel-coc\Escape With a Dragon\CAPTURES\v324\blender\entree_crane_toutes_variantes.png
+[v324] fini rendus
+
+Blender quit

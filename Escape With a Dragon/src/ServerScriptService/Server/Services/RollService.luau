@@ -44,8 +44,8 @@ function RollService.entries(profile: { [string]: any }): { WeightedRoll.Entry }
 	return WeightedRoll.applyLuck(base, RollService.luck(profile))
 end
 
-function RollService.prix(profile: { [string]: any }): number
-	return RollSocles.prixLancement(RollService.rollSlots(profile), profile.rebirths, CFG)
+function RollService.prix(_profile: { [string]: any }): number
+	return 0 -- V324 : lancement gratuit
 end
 
 local function copies(profile: { [string]: any }, species: string): number
@@ -58,6 +58,10 @@ local function copies(profile: { [string]: any }, species: string): number
 	return n
 end
 
+-- V324 (brief du propriétaire) : le LANCEMENT est GRATUIT (levier physique devant les socles) ; chaque socle tire un
+-- lézard INDÉPENDANT qui reste « en attente » sur son socle (profile.rollSlots[i] = { lizard, v = 2, adopte = false }).
+-- Le joueur choisit ensuite lesquels ADOPTER (« AdopterLezard », prix en pièces du jeu). Un nouveau lancement remplace
+-- les tirages non adoptés (ils n'ont rien coûté). Délai serveur entre deux lancements : CFG.RerollCooldownSeconds.
 function RollService.lancer(player: Player): (boolean, string?)
 	local profile = Session.profile(player)
 	if not profile then
@@ -67,23 +71,18 @@ function RollService.lancer(player: Player): (boolean, string?)
 	if dernier[player] and now - dernier[player] < CFG.RerollCooldownSeconds then
 		return false, nil -- animation en cours : ignoré sans message
 	end
-	local n = RollService.rollSlots(profile)
-	local prix = RollService.prix(profile)
-	if not Session.spend(player, prix) then
-		return false, "Il te faut " .. prix .. " pièces pour lancer " .. n .. (if n > 1 then " socles." else " socle.")
-	end
 	dernier[player] = now
+	local n = RollService.rollSlots(profile)
 	local nLizards = 0
 	for _ in profile.lizards do
 		nLizards += 1
 	end
 	local entries = RollService.entries(profile)
 	local resultats = {}
-	local rembourse = 0
 	for i = 1, n do
 		local id
 		if i == 1 and Assistance.guaranteedRoll(profile.tutoRollGaranti, nLizards) then
-			-- premier lancement d'un joueur qui n'a que son lézard de départ : un Commun garanti (une seule fois)
+			-- premier lancement d'un joueur sans lézard : un Commun garanti, abordable (une seule fois)
 			local communs = {}
 			for _, l in Catalog.LizardList do
 				if l.rarity == "Commun" then
@@ -97,25 +96,50 @@ function RollService.lancer(player: Player): (boolean, string?)
 		end
 		local species = id and Catalog.Lizards[id]
 		if species then
-			local r = { lizard = species.id, rolledAt = os.time(), obtenu = true, doublon = false }
-			if RollSocles.doublon(copies(profile, species.id), CFG) then
-				r.doublon = true
-				rembourse += RollSocles.remboursement(profile.rebirths, CFG)
-			else
-				profile.lizards[DataService.newUid(profile)] = { species = species.id, obtainedAt = os.time() }
-				Session.discover(profile, "lizards", species.id)
-			end
-			resultats[tostring(i)] = r
+			resultats[tostring(i)] = { lizard = species.id, rolledAt = os.time(), v = 2, adopte = false }
 		end
 	end
 	profile.rollSlots = resultats
-	if rembourse > 0 then
-		profile.money += rembourse
-	end
 	profile.stats.rolls = (profile.stats.rolls or 0) + 1
 	player:SetAttribute("RollLancement", ((player:GetAttribute("RollLancement") :: number?) or 0) + 1)
 	Session.fact(player, "rolled")
-	Session.fact(player, "lizard_bought") -- l'étape « adopter » de l'aide est faite au même moment
+	Session.sync(player)
+	return true, nil
+end
+
+function RollService.prixAdoption(profile: { [string]: any }, species: string): number?
+	local l = Catalog.Lizards[species]
+	return l and RollSocles.prixAdoption(l.price, profile.rebirths, CFG)
+end
+
+-- Adopter le lézard tiré sur un socle : vérifie le tirage EN ATTENTE (une seule adoption par tirage), le plafond de
+-- copies, puis débite. Le tirage est marqué adopté AVANT de rendre la main : deux requêtes simultanées ne
+-- peuvent pas donner deux lézards.
+function RollService.adopter(player: Player, socle: number): (boolean, string?)
+	local profile = Session.profile(player)
+	if not profile then
+		return false, nil
+	end
+	local r = profile.rollSlots and profile.rollSlots[tostring(socle)]
+	if not RollSocles.adoptable(r) then
+		return false, nil
+	end
+	local species = Catalog.Lizards[r.lizard]
+	if not species then
+		return false, nil
+	end
+	if RollSocles.doublon(copies(profile, species.id), CFG) then
+		return false, "Tu as déjà " .. CFG.CopiesMax .. " " .. species.name .. "."
+	end
+	local prix = RollService.prixAdoption(profile, species.id) :: number
+	if not Session.spend(player, prix) then
+		return false, "Il te faut " .. prix .. " pièces pour adopter " .. species.name .. "."
+	end
+	r.adopte = true
+	profile.lizards[DataService.newUid(profile)] = { species = species.id, obtainedAt = os.time() }
+	Session.discover(profile, "lizards", species.id)
+	player:SetAttribute("LezardAdopte", ((player:GetAttribute("LezardAdopte") :: number?) or 0) + 1)
+	Session.fact(player, "lizard_bought")
 	Session.sync(player)
 	return true, nil
 end
@@ -160,6 +184,17 @@ function RollService.start()
 			return
 		end
 		local _, msg = RollService.lancer(player)
+		if msg then
+			Session.notify(player, "Error", msg)
+		end
+	end, GameConfig.RateLimits.Purchase)
+
+	Guard.on("AdopterLezard", { { kind = "number", min = 1, max = 5 } }, function(player, socle: number)
+		if not RollService.dansSaBase(player) then
+			Session.notify(player, "Info", "Reviens dans ta base pour adopter un lézard.")
+			return
+		end
+		local _, msg = RollService.adopter(player, socle)
 		if msg then
 			Session.notify(player, "Error", msg)
 		end

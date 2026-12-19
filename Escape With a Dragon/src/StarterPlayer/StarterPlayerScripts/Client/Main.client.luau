@@ -27,6 +27,9 @@ require(Controllers.ExplorerFx).start() -- phase 9 : lézards explorateurs
 require(Controllers.OrbitesFx).start() -- V315 : orbes du collecteur et lucioles des nids en orbite
 require(Controllers.SoclesFx).start() -- 2026-12-18 nuit : Roll en 3D sur les socles de la base
 require(Controllers.PisteFx).start() -- 2026-12-18 : Piste draconique (course avec l'œuf, effets, interface)
+require(Controllers.VenteFx).start() -- V324 : tapis de vente vert (animation de la vente automatique)
+require(Controllers.IntroFx).start() -- V324 : introduction guidée (œuf lumineux, chemin de lumière, anneaux)
+require(Controllers.CadeauxFx).start() -- V324 : cadeaux quotidiens (ouverture automatique après l introduction)
 require(Controllers.RisqueOeuf).start() -- CQ final phase 1 : Accessible / Risqué / Très difficile avant le vol
 require(Controllers.Mobilite).start() -- CQ final phase 1 : jamais immobilisé après une capture
 require(Controllers.RenaissanceFx).start() -- finalisation : cinématique de Renaissance (locale, passable)

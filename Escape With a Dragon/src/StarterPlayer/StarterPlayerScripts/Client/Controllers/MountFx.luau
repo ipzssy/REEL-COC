@@ -31,6 +31,7 @@ local HabitatsVol = require(Shared.Config.HabitatsVol)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
 local Visuals = require(script.Parent.Visuals)
 local VolFx = require(script.Parent.VolFx)
+local VolSpectacle = require(script.Parent.VolSpectacle)
 local Vol = require(Shared.Config.Vol)
 
 local MountFx = {}
@@ -84,6 +85,8 @@ type MountVis = {
 	phaseAile: number?, -- V253 suite : avancement de la boucle d'ailes à l'image précédente (son des battements)
 	trainees: { Trail }, -- V253 suite : traînées au bout des ailes (élan)
 	traineesOn: boolean,
+	corps: VolSpectacle.Corps, -- V324 : pattes repliées, tête et queue en vol
+	element: string, -- V324 : élément du dragon (sillage de particules du joueur local)
 }
 type CompanionVis = {
 	key: string,
@@ -206,6 +209,7 @@ local function removeMount(p: Player)
 		mounts[p] = nil
 		if p == lp then
 			setZoom(nil)
+			VolSpectacle.nettoyer() -- V324 : vent, lignes de vitesse, sillage
 		end
 	end
 end
@@ -405,6 +409,8 @@ local function makeMount(p: Player, key: string): MountVis?
 		phaseAile = nil,
 		trainees = wingTrails(model),
 		traineesOn = false,
+		corps = VolSpectacle.preparerCorps(model),
+		element = sp.element,
 	}
 	mounts[p] = v
 	if p == lp then
@@ -626,6 +632,30 @@ local function updateMount(p: Player, dt: number, camPos: Vector3)
 		end
 	end
 	v.saddle:PivotTo(assise * incline)
+	-- V324 (point 14) : pattes repliées, tête vers l'intérieur du virage, queue selon l'effort ; vent, lignes de vitesse
+	-- et sillage élémentaire pour le joueur local (Controllers/VolSpectacle ; réglages Effets visuels / Réduire)
+	local vitesseFx, elanFx = v.speed, 40
+	if p == lp then
+		vitesseFx, elanFx = VolFx.effort()
+	else
+		local e = p:GetAttribute("VolElan")
+		elanFx = if type(e) == "number" then e else 40
+	end
+	if not v.chain then
+		VolSpectacle.animerCorps(
+			v.corps,
+			v.legs :: any,
+			if enVol then stage else nil,
+			v.roulis,
+			tangage,
+			math.clamp(vitesseFx / math.max(1, elanFx), 0, 1),
+			dt,
+			now
+		)
+	end
+	if p == lp then
+		VolSpectacle.majLocal(enVol, vitesseFx, elanFx, root, v.model.PrimaryPart, v.element)
+	end
 end
 
 local STAT_LOOK: { [string]: { text: string, color: Color3 } } = {

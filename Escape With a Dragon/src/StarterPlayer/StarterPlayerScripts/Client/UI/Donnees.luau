@@ -264,7 +264,7 @@ function Donnees.selle(s: { [string]: any }): any
 	if
 		sp
 		and Sensations.Monture.Depart.Actif
-		and d.species == GameConfig.StarterDragon
+		and (d.depart == true or d.species == GameConfig.StarterDragon) -- V324 : drapeau du dragon de départ
 		and not (equipee and DragonRoles.fits(equipee, sp.archetype))
 	then
 		return Sensations.Monture.Depart.Selle

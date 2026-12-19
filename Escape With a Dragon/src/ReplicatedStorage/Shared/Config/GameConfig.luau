@@ -136,7 +136,7 @@ GameConfig.Eggs = {
 	MaxIncubators = 3, -- PROVISOIRE (achetables ensuite)
 	-- PROVISOIRE (phase 8, mesure en jeu) : le premier œuf du tutoriel éclot vite, quelle que soit sa taille ou sa
 	-- rareté (sinon jusqu'à 10 minutes d'attente à l'étape « L'éclosion »). Aucun effet hors tutoriel.
-	TutorialIncubationSeconds = 30,
+	TutorialIncubationSeconds = 8, -- V324 (brief §1) : le premier œuf incube en quelques secondes
 	IncubatorReach = 14, -- distance max (studs) pour poser un œuf dans un incubateur de SA base (vérifiée serveur)
 }
 
@@ -463,8 +463,12 @@ GameConfig.UI = {
 	} :: { [string]: string },
 }
 
-GameConfig.StarterDragon = "Brindeflamme"
-GameConfig.StarterLizard = "Lezardeau" -- PROVISOIRE (phase 8) : lézard offert, nécessaire à l'étape 4 du tutoriel
+-- V324 (brief §2) : dragon de départ = Voltrave (RARE, Foudre, quadrupède ailé), garanti à la première éclosion de
+-- l'introduction (aucun tirage). Variante visuelle exclusive « bleu électrique et or » : Config/DragonDepart.
+-- Les anciens profils gardent leur Brindeflamme (marqué `depart` à l'arrivée : monture sans selle inchangée).
+GameConfig.StarterDragon = "Voltrave"
+GameConfig.AncienDragonDepart = "Brindeflamme"
+GameConfig.StarterLizard = nil :: string? -- V324 (brief §4) : AUCUN lézard offert ; le premier s'obtient au Roll
 
 -- Première expérience (V253, 2026-12-18) : TOUT EST PROVISOIRE, à régler avec un vrai nouveau profil en jeu.
 -- Logique pure : Shared/Logic/PremiereExperience (tests/premiereexperience.spec.luau). Statistiques du dragon de départ

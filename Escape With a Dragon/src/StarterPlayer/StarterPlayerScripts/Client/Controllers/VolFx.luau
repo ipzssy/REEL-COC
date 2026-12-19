@@ -65,6 +65,10 @@ local dernierControle = -math.huge -- horloge du dernier mouvement manuel de la 
 local anticipation = 0 -- décalage visuel (rad) appliqué à la caméra cette image
 local anticipationAppliquee = 0 -- part réellement appliquée (retirée avant la lecture des commandes)
 local focusApplique: Vector3? = nil
+-- V324 (point 14) : effet de passage à grande vitesse (souffle + champ de vision élargi un instant)
+local SP = Sensations.Spectacle
+local passageArme = true
+local passageA = -math.huge
 
 local function reduit(): boolean
 	local s = State.Current
@@ -204,6 +208,7 @@ local function creerActions(btn: Boutons): Actions
 	local elan = action(air, "Elan")
 	lier(elan, "Clavier", Enum.KeyCode.LeftShift)
 	lier(elan, "Manette", Enum.KeyCode.ButtonR2)
+	lier(elan, "ManetteL3", Enum.KeyCode.ButtonL3) -- V324 : clic du stick gauche (habitude « sprint »)
 	lier(elan, "Tactile", nil, btn.elan)
 	local atterrir = action(air, "Atterrir")
 	lier(atterrir, "Clavier", Enum.KeyCode.F)
@@ -354,6 +359,7 @@ local function camera(dt: number, vitesse: number, croisiere: number, elan: numb
 		then (champBase or SC.ChampBase)
 			+ SensationsVol.champ(vitesse, croisiere, elan, vyCourant, reduit(), SC :: any)
 			- SC.ChampBase
+			+ (if reduit() then 0 else SP.ChampPassage * math.max(0, 1 - (os.clock() - passageA) / SP.DureePassage))
 		else (champBase or cam.FieldOfView)
 	k = SensationsVol.lissage(SC.LissageChamp, dt)
 	cam.FieldOfView += (champCible - cam.FieldOfView) * k
@@ -529,6 +535,27 @@ local function pas(dt: number)
 	end
 	vitesseTotale = math.max(0, etat.vitesse + excedent)
 	vyCourant = vy
+	-- V324 : passage à grande vitesse (franchissement de 92 % de l'élan, réarmé sous 80 %)
+	if etat.etat == "Vol" or etat.etat == "Plane" then
+		local declenche
+		passageArme, declenche = SensationsVol.passage(passageArme, vitesseTotale, params.elan, SP :: any)
+		if declenche then
+			passageA = os.clock()
+			local s = State.Current and State.Current.settings
+			local volume = if type(s) == "table" and type(s.volEffets) == "number" then s.volEffets else 1
+			local souffle = Instance.new("Sound")
+			souffle.SoundId = "rbxasset://sounds/action_falling.ogg" -- son livré avec Roblox (souffle d'air)
+			souffle.PlaybackSpeed = 1.7
+			souffle.Volume = 0.7 * volume
+			souffle.Parent = game:GetService("SoundService")
+			souffle:Play()
+			task.delay(0.7, function()
+				souffle:Destroy()
+			end)
+		end
+	else
+		passageArme = true
+	end
 
 	if VolMonture.enVol(etat) then
 		if not actif then

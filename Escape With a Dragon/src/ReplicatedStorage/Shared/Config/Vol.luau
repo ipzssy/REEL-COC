@@ -17,15 +17,23 @@ local Vol = {}
 -- Vol permis pour toute monture équipée d'une selle. Ces statistiques remplacent l'ancien « plané » (glide) des selles
 -- Voltige et Royale. PROVISOIRE.
 Vol.Selles = {
-	Cuir = { vol = 1.15, elan = 1.30, montee = 14, virage = 85, acceleration = 16 }, -- montures lourdes
-	Voltige = { vol = 1.35, elan = 1.40, montee = 20, virage = 140, acceleration = 26 }, -- agile
-	Ondine = { vol = 1.25, elan = 1.35, montee = 17, virage = 115, acceleration = 22 }, -- serpentins : ondulent
-	Course = { vol = 1.25, elan = 1.40, montee = 16, virage = 100, acceleration = 24 },
-	Royale = { vol = 1.40, elan = 1.45, montee = 22, virage = 130, acceleration = 30 },
+	-- V324 (point 14, « vol trop lent ») : élans relevés et accélérations plus franches (voir VOL_V324.md). PROVISOIRE.
+	Cuir = { vol = 1.15, elan = 1.35, montee = 16, virage = 95, acceleration = 24 }, -- montures lourdes
+	Voltige = { vol = 1.35, elan = 1.45, montee = 22, virage = 150, acceleration = 36 }, -- agile
+	Ondine = { vol = 1.25, elan = 1.40, montee = 19, virage = 125, acceleration = 30 }, -- serpentins : ondulent
+	Course = { vol = 1.25, elan = 1.50, montee = 18, virage = 110, acceleration = 34 },
+	Royale = { vol = 1.40, elan = 1.45, montee = 24, virage = 140, acceleration = 40 },
 } :: { [string]: SelleVol }
 Vol.SelleParDefaut = "Cuir"
 
-Vol.VitesseMax = 80 -- studs/s, plafond absolu (élan compris)
+-- V324 (point 14) : SANS œuf, croisière = (vitesse montée + BonusAir) × vol de la selle, plafonnée à CroisiereMax ;
+-- élan = croisière × elan de la selle, plafonné à VitesseMax. Avant V324 : croisière = vitesse montée × vol (dragon de
+-- départ : 20,7 studs/s, à peine plus que la course à 18). Justification chiffrée : VOL_V324.md. PROVISOIRE.
+Vol.BonusAir = 14 -- studs/s ajoutés à la vitesse montée en vol SANS œuf (l'air n'a pas d'obstacles)
+Vol.CroisiereMax = 68 -- studs/s, plafond de la croisière sans œuf
+Vol.VitesseMax = 90 -- studs/s, plafond absolu (élan compris ; avant V324 : 80)
+Vol.AccelElan = 1.7 -- l'élan accélère 1,7 × plus fort que la poussée normale (réponse immédiate à la touche)
+Vol.ElanDecollage = 0.35 -- au décollage, la monture part déjà à 35 % de sa croisière (bond vers l'avant)
 Vol.DescenteMax = 34 -- studs/s en piqué (descente maintenue)
 Vol.DescenteDouce = 10 -- studs/s : descente demandée en vol battu
 Vol.ChutePlane = 4.5 -- studs/s : perte d'altitude en vol plané (aucune montée demandée)
@@ -33,12 +41,12 @@ Vol.DelaiPlane = 1.2 -- s de vol stable sans montée ni élan avant de passer en
 Vol.SeuilPlane = 0.55 -- fraction de la croisière au-dessus de laquelle le plané est possible
 Vol.Freinage = 0.35 -- fraction de l'accélération appliquée en ralentissement sans commande (inertie)
 Vol.DureeDecollage = 0.7 -- s : bond et premiers battements
-Vol.ImpulsionDecollage = 26 -- studs/s vers le haut pendant le décollage
+Vol.ImpulsionDecollage = 30 -- studs/s vers le haut pendant le décollage
 Vol.DureeAtterrissage = 0.45 -- s : réception, freinage
 Vol.HauteurPose = 3.5 -- studs au-dessus du sol : en dessous, en descendant, la monture se pose
 Vol.HauteurMinDecollage = 0 -- on peut décoller depuis le sol
-Vol.RoulisMax = math.rad(28) -- inclinaison maximale dans les virages
-Vol.GainRoulis = 0.45 -- radians de roulis par radian/seconde de virage
+Vol.RoulisMax = math.rad(34) -- inclinaison maximale dans les virages
+Vol.GainRoulis = 0.55 -- radians de roulis par radian/seconde de virage
 Vol.TangageMax = math.rad(18) -- museau relevé en montée, baissé en piqué
 Vol.MargePlafond = 4 -- studs sous le plafond (Config/Espace) où la montée s'annule
 
@@ -51,7 +59,13 @@ Vol.Oeuf = {
 	Permis = true,
 	CoefOeuf = 1.15,
 	ExposantPoids = 2,
-	ElanAvecOeuf = 1.0, -- pas d'élan supplémentaire avec un œuf (déjà compris dans CoefOeuf)
+	-- V324 : petit élan avec un œuf (sensation de commande), toujours sous la règle des gardiens : hors de leur biome
+	-- ils volent jusqu'à PorteAir (1,25) × la CROISIÈRE du porteur, donc plus vite que cet élan (1,05). PROVISOIRE.
+	ElanAvecOeuf = 1.05, -- 1,10 laissait un porteur de petit œuf (milieu de partie) semer le gardien du biome 12
+	-- V324 : valeurs du vol SANS œuf recopiées ici, car EggService.refreshFlight passe Vol.Oeuf à VolMonture.vitesses
+	-- (interface serveur inchangée). Modifier Vol.BonusAir / Vol.CroisiereMax plus haut, pas ces lignes.
+	BonusAir = Vol.BonusAir,
+	CroisiereMax = Vol.CroisiereMax,
 }
 
 -- Gardiens volants (règle R5 retenue après simulation ; PROVISOIRE, à confirmer en jeu).
@@ -84,7 +98,7 @@ Vol.Controle = {
 -- Caméra de vol
 Vol.Camera = {
 	Recul = 22, -- studs de recul minimal en vol
-	ReculElan = 30, -- recul supplémentaire à pleine vitesse (effet de vitesse)
+	ReculElan = 32, -- recul supplémentaire à pleine vitesse (effet de vitesse)
 	ChampBase = 70,
 	ChampElan = 82, -- champ de vision élargi en élan
 	Lissage = 3.5, -- 1/s : amortissement (aucun tremblement)

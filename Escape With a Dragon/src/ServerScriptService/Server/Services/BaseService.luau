@@ -147,23 +147,16 @@ local function onLoaded(player: Player, profile: { [string]: any })
 	base.model:SetAttribute("Rebirths", profile.rebirths)
 	local label = base.sign:FindFirstChild("Label") :: TextLabel
 	label.Text = "Base de " .. player.DisplayName
-	-- Dragon de départ (nouveau joueur)
-	if next(profile.dragons) == nil then
-		-- V253 (PROVISOIRE) : le dragon de départ est posé d'office dans l'habitat 1, face au point d'apparition ; la
-		-- 1re interaction devient la caresse (avant, phase 8 : le joueur le posait lui-même, invite peu visible, 60 s
-		-- de temps mort constatés). PoseAuto = false rend l'ancien comportement.
-		local uid = BaseService.createDragon(profile, GameConfig.StarterDragon, "Moyen", "Normal")
-		if uid then
-			if GameConfig.PremiereExperience.PoseAuto then
-				profile.dragons[uid].slot = 1
-				BaseService.Nouveaux[player] = uid
-			else
-				profile.dragons[uid].slot = nil
-			end
-		end
-		profile.lizards[DataService.newUid(profile)] = { species = GameConfig.StarterLizard, obtainedAt = os.time() }
-		Session.discover(profile, "lizards", GameConfig.StarterLizard)
-	elseif type(profile.assistance) == "table" and type(profile.assistance.done) == "table" then
+	-- V324 (brief §1 et §4) : un nouveau joueur commence SANS dragon ni lézard. Son premier dragon (RARE garanti) naît de
+	-- l'œuf qu'il vole pendant l'introduction (IntroService) ; aucun lézard n'est offert (il l'obtient au Roll).
+	-- Les joueurs d'avant la V324 gardent tout ce qu'ils possèdent (dragons et lézards).
+	local IntroService = require(script.Parent.IntroService) :: any
+	IntroService.init(player, profile)
+	if
+		next(profile.dragons) ~= nil
+		and type(profile.assistance) == "table"
+		and type(profile.assistance.done) == "table"
+	then
 		-- profil existant : l'accueil du dragon de départ (une fois par profil) n'est jamais joué (ajout sans perte)
 		profile.assistance.done.bienvenue = true
 	end

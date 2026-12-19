@@ -11,7 +11,10 @@ return function(T)
 	T.ok(string.find(piste, "if i ~= v.baseIndex then", 1, true) ~= nil, "piste : seul le propriétaire s'entraîne")
 	local recolte = lire("HarvestService.luau")
 	local _, n = string.gsub(recolte, "ownsBase%(player, base%)", "")
-	T.ok(n >= 3, "collecteur et vente : contrôle du propriétaire (récolte, vente, vente au contact)")
+	T.ok(
+		n >= 2,
+		"collecteur et tapis de vente : contrôle du propriétaire (récolte, vente au contact ; V324 : plus de touche Vendre)"
+	)
 	local oeufs = lire("EggService.luau")
 	T.ok(string.find(oeufs, "if v.baseIndex ~= ownerBase then", 1, true) ~= nil, "incubateurs : base du joueur")
 	-- V312 (2026-12-19) : Roll lancé seulement DANS sa base (vérifié par le serveur, pas par l'interface)

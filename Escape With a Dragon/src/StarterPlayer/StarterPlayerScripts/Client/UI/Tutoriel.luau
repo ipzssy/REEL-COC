@@ -438,6 +438,10 @@ local function etape(): (number?, { [string]: any }?)
 	local s = State.Current
 	local a = s and s.assist
 	local n = a and a.hint and ID[a.hint]
+	-- V324 (brief §3) : pendant l'introduction, une seule aide à la fois : celle de l'introduction (Controllers/IntroFx)
+	if s and type(s.intro) == "table" and s.intro.etape ~= "libre" then
+		return nil, nil
+	end
 	if not s or not n or niveau(s) == "aucun" then
 		return nil, nil
 	end

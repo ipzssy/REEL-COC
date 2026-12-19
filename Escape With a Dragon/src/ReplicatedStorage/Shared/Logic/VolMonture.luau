@@ -65,6 +65,8 @@ export type Cfg = {
 	GainRoulis: number,
 	TangageMax: number,
 	MargePlafond: number,
+	AccelElan: number?, -- V324 : multiplicateur de l'accélération quand l'élan est tenu (défaut 1)
+	ElanDecollage: number?, -- V324 : fraction de la croisière acquise dès le décollage (défaut 0)
 }
 
 local ACCEL_VERTICALE = 55 -- studs/s² : la vitesse verticale rejoint sa cible (pas de saut brusque)
@@ -127,6 +129,8 @@ function VolMonture.pas(v: Vol, e: Entree, p: Params, c: Cfg, dt: number): (numb
 	if e.basculer then
 		if v.etat == "Sol" then
 			changer(v, "Decollage")
+			-- V324 : bond vers l'avant, la monture ne part pas de zéro (sensation de puissance)
+			v.vitesse = math.max(v.vitesse, p.croisiere * (c.ElanDecollage or 0))
 		elseif v.etat == "Vol" or v.etat == "Plane" then
 			v.atterrir = not v.atterrir
 		end
@@ -164,7 +168,8 @@ function VolMonture.pas(v: Vol, e: Entree, p: Params, c: Cfg, dt: number): (numb
 	elseif v.etat == "Atterrissage" then
 		v.vitesse = vers(v.vitesse, 0, p.acceleration * 2 * dt)
 	else
-		local pasV = if cible > v.vitesse then p.acceleration else p.acceleration * c.Freinage
+		local pousse = p.acceleration * (if e.elan then c.AccelElan or 1 else 1) -- V324 : élan nerveux
+		local pasV = if cible > v.vitesse then pousse else p.acceleration * c.Freinage
 		if norme > 0.05 and cible < v.vitesse then
 			pasV = p.acceleration -- freinage volontaire (demi-tour, stick relâché à moitié)
 		end
@@ -260,10 +265,19 @@ function VolMonture.animation(v: Vol, p: Params): (string, number)
 end
 
 export type Selle = { vol: number, elan: number, montee: number, virage: number, acceleration: number }
-export type CfgOeuf = { CoefOeuf: number, ExposantPoids: number, ElanAvecOeuf: number }
+export type CfgOeuf = {
+	CoefOeuf: number,
+	ExposantPoids: number,
+	ElanAvecOeuf: number,
+	BonusAir: number?, -- V324 : studs/s ajoutés SANS œuf (défaut 0 = formule d'avant V324)
+	CroisiereMax: number?, -- V324 : plafond de la croisière SANS œuf (défaut vitesseMax)
+}
 
 -- Vitesses de vol publiées par le serveur. vitesseMontee : vitesse montée au sol (Session.freeSpeed, œuf compris s'il
 -- y en a un) ; facteurPortage : nil sans œuf, sinon le facteur de portage (la Force l'améliore).
+-- V324 : sans œuf, croisière = (vitesseMontee + BonusAir) × vol, plafonnée à CroisiereMax (vol nettement plus rapide
+-- que la course) ; avec un œuf, formule inchangée (règle R5 des gardiens volants) et petit élan ElanAvecOeuf.
+-- La progression compte : vitesseMontee contient la piste draconique, les explorateurs et la vitesse du dragon monté.
 function VolMonture.vitesses(
 	selle: Selle,
 	vitesseMontee: number,
@@ -272,7 +286,8 @@ function VolMonture.vitesses(
 	vitesseMax: number
 ): { croisiere: number, elan: number, montee: number }
 	if facteurPortage == nil then
-		local croisiere = math.min(vitesseMax, vitesseMontee * selle.vol)
+		local croisiere =
+			math.min(vitesseMax, oeuf.CroisiereMax or vitesseMax, (vitesseMontee + (oeuf.BonusAir or 0)) * selle.vol)
 		return {
 			croisiere = croisiere,
 			elan = math.min(vitesseMax, croisiere * selle.elan),

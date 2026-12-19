@@ -1,5 +1,21 @@
 # CHANGELOG.md
 
+## 2026-12-19 — V324 (grande mise à jour gameplay, étape 1 écrite ; rien synchronisé ni publié)
+- Introduction (`Logic/Introduction`, `IntroService`, `Controllers/IntroFx`) : départ sans dragon ni lézard ; œuf
+  lumineux, fuite, couveuse (incubation 8 s), éclosion du dragon RARE garanti (Voltrave, drapeau `depart`, une seule
+  fois), monter, anneaux de vol, piste ; bulle unique, chemin de lumière, « Passer » (donne aussi le dragon), « Aides ».
+- `GameConfig.StarterDragon` = Voltrave, `AncienDragonDepart` = Brindeflamme (anciens profils marqués `depart` : monture
+  sans selle conservée), `StarterLizard` = nil. Tutoriel muet pendant l'introduction.
+- Roll : levier médiéval physique, tirage GRATUIT, adoption payante par socle (`AdopterLezard`, anti-double), plaques
+  (nom, rareté, probabilité réelle, vitesse, capacité, prix).
+- Piste : panneau et grande fenêtre supprimés ; gains réels animés autour du personnage, traînée de vent, bouton discret.
+- HUD : compteur de vitesse permanent sous l'argent (icône, valeur seule).
+- Vente : tapis vert (vente au contact, plus de touche « Vendre »), animation `VenteFx` (orbes, pièces, montant réel).
+- Cadeaux quotidiens (`Logic/Cadeaux`, `CadeauxService`, `CadeauxFx`) : 7 récompenses, jour UTC du serveur, aucune perte.
+- Agents : capture sans téléportation (œuf au sol, reprise, gardien qui le récupère), alerte « Il te talonne ! » liée
+  à l'état serveur `Poursuite`, vol magique des gardiens sans ailes ; vol plus rapide et spectaculaire (`VolSpectacle`,
+  `VOL_V324.md`) ; modèles Blender Fulguraile et entrée en crâne (`blender/v324/`, non installés).
+
 ## 2026-12-19 — V323 publiée dans l'expérience privée
 - Place privée publiée (Alt+P) : la V323 est jouable depuis l'application Roblox ; expérience toujours privée.
 - Tag git `v323-essai-prive` ; restauration possible vers V296 / V317 par l'historique des versions.

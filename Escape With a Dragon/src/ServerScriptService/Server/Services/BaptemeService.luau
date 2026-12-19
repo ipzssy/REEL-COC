@@ -189,7 +189,10 @@ function BaptemeService.commencer(player: Player)
 		return
 	end
 	local dispo = faits(profile)
-	local uid = Bapteme.choisirDragon(profile.dragons, GameConfig.StarterDragon)
+	local uid = (
+		Bapteme.choisirDragon(profile.dragons, GameConfig.StarterDragon)
+		or Bapteme.choisirDragon(profile.dragons, GameConfig.AncienDragonDepart)
+	)
 	local pos = r.Position
 	local why = Bapteme.refus({
 		propose = dispo,
@@ -258,7 +261,10 @@ local function publierDispo()
 		if p and not etats[player] then
 			local dispo = faits(p)
 			if dispo then
-				uid = Bapteme.choisirDragon(p.dragons, GameConfig.StarterDragon)
+				uid = (
+					Bapteme.choisirDragon(p.dragons, GameConfig.StarterDragon)
+					or Bapteme.choisirDragon(p.dragons, GameConfig.AncienDragonDepart)
+				)
 			end
 		end
 		if player:GetAttribute("BaptemeDispo") ~= uid then

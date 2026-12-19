@@ -40,7 +40,9 @@ end
 function MontureDepart.dragonDepart(dragons: { [string]: Dragon }, depart: string): string?
 	local choix: string? = nil
 	for uid, d in dragons do
-		if d.species == depart and avant(uid, choix) then
+		-- V324 : le dragon de départ porte le drapeau `depart` (Voltrave RARE éclos pendant l'introduction, ou
+		-- Brindeflamme des anciens profils, marqué à l'arrivée) ; l'espèce seule reste acceptée (ancien comportement)
+		if (d.depart == true or d.species == depart) and avant(uid, choix) then
 			choix = uid
 		end
 	end
@@ -82,7 +84,7 @@ function MontureDepart.plan(
 		local d = dragons[uid]
 		if selleVa(d.species) then
 			return { uid = uid, harnais = false, depart = false }, nil
-		elseif MontureDepart.harnaisPour(d.species, depart, actif) then
+		elseif actif and d.depart == true or MontureDepart.harnaisPour(d.species, depart, actif) then
 			return { uid = uid, harnais = true, depart = false }, nil
 		end
 		return nil, raison(d.species)
@@ -95,7 +97,7 @@ function MontureDepart.plan(
 		return nil, "Choisis d'abord une monture dans « Mes dragons »"
 	end
 	-- dragon de départ : selle équipée si elle lui va (ex. Selle Royale), sinon harnais d'apprenti
-	return { uid = du, harnais = not selleVa(depart), depart = true }, nil
+	return { uid = du, harnais = not selleVa(dragons[du].species), depart = true }, nil
 end
 
 -- Habitat où revient le dragon de départ quand son joueur descend : le sien s'il est libre et ouvert, sinon le

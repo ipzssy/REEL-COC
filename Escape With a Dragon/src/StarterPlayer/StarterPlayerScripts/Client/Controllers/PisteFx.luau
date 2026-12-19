@@ -11,14 +11,12 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
-local Workspace = game:GetService("Workspace")
 
 local Shared = game.ReplicatedStorage.Shared
 local Layout = require(Shared.Config.Layout)
 local CFG = require(Shared.Config.PisteDraconique)
 local Piste = require(Shared.Logic.PisteDraconique)
 local Net = require(Shared.Net)
-local State = require(script.Parent.State)
 
 local PisteFx = {}
 local lp = Players.LocalPlayer
@@ -357,145 +355,148 @@ end
 -- ===== Interface =====
 local ui: { [string]: any } = {}
 
-local function texte(parent: Instance, t: string, pos: UDim2, taille: UDim2, couleur: Color3, max: number): TextLabel
-	local l = Instance.new("TextLabel")
-	l.BackgroundTransparency = 1
-	l.Position, l.Size = pos, taille
-	l.Font = FONT
-	l.Text = t
-	l.TextColor3 = couleur
-	l.TextScaled = true
-	l.TextXAlignment = Enum.TextXAlignment.Left
-	local c = Instance.new("UITextSizeConstraint")
-	c.MaxTextSize = max
-	c.Parent = l
-	local st = Instance.new("UIStroke")
-	st.Thickness = 2.5
-	st.Parent = l
-	l.Parent = parent
-	return l
-end
-
+-- V324 (brief §7) : plus de grande fenêtre noire. Seul reste un petit bouton discret « Quitter » ; les gains RÉELS
+-- s'animent autour du personnage (chiffres qui montent, éclairs, traînée de vent), l'œuf évolue dans ses bras.
 local function construireUi()
 	local g = Instance.new("ScreenGui")
 	g.Name = "PisteDraconique"
 	g.ResetOnSpawn = false
-	g.IgnoreGuiInset = false
 	g.Enabled = false
 	g.DisplayOrder = 4
-	local f = Instance.new("Frame")
-	f.AnchorPoint = Vector2.new(0.5, 0)
-	f.Position = UDim2.new(0.5, 0, 0, 96)
-	f.Size = UDim2.fromOffset(390, 150)
-	f.BackgroundColor3 = Color3.fromRGB(46, 30, 20)
-	f.BackgroundTransparency = 0.08
-	f.Parent = g
-	local coin = Instance.new("UICorner")
-	coin.CornerRadius = UDim.new(0, 14)
-	coin.Parent = f
-	local bord = Instance.new("UIStroke")
-	bord.Thickness = 3
-	bord.Color = Color3.fromRGB(255, 190, 70)
-	bord.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	bord.Parent = f
-	local echelle = Instance.new("UIScale")
-	echelle.Parent = f
-	ui.echelle = echelle
-	texte(f, "PISTE DRACONIQUE", UDim2.fromOffset(14, 8), UDim2.fromOffset(230, 26), Color3.fromRGB(255, 214, 120), 26)
-	ui.niveau = texte(f, "NIV. 0", UDim2.fromOffset(250, 8), UDim2.fromOffset(126, 26), Color3.new(1, 1, 1), 26)
-	ui.niveau.TextXAlignment = Enum.TextXAlignment.Right
-	local fond = Instance.new("Frame")
-	fond.Position, fond.Size = UDim2.fromOffset(14, 42), UDim2.fromOffset(362, 22)
-	fond.BackgroundColor3 = Color3.fromRGB(20, 12, 8)
-	fond.Parent = f
-	local c2 = Instance.new("UICorner")
-	c2.CornerRadius = UDim.new(0.5, 0)
-	c2.Parent = fond
-	local barre = Instance.new("Frame")
-	barre.Size = UDim2.fromScale(0, 1)
-	barre.BackgroundColor3 = Color3.fromRGB(255, 170, 60)
-	barre.Parent = fond
-	local c3 = Instance.new("UICorner")
-	c3.CornerRadius = UDim.new(0.5, 0)
-	c3.Parent = barre
-	ui.barre = barre
-	ui.pct = texte(fond, "0 %", UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), Color3.new(1, 1, 1), 18)
-	ui.pct.TextXAlignment = Enum.TextXAlignment.Center
-	ui.vitesse = texte(f, "", UDim2.fromOffset(14, 72), UDim2.fromOffset(362, 24), Color3.fromRGB(140, 230, 255), 22)
-	ui.force = texte(f, "", UDim2.fromOffset(14, 98), UDim2.fromOffset(250, 40), Color3.fromRGB(255, 150, 140), 20)
-	ui.force.TextWrapped = true
 	local q = Instance.new("TextButton")
 	q.Name = "Quitter"
-	q.Position, q.Size = UDim2.fromOffset(272, 104), UDim2.fromOffset(104, 34)
-	q.BackgroundColor3 = Color3.fromRGB(220, 70, 60)
+	q.AnchorPoint = Vector2.new(0.5, 1)
+	q.Position = UDim2.new(0.5, 0, 1, -96)
+	q.Size = UDim2.fromOffset(118, 34)
+	q.BackgroundColor3 = Color3.fromRGB(60, 40, 28)
+	q.BackgroundTransparency = 0.25
 	q.Font = FONT
-	q.Text = "Quitter"
-	q.TextColor3 = Color3.new(1, 1, 1)
+	q.Text = "✕ Quitter"
+	q.TextColor3 = Color3.fromRGB(255, 230, 190)
 	q.TextScaled = true
-	q.Parent = f
+	q.Parent = g
 	local c4 = Instance.new("UICorner")
-	c4.CornerRadius = UDim.new(0, 10)
+	c4.CornerRadius = UDim.new(0.5, 0)
 	c4.Parent = q
 	local s4 = Instance.new("UIStroke")
 	s4.Thickness = 2
+	s4.Color = Color3.fromRGB(255, 190, 70)
 	s4.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	s4.Parent = q
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 5), UDim.new(0, 5)
+	pad.Parent = q
 	ui.quitter = q
-	-- gain animé au passage de niveau
-	local gain = texte(g, "", UDim2.fromScale(0.5, 0.42), UDim2.fromOffset(520, 90), Color3.fromRGB(255, 220, 90), 60)
-	gain.AnchorPoint = Vector2.new(0.5, 0.5)
-	gain.TextXAlignment = Enum.TextXAlignment.Center
-	gain.TextTransparency = 1
-	gain.Visible = false
-	ui.gain = gain
 	ui.gui = g
 	g.Parent = lp:WaitForChild("PlayerGui")
 end
 
-local function majUi()
-	local n = niveauDe(lp)
-	local pr = (lp:GetAttribute("PisteProgres") :: number?) or 0
-	ui.niveau.Text = if n >= CFG.Max then "NIV. " .. n .. " MAX" else "NIV. " .. n
-	ui.barre.Size = UDim2.fromScale(if n >= CFG.Max then 1 else pr, 1)
-	ui.barre.BackgroundColor3 = Color3.fromHex(CFG.Oeufs[Piste.palierOeuf(n, CFG.Oeufs)].couleur)
-	ui.pct.Text = if n >= CFG.Max then "Maximum" else math.floor(pr * 100) .. " %"
-	local char = lp.Character
-	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	local vit = if hum then hum.WalkSpeed else 0
-	local s = State.Current
-	local force = if s then tonumber(s.strength) or 0 else 0
-	ui.vitesse.Text = string.gsub(string.format("Vitesse : %.1f studs/s", vit), "%.", ",")
-	ui.force.Text = string.format("Force %d · porte %d kg sans ralentir", n, math.floor(force * 0.5))
-	local cam = Workspace.CurrentCamera
-	ui.echelle.Scale = if cam then math.clamp(cam.ViewportSize.X / 1000, 0.62, 1) else 1
+-- chiffre de gain qui jaillit près du personnage puis monte et s'efface (BillboardGui dans le monde)
+local function jaillir(root: BasePart, t: string, couleur: Color3, decal: number)
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(170, 44)
+	bb.StudsOffsetWorldSpace = Vector3.new(decal, 2.2, 0)
+	bb.AlwaysOnTop = true
+	bb.LightInfluence = 0
+	bb.Adornee = root
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.Size = UDim2.fromScale(1, 1)
+	l.Font = FONT
+	l.TextScaled = true
+	l.Text = t
+	l.TextColor3 = couleur
+	local st = Instance.new("UIStroke")
+	st.Thickness = 3
+	st.Parent = l
+	l.Parent = bb
+	bb.Parent = lp:WaitForChild("PlayerGui")
+	TweenService:Create(bb, TweenInfo.new(1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		StudsOffsetWorldSpace = Vector3.new(decal * 1.4, 5.2, 0),
+	}):Play()
+	task.delay(0.8, function()
+		TweenService:Create(l, TweenInfo.new(0.6), { TextTransparency = 1 }):Play()
+		TweenService:Create(st, TweenInfo.new(0.6), { Transparency = 1 }):Play()
+	end)
+	task.delay(1.5, function()
+		bb:Destroy()
+	end)
 end
 
-local derniereAnnonce = 0
-local function annoncerGain(n: number)
-	local g: TextLabel = ui.gain
-	local vit = Piste.vitesse(n, 0, CFG)
-	local v = string.gsub(string.format("%.1f", vit), "%.", ",")
-	g.Text = string.format("NIVEAU %d !\nForce %d · Vitesse +%s", n, n, v)
-	g.Visible = true
-	g.TextTransparency = 0
-	g.Size = UDim2.fromOffset(260, 45)
-	TweenService:Create(g, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(520, 90) }):Play()
-	local contour = g:FindFirstChildOfClass("UIStroke")
-	if contour then
-		contour.Transparency = 0
-	end
-	local jeton = os.clock()
-	derniereAnnonce = jeton
-	task.delay(1.6, function()
-		TweenService:Create(g, TweenInfo.new(0.5), { TextTransparency = 1 }):Play()
-		if contour then
-			TweenService:Create(contour, TweenInfo.new(0.5), { Transparency = 1 }):Play()
-		end
-		task.wait(0.55)
-		if derniereAnnonce == jeton then
-			g.Visible = false -- le contour ne suit pas TextTransparency : on masque le texte à la fin
-		end
+-- éclairs et étincelles au moment du gain (effets réduits si le profil graphique est allégé)
+local function eclairs(root: BasePart)
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	e.Color = ColorSequence.new(Color3.fromRGB(120, 220, 255), Color3.fromRGB(255, 240, 140))
+	e.LightEmission = 1
+	e.Size = NumberSequence.new(0.7, 0)
+	e.Lifetime = NumberRange.new(0.35, 0.7)
+	e.Speed = NumberRange.new(8, 16)
+	e.SpreadAngle = Vector2.new(180, 180)
+	e.Rate = 0
+	e.Parent = root
+	e:Emit(28)
+	task.delay(1, function()
+		e:Destroy()
 	end)
+end
+
+-- traînée de vent derrière le coureur pendant l'entraînement (retirée à la sortie)
+local function traineeVent(p: Player, active: boolean)
+	local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return
+	end
+	local ancienne = root:FindFirstChild("TraineeVent")
+	if ancienne then
+		ancienne:Destroy()
+	end
+	for _, n in { "VentA", "VentB" } do
+		local a = root:FindFirstChild(n)
+		if a then
+			a:Destroy()
+		end
+	end
+	if not active then
+		return
+	end
+	local a0 = Instance.new("Attachment")
+	a0.Name = "VentA"
+	a0.Position = Vector3.new(0, 1.1, 0.4)
+	a0.Parent = root
+	local a1 = Instance.new("Attachment")
+	a1.Name = "VentB"
+	a1.Position = Vector3.new(0, -1.4, 0.4)
+	a1.Parent = root
+	local t = Instance.new("Trail")
+	t.Name = "TraineeVent"
+	t.Attachment0, t.Attachment1 = a0, a1
+	t.Lifetime = 0.35
+	t.LightEmission = 0.6
+	t.Color = ColorSequence.new(Color3.fromRGB(200, 240, 255))
+	t.Transparency = NumberSequence.new(0.55, 1)
+	t.WidthScale = NumberSequence.new(1, 0.2)
+	t.Parent = root
+end
+
+local function annoncerGain(n: number)
+	local char = lp.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return
+	end
+	local gagne = math.max(1, (lp:GetAttribute("PisteGain") :: number?) or 1)
+	local dv = Piste.vitesse(n, 0, CFG) - Piste.vitesse(n - gagne, 0, CFG) -- gain de vitesse RÉEL (0 au plafond)
+	if dv > 0.001 then
+		jaillir(
+			root,
+			"⚡ +" .. string.gsub(string.format("%.1f", dv), "%.", ",") .. " vitesse",
+			Color3.fromRGB(120, 225, 255),
+			-1.6
+		)
+	end
+	jaillir(root, "💪 +" .. gagne .. " force", Color3.fromRGB(255, 170, 120), 1.6)
+	eclairs(root)
 	son(CFG.SonNiveau, 0.7, 1)
 end
 
@@ -574,6 +575,7 @@ function PisteFx.start()
 	local function suivre(p: Player)
 		local precedent = niveauDe(p)
 		p:GetAttributeChangedSignal("Entrainement"):Connect(function()
+			traineeVent(p, p:GetAttribute("Entrainement") == "piste")
 			if p:GetAttribute("Entrainement") == "piste" then
 				equiper(p)
 			else
@@ -633,9 +635,6 @@ function PisteFx.start()
 	end)
 	RunService.Heartbeat:Connect(function(dt)
 		courir(dt)
-		if ui.gui.Enabled then
-			majUi()
-		end
 	end)
 end
 
