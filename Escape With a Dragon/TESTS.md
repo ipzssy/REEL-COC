@@ -1,5 +1,22 @@
 # TESTS.md
 
+
+## V324 corrections — synchronisation et essai (2026-12-19 soir, place privée v333, profil Essai_V324_fin1, accord écran 30 min)
+
+| Étape | Résultat |
+|---|---|
+| Synchronisation (10 scripts) puis enregistrement | ✅ place privée **v333** (non publiée) |
+| Œuf pris (E), retour à la base avec l'œuf, dépôt dans la couveuse | ✅ étapes oeuf → fuite → couveuse → incubation |
+| Compte à rebours de la couveuse | ✅ gros chiffre lu à l'écran (« 1 ») |
+| **Éclosion automatique** du premier œuf (sans E) | ✅ étape « monter » atteinte ~5 s après le dépôt |
+| Vidéo | ❌ `video_capture` : délai dépassé puis « unable to get the file path » |
+| Vue 3D | ❌ noire dans les captures (Studio en arrière-plan : le rendu 3D ne se fait pas) ; le HUD seul est capturé |
+
+**Non vérifié en jeu, faute de temps et de rendu** : durée totale de l'intro, vol à travers le crâne, altitude en
+plané, ailes des gardiens, poursuites terrestres et aériennes, alertes, production de la monture, Roll, lézards,
+piste, tapis vert, cadeaux 3D, 12 nids perchés. Les tests Lune couvrent la logique (altitude, production réduite).
+Défaut vu : appui sur E au mauvais endroit → « Impossible : pas assez d'argent » (un panneau d'achat proche du chemin).
+
 ## V324 corrections — 2026-12-19 (place privée v330, Studio RÉDUIT, profils isolés)
 Invites déclenchées comme un appui sur E (ProximityPrompt:InputHoldBegin côté client), marche par Humanoid:MoveTo.
 | Essai | Résultat |
