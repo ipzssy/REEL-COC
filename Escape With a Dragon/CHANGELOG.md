@@ -7,7 +7,7 @@
   retour ; points de collecte variés par habitat et par vol ; `longueurs`, `croisiere`, bornes facultatives.
   `ProductionService.flightTimes` : durées avec le vortex. `Visuals` : orbes qui sortent du vortex et restent sous le
   dragon ; plus d'orbes autour de l'habitat (`OrbesVisibles` 0).
-- `Pupitres` : panneaux muraux contre la face intérieure du rempart avant (x = ±20), sans poteaux ni socle ; case
+- `Pupitres` : panneaux muraux contre la face intérieure du rempart avant (x = ±18), sans poteaux ni socle ; case
   Vitesse retirée (PROGRESSION : Roll et Chance en pleine hauteur).
 - Vitesse du joueur : achat retiré (Forge, panneau, `UpgradeService` refuse « Speed »). `PisteDraconique` :
   0,5 stud/s par niveau, plafond 16, facteur œuf 1. `Session.speedBonus` = max(achats passés, piste).

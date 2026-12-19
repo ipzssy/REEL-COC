@@ -98,11 +98,11 @@ local PANNEAUX = {
 -- V312 (2026-12-19, test joueur) : les deux grands panneaux sont DANS la base, de part et d'autre de l'apparition
 -- (Layout.Local.Spawn = (0, 3, -25,6) en jeu), tournés vers la porte (lisibles dès l'entrée) : Progression à gauche, Production à droite.
 -- V318 : contre le rempart avant (axe à z = -40,9 × 0,8 = -32,7 ; face intérieure à -31,84), tournés vers la cour
--- (+Z local). Le dos du cadre touche le mur. x = ±20 : entre le pilier de la porte (±8,6) et la tour d'angle (±30,3).
+-- (+Z local). Le dos du cadre touche le mur. x = ±18 : entre le pilier de la porte (±8,6) et les arbres d'angle.
 local MUR_Z = -31.84 + 0.5
 local POSES = {
-	{ centre = Vector3.new(-20, 0, MUR_Z), vers = Vector3.new(-20, 0, 0) },
-	{ centre = Vector3.new(20, 0, MUR_Z), vers = Vector3.new(20, 0, 0) },
+	{ centre = Vector3.new(-18, 0, MUR_Z), vers = Vector3.new(-18, 0, 0) },
+	{ centre = Vector3.new(18, 0, MUR_Z), vers = Vector3.new(18, 0, 0) },
 }
 local LARGEUR, HAUTEUR = 13.5, 9.5 -- tableau (studs) — V318 : 10,5 -> 9,5 (mural)
 local PIED = 1.4 -- hauteur du bas du tableau au-dessus du sol (aucun pied : le panneau est fixé au mur)

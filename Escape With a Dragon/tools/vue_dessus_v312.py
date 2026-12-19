@@ -153,8 +153,11 @@ note(0, 9 * E, -6.7, 0, "", OR)  # piste (PisteService : RayonCourse 4,6 + 2,1)
 
 note(0, -41 * E, 0, 0, "Porte draconique (nom gravé)")
 note(0, -32 * E + 3, 0, 0, "Apparition")
-note(-11, -24.5, -4, 0, "Panneau 1 (client)", BLEU)
-note(11, -24.5, -4, 0, "Panneau 2 (client)", BLEU)
+# V318 : panneaux muraux (Pupitres.POSES) contre le rempart avant, largeur 13,5 (base 1 tournée : axes monde échangés) ; vortex derrière le rempart du fond
+note(-18, -31.3, 0.8, 13.5, "Panneau 1 mural (client)", BLEU)
+note(18, -31.3, 0.8, 13.5, "Panneau 2 mural (client)", BLEU)
+note(0, 62 * E, -3, 0, "", BLEU)
+note(0, 66 * E, -9, 0, "Vortex (V318, hors remparts)", BLEU)
 note(0, -7.5 * E - 5.5, 0, 0, "Collecteur magique")
 note(16.5 * E, -7.5 * E + 5.5, 0, 0, "Vente")
 note(-16.5 * E, -7.5 * E + 5.5, 0, 0, "Cour des lézards")
@@ -163,7 +166,7 @@ note(34 * E - 2, 12 * E, 0, 0, "Socles du Roll x5 (client)", BLEU)
 note(0, 9 * E, 0, 0, "Piste")
 note(0, 32 * E, 0, 0, "Habitats en arc (2 ouverts, 6 scellés)")
 note(-30 * E, -31 * E, 0, 0, "Fusion")
-rendu(b1, (ox, oz), rot, 40, 14, "V312 — base compacte commune aux 4 bases (base 1)", notes, "V312_base_vue_dessus.png")
+rendu(b1, (ox, oz), rot, 62, 9, "V318 — base compacte (base 1) : panneaux muraux, vortex derrière la base", notes, "V318_base_vue_dessus.png")
 
 # --- 2) village : 4 bases, place centrale, classements, entrée de l'arène ---
 vill = [x for x in D if x["g"] in ("Village", "Base1", "Base2", "Base3", "Base4", "Colisee")]
