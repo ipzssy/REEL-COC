@@ -1,5 +1,9 @@
 # CHANGELOG.md
 
+## 2026-12-19 — retours du test joueur
+- `PisteService` : seul le propriétaire de la base s'entraîne sur sa piste (contrôle serveur).
+- Test `tests/permissions_bases.spec.luau` ; plan `PLAN_REORGANISATION_V312.md` et vue aérienne proposée.
+
 ## 2026-12-19 — vérifications Studio affiché (place privée V311)
 - `SoclesFx` : plaque d'infos `AlwaysOnTop = false` (vérifié à l'image ; avec `true` elle ne s'affichait pas).
 - Captures, vidéos et planche : `CAPTURES/2026-12-18_retours_v307/`.

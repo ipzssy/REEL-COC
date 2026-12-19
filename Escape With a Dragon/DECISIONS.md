@@ -1,6 +1,10 @@
 # DECISIONS.md
 
 ## 2026-12-19
+- Installations personnelles : usage réservé au propriétaire, contrôlé côté serveur (piste corrigée).
+- Réorganisation des bases : une seule disposition pour les 4 bases (fin de la base « de référence » isolée), après validation du plan.
+
+## 2026-12-19
 - Plaques d'infos des lézards : `AlwaysOnTop = false` (seul réglage vu à l'image dans Studio).
 - La version jouable privée est publiée par le propriétaire (Fichier > Publier) : l'outil MCP ne fait qu'enregistrer.
 

@@ -56,7 +56,11 @@ local function pisteSous(player: Player): number?
 	if not v or not root or v.carryingEgg or v.mount or player:GetAttribute("EnDuel") == true then
 		return nil
 	end
+	-- 2026-12-19 : seul le PROPRIÉTAIRE s'entraîne sur sa piste (un visiteur peut la regarder, pas l'utiliser)
 	for i in Layout.Bases do
+		if i ~= v.baseIndex then
+			continue
+		end
 		local rel = PisteService.centre(i):PointToObjectSpace(root.Position)
 		if Vector2.new(rel.X, rel.Z).Magnitude <= CFG.RayonZone and rel.Y > -2 and rel.Y < 12 then
 			return i

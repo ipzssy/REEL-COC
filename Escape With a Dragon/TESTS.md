@@ -1,5 +1,11 @@
 # TESTS.md
 
+## Retours du test joueur — 2026-12-19
+| Essai | Résultat |
+|---|---|
+| Tests Lune (dont `permissions_bases`) | VERT, 113 878 assertions |
+| Piste d'une autre base | Refusée par le serveur (code) ; à vérifier en jeu avec deux joueurs |
+
 ## Vérifications Studio affiché — 2026-12-19 (place privée V311, profil `visuels2_1797633000`)
 | Essai | Résultat |
 |---|---|

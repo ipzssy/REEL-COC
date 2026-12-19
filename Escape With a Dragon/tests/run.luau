@@ -53,6 +53,7 @@ for _, name in
 		"arene_combat", -- finalisation : arène (formule du duel, fichier d'or de la simulation)
 		"pistedraconique", -- 2026-12-18 : Piste draconique (entraînement unique Force + vitesse)
 		"rollsocles", -- 2026-12-18 nuit : Roll sur socles (prix, chance, doublons, migration)
+		"permissions_bases", -- 2026-12-19 : installations réservées au propriétaire
 		"arene_regles", -- finalisation : arène (match, rangs, médailles, récompenses, file, migration)
 	}
 do

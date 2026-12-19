@@ -1,5 +1,9 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+## 2026-12-19 — RETOURS DU TEST JOUEUR (V311 = restauration ; rien publié)
+Plan de réorganisation base + village proposé : `PLAN_REORGANISATION_V312.md` (en attente de validation).
+Fait : piste draconique réservée au propriétaire (serveur) + test `permissions_bases`.
+
 ## 2026-12-19 — VÉRIFICATIONS STUDIO AFFICHÉ (place privée V311, profil d'essai `visuels2_…`, rien publié)
 Captures et vidéos : `CAPTURES/2026-12-18_retours_v307/` (planche `PLANCHE_RECAP_V311.jpg`). Panneaux, autels, Roll à
 5 socles, plaques d'infos lisibles, carte PC et téléphone, piste, montée/descente du dragon : vus à l'image.
