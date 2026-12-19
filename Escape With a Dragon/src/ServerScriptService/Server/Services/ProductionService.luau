@@ -206,29 +206,38 @@ function ProductionService.perchoirLocal(slot: number): TrajectoireVol.V3
 	return TrajectoireVol.v(h.x, h.sol + 1, h.z)
 end
 
--- Longueur du trajet aller de chaque habitat (ne dépend que de la géométrie : calculée une fois).
-local longueurs: { [number]: number } = {}
-local function longueurAller(slot: number): number
+-- Longueurs (aller complet par le vortex extérieur, retour) de chaque habitat : ne dépendent que de la géométrie.
+-- V318 : l'aller passe par la queue du vortex derrière la base (même calcul que le client, variante médiane).
+local longueurs: { [number]: { number } } = {}
+local function longueursVol(slot: number): (number, number)
 	local l = longueurs[slot]
 	if not l then
 		local perchoir = ProductionService.perchoirLocal(slot)
 		-- même place de dépôt que le client (Visuals : placesDepot, V248) : durée exacte du trajet dessiné
 		local places =
 			TrajectoireVol.placesDepot(HabitatsVol.Habitats, versV3(Layout.Local.Collector), HabitatsVol.Depots)
-		local stat =
-			TrajectoireVol.stationnaire(versV3(Layout.Local.Collector), perchoir, HabitatsVol.Vol, places[slot])
-		l = TrajectoireVol.chemin(
-			TrajectoireVol.pointsAller(perchoir, stat, HabitatsVol.habitat(slot).sortie, HabitatsVol.Vol)
-		).longueur
+		local a, r = TrajectoireVol.longueurs(
+			perchoir,
+			versV3(Layout.Local.Collector),
+			HabitatsVol.habitat(slot).sortie,
+			HabitatsVol.Vol,
+			places[slot],
+			versV3(Layout.Local.QueueVortex)
+		)
+		l = { a, r }
 		longueurs[slot] = l
 	end
-	return l
+	return l[1], l[2]
 end
 
 -- Durées d'un vol de ce dragon depuis cet habitat : (durée totale, arrivée au-dessus du collecteur).
 function ProductionService.flightTimes(dragon: { [string]: any }, slot: number): (number, number)
-	local aller = TrajectoireVol.dureeAller(longueurAller(slot), ProductionService.flightSpeed(dragon), HabitatsVol.Vol)
-	return TrajectoireVol.duree(aller, HabitatsVol.Vol)
+	local cfg = HabitatsVol.Vol
+	local la, lr = longueursVol(slot)
+	local vit = ProductionService.flightSpeed(dragon)
+	local aller = TrajectoireVol.dureeAller(la, vit, cfg, cfg.AllerVortexMin, cfg.AllerVortexMax)
+	local retour = TrajectoireVol.dureeAller(lr, vit, cfg, cfg.RetourMin, cfg.RetourMax)
+	return TrajectoireVol.duree(aller, cfg, retour, true)
 end
 
 type Suivi = { etat: VolsGroupes.Etat, slot: number, valeur: number, accelere: boolean? }

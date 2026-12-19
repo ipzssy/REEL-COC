@@ -1229,3 +1229,10 @@ Deux profils vierges (`ProfilVierge`), aucune ressource injectée. Planches : `C
 - En jeu : 4 pistes sans collision ; entrée → œuf + interface ; course auto (rayon 4,0) ; niveaux 1 → 5 en direct,
   vitesse 18,0 → 18,5 ; œuf pierre → mousse au niveau 5 ; Quitter → œuf et interface retirés, niveau gardé ; reprise.
 - Captures et vidéo (16 s) : `CAPTURES/2026-12-18_piste_draconique/`. Non revu à l'écran : correctif du fondu de l'annonce.
+
+## V318 (2026-12-19, Lune, hors Studio)
+- `trajectoirevol` : cycle par le vortex pour les 8 habitats × 3 variantes : phase Collecte, collecte hors des remparts
+  (z > mur + 3) dans la queue, dépôt au collecteur, aucune téléportation (< 1,5 stud par 0,02 s), rempart du fond
+  franchi au-dessus de 9 studs, retour à l'habitat, points de collecte variés.
+- `pistedraconique` : niveau 10 → +5 stud/s. `progression`, `debutant` : verts sans achat de vitesse.
+- `check.sh` : TOUT EST VERT. Non testé en jeu.

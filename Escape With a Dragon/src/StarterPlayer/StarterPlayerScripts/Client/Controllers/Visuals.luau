@@ -361,10 +361,12 @@ local function majOrbesPortees(
 	ph: TrajectoireVol.Phases,
 	cf: CFrame,
 	bassin: Vector3,
-	color: Color3
+	color: Color3,
+	vortex: Vector3?
 )
 	local m = math.min(lot, HabitatsVol.Production.OrbesPorteesVisibles)
-	local porte = t >= ph.accroupi and t < ph.finDepot + 0.7
+	-- V318 : le dragon part à vide ; les orbes montent du vortex vers lui pendant la collecte, puis restent sous lui
+	local porte = t >= ph.arriveeVortex and t < ph.finDepot + 0.7
 	if not porte then
 		m = 0
 	end
@@ -379,8 +381,23 @@ local function majOrbesPortees(
 	for k, o in v.portees do
 		local sous = cf * CFrame.new(((k - 1) % 3 - 1) * 0.7, -1.5 - ((k - 1) // 3) * 0.6, -0.8)
 		local lache = ph.finAller + (ph.finDepot - ph.finAller) * (k / (m + 1))
-		if t < lache then
+		-- V318 : chaque orbe sort de la queue du vortex l'une après l'autre et file sous le dragon
+		local arrive = ph.arriveeVortex + (ph.finCollecte - ph.arriveeVortex) * (k / (m + 1))
+		if t < arrive and vortex then
+			local x = math.clamp((t - (arrive - 0.6)) / 0.6, 0, 1)
+			o.CFrame = CFrame.new(vortex:Lerp(sous.Position, x * x * (3 - 2 * x)))
+			o.Transparency = if x <= 0 then 1 else 0.3
+			local c = o:FindFirstChild("Coeur") :: BasePart?
+			if c then
+				c.Transparency = if x <= 0 then 1 else 0
+			end
+		elseif t < lache then
 			o.CFrame = sous
+			o.Transparency = 0.3
+			local c = o:FindFirstChild("Coeur") :: BasePart?
+			if c then
+				c.Transparency = 0
+			end
 		else
 			local x = math.clamp((t - lache) / 0.6, 0, 1)
 			local cible = bassin + Vector3.new(((k * 7) % 5 - 2) * 0.9, 0, ((k * 3) % 3 - 1) * 0.9)
@@ -396,8 +413,7 @@ end
 
 -- Vitesse de croisière déduite du vol publié (le client ne connaît pas les améliorations du dragon).
 local function croisiere(vol: TrajectoireVol.Vol): number
-	local ph = vol.phases
-	return vol.aller.longueur / math.max(0.1, ph.finAller - ph.accroupi) / (1 - CFG_VOL.Acceleration / 2)
+	return TrajectoireVol.croisiere(vol, CFG_VOL) -- V318 : aller complet par le vortex, collecte exclue
 end
 
 -- 2026-12-18 : un dragon posé entre la caméra et le joueur (ou collé à la caméra : ailes au perchoir) devient
@@ -588,7 +604,9 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 						volDuree :: number,
 						volArrivee :: number,
 						CFG_VOL,
-						placeDepot(index)
+						placeDepot(index),
+						versV3(Layout.Local.QueueVortex), -- V318 : collecte des orbes dans le vortex extérieur
+						((volDebut :: number) * 0.618) % 1 -- variante du vol (stable pour un même vol)
 					)
 					else nil
 				v.lot = 0
@@ -617,7 +635,11 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 				local d = suivant - pos
 				vy = d.Y / 0.1
 				vh = Vector3.new(d.X, 0, d.Z).Magnitude / 0.1
-				if phase == "Depot" or phase == "Accroupi" then
+				if phase == "Collecte" then
+					-- V318 : face à la tornade pendant qu'il en tire ses orbes
+					local versVx = origine:PointToWorldSpace(Layout.Local.QueueVortex) - pos
+					cibleYaw = capVers(versVx, v.yaw or yawRepos)
+				elseif phase == "Depot" or phase == "Accroupi" then
 					local versCol = origine:PointToWorldSpace(Layout.Local.Collector) - pos
 					cibleYaw = if phase == "Depot" then capVers(versCol, v.yaw or yawRepos) else yawRepos
 				else
@@ -692,7 +714,7 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 				v.cap,
 				yaw,
 				dt,
-				enVol and phase ~= "Depot",
+				enVol and phase ~= "Depot" and phase ~= "Collecte",
 				Inclinaison.MAX * CorpsVivant.roulisTaille(v.taille, CORPS)
 			)
 			v.cap = yaw
@@ -734,6 +756,8 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 						CreatureAnim.oneShot(v.model, "Decollage")
 					elseif stage == "Depot" then
 						CreatureAnim.oneShot(v.model, "Depot", 1.2, 0.65)
+					elseif stage == "Collecte" then
+						CreatureAnim.oneShot(v.model, "Collecte", 1.2, 0.6) -- V318 : rassemble les orbes du vortex
 					elseif stage == "Atterrissage" then
 						CreatureAnim.oneShot(v.model, "Atterrissage")
 					elseif stage == "Repos" and v.stage ~= nil then
@@ -842,7 +866,8 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 				majOrbesHabitat(v, slot:GetAttribute("OrbesHabitat") :: number? or 0, perch, couleur, frameClock, pos)
 				if vol then
 					local bassin = origine:PointToWorldSpace(Layout.Local.Collector + Vector3.new(0, 1.6, 0))
-					majOrbesPortees(v, v.lot, t, vol.phases, cf, bassin, couleur)
+					local vx = origine:PointToWorldSpace(Layout.Local.QueueVortex)
+					majOrbesPortees(v, v.lot, t, vol.phases, cf, bassin, couleur, vx)
 				end
 			elseif #v.orbesHab + #v.portees + #v.absorbees > 0 then
 				viderOrbes(v)

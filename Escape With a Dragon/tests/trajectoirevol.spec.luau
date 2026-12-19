@@ -177,4 +177,63 @@ return function(T)
 	T.eq(ouvert.sortie, nil, "habitat 2 (chêne) ouvert")
 	local po = TV.v(ouvert.x, ouvert.sol + 1, ouvert.z)
 	T.eq(#TV.pointsAller(po, TV.stationnaire(COLLECTEUR, po, CFG), nil, CFG), 5, "ouvert : 5 points (inchangé)")
+
+	-- V318 (2026-12-19) : cycle complet par le vortex extérieur (habitat -> vortex -> collecteur -> habitat)
+	local QUEUE = TV.v(0, 15 * E, 62 * E) -- Layout.LocalBrut.QueueVortex × échelle
+	local MUR = 40.9 * E -- axe du rempart du fond (repère local réduit)
+	local DEMI = 40.9 * E -- demi-largeur intérieure (remparts latéraux)
+	T.ok(QUEUE.z > MUR + 8, "V318 : la queue du vortex est derrière le rempart du fond")
+	local placesV = TV.placesDepot(HV.Habitats, COLLECTEUR, HV.Depots)
+	for i, h in HV.Habitats do
+		local perchoir = TV.v(h.x, h.sol + 1, h.z)
+		local la, lr = TV.longueurs(perchoir, COLLECTEUR, h.sortie, CFG, placesV[i], QUEUE)
+		local aller = TV.dureeAller(la, 16, CFG, CFG.AllerVortexMin, CFG.AllerVortexMax)
+		local retour = TV.dureeAller(lr, 16, CFG, CFG.RetourMin, CFG.RetourMax)
+		local total, arrivee = TV.duree(aller, CFG, retour, true)
+		for _, variante in { 0, 0.37, 0.81 } do
+			local vol = TV.vol(perchoir, COLLECTEUR, h.sortie, total, arrivee, CFG, placesV[i], QUEUE, variante)
+			local ph = vol.phases
+			T.ok(
+				ph.arriveeVortex > ph.accroupi and ph.finCollecte > ph.arriveeVortex,
+				`hab {i} : collecte après l'aller`
+			)
+			T.ok(ph.finAller > ph.finCollecte, `hab {i} : vortex -> collecteur après la collecte`)
+			T.eq(TV.nomPhase((ph.arriveeVortex + ph.finCollecte) / 2, ph), "Collecte", `hab {i} : phase Collecte`)
+			-- passe derrière le mur, au plus près de la queue pendant la collecte
+			local pc = TV.position(vol, (ph.arriveeVortex + ph.finCollecte) / 2, CFG)
+			T.ok(pc.z > MUR + 3, `hab {i} : collecte hors des remparts (z {pc.z})`)
+			T.ok(dist(pc, QUEUE) < CFG.EcartVortex + 3, `hab {i} : collecte dans la queue ({dist(pc, QUEUE)})`)
+			-- au-dessus du collecteur au dépôt
+			local pd = TV.position(vol, (ph.finAller + ph.finDepot) / 2, CFG)
+			T.ok(
+				math.abs(pd.x - COLLECTEUR.x) < 10 and math.abs(pd.z - COLLECTEUR.z) < 10,
+				`hab {i} : dépôt au collecteur`
+			)
+			-- continuité et franchissement des remparts : jamais sous 11 studs en traversant le mur du fond, jamais
+			-- hors des remparts latéraux
+			local prec = TV.position(vol, 0, CFG)
+			local sautMax, basMur = 0, math.huge
+			local t = 0.02
+			while t <= ph.total do
+				local p = TV.position(vol, t, CFG)
+				sautMax = math.max(sautMax, dist(p, prec))
+				if math.abs(p.z - MUR) < 1.5 then
+					basMur = math.min(basMur, p.y)
+				end
+				T.ok(math.abs(p.x) < DEMI + 1 or p.y > 12, `hab {i} : reste dans la base ou au-dessus (x {p.x})`)
+				prec = p
+				t += 0.02
+			end
+			T.ok(sautMax < 1.5, `hab {i} : aucune téléportation ({sautMax})`)
+			T.ok(basMur > 9, `hab {i} : franchit le rempart du fond en hauteur ({basMur})`)
+			T.near(TV.position(vol, ph.total + 1, CFG).y, perchoir.y, 1e-6, `hab {i} : revient à son habitat`)
+		end
+	end
+	-- les variantes donnent des trajets différents
+	local h1 = HV.Habitats[1]
+	local p1 = TV.v(h1.x, h1.sol + 1, h1.z)
+	local a = TV.pointVortex(QUEUE, p1, CFG, 0)
+	local b = TV.pointVortex(QUEUE, p1, CFG, 1)
+	T.ok(dist(a, b) > 1.5, "V318 : points de collecte variés d'un vol à l'autre")
+	T.eq(TV.ailes("Collecte", 0, 0, 16, CFG), "Vol", "V318 : battements stationnaires pendant la collecte")
 end

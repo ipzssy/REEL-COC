@@ -94,3 +94,9 @@ Simulation de poursuite (`tools/equilibrage_F4_profils.py`, résultats `equilibr
 Simulation économique (`tools/compare_f4_progression.luau`, modèle de portage simplifié, joueur actif) : biome 6 à 5,3 h
 (ancien 6,5 h), biome 8 à 14,8 h (ancien 8,1 h), biome 12 à 41,8 h (ancien 51,5 h). Joueur 2 h/jour : biome 6 en
 96,7 h simulées (ancien 73,0 h). Aucune de ces valeurs n'est une mesure : essais réels nécessaires.
+
+## V318 (2026-12-19) — la vitesse ne s'achète plus
+Vitesse du joueur = piste draconique (entraînement avec l'œuf, vrais œufs portés en aventure) : +0,5 stud/s par niveau,
+au plus +16 (niveau 32), plein effet en portant un œuf. Les niveaux achetés avant la V318 restent un plancher
+(`Session.speedBonus` = max(achats × PerLevel, piste)) ; ensuite Index, compagnons et monture comme avant.
+Simulation (8 graines) : médiane biome 8 à 30 h (min 8, max 9), biome 8 en 10,1 h, biome 12 en 36,9 h.

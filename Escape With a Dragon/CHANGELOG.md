@@ -1,5 +1,17 @@
 # CHANGELOG.md
 
+## 2026-12-19 — V318 (vortex extérieur, panneaux muraux, vitesse entraînée seulement)
+- `Layout` : vortex derrière la base, hors du rempart du fond (`Vortex` (0,66,66), `QueueVortex` (0,15,62) bruts).
+  `VortexFx` : bas de la tornade abaissé (38 → 26) ; stades de Renaissance inchangés.
+- `TrajectoireVol` : aller habitat → queue du vortex (phase « Collecte », vol stationnaire) → collecteur → dépôt →
+  retour ; points de collecte variés par habitat et par vol ; `longueurs`, `croisiere`, bornes facultatives.
+  `ProductionService.flightTimes` : durées avec le vortex. `Visuals` : orbes qui sortent du vortex et restent sous le
+  dragon ; plus d'orbes autour de l'habitat (`OrbesVisibles` 0).
+- `Pupitres` : panneaux muraux contre la face intérieure du rempart avant (x = ±20), sans poteaux ni socle ; case
+  Vitesse retirée (PROGRESSION : Roll et Chance en pleine hauteur).
+- Vitesse du joueur : achat retiré (Forge, panneau, `UpgradeService` refuse « Speed »). `PisteDraconique` :
+  0,5 stud/s par niveau, plafond 16, facteur œuf 1. `Session.speedBonus` = max(achats passés, piste).
+
 ## 2026-12-19 — V315 (sculptures Blender, collecteur, nids, sceaux, tutoriel)
 - Blender `sculptures_v315.py` : TeteDragon et Griffe (assets 83451179238337, 125243464502037) ; `Sculptures.luau` les pose.
 - `WorldBuilder` : porte (têtes, bagues, runes, griffes), collecteur draconique, nids naturels + incubation, sceaux naturels,

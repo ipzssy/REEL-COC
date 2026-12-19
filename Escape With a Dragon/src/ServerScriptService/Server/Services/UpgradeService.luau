@@ -100,7 +100,11 @@ function UpgradeService.start()
 		-- Corrections du propriétaire (2026-12-16) : la Force se gagne à la station d'entraînement, plus en pièces
 		if (u :: any).Entrainement then
 			if premier then
-				Session.notify(player, "Info", "La Force s'entraîne gratuitement à la station devant ta base.")
+				Session.notify(
+					player,
+					"Info",
+					"Force et vitesse s'entraînent gratuitement sur la Piste draconique de ta base."
+				)
 			end
 			return false
 		end

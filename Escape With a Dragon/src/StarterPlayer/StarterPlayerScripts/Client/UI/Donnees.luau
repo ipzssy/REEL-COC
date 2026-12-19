@@ -300,8 +300,21 @@ function Donnees.imageSelle(z: any): string
 end
 
 -- vitesse à pied, hors monture (même calcul que Session.speedBonus)
+-- V318 : bonus = max(vitesse achetée avant V318, vitesse de la Piste draconique), comme le serveur
+local function bonusVitesse(s: { [string]: any }, niveauxPiste: number, avecOeuf: boolean): number
+	local t = s.training
+	local achetee = ((s.upgrades or {}).Speed or 0) * GameConfig.Upgrades.Speed.PerLevel
+	local piste = PisteDraconique.vitesse(
+		(if type(s.piste) == "table" then s.piste.level or 0 else 0) + niveauxPiste,
+		if t then SpeedBonus.trainingFlat(t.level or 0, GameConfig.Training :: any) else 0,
+		CFG_PISTE
+	) * (if avecOeuf then CFG_PISTE.VitesseAvecOeuf else 1)
+	return math.max(achetee, piste)
+end
+Donnees.bonusVitesse = bonusVitesse
+
 function Donnees.vitesseAPied(s: { [string]: any }): number
-	local plat = GameConfig.Player.BaseWalkSpeed + (s.upgrades.Speed or 0) * GameConfig.Upgrades.Speed.PerLevel
+	local plat = GameConfig.Player.BaseWalkSpeed + bonusVitesse(s, 0, false)
 	local i, c = s.indexBonus, s.companionBonus
 	return plat * (1 + (if i then i.speed else 0) + (if c then c.speed else 0))
 end
@@ -460,21 +473,14 @@ function Donnees.objectif(s: { [string]: any }): any
 	return mieux
 end
 
--- vitesse à pied AVEC un œuf (hors poids) et force, avec dv / df niveaux de plus (menu Améliorer, indicateur de vol)
+-- vitesse à pied AVEC un œuf (hors poids) et force, avec dv niveaux de PISTE (V318 ; avant : niveaux de Vitesse
+-- achetés) et df niveaux de Force de plus (menu Améliorer, indicateur de vol)
 function Donnees.mesuresPortage(s: any, dv: number, df: number): (number, number, number)
 	local function bonus(stat: string): number
 		return ((s.indexBonus or {})[stat] or 0) + ((s.companionBonus or {})[stat] or 0)
 	end
-	local nv = Donnees.amelioration(s, "Speed") + dv
 	local nf = Donnees.amelioration(s, "Strength") + df
-	local t = s.training
-	local flat = nv * GameConfig.Upgrades.Speed.PerLevel
-		+ PisteDraconique.vitesse(
-				if type(s.piste) == "table" then s.piste.level or 0 else 0,
-				if t then SpeedBonus.trainingFlat(t.level or 0, GameConfig.Training :: any) else 0,
-				CFG_PISTE
-			)
-			* CFG_PISTE.VitesseAvecOeuf -- vitesse AVEC un œuf : bonus de piste réduit (Session.speedBonus)
+	local flat = bonusVitesse(s, dv, true) -- vitesse AVEC un œuf (Session.speedBonus)
 	local v = (GameConfig.Player.BaseWalkSpeed + flat) * (1 + bonus("speed"))
 	v *= 1 + (s.explorerBonus or 0) * (GameConfig.Explorers :: any).WithEgg
 	local f = (5 + nf * GameConfig.Upgrades.Strength.PerLevel) * (1 + bonus("strength"))

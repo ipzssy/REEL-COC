@@ -128,3 +128,6 @@ Village et bases seulement ; les 12 biomes ne sont pas analysés.
   socle de pierre plat `RollSocle` sous chacune (sans collision). L'architecture de la base 1 n'est pas généralisée.
 Résultat hors Studio : 0 ensemble sans appui (hors vortex, tornade, cristaux magiques, lanternes à chaîne, bannières).
 
+## V318 (2026-12-19)
+- Vortex derrière la base, à l'extérieur du rempart du fond ; les dragons y prennent leurs orbes.
+- Panneaux d'amélioration muraux contre le rempart avant, de part et d'autre de la porte (aucun pied, entrée dégagée).

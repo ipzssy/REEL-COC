@@ -277,3 +277,11 @@ manquent, défavorable quand elles sont libres. Réglages : `MUTATIONS.json` (g�
 - Améliorations individuelles des lézards et emplacements d'explorateurs payés en pièces : impact à simuler.
 - Économie réglable depuis l'Admin Panel : versions enregistrées et réversibles ; GameConfig reste la valeur par défaut.
 - Boutique : aucun prix fixé avant validation (SHOP_DESIGN.md).
+
+## V318 (2026-12-19) — équilibrage sans achat de vitesse
+Achat de Vitesse retiré ; la Force reste achetable et la piste fixe la vitesse. Outil : `tools/sim_sans_vitesse.luau`.
+| Réglage | Médiane biome à 30 h | Biome 8 | Biome 12 |
+|---|---|---|---|
+| Avant (achat de vitesse) | 8 | 10,4 h | 41,6 h |
+| Sans achat, piste d'origine | 4 | jamais | jamais |
+| V318 : piste 0,5 / 16 / 1 | 8 | 10,1 h | 36,9 h |

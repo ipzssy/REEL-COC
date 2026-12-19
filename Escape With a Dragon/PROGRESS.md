@@ -1,5 +1,18 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+## 2026-12-19 — V318 ÉCRITE (tests verts ; NON synchronisée dans Studio ; V317 = sauvegarde ; rien publié)
+Retours sur la V317 : (1) tornade déplacée DERRIÈRE chaque base, hors des remparts ; les dragons décollent, passent
+au-dessus du rempart du fond, prennent leurs orbes dans la queue du vortex (vol stationnaire, battements), reviennent
+avec les orbes visibles sous eux, les déposent au collecteur puis rentrent à leur habitat ; trajets variés d'un vol à
+l'autre ; évolution du vortex selon les Renaissances conservée. (2) Panneaux d'amélioration plaqués contre le rempart
+avant, de part et d'autre de la porte, sans pied : entrée dégagée ; achats directs inchangés. (3) Achat de vitesse
+retiré (panneau, Forge, serveur) ; vitesse et force par la Piste draconique (entraînement et vrais œufs en aventure) ;
+achats passés conservés comme plancher. Simulation sans achat : médiane biome 8 à 30 h (min 8), biome 12 en 36,9 h
+(avant : 8, 41,6 h). Tests : `check.sh` TOUT EST VERT (trajectoires : 36 772 vérifications, dont franchissement du
+mur du fond et collecte hors des remparts pour les 8 habitats).
+Reste : synchronisation Studio, vrai profil débutant (récolte manuelle, vente), film du cycle d'un dragon, vue aérienne
+en jeu, contrôle des 4 bases (demande l'autorisation d'afficher Studio).
+
 ## 2026-12-19 — V315 EN JEU (place privée, version 317 enregistrée ; V314 conservée dans l'historique ; rien publié)
 Retours ChatGPT sur la V314 traités : tête de dragon et griffe sculptées sous Blender (porte, statues et entrée de l'arène),
 collecteur draconique (griffes, cristaux, eau magique, 6 orbes en orbite), nids naturels (œufs visibles, lucioles et

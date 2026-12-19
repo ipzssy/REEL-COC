@@ -16,6 +16,10 @@ local GC = require("../src/ReplicatedStorage/Shared/Config/GameConfig")
 local E = require("../src/ReplicatedStorage/Shared/Logic/Economy")
 local OP = require("../src/ReplicatedStorage/Shared/Logic/OfflineProgress")
 local IB = require("../src/ReplicatedStorage/Shared/Logic/IndexBonus")
+local PISTE = require("../src/ReplicatedStorage/Shared/Config/PisteDraconique")
+-- V318 : améliorations de personnage que le joueur simulé peut « acheter » (la Force y représente le temps passé sur
+-- la Piste draconique) ; la Vitesse en est retirée dès qu'elle n'est plus vendue (Upgrades.Speed.Entrainement).
+local ACHAT_FORCE_VITESSE = if (GC.Upgrades.Speed :: any).Entrainement then { "Strength" } else { "Strength", "Speed" }
 
 local function load(f)
 	return serde.decode("json", fs.readFile(f))
@@ -460,8 +464,15 @@ function Sim.run(opts)
 	end
 	-- Piste draconique (2026-12-18) : opts.pisteVitesse = function(niveauDeForce) -> studs/s ajoutés à la marche
 	-- (le niveau de piste = le niveau de Force acquis). Absent : 0 (comportement antérieur inchangé).
+	-- V318 : la Vitesse ne s'achète plus (GameConfig.Upgrades.Speed.Entrainement) : sans opts.pisteVitesse, la piste
+	-- donne sa vitesse réelle (niveau de piste = niveau de Force), comptée comme avec un œuf porté (VitesseAvecOeuf).
 	local function vitessePiste(): number
-		return if opts.pisteVitesse then opts.pisteVitesse(lvl("Strength")) else 0
+		if opts.pisteVitesse then
+			return opts.pisteVitesse(lvl("Strength"))
+		elseif (U.Speed :: any).Entrainement then
+			return math.min(PISTE.VitesseMax, lvl("Strength") * PISTE.VitesseParNiveau) * PISTE.VitesseAvecOeuf
+		end
+		return 0
 	end
 	local unifiedBest: (() -> number)? = nil -- refonte V2 : opts.unified -> même poursuite que les vols
 	local function bestBiome()
@@ -1050,7 +1061,7 @@ function Sim.run(opts)
 			-- CQ V10 lot 2 : opts.noTrain = true -> le joueur n'achète jamais force ni vitesse (analyse seulement)
 			if opts.eggModel == "v10" and not opts.noTrain then
 				local pot0 = potential()
-				for _, id in { "Strength", "Speed" } do
+				for _, id in ACHAT_FORCE_VITESSE do
 					local u = U[id]
 					local lv0 = lvl(id)
 					local c, bestK, bestR, bestC, bestV = 0, 0, 0, 0, 0
@@ -1081,7 +1092,7 @@ function Sim.run(opts)
 					end
 				end
 			end
-			for _, id in (if opts.noTrain or opts.eggModel == "v10" then {} else { "Strength", "Speed" }) do
+			for _, id in (if opts.noTrain or opts.eggModel == "v10" then {} else ACHAT_FORCE_VITESSE) do
 				local u = U[id]
 				local before, lv0 = bestBiome(), lvl(id)
 				local c, k = 0, 0

@@ -15,7 +15,7 @@
 --   * Rotation fluide (chaque image) seulement pour les vortex visibles.
 -- Le rendu dépend UNIQUEMENT du stade de Rebirth (Shared/Config/VortexStages : couleurs, nombre de bras, éclairs,
 -- orbiteurs, couronne, arc-en-ciel, échelle) : deux bases au même stade ont le même vortex.
--- Points de passage des dragons inchangés : ils volent vers Layout.Local.Vortex (module Layout, non modifié ici).
+-- V318 : les dragons volent jusqu'au bout de la queue (Layout.Local.QueueVortex) pour y prendre leurs orbes.
 -- Valeurs visuelles PROVISOIRES (table V) : à régler en jeu puis à valider par le propriétaire.
 
 local Workspace = game:GetService("Workspace")
@@ -32,7 +32,9 @@ local VortexFx = {}
 -- Textures intégrées à Roblox (aucun téléversement) : fumée douce pour l'écoulement, étincelles pour le bord et la queue
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
-local BOTTOM_Y = 38 -- hauteur locale du bas du vortex (au-dessus des caméras ; la queue descend vers la base)
+-- V318 : 38 -> 26. La tornade est hors de la base (Layout.Local.Vortex) : plus besoin de la garder au-dessus des
+-- caméras ; plus basse, sa queue lumineuse descend à hauteur de vol, là où les dragons viennent collecter les orbes.
+local BOTTOM_Y = 26 -- hauteur locale du bas du vortex
 local TAU = math.pi * 2
 
 -- PROVISOIRE : réglages visuels et de performance du vortex V253

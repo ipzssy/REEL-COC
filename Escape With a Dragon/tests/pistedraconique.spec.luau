@@ -47,7 +47,7 @@ return function(T)
 	T.eq(P.force(3, 18), 18, "ancienne Force conservée")
 	T.eq(P.force(25, 18), 25, "la piste dépasse l'ancienne Force")
 	T.near(P.vitesse(0, 2.5, CFG), 2.5, 1e-9, "ancien bonus de vitesse conservé")
-	T.near(P.vitesse(10, 0, CFG), 1, 1e-9, "niveau 10 -> +1 stud/s")
+	T.near(P.vitesse(10, 0, CFG), 10 * CFG.VitesseParNiveau, 1e-9, "niveau 10 -> +5 stud/s (V318 : 0,5 par niveau)")
 	T.near(P.vitesse(50, 0, CFG), CFG.VitesseMax, 1e-9, "vitesse plafonnée")
 	-- œuf évolutif
 	T.eq(P.palierOeuf(0, CFG.Oeufs), 1, "œuf de pierre au départ")

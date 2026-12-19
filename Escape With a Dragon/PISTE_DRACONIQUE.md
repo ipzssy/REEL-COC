@@ -100,3 +100,6 @@ dans le cercle : reprise. Captures et vidéo : `CAPTURES/2026-12-18_piste_dracon
 - Correctif du fondu de l'annonce (contour du texte qui restait visible) appliqué et synchronisé, **non revu à l'écran**.
 - Sons : réutilisation de sons déjà présents dans le jeu, à remplacer si le propriétaire veut des sons dédiés.
 - Pas d'animation de course dédiée : animation par défaut + pose des bras ; vrais téléphones non testés.
+
+## V318 (2026-12-19)
+Seule source de vitesse : `VitesseParNiveau` 0,1 → 0,5 ; `VitesseMax` 3 → 16 ; `VitesseAvecOeuf` 0,5 → 1.

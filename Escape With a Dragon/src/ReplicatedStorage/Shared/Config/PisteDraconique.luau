@@ -17,11 +17,14 @@ return {
 	-- Expérience gagnée en AVENTURE (2026-12-18 nuit) : porter un véritable œuf fait aussi progresser la piste, à ce
 	-- taux du rythme de la piste (l'entraînement complète le jeu, il ne le précède pas). PROVISOIRE.
 	TauxAventure = 0.5,
-	VitesseParNiveau = 0.1, -- PROVISOIRE : studs/s permanents par niveau de piste
+	-- V318 (2026-12-19) : l'achat de Vitesse est supprimé ; la piste reprend son rôle (avant : 0,1 / niveau, plafond 3,
+	-- moitié avec un œuf). Réglage recalculé par tools/sim_sans_vitesse (8 graines) : biome 8 à 10,1 h (avant 10,4 h avec
+	-- l'achat), biome 12 à 36,9 h (avant 41,6 h). PROVISOIRE.
+	VitesseParNiveau = 0.5, -- PROVISOIRE : studs/s permanents par niveau de piste
 	-- Simulation (2026-12-18 nuit) : le bonus entier pendant les poursuites amenait le biome 12 vers 5 h de jeu au lieu
 	-- de 10 h. Avec un œuf porté, il compte à moitié (comme le bonus des explorateurs). PROVISOIRE.
-	VitesseAvecOeuf = 0.5,
-	VitesseMax = 3, -- même plafond que l'ancienne station de vitesse (+3 studs/s), atteint au niveau 30
+	VitesseAvecOeuf = 1, -- V318 : compte en entier, comme l'ancienne vitesse achetée (sans quoi le biome 12 n'est jamais atteint)
+	VitesseMax = 16, -- V318 : plafond (ancien achat : +18 au niveau 30), atteint au niveau 32
 	-- Géométrie (repère LOCAL de base, positions réduites ; voir Layout.Local.Piste)
 	RayonCourse = 4.6, -- cercle suivi par le coureur
 	RayonZone = 7.5, -- entrer dans ce rayon lance l'entraînement (vérifié par le serveur)

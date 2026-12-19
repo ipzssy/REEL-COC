@@ -66,13 +66,16 @@ Layout.GateHalf = 22
 -- Le jeu lit Layout.Local (mêmes points, réduits de Layout.Echelle) ; seul WorldBuilder lit Layout.LocalBrut.
 Layout.LocalBrut = {
 	-- V312 (2026-12-19) : disposition compacte (PLAN_REORGANISATION_V312.md). Avant : voir l'historique git.
-	Vortex = Vector3.new(0, 78, 22),
+	-- V318 (2026-12-19, demande du propriétaire) : la tornade est DERRIÈRE la base, à l'extérieur du rempart du fond
+	-- (axe du mur à z = 40,9 brut) ; les dragons vont y chercher leurs orbes (Shared/Logic/TrajectoireVol). Avant : (0, 78, 22).
+	Vortex = Vector3.new(0, 66, 66),
 	-- 2026-12-17 : l'entonnoir doré est supprimé ; ce point est désormais le cristal flottant du collecteur magique,
 	-- où plonge la queue de la tornade (VortexFx). FunnelOutlet n'est plus utilisé (gardé pour compatibilité).
 	Funnel = Vector3.new(0, 5.5, -7.5),
 	-- Bas de la queue de la tornade (2026-12-18, PROVISOIRE) : presque à la verticale sous la tornade (Vortex), au-dessus
 	-- des habitats et des vols ; elle ne traverse plus la cour jusqu'au collecteur (vu en jeu le 2026-12-18).
-	QueueVortex = Vector3.new(0, 24, 24),
+	-- V318 : bout de la queue = point de collecte des dragons, 21 studs bruts derrière le mur, à hauteur de vol (12 en jeu).
+	QueueVortex = Vector3.new(0, 15, 62),
 	FunnelOutlet = Vector3.new(0, 3, -7.5),
 	Collector = Vector3.new(0, 1, -7.5), -- centre de la cour
 	SellZone = Vector3.new(16.5, 1, -7.5), -- comptoir juste à droite du collecteur : le trajet des lézards se voit

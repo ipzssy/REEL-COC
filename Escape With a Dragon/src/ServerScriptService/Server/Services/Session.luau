@@ -113,13 +113,16 @@ end
 
 function Session.speedBonus(profile: { [string]: any }, avecOeuf: boolean?): number
 	local t = profile.training
-	local flat = Session.upgradeLevel(profile, "Speed") * GameConfig.Upgrades.Speed.PerLevel
-		+ PisteDraconique.vitesse(
-				if type(profile.piste) == "table" then profile.piste.level or 0 else 0,
-				if t then SpeedBonus.trainingFlat(t.level or 0, GameConfig.Training :: any) else 0,
-				CFG_PISTE
-			) -- 2026-12-18 : Piste draconique (l'ancienne station de vitesse reste un plancher)
-			* (if avecOeuf then CFG_PISTE.VitesseAvecOeuf else 1) -- un œuf porté : bonus réduit (poursuites tendues)
+	-- V318 (2026-12-19) : la Vitesse ne s'achète plus. Les niveaux déjà achetés restent un PLANCHER (jamais une perte,
+	-- jamais un cumul avec la piste qui la remplace) : bonus = max(vitesse achetée, vitesse de la piste).
+	local achetee = Session.upgradeLevel(profile, "Speed") * GameConfig.Upgrades.Speed.PerLevel
+	local piste = PisteDraconique.vitesse(
+		if type(profile.piste) == "table" then profile.piste.level or 0 else 0,
+		if t then SpeedBonus.trainingFlat(t.level or 0, GameConfig.Training :: any) else 0,
+		CFG_PISTE
+	) -- 2026-12-18 : Piste draconique (l'ancienne station de vitesse reste un plancher)
+		* (if avecOeuf then CFG_PISTE.VitesseAvecOeuf else 1) -- un œuf porté : facteur de la piste (1 depuis V318)
+	local flat = math.max(achetee, piste)
 	-- bonus d'Index en % de la vitesse totale (base + améliorations)
 	return flat
 		+ (GameConfig.Player.BaseWalkSpeed + flat)

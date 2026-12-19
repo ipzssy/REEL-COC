@@ -250,7 +250,10 @@ GameConfig.Upgrades = {
 		Unit = "",
 		Entrainement = true, -- PROVISOIRE (décision du propriétaire à confirmer) : false = achat en pièces rétabli
 	},
-	Speed = { Name = "Vitesse", Base = 250, Growth = 1.6, PerLevel = 0.6, Max = 30, Unit = "" },
+	-- V318 (2026-12-19, demande du propriétaire) : la Vitesse ne s'achète plus (Piste draconique + œufs portés en
+	-- aventure). Entrainement = true : refusée par le serveur, absente du panneau et de la Forge. Les niveaux déjà
+	-- achetés restent appliqués (Session.walkSpeed) : aucun joueur ne perd de vitesse. Base/Growth : simulateur seulement.
+	Speed = { Name = "Vitesse", Base = 250, Growth = 1.6, PerLevel = 0.6, Max = 30, Unit = "", Entrainement = true },
 	ProductionSlots = {
 		Name = "Dragons producteurs",
 		Base = 0,

@@ -2,12 +2,14 @@
 -- DEUX GRANDS PANNEAUX PHYSIQUES D'AMÉLIORATION (corrections groupées du propriétaire, 2026-12-18 nuit ; remplacent
 -- les 7 tableaux en hémicycle). « Regroupe les 7 améliorations existantes sur deux grands panneaux physiques » :
 --   Panneau 1 — PRODUCTION : dragons producteurs (habitats), valeur des orbes, lézards actifs, vitesse des lézards.
---   Panneau 2 — PROGRESSION : socles de Roll et chance CÔTE À CÔTE, puis vitesse du joueur.
+--   Panneau 2 — PROGRESSION : socles de Roll et chance CÔTE À CÔTE (V318 : la vitesse du joueur ne s'achète plus).
 -- Chaque case : couleur vive propre, grosse icône, texte blanc épais à contour noir, valeur actuelle > suivante, prix,
 -- « MAXIMUM » au plafond, bouton en relief. Achat DIRECT sur le panneau (clic / toucher) ou par l'invite de la case
 -- (E / bouton X) -> BuyUpgrade(id, 1) ; le serveur recalcule prix, maximum et argent. Effet et son quand le serveur
--- confirme le nouveau niveau. Construits côté client dans SA base, devant l'entrée à droite. La Force n'a pas de case :
--- elle se gagne sur la Piste draconique.
+-- confirme le nouveau niveau. Construits côté client dans SA base. La Force et la vitesse n'ont pas de case : elles se
+-- gagnent sur la Piste draconique.
+-- V318 (2026-12-19, demande du propriétaire) : PANNEAUX MURAUX plaqués contre la face intérieure du rempart avant, de
+-- part et d'autre de la porte, tournés vers la cour : plus de poteaux ni de socle, entrée et allée entièrement libres.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
@@ -84,19 +86,9 @@ local PANNEAUX = {
 				x = 0,
 				y = 0,
 				l = 0.5,
-				h = 0.5,
+				h = 1,
 			},
-			{ id = "RollLuck", icone = "chance", nom = "CHANCE", couleur = "9b4dff", x = 0.5, y = 0, l = 0.5, h = 0.5 },
-			{
-				id = "Speed",
-				icone = "speedPlayer",
-				nom = "VITESSE DU JOUEUR",
-				couleur = "ffb400",
-				x = 0.25,
-				y = 0.5,
-				l = 0.5,
-				h = 0.5,
-			},
+			{ id = "RollLuck", icone = "chance", nom = "CHANCE", couleur = "9b4dff", x = 0.5, y = 0, l = 0.5, h = 1 },
 		} :: { Case },
 	},
 }
@@ -105,12 +97,15 @@ local PANNEAUX = {
 -- vers elle (repère LOCAL de base, positions réduites). Le joueur les lit depuis l'allée sans détour.
 -- V312 (2026-12-19, test joueur) : les deux grands panneaux sont DANS la base, de part et d'autre de l'apparition
 -- (Layout.Local.Spawn = (0, 3, -25,6) en jeu), tournés vers la porte (lisibles dès l'entrée) : Progression à gauche, Production à droite.
+-- V318 : contre le rempart avant (axe à z = -40,9 × 0,8 = -32,7 ; face intérieure à -31,84), tournés vers la cour
+-- (+Z local). Le dos du cadre touche le mur. x = ±20 : entre le pilier de la porte (±8,6) et la tour d'angle (±30,3).
+local MUR_Z = -31.84 + 0.5
 local POSES = {
-	{ centre = Vector3.new(-11, 0, -24.5), vers = Vector3.new(0, 0, -40) },
-	{ centre = Vector3.new(11, 0, -24.5), vers = Vector3.new(0, 0, -40) },
+	{ centre = Vector3.new(-20, 0, MUR_Z), vers = Vector3.new(-20, 0, 0) },
+	{ centre = Vector3.new(20, 0, MUR_Z), vers = Vector3.new(20, 0, 0) },
 }
-local LARGEUR, HAUTEUR = 13.5, 10.5 -- tableau (studs)
-local PIED = 1.2 -- hauteur du bas du tableau au-dessus du sol
+local LARGEUR, HAUTEUR = 13.5, 9.5 -- tableau (studs) — V318 : 10,5 -> 9,5 (mural)
+local PIED = 1.4 -- hauteur du bas du tableau au-dessus du sol (aucun pied : le panneau est fixé au mur)
 local TITRE = 0.14 -- part de la hauteur occupée par le titre du tableau
 
 local BOIS = Color3.fromRGB(92, 58, 34)
@@ -297,21 +292,30 @@ local function structure(parent: Instance, nom: string, pied: CFrame, couleur: C
 	local m = Instance.new("Model")
 	m.Name = nom
 	local demi = LARGEUR / 2
-	part(m, "Socle", Vector3.new(LARGEUR + 1.6, 0.6, 2), pied * CFrame.new(0, 0.3, 0.1), PIERRE, Enum.Material.Slate)
+	-- V318 : panneau mural. Cadre de chêne contre le mur (+Z local), deux consoles de pierre scellées dans le rempart
+	-- sous le tableau, pommeaux lumineux en haut du cadre. Rien ne touche le sol.
+	part(
+		m,
+		"Cadre",
+		Vector3.new(LARGEUR + 1, HAUTEUR + 1, 0.3),
+		pied * CFrame.new(0, PIED + HAUTEUR / 2, 0.33),
+		BOIS,
+		Enum.Material.Wood
+	)
 	for _, sx in { -1, 1 } do
 		part(
 			m,
-			"Poteau",
-			Vector3.new(0.8, PIED + HAUTEUR + 1.6, 0.8),
-			pied * CFrame.new(sx * (demi + 0.4), (PIED + HAUTEUR + 1.6) / 2, 0.1),
-			BOIS,
-			Enum.Material.Wood
+			"Console",
+			Vector3.new(1, 0.9, 1.1),
+			pied * CFrame.new(sx * (demi - 1.6), PIED - 0.5, 0.15),
+			PIERRE,
+			Enum.Material.Slate
 		)
 		local pommeau = part(
 			m,
 			"Pommeau",
 			Vector3.new(1, 1, 1),
-			pied * CFrame.new(sx * (demi + 0.4), PIED + HAUTEUR + 2, 0.1),
+			pied * CFrame.new(sx * (demi + 0.4), PIED + HAUTEUR + 0.6, 0.1),
 			couleur,
 			Enum.Material.Neon,
 			Enum.PartType.Ball

@@ -609,3 +609,12 @@ panneaux » : à confirmer). Valeurs PROVISOIRES. Détail : PISTE_DRACONIQUE.md.
 ## [V] 2026-12-19 — V315 : sculptures Blender pour la porte, les statues et l'arène
 Retours ChatGPT sur la V314 appliqués sans changer la disposition ni les biomes. Les sculptures sont des modèles FBX
 (TeteDragon, Griffe) dans Assets.Decor, avec repli en primitives. Orbes du collecteur animés côté client seulement.
+
+## [P] 2026-12-19 — V318 : vortex extérieur, panneaux muraux, vitesse entraînée seulement
+- Vortex derrière chaque base, hors du rempart du fond ; les dragons y prennent leurs orbes (narration visuelle).
+  L'économie ne change pas : production au même rythme, seul le trajet dessiné change.
+- Panneaux d'amélioration muraux (rempart avant, x = ±20) ; aucun pied.
+- Vitesse du joueur : plus d'achat. Piste : +0,5 stud/s par niveau, plafond +16 (niveau 32), plein effet avec un œuf.
+  Valeurs choisies par simulation (médiane biome 8 à 30 h, biome 12 en 36,9 h). PROVISOIRE.
+- Anciens achats : gardés comme plancher (max(achats, piste)), sans cumul : aucune perte. Pas de remboursement en
+  argent pour l'instant (décision du propriétaire attendue).

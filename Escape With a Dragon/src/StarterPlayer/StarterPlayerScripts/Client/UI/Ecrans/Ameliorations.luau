@@ -1,9 +1,10 @@
 --!strict
--- Écran 12 : les huit améliorations, par 1, par 5 ou au maximum. Le serveur recalcule chaque prix.
+-- Écran 12 : les sept améliorations (V318 : la Vitesse du joueur ne s'achète plus, Piste draconique), par 1, par 5 ou au maximum. Le serveur recalcule chaque prix.
 local UI = script.Parent.Parent
 local GameConfig = require(game.ReplicatedStorage.Shared.Config.GameConfig)
 local Catalog = require(game.ReplicatedStorage.Shared.Catalog)
 local ProgressionInfo = require(game.ReplicatedStorage.Shared.Logic.ProgressionInfo)
+local PisteDraconique = require(game.ReplicatedStorage.Shared.Config.PisteDraconique) :: any -- V318 : vitesse par la piste
 local Commun = require(UI.Commun)
 local Donnees = require(UI.Donnees)
 local Fenetre = require(UI.Fenetre)
@@ -20,7 +21,6 @@ local LISTE = {
 	{ "LizardSlots", "lizard", "Lézards actifs", "7fd35a" },
 	{ "ProductionSlots", "production", "Dragons producteurs", "ff8d6b" },
 	{ "Strength", "strength", "Force", "ff9aa3" },
-	{ "Speed", "speedPlayer", "Vitesse du joueur", "ffd75c" },
 	{ "RollLuck", "chance", "Chance de Roll", "58cfc0" },
 	{ "RollSlots", "roll", "Stations de Roll", "ffc27a" },
 } :: { { string } }
@@ -217,21 +217,23 @@ local function progression(s: any): { string }
 		.. " · sans ralentir ≤ "
 		.. Donnees.net(ProgressionInfo.poidsSansRalentir(f))
 		.. " kg"
-	-- Vitesse : combien de niveaux pour le biome suivant (œuf Moyen)
-	local nv = Donnees.amelioration(s, "Speed")
-	local restant = GameConfig.Upgrades.Speed.Max - nv
+	-- Vitesse (V318 : Piste draconique) : combien de niveaux de piste pour le biome suivant (œuf Moyen)
+	local nv = if type(s.piste) == "table" then s.piste.level or 0 else 0
+	local restant = math.max(0, PisteDraconique.Max - nv)
 	local lv: string
 	local niveauxVitesse: number? = nil -- niveaux de Vitesse du joueur qui ouvrent le biome suivant (conseil)
 	if moyen >= CFG.Biomes then
 		lv = "Vitesse : tous les biomes sont accessibles"
 	else
-		lv = "Vitesse : niveau max insuffisant pour le biome " .. (moyen + 1) .. " (force ou entraînement aident)"
+		lv = "Vitesse : piste au maximum, insuffisante pour le biome "
+			.. (moyen + 1)
+			.. " (monture et compagnons aident)"
 		for k = 1, restant do
 			local a, b2, c2 = mesures(s, k, 0)
 			if biomeTaille(a, b2, c2, "Moyen") > moyen then
 				niveauxVitesse = k
 				lv = string.format(
-					"Vitesse : encore %d niveau%s pour le biome %d",
+					"Vitesse : encore %d niveau%s de piste pour le biome %d",
 					k,
 					if k > 1 then "x" else "",
 					moyen + 1
@@ -258,7 +260,7 @@ local function progression(s: any): { string }
 		conseil = "Conseil : tous les biomes sont à ta portée avec un œuf Moyen. Vise la Valeur des orbes."
 	elseif niveauxVitesse then
 		conseil = string.format(
-			"Conseil : encore %d niveau%s de Vitesse du joueur pour atteindre le biome %d avec un œuf Moyen.",
+			"Conseil : encore %d niveau%s de Piste draconique pour atteindre le biome %d avec un œuf Moyen.",
 			niveauxVitesse,
 			if niveauxVitesse > 1 then "x" else "",
 			moyen + 1

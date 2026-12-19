@@ -7,6 +7,10 @@
 -- retard (joueur qui entre dans la zone) reprend directement à la bonne phase, sans téléportation.
 --
 -- Phases : Accroupi -> Decollage -> Vol (aller) -> Depot (stationnaire) -> Retour -> Atterrissage -> Repos.
+-- V318 (2026-12-19, demande du propriétaire) : avec un vortex (paramètre facultatif de TrajectoireVol.vol), l'aller passe
+-- d'abord par la queue de la tornade, DERRIÈRE la base : Vol (habitat -> vortex) -> Collecte (stationnaire, les orbes
+-- montent vers le dragon) -> Vol (vortex -> collecteur) -> Depot -> Retour (collecteur -> habitat). Sans vortex :
+-- trajet d'avant, inchangé.
 -- Trajets : spline de Catmull-Rom centripète (pas de boucle parasite), reparamétrée par la longueur d'arc, parcourue
 -- avec un profil de vitesse trapézoïdal (accélération, croisière, freinage : vitesse nulle aux deux bouts).
 
@@ -73,6 +77,14 @@ export type ConfigVol = {
 	DescentePlane: number,
 	SortieRampe: number,
 	SortieMontee: number,
+	-- V318 (facultatifs : absents = 0 / valeurs de repli)
+	Collecte: number?, -- secondes en vol stationnaire dans la queue du vortex
+	EcartVortex: number?, -- studs entre la queue et le point de collecte (côté base)
+	HauteurMurVortex: number?, -- altitude minimale du passage au-dessus du rempart du fond
+	AltitudeVortexCollecteur: number?, -- au-dessus du plus haut des deux points, sur le trajet vortex -> collecteur
+	VariationVortex: number?, -- radians : écart d'angle d'un vol à l'autre autour de la queue
+	RetourMin: number?,
+	RetourMax: number?,
 	[string]: any,
 }
 
@@ -295,23 +307,33 @@ function TrajectoireVol.pointsRetour(stat: V3, perchoir: V3, sortie: Sortie?, cf
 end
 
 -- Durée du trajet aller (hors accroupi et décollage) pour une longueur et une vitesse de vol (studs/s).
-function TrajectoireVol.dureeAller(longueur: number, vitesse: number, cfg: ConfigVol): number
+-- V318 : mini / maxi facultatifs (trajet retour : RetourMin / RetourMax ; avec vortex, l'aller est bien plus long).
+function TrajectoireVol.dureeAller(
+	longueur: number,
+	vitesse: number,
+	cfg: ConfigVol,
+	mini: number?,
+	maxi: number?
+): number
 	local vit = math.max(1, vitesse * cfg.VitesseMult)
 	-- profil trapézoïdal : vitesse moyenne = (1 - a / 2) × vitesse de croisière... arrondi au dixième
 	local moyen = vit * (1 - math.min(cfg.Acceleration, 0.5) / 2)
 	local t = longueur / moyen - cfg.Decollage
-	return math.floor(math.clamp(t, cfg.AllerMin, cfg.AllerMax) * 10 + 0.5) / 10
+	return math.floor(math.clamp(t, mini or cfg.AllerMin, maxi or cfg.AllerMax) * 10 + 0.5) / 10
 end
 
 -- Durées publiées par le serveur : (durée totale, arrivée au-dessus du collecteur).
-function TrajectoireVol.duree(aller: number, cfg: ConfigVol): (number, number)
-	local arrivee = cfg.Accroupi + cfg.Decollage + aller
-	return arrivee + cfg.Depot + aller + cfg.Atterrissage, arrivee
+-- V318 : retour (facultatif) = durée du trajet collecteur -> habitat ; avecVortex : la collecte s'ajoute à l'aller.
+function TrajectoireVol.duree(aller: number, cfg: ConfigVol, retour: number?, avecVortex: boolean?): (number, number)
+	local arrivee = cfg.Accroupi + cfg.Decollage + aller + (if avecVortex then cfg.Collecte or 0 else 0)
+	return arrivee + cfg.Depot + (retour or aller) + cfg.Atterrissage, arrivee
 end
 
 -- ===== Phases =====
 export type Phases = {
 	accroupi: number,
+	arriveeVortex: number, -- V318 : arrivée dans la queue du vortex (= finAller sans vortex)
+	finCollecte: number, -- V318 : départ du vortex vers le collecteur (= finAller sans vortex)
 	finAller: number, -- = arrivée au-dessus du collecteur
 	finDepot: number,
 	debutAtterrissage: number,
@@ -319,11 +341,21 @@ export type Phases = {
 	decollage: number,
 }
 
-function TrajectoireVol.phases(volDuree: number, volArrivee: number, cfg: ConfigVol): Phases
+-- fracVortex (V318, facultatif) : part du trajet aller (en longueur) entre l'habitat et le vortex.
+function TrajectoireVol.phases(volDuree: number, volArrivee: number, cfg: ConfigVol, fracVortex: number?): Phases
 	local finDepot = volArrivee + cfg.Depot
 	local total = math.max(volDuree, finDepot + 0.1)
+	local arriveeVortex, finCollecte = volArrivee, volArrivee
+	if fracVortex then
+		local collecte = math.min(cfg.Collecte or 0, math.max(0, volArrivee - cfg.Accroupi - 0.4))
+		local trajet = math.max(0.2, volArrivee - cfg.Accroupi - collecte)
+		arriveeVortex = cfg.Accroupi + trajet * math.clamp(fracVortex, 0.05, 0.95)
+		finCollecte = arriveeVortex + collecte
+	end
 	return {
 		accroupi = cfg.Accroupi,
+		arriveeVortex = arriveeVortex,
+		finCollecte = finCollecte,
 		decollage = cfg.Accroupi + cfg.Decollage,
 		finAller = volArrivee,
 		finDepot = finDepot,
@@ -341,6 +373,9 @@ function TrajectoireVol.nomPhase(t: number, ph: Phases): string
 	elseif t < ph.decollage then
 		return "Decollage"
 	elseif t < ph.finAller then
+		if t >= ph.arriveeVortex and t < ph.finCollecte then
+			return "Collecte" -- V318 : stationnaire dans la queue du vortex
+		end
 		return "Vol"
 	elseif t < ph.finDepot then
 		return "Depot"
@@ -350,8 +385,95 @@ function TrajectoireVol.nomPhase(t: number, ph: Phases): string
 	return "Atterrissage"
 end
 
-export type Vol = { aller: Chemin, retour: Chemin, phases: Phases, perchoir: V3, stat: V3 }
+-- ===== V318 : passage par le vortex extérieur =====
 
+-- Point de collecte : à EcartVortex studs de la queue, du côté de la base, tourné selon la position de l'habitat
+-- (les habitats de gauche arrivent par la gauche) et selon la variante du vol (0..1 : chaque vol est un peu différent).
+function TrajectoireVol.pointVortex(queue: V3, perchoir: V3, cfg: ConfigVol, variante: number?): V3
+	local d = dirH(queue, perchoir)
+	local w = (variante or 0.5) - 0.5
+	local a = math.clamp(perchoir.x * 0.035, -0.9, 0.9) + w * 2 * (cfg.VariationVortex or 0)
+	local c, s = math.cos(a), math.sin(a)
+	local dr = v(d.x * c - d.z * s, 0, d.x * s + d.z * c)
+	return add(add(queue, mul(dr, cfg.EcartVortex or 3)), v(0, w * 2, 0))
+end
+
+-- Habitat -> vortex : décollage (sortie de l'habitat comme avant), passage AU-DESSUS du rempart du fond, arrivée
+-- freinée face à la queue.
+function TrajectoireVol.pointsVersVortex(
+	perchoir: V3,
+	vp: V3,
+	stat: V3,
+	sortie: Sortie?,
+	cfg: ConfigVol,
+	variante: number?
+): { V3 }
+	local fwd = dirH(perchoir, vp)
+	local h, avant = sortieDe(sortie, cfg)
+	local w = (variante or 0.5) - 0.5
+	local milieu = lerp(perchoir, vp, 0.5)
+	local a2 = add(
+		v(milieu.x, math.max(cfg.HauteurMurVortex or 0, milieu.y + 3) + w * 3, milieu.z),
+		mul(cote(perchoir, vp), w * 4)
+	)
+	local a3 = add(add(vp, mul(fwd, -5)), v(0, 1.8, 0)) -- arrive un peu haut, côté base, puis freine
+	local pts = { perchoir }
+	if avant > 0 then
+		for _, p in pointsSortie(perchoir, dirH(perchoir, stat), h, avant, cfg) do
+			table.insert(pts, p)
+		end
+	else
+		table.insert(pts, add(add(perchoir, v(0, h, 0)), mul(fwd, 1.5)))
+	end
+	table.insert(pts, a2)
+	table.insert(pts, a3)
+	table.insert(pts, vp)
+	return pts
+end
+
+-- Vortex -> collecteur : le dragon repart vers la base, repasse le rempart et arrive au-dessus du collecteur.
+function TrajectoireVol.pointsVortexCollecteur(vp: V3, stat: V3, cfg: ConfigVol, variante: number?): { V3 }
+	local fwd = dirH(vp, stat)
+	local w = (variante or 0.5) - 0.5
+	local b1 = add(add(vp, mul(fwd, 4)), v(0, 2, 0))
+	local milieu = lerp(vp, stat, 0.5)
+	local haut = math.max(vp.y, stat.y) + (cfg.AltitudeVortexCollecteur or 3)
+	local b2 = add(v(milieu.x, haut, milieu.z), mul(cote(vp, stat), (if w < 0 then -1 else 1) * cfg.EcartRetour * 0.6))
+	local b3 = add(add(stat, mul(fwd, -6)), v(0, 2.5, 0))
+	return { vp, b1, b2, b3, stat }
+end
+
+-- Longueurs (aller complet, retour) d'un vol : le serveur en déduit les durées publiées.
+function TrajectoireVol.longueurs(
+	perchoir: V3,
+	collecteur: V3,
+	sortie: Sortie?,
+	cfg: ConfigVol,
+	place: PlaceDepot?,
+	queue: V3?
+): (number, number)
+	local stat = TrajectoireVol.stationnaire(collecteur, perchoir, cfg, place)
+	local retour = TrajectoireVol.chemin(TrajectoireVol.pointsRetour(stat, perchoir, sortie, cfg)).longueur
+	if not queue then
+		return TrajectoireVol.chemin(TrajectoireVol.pointsAller(perchoir, stat, sortie, cfg)).longueur, retour
+	end
+	local vp = TrajectoireVol.pointVortex(queue, perchoir, cfg, 0.5)
+	local a = TrajectoireVol.chemin(TrajectoireVol.pointsVersVortex(perchoir, vp, stat, sortie, cfg, 0.5)).longueur
+	local b = TrajectoireVol.chemin(TrajectoireVol.pointsVortexCollecteur(vp, stat, cfg, 0.5)).longueur
+	return a + b, retour
+end
+
+export type Vol = {
+	aller: Chemin,
+	retour: Chemin,
+	phases: Phases,
+	perchoir: V3,
+	stat: V3,
+	allerB: Chemin?, -- V318 : vortex -> collecteur
+	vortex: V3?, -- V318 : point de collecte
+}
+
+-- queue / variante (V318, facultatifs) : bout de la queue du vortex (repère local) et variante du vol (0..1).
 function TrajectoireVol.vol(
 	perchoir: V3,
 	collecteur: V3,
@@ -359,9 +481,30 @@ function TrajectoireVol.vol(
 	volDuree: number,
 	volArrivee: number,
 	cfg: ConfigVol,
-	place: PlaceDepot?
+	place: PlaceDepot?,
+	queue: V3?,
+	variante: number?
 ): Vol
 	local stat = TrajectoireVol.stationnaire(collecteur, perchoir, cfg, place)
+	if queue then
+		local vp = TrajectoireVol.pointVortex(queue, perchoir, cfg, variante)
+		local a = TrajectoireVol.chemin(TrajectoireVol.pointsVersVortex(perchoir, vp, stat, sortie, cfg, variante))
+		local b = TrajectoireVol.chemin(TrajectoireVol.pointsVortexCollecteur(vp, stat, cfg, variante))
+		return {
+			aller = a,
+			allerB = b,
+			retour = TrajectoireVol.chemin(TrajectoireVol.pointsRetour(stat, perchoir, sortie, cfg)),
+			phases = TrajectoireVol.phases(
+				volDuree,
+				volArrivee,
+				cfg,
+				a.longueur / math.max(1e-3, a.longueur + b.longueur)
+			),
+			perchoir = perchoir,
+			stat = stat,
+			vortex = vp,
+		}
+	end
 	return {
 		aller = TrajectoireVol.chemin(TrajectoireVol.pointsAller(perchoir, stat, sortie, cfg)),
 		retour = TrajectoireVol.chemin(TrajectoireVol.pointsRetour(stat, perchoir, sortie, cfg)),
@@ -391,6 +534,28 @@ function TrajectoireVol.position(vol: Vol, t: number, cfg: ConfigVol): V3
 		local x = t / ph.accroupi
 		return add(vol.perchoir, v(0, -cfg.Accroupissement * math.sin(x * math.pi), 0))
 	elseif t < ph.finAller then
+		local b, vp = vol.allerB, vol.vortex
+		if b and vp then
+			if t < ph.arriveeVortex then
+				local x = (t - ph.accroupi) / math.max(0.05, ph.arriveeVortex - ph.accroupi)
+				return TrajectoireVol.surChemin(vol.aller, TrajectoireVol.profil(x, cfg.Acceleration))
+			elseif t < ph.finCollecte then
+				-- collecte : léger tournoiement autour du point, nul aux deux bouts
+				local x = (t - ph.arriveeVortex) / math.max(0.05, ph.finCollecte - ph.arriveeVortex)
+				local env = math.sin(x * math.pi)
+				local r = cfg.BalancementDepot * 1.6 * env
+				return add(
+					vp,
+					v(
+						math.sin(x * math.pi * 2) * r,
+						math.sin(x * math.pi * 3) * r * 0.5,
+						(1 - math.cos(x * math.pi * 2)) * r * 0.5
+					)
+				)
+			end
+			local x = (t - ph.finCollecte) / math.max(0.05, ph.finAller - ph.finCollecte)
+			return TrajectoireVol.surChemin(b, TrajectoireVol.profil(x, cfg.Acceleration))
+		end
 		local x = (t - ph.accroupi) / (ph.finAller - ph.accroupi)
 		return TrajectoireVol.surChemin(vol.aller, TrajectoireVol.profil(x, cfg.Acceleration))
 	elseif t < ph.finDepot then
@@ -411,6 +576,14 @@ function TrajectoireVol.position(vol: Vol, t: number, cfg: ConfigVol): V3
 	return add(vol.perchoir, v(0, TrajectoireVol.secousse(t - ph.total, cfg), 0))
 end
 
+-- V318 : vitesse de croisière déduite d'un vol publié (aller complet, collecte exclue).
+function TrajectoireVol.croisiere(vol: Vol, cfg: ConfigVol): number
+	local ph = vol.phases
+	local l = vol.aller.longueur + (if vol.allerB then vol.allerB.longueur else 0)
+	local temps = ph.finAller - ph.accroupi - (ph.finCollecte - ph.arriveeVortex)
+	return l / math.max(0.1, temps) / (1 - math.min(cfg.Acceleration, 0.5) / 2)
+end
+
 -- Battements d'ailes selon la phase et le mouvement (même idée que MountFx) : (animation, cadence).
 -- vy = vitesse verticale (studs/s), vitesse = vitesse horizontale, croisiere = vitesse de croisière.
 function TrajectoireVol.ailes(
@@ -422,7 +595,7 @@ function TrajectoireVol.ailes(
 ): (string, number)
 	if phase == "Decollage" or phase == "Accroupi" then
 		return "Vol", cfg.CadenceDecollage
-	elseif phase == "Depot" then
+	elseif phase == "Depot" or phase == "Collecte" then
 		return "Vol", cfg.CadenceStationnaire
 	elseif phase == "Atterrissage" then
 		return "Vol", cfg.CadenceAtterrissage

@@ -16,7 +16,9 @@ HabitatsVol.Production = {
 	PremierLot = 2, -- PROVISOIRE : premier vol après la pose, vite visible pour un débutant
 	ReposMin = 6, -- PROVISOIRE : secondes posé au minimum entre deux vols (jamais d'aller-retour enchaîné)
 	CapaciteLots = 2, -- PROVISOIRE : l'habitat garde au plus 2 lots ; au-delà il s'arrête (comme l'ancien collecteur plein)
-	OrbesVisibles = 10, -- PROVISOIRE : orbes dessinées autour d'un habitat (le compte réel peut être plus grand)
+	-- V318 : 10 -> 0. Les orbes viennent du vortex extérieur (le dragon va les y chercher) : plus d'orbes autour de
+	-- l'habitat. Le compte réel (attribut OrbesHabitat) reste publié par le serveur.
+	OrbesVisibles = 0, -- PROVISOIRE : orbes dessinées autour d'un habitat
 	OrbesPorteesVisibles = 6, -- PROVISOIRE : orbes dessinées sous le dragon en vol
 }
 
@@ -29,6 +31,16 @@ HabitatsVol.Vol = {
 	VitesseMult = 1.0, -- PROVISOIRE : vitesse de croisière = vitesse de vol du dragon × ce facteur
 	AllerMin = 2.5, -- PROVISOIRE : bornes du trajet aller (hors accroupi et décollage)
 	AllerMax = 7,
+	-- V318 (2026-12-19) : passage par le vortex extérieur, derrière la base (Layout.Local.QueueVortex)
+	AllerVortexMin = 6, -- PROVISOIRE : bornes de l'aller complet habitat -> vortex -> collecteur (hors collecte)
+	AllerVortexMax = 14,
+	RetourMin = 2.5, -- PROVISOIRE : bornes du retour collecteur -> habitat (= anciennes bornes de l'aller)
+	RetourMax = 7,
+	Collecte = 1.6, -- PROVISOIRE : secondes en vol stationnaire dans la queue du vortex (les orbes montent vers lui)
+	EcartVortex = 4, -- PROVISOIRE : studs entre le bout de la queue et le point de collecte, côté base
+	VariationVortex = 0.5, -- PROVISOIRE : radians d'écart d'un vol à l'autre autour de la queue
+	HauteurMurVortex = 12, -- PROVISOIRE : altitude mini du passage au-dessus du rempart du fond (tours ≈ 10,4)
+	AltitudeVortexCollecteur = 4, -- PROVISOIRE : marge au-dessus des deux points sur le trajet vortex -> collecteur
 	AltitudeCroisiere = 9, -- PROVISOIRE : au-dessus du plus haut des deux points (évite habitats et remparts)
 	HauteurSortie = 5, -- PROVISOIRE : montée verticale du décollage des habitats OUVERTS (sortie = nil)
 	-- V253 : habitats couverts (Habitats[i].sortie) : après la sortie horizontale, rampe de montée progressive

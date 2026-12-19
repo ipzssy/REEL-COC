@@ -51,10 +51,7 @@ local function ajouter(racine, groupe)
 			local cf = d.CFrame
 			local rx, ry, rz = cf:ToOrientation()
 			local _ = rx
-			local forme = if d:IsA("WedgePart")
-				then "coin"
-				elseif d:IsA("Part") then d.Shape.Name
-				else "Block"
+			local forme = if d:IsA("WedgePart") then "coin" elseif d:IsA("Part") then d.Shape.Name else "Block"
 			table.insert(sortie, {
 				g = groupe,
 				n = d.Name,
