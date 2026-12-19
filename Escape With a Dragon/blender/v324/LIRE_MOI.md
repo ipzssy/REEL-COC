@@ -37,41 +37,58 @@ Installation (place PRIVÉE, mode Édition, après accord) : même procédure qu
 `Material = Neon` (couleur proposée cyan 115, 225, 255) ; le jeu peut le teindre comme les autres néons.
 Les pistes de famille déjà publiées restent compatibles (mêmes noms d'os) ; `Selle` n'est animé par aucune piste.
 
-## B. Entrée de base en crâne de dragon — `entree_crane/`
+## B. Entrée de base en crâne de dragon — `entree_crane/` — **v2 (2026-12-19)**
 
-Unités = **studs BRUTS de la base V312** (réduits ×0,8 par `EchelleBase`, comme le reste de la base). Origine = sol au
-centre de l'ouverture actuelle (axe du rempart avant, z local = −M = −40,9) ; avant (vers la place) = −Y Blender
-(export FBX : −Z avant, Y haut ; recaler à l'installation comme pour `TeteDragon`).
+**v1 refusée** par le propriétaire (« ressemble trop à un rocher » : ellipsoïdes fondues par remaillage voxel, un seul
+œil visible de face). Conservée : `EntreeCrane_v1.fbx`, `EntreeCrane_v1.blend`, `stats_v1.json` (régénérable par
+`--modele entree_v1`).
+
+**v2** : crâne de dragon **low poly à facettes nettes**, construit par coupes (lofts) + booléens exacts, **sans
+remaillage** (`blender/scripts/v324_crane_v2.py`, appelé par `v324_modeles.py -- --modele entree`). Anatomie : museau
+allongé vers −Y (pointe à y = −22), arête nasale et crêtes maxillaires, naseaux creusés, marche frontale, arcades
+sourcilières en surplomb, **deux orbites tournées vers l'avant-extérieur** avec deux yeux néon en amande à pupille fendue
+(visibles de face), mâchoire supérieure évasée dont la lèvre (bourrelet de gencive) descend le long de l'arche, rangées de
+dents + 4 grands crocs supérieurs, branches de la mâchoire inférieure au sol avec dents et crocs dressés, menton plat sous
+le seuil, colonnes de charnière, arcs zygomatiques, fosses temporales, crête sagittale épineuse ; 2 grandes cornes
+annelées (vers l'extérieur puis l'arrière et le haut), 2 cornes arrière, 2 cornes de joue, 2 cornes de sourcil.
+Ombres des creux cuites en **couleur de sommet `Col`** (Crane, Cornes) dans le FBX.
+
+Unités = **studs BRUTS de la base V312** (réduits ×0,8 par `EchelleBase`). Origine = sol au centre du passage ; avant =
+−Y Blender (export FBX : −Z avant, Y haut, mêmes réglages qu'en v1).
 
 | Pièce (= MeshPart) | Triangles | Rôle / réglage proposé |
 |---|---|---|
-| `Crane` | 9 500 | os sculpté (écailles en relief, orbites, naseaux, fosses temporales), mâchoire inférieure au sol — Material Slate/Limestone, couleur os |
-| `Cornes` | 4 722 | 2 grandes cornes annelées, cornes de joue, cornes de sourcil, crête, épines du nez — ivoire |
-| `Dents` | 316 | crocs de plus en plus longs vers les côtés, tous HORS du passage |
-| `Yeux` | 960 | **Neon** (pièce séparée, couleur réglable) |
-| `Runes` | 420 | **Neon**, 14 glyphes gravés (front + colonnes de la gueule) — à allumer/éteindre |
-| `Plaque` | 108 | face plane 8,6 × 2,3 (+ biseau), centre (0 ; −9,25 ; 20,68), normale (0 ; −0,848 ; 0,53) : SurfaceGui du nom du propriétaire |
-| `Variante1_CornesOr` | 1 136 | gaines d'or sur les pointes de toutes les cornes |
-| `Variante2_Runes` | 864 | **Neon**, ~24 glyphes de plus (museau, flancs, mâchoire) |
-| `Variante3_Couronne` | 722 | couronne de 5 fleurons d'or + sertissure de la gemme |
-| `Variante3_Gemme` | 48 | **Neon**, gemme frontale |
+| `Crane` | 2 778 | os à facettes (voir ci-dessus) — couleur os ivoire |
+| `Cornes` | 1 404 | cornes annelées à facettes + épines (crête, chanfrein, joues) — ivoire plus sombre / brun clair |
+| `Dents` | 392 | dents, crocs, incisives : pointes toutes HORS de l'arche — blanc cassé |
+| `Yeux` | 72 | **Neon**, deux amandes par œil séparées par une fente (pupille) |
+| `Runes` | 372 | **Neon**, glyphes sur les colonnes de la gueule et sous les orbites |
+| `Plaque` | 44 | face plane 8,6 × 2,3 (+ biseau 0,12) sur la marche frontale, entre les arcades |
+| `Variante1_CornesOr` | 664 | gaines d'or sur les 42 % terminaux de toutes les cornes |
+| `Variante2_Runes` | 912 | **Neon**, glyphes du museau, des flancs des colonnes et des branches |
+| `Variante3_Couronne` | 78 | 5 fleurons d'or sur le crâne + 8 griffes de sertissure |
+| `Variante3_Gemme` | 20 | **Neon**, gemme frontale au-dessus de la plaque |
 
-Total sans variante 16 026 triangles ; avec les 3 variantes 18 796. Proposition d'évolution (PROVISOIRE, à brancher dans
-`majPorte`) : Renaissance 1 → `Variante1_CornesOr`, 3 → `Variante2_Runes`, 6 → `Variante3_*` (pièces masquées par
-`Transparency = 1` sinon) ; couleur des runes = couleur du stade du vortex comme l'actuel `ArcRunes`.
+Total sans variante **5 062** triangles ; avec les 3 variantes **6 736** (≤ 20 000).
 
-Dimensions : emprise au sol x ∈ [−15,8 ; 15,7] (porte actuelle ±13,3 ; rempart à partir de ±11), hauteur 33,7 (pointes
-des cornes), y ∈ [−17,3 ; 17,1] (les grandes cornes partent vers l'intérieur de la base au-dessus du rempart).
-**La base n'est pas agrandie.**
+**Largeur totale exacte (x) : 38,31** avec variantes, 38,19 sans (v1 : 38,54) — le jeu met l'envoi à l'échelle par sa
+largeur. Boîte : x ∈ [−19,155 ; 19,155], y ∈ [−22,14 ; 18,50], z ∈ [0 ; 38,27]. Emprise au sol x ∈ [−15 ; 15].
+⚠ Profondeur et hauteur plus grandes qu'en v1 (museau plus long vers la place : y min −22,1 au lieu de −17,3 ; pointes
+des cornes à 38,3 au lieu de 33,7) : vérifier dans Studio que le museau ne gêne rien devant la porte.
 
-Passage : gueule en **arche elliptique** de 21 de large au sol et 11 de haut au centre (porte actuelle : rectangle
-18 × 10,1), 17,3 de large à 6,25 (= personnage de 5 studs en jeu). Contrôle automatique : 0 sommet des dents, cornes,
-yeux, plaque et runes dans l'arche ; 20 sommets du `Crane` à moins de 5 cm du bord (lissage après découpe).
-Seuil : la lèvre du menton dépasse du sol d'environ 0,5 à 1 brut (≤ 0,8 stud).
+**Plaque** : centre (0 ; −5,687 ; 21,933), normale (0 ; −0,961 ; 0,276) = 16° de la verticale (v1 : 32°), face visible de
+face au-dessus des yeux. Le nom va sur la face avant de la boîte englobante.
 
-Collisions (à faire dans Studio) : `CanCollide = false` sur toutes les pièces décoratives, ou au minimum
-`CollisionFidelity = PreciseConvexDecomposition` sur `Crane` (une boîte englobante boucherait la gueule) ; garder des
-murs invisibles simples pour les colonnes.
+Passage : **arche elliptique** de 21 de large au sol et 11 de haut au centre, 17,3 de large à 6,25 (= personnage de 5 studs
+en jeu), y ∈ [−16,5 ; 9]. Contrôle automatique (stats.json) : **0 sommet et 0 face** de toutes les pièces dans l'arche
+(marge 0,05). Seuil : le menton plat dépasse du sol de 0,85 brut au plus.
+
+Collisions (à faire dans Studio) : `CanCollide = false` sur les pièces décoratives, ou au minimum
+`CollisionFidelity = PreciseConvexDecomposition` sur `Crane` (une boîte englobante boucherait la gueule).
+
+Rendus v2 : `CAPTURES/v324/blender/crane_v2_face.png`, `crane_v2_trois_quarts.png`, `crane_v2_profil.png`,
+`crane_v2_variantes.png` (variantes 1 + 2 + 3), `crane_v1_v2_comparaison.png` (v1 à gauche, v2 à droite, de face) —
+`-- --modele rendus_crane`.
 
 ## Rendus (locaux, Eevee) — `CAPTURES/v324/blender/`
 `fulguraile_trois_quarts.png`, `fulguraile_profil.png`, `fulguraile_tete.png`, `fulguraile_eclosion_debut.png`,
@@ -85,5 +102,5 @@ murs invisibles simples pour les colonnes.
   couleurs, cornes, yeux, queue et ailes, pas par l'anatomie. Les cornes sont imposantes ; à réduire si gênantes en selle.
 - `Eclosion` : la pose de départ est « recroquevillée tête basse » et non une vraie boule ; à vérifier en jeu dans
   la coquille.
-- Entrée : volumes encore un peu « boudinés » (fusion de formes + remaillage), couleurs à régler dans Studio (une seule
-  couleur par MeshPart) ; néons rendus presque blancs dans Blender (teinte réelle donnée par Roblox).
+- Entrée v2 : non encore vue dans Roblox ; une seule couleur par MeshPart, l'ombre des creux dépend de la prise en charge
+  des couleurs de sommet du FBX par l'importateur Roblox (sinon, seul l'éclairage du jeu marque les creux).

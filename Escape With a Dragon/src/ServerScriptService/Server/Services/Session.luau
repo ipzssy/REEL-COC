@@ -213,6 +213,13 @@ function Session.fact(player: Player, event: string, amount: number?)
 end
 
 -- Vitesse de marche hors portage d'œuf et hors étourdissement (amélioration Vitesse + bonus d'Index).
+-- V324 (corrections) : joueur à l'étape du premier œuf de l'introduction : la nuit ne l'arrête pas
+-- (zone sauvage ouverte pour lui, nid du biome 1 rempli, vol permis) ; le tutoriel marche à toute heure.
+function Session.introNuit(player: Player): boolean
+	local e = player:GetAttribute("IntroEtape")
+	return e == "oeuf" or e == "fuite"
+end
+
 function Session.refreshWalkSpeed(player: Player)
 	local profile, v = Session.profile(player), Session.Volatile[player]
 	if not profile or not v or v.carryingEgg or os.clock() < v.stunnedUntil then

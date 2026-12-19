@@ -5,8 +5,8 @@
 -- ensuite réduite ×0,8 par EchelleBase avec tout le reste). Origine = sol au centre de l'ouverture, avant = −Z.
 -- À exécuter en mode Édition, dans la place PRIVÉE. Ré-exécutable. Aucune collision (la porte V312 invisible les garde).
 local RS = game:GetService("ReplicatedStorage")
-local MODELE = 134249324156690 -- téléversé le 2026-12-19 (Open Cloud, V324)
-local LARGEUR_BRUTE = 38.54
+local MODELE = 101491550237175 -- v2 (crâne à mâchoires, 2026-12-19) ; v1 conservée : 134249324156690
+local LARGEUR_BRUTE = 38.31 -- v1 : 38,54
 
 local OS = Color3.fromRGB(214, 200, 172)
 local IVOIRE = Color3.fromRGB(236, 226, 200)
@@ -49,9 +49,14 @@ lot:Destroy()
 m.WorldPivot = CFrame.new()
 m:ScaleTo(LARGEUR_BRUTE / 2048)
 m:SetAttribute("Provisoire", true)
+-- l'installation précédente est CONSERVÉE (renommée), jamais détruite
 local ancien = assets:FindFirstChild("EntreeCrane")
 if ancien then
-	ancien:Destroy()
+	local garde = assets:FindFirstChild("EntreeCrane_precedente")
+	if garde then
+		garde:Destroy()
+	end
+	ancien.Name = "EntreeCrane_precedente"
 end
 m.Parent = assets
 local _, taille = m:GetBoundingBox()

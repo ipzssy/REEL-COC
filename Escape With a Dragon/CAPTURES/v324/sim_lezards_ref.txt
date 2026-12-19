@@ -1,0 +1,76 @@
+RÉGLAGE : premier lot actuel, intervalle actuel s, 3e habitat actuel, croissance actuel
+== Vente à la main : non (lézards seuls) (18 parties : 6 heures d'arrivée × 3 graines, médianes)
+  dragon de départ posé     1:30
+  1re caresse (interaction)    —    (non atteint 18/18)
+  cadeau du jour 1            1:30
+  1er lézard adopté         4:32
+  1er décollage              1:47
+  1re orbe déposée          1:53
+  1er revenu                  4:32
+  1er départ zone sauvage    1:32
+  1er œuf ramené            3:04
+  1re éclosion               3:17
+  2e habitat occupé          3:17
+  1re amélioration           5:10
+  3e habitat acheté          1:30
+  4e habitat acheté         10:46
+  2e éclosion                6:19
+  3e éclosion                7:20
+  Temps morts > 60 s : 4 par partie, plus long  1:24, total  4:42 ; gagné en 30 min : 21296 pièces ; revenu final 1311/min
+Exemple (arrivée au début du jour, graine 7) :
+   1:30  fin de l'introduction : dragon de départ RARE dans l'habitat 1
+   1:30  cadeau du jour 1 (150)
+   1:30  habitat 3 acheté (150)
+   1:32  1er départ en zone sauvage
+   1:47  1er décollage (lot de 2 orbes)
+   1:53  1re orbe déposée au collecteur
+   2:36  œuf n° 1 ramené (Commun Gros)
+   2:49  éclosion n° 1 (Commun Gros)
+   2:49  habitat 2 occupé
+   3:45  œuf n° 2 ramené (Commun Grand)
+   4:54  œuf n° 3 ramené (Rare Petit)
+   5:07  1er lézard adopté au levier (250)
+   5:07  1re vente à la main
+   5:07  1er revenu
+   5:11  1re amélioration (dragon Level, 72)
+   5:14  1re vente par un lézard
+   5:51  éclosion n° 2 (Commun Grand)
+   5:51  habitat 3 occupé
+   6:42  éclosion n° 3 (Rare Petit)
+   7:04  1er œuf perdu (rattrapé)
+   8:19  œuf n° 4 ramené (Commun Petit)
+   8:24  habitat 4 acheté (300)
+   8:24  habitat 4 occupé
+   8:37  éclosion n° 4 (Commun Petit)
+   9:30  œuf n° 5 ramené (PeuCommun DemiGrand)
+  10:43  œuf n° 6 ramené (Commun Petit)
+  11:01  éclosion n° 5 (Commun Petit)
+  11:30  éclosion n° 6 (PeuCommun DemiGrand)
+  13:04  œuf n° 7 ramené (Commun Petit)
+  13:22  éclosion n° 7 (Commun Petit)
+  14:17  œuf n° 8 ramené (PeuCommun DemiGrand)
+  15:36  œuf n° 9 ramené (PeuCommun Petit)
+  16:06  éclosion n° 8 (PeuCommun Petit)
+  16:17  éclosion n° 9 (PeuCommun DemiGrand)
+  16:49  œuf n° 10 ramené (Commun Petit)
+  17:07  éclosion n° 10 (Commun Petit)
+  19:04  œuf n° 11 ramené (PeuCommun Grand)
+  20:19  œuf n° 12 ramené (Commun Moyen)
+  20:51  éclosion n° 11 (Commun Moyen)
+  21:32  œuf n° 13 ramené (Commun Moyen)
+  22:04  éclosion n° 12 (Commun Moyen)
+  22:43  œuf n° 14 ramené (PeuCommun Petit)
+  23:12  éclosion n° 13 (PeuCommun Grand)
+  23:13  éclosion n° 14 (PeuCommun Petit)
+  25:04  œuf n° 15 ramené (Commun Moyen)
+  25:36  éclosion n° 15 (Commun Moyen)
+  26:13  œuf n° 16 ramené (Commun Moyen)
+  26:45  éclosion n° 16 (Commun Moyen)
+  27:22  œuf n° 17 ramené (PeuCommun Petit)
+  27:52  éclosion n° 17 (PeuCommun Petit)
+  28:31  œuf n° 18 ramené (Commun Grand)
+  temps mort 10:48 -> 12:00 (72 s)
+  temps mort 16:56 -> 18:00 (64 s)
+  temps mort 22:48 -> 24:00 (72 s)
+  temps mort 28:36 -> 30:00 (84 s)
+Biomes (simulation longue v10, 6 graines, médianes) : biome 2 accessible  0:00, biome 5 accessible 48:10, 1er œuf hors biome 1 59:28

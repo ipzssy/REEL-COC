@@ -825,10 +825,17 @@ def rendus():
     photo(sc, os.path.join(CAPT, "entree_crane_toutes_variantes.png"), (-24, -40, 16), (0, -2, 15), lens=40)
 
 
+exec(compile(open(os.path.join(ICI, "v324_crane_v2.py"), encoding="utf-8").read(), os.path.join(ICI, "v324_crane_v2.py"), "exec"))
+
+
 if OPT["modele"] == "dragon":
     dragon()
 elif OPT["modele"] == "entree":
+    entree_v2()          # v2 (2026-12-19) : crâne low poly à facettes ; l'ancienne version reste dans entree()
+elif OPT["modele"] == "entree_v1":
     entree()
+elif OPT["modele"] == "rendus_crane":
+    rendus_crane()
 elif OPT["modele"] == "rendus":
     rendus()
 print("[v324] fini", OPT["modele"], flush=True)

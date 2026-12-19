@@ -1,0 +1,72 @@
+{
+ "unites": "studs BRUTS de la base V312 (x 0,8 = EchelleBase -> studs en jeu)",
+ "triangles": {
+  "Crane": 9500,
+  "Cornes": 4722,
+  "Dents": 316,
+  "Yeux": 960,
+  "Plaque": 108,
+  "Runes": 420,
+  "Variante1_CornesOr": 1136,
+  "Variante2_Runes": 864,
+  "Variante3_Couronne": 722,
+  "Variante3_Gemme": 48,
+  "total_base": 16026,
+  "total_toutes_variantes": 18796
+ },
+ "boite": [
+  [
+   -19.27,
+   -17.25,
+   -0.85
+  ],
+  [
+   19.27,
+   17.12,
+   33.68
+  ]
+ ],
+ "emprise_sol_x": [
+  -15.79,
+  15.73
+ ],
+ "passage_libre": {
+  "forme": "arche elliptique",
+  "largeur_au_sol": 21.0,
+  "hauteur_centre": 11.0,
+  "largeur_a_6_25_bruts": 17.28,
+  "seuil": 1.0,
+  "y": [
+   -16.5,
+   9.0
+  ],
+  "sommets_dans_le_passage": {
+   "Crane": 20,
+   "Cornes": 0,
+   "Dents": 0,
+   "Yeux": 0,
+   "Plaque": 0,
+   "Runes": 0,
+   "Variante2_Runes": 24,
+   "Variante1_CornesOr": 0,
+   "Variante3_Couronne": 0,
+   "Variante3_Gemme": 0
+  }
+ },
+ "plaque": {
+  "centre": [
+   0.0,
+   -9.252,
+   20.679
+  ],
+  "normale": [
+   0.0,
+   -0.848,
+   0.53
+  ],
+  "taille": [
+   8.84,
+   2.54
+  ]
+ }
+}

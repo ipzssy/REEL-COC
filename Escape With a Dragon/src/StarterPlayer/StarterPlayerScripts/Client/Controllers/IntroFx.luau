@@ -31,7 +31,7 @@ local TEXTES: { [string]: string } = {
 	incubation = "L'œuf va éclore…",
 	monter = "Ton dragon est né ! Monte sur son dos.",
 	envol = "Envole-toi et traverse les anneaux de lumière !",
-	piste = "Cours sur la piste avec l'œuf : tu gagnes de la vitesse.",
+	piste = "Cours sur la piste d'entraînement : chaque tour te rend plus rapide.",
 }
 
 local etat = {
@@ -120,6 +120,75 @@ local function chemin(parent: Instance, cible: BasePart)
 	col.Transparency = 0.7
 	col.Anchored, col.CanCollide, col.CanQuery, col.CanTouch, col.CastShadow = true, false, false, false, false
 	col.Parent = parent
+end
+
+-- V324 (corrections) : le PREMIER œuf est spectaculaire et reconnaissable de loin, de jour comme de nuit :
+-- grande lumière dorée, gerbe d'étincelles, anneau lumineux qui tourne, rayons qui montent vers le ciel
+local function premierOeuf(parent: Instance, c: BasePart)
+	local l = Instance.new("PointLight")
+	l.Color = OR
+	l.Brightness = 5
+	l.Range = 30
+	l.Shadows = false
+	l.Parent = c
+	TweenService:Create(l, TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+		Brightness = 2,
+		Range = 22,
+	}):Play()
+	local pe = Instance.new("ParticleEmitter")
+	pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	pe.Color = ColorSequence.new(OR, Color3.new(1, 1, 1))
+	pe.LightEmission = 1
+	pe.Rate = 30
+	pe.Lifetime = NumberRange.new(1, 1.8)
+	pe.Speed = NumberRange.new(3, 7)
+	pe.SpreadAngle = Vector2.new(35, 35)
+	pe.EmissionDirection = Enum.NormalId.Top
+	pe.Acceleration = Vector3.new(0, -3, 0)
+	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(1, 0) })
+	pe.Parent = c
+	local anneau = Instance.new("Part")
+	anneau.Name = "AnneauPremierOeuf"
+	anneau.Shape = Enum.PartType.Cylinder
+	anneau.Size = Vector3.new(0.25, 7, 7)
+	anneau.Material = Enum.Material.Neon
+	anneau.Color = OR
+	anneau.Transparency = 0.35
+	anneau.Anchored, anneau.CanCollide, anneau.CanQuery, anneau.CanTouch, anneau.CastShadow =
+		true, false, false, false, false
+	anneau.CFrame = CFrame.new(c.Position - Vector3.new(0, 0.6, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+	anneau.Parent = parent
+	local trou = anneau:Clone()
+	trou.Name = "AnneauInterieur"
+	trou.Size = Vector3.new(0.3, 5.6, 5.6)
+	trou.Color = Color3.new(1, 1, 1)
+	trou.Transparency = 0.75
+	trou.Parent = parent
+	local t0 = os.clock()
+	local con
+	con = RunService.RenderStepped:Connect(function()
+		if not anneau.Parent then
+			con:Disconnect()
+			return
+		end
+		local k = os.clock() - t0
+		local s = 1 + 0.12 * math.sin(k * 4)
+		anneau.Size = Vector3.new(0.25, 7 * s, 7 * s)
+		anneau.CFrame = CFrame.new(c.Position + Vector3.new(0, -0.6 + 0.3 * math.sin(k * 2), 0))
+			* CFrame.Angles(0, k * 1.5, math.pi / 2)
+		trou.CFrame = anneau.CFrame
+	end)
+	local rayons = Instance.new("ParticleEmitter")
+	rayons.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	rayons.Color = ColorSequence.new(OR)
+	rayons.LightEmission = 1
+	rayons.Rate = 6
+	rayons.Lifetime = NumberRange.new(2.2, 2.6)
+	rayons.Speed = NumberRange.new(10, 14)
+	rayons.SpreadAngle = Vector2.new(4, 4)
+	rayons.EmissionDirection = Enum.NormalId.Top
+	rayons.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.6), NumberSequenceKeypoint.new(1, 0.2) })
+	rayons.Parent = c
 end
 
 local function halo(parent: Instance, objet: Instance)
@@ -236,6 +305,7 @@ local function majRepere()
 				local c = ancre(f, p.Position)
 				etat.cible = c
 				chemin(f, c)
+				premierOeuf(f, c)
 			end
 		end
 	elseif (e == "fuite" or e == "couveuse" or e == "incubation") and b then

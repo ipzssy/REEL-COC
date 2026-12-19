@@ -481,7 +481,15 @@ function EggService.pickUp(player: Player, n: NestState)
 	local char = player.Character
 	local head = char and char:FindFirstChild("Head") :: BasePart?
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	if not v or not head or not hum or v.carryingEgg or not n.content or not n.model or DayNightService.IsNight then
+	if
+		not v
+		or not head
+		or not hum
+		or v.carryingEgg
+		or not n.content
+		or not n.model
+		or (DayNightService.IsNight and not Session.introNuit(player))
+	then
 		return
 	end
 	if (head.Position - n.model.Position).Magnitude > 16 then
@@ -1716,9 +1724,20 @@ function EggService.start()
 	task.spawn(function()
 		while true do
 			task.wait(1)
-			if not DayNightService.IsNight then
+			-- V324 : la nuit, le biome 1 garde des œufs pour un joueur qui commence l'introduction
+			local introNuit = false
+			if DayNightService.IsNight then
+				for _, p in Players:GetPlayers() do
+					introNuit = introNuit or Session.introNuit(p)
+				end
+			end
+			if not DayNightService.IsNight or introNuit then
 				for _, n in nests do
-					if not n.model and os.clock() >= n.respawnAt then
+					if
+						not n.model
+						and os.clock() >= n.respawnAt
+						and (not DayNightService.IsNight or (n.biome == 1 and n.part:GetAttribute("Perche") ~= true))
+					then
 						n.respawnAt = math.huge
 						spawnNest(n)
 					end

@@ -1351,25 +1351,12 @@ end)
 -- ===== invites de la base (panneau d'amélioration, stations de Roll) =====
 local function bindBasePrompts(baseIndex: number)
 	local base = Workspace:WaitForChild("Monde"):WaitForChild("Base" .. baseIndex)
-	local function prompt(part: Instance, action: string, f: () -> ())
-		if part:FindFirstChild("InviteLocale") then
-			return
-		end
-		local p = Instance.new("ProximityPrompt")
-		p.Name = "InviteLocale"
-		p.ActionText = action
-		p.MaxActivationDistance = 14
-		p.RequiresLineOfSight = false
-		p.Triggered:Connect(f)
-		p.Parent = part
-	end
 	-- StreamingEnabled : les pièces arrivent et repartent. On ne bloque jamais sur WaitForChild (rendement infini vu
 	-- en Studio) et on recrée l'invite à chaque retour de la pièce.
 	local function essayer(child: Instance)
+		-- V324 (corrections) : plus d'invite « Améliorations » au milieu de l'entrée (demande du propriétaire) ;
+		-- on améliore aux panneaux physiques PRODUCTION / PROGRESSION ou par le bouton « Améliorer » du HUD
 		if child.Name == "PanneauAmeliorations" then
-			prompt(child, "Améliorations", function()
-				Hud.open("Ameliorations")
-			end)
 			return
 		end
 		-- 2026-12-18 nuit : plus de fenêtre de Roll ; le lancement se fait sur les socles (Controllers/SoclesFx)

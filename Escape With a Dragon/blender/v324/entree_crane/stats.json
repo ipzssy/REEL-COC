@@ -1,34 +1,37 @@
 {
+ "version": "v2 (2026-12-19) — low poly à facettes, sections lofts + booléens exacts, sans remaillage",
  "unites": "studs BRUTS de la base V312 (x 0,8 = EchelleBase -> studs en jeu)",
+ "largeur_totale_x": 38.31,
+ "largeur_totale_x_sans_variante": 38.188,
  "triangles": {
-  "Crane": 9500,
-  "Cornes": 4722,
-  "Dents": 316,
-  "Yeux": 960,
-  "Plaque": 108,
-  "Runes": 420,
-  "Variante1_CornesOr": 1136,
-  "Variante2_Runes": 864,
-  "Variante3_Couronne": 722,
-  "Variante3_Gemme": 48,
-  "total_base": 16026,
-  "total_toutes_variantes": 18796
+  "Crane": 2778,
+  "Cornes": 1404,
+  "Dents": 392,
+  "Yeux": 72,
+  "Plaque": 44,
+  "Runes": 372,
+  "Variante1_CornesOr": 664,
+  "Variante2_Runes": 912,
+  "Variante3_Couronne": 78,
+  "Variante3_Gemme": 20,
+  "total_base": 5062,
+  "total_toutes_variantes": 6736
  },
  "boite": [
   [
-   -19.27,
-   -17.25,
-   -0.85
+   -19.155,
+   -22.137,
+   0.0
   ],
   [
-   19.27,
-   17.12,
-   33.68
+   19.155,
+   18.495,
+   38.27
   ]
  ],
  "emprise_sol_x": [
-  -15.79,
-  15.73
+  -15.0,
+  15.0
  ],
  "passage_libre": {
   "forme": "arche elliptique",
@@ -41,13 +44,25 @@
    9.0
   ],
   "sommets_dans_le_passage": {
-   "Crane": 20,
+   "Crane": 0,
    "Cornes": 0,
    "Dents": 0,
    "Yeux": 0,
    "Plaque": 0,
    "Runes": 0,
-   "Variante2_Runes": 24,
+   "Variante2_Runes": 0,
+   "Variante1_CornesOr": 0,
+   "Variante3_Couronne": 0,
+   "Variante3_Gemme": 0
+  },
+  "faces_dans_le_passage": {
+   "Crane": 0,
+   "Cornes": 0,
+   "Dents": 0,
+   "Yeux": 0,
+   "Plaque": 0,
+   "Runes": 0,
+   "Variante2_Runes": 0,
    "Variante1_CornesOr": 0,
    "Variante3_Couronne": 0,
    "Variante3_Gemme": 0
@@ -56,17 +71,19 @@
  "plaque": {
   "centre": [
    0.0,
-   -9.252,
-   20.679
+   -5.687,
+   21.933
   ],
   "normale": [
    0.0,
-   -0.848,
-   0.53
+   -0.961,
+   0.276
   ],
   "taille": [
    8.84,
    2.54
-  ]
- }
+  ],
+  "inclinaison_depuis_verticale_deg": 16
+ },
+ "ombres": "couleur de sommet « Col » (occlusion cuite) sur Crane et Cornes ; une seule couleur par MeshPart sinon"
 }

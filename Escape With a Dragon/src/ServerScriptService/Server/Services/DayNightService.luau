@@ -61,7 +61,7 @@ local function onPhase(night: boolean)
 			local v = Session.Volatile[p]
 			if v then
 				v.inWildAtNightfall = inWild(p)
-				if v.inWildAtNightfall then
+				if v.inWildAtNightfall and not Session.introNuit(p) then
 					Session.notify(
 						p,
 						"Warning",
@@ -76,7 +76,7 @@ local function onPhase(night: boolean)
 			end
 			for _, p in Players:GetPlayers() do
 				local v = Session.Volatile[p]
-				if v and inWild(p) and not v.carryingEgg then
+				if v and inWild(p) and not v.carryingEgg and not Session.introNuit(p) then
 					sendHome(p)
 				end
 			end
@@ -106,7 +106,7 @@ function DayNightService.start()
 			if s.isNight then
 				for _, p in Players:GetPlayers() do
 					local v = Session.Volatile[p]
-					if v and not v.inWildAtNightfall and inWild(p) then
+					if v and not v.inWildAtNightfall and inWild(p) and not Session.introNuit(p) then
 						sendHome(p)
 						Session.notify(p, "Warning", "La zone sauvage est fermée la nuit")
 					elseif v and v.inWildAtNightfall and not inWild(p) then
@@ -129,7 +129,7 @@ function DayNightService.start()
 		end
 		if where == "Home" then
 			sendHome(player)
-		elseif DayNightService.IsNight then
+		elseif DayNightService.IsNight and not Session.introNuit(player) then
 			Session.notify(player, "Error", "La zone sauvage est fermée la nuit")
 		else
 			player.Character:PivotTo(Layout.WildSpawn * CFrame.Angles(0, math.pi, 0))

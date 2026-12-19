@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+<radialGradient id="aura" cx="50%" cy="55%" r="50%"><stop offset="0" stop-color="#fff3b0" stop-opacity=".9"/><stop offset="1" stop-color="#ffcc33" stop-opacity="0"/></radialGradient>
+<linearGradient id="boite" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5d8f"/><stop offset="1" stop-color="#c0245a"/></linearGradient>
+<linearGradient id="cote" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a71d4c"/><stop offset="1" stop-color="#7c1238"/></linearGradient>
+<linearGradient id="couv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff86ad"/><stop offset="1" stop-color="#e0336d"/></linearGradient>
+<linearGradient id="ruban" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a0"/><stop offset=".5" stop-color="#ffc928"/><stop offset="1" stop-color="#d88a00"/></linearGradient>
+</defs>
+<circle cx="256" cy="280" r="240" fill="url(#aura)"/>
+<g stroke="#3b1020" stroke-width="10" stroke-linejoin="round">
+<path d="M96 250 L256 300 L256 470 L96 420 Z" fill="url(#boite)"/>
+<path d="M416 250 L256 300 L256 470 L416 420 Z" fill="url(#cote)"/>
+<path d="M76 210 L256 262 L256 318 L76 266 Z" fill="url(#couv)"/>
+<path d="M436 210 L256 262 L256 318 L436 266 Z" fill="#c42a5f"/>
+<path d="M76 210 L256 160 L436 210 L256 262 Z" fill="#ff9dbd"/>
+<path d="M150 228 L190 240 L190 440 L150 428 Z" fill="url(#ruban)"/>
+<path d="M362 228 L322 240 L322 440 L362 428 Z" fill="url(#ruban)"/>
+<path d="M150 228 L326 178 L362 190 L190 240 Z" fill="url(#ruban)"/>
+<path d="M362 228 L186 178 L150 190 L322 240 Z" fill="url(#ruban)"/>
+<path d="M256 186 C190 110 120 120 140 170 C155 205 220 200 256 186 Z" fill="url(#ruban)"/>
+<path d="M256 186 C322 110 392 120 372 170 C357 205 292 200 256 186 Z" fill="url(#ruban)"/>
+<circle cx="256" cy="186" r="26" fill="#ffd84a"/>
+</g>
+<path d="M112 262 L240 300" stroke="#fff" stroke-opacity=".35" stroke-width="10" stroke-linecap="round"/>
+<g fill="#fff"><path d="M70 120 l8 22 22 8 -22 8 -8 22 -8 -22 -22 -8 22 -8z"/><path d="M430 90 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6z"/><path d="M450 330 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z"/></g>
+</svg>

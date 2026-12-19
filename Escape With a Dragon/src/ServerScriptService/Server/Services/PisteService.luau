@@ -53,7 +53,16 @@ end
 local function pisteSous(player: Player): number?
 	local v = Session.Volatile[player]
 	local root = rootOf(player)
-	if not v or not root or v.carryingEgg or v.mount or player:GetAttribute("EnDuel") == true then
+	-- V324 (corrections) : on s'entraîne À PIED, en courant pour de vrai (œuf porté permis) ; jamais en vol ni
+	-- en survolant la piste, ni immobile
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if not v or not root or not hum or v.mount or player:GetAttribute("EnDuel") == true then
+		return nil
+	end
+	if
+		hum.FloorMaterial == Enum.Material.Air
+		or Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z).Magnitude < 4
+	then
 		return nil
 	end
 	-- 2026-12-19 : seul le PROPRIÉTAIRE s'entraîne sur sa piste (un visiteur peut la regarder, pas l'utiliser)
@@ -93,8 +102,8 @@ local function progresser(player: Player, profile: { [string]: any }, dt: number
 		-- (attributs « PisteGain » = niveaux gagnés, « PisteGainId » = compteur qui déclenche l'animation)
 		player:SetAttribute("PisteGain", gagne)
 		player:SetAttribute("PisteGainId", ((player:GetAttribute("PisteGainId") :: number?) or 0) + 1)
-		Session.fact(player, "piste_gain", gagne)
-		local _ = source
+		-- seule la vraie piste fait avancer l'introduction (l'aventure a son propre fait)
+		Session.fact(player, if source == "Piste" then "piste_gain" else "aventure_gain", gagne)
 	end
 end
 
@@ -110,8 +119,9 @@ local function tick()
 		if player:GetAttribute("PisteNiveau") ~= e.level then
 			publier(player, e)
 		end
-		-- expérience d'AVENTURE : porter un véritable œuf (à pied ou en vol) fait progresser la piste, à taux réduit
-		if v.carryingEgg then
+		-- expérience d'AVENTURE : porter un véritable œuf À PIED fait progresser la piste, à taux réduit
+		-- (V324, corrections : plus en vol, le vol ne donne jamais de vitesse)
+		if v.carryingEgg and not v.mount then
 			local d = math.clamp(now - (aventure[player] or now), 0, 1)
 			aventure[player] = now
 			if d > 0 then
