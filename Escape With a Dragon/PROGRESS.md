@@ -1,6 +1,12 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
-## 2026-12-19 — V319 ÉCRITE (retour ChatGPT sur la V318 ; tests verts ; rien publié)
+## 2026-12-19 — V319 PRÊTE À TESTER (place privée, version 321 ; V317 conservée ; rien publié)
+Synchronisée (VortexStages, VortexFx, Pupitres). Essai court en jeu (Studio réduit) : aucune erreur, client 60 i/s,
+tornade proche : 6 orbes à traînées au stade 0 (bases lointaines : version allégée), 2 avant-corps construits.
+Profil d'essai du propriétaire : `ServerStorage.ProfilVierge = "Proprietaire_V319"` (départ débutant, aucune autre
+sauvegarde lue ni écrite). Non vu à l'image : rendu de la tornade V319 et des avant-corps (Studio non affiché).
+
+### V319 écrite
 Disposition V318 validée (tornades derrière les bases conservées). Tornade plus lisible dès le stade 0 (bras et bord
 plus opaques, plus d'éclat), orbes lumineuses dont les traînées dessinent des spirales dans l'entonnoir (6 au stade 0,
 +2 par Renaissance, traînées plus longues et lumière plus forte à chaque palier). Panneaux sertis dans un avant-corps
