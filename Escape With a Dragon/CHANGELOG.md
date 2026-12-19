@@ -1,5 +1,9 @@
 # CHANGELOG.md
 
+## 2026-12-19 — V324 corrections (essais)
+- `TESTS.md` : intro complète jouée au clavier, essais en arrière-plan (Roll, tapis, capture, reprise, migration).
+- `CAPTURES/v324/finale/` : 7 captures, planche, vidéo de 30 s.
+
 ## 2026-12-19 — V324 (suite : installation, nid perché, simulations, essai en jeu)
 - Fulguraile : `Config/DragonDepart.V324`, `ModelFactory.dragon(sp, mutation, depart)`, attribut d'habitat
   `DragonDepart`, 5e champ de `Monture`, `depart` dans la révélation d'éclosion ; installeur `tools/studio/install_fulguraile_v324.luau`.

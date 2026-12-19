@@ -14,6 +14,24 @@ Invites déclenchées comme un appui sur E (ProximityPrompt:InputHoldBegin côt�
 | Alertes après retour à la base | NON VÉRIFIÉ : Studio s'est fermé pendant l'essai |
 | Vidéos, nids perchés, crâne v2 vu en jeu, ailes des gardiens, vol rapide | NON FAITS : Studio ne doit pas passer devant Netflix (consigne du propriétaire) |
 
+## V324 corrections — partie filmée au clavier (2026-12-19, place privée v330, profil neuf Essai_V324_film1, accord du propriétaire)
+Déplacements au clavier (W/A/D/Espace/E/F) et clics de souris dans le jeu ; caméra orientée par script pour diriger.
+| Étape | Résultat |
+|---|---|
+| Premier œuf | colonne de lumière, anneau, étincelles bien visibles (capture 01) ; atteint à pied, E : œuf volé, poursuite lancée |
+| Fuite | retour au village à pied, poursuite arrêtée, étape « couveuse » |
+| Couveuse | E sur l'incubateur : « Œuf posé », incubation ~2 min 30, puis E : éclosion (capture 02), dragon Rare Voltrave |
+| Monter | bouton Monture -> « Choisir comme monture » (harnais d'apprenti) -> « Monter » : étape envol |
+| Envol | Espace : décollage ; 3 anneaux traversés en vol réel ; étape piste |
+| Piste | à pied sur la piste de la base : « Entrainement=piste », niveau 3 -> 4, vitesse 19,5 -> 20,0, intro « libre » |
+| Cadeaux | rappel à gauche après l'intro ; fenêtre « Cadeaux du jour », 7 cartes colorées (capture 07) |
+| DÉFAUT 1 | en vol vers l'anneau 1, le dragon reste BLOQUÉ contre une corne de l'entrée (capture 04) ; cause à vérifier (crâne v2 ou porte V312) |
+| DÉFAUT 2 | le dragon choisi comme monture ne produit plus : revenu 331/min -> 0/min (seul dragon du nouveau joueur) |
+| DÉFAUT 3 | bouton rouge de fermeture des cadeaux : la croix ne s'affiche pas |
+| DÉFAUT 4 | en vol, l'avancée fait perdre de l'altitude : il faut tenir Espace pour rester à hauteur des anneaux (contrôle peu intuitif) |
+| Vidéo | 30 s seulement (l'enregistreur de Studio s'arrête seul) : marche jusqu'au premier œuf |
+| Non refait | vente, Roll, capture et reprise (déjà vérifiés en arrière-plan) ; ailes des gardiens, nids perchés, poursuites aériennes |
+
 ## V324 en jeu — 2026-12-19 (place privée v328, profil neuf Essai_V324_c, Studio affiché avec accord)
 | Essai | Résultat |
 |---|---|

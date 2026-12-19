@@ -1,5 +1,11 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+## 2026-12-19 — V324 CORRECTIONS : INTRO COMPLÈTE JOUÉE AU CLAVIER (place privée v330 ; rien publié)
+- Intro entière jouée sans déplacement automatique du jeu : œuf -> fuite -> couveuse -> éclosion -> monture -> 3 anneaux -> piste -> libre.
+- Vérifiés en arrière-plan : Roll gratuit, sac rempli + tapis vert avant tout lézard, adoption, capture sans téléportation, reprise de l'œuf, migration.
+- Défauts trouvés : dragon bloqué par une corne de l'entrée en vol ; monture = revenu 0 ; croix absente sur la fenêtre des cadeaux ;
+  vol qui perd de l'altitude. Captures : `CAPTURES/v324/finale/`. V324 NON publiée (accord requis).
+
 ## 2026-12-19 — V324 SYNCHRONISÉE ET ESSAYÉE EN JEU AVEC UN PROFIL NEUF (place privée v328 ; rien publié)
 check.sh TOUT EST VERT. Place privée synchronisée et sauvegardée (version 328 ; V323 conservée dans l'historique et le
 tag `v323-essai-prive`). Fait depuis l'étape 1 : Fulguraile installé (variante exclusive du dragon `depart`, habitat,
