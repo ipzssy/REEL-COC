@@ -4384,6 +4384,10 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 	-- 3. PORTE DRACONIQUE : deux piliers à tête de dragon, linteau gravé du nom du propriétaire, arc de runes, braseros.
 	-- Évolue à chaque Renaissance (gemmes, flammes, ailes sculptées au palier 3) : majPorte plus bas.
 	local zP = -M
+	local avantPorte: { [Instance]: boolean } = {} -- V324 : pièces déjà là (le reste = la porte, remplaçable par le crâne)
+	for _, c in A:GetDescendants() do
+		avantPorte[c] = true
+	end
 	for _, sx in { -1, 1 } do
 		local x = sx * (PORTE + 1.8)
 		rPart(A, "PilierSocle", Vector3.new(5, 1.4, 5), L(x, 0.7, zP), REF.PierreSombre, Enum.Material.Slate, true)
@@ -4513,9 +4517,78 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 			(w :: BasePart).Transparency = if rebirths >= 3 then 0 else 1
 		end
 	end
+	-- V324 (brief §11) : ENTRÉE EN CRÂNE DE DRAGON (blender/v324/entree_crane, installée dans
+	-- ReplicatedStorage.Assets.EntreeCrane par tools/studio/install_entree_crane_v324.luau). La gueule ouverte est le
+	-- passage ; la porte V312 devient invisible mais garde ses collisions (piliers et linteau = bords de la gueule) ;
+	-- nom du propriétaire gravé sur la plaque du front ; variantes : Renaissance 1 cornes d'or, 3 runes, 6 couronne.
+	-- Sans l'asset (Lune, autre place) : porte V312 inchangée.
+	local assetsRS = game:GetService("ReplicatedStorage"):FindFirstChild("Assets")
+	local craneModele = assetsRS and assetsRS:FindFirstChild("EntreeCrane")
+	local crane: Model? = nil
+	local nomCrane: TextLabel? = nil
+	if craneModele and craneModele:IsA("Model") then
+		for _, c in A:GetDescendants() do
+			if not avantPorte[c] then
+				if c:IsA("BasePart") then
+					c.Transparency = 1
+					c.CastShadow = false
+				elseif c:IsA("Light") or c:IsA("ParticleEmitter") or c:IsA("SurfaceGui") or c:IsA("Fire") then
+					(c :: any).Enabled = false
+				end
+			end
+		end
+		local cr = craneModele:Clone()
+		cr.Name = "EntreeCrane"
+		cr:PivotTo(L(0, 0, zP))
+		for _, d in cr:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored = true
+				d.CanCollide, d.CanQuery, d.CanTouch = false, false, false
+			end
+		end
+		local pl = cr:FindFirstChild("Plaque", true)
+		if pl and pl:IsA("BasePart") then
+			nomCrane = rTexte(pl, Enum.NormalId.Front, "Base libre", 160)
+		end
+		cr.Parent = model
+		crane = cr
+		ailes:ClearAllChildren() -- les ailes sculptées de la porte ne réapparaissent pas au palier 3
+	end
+	local function majCrane(rebirths: number)
+		if not crane then
+			return
+		end
+		local stade = VortexStages.forRebirths(math.max(rebirths, 0)).core
+		for _, d in crane:GetDescendants() do
+			if d:IsA("BasePart") then
+				local n = d.Name
+				if n == "Variante1_CornesOr" then
+					d.Transparency = if rebirths >= 1 then 0 else 1
+				elseif n == "Variante2_Runes" then
+					d.Transparency = if rebirths >= 3 then 0.1 else 1
+					d.Color = stade
+				elseif n == "Variante3_Couronne" or n == "Variante3_Gemme" then
+					d.Transparency = if rebirths >= 6 then 0 else 1
+					if n == "Variante3_Gemme" then
+						d.Color = stade
+					end
+				elseif n == "Runes" or n == "Yeux" then
+					d.Color = if rebirths >= 1 then stade else V3.Rune
+				end
+			end
+		end
+	end
 	majPorte(0)
+	majCrane(0)
 	model:GetAttributeChangedSignal("Rebirths"):Connect(function()
-		majPorte((model:GetAttribute("Rebirths") :: number?) or 0)
+		local r = (model:GetAttribute("Rebirths") :: number?) or 0
+		majPorte(r)
+		majCrane(r)
+		if crane then -- la porte invisible ne se rallume pas aux Renaissances
+			for _, g in gemmes do
+				g.Transparency = 1
+			end
+		end
 	end)
 	-- BaseRefs.sign (BaseService y écrit « Base de … ») : billboard DÉSACTIVÉ, recopié sur le linteau gravé
 	local signPart = Build.part(
@@ -4533,6 +4606,9 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 	signLabel:GetPropertyChangedSignal("Text"):Connect(function()
 		nomAvant.Text = signLabel.Text
 		nomArriere.Text = signLabel.Text
+		if nomCrane then
+			nomCrane.Text = signLabel.Text
+		end
 	end)
 
 	-- 4. Apparition : cercle de runes entre les deux panneaux

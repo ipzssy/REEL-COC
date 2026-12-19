@@ -309,6 +309,7 @@ local function tick()
 				if not PremiereExperience.liberee(pe, now) then
 					-- il attend son joueur, posé sur son lit : dessiné par les clients, aucune orbe produite
 					publier(slot, "Mutation", d.mutation)
+					publier(slot, "DragonDepart", d.depart == true) -- V324 : apparence exclusive du dragon de départ
 					publier(slot, "DragonSpecies", d.species)
 					publier(slot, "OrbesHabitat", 0)
 					publier(slot, "OrbesPortees", 0)
@@ -366,6 +367,7 @@ local function tick()
 				plein = profile.collector >= GameConfig.Production.MaxOrbsWaitingInCollector
 			end
 			publier(slot, "Mutation", d.mutation) -- immédiat après une fiole ou une fusion (phase 7)
+			publier(slot, "DragonDepart", d.depart == true) -- V324 : apparence exclusive du dragon de départ
 			publier(slot, "DragonSpecies", d.species)
 			if e.volDebut > 0 then
 				publier(slot, "VolDuree", e.volDuree)
@@ -396,7 +398,17 @@ local function tick()
 				end
 			end
 			if not occupied and slot:GetAttribute("DragonSpecies") then
-				for _, nom in { "DragonSpecies", "VolDebut", "VolDuree", "VolArrivee", "OrbesHabitat", "OrbesPortees" } do
+				for _, nom in
+					{
+						"DragonSpecies",
+						"DragonDepart",
+						"VolDebut",
+						"VolDuree",
+						"VolArrivee",
+						"OrbesHabitat",
+						"OrbesPortees",
+					}
+				do
 					slot:SetAttribute(nom, nil)
 				end
 				slot:SetAttribute("Waiting", false)

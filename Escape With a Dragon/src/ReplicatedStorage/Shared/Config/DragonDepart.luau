@@ -12,6 +12,7 @@ export type Config = {
 	Espece: string, -- l'espèce concernée (doit rester égale à GameConfig.StarterDragon)
 	JeuAnimations: string, -- clé ajoutée dans Animations.Sets
 	Animations: { [string]: number },
+	V324: { Espece: string, Variante: string?, JeuAnimations: string }?, -- V324 : dragon de départ RARE (drapeau `depart`)
 }
 
 local DragonDepart: Config = {
@@ -46,6 +47,16 @@ local DragonDepart: Config = {
 		Gratte = 0,
 		Flaire = 0,
 	},
+}
+
+-- V324 (brief §2) : apparence EXCLUSIVE « Fulguraile » (blender/v324/dragon_fulguraile, bleu électrique et or) portée
+-- seulement par le dragon marqué `depart` (Voltrave RARE éclos pendant l'introduction). Installée par
+-- tools/studio/install_fulguraile_v324.luau dans Assets.DragonsVariantes.Voltrave_Fulguraile. Squelette identique à la
+-- famille quadrupède : les animations de la famille s'appliquent (pistes propres non encore téléversées). PROVISOIRE.
+DragonDepart.V324 = {
+	Espece = "Voltrave",
+	Variante = "Fulguraile", -- nil = modèle du catalogue
+	JeuAnimations = "Dragon_Quadrupede",
 }
 
 return DragonDepart

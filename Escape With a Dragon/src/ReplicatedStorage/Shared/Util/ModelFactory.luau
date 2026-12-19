@@ -114,7 +114,7 @@ local ANIM_PAR_FAMILLE: { [string]: string } = {
 }
 
 -- Construit un dragon : body plan selon l'archétype, puis cornes/ailes/queue.
-function ModelFactory.dragon(species: { [string]: any }, mutation: string?): Model
+function ModelFactory.dragon(species: { [string]: any }, mutation: string?, depart: boolean?): Model
 	local asset = ReplicatedStorage:FindFirstChild("Assets")
 	-- modèle propre à l'espèce (phase 7), sinon modèle de la famille
 	local especes = asset and asset:FindFirstChild("Dragons")
@@ -122,7 +122,17 @@ function ModelFactory.dragon(species: { [string]: any }, mutation: string?): Mod
 	-- dragon de départ : variante PROVISOIRE (Config/DragonDepart), seulement si son asset est installé
 	local animSet: string? = nil
 	local voulu = DragonDepart.Variante
-	if voulu and species.id == DragonDepart.Espece then
+	-- V324 : le dragon de DÉPART (drapeau `depart`) porte l'apparence exclusive Fulguraile ; les Voltrave obtenus
+	-- autrement gardent le modèle du catalogue
+	local v324 = DragonDepart.V324
+	if depart and v324 and v324.Variante and species.id == v324.Espece then
+		local variantes = asset and asset:FindFirstChild("DragonsVariantes")
+		local v = variantes and variantes:FindFirstChild(species.id .. "_" .. v324.Variante)
+		if v and v:IsA("Model") and v:GetAttribute("VarianteDepart") == v324.Variante then
+			propre = v
+			animSet = v324.JeuAnimations
+		end
+	elseif voulu and species.id == DragonDepart.Espece then
 		local variantes = asset and asset:FindFirstChild("DragonsVariantes")
 		local v = variantes and variantes:FindFirstChild(species.id .. "_" .. voulu)
 		if v and v:IsA("Model") and v:GetAttribute("VarianteDepart") == voulu then

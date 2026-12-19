@@ -126,7 +126,10 @@ local function seat(
 		selleVol = extra.selleVol,
 	}
 	player:SetAttribute("Plane", nil) -- §0.4 : l'ancien plané (saut maintenu) est remplacé par le vrai vol
-	player:SetAttribute("Monture", table.concat({ d.species, d.mutation, d.size, saddleId }, "|"))
+	player:SetAttribute(
+		"Monture",
+		table.concat({ d.species, d.mutation, d.size, saddleId, if d.depart then "1" else "0" }, "|")
+	)
 	refreshSpeed(player)
 	return true
 end

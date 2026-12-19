@@ -332,7 +332,7 @@ local function makeMount(p: Player, key: string): MountVis?
 	if not sp then
 		return nil
 	end
-	local model = ModelFactory.dragon(sp :: any, f[2])
+	local model = ModelFactory.dragon(sp :: any, f[2], f[5] == "1")
 	local def = SEATS[sp.model] or DEFAULT_SEAT
 	local fit = Assises[sp.id]
 	local body = model:FindFirstChild("Corps") :: BasePart?

@@ -87,6 +87,7 @@ export type Reveal = {
 	slot: number?,
 	famille: string?, -- famille de l'œuf (biome), envoyée par le serveur depuis le 2026-12-18
 	nouveau: boolean?,
+	depart: boolean?, -- V324 : éclosion du dragon de départ (apparence exclusive Fulguraile)
 }
 
 local queue: { Reveal } = {}
@@ -883,7 +884,7 @@ local function play(r: Reveal)
 	end
 
 	-- 9. le dragon apparaît (petit → taille réelle)
-	local dragon = ModelFactory.dragon(species :: any, r.mutation)
+	local dragon = ModelFactory.dragon(species :: any, r.mutation, r.depart == true)
 	dragon.Parent = scene
 	local full = dragon:GetScale()
 	local box, ext = dragon:GetBoundingBox()

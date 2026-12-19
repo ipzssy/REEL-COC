@@ -285,6 +285,7 @@ local function construireUi()
 	liste.FillDirection = Enum.FillDirection.Horizontal
 	liste.VerticalAlignment = Enum.VerticalAlignment.Center
 	liste.Padding = UDim.new(0, 10)
+	liste.SortOrder = Enum.SortOrder.LayoutOrder
 	liste.Parent = cadre
 	local marge = Instance.new("UIPadding")
 	marge.PaddingLeft, marge.PaddingRight = UDim.new(0, 16), UDim.new(0, 8)
@@ -296,7 +297,7 @@ local function construireUi()
 	t.Font = Enum.Font.FredokaOne
 	t.TextSize = 20
 	t.TextColor3 = Color3.new(1, 1, 1)
-	t.LayoutOrder = 1
+	t.LayoutOrder = 0
 	t.Parent = cadre
 	local function bouton(texte: string, ordre: number, action: () -> ()): TextButton
 		local bt = Instance.new("TextButton")

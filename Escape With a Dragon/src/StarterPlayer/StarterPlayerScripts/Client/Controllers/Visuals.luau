@@ -488,7 +488,11 @@ local function updateDragons(now: number, camPos: Vector3, frameClock: number)
 				if not data then
 					continue
 				end
-				local model = ModelFactory.dragon(data :: any, slot:GetAttribute("Mutation") :: string?)
+				local model = ModelFactory.dragon(
+					data :: any,
+					slot:GetAttribute("Mutation") :: string?,
+					slot:GetAttribute("DragonDepart") == true
+				)
 				local graine = graineDe(slot:GetFullName())
 				-- V253 : ailes proportionnées à la morphologie (PROVISOIRE, HabitatsVol.Ailes) avant toute pose
 				CreatureAnim.allongerAiles(
