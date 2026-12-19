@@ -1235,4 +1235,7 @@ Deux profils vierges (`ProfilVierge`), aucune ressource injectée. Planches : `C
   (z > mur + 3) dans la queue, dépôt au collecteur, aucune téléportation (< 1,5 stud par 0,02 s), rempart du fond
   franchi au-dessus de 9 studs, retour à l'habitat, points de collecte variés.
 - `pistedraconique` : niveau 10 → +5 stud/s. `progression`, `debutant` : verts sans achat de vitesse.
-- `check.sh` : TOUT EST VERT. Non testé en jeu.
+- `check.sh` : TOUT EST VERT.
+- En jeu (Studio, place privée, profil débutant neuf) : cycle habitat → vortex → collecteur → habitat filmé ;
+  récolte manuelle 0 → 3 orbes, vente 3 → 0 (+20) ; BuyUpgrade « Speed » refusé ; 6 cases sur les panneaux ;
+  client 60 i/s, serveur 60 Hz.

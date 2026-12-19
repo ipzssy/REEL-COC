@@ -1,6 +1,20 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
-## 2026-12-19 — V318 ÉCRITE (tests verts ; NON synchronisée dans Studio ; V317 = sauvegarde ; rien publié)
+## 2026-12-19 — V318 EN JEU (place privée synchronisée ; V317 = sauvegarde ; rien publié)
+Vu en jeu avec un VRAI profil débutant (argent 0, 2 habitats, dragon de départ ; ni grant, ni ripen) : le dragon
+décolle, franchit le rempart du fond, reste en vol stationnaire dans la queue de la tornade derrière la base, revient
+au-dessus du collecteur (8,9 à 11 s), dépose, rentre à son habitat (vol de 14,5 s, un départ toutes les ~31 s).
+Récolte manuelle au collecteur : sac 0 → 3 ; vente : sac 3 → 0, argent 260 → 280. Achat de vitesse refusé par le
+serveur (« Force et vitesse s'entraînent gratuitement sur la Piste draconique… ») ; panneaux sans case Vitesse
+(6 cases). Panneaux muraux de part et d'autre de la porte, entrée dégagée. Tornade construite derrière les 4 bases
+(x = ±171,4). Client 60 i/s, serveur 60 Hz. Film `CAPTURES/v318/cycle_dragon_vortex_v318.mp4` (non versionné),
+planches `CAPTURES/v318/PLANCHE_CYCLE_V318.jpg`, `PLANCHE_V318.jpg`.
+Problème rencontré : l'outil de navigation automatique du personnage a figé Studio (relancé ; scripts conservés par
+Team Create). Enregistrement : « aucune modification non enregistrée » (Team Create enregistre lui-même).
+Limites : tornade peu visible de nuit et vue de très haut (stade 0, transparente) ; panneaux plus hauts que le
+rempart ; essai à deux joueurs non fait.
+
+### V318 écrite (tests verts)
 Retours sur la V317 : (1) tornade déplacée DERRIÈRE chaque base, hors des remparts ; les dragons décollent, passent
 au-dessus du rempart du fond, prennent leurs orbes dans la queue du vortex (vol stationnaire, battements), reviennent
 avec les orbes visibles sous eux, les déposent au collecteur puis rentrent à leur habitat ; trajets variés d'un vol à
