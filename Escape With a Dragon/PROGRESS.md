@@ -1,5 +1,12 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+## 2026-12-19 — V323 PUBLIÉE DANS L'EXPÉRIENCE PRIVÉE (jouable depuis Roblox, sans Studio)
+Validée par ChatGPT sur captures. Publiée par Alt+P (Studio affiché ~1 min avec l'accord du propriétaire, puis réduit) ;
+message de Studio : « a été publié sur Roblox ». Expérience 10783922406 toujours PRIVATE (lu par Open Cloud après
+publication). Sauvegardes : historique des versions Roblox (V296 = version jouable précédente, V317, V323) + tag git
+`v323-essai-prive`. Hors Studio, le jeu utilise la sauvegarde de l'expérience privée (P_<UserId>), séparée du jeu
+principal ; ProfilVierge ne sert que dans Studio. En attente des retours du propriétaire après sa partie.
+
 ## 2026-12-19 — V319 VUE À L'IMAGE, PRÊTE À TESTER (place privée, version 323 ; V317 conservée ; rien publié)
 Captures (Studio affiché avec l'accord du propriétaire, puis réduit) : `CAPTURES/v319/PLANCHE_V319.jpg`. De jour, la
 première V319 restait trop pâle (mélange additif fondu dans le ciel) : bras et bord plus opaques (×0,55), couleurs

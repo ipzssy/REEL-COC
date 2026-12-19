@@ -1,5 +1,9 @@
 # CHANGELOG.md
 
+## 2026-12-19 — V323 publiée dans l'expérience privée
+- Place privée publiée (Alt+P) : la V323 est jouable depuis l'application Roblox ; expérience toujours privée.
+- Tag git `v323-essai-prive` ; restauration possible vers V296 / V317 par l'historique des versions.
+
 ## 2026-12-19 — V319 (retour ChatGPT sur la V318 : tornade et panneaux)
 - `VortexStages` : champs `orbes` (6 au stade 0, +2 par Renaissance), `trainee`, `eclat`. `VortexFx` : orbes lumineuses
   à traînées qui tournent dans l'entonnoir (spirales magiques, intérieur plus rapide, montée et descente lentes,

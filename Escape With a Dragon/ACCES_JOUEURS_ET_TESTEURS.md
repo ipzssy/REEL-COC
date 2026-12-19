@@ -1,4 +1,8 @@
-# Jouer à la V294 hors Studio et inviter 3 testeurs (2026-12-18)
+# Jouer hors Studio et inviter 3 testeurs
+
+**Mise à jour du 2026-12-19 : version jouée = V323** (publiée par Claude avec ton accord, expérience toujours privée).
+Version jouable précédente : V296 (historique des versions). Tag git `v323-essai-prive`.
+
 
 Version jouée par les testeurs : **V296** de la place privée = V294 + correction de la caresse du dragon
 (publiée le 2026-12-18 par Claude, avec ton accord, en mode Essai). Point de restauration : **V294** (tag git
