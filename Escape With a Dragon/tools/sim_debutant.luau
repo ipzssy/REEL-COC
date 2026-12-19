@@ -11,6 +11,7 @@ local GC = require("../src/ReplicatedStorage/Shared/Config/GameConfig")
 local args = require("@lune/process").args
 local minutes = tonumber(args[1]) or 30
 local prod, base, horizon, main, premiere, caresse = {}, {}, 900, nil, nil, nil
+local v324, intro = false, nil
 for i = 2, #args do
 	local k, v = string.match(args[i], "^(%w+)=([%d%.]+)$")
 	v = tonumber(v)
@@ -32,11 +33,17 @@ for i = 2, #args do
 		premiere = v == 1
 	elseif k == "caresse" then
 		caresse = v == 1
+	elseif k == "v324" then
+		v324 = v == 1
+	elseif k == "intro" then
+		intro = v
 	end
 end
 local CLES = {
 	{ "pose", "dragon de départ posé" },
 	{ "caresse", "1re caresse (interaction)" },
+	{ "cadeau", "cadeau du jour 1" },
+	{ "lezard", "1er lézard adopté" },
 	{ "decollage", "1er décollage" },
 	{ "depot", "1re orbe déposée" },
 	{ "revenu", "1er revenu" },
@@ -78,6 +85,8 @@ local function lot(vendMain)
 				base = base,
 				horizon = horizon,
 				premiere = premiere,
+				v324 = v324,
+				intro = intro,
 				caresse = caresse,
 			})
 			exemple = exemple or r

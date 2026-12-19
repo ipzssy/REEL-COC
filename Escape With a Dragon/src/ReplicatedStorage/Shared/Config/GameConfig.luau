@@ -468,6 +468,9 @@ GameConfig.UI = {
 -- Les anciens profils gardent leur Brindeflamme (marqué `depart` à l'arrivée : monture sans selle inchangée).
 GameConfig.StarterDragon = "Voltrave"
 GameConfig.AncienDragonDepart = "Brindeflamme"
+-- V324 (brief §13) : le nid perché (Layout.NidPercheLocal) tire sa rareté plusieurs fois et garde la meilleure :
+-- récompense du détour en vol. PROVISOIRE.
+GameConfig.NidPerche = { TiragesRarete = 2 }
 GameConfig.StarterLizard = nil :: string? -- V324 (brief §4) : AUCUN lézard offert ; le premier s'obtient au Roll
 
 -- Première expérience (V253, 2026-12-18) : TOUT EST PROVISOIRE, à régler avec un vrai nouveau profil en jeu.

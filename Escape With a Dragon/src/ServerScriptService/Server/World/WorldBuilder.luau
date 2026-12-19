@@ -5704,6 +5704,10 @@ local function buildBiome(root: Instance, index: number): BiomeRefs
 				clear = false
 			end
 		end
+		local np = Layout.NidPercheLocal
+		if (Vector3.new(x, 0, z) - Vector3.new(np.X, 0, np.Z)).Magnitude < 22 then
+			clear = false -- V324 : le piton du nid perché reste dégagé
+		end
 		if clear and index > 3 then
 			decor(model, theme.decor, center + Vector3.new(x, 0, z), theme.accent)
 		end
@@ -5723,6 +5727,70 @@ local function buildBiome(root: Instance, index: number): BiomeRefs
 		nest:SetAttribute("Nest", n)
 		nest:SetAttribute("Biome", index)
 		nests[n] = nest
+	end
+	-- V324 (brief §13) : nid PERCHÉ au sommet d'un piton rocheux (accessible en vol à dos de dragon). Roches empilées
+	-- de la couleur du biome, plateforme assez large pour s'y poser, lueur visible de loin. Ne modifie pas la disposition
+	-- du biome (le décor aléatoire s'écarte simplement du piton).
+	do
+		local np = Layout.NidPercheLocal
+		local pied = center + Vector3.new(np.X, 0, np.Z)
+		local hauteur = np.Y
+		local roche = theme.ground:Lerp(Color3.fromRGB(110, 104, 96), 0.55)
+		local rr = Random.new(index * 7919)
+		local piton = Build.make("Model", { Name = "PitonNidPerche", Parent = model }) :: Model
+		local etages = 5
+		for k = 0, etages - 1 do
+			local f = k / etages
+			local larg = 18 - f * 6
+			Build.part(
+				piton,
+				"Roche",
+				Vector3.new(larg + rr:NextNumber(-1, 1), hauteur / etages + 1.5, larg + rr:NextNumber(-1, 1)),
+				CFrame.new(
+					pied + Vector3.new(rr:NextNumber(-0.8, 0.8), (k + 0.5) * hauteur / etages, rr:NextNumber(-0.8, 0.8))
+				)
+					* CFrame.Angles(rr:NextNumber(-0.06, 0.06), rr:NextNumber(0, math.pi), rr:NextNumber(-0.06, 0.06)),
+				roche:Lerp(Color3.new(0, 0, 0), rr:NextNumber(0, 0.15)),
+				Enum.Material.Slate
+			)
+		end
+		for k = 1, 6 do -- saillies : silhouette de falaise, pas de colonne lisse
+			local a = k / 6 * math.pi * 2 + rr:NextNumber(-0.3, 0.3)
+			local y = rr:NextNumber(3, hauteur - 6)
+			local r = 9 - y / hauteur * 3
+			Build.part(
+				piton,
+				"Saillie",
+				Vector3.new(rr:NextNumber(4, 7), rr:NextNumber(3, 5), rr:NextNumber(4, 7)),
+				CFrame.new(pied + Vector3.new(math.cos(a) * r, y, math.sin(a) * r))
+					* CFrame.Angles(rr:NextNumber(-0.5, 0.5), a, rr:NextNumber(-0.5, 0.5)),
+				roche:Lerp(Color3.new(1, 1, 1), 0.08),
+				Enum.Material.Slate
+			)
+		end
+		Build.shape(
+			piton,
+			"Plateforme",
+			Enum.PartType.Cylinder,
+			Vector3.new(2, 24, 24),
+			CFrame.new(pied + Vector3.new(0, hauteur - 1, 0)) * CFrame.Angles(0, 0, math.pi / 2),
+			theme.ground,
+			theme.mat
+		)
+		local nest = Build.shape(
+			model,
+			"Nid" .. Layout.NidPerche,
+			Enum.PartType.Cylinder,
+			Vector3.new(2, 14, 14),
+			CFrame.new(pied + Vector3.new(0, hauteur + 0.5, 0)) * CFrame.Angles(0, 0, math.pi / 2),
+			Color3.fromRGB(130, 90, 50),
+			Enum.Material.WoodPlanks
+		)
+		nest:SetAttribute("Nest", Layout.NidPerche)
+		nest:SetAttribute("Biome", index)
+		nest:SetAttribute("Perche", true)
+		Build.light(nest, theme.accent, 40, 1.6) -- repérable de loin, de jour comme de nuit
+		nests[Layout.NidPerche] = nest
 	end
 	BiomeDressing.dress(model, index, nests)
 	-- CQ V6 lot 2 : décor des maquettes V2 si activé et téléversé (visuel seulement, chargé sans bloquer le démarrage)

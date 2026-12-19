@@ -1383,7 +1383,10 @@ function Sim.debutant(opts)
 	local VG = require("../src/ReplicatedStorage/Shared/Logic/VolsGroupes")
 	local PE = require("../src/ReplicatedStorage/Shared/Logic/PremiereExperience")
 	local PEC = GC.PremiereExperience
-	local premiere = PEC.PoseAuto and opts.premiere ~= false
+	-- V324 (opts.v324) : introduction (opts.intro s, défaut 90), aucun lézard offert, cadeau du jour 1, 1er lézard adopté
+	-- au levier de Roll (prix du lézard Commun), vente à la main au tapis tant qu'aucun lézard ne travaille.
+	local v324 = opts.v324 == true
+	local premiere = PEC.PoseAuto and opts.premiere ~= false and not v324
 	local MARCHE_DRAGON = 3.5 -- PROVISOIRE : du point d'apparition à portée de caresse (~40 studs)
 	local etatPE = if premiere then PE.nouvelle("depart", 0, PEC) else nil
 	local okT, TV = pcall(require, "../src/ReplicatedStorage/Shared/Logic/TrajectoireVol")
@@ -1494,7 +1497,11 @@ function Sim.debutant(opts)
 		slots = B.StartingProductionSlots,
 		up = {},
 		dragons = { dragonDe(starter, "Moyen") },
-		lezards = { { cap = LSTAT.Commun.cap, vit = LSTAT.Commun.speed, phase = "aller", fin = 0, porte = 0, val = 0 } },
+		lezards = if v324
+			then {}
+			else {
+				{ cap = LSTAT.Commun.cap, vit = LSTAT.Commun.speed, phase = "aller", fin = 0, porte = 0, val = 0 },
+			},
 		collecteur = 0,
 		collVal = 0,
 		couveuses = {},
@@ -1547,7 +1554,8 @@ function Sim.debutant(opts)
 		if prod <= 0 then
 			return 0
 		end
-		local livre = math.min(prod, debitLezards() + (if opts.vendMain then 15 / 60 else 0))
+		local main = opts.vendMain or (v324 and #st.lezards == 0)
+		local livre = math.min(prod, debitLezards() + (if main then 15 / 60 else 0))
 		return livre * val / prod * multVente()
 	end
 	local function poser(t)
@@ -1668,6 +1676,9 @@ function Sim.debutant(opts)
 
 	local phase0 = opts.phase or 0
 	local joueur = { action = "marche", fin = 15, oeuf = nil }
+	if v324 then
+		joueur.action, joueur.fin = "intro", opts.intro or 90
+	end
 	if premiere then
 		st.dragons[1].slot = 1
 		st.dragons[1].premiere = true
@@ -1765,6 +1776,14 @@ function Sim.debutant(opts)
 				end
 				recompense = true
 				joueur.action = "libre"
+			elseif joueur.action == "intro" then
+				st.dragons[1].slot = 1
+				jalon("pose", t, "fin de l'introduction : dragon de départ RARE dans l'habitat 1")
+				local cadeau = opts.cadeau or 150
+				st.money += cadeau
+				st.gagne += cadeau
+				jalon("cadeau", t, "cadeau du jour 1 (" .. cadeau .. ")")
+				joueur.action = "libre"
 			elseif joueur.action == "marche" then
 				joueur.action, joueur.fin = "pose", t + POSE
 			elseif joueur.action == "pose" then
@@ -1813,6 +1832,21 @@ function Sim.debutant(opts)
 				joueur.action = "libre"
 			end
 		end
+		if
+			v324
+			and joueur.action == "libre"
+			and t >= joueur.fin
+			and #st.lezards == 0
+			and st.money >= LSTAT.Commun.price
+		then
+			st.money -= LSTAT.Commun.price
+			table.insert(
+				st.lezards,
+				{ cap = LSTAT.Commun.cap, vit = LSTAT.Commun.speed, phase = "aller", fin = t + 4, porte = 0, val = 0 }
+			)
+			jalon("lezard", t, "1er lézard adopté au levier (" .. LSTAT.Commun.price .. ")")
+			joueur.action, joueur.fin = "achat", t + 4
+		end
 		if joueur.action == "libre" and t >= joueur.fin then
 			local agi = false
 			-- achats (le moins cher des rentables)
@@ -1836,7 +1870,7 @@ function Sim.debutant(opts)
 			elseif not nuit and #st.couveuses < GC.Eggs.MaxIncubators and DN.DaySeconds - cyc >= VOL_OEUF then
 				jalon("sauvage", t, "1er départ en zone sauvage")
 				joueur.action, joueur.fin, agi = "oeuf", t + VOL_OEUF, true
-			elseif opts.vendMain and st.collecteur >= 4 then
+			elseif (opts.vendMain or (v324 and #st.lezards == 0)) and st.collecteur >= 4 then
 				local n = math.min(15, st.collecteur)
 				local v = st.collVal / st.collecteur * n
 				st.collecteur -= n

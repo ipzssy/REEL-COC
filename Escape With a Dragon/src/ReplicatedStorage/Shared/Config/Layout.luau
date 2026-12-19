@@ -169,6 +169,11 @@ function Layout.nestLocal(nestIndex: number): Vector3
 	return Vector3.new(side * 62, 1, z)
 end
 
+-- V324 (brief §13) : nid PERCHÉ de chaque biome (4e nid), au sommet d'un piton rocheux qu'on n'atteint qu'en vol à dos
+-- de dragon. Côté opposé au nid 3, hors du chemin (demi-largeur 35) et loin des 3 nids au sol. PROVISOIRE.
+Layout.NidPerche = 4
+Layout.NidPercheLocal = Vector3.new(74, 30, 96) -- y = dessus de la plateforme
+
 -- Fin de la carte (fond du biome 12).
 Layout.EndZ = Layout.WildEntranceZ - Layout.BiomeLength * Layout.BiomeCount
 

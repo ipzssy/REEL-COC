@@ -313,6 +313,16 @@ local function spawnNest(n: NestState, rendu: EggContent?)
 	if not content then
 		return
 	end
+	local perche = n.part:GetAttribute("Perche") == true
+	if perche and not rendu then
+		-- V324 §13 : nid perché, plusieurs tirages, la meilleure rareté gagne (GameConfig.NidPerche, PROVISOIRE)
+		for _ = 2, GameConfig.NidPerche.TiragesRarete do
+			local autre = EggService.rollContent("Oeuf" .. biome.id)
+			if autre and Catalog.rarityRank(autre.rarity) > Catalog.rarityRank(content.rarity) then
+				content = autre
+			end
+		end
+	end
 	n.content = content
 	-- le nid est un cylindre couché : dessus = position + demi-épaisseur (axe X local)
 	local top = n.part.Position + Vector3.new(0, n.part.Size.X / 2, 0)
@@ -320,7 +330,8 @@ local function spawnNest(n: NestState, rendu: EggContent?)
 	n.model = model
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Voler l'œuf"
-	prompt.ObjectText = Session.rarityName(content.rarity)
+	prompt.ObjectText = (if perche then "Nid perché · " else "")
+		.. Session.rarityName(content.rarity)
 		.. " · "
 		.. Catalog.Sizes[content.size].name
 		.. (if content.mutation ~= "Normal" then " · ✦ " .. Catalog.Mutations[content.mutation].name else "")
