@@ -1,6 +1,14 @@
 # CHANGELOG.md
 
 
+
+## Gardiens de l'entrée du Colisée — 2026-12-21 (code, non synchronisé)
+
+- Les deux statues de dragons assis à l'entrée du Colisée (blocs de marbre gris) sont remplacées par de vrais modèles
+  de dragons du jeu, texturés et colorés : Braisillon (ouest) et Voltrave (est), 10 studs, sur leur socle de pierre
+  cerclé d'or, avec un anneau lumineux à la couleur de l'élément. Sans assets (tests), l'ancien assemblage sert de
+  secours, désormais teinté. Statues fixes, sans collision. Non vérifié en jeu (Studio fermé).
+
 ## 2026-12-19 — V324 corrections (code, non synchronisé dans Studio)
 
 - **Introduction** : le premier œuf incube 5 s (au lieu de 8) puis **éclot tout seul** ; avant, il fallait revenir

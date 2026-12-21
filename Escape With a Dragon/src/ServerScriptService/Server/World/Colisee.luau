@@ -12,6 +12,8 @@ local Build = require(Shared.Util.Build)
 local Layout = require(Shared.Config.Layout)
 local Arene = require(Shared.Config.Arene)
 local Sculptures = require(script.Parent.Sculptures) -- V315 : têtes de dragon modelées dans Blender
+local Catalog = require(Shared.Catalog)
+local ModelFactory = require(Shared.Util.ModelFactory)
 
 local Colisee = {}
 
@@ -397,14 +399,19 @@ local function teteSculptee(parent: Instance, cf: CFrame, s: number)
 	end
 end
 
-local function statueAssise(parent: Instance, cf: CFrame)
-	local function p(nom: string, t: Vector3, c: CFrame)
-		Build.part(parent, nom, t, cf * c, PIERRE, Enum.Material.Marble)
+-- V334 (2026-12-21) : gardiens de l'entrée = VRAIS modèles de dragons du jeu (texturés, couleurs de l'élément) sur un
+-- socle de pierre cerclé d'or et d'un anneau lumineux ; l'ancien assemblage de blocs gris n'est plus qu'un secours
+-- (place sans assets, tests Lune), désormais teinté à la couleur du dragon.
+local GARDIENS_ENTREE = { "Braisillon", "Voltrave" } -- côté ouest, côté est
+local HAUTEUR_GARDIEN = 10 -- studs, au-dessus du socle
+
+local function statueSecours(parent: Instance, cf: CFrame, couleur: Color3)
+	local function p(nom: string, t: Vector3, c: CFrame, teinte: Color3?)
+		Build.part(parent, nom, t, cf * c, teinte or couleur, Enum.Material.SmoothPlastic)
 	end
-	p("StatueSocle", Vector3.new(8, 3, 8), CFrame.new(0, 1.5, 0))
-	Build.part(parent, "StatueSocleOr", Vector3.new(8.4, 0.4, 8.4), cf * CFrame.new(0, 3.1, 0), OR, Enum.Material.Foil)
+	local ventre = couleur:Lerp(Color3.new(1, 1, 1), 0.35)
 	p("StatueCorps", Vector3.new(4, 6, 5), CFrame.new(0, 6.3, 0.6) * CFrame.Angles(math.rad(-12), 0, 0))
-	p("StatueCou", Vector3.new(2.2, 4, 2.4), CFrame.new(0, 10, -1.2) * CFrame.Angles(math.rad(-20), 0, 0))
+	p("StatueCou", Vector3.new(2.2, 4, 2.4), CFrame.new(0, 10, -1.2) * CFrame.Angles(math.rad(-20), 0, 0), ventre)
 	if not Sculptures.poser(parent, "TeteDragon", cf * CFrame.new(0, 11.1, -1.9), 5.2) then
 		teteSculptee(parent, cf * CFrame.new(0, 12.4, -2.4), 0.55)
 	end
@@ -414,10 +421,54 @@ local function statueAssise(parent: Instance, cf: CFrame)
 		p(
 			"StatueAile",
 			Vector3.new(0.5, 6, 5),
-			CFrame.new(sx * 2.6, 9.4, 2.4) * CFrame.Angles(math.rad(25), 0, math.rad(-25 * sx))
+			CFrame.new(sx * 2.6, 9.4, 2.4) * CFrame.Angles(math.rad(25), 0, math.rad(-25 * sx)),
+			couleur:Lerp(Color3.new(0, 0, 0), 0.25)
 		)
 	end
 	p("StatueQueue", Vector3.new(1.4, 1.2, 6), CFrame.new(0, 3.7, 5))
+end
+
+local function statueAssise(parent: Instance, cf: CFrame, espece: string)
+	Build.part(parent, "StatueSocle", Vector3.new(8, 3, 8), cf * CFrame.new(0, 1.5, 0), PIERRE, Enum.Material.Marble)
+	Build.part(parent, "StatueSocleOr", Vector3.new(8.4, 0.4, 8.4), cf * CFrame.new(0, 3.1, 0), OR, Enum.Material.Foil)
+	local sp = Catalog.Dragons[espece] :: any
+	local couleur = if sp and sp.neonColor then Color3.fromHex(sp.neonColor) else ROUGE
+	local anneau = Build.part(
+		parent,
+		"StatueAnneau",
+		Vector3.new(0.3, 7.6, 7.6),
+		cf * CFrame.new(0, 3.35, 0) * CFrame.Angles(0, 0, math.pi / 2),
+		couleur,
+		Enum.Material.Neon
+	)
+	anneau.Shape = Enum.PartType.Cylinder
+	anneau.Transparency = 0.35
+	local ok, m = pcall(ModelFactory.dragon, sp :: any, "Normal")
+	if not (sp and ok and m) then
+		statueSecours(parent, cf, couleur)
+		return
+	end
+	local modele = m :: Model
+	for _, d in modele:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanQuery = false
+			d.CanTouch = false
+		elseif d:IsA("AnimationController") then
+			d:Destroy() -- statue : pas d'animation serveur
+		end
+	end
+	modele.Name = "GardienEntree_" .. espece
+	local _, taille = modele:GetBoundingBox()
+	if taille.Y > 0.1 then
+		modele:ScaleTo(modele:GetScale() * HAUTEUR_GARDIEN / taille.Y)
+	end
+	local haut = cf * CFrame.new(0, 3.3, 0)
+	modele:PivotTo(haut)
+	local boite, t2 = modele:GetBoundingBox()
+	modele:PivotTo(haut + Vector3.new(0, haut.Position.Y - (boite.Position.Y - t2.Y / 2), 0))
+	modele.Parent = parent
 end
 
 local function entreeMonumentale(village: Instance)
@@ -447,7 +498,11 @@ local function entreeMonumentale(village: Instance)
 			)
 		end
 		banniere(f, t * CFrame.new(-sx * 4.3, 15, -4.3) * CFrame.Angles(0, sx * math.pi / 4, 0), ROUGE, 14)
-		statueAssise(f, face * CFrame.new(sx * 32, 0, -8) * CFrame.Angles(0, -sx * 0.35, 0))
+		statueAssise(
+			f,
+			face * CFrame.new(sx * 32, 0, -8) * CFrame.Angles(0, -sx * 0.35, 0),
+			GARDIENS_ENTREE[if sx < 0 then 1 else 2]
+		)
 	end
 	Build.part(f, "Arche", Vector3.new(36, 6, 6), face * CFrame.new(0, 26, 0), PIERRE, Enum.Material.Cobblestone)
 	Build.part(f, "ArcheFrise", Vector3.new(36.6, 1, 6.6), face * CFrame.new(0, 23, 0), BRONZE, Enum.Material.Metal)
