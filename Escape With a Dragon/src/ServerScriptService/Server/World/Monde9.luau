@@ -10,6 +10,7 @@ local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
 local Layout = require(Shared.Config.Layout)
 local Catalog = require(Shared.Catalog)
+local Sculptures = require(script.Parent.Sculptures)
 
 local Monde9 = {}
 
@@ -115,6 +116,27 @@ local function isCrystal(name: string): boolean
 	return false
 end
 
+-- Audit (F78, F79) : maillages remis à l'endroit par tools/studio/install_monde9_endroit.luau, qui règle aussi l'affichage
+-- double face pièce par pièce (surfaces ouvertes seulement).
+local function aLEndroit(): boolean
+	local r = ServerStorage:FindFirstChild("Monde9Meshes")
+	return r ~= nil and r:GetAttribute("Endroit") == true
+end
+
+-- Audit (F80) : l'export de Blender perd la transparence des matières lumineuses, tout devenait un néon opaque (écume des
+-- cascades en blocs blancs aveuglants, rayons du palais solaire en rideau jaune). Réglée ici d'après le nom de la pièce ;
+-- mat = matière ordinaire au lieu du néon.
+local VOILES: { { nom: string, transparence: number, mat: boolean? } } = {
+	{ nom = "_glow_f9fcff$", transparence = 0.12, mat = true }, -- écume
+	{ nom = "_glow_f5faff$", transparence = 0.78, mat = true }, -- embrun
+	{ nom = "^U_Cascade.*_glow_f3fbff$", transparence = 0.45 }, -- filets d'eau et ondes
+	{ nom = "^U_PalaisSolaire_glow_fff2c0$", transparence = 0.9 }, -- rayons
+	{ nom = "Aurore", transparence = 0.85 }, -- CQ V9 : voile léger (Monde9Fx l'efface hors du biome 5)
+	{ nom = "U_Fissures", transparence = 0.45 }, -- CQ V9 : fissures du biome 6 trop agressives (traits rouges vifs)
+}
+-- Audit (F84) : le néon de Roblox rougit les couleurs. La lave orange de la maquette s'affichait rouge pur.
+local NEON: { [string]: string } = { ff5a14 = "ffa028" }
+
 local function style(p: MeshPart, class: { any }, size: Vector3)
 	p.Anchored = true
 	p.CanCollide = false
@@ -125,6 +147,9 @@ local function style(p: MeshPart, class: { any }, size: Vector3)
 	p.Color = Color3.new(1, 1, 1) -- couleurs par sommet du maillage
 	-- ombres seulement pour les grands éléments (coût de rendu)
 	p.CastShadow = size.Magnitude > 12
+	if p:IsA("MeshPart") and not aLEndroit() and not p.Name:find("^U_Terrain") then
+		(p :: any).DoubleSided = true -- anciens maillages, importés à l'envers : sinon ils paraissent creux
+	end
 	-- CQ V10 : les pièces fines (U_Passerelle, U_SolChemin*) ont RenderFidelity = Precise, réglé à l'import en mode
 	-- Édition dans ServerStorage.Monde9Meshes (propriété non modifiable par un script en jeu).
 	local kind = class[1]
@@ -142,14 +167,16 @@ local function style(p: MeshPart, class: { any }, size: Vector3)
 		p.CastShadow = false
 	elseif kind == "glow" then
 		p.Material = Enum.Material.Neon
-		p.Color = Color3.fromHex(class[2] :: string)
+		p.Color = Color3.fromHex(NEON[class[2]] or class[2] :: string)
 		p.CastShadow = false
-		if p.Name:find("Aurore", 1, true) then
-			p.Transparency = 0.85 -- CQ V9 : voile léger (Monde9Fx l'efface hors du biome 5)
-		elseif p.Name:find("U_Fissures", 1, true) then
-			p.Transparency = 0.45 -- CQ V9 : fissures du biome 6 trop agressives (traits rouges vifs)
-		elseif p.Name:find("U_PalaisSolaire_glow_fff2c0", 1, true) then
-			p.Transparency = 0.65 -- CQ V9 : faisceau jaune du palais surexposé
+		for _, v in VOILES do
+			if p.Name:find(v.nom) then
+				p.Transparency = v.transparence
+				if v.mat then
+					p.Material = Enum.Material.SmoothPlastic
+				end
+				break
+			end
 		end
 	elseif kind == "verre" then
 		-- CQ V10 : cristaux de glace à facettes (couleurs par sommet : bleus, blancs, cyan) en verre légèrement
@@ -424,6 +451,139 @@ local function retireArcheVillage(model: Model)
 	end
 end
 
+-- Audit : la clé de voûte du seuil 1 n'était qu'un cube rose au néon. Deux bustes de dragon en marbre, cornes d'or, sont
+-- posés dos à dos au sommet de l'arche (l'un regarde le village, l'autre la prairie) ; yeux de la lueur rose d'origine.
+local function clefDeVoute(parent: Instance, at: Vector3, lueur: string)
+	for _, a in { 0, math.pi } do
+		Sculptures.poser(
+			parent,
+			"TeteDragon",
+			CFrame.new(at + Vector3.new(0, 2.8, 0)) * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -3),
+			17,
+			{
+				Tete = { couleur = Color3.fromRGB(232, 222, 200), matiere = Enum.Material.Marble },
+				Cornes = { couleur = Color3.fromRGB(250, 205, 100), matiere = Enum.Material.Foil },
+				Yeux = { couleur = Color3.fromHex(lueur), matiere = Enum.Material.Neon },
+			}
+		)
+	end
+end
+
+-- Audit (F78) : les maillages des gardiens ont été importés retournés, on voyait l'intérieur vide de leur corps et de
+-- leurs ailes. Roblox dessine maintenant leurs deux faces (aucun coût mesurable). Appelé par WorldBuilder.build.
+function Monde9.facesPleines(racine: Instance?)
+	if not racine then
+		return
+	end
+	for _, p in racine:GetDescendants() do
+		if p:IsA("MeshPart") then
+			(p :: any).DoubleSided = true
+		end
+	end
+end
+
+-- Audit (F8) : le piton du nid perché était un empilement de cubes. Il est taillé dans la roche du biome lui-même (une
+-- strate de ses falaises, redimensionnée). Même place, même hauteur ; un cylindre invisible porte les collisions.
+local PITON = Vector3.new(24, 33, 22)
+function Monde9.piton(model: Model, index: number)
+	local va = variante(index)
+	local source = if va then va.Source else index
+	local f = meshFolder(source)
+	local src = f and f:FindFirstChild(string.format("M_strate%d_0_vc", source), true)
+	local piton = model:FindFirstChild("PitonNidPerche")
+	if not piton or not src or not src:IsA("MeshPart") then
+		return -- maillage absent : les cubes d'origine restent
+	end
+	for _, p in piton:GetChildren() do
+		if p.Name == "Plateforme" and p:IsA("BasePart") then
+			p.Transparency = 1 -- garde une surface d'atterrissage parfaitement plate sous le nid
+		else
+			p:Destroy()
+		end
+	end
+	local np = Layout.NidPercheLocal
+	local pied = Layout.biomeCenter(index) + Vector3.new(np.X, 0, np.Z)
+	local roche = src:Clone()
+	roche.Name = "Roche"
+	roche.Size = PITON
+	roche.CFrame = CFrame.new(pied + Vector3.new(0, PITON.Y / 2 - 2, 0)) * CFrame.Angles(0, index * 2.4, 0)
+	style(roche, { "vc" }, PITON)
+	if va then
+		roche.Color = Color3.new(va.Teinte[1], va.Teinte[2], va.Teinte[3])
+	end
+	roche.Parent = piton
+	local corps = Instance.new("Part")
+	corps.Name = "Corps"
+	corps.Shape = Enum.PartType.Cylinder
+	corps.Anchored = true
+	corps.Transparency = 1
+	corps.CastShadow = false
+	corps.Size = Vector3.new(np.Y - 1, 19, 19)
+	corps.CFrame = CFrame.new(pied + Vector3.new(0, (np.Y - 1) / 2, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+	corps.Parent = piton
+end
+
+-- Audit (F59) : là où deux reliefs voisins n'ont pas la même hauteur, on voyait la mer sous la colline d'à côté. Parois de
+-- roche fabriquées une fois dans Studio (tools/studio/install_monde9_retouches.luau), absentes = rien n'est posé.
+local function coutures(folder: Instance, index: number): number
+	local racine = ServerStorage:FindFirstChild("Monde9Meshes")
+	local dossier = racine and racine:FindFirstChild("Coutures")
+	local poses = 0
+	for _, cote in { "E", "O" } do
+		local src = dossier and dossier:FindFirstChild(string.format("Couture_%02d_%s", index, cote))
+		local centre = src and src:GetAttribute("Centre")
+		if src and src:IsA("MeshPart") and typeof(centre) == "Vector3" then
+			local paroi = src:Clone()
+			style(paroi, { "vc" }, paroi.Size)
+			paroi.CFrame = CFrame.new(centre)
+			paroi.Parent = folder
+			poses += 1
+		end
+	end
+	if index == 7 then
+		-- le lit de lave est creusé jusqu'au bord du biome 6 : marche de 1,6 stud ouverte sur la mer
+		local marche = Instance.new("Part")
+		marche.Name = "Couture_07_Lit"
+		marche.Size = Vector3.new(66, 2.6, 0.8)
+		style(marche :: any, { "vc" }, marche.Size)
+		marche.Color = Color3.fromRGB(56, 48, 66)
+		marche.CFrame = CFrame.new(-69, -1.4, -1760.2)
+		marche.Parent = folder
+		poses += 1
+	end
+	return poses
+end
+
+-- Audit (F81) : l'étang du sanctuaire englouti était un disque vert opaque qui flottait au-dessus de sa rive, sous dix
+-- boules blanches (la brume, transparente dans Blender). Même eau que le reste du marais.
+local function etang(folder: Instance, z: number, couleur: string)
+	local e = Instance.new("Part")
+	e.Name = "EtangSanctuaire"
+	e.Shape = Enum.PartType.Cylinder
+	e.Size = Vector3.new(1, 48, 48) -- plus à l'est : le sol descend avant x = 104, le bord du disque y flottait
+	e.CFrame = CFrame.new(130, 0.75, z) * CFrame.Angles(0, 0, math.pi / 2)
+	style(e :: any, { "water", couleur }, e.Size)
+	e:SetAttribute("M9Lod", 4)
+	CollectionService:AddTag(e, "M9Lod")
+	e.Parent = folder
+end
+
+-- « Royaume du néant » → « ROYAUME DU NÉANT » (string.upper ignore les lettres accentuées)
+local ACCENTS = {
+	["é"] = "É",
+	["è"] = "È",
+	["ê"] = "Ê",
+	["à"] = "À",
+	["â"] = "Â",
+	["î"] = "Î",
+	["ô"] = "Ô",
+	["û"] = "Û",
+	["ç"] = "Ç",
+}
+local function capitales(texte: string): string
+	return (texte:upper():gsub(utf8.charpattern, ACCENTS))
+end
+
 function Monde9.apply(model: Model, index: number): boolean
 	if not Monde9.prevu(index) then
 		return false
@@ -456,6 +616,10 @@ function Monde9.apply(model: Model, index: number): boolean
 		end
 		if blocksGameplay(nom, p.cf.Position, source, p.size) then
 			retires += 1
+			continue
+		end
+		if nom == "U_Seuil1_glow_ff8fd0" and Sculptures.disponible("TeteDragon") then
+			clefDeVoute(folder, p.cf.Position + decalage, n[3] :: string)
 			continue
 		end
 		local src = f:FindFirstChild(nom, true) :: MeshPart
@@ -496,6 +660,10 @@ function Monde9.apply(model: Model, index: number): boolean
 			task.wait()
 		end
 	end
+	count += coutures(folder, index)
+	if source == 4 then
+		etang(folder, centre.Z + 75, lueur("3f8974"))
+	end
 	-- lumières de la maquette (nombre plafonné pour les performances)
 	local holder = Instance.new("Part")
 	holder.Name = "Lumieres"
@@ -535,7 +703,7 @@ function Monde9.apply(model: Model, index: number): boolean
 		plaque(
 			folder,
 			"PanneauNom",
-			Catalog.Biomes[index].name,
+			string.format("%d. %s", index, capitales(Catalog.Biomes[index].name)), -- comme les panneaux sculptés 2 à 9
 			CFrame.new(0, 31, porte + 2.3) * CFrame.Angles(0, math.pi, 0),
 			false
 		)

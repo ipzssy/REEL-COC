@@ -550,6 +550,17 @@ local function footOffset(m: Model): number
 	return m:GetPivot().Position.Y - (cf.Position.Y - size.Y / 2)
 end
 
+-- Audit (F61) : le nom du gardien flotte juste au-dessus de sa hauteur RÉELLE (cornes et ailes comprises) ; réglé sur la
+-- hitbox, il se perdait dans les ailes des grands gardiens. Les pieds du modèle sont posés au bas de la hitbox.
+local function placerNom(part: BasePart, m: Model)
+	local bb = part:FindFirstChildOfClass("BillboardGui")
+	if bb then
+		local _, taille = m:GetBoundingBox()
+		bb.StudsOffset = Vector3.zero
+		bb.StudsOffsetWorldSpace = Vector3.new(0, taille.Y - part.Size.Y / 2 + 3, 0)
+	end
+end
+
 -- longueur « corps » d'un modèle : extension avant-arrière (Z), indépendante de l'envergure des ailes
 local function bodyLength(m: Model): number
 	local lo, hi = math.huge, -math.huge
@@ -1275,6 +1286,7 @@ local function update(dt: number)
 			}
 			vis[part] = created
 			entry = created
+			placerNom(part, m)
 		end
 		if entry == false then
 			continue

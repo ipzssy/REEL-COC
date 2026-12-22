@@ -304,51 +304,48 @@ function Royaume.ruban(
 	if res then -- CQ intégration V2 : le vrai ruban des maquettes, têtes de dragon aux deux bouts
 		local hp = px(h * 1.25)
 		local css = hp / 72 -- pixels d'écran par pixel CSS (ruban 930 × 144 = 72 px CSS de haut à ×2)
-		local r = Kit.zone(nil :: any, {
-			Name = "Ruban",
-			Size = UDim2.fromOffset(0, hp),
-			AutomaticSize = Enum.AutomaticSize.X,
-			ZIndex = 3,
-		})
+		-- largeur calculée, jamais automatique : des morceaux étirés dans un cadre à taille automatique s'agrandissent
+		-- l'un l'autre et poussaient les onglets hors de la fenêtre. Au moins les deux têtes et un peu de bande.
+		local function largeur(texte: string): number
+			return math.ceil(Kit.mesure(texte, t, "titre").X * 1.02 + 2 * 118 * 0.75 * css)
+		end
+		local lr = math.max(hp * 3.6, largeur(titre), if gabarit then largeur(gabarit) else 0)
+		local r = Kit.zone(nil :: any, { Name = "Ruban", Size = UDim2.fromOffset(lr, hp), ZIndex = 3 })
 		-- audit F33 : une image en neuf tranches affichée plus petite que son original est ROGNÉE par Roblox (têtes de
 		-- dragon coupées en bas, titre posé sur le bord). Trois morceaux étirés gardent le dessin entier.
 		local bande = Kit.zone(r, { Name = "Bande", ZIndex = 3 })
 		local tr = res.tranche or { 225, 0, 705, 144 }
 		local long, haut = res.taille[1], res.taille[2]
-		local bg, bd = math.round(tr[1] * hp / haut), math.round((long - tr[3]) * hp / haut)
-		for i, m in { { 0, tr[1] }, { tr[1], tr[3] - tr[1] }, { tr[3], long - tr[3] } } do
+		-- morceaux : début et largeur dans l'image, position et largeur à l'écran
+		local ech = haut / hp
+		local morceaux: { { number } }
+		if lr * ech <= long then
+			-- titre court : deux moitiés nettes. La bande du milieu, écrasée dans 30 pixels, devenait un pavé gris (F91)
+			local g = math.round(lr / 2)
+			local wg, wd = math.floor(g * ech), math.floor((lr - g) * ech)
+			morceaux = { { 0, wg, 0, g }, { long - wd, wd, g, lr - g } }
+		else
+			local bg, bd = math.round(tr[1] / ech), math.round((long - tr[3]) / ech)
+			morceaux = {
+				{ 0, tr[1], 0, bg },
+				{ tr[1], tr[3] - tr[1], bg, lr - bg - bd },
+				{ tr[3], long - tr[3], lr - bd, bd },
+			}
+		end
+		for i, m in morceaux do
 			creer("ImageLabel", bande, {
 				Name = "Morceau" .. i,
 				BackgroundTransparency = 1,
 				Image = res.id,
 				ImageRectOffset = Vector2.new(m[1], 0),
 				ImageRectSize = Vector2.new(m[2], haut),
-				Position = if i == 1
-					then UDim2.new()
-					elseif i == 2 then UDim2.fromOffset(bg, 0)
-					else UDim2.new(1, -bd, 0, 0),
-				Size = if i == 2 then UDim2.new(1, -bg - bd, 1, 0) else UDim2.new(0, if i == 1 then bg else bd, 1, 0),
+				Position = UDim2.fromOffset(m[3], 0),
+				Size = UDim2.new(0, m[4], 1, 0),
 				ZIndex = 3,
 			})
 		end
-		-- jamais plus étroit que les deux têtes et un peu de bande
-		local mini = hp * 3.6
-		if gabarit then
-			mini = math.max(mini, math.ceil(Kit.mesure(gabarit, t, "titre").X * 1.02 + 2 * 118 * 0.75 * css))
-		end
-		creer("UISizeConstraint", r, { MinSize = Vector2.new(mini, 0) })
-		local contenu = Kit.zone(r, {
-			Name = "Contenu",
-			Size = UDim2.new(0, 0, 0.75, 0),
-			AutomaticSize = Enum.AutomaticSize.X,
-			ZIndex = 4,
-		})
-		creer("UIPadding", contenu, {
-			PaddingLeft = UDim.new(0, 118 * 0.75 * css),
-			PaddingRight = UDim.new(0, 118 * 0.75 * css),
-			PaddingTop = UDim.new(0, 6 * 0.75 * css),
-		})
-		creer("UISizeConstraint", contenu, { MinSize = Vector2.new(mini, 0) }) -- un titre court reste au milieu
+		local contenu = Kit.zone(r, { Name = "Contenu", Size = UDim2.fromScale(1, 0.75), ZIndex = 4 })
+		creer("UIPadding", contenu, { PaddingTop = UDim.new(0, 6 * 0.75 * css) })
 		Kit.ligne(contenu, 0.5, Enum.HorizontalAlignment.Center)
 		Kit.titre(contenu, titre, t, { Name = "Titre", LayoutOrder = 2, ZIndex = 4 }, { contour = 0.13 })
 		for c, v in Kit.props(p) do

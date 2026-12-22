@@ -472,9 +472,12 @@ function Donnees.bonus(r: { stat: string, value: number }): string
 end
 -- audit F53 : prochain achat utile (Assistance.achat), montré par l'objectif du HUD tant qu'il en reste un
 function Donnees.prochainAchat(s: { [string]: any }): any
-	local sansHabitat, lezards = 0, 0
+	local sansHabitat, occupes, lezards = 0, 0, 0
 	for _, d in s.dragons do
-		if DragonRoles.roleOf(d) == "none" and not (s.mounted and d.depart) then
+		local role = DragonRoles.roleOf(d)
+		if role == "producer" or (s.mounted and d.depart) then
+			occupes += 1
+		elseif role == "none" then
 			sansHabitat += 1
 		end
 	end
@@ -490,6 +493,7 @@ function Donnees.prochainAchat(s: { [string]: any }): any
 	end
 	local id, cout = Assistance.achat({
 		sansHabitat = sansHabitat,
+		libres = (tonumber(s.productionSlots) or 0) - occupes - sansHabitat,
 		deborde = Donnees.transport(s) ~= "ok",
 		lezards = lezards,
 		actifs = Donnees.placesLezards(s),

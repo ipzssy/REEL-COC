@@ -559,6 +559,7 @@ GameConfig.StarterLizard = nil :: string? -- V324 (brief §4) : AUCUN lézard of
 GameConfig.PremiereExperience = {
 	PoseAuto = true, -- PROVISOIRE : le dragon de départ est posé dans l'habitat 1 à la création du profil
 	DureeOrbePremierLot = 1, -- PROVISOIRE : secondes par orbe du 1er lot du profil (normal : ~10,3 s pour Brindeflamme)
+	PortageMin = 0.9, -- audit F87 : le tout premier œuf se porte sans peine, quelle que soit sa taille
 	AttenteMax = 20, -- PROVISOIRE : le dragon attend au plus 20 s après le chargement (client muet, ancien client)
 	AttenteApresBienvenue = 14, -- PROVISOIRE : après l'accueil, il attend au plus 14 s une caresse (V294 : 8 s trop court)
 	DelaiApresCaresse = 1.2, -- PROVISOIRE : la caresse se joue avant le départ (le 1er lot part ~2 s après)

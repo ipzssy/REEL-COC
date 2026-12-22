@@ -98,6 +98,17 @@ local function appareil(): string
 	return "clavier"
 end
 
+local function horsBase(): boolean
+	local i = lp:GetAttribute("BaseIndex") :: number?
+	local b = i and Layout.Bases[i]
+	local racine = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not b or not racine then
+		return false
+	end
+	local p = b:PointToObjectSpace(racine.Position)
+	return math.max(math.abs(p.X), math.abs(p.Z)) > CheminLumiere.Mur
+end
+
 -- La phrase de l'étape, selon ce que le joueur est en train de faire
 local function consigne(): string
 	local e = etat.etape
@@ -126,6 +137,8 @@ local function consigne(): string
 			return `Bien joué ! Reviens te poser dans ta base : {c.atterrir}.`
 		elseif monte then
 			return `Descends de ton dragon : {c.descendre}.`
+		elseif horsBase() then -- posé hors des murs : le chemin doré les contourne
+			return "Suis le chemin doré jusqu'à la piste de ta base !"
 		end
 		return "Cours sur la piste : tu deviens plus rapide !"
 	end
@@ -185,18 +198,27 @@ local function reperes(b: CFrame): CheminLumiere.Monde
 	end
 end
 
--- colonne de lumière sur la cible : visible de loin, par-dessus les murs
-local function colonne(parent: Instance, cible: BasePart)
-	local col = Instance.new("Part")
-	col.Name = "Colonne"
-	col.Shape = Enum.PartType.Cylinder
-	col.Size = Vector3.new(60, 3.2, 3.2)
-	col.CFrame = CFrame.new(cible.Position + Vector3.new(0, 30, 0)) * CFrame.Angles(0, 0, math.pi / 2)
-	col.Material = Enum.Material.Neon
-	col.Color = OR
-	col.Transparency = 0.7
-	col.Anchored, col.CanCollide, col.CanQuery, col.CanTouch, col.CastShadow = true, false, false, false, false
-	col.Parent = parent
+-- colonne de lumière sur la cible : visible de loin, par-dessus les murs. Audit : un cylindre au néon se lisait comme une
+-- poutre jaune ; deux faisceaux (cœur fin, halo large) qui s'effacent vers le ciel.
+local function colonne(cible: BasePart)
+	local pied, haut = Instance.new("Attachment"), Instance.new("Attachment")
+	haut.Position = Vector3.new(0, 64, 0)
+	pied.Parent, haut.Parent = cible, cible
+	for _, c in { { 1.2, 0.8, 0.2 }, { 5.5, 4, 0.74 } } do
+		local b = Instance.new("Beam")
+		b.Name = "Colonne"
+		b.Attachment0, b.Attachment1 = pied, haut
+		b.FaceCamera = true
+		b.LightEmission, b.LightInfluence = 1, 0
+		b.Color = ColorSequence.new(OR:Lerp(Color3.new(1, 1, 1), 0.35), OR)
+		b.Width0, b.Width1 = c[1], c[2]
+		b.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, c[3]),
+			NumberSequenceKeypoint.new(0.5, c[3] + (1 - c[3]) * 0.4),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		b.Parent = cible
+	end
 end
 
 -- V324 (corrections) : le PREMIER œuf est spectaculaire et reconnaissable de loin, de jour comme de nuit :
@@ -389,14 +411,15 @@ local function oeufVise(): (BasePart?, ProximityPrompt?)
 	return Nids.proche(1, Vector3.new(CheminLumiere.Prairie.x, 4, CheminLumiere.Prairie.z), true)
 end
 
--- Trois anneaux DEVANT la base (places vérifiées libres dans les quatre bases), en montée douce vers le village
-local ANNEAUX = { Vector3.new(0, 22, -64), Vector3.new(-10, 31, -100), Vector3.new(8, 38, -136) }
+-- Trois anneaux DEVANT la base (places vérifiées libres dans les quatre bases), en montée douce vers le village. Le bond
+-- du décollage amène à 34-37 studs : le premier anneau est à cette hauteur (à 22, il fallait redescendre pour le passer)
+local ANNEAUX = { Vector3.new(0, 34, -64), Vector3.new(-10, 37, -100), Vector3.new(8, 40, -136) }
 local function construireAnneaux(parent: Instance)
 	local b = baseCf()
 	if not b then
 		return
 	end
-	local avant = (b * CFrame.new(0, 14, -30)).Position
+	local avant = (b * CFrame.new(0, 32, -30)).Position
 	for k, off in ANNEAUX do
 		local pos = (b * CFrame.new(off)).Position
 		local centre = CFrame.lookAt(pos, pos + (pos - avant)) -- tourné vers l'arrivée du joueur
@@ -589,12 +612,25 @@ local function ouverture(oeuf: Vector3)
 	end)
 end
 
--- F15 : en selle, la caméra se tourne vers le premier anneau (0,7 s)
+-- F15, F88 : en selle, le dragon ET la caméra se tournent vers le premier anneau (0,7 s). Le bond du décollage part
+-- devant le dragon : sans cela, l'anneau passait dans le dos du joueur.
 local function regarderAnneau()
 	local cam = Workspace.CurrentCamera
-	local racine = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local char = lp.Character
+	local racine = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	local c = etat.anneaux[1]
-	if not cam or not racine or not c or reglages().reduceMotion then
+	if not cam or not racine or not hum or not c then
+		return
+	end
+	local function tourner(k: number)
+		if hum.MoveDirection.Magnitude < 0.1 and not lp:GetAttribute("EnVol") then
+			local plat = (c.Position - racine.Position) * Vector3.new(1, 0, 1)
+			racine.CFrame = racine.CFrame:Lerp(CFrame.lookAt(racine.Position, racine.Position + plat), k)
+		end
+	end
+	if reglages().reduceMotion then
+		tourner(1)
 		return
 	end
 	local depart = cam.CFrame
@@ -605,8 +641,10 @@ local function regarderAnneau()
 		return CFrame.lookAt(p - dir * recul + Vector3.new(0, 7, 0), c.Position)
 	end
 	filmer(0.7, fin, function(u: number): CFrame
+		tourner(doux(u))
 		return depart:Lerp(fin(), doux(u))
 	end)
+	tourner(1)
 end
 
 local function majRepere()
@@ -625,7 +663,7 @@ local function majRepere()
 			local c = ancre(f, p.Position)
 			etat.cible, etat.invite = c, invite
 			etat.route = CheminLumiere.versNid(reperes(b), { x = p.Position.X, z = p.Position.Z })
-			colonne(f, c)
+			colonne(c)
 			premierOeuf(f, c)
 			task.spawn(ouverture, p.Position)
 		end
@@ -636,7 +674,7 @@ local function majRepere()
 		if e ~= "incubation" then
 			local m = reperes(b)
 			etat.route = CheminLumiere.versBase(m, m(lieu.X, lieu.Z))
-			colonne(f, c)
+			colonne(c)
 		end
 		local monde = Workspace:FindFirstChild("Monde")
 		local base = monde and monde:FindFirstChild("Base" .. tostring(lp:GetAttribute("BaseIndex")))
@@ -657,7 +695,7 @@ local function majRepere()
 		etat.cible = c
 		local m = reperes(b)
 		etat.route = CheminLumiere.versBase(m, m(lieu.X, lieu.Z), CheminLumiere.VersPiste)
-		colonne(f, c)
+		colonne(c)
 	end
 end
 

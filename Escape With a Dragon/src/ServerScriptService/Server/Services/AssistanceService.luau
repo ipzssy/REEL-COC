@@ -15,6 +15,7 @@ local Economy = require(Shared.Logic.Economy)
 local EconomieActive = require(Shared.EconomieActive)
 local Catalog = require(Shared.Catalog)
 local MontureDepart = require(Shared.Logic.MontureDepart)
+local Introduction = require(Shared.Logic.Introduction)
 local Sensations = require(Shared.Config.Sensations)
 local DataService = require(script.Parent.DataService)
 local Session = require(script.Parent.Session)
@@ -181,6 +182,9 @@ function AssistanceService.refresh(player: Player): boolean
 		carryingEgg = v.carryingEgg ~= nil,
 		duel = player:GetAttribute("EnDuel") == true,
 		mounted = v.mount ~= nil,
+		-- audit F89 : pendant l'introduction, le client cache l'aide ; comptée comme « montrée puis ignorée », la première
+		-- (« Récolte tes orbes ») était reportée et l'Index passait devant
+		busy = Introduction.active(p.intro),
 		night = DayNightService.IsNight,
 		now = os.clock(),
 		snoozed = snoozes[player],

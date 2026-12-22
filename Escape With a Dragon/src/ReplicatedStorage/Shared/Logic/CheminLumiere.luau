@@ -20,6 +20,13 @@ CheminLumiere.Route = { x = 24, z = -150 }
 CheminLumiere.Portail = { x = 0, z = -196 }
 CheminLumiere.Prairie = { x = 0, z = -232 }
 
+-- Murs d'une base (demi-côté) et coins du contournement, hors des tours d'angle (audit F86)
+CheminLumiere.Mur = 34
+CheminLumiere.Coin = 42
+
+-- chemins qui finissent dans une base : de quoi en contourner les murs (voir contour)
+local BASES: { [{ P }]: { monde: Monde, dehors: number } } = setmetatable({}, { __mode = "k" }) :: any
+
 local function d2(a: P, b: P): number
 	return (a.x - b.x) ^ 2 + (a.z - b.z) ^ 2
 end
@@ -61,6 +68,38 @@ function CheminLumiere.versBase(monde: Monde, cible: P, dedans: { P }?): { P }
 		end
 	end
 	table.insert(l, cible)
+	BASES[l] = { monde = monde, dehors = #aller - 1 }
+	return l
+end
+
+-- Position locale (base) d'un point du monde
+function CheminLumiere.versLocal(monde: Monde, p: P): P
+	local o, ux, uz = monde(0, 0), monde(1, 0), monde(0, 1)
+	local dx, dz = p.x - o.x, p.z - o.z
+	return { x = dx * (ux.x - o.x) + dz * (ux.z - o.z), z = dx * (uz.x - o.x) + dz * (uz.z - o.z) }
+end
+
+function CheminLumiere.dansBase(monde: Monde, p: P): boolean
+	local l = CheminLumiere.versLocal(monde, p)
+	return math.abs(l.x) < CheminLumiere.Mur and math.abs(l.z) < CheminLumiere.Mur
+end
+
+-- Audit F86 : un joueur posé derrière ou à côté de sa base (après un vol) voyait le chemin traverser le mur. Points du
+-- monde à passer avant le point « Dehors », ou nil s'il n'y a rien à contourner (dans la base, ou devant sur l'allée).
+function CheminLumiere.contour(monde: Monde, pos: P): { P }?
+	local p = CheminLumiere.versLocal(monde, pos)
+	local m, c = CheminLumiere.Mur, CheminLumiere.Coin
+	local a, s = math.abs(p.x), if p.x < 0 then -1 else 1
+	if a < m and math.abs(p.z) < m then
+		return nil
+	elseif p.z <= -m then
+		return if a > 10 and p.z > CheminLumiere.Dehors.z then {} else nil
+	end
+	local l: { P } = {}
+	if p.z > m and a < c - 4 then
+		table.insert(l, monde(s * c, c))
+	end
+	table.insert(l, monde(s * c, CheminLumiere.Dehors.z))
 	return l
 end
 
@@ -70,6 +109,18 @@ function CheminLumiere.reste(chemin: { P }, pos: P, rayon: number): { P }
 	local n = #chemin
 	if n == 0 then
 		return {}
+	end
+	local base = BASES[chemin]
+	local tour = if base then CheminLumiere.contour(base.monde, pos) else nil
+	if base and tour then
+		local l: { P } = {}
+		for _, p in tour do
+			if d2(pos, p) > rayon * rayon then
+				table.insert(l, p)
+			end
+		end
+		table.move(chemin, base.dehors, n, #l + 1, l)
+		return l
 	end
 	local suivant, mieux = n, math.huge
 	for i = 1, n - 1 do

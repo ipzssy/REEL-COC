@@ -52,7 +52,9 @@ B.height = _flat_height  # height() inclut le plateau de la structure emblémati
 
 # ---------- classes de matériau ----------
 def mat_class(m):
-    """'vc' (couleur par sommet), ('glow', hex) ou ('water', hex, alpha)."""
+    """'vc' (couleur par sommet), ('glow', hex) ou ('water', hex, alpha).
+    Attention (audit F80) : la transparence d'une matière lumineuse n'est PAS exportée ; elle se règle dans le jeu, table
+    VOILES de World/Monde9.luau, d'après le nom de la pièce. Une matière d'émission faible (≤ 0,5) sort opaque."""
     if not m or not m.use_nodes:
         return ("vc",)
     if m.name.startswith("VerreVC"):  # CQ V10 : verre à facettes multicolore (couleurs par sommet conservées)

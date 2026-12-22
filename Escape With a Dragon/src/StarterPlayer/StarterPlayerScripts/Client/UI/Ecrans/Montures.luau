@@ -188,7 +188,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	Kit.pile(f2, 0.3, Enum.VerticalAlignment.Center)
 	local function gain(o: number, picto: string, nom: string, oeuf: boolean)
 		local monte = DragonRoles.rideSpeed(pied, bonus, oeuf, mo.CarryFactor, mo.MaxSpeed)
-		Kit.stat(f2, o, picto, nom, Donnees.net(pied) .. " > " .. Donnees.net(monte))
+		-- « 20 > 20 » se lisait comme une erreur : une seule valeur quand la monture n'apporte rien
+		local avant, apres = Donnees.net(pied), Donnees.net(monte)
+		Kit.stat(f2, o, picto, nom, if avant == apres then apres .. ", comme à pied" else avant .. " > " .. apres)
 	end
 	gain(1, "speed", "Vitesse", false)
 	gain(2, "egg", "Avec un œuf", true)

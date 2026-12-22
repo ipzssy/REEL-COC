@@ -52,6 +52,9 @@ function RisqueOeuf.mot(prompt: ProximityPrompt): (string?, string?)
 		v = hum.WalkSpeed
 	end
 	local k = ProgressionInfo.facteur(sz.weightKg, BAL.CarryFloor[taille] or 0, f, nf, CFG)
+	if Players.LocalPlayer:GetAttribute("IntroEtape") == "oeuf" then
+		k = math.max(k, GameConfig.PremiereExperience.PortageMin) -- premier œuf : même règle que le serveur
+	end
 	local r = ProgressionInfo.risque(v * k, biome, nid, CFG, GameConfig.Guardian.RiskThresholds)
 	return ProgressionInfo.LibelleRisque[r], r
 end

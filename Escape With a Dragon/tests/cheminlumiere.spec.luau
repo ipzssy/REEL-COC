@@ -70,6 +70,30 @@ return function(T)
 				T.ok(dist({ x = x, z = z }, m(0, -6)) > 4.5, `base {i} : contourne le collecteur`)
 			end
 		end
+		-- audit F86 : posé derrière ou à côté de la base, on contourne les murs et on entre par la porte
+		for _, d in
+			{ { 0, 48 }, { 12, 44 }, { -30, 50 }, { 45, 10 }, { -45, -20 }, { 40, 40 }, { 30, -40 }, { -41, -44 } }
+		do
+			local pos = m(d[1], d[2])
+			local suite = C.reste(piste, pos, 6)
+			table.insert(suite, 1, pos)
+			for k = 1, #suite - 1 do
+				for s = 0, 1, 0.02 do
+					local x = suite[k].x + (suite[k + 1].x - suite[k].x) * s
+					local z = suite[k].z + (suite[k + 1].z - suite[k].z) * s
+					local p = C.versLocal(m, { x = x, z = z })
+					local mur = math.abs(math.max(math.abs(p.x), math.abs(p.z)) - 33.6) < 1.5
+					T.ok(
+						not mur or (math.abs(p.x) < 8 and p.z < 0),
+						`base {i} : posé en {d[1]},{d[2]}, jamais à travers un mur`
+					)
+				end
+			end
+			T.ok(dist(suite[#suite], m(0, 9)) < 1e-6, `base {i} : le contournement finit à la piste`)
+		end
+		T.ok(C.dansBase(m, m(20, -20)) and not C.dansBase(m, m(0, 40)), `base {i} : dedans / dehors`)
+		T.eq(C.contour(m, m(5, 5)), nil, `base {i} : rien à contourner dans la cour`)
+		T.eq(C.contour(m, m(0, -60)), nil, `base {i} : rien à contourner sur l'allée`)
 		-- point à une distance donnée : avance régulière, direction unitaire, nil au bout
 		local p1, ux, uz = C.point(spawn, r, 10)
 		T.ok(p1 ~= nil and math.abs(ux * ux + uz * uz - 1) < 1e-6, "direction unitaire")

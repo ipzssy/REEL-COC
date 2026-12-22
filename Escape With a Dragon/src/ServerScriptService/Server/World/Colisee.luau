@@ -98,14 +98,20 @@ end
 local function brasero(parent: Instance, at: Vector3, haut: number)
 	colonne(parent, "BraseroPied", at, 1.2, haut, PIERRE_SOMBRE, Enum.Material.Slate)
 	local coupe = colonne(parent, "BraseroCoupe", at + Vector3.new(0, haut, 0), 3.4, 1.2, BRONZE, Enum.Material.Metal)
+	-- audit : le feu sortait d'un cube au néon ; lit de braises au ras de la coupe, flamme au-dessus
+	disque(parent, "BraseroBraises", at, 2.8, 0.3, at.Y + haut + 1.35, hex("ff7a1a"), Enum.Material.Neon, {
+		CanCollide = false,
+		CanQuery = false,
+		CastShadow = false,
+	})
 	local feu = Build.part(
 		parent,
 		"BraseroFeu",
-		Vector3.new(2.2, 1.6, 2.2),
-		CFrame.new(at + Vector3.new(0, haut + 2, 0)),
+		Vector3.new(1.4, 0.2, 1.4),
+		CFrame.new(at + Vector3.new(0, haut + 1.4, 0)),
 		hex("ff8a1f"),
 		Enum.Material.Neon,
-		{ CanCollide = false, CanQuery = false, Transparency = 0.15 }
+		{ CanCollide = false, CanQuery = false, CastShadow = false, Transparency = 1 }
 	)
 	local f = Instance.new("Fire")
 	f.Size = 4
@@ -673,6 +679,7 @@ local function parvis(village: Instance, c: Vector3): { Frame }
 		titre.Size = UDim2.new(1, -16, 0, 68)
 		titre.Font = Enum.Font.FredokaOne
 		titre.TextScaled = true
+		Build.make("UITextSizeConstraint", { MaxTextSize = 36, Parent = titre }) -- audit : même taille sur les deux stèles
 		titre.TextColor3 = OR
 		titre.Text = if i == 1 then "Classement de l'arène" else "Rangs du serveur"
 		titre.Parent = liste

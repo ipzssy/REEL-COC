@@ -7,6 +7,7 @@ local Lighting = game:GetService("Lighting")
 local Workspace = game:GetService("Workspace")
 
 local Layout = require(game.ReplicatedStorage.Shared.Config.Layout)
+local FalaiseVillage = require(script.Parent.FalaiseVillage)
 
 local WorldAmbience = {}
 
@@ -178,79 +179,49 @@ function WorldAmbience.mer(parent: Instance)
 	f.Parent = parent
 end
 
--- F65 : le relief du biome 1 s'arrête net derrière le village ; sa tranche dessinait des rubans verts dans le ciel,
--- au-dessus des bases. Une crête rocheuse la cache. Elle est dans l'emprise du biome 1 : à poser APRÈS Monde9.apply, qui
--- efface le relief d'origine de ce biome. Hors du couloir jouable (|x| > 103).
-function WorldAmbience.crete()
-	local t = Workspace.Terrain
-	local rng = Random.new(20261222)
-	for _, sx in { -1, 1 } do
-		local ph = rng:NextNumber(0, 6)
-		for i = 0, 15 do
-			local x = 140 + i * 20
-			local h = 112 + 16 * math.sin(i * 0.9 + ph) + 9 * math.sin(i * 2.3 + ph) + rng:NextNumber(-5, 5)
-			h -= math.max(0, i - 12) * 10 + (if i == 0 then 22 else 0)
-			for k = 0, 6 do
-				local f = k / 6
-				local r = 31 - 13 * f + rng:NextNumber(-2, 2)
-				local mat = if f < 0.25 or f > 0.93
-					then Enum.Material.Grass
-					elseif rng:NextNumber() < 0.22 then Enum.Material.Slate
-					else Enum.Material.Rock
-				t:FillBall(
-					Vector3.new(
-						sx * (x + rng:NextNumber(-4, 4)),
-						f * (h - r),
-						Layout.WildEntranceZ - 40 + rng:NextNumber(-5, 5) + 6 * f
-					),
-					r,
-					mat
-				)
-			end
-		end
-		task.wait()
-	end
-end
-
--- F8 : les pitons des nids perchés étaient des cubes empilés. Même place, même hauteur, en vraie roche : pied évasé,
--- taille plus fine, éboulis, chapeau de la matière du biome. À poser APRÈS Monde9.apply (qui efface le relief du biome).
-local M = Enum.Material
-local PITONS: { { roche: Enum.Material, chapeau: Enum.Material } } = {
-	{ roche = M.Rock, chapeau = M.Grass },
-	{ roche = M.Slate, chapeau = M.LeafyGrass },
-	{ roche = M.Sandstone, chapeau = M.Sand },
-	{ roche = M.Basalt, chapeau = M.Mud },
-	{ roche = M.Glacier, chapeau = M.Snow },
-	{ roche = M.Basalt, chapeau = M.CrackedLava },
-	{ roche = M.Slate, chapeau = M.Rock },
-	{ roche = M.Slate, chapeau = M.Slate },
-	{ roche = M.Limestone, chapeau = M.Salt },
-	{ roche = M.Basalt, chapeau = M.Ground },
-	{ roche = M.Slate, chapeau = M.Basalt },
-	{ roche = M.Basalt, chapeau = M.Slate },
+-- F65 : falaise rocheuse entre le village et le biome 1 (forme et explications : World/FalaiseVillage). Écrite point par
+-- point dans le Terrain : paroi, ressauts et éboulis, au lieu de boules empilées. À poser APRÈS Monde9.apply, qui efface
+-- le relief d'origine du biome 1. Le relief déjà présent (collines des flancs) est conservé : on garde le plus plein.
+local MATIERES: { [string]: Enum.Material } = {
+	Grass = Enum.Material.Grass,
+	Slate = Enum.Material.Slate,
+	Rock = Enum.Material.Rock,
 }
-function WorldAmbience.piton(pied: Vector3, hauteur: number, index: number)
+function WorldAmbience.falaise()
 	local t = Workspace.Terrain
-	local m = PITONS[index] or PITONS[1]
-	local rng = Random.new(index * 7919)
-	for k = 0, 9 do
-		local f = k / 9
-		t:FillCylinder(
-			CFrame.new(pied + Vector3.new(rng:NextNumber(-1.4, 1.4), -2 + f * (hauteur - 1), rng:NextNumber(-1.4, 1.4))),
-			5,
-			7.2 + 5.5 * (1 - f) ^ 2 + 4 * f ^ 5,
-			m.roche
+	local pas, bloc = 4, 64
+	local z0, z1 = Layout.WildEntranceZ - 8, Layout.WildEntranceZ + FalaiseVillage.Avancee
+	for _, sens in { -1, 1 } do
+		-- restes des crêtes de buildTerrain (dalle de 2 studs et demi-boules) côté village, que Monde9 n'efface pas
+		t:FillBlock(
+			CFrame.new(sens * 111.5, 46, Layout.WildEntranceZ + 14),
+			Vector3.new(47, 108, 32),
+			Enum.Material.Air
 		)
+		for a = 96, FalaiseVillage.Exterieur - 1, bloc do
+			local xa, xb = sens * a, sens * (a + bloc)
+			local coin = Vector3.new(math.min(xa, xb), -12, z0)
+			local region = Region3.new(coin, Vector3.new(math.max(xa, xb), 116, z1))
+			local mats, occ = t:ReadVoxels(region, pas)
+			local taille = (occ :: any).Size
+			for ix = 1, taille.X do
+				local x = coin.X + (ix - 0.5) * pas
+				for iy = 1, taille.Y do
+					local y = coin.Y + (iy - 0.5) * pas
+					for iz = 1, taille.Z do
+						local d = coin.Z + (iz - 0.5) * pas - Layout.WildEntranceZ
+						local o = FalaiseVillage.occupation(x, y, d)
+						if o > occ[ix][iy][iz] then
+							occ[ix][iy][iz] = o
+							mats[ix][iy][iz] = MATIERES[FalaiseVillage.matiere(x, y)]
+						end
+					end
+				end
+			end
+			t:WriteVoxels(region, pas, mats, occ)
+			task.wait() -- un bloc par image : le démarrage du serveur n'est pas figé
+		end
 	end
-	for k = 1, 6 do
-		local a = k / 6 * math.pi * 2 + rng:NextNumber(-0.4, 0.4)
-		t:FillBall(
-			pied + Vector3.new(math.cos(a) * 9, rng:NextNumber(0, 9), math.sin(a) * 9),
-			rng:NextNumber(3.5, 5.5),
-			m.roche
-		)
-	end
-	t:FillCylinder(CFrame.new(pied + Vector3.new(0, hauteur - 2, 0)), 3.6, 12, m.chapeau)
 end
 
 function WorldAmbience.build(parent: Instance?)

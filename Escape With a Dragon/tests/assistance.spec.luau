@@ -324,6 +324,8 @@ return function(t)
 			return (A.achat(a))
 		end
 		t.eq(achat({ sansHabitat = 1 }), "ProductionSlots", "un dragon attend : l'habitat d'abord")
+		t.eq(achat({}), "ProductionSlots", "habitats pleins : un de plus est l'achat le plus accessible")
+		t.eq(achat({ libres = 1 }), "OrbSellValue", "un habitat est encore vide : jamais en acheter un de plus")
 		t.eq(achat({ deborde = true }), "LizardHarvestSpeed", "lézards débordés : leur vitesse")
 		t.eq(achat({ deborde = true, lezards = 3 }), "LizardHarvestSpeed", "le moins cher des deux remèdes")
 		t.eq(

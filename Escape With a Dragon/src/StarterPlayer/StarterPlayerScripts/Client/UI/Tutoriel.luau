@@ -288,7 +288,11 @@ local function construireBulle(n: number, s: { [string]: any })
 	local e = ETAPES[n]
 	local tel = Kit.tel()
 	-- V315 : repliée = simple pastille (guide + titre de quelques mots), aucun texte à lire
-	local l = if depliee then (if tel then 24 else 26) elseif tel then 15 else 16
+	-- audit : la pastille s'élargit avec son titre (« Des orbes plus précieuses » était réduit à un texte minuscule)
+	local mini, maxi = if tel then 15 else 16, if tel then 19 else 22
+	local l = if depliee
+		then (if tel then 24 else 26)
+		else math.clamp(Kit.mesure(e.t, 1.2, "titre").X * 1.04 / Kit.rem + 6.2, mini, maxi)
 	local b = creer("TextButton", vue, {
 		Name = "Bulle",
 		Text = "",

@@ -64,6 +64,7 @@ for i, name in
 		"introduction", -- V324 §1 : introduction (étapes, dragon de départ unique, passer)
 		"cheminlumiere", -- audit : chemin de lumière du débutant (jamais à travers un mur)
 		"raretes", -- audit F60 : nom des raretés lisible sur fond sombre et sur parchemin
+		"falaise", -- audit F65 : la falaise cache la tranche du biome 1 sans mordre sur le couloir de jeu
 		"permissions_bases", -- 2026-12-19 : installations réservées au propriétaire
 		"arene_regles", -- finalisation : arène (match, rangs, médailles, récompenses, file, migration)
 	}

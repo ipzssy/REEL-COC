@@ -672,9 +672,17 @@ local function construireHud()
 	}, { Name = "Gain", Position = dim(0, 3.9, 0, 2.3), Size = dim(1, -4.6, 0, 1.4) })
 	-- V324 (brief §8) : compteur PERMANENT de vitesse sous l'argent : icône illustrée, valeur seule (pas de « studs/s »),
 	-- couleur bleu électrique distincte de l'or, courte animation à chaque gain. Compact (lisible au téléphone).
-	local pv = Kit.boite(pa, {
-		Name = "CompteurVitesse",
+	-- audit : vitesse et alerte des lézards sur une même ligne (l'alerte passait derrière le bouton Index)
+	local rangee = Kit.zone(pa, {
+		Name = "SousArgent",
 		Position = dim(0, 0.2, 1, 0.35),
+		Size = dim(0, 0, 0, auMoins(2.5, MIN_COMPTEUR + 6)),
+		AutomaticSize = Enum.AutomaticSize.X,
+	})
+	Kit.ligne(rangee, 0.5)
+	local pv = Kit.boite(rangee, {
+		Name = "CompteurVitesse",
+		LayoutOrder = 1,
 		Size = dim(0, 0, 0, auMoins(2.5, MIN_COMPTEUR + 6)),
 		AutomaticSize = Enum.AutomaticSize.X,
 	}, { fond = hex("1d6fd1"), coin = 0.95, trait = 0.13 })
@@ -708,9 +716,9 @@ local function construireHud()
 	-- CQ final phase 1 : les lézards ne suivent plus la production (les orbes s'accumulent au collecteur)
 	local dernierEtat: any = {}
 	-- CQ intégration V2 : pastille compacte (icône lézard + débit) au lieu d'une grande barre rouge ; un clic explique
-	local alerteLezards = Kit.boite(pa, {
+	local alerteLezards = Kit.boite(rangee, {
 		Name = "AlerteLezards",
-		Position = dim(0, 0.4, 1, 3.4), -- V324 : sous le compteur de vitesse
+		LayoutOrder = 2,
 		Size = dim(0, 0, 0, auMoins(1.9, MIN_COMPTEUR + 4)),
 		AutomaticSize = Enum.AutomaticSize.X,
 		Visible = false,
@@ -1157,6 +1165,7 @@ local function construireHud()
 		end
 		majRisque()
 		local uid = Donnees.monture(s)
+		etatMonture.Visible = not intro -- audit : l'anneau de l'introduction entoure déjà le bouton
 		if texteMonture then
 			texteMonture.Text = if s.mounted then "Montée" elseif uid then "À pied" else "Aucune"
 		end

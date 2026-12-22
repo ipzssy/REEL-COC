@@ -7,6 +7,7 @@ local Cfg = require(game.ReplicatedStorage.Shared.Config.Arene)
 local AreneFx = require(UI.Parent.Controllers.AreneFx)
 local Fenetre = require(UI.Fenetre)
 local Kit = require(UI.Kit)
+local Donnees = require(UI.Donnees)
 local dim, en = Kit.dim, Kit.en
 local hex = Color3.fromHex
 
@@ -214,7 +215,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		if sel then
 			Kit.texte(
 				liste,
-				`Place {place} : {sel.famille} · {Cfg.NomsElements[sel.element] or sel.element} — capacité « {sel.capacite} », ultime « {sel.ultime} »`,
+				`Place {place} : {Donnees.nom(sel.famille)} · {Cfg.NomsElements[sel.element] or sel.element} — capacité « {sel.capacite} », ultime « {sel.ultime} »`,
 				{ t = 0.95, multi = true },
 				{ LayoutOrder = 2 }
 			)
@@ -231,7 +232,11 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			})
 			Kit.texte(
 				r,
-				d.famille .. " · " .. (Cfg.NomsElements[d.element] or d.element) .. " · indice " .. d.indice,
+				Donnees.nom(d.famille)
+					.. " · "
+					.. (Cfg.NomsElements[d.element] or d.element)
+					.. " · indice "
+					.. d.indice,
 				{
 					t = 0.95,
 					ajuste = true,

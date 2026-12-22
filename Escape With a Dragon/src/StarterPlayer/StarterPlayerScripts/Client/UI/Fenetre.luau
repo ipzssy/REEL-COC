@@ -242,6 +242,9 @@ function Fenetre.creer(gui: ScreenGui, o: Options): Fen
 		Kit.touche(lb, "LB")
 	end
 	for i, x in o.onglets do
+		if #o.onglets < 2 then
+			break -- un onglet seul ne mène nulle part et décentrait le titre
+		end
 		local a = x.id == o.actif
 		local b = creer("TextButton", nil, {
 			Text = "",

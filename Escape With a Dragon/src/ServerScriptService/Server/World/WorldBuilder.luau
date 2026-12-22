@@ -18,6 +18,7 @@ local BiomeDressing = require(script.Parent.BiomeDressing)
 local Monde9 = require(script.Parent.Monde9)
 local Colisee = require(script.Parent.Colisee) -- finalisation : arène
 local Sculptures = require(script.Parent.Sculptures) -- V315 : sculptures Blender (repli : pièces)
+local rideau = require(script.Parent.Rideau)
 local VortexStages = require(Shared.Config.VortexStages)
 local Espace = require(Shared.Config.Espace)
 local BaseReference = require(Shared.Config.BaseReference)
@@ -581,7 +582,11 @@ local function buildVillage(root: Instance)
 		local z = rng:NextNumber(Layout.WildEntranceZ + 10, Layout.VillageNorthZ - 10)
 		local p = Vector3.new(x, 0, z)
 		if Layout.villageFree(p, 7) then
-			cherryTree(village, p, rng:NextNumber(0.9, 1.4))
+			local s = rng:NextNumber(0.9, 1.4)
+			-- audit F65 : rien au pied de la falaise (même tirage : les autres arbres ne bougent pas)
+			if math.abs(x) < 90 or z > Layout.WildEntranceZ + 32 then
+				cherryTree(village, p, s)
+			end
 		end
 	end
 	-- Arrière-plan : îles flottantes et cascades (décor sans collision, hors des murs du village). V253 (2026-12-17) :
@@ -812,14 +817,16 @@ local function buildVillage(root: Instance)
 		Vector3.new(Layout.BiomeWidth, 60, 2),
 		CFrame.new(0, 30, Layout.WildEntranceZ),
 		Color3.fromRGB(120, 80, 255),
-		Enum.Material.ForceField,
+		Enum.Material.SmoothPlastic,
 		{
 			Transparency = 1,
 			CanCollide = false,
 			CanQuery = false,
+			CastShadow = false,
 		}
 	)
-	WorldBuilder.Barrier = barrier
+	rideau(barrier, 46, Color3.fromRGB(120, 80, 255), Color3.fromRGB(110, 200, 255), 0.62, 1)
+	WorldBuilder.Barrier = barrier -- DayNightService allume le rideau la nuit
 	-- Prairie de réserve du futur Colisée, au nord, derrière le mur du village (rien n'y est posé ; collines
 	-- de WorldAmbience écartées). Sol visuel seulement tant que l'arène n'est pas intégrée.
 	local cz, rs = Layout.ColiseeCenter, Layout.ColiseeReserve
@@ -5822,19 +5829,9 @@ local function buildBiome(root: Instance, index: number): BiomeRefs
 		elseif pose then
 			-- audit : relief ajouté après coup (Monde9 vient d'effacer le relief prototype de ce biome)
 			if index == 1 then
-				WorldAmbience.crete()
+				WorldAmbience.falaise()
 			end
-			local np = Layout.NidPercheLocal
-			WorldAmbience.piton(center + Vector3.new(np.X, 0, np.Z), np.Y, index)
-			local piton = model:FindFirstChild("PitonNidPerche")
-			local blocs: { Instance } = if piton then piton:GetChildren() else {}
-			for _, p in blocs do
-				if p.Name == "Plateforme" and p:IsA("BasePart") then
-					p.Transparency = 1 -- garde une surface d'atterrissage parfaitement plate sous l'herbe
-				else
-					p:Destroy() -- cubes empilés : la vraie roche les remplace, collisions comprises
-				end
-			end
+			Monde9.piton(model, index)
 		end
 	end)
 	local refs: BiomeRefs = { index = index, model = model, nests = nests }
@@ -6126,6 +6123,12 @@ local function dressVillage(village: Instance)
 	dressVillageV5(village, f)
 end
 
+-- modèles des gardiens (absents des essais hors Studio)
+local function gardiens(): Instance?
+	local assets = game.ReplicatedStorage:FindFirstChild("Assets")
+	return assets and assets:FindFirstChild("Gardiens")
+end
+
 function WorldBuilder.build()
 	local root = Workspace:FindFirstChild("Monde") or Build.make("Folder", { Name = "Monde", Parent = Workspace })
 	WorldAmbience.build(root) -- éclairage, relief et mer
@@ -6157,14 +6160,22 @@ function WorldBuilder.build()
 	Colisee.build(root)
 	-- Fond de carte : mur final derrière le biome 12
 	local endZ = Layout.WildEntranceZ - Layout.BiomeLength * Layout.BiomeCount
-	Build.part(
+	local fin = Build.part(
 		wild,
 		"FinDuMonde",
 		Vector3.new(Layout.BiomeWidth + 20, 80, 4),
 		CFrame.new(0, 40, endZ - 2),
 		Color3.fromRGB(20, 10, 40),
-		Enum.Material.ForceField
+		Enum.Material.SmoothPlastic,
+		{ CastShadow = false }
 	)
+	rideau(fin, 78, Color3.fromRGB(46, 24, 104), Color3.fromRGB(150, 96, 255), 0.95, 0.35)
+	for _, b in fin:GetChildren() do
+		if b:IsA("Beam") then
+			b.Enabled = true
+		end
+	end
+	Monde9.facesPleines(gardiens())
 end
 
 return WorldBuilder

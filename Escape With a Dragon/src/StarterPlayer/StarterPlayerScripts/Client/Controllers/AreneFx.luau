@@ -25,6 +25,7 @@ local CorpsVivant = require(Shared.Logic.CorpsVivant)
 local HabitatsVol = require(Shared.Config.HabitatsVol) :: any
 local Catalog = require(Shared.Catalog)
 local CreatureAnim = require(script.Parent.CreatureAnim)
+local Donnees = require(script.Parent.Parent.UI.Donnees)
 
 local AreneFx = {}
 AreneFx.profil = nil :: { [string]: any }?
@@ -359,6 +360,7 @@ local function construireCombat(info: { [string]: any }): Combat
 		Text = if info.mode == "classe" then "Abandonner" else "Quitter l'entraînement",
 	})
 	coin(quitter, 0.3)
+	creer("UITextSizeConstraint", quitter, { MaxTextSize = 24 })
 	trait(quitter)
 	local confirme = 0
 	quitter.Activated:Connect(function()
@@ -441,7 +443,7 @@ local function montrerChoix(c: Combat, data: { [string]: any })
 		coin(b, 0.1)
 		trait(b, hex("ffc42e"), 2)
 		texte(b, `{i}. {carte.nom}`, { Position = UDim2.fromScale(0.05, 0.05), Size = UDim2.fromScale(0.9, 0.22) })
-		texte(b, `{carte.famille} · {nomElement(carte.element)}`, {
+		texte(b, `{Donnees.nom(carte.famille)} · {nomElement(carte.element)}`, {
 			Position = UDim2.fromScale(0.05, 0.3),
 			Size = UDim2.fromScale(0.9, 0.16),
 			Font = Enum.Font.BuilderSansBold,
@@ -803,6 +805,7 @@ local function majRecherche(enFile: boolean)
 		Text = "Annuler",
 	})
 	coin(b, 0.35)
+	creer("UITextSizeConstraint", b, { MaxTextSize = 19 })
 	trait(b, ENCRE, 1.5)
 	b.Activated:Connect(function()
 		envoyer("ArenaCancel")
@@ -859,8 +862,8 @@ local function surEvenement(nom: string, data: { [string]: any })
 		c.actif = { A = data.A, B = data.B }
 		local mien = if c.toi == "A" then data.A else data.B
 		local sien = if c.toi == "A" then data.B else data.A
-		c.vues.moi.sous.Text = `{mien.nom} · {mien.famille} · {nomElement(mien.element)}`
-		c.vues.lui.sous.Text = `{sien.nom} · {sien.famille} · {nomElement(sien.element)}`
+		c.vues.moi.sous.Text = `{mien.nom} · {Donnees.nom(mien.famille)} · {nomElement(mien.element)}`
+		c.vues.lui.sous.Text = `{sien.nom} · {Donnees.nom(sien.famille)} · {nomElement(sien.element)}`
 		for _, x in { { c.vues.moi, mien }, { c.vues.lui, sien } } :: { { any } } do
 			remplir(x[1].pv, 1)
 			local pv = math.floor(x[2].pv or 0)

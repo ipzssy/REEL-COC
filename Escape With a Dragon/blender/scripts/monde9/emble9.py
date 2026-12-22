@@ -81,8 +81,9 @@ def e2(at, rot, c, rnd):
             m.ico(p1 + V((rnd.uniform(-2, 2), rnd.uniform(-2, 2), 3)), 1.6, shade(moss, rnd.uniform(0.9, 1.2)), 0, (1, 1, 0.5))
     m.box((0, -14.6, 9), (9, 2, 16), (0.03, 0.02, 0.02))
     A.ring_blocks(m, (0, -14.8, 15.5), 4.6, 1.2, 1.6, H("8a8a78"), 0, math.pi, 9, "y", rnd)
-    for k in range(5):
-        m.box((0, -16 - k * 2.2, 0.4 + k * 0.6), (10 - k * 0.6, 2.2, 1.0), shade(H("8a8a78"), rnd.uniform(0.85, 1.05)))
+    for k in range(5):  # perron plein, la marche haute contre la porte (audit F83 : il montait à l'envers)
+        h = 3.3 - k * 0.6
+        m.box((0, -16 - k * 2.2, (h - 1) / 2), (10 + k * 0.6, 2.2, h + 1), shade(H("8a8a78"), rnd.uniform(0.85, 1.05)))
     m.box((0, -13.5, 9), (8, 0.6, 14), H("7dff9a"), 0, L.mat_emit("Seve", H("7dff9a"), 3, 0.85))
     # branches maîtresses et canopée étagée
     for k in range(7):
@@ -123,9 +124,10 @@ def e3(at, rot, c, rnd):
     m.box((0, 20, 33), (12, 10, 6), shade(stone, 1.05))
     m.box((0, 20, 37), (14, 12, 1.6), gold, mat=L.mat_vc("Or", 0.25, 0, 0.9))
     m.ico((0, 20, 41), 2.4, gold, 1, mat=L.mat_emit("Soleil", gold, 8))
-    for k in range(10):  # escalier monumental
-        m.box((0, 20 - 20 - k * 2.0, 0.8 + k * 3.0), (12, 3, 1.6), shade(stone, 1.08))
-    m.box((0, 20 - 20.2, 30), (6.5, 0.6, 7), (0.04, 0.03, 0.02))
+    for k in range(10):  # escalier monumental plein, du sol au sanctuaire (audit F83 : marches à l'envers, sans appui)
+        h = 30.1 - k * 3
+        m.box((0, 12.6 - k * 2.8, (h - 0.7) / 2), (12, 2.8, h + 0.7), shade(stone, 1.08))
+    m.box((0, 14.9, 32.7), (4.4, 0.4, 5.2), (0.04, 0.03, 0.02))  # porte, contre le sanctuaire du sommet
     # colonnade d'accès + sphinx draconique gardien de l'entrée
     for s in (-1, 1):
         for k in range(5):
@@ -161,8 +163,7 @@ def e3(at, rot, c, rnd):
 # ---------------------------------------------------------------- 4. Marais : Sanctuaire englouti
 def e4(at, rot, c, rnd):
     m = L.Mesh()
-    lag = L.mat_water("Lagune", H("2a8a6a"), emit=0.5)
-    m.disc((0, 0, 0.35), 40, H("3fae7a"), 36, lag)
+    # audit F81 : l'étang est posé par le jeu (Monde9.luau, etang), en eau translucide ; exporté, il devenait opaque
     stone, wood = H("6a7a6a"), H("6b5238")
     # temple englouti : base incliné, dôme effondré, colonnes penchées
     m.box((0, 14, 2), (30, 22, 6), shade(stone, 0.9), 0.05, None, (0.04, 0))
@@ -205,8 +206,6 @@ def e4(at, rot, c, rnd):
             m.ico(top + V((rnd.uniform(-5, 5), rnd.uniform(-5, 5), rnd.uniform(0, 3))), rnd.uniform(3, 5), shade(H("4f6b2e"), rnd.uniform(0.85, 1.2)), 1, (1, 1, 0.55))
             p = top + V((rnd.uniform(-5, 5), rnd.uniform(-5, 5), -1))
             m.cyl(p, p - V((0, 0, rnd.uniform(5, 9))), 0.18, 0.1, H("7a8a4a"), 3)
-    for k in range(10):  # brume basse
-        m.ico((rnd.uniform(-40, 40), rnd.uniform(-40, 40), 2), rnd.uniform(6, 10), (1, 1, 1), 1, (1.6, 1.6, 0.4), 0.1, k, L.mat_emit("BrumeMarais", H("cfffe0"), 0.5, 0.16))
     o = put(m, "SanctuaireEngloutit", at, rot, c)
     lights([o.matrix_world @ V((0, 6, 6)), o.matrix_world @ V((-26, -12, 9))], 3500, H("b6ff5a"), c, 6)
 
@@ -216,8 +215,9 @@ def e5(at, rot, c, rnd):
     ice = L.mat_vc("GlaceTranslucide", 0.05, 0.25, 0.0, 0.9, 1.0)
     icec, deep, snow = H("bfe6ff"), H("7ec8f0"), H("f5faff")
     m.box((0, 16, 3), (56, 40, 6), shade(snow, 0.95))
-    for k in range(12):  # escalier
-        m.box((0, -4 - k * 1.8, 0.35 + k * 0.5), (16, 2, 0.7), shade(icec, 1.05), 0, ice)
+    for k in range(12):  # perron plein, la marche haute affleure la terrasse (audit F83 : il montait à l'envers)
+        h = 6.2 - k * 0.5
+        m.box((0, -4 - k * 1.8, (h - 1) / 2), (16, 1.8, h + 1), shade(icec, 1.05), 0, ice)
     # donjon central : tours de cristal à flèches
     for (x, y, r, h) in ((0, 20, 9, 46), (-18, 10, 5.5, 32), (18, 10, 5.5, 32), (-22, 30, 5, 28), (22, 30, 5, 28)):
         for k in range(int(h / 4)):

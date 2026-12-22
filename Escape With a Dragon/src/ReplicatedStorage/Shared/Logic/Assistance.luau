@@ -379,6 +379,7 @@ end
 -- parlait que de l'Index). Chaque prix est pondéré par ce que l'achat apporte MAINTENANT ; le plus petit gagne.
 export type Achats = {
 	sansHabitat: number, -- dragons qui attendent une place
+	libres: number?, -- habitats vides : en acheter un de plus ne servirait à rien
 	deborde: boolean, -- les orbes s'accumulent : les lézards ne suivent plus
 	lezards: number, -- lézards possédés
 	actifs: number, -- lézards qui peuvent travailler en même temps
@@ -386,7 +387,7 @@ export type Achats = {
 }
 function Assistance.achat(a: Achats): (string?, number)
 	local poids: { [string]: number } = {
-		ProductionSlots = if a.sansHabitat > 0 then 0.5 else 1.6,
+		ProductionSlots = if a.sansHabitat > 0 then 0.5 elseif (a.libres or 0) > 0 then math.huge else 1.6,
 		OrbSellValue = 1,
 		LizardHarvestSpeed = if a.lezards == 0 then math.huge elseif a.deborde then 0.6 else 2,
 		LizardSlots = if a.lezards <= a.actifs then math.huge elseif a.deborde then 0.5 else 1.8,

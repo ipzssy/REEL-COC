@@ -50,7 +50,11 @@ local function applyLighting(night: boolean)
 	}):Play()
 	local barrier = WorldBuilder.Barrier
 	if barrier then
-		barrier.Transparency = if night then 0.35 else 1
+		for _, b in barrier:GetChildren() do
+			if b:IsA("Beam") then
+				b.Enabled = night -- rideau de lumière (World/Rideau)
+			end
+		end
 	end
 end
 

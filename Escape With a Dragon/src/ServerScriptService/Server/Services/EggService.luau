@@ -382,6 +382,11 @@ local function carryFactor(player: Player, content: EggContent): number
 		GameConfig.Upgrades.Strength.Max,
 		bal.FloorStrengthRelief
 	)
+	-- audit F87 : un premier œuf « Gros » doublait le retour du débutant (30 s de marche lente au lieu de 15)
+	local etape = player:GetAttribute("IntroEtape")
+	if etape == "oeuf" or etape == "fuite" or etape == "couveuse" then
+		return math.max(factor, GameConfig.PremiereExperience.PortageMin)
+	end
 	return factor
 end
 

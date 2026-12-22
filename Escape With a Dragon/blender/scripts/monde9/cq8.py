@@ -635,6 +635,8 @@ def dress6(i, c, rnd, n):
         pts = []
         for t in range(26):
             y = start - 60 + t * 6.5 * (1 if s < 0 else 1)
+            if y > y1 - 12:  # audit F82 : la coulée ouest débordait de 54 studs dans le biome suivant
+                break
             x = s * (54 + 16 * math.sin(t * 0.33 + s) + 6 * math.sin(t * 0.9))
             if not clear_of(i, x, y, nest_r=14):
                 x = s * 92
