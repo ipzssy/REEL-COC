@@ -5,11 +5,14 @@ cd $SP; mkdir -p xfer $REPO/transfer/$V
 for it in "$@"; do
   sc=${it%%:*}; fr=${it##*:}; id=${sc}_$fr; out=$REPO/transfer/$V/$id.mkv.enc; [ -f $out ] && continue
   rm -rf r2bl/out/nk/$sc; echo "RENDER $id $(date +%T)"
-  FR=$fr bvenv/bin/python runb.py r2bl/ess.py $sc 16 > xfer/ess.log 2>&1 || { echo "FAIL $id"; tail -20 xfer/ess.log; exit 1; }
+  FR=$fr bvenv/bin/python runb.py r2bl/ess.py $sc 24 > xfer/ess.log 2>&1 || { echo "FAIL $id"; tail -20 xfer/ess.log; exit 1; }
   n=$(ls r2bl/out/nk/$sc | wc -l); w=$(( ${fr##*-} - ${fr%%-*} + 1 )); [ $n -eq $w ] || { echo "FAIL $id $n/$w"; exit 1; }
   ffmpeg -loglevel error -y -framerate 30 -start_number ${fr%%-*} -i r2bl/out/nk/$sc/f_%04d.png -c:v libx264 -preset slow -crf 6 -pix_fmt yuv444p xfer/$id.mkv || exit 1
   openssl enc -aes-256-cbc -pbkdf2 -salt -in xfer/$id.mkv -out $out -pass file:$HOME/.wk/k || exit 1; rm -f xfer/$id.mkv
-  cd $REPO; git add transfer/$V; git commit -qm "Rendu essai $V $id"
+  cd $REPO; git add transfer/$V; git commit -qm "Rendu essai $V $id
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01WayH7uriN6F4nWoN8PoYWD"
   for t in 1 2 3 4 5 6; do git pull -q --rebase origin $BR && git push -q origin HEAD:$BR && break; sleep $((t*7)); done; cd $SP
 done
 echo JOB_ALL_DONE
