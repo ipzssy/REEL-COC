@@ -14,8 +14,8 @@ local function json(v)
 	return serde.encode("json", v)
 end
 
--- Signal et instance génériques
-local function signal()
+-- Signal et instance génériques. inverse : dernier branché, premier servi (Roblox ne garantit aucun ordre)
+local function signal(inverse)
 	local fns = {}
 	local s = {}
 	function s:Connect(fn)
@@ -23,8 +23,8 @@ local function signal()
 		return { Disconnect = function() end }
 	end
 	function s:Fire(...)
-		for _, fn in fns do
-			ltask.spawn(fn, ...)
+		for i = 1, #fns do
+			ltask.spawn(fns[if inverse then #fns + 1 - i else i], ...)
 		end
 	end
 	return s
@@ -52,6 +52,7 @@ local function instance(class)
 	function methods.GetChildren()
 		return {}
 	end
+	methods.GetDescendants = methods.GetChildren
 	function methods.ClearAllChildren() end
 	function methods.Fire(self, ...)
 		self.Event:Fire(...)
@@ -95,11 +96,23 @@ end
 local ALIAS =
 	{ Dragons = "DRAGON_DATABASE", Lizards = "LIZARD_DATABASE", Eggs = "EGG_DATABASE", Mutations = "MUTATIONS" }
 
-function Faux.serveur(stock, jobId)
+-- options : accel (vitesse du temps ; 20 pour les cas où une seconde de jeu compte), arene (faux Colisée), inverse (les
+-- écouteurs de départ servis à l'envers), avant (fonction appelée avant DataService, comme les services de Main.server)
+function Faux.serveur(stock, jobId, options)
 	local S = { jobId = jobId }
+	local o = options or {}
+	local ACCEL = o.accel or ACCEL
 	local t0 = os.clock()
+	local fige
 	local function horloge()
-		return (os.clock() - t0) * ACCEL
+		return fige or (os.clock() - t0) * ACCEL
+	end
+	-- plusieurs demandes dans la MÊME image : l'heure du serveur ne bouge pas pendant fn, même sur un ordinateur chargé
+	function S.figer(fn)
+		fige = horloge()
+		fn()
+		t0 = os.clock() - fige / ACCEL
+		fige = nil
 	end
 	local function attendre(n)
 		ltask.wait((n or 0) / ACCEL)
@@ -107,10 +120,14 @@ function Faux.serveur(stock, jobId)
 	end
 	S.attendre = attendre
 
+	local battement = signal()
+	function S.battre(dt)
+		battement:Fire(dt)
+	end
 	local joueurs = {}
 	local Players = Faux.conteneur("Players")
 	rawset(Players, "PlayerAdded", signal())
-	rawset(Players, "PlayerRemoving", signal())
+	rawset(Players, "PlayerRemoving", signal(o.inverse))
 	rawset(Players, "GetPlayers", function()
 		return table.clone(joueurs)
 	end)
@@ -176,6 +193,7 @@ function Faux.serveur(stock, jobId)
 		ReplicatedStorage = RS,
 		DataStoreService = DSS,
 		RunService = {
+			Heartbeat = battement, -- déclenché seulement par S.battre : une manche d'arène reste en cours jusqu'à un abandon
 			IsStudio = function()
 				return false
 			end,
@@ -230,6 +248,29 @@ function Faux.serveur(stock, jobId)
 		["src/ServerScriptService/Server/World/WorldBuilder"] = { Bases = bases },
 		["src/ServerScriptService/Server/Services/EggService"] = oeufs,
 	}
+	if o.arene then
+		local cf = (roblox :: any).CFrame
+		remplace["src/ServerScriptService/Server/World/Colisee"] = {
+			Refs = {
+				posteA = cf.new(0, 0, 0),
+				posteB = cf.new(9, 0, 0),
+				plotA = cf.new(0, 0, 5),
+				plotB = cf.new(9, 0, 5),
+				steles = {},
+			},
+		}
+		remplace["src/ServerScriptService/Server/Services/MoveWatchService"] = { resetPosition = function() end }
+		remplace["src/ReplicatedStorage/Shared/Util/ModelFactory"] = {
+			dragon = function()
+				local m = Faux.conteneur("Model")
+				rawset(m, "PivotTo", function() end)
+				rawset(m, "GetBoundingBox", function()
+					return cf.new(), (roblox :: any).Vector3.one
+				end)
+				return m
+			end,
+		}
+	end
 
 	local modules = {}
 	local function charger(n)
@@ -268,6 +309,9 @@ function Faux.serveur(stock, jobId)
 			Random = {
 				new = function()
 					return {
+						NextInteger = function(_, a, b)
+							return math.random(a, b)
+						end,
 						NextNumber = function()
 							return math.random()
 						end,
@@ -344,6 +388,9 @@ function Faux.serveur(stock, jobId)
 		S.service(nom).start()
 	end
 	S.service("MountService").start()
+	if o.avant then
+		o.avant(S)
+	end
 	S.service("DataService").init()
 	S.service("DataService").start()
 	return S

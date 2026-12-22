@@ -51,7 +51,8 @@ function Introduction.fait(e: Etat, fait: string, now: number): boolean
 	if e.etape == "libre" then
 		return false
 	end
-	if fait == "egg_lost" and e.etape == "fuite" then
+	-- audit F122 : aussi à l'étape « couveuse » (ressorti du village avec l'œuf, puis rattrapé)
+	if fait == "egg_lost" and (e.etape == "fuite" or e.etape == "couveuse") then
 		e.etape = "oeuf"
 		return true
 	end

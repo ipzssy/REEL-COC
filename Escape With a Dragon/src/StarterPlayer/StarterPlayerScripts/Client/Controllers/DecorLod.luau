@@ -13,7 +13,14 @@ local GraphicsProfile = require(script.Parent.GraphicsProfile)
 local DecorLod = {}
 
 -- server : état voulu par le jeu (réplication) ; expect : dernière valeur écrite ici (pour distinguer nos écritures)
-type Entry = { inst: Light | ParticleEmitter, pos: () -> Vector3?, server: boolean, expect: boolean?, rate: number? }
+type Entry = {
+	inst: Light | ParticleEmitter,
+	pos: () -> Vector3?,
+	server: boolean,
+	expect: boolean?,
+	rate: number?,
+	cx: RBXScriptConnection?,
+}
 
 local entries: { [Instance]: Entry } = {}
 local list: { Entry } = {}
@@ -43,7 +50,7 @@ local function add(inst: Instance)
 			rate = if inst:IsA("ParticleEmitter") then inst.Rate else nil,
 		}
 		-- le jeu allume / éteint lui-même certains effets (nids, œufs) : on suit sa volonté, jamais l'inverse
-		inst:GetPropertyChangedSignal("Enabled"):Connect(function()
+		e.cx = inst:GetPropertyChangedSignal("Enabled"):Connect(function()
 			local v = (inst :: any).Enabled
 			if v ~= e.expect then
 				e.server = v
@@ -55,7 +62,18 @@ local function add(inst: Instance)
 end
 
 local function remove(inst: Instance)
-	if entries[inst] then
+	local e = entries[inst]
+	if e then
+		if e.cx then
+			e.cx:Disconnect() -- décor retiré puis remis par le streaming : une écoute de plus à chaque retour
+		end
+		-- le même objet peut revenir : il repart avec l'état et le débit voulus par le jeu. Sinon une flamme éteinte par la
+		-- distance était relue « éteinte par le jeu », et son débit réduit une fois de plus à chaque retour
+		local o, actif = inst :: any, inst:GetAttribute("Actif")
+		if e.rate then
+			o.Rate = e.rate
+		end
+		o.Enabled = if actif ~= nil then actif == true else e.server
 		entries[inst] = nil
 		dirty = true
 	end
@@ -119,8 +137,12 @@ function DecorLod.start()
 			end
 			local d = (p - camPos).Magnitude
 			local inst = e.inst :: any
+			-- audit F129 : éteinte ici ET par le serveur, une lumière ne signale plus rien : elle se rallumait à l'approche.
+			-- L'attribut « Actif » donne la volonté du serveur dans tous les cas
+			local actif = inst:GetAttribute("Actif")
+			local voulu = if actif ~= nil then actif == true else e.server
 			if e.rate then
-				local want = e.server and d < r.particles and prof.particles > 0
+				local want = voulu and d < r.particles and prof.particles > 0
 				if inst.Enabled ~= want then
 					e.expect = want
 					inst.Enabled = want
@@ -130,7 +152,7 @@ function DecorLod.start()
 					inst.Rate = rate
 				end
 			else
-				local want = e.server and d < r.lights
+				local want = voulu and d < r.lights
 				if inst.Enabled ~= want then
 					e.expect = want
 					inst.Enabled = want

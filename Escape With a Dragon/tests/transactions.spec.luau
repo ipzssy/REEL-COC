@@ -272,8 +272,10 @@ return function(T)
 	T.eq(prof.stats.rolls or 0, rolls, "Roll refusé hors de sa base (contrôle serveur)")
 	C.attendre(3) -- limite de fréquence des achats (Guard) entre les deux essais
 	racine.Position = pos
-	C.envoyer("LancerRoll", q)
-	C.envoyer("LancerRoll", q)
+	C.figer(function()
+		C.envoyer("LancerRoll", q)
+		C.envoyer("LancerRoll", q)
+	end)
 	T.eq(prof.stats.rolls or 0, rolls + 1, "double lancement : un seul Roll joué")
 	-- V324 : le tirage est GRATUIT ; le lézard s'ADOPTE ensuite contre des pièces, une seule fois
 	local r1 = prof.rollSlots["1"]

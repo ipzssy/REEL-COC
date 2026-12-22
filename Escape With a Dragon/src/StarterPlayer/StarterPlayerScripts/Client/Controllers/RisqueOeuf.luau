@@ -45,11 +45,12 @@ function RisqueOeuf.mot(prompt: ProximityPrompt): (string?, string?)
 		return nil, nil
 	end
 	local v, f, nf = Donnees.mesuresPortage(s, 0, 0)
-	-- monture ou bonus temporaires : la vitesse réelle du personnage (sans œuf) fait foi si elle est plus grande
+	-- à pied, mesuresPortage donne déjà la vitesse AVEC un œuf. En selle, le serveur ne garde que CarryFactor du bonus de
+	-- la monture (Session.freeSpeed) ; audit F115 : compté en entier, il promettait « Accessible » à tort
 	local char = Players.LocalPlayer.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	if hum and hum.WalkSpeed > v then
-		v = hum.WalkSpeed
+	if hum and hum.WalkSpeed > v and Players.LocalPlayer:GetAttribute("Monture") ~= nil then
+		v += (hum.WalkSpeed - v) * GameConfig.Mounts.CarryFactor
 	end
 	local k = ProgressionInfo.facteur(sz.weightKg, BAL.CarryFloor[taille] or 0, f, nf, CFG)
 	if Players.LocalPlayer:GetAttribute("IntroEtape") == "oeuf" then

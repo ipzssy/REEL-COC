@@ -51,6 +51,16 @@ return function(T)
 	for _, nom in { "Collecteur", "ZoneVente", "PanneauAmeliorations", "Vortex", "Sol", "Dalle", "CristalCollecteur" } do
 		T.ok(b1:FindFirstChild(nom) ~= nil, `pièce de gameplay {nom} présente`)
 	end
+	-- audit F137 : les cristaux sont de vrais cristaux à facettes, plus des pavés de verre
+	local taille, paves = b1.CristalCollecteur.Size, 0
+	T.ok(b1.CristalCollecteur:IsA("MeshPart"), "cristal du collecteur : maillage à facettes")
+	T.ok(taille.Y > 1.5 * taille.X and taille.Y < 2.2 * taille.X, "cristal du collecteur : proportions gardées")
+	for _, d in game.Workspace.Monde:GetDescendants() do
+		if d.Name == "Cristal" and d.ClassName == "Part" then
+			paves += 1
+		end
+	end
+	T.eq(paves, 0, "village et bases : aucun cristal en forme de pavé")
 
 	local function aabb(ref, p)
 		local _, _, _, r00, r01, r02, r10, r11, r12, r20, r21, r22 = ref:ToObjectSpace(p.CFrame):GetComponents()

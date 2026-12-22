@@ -16,8 +16,8 @@
    "repro": "Panne de GetDataStore au démarrage d'un serveur en ligne",
    "cause": "Le service bascule sur une mémoire temporaire même hors de Studio : le joueur croit avoir tout perdu et sa partie ne sera pas enregistrée",
    "fix": "Hors de Studio : réessayer, puis refuser l'entrée avec un message clair au lieu de donner un profil vide",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PST",
+   "preuve": "tests/sauvegardes_audit.spec.luau"
   },
   {
    "id": "C1",
@@ -27,8 +27,8 @@
    "repro": "Quitter le jeu pendant l'écran de chargement puis revenir",
    "cause": "Le verrou de session est posé, le joueur est déjà parti, le verrou n'est jamais rendu",
    "fix": "Rendre le verrou tout de suite si le joueur est parti",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PST",
+   "preuve": "tests/sauvegardes_audit.spec.luau"
   },
   {
    "id": "C4",
@@ -38,8 +38,8 @@
    "repro": "Quitter le jeu, reposer ou remplacer un lézard chargé",
    "cause": "Le modèle du lézard est détruit sans créditer ce qu'il porte",
    "fix": "Créditer la charge avant de retirer le lézard et avant la sauvegarde finale",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PST",
+   "preuve": "tests/sauvegardes_audit.spec.luau"
   },
   {
    "id": "C6",
@@ -49,8 +49,8 @@
    "repro": "Grosse collection, plusieurs lézards",
    "cause": "Une synchronisation complète par seconde, même quand rien n'a changé",
    "fix": "N'envoyer que lorsqu'un lézard a réellement livré",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PST",
+   "preuve": "tests/sauvegardes_audit.spec.luau"
   },
   {
    "id": "C7",
@@ -60,8 +60,8 @@
    "repro": "Profil abîmé d'un seul joueur",
    "cause": "Aucune isolation des erreurs",
    "fix": "Isoler chaque joueur et signaler l'erreur dans la console",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PST",
+   "preuve": "tests/sauvegardes_audit.spec.luau"
   },
   {
    "id": "F1",
@@ -71,8 +71,8 @@
    "repro": "Nouveau profil, regarder la première image",
    "cause": "Le personnage apparaît face au fond de la base vide",
    "fix": "Apparition face à la sortie et court plan de caméra qui montre l'œuf lumineux",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PS",
+   "preuve": "Trajet de caméra enregistré en jeu (voir F140) ; image à regarder, Studio affiché"
   },
   {
    "id": "F2",
@@ -82,8 +82,8 @@
    "repro": "Étapes œuf, fuite, couveuse",
    "cause": "Un seul faisceau en ligne droite du joueur à la cible",
    "fix": "Chemin en plusieurs tronçons : sortie de la base, route, portail, nid, et retour",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSTV",
+   "preuve": "tests/cheminlumiere.spec.luau ; partie débutant du 22/12, profil isolé. Complété par F68 et F86"
   },
   {
    "id": "F3",
@@ -93,8 +93,8 @@
    "repro": "Voler un œuf et courir : 19,8 à 22,2 studs/s contre 12 à 13 pour le gardien",
    "cause": "Vitesse du gardien trop basse par rapport au porteur",
    "fix": "Rapprocher les vitesses : le gardien talonne, sprinte par moments, mais un trajet propre reste gagnant",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSTV",
+   "preuve": "tools/sim_poursuites.luau (40 cas : gardien à plus de 30 studs, 38 fois avant, 15 après) et trois poursuites jouées au clavier"
   },
   {
    "id": "F9",
@@ -104,8 +104,8 @@
    "repro": "Se placer entre deux couveuses, appuyer sur E",
    "cause": "Seule la couveuse libre la plus proche est acceptée, pas celle dont l'invite est affichée",
    "fix": "Accepter la couveuse visée si elle est libre et à portée",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "dépôt accepté au premier appui, trois essais"
   },
   {
    "id": "F10",
@@ -115,8 +115,8 @@
    "repro": "Finir l'éclosion du premier dragon, cliquer sur Monture",
    "cause": "La monture de départ n'est publiée qu'à la connexion, jamais après l'éclosion",
    "fix": "Publier la monture dès la naissance ; le bouton fait monter directement",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "07_introduction_deroule.jpg"
   },
   {
    "id": "F11",
@@ -126,8 +126,8 @@
    "repro": "Cliquer « Choisir comme monture » sur le dragon de départ",
    "cause": "Le rôle permanent « monture » retire définitivement le dragon de son habitat",
    "fix": "Le dragon de départ se monte directement et revient seul à son habitat",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "monté puis descendu : le dragon reprend son habitat et son revenu"
   },
   {
    "id": "F13",
@@ -137,8 +137,8 @@
    "repro": "Éclosion du premier dragon",
    "cause": "L'interface ignore l'apparence exclusive « Fulguraile »",
    "fix": "Utiliser le vrai modèle dans tous les écrans",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "deux éclosions, carte et portrait exacts"
   },
   {
    "id": "F15",
@@ -148,8 +148,8 @@
    "repro": "Monter pour la première fois",
    "cause": "Anneaux placés selon la base, pas selon la caméra ; aucun texte de commande",
    "fix": "Caméra tournée vers le premier anneau, faisceau vers l'anneau suivant, touche affichée selon l'appareil",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSTV",
+   "preuve": "Partie débutant complète, profil isolé Audit_debutant_6, Studio affiché : les trois anneaux sont devant le joueur, touche affichée"
   },
   {
    "id": "F16",
@@ -159,8 +159,8 @@
    "repro": "Finir les anneaux",
    "cause": "Le texte ne tient pas compte de la monture",
    "fix": "Consigne en deux temps : se poser et descendre, puis courir",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "07_introduction_deroule.jpg"
   },
   {
    "id": "F20",
@@ -170,8 +170,8 @@
    "repro": "Jouer de la 3e à la 30e minute",
    "cause": "Conditions écrites quand un lézard était offert au départ",
    "fix": "Ordre refait : récolter, Roll gratuit, adopter, 2e œuf, améliorations",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PST",
+   "preuve": "tests/assistance.spec.luau ; complété par F89"
   },
   {
    "id": "F22",
@@ -181,8 +181,8 @@
    "repro": "Finir le premier tour de piste",
    "cause": "Ouverture automatique dès l'étape « libre »",
    "fix": "Attendre un moment calme, plus tard, et utiliser une pastille en attendant",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "10_fenetres_avant_apres.jpg"
   },
   {
    "id": "F28",
@@ -192,8 +192,8 @@
    "repro": "Cliquer dans l'en-tête de n'importe quelle fenêtre",
    "cause": "Le voile de fond reçoit le clic à travers le panneau",
    "fix": "Le panneau absorbe les clics",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSTV",
+   "preuve": "Partie débutant complète, profil isolé Audit_debutant_6, Studio affiché : un clic dans le vide ne ferme plus la fenêtre"
   },
   {
    "id": "F36",
@@ -203,8 +203,8 @@
    "repro": "Finir un duel classé avec un profil d'essai",
    "cause": "Aucun contrôle du type de profil avant l'écriture",
    "fix": "Ne rien écrire pour un profil d'essai ; masquer les lignes sans nom",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "duel joué avec un profil d'essai : rien d'écrit dans le classement"
   },
   {
    "id": "F38",
@@ -214,8 +214,8 @@
    "repro": "Touche G pendant un duel",
    "cause": "L'attribut « EnDuel » est lu partout mais jamais posé",
    "fix": "Poser l'attribut et refuser monture et téléportation pendant le duel",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "duel complet : ni monture ni téléportation possibles"
   },
   {
    "id": "F50",
@@ -225,8 +225,8 @@
    "repro": "Rester immobile avec un œuf dans les bras : 0,124 → 0,299 en 11,7 s",
    "cause": "L'entraînement d'aventure ne vérifie pas que le joueur court",
    "fix": "Même condition que la piste : au sol et en course réelle",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PST",
+   "preuve": "tests/sauvegardes_audit.spec.luau"
   },
   {
    "id": "F53",
@@ -236,30 +236,19 @@
    "repro": "Jouer 30 minutes en débutant",
    "cause": "Voir F20 ; l'objectif reste bloqué sur l'Index",
    "fix": "Suggérer l'achat utile le plus accessible",
-   "etat": "O",
-   "preuve": ""
-  },
-  {
-   "id": "F58",
-   "g": "P1",
-   "titre": "Mutations : les deux dragons sculptés deviennent un damier de couleurs",
-   "lieu": "Shared/Util/ModelFactory (applyMutation)",
-   "repro": "Fulguraile ou Brindeflamme muté",
-   "cause": "Texture des dragons à facettes appliquée sur un dépliage incompatible",
-   "fix": "Matière et couleur propres à la mutation, relief conservé, yeux ajoutés",
-   "etat": "O",
-   "preuve": "CAPTURES (avant) : planche des mutations"
+   "etat": "PST",
+   "preuve": "tests/assistance.spec.luau"
   },
   {
    "id": "F54",
    "g": "P1",
    "titre": "Biomes 10, 11 et 12 : aspect de prototype",
-   "lieu": "Désert… biomes 10 à 12",
+   "lieu": "Biomes 10 à 12",
    "repro": "Regarder ces biomes depuis le chemin",
-   "cause": "Décor de blocs et de cylindres lumineux, sol plat, portails sans nom",
-   "fix": "Habillage à refaire dans l'esprit des biomes 1 à 9, sans toucher à leur structure",
-   "etat": "A",
-   "preuve": ""
+   "cause": "Décor de blocs et de cylindres lumineux, sol plat",
+   "fix": "Décors des biomes 4, 8 et 9 repris avec leurs propres couleurs ; structure, nids et chemins inchangés ; réversible",
+   "etat": "PSV",
+   "preuve": "02_biomes_7_a_12_avant_apres.jpg (à juger par le propriétaire)"
   },
   {
    "id": "F56",
@@ -273,6 +262,105 @@
    "preuve": ""
   },
   {
+   "id": "F58",
+   "g": "P1",
+   "titre": "Mutations : les deux dragons sculptés deviennent un damier de couleurs",
+   "lieu": "Shared/Util/ModelFactory (applyMutation)",
+   "repro": "Fulguraile ou Brindeflamme muté",
+   "cause": "Texture des dragons à facettes appliquée sur un dépliage incompatible",
+   "fix": "Matière et couleur propres à la mutation, relief conservé, yeux ajoutés",
+   "etat": "PSV",
+   "preuve": "15_mutations_avant_apres.jpg"
+  },
+  {
+   "id": "F66",
+   "g": "P1",
+   "titre": "Joueur éjecté de sa monture à la moindre actualisation",
+   "lieu": "Server/Services/MountService",
+   "repro": "Choisir une monture, puis vendre une selle ou fusionner",
+   "cause": "La comparaison lit 4 des 5 informations de la monture : elle croit toujours à un changement",
+   "fix": "Comparer les 5 informations",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F68",
+   "g": "P1",
+   "titre": "Depuis les bases de droite, l'introduction envoie vers un nid perché",
+   "lieu": "Client/Controllers/IntroFx",
+   "repro": "Commencer dans la base 2 ou 4",
+   "cause": "Le nid le plus proche était celui du piton, à 33 studs de haut",
+   "fix": "Seul un nid au sol est proposé",
+   "etat": "PST",
+   "preuve": "tests/cheminlumiere.spec.luau"
+  },
+  {
+   "id": "F74",
+   "g": "P1",
+   "titre": "Fusionner le premier dragon lui fait perdre son apparence et sa monture gratuite",
+   "lieu": "Server/Services/FusionService",
+   "repro": "Fusionner Fulguraile",
+   "cause": "L'information n'était pas transmise au dragon obtenu",
+   "fix": "Transmettre l'information",
+   "etat": "PST",
+   "preuve": "tests/sauvegardes_audit.spec.luau"
+  },
+  {
+   "id": "F75",
+   "g": "P1",
+   "titre": "Joueur en vol, poursuivi ou chargé d'un œuf jeté dans un duel",
+   "lieu": "Server/Services/ArenaService",
+   "repro": "S'inscrire en duel puis partir en vol",
+   "cause": "Aucune vérification au moment du départ",
+   "fix": "Il garde sa place et passe son tour",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F78",
+   "g": "P1",
+   "titre": "Décors des biomes et gardiens creux, vus de l'intérieur",
+   "lieu": "Biomes 1 à 12, 12 gardiens",
+   "repro": "Regarder un arbre ou un gardien de près",
+   "cause": "Maillages importés avec leurs faces tournées vers l'intérieur",
+   "fix": "593 maillages corrigés, gardiens affichés des deux côtés ; réversible",
+   "etat": "PSV",
+   "preuve": "01 et 02 (biomes), 04_gardiens_avant_apres.jpg"
+  },
+  {
+   "id": "F79",
+   "g": "P1",
+   "titre": "Décors des biomes posés à l'envers : monuments enterrés dans les collines",
+   "lieu": "Biomes 1 à 12",
+   "repro": "Comparer le jeu et les maquettes",
+   "cause": "L'import fait un demi-tour, la préparation des fichiers ne corrigeait que la moitié",
+   "fix": "Chaque maillage et chaque relief remis à l'endroit ; réversible",
+   "etat": "PSV",
+   "preuve": "01_biomes_1_a_6_avant_apres.jpg, 02_biomes_7_a_12_avant_apres.jpg"
+  },
+  {
+   "id": "F90",
+   "g": "P1",
+   "titre": "Onglets poussés hors du cadre dans quatre fenêtres",
+   "lieu": "Client/UI/Royaume",
+   "repro": "Ouvrir Dragons, Index, Œufs ou Lézards",
+   "cause": "Défaut créé par la correction F33",
+   "fix": "Ruban de largeur fixe",
+   "etat": "PSV",
+   "preuve": "10_fenetres_avant_apres.jpg"
+  },
+  {
+   "id": "F105",
+   "g": "P1",
+   "titre": "La scène de bienvenue pouvait démarrer pendant l'introduction",
+   "lieu": "Client/Controllers/Bienvenue",
+   "repro": "Première connexion",
+   "cause": "Aucune condition",
+   "fix": "Scène réservée aux joueurs qui ont fini l'introduction",
+   "etat": "PSV",
+   "preuve": "partie débutant du 22/12, profil isolé"
+  },
+  {
    "id": "C10",
    "g": "P2",
    "titre": "Habitat acheté sur le panneau : le dragon en attente n'y est pas placé",
@@ -280,8 +368,8 @@
    "repro": "Acheter un habitat au panneau avec un dragon en réserve",
    "cause": "Le placement automatique n'existe que pour l'autre bouton d'achat",
    "fix": "Même placement automatique",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PST",
+   "preuve": "tests/sauvegardes_audit.spec.luau"
   },
   {
    "id": "C11",
@@ -291,8 +379,8 @@
    "repro": "Un joueur part, un autre reçoit sa base",
    "cause": "Le collecteur n'est pas vidé",
    "fix": "Vider collecteur et attributs d'affichage",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PST",
+   "preuve": "tests/sauvegardes_audit.spec.luau"
   },
   {
    "id": "C13",
@@ -302,8 +390,8 @@
    "repro": "Libérer le dragon de départ pendant qu'on le monte",
    "cause": "Aucune vérification de la monture en cours",
    "fix": "Refuser l'action tant que le joueur est en selle",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PST",
+   "preuve": "tests/sauvegardes_audit.spec.luau"
   },
   {
    "id": "C15",
@@ -313,7 +401,7 @@
    "repro": "Plusieurs œufs rares en même temps",
    "cause": "Une annonce par œuf, sans limite",
    "fix": "Une annonce au plus toutes les 20 s",
-   "etat": "O",
+   "etat": "PS",
    "preuve": ""
   },
   {
@@ -324,8 +412,8 @@
    "repro": "Voler un œuf et regarder le haut de l'écran",
    "cause": "Jauge de danger et carte de l'œuf à la même place",
    "fix": "Places séparées",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "09_poursuite_deroule.jpg"
   },
   {
    "id": "F5",
@@ -335,8 +423,8 @@
    "repro": "Nouveau profil",
    "cause": "Le HUD ne connaît pas l'introduction",
    "fix": "Masquer objectif et menus inutiles jusqu'à la fin de l'introduction",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "07_introduction_deroule.jpg"
   },
   {
    "id": "F6",
@@ -346,19 +434,19 @@
    "repro": "Nouveau profil pendant la nuit",
    "cause": "L'exception du débutant n'est pas transmise à l'interface",
    "fix": "Transmettre l'exception",
-   "etat": "O",
+   "etat": "PS",
    "preuve": ""
   },
   {
    "id": "F8",
    "g": "P2",
-   "titre": "Éléments en blocs : portail, pitons des nids perchés, cascades, leviers, tours",
+   "titre": "Éléments en blocs : portail, pitons des nids perchés, cascades",
    "lieu": "Village et biomes",
    "repro": "Visite de la carte",
-   "cause": "Assemblages de primitives",
-   "fix": "Remplacer les plus visibles par des pièces sculptées existantes",
-   "etat": "O",
-   "preuve": ""
+   "cause": "Assemblages de primitives restés visibles à côté des sculptures",
+   "fix": "Pitons en roche naturelle avec le vrai nid, têtes de dragon sculptées sur les portails, blocs provisoires des biomes 4, 6 et 9 retirés",
+   "etat": "PSV",
+   "preuve": "05_village_avant_apres.jpg, 03_monuments_avant_apres.jpg"
   },
   {
    "id": "F12",
@@ -368,8 +456,8 @@
    "repro": "Nouveau profil avec des orbes au sol",
    "cause": "Aucune condition sur le nombre de lézards",
    "fix": "Afficher seulement avec au moins un lézard, à une place libre",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Partie débutant complète, profil isolé Audit_debutant_7 : collecteur qui déborde sans lézard, aucune alerte « Lézards débordés »"
   },
   {
    "id": "F14",
@@ -377,10 +465,10 @@
    "titre": "Monté à l'arrêt, les ailes repliées se croisent devant la caméra",
    "lieu": "Client/Controllers/MountFx",
    "repro": "Monter Fulguraile et rester immobile",
-   "cause": "Pose de repos des ailes non adaptée à la monture",
-   "fix": "Ailes à demi ouvertes vers l'arrière quand le dragon porte son joueur",
-   "etat": "O",
-   "preuve": ""
+   "cause": "L'os de l'aile replie dans le mauvais sens quand le dragon porte son joueur",
+   "fix": "Ailes à demi ouvertes vers l'arrière en selle ; dragon de face, à l'arrêt et en vol revus",
+   "etat": "PSV",
+   "preuve": "14_vol_et_ailes.jpg"
   },
   {
    "id": "F17",
@@ -390,7 +478,7 @@
    "repro": "Ouvrir une fenêtre pendant l'introduction",
    "cause": "Ordre d'affichage supérieur aux fenêtres",
    "fix": "Passer sous les fenêtres",
-   "etat": "O",
+   "etat": "PS",
    "preuve": ""
   },
   {
@@ -401,8 +489,8 @@
    "repro": "Vue en hauteur la nuit",
    "cause": "La couleur de l'atmosphère ne change pas la nuit",
    "fix": "Atmosphère assombrie avec la nuit",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "05_village_avant_apres.jpg"
   },
   {
    "id": "F21",
@@ -412,8 +500,8 @@
    "repro": "Lire les conseils",
    "cause": "Textes d'avant la V324",
    "fix": "Textes refaits",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "conseils de récolte, vente, levier et adoption relus à l'écran"
   },
   {
    "id": "F23",
@@ -423,8 +511,8 @@
    "repro": "Courir sur la piste",
    "cause": "Même emplacement",
    "fix": "Déplacer",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "« Quitter » passé sous le bandeau, vu pendant la course"
   },
   {
    "id": "F24",
@@ -434,8 +522,8 @@
    "repro": "Ouvrir la place",
    "cause": "Reste d'un essai",
    "fix": "Ranger dans ServerStorage",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Absent de la place privée (contrôlé dans Studio)"
   },
   {
    "id": "F25",
@@ -445,8 +533,8 @@
    "repro": "Adopter un lézard",
    "cause": "Même coin d'écran",
    "fix": "Décaler les notifications quand le panneau est ouvert",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "12_lezards_deroule.jpg"
   },
   {
    "id": "F26",
@@ -456,8 +544,8 @@
    "repro": "Acheter la première amélioration",
    "cause": "Largeur fixe",
    "fix": "Largeur adaptée au texte",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "09_poursuite_deroule.jpg"
   },
   {
    "id": "F27",
@@ -465,10 +553,10 @@
    "titre": "Les onglets changent de place d'une page à l'autre",
    "lieu": "Client/UI/Fenetre",
    "repro": "Passer de Collection à Fusion",
-   "cause": "Onglets posés après un titre de largeur variable",
-   "fix": "Position fixe",
-   "etat": "O",
-   "preuve": ""
+   "cause": "Largeur du ruban calculée sur le titre",
+   "fix": "Ruban de largeur fixe : les onglets ne bougent plus",
+   "etat": "PSV",
+   "preuve": "10_fenetres_avant_apres.jpg"
   },
   {
    "id": "F29",
@@ -478,8 +566,8 @@
    "repro": "Adopter le premier lézard",
    "cause": "Capacité de transport 2,6 fois supérieure à la production du dragon de départ",
    "fix": "Vitesse et charge de départ réduites, écarts conservés avec les améliorations",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PST",
+   "preuve": "tools/sim_debutant.luau"
   },
   {
    "id": "F31",
@@ -489,7 +577,7 @@
    "repro": "Regarder les couveuses depuis l'entrée",
    "cause": "Panneaux trop bas",
    "fix": "Remonter et avancer les panneaux",
-   "etat": "O",
+   "etat": "PS",
    "preuve": ""
   },
   {
@@ -498,10 +586,10 @@
    "titre": "Titre des fenêtres posé sur le bord du ruban, ruban coupé net",
    "lieu": "Client/UI/Fenetre",
    "repro": "Ouvrir Dragons ou Couveuses",
-   "cause": "Cadrage du ruban",
-   "fix": "Recentrer",
-   "etat": "O",
-   "preuve": ""
+   "cause": "L'image du ruban est rognée, et non réduite, quand la fenêtre est plus petite qu'elle",
+   "fix": "Ruban dessiné en morceaux nets, titre centré dessus",
+   "etat": "PSV",
+   "preuve": "10_fenetres_avant_apres.jpg"
   },
   {
    "id": "F34",
@@ -511,8 +599,8 @@
    "repro": "Ouvrir Arène",
    "cause": "Écran non repris lors de la refonte",
    "fix": "Même habillage que les autres",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "10_fenetres_avant_apres.jpg"
   },
   {
    "id": "F35",
@@ -522,8 +610,8 @@
    "repro": "Lancer un duel classé",
    "cause": "Aucun retour",
    "fix": "Bandeau « Recherche d'un adversaire »",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "13_duel_deroule.jpg"
   },
   {
    "id": "F37",
@@ -533,8 +621,8 @@
    "repro": "Lire le texte, perdre un duel",
    "cause": "Texte faux",
    "fix": "Texte exact",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Partie débutant complète, profil isolé Audit_debutant_7 : « Une défaite retire quelques points de rang… »"
   },
   {
    "id": "F39",
@@ -544,8 +632,8 @@
    "repro": "Duel avec Fulguraile",
    "cause": "Apparence exclusive ignorée",
    "fix": "Même modèle que dans la base",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "13_duel_deroule.jpg"
   },
   {
    "id": "F41",
@@ -555,8 +643,8 @@
    "repro": "Réglages, Commandes",
    "cause": "Liste d'avant le vol",
    "fix": "Liste complète pour clavier, manette et tactile",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Partie débutant complète, profil isolé Audit_debutant_6, Studio affiché"
   },
   {
    "id": "F42",
@@ -564,10 +652,10 @@
    "titre": "Statues du Colisée tournées vers l'extérieur, socles trop petits",
    "lieu": "ServerScriptService/Server/World/Colisee",
    "repro": "Arriver au Colisée",
-   "cause": "Signe de l'angle inversé, dragon plus grand que le socle",
-   "fix": "Tourner vers l'allée, agrandir les socles",
-   "etat": "O",
-   "preuve": "CAPTURES (avant) : statues de jour"
+   "cause": "Dragons de profil et sans couleur, socles trop petits",
+   "fix": "Deux vrais dragons colorés tournés vers l'allée, socles agrandis",
+   "etat": "PSV",
+   "preuve": "06_colisee_avant_apres.jpg"
   },
   {
    "id": "F43",
@@ -577,8 +665,8 @@
    "repro": "Regarder le haut de l'arche",
    "cause": "Ancienne pièce encore construite",
    "fix": "Ne plus la construire quand la sculpture est posée",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "06_colisee_avant_apres.jpg"
   },
   {
    "id": "F44",
@@ -588,8 +676,8 @@
    "repro": "Revenir vers le village",
    "cause": "Aucun texte au dos, titre flottant caché par la poutre",
    "fix": "Texte utile au dos (direction du village), titre gravé sur la poutre",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "05_village_avant_apres.jpg"
   },
   {
    "id": "F49",
@@ -599,8 +687,8 @@
    "repro": "Ouvrir Renaissance",
    "cause": "Cadrage",
    "fix": "Recadrer",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "10_fenetres_avant_apres.jpg"
   },
   {
    "id": "F51",
@@ -610,8 +698,8 @@
    "repro": "Après la première adoption",
    "cause": "Cible non mise à jour",
    "fix": "Cible mise à jour ou conseil retiré",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PST",
+   "preuve": "tests/assistance.spec.luau"
   },
   {
    "id": "F55",
@@ -620,9 +708,9 @@
    "lieu": "Base 1, vue vers les biomes",
    "repro": "Regarder au-dessus du rempart",
    "cause": "Dessus des reliefs des biomes vus de loin",
-   "fix": "Relier les reliefs à un fond (mer de nuages) et masquer les bords",
-   "etat": "O",
-   "preuve": ""
+   "fix": "Mer continue sous la carte et falaises derrière les remparts",
+   "etat": "PSV",
+   "preuve": "05_village_avant_apres.jpg"
   },
   {
    "id": "F57",
@@ -632,19 +720,19 @@
    "repro": "S'approcher du panneau",
    "cause": "Autel trop près",
    "fix": "Écarter l'autel",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "base vue de haut, autel écarté"
   },
   {
    "id": "F59",
    "g": "P2",
-   "titre": "Fente de 2 studs sur le vide entre les biomes",
+   "titre": "Fente sur le vide entre les biomes",
    "lieu": "Frontières des biomes 1 à 9",
    "repro": "Regarder le sol au passage d'un biome à l'autre",
-   "cause": "Sol visible long de 258 studs pour un biome de 260",
-   "fix": "Étirer le sol visible de 1 %",
-   "etat": "O",
-   "preuve": "CAPTURES (avant) : frontière 1-2"
+   "cause": "Reliefs posés à l'envers (F79) et bords de collines ouverts",
+   "fix": "Reliefs remis à l'endroit, parois rocheuses entre les biomes. Trous restants : F92",
+   "etat": "PSV",
+   "preuve": "03_monuments_avant_apres.jpg"
   },
   {
    "id": "F60",
@@ -654,8 +742,8 @@
    "repro": "Voir une carte de ces raretés",
    "cause": "Couleurs trop sombres",
    "fix": "Contour clair pour ces raretés",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PST",
+   "preuve": "tests/raretes.spec.luau"
   },
   {
    "id": "F62",
@@ -675,9 +763,218 @@
    "lieu": "Carte",
    "repro": "Voler haut au-dessus du village",
    "cause": "Rien sous la carte",
-   "fix": "Mer de nuages sous la carte",
-   "etat": "O",
+   "fix": "Mer sous la carte, falaises naturelles derrière les remparts, anciennes dalles effacées",
+   "etat": "PSTV",
+   "preuve": "tests/falaise.spec.luau ; 05_village_avant_apres.jpg"
+  },
+  {
+   "id": "F67",
+   "g": "P2",
+   "titre": "Le premier dragon perd son apparence exclusive en compagnon et pendant la fusion",
+   "lieu": "MountService, FusionFx",
+   "repro": "Choisir Fulguraile comme compagnon",
+   "cause": "L'apparence du catalogue est utilisée",
+   "fix": "Transmettre l'apparence exclusive",
+   "etat": "PS",
    "preuve": ""
+  },
+  {
+   "id": "F69",
+   "g": "P2",
+   "titre": "Bouton « Sauvage » : arrivée dos à la zone sauvage",
+   "lieu": "DayNightService, Bienvenue",
+   "repro": "Cliquer sur « Sauvage »",
+   "cause": "Orientation d'arrivée vers le village",
+   "fix": "Personnage et caméra tournés vers l'arche",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F70",
+   "g": "P2",
+   "titre": "Flèches au sol des conseils tournées d'un quart de tour",
+   "lieu": "Client/UI/Tutoriel",
+   "repro": "Suivre un conseil qui montre un lieu",
+   "cause": "Orientation du faisceau",
+   "fix": "Même chemin de lumière que l'introduction",
+   "etat": "PSV",
+   "preuve": "chemin vu en jeu vers la porte et vers la piste"
+  },
+  {
+   "id": "F71",
+   "g": "P2",
+   "titre": "« Monte sur son dos » : aucun repère sur le bouton",
+   "lieu": "Client/Controllers/IntroFx",
+   "repro": "Atteindre cette étape",
+   "cause": "Aucun halo",
+   "fix": "Halo et flèche sur le bouton Monture",
+   "etat": "PSV",
+   "preuve": "07_introduction_deroule.jpg"
+  },
+  {
+   "id": "F72",
+   "g": "P2",
+   "titre": "Manette : Y fait descendre du dragon au lieu de décoller",
+   "lieu": "Client/UI/Hud",
+   "repro": "Appuyer sur Y en selle",
+   "cause": "Une touche pour deux actions",
+   "fix": "En selle, Y décolle et se pose",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F73",
+   "g": "P2",
+   "titre": "Saccade d'environ 35 ms chaque seconde",
+   "lieu": "Client/UI/Tutoriel",
+   "repro": "Suivre un conseil",
+   "cause": "Recherche dans les 13 597 objets de la carte",
+   "fix": "Recherche limitée aux nids",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F76",
+   "g": "P2",
+   "titre": "Panneau du Roll dessiné par-dessus les fenêtres",
+   "lieu": "Client/Controllers/SoclesFx",
+   "repro": "Ouvrir un menu près des socles",
+   "cause": "Ordre d'affichage",
+   "fix": "Le panneau se retire quand un menu est ouvert",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F77",
+   "g": "P2",
+   "titre": "Arène : « Ton équipe » figée à la connexion",
+   "lieu": "Server/Services/ArenaService",
+   "repro": "Faire éclore un dragon puis ouvrir l'Arène",
+   "cause": "Liste envoyée une seule fois",
+   "fix": "Liste refaite à chaque changement",
+   "etat": "PSV",
+   "preuve": "nouveau dragon présent aussitôt"
+  },
+  {
+   "id": "F80",
+   "g": "P2",
+   "titre": "Écume des cascades et rayons du palais solaire en blocs opaques",
+   "lieu": "Biomes 1, 8 et 9",
+   "repro": "Regarder une cascade",
+   "cause": "La transparence est perdue à l'export",
+   "fix": "Transparence réglée pièce par pièce",
+   "etat": "PSV",
+   "preuve": "03_monuments_avant_apres.jpg"
+  },
+  {
+   "id": "F81",
+   "g": "P2",
+   "titre": "Marais : brume en boules opaques et étang en plastique vert",
+   "lieu": "Biomes 4 et 10",
+   "repro": "Regarder le sanctuaire englouti",
+   "cause": "Même cause que F80, étang posé au-dessus de sa rive",
+   "fix": "Brume retirée, eau posée au niveau de la rive",
+   "etat": "P",
+   "preuve": "brume vue en jeu ; bord de l'étang à revoir"
+  },
+  {
+   "id": "F82",
+   "g": "P2",
+   "titre": "La rivière de lave déborde de 54 studs dans le biome 7",
+   "lieu": "Frontière 6-7",
+   "repro": "Suivre la lave vers le sud",
+   "cause": "Rivière plus longue que le biome",
+   "fix": "Rivière arrêtée au bord, marche de son lit fermée",
+   "etat": "PSV",
+   "preuve": "03_monuments_avant_apres.jpg"
+  },
+  {
+   "id": "F83",
+   "g": "P2",
+   "titre": "Escaliers à l'envers et porte flottante",
+   "lieu": "Arbre-mère, temple du sphinx, palais de glace",
+   "repro": "Regarder ces trois monuments",
+   "cause": "Pièces mal orientées dans les fichiers d'origine",
+   "fix": "Pièces remises à l'endroit",
+   "etat": "PSV",
+   "preuve": "03_monuments_avant_apres.jpg"
+  },
+  {
+   "id": "F86",
+   "g": "P2",
+   "titre": "Posé derrière sa base, le chemin de lumière traverse le mur",
+   "lieu": "Shared/Logic/CheminLumiere",
+   "repro": "Atterrir derrière la base",
+   "cause": "Le chemin supposait un joueur devant sa porte",
+   "fix": "Le chemin contourne les murs et rentre par la porte",
+   "etat": "PSTV",
+   "preuve": "Partie débutant complète, profil isolé Audit_debutant_6, Studio affiché : chemin autour du mur, vu du dessus ; cheminlumiere.spec"
+  },
+  {
+   "id": "F87",
+   "g": "P2",
+   "titre": "Un premier œuf lourd double le temps du retour",
+   "lieu": "Server/Services/EggService",
+   "repro": "Voler un « Gros » œuf en premier",
+   "cause": "Le poids normal s'applique dès l'introduction",
+   "fix": "Premier œuf presque sans poids",
+   "etat": "PSV",
+   "preuve": "Partie débutant complète, profil isolé Audit_debutant_7 et la précédente : vitesse 18 avec le premier œuf (aucun « Gros » œuf rencontré)"
+  },
+  {
+   "id": "F88",
+   "g": "P2",
+   "titre": "Au décollage, le premier anneau est dans le dos du joueur",
+   "lieu": "Client/Controllers/IntroFx",
+   "repro": "Monter puis décoller",
+   "cause": "Le bond part devant le dragon, orienté au hasard ; anneaux trop bas",
+   "fix": "Dragon et caméra tournés vers le premier anneau, anneaux à la hauteur du vol",
+   "etat": "PSTV",
+   "preuve": "Partie débutant complète, profil isolé Audit_debutant_6, Studio affiché"
+  },
+  {
+   "id": "F89",
+   "g": "P2",
+   "titre": "Premier conseil après l'introduction : pas le bon",
+   "lieu": "Server/Services/AssistanceService",
+   "repro": "Finir l'introduction",
+   "cause": "Les conseils cachés pendant l'introduction comptaient comme ignorés",
+   "fix": "Conseils en pause pendant l'introduction",
+   "etat": "PSTV",
+   "preuve": "Partie débutant complète, profil isolé Audit_debutant_6, Studio affiché"
+  },
+  {
+   "id": "F92",
+   "g": "P2",
+   "titre": "Trous au pied des parois entre les biomes",
+   "lieu": "Frontières 2-3 et 3-4",
+   "repro": "S'approcher du bord",
+   "cause": "Facettes tordues et première colonne trop loin",
+   "fix": "Parois refaites, une colonne à chaque sommet, visibles des deux côtés",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F93",
+   "g": "P2",
+   "titre": "« Lézards débordés » cachée derrière l'Index",
+   "lieu": "Client/UI/Hud",
+   "repro": "Avoir plus d'orbes que les lézards ne peuvent en porter",
+   "cause": "Même place que le bouton",
+   "fix": "Alerte sous l'argent",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F98",
+   "g": "P2",
+   "titre": "Objectif : « Achète un habitat » alors qu'un habitat est vide",
+   "lieu": "Shared/Logic/Assistance",
+   "repro": "Poser un dragon sur deux habitats",
+   "cause": "Les places libres n'étaient pas comptées",
+   "fix": "Pas de conseil d'habitat tant qu'il en reste un vide",
+   "etat": "PST",
+   "preuve": "assistance.spec : plus de conseil « habitat » quand un habitat est vide"
   },
   {
    "id": "F7",
@@ -687,8 +984,8 @@
    "repro": "Regarder le panneau à l'arrivée",
    "cause": "Chargement tardif",
    "fix": "Afficher dès l'arrivée",
-   "etat": "O",
-   "preuve": ""
+   "etat": "E",
+   "preuve": "non reproduit : le panneau était plein à chaque arrivée"
   },
   {
    "id": "F30",
@@ -698,8 +995,8 @@
    "repro": "Prendre un cadeau",
    "cause": "Finition",
    "fix": "Masquer le bouton, effets remplis",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PS",
+   "preuve": "Partie débutant complète, profil isolé Audit_debutant_7 : cadeau pris (0 → 150 pièces), « Plus tard » retiré ; illustrations à revoir, Studio affiché"
   },
   {
    "id": "F40",
@@ -709,7 +1006,7 @@
    "repro": "Début d'une manche",
    "cause": "Texte non réinitialisé",
    "fix": "Réinitialiser",
-   "etat": "O",
+   "etat": "PS",
    "preuve": ""
   },
   {
@@ -720,8 +1017,8 @@
    "repro": "Ouvrir le Sac",
    "cause": "Textes d'avant la V324",
    "fix": "Textes refaits",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Partie débutant complète, profil isolé Audit_debutant_7"
   },
   {
    "id": "F46",
@@ -731,8 +1028,8 @@
    "repro": "Lire une stèle",
    "cause": "Taille du texte",
    "fix": "Agrandir",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "06_colisee_avant_apres.jpg"
   },
   {
    "id": "F47",
@@ -742,8 +1039,8 @@
    "repro": "Ouvrir Réglages",
    "cause": "Icône partagée",
    "fix": "Icône propre",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "11_fenetres_finales.jpg"
   },
   {
    "id": "F52",
@@ -753,7 +1050,7 @@
    "repro": "Se faire attraper",
    "cause": "Type de message générique",
    "fix": "Titre « Attrapé ! », ancien message retiré",
-   "etat": "O",
+   "etat": "PS",
    "preuve": ""
   },
   {
@@ -764,8 +1061,8 @@
    "repro": "Regarder un gardien",
    "cause": "Étiquette dans le décor",
    "fix": "Étiquette au-dessus",
-   "etat": "O",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "nom au-dessus du décor, 12 biomes regardés"
   },
   {
    "id": "F63",
@@ -775,6 +1072,578 @@
    "repro": "Regarder le portail et le temple",
    "cause": "À vérifier",
    "fix": "À vérifier",
+   "etat": "E",
+   "preuve": "pièces du décor retourné (F79), à leur place depuis la correction"
+  },
+  {
+   "id": "F84",
+   "g": "P3",
+   "titre": "Lave affichée rouge pur",
+   "lieu": "Biome 6",
+   "repro": "Regarder la rivière",
+   "cause": "La matière lumineuse rougit les couleurs",
+   "fix": "Teinte compensée",
+   "etat": "PSV",
+   "preuve": "01_biomes_1_a_6_avant_apres.jpg"
+  },
+  {
+   "id": "F85",
+   "g": "P3",
+   "titre": "Panneaux des biomes 10 à 12 sans numéro",
+   "lieu": "Portails 10 à 12",
+   "repro": "Lire les portails",
+   "cause": "Texte différent des neuf premiers",
+   "fix": "Même présentation",
+   "etat": "PSV",
+   "preuve": "portail 10 vu, 11 et 12 lus dans la place"
+  },
+  {
+   "id": "F91",
+   "g": "P3",
+   "titre": "Pavé gris au milieu du ruban des titres courts",
+   "lieu": "Client/UI/Royaume",
+   "repro": "Ouvrir l'Index ou le Sac",
+   "cause": "Bande de 480 pixels écrasée dans 30",
+   "fix": "Deux moitiés nettes",
+   "etat": "PSV",
+   "preuve": "Partie débutant complète, profil isolé Audit_debutant_6, Studio affiché : fenêtres sans blocs gris"
+  },
+  {
+   "id": "F94",
+   "g": "P3",
+   "titre": "Barrière de nuit et bout du monde : grands rectangles nets",
+   "lieu": "Portail 1, biome 12",
+   "repro": "Regarder l'arche la nuit",
+   "cause": "Un seul faisceau plat",
+   "fix": "Rideaux de lumière",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F95",
+   "g": "P3",
+   "titre": "« Quitter » (piste) sous le bandeau de l'introduction",
+   "lieu": "Client/Controllers/PisteFx",
+   "repro": "Courir sur la piste pendant l'introduction",
+   "cause": "Même hauteur",
+   "fix": "Bouton descendu",
+   "etat": "PSV",
+   "preuve": "vu pendant la course"
+  },
+  {
+   "id": "F96",
+   "g": "P3",
+   "titre": "Noms de familles sans accents",
+   "lieu": "Dragons, Arène",
+   "repro": "Lire « Quadrupede »",
+   "cause": "Identifiant affiché tel quel",
+   "fix": "Nom affiché avec accents",
+   "etat": "PSV",
+   "preuve": "fenêtre Dragons"
+  },
+  {
+   "id": "F97",
+   "g": "P3",
+   "titre": "Boutons « Annuler » et « Abandonner » trop gros",
+   "lieu": "Arène",
+   "repro": "Lancer un duel",
+   "cause": "Taille de texte automatique",
+   "fix": "Taille plafonnée",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F99",
+   "g": "P3",
+   "titre": "Lézards : un onglet seul décentre le titre",
+   "lieu": "Client/UI/Fenetre",
+   "repro": "Ouvrir Lézards",
+   "cause": "Onglet inutile",
+   "fix": "Onglets dessinés à partir de deux",
+   "etat": "PSV",
+   "preuve": "Partie débutant complète, profil isolé Audit_debutant_6, Studio affiché"
+  },
+  {
+   "id": "F100",
+   "g": "P3",
+   "titre": "Montures : « 20 > 20 »",
+   "lieu": "Client/UI/Ecrans/Montures",
+   "repro": "Regarder une monture de départ",
+   "cause": "Comparaison affichée même sans gain",
+   "fix": "« 20, comme à pied »",
+   "etat": "PSV",
+   "preuve": "Partie débutant complète, profil isolé Audit_debutant_6, Studio affiché : « 20, comme à pied »"
+  },
+  {
+   "id": "F101",
+   "g": "P3",
+   "titre": "Halo du conseil Index posé sur le compteur de vitesse",
+   "lieu": "Client/UI/Hud",
+   "repro": "Recevoir le conseil Index",
+   "cause": "Bouton trop près du compteur",
+   "fix": "Colonne de gauche un peu plus basse",
+   "etat": "PS",
+   "preuve": "Partie débutant complète, profil isolé Audit_debutant_7 : plus de contact entre le compteur de vitesse et la colonne ; halo d'Index pas encore revu"
+  },
+  {
+   "id": "F102",
+   "g": "P3",
+   "titre": "Index, Mutations : « Normal » est un cercle vide",
+   "lieu": "Client/UI/Ecrans/Index",
+   "repro": "Ouvrir Index, Mutations",
+   "cause": "Aucun dessin pour l'absence de mutation",
+   "fix": "Une perle blanche pour l'absence de mutation",
+   "etat": "PSV",
+   "preuve": "Partie débutant complète, profil isolé Audit_debutant_7 : perle blanche"
+  },
+  {
+   "id": "F103",
+   "g": "P3",
+   "titre": "« Tes œufs et tes biomes » : texte dense",
+   "lieu": "La forge, Détails",
+   "repro": "Ouvrir Détails",
+   "cause": "Trop de lignes",
+   "fix": "Cartes avec dessin de l'œuf, poids et biome",
+   "etat": "PSV",
+   "preuve": "Partie débutant complète, profil isolé Audit_debutant_7 : une carte par taille et par biome"
+  },
+  {
+   "id": "F104",
+   "g": "P3",
+   "titre": "Sphinx du biome 3 faits de blocs simples",
+   "lieu": "Biome 3",
+   "repro": "Regarder les deux sphinx",
+   "cause": "Modèle d'origine",
+   "fix": "À juger par le propriétaire",
+   "etat": "A",
+   "preuve": ""
+  },
+  {
+   "id": "F106",
+   "g": "P3",
+   "titre": "Cou du dragon monté figé dans les virages",
+   "lieu": "Client/Controllers/VolSpectacle",
+   "repro": "Tourner en vol",
+   "cause": "Mauvais nom d'os",
+   "fix": "Nom corrigé",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F107",
+   "g": "P2",
+   "titre": "Gains hors ligne effacés si une sauvegarde tombe juste après l'arrivée",
+   "lieu": "ServerScriptService/Server/Services/OfflineService, DataService",
+   "repro": "Revenir après plusieurs heures et repartir dans la seconde, ou tomber sur la sauvegarde périodique à l'arrivée",
+   "cause": "Chaque sauvegarde réécrivait l'heure du dernier passage avant qu'elle ait servi au calcul",
+   "fix": "L'absence est mesurée une fois au chargement et gardée jusqu'au calcul",
+   "etat": "PST",
+   "preuve": "Banc serveur hors ligne : le test échoue sur l'ancien code et passe sur le nouveau (absence.spec)"
+  },
+  {
+   "id": "F108",
+   "g": "P1",
+   "titre": "Un joueur qui part pendant sa téléportation au Colisée bloque l'arène pour tout le serveur",
+   "lieu": "ServerScriptService/Server/Services/ArenaService (lancerDuel, placer)",
+   "repro": "Lancer un duel et quitter le jeu dans les secondes de téléportation",
+   "cause": "Une erreur sur le personnage parti laissait le Colisée « occupé »",
+   "fix": "Les deux côtés sont inscrits d'abord, le départ passe par l'abandon normal, le personnage est relu après l'attente. Une recherche annulée pendant ce temps ne relance plus de duel",
+   "etat": "PST",
+   "preuve": "Banc serveur hors ligne : le test échoue sur l'ancien code et passe sur le nouveau (arene_serveur.spec)"
+  },
+  {
+   "id": "F109",
+   "g": "P3",
+   "titre": "Mise à jour du serveur pendant un duel classé : défaite pour abandon",
+   "lieu": "ServerScriptService/Server/Services/ArenaService, DataService",
+   "repro": "Fermer le serveur pendant un duel classé",
+   "cause": "Les départs forcés étaient comptés comme des abandons",
+   "fix": "Serveur qui se ferme : duel annulé sans conséquence",
+   "etat": "PST",
+   "preuve": "Banc serveur hors ligne : le test échoue sur l'ancien code et passe sur le nouveau (arene_serveur.spec)"
+  },
+  {
+   "id": "F110",
+   "g": "P2",
+   "titre": "Sauvegarde d'une version plus récente : on joue sans que rien ne soit enregistré",
+   "lieu": "ServerScriptService/Server/Services/DataService (load)",
+   "repro": "Rejoindre un vieux serveur après avoir joué sur un serveur plus récent",
+   "cause": "Le refus d'écrire était silencieux",
+   "fix": "Refus d'entrée avec un message clair, avant tout verrou : la progression reste intacte",
+   "etat": "PST",
+   "preuve": "Banc serveur hors ligne : le test échoue sur l'ancien code et passe sur le nouveau (absence.spec)"
+  },
+  {
+   "id": "F111",
+   "g": "P3",
+   "titre": "Hors ligne, les orbes du collecteur vendues au prix des dragons actuels",
+   "lieu": "ServerScriptService/Server/Services/OfflineService",
+   "repro": "Laisser des orbes au collecteur, retirer ses dragons, partir puis revenir",
+   "cause": "Anciennes et nouvelles orbes vendues à la même valeur moyenne",
+   "fix": "Les orbes déjà au collecteur gardent leur valeur",
+   "etat": "PST",
+   "preuve": "Banc serveur hors ligne : le test échoue sur l'ancien code et passe sur le nouveau (absence.spec)"
+  },
+  {
+   "id": "F112",
+   "g": "P3",
+   "titre": "Classement de l'arène en retard après un départ en plein duel",
+   "lieu": "ServerScriptService/Server/Services/ArenaService",
+   "repro": "Quitter juste après un duel classé",
+   "cause": "Écriture limitée à une par minute, jamais reprogrammée",
+   "fix": "Classement réécrit au départ",
+   "etat": "PST",
+   "preuve": "Banc serveur hors ligne : le test échoue sur l'ancien code et passe sur le nouveau (arene_serveur.spec)"
+  },
+  {
+   "id": "F113",
+   "g": "P2",
+   "titre": "Capture en vol : le gardien « ramasse » l'œuf au sol sans descendre",
+   "lieu": "ServerScriptService/Server/Services/EggService (gardien)",
+   "repro": "Se faire rattraper en vol avec un œuf",
+   "cause": "Seule la distance horizontale était mesurée",
+   "fix": "Le gardien se pose avant de ramasser",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F114",
+   "g": "P2",
+   "titre": "Sommet du nid perché : porteur d'œuf impossible à rattraper",
+   "lieu": "ServerScriptService/Server/Services/EggService (gardien)",
+   "repro": "Voler l'œuf perché et rester debout sur la plateforme",
+   "cause": "Debout sur la plateforme, le joueur était compté comme « au sol » et le gardien restait dessous",
+   "fix": "Il décolle quand la cible est sur une plateforme",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F115",
+   "g": "P2",
+   "titre": "« Accessible » faux quand le joueur est monté",
+   "lieu": "Client/Controllers/RisqueOeuf",
+   "repro": "Regarder un nid depuis sa monture",
+   "cause": "Le bonus de selle était compté en entier, le serveur n'en garde que 20 % avec un œuf",
+   "fix": "Même calcul que le serveur",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F116",
+   "g": "P2",
+   "titre": "Panneau du Roll : probabilités périmées",
+   "lieu": "Client/Controllers/SoclesFx",
+   "repro": "Changer de compagnon ou gagner un bonus d'Index, puis regarder les probabilités",
+   "cause": "Seule l'amélioration de chance était surveillée, ni l'Index ni les compagnons",
+   "fix": "Rechargé dès que la chance réelle change",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F117",
+   "g": "P3",
+   "titre": "Annuler sa recherche de duel pendant qu'un autre duel se lance est sans effet",
+   "lieu": "ServerScriptService/Server/Services/ArenaService (file)",
+   "repro": "Annuler pendant que deux autres joueurs sont téléportés au Colisée",
+   "cause": "La file était remise en place après l'attente",
+   "fix": "Réglé par F108 : plus aucune attente dans la file",
+   "etat": "PST",
+   "preuve": "Banc serveur hors ligne : le test échoue sur l'ancien code et passe sur le nouveau (arene_serveur.spec)"
+  },
+  {
+   "id": "F118",
+   "g": "P2",
+   "titre": "Duel qui commence pendant une éclosion, une fusion ou une Renaissance : caméra perdue",
+   "lieu": "Client/Controllers/HatchReveal, FusionFx, RenaissanceFx, AreneFx",
+   "repro": "Être en file d'attente et lancer une éclosion",
+   "cause": "La cinématique rendait la caméra normale en plein duel",
+   "fix": "La cinématique s'arrête et l'arène reprend la vue de combat",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F119",
+   "g": "P2",
+   "titre": "Près des bords de la zone sauvage, le chemin de retour file à travers le décor",
+   "lieu": "Shared/Logic/CheminLumiere",
+   "repro": "Courir avec un œuf le long du bord d'un biome",
+   "cause": "Correction F86 appliquée sans limite de distance",
+   "fix": "Le contournement de la base ne sert plus que dans le village",
+   "etat": "PST",
+   "preuve": "Vérifié sur les quatre bases (cheminlumiere.spec)"
+  },
+  {
+   "id": "F120",
+   "g": "P3",
+   "titre": "La nuit, « Voler l'œuf » ne fait rien et n'explique rien",
+   "lieu": "ServerScriptService/Server/Services/EggService",
+   "repro": "Tenir la touche devant un nid la nuit",
+   "cause": "Refus silencieux",
+   "fix": "Le refus est annoncé",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F121",
+   "g": "P3",
+   "titre": "Voleur rattrapé tard dans la nuit jamais ramené au village",
+   "lieu": "ServerScriptService/Server/Services/DayNightService",
+   "repro": "Se faire prendre plus de 20 s après la tombée de la nuit",
+   "cause": "Retour essayé une seule fois, à 20 s",
+   "fix": "Vérifié pendant toute la nuit",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F122",
+   "g": "P2",
+   "titre": "Introduction : consigne « Pose l'œuf » alors que l'œuf est perdu",
+   "lieu": "Shared/Logic/Introduction",
+   "repro": "Ressortir du village avec le premier œuf et se faire prendre",
+   "cause": "L'étape ne revenait en arrière que pendant la fuite",
+   "fix": "L'introduction revient à « Vole un œuf »",
+   "etat": "PST",
+   "preuve": "introduction.spec"
+  },
+  {
+   "id": "F123",
+   "g": "P3",
+   "titre": "Piste : « Quitter » laisse le joueur planté sur le cercle",
+   "lieu": "Client/Controllers/PisteFx, ServerScriptService/Server/Services/PisteService",
+   "repro": "Cliquer « Quitter » pendant la course automatique",
+   "cause": "La course automatique reprenait la main avant la réponse du serveur",
+   "fix": "Il rejoint l'allée, la course ne reprend qu'après être sorti du cercle",
+   "etat": "PST",
+   "preuve": "absence.spec"
+  },
+  {
+   "id": "F124",
+   "g": "P2",
+   "titre": "Ornements de mutation décalés du dragon après un aller-retour",
+   "lieu": "Client/Controllers/MutationFx",
+   "repro": "S'éloigner d'un dragon muté puis revenir",
+   "cause": "Pose de repos mesurée de nouveau à chaque retour, sur un dragon en mouvement",
+   "fix": "Pose mesurée une seule fois et gardée",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F125",
+   "g": "P2",
+   "titre": "Éclosion à cheval sur le jour et la nuit : mauvais éclairage ensuite",
+   "lieu": "Client/Controllers/HatchReveal",
+   "repro": "Faire éclore un œuf juste au changement jour/nuit",
+   "cause": "L'éclairage du début de la scène était remis tel quel",
+   "fix": "L'éclairage du moment est relu à la fin",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F126",
+   "g": "P2",
+   "titre": "À partir du biome 5, les particules restent celles du biome précédent",
+   "lieu": "Client/Controllers/Monde9Fx",
+   "repro": "Traverser les biomes 4, 5, 6 à pied",
+   "cause": "Le numéro du biome était retenu, pas l'effet réellement affiché",
+   "fix": "Particules changées à l'entrée de chaque biome",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F127",
+   "g": "P2",
+   "titre": "Qualité « Faible » sans effet sur la distance d'affichage des dragons",
+   "lieu": "Client/Controllers/Visuals",
+   "repro": "Passer en qualité Faible",
+   "cause": "Distances lues une seule fois au démarrage",
+   "fix": "Relues à chaque passage",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F128",
+   "g": "P2",
+   "titre": "« Passer » pendant la Renaissance : caméra tirée vers la scène",
+   "lieu": "Client/Controllers/RenaissanceFx, HatchReveal",
+   "repro": "Appuyer sur « Passer » au début de la scène",
+   "cause": "L'animation de caméra continuait",
+   "fix": "Animation coupée avant de rendre la caméra",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F129",
+   "g": "P3",
+   "titre": "Lumières éteintes de loin qui se rallument à l'approche",
+   "lieu": "Client/Controllers/DecorLod, Server/World/WorldBuilder",
+   "repro": "Un voisin fait éclore son œuf pendant qu'on est loin, puis revenir",
+   "cause": "L'état voulu par le serveur n'était pas publié",
+   "fix": "État publié et relu",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F130",
+   "g": "P3",
+   "titre": "Les œufs rares penchent de plus en plus au lieu de vibrer",
+   "lieu": "Client/Controllers/Visuals",
+   "repro": "Laisser un œuf Épique plusieurs minutes dans son nid",
+   "cause": "Rotations ajoutées les unes aux autres",
+   "fix": "Vibration autour de la pose de repos",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F131",
+   "g": "P3",
+   "titre": "Ajouter un lézard fait sauter les autres d'un couloir à l'autre",
+   "lieu": "Client/Controllers/Visuals",
+   "repro": "Obtenir un nouveau lézard pendant que d'autres travaillent",
+   "cause": "Le couloir dépendait du rang dans la liste",
+   "fix": "Chaque lézard garde son couloir",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F132",
+   "g": "P3",
+   "titre": "Renaissance validée en selle : la scène prend la caméra en plein vol",
+   "lieu": "Client/Controllers/RenaissanceFx",
+   "repro": "Valider en volant et voler encore deux minutes",
+   "cause": "L'attente expirait sans revérifier",
+   "fix": "Scène sautée si le joueur vole toujours",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F133",
+   "g": "P3",
+   "titre": "Arriver pendant un duel : dragons figés",
+   "lieu": "Client/Controllers/AreneFx",
+   "repro": "Rejoindre le serveur pendant une manche",
+   "cause": "Seuls les dragons ajoutés ensuite étaient animés",
+   "fix": "Les dragons déjà présents le sont aussi",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F134",
+   "g": "P3",
+   "titre": "Depuis la base voisine, le chemin traverse son mur",
+   "lieu": "Shared/Logic/CheminLumiere",
+   "repro": "Entrer chez le voisin du même côté",
+   "cause": "Seuls les murs de sa propre base étaient connus",
+   "fix": "On sort d'abord par la porte du voisin",
+   "etat": "PST",
+   "preuve": "cheminlumiere.spec"
+  },
+  {
+   "id": "F135",
+   "g": "P2",
+   "titre": "« Quitter » de la piste affiché par-dessus toutes les fenêtres",
+   "lieu": "Client/Controllers/PisteFx",
+   "repro": "Courir sur la piste et ouvrir n'importe quel menu",
+   "cause": "Interface de la piste jamais masquée",
+   "fix": "Masquée quand une fenêtre est ouverte",
+   "etat": "PSV",
+   "preuve": "Onze fenêtres ouvertes pendant l'entraînement (Audit_debutant_7) : pastille absente"
+  },
+  {
+   "id": "F136",
+   "g": "P3",
+   "titre": "Le chemin du premier conseil grimpe sur le socle d'une statue",
+   "lieu": "Shared/Logic/CheminLumiere",
+   "repro": "Terminer l'introduction sur la piste",
+   "cause": "Trajet en ligne droite dans la cour",
+   "fix": "Point de passage à côté de l'obstacle",
+   "etat": "PST",
+   "preuve": "cheminlumiere.spec"
+  },
+  {
+   "id": "F138",
+   "g": "P3",
+   "titre": "« À découvrir » écrit en deux tailles",
+   "lieu": "Client/UI/Cartes",
+   "repro": "Ouvrir l'Index",
+   "cause": "Taille calculée sur la valeur cachée",
+   "fix": "Taille calculée sur le texte affiché",
+   "etat": "PSV",
+   "preuve": "Index ouvert (Audit_debutant_7) : une seule taille"
+  },
+  {
+   "id": "F139",
+   "g": "P2",
+   "titre": "Un bandeau de notification recouvre la consigne de l'introduction",
+   "lieu": "Client/UI/Notifs",
+   "repro": "Recevoir un bandeau pendant l'introduction",
+   "cause": "Même place à l'écran",
+   "fix": "Le bandeau passe sous la consigne",
+   "etat": "PS",
+   "preuve": ""
+  },
+  {
+   "id": "F140",
+   "g": "P1",
+   "titre": "Le plan d'ouverture sur l'œuf ne se jouait presque jamais",
+   "lieu": "Client/Controllers/IntroFx",
+   "repro": "Rejoindre le jeu pour la première fois",
+   "cause": "L'œuf était trouvé avant l'arrivée du personnage et le plan était compté comme vu",
+   "fix": "Le plan attend le personnage (15 s au plus)",
+   "etat": "PS",
+   "preuve": "Trajet de caméra enregistré en jeu : 1,2 s sur l'œuf, puis retour à la base ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F141",
+   "g": "P3",
+   "titre": "Bouton des cadeaux allumé par-dessus le voile d'une fenêtre, et décentré",
+   "lieu": "Client/Controllers/CadeauxFx",
+   "repro": "Ouvrir une fenêtre",
+   "cause": "Interface à part, jamais assombrie ; centre à 44 au lieu de 72",
+   "fix": "À corriger",
+   "etat": "O",
+   "preuve": ""
+  },
+  {
+   "id": "F142",
+   "g": "P2",
+   "titre": "Lézards : « Tous tes lézards travaillent » alors qu'il n'y en a aucun",
+   "lieu": "Client/UI/Ecrans/Lezards",
+   "repro": "Ouvrir la fenêtre Lézards sans lézard",
+   "cause": "Texte prévu pour une liste vide de lézards au repos",
+   "fix": "À corriger",
+   "etat": "O",
+   "preuve": ""
+  },
+  {
+   "id": "F143",
+   "g": "P3",
+   "titre": "« Tes œufs et tes biomes » : pastille verte sur le poids",
+   "lieu": "Client/UI/Ecrans/Ameliorations",
+   "repro": "La forge, Détails",
+   "cause": "Trois éléments trop serrés",
+   "fix": "À corriger",
+   "etat": "O",
+   "preuve": ""
+  },
+  {
+   "id": "F144",
+   "g": "P2",
+   "titre": "Arène, onglet « Équipe » : aspect de prototype",
+   "lieu": "Client/UI/Ecrans/Arene",
+   "repro": "Ouvrir Arène, onglet Équipe",
+   "cause": "Aucun portrait, liste coupée à gauche, textes collés au bord",
+   "fix": "À corriger avec les cartes déjà utilisées ailleurs",
+   "etat": "O",
+   "preuve": ""
+  },
+  {
+   "id": "F145",
+   "g": "P3",
+   "titre": "Rebirth : coches plus basses que leur texte",
+   "lieu": "Client/UI/Ecrans/Rebirth",
+   "repro": "Ouvrir Rebirth",
+   "cause": "Alignement",
+   "fix": "À corriger",
    "etat": "O",
    "preuve": ""
   }

@@ -306,12 +306,15 @@ function Cartes.carte(parent: Instance, l: number, sp: any, o: { [string]: any }
 		if o.picto and not noir then
 			Kit.picto(v, o.picto, tn * 1.05, nil, { LayoutOrder = 1 })
 		end
-		local lab = Kit.texte(v, if noir then "À découvrir" else o.valeur, {
+		local affiche = if noir then "À découvrir" else o.valeur :: string
+		local lab = Kit.texte(v, affiche, {
 			t = tn * 0.92, -- CQ V3 : production des cartes plus lisible (0,82 → 0,92)
 			police = "gras",
 			couleur = if noir then Kit.SOURD else o.couleurValeur,
 		}, { Name = "Valeur", LayoutOrder = 2 })
-		lab.TextSize = math.min(lab.TextSize, math.floor((l - 2 * m) / math.max(5, #(o.valeur :: string)) * 1.75))
+		-- audit F138 : taille d'après le texte AFFICHÉ (« À découvrir » sortait en deux tailles selon la valeur cachée)
+		lab.TextSize =
+			math.min(lab.TextSize, math.floor((l - 2 * m) / math.max(5, utf8.len(affiche) or #affiche) * 1.75))
 	end
 	if not noir then
 		if sp.element then

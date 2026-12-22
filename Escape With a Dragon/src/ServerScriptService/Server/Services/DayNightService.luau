@@ -20,6 +20,7 @@ local WorldBuilder = require(script.Parent.Parent.World.WorldBuilder)
 local DayNightService = {}
 DayNightService.Changed = Instance.new("BindableEvent") -- (isNight: boolean)
 DayNightService.IsNight = false
+local nuitDepuis = 0 -- os.clock() de la dernière tombée de la nuit
 
 local function rootOf(player: Player): BasePart?
 	local c = player.Character
@@ -62,6 +63,7 @@ local function onPhase(night: boolean)
 	DayNightService.IsNight = night
 	applyLighting(night)
 	if night then
+		nuitDepuis = os.clock()
 		for _, p in Players:GetPlayers() do
 			local v = Session.Volatile[p]
 			if v then
@@ -70,7 +72,9 @@ local function onPhase(night: boolean)
 					Session.notify(
 						p,
 						"Warning",
-						`La nuit tombe ! Retour automatique dans {GameConfig.DayNight.WildEvacuationGraceSeconds} s`
+						if v.carryingEgg -- jamais renvoyé avec son œuf : s'arrêter pour attendre le retour, c'était le perdre
+							then "La nuit tombe ! Continue à courir : ramène ton œuf au village."
+							else `La nuit tombe ! Retour automatique dans {GameConfig.DayNight.WildEvacuationGraceSeconds} s`
 					)
 				end
 			end
@@ -123,6 +127,15 @@ function DayNightService.start()
 						Session.notify(p, "Warning", "La zone sauvage est fermée la nuit")
 					elseif v and v.inWildAtNightfall and not inWild(p) then
 						v.inWildAtNightfall = false
+					elseif
+						v
+						and not v.carryingEgg
+						and inWild(p)
+						and not Session.introNuit(p)
+						and os.clock() - nuitDepuis > GameConfig.DayNight.WildEvacuationGraceSeconds + 1
+						and os.clock() - v.stunnedUntil > 10 -- d'abord le temps de reprendre l'œuf tombé
+					then
+						sendHome(p) -- audit F121 : porteur d'œuf rattrapé après le délai : il restait dehors toute la nuit
 					end
 				end
 			end

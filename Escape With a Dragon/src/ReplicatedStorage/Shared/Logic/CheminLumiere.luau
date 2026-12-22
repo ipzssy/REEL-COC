@@ -23,6 +23,10 @@ CheminLumiere.Prairie = { x = 0, z = -232 }
 -- Murs d'une base (demi-côté) et coins du contournement, hors des tours d'angle (audit F86)
 CheminLumiere.Mur = 34
 CheminLumiere.Coin = 42
+-- Centres des quatre bases (mêmes valeurs que Shared/Config/Layout) : on sort de la base d'un voisin par SA porte
+CheminLumiere.Centres = { { x = -118.6, z = -95 }, { x = 118.6, z = -95 }, { x = -118.6, z = 5 }, { x = 118.6, z = 5 } }
+-- Obstacles de la cour, en local (centre, rayon à laisser libre) : les deux statues de la piste et le collecteur
+CheminLumiere.Obstacles = { { x = 0, z = 1.8, r = 3.4 }, { x = -7.2, z = 9, r = 3.4 }, { x = 0, z = -6, r = 5.5 } }
 
 -- chemins qui finissent dans une base : de quoi en contourner les murs (voir contour)
 local BASES: { [{ P }]: { monde: Monde, dehors: number } } = setmetatable({}, { __mode = "k" }) :: any
@@ -87,12 +91,27 @@ end
 -- Audit F86 : un joueur posé derrière ou à côté de sa base (après un vol) voyait le chemin traverser le mur. Points du
 -- monde à passer avant le point « Dehors », ou nil s'il n'y a rien à contourner (dans la base, ou devant sur l'allée).
 function CheminLumiere.contour(monde: Monde, pos: P): { P }?
+	if pos.z < CheminLumiere.Portail.z then
+		return nil -- audit F119 : de la zone sauvage, on rentre toujours par l'arche, même au bord d'un biome
+	end
 	local p = CheminLumiere.versLocal(monde, pos)
 	local m, c = CheminLumiere.Mur, CheminLumiere.Coin
 	local a, s = math.abs(p.x), if p.x < 0 then -1 else 1
 	if a < m and math.abs(p.z) < m then
 		return nil
-	elseif p.z <= -m then
+	end
+	for _, b in CheminLumiere.Centres do
+		if math.abs(pos.x - b.x) < m and math.abs(pos.z - b.z) < m then
+			-- audit F134 : dans la base d'un autre joueur, on sort d'abord par sa porte
+			local cote = math.sign(b.x)
+			local dehors = { x = b.x + cote * CheminLumiere.Dehors.z, z = b.z }
+			if (b.x - pos.x) * cote > -CheminLumiere.Porte.z - 4 then
+				return { dehors } -- déjà dans l'ouverture
+			end
+			return { { x = b.x + cote * CheminLumiere.Porte.z, z = b.z }, dehors }
+		end
+	end
+	if p.z <= -m then
 		return if a > 10 and p.z > CheminLumiere.Dehors.z then {} else nil
 	end
 	local l: { P } = {}
@@ -101,6 +120,48 @@ function CheminLumiere.contour(monde: Monde, pos: P): { P }?
 	end
 	table.insert(l, monde(s * c, CheminLumiere.Dehors.z))
 	return l
+end
+
+-- Audit F136 : depuis la piste, le premier conseil (« Récolte tes orbes ») faisait grimper le chemin sur le socle d'une
+-- statue. Un tronçon qui passe trop près d'un obstacle de la cour reçoit un point de passage à côté.
+function CheminLumiere.eviter(monde: Monde, pos: P, points: { P }): { P }
+	local out: { P } = {}
+	local a = pos
+	for _, b in points do
+		local dx, dz = b.x - a.x, b.z - a.z
+		local l2 = dx * dx + dz * dz
+		local detours: { { t: number, p: P } } = {}
+		for _, o in CheminLumiere.Obstacles do
+			local c = monde(o.x, o.z)
+			local t = if l2 > 0 then ((c.x - a.x) * dx + (c.z - a.z) * dz) / l2 else 0
+			-- rien à contourner si le but est contre l'obstacle (le collecteur à récolter, par exemple)
+			if t > 0 and t < 1 and d2(b, c) > o.r * o.r then
+				local ex, ez = a.x + dx * t - c.x, a.z + dz * t - c.z
+				local e = math.sqrt(ex * ex + ez * ez)
+				if e < 0.5 then -- droit dessus : de côté, vers le milieu de la cour (un peu à droite, l'allée de la piste)
+					local l = math.sqrt(l2)
+					ex, ez, e = -dz / l, dx / l, 1
+					local cour = monde(3, -6)
+					if d2({ x = c.x - ex, z = c.z - ez }, cour) < d2({ x = c.x + ex, z = c.z + ez }, cour) then
+						ex, ez = -ex, -ez
+					end
+				end
+				if e < o.r then
+					local k = (o.r + 0.6) / e
+					table.insert(detours, { t = t, p = { x = c.x + ex * k, z = c.z + ez * k } })
+				end
+			end
+		end
+		table.sort(detours, function(x, y)
+			return x.t < y.t
+		end)
+		for _, d in detours do
+			table.insert(out, d.p)
+		end
+		table.insert(out, b)
+		a = b
+	end
+	return out
 end
 
 -- Le reste du chemin depuis la position du joueur : tronçon le plus proche, puis les points suivants. Les points déjà
@@ -120,10 +181,11 @@ function CheminLumiere.reste(chemin: { P }, pos: P, rayon: number): { P }
 			end
 		end
 		table.move(chemin, base.dehors, n, #l + 1, l)
-		return l
+		return CheminLumiere.eviter(base.monde, pos, l)
 	end
 	local suivant, mieux = n, math.huge
-	for i = 1, n - 1 do
+	-- de retour de la zone sauvage : la prairie puis l'arche, jamais un tronçon plus loin (audit F119)
+	for i = 1, if base and pos.z < CheminLumiere.Portail.z then 1 else n - 1 do
 		local a, b = chemin[i], chemin[i + 1]
 		local dx, dz = b.x - a.x, b.z - a.z
 		local l2 = dx * dx + dz * dz
@@ -146,7 +208,7 @@ function CheminLumiere.reste(chemin: { P }, pos: P, rayon: number): { P }
 			table.insert(out, chemin[i])
 		end
 	end
-	return out
+	return if base then CheminLumiere.eviter(base.monde, pos, out) else out
 end
 
 -- Point à la distance `s` le long d'une suite de points qui commence au joueur ; renvoie aussi la direction.

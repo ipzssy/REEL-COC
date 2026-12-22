@@ -382,9 +382,10 @@ local function carryFactor(player: Player, content: EggContent): number
 		GameConfig.Upgrades.Strength.Max,
 		bal.FloorStrengthRelief
 	)
-	-- audit F87 : un premier œuf « Gros » doublait le retour du débutant (30 s de marche lente au lieu de 15)
+	-- audit F87 : un premier œuf « Gros » doublait le retour du débutant (30 s de marche lente au lieu de 15). Le TOUT
+	-- premier seulement : le compteur d'œufs rapportés n'augmente qu'au dépôt
 	local etape = player:GetAttribute("IntroEtape")
-	if etape == "oeuf" or etape == "fuite" or etape == "couveuse" then
+	if (profile.stats.eggsStolen or 0) == 0 and (etape == "oeuf" or etape == "fuite" or etape == "couveuse") then
 		return math.max(factor, GameConfig.PremiereExperience.PortageMin)
 	end
 	return factor
@@ -486,7 +487,7 @@ local function prendre(player: Player, content: EggContent, n: NestState, model:
 	hum.WalkSpeed = carrySpeed(player, content)
 	player:SetAttribute("CarryingEgg", true)
 	EggService.refreshFlight(player) -- §0.5 : le vol avec l'œuf est permis, plus lent
-	Session.notify(player, "Fuite", "Cours jusqu'au village ! Les gardiens te poursuivent.")
+	Session.notify(player, "Fuite", "Cours jusqu'au village ! Le gardien te poursuit.")
 	Session.fact(player, "egg_stolen")
 	Session.sync(player)
 end
@@ -496,19 +497,20 @@ function EggService.pickUp(player: Player, n: NestState)
 	local char = player.Character
 	local head = char and char:FindFirstChild("Head") :: BasePart?
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	if
-		not v
-		or not head
-		or not hum
-		or v.carryingEgg
-		or not n.content
-		or not n.model
-		or (DayNightService.IsNight and not Session.introNuit(player))
-	then
+	if not v or not head or not hum or v.carryingEgg or not n.content or not n.model then
 		return
 	end
 	if (head.Position - n.model.Position).Magnitude > 16 then
 		return -- validation de distance côté serveur
+	end
+	if DayNightService.IsNight and not Session.introNuit(player) then
+		-- audit F120 : refus muet : le joueur recommençait en croyant à une panne
+		Session.notify(player, "Warning", "La nuit, les nids sont protégés : reviens au lever du jour.")
+		return
+	end
+	if player:GetAttribute("EnDuel") then -- audit F75 : personnage réinitialisé pendant son duel
+		Session.notify(player, "Error", "Termine d'abord ton duel")
+		return
 	end
 	if v.mount and v.mount.bapteme then
 		-- V253 : le baptême de l'air ne sert jamais à voler un œuf (zone limitée au village de toute façon)
@@ -587,6 +589,10 @@ local function pickUpDropped(player: Player, d: Dropped)
 		return
 	end
 	if v.mount and v.mount.bapteme then
+		return
+	end
+	if player:GetAttribute("EnDuel") then
+		Session.notify(player, "Error", "Termine d'abord ton duel")
 		return
 	end
 	local ok, raison = Capture.peutReprendre(
@@ -679,6 +685,44 @@ local function poserAuSol(content: EggContent, n: NestState, impact: Vector3, vo
 	return d
 end
 
+local function usedIncubators(profile: any): { [number]: boolean }
+	local used = {}
+	for _, other in profile.eggs do
+		if other.state == "incubating" then
+			used[other.incubator] = true
+		end
+	end
+	return used
+end
+
+local function incubateursPleins(profile: any): boolean
+	local n = 0
+	for _ in usedIncubators(profile) do
+		n += 1
+	end
+	return n >= GameConfig.Eggs.MaxIncubators
+end
+
+-- Texte de l'invite de chaque incubateur du joueur. Tous occupés et un œuf en sécurité dans les mains : l'œuf se range
+-- en réserve (audit F160 : il restait dans les mains, sans aucune façon de le poser).
+local function majInvites(player: Player)
+	local base, profile = BaseService.baseOf(player), Session.profile(player)
+	if not base or not profile then
+		return
+	end
+	local c, used = carried[player], usedIncubators(profile)
+	local ranger = c ~= nil and c.secured and incubateursPleins(profile)
+	for i, part in base.incubators do
+		local prompt = part:FindFirstChild("PoserOeuf") :: ProximityPrompt?
+		if prompt then
+			prompt.ActionText = if ranger
+				then "Ranger l'œuf en réserve"
+				elseif used[i] then "Éclore / voir l'incubation"
+				else "Poser l'œuf"
+		end
+	end
+end
+
 -- Fin du transport. delivered : livré (incubateur, inventaire). Sinon, avec `impact` : l'œuf tombe au sol à cet
 -- endroit (capture, déconnexion, mort) ; sans `impact` (contrôle de vitesse, essais) : il retourne à son nid.
 -- Renvoie l'œuf tombé, s'il y en a un.
@@ -705,6 +749,7 @@ local function release(player: Player, delivered: boolean, impact: Vector3?): Dr
 		hum.WalkSpeed = Session.freeSpeed(player)
 	end
 	EggService.refreshFlight(player)
+	majInvites(player)
 	c.model:Destroy()
 	if delivered then
 		c.nest.respawnAt = os.clock() + 20
@@ -782,6 +827,7 @@ local function setSecured(player: Player, secured: boolean)
 	end
 	c.secured = secured
 	player:SetAttribute("EggSecured", secured or nil)
+	majInvites(player)
 	if secured then
 		local p = Session.profile(player)
 		if p then
@@ -791,7 +837,12 @@ local function setSecured(player: Player, secured: boolean)
 		Session.notify(
 			player,
 			"Reward",
-			`Œuf {Session.rarityName(c.content.rarity)} en sécurité ! Rapporte-le à ta base et pose-le dans un incubateur.`
+			`Œuf {Session.rarityName(c.content.rarity)} en sécurité ! `
+				.. (
+					if p and incubateursPleins(p)
+						then "Tes incubateurs sont occupés : range-le en réserve devant l'un d'eux."
+						else "Rapporte-le à ta base et pose-le dans un incubateur."
+				)
 		)
 	else
 		Session.notify(player, "Warning", "Tu ressors du village avec l'œuf : le gardien peut te poursuivre !")
@@ -824,14 +875,24 @@ local function effective(a: number, b: number): number
 	return DayNight.effectiveSeconds(a, b, dn.CycleSeconds, dn.DaySeconds, dn.NightIncubationMult)
 end
 
-local function usedIncubators(profile: any): { [number]: boolean }
-	local used = {}
-	for _, other in profile.eggs do
-		if other.state == "incubating" then
-			used[other.incubator] = true
-		end
+-- « 5 h 07 », « 3 min 20 s », « 15 s »
+local function duree(secondes: number): string
+	local t = math.max(0, math.floor(secondes))
+	if t >= 3600 then
+		return string.format("%d h %02d", t // 3600, t % 3600 // 60)
+	elseif t >= 60 then
+		return string.format("%d min %02d s", t // 60, t % 60)
 	end
-	return used
+	return t .. " s"
+end
+
+-- premier œuf : il éclot tout seul dès qu'il est prêt
+local function eclosionSeule(player: Player, e: any, delai: number)
+	task.delay(delai, function()
+		if player.Parent and e.state == "incubating" then
+			EggService.hatchReady(player)
+		end
+	end)
 end
 
 local function startIncubation(player: Player, e: any, i: number)
@@ -858,11 +919,7 @@ local function startIncubation(player: Player, e: any, i: number)
 	-- V324 corrections (« introduction dynamique, sans attente inutile ») : le PREMIER œuf éclot tout seul dès qu'il
 	-- est prêt (le joueur n'a pas à revenir appuyer sur E) ; la couveuse joue son animation pendant l'attente (IntroFx)
 	if premier then
-		task.delay(e.readyAt - now + 0.3, function()
-			if player.Parent and e.state == "incubating" then
-				EggService.hatchReady(player)
-			end
-		end)
+		eclosionSeule(player, e, e.readyAt - now + 0.3)
 	end
 end
 
@@ -893,7 +950,13 @@ function EggService.placeEgg(player: Player, uid: string)
 	end
 	local i = nearbyFreeIncubator(player, profile)
 	if not i then
-		Session.notify(player, "Info", "Approche-toi d'un incubateur libre de ta base pour y poser l'œuf.")
+		Session.notify(
+			player,
+			"Info",
+			if incubateursPleins(profile)
+				then "Tes incubateurs sont tous occupés : attends une éclosion."
+				else "Approche-toi d'un incubateur libre de ta base pour y poser l'œuf."
+		)
 		return
 	end
 	startIncubation(player, e, i)
@@ -914,8 +977,31 @@ function EggService.useIncubator(player: Player, ownerBase: number, i: number)
 	for _, e in profile.eggs do
 		if e.state == "incubating" and e.incubator == i then
 			if EggService.hatchReady(player) == 0 then
-				local left = math.max(0, (e.readyAt or 0) - os.time())
-				Session.notify(player, "Info", `Incubation en cours : encore {left // 60} min {left % 60} s.`)
+				local c = carried[player]
+				if c and c.secured and incubateursPleins(profile) then
+					-- aucun incubateur libre : l'œuf porté va en réserve, le joueur peut repartir en voler un autre
+					storeCarried(player)
+					Session.sync(player)
+					local libre = math.huge -- la première place qui se libère, pas forcément celle d'en face
+					for _, autre in profile.eggs do
+						if autre.state == "incubating" then
+							libre = math.min(libre, autre.readyAt or math.huge)
+						end
+					end
+					Session.notify(
+						player,
+						"Info",
+						`Ton œuf attend en réserve (menu Œufs). Un incubateur se libère dans {duree(
+							math.max(0, libre - os.time())
+						)}.`
+					)
+				else
+					Session.notify(
+						player,
+						"Info",
+						"Incubation en cours : encore " .. duree((e.readyAt or 0) - os.time()) .. "."
+					)
+				end
 			end
 			return
 		end
@@ -937,10 +1023,9 @@ function EggService.useIncubator(player: Player, ownerBase: number, i: number)
 		end
 		uid = storeCarried(player)
 	else
-		for id, e in profile.eggs do
-			if e.state == "inventory" then
+		for id, e in profile.eggs do -- le plus ancien (l'ordre d'une table est quelconque)
+			if e.state == "inventory" and (not uid or (tonumber(id) or 0) < (tonumber(uid) or 0)) then
 				uid = id
-				break
 			end
 		end
 	end
@@ -950,7 +1035,12 @@ function EggService.useIncubator(player: Player, ownerBase: number, i: number)
 		return
 	end
 	startIncubation(player, e, i)
-	Session.notify(player, "Reward", "Œuf posé : l'incubation commence !")
+	-- un œuf posé ne se reprend pas : dire lequel, et pour combien de temps
+	Session.notify(
+		player,
+		"Reward",
+		`Œuf {Session.rarityName(e.rarity)} posé : éclosion dans {duree((e.readyAt or 0) - os.time())}.`
+	)
 end
 
 -- Œuf visible sous la cloche de l'incubateur (CQ phase 7 : il disparaissait une fois posé). Même modèle que dans la
@@ -978,22 +1068,17 @@ function EggService.refreshIncubators(player: Player)
 	for i, part in base.incubators do
 		part:SetAttribute("ReadyAt", nil)
 		part:SetAttribute("EggRarity", nil)
-		local prompt = part:FindFirstChild("PoserOeuf") :: ProximityPrompt?
-		local action = "Poser l'œuf"
 		local shown: string?, egg: any = nil, nil
 		for uid, e in profile.eggs do
 			if e.state == "incubating" and e.incubator == i then
 				shown, egg = uid, e
 				part:SetAttribute("ReadyAt", e.readyAt)
 				part:SetAttribute("EggRarity", e.rarity)
-				action = "Éclore / voir l'incubation"
 			end
 		end
 		showIncubating(part, shown, egg)
-		if prompt then
-			prompt.ActionText = action
-		end
 	end
+	majInvites(player)
 end
 
 function EggService.hatchReady(player: Player): number
@@ -1046,7 +1131,7 @@ function EggService.hatchReady(player: Player): number
 						player,
 						"Reward",
 						`Éclosion : {d.name} ({Session.rarityName(d.rarity)}{if e.mutation ~= "Normal"
-							then " · " .. e.mutation
+							then " · " .. (Catalog.Mutations[e.mutation] :: any).name
 							else ""}) !`
 					)
 				end
@@ -1426,7 +1511,11 @@ local function stepGuardian(g: GuardianState, dt: number)
 			if not g.sondeAt or now >= g.sondeAt then
 				g.sondeAt = now + 0.1
 				local hum = (best.Character :: Model):FindFirstChildOfClass("Humanoid")
-				g.hauteurCible = hauteurAuSol(r, hum)
+				-- audit F114 : posé sur la plateforme d'un nid perché, il est hors de portée d'un gardien au sol. On compte
+				-- donc aussi sa hauteur au-dessus du sol du gardien : celui-ci s'envole au lieu d'attendre en bas
+				local pieds = r.Size.Y / 2 + (if hum then hum.HipHeight else 2)
+				local solGardien = g.home.Y - g.part.Size.Y / 2
+				g.hauteurCible = math.max(hauteurAuSol(r, hum), r.Position.Y - pieds - solGardien)
 			end
 			local haut = (g.hauteurCible or 0) > VG.HauteurDecollage
 			if haut then
@@ -1541,10 +1630,15 @@ local function stepGuardian(g: GuardianState, dt: number)
 			return
 		end
 		local dest = if d then Vector3.new(d.pos.X, g.home.Y, d.pos.Z) else g.home
+		local descendre = false
 		if d then
 			local p0 = g.part.Position
 			local horiz = Vector3.new(d.pos.X - p0.X, 0, d.pos.Z - p0.Z).Magnitude
-			if Capture.gardienAtteint(d.oeuf, horiz, g.part.Size.Z / 2, CaptureCfg.PorteeGardien) then
+			local portee = Capture.gardienAtteint(d.oeuf, horiz, g.part.Size.Z / 2, CaptureCfg.PorteeGardien)
+			-- audit F113 : il se pose AVANT de ramasser. Après une capture en vol, l'œuf sautait du sol jusqu'à lui, à
+			-- 80 studs de haut, avant même que le joueur ait fini de tomber
+			descendre = portee and p0.Y > g.home.Y + 0.5
+			if portee and not descendre then
 				-- il ramasse l'œuf : plus reprenable, il le rapporte au nid
 				d.oeuf.etat = "gardien"
 				local prompt = d.model:FindFirstChildOfClass("ProximityPrompt")
@@ -1566,7 +1660,7 @@ local function stepGuardian(g: GuardianState, dt: number)
 			end
 			local pos = g.part.Position
 			local flat = Vector3.new(dest.X - pos.X, 0, dest.Z - pos.Z)
-			if flat.Magnitude < 3 then
+			if flat.Magnitude < 3 or descendre then
 				setAir(g, "atterrissage")
 				local y = math.max(g.home.Y, pos.Y - VG.Montee * dt)
 				g.part.CFrame = CFrame.lookAt(Vector3.new(pos.X, y, pos.Z), Vector3.new(0, y, pos.Z))
@@ -1868,6 +1962,15 @@ function EggService.start()
 		player.CharacterRemoving:Connect(function()
 			dropOrKeep(player)
 		end)
+		-- parti pendant l'incubation de son tout premier œuf : l'éclosion automatique est reprogrammée au retour
+		local profile = Session.profile(player)
+		if profile and Assistance.firstEggFast(profile.stats.eggsHatched or 0) then
+			for _, e in profile.eggs do
+				if e.state == "incubating" then
+					eclosionSeule(player, e, math.max(2, (e.readyAt or 0) - os.time() + 0.3))
+				end
+			end
+		end
 	end)
 
 	Guard.on("PlaceEgg", { { kind = "string", maxLen = 12 } }, function(player, uid: string)

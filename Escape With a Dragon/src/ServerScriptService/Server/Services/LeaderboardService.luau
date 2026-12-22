@@ -5,20 +5,11 @@
 
 local Players = game:GetService("Players")
 
+local Economy = require(game:GetService("ReplicatedStorage").Shared.Logic.Economy)
 local Session = require(script.Parent.Session)
 local WorldBuilder = require(script.Parent.Parent.World.WorldBuilder)
 
 local LeaderboardService = {}
-
-local function short(n: number): string
-	local units = { "", "K", "M", "B", "T", "Qa", "Qi" }
-	local i = 1
-	while n >= 1000 and i < #units do
-		n /= 1000
-		i += 1
-	end
-	return if i == 1 then tostring(math.floor(n)) else ("%.1f%s"):format(n, units[i])
-end
 
 local function count(t: { [any]: any }?): number
 	local n = 0
@@ -30,7 +21,7 @@ end
 
 -- titre du panneau -> valeur d'un profil
 local METRICS: { [string]: (profile: { [string]: any }) -> number } = {
-	["Meilleurs récolteurs"] = function(p)
+	["Pièces gagnées"] = function(p) -- total depuis le début (avant : « Meilleurs récolteurs », lu comme des orbes)
 		return p.totalEarned or 0
 	end,
 	["Richesse"] = function(p)
@@ -72,7 +63,7 @@ local function refresh()
 			if label then
 				local row = rows[r]
 				label.Text = if row
-					then ("%d. %s  ·  %s"):format(r, row.name, short(row.value))
+					then ("%d. %s  ·  %s"):format(r, row.name, Economy.texte(row.value))
 					else ("%d.  —"):format(r)
 			end
 		end

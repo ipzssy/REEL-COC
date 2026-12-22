@@ -8,7 +8,6 @@
 --   * « réduire » : Réglages > Réduire les animations, Secousses désactivées ou effets allégés -> pas d'arrêt sur
 --     image ni de pulsations d'échelle.
 -- Écrit, NON TESTÉ EN JEU.
-local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
@@ -17,6 +16,7 @@ local Workspace = game:GetService("Workspace")
 
 local SensationsJeu = require(game.ReplicatedStorage.Shared.Config.SensationsJeu)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
+local Kit = require(script.Parent.Parent.UI.Kit)
 
 local SensationsFx = {}
 local lp = Players.LocalPlayer
@@ -66,13 +66,8 @@ function SensationsFx.son(cle: string, volume: number?, hauteur: number?): Sound
 end
 
 -- Réduction des mouvements (réglages du joueur)
-local Kit: any = nil
 function SensationsFx.reduit(): boolean
-	if Kit == nil then
-		local ok, m = pcall(require, script.Parent.Parent.UI.Kit)
-		Kit = if ok then m else false
-	end
-	return (Kit and Kit.reduit == true) or not GraphicsProfile.secousses or GraphicsProfile.reducedEffects
+	return Kit.reduit or not GraphicsProfile.secousses or GraphicsProfile.reducedEffects
 end
 
 -- ===== écran =====
@@ -90,7 +85,8 @@ local function ecran(): ScreenGui
 	local g = Instance.new("ScreenGui")
 	g.Name = "Sensations"
 	g.ResetOnSpawn = false
-	g.IgnoreGuiInset = true
+	-- tout l'écran, encoche comprise : le voile rouge laissait deux bandes nues sur les côtés d'un téléphone (F164)
+	g.ScreenInsets = Enum.ScreenInsets.None
 	g.DisplayOrder = 12
 	g.Parent = lp:WaitForChild("PlayerGui")
 	-- vignette : 4 bords en dégradé (aucune image à importer)
@@ -196,17 +192,33 @@ function SensationsFx.arretImage(duree: number)
 end
 
 -- Bandeau central (titre + sous-titre), apparition avec rebond
+-- Place de l'indicateur, en pixels, donnée par le HUD : sous Accueil / Sauvage, là où se tient la carte de l'œuf
+-- (retirée pendant une poursuite). Audit F4 : à 64 px fixes, il recouvrait la barre du haut et la carte.
+local place = { y = 88, l = 270, h = 44 }
+function SensationsFx.placerIndicateur(y: number, l: number, h: number)
+	place.y, place.l, place.h = y, l, h
+end
+
 function SensationsFx.bandeau(titre: string, couleur: Color3, sousTitre: string?, duree: number?)
 	local g = ecran()
+	-- audit F169 : pendant l'introduction, le titre couvrait la consigne et la jauge du gardien : il passe dessous, sans
+	-- la deuxième ligne que la consigne dit déjà
+	local milieu, haut = 0.3 * g.AbsoluteSize.Y, 96
+	local bas = Kit.basConsigne(g)
+	if bas and milieu - haut / 2 < bas + place.h + 16 then
+		haut = 64
+		milieu = bas + place.h + 16 + haut / 2
+		sousTitre = nil
+	end
 	local f = Instance.new("Frame")
 	f.Name = "Bandeau"
 	f.AnchorPoint = Vector2.new(0.5, 0.5)
-	f.Position = UDim2.fromScale(0.5, 0.3)
-	f.Size = UDim2.new(0.5, 0, 0, 96)
+	f.Position = UDim2.new(0.5, 0, 0, milieu)
+	f.Size = UDim2.new(0.5, 0, 0, haut)
 	f.BackgroundTransparency = 1
 	f.Parent = g
 	local lim = Instance.new("UISizeConstraint")
-	lim.MaxSize = Vector2.new(620, 96)
+	lim.MaxSize = Vector2.new(620, haut)
 	lim.Parent = f
 	local t = Instance.new("TextLabel")
 	t.BackgroundTransparency = 1
@@ -251,22 +263,10 @@ function SensationsFx.bandeau(titre: string, couleur: Color3, sousTitre: string?
 	end)
 end
 
--- Place de l'indicateur, en pixels, donnée par le HUD : sous Accueil / Sauvage, là où se tient la carte de l'œuf
--- (retirée pendant une poursuite). Audit F4 : à 64 px fixes, il recouvrait la barre du haut et la carte.
-local place = { y = 88, l = 270, h = 44 }
-function SensationsFx.placerIndicateur(y: number, l: number, h: number)
-	place.y, place.l, place.h = y, l, h
-end
 -- pendant l'introduction, la consigne occupe déjà cette place : l'indicateur passe dessous
 local function hautIndicateur(): number
-	local pg = lp:FindFirstChildOfClass("PlayerGui")
-	local intro = pg and pg:FindFirstChild("Introduction")
-	local consigne = intro and intro:FindFirstChild("Consigne")
-	if intro and intro:IsA("ScreenGui") and intro.Enabled and consigne and consigne:IsA("GuiObject") then
-		local bas = consigne.AbsolutePosition.Y + consigne.AbsoluteSize.Y + GuiService:GetGuiInset().Y
-		return math.max(place.y, bas + 8)
-	end
-	return place.y
+	local bas = Kit.basConsigne(gui)
+	return if bas then math.max(place.y, bas + 8) else place.y
 end
 
 -- Indicateur de poursuite (haut de l'écran) : mot + jauge de proximité, aucun chiffre. nil = caché.
@@ -290,15 +290,15 @@ function SensationsFx.indicateur(texte: string?, tension: number)
 		c.Parent = f
 		local t = Instance.new("TextLabel")
 		t.BackgroundTransparency = 1
-		t.Position = UDim2.fromOffset(10, 3)
-		t.Size = UDim2.new(1, -20, 0.52, 0)
+		t.Position = UDim2.new(0, 10, 0.07, 0) -- en proportion : sur un petit téléphone la jauge barrait le mot (F173)
+		t.Size = UDim2.new(1, -20, 0.55, 0)
 		t.Font = Enum.Font.FredokaOne
 		t.TextScaled = true
 		t.TextColor3 = Color3.new(1, 1, 1)
 		t.Parent = f
 		local fond = Instance.new("Frame")
-		fond.Position = UDim2.new(0, 12, 1, -14)
-		fond.Size = UDim2.new(1, -24, 0, 8)
+		fond.Position = UDim2.new(0, 12, 0.68, 0)
+		fond.Size = UDim2.new(1, -24, 0.18, 0)
 		fond.BackgroundColor3 = Color3.fromRGB(60, 40, 45)
 		fond.BorderSizePixel = 0
 		fond.Parent = f

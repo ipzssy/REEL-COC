@@ -25,7 +25,14 @@ local function onLoaded(player: Player, profile: { [string]: any })
 		profile.lastSeen = os.time()
 		return
 	end
+	-- audit F107 : tant que l'absence n'est pas créditée, aucune sauvegarde n'avance l'heure du dernier départ. Avant, une
+	-- sauvegarde périodique (ou un départ) dans cette seconde effaçait tous les gains de l'absence.
+	DataService.absenceATraiter[player] = true
 	task.wait(1) -- laisse BaseService créer l'état volatil (bonus d'amis)
+	if not player.Parent or DataService.enDepart(player) then
+		return -- reparti aussitôt : son absence sera créditée à son prochain retour
+	end
+	DataService.absenceATraiter[player] = nil
 	local now = os.time()
 	local perSecond, avgValue = ProductionService.rates(profile)
 	local r = OfflineProgress.compute({
@@ -41,16 +48,15 @@ local function onLoaded(player: Player, profile: { [string]: any })
 		effectiveSeconds = effective,
 	})
 	profile.lastSeen = now
+	-- audit F111 : les orbes déjà au collecteur gardent LEUR valeur. Avant, tout partait au prix des dragons posés
+	-- aujourd'hui : 0 pièce pour un joueur qui les avait tous retirés.
+	local total = r.orbsProduced + profile.collector
+	local moyenne = if total > 0 then (r.orbsProduced * avgValue + profile.collectorValue) / total else 0
 	local earned = 0
 	if r.orbsSold > 0 then
-		earned = HarvestService.sellRaw(player, r.orbsSold, r.orbsSold * avgValue)
+		earned = HarvestService.sellRaw(player, r.orbsSold, r.orbsSold * moyenne)
 	end
-	-- Recalage du collecteur (valeur moyenne conservée)
-	if r.collectorEnd < profile.collector and profile.collector > 0 then
-		profile.collectorValue *= r.collectorEnd / profile.collector
-	else
-		profile.collectorValue += (r.collectorEnd - profile.collector) * avgValue
-	end
+	profile.collectorValue = r.collectorEnd * moyenne
 	profile.collector = r.collectorEnd
 	ProductionService.refreshCollector(player)
 	if r.realElapsed >= GameConfig.Offline.MinSecondsForSummary then

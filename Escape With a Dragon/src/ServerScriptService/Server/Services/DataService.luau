@@ -87,6 +87,10 @@ end
 
 DataService.Loaded = newSignal() -- (player, profile)
 DataService.Releasing = newSignal() -- (player, profile) juste avant sauvegarde finale
+-- Absence pas encore créditée (OfflineService) : les sauvegardes gardent l'heure du dernier départ (audit F107).
+DataService.absenceATraiter = {} :: { [Player]: boolean }
+-- Vrai dès que le serveur se ferme : les départs qui suivent ne sont pas des abandons (audit F109).
+DataService.fermeture = false
 
 -- Comptes dont la sauvegarde finale est en cours sur CE serveur. Sans cette attente, un joueur qui revient aussitôt
 -- relirait l'ancienne sauvegarde (même serveur, donc même verrou) et perdrait ses dernières actions (CQ phase 7).
@@ -284,7 +288,8 @@ local function studioDeclareAbsence(data: Profile)
 	warn(("[DataService] Studio : absence déclarée de %d s appliquée (test)"):format(absence))
 end
 
-function DataService.load(player: Player): Profile?
+-- Profil chargé, ou nil et (parfois) le message à montrer au joueur dont le chargement est refusé.
+function DataService.load(player: Player): (Profile?, string?)
 	local key = keyFor(player)
 	local errors = 0
 	local t0 = os.clock()
@@ -292,9 +297,15 @@ function DataService.load(player: Player): Profile?
 		task.wait(0.1)
 	end
 	while player.Parent do
-		local lockedByOther = false
+		local lockedByOther, future = false, false
 		local ok, result = update(key, function(stored)
 			stored = stored or { data = template(), lock = nil }
+			-- audit F110 : sauvegarde écrite par une version plus récente du jeu. On la refuse AVANT de poser le verrou :
+			-- le joueur passait toute sa partie sur cet ancien serveur sans que rien ne soit enregistré, ni annoncé.
+			if ProfileSchema.versionOf(stored.data) > SCHEMA then
+				future = true
+				return nil
+			end
 			local lock = stored.lock
 			if lock and lock.jobId ~= SERVER_ID and os.time() - lock.time < LOCK_STALE_SECONDS then
 				lockedByOther = true
@@ -303,6 +314,11 @@ function DataService.load(player: Player): Profile?
 			stored.lock = { jobId = SERVER_ID, time = os.time() }
 			return stored
 		end)
+		if future then
+			warn("[DataService] sauvegarde de version plus récente : chargement refusé", player.UserId)
+			return nil,
+				"Ce serveur utilise une ancienne version du jeu. Rejoins une nouvelle partie : ta progression est intacte."
+		end
 		if ok and result and not lockedByOther then
 			local data = result.data
 			local report = ProfileSchema.migrate(data, SLOTS_CTX)
@@ -393,7 +409,9 @@ function DataService.save(player: Player, release: boolean): boolean
 		end
 		return true
 	end
-	profile.lastSeen = os.time()
+	if not DataService.absenceATraiter[player] then
+		profile.lastSeen = os.time()
+	end
 	local attempts = if release then RELEASE_RETRIES else 1
 	for attempt = 1, attempts do
 		local lockLost = false
@@ -453,7 +471,7 @@ local function rendreVerrou(player: Player)
 end
 
 local function onPlayerAdded(player: Player)
-	local profile = DataService.load(player)
+	local profile, motif = DataService.load(player)
 	if not player.Parent then
 		if profile then
 			rendreVerrou(player)
@@ -461,7 +479,7 @@ local function onPlayerAdded(player: Player)
 		return
 	end
 	if not profile then
-		player:Kick("Impossible de charger ta progression en sécurité. Réessaie dans un instant.")
+		player:Kick(motif or "Impossible de charger ta progression en sécurité. Réessaie dans un instant.")
 		return
 	end
 	DataService.Profiles[player] = profile
@@ -477,6 +495,7 @@ local function onPlayerRemoving(player: Player)
 	DataService.Releasing:Fire(player, profile)
 	DataService.save(player, true)
 	DataService.Profiles[player] = nil
+	DataService.absenceATraiter[player] = nil
 	releasing[player.UserId] = nil
 end
 
@@ -575,6 +594,7 @@ function DataService.start()
 		end
 	end)
 	game:BindToClose(function()
+		DataService.fermeture = true
 		for player in table.clone(DataService.Profiles) do
 			task.spawn(onPlayerRemoving, player)
 		end

@@ -96,7 +96,13 @@ local function indicateur(vp: ViewportFrame): Frame
 	texte.Text = "3D…"
 	texte.ZIndex = 4
 	texte.Parent = f
+	-- sur une petite carte, ces lettres faisaient 2 à 8 pixels : l'anneau qui tourne suffit
+	local function lisible()
+		texte.TextTransparency = if texte.AbsoluteSize.Y >= 9 then 0 else 1
+	end
+	texte:GetPropertyChangedSignal("AbsoluteSize"):Connect(lisible)
 	f.Parent = vp
+	lisible()
 	return f
 end
 

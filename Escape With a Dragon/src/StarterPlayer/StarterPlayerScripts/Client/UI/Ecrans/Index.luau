@@ -70,7 +70,11 @@ local function entrees(s: { [string]: any }, genre: string): { Entree }
 			end
 		end
 	elseif genre == "eggs" then
-		local n, t = compter(s.index.eggs, Catalog.EggList)
+		-- audit F157 : trois œufs « spéciaux » de la base ne sont donnés par aucune action du jeu. Comptés, ils laissaient la
+		-- catégorie bloquée à 12 / 15 pour toujours ; ils n'apparaissent que si le joueur en a un.
+		local n, t = compter(s.index.eggs, Catalog.EggList, function(x)
+			return x.biomeIndex ~= nil
+		end)
 		table.insert(l, { id = "eggs", nom = "Œufs des biomes", trouve = n, total = t, couleur = hex("e3a008") })
 		extra("sizes")
 	else
@@ -155,6 +159,9 @@ local function bille(v: Instance, mutation: string, x: number, part: number)
 	Kit.contour(r, 0.16)
 	if Kit.CADRE_MUTATION[mutation] then
 		creer("UIGradient", r, { Color = Kit.CADRE_MUTATION[mutation], Rotation = 45 })
+	else -- audit F102 : « Normal » était un rond vide : une perle nacrée, comme les autres billes
+		r.BackgroundColor3 = Kit.BLANC
+		creer("UIGradient", r, { Color = ColorSequence.new(Kit.BLANC, hex("8fa6bf")), Rotation = 60 })
 	end
 end
 
@@ -290,16 +297,14 @@ local function ecran(genre: string): Fenetre.Ecran
 				{ t = 1, police = "gras", ajuste = true },
 				{ Position = dim(0, 0.8, 0, 0), Size = dim(1, -6.4, 1, 0) }
 			)
-			Kit.interrupteur(
-				m,
-				"Manquants",
-				etat.manquants == true,
-				{ AnchorPoint = Vector2.new(1, 0.5), Position = dim(1, -0.5, 0.5, 0), Size = dim(0, 4.6, 0, 2.2) },
-				function()
-					etat.manquants = not etat.manquants
-					ctx.refaire()
-				end
-			)
+			Kit.interrupteur(m, "Manquants", etat.manquants == true, {
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = dim(1, if tel then -0.1 else -0.5, 0.5, 0),
+				Size = if tel then dim(0, 5.4, 0, 2.6) else dim(0, 4.6, 0, 2.2),
+			}, function()
+				etat.manquants = not etat.manquants
+				ctx.refaire()
+			end)
 			y = 3.6
 			local source: { any } = if genre == "dragons" then Catalog.DragonList :: any else Catalog.LizardList :: any
 			for _, sp in source do
@@ -375,6 +380,9 @@ local function ecran(genre: string): Fenetre.Ecran
 			for i, e2 in Catalog.EggList do
 				local nom, image = Donnees.oeuf(e2.id)
 				local connu = (s.index.eggs or {})[e2.id] == true
+				if not e2.biomeIndex and not connu then
+					continue
+				end
 				tuile(g, l, h, i, {
 					nom = nom,
 					sous = if e2.biomeIndex then "Biome " .. e2.biomeIndex else "Œuf spécial",
@@ -493,7 +501,7 @@ local function ecran(genre: string): Fenetre.Ecran
 		if lb > 0 then
 			Kit.bouton(
 				f,
-				if genre == "dragons" then "Où les trouver ?" else "Lancer un Roll",
+				"Où les trouver ?", -- lézards : « Lancer un Roll » ne lançait rien, il disait seulement où aller
 				{ cle = "OuTrouver", c = "vert", t = 1.1 },
 				{
 					AnchorPoint = Vector2.new(1, 0.5),

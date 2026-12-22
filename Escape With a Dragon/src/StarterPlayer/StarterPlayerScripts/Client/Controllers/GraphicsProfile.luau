@@ -9,10 +9,10 @@
 -- interface 10 pieds = console, sinon PC.
 -- PROVISOIRE : seuils et distances à confirmer sur de vrais appareils (voir OPTIMIZATION.md).
 
-local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 local Workspace = game:GetService("Workspace")
 local RunService = game:GetService("RunService")
+local Appareil = require(game.ReplicatedStorage.Shared.Util.Appareil)
 local Lighting = game:GetService("Lighting")
 
 export type Profile = {
@@ -156,7 +156,7 @@ function GraphicsProfile.device(): string
 	if GuiService:IsTenFootInterface() then
 		return "Console"
 	end
-	if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
+	if Appareil.mobile() then
 		local cam = Workspace.CurrentCamera
 		local short = if cam then math.min(cam.ViewportSize.X, cam.ViewportSize.Y) else 400
 		return if short < 500 then "Telephone" else "Tablette"
@@ -266,6 +266,10 @@ function GraphicsProfile.start()
 	GraphicsProfile.allegerOmbres()
 	local frames: { number } = {}
 	local good = 0
+	-- Un niveau qui n'a pas tenu n'est réessayé qu'après une attente quatre fois plus longue. Avant, le jeu ne retenait
+	-- rien : il remontait toutes les 24 s et redescendait 8 s après (225 changements par heure, ombres comprises).
+	local attente = 3 -- relevés de 8 s au-dessus de l'objectif avant de remonter
+	local depuis = math.huge -- relevés passés depuis la dernière remontée
 	RunService.RenderStepped:Connect(function(dt)
 		table.insert(frames, dt)
 	end)
@@ -279,17 +283,23 @@ function GraphicsProfile.start()
 			local p = GraphicsProfile.get()
 			if GraphicsProfile.choix == "auto" then
 				if fps < p.fpsTarget * 0.85 and GraphicsProfile.autoStart() - GraphicsProfile.adapte > 1 then
+					if depuis <= 3 then
+						attente = math.min(attente * 4, 200)
+					end
+					depuis = math.huge
 					GraphicsProfile.adapte += 1
 					good = 0
 				elseif fps > p.fpsTarget * 0.98 and GraphicsProfile.adapte > 0 then
 					good += 1
-					if good >= 3 then
+					if good >= attente then
 						GraphicsProfile.adapte -= 1
 						good = 0
+						depuis = 0
 					end
 				else
 					good = 0
 				end
+				depuis += 1
 			end
 		end
 		frames = {}

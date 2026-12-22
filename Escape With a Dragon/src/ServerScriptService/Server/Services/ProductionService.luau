@@ -470,7 +470,11 @@ function ProductionService.start()
 		suivis[p] = nil
 	end)
 	Players.PlayerRemoving:Connect(function(p)
-		suivis[p] = nil
+		-- profil encore là : Releasing (ci-dessus) va créditer les orbes en attente et en vol, puis vider ce suivi. Vidé ici,
+		-- elles étaient perdues quand cet écouteur passait avant celui de DataService.
+		if not DataService.Profiles[p] then
+			suivis[p] = nil
+		end
 		premieres[p] = nil
 		fractionsMonture[p] = nil
 	end)

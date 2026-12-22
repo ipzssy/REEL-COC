@@ -1,5 +1,16 @@
 # DECISIONS.md
 
+## [P] 2026-12-22 — Audit avant lancement (à valider par le propriétaire sur images)
+- Biomes 10, 11, 12 : décors des biomes 4, 8, 9 repris et recolorés (`GameConfig.Monde9.Variantes`) ; structure, nids et
+  chemins inchangés ; retour arrière : vider cette table.
+- Maillages des biomes corrigés dans Studio (EditableMesh, `tools/studio/install_monde9_endroit.luau`) ; anciens
+  identifiants gardés dans `ServerStorage.ArchivesMonde9` ; étape « annuler » disponible, ou version 343 de la place.
+- Mer continue sous la carte et falaises derrière les remparts (`World/WorldAmbience`, `World/FalaiseVillage`).
+- Pitons des nids perchés en roche naturelle ; autel de fusion écarté du panneau PRODUCTION.
+- Gardien : talonne et sprinte (`Guardian.Pression`), un trajet propre reste gagnant ; équilibre F4 inchangé.
+- Introduction seulement : premier œuf porté presque sans ralentir (`PremiereExperience.PortageMin`).
+- Dragons à facettes (91 sur 93) et famille « Raie » : aucune reprise sans accord (décision artistique).
+
 ## 2026-12-19 (V324)
 - Dragon de départ : Voltrave RARE avec apparence exclusive Fulguraile, réservée au dragon marqué `depart` (PROVISOIRE).
 - Entrée de base : crâne de dragon Blender ; la porte V312 reste invisible pour les collisions (pas de collision de maillage).
@@ -300,9 +311,9 @@ Instructions complètes : `CQ_V6_INSTRUCTIONS.md`.
   Open Cloud), maillages importés dans `ServerStorage.Monde9Meshes` et placés par `World/Monde9` depuis
   `World/Monde9Data` ; visuel seulement (sol, murs et nids de jeu inchangés, rendus invisibles). Retour arrière :
   `GameConfig.Monde9.Biomes = {}`.
-- Constat technique 2026-12-13 : l'import Roblox de nos FBX inverse l'axe X (vérifié par lancers de rayons sur le
-  terrain). Les FBX envoyés à Roblox sont donc pré-inversés (`blender/scripts/monde9/miroir_fbx_roblox.py`,
-  fichiers `*_Tout_RBX.fbx`) ; les premiers téléversements (inversés) restent sur le compte, inutilisés.
+- Constat technique (corrigé le 2026-12-22) : l'import Roblox de nos FBX fait un DEMI-TOUR (X et Z inversés), pas un miroir
+  X comme noté le 2026-12-13. Le miroir X seul (`blender/scripts/monde9/miroir_fbx_roblox.py`) laissait chaque maillage
+  retourné avant/arrière, faces vers l'intérieur. Réparé dans Studio par `tools/studio/install_monde9_endroit.luau`.
   Le même script retourne les faces des maillages « U_Terrain* » (sol vu seulement par en dessous après import) ;
   modèles en usage : 124944798463842 / 98539706212970 / 80330081354501 (versions précédentes inutilisées).
 - [P] `GameConfig.Monde9.Biomes = {1, 2, 3}` dans le dépôt comme dans la place privée (biomes vus en jeu, non validés).

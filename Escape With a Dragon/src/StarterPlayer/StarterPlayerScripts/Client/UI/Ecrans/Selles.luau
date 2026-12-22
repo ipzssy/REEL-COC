@@ -4,6 +4,7 @@ local UI = script.Parent.Parent
 local Shared = game.ReplicatedStorage.Shared
 local Catalog = require(Shared.Catalog)
 local GameConfig = require(Shared.Config.GameConfig)
+local Vol = require(Shared.Config.Vol)
 local DragonRoles = require(Shared.Logic.DragonRoles)
 local Commun = require(UI.Commun)
 local Donnees = require(UI.Donnees)
@@ -71,7 +72,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		Kit.pile(p, 0.1, Enum.VerticalAlignment.Center)
 		Kit.stat(p, 1, "speed", "Vitesse", "+" .. Donnees.pct(z.speed))
 		Kit.stat(p, 2, "strength", "Force", if z.strength > 0 then "+" .. Donnees.pct(z.strength) else "0")
-		Kit.stat(p, 3, "wild", "Plané", if z.glide then "Oui" else "Non")
+		-- « Plané : Oui / Non » datait d'avant le vrai vol : toutes les selles volent, leur vitesse en l'air diffère
+		local air = Vol.Selles[z.id]
+		Kit.stat(p, 3, "wild", "En vol", if air then "+" .. Donnees.pct(air.vol - 1) else "0")
 		y += hs + 0.2
 		local noms = {}
 		for _, a2 in z.archetypes do

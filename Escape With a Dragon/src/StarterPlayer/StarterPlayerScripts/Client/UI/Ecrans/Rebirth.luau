@@ -98,7 +98,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	end
 	local placesOk = s.productionSlots >= places
 	local y1 = if tel then 2.4 else 3.2
-	local l1, z1 = ligne(y1, places .. " places de production")
+	local l1, z1 = ligne(y1, places .. " habitats de dragons")
 	l1.Text = s.productionSlots .. " / " .. places
 	if placesOk then
 		Kit.symbole(z1, "ok", 1.6, Kit.PLUS)
@@ -138,10 +138,12 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				"tour",
 				{
 					"Ton argent",
-					if achetees > 0
-						then Donnees.pluriel(achetees, "place") .. " de production"
-						else "Tes places de production achetées",
-					"Chaque place coûtera " .. Donnees.pct(base.SlotRebirthPriceIncrease) .. " de plus",
+					"Tes habitats achetés" .. (if achetees > 0 then " (" .. achetees .. ")" else ""),
+					-- phrases courtes : sur un petit téléphone, elles descendaient à 8 pixels
+					"Habitats : +"
+						.. Donnees.pct(base.SlotRebirthPriceIncrease)
+						.. " à l'achat",
+					"Lézards plus chers à adopter", -- GameConfig.Roll.PrixParRenaissance : jamais annoncé avant
 				},
 			},
 		} :: { { any } }
@@ -157,9 +159,10 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		Kit.titre(k, x[1], 1.3, { LayoutOrder = 0 }, { couleur = x[3] })
 		for j, texte in x[5] do
 			local z = Kit.zone(k, { LayoutOrder = j, Size = dim(1, 0, 0, if tel then 1.75 else 2.5) })
-			Kit.symbole(z, x[4], 1.1, x[3], { Position = dim(0, 0, 0, 0.25) })
+			Kit.symbole(z, x[4], 1.1, x[3], { Position = dim(0, 0, 0, 0.1) })
+			-- audit F145 / F152 : sans retour à la ligne, Roblox coupe aussi la réduction du texte : sur téléphone la
+			-- dernière ligne sortait de sa carte
 			Kit.texte(z, texte, { t = 1, ajuste = true }, {
-				TextWrapped = not tel,
 				Position = dim(0, 1.6, 0, 0),
 				Size = dim(1, -1.6, 1, 0),
 				TextYAlignment = Enum.TextYAlignment.Top,
@@ -174,13 +177,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		if ctx.s.productionSlots < places then
 			Commun.confirmer(
 				ctx,
-				"Il manque des places",
+				"Il manque des habitats",
 				"rebirth",
-				"Débloque "
-					.. places
-					.. " places de production avant ton Rebirth. Tu en as "
-					.. ctx.s.productionSlots
-					.. ".",
+				"Débloque " .. places .. " habitats avant ton Rebirth. Tu en as " .. ctx.s.productionSlots .. ".",
 				"Améliorations",
 				"vert",
 				function()
@@ -199,8 +198,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				"Tu perds "
 					.. Donnees.fmt(argent)
 					.. " pièces et "
-					.. Donnees.pluriel(achetees, "place")
-					.. " de production. Tes ventes passent à ×"
+					.. Donnees.pluriel(achetees, "habitat")
+					.. ". Tes ventes passent à ×"
 					.. Donnees.net(avant + rb.MultiplierPerRebirth)
 					.. " pour toujours.",
 				"Rebirth !",
@@ -225,7 +224,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		remplir(x.money / cout)
 		local e, texte = "ok", "Faire mon Rebirth"
 		if not placesOk then
-			e, texte = "places", "Débloque " .. places .. " places"
+			e, texte = "places", "Débloque " .. places .. " habitats"
 		elseif x.money < cout then
 			e, texte = "argent", "Il te manque " .. Donnees.fmt(cout - x.money)
 		end

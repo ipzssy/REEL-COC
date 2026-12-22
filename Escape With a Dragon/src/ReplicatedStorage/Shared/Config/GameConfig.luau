@@ -333,7 +333,7 @@ GameConfig.Upgrades = {
 	-- achetés restent appliqués (Session.walkSpeed) : aucun joueur ne perd de vitesse. Base/Growth : simulateur seulement.
 	Speed = { Name = "Vitesse", Base = 250, Growth = 1.6, PerLevel = 0.6, Max = 30, Unit = "", Entrainement = true },
 	ProductionSlots = {
-		Name = "Dragons producteurs",
+		Name = "Habitats de dragons",
 		Base = 0,
 		Growth = 1,
 		PerLevel = 1,

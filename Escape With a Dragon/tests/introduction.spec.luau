@@ -25,6 +25,12 @@ return function(T)
 	T.eq(e.etape, "libre", "fin")
 	T.eq(I.duree(e), 85, "durée mesurée")
 	T.ok(not I.fait(e, "egg_stolen", 90), "après la fin : plus rien")
+	-- audit F122 : ressorti du village avec l'œuf, puis rattrapé : on repart de l'œuf, pas d'une couveuse vide
+	local w = I.nouvelle(0)
+	I.fait(w, "egg_stolen", 1)
+	I.fait(w, "egg_secured", 2)
+	T.ok(I.fait(w, "egg_lost", 3), "œuf perdu à l'étape couveuse")
+	T.eq(w.etape, "oeuf", "retour à l'œuf depuis la couveuse")
 	-- passer
 	local p = I.nouvelle(0)
 	T.ok(I.passer(p, 5), "passer avant l'éclosion : le dragon est donné")

@@ -48,8 +48,14 @@ local GENRES = {
 
 -- audit F25 : pixels occupés à droite par un autre panneau (Roll des lézards) ; les notifications passent à sa gauche
 local ecart = 0
-local function placeLibre(): UDim2
-	return if ancre.Y == 1 then place - UDim2.fromOffset(ecart, 0) else place
+
+local function placeLibre(calque: Instance?): UDim2
+	if ancre.Y == 1 then
+		return place - UDim2.fromOffset(ecart, 0)
+	end
+	-- audit F165 : au téléphone, la carte passait sous la consigne de l'introduction
+	local bas = Kit.basConsigne(calque)
+	return if bas then UDim2.new(place.X, UDim.new(0, math.max(place.Y.Offset, bas + Kit.px(0.8)))) else place
 end
 
 -- place les notifications dans l'interface reconstruite
@@ -62,7 +68,7 @@ function Notifs.monter(parent: Frame, bas: number)
 	zone = Kit.zone(parent, {
 		Name = "Notifications",
 		AnchorPoint = ancre,
-		Position = placeLibre(),
+		Position = placeLibre(parent),
 		Size = dim(0, if tel then 24 else 26, 0, 17),
 		ZIndex = 5,
 	})
@@ -88,7 +94,7 @@ local function placer()
 	end
 	local l = zone:FindFirstChildOfClass("UIListLayout")
 	if not menuOuvert then
-		zone.AnchorPoint, zone.Position, zone.Size = ancre, placeLibre(), taille0
+		zone.AnchorPoint, zone.Position, zone.Size = ancre, placeLibre(zone.Parent), taille0
 		if l then
 			l.VerticalAlignment = if ancre.Y == 0 then Enum.VerticalAlignment.Top else Enum.VerticalAlignment.Bottom
 		end
@@ -223,9 +229,10 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 		table.insert(enAttente, { genre = genre, titre = titre, texte = texte, o = o })
 		return
 	end
-	if menuOuvert then
-		placer()
+	if genre == "Fuite" and Kit.basConsigne(zone) then
+		return -- introduction : la consigne dit déjà de rapporter l'œuf, une seule phrase suffit
 	end
+	placer()
 	if genre == "Equip" then
 		Kit.son("equipe") -- CQ V2 : dragons équipés
 	end
@@ -324,10 +331,13 @@ local function oeufRare(texte: string)
 	end
 	local parent = zone.Parent :: Frame
 	local tel = Kit.tel()
+	-- audit F139 : la consigne de l'introduction occupe déjà cette place : le bandeau passe dessous
+	local bas = Kit.basConsigne(parent)
+	local y = math.max(Kit.px(if tel then 5.8 else 7.6), if bas then bas + Kit.px(1.2) else 0)
 	local f = Kit.boite(parent, {
 		Name = "OeufRare",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = dim(0.5, 0, 0, if tel then 5.8 else 7.6),
+		Position = UDim2.new(0.5, 0, 0, y),
 		Size = dim(0, if tel then 30 else 34, 0, 4.6),
 		ZIndex = 6,
 	}, { fond = hex("f5304f"), coin = 1.2, trait = 0.2 })
@@ -398,8 +408,9 @@ function Notifs.reussite(texte: string)
 	local f = Kit.boite(parent, {
 		Name = "Reussite",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = dim(0.5, 0, 0, if Kit.tel() then 5 else 6.2),
-		Size = dim(0, 19, 0, 3.4),
+		Position = dim(0.5, 0, 0, if Kit.tel() then 6.4 else 6.2), -- sous Accueil / Sauvage
+		-- largeur d'après le texte : 11 titres de conseil sur 24 dépassaient des 19 rem de la pastille
+		Size = dim(0, math.max(19, Kit.mesure(texte, 1.4, "titre").X / Kit.rem + 4.6), 0, 3.4),
 		ZIndex = 7,
 	}, { fond = Kit.BOUTONS.vert[1], coin = 1.2, trait = 0.2 })
 	Kit.ligne(f, 0.6, Enum.HorizontalAlignment.Center)

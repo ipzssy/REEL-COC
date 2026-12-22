@@ -24,6 +24,7 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = game.ReplicatedStorage:WaitForChild("Shared")
+local Appareil = require(Shared.Util.Appareil)
 local Net = require(Shared.Net)
 local Layout = require(Shared.Config.Layout)
 local CheminLumiere = require(Shared.Logic.CheminLumiere)
@@ -88,14 +89,7 @@ local function appareil(): string
 	if Kit.manette then
 		return "manette"
 	end
-	local essai = Workspace:GetAttribute("FormatEssai") -- essais Studio
-	local ok, pref = pcall(function()
-		return (UserInputService :: any).PreferredInput
-	end)
-	if essai == "Phone" or essai == "Tablet" or (ok and pref == Enum.PreferredInput.Touch) then
-		return "tactile"
-	end
-	return "clavier"
+	return if Appareil.tactile() then "tactile" else "clavier"
 end
 
 local function horsBase(): boolean
@@ -120,7 +114,7 @@ local function consigne(): string
 	elseif e == "fuite" then
 		return "Le gardien se réveille ! Rapporte l'œuf dans ta base !"
 	elseif e == "couveuse" then
-		return "Pose l'œuf dans la couveuse."
+		return "Pose l'œuf dans l'incubateur."
 	elseif e == "incubation" then
 		return "L'œuf va éclore…"
 	elseif e == "monter" then
@@ -347,8 +341,6 @@ local function couveuseSpectacle(parent: Instance, inc: Instance)
 	g.IgnoreGuiInset = true
 	local chiffre = Instance.new("TextLabel")
 	chiffre.AnchorPoint = Vector2.new(0.5, 0.5)
-	chiffre.Position = UDim2.fromScale(0.5, 0.38)
-	chiffre.Size = UDim2.fromOffset(220, 220)
 	chiffre.BackgroundTransparency = 1
 	chiffre.Font = Enum.Font.FredokaOne
 	chiffre.TextScaled = true
@@ -383,9 +375,14 @@ local function couveuseSpectacle(parent: Instance, inc: Instance)
 		if n ~= dernier then
 			dernier = n
 			chiffre.Text = if n > 0 then tostring(n) else ""
-			chiffre.Size = UDim2.fromOffset(300, 300)
+			-- audit F169 : au téléphone, le chiffre (200 pixels sur 400) couvrait la consigne : à la taille de l'écran, dessous
+			local ecran = Workspace.CurrentCamera.ViewportSize.Y
+			local taille = math.min(200, 0.34 * ecran)
+			local bas = Kit.basConsigne(g) or 0
+			chiffre.Position = UDim2.new(0.5, 0, 0, math.max(0.38 * ecran, bas + 10 + taille / 2))
+			chiffre.Size = UDim2.fromOffset(taille * 1.4, taille * 1.4)
 			TweenService:Create(chiffre, TweenInfo.new(0.35, Enum.EasingStyle.Back), {
-				Size = UDim2.fromOffset(200, 200),
+				Size = UDim2.fromOffset(taille, taille),
 			}):Play()
 		end
 	end)
@@ -570,25 +567,37 @@ local function ouverture(oeuf: Vector3)
 		return
 	end
 	ouvertureVue = true
-	local r = reglages()
-	local b = baseCf()
-	local char = lp.Character
-	local racine = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	if r.reduceMotion or r.skipCutscenes or not b or not racine or not hum then
-		return
-	end
 	if not game:IsLoaded() then
 		game.Loaded:Wait()
 	end
+	-- audit F140 : l'œuf est souvent trouvé AVANT l'arrivée du personnage. Le plan était alors marqué comme vu et perdu
+	-- pour de bon : on attend le personnage (15 s au plus)
+	local racine: BasePart? = nil
+	local hum: Humanoid? = nil
+	local limite = os.clock() + 15
+	while os.clock() < limite do
+		local char = lp.Character
+		racine = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+		hum = char and char:FindFirstChildOfClass("Humanoid")
+		if racine and hum then
+			break
+		end
+		task.wait(0.2)
+	end
 	task.wait(0.6) -- le serveur a demandé le décor du nid (IntroService) : il finit d'apparaître
+	local r = reglages()
+	local b = baseCf()
+	if r.reduceMotion or r.skipCutscenes or not b or not racine or not hum then
+		return
+	end
 	if hum.MoveDirection.Magnitude > 0.1 or etat.etape ~= "oeuf" then
 		return
 	end
 	local sortie = b.LookVector
 	local function fin(): CFrame
 		local p = racine.Position
-		return CFrame.lookAt(p - sortie * 13 + Vector3.new(0, 6, 0), p + sortie * 30 + Vector3.new(0, 1, 0))
+		-- vue un peu plongeante (≈ 19°) : à plat, le personnage cachait le chemin doré qui part droit devant lui
+		return CFrame.lookAt(p - sortie * 12.5 + Vector3.new(0, 8.5, 0), p + sortie * 16 - Vector3.new(0, 1.5, 0))
 	end
 	local arrivee = fin().Position
 	local plat = Vector3.new(CheminLumiere.Prairie.x, oeuf.Y, CheminLumiere.Prairie.z) - oeuf
@@ -768,7 +777,7 @@ local function construireUi()
 		aides.Text = if etat.aides then "Aides : oui" else "Aides : non"
 		majRepere()
 	end)
-	bouton("Passer ⏭", 3, function()
+	bouton("Passer", 3, function()
 		Net.event("Intro"):FireServer("passer")
 	end)
 	-- halo qui bat autour du bouton à toucher (Monture, Voler, Atterrir)

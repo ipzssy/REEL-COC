@@ -56,11 +56,6 @@ function P.vitesseRequise(b: number, facteur: number, cfg: Cfg): number
 	return P.seuilAccessible(b, cfg) / math.max(1e-6, facteur)
 end
 
--- poids porté sans aucun ralentissement dû au poids (le plancher de taille reste)
-function P.poidsSansRalentir(force: number): number
-	return force * 0.5
-end
-
 -- CQ final phase 1 : indicateur affiché AVANT de voler un œuf (règle « porte ×1,2 » appliquée). Seuils tirés des
 -- 516 poursuites réelles (COMPARATIF_POURSUITES.md) : on s'échappe quand la vitesse EN PORTANT atteint environ
 -- « vitesse du gardien − 1,5 ». Le nid 1, juste à côté du gardien, demande environ 1,5 de vitesse de plus.

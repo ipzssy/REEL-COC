@@ -40,6 +40,17 @@ local function construire()
 		pcall(roblox.implementMethod, "Terrain", m, function() end)
 	end
 	local game = roblox.deserializePlace(fs.readFile(SORTIE))
+	-- cristaux à facettes (tools/studio/install_cristaux.luau) : dans Studio seulement, donc des gabarits ici
+	local parent = game:GetService("ServerStorage")
+	for _, nom in { "Monde9Meshes", "Cristaux" } do
+		local d = roblox.Instance.new("Folder")
+		d.Name, d.Parent = nom, parent
+		parent = d
+	end
+	for _, nom in { "Double", "Pointe" } do
+		local m = roblox.Instance.new("MeshPart")
+		m.Name, m.Parent = nom, parent
+	end
 	local Random = {}
 	Random.__index = Random
 	function Random.new(seed)

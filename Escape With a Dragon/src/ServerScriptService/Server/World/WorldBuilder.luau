@@ -607,7 +607,7 @@ local function buildVillage(root: Instance)
 		end
 	end
 	-- Panneaux de classement (contenu rempli par LeaderboardService, phase 10)
-	for i, title in { "Meilleurs récolteurs", "Richesse", "Collection", "Rebirth" } do
+	for i, title in { "Pièces gagnées", "Richesse", "Collection", "Rebirth" } do
 		-- Village compact : « avenue des classements » au nord de la place (vers le futur Colisée), deux panneaux de
 		-- chaque côté, tournés vers l'axe central (avant : de part et d'autre de la place, à x = ±76).
 		-- V312 (2026-12-19, test joueur) : classements au CENTRE EXACT du village, en couronne autour de la fontaine et
@@ -667,7 +667,7 @@ local function buildVillage(root: Instance)
 				village,
 				"TropheeAnse",
 				Vector3.new(0.3, 1, 0.3),
-				coupe * CFrame.new(sx * 1.1, 2, 0),
+				coupe * CFrame.new(sx * 0.95, 2, 0),
 				Color3.fromRGB(255, 205, 60),
 				Enum.Material.Foil
 			)
@@ -1469,7 +1469,7 @@ local function rLanterne(parent: Instance, g: CFrame): Part
 		REF.BoisSombre,
 		Enum.Material.Wood
 	)
-	return rLanterneSuspendue(parent, g * CFrame.new(0, 6.15, -1.7), 0.35)
+	return rLanterneSuspendue(parent, g * CFrame.new(0, 6.15, -1.7), 0)
 end
 
 -- Torche murale (support de fer, coupe, flamme) ; cf sur la face du mur, -Z vers l'extérieur.
@@ -1825,7 +1825,7 @@ function buildEvolutionBrut(model: Model, origin: CFrame, rebirths: number)
 				f,
 				"AnneauSocle",
 				Vector3.new(0.3, HabitatsVol.RayonLitBrut * 2 + 2, HabitatsVol.RayonLitBrut * 2 + 2),
-				at(Vector3.new(sp.X, sp.Y + 0.05, sp.Z)) * CFrame.Angles(0, 0, math.pi / 2),
+				at(Vector3.new(sp.X, 0.05, sp.Z)) * CFrame.Angles(0, 0, math.pi / 2),
 				if rebirths >= 6 then stageCore else PAL.Gold,
 				if rebirths >= 6 then Enum.Material.Neon else Enum.Material.Foil,
 				{ CanCollide = false, CastShadow = false }
@@ -1896,7 +1896,12 @@ function buildEvolutionBrut(model: Model, origin: CFrame, rebirths: number)
 	-- Palier 2 : cristaux de la couleur du stade autour des perchoirs
 	if rebirths >= 2 then
 		for _, p in
-			{ Vector3.new(-50, 0.4, 22), Vector3.new(50, 0.4, 22), Vector3.new(-24, 0.4, 12), Vector3.new(26, 0.4, 14) }
+			{
+				Vector3.new(-36.25, 0.4, 26.25),
+				Vector3.new(36.25, 0.4, 26.25),
+				Vector3.new(-24, 0.4, 12),
+				Vector3.new(30, 0.4, 32.5),
+			}
 		do
 			crystalCluster(f, at(p), accent, 1.3)
 		end
@@ -1928,7 +1933,7 @@ function buildEvolutionBrut(model: Model, origin: CFrame, rebirths: number)
 					f,
 					"Rune",
 					Vector3.new(1.4, 0.12, 1.4),
-					at(Vector3.new(side * 7.5, 0.5, -50 + k * 6)) * CFrame.Angles(0, math.rad(45), 0),
+					at(Vector3.new(side * 7.5, 0.3, -50 + k * 6)) * CFrame.Angles(0, math.rad(45), 0),
 					accent,
 					Enum.Material.Glass,
 					{ Transparency = 0.2, CanCollide = false }
@@ -1936,8 +1941,8 @@ function buildEvolutionBrut(model: Model, origin: CFrame, rebirths: number)
 			end
 		end
 		for _, z in { -30, 0, 30 } do
-			banner(f, origin:PointToWorldSpace(Vector3.new(-52, 0, z)), math.pi / 2)
-			banner(f, origin:PointToWorldSpace(Vector3.new(52, 0, z)), -math.pi / 2)
+			banner(f, origin:PointToWorldSpace(Vector3.new(-43.5, 0, z)), math.pi / 2)
+			banner(f, origin:PointToWorldSpace(Vector3.new(43.5, 0, z)), -math.pi / 2)
 		end
 	end
 	-- Palier 9 : arche monumentale à l'entrée
@@ -2404,6 +2409,7 @@ local function buildHabitat(model: Model, origin: CFrame, i: number): BasePart
 		end
 		if eclairage then
 			eclairage.Enabled = ouvert
+			eclairage:SetAttribute("Actif", ouvert)
 		end
 	end
 	slot:GetAttributeChangedSignal("Unlocked"):Connect(sync)
@@ -3292,6 +3298,7 @@ local function habitatReference(model: Model, origin: CFrame, i: number, rng: Ra
 		end
 		if eclairage then
 			eclairage.Enabled = ouvert
+			eclairage:SetAttribute("Actif", ouvert)
 		end
 	end
 	slot:GetAttributeChangedSignal("Unlocked"):Connect(sync)
@@ -4353,7 +4360,7 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 	-- 1. Sol et cour pavée (« Dalle » : teintée à chaque palier de Renaissance, buildEvolution)
 	Build.part(model, "Sol", Layout.BaseSizeBrut, L(0, -0.4, 0), REF.Herbe, Enum.Material.LeafyGrass)
 	Build.part(model, "Dalle", Vector3.new(58, 0.3, 46), L(0, 0.1, -8), REF.Dalle, Enum.Material.Cobblestone)
-	rPart(A, "AlleePorte", Vector3.new(14, 0.3, 11), L(0, 0.1, -36), REF.Dalle, Enum.Material.Cobblestone, true)
+	rPart(A, "AlleePorte", Vector3.new(14, 0.3, 11), L(0, 0.08, -36), REF.Dalle, Enum.Material.Cobblestone, true)
 
 	-- 2. Remparts bas crénelés, tours d'angle
 	local function mur(a: Vector3, b: Vector3)
@@ -4395,7 +4402,7 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 			A,
 			"TourBanniere",
 			Vector3.new(1.8, 3.6, 0.15),
-			LA(Vector3.new(c[1] * M * 0.93, 5, c[2] * M * 0.93), Vector3.new(0, 5, 0)) * CFrame.new(0, 0, -0.1),
+			LA(Vector3.new(c[1] * (M - 2.1), 5, c[2] * (M - 2.1)), Vector3.new(0, 5, 0)) * CFrame.new(0, 0, -0.1),
 			V3.Banniere,
 			Enum.Material.Fabric
 		)
@@ -4771,12 +4778,12 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 	local sell =
 		Build.part(model, "ZoneVente", Vector3.new(12, 0.36, 8), L(sz.X, 0.2, sz.Z), VERT, Enum.Material.Fabric)
 	sell:SetAttribute("TapisVente", true)
-	rPart(A, "TapisCadreOr", Vector3.new(12.8, 0.3, 8.8), L(sz.X, 0.15, sz.Z), REF.Or, Enum.Material.Foil)
+	rPart(A, "TapisCadreOr", Vector3.new(12.8, 0.34, 8.8), L(sz.X, 0.17, sz.Z), REF.Or, Enum.Material.Foil)
 	rPart(
 		A,
 		"TapisCadrePierre",
-		Vector3.new(14, 0.24, 10),
-		L(sz.X, 0.12, sz.Z),
+		Vector3.new(14, 0.28, 10),
+		L(sz.X, 0.14, sz.Z),
 		REF.PierreClaire,
 		Enum.Material.Slate,
 		true
@@ -4844,7 +4851,7 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		rCyl(A, "Panier", 1.1, 2, L(cz.X + k * 2.6, 0.95, cz.Z + 2.4), REF.Paille, Enum.Material.WoodPlanks)
 	end
 	rPart(A, "Abreuvoir", Vector3.new(4, 0.9, 1.6), L(cz.X, 0.75, cz.Z - 2.6), REF.PierreClaire, Enum.Material.Slate)
-	rPart(A, "AbreuvoirEau", Vector3.new(3.4, 0.1, 1.1), L(cz.X, 1.15, cz.Z - 2.6), REF.Eau, Enum.Material.Glass)
+	rPart(A, "AbreuvoirEau", Vector3.new(3.4, 0.1, 1.1), L(cz.X, 1.22, cz.Z - 2.6), REF.Eau, Enum.Material.Glass)
 
 	-- 9. Repère du vortex (la tornade est construite par le client : VortexFx)
 	Build.part(
@@ -4916,8 +4923,8 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 				V3.Ivoire
 			)
 		end
-		rCristaux(A, g * CFrame.new(-3.4, 1.4, 2.6), V3.Violet, 0.55)
-		rCristaux(A, g * CFrame.new(3.4, 1.4, 2.6), V3.Magie, 0.45)
+		rCristaux(A, g * CFrame.new(-3.4, 0.4, 2.6), V3.Violet, 0.55)
+		rCristaux(A, g * CFrame.new(3.4, 0.4, 2.6), V3.Magie, 0.45)
 		local lueurPart = rPart(
 			A,
 			"NidLueur",
@@ -4960,6 +4967,7 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 			lueur.Color = c
 			lueur.Brightness = if r then 1.2 else 0.5
 			etincelles.Enabled = r ~= nil
+			etincelles:SetAttribute("Actif", r ~= nil)
 			etincelles.Color = ColorSequence.new(c)
 			for _, l in lucioles do
 				l.Color = c
@@ -4972,11 +4980,11 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 			A,
 			"PierreNid",
 			Vector3.new(3.6, 1.4, 0.35),
-			g * CFrame.new(0, 1.2, -4.8) * CFrame.Angles(math.rad(-22), 0, 0),
+			g * CFrame.new(0, 0.9, -4.8) * CFrame.Angles(math.rad(-22), 0, 0),
 			REF.PierreClaire,
 			Enum.Material.Slate
 		)
-		plaquesNid[i] = rTexte(pierre, Enum.NormalId.Front, "Nid libre", 70)
+		plaquesNid[i] = rTexte(pierre, Enum.NormalId.Front, "Libre", 70)
 	end
 	task.spawn(function() -- temps restant gravé (une fois par seconde, 3 nids par base)
 		while model.Parent do
@@ -4984,11 +4992,12 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 				local pret = inc:GetAttribute("ReadyAt") :: number?
 				local t = plaquesNid[i]
 				if not pret then
-					t.Text = "Nid libre"
+					t.Text = "Libre"
 				else
 					local reste = pret - os.time()
 					t.Text = if reste <= 0
 						then "Prêt à éclore !"
+						elseif reste >= 3600 then string.format("%d h %02d", reste // 3600, reste % 3600 // 60)
 						else string.format("%d:%02d", reste // 60, reste % 60)
 				end
 			end
@@ -5012,7 +5021,7 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		st:SetAttribute("RollSlot", i)
 		rolls[i] = st
 	end
-	rPart(A, "AlleeRoll", Vector3.new(9, 0.26, 52), L(33, 0.13, -10), REF.Dalle, Enum.Material.Cobblestone, true)
+	rPart(A, "AlleeRoll", Vector3.new(9, 0.26, 52), L(33, 0.17, -10), REF.Dalle, Enum.Material.Cobblestone, true)
 
 	-- 13. HABITATS en double arc (Shared/Config/HabitatsVol) : nid ouvert tourné vers le collecteur (décollage vertical).
 	-- Fermé : seule une dalle scellée au ras du sol (rune et cadenas) ; tout le nid apparaît quand il est débloqué.
@@ -5108,7 +5117,7 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		-- V315 : emplacement scellé NATUREL (plus de disque rose) : terre et mousse cerclées de pierres, racines
 		-- croisées, menhir gravé d'une rune qui luit faiblement. Tout disparaît quand l'habitat est débloqué.
 		rCyl(sceauF, "SceauTerre", 0.2, 8.4, frame * CFrame.new(0, 0.12, 0), REF.Terre, Enum.Material.Ground)
-		rCyl(sceauF, "SceauMousse", 0.22, 6, frame * CFrame.new(0.7, 0.15, 0.5), REF.HerbeSombre, Enum.Material.Grass)
+		rCyl(sceauF, "SceauMousse", 0.22, 6, frame * CFrame.new(0.7, 0.18, 0.5), REF.HerbeSombre, Enum.Material.Grass)
 		for k = 0, 4 do
 			local a = k * 2 * math.pi / 5 + 0.3
 			rPart(
@@ -5926,7 +5935,7 @@ local function dressVillageV5(village: Instance, f: Instance)
 			"FleurStatue",
 			Enum.PartType.Ball,
 			Vector3.one * 1.2,
-			CFrame.new(pc + Vector3.new(math.cos(ang) * 16.2, 1.4, math.sin(ang) * 16.2)),
+			CFrame.new(pc + Vector3.new(math.cos(ang) * 16.2, 1.15, math.sin(ang) * 16.2)),
 			FLOWER_COLORS[k % #FLOWER_COLORS + 1],
 			Enum.Material.SmoothPlastic,
 			{ CanCollide = false, CanQuery = false, CanTouch = false }
@@ -5969,7 +5978,7 @@ local function dressVillageV5(village: Instance, f: Instance)
 			end
 			crystalCluster(
 				f,
-				cf * CFrame.new(0, 15.2, 0) * CFrame.Angles(-math.pi / 2, 0, 0) * CFrame.Angles(math.pi / 2, 0, 0),
+				cf * CFrame.new(0, 14.6, 0) * CFrame.Angles(-math.pi / 2, 0, 0) * CFrame.Angles(math.pi / 2, 0, 0),
 				Color3.fromRGB(255, 210, 120),
 				0.9
 			)

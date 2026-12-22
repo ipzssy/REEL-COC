@@ -1,5 +1,24 @@
 # CHANGELOG.md
 
+## Audit avant lancement — 2026-12-22 (lots 1 à 7 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
+
+- **Sauvegardes** : plus jamais de profil vide si Roblox est en panne (entrée refusée avec un message), verrou rendu si le
+  joueur part pendant le chargement, charge des lézards créditée à la déconnexion, erreur d'un joueur isolée des autres,
+  synchronisation partielle (seules les données changées partent vers le client).
+- **Introduction** : apparition face à l'objectif, HUD allégé, chemin de lumière en tronçons (`Logic/CheminLumiere`,
+  `Controllers/CheminSol`) qui passe par les portes et contourne les murs, monture prête dès l'éclosion, touches affichées,
+  anneaux à la hauteur du vol, premier œuf presque sans poids, conseils en pause pendant l'introduction.
+- **Poursuites** : pression du gardien (`GameConfig.Guardian.Pression`), entraînement seulement en courant.
+- **Lézards** : premier lézard = petite aide (`GameConfig.Lizards.TrajetReference`).
+- **Arène** : attribut `EnDuel` enfin posé (ni monture ni téléportation), profils d'essai hors classement, vrai dragon du
+  joueur, bandeau de recherche, joueur occupé qui garde sa place.
+- **Décor des 12 biomes** : 593 maillages remis à l'endroit (ils étaient creux et retournés), reliefs compris ; monuments
+  corrigés, lave arrêtée au biome 6, écume et rayons transparents, parois rocheuses entre les biomes ; biomes 10 à 12
+  habillés avec les décors des biomes 4, 8 et 9 recolorés ; mer et falaises autour du village ; pitons en roche.
+- **Dragons** : ailes en selle, mutations des deux dragons sculptés, apparence exclusive du premier dragon partout.
+- **Interface** : ruban et onglets fixes, Arène au style du jeu, notifications ajustées, clic dans une fenêtre sans la fermer,
+  raretés lisibles (`Config/CouleursRarete`), conseils et objectif revus.
+
 
 
 ## Gardiens de l'entrée du Colisée — 2026-12-21 (code, non synchronisé)

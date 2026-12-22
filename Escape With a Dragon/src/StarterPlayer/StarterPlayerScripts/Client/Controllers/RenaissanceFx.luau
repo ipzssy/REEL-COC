@@ -29,7 +29,9 @@ local enCours = false
 local joueur = Players.LocalPlayer
 
 local function occupe(): boolean
-	return joueur:GetAttribute("Monture") ~= nil or joueur:GetAttribute("CarryingEgg") == true
+	return joueur:GetAttribute("Monture") ~= nil
+		or joueur:GetAttribute("CarryingEgg") == true
+		or joueur:GetAttribute("EnDuel") == true
 end
 
 local function tw(o: Instance, t: number, props: { [string]: any }, style: Enum.EasingStyle?)
@@ -59,6 +61,7 @@ local function jouer(n: number, baseIndex: number)
 	local ecran = Instance.new("ScreenGui")
 	ecran.Name = "Renaissance"
 	ecran.IgnoreGuiInset = true
+	ecran.ClipToDeviceSafeArea = false -- audit F164
 	ecran.DisplayOrder = 50
 	ecran.ResetOnSpawn = false
 	local function bande(y: number): Frame
@@ -66,10 +69,10 @@ local function jouer(n: number, baseIndex: number)
 		f.BackgroundColor3 = Color3.new(0, 0, 0)
 		f.BorderSizePixel = 0
 		f.AnchorPoint = Vector2.new(0, y)
-		f.Position = UDim2.fromScale(0, y)
-		f.Size = UDim2.fromScale(1, 0)
+		f.Position = UDim2.new(0, -200, y, 0)
+		f.Size = UDim2.new(1, 400, 0, 0)
 		f.Parent = ecran
-		tw(f, 0.5, { Size = UDim2.fromScale(1, if Kit.format == "Phone" then 0.07 else 0.11) })
+		tw(f, 0.5, { Size = UDim2.new(1, 400, if Kit.format == "Phone" then 0.07 else 0.11, 0) })
 		return f
 	end
 	bande(0)
@@ -80,7 +83,7 @@ local function jouer(n: number, baseIndex: number)
 	eclat.BorderSizePixel = 0
 	eclat.Size = UDim2.fromScale(1, 1)
 	eclat.Parent = ecran
-	local titre = Kit.titre(ecran, "Renaissance " .. n .. " · " .. st.name, 2.2, {
+	local titre = Kit.titre(ecran, "Rebirth " .. n .. " · " .. st.name, 2.2, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.42),
 		Size = UDim2.fromScale(0.9, 0.12),
@@ -102,11 +105,15 @@ local function jouer(n: number, baseIndex: number)
 	sous.TextStrokeTransparency = 0.2
 	ecran.Parent = gui
 
+	local tweenCam: Tween? = nil
 	local function terminer()
 		if fini then
 			return
 		end
 		fini = true
+		if tweenCam then
+			tweenCam:Cancel() -- audit F128 : le plan en cours tirait encore la caméra rendue au joueur
+		end
 		-- jamais rendre une caméra figée (vu en jeu le 2026-12-18 : cinématique lancée pendant la bienvenue)
 		cam.CameraType = if ancienType == Enum.CameraType.Scriptable then Enum.CameraType.Custom else ancienType
 		cam.CFrame = ancienCF
@@ -129,6 +136,11 @@ local function jouer(n: number, baseIndex: number)
 			terminer()
 		end
 	end)
+	local duel = joueur:GetAttributeChangedSignal("EnDuel"):Connect(function()
+		if joueur:GetAttribute("EnDuel") == true then
+			terminer() -- audit F118 : l'arène reprend la caméra
+		end
+	end)
 	task.delay(PASSABLE, function()
 		if not fini then
 			passer.o.Visible = true
@@ -144,7 +156,7 @@ local function jouer(n: number, baseIndex: number)
 			return
 		end
 		cam.CFrame = de
-		tw(cam, t, { CFrame = a })
+		tweenCam = tw(cam, t, { CFrame = a })
 		task.wait(t)
 	end
 	local haut = vortex + Vector3.new(0, 25, 0)
@@ -235,6 +247,7 @@ local function jouer(n: number, baseIndex: number)
 		plan(orbite(2.8, 55, 14), fin, if courte then 0.8 else 1.7)
 	end
 	entree:Disconnect()
+	duel:Disconnect()
 	terminer()
 end
 
@@ -251,6 +264,9 @@ function RenaissanceFx.start()
 				local limite = os.clock() + 120
 				while occupe() and os.clock() < limite do -- différée : vol, monture ou œuf porté
 					task.wait(0.5)
+				end
+				if occupe() then
+					return -- audit F132 : toujours en vol au bout de deux minutes : jamais de caméra prise en plein vol
 				end
 				jouer(n, base)
 			end)

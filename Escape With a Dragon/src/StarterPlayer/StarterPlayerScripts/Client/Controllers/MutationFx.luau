@@ -46,17 +46,26 @@ local function entry(model: Model): Entry
 		for i, part in folder:GetChildren() do
 			local bone = bones[part:GetAttribute("Os") :: string]
 			if bone and part:IsA("BasePart") then
+				-- audit F124 : mesurée une seule fois et gardée sur la pièce. Le modèle quitte le monde quand on s'éloigne : au
+				-- retour, la pose ANIMÉE du moment devenait la pose de repos (couronne ou cristaux loin du dragon)
+				if part:GetAttribute("RelRepos") == nil then
+					part:SetAttribute("RelRepos", bone.WorldCFrame:ToObjectSpace(part.CFrame))
+					part:SetAttribute("TailleRepos", part.Size)
+				end
 				table.insert(orns, {
 					part = part,
 					bone = bone,
-					rel = bone.WorldCFrame:ToObjectSpace(part.CFrame), -- pose de repos
-					size = part.Size,
+					rel = part:GetAttribute("RelRepos") :: CFrame,
+					size = part:GetAttribute("TailleRepos") :: Vector3,
 					orbite = part:GetAttribute("Orbite") :: number?,
 					teinte = part:GetAttribute("Teinte") :: number?,
 					phase = i * 1.3,
 				})
 			end
 		end
+	end
+	if model:GetAttribute("EchelleRepos") == nil then
+		model:SetAttribute("EchelleRepos", model:GetScale())
 	end
 	local corps = model:FindFirstChild("Corps") :: BasePart?
 	local s = (corps or root).Size
@@ -69,7 +78,7 @@ local function entry(model: Model): Entry
 		rate = if particles then particles.Rate else 0,
 		folder = folder,
 		orns = orns,
-		scale = model:GetScale(),
+		scale = model:GetAttribute("EchelleRepos") :: number,
 		long = math.max(s.X, s.Y, s.Z),
 		visible = true,
 	}

@@ -2,7 +2,8 @@
 -- Textes de l'assistance contextuelle (refonte V2) : bulle de conseil (Tutoriel.luau) et pages du grimoire
 -- (Réglages > Aide). Même ordre que Shared/Logic/Assistance.Hints.
 -- t : titre · x : consigne · q : pourquoi · puce : étiquette à côté du numéro · interface : la cible est un bouton
-type Etape = { t: string, x: string, q: string, puce: string?, interface: boolean?, pan: string? }
+-- qTactile : « pourquoi » sur téléphone et tablette, quand q nomme des touches du clavier
+type Etape = { t: string, x: string, q: string, qTactile: string?, puce: string?, interface: boolean?, pan: string? }
 -- même ordre qu'Assistance.Hints ; ailleurs, toujours ID.<identifiant>, jamais un numéro. Aussi les pages du grimoire.
 local AideTextes = {
 	{
@@ -78,7 +79,7 @@ local AideTextes = {
 	{
 		t = "Tire un lézard, c'est gratuit !",
 		x = "Actionne le grand levier devant les socles de ta base.",
-		q = "Tu ne paies que si tu adoptes le lézard tiré. Tu peux relancer autant que tu veux.",
+		q = "Tu ne paies que si tu adoptes le lézard tiré. Attention : relancer remplace ceux que tu n'as pas adoptés.",
 		puce = "Socles de Roll",
 	},
 	{
@@ -103,7 +104,8 @@ local AideTextes = {
 	{ -- V253 : baptême de l'air (bouton « Voler ! » dans la bulle, ou invite « Voler » sur le dragon)
 		t = "Baptême de l'air",
 		x = "Ton dragon t'invite à voler 45 secondes au-dessus du village. Touche « Voler ! ».",
-		q = "Monter : Espace · Descendre : Ctrl · Élan : Maj. Il te ramène à ta base à la fin.",
+		q = "Monter : Espace · Descendre : C · Élan : Maj. Il te ramène à ta base à la fin.",
+		qTactile = "Les boutons Monter, Descendre et Élan sont à droite de l'écran. Il te ramène à ta base à la fin.",
 		puce = "Ton dragon",
 	},
 	-- V253 suite : monture rapide du dragon de départ et vrai vol libre (même ordre qu'Assistance.Hints)
@@ -117,7 +119,8 @@ local AideTextes = {
 	{
 		t = "Apprends à voler",
 		x = "Décolle : touche F, bouton « Voler » ou maintiens le saut. Puis vole où tu veux !",
-		q = "Monter : Espace · Descendre / piqué : Ctrl · Élan : Maj · Atterrir : F. Manette : A, B, R2, Y.",
+		q = "Monter : Espace · Descendre ou piquer : C · Élan : Maj · Atterrir : F. Manette : A, B, R2, Y.",
+		qTactile = "Les boutons Monter, Descendre, Élan et Atterrir sont à droite de l'écran.",
 		puce = "Ton dragon",
 	},
 	-- audit avant lancement : la suite, une fois le premier lézard au travail (même ordre qu'Assistance.Hints)

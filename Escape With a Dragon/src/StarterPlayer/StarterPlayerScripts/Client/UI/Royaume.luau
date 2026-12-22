@@ -290,6 +290,16 @@ local function cleMenu(couleur: Color3): string?
 	return nil
 end
 -- gabarit : titre le plus long du groupe d'onglets ; le ruban garde sa largeur d'une page à l'autre (audit F27)
+-- largeur du ruban (pixels) : calculée, jamais automatique. Des morceaux étirés dans un cadre à taille automatique
+-- s'agrandissent l'un l'autre et poussaient les onglets hors de la fenêtre. Au moins les deux têtes et un peu de bande.
+function Royaume.largeurRuban(titre: string, t: number, h: number, gabarit: string?): number
+	local hp = px(h * 1.25)
+	local css = hp / 72 -- pixels d'écran par pixel CSS (ruban 930 × 144 = 72 px CSS de haut à ×2)
+	local function largeur(texte: string): number
+		return math.ceil(Kit.mesure(texte, t, "titre").X * 1.02 + 2 * 118 * 0.75 * css)
+	end
+	return math.max(hp * 3.6, largeur(titre), if gabarit then largeur(gabarit) else 0)
+end
 function Royaume.ruban(
 	parent: Instance,
 	titre: string,
@@ -304,12 +314,7 @@ function Royaume.ruban(
 	if res then -- CQ intégration V2 : le vrai ruban des maquettes, têtes de dragon aux deux bouts
 		local hp = px(h * 1.25)
 		local css = hp / 72 -- pixels d'écran par pixel CSS (ruban 930 × 144 = 72 px CSS de haut à ×2)
-		-- largeur calculée, jamais automatique : des morceaux étirés dans un cadre à taille automatique s'agrandissent
-		-- l'un l'autre et poussaient les onglets hors de la fenêtre. Au moins les deux têtes et un peu de bande.
-		local function largeur(texte: string): number
-			return math.ceil(Kit.mesure(texte, t, "titre").X * 1.02 + 2 * 118 * 0.75 * css)
-		end
-		local lr = math.max(hp * 3.6, largeur(titre), if gabarit then largeur(gabarit) else 0)
+		local lr = Royaume.largeurRuban(titre, t, h, gabarit)
 		local r = Kit.zone(nil :: any, { Name = "Ruban", Size = UDim2.fromOffset(lr, hp), ZIndex = 3 })
 		-- audit F33 : une image en neuf tranches affichée plus petite que son original est ROGNÉE par Roblox (têtes de
 		-- dragon coupées en bas, titre posé sur le bord). Trois morceaux étirés gardent le dessin entier.
@@ -645,6 +650,9 @@ function Royaume.navV3(
 	Kit.ligne(contenu, 0.45, Enum.HorizontalAlignment.Center)
 	local lab = Kit.titre(contenu, nom, o.tt, { LayoutOrder = 2, Name = "Texte", ZIndex = 5 }, { contour = 0.11 })
 	local ic: GuiObject? = nil
+	-- petit téléphone : l'icône rétrécit pour que le mot reste dans son cadre (« Sauvage » en touchait le bord)
+	local libre = (if p.Size then p.Size.X.Offset / Kit.rem else 100) - Kit.mesure(nom, o.tt, "titre").X / Kit.rem
+	local hi = math.clamp(libre - 0.45 - 1.4, h * 0.45, h * 0.78)
 	local eteint = false
 	local self: Kit.Bouton = { o = b } :: any
 	function self.couleur(n: string)
@@ -667,7 +675,7 @@ function Royaume.navV3(
 			ic = nil
 		end
 		if n then
-			local i = Kit.picto(contenu, n, h * 0.78, Kit.BLANC, { LayoutOrder = 1, ZIndex = 5 })
+			local i = Kit.picto(contenu, n, hi, Kit.BLANC, { LayoutOrder = 1, ZIndex = 5 })
 			i:SetAttribute("Cle", n)
 			if eteint then
 				i.ImageTransparency = 0.3

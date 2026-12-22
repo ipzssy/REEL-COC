@@ -57,6 +57,7 @@ export type Cfg = {
 	DelaiPlane: number,
 	SeuilPlane: number,
 	Freinage: number,
+	FreinageAtterrissage: number?, -- « Atterrir » demandé, aucune direction : freinage franc (défaut Freinage)
 	DureeDecollage: number,
 	ImpulsionDecollage: number,
 	DureeAtterrissage: number,
@@ -172,6 +173,8 @@ function VolMonture.pas(v: Vol, e: Entree, p: Params, c: Cfg, dt: number): (numb
 		local pasV = if cible > v.vitesse then pousse else p.acceleration * c.Freinage
 		if norme > 0.05 and cible < v.vitesse then
 			pasV = p.acceleration -- freinage volontaire (demi-tour, stick relâché à moitié)
+		elseif v.atterrir and norme <= 0.05 then
+			pasV = p.acceleration * (c.FreinageAtterrissage or c.Freinage)
 		end
 		v.vitesse = vers(v.vitesse, cible, pasV * dt)
 	end
@@ -222,11 +225,13 @@ function VolMonture.pas(v: Vol, e: Entree, p: Params, c: Cfg, dt: number): (numb
 		v.vy = 0
 	end
 	-- se poser : proche du sol en descendant (jamais pendant le bond du décollage)
+	-- audit F162 : en plané, frôler un toit ou la statue du village (moins de 3,5 studs) posait la monture d'office. Sans
+	-- descente demandée, elle ne se pose que lente et au ras du sol.
 	if
 		(v.etat == "Vol" or v.etat == "Plane")
 		and hauteur <= c.HauteurPose
 		and v.vy <= 0.5
-		and (axe < 0 or v.atterrir or v.etat == "Plane" or v.t > 0.3 and hauteur < 1)
+		and (axe < 0 or v.atterrir or v.t > 0.3 and hauteur < 1 and v.vitesse < c.SeuilPlane * p.croisiere)
 	then
 		changer(v, "Atterrissage")
 		v.vy = math.max(v.vy, -6)

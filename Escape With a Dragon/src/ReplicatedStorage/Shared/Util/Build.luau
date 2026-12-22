@@ -28,6 +28,21 @@ function Build.make(className: string, props: Props?, children: { Instance }?): 
 	return inst
 end
 
+-- Cristaux taillés : sans eux, chaque « cristal » du village et des bases était un simple pavé de verre (audit F137).
+-- Deux maillages à facettes, créés dans Studio par tools/studio/install_cristaux.luau et rangés dans
+-- ServerStorage.Monde9Meshes.Cristaux : « Double » (deux pointes, cristal qui flotte) et « Pointe » (planté dans le sol).
+-- Même taille, même matière, même nombre de pièces. Absents (essais hors Studio) : le pavé reste.
+local FLOTTANTS = { CristalCollecteur = true, CristalFlottant = true }
+local function cristal(name: string, size: Vector3): BasePart?
+	if name ~= "Cristal" and not FLOTTANTS[name] then
+		return nil
+	end
+	local meshes = game:GetService("ServerStorage"):FindFirstChild("Monde9Meshes")
+	local dossier = meshes and meshes:FindFirstChild("Cristaux")
+	local modele = dossier and dossier:FindFirstChild(if FLOTTANTS[name] or size.X >= 2 then "Double" else "Pointe")
+	return if modele and modele:IsA("BasePart") then modele:Clone() else nil
+end
+
 function Build.part(
 	parent: Instance,
 	name: string,
@@ -37,7 +52,7 @@ function Build.part(
 	material: Enum.Material?,
 	props: Props?
 ): Part
-	local p = Instance.new("Part")
+	local p = (cristal(name, size) or Instance.new("Part")) :: Part
 	p.Name = name
 	p.Anchored = true
 	p.Size = size

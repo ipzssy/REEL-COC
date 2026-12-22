@@ -136,6 +136,47 @@ return function(T)
 	vole(d, 12, entree(0, 0, 0, false, true), 40)
 	T.eq(d.etat, "Sol", "bouton atterrir : descend et se pose")
 
+	-- audit F161 : « Atterrir » sans toucher au stick. Le dragon de départ à sa croisière, 37 studs de haut : il glissait de
+	-- 66 studs, toute la largeur d'une base
+	local cuir = V.vitesses(C.Selles.Cuir, 18, nil, C.Oeuf, C.VitesseMax)
+	local function pose(altitude, dz)
+		local a = V.nouveau(0)
+		a.etat, a.vitesse = "Vol", cuir.croisiere
+		local h, chemin, t = altitude, 0, 0
+		while a.etat ~= "Sol" and t < 10 do
+			local p = params(h)
+			p.croisiere, p.elan, p.acceleration = cuir.croisiere, cuir.elan, C.Selles.Cuir.acceleration
+			local _, vy, vz = V.pas(a, entree(0, dz, 0, false, t == 0), p, C, 1 / 60)
+			h, chemin, t = h + vy / 60, chemin - vz / 60, t + 1 / 60
+		end
+		return chemin, t
+	end
+	local chemin, duree = pose(37, 0)
+	T.ok(chemin < 18, string.format("bouton atterrir : se pose presque sous soi (%.0f studs)", chemin))
+	T.ok(duree < 3.2, "bouton atterrir : posé en moins de 3,2 s")
+	T.ok(pose(37, -1) > 40, "stick tenu : le joueur choisit encore où il se pose")
+	-- audit F162 : en plané, passer à moins de 3,5 studs au-dessus d'un toit ou de la statue du village ne pose plus
+	local function survol(vitesse, sommet)
+		local a = V.nouveau(0)
+		a.etat, a.vitesse = "Plane", vitesse
+		local h, z = 40, 0
+		for _ = 1, 180 do
+			local _, vy, vz = V.pas(a, entree(0, -1), params(h, if z < -20 and z > -45 then sommet else 0), C, 1 / 60)
+			h, z = h + vy / 60, z + vz / 60
+			if a.etat == "Atterrissage" or a.etat == "Sol" then
+				return "posé"
+			end
+		end
+		return if h >= 39 then "vole" else "descend"
+	end
+	T.eq(survol(40, 38), "vole", "relief à 2 studs dessous : le vol continue")
+	T.eq(survol(40, 39.5), "vole", "relief à un demi-stud, à pleine vitesse : le vol continue")
+	T.eq(survol(40, 0), "vole", "sans relief : altitude tenue")
+	local lent = V.nouveau(0)
+	lent.etat, lent.t, lent.vitesse = "Vol", 1, 3
+	V.pas(lent, entree(), params(0.6), C, 1 / 60)
+	T.eq(lent.etat, "Atterrissage", "lente et au ras du sol : elle se pose toujours seule")
+
 	-- Animations synchronisées : battements plus rapides en montée et en élan
 	local q = V.nouveau(0)
 	q.etat, q.vitesse, q.vy = "Vol", 40, 0
@@ -205,4 +246,41 @@ return function(T)
 	V.pas(d, entree(0, -1, 0, false, true), params(0), C, 1 / 60)
 	T.eq(d.etat, "Decollage", "décollage")
 	T.ok(d.vitesse >= 40 * C.ElanDecollage, "le décollage part déjà à une fraction de la croisière")
+
+	-- ===== audit F148 : boutons tactiles, écrans mesurés au simulateur d'appareils =====
+	-- largeur et hauteur de la zone sûre (sous la barre Roblox), bouton de saut { x, y, taille }, boutons du HUD
+	-- voisins { x, y, taille } : Réglages (bas de la colonne de droite) et Améliorer (bout de la barre du bas)
+	local ecrans = {
+		A06 = { 705, 280, { 645, 247, 70 }, { { 669, 19, 48 }, { 669, 78, 48 }, { 462, 249, 48 } } },
+		Iphone16Pro = { 750, 343, { 690, 289, 70 }, { { 712, 23, 49 }, { 712, 84, 49 }, { 489, 310, 49 } } },
+		RedmiPadSE = { 959, 541, { 849, 391, 120 }, { { 917, 46, 62 }, { 917, 124, 62 }, { 640, 505, 62 } } },
+		Ipad10 = { 1179, 761, { 1069, 611, 120 }, { { 1103, 101, 109 }, { 1103, 237, 109 }, { 831, 691, 109 } } },
+	}
+	local function touche(a, b) -- deux disques se recouvrent
+		local dx, dy = a[1] - b[1], a[2] - b[2]
+		return math.sqrt(dx * dx + dy * dy) < (a[3] + b[3]) / 2
+	end
+	for nom, e in ecrans do
+		local l, h = e[1], e[2]
+		local places = if math.min(l, h) <= C.Tactile.Seuil then C.Tactile.Petit else C.Tactile.Grand
+		local b = {}
+		for cle, p in places do
+			b[cle] = { l - p[1], h - p[2], p[3] }
+			T.ok(p[3] >= 48, nom .. " : bouton assez grand pour le doigt (" .. cle .. ")")
+			T.ok(
+				b[cle][1] + p[3] / 2 <= l and b[cle][2] + p[3] / 2 <= h and b[cle][2] - p[3] / 2 >= 0,
+				nom .. " : bouton entier à l'écran (" .. cle .. ")"
+			)
+			for i, v in e[4] do
+				T.ok(not touche(b[cle], v), nom .. " : " .. cle .. " ne recouvre pas le bouton " .. i .. " du HUD")
+			end
+		end
+		T.ok(not touche(b.voler, e[3]), nom .. " : « Voler » laisse le bouton de saut libre")
+		local vol = { "monter", "descendre", "elan", "atterrir" } -- affichés ensemble, en vol
+		for i, x in vol do
+			for j = i + 1, #vol do
+				T.ok(not touche(b[x], b[vol[j]]), nom .. " : " .. x .. " et " .. vol[j] .. " séparés")
+			end
+		end
+	end
 end

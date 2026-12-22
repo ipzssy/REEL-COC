@@ -13,11 +13,14 @@
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local ContextActionService = game:GetService("ContextActionService")
-local ProximityPromptService = game:GetService("ProximityPromptService")
-local TweenService = game:GetService("TweenService")
+local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local StarterGui = game:GetService("StarterGui")
+local TweenService = game:GetService("TweenService")
 
 local Shared = game.ReplicatedStorage.Shared
+local Appareil = require(Shared.Util.Appareil)
 local Net = require(Shared.Net)
 local Cfg = require(Shared.Config.Arene)
 local AreneCombat = require(Shared.Logic.AreneCombat)
@@ -26,6 +29,7 @@ local HabitatsVol = require(Shared.Config.HabitatsVol) :: any
 local Catalog = require(Shared.Catalog)
 local CreatureAnim = require(script.Parent.CreatureAnim)
 local Donnees = require(script.Parent.Parent.UI.Donnees)
+local Kit = require(script.Parent.Parent.UI.Kit)
 
 local AreneFx = {}
 AreneFx.profil = nil :: { [string]: any }?
@@ -115,12 +119,20 @@ local function envoyer(nom: string, ...: any)
 	Net.event(nom):FireServer(...)
 end
 
+-- manette : le HUD coupe la sélection automatique, le duel doit donc désigner lui-même le bouton utile (A pour valider,
+-- croix pour changer) ; rien n'est sélectionné pendant le combat, où B, X et Y sont les trois actions
+local function viser(b: GuiObject?)
+	if Kit.manette then
+		GuiService.SelectedObject = b
+	end
+end
+
 -- ===== caméra =====
 local function cameraCombat(centre: Vector3, toi: string)
 	local cam = Workspace.CurrentCamera
 	local c = Cfg.Colisee.Camera
 	local s = if toi == "A" then 1 else -1
-	local tel = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	local tel = Appareil.mobile()
 	cam.CameraType = Enum.CameraType.Scriptable
 	cam.FieldOfView = if tel then c.FovTelephone else c.Fov
 	local pos = centre + Vector3.new(s * c.Distance * 0.35, c.Hauteur, -c.Distance)
@@ -247,7 +259,7 @@ local function boutonAction(
 		Position = UDim2.fromScale(0.25, 0.64),
 		Size = UDim2.fromScale(0.5, 0.18),
 		TextColor3 = hex("ffe6a8"),
-		Visible = not (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled),
+		Visible = not Appareil.tactile(),
 	})
 	local voile = creer("Frame", b, {
 		Name = "Voile",
@@ -269,7 +281,12 @@ end
 
 -- interface du jeu masquée pendant le duel (vu à l'image le 2026-12-18 : HUD, sac et conseils par-dessus le combat)
 local masques: { ScreenGui } = {}
+local chatAvant: boolean? = nil -- au téléphone, sa bulle prend la place de la fiche du joueur : masqué, comme par un menu
 local function masquerHud()
+	if chatAvant == nil and Appareil.format() == "Phone" then
+		chatAvant = StarterGui:GetCoreGuiEnabled(Enum.CoreGuiType.Chat)
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false)
+	end
 	for _, g in player:WaitForChild("PlayerGui"):GetChildren() do
 		if g:IsA("ScreenGui") and g.Name ~= "AreneCombat" and g.Enabled and g.Name ~= "Chat" then
 			g.Enabled = false
@@ -284,6 +301,10 @@ local function rendreHud()
 		end
 	end
 	table.clear(masques)
+	if chatAvant then
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, true)
+	end
+	chatAvant = nil
 end
 
 local function fermerCombat()
@@ -293,6 +314,7 @@ local function fermerCombat()
 	end
 	combat = nil
 	delier()
+	viser(nil)
 	c.gui:Destroy()
 	cameraNormale()
 	rendreHud()
@@ -344,10 +366,21 @@ local function construireCombat(info: { [string]: any }): Combat
 		Font = FONT_T,
 		TextColor3 = hex("ff4d4d"),
 	})
+	-- la touche affichée est celle du clavier du joueur : KeyCode.Q est marquée « A » sur un clavier français
+	local manette = Kit.manette
+	local toucheQ = UserInputService:GetStringForKeyCode(Enum.KeyCode.Q)
 	local boutons = {
-		esquive = boutonAction(racine, "esquive", "Esquive", "Espace", 0.66, 0.84, 0.16),
-		capacite = boutonAction(racine, "capacite", "Capacité", "Q", 0.78, 0.7, 0.16),
-		ultime = boutonAction(racine, "ultime", "Ultime", "E", 0.9, 0.84, 0.2),
+		esquive = boutonAction(racine, "esquive", "Esquive", if manette then "B" else "Espace", 0.66, 0.84, 0.16),
+		capacite = boutonAction(
+			racine,
+			"capacite",
+			"Capacité",
+			if manette then "X" elseif toucheQ ~= "" then string.upper(toucheQ) else "Q",
+			0.78,
+			0.7,
+			0.16
+		),
+		ultime = boutonAction(racine, "ultime", "Ultime", if manette then "Y" else "E", 0.9, 0.84, 0.2),
 	}
 	local quitter = creer("TextButton", racine, {
 		AnchorPoint = Vector2.new(0, 1),
@@ -358,10 +391,33 @@ local function construireCombat(info: { [string]: any }): Combat
 		TextScaled = true,
 		TextColor3 = Color3.new(1, 1, 1),
 		Text = if info.mode == "classe" then "Abandonner" else "Quitter l'entraînement",
+		SelectionImageObject = Kit.HALO,
 	})
 	coin(quitter, 0.3)
 	creer("UITextSizeConstraint", quitter, { MaxTextSize = 24 })
 	trait(quitter)
+	-- audit F174 : les boutons Roblox couvraient le nom et la vie du joueur (au téléphone, presque toute la fiche). Les
+	-- deux fiches, de même taille, tiennent entre ces boutons et le chrono ; l'affinité passe dessous.
+	local function placer()
+		local l, h = gui.AbsoluteSize.X, gui.AbsoluteSize.Y
+		if l < 1 or h < 1 then
+			return
+		end
+		local x = math.max(0.01 * l, GuiService.TopbarInset.Min.X - gui.AbsolutePosition.X + 6)
+		local y, haut = 0.02 * h, math.max(0.15 * h, 56)
+		local taille = UDim2.fromOffset(math.min(0.33 * l, l / 2 - math.max(0.06 * l, 44) - x), haut)
+		moi.f.Position, moi.f.Size = UDim2.fromOffset(x, y), taille
+		lui.f.Position, lui.f.Size = UDim2.new(0.99, 0, 0, y), taille
+		affinite.Position = UDim2.new(0.5, 0, 0, y + haut + 6)
+		affinite.Size = UDim2.new(0.42, 0, 0, math.max(0.04 * h, 14))
+		quitter.Size = UDim2.new(0.2, 0, 0, math.max(0.07 * h, if Appareil.tactile() then 38 else 0))
+	end
+	placer()
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placer)
+	local barreRoblox = GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(placer)
+	gui.Destroying:Connect(function()
+		barreRoblox:Disconnect()
+	end)
 	local confirme = 0
 	quitter.Activated:Connect(function()
 		if os.clock() - confirme < 3 then
@@ -416,8 +472,16 @@ local function construireCombat(info: { [string]: any }): Combat
 	}
 end
 
+-- Esquive, Capacité et Ultime : seulement pendant une manche (ils dépassaient derrière le choix et le résultat, F174)
+local function actions(c: Combat, visible: boolean)
+	for _, x in c.boutons do
+		x.b.Visible = visible
+	end
+end
+
 local function montrerChoix(c: Combat, data: { [string]: any })
 	c.phase = "choix"
+	actions(c, false)
 	local f = c.choix
 	for _, x in f:GetChildren() do
 		if not x:IsA("UICorner") and not x:IsA("UIStroke") then
@@ -431,6 +495,7 @@ local function montrerChoix(c: Combat, data: { [string]: any })
 		Font = FONT_T,
 	})
 	local eq = c.info.moi.equipe
+	local premier: GuiObject? = nil
 	for i, carte in eq do
 		local dispo = table.find(data.disponibles, i) ~= nil
 		local b = creer("TextButton", f, {
@@ -439,7 +504,12 @@ local function montrerChoix(c: Combat, data: { [string]: any })
 			BackgroundColor3 = if dispo then hex("7a2a1a") else hex("3a3a3a"),
 			Text = "",
 			AutoButtonColor = dispo,
+			Selectable = dispo,
+			SelectionImageObject = Kit.HALO,
 		})
+		if dispo and not premier then
+			premier = b
+		end
 		coin(b, 0.1)
 		trait(b, hex("ffc42e"), 2)
 		texte(b, `{i}. {carte.nom}`, { Position = UDim2.fromScale(0.05, 0.05), Size = UDim2.fromScale(0.9, 0.22) })
@@ -469,6 +539,7 @@ local function montrerChoix(c: Combat, data: { [string]: any })
 			end
 		end)
 	end
+	viser(premier)
 end
 
 local function majAffinite(c: Combat, a: { [string]: any }, b: { [string]: any })
@@ -480,8 +551,10 @@ end
 
 local function montrerResultat(c: Combat, r: { [string]: any })
 	c.phase = "fin"
+	actions(c, false)
 	c.choix.Visible = false
 	c.alerte.Text = ""
+	c.affinite.Text = ""
 	local f = c.resultat
 	f.Visible = true
 	local titre = if r.score == 1 then "Victoire !" elseif r.score == 0 then "Défaite" else "Égalité"
@@ -497,7 +570,9 @@ local function montrerResultat(c: Combat, r: { [string]: any })
 		table.insert(
 			lignes,
 			if r.abandon == r.toi
-				then "Tu as quitté le duel : défaite classée."
+				then (if r.mode == "classe"
+					then "Tu as quitté le duel : défaite classée."
+					else "Tu as quitté l'entraînement.")
 				else `{r.adversaire} a quitté le duel : victoire.`
 		)
 	end
@@ -543,10 +618,12 @@ local function montrerResultat(c: Combat, r: { [string]: any })
 		TextColor3 = Color3.new(1, 1, 1),
 		Text = "Continuer",
 		ZIndex = 11,
+		SelectionImageObject = Kit.HALO,
 	})
 	coin(ok, 0.3)
 	trait(ok)
 	ok.Activated:Connect(fermerCombat)
+	viser(ok)
 	task.delay(Cfg.Match.TempsResultat + 6, function()
 		if combat == c then
 			fermerCombat()
@@ -839,6 +916,7 @@ local function surEvenement(nom: string, data: { [string]: any })
 			pcall((Hud :: any).fermer)
 		end
 		combat = construireCombat(data)
+		actions(combat :: Combat, false)
 		lier()
 		if data.centre then
 			cameraCombat(data.centre, data.toi)
@@ -847,6 +925,17 @@ local function surEvenement(nom: string, data: { [string]: any })
 		c.vues.moi.nom.Text = player.DisplayName
 		c.vues.lui.nom.Text = data.adversaire.nom
 		c.annonce.Text = if data.mode == "classe" then "Duel classé" else "Entraînement"
+		-- audit F118 : une éclosion, une fusion ou une Renaissance en cours rend la caméra et l'interface en se fermant :
+		-- le reste du duel se jouait sans la vue de combat, menus par-dessus
+		task.spawn(function()
+			while combat == c do
+				task.wait(0.25)
+				if combat == c and data.centre and Workspace.CurrentCamera.CameraType ~= Enum.CameraType.Scriptable then
+					masquerHud()
+					cameraCombat(data.centre, data.toi)
+				end
+			end
+		end)
 		return
 	end
 	local c = combat
@@ -859,6 +948,8 @@ local function surEvenement(nom: string, data: { [string]: any })
 	elseif nom == "intro" then
 		c.phase = "intro"
 		c.choix.Visible = false
+		actions(c, true)
+		viser(nil)
 		c.actif = { A = data.A, B = data.B }
 		local mien = if c.toi == "A" then data.A else data.B
 		local sien = if c.toi == "A" then data.B else data.A
@@ -935,11 +1026,19 @@ function AreneFx.start()
 		local monde = Workspace:WaitForChild("Monde", 60)
 		local col = monde and monde:WaitForChild("ColiseeDesBlasons", 60)
 		if col then
-			col.ChildAdded:Connect(function(m)
+			local function traiter(m: Instance)
 				task.wait(0.2)
+				local fin = os.clock() + 10
+				while m:IsA("Model") and m.Parent and not m:FindFirstChildWhichIsA("BasePart") and os.clock() < fin do
+					task.wait(0.2) -- ses pièces arrivent après lui
+				end
 				pcall(animer, m)
 				pcall(marquerIA, m)
-			end)
+			end
+			col.ChildAdded:Connect(traiter)
+			for _, m in col:GetChildren() do
+				task.spawn(traiter, m) -- audit F133 : duel déjà commencé à mon arrivée
+			end
 		end
 	end)
 end

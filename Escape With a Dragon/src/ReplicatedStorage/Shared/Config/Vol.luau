@@ -42,6 +42,8 @@ Vol.ChutePlane = 0 -- studs/s : perte d'altitude en vol plané (aucune montée d
 Vol.DelaiPlane = 1.2 -- s de vol stable sans montée ni élan avant de passer en plané
 Vol.SeuilPlane = 0.55 -- fraction de la croisière au-dessus de laquelle le plané est possible
 Vol.Freinage = 0.35 -- fraction de l'accélération appliquée en ralentissement sans commande (inertie)
+-- audit F161 : bouton « Atterrir » et stick relâché, la monture glissait encore de 66 studs (toute la largeur d'une base)
+Vol.FreinageAtterrissage = 2 -- fraction de l'accélération : elle se pose presque sous elle
 Vol.DureeDecollage = 0.7 -- s : bond et premiers battements
 Vol.ImpulsionDecollage = 30 -- studs/s vers le haut pendant le décollage
 Vol.DureeAtterrissage = 0.45 -- s : réception, freinage
@@ -95,6 +97,27 @@ Vol.Chute = {
 Vol.Controle = {
 	VerticaleTolerance = 1.5,
 	VerticaleMarge = 14, -- studs/s (chute libre de quelques secondes, rebonds)
+}
+
+-- Boutons tactiles (VolFx) : { distance au bord DROIT, distance au bord BAS, taille }, en pixels, dans la zone sûre.
+-- Calés sur le bouton de saut de Roblox (petit écran : 70 px ; sinon 120 px), sur la colonne de droite du HUD et sur la
+-- barre du bas : aucun ne se touche (tests/volmonture, écrans mesurés au simulateur d'appareils de Studio).
+Vol.Tactile = {
+	Seuil = 500, -- petit côté de la zone, en pixels : même limite que le bouton de saut de Roblox
+	Petit = {
+		voler = { 60, 128, 60 }, -- juste au-dessus du saut
+		monter = { 40, 104, 58 },
+		descendre = { 40, 38, 58 },
+		elan = { 108, 60, 66 },
+		atterrir = { 108, 128, 52 },
+	} :: { [string]: { number } },
+	Grand = {
+		voler = { 110, 258, 78 },
+		monter = { 62, 215, 84 },
+		descendre = { 62, 118, 84 },
+		elan = { 162, 150, 92 },
+		atterrir = { 162, 250, 72 },
+	} :: { [string]: { number } },
 }
 
 -- Caméra de vol

@@ -9,6 +9,7 @@ local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
 local Catalog = require(Shared.Catalog)
 local SpeedBonus = require(Shared.Logic.SpeedBonus)
+local Economy = require(Shared.Logic.Economy)
 local Session = require(script.Parent.Session)
 local BaseService = require(script.Parent.BaseService)
 local Guard = require(script.Parent.Guard)
@@ -262,7 +263,7 @@ function LizardService.buyExplorerSlot(player: Player): (boolean, string?)
 		return false, "Tous les emplacements d'explorateur sont débloqués."
 	end
 	if not Session.spend(player, price) then
-		return false, `Il te faut {price} pièces.`
+		return false, `Il te faut {Economy.texte(price)} pièces.`
 	end
 	profile.explorerSlots = bought + 1
 	afterChange(player)
@@ -282,7 +283,7 @@ function LizardService.upgradeExplorer(player: Player, uid: string): (boolean, s
 		return false, "Niveau maximum atteint."
 	end
 	if not Session.spend(player, price) then
-		return false, `Il te faut {price} pièces.`
+		return false, `Il te faut {Economy.texte(price)} pièces.`
 	end
 	l.level = level + 1
 	afterChange(player)

@@ -159,6 +159,19 @@ function Resultat.montrer(gui: ScreenGui, o: Options): boolean
 			Size = if W > 60 then dim(0, cx - l / 2 - 1, 0, 8) else dim(1, 0, 0, 8),
 			ZIndex = 4,
 		})
+		if tel and W > 60 then
+			-- audit F163 : les boutons de Roblox cachaient la première lettre. Leur largeur change (discussion masquée)
+			local function placer()
+				local x = math.max(0, GuiService.TopbarInset.Min.X - gui.AbsolutePosition.X) + px(1)
+				zt.Position = UDim2.fromOffset(x, px(1))
+				zt.Size = UDim2.fromOffset(math.max(px(12), px(cx - l / 2 - 1) - x), px(8))
+			end
+			placer()
+			local c = GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(placer)
+			zt.Destroying:Connect(function()
+				c:Disconnect()
+			end)
+		end
 		local titre = Kit.titre(
 			zt,
 			o.titre,

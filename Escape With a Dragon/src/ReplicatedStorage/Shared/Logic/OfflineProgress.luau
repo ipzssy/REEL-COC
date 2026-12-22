@@ -37,7 +37,9 @@ function OfflineProgress.compute(i: Input): Result
 	local transportable = math.floor(i.lizardOrbsPerSecond * elapsed * i.efficiency)
 	local available = produced + i.collectorStart
 	local sold = math.min(available, transportable)
-	local leftover = math.min(i.collectorCapacity, available - sold)
+	-- le plafond borne la production de l'absence, jamais les orbes déjà là : au départ, celles des habitats et en vol
+	-- rejoignent le collecteur (100 ou 250 orbes) et une simple reconnexion les ramenait à 60, sans un mot
+	local leftover = math.min(math.max(i.collectorCapacity, i.collectorStart - sold), available - sold)
 	return {
 		elapsed = elapsed,
 		realElapsed = real,

@@ -679,9 +679,13 @@ function Monde9.apply(model: Model, index: number): boolean
 		if k > GameConfig.Monde9.MaxLightsPerBiome then
 			break
 		end
+		local place = l.pos + decalage
+		if math.abs(place.Z - centre.Z) > Layout.BiomeLength / 2 + 15 then
+			continue -- lumière de la maquette restée à l'origine, hors de ce biome
+		end
 		local a = Instance.new("Attachment")
-		a.WorldPosition = l.pos + decalage
-		a.Parent = holder
+		a.Parent = holder -- AVANT WorldPosition : sans parent, l'attache oublie la place de son support et part au loin
+		a.WorldPosition = place
 		local pl = Instance.new("PointLight")
 		pl.Color = Color3.fromHex(lueur(l.color))
 		pl.Range = range(l.energy)

@@ -6,6 +6,7 @@ local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
 local Catalog = require(Shared.Catalog)
 local Fusion = require(Shared.Logic.Fusion)
+local Economy = require(Shared.Logic.Economy)
 local Layout = require(Shared.Config.Layout)
 local Net = require(Shared.Net)
 local Guard = require(script.Parent.Guard)
@@ -66,7 +67,7 @@ function FusionService.fuse(player: Player, uidA: string, uidB: string, confirme
 	local res = Fusion.result(a, b, recipe, SIZE_RANK)
 	local cost = FusionService.costFor(a.species, res.mutation)
 	if not Session.spend(player, cost) then
-		return false, "Pas assez d'argent (" .. cost .. " pièces)", nil
+		return false, "Pas assez d'argent (" .. Economy.texte(cost) .. " pièces)", nil
 	end
 	-- transaction : les deux dragons partent, le nouveau arrive (aucun état intermédiaire sauvegardé entre les deux)
 	profile.dragons[uidA] = nil

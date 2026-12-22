@@ -1,8 +1,8 @@
 --!strict
 -- CQ V6 lot 2 : Models téléversés (Open Cloud, gratuit, compte créateur) pour le décor des maquettes V2.
--- Un Model par biome (blender/exports/monde9/biome<i>/Biome<ii>_Tout_RBX.fbx, pré-inversé en X). Ses MeshParts sont importés dans
+-- Un Model par biome (blender/exports/monde9/biome<i>/Biome<ii>_Tout_RBX.fbx). Ses MeshParts sont importés dans
 -- ServerStorage.Monde9Meshes.Biome<ii> (enregistré avec la place) : Monde9 les y lit, sans requête au démarrage.
--- MeshParts importés avec CollisionFidelity = Box (décor sans collision). Orientation : FBX pré-inversé en X, faces du terrain retournées (blender/scripts/monde9/miroir_fbx_roblox.py).
+-- MeshParts importés avec CollisionFidelity = Box (décor sans collision). Orientation : ces modèles sont retournés, à réparer après import (tools/studio/install_monde9_endroit.luau).
 -- Trace seulement : ces ids servent à réimporter (InsertService:LoadAsset) si le dossier est perdu.
 local Monde9Assets: { [string]: number } = {
 	-- CQ V10 : sols de chemin propres à chaque biome, relief creusé sous l'eau (4) et la lave (6), glace en verre (5),

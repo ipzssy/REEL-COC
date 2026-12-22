@@ -260,6 +260,7 @@ local carte: GuiObject? = nil
 local montree, depliee, finDepliee = 0, true, 0
 local majBulle: (({ [string]: any }) -> ())? = nil
 local repereInvite: Attachment? = nil -- V253 : point de l'invite « Poser », au-dessus du lit (visible)
+local uidInvite: string? = nil -- dragon proposé par cette invite
 
 local function envoyer(action: string)
 	Net.event("Assistance"):FireServer(action)
@@ -371,7 +372,8 @@ local function construireBulle(n: number, s: { [string]: any })
 			}
 		)
 		Kit.marge(q, 0.8, 0.5)
-		Kit.texte(q, e.q, { t = 1.05, multi = true, couleur = Color3.fromHex("33496c") })
+		local precision = if Kit.format == "Phone" or Kit.format == "Tablet" then e.qTactile or e.q else e.q
+		Kit.texte(q, precision, { t = 1.05, multi = true, couleur = Color3.fromHex("33496c") })
 	end
 	if n == ID.bapteme then
 		-- V253 : l'intention « commencer » est envoyée au serveur, qui décide de tout (BaptemeService)
@@ -469,7 +471,10 @@ local function majInvite(s: { [string]: any })
 		end
 		return
 	end
-	if repereInvite and repereInvite.Parent == dalle then
+	-- l'invite reste tant que SON dragon attend encore une place (fusionné, libéré ou devenu monture : elle en propose un
+	-- autre ; avant, elle gardait l'ancien et la touche E ne faisait plus rien)
+	local propose = if uidInvite then s.dragons[uidInvite] else nil
+	if repereInvite and repereInvite.Parent == dalle and propose and not propose.slot and not propose.role then
 		return
 	end
 	if repereInvite then
@@ -514,7 +519,7 @@ local function majInvite(s: { [string]: any })
 	etiquette.Parent = marque
 	marque.Parent = repere
 	repere.Parent = dalle
-	repereInvite = repere
+	repereInvite, uidInvite = repere, uid
 end
 
 function dessiner()
@@ -729,8 +734,9 @@ local function image()
 		Hud.touches = {}
 		return
 	end
-	if niveau(s) == "discret" then
-		-- discret : seulement la bulle (repliée par défaut), ni flèche, ni halo, ni chemin
+	if niveau(s) == "discret" or (not c and n == ID.voler_libre and s.mounted) then
+		-- discret : seulement la bulle (repliée par défaut), ni flèche, ni halo, ni chemin. De même une fois en selle : la
+		-- bulle doit rester pour dire comment décoller (elle disparaissait à ce moment-là)
 		v.Visible = true
 		halo.Visible, fleche.Visible, pan.Visible = false, false, false
 		if carte then
@@ -879,7 +885,8 @@ function Tutoriel.start()
 			majInvite(State.Current)
 		end
 		local n, s = etape()
-		local sig = tostring(n)
+		-- en selle, « Monter ! » devient « Décoller ! » : la bulle est redessinée
+		local sig = tostring(n) .. (if n == ID.voler_libre and s and s.mounted then ".0" else "")
 		if n == nil or not s then
 			if signature ~= "" then
 				signature = ""

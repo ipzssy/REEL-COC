@@ -344,7 +344,11 @@ end
 -- « Il te manque … » : jamais un refus sans explication
 function Commun.tropCher(ctx: Ctx, cout: number, quoi: string)
 	local argent = ctx.s.money
-	local parMin = Donnees.production(ctx.s)
+	local parMin, orbes = Donnees.production(ctx.s)
+	local _, _, debit = Donnees.transport(ctx.s)
+	if debit > 0 and orbes > debit then -- lézards débordés : seul ce qu'ils portent est vendu
+		parMin *= debit / orbes
+	end
 	local d = Fenetre.dialogue(ctx.gui, { titre = "Pas assez de pièces", couleur = "rebirth", l = 36, h = 20 })
 	local lig = Kit.zone(d.corps, en(0, 0.2, d.l, 2))
 	Kit.ligne(lig, 0.4)

@@ -62,11 +62,11 @@ local function courtPourDeVrai(player: Player): boolean
 	return hum.FloorMaterial ~= Enum.Material.Air and Vector3.new(vit.X, 0, vit.Z).Magnitude >= 4
 end
 
--- indice de la piste sous le joueur (nil = hors de toute piste ou entraînement interdit)
-local function pisteSous(player: Player): number?
+-- indice de SA piste si le joueur est dans son cercle (immobile ou non), nil sinon
+local function dansCercle(player: Player): number?
 	local v = Session.Volatile[player]
 	local root = rootOf(player)
-	if not v or not root or not courtPourDeVrai(player) then
+	if not v or not root then
 		return nil
 	end
 	-- 2026-12-19 : seul le PROPRIÉTAIRE s'entraîne sur sa piste (un visiteur peut la regarder, pas l'utiliser)
@@ -89,6 +89,12 @@ function PisteService.stop(player: Player)
 	end
 	player:SetAttribute("Entrainement", nil)
 	player:SetAttribute("PisteBase", nil)
+end
+
+-- « Quitter » : la course automatique ne reprend qu'après être SORTI du cercle
+function PisteService.quitter(player: Player)
+	sortis[player] = true
+	PisteService.stop(player)
 end
 
 local aventure: { [Player]: number } = {} -- horloge du dernier tick avec un œuf porté (XP d'aventure)
@@ -134,9 +140,12 @@ local function tick()
 		else
 			aventure[player] = nil
 		end
-		local i = pisteSous(player)
+		local cercle = dansCercle(player)
+		if not cercle then
+			sortis[player] = nil -- audit F123 : seulement en SORTANT du cercle, pas en s'y arrêtant
+		end
+		local i = if cercle and courtPourDeVrai(player) then cercle else nil
 		if not i then
-			sortis[player] = nil
 			if v.training then
 				PisteService.stop(player) -- progression conservée
 			end
@@ -273,7 +282,7 @@ local function statue(m: Instance, at: CFrame): Model
 			griffe.CanCollide = false
 		end
 	end
-	for k = 0, 3 do
+	for k = 0, 2 do
 		local crete = Instance.new("WedgePart")
 		crete.Name = "Crete"
 		crete.Anchored = true
@@ -288,7 +297,7 @@ local function statue(m: Instance, at: CFrame): Model
 		s,
 		"QueueBout",
 		Vector3.new(0.22, 0.2, 0.8),
-		at * CFrame.new(-0.2, 0.68, 1.6) * CFrame.Angles(0, -0.6, 0),
+		at * CFrame.new(0.34, 0.7, 1.68) * CFrame.Angles(0, -0.6, 0),
 		PIERRE,
 		Enum.Material.Slate
 	)
@@ -414,10 +423,7 @@ function PisteService.start()
 		construire(i, dossier)
 	end
 	dossier.Parent = monde
-	Guard.on("Piste", { { kind = "string", oneOf = { "quitter" } } }, function(player)
-		sortis[player] = true
-		PisteService.stop(player)
-	end)
+	Guard.on("Piste", { { kind = "string", oneOf = { "quitter" } } }, PisteService.quitter)
 	local function suivre(player: Player)
 		player.CharacterRemoving:Connect(function()
 			PisteService.stop(player)

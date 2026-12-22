@@ -7,8 +7,9 @@ local Cfg = require(game.ReplicatedStorage.Shared.Config.Arene)
 local AreneFx = require(UI.Parent.Controllers.AreneFx)
 local Fenetre = require(UI.Fenetre)
 local Kit = require(UI.Kit)
+local Cartes = require(UI.Cartes)
 local Donnees = require(UI.Donnees)
-local dim, en = Kit.dim, Kit.en
+local dim, en, px, creer = Kit.dim, Kit.en, Kit.px, Kit.creer
 local hex = Color3.fromHex
 
 local Ecran = {
@@ -101,7 +102,11 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	)
 	Kit.texte(
 		g,
-		p.victoires .. " victoires · " .. p.defaites .. " défaites · " .. p.nuls .. " nuls",
+		Donnees.pluriel(p.victoires, "victoire")
+			.. " · "
+			.. Donnees.pluriel(p.defaites, "défaite")
+			.. " · "
+			.. Donnees.pluriel(p.nuls, "nul"),
 		{ t = 1, couleur = Kit.BLANC, contour = true, ajuste = true, x = Enum.TextXAlignment.Center },
 		{ LayoutOrder = 6 }
 	)
@@ -196,20 +201,67 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			t = 1,
 			multi = true,
 		}, { LayoutOrder = 0 })
-		local slots = Kit.zone(liste, { LayoutOrder = 1, Size = dim(1, -0.8, 0, if tel then 6 else 7.5) })
+		-- audit F144 : trois cases jaunes vides et des noms sans image. Chaque place et chaque ligne montre le dragon.
+		local parUid: { [string]: Donnees.Dragon } = {}
+		for _, e in Donnees.dragons(ctx.s) do
+			parUid[e.uid] = e
+		end
+		local function portrait(parent: Instance, uid: string, l: number, h: number, pos: UDim2)
+			local e = parUid[uid]
+			if not e then
+				return -- l'état du joueur arrive juste après : la ligne garde son texte
+			end
+			Cartes.vue(parent, px(l), px(h), {
+				rarete = e.sp.rarity,
+				mutation = e.d.mutation,
+				cle = "D_" .. e.sp.id,
+				depart = e.d.depart,
+				zoom = 1.12,
+			}).Position =
+				pos
+		end
+		local hs = if tel then 6.6 else 8.6
+		local ls = (ld - 1.2 - 0.8 - 2 * 0.5) / Cfg.Match.TailleEquipe -- largeur d'une place, en rem
+		local lp = math.min(hs - 0.8, ls * 0.46)
+		local slots = Kit.zone(liste, { LayoutOrder = 1, Size = dim(1, -0.8, 0, hs) })
 		Kit.ligne(slots, 0.5)
 		for i = 1, Cfg.Match.TailleEquipe do
 			local d = p.equipe[i]
 			local choisi = i == place
-			local b = Kit.bouton(slots, if d then i .. ". " .. d.nom else i .. ". (libre)", {
-				cle = "ArenePlace" .. i,
-				c = if choisi then "jaune" else "blanc",
-				t = 1,
-			}, { LayoutOrder = i, Size = dim(0.333, -0.4, 1, 0) }, function()
+			local b = creer("TextButton", nil, {
+				Text = "",
+				LayoutOrder = i,
+				Size = dim(0, ls, 1, 0),
+				BackgroundColor3 = if choisi then hex("ffd75c") else Kit.BLANC,
+			})
+			Kit.coin(b, 1)
+			Kit.contour(b, if choisi then 0.3 else 0.17, if choisi then hex("ff9d1f") else Kit.TRAIT)
+			local xt = 0.8
+			if d and parUid[d.uid] then
+				portrait(b, d.uid, lp, hs - 0.8, dim(0, 0.4, 0, 0.4))
+				xt = lp + 0.9
+			end
+			local mots = Kit.zone(b, { Position = dim(0, xt, 0, 0), Size = dim(1, -xt - 0.4, 1, 0) })
+			Kit.pile(mots, 0.1, Enum.VerticalAlignment.Center)
+			Kit.texte(mots, "Place " .. i, { t = 0.95, couleur = Kit.SOURD, ajuste = true }, {
+				LayoutOrder = 1,
+				Size = dim(1, 0, 0, 1.4),
+			})
+			Kit.titre(mots, if d then d.nom else "Libre", 1.2, {
+				LayoutOrder = 2,
+				Size = dim(1, 0, 0, 1.6),
+			}, { ajuste = true, couleur = if d then nil else Kit.SOURD })
+			if d then
+				Kit.texte(mots, Cfg.NomsElements[d.element] or d.element, { t = 0.95, ajuste = true }, {
+					LayoutOrder = 3,
+					Size = dim(1, 0, 0, 1.4),
+				})
+			end
+			Kit.cliquable(b, "ArenePlace" .. i, function()
 				etat.place = i
 				ctx.refaire()
 			end)
-			local _ = b
+			b.Parent = slots
 		end
 		local sel = p.equipe[place]
 		if sel then
@@ -225,10 +277,14 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			for _, e in p.equipe do
 				dans = dans or e.uid == d.uid
 			end
-			local r = rangee(10 + i, if tel then 2.6 else 3, if dans then hex("ffe08a") else nil)
+			local hr = if tel then 3.4 else 3.8
+			local r = rangee(10 + i, hr, if dans then hex("ffe08a") else nil)
+			portrait(r, d.uid, hr - 0.5, hr - 0.5, dim(0, 0.25, 0, 0.25))
+			local xt = hr + 0.4
 			Kit.texte(r, d.nom, { t = 1.1, police = "gras", ajuste = true }, {
-				Position = dim(0, 0.8, 0, 0.2),
-				Size = dim(0.4, 0, 0, 1.4),
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = dim(0, xt, 0.5, 0),
+				Size = dim(0.38, -xt, 0, 1.6),
 			})
 			Kit.texte(
 				r,
@@ -241,7 +297,11 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 					t = 0.95,
 					ajuste = true,
 				},
-				{ Position = dim(0.4, 0.4, 0, 0.2), Size = dim(0.38, 0, 0, 1.4) }
+				{
+					AnchorPoint = Vector2.new(0, 0.5),
+					Position = dim(0.38, 0.5, 0.5, 0),
+					Size = dim(0.41, -0.5, 0, 1.5),
+				}
 			)
 			Kit.bouton(
 				r,
@@ -271,15 +331,16 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		)
 		for i, r in Cfg.Recompenses do
 			local a = p.possede[r.id] == true
-			local row = rangee(i, if tel then 2.6 else 3, if a then hex("e2f7d8") else nil)
+			local row = rangee(i, if tel then 3 else 3.2, if a then hex("e2f7d8") else nil)
 			Kit.texte(row, (if r.type == "titre" then "Titre « " .. r.nom .. " »" else r.nom), {
 				t = 1.05,
 				police = "gras",
 				ajuste = true,
-			}, { Position = dim(0, 0.8, 0, 0.2), Size = dim(0.45, 0, 0, 1.4) })
+			}, { AnchorPoint = Vector2.new(0, 0.5), Position = dim(0, 0.8, 0.5, 0), Size = dim(0.45, 0, 0, 1.6) })
 			Kit.texte(row, condition(r), { t = 0.95, ajuste = true }, {
-				Position = dim(0.45, 0.6, 0, 0.2),
-				Size = dim(0.3, 0, 0, 1.4),
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = dim(0.45, 1.2, 0.5, 0),
+				Size = dim(0.33, -1, 0, 1.5),
 			})
 			local txt, coul = "Verrouillé", "gris"
 			if a and r.type == "titre" then

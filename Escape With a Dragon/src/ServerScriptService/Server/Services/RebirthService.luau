@@ -68,10 +68,7 @@ function RebirthService.start()
 			Session.notify(
 				player,
 				"Error",
-				string.format(
-					"Il faut %d emplacements de production débloqués",
-					RebirthService.requiredSlots(profile)
-				)
+				string.format("Il faut %d habitats débloqués", RebirthService.requiredSlots(profile))
 			)
 			return
 		end

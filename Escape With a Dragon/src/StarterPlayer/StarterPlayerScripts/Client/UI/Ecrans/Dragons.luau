@@ -102,7 +102,7 @@ local function details(ctx: Fenetre.Ctx, e: Donnees.Dragon, mieux: { [string]: n
 		p,
 		3,
 		"speed",
-		"Aller-retour",
+		"Temps par orbe",
 		Donnees.dec(e.v.trajet, 1) .. " s",
 		1 / e.v.trajet / mieux.vite,
 		hex("f2c200")
@@ -455,8 +455,10 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 	local e = choix :: Donnees.Dragon
 	local m = if tel then 0.6 else 0.9
 	local li = lf - 2 * m
-	local stats = if tel then 2 else 4 -- téléphone : les quatre jauges sont dans « Détails »
-	local ht = math.min(15, ctx.h - m * 2 - 4.6 - (stats * 2.45 + 1.3) - 8)
+	-- audit F156 : le portrait laisse exactement la place des lignes de texte, des actions et du panneau des jauges
+	-- (téléphone : une jauge et « Détails » ; ailleurs quatre jauges). Sur console, « Puissance » sortait du panneau.
+	local panneau = if tel then 2.45 + 0.35 + 2.8 + 1.2 else 4 * 2.45 + 3 * 0.35 + 1.2
+	local ht = math.min(15, ctx.h - (2 * m + 0.5 + 5.1 + 7.4) - panneau)
 	Commun.fiche(ctx, f, { Position = dim(0, m, 0, m) }, li, ht, Commun.sujetDragon(e), {
 		{ "Fermer", "blanc" },
 		{
@@ -526,7 +528,7 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 			p,
 			3,
 			"speed",
-			"Aller-retour",
+			"Temps par orbe",
 			Donnees.dec(e.v.trajet, 1) .. " s",
 			1 / e.v.trajet / mieux.vite,
 			hex("f2c200")
@@ -578,7 +580,7 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 		if place then
 			ctx.envoyer("AssignDragon", e.uid, place)
 		else
-			ctx.notifier("Error", "Toutes tes dalles sont prises : retire un dragon ou achète une place")
+			ctx.notifier("Error", "Tous tes habitats sont pris : retire un dragon ou achète un habitat")
 		end
 	end)
 	Kit.bouton(

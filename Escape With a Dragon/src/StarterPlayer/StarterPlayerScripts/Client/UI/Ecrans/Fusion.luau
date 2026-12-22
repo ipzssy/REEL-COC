@@ -212,10 +212,10 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	creer("UIGradient", f, {
 		Rotation = 10,
 		Color = ColorSequence.new({
-			k(0, hex("ffd45c")),
-			k(0.6, hex("ffd45c")),
-			k(0.605, hex("62d4f5")),
-			k(1, hex("62d4f5")),
+			k(0, hex("ffd45c")), -- de l'or des deux dragons au bleu du résultat (avant : deux aplats coupés net)
+			k(0.45, hex("ffae7a")),
+			k(0.7, hex("c79be8")),
+			k(1, hex("6fb9f7")),
 		}),
 	})
 	Kit.ecailles(f, 1.4, 0.25)

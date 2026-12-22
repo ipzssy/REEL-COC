@@ -19,10 +19,10 @@ local LISTE = {
 	{ "OrbSellValue", "orb", "Valeur des orbes", "29b6f6" },
 	{ "LizardHarvestSpeed", "speedLizard", "Vitesse des lézards", "12a474" },
 	{ "LizardSlots", "lizard", "Lézards actifs", "7fd35a" },
-	{ "ProductionSlots", "production", "Dragons producteurs", "ff8d6b" },
+	{ "ProductionSlots", "production", "Habitats de dragons", "ff8d6b" },
 	{ "Strength", "strength", "Force", "ff9aa3" },
 	{ "RollLuck", "chance", "Chance de Roll", "58cfc0" },
-	{ "RollSlots", "roll", "Stations de Roll", "ffc27a" },
+	{ "RollSlots", "roll", "Socles de Roll", "ffc27a" },
 } :: { { string } }
 
 -- CQ V3 : dernier achat envoyé (l'écran est reconstruit quand le serveur confirme : l'effet est joué sur la nouvelle carte)
@@ -119,6 +119,26 @@ local function celebrer(f: Frame, v: GuiObject, plaque: GuiObject, avant: TextLa
 	task.delay(0.75, gainTxt.Destroy, gainTxt)
 end
 
+-- CQ V10 final : progression (même règle que le simulateur F4 ; à pied, sans monture). ESTIMATION affichée comme telle.
+local BAL = GameConfig.Balance.Profiles[GameConfig.Balance.Active] or GameConfig.Balance.Profiles.Ancien
+local CFG: ProgressionInfo.Cfg = {
+	PenaltyPerKg = GameConfig.Eggs.CarrySpeedPenaltyPerKg,
+	MinFactor = GameConfig.Eggs.MinCarrySpeedFactor,
+	MaxStrengthLevel = GameConfig.Upgrades.Strength.Max,
+	Relief = BAL.FloorStrengthRelief,
+	GuardianBase = GameConfig.Guardian.BaseSpeed,
+	GuardianPerBiome = BAL.GuardianSpeedPerBiome,
+	Marge = 0.9,
+	Biomes = 12,
+	Seuils = GameConfig.Guardian.RiskThresholds, -- même règle que le mot affiché sur l'œuf
+}
+-- ce que la Force change vraiment : le ralentissement d'un œuf Gros, règle du serveur (poids ET plancher de taille). Avant,
+-- « Œuf porté sans ralentir : 16,5 kg » alors qu'un œuf de 16 kg ralentissait encore de 15 %.
+local function ralentiGros(force: number, niveau: number): string
+	local g = Catalog.Sizes.Gros
+	return Donnees.net((1 - ProgressionInfo.facteur(g.weightKg, BAL.CarryFloor.Gros or 0, force, niveau, CFG)) * 100)
+end
+
 local function valeur(id: string, n: number): string
 	local u = GameConfig.Upgrades[id]
 	if id == "LizardSlots" then
@@ -141,7 +161,7 @@ local function avantage(id: string, n: number, s: any): string
 		return 1 + ((s.indexBonus or {})[stat] or 0) + ((s.companionBonus or {})[stat] or 0)
 	end
 	if id == "Strength" then
-		return "Œuf porté sans ralentir : " .. Donnees.net((5 + n * u.PerLevel) * bonus("strength") * 0.5) .. " kg"
+		return "Œuf Gros : −" .. ralentiGros((5 + n * u.PerLevel) * bonus("strength"), n) .. " % de vitesse"
 	elseif id == "Speed" then
 		return "Tu cours à " .. Donnees.net((GameConfig.Player.BaseWalkSpeed + n * u.PerLevel) * bonus("speed"))
 	elseif id == "RollLuck" then
@@ -158,21 +178,6 @@ local function avantage(id: string, n: number, s: any): string
 	return "Un Roll de plus en même temps"
 end
 
--- CQ V10 final : progression (même règle que le simulateur F4 ; à pied, sans monture). ESTIMATION affichée comme telle.
-local BAL = GameConfig.Balance.Profiles[GameConfig.Balance.Active] or GameConfig.Balance.Profiles.Ancien
-local CFG: ProgressionInfo.Cfg = {
-	PenaltyPerKg = GameConfig.Eggs.CarrySpeedPenaltyPerKg,
-	MinFactor = GameConfig.Eggs.MinCarrySpeedFactor,
-	MaxStrengthLevel = GameConfig.Upgrades.Strength.Max,
-	Relief = BAL.FloorStrengthRelief,
-	GuardianBase = GameConfig.Guardian.BaseSpeed,
-	GuardianPerBiome = BAL.GuardianSpeedPerBiome,
-	Marge = 0.9,
-	Biomes = 12,
-	Seuils = GameConfig.Guardian.RiskThresholds, -- même règle que le mot affiché sur l'œuf
-}
-local COURT = { Petit = "Petit", Moyen = "Moyen", DemiGrand = "Demi", Grand = "Grand", Gros = "Gros" }
-
 local function mesures(s: any, dv: number, df: number): (number, number, number)
 	return Donnees.mesuresPortage(s, dv, df)
 end
@@ -187,36 +192,30 @@ local function txtBiome(b: number): string
 	return if b <= 0 then "aucun" else "biome " .. b
 end
 
-local function progression(s: any): { string }
+-- audit F103 : ce que montre « Détails » : jusqu'où chaque taille d'œuf se rapporte, puis trois phrases courtes
+type Portee = { nom: string, kg: number, biome: number }
+type Progression = { portees: { Portee }, vitesse: string, force: string, note: string, conseil: string }
+
+local function progression(s: any): Progression
 	local v, f, nf = mesures(s, 0, 0)
 	local moyen = biomeTaille(v, f, nf, "Moyen")
-	local l1: string
-	if moyen >= CFG.Biomes then
-		l1 = "Avec un œuf Moyen, les œufs sont « Accessibles » jusqu'au biome 12 (nids 2 et 3)."
-	else
+	local note = "Un œuf Gros te ralentit de " .. ralentiGros(f, nf) .. " %."
+	if moyen < CFG.Biomes then
 		local sz = Catalog.Sizes.Moyen
 		local k = ProgressionInfo.facteur(sz.weightKg, BAL.CarryFloor.Moyen or 0, f, nf, CFG)
 		local besoin = ProgressionInfo.vitesseRequise(moyen + 1, k, CFG)
-		l1 = string.format(
-			"Œuf Moyen « Accessible » (nids 2 et 3) : %s. Biome %d : il faut %s de vitesse (tu as %s).",
-			if moyen <= 0 then "aucun biome" else "jusqu'au biome " .. moyen,
+		note = string.format(
+			"Biome %d avec un œuf Moyen : il faut %s de vitesse, tu as %s. %s",
 			moyen + 1,
 			Donnees.net(besoin),
-			Donnees.net(v)
+			Donnees.net(v),
+			note
 		)
 	end
-	local parts = {}
+	local portees: { Portee } = {}
 	for _, sz in Catalog.SizeList do
-		table.insert(
-			parts,
-			(COURT[sz.id] or sz.name) .. " " .. sz.weightKg .. " kg → " .. txtBiome(biomeTaille(v, f, nf, sz.id))
-		)
+		table.insert(portees, { nom = sz.name, kg = sz.weightKg, biome = biomeTaille(v, f, nf, sz.id) })
 	end
-	local l2 = "Œufs : "
-		.. table.concat(parts, " · ")
-		.. " · sans ralentir ≤ "
-		.. Donnees.net(ProgressionInfo.poidsSansRalentir(f))
-		.. " kg"
 	-- Vitesse (V318 : Piste draconique) : combien de niveaux de piste pour le biome suivant (œuf Moyen)
 	local nv = if type(s.piste) == "table" then s.piste.level or 0 else 0
 	local restant = math.max(0, PisteDraconique.Max - nv)
@@ -248,12 +247,9 @@ local function progression(s: any): { string }
 	else
 		local v3, f3, nf3 = mesures(s, 0, 1)
 		local g0, g1 = biomeTaille(v, f, nf, "Gros"), biomeTaille(v3, f3, nf3, "Gros")
-		lf = "Force +1 : +"
-			.. Donnees.net(ProgressionInfo.poidsSansRalentir(f3 - f))
-			.. " kg sans ralentir, œuf Gros "
+		lf = "Force +1 : œuf Gros "
 			.. (if g1 > g0 then txtBiome(g0) .. " → " .. txtBiome(g1) else "toujours " .. txtBiome(g0))
 	end
-	local l3 = lv .. "  ·  " .. lf
 	-- CQ intégration V2 : un conseil court pour le débutant ; les calculs restent dans « Détails »
 	local conseil: string
 	if moyen >= CFG.Biomes then
@@ -268,7 +264,7 @@ local function progression(s: any): { string }
 	else
 		conseil = string.format("Conseil : la Force et l'entraînement t'aideront à atteindre le biome %d.", moyen + 1)
 	end
-	return { l1, l2, l3, conseil }
+	return { portees = portees, vitesse = lv, force = lf, note = note, conseil = conseil }
 end
 
 function Ecran.signature(s: { [string]: any }, etat: { [string]: any }): string
@@ -299,9 +295,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local tel = Kit.tel()
 	local e = if tel then 0.6 else 0.9
 	-- CQ intégration V2 : une seule ligne de conseil ; les calculs détaillés sont facultatifs (bouton « Détails »)
-	local bande = if tel then 2.9 else 3.2
+	local bande = if tel then 3.5 else 3.2
 	local l, h = (ctx.l - 3 * e) / 4, (ctx.h - 2 * e - bande) / 2
-	local lignes = progression(s)
+	local prog = progression(s)
 	local bp = Kit.boite(c, en(0, ctx.h - bande, ctx.l, bande), {
 		coin = 1,
 		trait = 0.15,
@@ -309,7 +305,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	})
 	bp.Name = "Progression"
 	local lb = if tel then 7.5 else 8.5
-	Kit.texte(bp, lignes[4], {
+	Kit.texte(bp, prog.conseil, {
 		t = if tel then 0.9 else 1.05,
 		police = "gras",
 		couleur = Kit.ENCRE,
@@ -323,23 +319,49 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	Kit.bouton(bp, "Détails", { cle = "DetailsForge", c = "blanc", i = "stats", t = 0.95 }, {
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = dim(1, -0.4, 0.5, 0),
-		Size = dim(0, lb, 0, bande - 0.7),
+		Size = dim(0, lb, 0, bande - (if tel then 0.5 else 0.7)),
 	}, function()
 		local d =
-			Fenetre.dialogue(ctx.gui, { titre = "Tes œufs et tes biomes", couleur = "ameliorations", l = 52, h = 24 })
-		local pu = Kit.puits(d.corps, en(0, 0, d.l, d.h - 4))
-		Kit.marge(pu, 0.8, 0.6)
-		Kit.pile(pu, 0.6)
-		for k = 1, 3 do
-			Kit.texte(pu, lignes[k], { t = 1, multi = true, couleur = if k == 1 then Kit.ENCRE else Kit.SOURD }, {
-				LayoutOrder = k,
-				Size = dim(1, 0, 0, 0),
+			Fenetre.dialogue(ctx.gui, { titre = "Tes œufs et tes biomes", couleur = "ameliorations", l = 52, h = 27 })
+		-- une carte par taille : l'œuf dessiné à sa taille, son poids, le biome le plus loin d'où il se rapporte
+		local n = #prog.portees
+		local lc = (d.l - (n - 1) * 0.6) / n
+		for k, x in prog.portees do
+			local f = Kit.boite(d.corps, en((k - 1) * (lc + 0.6), 0, lc, 10), { coin = 1, trait = 0.15 })
+			f.Name = "Taille" .. k
+			Kit.icone(f, "egg", 2.6 + 0.45 * k, {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = dim(0.5, 0, 0, 2.5),
+			})
+			local centre = { t = 1.05, police = "gras", ajuste = true, x = Enum.TextXAlignment.Center }
+			-- audit F143 : la pastille du biome touchait le poids
+			Kit.texte(f, x.nom, centre, { Position = dim(0, 0.3, 0, 4.75), Size = dim(1, -0.6, 0, 1.4) })
+			Kit.texte(
+				f,
+				x.kg .. " kg",
+				{ t = 0.85, couleur = Kit.SOURD, ajuste = true, x = Enum.TextXAlignment.Center },
+				{ Position = dim(0, 0.3, 0, 6), Size = dim(1, -0.6, 0, 1.25) }
+			)
+			Kit.plaque(
+				f,
+				if x.biome <= 0 then "Trop lourd" else "Biome " .. x.biome,
+				if x.biome <= 0 then hex("8e8a80") else hex("2fbf4a"),
+				Kit.BLANC,
+				0.95,
+				{ AnchorPoint = Vector2.new(0.5, 1), Position = dim(0.5, 0, 1, -0.4) }
+			)
+		end
+		for k, x in
+			{ { "speedPlayer", prog.vitesse }, { "strength", prog.force }, { "stats", prog.note } } :: { { string } }
+		do
+			local z = Kit.zone(d.corps, { Position = dim(0, 0, 0, 8 + 2.1 * k), Size = dim(1, 0, 0, 1.9) })
+			Kit.icone(z, x[1], 1.7, { AnchorPoint = Vector2.new(0, 0.5), Position = dim(0, 0.2, 0.5, 0) })
+			Kit.texte(z, x[2], { t = 1, ajuste = true }, {
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = dim(0, 2.4, 0.5, 0),
+				Size = dim(1, -2.6, 0, 1.4),
 			})
 		end
-		Kit.texte(pu, "Estimation, à pied, sans monture.", { t = 0.9, couleur = Kit.SOURD }, {
-			LayoutOrder = 4,
-			Size = dim(1, 0, 0, 1.4),
-		})
 		Kit.bouton(d.corps, "Fermer", { cle = "FermerDetailsForge", c = "blanc" }, {
 			Position = dim(0, 0, 1, -3.4),
 			Size = dim(1, 0, 0, 3.4),
@@ -433,7 +455,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				return string.format("Piste %d %%", math.floor(pr * 100))
 			end
 			local bs = Kit.bouton(f, station(), { cle = "Acheter_" .. id, c = "bleu", i = "strength" }, pb, function()
-				ctx.notifier("Info", "Force et vitesse : cours gratuitement sur la Piste draconique devant ta base.")
+				ctx.notifier("Info", "Force et vitesse : cours gratuitement sur la Piste draconique de ta base.")
 			end)
 			bs.o:SetAttribute("Entrainement", true)
 			ctx.vif(function()

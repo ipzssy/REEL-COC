@@ -182,6 +182,13 @@ local SUFFIXES = {
 }
 
 -- Affichage compact : 1234 -> "1.23K".
+-- « 53,5 K » : même valeur que Economy.format, écrite à la française (écrans, messages du serveur, panneaux du village)
+function Economy.texte(n: number): string
+	local s = Economy.format(n)
+	local nombre, suffixe = string.match(s, "^([%-%d%.]+)(%u.*)$") -- majuscule : « 1,23e70 » reste collé
+	return (string.gsub(if nombre and suffixe then nombre .. " " .. suffixe else s, "%.", ","))
+end
+
 function Economy.format(n: number): string
 	if n ~= n then
 		return "0"

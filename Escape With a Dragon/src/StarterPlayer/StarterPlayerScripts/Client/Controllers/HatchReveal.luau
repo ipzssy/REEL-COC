@@ -196,6 +196,7 @@ local function buildGui(): (ScreenGui, GuiButton, Frame)
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Eclosion"
 	gui.IgnoreGuiInset = true
+	gui.ClipToDeviceSafeArea = false -- audit F164 : les rayons étaient coupés net au bord d'un téléphone à encoche
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 50
 	local flash = Instance.new("Frame")
@@ -213,10 +214,10 @@ local function buildGui(): (ScreenGui, GuiButton, Frame)
 			b.BackgroundColor3 = Color3.new(0, 0, 0)
 			b.BorderSizePixel = 0
 			b.AnchorPoint = Vector2.new(0, y)
-			b.Position = UDim2.fromScale(0, y)
-			b.Size = UDim2.fromScale(1, 0)
+			b.Position = UDim2.new(0, -200, y, 0) -- jusqu'aux bords d'un téléphone à encoche
+			b.Size = UDim2.new(1, 400, 0, 0)
 			b.Parent = gui
-			TweenService:Create(b, TweenInfo.new(0.4), { Size = UDim2.fromScale(1, 0.05) }):Play()
+			TweenService:Create(b, TweenInfo.new(0.4), { Size = UDim2.new(1, 400, 0.05, 0) }):Play()
 		end
 	end
 	gui.Parent = player:WaitForChild("PlayerGui")
@@ -247,6 +248,14 @@ end
 local function showCard(gui: ScreenGui, r: Reveal, species: any, rarityColor: Color3)
 	local s = State.Current
 	local libre = if s and not r.slot then Donnees.placeLibre(s) else nil
+	-- mêmes nombres que la fiche du dragon : mutation et multiplicateurs de vente compris (au Rebirth 10, la carte
+	-- annonçait une orbe onze fois trop petite)
+	local v = if s
+		then Donnees.vue(
+			s,
+			{ species = r.species, size = r.size, mutation = r.mutation, power = r.power, level = 1 } :: any
+		)
+		else nil
 	local function poser()
 		if libre and r.uid then
 			Net.event("AssignDragon"):FireServer(r.uid, libre)
@@ -262,9 +271,9 @@ local function showCard(gui: ScreenGui, r: Reveal, species: any, rarityColor: Co
 		taille = r.size,
 		depart = r.depart,
 		stats = {
-			{ "strength", "Puissance", r.power },
-			{ "orb", "Valeur d'une orbe", r.orbValue },
-			{ "speed", "Vitesse de vol", species.baseStats.speed },
+			{ "strength", "Puissance", if v then v.puissance else r.power },
+			{ "orb", "Valeur d'une orbe", if v then v.orbe else r.orbValue },
+			{ "speed", "Vitesse de vol", if v then v.vitesse else species.baseStats.speed },
 		},
 		boutons = {
 			if libre then { "Poser dans un habitat", "vert", "home", poser } else { "Continuer", "vert", "ok" },
@@ -643,6 +652,10 @@ local function play(r: Reveal)
 	Lighting.Brightness = 1.4
 	Lighting.ClockTime = 14
 	Lighting.ExposureCompensation = 0
+	local pose = {}
+	for k in oldLight do
+		pose[k] = (Lighting :: any)[k]
+	end
 	local cc = Instance.new("ColorCorrectionEffect")
 	cc.Name = "EclosionTeinte"
 	cc.Parent = Lighting
@@ -651,6 +664,13 @@ local function play(r: Reveal)
 	scene.Parent = Workspace
 	local gui, skip, flash = buildGui()
 	hideHud()
+	-- audit F118 : un duel commence pendant la scène : on l'écourte et on rend la caméra (AreneFx reprend la sienne)
+	local duel = player:GetAttributeChangedSignal("EnDuel"):Connect(function()
+		if player:GetAttribute("EnDuel") == true then
+			skipRequested = true
+			gui:Destroy()
+		end
+	end)
 
 	-- 1. socle et œuf
 	buildPedestal(scene, rcol)
@@ -670,7 +690,7 @@ local function play(r: Reveal)
 	cam.FieldOfView = 50
 	cam.CFrame = CFrame.lookAt(ORIGIN + Vector3.new(0, 9, -30), ORIGIN + Vector3.new(0, 2, 0))
 	tween(egg, 0.9 / speed, { CFrame = eggHome }, Enum.EasingStyle.Back)
-	tween(
+	local approche = tween(
 		cam,
 		1.6 / speed,
 		{ CFrame = CFrame.lookAt(ORIGIN + Vector3.new(0, 4.5, -14), ORIGIN + Vector3.new(0, 2.4, 0)) },
@@ -997,6 +1017,7 @@ local function play(r: Reveal)
 			RunService.RenderStepped:Wait()
 		end
 	end
+	approche:Cancel() -- audit F128 : passée tôt, l'approche écrasait le cadrage de la fiche
 	cam.CFrame = CFrame.lookAt(ORIGIN + Vector3.new(-5, 7, -20), ORIGIN + Vector3.new(0, 1.2, 0))
 
 	-- 11. fiche
@@ -1007,6 +1028,7 @@ local function play(r: Reveal)
 		ban:Destroy() -- la fiche reprend la rareté
 	end
 	showCard(gui, r, species, rcol)
+	duel:Disconnect()
 	gui:Destroy()
 	scene:Destroy()
 	cc:Destroy()
@@ -1014,7 +1036,10 @@ local function play(r: Reveal)
 	cam.CFrame = oldCF
 	cam.FieldOfView = oldFov
 	for k, v in oldLight do
-		(Lighting :: any)[k] = v
+		-- audit F125 : le jour (ou la nuit) s'est levé pendant la scène : la valeur du serveur reste
+		if (Lighting :: any)[k] == pose[k] then
+			(Lighting :: any)[k] = v
+		end
 	end
 	restoreHud()
 end
@@ -1027,6 +1052,9 @@ function HatchReveal.enqueue(r: Reveal)
 	playing = true
 	task.spawn(function()
 		while #queue > 0 do
+			while player:GetAttribute("EnDuel") == true do
+				task.wait(0.5) -- les œufs suivants attendent la fin du duel
+			end
 			local nxt = table.remove(queue, 1) :: Reveal
 			local okRun, err = pcall(function()
 				play(nxt)

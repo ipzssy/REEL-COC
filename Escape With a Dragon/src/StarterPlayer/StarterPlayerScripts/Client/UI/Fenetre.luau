@@ -4,6 +4,7 @@
 local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 
+local Onglets = require(game.ReplicatedStorage.Shared.Logic.Onglets)
 local Kit = require(script.Parent.Kit)
 local Royaume = require(script.Parent.Royaume)
 local px, dim, creer, en = Kit.px, Kit.dim, Kit.creer, Kit.en
@@ -184,10 +185,14 @@ export type Options = {
 	fermer: () -> (),
 	onglet: (string) -> (),
 }
--- place prise par les boutons Roblox en haut à gauche, en pixels depuis le bord de la fenêtre (téléphone surtout)
+-- place prise par les boutons Roblox en haut à gauche, en pixels depuis le bord de la fenêtre (téléphone surtout). Le
+-- chat, caché pendant un menu, la rétrécit : on garde la plus grande vue, sinon les onglets glissaient de 44 pixels sous
+-- le doigt au premier changement d'onglet (audit F170).
+local barreRoblox = 0
 local function retraitRoblox(gui: ScreenGui, gauche: number, haut: number): number
 	local i = GuiService.TopbarInset
-	return if haut < i.Max.Y then math.max(0, i.Min.X - gui.AbsolutePosition.X - gauche) else 0
+	barreRoblox = math.max(barreRoblox, i.Min.X)
+	return if haut < i.Max.Y then math.max(0, barreRoblox - gui.AbsolutePosition.X - gauche) else 0
 end
 
 function Fenetre.creer(gui: ScreenGui, o: Options): Fen
@@ -223,18 +228,31 @@ function Fenetre.creer(gui: ScreenGui, o: Options): Fen
 	end
 	Kit.ligne(gauche, 0.45, if auCentre then Enum.HorizontalAlignment.Center else nil)
 	local tt = if o.centre then (if tel then 2.4 else 2.9) elseif tel then 2 else 2.35
-	if o.matiere then
+	local part: number?, margeOnglet = 1, 0.95
+	if #o.onglets > 1 then
+		local textes = {}
+		for i, x in o.onglets do
+			textes[i] = Kit.mesure(x.texte, 1.08, "titre").X / Kit.rem
+		end
+		local voulu = if o.matiere
+			then Royaume.largeurRuban(o.titre, tt * 0.86, ht - 1.1, o.gabarit)
+			else Kit.mesure(o.titre, tt, "titre").X
+		part, margeOnglet = Onglets.repartir(o.l, g + ti + 0.4, textes, voulu / Kit.rem, Kit.manette == true)
+	end
+	if not part then
+		r:SetAttribute("SansRuban", true)
+	elseif o.matiere then
 		Royaume.ruban(
 			gauche,
 			o.titre,
 			couleurMenu,
-			tt * 0.86,
-			ht - 1.1,
+			tt * 0.86 * part,
+			(ht - 1.1) * part,
 			{ Name = "Titre" },
 			if #o.onglets > 1 then o.gabarit else nil
 		)
 	else
-		Kit.titre(gauche, o.titre, tt, { Name = "Titre" }, { contour = 0.13 })
+		Kit.titre(gauche, o.titre, tt * part, { Name = "Titre" }, { contour = 0.13 })
 	end
 	local lb = Kit.zone(gauche, { LayoutOrder = 1, Size = dim(0, 0.4, 0, 1) })
 	if #o.onglets > 1 and Kit.manette then
@@ -259,7 +277,7 @@ function Fenetre.creer(gui: ScreenGui, o: Options): Fen
 			Kit.contour(b, 0.16)
 		end
 		local int = Kit.zone(b, { Size = UDim2.fromScale(0, 1), AutomaticSize = Enum.AutomaticSize.X })
-		Kit.marge(int, 0.95, 0)
+		Kit.marge(int, margeOnglet, 0)
 		Kit.ligne(int, 0)
 		Kit.titre(int, x.texte, 1.08, nil, { couleur = if a then Kit.ENCRE else Kit.BLANC })
 		Kit.pastille(b)(x.pastille)

@@ -224,7 +224,8 @@ local function envoyerProfil(player: Player)
 		palier = AreneProgression.palier(a.points, Cfg),
 		palierMax = a.palierMax,
 		medailles = a.medailles,
-		medaillesSemaine = a.medaillesSemaine,
+		-- le compteur n'est remis à zéro qu'au prochain gain : la semaine finie ne s'affiche plus
+		medaillesSemaine = if a.semaine == AreneProgression.semaine(os.time()) then a.medaillesSemaine else 0,
 		victoires = a.victoires,
 		defaites = a.defaites,
 		nuls = a.nuls,
@@ -256,9 +257,14 @@ local function placer(player: Player, cf: CFrame, fige: boolean)
 	pcall(function()
 		player:RequestStreamAroundAsync(cf.Position, 5)
 	end)
+	-- audit F108 : l'attente dure jusqu'à 5 s. Parti ou réapparu entre-temps : on relit son personnage
+	r = racine(player)
+	local ch = player.Character
+	if not r or not ch or player.Parent ~= Players then
+		return
+	end
 	MoveWatchService.resetPosition(player)
 	r.Anchored = false
-	local ch = player.Character :: Model
 	ch:PivotTo(cf)
 	r.Anchored = fige
 	MoveWatchService.resetPosition(player)
@@ -589,9 +595,11 @@ local function jouerManche(duel: Duel): boolean
 				evEvent:FireAllClients("fx", { duel = duel.id, evenements = evs })
 			end
 		end
-		local etat = AreneCombat.instantane(manche)
-		for _, pl in humains(duel) do
-			evState:FireClient(pl, etat)
+		if n > 0 then -- 10 envois par seconde (Net), pas un par image : 14,5 Ko/s par duelliste au lieu de 2,4
+			local etat = AreneCombat.instantane(manche)
+			for _, pl in humains(duel) do
+				evState:FireClient(pl, etat)
+			end
 		end
 		if manche.fini then
 			fini = true
@@ -669,29 +677,42 @@ local function lancerDuel(mode: string, a: CoteDuel, b: CoteDuel)
 	}
 	enCours = duel
 	local refs = Colisee.Refs
+	-- audit F108 : les deux côtés sont inscrits d'abord, sans aucune attente. Un départ pendant la téléportation passe alors
+	-- par `abandon`, comme tout autre départ ; avant, une erreur ici laissait le Colisée « occupé » pour tout le serveur.
 	for cote, c in duel.cotes do
 		if c.player then
 			duelDe[c.player] = { duel = duel, cote = cote }
 			-- audit F38 : lu par la monture, la téléportation, la piste, le baptême de l'air et l'assistance
 			c.player:SetAttribute("EnDuel", true)
-			if refs then
-				placer(c.player, if cote == "A" then refs.posteA else refs.posteB, true)
-			end
 		end
 	end
-	versHumains(duel, "debut", function(cote)
-		return {
-			id = duel.id,
-			mode = mode,
-			toi = cote,
-			moi = descriptif(duel, cote),
-			adversaire = descriptif(duel, adverse(cote)),
-			centre = refs and refs.centre,
-		}
-	end)
 	task.spawn(function()
 		local ok, err = pcall(function()
-			while jouerManche(duel) do
+			for cote, c in duel.cotes do
+				if c.player and refs then
+					placer(c.player, if cote == "A" then refs.posteA else refs.posteB, true)
+				end
+			end
+			if duel.match.fini then
+				-- parti pendant la téléportation : l'écran de combat n'est pas encore ouvert chez l'autre, on le lui dit
+				for _, c in duel.cotes do
+					if c.player and duelDe[c.player] then
+						Session.notify(c.player, "Info", "Ton adversaire est parti : duel terminé.")
+					end
+				end
+			else
+				versHumains(duel, "debut", function(cote)
+					return {
+						id = duel.id,
+						mode = mode,
+						toi = cote,
+						moi = descriptif(duel, cote),
+						adversaire = descriptif(duel, adverse(cote)),
+						centre = refs and refs.centre,
+					}
+				end)
+				while jouerManche(duel) do
+				end
 			end
 		end)
 		if not ok then
@@ -1026,8 +1047,21 @@ function ArenaService.start()
 	-- déconnexion : défaite classée enregistrée AVANT la sauvegarde finale (aucune perte matérielle)
 	DataService.Releasing.Event:Connect(function(player)
 		retirerDeFile(player)
-		abandon(player, "deconnexion")
+		local d = duelDe[player]
+		if d and DataService.fermeture then
+			-- audit F109 : le serveur se ferme (mise à jour) : duel annulé SANS conséquence, personne n'a abandonné
+			d.duel.applique = true
+			d.duel.match.fini = true
+		else
+			abandon(player, "deconnexion")
+		end
 		duelDe[player] = nil
+		-- audit F112 : le classement mondial gardait l'ancien score après un départ en plein duel ou deux duels rapprochés
+		local a = arena(player)
+		if a and a.duels > 0 then
+			derniereEcriture[player.UserId] = nil
+			ecrireClassement(player)
+		end
 	end)
 
 	task.spawn(function()

@@ -285,3 +285,13 @@ Achat de Vitesse retiré ; la Force reste achetable et la piste fixe la vitesse.
 | Avant (achat de vitesse) | 8 | 10,4 h | 41,6 h |
 | Sans achat, piste d'origine | 4 | jamais | jamais |
 | V318 : piste 0,5 / 16 / 1 | 8 | 10,1 h | 36,9 h |
+
+## Audit avant lancement (2026-12-22) — PROVISOIRE
+- `Guardian.Pression` = { Proche 0,9 · Loin 2 · Facteur 1,3 · SprintMax 1,9 } : le gardien garde le contact sans rattraper un
+  trajet propre (`tools/sim_poursuites.luau`, 40 cas : 1 capture avant, 1 après ; plus de 30 studs de retard, 38 puis 15).
+- `Lizards.TrajetReference` = 34 studs : le premier lézard ne transporte plus toute la production ; écarts entre lézards et
+  améliorations conservés.
+- `PremiereExperience.PortageMin` = 0,9 : vitesse minimale avec le premier œuf, pendant l'introduction seulement.
+- Débutant simulé (`lune run tools/sim_debutant 30 v324=1 main=0`, 18 parties, médianes) : fin de l'introduction 1:30, premier
+  lézard 4:32, première amélioration 5:10, quatrième habitat 10:46, 20 840 pièces en 30 minutes, plus long creux 1:24.
+- Joueur actif (`tools/sim_progression`) : Rebirth 1 à 0,4 h, 5 à 2,8 h, 10 à 14,4 h, 20 à 28,5 h, 50 à 67,3 h ; biome 12 à 36,9 h.

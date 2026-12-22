@@ -291,6 +291,10 @@ return function(t)
 		pas("adopter_lezard", "assez de pièces : adopter")
 		f.lizards, f.adoptPending, f.rollAffordable, f.money = 1, false, false, 10
 		pas("deuxieme_oeuf", "puis un deuxième dragon")
+		-- introduction passée : le dragon offert ne compte ni comme œuf ni comme éclosion, la base est déjà pleine
+		local passe = table.clone(f)
+		passe.placedDragons, passe.hatched, passe.eggsSecured = 2, 1, 1
+		t.ok(A.pick(st, passe, JOUR) ~= "deuxieme_oeuf", "deux dragons : plus de « ta base a encore de la place »")
 		pas("ouvrir_index", "la nuit, l'arche est fermée : pas de conseil impossible", ctx({ night = true }))
 		f.hatched, f.eggsSecured, f.unplacedDragons, f.habitatPayable = 3, 3, 1, true
 		pas("agrandir_base", "un dragon attend une place : un habitat de plus")
@@ -384,5 +388,22 @@ return function(t)
 			vu[k] = true
 		end
 		t.eq(#A.Ordre, #A.Hints, "ordre complet")
+	end
+	-- audit F98 : un habitat vide accueille d'abord un dragon en réserve : jamais de conseil d'en acheter un autre
+	do
+		for _, c in { { 2, 1, 1, 0, 1 }, { 2, 0, 2, 0, 2 }, { 3, 1, 1, 0, 2 }, { 2, 2, 1, 1, 0 }, { 2, 1, 2, 1, 1 } } do
+			local attendent, vides = A.habitats(c[1], c[2], c[3])
+			t.eq(attendent, c[4], `{c[1]} places, {c[2]} posés, {c[3]} en réserve : sans habitat`)
+			t.eq(vides, c[5], `{c[1]} places, {c[2]} posés, {c[3]} en réserve : habitats vides`)
+			local id = A.achat({
+				sansHabitat = attendent,
+				libres = vides,
+				deborde = false,
+				lezards = 1,
+				actifs = 1,
+				prix = { ProductionSlots = 150, OrbSellValue = 300 },
+			})
+			t.eq(id == "ProductionSlots", c[4] > 0, "un habitat n'est conseillé que s'il manque vraiment")
+		end
 	end
 end

@@ -28,7 +28,6 @@ return function(T)
 	local f = P.facteur(4, 0.04, 5, 0, cfg)
 	local v = P.vitesseRequise(10, f, cfg)
 	T.ok(P.biomeMax(v * f, cfg) >= 10 and P.biomeMax((v - 0.1) * f, cfg) < 10, "vitesse requise exacte")
-	T.eq(P.poidsSansRalentir(5), 2.5, "force 5 : 2,5 kg")
 	-- mêmes formules que le jeu (Economy)
 	for _, c in { { 2, 0, 5, 0 }, { 7, 0.08, 9, 2 }, { 16, 0.18, 25, 10 }, { 11, 0.13, 105, 50 } } do
 		T.ok(

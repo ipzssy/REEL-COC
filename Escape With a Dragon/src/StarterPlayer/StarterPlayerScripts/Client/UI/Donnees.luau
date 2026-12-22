@@ -28,11 +28,9 @@ local Donnees = {}
 function Donnees.virgule(v: any): string
 	return (string.gsub(tostring(v), "%.", ","))
 end
--- « 53,5 K » : même valeur que Economy.format, écrite à la française
+-- « 53,5 K »
 function Donnees.fmt(n: number): string
-	local s = Economy.format(n)
-	local nombre, suffixe = string.match(s, "^([%-%d%.]+)(%a.*)$")
-	return Donnees.virgule(if nombre and suffixe then nombre .. " " .. suffixe else s)
+	return Economy.texte(n)
 end
 function Donnees.dec(n: number, d: number): string
 	return Donnees.virgule(string.format("%." .. d .. "f", n))
@@ -321,10 +319,12 @@ local function bonusVitesse(s: { [string]: any }, niveauxPiste: number, avecOeuf
 end
 Donnees.bonusVitesse = bonusVitesse
 
-function Donnees.vitesseAPied(s: { [string]: any }): number
-	local plat = GameConfig.Player.BaseWalkSpeed + bonusVitesse(s, 0, false)
+function Donnees.vitesseAPied(s: { [string]: any }, avecOeuf: boolean?): number
+	local plat = GameConfig.Player.BaseWalkSpeed + bonusVitesse(s, 0, avecOeuf == true)
 	local i, c = s.indexBonus, s.companionBonus
-	return plat * (1 + (if i then i.speed else 0) + (if c then c.speed else 0))
+	-- lézards explorateurs, comme le serveur (Session.freeSpeed) : bonus réduit avec un œuf
+	local e = (s.explorerBonus or 0) * (if avecOeuf then (GameConfig.Explorers :: any).WithEgg else 1)
+	return plat * (1 + (if i then i.speed else 0) + (if c then c.speed else 0)) * (1 + e)
 end
 
 -- ===== lézards =====
@@ -491,9 +491,10 @@ function Donnees.prochainAchat(s: { [string]: any }): any
 			prix[id] = cout
 		end
 	end
+	local attendent, vides = Assistance.habitats(tonumber(s.productionSlots) or 0, occupes, sansHabitat)
 	local id, cout = Assistance.achat({
-		sansHabitat = sansHabitat,
-		libres = (tonumber(s.productionSlots) or 0) - occupes - sansHabitat,
+		sansHabitat = attendent,
+		libres = vides,
 		deborde = Donnees.transport(s) ~= "ok",
 		lezards = lezards,
 		actifs = Donnees.placesLezards(s),

@@ -32,8 +32,11 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.Shared
+local Appareil = require(Shared.Util.Appareil)
 local GameConfig = require(Shared.Config.GameConfig)
 local Vol = require(Shared.Config.Vol)
+local IconesV3 = require(Shared.Config.IconesV3)
+local Images = require(Shared.Config.Images)
 local Espace = require(Shared.Config.Espace)
 local VolMonture = require(Shared.Logic.VolMonture)
 local SensationsVol = require(Shared.Logic.SensationsVol)
@@ -103,51 +106,123 @@ type Boutons = {
 }
 local boutons: Boutons
 
-local function bouton(parent: Instance, nom: string, texte: string, pos: UDim2, taille: number): TextButton
+-- Bouton rond : une image (flèche ou ailes) et un petit mot dessous, cerclés d'or comme le reste du HUD.
+-- icone : nom d'icône, « haut » ou « bas » (flèche)
+local function bouton(parent: Instance, nom: string, texte: string, icone: string): TextButton
 	local b = Instance.new("TextButton")
 	b.Name = nom
-	b.Text = texte
-	b.Font = Enum.Font.FredokaOne
-	b.TextScaled = true
-	b.TextColor3 = Color3.fromRGB(255, 255, 255)
-	b.BackgroundColor3 = Color3.fromRGB(30, 24, 60)
-	b.BackgroundTransparency = 0.25
+	b.Text = ""
+	b.BackgroundColor3 = Color3.new(1, 1, 1)
+	b.BackgroundTransparency = 0.12
 	b.AnchorPoint = Vector2.new(0.5, 0.5)
-	b.Position = pos
-	b.Size = UDim2.fromOffset(taille, taille)
 	b.AutoButtonColor = true
 	b.Visible = false
 	local coin = Instance.new("UICorner")
 	coin.CornerRadius = UDim.new(1, 0)
 	coin.Parent = b
+	local fond = Instance.new("UIGradient")
+	fond.Rotation = 90
+	fond.Color = ColorSequence.new(Color3.fromRGB(104, 78, 176), Color3.fromRGB(38, 24, 74))
+	fond.Parent = b
 	local trait = Instance.new("UIStroke")
 	trait.Thickness = 2.5
-	trait.Color = Color3.fromRGB(120, 200, 255)
+	trait.Color = Color3.fromRGB(255, 190, 64)
 	trait.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	trait.Parent = b
-	local pad = Instance.new("UIPadding")
-	pad.PaddingLeft, pad.PaddingRight = UDim.new(0.12, 0), UDim.new(0.12, 0)
-	pad.PaddingTop, pad.PaddingBottom = UDim.new(0.28, 0), UDim.new(0.28, 0)
-	pad.Parent = b
+	local im = Instance.new("ImageLabel")
+	im.Name = "Image"
+	im.BackgroundTransparency = 1
+	im.AnchorPoint = Vector2.new(0.5, 0.5)
+	im.Position = UDim2.fromScale(0.5, 0.36)
+	im.Size = UDim2.fromScale(0.5, 0.5)
+	im.ScaleType = Enum.ScaleType.Fit
+	if icone == "haut" or icone == "bas" then
+		local r = Images.Rects.fleche
+		im.Image = Images.Ids[r[1]] or ""
+		im.ImageRectOffset, im.ImageRectSize = Vector2.new(r[2], r[3]), Vector2.new(r[4], r[4])
+		im.Rotation = if icone == "haut" then 180 else 0
+	else
+		im.Image = IconesV3.image(icone)
+	end
+	im.Parent = b
+	local mot = Instance.new("TextLabel")
+	mot.Name = "Mot"
+	mot.BackgroundTransparency = 1
+	mot.AnchorPoint = Vector2.new(0.5, 0)
+	mot.Position = UDim2.fromScale(0.5, 0.6)
+	mot.Size = UDim2.fromScale(0.86, 0.24)
+	mot.Font = Enum.Font.FredokaOne
+	mot.Text = texte
+	mot.TextScaled = true
+	mot.TextColor3 = Color3.new(1, 1, 1)
+	mot.Parent = b
+	local cerne = Instance.new("UIStroke")
+	cerne.Thickness = 1.5
+	cerne.Color = Color3.fromRGB(30, 16, 50)
+	cerne.Parent = mot
 	b.Parent = parent
 	return b
 end
 
--- Boutons tactiles (au-dessus du bouton de saut, côté droit), visibles seulement en entrée tactile.
+-- Boutons tactiles autour du bouton de saut (côté droit), visibles seulement en entrée tactile.
+-- audit F148 : les places étaient celles d'une tablette. Sur un téléphone, « Atterrir » et « Monter » couvraient l'horloge,
+-- Monture et Réglages. Deux dispositions (Config/Vol.Tactile), refaites quand l'écran change de taille.
 local function creerBoutons(): Boutons
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "VolTactile"
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 5
 	gui.Parent = lp:WaitForChild("PlayerGui")
-	return {
+	local l: Boutons = {
 		gui = gui,
-		voler = bouton(gui, "Voler", "Voler", UDim2.new(1, -150, 1, -200), 74),
-		monter = bouton(gui, "Monter", "Monter", UDim2.new(1, -70, 1, -215), 70),
-		descendre = bouton(gui, "Descendre", "Descendre", UDim2.new(1, -150, 1, -130), 70),
-		elan = bouton(gui, "Elan", "Élan", UDim2.new(1, -230, 1, -165), 70),
-		atterrir = bouton(gui, "Atterrir", "Atterrir", UDim2.new(1, -150, 1, -290), 62),
+		voler = bouton(gui, "Voler", "Voler", "speed"),
+		monter = bouton(gui, "Monter", "Monter", "haut"),
+		descendre = bouton(gui, "Descendre", "Descendre", "bas"),
+		elan = bouton(gui, "Elan", "Élan", "speed"),
+		atterrir = bouton(gui, "Atterrir", "Atterrir", "bas"),
 	}
+	local function disposer()
+		local T = Vol.Tactile
+		local petit = math.min(gui.AbsoluteSize.X, gui.AbsoluteSize.Y) <= T.Seuil
+		local places: { [string]: { number } } = if petit then T.Petit else T.Grand
+		for nom, p in places do
+			local b = (l :: any)[nom] :: TextButton
+			b.Position = UDim2.new(1, -p[1], 1, -p[2])
+			b.Size = UDim2.fromOffset(p[3], p[3])
+		end
+	end
+	disposer()
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(disposer)
+	return l
+end
+
+-- une fenêtre du jeu a tout l'écran : « Voler » restait posé dessus et cachait des réglages (audit F148)
+local function ecranOccupe(): boolean
+	local pg = lp:FindFirstChildOfClass("PlayerGui")
+	local hud = pg and pg:FindFirstChild("HUD")
+	local cadeaux = pg and pg:FindFirstChild("CadeauxQuotidiens")
+	return (hud ~= nil and hud:FindFirstChild("Fenetre") ~= nil)
+		or (cadeaux ~= nil and cadeaux:IsA("ScreenGui") and cadeaux.Enabled)
+end
+
+-- En vol, le saut de Roblox ne sert à rien et se trouvait sous nos boutons : il devient transparent, puis revient au sol.
+-- (transparent et non caché : un doigt posé dessus au décollage doit pouvoir se relever normalement)
+local saut: ImageButton? = nil
+local sautAvant = 0
+local function effacerSaut(oui: boolean)
+	if oui and not saut then
+		local pg = lp:FindFirstChildOfClass("PlayerGui")
+		local cadre = pg and pg:FindFirstChild("TouchGui") and (pg :: any).TouchGui:FindFirstChild("TouchControlFrame")
+		local b = cadre and cadre:FindFirstChild("JumpButton")
+		if b and b:IsA("ImageButton") then
+			sautAvant = b.ImageTransparency
+			b.ImageTransparency = 1
+			saut = b
+		end
+	elseif not oui and saut then
+		saut.ImageTransparency = sautAvant
+		saut = nil
+	end
 end
 
 local function action(ctx: InputContext, nom: string, typ: Enum.InputActionType?): InputAction
@@ -243,15 +318,7 @@ local function creerActions(btn: Boutons): Actions
 	}
 end
 
-local function tactile(): boolean
-	local ok, pref = pcall(function()
-		return (UserInputService :: any).PreferredInput
-	end)
-	if ok and pref ~= nil then
-		return pref == Enum.PreferredInput.Touch
-	end
-	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-end
+local tactile = Appareil.tactile
 
 -- ===== Physique =====
 local function retirerPieces()
@@ -432,6 +499,7 @@ local function pas(dt: number)
 		for _, b in { boutons.voler, boutons.monter, boutons.descendre, boutons.elan, boutons.atterrir } do
 			b.Visible = false
 		end
+		effacerSaut(false)
 		camera(dt, 0, 1, 2)
 		return
 	end
@@ -439,7 +507,8 @@ local function pas(dt: number)
 	local enVol = VolMonture.enVol(etat)
 	actions.sol.Enabled = not enVol
 	actions.air.Enabled = enVol
-	local touch = tactile()
+	local touch = tactile() and not ecranOccupe()
+	effacerSaut(touch and enVol)
 	boutons.voler.Visible = touch and not enVol
 	boutons.monter.Visible = touch and enVol
 	boutons.descendre.Visible = touch and enVol
@@ -515,7 +584,9 @@ local function pas(dt: number)
 	dernierParams = params
 	-- V253 suite : énergie de pente (piqué = plus vite, montée = plus lent), seulement en vol battu ou plané
 	elanTenu = actions.elan:GetState() == true
-	if etat.etat == "Vol" or etat.etat == "Plane" then
+	if etat.atterrir then
+		excedent *= math.max(0, 1 - 6 * dt) -- la descente vers le sol ne relance pas la monture vers l'avant (F161)
+	elseif etat.etat == "Vol" or etat.etat == "Plane" then
 		excedent = SensationsVol.energie(
 			excedent,
 			etat.vitesse,

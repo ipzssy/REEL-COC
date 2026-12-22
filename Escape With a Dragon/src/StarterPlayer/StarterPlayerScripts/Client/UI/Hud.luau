@@ -83,6 +83,20 @@ local ONGLETS = {
 	},
 	oeufs = { { "Oeufs", "Incubation" }, { "MesOeufs", "Mes œufs" } },
 } :: { [string]: { { string } } }
+-- audit F158 : aucune action du jeu ne donne encore de fiole (seulement un cadeau de l'équipe) ; l'onglet, toujours vide,
+-- promettait un objet introuvable. Il apparaît dès que le joueur en possède une.
+local function ongletsDe(groupe: string): { { string } }
+	local l = ONGLETS[groupe] or {}
+	if groupe ~= "sac" then
+		return l
+	end
+	for _, n in (State.Current and State.Current.items) or {} do
+		if n > 0 then
+			return l
+		end
+	end
+	return { l[1], l[2] }
+end
 local ANCIENS = { Equipe = "Montures" } :: { [string]: string } -- noms utilisés avant la phase 8
 local TAILLES =
 	{ PC = { 86, 51.5 }, Tablet = { 75.5, 51 }, Phone = { 77, 35 }, Console = { 86, 45 } } :: { [string]: { number } }
@@ -167,7 +181,7 @@ end
 local function envoyer(nom: string, ...: any)
 	Net.event(nom):FireServer(...)
 end
-local rendu: { [string]: boolean } = {} -- réglages Roblox masqués pendant un menu tactile
+local rendu: { [string]: boolean } = {} -- chat et liste des joueurs : état d'AVANT le menu (téléphone)
 local function gameplay(visible: boolean)
 	ProximityPromptService.Enabled = visible
 	avec(remHud, function()
@@ -177,16 +191,17 @@ local function gameplay(visible: boolean)
 		return
 	end
 	GuiService.TouchControlsEnabled = visible
-	if Kit.tel() then
-		for _, t in { Enum.CoreGuiType.Chat, Enum.CoreGuiType.PlayerList } do
-			if visible then
-				if rendu[t.Name] then
-					StarterGui:SetCoreGuiEnabled(t, true)
-				end
-			else
-				rendu[t.Name] = StarterGui:GetCoreGuiEnabled(t)
-				StarterGui:SetCoreGuiEnabled(t, false)
+	for _, t in { Enum.CoreGuiType.Chat, Enum.CoreGuiType.PlayerList } do
+		if visible then
+			if rendu[t.Name] then
+				StarterGui:SetCoreGuiEnabled(t, true)
 			end
+			rendu[t.Name] = nil
+		elseif Kit.tel() and rendu[t.Name] == nil then
+			-- audit F150 : une interface reconstruite menu ouvert repassait ici et notait « masqué » comme état
+			-- d'origine : le chat ne revenait plus jamais après le premier menu
+			rendu[t.Name] = StarterGui:GetCoreGuiEnabled(t)
+			StarterGui:SetCoreGuiEnabled(t, false)
 		end
 	end
 end
@@ -358,7 +373,7 @@ function ouvrir(nomVoulu: string, sansAnim: boolean?)
 	end
 	local onglets = {}
 	local gabarit = titreDe(id)
-	for _, o in (ONGLETS[groupe] or {}) :: { { string } } do
+	for _, o in ongletsDe(groupe) do
 		table.insert(onglets, { id = o[1], texte = o[2], pastille = pastilles(o[1]) })
 		local tt = titreDe(o[1])
 		if #tt > #gabarit then
@@ -481,6 +496,7 @@ local function plaque(p: Kit.Props, rayon: number, violet: boolean?): Frame
 	})
 	ombre.Name = "Ombre"
 	Kit.coin(ombre, rayon)
+	local dy = dim(0, 0, 0, 0.22)
 	q.ZIndex = 2
 	local f: Frame
 	local cadre: Frame? = nil
@@ -515,6 +531,12 @@ local function plaque(p: Kit.Props, rayon: number, violet: boolean?): Frame
 			end
 			cadre = c
 		end
+	end
+	-- audit F166 : « Objectif » replié gardait l'ombre du panneau déplié
+	for _, prop in { "Position", "Size", "AnchorPoint" } do
+		f:GetPropertyChangedSignal(prop):Connect(function()
+			(ombre :: any)[prop] = if prop == "Position" then f.Position + dy else (f :: any)[prop]
+		end)
 	end
 	local function suivre()
 		ombre.Visible = f.Visible
@@ -630,6 +652,7 @@ local function lignesStats(parent: Instance): ({ [string]: any }) -> ()
 end
 
 local statsOuvertes = false
+local bandeUtilisee: Rect? = nil -- place des boutons Roblox lors de la dernière construction
 local objectifReplie: boolean? = nil -- choix du joueur gardé pendant la session
 local connexionsHud: { RBXScriptConnection } = {}
 local function construireHud()
@@ -647,6 +670,7 @@ local function construireHud()
 	end
 	coque = Kit.zone(gui, { Name = "Interface", ZIndex = 1 })
 	local bandeRoblox = GuiService.TopbarInset -- place des boutons Roblox, en pixels
+	bandeUtilisee = bandeRoblox
 	local hautR = bandeRoblox.Max.Y / Kit.rem
 
 	-- argent et gain par minute ; toucher la plaque montre les statistiques
@@ -660,7 +684,7 @@ local function construireHud()
 		ba,
 		"0",
 		1.8,
-		{ Name = "Montant", Position = dim(0, 3.9, 0, 0.2), Size = dim(1, -4.6, 0, 2.2) },
+		{ Name = "Montant", Position = dim(0, 3.9, 0, 0.3), Size = dim(1, -4.6, 0, 1.95) },
 		{ ajuste = true, contour = if royal then 0.13 else nil }
 	)
 	local gain = Kit.texte(ba, "", {
@@ -669,7 +693,7 @@ local function construireHud()
 		couleur = if royal then hex("8dff6a") else Kit.PLUS,
 		ajuste = true,
 		contour = if royal then 0.1 else nil,
-	}, { Name = "Gain", Position = dim(0, 3.9, 0, 2.3), Size = dim(1, -4.6, 0, 1.4) })
+	}, { Name = "Gain", Position = dim(0, 3.9, 0, 2.1), Size = dim(1, -4.6, 0, 1.25) }) -- loin du liseré du bas
 	-- V324 (brief §8) : compteur PERMANENT de vitesse sous l'argent : icône illustrée, valeur seule (pas de « studs/s »),
 	-- couleur bleu électrique distincte de l'or, courte animation à chaque gain. Compact (lisible au téléphone).
 	-- audit : vitesse et alerte des lézards sur une même ligne (l'alerte passait derrière le bouton Index)
@@ -856,7 +880,8 @@ local function construireHud()
 
 	-- colonnes ; sur ordinateur, à droite, sous la liste des joueurs de Roblox
 	-- sous l'alerte des lézards (ya + 4,4 à ya + 6,6) : en tablette, elle passait sous l'écusson Index
-	local gauche = colonne(1.4, false, if tel then 6 else ya + 7)
+	-- audit F101 : + 0,6 pour que l'anneau d'un conseil autour d'Index ne touche plus le compteur de vitesse
+	local gauche = colonne(1.4, false, if tel then 6 else ya + 7.6)
 	local yd = if tel then 6 elseif touche then 7 else math.max(7, hautR + 175 / Kit.rem)
 	local droite = colonne(1.4, true, yd)
 	local pIndex = carre(gauche, "index", "index", "Index", "index", 1, function()
@@ -916,9 +941,12 @@ local function construireHud()
 			pastilleOeufs = p
 			-- V256 : la case Œufs pulse quand on attrape un œuf (SensationsFx.PriseOeuf)
 			if typeof(bouton) == "Instance" and bouton:IsA("GuiObject") then
-				SensationsFx.PriseOeuf.Event:Connect(function()
-					SensationsFx.pulser(bouton, 1.25)
-				end)
+				table.insert(
+					connexionsHud,
+					SensationsFx.PriseOeuf.Event:Connect(function()
+						SensationsFx.pulser(bouton, 1.25)
+					end)
+				)
 			end
 		end
 	end
@@ -1004,8 +1032,10 @@ local function construireHud()
 				replier(v)
 			end
 		end)
+		local detail = Kit.zone(f, { Name = "Detail" }) -- caché une fois replié : sa première ligne dépassait en bas
 		local function plier(v: boolean)
 			f.Size = dim(0, largeur, 0, if v then 3 else 5.8)
+			detail.Visible = not v
 			for _, d in fleche.o:GetDescendants() do -- flèche vers le bas : déplier ; vers le haut : replier
 				if d:IsA("ImageLabel") and d:GetAttribute("Cle") == "bas" then
 					d.Rotation = if v then 0 else 180
@@ -1024,12 +1054,12 @@ local function construireHud()
 			{ Name = "Compte", AnchorPoint = Vector2.new(1, 0), Position = dim(1, -3.4, 0, 0.75) }
 		)
 		local to = Kit.texte(
-			f,
+			detail,
 			"",
 			{ t = 1, ajuste = true },
 			{ Position = dim(0, 0.9, 0, 2.4), Size = dim(1, -1.8, 0, 1.5) }
 		)
-		local jo, ro = Kit.jauge(f, 0, nil, { Position = dim(0, 0.9, 0, 4.3), Size = dim(1, -1.8, 0, 0.9) })
+		local jo, ro = Kit.jauge(detail, 0, nil, { Position = dim(0, 0.9, 0, 4.3), Size = dim(1, -1.8, 0, 0.9) })
 		majObjectif = function(o)
 			local pl = jo:FindFirstChild("Plein") :: Frame
 			if o.achat then -- audit F53 : le prochain achat utile, avec les pièces qui manquent
@@ -1042,7 +1072,12 @@ local function construireHud()
 			end
 			no.Text = o.found .. " / " .. o.total
 			to.Text = "Complète les dragons "
-				.. (if o.label == "Primordial" then "primordiaux" else string.lower(Donnees.rarete(o.label)) .. "s")
+				.. (
+					if o.label == "Primordial"
+						then "primordiaux"
+						elseif o.label == "Epique" then "épiques" -- string.lower laisse « É »
+						else string.lower(Donnees.rarete(o.label)) .. "s"
+				)
 				.. " de l'Index"
 			pl.BackgroundColor3 = Kit.RARETE[o.label]
 			ro(o.found / o.total)
@@ -1055,7 +1090,7 @@ local function construireHud()
 		Name = "DifficulteOeuf",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = dim(0.5, 0, 0, (if tel then 0.7 else 0.9) + hNav + (if tel then 0.6 else 0.8)),
-		Size = dim(0, if tel then 19 else 22, 0, 2.6),
+		Size = dim(0, if tel then 21 else 24, 0, 2.6),
 		Visible = false,
 	}, 1.3)
 	Kit.icone(pr, "egg", 2, { Position = dim(0, 0.5, 0.5, -1) })
@@ -1063,13 +1098,20 @@ local function construireHud()
 		pr,
 		"",
 		{ t = 1, police = "gras", ajuste = true },
-		{ Name = "Texte", Position = dim(0, 3, 0, 0.35), Size = dim(1, -6.4, 0, 1.9) }
+		{ Name = "Texte", Position = dim(0, 3, 0, 0.35) }
 	)
 	local pastilleRisque = Kit.plaque(pr, "", Kit.ENCRE, Kit.BLANC, 0.9, {
 		Name = "Niveau",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = dim(1, -0.5, 0.5, 0),
 	})
+	-- audit F172 : « Accessible », « Très difficile » couvraient la fin du texte. Le mot de droite prend sa place d'abord.
+	local gauche0, haut0 = Kit.px(3.9), Kit.px(1.9)
+	local function largeurTexte()
+		texteRisque.Size = UDim2.new(1, -gauche0 - pastilleRisque.AbsoluteSize.X, 0, haut0)
+	end
+	pastilleRisque:GetPropertyChangedSignal("AbsoluteSize"):Connect(largeurTexte)
+	largeurTexte()
 	-- audit F4 : pendant une poursuite, l'indicateur de distance prend la place de cette carte (ils se superposaient)
 	SensationsFx.placerIndicateur(
 		Kit.px((if tel then 0.7 else 0.9) + hNav + (if tel then 0.6 else 0.8)),
@@ -1120,7 +1162,11 @@ local function construireHud()
 			Kit.anime(e, 0.25, { Scale = 1 })
 		end
 		dernier = s.money
-		gain.Text = "+" .. Donnees.fmt((Donnees.production(s))) .. " /min"
+		local parMin = Donnees.production(s)
+		if Donnees.jourNuit() then -- le jeu annonce « production x2 » : le gain affiché double aussi
+			parMin *= GameConfig.DayNight.NightProductionMult
+		end
+		gain.Text = "+" .. Donnees.fmt(parMin) .. " /min"
 		local etat = Donnees.transport(s)
 		alerteLezards.Visible = etat ~= "ok" and next(s.lizards) ~= nil -- audit F12 : jamais sans lézard
 		alerteLezards.BackgroundColor3 = if etat == "deborde" then hex("f2404f") else hex("ff8a1f")
@@ -1448,10 +1494,10 @@ end
 Hud.touches = {} :: { [string]: () -> boolean } -- B et Y pris par le tutoriel quand sa bulle est affichée
 local function onglet(sens: number)
 	local c = courant
-	local l = c and ONGLETS[c.ecran.groupe or ""]
-	if not c or not l then
+	if not c then
 		return
 	end
+	local l = ongletsDe(c.ecran.groupe or "")
 	for i, o in l do
 		if o[1] == c.id then
 			ouvrir(l[(i - 1 + sens) % #l + 1][1])
@@ -1591,7 +1637,19 @@ function Hud.start()
 		end
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(change)
-	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(change)
+	-- audit F150 : le chat masqué pendant un menu rétrécit la barre Roblox ; tout était alors reconstruit un quart de
+	-- seconde après chaque ouverture. La barre ne compte que sans menu, et si elle a vraiment changé.
+	local function bandeChangee(): boolean
+		local a, b = GuiService.TopbarInset, bandeUtilisee
+		return courant == nil and (b == nil or a.Min ~= b.Min or a.Max ~= b.Max)
+	end
+	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(function()
+		task.delay(0.25, function()
+			if bandeChangee() then
+				change()
+			end
+		end)
+	end)
 	touches()
 	State.Changed.Event:Connect(Hud.refresh)
 	Net.event("Notify").OnClientEvent:Connect(Hud.notify)
@@ -1624,8 +1682,10 @@ function Hud.start()
 	-- comptes à rebours : heure du serveur synchronisée, recalculée ici chaque seconde
 	task.spawn(function()
 		while true do
-			Hud.refresh()
-			Hud.aide()
+			-- chacun dans son fil : une seule erreur arrêtait cette horloge pour toute la partie (comptes à rebours figés,
+			-- bande d'aide de la manette vide ; audit F171)
+			task.spawn(Hud.refresh)
+			task.spawn(Hud.aide)
 			task.wait(1)
 		end
 	end)

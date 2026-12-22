@@ -80,10 +80,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	creer("UIGradient", scene, {
 		Rotation = 90,
 		Color = ColorSequence.new({
-			k(0, hex("8fd8ff")),
-			k(0.62, hex("8fd8ff")),
-			k(0.625, hex("7fd35a")),
-			k(1, hex("7fd35a")),
+			k(0, hex("8f7ae0")), -- ciel du soir (avant : deux aplats bleu et vert coupés net)
+			k(0.55, hex("dd9ad2")),
+			k(1, hex("ffd391")),
 		}),
 	})
 	local rang = Kit.zone(scene)
@@ -163,22 +162,34 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				local function suivre()
 					ctx.envoyer("SetDragonRole", e.uid, "companion")
 				end
-				if #actifs >= MAX then
-					remplacer(ctx, actifs, suivre)
-				elseif e.d.slot or DragonRoles.roleOf(e.d) == "mount" then
+				local function choisir()
+					for _, a in actifs do -- même espèce : une seule place possible, la sienne
+						if a.d.species == e.d.species then
+							ctx.envoyer("SetDragonRole", a.uid, "none")
+							suivre()
+							return
+						end
+					end
+					if #actifs >= MAX then
+						remplacer(ctx, actifs, suivre)
+					else
+						suivre()
+					end
+				end
+				if e.d.slot or DragonRoles.roleOf(e.d) == "mount" then
 					Commun.confirmer(
 						ctx,
 						"Emmener " .. e.sp.name .. " ?",
 						"compagnons",
 						"Il quitte "
-							.. (if e.d.slot then "sa dalle et ne produira plus d'orbes" else "son rôle de monture")
+							.. (if e.d.slot then "son habitat et ne produira plus d'orbes" else "son rôle de monture")
 							.. " tant qu'il te suit.",
 						"Emmener",
 						"vert",
-						suivre
+						choisir
 					)
 				else
-					suivre()
+					choisir()
 				end
 			end,
 		})

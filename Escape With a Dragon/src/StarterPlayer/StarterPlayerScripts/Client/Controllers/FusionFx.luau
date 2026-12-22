@@ -138,12 +138,13 @@ local function buildGui(): Ui
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "FusionFx"
 	gui.IgnoreGuiInset = true
+	gui.ClipToDeviceSafeArea = false -- audit F164 : les rayons étaient coupés net au bord d'un téléphone à encoche
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 50
 	for i = 0, 1 do -- bandes de cinéma
 		local b = Instance.new("Frame")
-		b.Size = UDim2.fromScale(1, 0.09)
-		b.Position = UDim2.fromScale(0, if i == 0 then 0 else 0.91)
+		b.Size = UDim2.new(1, 400, 0.09, 0)
+		b.Position = UDim2.new(0, -200, if i == 0 then 0 else 0.91, 0)
 		b.BackgroundColor3 = Color3.fromRGB(10, 6, 24)
 		b.BorderSizePixel = 0
 		b.Parent = gui
@@ -413,8 +414,8 @@ local function play(data: { [string]: any })
 				end)
 			end
 		end
-		if carte == 2 or (carte == 0 and t >= T_FIN) then
-			break
+		if carte == 2 or (carte == 0 and t >= T_FIN) or (mine and lp:GetAttribute("EnDuel") == true) then
+			break -- audit F118 : un duel commence : la scène s'arrête, l'arène reprend la caméra
 		end
 		local charge = math.clamp((t - T_CHARGE) / (T_FLASH - T_CHARGE), 0, 1)
 		local absorb = math.clamp((t - T_ABSORB) / (T_FLASH - T_ABSORB), 0, 1)
@@ -592,7 +593,7 @@ function FusionFx.start()
 		if s and s.baseIndex == prompt:GetAttribute("Base") then
 			Hud.open("Fusion")
 		else
-			Hud.notify("Error", "Cette station appartient à une autre base : utilise la tienne")
+			Hud.notify("Error", "Cet autel appartient à une autre base : utilise le tien")
 		end
 	end)
 	RunService.RenderStepped:Connect(idle)

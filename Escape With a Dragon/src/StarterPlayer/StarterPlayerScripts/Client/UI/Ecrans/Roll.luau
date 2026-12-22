@@ -275,7 +275,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	end
 	liste:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(canevas)
 	canevas()
-	Kit.texte(f, "Stations de Roll", { t = 0.95, couleur = Kit.SOURD }, { Position = dim(0, 0.9, 1, -(hs + 0.1)) })
+	Kit.texte(f, "Socles de Roll", { t = 0.95, couleur = Kit.SOURD }, { Position = dim(0, 0.9, 1, -(hs + 0.1)) })
 	local lst = (lf - 1.8 - (R.MaxRollSlots - 1) * 0.4) / R.MaxRollSlots
 	for i = 1, R.MaxRollSlots do
 		local ouverte = i <= nb

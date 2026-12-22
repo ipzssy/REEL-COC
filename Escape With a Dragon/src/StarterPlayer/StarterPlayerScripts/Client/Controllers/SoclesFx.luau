@@ -531,7 +531,10 @@ local function poserLezard(base: number, i: number, r: { [string]: any }): Resul
 	etiquette(fond, species.name, 0.02, 0.24, Color3.new(1, 1, 1))
 	etiquette(
 		fond,
-		string.upper(Donnees.rarete(species.rarity)) .. " · " .. probaTexte(odds[species.id]),
+		-- string.upper laisse les accents en minuscules (« LéGENDAIRE »)
+		string.gsub(string.upper(Donnees.rarete(species.rarity)), "é", "É")
+			.. " · "
+			.. probaTexte(odds[species.id]),
 		0.26,
 		0.2,
 		Catalog.rarityTexte(species.rarity)
@@ -539,7 +542,7 @@ local function poserLezard(base: number, i: number, r: { [string]: any }): Resul
 	etiquette(
 		fond,
 		"Vitesse "
-			.. Donnees.fmt(species.moveSpeed)
+			.. Donnees.net(species.moveSpeed)
 			.. " · Porte "
 			.. species.capacity
 			.. " orbe"
@@ -551,7 +554,7 @@ local function poserLezard(base: number, i: number, r: { [string]: any }): Resul
 	local prixAdoption = RollSocles.prixAdoption(species.price, State.Current and State.Current.rebirths, CFG)
 	local prixLabel = etiquette(
 		fond,
-		if r.adopte or r.obtenu then "ADOPTÉ ✔" else "Adopter : " .. Donnees.fmt(prixAdoption) .. " pièces",
+		if r.adopte or r.obtenu then "ADOPTÉ !" else "Adopter : " .. Donnees.fmt(prixAdoption) .. " pièces",
 		0.7,
 		0.27,
 		if r.adopte or r.obtenu then Color3.fromRGB(120, 255, 120) else Color3.fromRGB(255, 220, 90)
@@ -752,17 +755,24 @@ local function bouton(p: Instance, nom: string, t: string, pos: UDim2, taille: U
 	g.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(170, 170, 170))
 	g.Rotation = 90
 	g.Parent = b
+	local m = Instance.new("UIPadding") -- « LEVIER · GRATUIT » touchait les deux bords
+	m.PaddingLeft, m.PaddingRight = UDim.new(0, 14), UDim.new(0, 14)
+	m.PaddingTop, m.PaddingBottom = UDim.new(0, 5), UDim.new(0, 5)
+	m.Parent = b
 	return b
 end
 
+-- le serveur refuse un tirage à moins de 4 s du précédent : avant, le levier descendait et sonnait pour rien
+local pretA = 0
 local function lancer()
 	if animEnCours then
 		passer = true
 		return
 	end
-	if levierBouge then
+	if levierBouge or os.clock() < pretA then
 		return
 	end
+	pretA = os.clock() + CFG.RerollCooldownSeconds + 0.3
 	actionnerLevier()
 	task.delay(0.3, function() -- le bras touche la butée : les socles s'activent
 		Net.event("LancerRoll"):FireServer()
@@ -949,14 +959,23 @@ local NOMS_COURTS = {
 	"Primordial",
 }
 
+-- même total que RollService.luck (serveur) : amélioration + Index + compagnons
+local function chanceTotale(s: { [string]: any }): number
+	return ((s.upgrades or {}).RollLuck or 0) * CFG.LuckPerLevel
+		+ ((s.indexBonus or {}).luck or 0)
+		+ ((s.companionBonus or {}).luck or 0)
+end
+
 local function majUi(s: { [string]: any })
 	local n = RollSocles.socles((s.upgrades or {}).RollSlots, CFG)
-	local niv = (s.upgrades or {}).RollLuck or 0
 	ui.socles.Text = "Socles " .. n .. " / " .. CFG.MaxRollSlots
-	ui.chance.Text = "Chance " .. RollSocles.texteChance(niv * CFG.LuckPerLevel)
+	ui.chance.Text = "Chance " .. RollSocles.texteChance(chanceTotale(s))
 	if animEnCours then
 		ui.lancer.Text = "PASSER"
 		ui.lancer.BackgroundColor3 = Color3.fromRGB(255, 180, 0)
+	elseif os.clock() < pretA then
+		ui.lancer.Text = "RECHARGE…"
+		ui.lancer.BackgroundColor3 = Color3.fromRGB(150, 150, 150)
 	else
 		ui.lancer.Text = "LEVIER · GRATUIT"
 		ui.lancer.BackgroundColor3 = Color3.fromRGB(70, 220, 70)
@@ -966,19 +985,27 @@ local function majUi(s: { [string]: any })
 		local l = Catalog.Lizards[id]
 		return l and l.rarity
 	end)
+	-- huit lignes tiennent : la dernière regroupe tout le reste (avec la Chance au maximum, un tirage sur douze sortait
+	-- une rareté absente du tableau)
 	local lignes = {}
+	local reste, premiere = 0, nil :: string?
+	local function ligne(r: string, nom: string, p: number)
+		local c = Catalog.rarityTexte(r, true)
+		table.insert(lignes, string.format('<font color="#%s">%s</font>  %s', c:ToHex(), nom, probaTexte(p)))
+	end
 	for _, r in NOMS_COURTS do
 		local p = parR[r]
 		if p and p > 0 then
-			local c = Catalog.rarityTexte(r, true)
-			table.insert(
-				lignes,
-				string.format('<font color="#%s">%s</font>  %s', c:ToHex(), Donnees.rarete(r), probaTexte(p))
-			)
+			if #lignes < 7 then
+				ligne(r, Donnees.rarete(r), p)
+			else
+				premiere = premiere or r
+				reste += p
+			end
 		end
-		if #lignes >= 8 then
-			break
-		end
+	end
+	if premiere then
+		ligne(premiere, Donnees.rarete(premiere) .. " ou mieux", reste)
 	end
 	ui.probas.Text = "<b>Par socle :</b>\n" .. table.concat(lignes, "\n")
 	local attente = 0
@@ -989,7 +1016,7 @@ local function majUi(s: { [string]: any })
 		end
 	end
 	ui.info.Text = if attente > 0
-		then attente .. " lézard" .. (if attente > 1 then "s" else "") .. " à adopter (F devant le socle)"
+		then attente .. " lézard" .. (if attente > 1 then "s" else "") .. " à adopter (devant le socle)"
 		else "Tirage gratuit · tu choisis qui adopter"
 end
 
@@ -1056,9 +1083,14 @@ function SoclesFx.start()
 					son(SONS.eclat, 0.5)
 				end
 				if x.prix then
-					x.prix.Text = "ADOPTÉ ✔"
+					x.prix.Text = "ADOPTÉ !" -- la police n'a pas de coche : un vide s'affichait
 					x.prix.TextColor3 = Color3.fromRGB(120, 255, 120)
 				end
+			elseif r and RollSocles.adoptable(r) and x.prix and x.invite then
+				-- le prix suit les Rebirths : un lézard tiré avant gardait l'ancien prix à l'écran
+				local prix = Donnees.fmt(RollSocles.prixAdoption(Catalog.Lizards[r.lizard].price, s.rebirths, CFG))
+				x.prix.Text = "Adopter : " .. prix .. " pièces"
+				x.invite.ActionText = "Adopter · " .. prix
 			end
 		end
 	end)
@@ -1094,9 +1126,9 @@ function SoclesFx.start()
 			end
 		end
 	end)
-	-- la chance change (achat) : probabilités à recharger
+	-- la chance change (achat, Index, compagnons ; audit F116) : probabilités à recharger
 	State.Changed.Event:Connect(function(s)
-		local niv = s and s.upgrades and s.upgrades.RollLuck
+		local niv = s and string.format("%.4f", chanceTotale(s))
 		if niv ~= ui.niveauChance then
 			ui.niveauChance = niv
 			table.clear(odds)

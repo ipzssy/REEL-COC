@@ -10,10 +10,10 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = game.ReplicatedStorage.Shared
+local Appareil = require(Shared.Util.Appareil)
 local Layout = require(Shared.Config.Layout)
 local Bapteme = require(Shared.Logic.Bapteme)
 local Net = require(Shared.Net)
@@ -136,7 +136,7 @@ local panneau: Panneau? = nil
 local function commandes(): string
 	if Kit.manette then
 		return "A : monter · B : descendre · R2 : élan"
-	elseif UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
+	elseif Appareil.tactile() then
 		return "Boutons Monter, Descendre et Élan à droite"
 	end
 	return "Espace : monter · Ctrl : descendre · Maj : élan"

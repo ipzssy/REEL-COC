@@ -1,7 +1,8 @@
 """CQ V6 lot 2 : correction d'orientation des FBX groupés pour l'import Roblox (Open Cloud).
-Constat dans Studio (2026-12-13) : l'import Roblox de nos FBX (axis_forward=-Z, axis_up=Y) renvoie la géométrie
-INVERSÉE en X (texte du panneau à l'envers, falaise du mauvais côté, faces vues de dos donc sol invisible).
-On applique donc un miroir X sur chaque maillage (sans toucher à l'ordre des sommets) : l'import le remet à l'endroit.
+ATTENTION (2026-12-22) : ce miroir X est INCOMPLET. L'import Roblox de nos FBX (axis_forward=-Z, axis_up=Y) fait un
+demi-tour (X et Z inversés) : avec le seul miroir X, chaque pièce reste retournée avant/arrière et ses faces regardent
+vers l'intérieur. Les maillages en service ont été réparés dans Studio (tools/studio/install_monde9_endroit.luau) :
+après tout nouvel import par ce script, relancer cette réparation sur les seules pièces importées.
 Entrée : blender/exports/monde9/biome<i>/Biome<ii>_Tout.fbx ; sortie : Biome<ii>_Tout_RBX.fbx (l'original est conservé).
 Second constat : le sol des maillages « U_Terrain* » (relief en grille) a ses faces tournées vers le bas une fois dans
 Roblox (visible seulement par en dessous) ; on inverse donc aussi l'ordre de leurs faces.

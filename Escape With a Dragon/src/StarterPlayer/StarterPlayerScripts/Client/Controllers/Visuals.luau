@@ -992,6 +992,28 @@ end
 
 -- V253 : liste triée des travailleurs d'une base, recalculée seulement quand elle change (ou chaque seconde).
 local listesLezards: { [Instance]: { n: number, t: number, liste: { Instance } } } = setmetatable({}, { __mode = "k" }) :: any
+-- audit F131 : chaque lézard garde SON couloir. Avant, c'était son rang dans la liste triée : un lézard de plus ou de
+-- moins faisait sauter les autres de plusieurs studs sur le côté.
+local couloirs: { [Instance]: number } = {}
+local function couloirDe(obj: Instance, liste: { Instance }): number
+	local deja = couloirs[obj]
+	if deja then
+		return deja
+	end
+	local pris: { [number]: boolean } = {}
+	for _, o in liste do
+		local n = couloirs[o]
+		if n then
+			pris[n] = true
+		end
+	end
+	local i = 1
+	while pris[i] do
+		i += 1
+	end
+	couloirs[obj] = i
+	return i
+end
 local function travailleursTries(workers: Instance, clock: number): { Instance }
 	local c = listesLezards[workers]
 	local enfants = workers:GetChildren()
@@ -1011,6 +1033,7 @@ local function updateLizards(now: number, camPos: Vector3, frameClock: number)
 			model:Destroy()
 			lizardVis[obj] = nil
 			lizardState[obj] = nil
+			couloirs[obj] = nil
 		end
 	end
 	for _, vue in bases do
@@ -1025,7 +1048,8 @@ local function updateLizards(now: number, camPos: Vector3, frameClock: number)
 		local list = travailleursTries(workers, frameClock)
 		local o = Layout.Bases[baseIndex]
 		local recs = {}
-		for i, obj in list do
+		for _, obj in list do
+			local i = couloirDe(obj, list)
 			local model = lizardVis[obj]
 			if not model then
 				local sp = Catalog.Lizards[obj:GetAttribute("Species") :: string]
@@ -1204,7 +1228,14 @@ local function updateBases(dt: number, now: number, camPos: Vector3)
 		for _, d in CollectionService:GetTagged("OeufRare") do
 			if d:IsA("BasePart") and d.Anchored then
 				local k = (d:GetAttribute("Shake") :: number) * 0.01
-				d.CFrame = d.CFrame * CFrame.Angles(math.sin(now * 30) * k, 0, math.cos(now * 27) * k)
+				-- audit F130 : autour de sa pose de repos. Les rotations s'ajoutaient : au bout de quelques minutes, l'œuf
+				-- penchait de 20 à 60 degrés. Une autre position = le serveur l'a déplacé
+				local repos = d:GetAttribute("PoseRepos") :: CFrame?
+				if not repos or (repos.Position - d.Position).Magnitude > 0.05 then
+					repos = d.CFrame
+					d:SetAttribute("PoseRepos", repos)
+				end
+				d.CFrame = (repos :: CFrame) * CFrame.Angles(math.sin(now * 30) * k, 0, math.cos(now * 27) * k)
 			end
 		end
 	end
@@ -1217,6 +1248,10 @@ function Visuals.start()
 		if not cam or not Workspace:FindFirstChild("Monde") then
 			return
 		end
+		-- audit F127 : lues une seule fois au démarrage, ces distances ignoraient la qualité choisie par le joueur
+		local prof = GraphicsProfile.get()
+		FAR_DISTANCE, ANIM_FAR = prof.creatureFar, prof.animFar
+		LIZARD_FAR = math.min(FAR_DISTANCE, 180)
 		local now = Workspace:GetServerTimeNow()
 		local clock = os.clock()
 		Champ.image(clock)

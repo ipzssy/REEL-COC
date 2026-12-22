@@ -2,13 +2,10 @@
 -- Kit graphique « Grand Ciel » (phase 8) : panneaux clairs, texte encre, une couleur par menu, boutons à lèvre.
 -- Traduction exacte de tools/maquettes/style.css. Unité : le rem des maquettes, converti en pixels par Kit.px.
 -- L'interface est reconstruite quand l'écran ou la taille choisie change : tous les traits restent nets.
-local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
-local Workspace = game:GetService("Workspace")
-local RunService = game:GetService("RunService")
 
 local Shared = game.ReplicatedStorage.Shared
+local Appareil = require(Shared.Util.Appareil)
 local Icons = require(Shared.Config.Icons)
 local Images = require(Shared.Config.Images)
 local InterfaceV2 = require(Shared.Config.InterfaceV2)
@@ -22,7 +19,7 @@ local function props(p: Props?): Props
 end
 Kit.props = props
 
-export type Format = "PC" | "Tablet" | "Phone" | "Console"
+export type Format = Appareil.Format
 Kit.format = "PC" :: Format
 Kit.rem = 16
 Kit.manette = false -- dernière commande utilisée : une manette (aide en bas, sélection visible)
@@ -164,20 +161,7 @@ function Kit.en(x: number, y: number, l: number, h: number): Props
 end
 
 function Kit.detecter(): Format
-	-- essais dans Studio uniquement : Workspace.FormatEssai = "Phone" / "Tablet" / "Console" (sans effet en ligne)
-	local essai = if RunService:IsStudio() then Workspace:GetAttribute("FormatEssai") else nil
-	if essai == "PC" or essai == "Tablet" or essai == "Phone" or essai == "Console" then
-		return essai :: Format
-	end
-	if GuiService:IsTenFootInterface() then
-		return "Console"
-	end
-	if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
-		local cam = Workspace.CurrentCamera
-		local v = if cam then cam.ViewportSize else Vector2.new(800, 400)
-		return if math.min(v.X, v.Y) < 600 then "Phone" else "Tablet"
-	end
-	return "PC"
+	return Appareil.format()
 end
 
 -- Écran des maquettes, en rem, pour chaque format.
@@ -190,6 +174,28 @@ function Kit.mesurer(format: Format, taille: Vector2, echelle: number)
 end
 function Kit.tel(): boolean
 	return Kit.format == "Phone"
+end
+
+-- Introduction : bas de la consigne, en pixels depuis le haut de `calque` ; nil quand elle n'est pas affichée. Tout ce
+-- qui se pose en haut de l'écran passe dessous : notifications, jauge du gardien, titres, compte à rebours.
+function Kit.basConsigne(calque: Instance?): number?
+	local joueur = game:GetService("Players").LocalPlayer
+	local pg = joueur and joueur:FindFirstChildOfClass("PlayerGui")
+	local intro = pg and pg:FindFirstChild("Introduction")
+	local c = intro and intro:FindFirstChild("Consigne")
+	if
+		calque
+		and calque:IsA("GuiBase2d")
+		and intro
+		and intro:IsA("ScreenGui")
+		and intro.Enabled
+		and c
+		and c:IsA("GuiObject")
+		and c.Visible
+	then
+		return c.AbsolutePosition.Y + c.AbsoluteSize.Y - calque.AbsolutePosition.Y
+	end
+	return nil
 end
 
 -- ===== briques =====
@@ -820,7 +826,8 @@ end
 function Kit.puce(parent: Instance, texte: string, picto: string?, o: Props?, p: Props?): (Frame, TextLabel)
 	local b: Props = o or {}
 	local t = b.t or 0.95
-	local h = Kit.corps(t) * 1.75
+	-- audit F154 : sur téléphone, une puce cliquable faisait 17 à 19 pixels de haut, trop peu pour un doigt
+	local h = Kit.corps(t) * (if b.clic and Kit.tel() then 2.5 else 1.75)
 	local f = creer(if b.clic then "TextButton" else "Frame", nil, {
 		BackgroundColor3 = if b.actif then Kit.ENCRE else (b.fond or Kit.BLANC),
 		Size = UDim2.fromOffset(0, h),
@@ -958,7 +965,7 @@ end
 function Kit.interrupteur(parent: Instance, cle: string, actif: boolean, p: { [string]: any }, clic: () -> ())
 	local b = creer("TextButton", nil, {
 		Text = "",
-		Size = dim(0, 4.6, 0, 2.4),
+		Size = if Kit.tel() then dim(0, 5.8, 0, 3) else dim(0, 4.6, 0, 2.4), -- téléphone : à la taille d'un doigt
 		BackgroundColor3 = if actif then Kit.BOUTONS.vert[1] else hex("b6c5d6"),
 	})
 	for k, v in p do
@@ -966,10 +973,11 @@ function Kit.interrupteur(parent: Instance, cle: string, actif: boolean, p: { [s
 	end
 	creer("UICorner", b, { CornerRadius = UDim.new(0.5, 0) })
 	Kit.contour(b, 0.16)
+	local large, rond = b.Size.X.Offset, b.Size.Y.Offset - px(0.5)
 	local r = creer("Frame", b, {
 		AnchorPoint = Vector2.new(0, 0.5),
-		Size = dim(0, 1.9, 0, 1.9),
-		Position = dim(0, if actif then 2.45 else 0.25, 0.5, 0),
+		Size = UDim2.fromOffset(rond, rond),
+		Position = UDim2.new(0, if actif then large - rond - px(0.25) else px(0.25), 0.5, 0),
 	})
 	creer("UICorner", r, { CornerRadius = UDim.new(0.5, 0) })
 	Kit.contour(r, 0.13)

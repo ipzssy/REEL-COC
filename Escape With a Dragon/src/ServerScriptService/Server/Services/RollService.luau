@@ -14,6 +14,7 @@ local GameConfig = require(Shared.Config.GameConfig)
 local Layout = require(Shared.Config.Layout)
 local Catalog = require(Shared.Catalog)
 local WeightedRoll = require(Shared.Logic.WeightedRoll)
+local Economy = require(Shared.Logic.Economy)
 local RollSocles = require(Shared.Logic.RollSocles)
 local Tutorial = require(Shared.Logic.Tutorial)
 local Assistance = require(Shared.Logic.Assistance)
@@ -133,7 +134,7 @@ function RollService.adopter(player: Player, socle: number): (boolean, string?)
 	end
 	local prix = RollService.prixAdoption(profile, species.id) :: number
 	if not Session.spend(player, prix) then
-		return false, "Il te faut " .. prix .. " pièces pour adopter " .. species.name .. "."
+		return false, "Il te faut " .. Economy.texte(prix) .. " pièces pour adopter " .. species.name .. "."
 	end
 	r.adopte = true
 	profile.lizards[DataService.newUid(profile)] = { species = species.id, obtainedAt = os.time() }

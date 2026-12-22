@@ -254,7 +254,8 @@ local function onLoaded(player: Player, profile: { [string]: any })
 	ls.Parent = player
 	player:SetAttribute("BaseIndex", index)
 	BaseService.refreshSlots(player)
-	refreshFriends()
+	-- à part : jusqu'à six questions à Roblox l'une après l'autre ; le joueur attendait au point d'apparition par défaut
+	task.spawn(refreshFriends)
 	local function apparition(): CFrame
 		return BaseService.homeCFrame(index, player:GetAttribute("IntroEtape") == "oeuf")
 	end
@@ -282,6 +283,7 @@ local function onRemoving(player: Player)
 		owners[v.baseIndex] = nil
 		local base = WorldBuilder.Bases[v.baseIndex]
 		base.model:SetAttribute("OwnerUserId", nil)
+		base.model:SetAttribute("Rebirths", 0) -- cornes d'or, runes, couronne et tourbillon du joueur parti
 		local label = base.sign:FindFirstChild("Label") :: TextLabel
 		label.Text = "Base libre"
 		for _, slot in base.slots do

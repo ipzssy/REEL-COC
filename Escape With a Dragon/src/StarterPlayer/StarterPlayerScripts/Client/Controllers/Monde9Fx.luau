@@ -268,7 +268,7 @@ function Monde9Fx.start()
 	em.Parent = holder
 	holder.Parent = Workspace.CurrentCamera or Workspace
 
-	local current: number? = nil
+	local current: Fx? = nil
 	local nextBolt = os.clock() + 6
 	local boltUntil = 0
 	local boltPart: MeshPart? = nil
@@ -310,8 +310,10 @@ function Monde9Fx.start()
 		local fx = if w > 0.4 and fb then fb else fa
 		if fx and fx.particle and not none then
 			local pa = fx.particle
-			if current ~= b then
-				current = b
+			-- audit F126 : on retient l'effet CHOISI, pas le numéro du biome : à la frontière, l'effet est encore celui du
+			-- voisin, et il restait dans tout le biome (marais au lieu de neige dans le royaume glacé)
+			if current ~= fx then
+				current = fx
 				em.Color, em.Texture, em.LightEmission = pa.color, pa.texture, pa.light
 				em.Size = NumberSequence.new({
 					NumberSequenceKeypoint.new(0, 0),

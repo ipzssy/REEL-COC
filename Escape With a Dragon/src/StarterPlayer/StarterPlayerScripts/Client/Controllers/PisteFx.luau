@@ -15,6 +15,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = game.ReplicatedStorage.Shared
 local Layout = require(Shared.Config.Layout)
 local CFG = require(Shared.Config.PisteDraconique)
+local GameConfig = require(Shared.Config.GameConfig)
 local Piste = require(Shared.Logic.PisteDraconique)
 local Net = require(Shared.Net)
 
@@ -371,7 +372,7 @@ local function construireUi()
 	q.BackgroundColor3 = Color3.fromRGB(60, 40, 28)
 	q.BackgroundTransparency = 0.25
 	q.Font = FONT
-	q.Text = "✕ Quitter"
+	q.Text = "Quitter" -- la police n'a pas de croix : un vide décalait le mot
 	q.TextColor3 = Color3.fromRGB(255, 230, 190)
 	q.TextScaled = true
 	q.Parent = g
@@ -495,7 +496,8 @@ local function annoncerGain(n: number)
 			-1.6
 		)
 	end
-	jaillir(root, "💪 +" .. gagne .. " force", Color3.fromRGB(255, 170, 120), 1.6)
+	local force = gagne * GameConfig.Upgrades.Strength.PerLevel -- la Force du HUD monte de 2 par niveau
+	jaillir(root, "💪 +" .. force .. " force", Color3.fromRGB(255, 170, 120), 1.6)
 	eclairs(root)
 	son(CFG.SonNiveau, 0.7, 1)
 end
@@ -528,6 +530,9 @@ local function courir(dt: number)
 		derniere = nil
 		return
 	end
+	-- audit F135 : « Quitter » restait affiché par-dessus toutes les fenêtres
+	local hud = lp.PlayerGui:FindFirstChild("HUD")
+	ui.gui.Enabled = not (hud and hud:FindFirstChild("Fenetre"))
 	local now = os.clock()
 	if vecteurJoueur().Magnitude > 0.1 then
 		suspenduJusqua = now + 1.2 -- le joueur reprend la main : il peut sortir tout de suite
@@ -565,6 +570,7 @@ function PisteFx.start()
 	construireUi()
 	ui.quitter.Activated:Connect(function()
 		Net.event("Piste"):FireServer("quitter")
+		suspenduJusqua = os.clock() + 3 -- audit F123 : la course automatique reprenait aussitôt la main
 		local i = lp:GetAttribute("PisteBase") :: number?
 		local char = lp.Character
 		local hum = char and char:FindFirstChildOfClass("Humanoid")

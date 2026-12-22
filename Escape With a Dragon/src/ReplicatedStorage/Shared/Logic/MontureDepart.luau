@@ -90,11 +90,11 @@ function MontureDepart.plan(
 		return nil, raison(d.species)
 	end
 	if not actif then
-		return nil, "Choisis d'abord une monture dans « Mes dragons »"
+		return nil, "Choisis d'abord une monture : menu Dragons, onglet Montures"
 	end
 	local du = MontureDepart.dragonDepart(dragons, depart)
 	if not du then
-		return nil, "Choisis d'abord une monture dans « Mes dragons »"
+		return nil, "Choisis d'abord une monture : menu Dragons, onglet Montures"
 	end
 	-- dragon de départ : selle équipée si elle lui va (ex. Selle Royale), sinon harnais d'apprenti
 	return { uid = du, harnais = not selleVa(dragons[du].species), depart = true }, nil

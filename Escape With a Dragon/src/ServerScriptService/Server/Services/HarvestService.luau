@@ -146,10 +146,14 @@ function HarvestService.start()
 		end)
 	end
 	DataService.Loaded.Event:Connect(function(player: Player, profile)
-		player.CharacterAdded:Connect(function()
+		local function montrer()
 			task.wait(1)
 			refreshBackpackVisual(player, profile.backpack)
-		end)
+		end
+		player.CharacterAdded:Connect(montrer)
+		if player.Character then -- le personnage est souvent là avant le profil : son sac restait vide à l'écran
+			montrer()
+		end
 	end)
 end
 

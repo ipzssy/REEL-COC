@@ -144,15 +144,15 @@ end
 
 local function piste(m: Model, c: Vector3): { BasePart }
 	local cfg = Arene.Colisee
-	disque(m, "Sol", c, 2 * (cfg.RayonMur + 6), 2, 0, PIERRE_SOMBRE, Enum.Material.Cobblestone)
+	disque(m, "Sol", c, 2 * (cfg.RayonMur + 6), 2, 0.1, PIERRE_SOMBRE, Enum.Material.Cobblestone)
 	disque(m, "Piste", c, 2 * cfg.RayonPiste, 1, 0.6, SABLE, Enum.Material.Sand)
 	local runes: { BasePart } = {}
 	local props = { CanCollide = false, CanQuery = false, CanTouch = false }
-	table.insert(runes, disque(m, "RuneExterieure", c, 56, 0.1, 0.68, CYAN, Enum.Material.Neon, props))
-	disque(m, "PisteInterieure", c, 54, 0.1, 0.7, SABLE, Enum.Material.Sand, props)
+	table.insert(runes, disque(m, "RuneExterieure", c, 56, 0.1, 0.66, CYAN, Enum.Material.Neon, props))
+	disque(m, "PisteInterieure", c, 54, 0.1, 0.72, SABLE, Enum.Material.Sand, props)
 	table.insert(runes, disque(m, "RuneInterieure", c, 24, 0.1, 0.78, OR, Enum.Material.Neon, props))
-	disque(m, "PisteCoeur", c, 22, 0.1, 0.8, SABLE, Enum.Material.Sand, props)
-	local blason = disque(m, "Blason", c, 7, 0.1, 0.88, OR, Enum.Material.Foil, props)
+	disque(m, "PisteCoeur", c, 22, 0.1, 0.84, SABLE, Enum.Material.Sand, props)
+	local blason = disque(m, "Blason", c, 7, 0.1, 0.9, OR, Enum.Material.Foil, props)
 	Build.part(
 		m,
 		"BlasonLosange",
@@ -267,7 +267,7 @@ local function mur(m: Model, c: Vector3)
 			Build.part(
 				f,
 				"Herse",
-				Vector3.new(0.5, 14, 0.5),
+				Vector3.new(0.5, 16.2, 0.5),
 				CFrame.lookAt(Vector3.new(p.X, 8, p.Z), Vector3.new(c.X, 8, c.Z)) * CFrame.new(k * 2, 0, 0),
 				hex("2b2b33"),
 				Enum.Material.Metal,
@@ -286,7 +286,9 @@ local function mur(m: Model, c: Vector3)
 		colonne(f, "Fleche", p + Vector3.new(0, 59, 0), 1.2, 8, OR, Enum.Material.Foil)
 		banniere(
 			f,
-			CFrame.lookAt(Vector3.new(p.X, 30, p.Z), Vector3.new(c.X, 30, c.Z)) * CFrame.new(0, 0, 9.8),
+			CFrame.lookAt(Vector3.new(p.X, 30, p.Z), Vector3.new(c.X, 30, c.Z))
+				* CFrame.new(0, 0, 9.8)
+				* CFrame.Angles(0, math.pi, 0),
 			ROUGE,
 			14
 		)

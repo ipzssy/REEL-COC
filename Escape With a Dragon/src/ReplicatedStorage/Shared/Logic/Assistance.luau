@@ -269,7 +269,9 @@ Assistance.Hints = {
 	{
 		id = "deuxieme_oeuf",
 		known = function(f)
-			return f.eggsSecured >= 2 or f.hatched >= 2
+			-- deux dragons suffisent : introduction passée, le dragon offert ne compte ni comme œuf ni comme éclosion, et le
+			-- conseil disait « ta base a encore de la place » devant une base pleine
+			return f.eggsSecured >= 2 or f.hatched >= 2 or f.placedDragons + f.unplacedDragons >= 2
 		end,
 		can = function(f, c)
 			return not c.night and f.hatched >= 1
@@ -373,6 +375,13 @@ for _, id in
 	}
 do
 	table.insert(Assistance.Ordre, Assistance.Index[id])
+end
+
+-- Dragons qui attendent VRAIMENT un habitat, et habitats vides. Un habitat vide accueille d'abord un dragon en réserve :
+-- en acheter un de plus ne servirait à rien (audit F98).
+function Assistance.habitats(places: number, occupes: number, reserve: number): (number, number)
+	local vides = math.max(0, places - occupes)
+	return math.max(0, reserve - vides), vides
 end
 
 -- Achat utile le plus accessible (audit F53 : 6 000 pièces dormaient au bout de 30 minutes, l'objectif de l'écran ne

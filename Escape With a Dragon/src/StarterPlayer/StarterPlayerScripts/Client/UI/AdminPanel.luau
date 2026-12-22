@@ -12,6 +12,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = game.ReplicatedStorage.Shared
+local Appareil = require(Shared.Util.Appareil)
 local Net = require(Shared.Net)
 local Catalog = require(Shared.Catalog)
 local GameConfig = require(Shared.Config.GameConfig)
@@ -1070,10 +1071,7 @@ local function construire()
 	end
 	local cam = Workspace.CurrentCamera
 	local taille = if cam then cam.ViewportSize else Vector2.new(1280, 720)
-	local essai = Workspace:GetAttribute("FormatEssai")
-	tel = (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled)
-		or taille.X < 900
-		or (RunService:IsStudio() and essai == "Phone")
+	tel = Appareil.mobile() or taille.X < 900
 	local g = creer("ScreenGui", player:WaitForChild("PlayerGui"), {
 		Name = "AdminPanel",
 		ResetOnSpawn = false,
@@ -1092,7 +1090,7 @@ local function construire()
 	})
 	-- Essai Studio (simulé, pas un vrai appareil) : surface d'un téléphone en paysage, Workspace.FormatEssai
 	local dims = Workspace:GetAttribute("TailleEssai")
-	if RunService:IsStudio() and essai == "Phone" then
+	if RunService:IsStudio() and Workspace:GetAttribute("FormatEssai") == "Phone" then
 		racine.Size = if typeof(dims) == "Vector2" then UDim2.fromOffset(dims.X, dims.Y) else UDim2.fromOffset(844, 390)
 		creer("UIStroke", racine, { Color = C.accent2, Thickness = 2 })
 	end
@@ -1287,6 +1285,37 @@ local function construireLanceur()
 	contour(b, C.accent, 2)
 	b.Activated:Connect(function()
 		AdminPanel.basculer(not ouvert)
+	end)
+	-- audit F167 : au téléphone elle couvrait Rebirth et Arène ; partout, les premières cartes des fenêtres ; et les
+	-- boutons de vol sur les plus petits écrans : là, il faut descendre du dragon pour la voir
+	local hud: Instance? = nil
+	local petit = false
+	local function maj()
+		g.Enabled = not (hud and hud:FindFirstChild("Fenetre"))
+			and not (petit and player:GetAttribute("Monture") ~= nil)
+			and player:GetAttribute("EnDuel") == nil
+	end
+	local function placer()
+		petit = math.min(g.AbsoluteSize.X, g.AbsoluteSize.Y) <= 500
+		if petit then
+			b.AnchorPoint, b.Position = Vector2.new(1, 0), UDim2.new(1, -15, 0, 176) -- sous Réglages
+		else
+			b.AnchorPoint, b.Position = Vector2.new(0, 1), UDim2.new(0, 8, 1, -200)
+		end
+		maj()
+	end
+	placer()
+	g:GetPropertyChangedSignal("AbsoluteSize"):Connect(placer)
+	player:GetAttributeChangedSignal("Monture"):Connect(maj)
+	player:GetAttributeChangedSignal("EnDuel"):Connect(maj)
+	task.spawn(function()
+		local h = player:WaitForChild("PlayerGui"):WaitForChild("HUD", 30)
+		if h then
+			hud = h
+			h.ChildAdded:Connect(maj)
+			h.ChildRemoved:Connect(maj)
+			maj()
+		end
 	end)
 end
 

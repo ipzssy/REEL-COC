@@ -3,16 +3,21 @@
 -- seulement APRÈS l'introduction (jamais par-dessus le premier œuf). 7 cartes, la carte du jour brille ; « Récupérer »
 -- envoie Cadeau("reclamer") : c'est le SERVEUR qui vérifie le jour et paie (CadeauxService). Testé en jeu (V324).
 
+local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = game.ReplicatedStorage:WaitForChild("Shared")
+local Appareil = require(Shared.Util.Appareil)
 local Net = require(Shared.Net)
 local CFG = require(Shared.Config.Cadeaux)
 local Cadeaux = require(Shared.Logic.Cadeaux)
 local State = require(script.Parent.State)
+local Hud = require(script.Parent.Parent.UI.Hud)
+local Kit = require(script.Parent.Parent.UI.Kit)
 
 local CadeauxFx = {}
 
@@ -196,6 +201,46 @@ local function trace(parent: Instance, couleurTrait: Color3, epaisseur: number, 
 	end
 end
 
+-- audit F141 : le bouton était posé à une place fixe (150 px sous le milieu). Selon l'écran, il sortait par le bas, se
+-- retrouvait sous le joystick ou mordait sur « Arène », et il restait par-dessus les fenêtres. Il suit maintenant la
+-- colonne de gauche du HUD : sous « Arène » s'il y a la place, sinon à sa droite ; caché avec elle et par tout menu.
+local cadeauAttend = false
+local function placerRappel()
+	local r = rappel
+	if not r then
+		return
+	end
+	local arene, colonne = Hud.cible("arene"), Hud.cible("Gauche")
+	local ecran = r.Parent :: ScreenGui
+	if
+		not cadeauAttend
+		or not arene
+		or not (colonne and colonne.Visible)
+		or Hud.menu() ~= nil
+		or arene.AbsoluteSize.X < 2
+	then
+		r.Visible = false
+		return
+	end
+	local taille = math.max(48, math.floor(arene.AbsoluteSize.X * 0.72))
+	local coinA = arene.AbsolutePosition - ecran.AbsolutePosition
+	local milieuX, basA = coinA.X + arene.AbsoluteSize.X / 2, coinA.Y + arene.AbsoluteSize.Y
+	local marge = math.floor(taille * 0.2)
+	-- la place dessous s'arrête aux statistiques (PC, console) ; au doigt, c'est celle du joystick
+	local stats = Hud.cible("Statistiques")
+	local limite = if Appareil.mobile()
+		then 0
+		elseif stats then stats.AbsolutePosition.Y - ecran.AbsolutePosition.Y
+		else ecran.AbsoluteSize.Y
+	local x, y = milieuX, basA + marge + taille / 2
+	if y + taille / 2 > limite then
+		x, y = coinA.X + arene.AbsoluteSize.X + marge + taille / 2, coinA.Y + arene.AbsoluteSize.Y / 2
+	end
+	r.Size = UDim2.fromOffset(taille, taille)
+	r.Position = UDim2.fromOffset(math.round(x), math.round(y))
+	r.Visible = true
+end
+
 local function maj()
 	if not gui then
 		return
@@ -203,7 +248,8 @@ local function maj()
 	local s = State.Current
 	local e = etat()
 	local dispo = Cadeaux.disponible(e, Workspace:GetServerTimeNow(), CFG)
-	local suivant = Cadeaux.prochain(e, CFG)
+	-- après le 7e cadeau, le serveur repart déjà à zéro : les sept cartes restent cochées jusqu'au lendemain
+	local suivant = if not dispo and e.serie == 0 then #CFG.Recompenses + 1 else Cadeaux.prochain(e, CFG)
 	for i, c in cartes do
 		local pris = i < suivant
 		local aujourdhui = dispo and i == suivant
@@ -230,9 +276,8 @@ local function maj()
 			sc.Scale = if aujourdhui then 1.08 else 1
 		end
 	end
-	if rappel then
-		rappel.Visible = dispo and introFinie()
-	end
+	cadeauAttend = dispo and introFinie()
+	placerRappel()
 	if bouton then
 		bouton.Text = if dispo then "Récupérer" else "Reviens demain !"
 		bouton.AutoButtonColor = dispo
@@ -245,11 +290,27 @@ local function maj()
 end
 
 local function ouvrir(oui: boolean)
-	if gui then
-		gui.Enabled = oui
-		if oui then
-			maj()
-		end
+	local g = gui
+	if not g then
+		return
+	end
+	g.Enabled = oui
+	if oui then
+		maj()
+	end
+	-- manette : le bouton utile est sélectionné (A) et B referme ; cette fenêtre ne passe pas par UI/Fenetre
+	ContextActionService:UnbindAction("CadeauxFermer")
+	local choisi = GuiService.SelectedObject
+	if oui and Kit.manette then
+		ContextActionService:BindActionAtPriority("CadeauxFermer", function(_, etatTouche)
+			if etatTouche == Enum.UserInputState.Begin then
+				ouvrir(false)
+			end
+			return Enum.ContextActionResult.Sink
+		end, false, 3001, Enum.KeyCode.ButtonB)
+		GuiService.SelectedObject = bouton
+	elseif choisi and choisi:IsDescendantOf(g) then
+		GuiService.SelectedObject = nil
 	end
 end
 
@@ -303,10 +364,18 @@ local function construire()
 	grad.Color = ColorSequence.new(Color3.fromRGB(120, 76, 40), Color3.fromRGB(58, 34, 20))
 	grad.Rotation = 90
 	grad.Parent = f
-	local cam = Workspace.CurrentCamera
+	-- audit F151 : l'échelle était lue une seule fois au démarrage ; fenêtre agrandie, tablette tournée ou écran encore
+	-- inconnu à ce moment-là : les cartes sortaient de l'écran
 	local sc = Instance.new("UIScale")
-	sc.Scale = if cam then math.clamp(math.min(cam.ViewportSize.X / 1020, cam.ViewportSize.Y / 520), 0.38, 1) else 1
 	sc.Parent = f
+	local function echelle()
+		local t = g.AbsoluteSize
+		if t.X > 1 and t.Y > 1 then
+			sc.Scale = math.clamp(math.min(t.X / 1020, t.Y / 520), 0.38, 1)
+		end
+	end
+	echelle()
+	g:GetPropertyChangedSignal("AbsoluteSize"):Connect(echelle)
 	coin(f, 26)
 	local s0 = Instance.new("UIStroke")
 	s0.Color = OR
@@ -464,6 +533,7 @@ local function construire()
 	pt.Activated:Connect(function()
 		ouvrir(false)
 	end)
+	pt.SelectionImageObject, b.SelectionImageObject = Kit.HALO, Kit.HALO
 	plusTard = pt
 	bouton = b
 	gui = g
@@ -475,8 +545,8 @@ local function construire()
 	hg.DisplayOrder = 3
 	local r = Instance.new("ImageButton")
 	r.Name = "Cadeau"
-	r.AnchorPoint = Vector2.new(0, 0.5)
-	r.Position, r.Size = UDim2.new(0, 12, 0.5, 150), UDim2.fromOffset(64, 64)
+	r.AnchorPoint = Vector2.new(0.5, 0.5)
+	r.Size = UDim2.fromOffset(64, 64) -- place et taille : placerRappel
 	r.BackgroundColor3 = Color3.fromRGB(236, 90, 140)
 	r.Image = image("cadeau")
 	r.Visible = false
@@ -551,6 +621,13 @@ function CadeauxFx.start()
 		maj()
 		essayerOuvrir()
 	end)
+	Hud.Change.Event:Connect(function() -- menu ouvert ou fermé, interface reconstruite (les places changent ensuite)
+		placerRappel()
+		task.delay(0.1, placerRappel)
+	end)
+	lp:GetAttributeChangedSignal("CarryingEgg"):Connect(function() -- la colonne de gauche se cache avec l'œuf
+		task.delay(0.1, placerRappel)
+	end)
 	lp:GetAttributeChangedSignal("IntroEtape"):Connect(function()
 		maj()
 		essayerOuvrir()
@@ -573,7 +650,7 @@ function CadeauxFx.start()
 		end
 		-- gerbe de pièces qui jaillit de la carte (récompense visible, sans texte)
 		if c and gui then
-			local centre = c.AbsolutePosition + c.AbsoluteSize / 2
+			local centre = c.AbsolutePosition + c.AbsoluteSize / 2 - gui.AbsolutePosition
 			for k = 1, 14 do
 				local pc = Instance.new("Frame")
 				pc.AnchorPoint = Vector2.new(0.5, 0.5)

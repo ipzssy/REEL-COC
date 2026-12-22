@@ -32,7 +32,7 @@ function Ecran.signature(s: { [string]: any }, etat: { [string]: any }): string
 end
 
 function Ecran.construire(ctx: Fenetre.Ctx)
-	local s, etat, c = ctx.s, ctx.etat, ctx.corps
+	local s, etat = ctx.s, ctx.etat
 	local tel = Kit.tel()
 	local actifs, repos, explos = Donnees.lezards(s)
 	local places = Donnees.placesLezards(s)
@@ -68,13 +68,39 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		}, { LayoutOrder = ordre })
 	end
 
-	Kit.titre(c, "Au travail", 1.35, { Position = dim(0, 0.2, 0, 0.1) })
+	-- audit F142 / F153 : « Au travail » et « Explorateurs » prenaient toute la hauteur. Sur téléphone il restait 3 pixels
+	-- pour « Au repos » : un lézard mis au repos ne pouvait plus être rappelé. Si une rangée entière ne tient pas, la
+	-- colonne défile d'un bloc (une seule zone à faire glisser), sinon rien ne change.
+	local entete = if tel then 3.1 else 2.3 -- ligne de titre (les boutons ronds sont plus hauts sur téléphone)
+	local cellule = ((lg - 1 - 4 * 0.85) / 5) / rapport
+	local hl = cellule + 1 -- une rangée de cartes
+	local rangs = math.max(1, math.ceil(places / 5))
+	local ha = hl * rangs + (if rangs > 1 then 0.2 else 0)
+	local yRepos = 2 * entete + ha + 0.7 + hl + 1 + 3.1
+	local rangsRepos = math.max(1, math.ceil(#repos / 5))
+	local hRepos = rangsRepos * cellule + (rangsRepos - 1) + 2
+	local deborde = ctx.h - yRepos < cellule + 2
+	local c: GuiObject = ctx.corps
+	if deborde then
+		c = Kit.defile(ctx.corps, {
+			Name = "ColonneLezards",
+			Size = dim(0, lg + 0.8, 0, ctx.h),
+			CanvasSize = dim(0, 0, 0, yRepos + hRepos + 0.3),
+		})
+	else
+		hRepos = ctx.h - yRepos
+	end
+	local function fixe(g: ScrollingFrame) -- colonne qui défile : ses grilles ne défilent pas en plus
+		g.ScrollingEnabled = not deborde
+	end
+
+	Kit.titre(c, "Au travail", 1.35, { Position = dim(0, 0.2, 0, entete / 2 - 1.05) })
 	Kit.puce(
 		c,
 		string.format("%d %s sur %d", #actifs, if #actifs > 1 then "places" else "place", places),
 		nil,
 		{ t = 0.95 },
-		{ Position = dim(0, 8.5, 0, 0) }
+		{ AnchorPoint = Vector2.new(0, 0.5), Position = dim(0, 8.5, 0, entete / 2 - 0.15) }
 	)
 	if places < GameConfig.Lizards.MaxActiveSlots then
 		Kit.puce(c, "Plus de places", "plus", {
@@ -85,10 +111,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			end,
 		}, { AnchorPoint = Vector2.new(1, 0), Position = dim(0, lg, 0, 0) })
 	end
-	local hl = ((lg - 1 - 4 * 0.85) / 5) / rapport + 1 -- une rangée de cartes
-	local rangs = if places > 5 and not tel then 2 else 1
-	local ha = hl * rangs + (if rangs > 1 then 0.2 else 0)
-	local ga, la = Kit.grille(Kit.zone(c, en(0, 2.3, lg, ha + 0.3)), { Name = "AuTravail" }, px(lg), 5, rapport, 0.5)
+	local ga, la = Kit.grille(Kit.zone(c, en(0, entete, lg, ha + 0.3)), { Name = "AuTravail" }, px(lg), 5, rapport, 0.5)
+	fixe(ga)
 	for i, e in actifs do
 		carte(ga, la, e, i, true)
 	end
@@ -96,9 +120,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		Commun.libre(ga, { LayoutOrder = i }, "Place libre")
 	end
 
-	local y = 2.3 + ha + 0.7
+	local y = entete + ha + 0.7
 	-- Phase 9 : explorateurs (courent avec le joueur dans les biomes, bonus de vitesse plafonné)
-	Kit.titre(c, "Explorateurs", 1.35, { Position = dim(0, 0.2, 0, y + 0.4) })
+	Kit.titre(c, "Explorateurs", 1.35, { Position = dim(0, 0.2, 0, y + entete / 2 - 0.75) })
 	local total = 0
 	for _, e in explos do
 		total += Donnees.bonusExplorateur(e)
@@ -108,7 +132,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		string.format("%d sur %d · vitesse +%s", #explos, placesExplo, Donnees.pct(math.min(EX.Cap, total))),
 		nil,
 		{ t = 0.95 },
-		{ Position = dim(0, 9.8, 0, y) }
+		{ AnchorPoint = Vector2.new(0, 0.5), Position = dim(0, 9.8, 0, y + entete / 2 - 0.15) }
 	)
 	local prixPlace = SpeedBonus.explorerSlotPrice(s.explorerSlots or 0, EX)
 	if prixPlace then
@@ -120,8 +144,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			end,
 		}, { AnchorPoint = Vector2.new(1, 0), Position = dim(0, lg, 0, y) })
 	end
-	y += 2.3
+	y += entete
 	local ge, le = Kit.grille(Kit.zone(c, en(0, y, lg, hl + 0.3)), { Name = "Explorateurs" }, px(lg), 5, rapport, 0.5)
+	fixe(ge)
 	for i, e in explos do
 		carte(ge, le, e, i, false, true)
 	end
@@ -137,11 +162,18 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		end
 	end)
 	y += 3.1
-	local puits = Kit.puits(c, en(0, y, lg, ctx.h - y))
+	local puits = Kit.puits(c, en(0, y, lg, hRepos))
 	if #repos == 0 then
-		Commun.vide(puits, "lizard", "Tous tes lézards travaillent. Lance un Roll pour en trouver d'autres !")
+		Commun.vide(
+			puits,
+			"lizard",
+			if choix
+				then "Tous tes lézards travaillent. Lance un Roll pour en trouver d'autres !"
+				else "Tes lézards au repos attendront ici."
+		)
 	end
 	local g, l = Kit.grille(puits, { Name = "AuRepos" }, px(lg), 5, rapport)
+	fixe(g)
 	for i, e in repos do
 		table.insert(cartes, { carte(g, l, e, i, false), e.sp.name } :: { any })
 	end
@@ -150,7 +182,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	end
 
 	-- fiche
-	local f = Kit.boite(c, en(lg + 1.1, 0, lf, ctx.h), { coin = 1.3, trait = 0.17, couleur = Kit.TRAIT })
+	local f = Kit.boite(ctx.corps, en(lg + 1.1, 0, lf, ctx.h), { coin = 1.3, trait = 0.17, couleur = Kit.TRAIT })
 	if not choix then
 		Commun.vide(f, "roll", "Aucun lézard pour l'instant. Le Roll est gratuit !")
 		return

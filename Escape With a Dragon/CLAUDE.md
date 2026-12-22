@@ -93,8 +93,14 @@ Installer un plugin tiers = action du propriétaire (Creator Store ou permission
 - `tools/check.sh` : StyLua + luau-lsp (types de l'API Roblox réelle) + tests Lune + `rojo build`.
 - Blender : `python blender/scripts/build_assets.py` (module bpy) ou `blender -b -P ...`.
 - Synchronisation Studio : `rojo serve` + plugin Rojo dans Studio (voir ARCHITECTURE.md).
-- Synchronisation économe sans Rojo : `tools/studio/paquet_sync.py <commit>` -> modèle privé (nouvelle révision) ->
-  `tools/studio/appliquer_paquet.luau` (aucun code collé dans la conversation).
+- Synchronisation sans Rojo (méthode actuelle) : `tools/studio/patch_lignes.py <commit dans Studio> <dossier>` écrit les seules
+  lignes modifiées, contrôlées par empreintes (aide : `patch_lignes_aide.luau`) ; contrôle final `empreintes_studio.luau` =
+  `empreintes_depot.py`. Ancienne méthode par modèle privé : `paquet_sync.py` + `appliquer_paquet.luau`.
+- Roblox refuse un script de 200 000 caractères : `WorldBuilder` y est presque, tout nouveau code va dans un module à part.
+- Réglages posés à la main dans la place : `tools/studio/install_*.luau` (à relancer si la place est refaite), dont
+  `install_monde9_endroit`, `install_monde9_retouches`, `install_audit_avant_lancement`.
+- Essais : `tools/studio/pilote_audit.luau` (ServerStorage.EssaisMCP, à retirer avant toute sortie publique).
+- Défauts : `tools/audit/defauts.json` -> `python tools/audit/liste_defauts.py` -> `AUDIT_AVANT_LANCEMENT.md`.
 
 ## Mettre à jour après chaque modification
 PROGRESS.md, CHANGELOG.md, TESTS.md, et le document du domaine concerné.

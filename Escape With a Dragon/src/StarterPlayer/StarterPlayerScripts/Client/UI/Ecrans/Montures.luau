@@ -52,7 +52,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		Commun.vide(
 			c,
 			"mount",
-			"Tes dragons sont encore trop petits pour être montés. Vole des œufs plus loin dans la zone sauvage pour trouver une monture."
+			"Aucun de tes dragons ne peut te porter. Vole des œufs plus loin dans la zone sauvage : la plupart des dragons Rares ou mieux se montent."
 		)
 		return
 	end
@@ -182,11 +182,11 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	-- gain de vitesse réel
 	local f2 = Kit.bande(c, en(x0 + l1 + 0.9, ht + 0.8, ld - l1 - 0.9, hi))
 	local mo = GameConfig.Mounts
-	local pied = Donnees.vitesseAPied(s)
 	local bonus = if va then equipee.speed else 0
 	Kit.marge(f2, 0.9, 0.5)
 	Kit.pile(f2, 0.3, Enum.VerticalAlignment.Center)
 	local function gain(o: number, picto: string, nom: string, oeuf: boolean)
+		local pied = Donnees.vitesseAPied(s, oeuf)
 		local monte = DragonRoles.rideSpeed(pied, bonus, oeuf, mo.CarryFactor, mo.MaxSpeed)
 		-- « 20 > 20 » se lisait comme une erreur : une seule valeur quand la monture n'apporte rien
 		local avant, apres = Donnees.net(pied), Donnees.net(monte)
@@ -201,7 +201,23 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local balade = estM and Donnees.montureDepart(s)
 	local principal, coul = "Choisir comme monture", "vert"
 	local act = function()
-		ctx.envoyer("SetDragonRole", choix.uid, "mount")
+		local function choisir()
+			ctx.envoyer("SetDragonRole", choix.uid, "mount")
+		end
+		if not choix.d.slot or choix.d.depart then
+			choisir()
+			return
+		end
+		-- comme pour un compagnon : ce choix retire le dragon de son habitat, il faut le dire avant
+		Commun.confirmer(
+			ctx,
+			"Choisir " .. choix.sp.name .. " ?",
+			"montures",
+			"Il quitte son habitat : comme monture, il produit la moitié de ses orbes.",
+			"Choisir",
+			"vert",
+			choisir
+		)
 	end
 	if s.mounted and estM then
 		principal, coul = "Descendre", "jaune"

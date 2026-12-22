@@ -73,7 +73,7 @@ function MountService.dismount(player: Player)
 		if profile and d and not d.slot and d.role ~= "mount" then
 			d.slot = MontureDepart.retour(profile.dragons, m.uid, m.perchoir, profile.productionSlots)
 			if not d.slot and player.Parent then
-				Session.notify(player, "Info", "Aucun habitat libre : ton dragon t'attend dans « Mes dragons ».")
+				Session.notify(player, "Info", "Aucun habitat libre : ton dragon t'attend dans le menu Dragons.")
 			end
 		end
 	end

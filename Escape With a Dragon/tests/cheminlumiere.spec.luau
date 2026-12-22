@@ -99,6 +99,76 @@ return function(T)
 		T.ok(p1 ~= nil and math.abs(ux * ux + uz * uz - 1) < 1e-6, "direction unitaire")
 		T.eq(C.point(spawn, r, 1e6), nil, "au bout du chemin : rien")
 	end
+	-- le chemin (depuis `pos`) ne traverse le mur d'aucune base, sauf par la porte
+	local function sansMur(l, pos, ou)
+		local a = pos
+		for _, b in l do
+			for s = 0, 1, 0.02 do
+				local x, z = a.x + (b.x - a.x) * s, a.z + (b.z - a.z) * s
+				for k = 1, 4 do
+					local p = C.versLocal(monde(k), { x = x, z = z })
+					local mur = math.abs(math.max(math.abs(p.x), math.abs(p.z)) - 33.6) < 1.5
+					T.ok(not mur or (math.abs(p.x) < 8 and p.z < 0), `{ou} : ne traverse pas un mur de la base {k}`)
+				end
+			end
+			a = b
+		end
+	end
+	for i = 1, 4 do
+		local m = monde(i)
+		local but = m(-27.2, 4.8)
+		local l = C.versBase(m, but)
+		-- audit F119 : au bord d'un biome, on rentre par l'arche, jamais par l'extérieur du village
+		for _, d in { { 75, -400 }, { -75, -400 }, { 90, -400 }, { -90, -400 }, { 90, -1600 }, { -90, -1600 } } do
+			local pos = { x = d[1], z = d[2] }
+			local r = C.reste(l, pos, 6)
+			T.ok(dist(r[1], C.Prairie) < 1e-6, `base {i} : depuis {d[1]},{d[2]}, d'abord la prairie devant l'arche`)
+			sansMur(r, pos, `base {i} depuis {d[1]},{d[2]}`)
+		end
+		for _, x in { 99, -99 } do
+			local r = C.reste(l, { x = x, z = -205 }, 6)
+			T.ok(dist(r[1], C.Portail) < 1e-6, `base {i} : au ras de la falaise, l'arche d'abord`)
+		end
+		-- audit F134 : dans la base d'un voisin, on sort par SA porte
+		for j = 1, 4 do
+			if j ~= i then
+				for _, q in { { 0, 0 }, { 20, 20 }, { -20, 10 }, { 25, -20 } } do
+					local pos = monde(j)(q[1], q[2])
+					local r = C.reste(l, pos, 6)
+					T.ok(dist(r[2], monde(j)(0, -46)) < 1e-6, `base {i} : sort de la base {j} par sa porte`)
+					sansMur(r, pos, `base {i} depuis la base {j}`)
+				end
+			end
+		end
+		-- audit F136 : dans la cour, le chemin contourne les deux statues de la piste
+		for k = 0, 23 do
+			local a = k * math.pi / 12
+			local pos = m(4.6 * math.cos(a), 9 + 4.6 * math.sin(a))
+			for _, b in
+				{ { 0, -6 }, { -27.2, 4.8 }, { -27.2, -4 }, { -27.2, -12.8 }, { 27.2, -8 }, { 0, -30 }, { 20, 20 } }
+			do
+				local r = C.reste(C.versBase(m, m(b[1], b[2])), pos, 6)
+				local av = pos
+				for _, p in r do
+					for s = 0, 1, 0.05 do
+						local x, z = av.x + (p.x - av.x) * s, av.z + (p.z - av.z) * s
+						for _, o in { { 0, 1.8 }, { -7.2, 9 } } do
+							T.ok(
+								dist({ x = x, z = z }, m(o[1], o[2])) > 1.7, -- demi-diagonale du chapiteau
+								`base {i} : de la piste vers {b[1]},{b[2]}, contourne la statue`
+							)
+						end
+					end
+					av = p
+				end
+				T.ok(dist(r[#r], m(b[1], b[2])) < 1e-6, `base {i} : le chemin finit au but`)
+			end
+		end
+	end
+	-- mêmes centres que Shared/Config/Layout
+	for i, b in BASES do
+		T.ok(C.Centres[i].x == b[1] and C.Centres[i].z == b[2], `centre de la base {i}`)
+	end
 	-- nid éloigné : on suit l'allée centrale avant de tourner
 	local loin = C.versNid(monde(1), { x = 62, z = -400 })
 	T.eq(loin[#loin - 1].x, 0, "nid éloigné : allée centrale d'abord")

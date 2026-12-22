@@ -67,6 +67,13 @@ for i, name in
 		"falaise", -- audit F65 : la falaise cache la tranche du biome 1 sans mordre sur le couloir de jeu
 		"permissions_bases", -- 2026-12-19 : installations réservées au propriétaire
 		"arene_regles", -- finalisation : arène (match, rangs, médailles, récompenses, file, migration)
+		"arene_serveur", -- audit F108, F109 : départs au mauvais moment, sur le vrai service
+		"absence", -- audit F107, F110, F111, F123 : gains de l'absence, version de sauvegarde, « Quitter »
+		"depart", -- audit : orbes en route au départ, base libérée, arrivée sans attendre la liste d'amis
+		"graphismes", -- audit : la qualité « Auto » ne fait plus le va-et-vient
+		"onglets", -- audit F149 : onglets, argent et croix des fenêtres tiennent sur tous les formats
+		"appareil", -- audit F168 : téléphone, tablette, PC ou console, clavier ou manette branchés
+		"incubateurs", -- audit F160 : trois incubateurs pris, l'œuf porté va en réserve
 	}
 do
 	local voulu = if paquet

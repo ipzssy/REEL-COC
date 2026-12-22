@@ -55,7 +55,7 @@ local PANNEAUX = {
 			{
 				id = "LizardSlots",
 				icone = "lizard",
-				nom = "NOMBRE DE LÉZARDS",
+				nom = "LÉZARDS ACTIFS",
 				couleur = "6fd321",
 				x = 0,
 				y = 0.5,
@@ -132,6 +132,8 @@ type Panneau = {
 	prix: TextLabel,
 	n: number?,
 	cadre: Frame,
+	pos: UDim2, -- place et taille au repos : relues pendant l'animation d'achat, elles grossissaient à chaque achat rapide
+	taille: UDim2,
 }
 local panneaux: { Panneau } = {}
 local dossier: Folder? = nil
@@ -287,6 +289,8 @@ local function caseUi(surface: Frame, c: Case, achat: () -> ()): Panneau
 		prix = prix,
 		n = nil,
 		cadre = cadre,
+		pos = cadre.Position,
+		taille = cadre.Size,
 	}
 end
 
@@ -563,7 +567,7 @@ local function rafraichir(s: { [string]: any })
 			if em then
 				em:Emit(30)
 			end
-			local pos, taille = p.cadre.Position, p.cadre.Size
+			local pos, taille = p.pos, p.taille
 			p.cadre.Size = UDim2.new(taille.X.Scale * 0.9, 0, taille.Y.Scale * 0.9, 0)
 			p.cadre.Position = UDim2.new(pos.X.Scale + taille.X.Scale * 0.05, 0, pos.Y.Scale + taille.Y.Scale * 0.05, 0)
 			TweenService:Create(
