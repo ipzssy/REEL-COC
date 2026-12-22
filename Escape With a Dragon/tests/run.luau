@@ -1,6 +1,10 @@
--- Lanceur de tests Lune : `lune run tests/run`
+-- Lanceur de tests Lune : `lune run tests/run` (tout) ; `lune run tests/run part 2/3` (un paquet, pour les lancer en
+-- parallèle : tools/check.sh) ; `lune run tests/run assistance introduction` (seulement ces suites).
+local process = require("@lune/process")
 local T = require("./harness")
-for _, name in
+local args = process.args
+local paquet, paquets = string.match(if args[1] == "part" then args[2] or "" else "", "^(%d+)/(%d+)$")
+for i, name in
 	{
 		"economy",
 		"daynight",
@@ -20,6 +24,7 @@ for _, name in
 		"dragonroles",
 		"tutorial",
 		"transactions",
+		"sauvegardes_audit",
 		"progression",
 		"admin",
 		"comportement",
@@ -57,10 +62,17 @@ for _, name in
 		"rollsocles", -- 2026-12-18 nuit : Roll sur socles (prix, chance, doublons, migration)
 		"cadeaux", -- V324 §9 : cadeaux quotidiens (jamais deux fois par jour, aucune perte)
 		"introduction", -- V324 §1 : introduction (étapes, dragon de départ unique, passer)
+		"cheminlumiere", -- audit : chemin de lumière du débutant (jamais à travers un mur)
+		"raretes", -- audit F60 : nom des raretés lisible sur fond sombre et sur parchemin
 		"permissions_bases", -- 2026-12-19 : installations réservées au propriétaire
 		"arene_regles", -- finalisation : arène (match, rangs, médailles, récompenses, file, migration)
 	}
 do
-	T.suite(name, require(`./{name}.spec`))
+	local voulu = if paquet
+		then i % (tonumber(paquets) :: number) == (tonumber(paquet) :: number) % (tonumber(paquets) :: number)
+		else #args == 0 or table.find(args, name) ~= nil
+	if voulu then
+		T.suite(name, require(`./{name}.spec`))
+	end
 end
 T.finish()

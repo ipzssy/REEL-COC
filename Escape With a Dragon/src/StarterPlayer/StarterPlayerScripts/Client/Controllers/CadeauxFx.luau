@@ -24,6 +24,8 @@ local gui: ScreenGui? = nil
 local cartes: { Frame } = {}
 local bouton: TextButton? = nil
 local dejaOuvert = false
+local introJouee = false -- audit F22 : introduction jouée pendant cette session, aucune fenêtre ne s'ouvre toute seule
+local plusTard: TextButton? = nil
 local rappel: ImageButton? = nil -- bouton du HUD : rouvre la fenêtre tant qu'un cadeau attend
 
 local function etat(): Cadeaux.Etat
@@ -111,15 +113,24 @@ local function modele(nom: string, teinte: Color3): Model
 		piece(m, "Corps", Vector3.new(3.2, 1.8, 2.2), CFrame.new(0, -0.5, 0), bois, Enum.Material.Wood)
 		piece(
 			m,
-			"Couvercle",
+			"Couvercle", -- demi-cylindre couché dans la longueur (audit F30 : il était debout, le coffre illisible)
 			Vector3.new(3.2, 2.2, 2.2),
-			CFrame.new(0, 0.4, 0) * CFrame.Angles(0, math.pi / 2, math.pi / 2),
+			CFrame.new(0, 0.4, 0),
 			bois:Lerp(Color3.new(0, 0, 0), 0.1),
 			Enum.Material.Wood,
 			Enum.PartType.Cylinder
 		)
 		for _, x in { -1.1, 1.1 } do
-			piece(m, "Bande", Vector3.new(0.35, 3.05, 2.35), CFrame.new(x, -0.05, 0), ORP, Enum.Material.Foil)
+			piece(m, "Bande", Vector3.new(0.35, 1.9, 2.34), CFrame.new(x, -0.5, 0), ORP, Enum.Material.Foil)
+			piece(
+				m,
+				"Bande",
+				Vector3.new(0.35, 2.34, 2.34),
+				CFrame.new(x, 0.4, 0),
+				ORP,
+				Enum.Material.Foil,
+				Enum.PartType.Cylinder
+			)
 		end
 		piece(m, "Serrure", Vector3.new(0.6, 0.7, 0.3), CFrame.new(0, 0.3, -1.15), ORP, Enum.Material.Foil)
 		local g = piece(
@@ -157,7 +168,9 @@ local function vignette(parent: Instance, nom: string, teinte: Color3, taille: n
 	cam.CFrame = CFrame.lookAt(Vector3.new(0, 3.2, -7.2), Vector3.new(0, 0, 0))
 	cam.Parent = v
 	v.CurrentCamera = cam
-	table.insert(vignettes, { modele = m, base = m:GetPivot(), phase = #vignettes * 0.7 })
+	-- axe de rotation vertical, quelle que soit la première pièce du modèle (la pile de pièces basculait sur le côté)
+	m.WorldPivot = CFrame.new()
+	table.insert(vignettes, { modele = m, base = CFrame.new(), phase = #vignettes * 0.7 })
 	return v
 end
 
@@ -224,6 +237,10 @@ local function maj()
 		bouton.Text = if dispo then "Récupérer" else "Reviens demain !"
 		bouton.AutoButtonColor = dispo
 		bouton.BackgroundColor3 = if dispo then Color3.fromRGB(70, 190, 90) else Color3.fromRGB(110, 100, 90)
+		bouton.Position = UDim2.new(0.5, if dispo then 110 else 0, 1, -18)
+	end
+	if plusTard then
+		plusTard.Visible = dispo -- cadeau pris : il n'y a plus rien à remettre à plus tard
 	end
 end
 
@@ -387,7 +404,7 @@ local function construire()
 		pc.Text = "pièces"
 		local ruban = texte(c, "Ruban", 17, Color3.fromRGB(60, 30, 0))
 		ruban.AnchorPoint = Vector2.new(0.5, 0.5)
-		ruban.Position, ruban.Size = UDim2.new(0.5, 0, 0, 0), UDim2.fromOffset(130, 28)
+		ruban.Position, ruban.Size = UDim2.new(0.5, 0, 0, -8), UDim2.fromOffset(130, 28)
 		ruban.BackgroundTransparency = 0
 		ruban.BackgroundColor3 = Color3.fromRGB(255, 236, 120)
 		ruban.TextStrokeTransparency = 1
@@ -441,12 +458,13 @@ local function construire()
 			ouvrir(false)
 		end
 	end)
-	local plusTard = grosBouton("PlusTard", -170, 220, Color3.fromRGB(120, 96, 76))
-	plusTard.TextSize = 26
-	plusTard.Text = "Plus tard"
-	plusTard.Activated:Connect(function()
+	local pt = grosBouton("PlusTard", -170, 220, Color3.fromRGB(120, 96, 76))
+	pt.TextSize = 26
+	pt.Text = "Plus tard"
+	pt.Activated:Connect(function()
 		ouvrir(false)
 	end)
+	plusTard = pt
 	bouton = b
 	gui = g
 	g.Parent = lp:WaitForChild("PlayerGui")
@@ -492,8 +510,12 @@ end
 
 -- ouverture automatique : une fois par session, après l'introduction, si un cadeau attend
 local function essayerOuvrir()
-	if dejaOuvert or not State.Current or not introFinie() then
+	if not introFinie() then
+		introJouee = true
 		return
+	end
+	if dejaOuvert or introJouee or not State.Current then
+		return -- après l'introduction, le cadeau attend sur son bouton du HUD : la fenêtre ne coupe pas le jeu
 	end
 	if Cadeaux.disponible(etat(), Workspace:GetServerTimeNow(), CFG) then
 		dejaOuvert = true

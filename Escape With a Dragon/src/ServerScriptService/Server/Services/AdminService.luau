@@ -122,7 +122,7 @@ local function backup(target: Player): string?
 	while #list > 10 do
 		table.remove(list)
 	end
-	local s = store("EWAD_AdminBackups_v1")
+	local s = if DataService.isTrialKey(target) then nil else store("EWAD_AdminBackups_v1") -- jamais un profil d'essai
 	if s then
 		task.spawn(function()
 			pcall(function()

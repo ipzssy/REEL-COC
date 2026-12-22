@@ -28,7 +28,10 @@ local Resultat = require(UI.Resultat)
 
 local FusionFx = {}
 local lp = Players.LocalPlayer
-local K = Layout.FusionScale
+-- Audit (F57) : la station est construite à FusionScale PUIS réduite avec toute la base (Layout.Echelle). La scène avait
+-- gardé la taille d'avant la réduction : les dragons ne tombaient plus sur les autels. Tout suit maintenant l'autel réel.
+local K = Layout.FusionScale * Layout.Echelle
+local E = K / 0.85 -- échelle de la scène (dragons, caméra) par rapport à son réglage d'origine
 local PAD = 8.6 * K -- distance des autels au cœur
 local HEART = Vector3.new(0, 3.8 * K, 0)
 local SONS = {
@@ -59,8 +62,8 @@ local function son(parent: Instance, id: string, volume: number)
 end
 
 -- Dragon de la scène : échelle donnée en studs (plus grande dimension du corps)
-local function acteur(sp: any, mutation: string, long: number, parent: Instance): (Model, number)
-	local m = ModelFactory.dragon(sp, mutation)
+local function acteur(sp: any, mutation: string, long: number, parent: Instance, depart: boolean?): (Model, number)
+	local m = ModelFactory.dragon(sp, mutation, depart)
 	local body = m:FindFirstChild("Corps") :: BasePart?
 	local s = if body then body.Size else m:GetExtentsSize()
 	local scale = m:GetScale() * long / math.max(s.X, s.Y, s.Z)
@@ -230,9 +233,14 @@ local function play(data: { [string]: any })
 	local amount, speed = profile.particles, profile.cutsceneSpeed
 	local scene = Instance.new("Model")
 	scene.Name = "SceneFusion"
-	local left, leftScale = acteur(sp, data.inputs[1], 8.5, scene)
-	local right, rightScale = acteur(sp, data.inputs[2], 8.5, scene)
-	local result, resultScale = acteur(sp, data.mutation, 15, scene)
+	-- audit F67 : le premier dragon garde son apparence exclusive pendant la scène
+	local fiches = if type(data.dragons) == "table" then data.dragons else {}
+	local function depart(i: number): boolean
+		return type(fiches[i]) == "table" and fiches[i].depart == true
+	end
+	local left, leftScale = acteur(sp, data.inputs[1], 8.5 * E, scene, depart(1))
+	local right, rightScale = acteur(sp, data.inputs[2], 8.5 * E, scene, depart(2))
+	local result, resultScale = acteur(sp, data.mutation, 15 * E, scene, depart(3))
 	result.Parent = nil
 	local top = 1.04 * K
 	local function pose(m: Model, side: number, lift: number, pull: number, spin: number)
@@ -360,7 +368,7 @@ local function play(data: { [string]: any })
 		local n = os.clock() * 22
 		local jitter = Vector3.new(math.noise(n, 1), math.noise(n, 2), math.noise(n, 3)) * shake
 		local look = Vector3.new(if cam.ViewportSize.X > cam.ViewportSize.Y then 4.5 * lift else 0, 3.4 + 5.4 * lift, 0) -- place pour la carte à droite
-		cam.CFrame = CFrame.lookAt(origin:PointToWorldSpace(eye + jitter), origin:PointToWorldSpace(look))
+		cam.CFrame = CFrame.lookAt(origin:PointToWorldSpace((eye + jitter) * E), origin:PointToWorldSpace(look * E))
 		cam.FieldOfView = 58
 	end
 	local wait0 = os.clock()
@@ -424,16 +432,16 @@ local function play(data: { [string]: any })
 		if t < T_FLASH then
 			for i, m in { left, right } do
 				local side = if i == 1 then -1 else 1
-				local lift = 2.2 * charge + absorb * 1.2
+				local lift = (2.2 * charge + absorb * 1.2) * E
 				pose(m, side, lift, absorb * absorb, side * absorb * absorb * 5)
 				if absorb > 0 then
 					m:ScaleTo((if i == 1 then leftScale else rightScale) * math.max(0.08, 1 - absorb * absorb))
 				end
 				local at = rays[i].at
-				at.WorldPosition = m:GetPivot().Position + Vector3.new(0, 2 * (1 - absorb), 0)
+				at.WorldPosition = m:GetPivot().Position + Vector3.new(0, 2 * E * (1 - absorb), 0)
 				rays[i].beam.Transparency = NumberSequence.new(1 - 0.85 * charge)
 			end
-			core.Size = Vector3.one * (0.3 + 3.2 * charge * charge + 0.25 * math.sin(t * 18) * charge)
+			core.Size = Vector3.one * (0.3 + 3.2 * charge * charge + 0.25 * math.sin(t * 18) * charge) * E
 			light.Brightness = 2.2 * charge
 		elseif not revealed then
 			revealed = true
@@ -447,7 +455,7 @@ local function play(data: { [string]: any })
 			son(core, SONS.revelation, 0.7)
 			burst:Emit(math.floor(130 * amount))
 			ring:Emit(math.floor(90 * amount))
-			TweenService:Create(core, TweenInfo.new(0.5), { Size = Vector3.one * 9, Transparency = 1 }):Play()
+			TweenService:Create(core, TweenInfo.new(0.5), { Size = Vector3.one * 9 * E, Transparency = 1 }):Play()
 			TweenService:Create(light, TweenInfo.new(2.5), { Brightness = 1.2 }):Play()
 			result:ScaleTo(resultScale * 0.1)
 			result:PivotTo(origin * CFrame.new(0, 1.7 * K, 0))
@@ -472,7 +480,7 @@ local function play(data: { [string]: any })
 			end
 			-- il jaillit du cœur et plane au-dessus des griffes
 			local rise = 1 - (1 - math.clamp((t - T_FLASH) / 1.1, 0, 1)) ^ 3
-			local y = 2 + 6.3 * rise + math.sin(t * 1.6) * 0.25
+			local y = (2 + 6.3 * rise + math.sin(t * 1.6) * 0.25) * E
 			result:PivotTo(origin * CFrame.new(0, y, 0) * CFrame.Angles(0, math.pi + 0.5 + (t - T_FLASH) * 0.22, 0))
 		end
 		if ringPart and ringPart.Parent then

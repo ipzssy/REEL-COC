@@ -8,6 +8,7 @@
 --   * « réduire » : Réglages > Réduire les animations, Secousses désactivées ou effets allégés -> pas d'arrêt sur
 --     image ni de pulsations d'échelle.
 -- Écrit, NON TESTÉ EN JEU.
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
@@ -250,6 +251,24 @@ function SensationsFx.bandeau(titre: string, couleur: Color3, sousTitre: string?
 	end)
 end
 
+-- Place de l'indicateur, en pixels, donnée par le HUD : sous Accueil / Sauvage, là où se tient la carte de l'œuf
+-- (retirée pendant une poursuite). Audit F4 : à 64 px fixes, il recouvrait la barre du haut et la carte.
+local place = { y = 88, l = 270, h = 44 }
+function SensationsFx.placerIndicateur(y: number, l: number, h: number)
+	place.y, place.l, place.h = y, l, h
+end
+-- pendant l'introduction, la consigne occupe déjà cette place : l'indicateur passe dessous
+local function hautIndicateur(): number
+	local pg = lp:FindFirstChildOfClass("PlayerGui")
+	local intro = pg and pg:FindFirstChild("Introduction")
+	local consigne = intro and intro:FindFirstChild("Consigne")
+	if intro and intro:IsA("ScreenGui") and intro.Enabled and consigne and consigne:IsA("GuiObject") then
+		local bas = consigne.AbsolutePosition.Y + consigne.AbsoluteSize.Y + GuiService:GetGuiInset().Y
+		return math.max(place.y, bas + 8)
+	end
+	return place.y
+end
+
 -- Indicateur de poursuite (haut de l'écran) : mot + jauge de proximité, aucun chiffre. nil = caché.
 function SensationsFx.indicateur(texte: string?, tension: number)
 	if not texte then
@@ -263,8 +282,6 @@ function SensationsFx.indicateur(texte: string?, tension: number)
 		local f = Instance.new("Frame")
 		f.Name = "Poursuite"
 		f.AnchorPoint = Vector2.new(0.5, 0)
-		f.Position = UDim2.new(0.5, 0, 0, 64)
-		f.Size = UDim2.fromOffset(250, 44)
 		f.BackgroundColor3 = Color3.fromRGB(24, 12, 16)
 		f.BackgroundTransparency = 0.25
 		f.Parent = g
@@ -274,7 +291,7 @@ function SensationsFx.indicateur(texte: string?, tension: number)
 		local t = Instance.new("TextLabel")
 		t.BackgroundTransparency = 1
 		t.Position = UDim2.fromOffset(10, 3)
-		t.Size = UDim2.new(1, -20, 0, 22)
+		t.Size = UDim2.new(1, -20, 0.52, 0)
 		t.Font = Enum.Font.FredokaOne
 		t.TextScaled = true
 		t.TextColor3 = Color3.new(1, 1, 1)
@@ -298,6 +315,10 @@ function SensationsFx.indicateur(texte: string?, tension: number)
 		indic, indicTexte, indicBarre = f, t, b
 	end
 	local f = indic :: Frame
+	if not f.Visible or f.Size.X.Offset ~= place.l then
+		f.Size = UDim2.fromOffset(place.l, place.h)
+	end
+	f.Position = UDim2.new(0.5, 0, 0, hautIndicateur())
 	f.Visible = true
 	local t = indicTexte :: TextLabel
 	if t.Text ~= texte then

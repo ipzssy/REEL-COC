@@ -21,6 +21,7 @@ export type Options = {
 	modele: () -> Model,
 	fond: Color3,
 	recul: number?, -- distance de la caméra, en fois la taille du modèle
+	sansFond: boolean?, -- le fond de la carte reste visible derrière le modèle (portrait d'une carte)
 }
 type Cache = { contenu: string, vp: ViewportFrame }
 local cache: { [string]: Cache } = {}
@@ -104,7 +105,7 @@ local function creer(o: Options): ViewportFrame
 	vp.Name = "Apercu"
 	vp.BackgroundColor3 = o.fond
 	vp.BackgroundTransparency = 1 -- image de secours visible derrière tant que le modèle n'est pas prêt
-	vp.Active = true
+	vp.Active = not o.sansFond -- portrait posé sur une carte : le clic doit atteindre la carte
 	vp.Ambient = Color3.fromRGB(190, 190, 205)
 	vp.LightColor = Color3.new(1, 1, 1)
 	vp.LightDirection = Vector3.new(0.5, -1, 0.7)
@@ -185,7 +186,7 @@ local function creer(o: Options): ViewportFrame
 					voile = nil
 					if rate[o.contenu] then -- modèle incomplet : on garde l'image, sans aperçu vide par-dessus
 						vp.Visible = false
-					else
+					elseif not o.sansFond then
 						vp.BackgroundTransparency = 0 -- le modèle est prêt : il remplace l'image
 					end
 				end

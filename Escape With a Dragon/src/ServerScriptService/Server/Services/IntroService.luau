@@ -9,6 +9,7 @@
 -- Le dragon de départ RARE garanti naît de la première éclosion pendant l'introduction (EggService.hatchReady).
 local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
+local Layout = require(Shared.Config.Layout)
 local Introduction = require(Shared.Logic.Introduction)
 local Session = require(script.Parent.Session)
 local Guard = require(script.Parent.Guard)
@@ -40,6 +41,13 @@ function IntroService.init(player: Player, profile: { [string]: any })
 				profile.dragons[uid].depart = true
 			end
 		end
+	elseif profile.intro.etape == "oeuf" then
+		-- audit F1 : le décor du premier nid arrive tout de suite chez le joueur (plan d'ouverture sur l'œuf)
+		task.spawn(function()
+			pcall(function()
+				player:RequestStreamAroundAsync(Layout.biomeCenter(1) + Layout.nestLocal(3), 6)
+			end)
+		end)
 	end
 	publier(player, profile.intro)
 end
@@ -84,6 +92,8 @@ local function passer(player: Player)
 			Session.notify(player, "Reward", "Ton premier dragon t'attend dans ta base !")
 		end
 		BaseService.refreshSlots(player)
+		local MountService = require(script.Parent.MountService) :: any
+		MountService.publierDepart(player) -- audit F10 : le bouton Monture fonctionne tout de suite
 	end
 	publier(player, e)
 	Session.sync(player)

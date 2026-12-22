@@ -50,6 +50,10 @@ GameConfig.Production = {
 GameConfig.Lizards = {
 	StartingActiveSlots = 1, -- PROVISOIRE
 	MaxActiveSlots = 10, -- PROVISOIRE
+	-- Audit F29 : trajet collecteur -> vente (studs) qui sert au CALCUL du temps de livraison. C'est la valeur de toutes
+	-- les simulations d'équilibre. La base compacte avait ramené le trajet dessiné à 13 studs : le premier lézard livrait
+	-- 2,6 fois la production du dragon de départ. Il redevient une petite aide ; il marche, il ne file plus.
+	TrajetReference = 34,
 }
 
 -- Phase 9 (CQ V4) : lézards EXPLORATEURS (accompagnent le joueur, bonus de vitesse). Valeurs V2 simulées
@@ -187,6 +191,68 @@ GameConfig.Economie = {
 GameConfig.Monde9 = {
 	Biomes = { 1, 2, 3, 4, 5, 6, 7, 8, 9 } :: { number }, -- PROVISOIRE : 1-3 validés, 4-6 validés provisoirement (CQ V8, corrigés), 7-9 en essai
 	MaxLightsPerBiome = 10, -- PROVISOIRE : à mesurer (FPS) dans Studio
+	-- Audit avant lancement (F54) : les biomes 10 à 12 n'ont pas de maquette (monolithes au néon, sol plat). Ils
+	-- reprennent le décor TERMINÉ d'un autre biome, recoloré : `Source` = biome d'origine, `Teinte` = multiplicateur des
+	-- couleurs peintes (0 à 1), `Lueurs` = remplacement de chaque lueur, `Lueur` = lueur par défaut. La disposition de
+	-- jeu (nids, chemin, gardien, murs) ne change pas. Réversible : retirer une entrée rend l'ancien décor du biome.
+	-- PROVISOIRE : direction artistique à valider par le propriétaire.
+	Variantes = {
+		-- Terres corrompues : le marais mort, pourri par une énergie violette
+		[10] = {
+			Source = 4,
+			Teinte = { 0.92, 0.5, 0.95 },
+			Lueur = "d04dff",
+			Lueurs = {
+				b6ff59 = "ff3fae",
+				a8ff59 = "ff3fae",
+				["2fdfc7"] = "b13dff",
+				b459ff = "8a35ff",
+				["7dff99"] = "ff7ad9",
+				deffc2 = "e7a6ff",
+				ffd179 = "ff8a4a",
+				ffdba0 = "ff9d6b",
+				ffffff = "f3d4ff",
+				f9fcff = "c98bff",
+				f5faff = "b26bff",
+				f3fbff = "9a4dff",
+				["3f8974"] = "5b1f7d", -- eau du marais
+			},
+		},
+		-- Royaume du néant : la grotte de cristal, éteinte et glacée, percée de lueurs bleu nuit
+		[11] = {
+			Source = 8,
+			Teinte = { 0.36, 0.34, 0.62 },
+			Lueur = "4b3bd6",
+			Lueurs = {
+				["7fe6ff"] = "6fb4ff",
+				ff79e6 = "5a3dff",
+				ffafef = "8f8bff",
+				ffc9f2 = "a9b4ff",
+				ffd26a = "cfe0ff",
+				d079ff = "4a49ff",
+				c399ff = "3f37b8",
+				d5afff = "6a63e0",
+				b479ff = "3a2bb0",
+				["995bff"] = "2f239a",
+				["7939df"] = "241a80",
+			},
+		},
+		-- Dimension primordiale : le royaume céleste à minuit, or et étoiles
+		[12] = {
+			Source = 9,
+			Teinte = { 0.46, 0.43, 0.86 },
+			Lueur = "ffcf5a",
+			Lueurs = {
+				c2ecff = "7f9dff",
+				fff2c0 = "b9a2ff",
+				ffef9f = "ffd766",
+				ffe69f = "ffc94a",
+				ffe179 = "ffc23a",
+				ffd849 = "ffb92e",
+				fff7d5 = "cbb8ff",
+			},
+		},
+	} :: { [number]: { Source: number, Teinte: { number }, Lueur: string, Lueurs: { [string]: string } } },
 }
 
 GameConfig.Guardian = {
@@ -202,6 +268,13 @@ GameConfig.Guardian = {
 	-- Les autres variantes restent essayables dans Studio (attribut workspace « RegleGardien »).
 	OutsideRule = "porte", -- VALIDÉ (place privée) : "actuelle" | "porte" | "degressif" | "endurance"
 	OutsideCarryFactor = 1.2, -- VALIDÉ (place privée de test), valeur encore ajustable
+	-- Audit F3 : un gardien plus lent que son voleur restait loin derrière (aucun danger ressenti). Distancé, il sprinte
+	-- (Facteur × la vitesse du porteur, au plus SprintMax × la sienne) puis retrouve sa vitesse normale près de lui : il
+	-- talonne. Un trajet propre reste gagnant, une hésitation se paie. Les poursuites perdues d'avance (gardien déjà plus
+	-- rapide) ne changent pas. Proche et Loin sont en SECONDES de course du gardien : la marge d'erreur du joueur est la
+	-- même dans tous les biomes (un arrêt de 1 s passe, un arrêt de 2 s se paie). Mesures : tools/sim_poursuites.luau.
+	-- PROVISOIRE.
+	Pression = { Proche = 0.9, Loin = 2, Facteur = 1.3, SprintMax = 1.9 },
 	-- CQ final phase 1 : indicateur avant le vol (écart = vitesse en portant − vitesse du gardien). PROVISOIRE.
 	RiskThresholds = { Accessible = 0, Risque = -1.5, Nid1Malus = 1.5 },
 	OutsideEnduranceSeconds = 40, -- PROVISOIRE (variante « endurance »)
@@ -445,6 +518,7 @@ GameConfig.UI = {
 		IndexOeufs = true,
 		IndexMutations = true,
 		Rebirth = true,
+		Arene = true, -- audit F34 : même habillage que les autres menus
 		Oeufs = true,
 		MesOeufs = true,
 		Parametres = true,
@@ -464,6 +538,7 @@ GameConfig.UI = {
 		Lezards = "marche",
 		Roll = "marche",
 		Rebirth = "autel",
+		Arene = "marche",
 		IndexMutations = "autel",
 	} :: { [string]: string },
 }

@@ -32,6 +32,11 @@ local function envoyer(action: string)
 	Net.event("Bienvenue"):FireServer(action)
 end
 
+-- V324 : pendant l'introduction guidée (IntroFx), l'éclosion a déjà présenté le dragon : pas de deuxième scène.
+local function introEnCours(s: { [string]: any }): boolean
+	return type(s.intro) == "table" and s.intro.etape ~= "libre"
+end
+
 -- Même calcul que BaseService.homeCFrame (serveur) : point d'apparition tourné vers l'habitat 1.
 local function maison(baseIndex: number): CFrame
 	local de = Layout.Local.Spawn
@@ -342,7 +347,16 @@ local function surveillerRetours()
 			local cam = Workspace.CurrentCamera
 			if cam.CameraType == Enum.CameraType.Custom then
 				local lit = premierHabitat(s)
+				if type(s.intro) == "table" and s.intro.etape == "oeuf" then
+					lit = p + Layout.Bases[s.baseIndex].LookVector * 20 -- audit F1 : vers la sortie, là où est l'œuf
+				end
 				cam.CFrame = derriere(racine, lit or (home.Position + home.LookVector * 20))
+			end
+		elseif avant and (p - avant).Magnitude > 30 and (p - Layout.WildSpawn.Position).Magnitude < 8 then
+			-- audit F69 : bouton « Sauvage », la caméra regarde l'arche (avant : le village, dos à la zone sauvage)
+			local cam = Workspace.CurrentCamera
+			if cam.CameraType == Enum.CameraType.Custom then
+				cam.CFrame = derriere(racine, p + Layout.WildSpawn.LookVector * 20)
 			end
 		end
 		avant = p
@@ -358,6 +372,11 @@ function Bienvenue.start()
 		end
 		if s.assist.done.bienvenue == true then
 			traite = true -- profil déjà accueilli : plus rien à faire dans cette session
+			return
+		end
+		if introEnCours(s) then
+			traite = true
+			envoyer("vue")
 			return
 		end
 		if premierHabitat(s) then

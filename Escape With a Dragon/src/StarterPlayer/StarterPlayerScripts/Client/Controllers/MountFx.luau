@@ -749,7 +749,7 @@ local function updateCompanions(p: Player, dt: number, now: number, camPos: Vect
 			seen[item] = true
 			local c = mine[item]
 			if not c then
-				local model = ModelFactory.dragon(sp :: any, f[3])
+				local model = ModelFactory.dragon(sp :: any, f[3], f[5] == "1")
 				local body = model:FindFirstChild("Corps") :: BasePart?
 				local s = if body then body.Size else model:GetExtentsSize()
 				local long = COMPANION_LONG[f[4]] or 6.6

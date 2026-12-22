@@ -160,19 +160,20 @@ export type Sujet = {
 	niveau: number?,
 	taille: string?,
 	uid: string?,
+	depart: boolean?, -- dragon de départ : apparence exclusive
 	stats: { { any } },
 }
 
 local function modele(x: Sujet): Model
 	return if x.lezard
 		then ModelFactory.lizard(x.sp, Catalog.rarityColor(x.sp.rarity))
-		else ModelFactory.dragon(x.sp, x.mutation or "Normal")
+		else ModelFactory.dragon(x.sp, x.mutation or "Normal", x.depart)
 end
 -- aperçu 3D qui tourne, par-dessus l'image de la fiche
 function Commun.apercu3D(parent: GuiObject, cle: string, x: Sujet)
 	Apercu.montrer(parent, UDim2.new(), UDim2.fromScale(1, 1), {
 		cle = cle,
-		contenu = x.sp.id .. "|" .. (x.mutation or ""),
+		contenu = x.sp.id .. "|" .. (x.mutation or "") .. (if x.depart then "|depart" else ""),
 		fond = Kit.eclaircir(Kit.RARETE[x.sp.rarity] or Kit.RARETE.Commun, 0.55),
 		recul = if x.lezard then nil else 0.95,
 		modele = function()
@@ -220,6 +221,8 @@ function Commun.fiche(ctx: Ctx, parent: Instance, p: Props, l: number, h: number
 		rarete = x.sp.rarity,
 		mutation = x.mutation,
 		cle = (if x.lezard then "L_" else "D_") .. x.sp.id,
+		depart = x.depart,
+		place = "fiche",
 		coin = 1,
 		trait = 0.17,
 		zoom = if h < l * 0.5 then 1.0 else 1.1,
@@ -255,6 +258,7 @@ function Commun.sujetDragon(e: Donnees.Dragon): Sujet
 		mutation = e.d.mutation,
 		niveau = e.d.level or 1,
 		taille = e.d.size,
+		depart = e.d.depart,
 		stats = Cartes.statsDragon(e.v),
 	}
 end
@@ -263,6 +267,7 @@ end
 function Commun.carteDragon(parent: Instance, l: number, e: Donnees.Dragon, o: Props): Cartes.Carte
 	local b = table.clone(o)
 	b.mutation = e.d.mutation
+	b.depart = e.d.depart
 	b.niveau = if o.sansNiveau then nil else e.d.level or 1
 	b.cadenas = e.d.locked
 	b.production = e.d.slot ~= nil and not o.sansNiveau

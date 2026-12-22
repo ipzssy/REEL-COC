@@ -51,6 +51,9 @@ function FusionService.fuse(player: Player, uidA: string, uidB: string, confirme
 	if root and Layout.biomeAt(root.Position) ~= 0 then
 		return false, "Reviens au village pour fusionner tes dragons", nil
 	end
+	if BaseService.enSelle(player, uidA) or BaseService.enSelle(player, uidB) then
+		return false, BaseService.DESCENDS, nil
+	end
 	local a, b = profile.dragons[uidA], profile.dragons[uidB]
 	local ok, why, ri = Fusion.check(a, b, uidA == uidB, Catalog.FusionRecipes)
 	if not ok or not ri then
@@ -79,6 +82,8 @@ function FusionService.fuse(player: Player, uidA: string, uidB: string, confirme
 		slot = res.slot,
 		obtainedAt = os.time(),
 		fusedFrom = { a.mutation, b.mutation },
+		-- audit F74 : fusionner son premier dragon ne fait perdre ni son apparence exclusive ni sa monture gratuite
+		depart = if a.depart or b.depart then true else nil,
 	}
 	Session.discover(profile, "mutations", res.mutation)
 	Session.discover(profile, "sizes", res.size)
@@ -89,6 +94,7 @@ function FusionService.fuse(player: Player, uidA: string, uidB: string, confirme
 	BaseService.refreshSlots(player)
 	BaseService.RolesChanged:Fire(player) -- un compagnon ou la monture a pu être consommé
 	Session.sync(player)
+	Session.fact(player, "dragon_fused")
 	local v = Session.Volatile[player]
 	-- tous les joueurs : la scène se joue sur la station de la base (les voisins la voient, sans caméra)
 	Net.event("FusionReveal"):FireAllClients({

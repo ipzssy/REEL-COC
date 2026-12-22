@@ -287,7 +287,9 @@ local function mur(m: Model, c: Vector3)
 	end
 end
 
--- porte d'Honneur : gueule de dragon stylisée (sud, côté village)
+-- porte d'Honneur (sud, côté village). Audit avant lancement (F43) : l'ancienne tête en blocs (crâne, museau, cornes, yeux
+-- au néon) dépassait encore derrière le portail sculpté du village et ses yeux orange se voyaient à travers l'arche.
+-- Il reste une porte de pierre sobre : piliers, linteau, frises, blason et crocs.
 local function porteHonneur(m: Model, c: Vector3)
 	local f = Build.make("Folder", { Name = "PorteHonneur", Parent = m })
 	local p = c + dir(SUD) * (Arene.Colisee.RayonMur + 3)
@@ -304,30 +306,49 @@ local function porteHonneur(m: Model, c: Vector3)
 		)
 		Build.part(
 			f,
-			"Corne",
-			Vector3.new(2, 14, 2),
-			base * CFrame.new(s * 10, 40, 2) * CFrame.Angles(0, 0, -s * 0.5),
-			hex("f1e6c8"),
+			"PorteChapiteau",
+			Vector3.new(5.4, 1.4, 9.2),
+			base * CFrame.new(s * 12, 16.7, 0),
+			hex("e8dcc0"),
 			Enum.Material.Marble
 		)
+	end
+	Build.part(
+		f,
+		"PorteLinteau",
+		Vector3.new(30, 5, 8.4),
+		base * CFrame.new(0, 19.9, 0),
+		PIERRE,
+		Enum.Material.Sandstone
+	)
+	for _, y in { 17.7, 22.6 } do
 		Build.part(
 			f,
-			"Oeil",
-			Vector3.new(3, 2, 1),
-			base * CFrame.new(s * 6, 28, -4.6),
-			hex("ff5a1f"),
-			Enum.Material.Neon,
+			"PorteFrise",
+			Vector3.new(30.6, 0.7, 9),
+			base * CFrame.new(0, y, 0),
+			if y > 20 then OR else BRONZE,
+			if y > 20 then Enum.Material.Foil else Enum.Material.Metal,
 			{ CanCollide = false }
 		)
 	end
-	Build.part(f, "Crane", Vector3.new(28, 16, 9), base * CFrame.new(0, 26, 0), PIERRE_SOMBRE, Enum.Material.Slate)
-	Build.part(f, "Museau", Vector3.new(20, 6, 6), base * CFrame.new(0, 19, -6), PIERRE_SOMBRE, Enum.Material.Slate)
+	for _, e in { { 3.4, 0.5, OR }, { 2.1, 0.8, ROUGE } } :: { { any } } do -- blason
+		Build.part(
+			f,
+			"PorteBlason",
+			Vector3.new(e[1], e[1], e[2]),
+			base * CFrame.new(0, 20.1, -4.3) * CFrame.Angles(0, 0, math.pi / 4),
+			e[3],
+			Enum.Material.Foil,
+			{ CanCollide = false }
+		)
+	end
 	for k = -4, 4 do
 		Build.wedge(
 			f,
 			"Croc",
-			Vector3.new(1.2, 3, 1.2),
-			base * CFrame.new(k * 2.2, 14.5, -7) * CFrame.Angles(math.pi, 0, 0),
+			Vector3.new(1.2, 2.6, 1.2),
+			base * CFrame.new(k * 2.2, 16.1, -3) * CFrame.Angles(math.pi, 0, 0),
 			hex("f1e6c8"),
 			Enum.Material.Marble
 		)
@@ -402,8 +423,11 @@ end
 -- V334 (2026-12-21) : gardiens de l'entrée = VRAIS modèles de dragons du jeu (texturés, couleurs de l'élément) sur un
 -- socle de pierre cerclé d'or et d'un anneau lumineux ; l'ancien assemblage de blocs gris n'est plus qu'un secours
 -- (place sans assets, tests Lune), désormais teinté à la couleur du dragon.
-local GARDIENS_ENTREE = { "Braisillon", "Voltrave" } -- côté ouest, côté est
-local HAUTEUR_GARDIEN = 10 -- studs, au-dessus du socle
+-- Audit avant lancement (F42) : ils regardaient dehors, sur un socle trop petit pour leurs ailes. Ce sont maintenant les
+-- deux dragons SCULPTÉS du jeu (« Braise malicieuse » et « Fulguraile »), sur un socle rond à leur taille, ailes ouvertes,
+-- tournés vers le joueur qui remonte l'allée.
+local GARDIENS_ENTREE = { "Brindeflamme", "Voltrave" } -- côté ouest, côté est
+local HAUTEUR_GARDIEN = 9.5 -- studs, au-dessus du socle
 
 local function statueSecours(parent: Instance, cf: CFrame, couleur: Color3)
 	local function p(nom: string, t: Vector3, c: CFrame, teinte: Color3?)
@@ -429,23 +453,18 @@ local function statueSecours(parent: Instance, cf: CFrame, couleur: Color3)
 end
 
 local function statueAssise(parent: Instance, cf: CFrame, espece: string)
-	Build.part(parent, "StatueSocle", Vector3.new(8, 3, 8), cf * CFrame.new(0, 1.5, 0), PIERRE, Enum.Material.Marble)
-	Build.part(parent, "StatueSocleOr", Vector3.new(8.4, 0.4, 8.4), cf * CFrame.new(0, 3.1, 0), OR, Enum.Material.Foil)
+	local pied = cf.Position
 	local sp = Catalog.Dragons[espece] :: any
 	local couleur = if sp and sp.neonColor then Color3.fromHex(sp.neonColor) else ROUGE
-	local anneau = Build.part(
-		parent,
-		"StatueAnneau",
-		Vector3.new(0.3, 7.6, 7.6),
-		cf * CFrame.new(0, 3.35, 0) * CFrame.Angles(0, 0, math.pi / 2),
-		couleur,
-		Enum.Material.Neon
-	)
-	anneau.Shape = Enum.PartType.Cylinder
-	anneau.Transparency = 0.35
-	local ok, m = pcall(ModelFactory.dragon, sp :: any, "Normal")
+	colonne(parent, "StatueSocle", pied, 18, 1.2, hex("6b6478"), Enum.Material.Slate)
+	colonne(parent, "StatueSocle", pied + Vector3.new(0, 1.2, 0), 15.5, 3, hex("c9bda6"), Enum.Material.Marble)
+	colonne(parent, "StatueSocleOr", pied + Vector3.new(0, 3.4, 0), 16.2, 0.5, OR, Enum.Material.Foil)
+	-- liseré lumineux : un disque clair posé sur un disque néon à peine plus large
+	colonne(parent, "StatueAnneau", pied + Vector3.new(0, 4.2, 0), 14.6, 0.1, couleur, Enum.Material.Neon)
+	colonne(parent, "StatueDessus", pied + Vector3.new(0, 4.2, 0), 13.4, 0.2, hex("c9bda6"), Enum.Material.Marble)
+	local ok, m = pcall(ModelFactory.dragon, sp :: any, "Normal", true)
 	if not (sp and ok and m) then
-		statueSecours(parent, cf, couleur)
+		statueSecours(parent, cf * CFrame.new(0, 1.3, 0), couleur)
 		return
 	end
 	local modele = m :: Model
@@ -464,7 +483,7 @@ local function statueAssise(parent: Instance, cf: CFrame, espece: string)
 	if taille.Y > 0.1 then
 		modele:ScaleTo(modele:GetScale() * HAUTEUR_GARDIEN / taille.Y)
 	end
-	local haut = cf * CFrame.new(0, 3.3, 0)
+	local haut = cf * CFrame.new(0, 4.4, 0)
 	modele:PivotTo(haut)
 	local boite, t2 = modele:GetBoundingBox()
 	modele:PivotTo(haut + Vector3.new(0, haut.Position.Y - (boite.Position.Y - t2.Y / 2), 0))
@@ -500,7 +519,7 @@ local function entreeMonumentale(village: Instance)
 		banniere(f, t * CFrame.new(-sx * 4.3, 15, -4.3) * CFrame.Angles(0, sx * math.pi / 4, 0), ROUGE, 14)
 		statueAssise(
 			f,
-			face * CFrame.new(sx * 32, 0, -8) * CFrame.Angles(0, -sx * 0.35, 0),
+			face * CFrame.new(sx * 36, 0, -8) * CFrame.Angles(0, sx * 0.6, 0),
 			GARDIENS_ENTREE[if sx < 0 then 1 else 2]
 		)
 	end
@@ -621,11 +640,11 @@ local function parvis(village: Instance, c: Vector3): { Frame }
 	local listes = {}
 	for i, x in { -12, 12 } do
 		local cf = CFrame.lookAt(Vector3.new(x, 9, z + 6), Vector3.new(x, 9, z - 20))
-		local stele = Build.part(f, "SteleArene_" .. i, Vector3.new(7, 18, 2), cf, PIERRE_SOMBRE, Enum.Material.Slate)
+		local stele = Build.part(f, "SteleArene_" .. i, Vector3.new(10, 18, 2), cf, PIERRE_SOMBRE, Enum.Material.Slate)
 		Build.part(
 			f,
 			"SteleCouronne",
-			Vector3.new(8, 1.2, 2.6),
+			Vector3.new(11, 1.2, 2.6),
 			cf * CFrame.new(0, 9.6, 0),
 			BRONZE,
 			Enum.Material.Metal
@@ -641,14 +660,17 @@ local function parvis(village: Instance, c: Vector3): { Frame }
 		liste.Size = UDim2.fromScale(1, 1)
 		liste.Parent = sg
 		local lay = Instance.new("UIListLayout")
-		lay.Padding = UDim.new(0, 6)
+		lay.Padding = UDim.new(0, 5)
 		lay.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		lay.VerticalAlignment = Enum.VerticalAlignment.Center
+		-- audit (F46) : sans cela, l'ordre alphabétique mettait le titre en dernier et « Ligne10 » après « Ligne1 »
+		lay.SortOrder = Enum.SortOrder.LayoutOrder
 		lay.Parent = liste
 		local titre = Instance.new("TextLabel")
 		titre.Name = "Titre"
 		titre.LayoutOrder = 0
 		titre.BackgroundTransparency = 1
-		titre.Size = UDim2.new(1, -20, 0, 60)
+		titre.Size = UDim2.new(1, -16, 0, 68)
 		titre.Font = Enum.Font.FredokaOne
 		titre.TextScaled = true
 		titre.TextColor3 = OR
@@ -659,7 +681,7 @@ local function parvis(village: Instance, c: Vector3): { Frame }
 			t.Name = "Ligne" .. l
 			t.LayoutOrder = l
 			t.BackgroundTransparency = 1
-			t.Size = UDim2.new(1, -20, 0, 50)
+			t.Size = UDim2.new(1, -16, 0, 56)
 			t.Font = Enum.Font.BuilderSansBold
 			t.TextScaled = true
 			t.TextColor3 = Color3.new(1, 1, 1)

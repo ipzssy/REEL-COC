@@ -7,7 +7,6 @@ local Players = game:GetService("Players")
 
 local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
-local Layout = require(Shared.Config.Layout)
 local Catalog = require(Shared.Catalog)
 local SpeedBonus = require(Shared.Logic.SpeedBonus)
 local Session = require(script.Parent.Session)
@@ -30,7 +29,7 @@ type Worker = {
 }
 local workers: { [Player]: { [string]: Worker } } = {}
 
-local PATH_LENGTH = (Layout.Local.Collector - Layout.Local.SellZone).Magnitude
+local PATH_LENGTH = GameConfig.Lizards.TrajetReference
 
 function LizardService.activeSlots(profile: { [string]: any }): number
 	return math.min(
@@ -79,6 +78,30 @@ function LizardService.throughput(profile: { [string]: any }): number
 		total += s.capacity / (2 * LizardService.legSeconds(profile, l.species) + 0.5)
 	end
 	return total
+end
+
+-- Audit C4 : un lézard rappelé (repos, remplacement, départ du joueur) rend sa charge au collecteur. Avant, les orbes
+-- qu'il portait disparaissaient, à chaque déconnexion et à chaque changement d'équipe.
+local function rappeler(profile: { [string]: any }, w: Worker)
+	if w.carrying > 0 then
+		profile.collector += w.carrying
+		profile.collectorValue += w.carryValue
+		w.carrying, w.carryValue = 0, 0
+	end
+	w.obj:Destroy()
+end
+
+-- Tous les lézards d'un joueur (départ) : appelé une seule fois avec effet, quel que soit l'ordre des événements.
+local function rappelerTous(player: Player, profile: { [string]: any }?)
+	local mine = workers[player]
+	workers[player] = nil
+	for _, w in mine or {} :: { [string]: Worker } do
+		if profile then
+			rappeler(profile, w)
+		else
+			w.obj:Destroy()
+		end
+	end
 end
 
 local function setPhase(w: Worker, phase: string, now: number, duration: number)
@@ -153,8 +176,12 @@ local function tick()
 		end
 		for uid, w in mine do
 			if not keep[uid] then
-				w.obj:Destroy()
+				local portait = w.carrying > 0
+				rappeler(profile, w)
 				mine[uid] = nil :: any
+				if portait then
+					ProductionService.refreshCollector(player)
+				end
 			end
 		end
 	end)
@@ -285,14 +312,10 @@ function LizardService.start()
 	DataService.Loaded.Event:Connect(function(player: Player)
 		LizardService.publishExplorers(player)
 	end)
+	-- avant la sauvegarde finale, quel que soit l'événement reçu en premier
+	DataService.Releasing.Event:Connect(rappelerTous)
 	Players.PlayerRemoving:Connect(function(p)
-		local mine = workers[p]
-		if mine then
-			for _, w in mine do
-				w.obj:Destroy()
-			end
-		end
-		workers[p] = nil
+		rappelerTous(p, DataService.Profiles[p])
 	end)
 	task.spawn(function()
 		local syncAt = 0

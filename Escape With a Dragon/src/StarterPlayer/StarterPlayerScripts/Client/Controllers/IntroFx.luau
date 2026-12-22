@@ -1,22 +1,37 @@
 --!strict
 -- V324 (brief §1 et §3) : INTRODUCTION guidée, côté client. Le serveur (IntroService) décide de l'étape et la publie
 -- dans l'attribut « IntroEtape » ; ce client ne fait que montrer le chemin, UNE aide à la fois, sans grande fenêtre :
---   oeuf / fuite / couveuse : chemin de lumière (Beam) + halo sur la cible (nid lumineux, couveuse de la base) ;
---   monter                   : halo sur le bouton « Monter » du HUD (aucune fenêtre) ;
+--   oeuf / fuite / couveuse : chemin de lumière au sol (CheminSol) + halo et colonne sur la cible ;
+--   monter                   : halo sur le bouton « Monture » du HUD (aucune fenêtre) ;
 --   envol                    : trois anneaux lumineux devant la base ; les traverser sur sa monture envoie
 --                              Intro("anneaux") (le serveur vérifie la monture) ;
---   piste                    : chemin de lumière vers la piste d'entraînement.
+--   piste                    : se poser, descendre, puis courir : chemin de lumière vers la piste d'entraînement.
 -- Petite bulle discrète en haut (une phrase), bouton « Passer » (donne aussi le dragon, une seule fois, côté serveur),
--- bouton « Aides » qui masque les repères visuels. ÉCRIT, NON TESTÉ EN JEU.
+-- bouton « Aides » qui masque les repères visuels.
+--
+-- Audit avant lancement (2026-12-22), corrections :
+--   F1  : plan d'ouverture (3 s) de l'œuf qui brille jusqu'au joueur, tourné vers la sortie ; coupé dès qu'il bouge ;
+--   F2  : le chemin sort par la porte, suit la route et passe sous l'arche (avant : tout droit à travers les murs) ;
+--   F15 : anneaux devant la base, caméra tournée vers le premier, faisceau vers le suivant, touche affichée ;
+--   F16 : consigne en trois temps après les anneaux (se poser, descendre, courir) ;
+--   F17 : la bulle se cache quand un menu est ouvert ;
+--   F68 : seul un nid AU SOL est proposé (depuis les bases de droite, le plus proche était un nid perché à 33 studs).
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = game.ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Layout = require(Shared.Config.Layout)
+local CheminLumiere = require(Shared.Logic.CheminLumiere)
+local CheminSol = require(script.Parent.CheminSol)
+local Nids = require(script.Parent.Nids)
+local State = require(script.Parent.State)
+local Hud = require(script.Parent.Parent.UI.Hud)
+local Kit = require(script.Parent.Parent.UI.Kit)
 
 local IntroFx = {}
 
@@ -24,14 +39,30 @@ local lp = Players.LocalPlayer
 local OR = Color3.fromRGB(255, 214, 90)
 local SON_ETAPE = "rbxassetid://121247814490694" -- son ORIGINAL déjà téléversé (passage de niveau)
 
-local TEXTES: { [string]: string } = {
-	oeuf = "Un œuf brille dans les nids ! Va le prendre.",
-	fuite = "Le gardien se réveille ! Rapporte l'œuf dans ta base.",
-	couveuse = "Dépose l'œuf dans la couveuse.",
-	incubation = "L'œuf va éclore…",
-	monter = "Ton dragon est né ! Monte sur son dos.",
-	envol = "Envole-toi et traverse les anneaux de lumière !",
-	piste = "Cours sur la piste d'entraînement : chaque tour te rend plus rapide.",
+-- Commandes nommées selon l'appareil utilisé
+type Commandes = { monter: string, descendre: string, decoller: string, atterrir: string, vol: string }
+local COMMANDES: { [string]: Commandes } = {
+	clavier = {
+		monter = "touche G",
+		descendre = "touche G",
+		decoller = "touche F",
+		atterrir = "touche F",
+		vol = "Espace monte, C descend",
+	},
+	manette = {
+		monter = "bouton Y",
+		descendre = "croix vers le bas",
+		decoller = "bouton Y",
+		atterrir = "bouton Y",
+		vol = "A monte, B descend",
+	},
+	tactile = {
+		monter = "bouton « Monture »",
+		descendre = "bouton « Monture »",
+		decoller = "bouton « Voler »",
+		atterrir = "bouton « Atterrir »",
+		vol = "« Monter » et « Descendre »",
+	},
 }
 
 local etat = {
@@ -40,12 +71,66 @@ local etat = {
 	gui = nil :: ScreenGui?,
 	bulle = nil :: TextLabel?,
 	cadre = nil :: Frame?,
+	anneauBouton = nil :: Frame?, -- halo posé autour d'un bouton de l'écran
 	repere = nil :: Instance?, -- dossier des repères de l'étape (détruit à chaque changement)
 	cible = nil :: BasePart?,
+	invite = nil :: ProximityPrompt?, -- invite de l'œuf visé (l'œuf peut être pris par un autre joueur)
+	route = nil :: { CheminLumiere.P }?, -- chemin au sol de l'étape
+	guide = nil :: Beam?, -- faisceau vers le prochain anneau
 	anneaux = {} :: { BasePart },
 	prochain = 1,
 	envoye = false,
+	camera = false, -- plan de caméra en cours (la caméra lui appartient)
+	bravo = 0, -- horloge de fin du message de félicitations
 }
+
+local function appareil(): string
+	if Kit.manette then
+		return "manette"
+	end
+	local essai = Workspace:GetAttribute("FormatEssai") -- essais Studio
+	local ok, pref = pcall(function()
+		return (UserInputService :: any).PreferredInput
+	end)
+	if essai == "Phone" or essai == "Tablet" or (ok and pref == Enum.PreferredInput.Touch) then
+		return "tactile"
+	end
+	return "clavier"
+end
+
+-- La phrase de l'étape, selon ce que le joueur est en train de faire
+local function consigne(): string
+	local e = etat.etape
+	local c = COMMANDES[appareil()]
+	local monte = lp:GetAttribute("Monture") ~= nil
+	local vole = lp:GetAttribute("EnVol") == true
+	if e == "oeuf" then
+		return "Suis le chemin doré jusqu'à l'œuf qui brille !"
+	elseif e == "fuite" then
+		return "Le gardien se réveille ! Rapporte l'œuf dans ta base !"
+	elseif e == "couveuse" then
+		return "Pose l'œuf dans la couveuse."
+	elseif e == "incubation" then
+		return "L'œuf va éclore…"
+	elseif e == "monter" then
+		return `Ton dragon est né ! Monte sur son dos : {c.monter}.`
+	elseif e == "envol" then
+		if not monte then
+			return `Remonte sur ton dragon : {c.monter}.`
+		elseif not vole then
+			return `Décolle : {c.decoller} !`
+		end
+		return `Traverse les anneaux d'or : {math.min(etat.prochain, 3)} / 3 ({c.vol})`
+	elseif e == "piste" then
+		if vole then
+			return `Bien joué ! Reviens te poser dans ta base : {c.atterrir}.`
+		elseif monte then
+			return `Descends de ton dragon : {c.descendre}.`
+		end
+		return "Cours sur la piste : tu deviens plus rapide !"
+	end
+	return ""
+end
 
 local function dossier(): Folder
 	local f = Instance.new("Folder")
@@ -60,6 +145,16 @@ local function nettoyer()
 		etat.repere = nil
 	end
 	etat.cible = nil
+	etat.invite = nil
+	etat.route = nil
+	if etat.guide then
+		local a0 = etat.guide.Attachment0
+		if a0 then
+			a0:Destroy()
+		end
+		etat.guide = nil
+	end
+	CheminSol.ranger("intro")
 	table.clear(etat.anneaux)
 	etat.prochain = 1
 	etat.envoye = false
@@ -82,39 +177,21 @@ local function ancre(parent: Instance, pos: Vector3): BasePart
 	return p
 end
 
--- chemin de lumière : faisceau animé du joueur à la cible + colonne de lumière sur la cible
-local function chemin(parent: Instance, cible: BasePart)
-	local root = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not root then
-		return
+-- repère d'une base : (x local, z local) -> position du monde (points de passage de Logic/CheminLumiere)
+local function reperes(b: CFrame): CheminLumiere.Monde
+	return function(x: number, z: number): CheminLumiere.P
+		local p = (b * CFrame.new(x, 0, z)).Position
+		return { x = p.X, z = p.Z }
 	end
-	local a0 = Instance.new("Attachment")
-	a0.Name = "IntroA0"
-	a0.Position = Vector3.new(0, -2.6, 0)
-	a0.Parent = root
-	local a1 = Instance.new("Attachment")
-	a1.Parent = cible
-	local b = Instance.new("Beam")
-	b.Attachment0, b.Attachment1 = a0, a1
-	b.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-	b.TextureMode = Enum.TextureMode.Wrap
-	b.TextureLength = 3
-	b.TextureSpeed = 2.2
-	b.Width0, b.Width1 = 1.6, 1.6
-	b.FaceCamera = true
-	b.LightEmission = 1
-	b.Color = ColorSequence.new(OR)
-	b.Transparency = NumberSequence.new(0.15)
-	b.Parent = cible
-	-- l'attache du personnage part avec le dossier des repères
-	cible.Destroying:Connect(function()
-		a0:Destroy()
-	end)
+end
+
+-- colonne de lumière sur la cible : visible de loin, par-dessus les murs
+local function colonne(parent: Instance, cible: BasePart)
 	local col = Instance.new("Part")
 	col.Name = "Colonne"
 	col.Shape = Enum.PartType.Cylinder
-	col.Size = Vector3.new(40, 3.2, 3.2)
-	col.CFrame = CFrame.new(cible.Position + Vector3.new(0, 20, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+	col.Size = Vector3.new(60, 3.2, 3.2)
+	col.CFrame = CFrame.new(cible.Position + Vector3.new(0, 30, 0)) * CFrame.Angles(0, 0, math.pi / 2)
 	col.Material = Enum.Material.Neon
 	col.Color = OR
 	col.Transparency = 0.7
@@ -307,39 +384,23 @@ local function halo(parent: Instance, objet: Instance)
 	):Play()
 end
 
--- l'œuf de nid le plus proche (invite « Voler l'œuf » posée par EggService)
-local function oeufProche(): Instance?
-	local root = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not root then
-		return nil
-	end
-	local meilleur, d = nil :: Instance?, math.huge
-	for _, x in Workspace:GetDescendants() do
-		if x:IsA("ProximityPrompt") and x.ActionText == "Voler l'œuf" and x.Enabled then
-			local m = x.Parent
-			local p = m and (if m:IsA("BasePart") then m elseif m:IsA("Model") then m.PrimaryPart else nil)
-			if p then
-				local dd = (p.Position - root.Position).Magnitude
-				if dd < d then
-					meilleur, d = m, dd
-				end
-			end
-		end
-	end
-	return meilleur
+-- L'œuf à prendre : nid AU SOL du premier biome, le plus proche de l'arche (même choix depuis les quatre bases)
+local function oeufVise(): (BasePart?, ProximityPrompt?)
+	return Nids.proche(1, Vector3.new(CheminLumiere.Prairie.x, 4, CheminLumiere.Prairie.z), true)
 end
 
+-- Trois anneaux DEVANT la base (places vérifiées libres dans les quatre bases), en montée douce vers le village
+local ANNEAUX = { Vector3.new(0, 22, -64), Vector3.new(-10, 31, -100), Vector3.new(8, 38, -136) }
 local function construireAnneaux(parent: Instance)
-	local root = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local b = baseCf()
-	if not root or not b then
+	if not b then
 		return
 	end
-	-- devant la base, vers l'extérieur (le monde s'étend sur -Z local des bases), en montée douce
-	local look = (b * CFrame.new(0, 0, -1)).Position - b.Position
-	local depart = CFrame.lookAt(root.Position, root.Position + Vector3.new(look.X, 0, look.Z))
-	for k, off in { Vector3.new(0, 22, -45), Vector3.new(-14, 34, -90), Vector3.new(8, 42, -135) } do
-		local centre = depart * CFrame.new(off)
+	local avant = (b * CFrame.new(0, 14, -30)).Position
+	for k, off in ANNEAUX do
+		local pos = (b * CFrame.new(off)).Position
+		local centre = CFrame.lookAt(pos, pos + (pos - avant)) -- tourné vers l'arrivée du joueur
+		avant = pos
 		local anneau = Instance.new("Model")
 		anneau.Name = "Anneau" .. k
 		local R = 9
@@ -356,11 +417,50 @@ local function construireAnneaux(parent: Instance)
 				* CFrame.Angles(math.pi / 2, 0, 0)
 			p.Parent = anneau
 		end
-		local c = ancre(anneau, centre.Position)
+		local c = ancre(anneau, pos)
 		c.CFrame = centre
+		local at = Instance.new("Attachment")
+		at.Name = "Centre"
+		at.Parent = c
 		anneau.PrimaryPart = c
 		anneau.Parent = parent
 		table.insert(etat.anneaux, c)
+	end
+end
+
+-- Faisceau doré du dragon vers le prochain anneau
+local function guider(parent: Instance?)
+	local racine = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local c = etat.anneaux[etat.prochain]
+	local centre = c and c:FindFirstChild("Centre") :: Attachment?
+	local g = etat.guide
+	if g and (not centre or not racine) then
+		g.Enabled = false
+		return
+	end
+	if not racine or not centre then
+		return
+	end
+	if not g and parent then
+		local a0 = Instance.new("Attachment")
+		a0.Name = "IntroGuide"
+		a0.Position = Vector3.new(0, -1, -9) -- devant la tête du dragon
+		a0.Parent = racine
+		local n = Instance.new("Beam")
+		n.Attachment0 = a0
+		n.FaceCamera = true
+		n.Width0, n.Width1 = 0.5, 2.4
+		n.Segments = 1
+		n.LightEmission, n.LightInfluence = 0.8, 0
+		n.Color = ColorSequence.new(OR)
+		n.Transparency = NumberSequence.new(0.8, 0.35)
+		n.Parent = parent
+		etat.guide = n
+		g = n
+	end
+	if g then
+		g.Attachment1 = centre
+		g.Enabled = true
 	end
 end
 
@@ -388,6 +488,127 @@ local function son()
 	end)
 end
 
+-- ===== plans de caméra (courts, coupés dès que le joueur agit) =====
+local function reglages(): { [string]: any }
+	local s = State.Current
+	return if s and type(s.settings) == "table" then s.settings else {}
+end
+
+-- Joue `image(u)` (u de 0 à 1) pendant `duree` secondes, puis rend la caméra au joueur, posée sur `fin`.
+local function filmer(duree: number, fin: () -> CFrame, image: (number) -> CFrame)
+	local cam = Workspace.CurrentCamera
+	local char = lp.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if etat.camera or not cam or not hum or cam.CameraType ~= Enum.CameraType.Custom then
+		return
+	end
+	etat.camera = true
+	cam.CameraType = Enum.CameraType.Scriptable
+	local coupe = false
+	local t0 = os.clock()
+	local entree = UserInputService.InputBegan:Connect(function(i)
+		local t = i.UserInputType
+		if
+			os.clock() - t0 > 0.35
+			and (
+				t == Enum.UserInputType.Keyboard
+				or t == Enum.UserInputType.Touch
+				or t == Enum.UserInputType.MouseButton1
+				or t == Enum.UserInputType.MouseButton2
+				or t == Enum.UserInputType.Gamepad1
+			)
+		then
+			coupe = true
+		end
+	end)
+	while not coupe and os.clock() - t0 < duree and hum.Parent and hum.Health > 0 do
+		if hum.MoveDirection.Magnitude > 0.1 then
+			break
+		end
+		cam.CFrame = image((os.clock() - t0) / duree)
+		RunService.RenderStepped:Wait()
+	end
+	entree:Disconnect()
+	cam.CameraType = Enum.CameraType.Custom
+	cam.CFrame = fin()
+	etat.camera = false
+end
+
+local function doux(t: number): number
+	t = math.clamp(t, 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
+-- F1 : première image du jeu. L'œuf qui brille, puis la caméra remonte la route jusque derrière le joueur, tourné vers
+-- la sortie. Jamais si le joueur bouge déjà, ou s'il a coupé les cinématiques.
+local ouvertureVue = false
+local function ouverture(oeuf: Vector3)
+	if ouvertureVue then
+		return
+	end
+	ouvertureVue = true
+	local r = reglages()
+	local b = baseCf()
+	local char = lp.Character
+	local racine = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if r.reduceMotion or r.skipCutscenes or not b or not racine or not hum then
+		return
+	end
+	if not game:IsLoaded() then
+		game.Loaded:Wait()
+	end
+	task.wait(0.6) -- le serveur a demandé le décor du nid (IntroService) : il finit d'apparaître
+	if hum.MoveDirection.Magnitude > 0.1 or etat.etape ~= "oeuf" then
+		return
+	end
+	local sortie = b.LookVector
+	local function fin(): CFrame
+		local p = racine.Position
+		return CFrame.lookAt(p - sortie * 13 + Vector3.new(0, 6, 0), p + sortie * 30 + Vector3.new(0, 1, 0))
+	end
+	local arrivee = fin().Position
+	local plat = Vector3.new(CheminLumiere.Prairie.x, oeuf.Y, CheminLumiere.Prairie.z) - oeuf
+	local dir = (plat * Vector3.new(1, 0, 1)).Unit
+	local cote = dir:Cross(Vector3.yAxis)
+	local a = oeuf + dir * 12 + cote * 6 + Vector3.new(0, 4.5, 0)
+	local a2 = oeuf + dir * 15 - cote * 1.5 + Vector3.new(0, 6.5, 0)
+	local c1 = a2 + dir * 45 + Vector3.new(0, 60, 0)
+	local c2 = arrivee - sortie * 14 + Vector3.new(0, 58, 0)
+	local GROS, TOTAL = 1.2, 3.5 -- secondes : gros plan sur l'œuf, puis retour vers le joueur
+	filmer(TOTAL, fin, function(u: number): CFrame
+		local t = u * TOTAL
+		if t < GROS then
+			return CFrame.lookAt(a:Lerp(a2, t / GROS), oeuf + Vector3.new(0, 1, 0))
+		end
+		local k = doux((t - GROS) / (TOTAL - GROS))
+		local m = 1 - k
+		local pos = a2 * (m * m * m) + c1 * (3 * m * m * k) + c2 * (3 * m * k * k) + arrivee * (k * k * k)
+		local vers = (oeuf + Vector3.new(0, 1, 0)):Lerp(racine.Position + sortie * 30, doux((k - 0.4) / 0.6))
+		return CFrame.lookAt(pos, vers)
+	end)
+end
+
+-- F15 : en selle, la caméra se tourne vers le premier anneau (0,7 s)
+local function regarderAnneau()
+	local cam = Workspace.CurrentCamera
+	local racine = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local c = etat.anneaux[1]
+	if not cam or not racine or not c or reglages().reduceMotion then
+		return
+	end
+	local depart = cam.CFrame
+	local recul = math.clamp((depart.Position - racine.Position).Magnitude, 12, 24)
+	local function fin(): CFrame
+		local p = racine.Position
+		local dir = ((c.Position - p) * Vector3.new(1, 0, 1)).Unit
+		return CFrame.lookAt(p - dir * recul + Vector3.new(0, 7, 0), c.Position)
+	end
+	filmer(0.7, fin, function(u: number): CFrame
+		return depart:Lerp(fin(), doux(u))
+	end)
+end
+
 local function majRepere()
 	nettoyer()
 	local e = etat.etape
@@ -397,23 +618,25 @@ local function majRepere()
 	local f = dossier()
 	etat.repere = f
 	local b = baseCf()
-	if e == "oeuf" then
-		local o = oeufProche()
-		if o then
-			local p = if o:IsA("Model") then o.PrimaryPart else o :: BasePart
-			if p then
-				halo(f, o)
-				local c = ancre(f, p.Position)
-				etat.cible = c
-				chemin(f, c)
-				premierOeuf(f, c)
-			end
+	if e == "oeuf" and b then
+		local p, invite = oeufVise()
+		if p then
+			halo(f, p)
+			local c = ancre(f, p.Position)
+			etat.cible, etat.invite = c, invite
+			etat.route = CheminLumiere.versNid(reperes(b), { x = p.Position.X, z = p.Position.Z })
+			colonne(f, c)
+			premierOeuf(f, c)
+			task.spawn(ouverture, p.Position)
 		end
 	elseif (e == "fuite" or e == "couveuse" or e == "incubation") and b then
-		local c = ancre(f, (b * CFrame.new(Layout.incubatorLocal(1))).Position + Vector3.new(0, 1, 0))
+		local lieu = Layout.incubatorLocal(1)
+		local c = ancre(f, (b * CFrame.new(lieu)).Position + Vector3.new(0, 1, 0))
 		etat.cible = c
 		if e ~= "incubation" then
-			chemin(f, c)
+			local m = reperes(b)
+			etat.route = CheminLumiere.versBase(m, m(lieu.X, lieu.Z))
+			colonne(f, c)
 		end
 		local monde = Workspace:FindFirstChild("Monde")
 		local base = monde and monde:FindFirstChild("Base" .. tostring(lp:GetAttribute("BaseIndex")))
@@ -426,20 +649,28 @@ local function majRepere()
 		end
 	elseif e == "envol" then
 		construireAnneaux(f)
+		guider(f)
+		task.spawn(regarderAnneau)
 	elseif e == "piste" and b then
-		local c = ancre(f, (b * CFrame.new(Layout.Local.Piste)).Position + Vector3.new(0, 1, 0))
+		local lieu = Layout.Local.Piste
+		local c = ancre(f, (b * CFrame.new(lieu)).Position + Vector3.new(0, 1, 0))
 		etat.cible = c
-		chemin(f, c)
+		local m = reperes(b)
+		etat.route = CheminLumiere.versBase(m, m(lieu.X, lieu.Z), CheminLumiere.VersPiste)
+		colonne(f, c)
 	end
 end
 
 local function construireUi()
+	local cam = Workspace.CurrentCamera
+	local petit = cam ~= nil and cam.ViewportSize.X < 1000 -- téléphone : la phrase et les boutons tiennent sur une ligne
 	local g = Instance.new("ScreenGui")
 	g.Name = "Introduction"
 	g.ResetOnSpawn = false
 	g.DisplayOrder = 6
 	g.Enabled = false
 	local cadre = Instance.new("Frame")
+	cadre.Name = "Consigne" -- lu par SensationsFx : l'indicateur de poursuite passe dessous
 	cadre.AnchorPoint = Vector2.new(0.5, 0)
 	cadre.Position = UDim2.new(0.5, 0, 0, 58)
 	cadre.Size = UDim2.fromOffset(0, 40)
@@ -469,7 +700,7 @@ local function construireUi()
 	t.Size = UDim2.fromOffset(0, 40)
 	t.AutomaticSize = Enum.AutomaticSize.X
 	t.Font = Enum.Font.FredokaOne
-	t.TextSize = 20
+	t.TextSize = if petit then 15 else 20
 	t.TextColor3 = Color3.new(1, 1, 1)
 	t.LayoutOrder = 0
 	t.Parent = cadre
@@ -479,7 +710,7 @@ local function construireUi()
 		bt.AutomaticSize = Enum.AutomaticSize.X
 		bt.BackgroundColor3 = Color3.fromRGB(80, 56, 36)
 		bt.Font = Enum.Font.FredokaOne
-		bt.TextSize = 16
+		bt.TextSize = if petit then 13 else 16
 		bt.Text = texte
 		bt.TextColor3 = Color3.fromRGB(255, 230, 190)
 		bt.LayoutOrder = ordre
@@ -502,7 +733,21 @@ local function construireUi()
 	bouton("Passer ⏭", 3, function()
 		Net.event("Intro"):FireServer("passer")
 	end)
-	etat.gui, etat.bulle, etat.cadre = g, t, cadre
+	-- halo qui bat autour du bouton à toucher (Monture, Voler, Atterrir)
+	local h = Instance.new("Frame")
+	h.Name = "HaloBouton"
+	h.BackgroundTransparency = 1
+	h.Visible = false
+	h.Parent = g
+	local ch = Instance.new("UICorner")
+	ch.CornerRadius = UDim.new(0, 18)
+	ch.Parent = h
+	local th = Instance.new("UIStroke")
+	th.Color = OR
+	th.Thickness = 5
+	th.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	th.Parent = h
+	etat.gui, etat.bulle, etat.cadre, etat.anneauBouton = g, t, cadre, h
 	g.Parent = lp:WaitForChild("PlayerGui")
 end
 
@@ -514,16 +759,27 @@ local function changer()
 	local avant = etat.etape
 	etat.etape = e
 	local actif = e ~= nil and e ~= "libre"
+	if avant == "piste" and e == "libre" then -- introduction jouée jusqu'au bout
+		etat.bravo = os.clock() + 5
+		if etat.bulle then
+			etat.bulle.Text = "Bravo, tu es prêt ! À toi de jouer."
+		end
+	end
 	if etat.gui then
-		etat.gui.Enabled = actif
+		etat.gui.Enabled = actif or etat.bravo > os.clock()
 	end
-	if etat.bulle and e then
-		etat.bulle.Text = TEXTES[e] or ""
+	if etat.bulle and actif then
+		etat.bulle.Text = consigne()
 	end
-	if avant ~= nil and actif then
+	if avant ~= nil and (actif or etat.bravo > os.clock()) then
 		son()
 	end
-	if etat.cadre and actif then
+	if etat.cadre then
+		for _, x in etat.cadre:GetChildren() do -- « Aides » et « Passer » : seulement pendant l'introduction
+			if x:IsA("TextButton") then
+				x.Visible = actif
+			end
+		end
 		local s = etat.cadre:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
 		s.Parent = etat.cadre
 		s.Scale = 1.15
@@ -532,19 +788,76 @@ local function changer()
 	majRepere()
 end
 
--- suivi : œuf le plus proche (il peut changer de nid), anneaux traversés sur la monture
+-- Bouton de l'écran à toucher maintenant (nil : aucun)
+local function boutonUtile(): GuiObject?
+	local e = etat.etape
+	local monte = lp:GetAttribute("Monture") ~= nil
+	local vole = lp:GetAttribute("EnVol") == true
+	if e == "monter" or (e == "envol" and not monte) or (e == "piste" and monte and not vole) then
+		return Hud.cible("monture")
+	end
+	if appareil() == "tactile" and monte and ((e == "envol" and not vole) or (e == "piste" and vole)) then
+		local pg = lp:FindFirstChildOfClass("PlayerGui")
+		local vol = pg and pg:FindFirstChild("VolTactile")
+		return vol and vol:FindFirstChild(if vole then "Atterrir" else "Voler") :: GuiObject?
+	end
+	return nil
+end
+
+local function majInterface()
+	local g, bulle, cadre, h = etat.gui, etat.bulle, etat.cadre, etat.anneauBouton
+	if not g or not bulle or not cadre or not h then
+		return
+	end
+	local menu = Hud.menu() ~= nil
+	local pg = lp:FindFirstChildOfClass("PlayerGui")
+	local eclosion = pg ~= nil and pg:FindFirstChild("Eclosion") ~= nil -- la cinématique a tout l'écran
+	cadre.Visible = not menu and not eclosion
+	if etat.etape == "libre" or etat.etape == nil then
+		h.Visible = false
+		if g.Enabled and os.clock() > etat.bravo then
+			g.Enabled = false
+		end
+		return
+	end
+	local texte = consigne()
+	if bulle.Text ~= texte then
+		bulle.Text = texte
+	end
+	local o = if etat.aides and not menu and not eclosion then boutonUtile() else nil
+	if o and o.Visible and o.AbsoluteSize.X > 2 then
+		local b = 5 + 4 * math.abs(math.sin(os.clock() * 4))
+		local p = o.AbsolutePosition - g.AbsolutePosition
+		h.Position = UDim2.fromOffset(p.X - b, p.Y - b)
+		h.Size = UDim2.fromOffset(o.AbsoluteSize.X + 2 * b, o.AbsoluteSize.Y + 2 * b)
+		h.Visible = true
+	else
+		h.Visible = false
+	end
+end
+
+-- suivi : chemin au sol, œuf visé (un autre joueur peut le prendre), anneaux traversés sur la monture
 local dernierScan = 0
 local function suivre()
 	local e = etat.etape
-	if not e or e == "libre" or not etat.aides then
+	if not e then
+		return
+	end
+	majInterface()
+	if e == "libre" or not etat.aides then
 		return
 	end
 	local now = os.clock()
-	if e == "oeuf" and now - dernierScan > 2 then
+	if e == "oeuf" and now - dernierScan > 1 then
 		dernierScan = now
-		if not etat.cible or not etat.cible.Parent then
+		local i = etat.invite
+		if not i or not i.Enabled or not i:IsDescendantOf(Workspace) then
 			majRepere()
 		end
+	end
+	local route = etat.route
+	if route and not etat.camera then
+		CheminSol.montrer("intro", route, reglages().reduceMotion == true)
 	end
 	if e == "envol" and not etat.envoye then
 		local root = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -556,6 +869,7 @@ local function suivre()
 				son()
 				etat.prochain += 1
 				colorerAnneau(etat.prochain, OR)
+				guider(etat.repere)
 				if etat.prochain > #etat.anneaux then
 					etat.envoye = true
 					Net.event("Intro"):FireServer("anneaux")

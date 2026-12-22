@@ -12,13 +12,17 @@ export type Config = {
 	Espece: string, -- l'espèce concernée (doit rester égale à GameConfig.StarterDragon)
 	JeuAnimations: string, -- clé ajoutée dans Animations.Sets
 	Animations: { [string]: number },
-	V324: { Espece: string, Variante: string?, JeuAnimations: string }?, -- V324 : dragon de départ RARE (drapeau `depart`)
+	YeuxPeints: boolean?, -- les yeux sont peints sur la texture : à recréer quand une mutation la remplace
+	V324: { Espece: string, Variante: string?, JeuAnimations: string, AilesAuSol: boolean? }?, -- V324 : dragon de départ RARE (drapeau `depart`)
+	-- audit (F14) : correction des grandes ailes au sol (degrés, convention de CreatureAnim.corps), voir CreatureAnim
+	PoseAilesAuSol: { [string]: { x: number, y: number, z: number } }?,
 }
 
 local DragonDepart: Config = {
 	Variante = "BraiseMalicieuseV2", -- PROVISOIRE : en attente de validation du propriétaire (mettre nil pour couper)
 	Espece = "Brindeflamme",
 	JeuAnimations = "Dragon_BraiseMalicieuseV2",
+	YeuxPeints = true,
 	-- PROVISOIRE : identifiants des .rbxmx de blender/dragon_depart_v2/anims/ une fois envoyés (0 = piste de la famille)
 	Animations = {
 		-- refaites pour v2
@@ -57,6 +61,19 @@ DragonDepart.V324 = {
 	Espece = "Voltrave",
 	Variante = "Fulguraile", -- nil = modèle du catalogue
 	JeuAnimations = "Dragon_Quadrupede",
+	AilesAuSol = true,
+}
+
+-- Audit avant lancement (F14) : les ailes de Fulguraile sont bien plus grandes que celles pour lesquelles les animations
+-- de la famille ont été faites : au repos, elles se croisaient en X au-dessus du dos et devant la caméra du cavalier.
+-- Au sol, l'épaule et l'avant-bras de l'aile sont corrigés de ces angles : les ailes tombent de part et d'autre comme une
+-- cape. Aucune correction en vol. Trouvée par recherche numérique (ailes écartées, sans contact avec le dos ni le sol)
+-- puis vérifiée à l'image dans Studio.
+DragonDepart.PoseAilesAuSol = {
+	["AileBras.L"] = { x = -4, y = -41, z = -57 },
+	["AileBras.R"] = { x = -4, y = 41, z = 57 },
+	["AileAvantBras.L"] = { x = 34, y = -2, z = 60 },
+	["AileAvantBras.R"] = { x = 34, y = 2, z = -60 },
 }
 
 return DragonDepart

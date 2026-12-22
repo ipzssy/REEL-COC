@@ -150,9 +150,115 @@ function WorldAmbience.buildTerrain()
 	end
 end
 
-function WorldAmbience.build()
+-- ===== Audit avant lancement =====
+-- F55 : vu en vol, le village et les biomes flottaient dans le vide. Une mer calme s'étend maintenant jusqu'à l'horizon,
+-- sous toute la carte : le relief devient une île. Décor pur : 9 pièces, sans collision, requête, contact ni ombre
+-- (la chute est toujours rattrapée par Config/Espace.SeuilChute).
+WorldAmbience.NiveauMer = -8 -- dessus de l'eau
+function WorldAmbience.mer(parent: Instance)
+	local f = Instance.new("Folder")
+	f.Name = "Mer"
+	for ix = -1, 1 do
+		for iz = 0, 2 do
+			local p = Instance.new("Part")
+			p.Name = "Mer"
+			p.Anchored = true
+			p.CanCollide = false
+			p.CanQuery = false
+			p.CanTouch = false
+			p.CastShadow = false
+			p.Size = Vector3.new(2048, 2, 2048)
+			p.CFrame = CFrame.new(ix * 2048, WorldAmbience.NiveauMer - 1, 800 - iz * 2048)
+			p.Color = Color3.fromRGB(52, 128, 186)
+			p.Material = Enum.Material.SmoothPlastic
+			p.Reflectance = 0.12
+			p.Parent = f
+		end
+	end
+	f.Parent = parent
+end
+
+-- F65 : le relief du biome 1 s'arrête net derrière le village ; sa tranche dessinait des rubans verts dans le ciel,
+-- au-dessus des bases. Une crête rocheuse la cache. Elle est dans l'emprise du biome 1 : à poser APRÈS Monde9.apply, qui
+-- efface le relief d'origine de ce biome. Hors du couloir jouable (|x| > 103).
+function WorldAmbience.crete()
+	local t = Workspace.Terrain
+	local rng = Random.new(20261222)
+	for _, sx in { -1, 1 } do
+		local ph = rng:NextNumber(0, 6)
+		for i = 0, 15 do
+			local x = 140 + i * 20
+			local h = 112 + 16 * math.sin(i * 0.9 + ph) + 9 * math.sin(i * 2.3 + ph) + rng:NextNumber(-5, 5)
+			h -= math.max(0, i - 12) * 10 + (if i == 0 then 22 else 0)
+			for k = 0, 6 do
+				local f = k / 6
+				local r = 31 - 13 * f + rng:NextNumber(-2, 2)
+				local mat = if f < 0.25 or f > 0.93
+					then Enum.Material.Grass
+					elseif rng:NextNumber() < 0.22 then Enum.Material.Slate
+					else Enum.Material.Rock
+				t:FillBall(
+					Vector3.new(
+						sx * (x + rng:NextNumber(-4, 4)),
+						f * (h - r),
+						Layout.WildEntranceZ - 40 + rng:NextNumber(-5, 5) + 6 * f
+					),
+					r,
+					mat
+				)
+			end
+		end
+		task.wait()
+	end
+end
+
+-- F8 : les pitons des nids perchés étaient des cubes empilés. Même place, même hauteur, en vraie roche : pied évasé,
+-- taille plus fine, éboulis, chapeau de la matière du biome. À poser APRÈS Monde9.apply (qui efface le relief du biome).
+local M = Enum.Material
+local PITONS: { { roche: Enum.Material, chapeau: Enum.Material } } = {
+	{ roche = M.Rock, chapeau = M.Grass },
+	{ roche = M.Slate, chapeau = M.LeafyGrass },
+	{ roche = M.Sandstone, chapeau = M.Sand },
+	{ roche = M.Basalt, chapeau = M.Mud },
+	{ roche = M.Glacier, chapeau = M.Snow },
+	{ roche = M.Basalt, chapeau = M.CrackedLava },
+	{ roche = M.Slate, chapeau = M.Rock },
+	{ roche = M.Slate, chapeau = M.Slate },
+	{ roche = M.Limestone, chapeau = M.Salt },
+	{ roche = M.Basalt, chapeau = M.Ground },
+	{ roche = M.Slate, chapeau = M.Basalt },
+	{ roche = M.Basalt, chapeau = M.Slate },
+}
+function WorldAmbience.piton(pied: Vector3, hauteur: number, index: number)
+	local t = Workspace.Terrain
+	local m = PITONS[index] or PITONS[1]
+	local rng = Random.new(index * 7919)
+	for k = 0, 9 do
+		local f = k / 9
+		t:FillCylinder(
+			CFrame.new(pied + Vector3.new(rng:NextNumber(-1.4, 1.4), -2 + f * (hauteur - 1), rng:NextNumber(-1.4, 1.4))),
+			5,
+			7.2 + 5.5 * (1 - f) ^ 2 + 4 * f ^ 5,
+			m.roche
+		)
+	end
+	for k = 1, 6 do
+		local a = k / 6 * math.pi * 2 + rng:NextNumber(-0.4, 0.4)
+		t:FillBall(
+			pied + Vector3.new(math.cos(a) * 9, rng:NextNumber(0, 9), math.sin(a) * 9),
+			rng:NextNumber(3.5, 5.5),
+			m.roche
+		)
+	end
+	t:FillCylinder(CFrame.new(pied + Vector3.new(0, hauteur - 2, 0)), 3.6, 12, m.chapeau)
+end
+
+function WorldAmbience.build(parent: Instance?)
 	WorldAmbience.applyLighting()
 	WorldAmbience.buildTerrain()
+	if parent then
+		WorldAmbience.mer(parent)
+	end
 end
 
 return WorldAmbience

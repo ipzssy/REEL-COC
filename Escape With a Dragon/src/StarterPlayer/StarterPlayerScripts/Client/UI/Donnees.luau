@@ -13,13 +13,13 @@ local PisteDraconique = require(game.ReplicatedStorage.Shared.Logic.PisteDraconi
 local CFG_PISTE = require(game.ReplicatedStorage.Shared.Config.PisteDraconique) :: any
 local DayNight = require(Shared.Logic.DayNight)
 local DragonRoles = require(Shared.Logic.DragonRoles)
+local Assistance = require(Shared.Logic.Assistance)
 local ProductionMonture = require(Shared.Logic.ProductionMonture)
 local Economy = require(Shared.Logic.Economy)
 local EconomieActive = require(Shared.EconomieActive)
 local EggFamilies = require(Shared.Logic.EggFamilies)
 local MutationStats = require(Shared.Logic.MutationStats)
 local Transport = require(Shared.Logic.Transport)
-local Layout = require(Shared.Config.Layout)
 local Sensations = require(Shared.Config.Sensations)
 
 local Donnees = {}
@@ -470,7 +470,39 @@ Donnees.BONUS = {
 function Donnees.bonus(r: { stat: string, value: number }): string
 	return (Donnees.BONUS[r.stat] or r.stat) .. " +" .. Donnees.pct(r.value)
 end
--- prochaine rareté à compléter : l'objectif affiché dans le HUD
+-- audit F53 : prochain achat utile (Assistance.achat), montré par l'objectif du HUD tant qu'il en reste un
+function Donnees.prochainAchat(s: { [string]: any }): any
+	local sansHabitat, lezards = 0, 0
+	for _, d in s.dragons do
+		if DragonRoles.roleOf(d) == "none" and not (s.mounted and d.depart) then
+			sansHabitat += 1
+		end
+	end
+	for _ in s.lizards do
+		lezards += 1
+	end
+	local prix: { [string]: number } = {}
+	for _, id in { "ProductionSlots", "OrbSellValue", "LizardHarvestSpeed", "LizardSlots", "RollSlots", "RollLuck" } do
+		local n, max, cout = Donnees.amelioration(s, id)
+		if n < max then
+			prix[id] = cout
+		end
+	end
+	local id, cout = Assistance.achat({
+		sansHabitat = sansHabitat,
+		deborde = Donnees.transport(s) ~= "ok",
+		lezards = lezards,
+		actifs = Donnees.placesLezards(s),
+		prix = prix,
+	})
+	if not id then
+		return nil
+	end
+	local nom = if id == "ProductionSlots" then "un habitat de plus" else (GameConfig.Upgrades :: any)[id].Name
+	return { achat = id, nom = nom, cout = cout, argent = s.money }
+end
+
+-- prochaine rareté à compléter : objectif du HUD quand il n'y a plus rien à acheter
 function Donnees.objectif(s: { [string]: any }): any
 	local mieux, part = nil, -1
 	for _, c in s.indexProgress or {} do
@@ -496,7 +528,7 @@ function Donnees.mesuresPortage(s: any, dv: number, df: number): (number, number
 end
 
 -- CQ final phase 1 : production (orbes/min, nuit comprise) et débit des lézards actifs (orbes/min) ; état du transport
-local LONGUEUR = (Layout.Local.Collector - Layout.Local.SellZone).Magnitude
+local LONGUEUR = GameConfig.Lizards.TrajetReference
 function Donnees.transport(s: { [string]: any }): (string, number, number)
 	local _, orbes = Donnees.production(s)
 	if Donnees.jourNuit() then

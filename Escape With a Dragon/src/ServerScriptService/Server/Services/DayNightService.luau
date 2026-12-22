@@ -34,7 +34,8 @@ end
 local function sendHome(player: Player)
 	local v = Session.Volatile[player]
 	if v and player.Character then
-		player.Character:PivotTo(BaseService.homeCFrame(v.baseIndex))
+		-- pendant le premier vol d'œuf, on revient tourné vers la sortie (audit F1)
+		player.Character:PivotTo(BaseService.homeCFrame(v.baseIndex, Session.introNuit(player)))
 	end
 end
 
@@ -81,9 +82,16 @@ local function onPhase(night: boolean)
 				end
 			end
 		end)
-		Session.notifyAll("Night", "NUIT : production x2, incubation accélérée, zone sauvage fermée")
-	else
-		Session.notifyAll("Day", "JOUR : la zone sauvage est ouverte !")
+	end
+	for _, p in Players:GetPlayers() do
+		-- audit F6 : la zone reste ouverte au débutant pour son premier œuf : ne pas lui annoncer le contraire
+		if not Session.introNuit(p) then
+			if night then
+				Session.notify(p, "Night", "NUIT : production x2, incubation accélérée, zone sauvage fermée")
+			else
+				Session.notify(p, "Day", "JOUR : la zone sauvage est ouverte !")
+			end
+		end
 	end
 	DayNightService.Changed:Fire(night)
 end
@@ -123,6 +131,10 @@ function DayNightService.start()
 		if not v or not player.Character then
 			return
 		end
+		if player:GetAttribute("EnDuel") then -- audit F38 : jamais hors de l'arène au milieu d'un duel
+			Session.notify(player, "Error", "Termine d'abord ton duel")
+			return
+		end
 		if v.carryingEgg or v.chasedBy then
 			Session.notify(player, "Error", "Impossible pendant le transport d'un œuf")
 			return
@@ -132,7 +144,7 @@ function DayNightService.start()
 		elseif DayNightService.IsNight and not Session.introNuit(player) then
 			Session.notify(player, "Error", "La zone sauvage est fermée la nuit")
 		else
-			player.Character:PivotTo(Layout.WildSpawn * CFrame.Angles(0, math.pi, 0))
+			player.Character:PivotTo(Layout.WildSpawn) -- audit F69 : face à l'arche (avant : dos à la zone sauvage)
 		end
 	end, { Count = 2, Window = 2 })
 end

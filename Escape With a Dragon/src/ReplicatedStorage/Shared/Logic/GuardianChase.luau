@@ -52,6 +52,20 @@ function GuardianChase.outsideSpeed(
 	return math.min(guardianSpeed, o.freeSpeed * o.outsideFactor)
 end
 
+-- Audit F3 : pression du gardien. `ecart` : studs entre son corps et le porteur ; `porteur` : vitesse du porteur.
+-- Loin derrière un voleur plus rapide que lui, il sprinte ; près de lui, il retrouve sa vitesse. Il ne dépasse donc
+-- jamais un voleur qui court sans s'arrêter. Un gardien déjà plus rapide que son voleur garde sa vitesse.
+-- Proche et Loin : secondes de course du gardien (écart / vitesse).
+export type Pression = { Proche: number, Loin: number, Facteur: number, SprintMax: number }
+function GuardianChase.pression(vitesse: number, ecart: number, porteur: number, p: Pression): number
+	if vitesse >= porteur * 1.05 then
+		return vitesse
+	end
+	local sprint = math.max(vitesse, math.min(p.Facteur * porteur, p.SprintMax * vitesse))
+	local x = math.clamp((ecart / math.max(1, vitesse) - p.Proche) / math.max(0.1, p.Loin - p.Proche), 0, 1)
+	return vitesse + (sprint - vitesse) * x
+end
+
 -- La poursuite continue tant que la cible porte l'œuf hors du village (biome ~= 0).
 function GuardianChase.keepsTarget(targetCarrying: boolean, targetBiome: number): boolean
 	return targetCarrying and targetBiome ~= 0

@@ -3,8 +3,11 @@
 -- Le déplacement reste calculé par Visuals (minuteries serveur) ; ce module choisit l'animation adaptée
 -- (boucle d'état + gestes ponctuels), avec fondu enchaîné. Sans jeu d'animations : ne fait rien.
 
+local RunService = game:GetService("RunService")
+
 local Shared = game.ReplicatedStorage.Shared
 local Animations = require(Shared.Config.Animations)
+local DragonDepart = require(Shared.Config.DragonDepart)
 local HabitatsVol = require(Shared.Config.HabitatsVol)
 local CreatureSons = require(script.Parent.CreatureSons)
 
@@ -120,6 +123,18 @@ local function track(e: Entry, name: string): AnimationTrack?
 	return res
 end
 
+-- Audit (F14) : boucles pendant lesquelles la créature est posée (correction des grandes ailes, voir plus bas)
+local AU_SOL: { [string]: boolean } = {
+	Repos = true,
+	Marche = true,
+	Course = true,
+	Sommeil = true,
+	Accueil = true,
+	Collecte = true,
+	Depot = true,
+}
+local viserAiles: (model: Model, poids: number, vite: boolean?) -> ()
+
 -- Animation d'état en boucle (Repos, Vol, Marche…). speed : vitesse de lecture.
 function CreatureAnim.loop(model: Model, name: string, speed: number?, fade: number?)
 	local e = entry(model)
@@ -145,6 +160,7 @@ function CreatureAnim.loop(model: Model, name: string, speed: number?, fade: num
 		-- reposent ensemble ne battent plus des ailes ni ne respirent au même instant
 		local decalage = if e.reprise then math.random() else (e.graine + (if real == "Repos" then 0 else 0.37)) % 1
 		t.TimePosition = decalage * math.max(0.1, t.Length)
+		viserAiles(model, if AU_SOL[name] then 1 else 0, e.reprise)
 		e.reprise = false
 		e.loop = real
 	elseif speed and math.abs(t.Speed - speed * e.vitesse * e.varBoucle) > 0.05 then
@@ -197,6 +213,7 @@ function CreatureAnim.setPaused(model: Model, paused: boolean)
 		end
 		e.reprise = true
 		e.loop = nil -- la prochaine boucle demandée reprendra
+		viserAiles(model, 0, true) -- squelette au repos : pose d'origine
 	end
 end
 
@@ -240,6 +257,10 @@ type Squelette = {
 	yeux: { { part: BasePart, taille: Vector3 } }, -- repli des clignements sans os de paupière
 	yeuxFermes: boolean,
 	ailes: number, -- facteur d'allongement déjà appliqué
+	-- audit (F14) : grandes ailes corrigées au sol (modèles marqués « AilesAuSol » seulement)
+	aileBase: { [string]: CFrame }?, -- pose d'origine des os corrigés
+	ailePoids: number, -- correction appliquée (0 en vol, 1 au sol)
+	aileVise: number,
 }
 local squelettes: { [Model]: Squelette } = setmetatable({}, { __mode = "k" }) :: any
 
@@ -260,9 +281,85 @@ local function squelette(model: Model): Squelette
 			table.insert(yeux, { part = d, taille = d.Size })
 		end
 	end
-	local ns: Squelette = { os = liste, repos = repos, touches = {}, yeux = yeux, yeuxFermes = false, ailes = 1 }
+	local aileBase: { [string]: CFrame }? = nil
+	if model:GetAttribute("AilesAuSol") and DragonDepart.PoseAilesAuSol then
+		local t: { [string]: CFrame } = {}
+		for nom in DragonDepart.PoseAilesAuSol do
+			t[nom] = repos[nom]
+		end
+		aileBase = t
+	end
+	local ns: Squelette = {
+		os = liste,
+		repos = repos,
+		touches = {},
+		yeux = yeux,
+		yeuxFermes = false,
+		ailes = 1,
+		aileBase = aileBase,
+		ailePoids = 0,
+		aileVise = 0,
+	}
 	squelettes[model] = ns
 	return ns
+end
+
+local RAD = math.pi / 180
+
+-- Écrit la correction des ailes au sol dans la pose de repos : corps() et l'Animator s'y ajoutent sans rien changer.
+local function poserAiles(s: Squelette, poids: number)
+	s.ailePoids = poids
+	local bases = s.aileBase
+	if not bases then
+		return
+	end
+	for nom, base in bases do
+		local a = (DragonDepart.PoseAilesAuSol :: any)[nom]
+		s.repos[nom] = base * CFrame.identity:Lerp(CFrame.Angles(-a.x * RAD, a.y * RAD, -a.z * RAD), poids)
+		local b = s.os[nom]
+		if b and not s.touches[nom] then
+			b.CFrame = s.repos[nom]
+		end
+	end
+end
+
+local DUREE_AILES = 0.35 -- secondes : passage de la pose de vol à la pose au sol
+local ailesEnMouvement: { [Model]: boolean } = {}
+local lienAiles: RBXScriptConnection? = nil
+
+viserAiles = function(model: Model, poids: number, vite: boolean?)
+	if not model:GetAttribute("AilesAuSol") then
+		return
+	end
+	local s = squelette(model)
+	s.aileVise = poids
+	if vite then
+		poserAiles(s, poids)
+	end
+	if s.ailePoids == poids then
+		return
+	end
+	ailesEnMouvement[model] = true
+	if lienAiles then
+		return
+	end
+	lienAiles = RunService.Heartbeat:Connect(function(dt: number)
+		for m in ailesEnMouvement do
+			local q = squelette(m)
+			local pas = dt / DUREE_AILES
+			local reste = q.aileVise - q.ailePoids
+			if not m.Parent or math.abs(reste) <= pas then
+				poserAiles(q, q.aileVise)
+				ailesEnMouvement[m] = nil
+			else
+				poserAiles(q, q.ailePoids + math.sign(reste) * pas)
+			end
+		end
+		if next(ailesEnMouvement) == nil and lienAiles then
+			lienAiles:Disconnect()
+			lienAiles = nil
+		end
+	end)
 end
 
 -- Os de l'aile éloignés de leur parent (membrane plus grande). À appeler UNE fois, avant tout corps().
@@ -279,6 +376,10 @@ function CreatureAnim.allongerAiles(model: Model, facteur: number): number
 			d.CFrame = cf - cf.Position + cf.Position * facteur
 			if s.os[d.Name] == d then
 				s.repos[d.Name] = d.CFrame
+				local b = s.aileBase and s.aileBase[d.Name]
+				if b then -- la pose d'origine s'allonge aussi (la correction au sol n'est qu'une rotation)
+					(s.aileBase :: any)[d.Name] = b - b.Position + b.Position * facteur
+				end
 			end
 			n += 1
 		end
@@ -286,8 +387,6 @@ function CreatureAnim.allongerAiles(model: Model, facteur: number): number
 	s.ailes = facteur
 	return n
 end
-
-local RAD = math.pi / 180
 
 -- Applique une pose procédurale (degrés, convention Blender) ; nil : remet les os touchés au repos.
 function CreatureAnim.corps(model: Model, pose: { [string]: { x: number, y: number, z: number } }?, clignement: number?)

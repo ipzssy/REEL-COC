@@ -7,36 +7,36 @@ type Etape = { t: string, x: string, q: string, puce: string?, interface: boolea
 local AideTextes = {
 	{
 		t = "Bienvenue !",
-		x = "Suis la flèche jusqu'à ta base.",
+		x = "Suis le chemin doré jusqu'à ta base.",
 		q = "Perdu ? Le bouton Accueil te ramène chez toi.",
 		pan = "Ta base",
 	},
 	{
 		t = "Ton premier dragon",
-		x = "Pose ton dragon dans un habitat libre de ta base (invite Poser).",
+		x = "Pose ton dragon dans un habitat libre de ta base.",
 		q = "Un dragon posé travaille seul, même quand tu es loin.",
 	},
 	{
 		t = "La première orbe",
-		x = "Ton dragon emporte ses orbes jusqu'au bassin de collecte.",
+		x = "Ton dragon emporte ses orbes jusqu'au collecteur.",
 		q = "Il repart dès que son habitat en a produit assez.",
 		puce = "Observe",
 	},
 	{
 		t = "Un lézard au travail",
-		x = "Ton lézard porte l'orbe jusqu'au comptoir VENTE.",
+		x = "Ton lézard porte les orbes du collecteur jusqu'à la vente.",
 		q = "Des lézards plus rapides, c'est plus de pièces.",
 		puce = "Observe",
 	},
 	{
-		t = "Aide-le !",
-		x = "Ramasse toi-même les orbes du bassin Collecte.",
+		t = "Récolte tes orbes",
+		x = "Va au collecteur, au milieu de ta base, et prends les orbes de ton dragon.",
 		q = "Ton sac en contient 15 au maximum.",
 	},
 	{
 		t = "Vends tes orbes",
-		x = "Passe devant le comptoir VENTE pour vider ton sac.",
-		q = "La vente se fait toute seule.",
+		x = "Marche sur le tapis vert « Vente » : ton sac se vide contre des pièces.",
+		q = "La vente se fait toute seule, sans bouton.",
 	},
 	{
 		t = "La zone sauvage",
@@ -51,7 +51,7 @@ local AideTextes = {
 	{
 		t = "Cours jusqu'au village !",
 		x = "Passe l'arche avant que le gardien ne te rattrape.",
-		q = "S'il t'attrape, l'œuf retourne au nid. Tu pourras réessayer.",
+		q = "S'il t'attrape, l'œuf tombe : reprends-le vite, avant qu'il ne le ramène au nid.",
 	},
 	{
 		t = "Fais couver ton œuf",
@@ -69,22 +69,22 @@ local AideTextes = {
 		q = "Tes lézards vendent aussi pour toi.",
 	},
 	{
-		t = "Ta première amélioration",
+		t = "Des lézards plus rapides",
 		x = "Ouvre Améliorer et achète « Vitesse des lézards ».",
 		q = "Chaque niveau rend tes lézards 8 % plus rapides.",
 		puce = "Menu Améliorer",
 		interface = true,
 	},
 	{
-		t = "Lance le Roll",
-		x = "Va aux socles de ta base et touche LANCER.",
-		q = "Chaque socle tire un lézard. Ton premier lancer donne un Commun.",
+		t = "Tire un lézard, c'est gratuit !",
+		x = "Actionne le grand levier devant les socles de ta base.",
+		q = "Tu ne paies que si tu adoptes le lézard tiré. Tu peux relancer autant que tu veux.",
 		puce = "Socles de Roll",
 	},
 	{
-		t = "Ton nouveau lézard",
-		x = "Il rejoint ton équipe et porte tes orbes.",
-		q = "Le prix du lancement est affiché sur le bouton.",
+		t = "Adopte ton lézard",
+		x = "Approche-toi de son socle et choisis « Adopter ».",
+		q = "Il portera tes orbes à la vente, même quand tu es loin.",
 		puce = "Socles de Roll",
 	},
 	{
@@ -96,7 +96,7 @@ local AideTextes = {
 	-- V253 : ajouts après les 16 étapes de l'ancien tutoriel (même ordre qu'Assistance.Hints)
 	{
 		t = "Dis bonjour !",
-		x = "Approche-toi de Brindeflamme et caresse-le.",
+		x = "Approche-toi de ton dragon et caresse-le.",
 		q = "Content, il part aussitôt chercher ses premières orbes. Ordinateur : touche F.",
 		puce = "Ton dragon",
 	},
@@ -109,8 +109,8 @@ local AideTextes = {
 	-- V253 suite : monture rapide du dragon de départ et vrai vol libre (même ordre qu'Assistance.Hints)
 	{
 		t = "Monte sur ton dragon",
-		x = "Touche le bouton Monture (ou « Monter ! ») : Brindeflamme te prend sur son dos.",
-		q = "Son harnais d'apprenti est gratuit. Pendant la balade, il ne produit pas ; il rentre à son habitat quand tu descends.",
+		x = "Touche le bouton Monture (ou « Monter ! ») : il te prend sur son dos.",
+		q = "Son harnais est gratuit. En balade, il produit la moitié de ses orbes, puis il rentre seul à son habitat.",
 		puce = "Bouton Monture",
 		interface = true,
 	},
@@ -119,6 +119,33 @@ local AideTextes = {
 		x = "Décolle : touche F, bouton « Voler » ou maintiens le saut. Puis vole où tu veux !",
 		q = "Monter : Espace · Descendre / piqué : Ctrl · Élan : Maj · Atterrir : F. Manette : A, B, R2, Y.",
 		puce = "Ton dragon",
+	},
+	-- audit avant lancement : la suite, une fois le premier lézard au travail (même ordre qu'Assistance.Hints)
+	{
+		t = "Un deuxième dragon",
+		x = "Retourne voler un œuf dans la Prairie : ta base a encore de la place.",
+		q = "Chaque dragon posé produit ses propres orbes.",
+	},
+	{
+		t = "Agrandis ta base",
+		x = "Un dragon attend une place : ouvre Améliorer et achète un habitat.",
+		q = "Un dragon posé rapporte sans arrêt, même quand tu voles.",
+		puce = "Menu Améliorer",
+		interface = true,
+	},
+	{
+		t = "Des orbes plus précieuses",
+		x = "Ouvre Améliorer et achète « Valeur des orbes ».",
+		q = "Chaque niveau ajoute 10 % à toutes tes ventes.",
+		puce = "Menu Améliorer",
+		interface = true,
+	},
+	{
+		t = "Un lézard de plus au travail",
+		x = "Ouvre Améliorer et achète « Lézards actifs ».",
+		q = "Deux lézards portent deux fois plus d'orbes.",
+		puce = "Menu Améliorer",
+		interface = true,
 	},
 } :: { Etape }
 

@@ -94,6 +94,7 @@ function UpgradeService.start()
 			end
 			profile.productionSlots += 1
 			profile.upgrades.ProductionSlots = profile.productionSlots - GameConfig.Base.StartingProductionSlots
+			BaseService.installerEnAttente(player, profile) -- audit C10 : comme l'achat depuis le menu
 			BaseService.refreshSlots(player)
 			return true
 		end

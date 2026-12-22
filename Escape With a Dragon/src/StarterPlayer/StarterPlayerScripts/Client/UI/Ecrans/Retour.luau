@@ -62,6 +62,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	end)
 	local t = hv * 0.92
 	for i = 1, math.min(2, #d) do
+		if d[i].d.depart then
+			continue -- apparence exclusive sans portrait dessiné : pas l'image d'un autre dragon
+		end
 		Kit.image(v, "D_" .. d[i].sp.id, {
 			AnchorPoint = Vector2.new(i - 1, 1),
 			Position = dim(i - 1, if i == 1 then -1 else 1, 1, 0.4),

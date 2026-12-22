@@ -264,9 +264,10 @@ local function eggVisual(content: EggContent, cf: CFrame, parent: Instance, haut
 	egg:SetAttribute("Size", content.size)
 	local rank = Catalog.rarityRank(content.rarity)
 	if rank >= 3 then -- Épique+ : lumière, particules, vibration (animée côté client)
-		Build.light(egg, Catalog.rarityColor(content.rarity), 10 + rank * 2, 1 + rank * 0.2)
+		local lueur = Catalog.rarityTexte(content.rarity) -- audit F60 : « Secret » (presque noir) n'éclairait rien
+		Build.light(egg, lueur, 10 + rank * 2, 1 + rank * 0.2)
 		local p = Instance.new("ParticleEmitter")
-		p.Color = ColorSequence.new(Catalog.rarityColor(content.rarity))
+		p.Color = ColorSequence.new(lueur)
 		p.LightEmission = 1
 		p.Rate = 4 + rank * 2
 		p.Lifetime = NumberRange.new(0.6, 1.2)
@@ -303,6 +304,10 @@ local function eggVisual(content: EggContent, cf: CFrame, parent: Instance, haut
 end
 
 -- `rendu` (V324 §15) : œuf rapporté au nid par le gardien (même contenu, aucun nouveau tirage).
+-- Audit C15 : au réveil des nids (chaque matin), plusieurs œufs rares naissent ensemble : une seule annonce
+local ANNONCE_MIN = 20
+local derniereAnnonce = -math.huge
+
 local function spawnNest(n: NestState, rendu: EggContent?)
 	if n.model then
 		n.model:Destroy()
@@ -347,7 +352,12 @@ local function spawnNest(n: NestState, rendu: EggContent?)
 	prompt.Triggered:Connect(function(player)
 		EggService.pickUp(player, n)
 	end)
-	if not rendu and Catalog.rarityRank(content.rarity) >= Catalog.rarityRank("Legendaire") then
+	if
+		not rendu
+		and Catalog.rarityRank(content.rarity) >= Catalog.rarityRank("Legendaire")
+		and os.clock() - derniereAnnonce > ANNONCE_MIN
+	then
+		derniereAnnonce = os.clock()
 		Session.notifyAll("RareEgg", `Œuf {Session.rarityName(content.rarity)} apparu : {biome.name} !`)
 	end
 end
@@ -471,7 +481,7 @@ local function prendre(player: Player, content: EggContent, n: NestState, model:
 	hum.WalkSpeed = carrySpeed(player, content)
 	player:SetAttribute("CarryingEgg", true)
 	EggService.refreshFlight(player) -- §0.5 : le vol avec l'œuf est permis, plus lent
-	Session.notify(player, "Warning", "Cours jusqu'au village ! Les gardiens te poursuivent.")
+	Session.notify(player, "Fuite", "Cours jusqu'au village ! Les gardiens te poursuivent.")
 	Session.fact(player, "egg_stolen")
 	Session.sync(player)
 end
@@ -905,7 +915,12 @@ function EggService.useIncubator(player: Player, ownerBase: number, i: number)
 			return
 		end
 	end
-	if nearbyFreeIncubator(player, profile) ~= i then
+	-- audit F9 : l'invite affichée EST l'incubateur choisi. Avant, seul l'incubateur libre le plus proche était accepté :
+	-- entre deux incubateurs, le dépôt était refusé alors que l'invite restait à l'écran.
+	local base = BaseService.baseOf(player)
+	local vise = base and base.incubators[i]
+	local racine = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not vise or not racine or (vise.Position - racine.Position).Magnitude > GameConfig.Eggs.IncubatorReach + 4 then
 		Session.notify(player, "Info", "Approche-toi de cet incubateur.")
 		return
 	end
@@ -1076,7 +1091,7 @@ local function buildGuardian(biome: number): BasePart
 		if info then `{info.name} · {info.title}` else "Gardien · " .. Catalog.Biomes[biome].name,
 		theme.accent,
 		UDim2.fromOffset(320, 40),
-		Vector3.new(0, sy * 0.9 + 4, 0)
+		Vector3.new(0, sy * 0.9 + 7, 0) -- audit (F61) : au-dessus des ailes et du décor bas
 	)
 	return body
 end
@@ -1330,6 +1345,7 @@ local function stepGuardian(g: GuardianState, dt: number)
 	local _, minZ = biomeBounds(g.biome)
 	local best = g.target
 	local goal: Vector3
+	local ecart = 0 -- studs entre son corps et le voleur (audit F3 : pression de la poursuite)
 	local now = os.clock()
 	g.airT = (g.airT or 0) + dt
 	if best then
@@ -1350,8 +1366,9 @@ local function stepGuardian(g: GuardianState, dt: number)
 		end
 		local lp = g.part.CFrame:PointToObjectSpace(r.Position)
 		local h = g.part.Size / 2
+		ecart = GuardianHit.distanceToBox(lp.X, lp.Y, lp.Z, h.X, h.Y, h.Z)
 		if
-			GuardianHit.distanceToBox(lp.X, lp.Y, lp.Z, h.X, h.Y, h.Z) <= GameConfig.Guardian.CatchDistance
+			ecart <= GameConfig.Guardian.CatchDistance
 			and best:GetAttribute("AdminImmunite") ~= true -- Admin, places de test uniquement (test.immunite)
 			and Capture.capturable(now, protegeJusqua[best]) -- V324 §15 : jamais d'impacts répétés
 		then
@@ -1390,11 +1407,11 @@ local function stepGuardian(g: GuardianState, dt: number)
 				end)
 			end
 			if d then
-				Session.notify(best, "Error", "Rattrapé ! L'œuf est tombé : reprends-le avant le gardien !")
+				Session.notify(best, "Capture", "L'œuf est tombé : reprends-le avant le gardien !")
 				g.recup = d
 				g.recupDes = now + CaptureCfg.DelaiGardien
 			else
-				Session.notify(best, "Error", "Rattrapé ! L'œuf est retourné à son nid.")
+				Session.notify(best, "Capture", "L'œuf est retourné à son nid.")
 			end
 			setTarget(g, nil)
 			return
@@ -1439,6 +1456,7 @@ local function stepGuardian(g: GuardianState, dt: number)
 			local volCible = best:GetAttribute("VolCroisiere")
 			local carrierAir = if type(volCible) == "number" then volCible else Session.freeSpeed(best)
 			local ga = GuardianChase.airSpeed(g.speed, g.biome, here, carrierAir, VG :: any)
+			ga = GuardianChase.pression(ga, ecart, carrierAir, GameConfig.Guardian.Pression)
 			local pos = g.part.Position
 			local hb = g.part.Size.Y / 2
 			if air == "decollage" then
@@ -1595,10 +1613,11 @@ local function stepGuardian(g: GuardianState, dt: number)
 		local char = (best :: any).Character
 		local hum = char and char:FindFirstChildOfClass("Humanoid")
 		local bal = GameConfig.Balance.Profiles[GameConfig.Balance.Active] or GameConfig.Balance.Profiles.Ancien
+		local porteur = if hum then hum.WalkSpeed else Session.freeSpeed(best)
 		speed = GuardianChase.outsideSpeed(speed, g.biome, here, {
 			rule = rule,
 			freeSpeed = Session.freeSpeed(best),
-			carrySpeed = if hum then hum.WalkSpeed else Session.freeSpeed(best),
+			carrySpeed = porteur,
 			outsideFactor = GG.OutsideBiomeSpeedFactor,
 			carryFactor = GG.OutsideCarryFactor,
 			enduranceSeconds = GG.OutsideEnduranceSeconds,
@@ -1607,6 +1626,9 @@ local function stepGuardian(g: GuardianState, dt: number)
 				return Economy.guardianSpeed(GG.BaseSpeed, bal.GuardianSpeedPerBiome, k)
 			end,
 		})
+		if not Session.introNuit(best) then -- le tout premier vol reste guidé, sans sprint
+			speed = GuardianChase.pression(speed, ecart, porteur, GG.Pression)
+		end
 	end
 	local step = flat.Unit * math.min(flat.Magnitude, speed * dt)
 	local nextPos = pos + step

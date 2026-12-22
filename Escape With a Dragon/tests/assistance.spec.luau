@@ -133,10 +133,10 @@ return function(t)
 	for graine = 1, 20 do
 		x = graine * 7919
 		local st = A.new()
-		local fx = facts()
+		local fx = facts({ lizards = 0, habitats = 0, valeurOrbes = 0, lezardsActifs = 0 })
 		local impossibles = 0
 		for _ = 1, 2000 do
-			local action = rnd(12)
+			local action = rnd(15)
 			local evt = nil
 			if action == 1 then
 				evt = "entered_base"
@@ -171,16 +171,29 @@ return function(t)
 				fx.money -= 200
 				fx.lizardUpgrades += 1
 			elseif action == 11 then
-				evt = "rolled"
-				fx.rollAffordable = fx.money >= 250
-				if fx.rollAffordable and rnd(2) == 1 then
+				evt = "rolled" -- V324 : lancement gratuit, puis adoption payante du lézard qui attend
+				fx.adoptPending = true
+				if fx.money >= 250 and rnd(2) == 1 then
 					fx.money -= 250
 					fx.lizards += 1
+					fx.adoptPending = false
 				end
 			elseif action == 12 then
 				evt = "index_opened"
+			elseif action == 13 and fx.money >= 150 then
+				fx.money -= 150
+				fx.habitats += 1
+			elseif action == 14 and fx.money >= 300 then
+				fx.money -= 300
+				fx.valeurOrbes += 1
+			elseif action == 15 and fx.money >= 500 then
+				fx.money -= 500
+				fx.lezardsActifs += 1
 			end
+			fx.rollAffordable = fx.adoptPending == true and fx.money >= 250
 			fx.upgradeAffordable = fx.money >= 200
+			fx.habitatPayable, fx.valeurPayable = fx.money >= 150, fx.money >= 300
+			fx.lezardsPayable = fx.money >= 500
 			if evt then
 				A.event(st, evt, fx)
 			else
@@ -241,6 +254,87 @@ return function(t)
 	t.eq(A.bubbleScale(20, false, 1920, 26), 1, "ordinateur : inchangé")
 	t.eq(A.bubbleScale(20, true, 1920, 24), 1, "grand téléphone : inchangé")
 
+	-- Audit avant lancement (F20, F51, F53) : la suite après l'introduction. Le joueur a volé son 1er œuf, son dragon
+	-- est né et travaille ; il n'a ni lézard ni pièce.
+	do
+		local st = A.new()
+		for _, id in { "rejoindre_base", "premiere_orbe", "monter_dragon", "voler_libre", "bapteme" } do
+			st.done[id] = true
+		end
+		local f = facts({
+			placedDragons = 1,
+			unplacedDragons = 0,
+			lizards = 0,
+			eggsSecured = 1,
+			hatched = 1,
+			habitats = 0,
+			valeurOrbes = 0,
+			lezardsActifs = 0,
+		})
+		local function pas(attendu, texte, c)
+			A.learn(st, f)
+			t.eq(A.pick(st, f, c or JOUR), attendu, texte)
+		end
+		f.collector = 6
+		pas("ramasser_orbes", "d'abord récolter")
+		f.collector, f.backpack = 0, 6
+		pas("vendre", "puis vendre")
+		f.backpack, f.orbsSold, f.money = 0, 6, 230
+		pas("roll", "puis le levier, gratuit, même sans assez de pièces pour adopter")
+		f.placedDragons = 0
+		pas("roll", "le conseil ne dépend plus d'un dragon posé (il porte le joueur)")
+		f.placedDragons = 1
+		A.event(st, "rolled", f)
+		f.adoptPending = true
+		pas("deuxieme_oeuf", "lézard trop cher pour l'instant : un deuxième œuf en attendant")
+		f.money, f.rollAffordable = 260, true
+		pas("adopter_lezard", "assez de pièces : adopter")
+		f.lizards, f.adoptPending, f.rollAffordable, f.money = 1, false, false, 10
+		pas("deuxieme_oeuf", "puis un deuxième dragon")
+		pas("ouvrir_index", "la nuit, l'arche est fermée : pas de conseil impossible", ctx({ night = true }))
+		f.hatched, f.eggsSecured, f.unplacedDragons, f.habitatPayable = 3, 3, 1, true
+		pas("agrandir_base", "un dragon attend une place : un habitat de plus")
+		f.habitats, f.unplacedDragons, f.valeurPayable = 1, 0, true
+		pas("valeur_orbes", "puis la valeur des orbes")
+		f.valeurOrbes, f.upgradeAffordable = 1, true
+		pas("ameliorer_lezards", "puis la vitesse des lézards")
+		f.lizardUpgrades, f.lezardsPayable = 1, true
+		pas("ouvrir_index", "pas de deuxième place pour un seul lézard")
+		f.lizards = 2
+		pas("plus_de_lezards", "deux lézards : une place de plus")
+		f.lezardsActifs = 1
+		A.event(st, "index_opened", f)
+		pas(nil, "tout est appris : silence")
+	end
+	-- achat utile montré par l'objectif de l'écran
+	do
+		local prix = {
+			ProductionSlots = 150,
+			OrbSellValue = 300,
+			LizardHarvestSpeed = 200,
+			LizardSlots = 500,
+			RollSlots = 1500,
+			RollLuck = 400,
+		}
+		local function achat(o)
+			local a = { sansHabitat = 0, deborde = false, lezards = 1, actifs = 1, prix = prix }
+			for k, v in o do
+				a[k] = v
+			end
+			return (A.achat(a))
+		end
+		t.eq(achat({ sansHabitat = 1 }), "ProductionSlots", "un dragon attend : l'habitat d'abord")
+		t.eq(achat({ deborde = true }), "LizardHarvestSpeed", "lézards débordés : leur vitesse")
+		t.eq(achat({ deborde = true, lezards = 3 }), "LizardHarvestSpeed", "le moins cher des deux remèdes")
+		t.eq(
+			achat({ lezards = 0, deborde = true, prix = { LizardHarvestSpeed = 200, OrbSellValue = 300 } }),
+			"OrbSellValue",
+			"sans lézard, jamais une amélioration de lézards"
+		)
+		t.eq(achat({ prix = { LizardSlots = 10 } }), nil, "pas de place vide pour un lézard qui n'existe pas")
+		t.eq(achat({ prix = {} }), nil, "tout est au maximum : plus d'achat à montrer")
+	end
+
 	-- CQ final phase 1 : ordre des conseils d'achat et cohérence après le Roll
 	do
 		local st = A.new()
@@ -261,7 +355,7 @@ return function(t)
 		do
 			st.done[id] = true
 		end
-		local base = { placedDragons = 1, unplacedDragons = 0, orbsSold = 1, hatched = 1, money = 210 }
+		local base = { placedDragons = 1, unplacedDragons = 0, orbsSold = 1, hatched = 2, money = 210, lizards = 0 }
 		-- 210 pièces : l'amélioration (200) est payable, mais bloquerait l'adoption du lézard à 250
 		local f1 = facts(base)
 		f1.upgradeAffordable, f1.upgradeBlocksAdopt = true, true
@@ -277,7 +371,7 @@ return function(t)
 		t.eq(A.pick(st, f3, JOUR), "adopter_lezard", "adoption proposée dès qu'elle est payable")
 		-- adopté : l'amélioration devient le conseil suivant
 		local f4 = facts(base)
-		f4.lizards, f4.upgradeAffordable = 2, true
+		f4.lizards, f4.upgradeAffordable = 1, true
 		t.eq(A.pick(st, f4, JOUR), "ameliorer_lezards", "puis l'amélioration")
 		-- action importante en cours : silence
 		t.eq(A.pick(st, f4, ctx({ busy = true })), nil, "silence pendant une action importante")

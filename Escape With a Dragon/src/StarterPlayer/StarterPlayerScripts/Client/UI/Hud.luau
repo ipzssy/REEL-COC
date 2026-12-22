@@ -20,6 +20,7 @@ local State = require(UI.Parent.Controllers.State)
 local Visuals = require(UI.Parent.Controllers.Visuals)
 local GraphicsProfile = require(UI.Parent.Controllers.GraphicsProfile)
 local RisqueOeuf = require(UI.Parent.Controllers.RisqueOeuf)
+local SensationsFx = require(UI.Parent.Controllers.SensationsFx)
 local Apercu = require(UI.Apercu)
 local Commun = require(UI.Commun)
 local Donnees = require(UI.Donnees)
@@ -114,6 +115,12 @@ local courant: Courant? = nil
 local vifsHud: { ({ [string]: any }) -> () } = {}
 local pointeur, enAttente = false, false
 local tutoriel = false -- pendant le tutoriel : statistiques et objectif cachés
+-- V324 (audit F5, F6) : étape de l'introduction en cours (nil : terminée). Une seule consigne à la fois : le HUD ne
+-- garde alors que l'argent, la vitesse, Accueil / Sauvage, la monture et les réglages.
+local function introduction(): string?
+	local e = player:GetAttribute("IntroEtape")
+	return if type(e) == "string" and e ~= "libre" then e else nil
+end
 
 Hud.Change = Instance.new("BindableEvent") -- menu ouvert, fermé, ou interface reconstruite
 
@@ -345,9 +352,18 @@ function ouvrir(nomVoulu: string, sansAnim: boolean?)
 		etat.cherche = nil
 		etat.compte = nil
 	end
+	local function titreDe(nom: string): string
+		local e = ECRANS[nom] :: any
+		return if Royaume.ecran(nom) and e.titreRoyaume then e.titreRoyaume else e.titre
+	end
 	local onglets = {}
+	local gabarit = titreDe(id)
 	for _, o in (ONGLETS[groupe] or {}) :: { { string } } do
 		table.insert(onglets, { id = o[1], texte = o[2], pastille = pastilles(o[1]) })
+		local tt = titreDe(o[1])
+		if #tt > #gabarit then
+			gabarit = tt
+		end
 	end
 	local t = if ecran.taille then ecran.taille[Kit.format] else TAILLES[Kit.format]
 	-- « Grande » ne doit pas faire sortir une fenêtre de l'écran
@@ -361,7 +377,8 @@ function ouvrir(nomVoulu: string, sansAnim: boolean?)
 	local c: Courant = { id = id, ecran = ecran, sig = "", vifs = {}, actions = {} } :: any
 	local memeGroupe = avant ~= nil and (avant.ecran.groupe or avant.id) == groupe
 	local options: Fenetre.Options = {
-		titre = if Royaume.ecran(id) and (ecran :: any).titreRoyaume then (ecran :: any).titreRoyaume else ecran.titre,
+		titre = titreDe(id),
+		gabarit = gabarit,
 		icone = ecran.icone,
 		couleur = ecran.couleur,
 		onglets = onglets,
@@ -726,7 +743,7 @@ local function construireHud()
 		Hud.notify(
 			"Warning",
 			string.format(
-				"Tes lézards transportent %s orbes/min sur %s produites%s. Améliore la Vitesse des lézards ou ajoute un lézard actif (Forge).",
+				"Tes lézards transportent %s orbes/min sur %s produites%s. Améliore la vitesse des lézards ou ajoute un lézard actif (Améliorer).",
 				Donnees.fmt(debit),
 				Donnees.fmt(orbes),
 				if etat == "deborde" then " : le surplus attend au collecteur" else ""
@@ -891,7 +908,6 @@ local function construireHud()
 			pastilleOeufs = p
 			-- V256 : la case Œufs pulse quand on attrape un œuf (SensationsFx.PriseOeuf)
 			if typeof(bouton) == "Instance" and bouton:IsA("GuiObject") then
-				local SensationsFx = require(UI.Parent.Controllers.SensationsFx)
 				SensationsFx.PriseOeuf.Event:Connect(function()
 					SensationsFx.pulser(bouton, 1.25)
 				end)
@@ -1007,11 +1023,19 @@ local function construireHud()
 		)
 		local jo, ro = Kit.jauge(f, 0, nil, { Position = dim(0, 0.9, 0, 4.3), Size = dim(1, -1.8, 0, 0.9) })
 		majObjectif = function(o)
+			local pl = jo:FindFirstChild("Plein") :: Frame
+			if o.achat then -- audit F53 : le prochain achat utile, avec les pièces qui manquent
+				local pret = o.argent >= o.cout
+				no.Text = if pret then "Prêt !" else Donnees.fmt(o.argent) .. " / " .. Donnees.fmt(o.cout)
+				to.Text = (if pret then "Achète : " else "Prochain achat : ") .. o.nom
+				pl.BackgroundColor3 = if pret then hex("45c21f") else hex("ffb300")
+				ro(math.clamp(o.argent / math.max(1, o.cout), 0, 1))
+				return
+			end
 			no.Text = o.found .. " / " .. o.total
 			to.Text = "Complète les dragons "
 				.. (if o.label == "Primordial" then "primordiaux" else string.lower(Donnees.rarete(o.label)) .. "s")
 				.. " de l'Index"
-			local pl = jo:FindFirstChild("Plein") :: Frame
 			pl.BackgroundColor3 = Kit.RARETE[o.label]
 			ro(o.found / o.total)
 		end
@@ -1038,12 +1062,18 @@ local function construireHud()
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = dim(1, -0.5, 0.5, 0),
 	})
+	-- audit F4 : pendant une poursuite, l'indicateur de distance prend la place de cette carte (ils se superposaient)
+	SensationsFx.placerIndicateur(
+		Kit.px((if tel then 0.7 else 0.9) + hNav + (if tel then 0.6 else 0.8)),
+		Kit.px(if tel then 19 else 18),
+		Kit.px(2.9)
+	)
 	local motRisque = pastilleRisque:FindFirstChildWhichIsA("TextLabel", true)
 	local vuRisque: { mot: string, niveau: string, oeuf: string }? = nil
 	local function majRisque()
 		local porte = player:GetAttribute("CarryingEgg") == true
 		local r = vuRisque or (if porte then RisqueOeuf.dernier else nil)
-		pr.Visible = r ~= nil and not tutoriel
+		pr.Visible = r ~= nil and not tutoriel and not introduction() and player:GetAttribute("Poursuite") == nil
 		if r then
 			texteRisque.Text = (if porte and not vuRisque then "Transport · " else "") .. r.oeuf
 			pastilleRisque.BackgroundColor3 = COULEURS_RISQUE[r.niveau] or Kit.ENCRE
@@ -1052,9 +1082,16 @@ local function construireHud()
 			end
 		end
 	end
+	table.insert(connexionsHud, player:GetAttributeChangedSignal("Poursuite"):Connect(majRisque))
 	table.insert( -- début ou fin d'un transport : le HUD s'allège tout de suite (sans attendre la seconde suivante)
 		connexionsHud,
 		player:GetAttributeChangedSignal("CarryingEgg"):Connect(function()
+			task.defer(Hud.refresh)
+		end)
+	)
+	table.insert(
+		connexionsHud,
+		player:GetAttributeChangedSignal("IntroEtape"):Connect(function()
 			task.defer(Hud.refresh)
 		end)
 	)
@@ -1077,7 +1114,7 @@ local function construireHud()
 		dernier = s.money
 		gain.Text = "+" .. Donnees.fmt((Donnees.production(s))) .. " /min"
 		local etat = Donnees.transport(s)
-		alerteLezards.Visible = etat ~= "ok"
+		alerteLezards.Visible = etat ~= "ok" and next(s.lizards) ~= nil -- audit F12 : jamais sans lézard
 		alerteLezards.BackgroundColor3 = if etat == "deborde" then hex("f2404f") else hex("ff8a1f")
 		dernierEtat = s
 		texteAlerte.Text = if etat == "deborde" then "Lézards débordés" else "Lézards presque pleins"
@@ -1096,19 +1133,24 @@ local function construireHud()
 		-- Restent toujours visibles : argent, Accueil / Sauvage (verrouillés mais présents), monture, menus du bas, sac.
 		local porte = player:GetAttribute("CarryingEgg") == true
 		local leger = porte or s.mounted == true
-		local etatNav = (if porte then "p" else "") .. (if nuitSauvage then "n" else "")
+		local intro = introduction()
+		-- la nuit, la zone reste ouverte au débutant pour son premier œuf (Session.introNuit)
+		local nuitFermee = nuitSauvage and intro ~= "oeuf" and intro ~= "fuite"
+		local etatNav = (if porte then "p" else "") .. (if nuitFermee then "n" else "")
 		if etatNav ~= navAvant then -- seulement quand l'état change (une icône recréée chaque seconde clignoterait)
 			navAvant = etatNav
 			accueil.couleur(if porte then "gris" else "bleu")
 			accueil.icone(if porte then "cad" else "home")
-			sauvage.couleur(if porte or nuitSauvage then "gris" else "vert")
+			sauvage.couleur(if porte or nuitFermee then "gris" else "vert")
 			sauvage.icone(if porte then "cad" else "wild")
 		end
-		gauche.Visible = not porte
-		pst.Visible = (if touche then statsOuvertes else not tutoriel) and not leger
-		local o = Donnees.objectif(s)
+		gauche.Visible = not porte and not intro
+		barre.Visible = not intro
+		ps.Visible = not intro
+		pst.Visible = (if touche then statsOuvertes else not tutoriel and not intro) and not leger
+		local o = Donnees.prochainAchat(s) or Donnees.objectif(s)
 		if po and majObjectif then
-			po.Visible = o ~= nil and not tutoriel and not leger
+			po.Visible = o ~= nil and not tutoriel and not leger and not intro
 			if o then
 				majObjectif(o)
 			end
@@ -1165,6 +1207,17 @@ function Hud.aide()
 					if ONGLETS[courant.ecran.groupe or ""] then { "RB", "Onglet suivant" } else { "", "" },
 					if courant.actions.X then { "X", "Filtrer" } else { "", "" },
 					if courant.actions.Y then { "Y", "Action rapide" } else { "", "" },
+				}
+				elseif player:GetAttribute("EnVol") then {
+					{ "A", "Monter" },
+					{ "B", "Descendre" },
+					{ "R2", "Élan" },
+					{ "Y", "Se poser" },
+				}
+				elseif player:GetAttribute("Monture") ~= nil then {
+					{ "Y", "Décoller" },
+					{ "Bas", "Quitter le dragon" },
+					{ "LB", "Menus" },
 				}
 				else { { "Y", "Monture" }, { "X", "Agir" }, { "LB", "Menus" }, { "A", "Sauter" } }
 		)
@@ -1264,7 +1317,17 @@ local function nouveautes(s: { [string]: any })
 			for id in s.index.dragons do
 				local sp = Catalog.Dragons[id]
 				if sp and not avant.dragons[id] then
-					Notifs.toast("Dragon", "Nouveau dragon", sp.name .. " entre dans l'Index", { image = "D_" .. id })
+					-- audit F13 : le premier dragon a une apparence exclusive, sans portrait : pas celui du catalogue
+					local premier = false
+					for _, d in s.dragons do
+						premier = premier or (d.depart == true and d.species == id)
+					end
+					Notifs.toast(
+						"Dragon",
+						"Nouveau dragon",
+						sp.name .. " entre dans l'Index",
+						if premier then nil else { image = "D_" .. id }
+					)
 				end
 			end
 		end
@@ -1368,6 +1431,11 @@ local function bindBasePrompts(baseIndex: number)
 end
 
 -- ===== manette et clavier =====
+-- audit F72 : sur son dragon, Y décolle et se pose, B descend en vol (Controllers/VolFx) ; on quitte le dragon avec la
+-- croix vers le bas. Avant, Y faisait tomber le joueur de sa monture au lieu de le faire décoller.
+local function enSelle(): boolean
+	return player:GetAttribute("Monture") ~= nil and player:GetAttribute("VolPermis") == true
+end
 Hud.touches = {} :: { [string]: () -> boolean } -- B et Y pris par le tutoriel quand sa bulle est affichée
 local function onglet(sens: number)
 	local c = courant
@@ -1399,7 +1467,7 @@ local function touches()
 					fermer()
 				elseif GuiService.SelectedObject then
 					GuiService.SelectedObject = nil
-				elseif not (Hud.touches.B and Hud.touches.B()) then
+				elseif player:GetAttribute("EnVol") or not (Hud.touches.B and Hud.touches.B()) then
 					return PASSE
 				end
 				return COULE
@@ -1422,10 +1490,15 @@ local function touches()
 						f()
 					end
 					return COULE
-				elseif k == Enum.KeyCode.ButtonY then
+				elseif k == Enum.KeyCode.ButtonY and not enSelle() then
 					if not (Hud.touches.Y and Hud.touches.Y()) then
 						monter()
 					end
+					return COULE
+				end
+			elseif k == Enum.KeyCode.DPadDown then
+				if not courant and not GuiService.SelectedObject and player:GetAttribute("Monture") ~= nil then
+					monter()
 					return COULE
 				end
 			elseif k == Enum.KeyCode.G then
@@ -1442,6 +1515,7 @@ local function touches()
 		Enum.KeyCode.ButtonY,
 		Enum.KeyCode.ButtonL1,
 		Enum.KeyCode.ButtonR1,
+		Enum.KeyCode.DPadDown,
 		Enum.KeyCode.G
 	)
 	UserInputService.LastInputTypeChanged:Connect(function(t: any)

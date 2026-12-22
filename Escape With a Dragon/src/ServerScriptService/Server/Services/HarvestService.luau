@@ -60,7 +60,7 @@ function HarvestService.harvest(player: Player)
 	end
 	local room = GameConfig.Backpack.Capacity - profile.backpack
 	if room <= 0 then
-		Session.notify(player, "Info", "Sac plein ! Va à la zone de VENTE.")
+		Session.notify(player, "Info", "Sac plein ! Marche sur le tapis vert de ta base pour vendre.")
 		return
 	end
 	local take = math.min(room, profile.collector)
@@ -135,6 +135,7 @@ function HarvestService.start()
 		-- V324 (brief §10) : plus de touche « Vendre » : marcher sur le tapis vert vend tout le sac.
 		-- sellBackpack vide le sac AVANT de payer : deux contacts simultanés ne paient jamais deux fois.
 		local debounce: { [Player]: number } = {}
+		setmetatable(debounce :: any, { __mode = "k" }) -- joueurs partis oubliés
 		base.sellZone.Touched:Connect(function(hit)
 			local char = hit.Parent
 			local player = char and game.Players:GetPlayerFromCharacter(char)

@@ -52,6 +52,7 @@ local function instance(class)
 	function methods.GetChildren()
 		return {}
 	end
+	function methods.ClearAllChildren() end
 	function methods.Fire(self, ...)
 		self.Event:Fire(...)
 	end
@@ -113,6 +114,14 @@ function Faux.serveur(stock, jobId)
 	rawset(Players, "GetPlayers", function()
 		return table.clone(joueurs)
 	end)
+	rawset(Players, "GetPlayerByUserId", function(_, id)
+		for _, p in joueurs do
+			if p.UserId == id then
+				return p
+			end
+		end
+		return nil
+	end)
 	local fermeture = {}
 
 	-- chemins de modules : script.Parent.X, game.ReplicatedStorage.Shared.X
@@ -142,6 +151,9 @@ function Faux.serveur(stock, jobId)
 	rawset(RS, "Shared", noeud("src/ReplicatedStorage/Shared"))
 	local DSS = {}
 	function DSS.GetDataStore()
+		if stock.coupe then
+			error("DataStore coupé (essai)")
+		end
 		local store = {}
 		function store:GetAsync(k)
 			return stock.data[k] and serde.decode("json", stock.data[k])
@@ -183,7 +195,9 @@ function Faux.serveur(stock, jobId)
 			end,
 		},
 		ServerStorage = Faux.conteneur("ServerStorage"),
+		Workspace = Faux.conteneur("Workspace"),
 	}
+	rawset(services.Workspace, "GetServerTimeNow", horloge)
 	local game = {
 		JobId = jobId,
 		ReplicatedStorage = RS,
@@ -202,7 +216,14 @@ function Faux.serveur(stock, jobId)
 		local label = instance("TextLabel")
 		label.Name = "Label"
 		label.Parent = sign
-		bases[i] = { model = instance("Model"), sign = sign, slots = {}, incubators = {} }
+		bases[i] = {
+			model = Faux.conteneur("Model"),
+			sign = sign,
+			slots = {},
+			incubators = {},
+			collector = Faux.conteneur("Part"),
+		}
+		rawset(bases[i].collector, "CFrame", (roblox :: any).CFrame.new(0, 0, 0))
 	end
 	local oeufs = { Caught = instance("BindableEvent"), refreshCarrySpeed = function() end }
 	local remplace = {
@@ -227,7 +248,7 @@ function Faux.serveur(stock, jobId)
 		local env = {
 			script = n,
 			game = game,
-			workspace = Faux.conteneur("Workspace"),
+			workspace = services.Workspace,
 			require = charger,
 			typeof = function(v)
 				return type(v)
@@ -306,6 +327,10 @@ function Faux.serveur(stock, jobId)
 	-- message du client, par la vraie garde (types, fréquence)
 	function S.envoyer(nom, p, ...)
 		S.shared("Net").event(nom).OnServerEvent:Fire(p, ...)
+	end
+	S.messages = {} -- états envoyés aux clients (StateSync), dans l'ordre
+	S.shared("Net").event("StateSync").FireClient = function(_, p, change, partiel, retires)
+		table.insert(S.messages, { joueur = p, change = change, partiel = partiel, retires = retires })
 	end
 	function S.fermer()
 		for _, fn in fermeture do

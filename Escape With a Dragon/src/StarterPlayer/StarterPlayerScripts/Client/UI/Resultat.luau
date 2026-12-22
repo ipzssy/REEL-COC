@@ -22,6 +22,7 @@ export type Options = {
 	mutation: string?,
 	niveau: number?,
 	taille: string?,
+	depart: boolean?, -- dragon de départ : apparence exclusive
 	stats: { { any } }, -- pictogramme, nom, valeur finale, valeur de départ (facultative), suffixe
 	boutons: { { any } }, -- texte, couleur, pictogramme, clic
 	duree: number, -- secondes avant la fermeture automatique
@@ -125,6 +126,7 @@ function Resultat.montrer(gui: ScreenGui, o: Options): boolean
 			mutation = o.mutation,
 			niveau = o.niveau,
 			taille = o.taille,
+			depart = o.depart,
 			stats = stats,
 		})
 		local e = creer("UIScale", pli, { Scale = if anime then 0.3 else 1 })

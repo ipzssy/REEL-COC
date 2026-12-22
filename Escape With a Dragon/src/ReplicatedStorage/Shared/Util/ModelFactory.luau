@@ -121,6 +121,7 @@ function ModelFactory.dragon(species: { [string]: any }, mutation: string?, depa
 	local propre = especes and especes:FindFirstChild(species.id)
 	-- dragon de départ : variante PROVISOIRE (Config/DragonDepart), seulement si son asset est installé
 	local animSet: string? = nil
+	local variante: string?, ailesAuSol, yeuxPeints = nil, false, false
 	local voulu = DragonDepart.Variante
 	-- V324 : le dragon de DÉPART (drapeau `depart`) porte l'apparence exclusive Fulguraile ; les Voltrave obtenus
 	-- autrement gardent le modèle du catalogue
@@ -131,6 +132,7 @@ function ModelFactory.dragon(species: { [string]: any }, mutation: string?, depa
 		if v and v:IsA("Model") and v:GetAttribute("VarianteDepart") == v324.Variante then
 			propre = v
 			animSet = v324.JeuAnimations
+			variante, ailesAuSol = v.Name, v324.AilesAuSol == true
 		end
 	elseif voulu and species.id == DragonDepart.Espece then
 		local variantes = asset and asset:FindFirstChild("DragonsVariantes")
@@ -138,6 +140,7 @@ function ModelFactory.dragon(species: { [string]: any }, mutation: string?, depa
 		if v and v:IsA("Model") and v:GetAttribute("VarianteDepart") == voulu then
 			propre = v
 			animSet = DragonDepart.JeuAnimations
+			variante, yeuxPeints = v.Name, DragonDepart.YeuxPeints == true
 		end
 	end
 	local custom = propre or (asset and asset:FindFirstChild(species.model))
@@ -150,6 +153,11 @@ function ModelFactory.dragon(species: { [string]: any }, mutation: string?, depa
 		-- jeu d'animations (Shared/Config/Animations)
 		m:SetAttribute("AnimSet", animSet or ANIM_PAR_FAMILLE[species.archetype] or custom.Name)
 		m:SetAttribute("Famille", species.archetype) -- profil de mouvement (Animations.Profils)
+		if variante then
+			m:SetAttribute("Variante", variante) -- palette de mutation propre (applyMutation)
+			m:SetAttribute("AilesAuSol", if ailesAuSol then true else nil) -- CreatureAnim
+			m:SetAttribute("YeuxPeints", if yeuxPeints then true else nil)
+		end
 		local elem = if propre and species.neonColor
 			then Color3.fromHex(species.neonColor)
 			else ELEMENT_COLORS[species.element]
@@ -609,8 +617,39 @@ local function ornements(model: Model, mutation: string)
 			part.Parent = f
 		end
 	end
+	-- audit (F58) : yeux peints sur une texture que la mutation remplace : recréés, lumineux, à la place des paupières
+	local yeux: { string } = if model:GetAttribute("YeuxPeints") then { "L", "R" } else {}
+	for _, cote in yeux do
+		local paupiere, tete = bones["Paupiere." .. cote], bones.Tete
+		if paupiere and tete then
+			local oeil = Instance.new("Part")
+			oeil.Name = "OeilMutation"
+			oeil.Shape = Enum.PartType.Ball
+			oeil.Size = Vector3.one * 0.027 * long
+			oeil.CFrame = CFrame.new(paupiere.WorldPosition) * rot
+			oeil.Color = NEON_MUTATION[mutation]:Lerp(Color3.new(1, 1, 1), 0.45)
+			oeil.Material = Enum.Material.Neon
+			oeil.Anchored, oeil.CanCollide, oeil.CanQuery, oeil.CanTouch = true, false, false, false
+			oeil.CastShadow = false
+			oeil:SetAttribute("Os", "Tete")
+			oeil.Parent = f
+		end
+	end
 	f.Parent = model
 end
+
+-- Audit (F58) : couleur du corps des dragons SCULPTÉS sous chaque mutation. Leur dépliage de texture est unique : la
+-- palette commune y dessinait un damier. Leur propre palette (Assets.Mutations.<mutation>.<variante>) garde le relief et
+-- la rugosité d'origine, sans couleur : celle-ci vient d'ici. Les standards gardent leur palette peinte.
+local TEINTE_VARIANTE: { [string]: Color3 } = {
+	Or = Color3.fromRGB(255, 190, 45),
+	Diamant = Color3.fromRGB(150, 232, 255),
+	ArcEnCiel = Color3.fromRGB(255, 110, 200),
+	Radioactif = Color3.fromRGB(110, 225, 50),
+	Galactique = Color3.fromRGB(70, 45, 160),
+	Spectral = Color3.fromRGB(170, 210, 255),
+	Astral = Color3.fromRGB(255, 240, 205),
+}
 
 -- Phase 7 (CQ) : chaque mutation a SA palette complète (corps, ventre, plaques, cornes, membranes, yeux distincts), sa
 -- matière (métal, verre, lueur) et ses ornements 3D. Modèles sans texture : ancienne teinte simple.
@@ -622,17 +661,26 @@ function ModelFactory.applyMutation(model: Model, mutation: string?)
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
 	local toutes = assets and assets:FindFirstChild("Mutations")
 	local palettes = toutes and toutes:FindFirstChild(mutation)
+	local variante = model:GetAttribute("Variante") :: string?
+	local palette = palettes
+		and (
+			if variante
+				then palettes:FindFirstChild(variante) -- jamais la palette commune : le dépliage est différent
+				else palettes:FindFirstChild(model.Name) or palettes:FindFirstChild("Palette")
+		)
 	for _, d in model:GetDescendants() do
 		if not d:IsA("BasePart") or d.Name == "Oeil" or d.Name == "Pupille" or d.Name == "RootPart" then
 			continue
 		end
 		local sa = d:FindFirstChildOfClass("SurfaceAppearance")
-		local palette = palettes and (palettes:FindFirstChild(model.Name) or palettes:FindFirstChild("Palette"))
 		if d.Name == "Neon" then
 			d.Color = NEON_MUTATION[mutation]:Lerp(Color3.new(0, 0, 0), 0.15)
 		elseif sa and palette then
 			sa:Destroy()
 			palette:Clone().Parent = d
+			if variante then
+				d.Color = TEINTE_VARIANTE[mutation] or d.Color
+			end
 			if mutation == "Spectral" then
 				d.Transparency = 0.35
 			end

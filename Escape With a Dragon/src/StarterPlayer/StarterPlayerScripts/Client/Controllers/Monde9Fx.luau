@@ -136,7 +136,60 @@ Monde9Fx.Biomes = {
 			life = NumberRange.new(5, 8),
 		},
 	},
+	-- Audit avant lancement (F54) : biomes 10 à 12, habillés d'un décor recoloré (GameConfig.Monde9.Variantes)
+	[10] = { -- Terres corrompues : brume violacée, spores magenta
+		density = 0.38,
+		haze = 2.1,
+		color = C(186, 128, 196),
+		particle = {
+			color = ColorSequence.new(C(255, 90, 200), C(150, 70, 255)),
+			texture = SPARK,
+			rate = 14,
+			size = 0.34,
+			light = 0.7,
+			accel = Vector3.new(0, 0.5, 0),
+			speed = NumberRange.new(0.2, 0.9),
+			life = NumberRange.new(4, 7),
+		},
+	},
+	[11] = { -- Royaume du néant : air sombre, éclats froids qui tombent lentement
+		density = 0.4,
+		haze = 1.7,
+		color = C(96, 92, 158),
+		particle = {
+			color = ColorSequence.new(C(190, 215, 255), C(90, 80, 255)),
+			texture = SPARK,
+			rate = 12,
+			size = 0.28,
+			light = 0.8,
+			accel = Vector3.new(0, -0.25, 0),
+			speed = NumberRange.new(0.2, 0.6),
+			life = NumberRange.new(5, 8),
+		},
+	},
+	[12] = { -- Dimension primordiale : minuit, poussière d'étoiles dorée
+		density = 0.3,
+		haze = 1.2,
+		color = C(112, 120, 206),
+		particle = {
+			color = ColorSequence.new(C(255, 220, 130), C(255, 255, 255)),
+			texture = SPARK,
+			rate = 16,
+			size = 0.32,
+			light = 0.9,
+			accel = Vector3.new(0, 0.2, 0),
+			speed = NumberRange.new(0.2, 0.7),
+			life = NumberRange.new(5, 8),
+		},
+	},
 } :: { [number]: Fx }
+
+-- Audit avant lancement (F18) : la nuit, l'atmosphère gardait ses couleurs de jour (bande bleu clair sous l'horizon,
+-- reliefs lointains laiteux). DayNightService fait passer ClockTime de 13 (jour) à 0 (nuit) : on en tire la part de nuit.
+Monde9Fx.Nuit = { couleur = C(60, 66, 110), declin = C(36, 38, 72), force = 0.85 } -- PROVISOIRE (réglé à l'image)
+function Monde9Fx.partNuit(heure: number): number
+	return math.clamp((9 - heure) / 5, 0, 1)
+end
 Monde9Fx.Blend = 60 -- studs de fondu de part et d'autre d'une frontière (comme BiomeLight)
 
 -- biome actif sous la caméra et poids du fondu vers le voisin
@@ -154,7 +207,7 @@ local function weights(z: number): (number, number, number)
 end
 
 local function enabled(b: number): boolean
-	return table.find(GameConfig.Monde9.Biomes, b) ~= nil
+	return table.find(GameConfig.Monde9.Biomes, b) ~= nil or (GameConfig.Monde9 :: any).Variantes[b] ~= nil
 end
 
 -- pièces animées (arrivent avec le streaming) : repérées par leur nom de maquette
@@ -192,7 +245,7 @@ function Monde9Fx.start()
 	CollectionService:GetInstanceRemovedSignal("M9Lod"):Connect(untrack)
 
 	local atm = Lighting:FindFirstChildOfClass("Atmosphere")
-	local base = if atm then { density = atm.Density, haze = atm.Haze, color = atm.Color } else nil
+	local base = if atm then { density = atm.Density, haze = atm.Haze, color = atm.Color, declin = atm.Decay } else nil
 
 	-- émetteur unique qui suit la caméra (particules en coordonnées du monde)
 	local holder = Instance.new("Part")
@@ -247,7 +300,9 @@ function Monde9Fx.start()
 			local dens = d1 + (d2 - d1) * w
 			atm.Density += (dens - atm.Density) * 0.05
 			atm.Haze += ((h1 + (h2 - h1) * w) - atm.Haze) * 0.05
-			atm.Color = atm.Color:Lerp(c1:Lerp(c2, w), 0.05)
+			local nuit = Monde9Fx.partNuit(Lighting.ClockTime) * Monde9Fx.Nuit.force
+			atm.Color = atm.Color:Lerp(c1:Lerp(c2, w):Lerp(Monde9Fx.Nuit.couleur, nuit), 0.05)
+			atm.Decay = atm.Decay:Lerp(base.declin:Lerp(Monde9Fx.Nuit.declin, nuit), 0.05)
 		end
 
 		-- particules d'ambiance

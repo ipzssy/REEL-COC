@@ -46,6 +46,13 @@ pcall(function() -- (Lune : pas de moteur physique, sans effet)
 end)
 local DEPART = Sensations.Monture.Depart
 
+-- Valeur de l'attribut « Monture » : « espèce|mutation|taille|selle|départ ». Une seule fonction pour l'écrire ET la
+-- comparer (audit F66 : refresh comparait 4 champs aux 5 écrits, donc la moindre vente de selle, fusion ou changement
+-- de rôle faisait tomber le joueur de sa monture, même en plein vol).
+local function cleMonture(d: { [string]: any }, selle: string): string
+	return table.concat({ d.species, d.mutation, d.size, selle, if d.depart then "1" else "0" }, "|")
+end
+
 local function refreshSpeed(player: Player)
 	Session.refreshWalkSpeed(player)
 	EggService.refreshCarrySpeed(player)
@@ -152,10 +159,7 @@ local function seat(
 		selleVol = extra.selleVol,
 	}
 	player:SetAttribute("Plane", nil) -- §0.4 : l'ancien plané (saut maintenu) est remplacé par le vrai vol
-	player:SetAttribute(
-		"Monture",
-		table.concat({ d.species, d.mutation, d.size, saddleId, if d.depart then "1" else "0" }, "|")
-	)
+	player:SetAttribute("Monture", cleMonture(d, saddleId))
 	refreshSpeed(player)
 	return true
 end
@@ -237,12 +241,13 @@ end
 -- Branché par BaptemeService : la demande de descente (bouton Monture) pendant un baptême passe par lui.
 MountService.surDescenteBapteme = nil :: ((Player) -> ())?
 
--- Compagnons visibles par tous : « espèce|mutation|taille;… » (même règle que le bonus).
+-- Compagnons visibles par tous : « uid|espèce|mutation|taille|départ;… » (même règle que le bonus). Le dernier champ
+-- garde l'apparence exclusive du dragon de départ (audit F67).
 local function publishCompanions(player: Player, profile: { [string]: any })
 	local list = {}
 	for uid, d in profile.dragons do
 		if DragonRoles.roleOf(d) == "companion" then
-			table.insert(list, uid .. "|" .. d.species .. "|" .. d.mutation .. "|" .. d.size)
+			table.insert(list, table.concat({ uid, d.species, d.mutation, d.size, if d.depart then "1" else "0" }, "|"))
 		end
 	end
 	table.sort(list)
@@ -273,11 +278,7 @@ function MountService.refresh(player: Player)
 		local d = profile.dragons[v.mount.uid]
 		local key = player:GetAttribute("Monture")
 		local selle = if v.mount.selleVol then DEPART.Selle.id else profile.saddle -- harnais : clé fixe
-		if
-			not d
-			or DragonRoles.roleOf(d) ~= "mount"
-			or key ~= table.concat({ d.species, d.mutation, d.size, selle }, "|")
-		then
+		if not d or DragonRoles.roleOf(d) ~= "mount" or key ~= cleMonture(d, selle) then
 			MountService.dismount(player)
 		end
 	end
@@ -311,6 +312,19 @@ function MountService.setRole(player: Player, uid: string, role: string): (boole
 	end
 	if role == "mount" and not Catalog.Dragons[d.species].saddleCompatible then
 		return false, "Ce dragon est trop petit ou trop léger pour être monté"
+	end
+	if BaseService.enSelle(player, uid) and (role == "companion" or player:GetAttribute("EnVol")) then
+		return false, BaseService.DESCENDS -- audit C13
+	end
+	if role == "mount" and d.depart and DEPART.Actif then
+		-- audit F11 : le dragon de départ se monte sans rôle et rentre seul à son habitat. Le « choisir » libère donc
+		-- la monture précédente, au lieu de vider sa place (la base perdait la moitié de ses revenus).
+		local autre = MontureDepart.monture(profile.dragons)
+		if autre and autre ~= uid then
+			DragonRoles.setRole(profile.dragons, autre, "none", GameConfig.Companions.Max)
+		end
+		MountService.refresh(player)
+		return true, nil
 	end
 	local ok, why = DragonRoles.setRole(profile.dragons, uid, role, GameConfig.Companions.Max)
 	if ok then
@@ -367,6 +381,10 @@ function MountService.start()
 	end)
 	Guard.on("ToggleMount", {}, function(player)
 		local v = Session.Volatile[player]
+		if player:GetAttribute("EnDuel") then -- audit F38 : le joueur est à sa place dans l'arène jusqu'à la fin
+			report(player, false, "Termine d'abord ton duel")
+			return
+		end
 		local fin = MountService.surDescenteBapteme
 		if v and v.mount and v.mount.bapteme and fin then
 			fin(player)
@@ -398,6 +416,12 @@ function MountService.start()
 		Session.sync(player)
 	end)
 	BaseService.RolesChanged.Event:Connect(MountService.refresh)
+	-- audit F10 : le premier dragon se monte dès sa naissance (avant : seulement après une reconnexion)
+	Session.addFactListener(function(player: Player, event: string)
+		if event == "egg_hatched" then
+			MountService.publierDepart(player)
+		end
+	end)
 	local function watch(player: Player)
 		player.CharacterRemoving:Connect(function()
 			MountService.dismount(player)

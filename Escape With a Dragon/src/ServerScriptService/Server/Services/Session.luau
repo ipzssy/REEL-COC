@@ -2,6 +2,7 @@
 -- État de session d'un joueur connecté : profil persistant + données volatiles (base, œuf porté...).
 -- Point unique de mutation de l'argent et de synchronisation client.
 
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 
 local Shared = game.ReplicatedStorage.Shared
@@ -244,6 +245,44 @@ function Session.discover(profile: { [string]: any }, kind: string, id: string)
 	end
 end
 
+-- Audit C6 : l'état complet d'un joueur avancé (dragons, lézards, Index…) partait chaque seconde vers chaque joueur.
+-- Seules les parties modifiées sont envoyées ; l'événement est fiable et ordonné, le client les recolle
+-- (Controllers/State). Première synchronisation d'une session : état complet.
+local dernierEnvoi: { [Player]: { [string]: any } } = {}
+setmetatable(dernierEnvoi :: any, { __mode = "k" })
+
+local function empreinte(v: any): any
+	if type(v) ~= "table" then
+		return v
+	end
+	local ok, json = pcall(HttpService.JSONEncode, HttpService, v)
+	return if ok then json else {} -- illisible : toujours considéré comme changé
+end
+
+local function envoyerEtat(player: Player, etat: { [string]: any })
+	local avant = dernierEnvoi[player]
+	local maintenant: { [string]: any } = {}
+	local change: { [string]: any } = {}
+	local retires: { string } = {}
+	for cle, valeur in etat do
+		local e = empreinte(valeur)
+		maintenant[cle] = e
+		if not avant or avant[cle] ~= e then
+			change[cle] = valeur
+		end
+	end
+	for cle in avant or {} :: { [string]: any } do
+		if maintenant[cle] == nil then
+			table.insert(retires, cle)
+		end
+	end
+	dernierEnvoi[player] = maintenant
+	if avant and next(change) == nil and #retires == 0 then
+		return -- rien de neuf
+	end
+	Net.event("StateSync"):FireClient(player, change, avant ~= nil, retires)
+end
+
 -- Sous-ensemble PUBLIC du profil envoyé au client (jamais de reçus ni de données internes).
 function Session.sync(player: Player)
 	local profile = Session.profile(player)
@@ -264,7 +303,7 @@ function Session.sync(player: Player)
 			guaranteedMutation = e.guaranteedMutation,
 		}
 	end
-	Net.event("StateSync"):FireClient(player, {
+	envoyerEtat(player, {
 		money = profile.money,
 		backpack = profile.backpack,
 		backpackValue = math.floor(profile.backpackValue * Session.sellMultiplier(player, profile)),
@@ -316,11 +355,18 @@ function Session.rarityName(id: string): string
 	return if r then r.name else id
 end
 
+-- Audit C7 : chaque joueur est isolé. Une erreur sur un profil est signalée et n'arrête plus la boucle des autres.
+-- Un joueur dont la sauvegarde finale est en cours est ignoré : rien ne doit plus changer dans son profil.
+local derniereAlerte = -math.huge
 function Session.forEach(fn: (Player, { [string]: any }, Volatile) -> ())
 	for _, player in Players:GetPlayers() do
 		local p, v = Session.profile(player), Session.Volatile[player]
-		if p and v then
-			fn(player, p, v)
+		if p and v and not DataService.enDepart(player) then
+			local ok, erreur = (pcall :: any)(fn, player, p, v)
+			if not ok and os.clock() - derniereAlerte > 5 then
+				derniereAlerte = os.clock()
+				warn("[Session] erreur isolée sur un joueur : " .. tostring(erreur))
+			end
 		end
 	end
 end

@@ -260,6 +260,7 @@ local function showCard(gui: ScreenGui, r: Reveal, species: any, rarityColor: Co
 		mutation = r.mutation,
 		niveau = 1,
 		taille = r.size,
+		depart = r.depart,
 		stats = {
 			{ "strength", "Puissance", r.power },
 			{ "orb", "Valeur d'une orbe", r.orbValue },
@@ -618,7 +619,7 @@ local function play(r: Reveal)
 		speed *= 2.2
 	end
 	local tier = tierOf(species.rarity)
-	local rcol = Catalog.rarityColor(species.rarity)
+	local rcol = Catalog.rarityTexte(species.rarity) -- lueurs et texte : « Secret » reste visible (audit F60)
 	local elemCol = (ModelFactory.ElementColors :: any)[species.element] or rcol
 	-- 2026-12-18 : l'œuf révélé est celui du nid et de l'incubateur (famille du biome) ; repli : élément du dragon
 	local family = if r.famille and table.find(EggFamilies.List, r.famille)

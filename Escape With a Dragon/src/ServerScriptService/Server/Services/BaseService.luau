@@ -26,9 +26,13 @@ end
 
 -- V253 : apparition dans la cour, personnage tourné vers l'habitat 1 (dragon de départ), à l'horizontale. Le repère
 -- de chaque base (Layout.Bases) gère l'orientation : base 1, -Z local = +X monde ; les bases d'en face sont tournées.
-function BaseService.homeCFrame(baseIndex: number): CFrame
+-- Audit F1 : `versSortie` tourne le personnage vers la porte (première minute : la base est vide, l'œuf est dehors).
+function BaseService.homeCFrame(baseIndex: number, versSortie: boolean?): CFrame
 	local origin = Layout.Bases[baseIndex]
 	local de = Layout.Local.Spawn
+	if versSortie then
+		return origin * CFrame.new(de) -- la porte de chaque base est du côté -Z local
+	end
 	local vers = Layout.slotLocal(1)
 	local cible = Vector3.new(vers.X, de.Y, vers.Z)
 	if (cible - de).Magnitude < 0.1 then
@@ -82,6 +86,83 @@ function BaseService.autoAssign(profile: { [string]: any }, uid: string)
 			return
 		end
 	end
+end
+
+-- Dragons du joueur avec leur production théorique, sans les multiplicateurs communs à tous (même calcul que l'écran).
+local function entreesDragons(profile: { [string]: any }): { MeilleursDragons.Entree }
+	local liste: { MeilleursDragons.Entree } = {}
+	local du = GameConfig.DragonUpgrades
+	for uid, d in profile.dragons do
+		local sp = Catalog.Dragons[d.species]
+		if sp then
+			local mutation = Catalog.Mutations[d.mutation]
+			local size = Catalog.Sizes[d.size]
+			local rar = Catalog.Rarities[sp.rarity].productionMult
+			local puissance = MutationStats.power(d.power or 0, mutation)
+			local orbe = Economy.orbValue({
+				species = d.species,
+				level = d.level or 1,
+				sizeMult = if size then size.powerMult else 1,
+				mutation = d.mutation,
+				power = puissance,
+			}, {
+				rarityMult = rar,
+				mutationMult = if mutation then mutation.mult else 1,
+				baseProduction = sp.baseStats.baseProduction,
+				sellUpgradeLevel = 0,
+				sellPerLevel = 0,
+				rebirths = 0,
+				rebirthPerLevel = 0,
+				friendBonus = 0,
+				boostMult = 1,
+				indexBonus = 0,
+			})
+			local vitesse = Economy.dragonSpeed(
+				MutationStats.speed(sp.baseStats.speed, mutation),
+				d.speedLevel or 0,
+				du.Speed.PerLevel
+			)
+			local trajet =
+				Economy.tripSeconds(sp.baseStats.tripSeconds, vitesse, GameConfig.Production.ReferenceSpeed, false, 1)
+			table.insert(
+				liste,
+				{
+					uid = uid :: string,
+					slot = d.slot,
+					locked = d.locked,
+					role = if d.role == "mount" or d.role == "companion" then d.role else nil,
+					production = orbe * 60 / math.max(0.01, trajet),
+					vitesse = 1 / math.max(0.01, trajet),
+					puissance = puissance,
+				} :: any
+			)
+		end
+	end
+	return liste
+end
+
+-- Habitat de plus (menu ou panneau, audit C10) : le meilleur dragon qui attend une place s'y installe tout de suite.
+function BaseService.installerEnAttente(player: Player, profile: { [string]: any })
+	local choix: MeilleursDragons.Entree? = nil
+	for _, e in entreesDragons(profile) do
+		if not e.slot and not e.role and not BaseService.enSelle(player, e.uid) then
+			if not choix or e.production > choix.production then
+				choix = e
+			end
+		end
+	end
+	if choix then
+		BaseService.autoAssign(profile, choix.uid)
+	end
+end
+
+-- Audit C13 : le dragon qui porte son joueur ne change ni de place, ni de forme, ni de propriétaire (uid nil : n'importe
+-- quel dragon monté). Avant : chute en plein vol, ou dragon à la fois au travail et sous le joueur.
+BaseService.DESCENDS = "Descends d'abord de ton dragon"
+function BaseService.enSelle(player: Player, uid: string?): boolean
+	local v = Session.Volatile[player]
+	local m = v and v.mount
+	return m ~= nil and (uid == nil or m.uid == uid)
 end
 
 function BaseService.refreshSlots(player: Player)
@@ -174,11 +255,14 @@ local function onLoaded(player: Player, profile: { [string]: any })
 	player:SetAttribute("BaseIndex", index)
 	BaseService.refreshSlots(player)
 	refreshFriends()
+	local function apparition(): CFrame
+		return BaseService.homeCFrame(index, player:GetAttribute("IntroEtape") == "oeuf")
+	end
 	player.CharacterAdded:Connect(function(char)
 		task.defer(function()
 			local root = char:WaitForChild("HumanoidRootPart", 10) :: BasePart?
 			if root then
-				char:PivotTo(BaseService.homeCFrame(index))
+				char:PivotTo(apparition())
 			end
 			local hum = char:FindFirstChildOfClass("Humanoid")
 			if hum then
@@ -187,7 +271,7 @@ local function onLoaded(player: Player, profile: { [string]: any })
 		end)
 	end)
 	if player.Character then
-		player.Character:PivotTo(BaseService.homeCFrame(index))
+		player.Character:PivotTo(apparition())
 	end
 	Session.sync(player)
 end
@@ -202,7 +286,29 @@ local function onRemoving(player: Player)
 		label.Text = "Base libre"
 		for _, slot in base.slots do
 			slot:SetAttribute("Unlocked", false)
-			slot:SetAttribute("DragonSpecies", nil)
+			-- audit C11 : rien du joueur précédent ne reste affiché dans la base libérée
+			for _, attribut in
+				{
+					"DragonSpecies",
+					"DragonDepart",
+					"Mutation",
+					"VolDebut",
+					"VolDuree",
+					"VolArrivee",
+					"OrbesHabitat",
+					"OrbesPortees",
+					"Waiting",
+				}
+			do
+				slot:SetAttribute(attribut, nil)
+			end
+		end
+		local orbes = base.model:FindFirstChild("Orbes")
+		if orbes then
+			orbes:ClearAllChildren()
+		end
+		if base.collector then
+			base.collector:SetAttribute("Count", 0)
 		end
 		-- incubateurs vidés : ses œufs sont dans sa sauvegarde, plus dans la base libérée
 		for _, part in base.incubators do
@@ -295,12 +401,7 @@ function BaseService.start()
 			return
 		end
 		profile.productionSlots += 1
-		for uid, d in profile.dragons do
-			if not d.slot and not d.role then
-				BaseService.autoAssign(profile, uid)
-				break
-			end
-		end
+		BaseService.installerEnAttente(player, profile)
 		BaseService.refreshSlots(player)
 		Session.sync(player)
 	end)
@@ -316,6 +417,10 @@ function BaseService.start()
 				or slot ~= math.floor(slot)
 				or slot > profile.productionSlots
 			then
+				return
+			end
+			if BaseService.enSelle(player, uid) then
+				Session.notify(player, "Error", BaseService.DESCENDS)
 				return
 			end
 			for _, d in profile.dragons do
@@ -342,59 +447,12 @@ function BaseService.start()
 		if not profile or not MeilleursDragons.valide(mode) then
 			return
 		end
-		local liste: { MeilleursDragons.Entree } = {}
-		local du = GameConfig.DragonUpgrades
-		for uid, d in profile.dragons do
-			local sp = Catalog.Dragons[d.species]
-			if sp then
-				local mutation = Catalog.Mutations[d.mutation]
-				local size = Catalog.Sizes[d.size]
-				local rar = Catalog.Rarities[sp.rarity].productionMult
-				local puissance = MutationStats.power(d.power or 0, mutation)
-				local orbe = Economy.orbValue({
-					species = d.species,
-					level = d.level or 1,
-					sizeMult = if size then size.powerMult else 1,
-					mutation = d.mutation,
-					power = puissance,
-				}, {
-					rarityMult = rar,
-					mutationMult = if mutation then mutation.mult else 1,
-					baseProduction = sp.baseStats.baseProduction,
-					sellUpgradeLevel = 0,
-					sellPerLevel = 0,
-					rebirths = 0,
-					rebirthPerLevel = 0,
-					friendBonus = 0,
-					boostMult = 1,
-					indexBonus = 0,
-				})
-				local vitesse = Economy.dragonSpeed(
-					MutationStats.speed(sp.baseStats.speed, mutation),
-					d.speedLevel or 0,
-					du.Speed.PerLevel
-				)
-				local trajet = Economy.tripSeconds(
-					sp.baseStats.tripSeconds,
-					vitesse,
-					GameConfig.Production.ReferenceSpeed,
-					false,
-					1
-				)
-				table.insert(
-					liste,
-					{
-						uid = uid :: string,
-						slot = d.slot,
-						locked = d.locked,
-						role = if d.role == "mount" or d.role == "companion" then d.role else nil,
-						production = orbe * 60 / math.max(0.01, trajet),
-						vitesse = 1 / math.max(0.01, trajet),
-						puissance = puissance,
-					} :: any
-				)
-			end
+		local v = Session.Volatile[player]
+		if v and v.mount and v.mount.depart then -- son habitat l'attend : ne pas le donner à un autre
+			Session.notify(player, "Error", BaseService.DESCENDS)
+			return
 		end
+		local liste = entreesDragons(profile)
 		local choix, changes = MeilleursDragons.choisir(liste, profile.productionSlots, mode :: MeilleursDragons.Mode)
 		if changes == 0 then
 			Session.notify(player, "Equip", "Tes meilleurs dragons sont déjà posés")
@@ -447,7 +505,10 @@ function BaseService.start()
 		if not profile or not d then
 			return
 		end
-		if d.locked then
+		if BaseService.enSelle(player, uid) then
+			Session.notify(player, "Error", BaseService.DESCENDS)
+			return
+		elseif d.locked then
 			Session.notify(player, "Error", "Ce dragon est protégé : ouvre d'abord son cadenas")
 			return
 		elseif d.role then

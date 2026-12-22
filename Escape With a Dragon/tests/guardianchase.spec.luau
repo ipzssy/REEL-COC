@@ -45,6 +45,26 @@ return function(T)
 	T.eq(G.pickSingle("A", { "B", "C" }, { 50, 20 }), "C", "cible perdue (capturée, village) : voleur suivant")
 	T.eq(G.pickSingle("A", {}, {}), nil, "plus de voleur : retour au repaire")
 
+	-- Audit F3 : pression du gardien distancé
+	local PR = require("../src/ReplicatedStorage/Shared/Config/GameConfig").Guardian.Pression
+	T.eq(G.pression(14, 200, 9, PR), 14, "gardien déjà plus rapide : vitesse inchangée")
+	T.eq(G.pression(14, 5, 20, PR), 14, "tout près : vitesse normale, jamais de sprint dans le dos")
+	T.ok(G.pression(14, 200, 20, PR) > 20, "loin derrière : il revient")
+	T.ok(
+		G.pression(14, 200, 40, PR) <= 14 * PR.SprintMax + 1e-9,
+		"sprint plafonné : un joueur très rapide sème encore"
+	)
+	for v = 14, 31 do -- sur chaque vitesse de gardien : l'équilibre reste hors de portée de capture
+		for porteur = v + 1, v * 1.8, 0.5 do
+			local ecart = 300
+			for _ = 1, 4000 do
+				ecart += (porteur - G.pression(v, ecart, porteur, PR)) * 0.05
+			end
+			T.ok(ecart > 4 + 0.8 * v, `gardien {v}, porteur {porteur} : un trajet propre reste gagnant ({ecart})`)
+			T.ok(ecart < 300, `gardien {v}, porteur {porteur} : il talonne`)
+		end
+	end
+
 	-- Refonte V2 : variantes hors biome (aucune appliquée par défaut)
 	local function o(rule, extra)
 		local t = {

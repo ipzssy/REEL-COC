@@ -126,12 +126,15 @@ end
 
 -- Station de fusion (phase 7) : le long de la clôture gauche, entre le panneau et les incubateurs. Son axe X suit la
 -- clôture ; son axe Z regarde l'intérieur de la base (côté caméra et joueur).
-Layout.FusionScale = 0.85
+-- Audit avant lancement (F57) : l'autel (0,85, à x -30) cachait les cartes du bas du panneau PRODUCTION. Plus petit et
+-- serré contre le rempart : le panneau se lit en entier depuis l'entrée. PROVISOIRE (réglé à l'image).
+Layout.FusionScale = 0.66
+local FUSION_BRUT = Vector3.new(-31.9, 0.3, -29.2)
 function Layout.fusionCFrameBrut(baseIndex: number): CFrame
-	return Layout.Bases[baseIndex] * CFrame.new(-30, 0.3, -31) * CFrame.Angles(0, math.pi / 2, 0)
+	return Layout.Bases[baseIndex] * CFrame.new(FUSION_BRUT) * CFrame.Angles(0, math.pi / 2, 0)
 end
 function Layout.fusionCFrame(baseIndex: number): CFrame
-	return Layout.Bases[baseIndex] * CFrame.new(Vector3.new(-30, 0.3, -31) * ECHELLE) * CFrame.Angles(0, math.pi / 2, 0)
+	return Layout.Bases[baseIndex] * CFrame.new(FUSION_BRUT * ECHELLE) * CFrame.Angles(0, math.pi / 2, 0)
 end
 
 function Layout.toWorld(baseIndex: number, localPos: Vector3): Vector3

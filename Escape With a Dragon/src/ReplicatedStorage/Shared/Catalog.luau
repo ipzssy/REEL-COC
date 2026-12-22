@@ -2,6 +2,7 @@
 -- Index en mémoire des catalogues JSON (synchronisés par Rojo en ModuleScripts sous Shared/Data).
 
 local Data = script.Parent:WaitForChild("Data")
+local CouleursRarete = require(script.Parent.Config.CouleursRarete)
 
 export type Dragon = {
 	id: string,
@@ -171,6 +172,12 @@ end
 function Catalog.rarityColor(rarityId: string): Color3
 	local r = Catalog.Rarities[rarityId]
 	return if r then Color3.fromHex(r.color) else Color3.new(1, 1, 1)
+end
+
+-- Couleur d'un TEXTE ou d'une LUEUR de rareté, sur fond sombre ou sur parchemin (surClair) : voir CouleursRarete.
+function Catalog.rarityTexte(rarityId: string, surClair: boolean?): Color3
+	local c = (if surClair then CouleursRarete.SurClair else CouleursRarete.SurSombre)[rarityId]
+	return if c then Color3.fromHex(c) else Catalog.rarityColor(rarityId)
 end
 
 return Catalog

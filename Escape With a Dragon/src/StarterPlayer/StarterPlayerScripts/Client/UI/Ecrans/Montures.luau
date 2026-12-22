@@ -4,6 +4,7 @@ local UI = script.Parent.Parent
 local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
 local DragonRoles = require(Shared.Logic.DragonRoles)
+local Sensations = require(Shared.Config.Sensations)
 local Commun = require(UI.Commun)
 local Cartes = require(UI.Cartes)
 local Donnees = require(UI.Donnees)
@@ -61,6 +62,15 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			choix = e
 		end
 	end
+	-- audit F11 : selle réellement utilisée sur un dragon donné ; le dragon de départ porte son harnais gratuit quand
+	-- aucune selle ne lui va (avant : « Aucune selle », « Il t'en faut une »)
+	local harnais = Sensations.Monture.Depart
+	local function selleDe(e: any): any
+		if selle and DragonRoles.fits(selle, e.sp.archetype) then
+			return selle
+		end
+		return if e.d.depart and harnais.Actif then harnais.Selle else selle
+	end
 	local lg = if tel then 24 else 22
 	local cartes: { any } = {}
 	Commun.recherche(ctx, c, "Chercher une monture", en(0, 0, lg, 2.8), function(t)
@@ -71,7 +81,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local puits = Kit.puits(c, en(0, 3.4, lg, ctx.h - 3.4))
 	local g, lc = Kit.grille(puits, { Name = "Liste" }, Kit.px(lg), 2, 0.76, 0.9)
 	for i, e in liste do
-		local va = selle and DragonRoles.fits(selle, e.sp.archetype)
+		local sienne = selleDe(e)
+		local va = sienne and (e.d.depart or DragonRoles.fits(sienne, e.sp.archetype))
 		table.insert(
 			cartes,
 			{
@@ -80,7 +91,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 					sansNiveau = true,
 					choisi = e == choix,
 					valeur = if e.uid == uidM
-						then (if va then selle.name else "Sans selle")
+						then (if va then sienne.name else "Sans selle")
 						elseif va then "Selle compatible"
 						elseif selle then "Autre selle"
 						else "Sans selle",
@@ -105,6 +116,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		rarete = choix.sp.rarity,
 		mutation = sujet.mutation,
 		cle = "D_" .. choix.sp.id,
+		depart = choix.d.depart,
+		place = "monture",
 		coin = 1.4,
 		trait = 0,
 		entier = true,
@@ -131,26 +144,31 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	)
 
 	-- selle
-	local va = selle ~= nil and DragonRoles.fits(selle, choix.sp.archetype)
+	local equipee = selleDe(choix)
+	local va = equipee ~= nil and (choix.d.depart == true or DragonRoles.fits(equipee, choix.sp.archetype))
 	local l1 = (ld - 0.9) * 0.565
 	local f1 = Kit.bande(c, en(x0, ht + 0.8, l1, hi))
 	local ti = hi - 1.4
-	if selle then
-		Kit.image(f1, Donnees.imageSelle(selle), { Position = dim(0, 0.6, 0, 0.7), Size = dim(0, ti, 0, ti) })
+	if equipee then
+		Kit.image(f1, Donnees.imageSelle(equipee), { Position = dim(0, 0.6, 0, 0.7), Size = dim(0, ti, 0, ti) })
 	else
 		Kit.icone(f1, "mount", ti * 0.8, { Position = dim(0, 0.9, 0, 1) })
 	end
 	Kit.titre(
 		f1,
-		if selle then selle.name else "Aucune selle",
+		if equipee then equipee.name else "Aucune selle",
 		1.3,
 		{ Position = dim(0, ti + 1.2, 0, if tel then 0.5 else 1), Size = dim(1, -(ti + 10.4), 0, 1.7) },
 		{ ajuste = true }
 	)
 	Kit.puce(
 		f1,
-		if not selle then "Il t'en faut une" elseif va then "Vitesse +" .. Donnees.pct(selle.speed) else "Incompatible",
-		if va then "speed" else nil,
+		if not equipee
+			then "Il t'en faut une"
+			elseif not va then "Incompatible"
+			elseif equipee.speed > 0 then "Vitesse +" .. Donnees.pct(equipee.speed)
+			else "Gratuit",
+		if va and equipee.speed > 0 then "speed" else nil,
 		{ t = 0.95 },
 		{ Position = dim(0, ti + 1.2, 0, if tel then 2.6 else 3.4) }
 	)
@@ -165,7 +183,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local f2 = Kit.bande(c, en(x0 + l1 + 0.9, ht + 0.8, ld - l1 - 0.9, hi))
 	local mo = GameConfig.Mounts
 	local pied = Donnees.vitesseAPied(s)
-	local bonus = if va then selle.speed else 0
+	local bonus = if va then equipee.speed else 0
 	Kit.marge(f2, 0.9, 0.5)
 	Kit.pile(f2, 0.3, Enum.VerticalAlignment.Center)
 	local function gain(o: number, picto: string, nom: string, oeuf: boolean)

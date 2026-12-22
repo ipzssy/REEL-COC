@@ -17,10 +17,68 @@ local Ecran = {
 local PAGES = {
 	{ "effets", "sparkle", "Effets" },
 	{ "affichage", "day", "Affichage" },
-	{ "son", "sparkle", "Son" },
+	{ "son", "", "Son" }, -- audit (F47) : haut-parleur dessiné (la même étoile que « Effets » avant)
 	{ "commandes", "mount", "Commandes" },
 	{ "tutoriel", "index", "Aide" },
 } :: { { string } }
+
+-- Aucune icône de son dans la planche du kit : haut-parleur et deux ondes en formes simples, à la taille d'une icône.
+local function iconeSon(parent: Instance, p: { [string]: any })
+	local encre = Color3.fromHex("5b3fd6")
+	local f = creer("Frame", parent, { Name = "Icone", BackgroundTransparency = 1, Size = dim(0, 2.2, 0, 2.2) })
+	f.Position = p.Position
+	local caisse = creer("Frame", f, {
+		BackgroundColor3 = encre,
+		BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.fromScale(0.05, 0.5),
+		Size = UDim2.fromScale(0.26, 0.34),
+	})
+	Kit.coin(caisse, 0.2)
+	-- pavillon : un losange dont seule la moitié gauche est visible
+	local cone = creer("Frame", f, {
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.52, 0.5),
+		Size = UDim2.fromScale(0.52, 0.52),
+		Rotation = 45,
+	})
+	local coupe = Instance.new("UIGradient")
+	coupe.Color = ColorSequence.new(encre)
+	coupe.Rotation = -45
+	coupe.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0),
+		NumberSequenceKeypoint.new(0.5, 0),
+		NumberSequenceKeypoint.new(0.501, 1),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	coupe.Parent = cone
+	for _, d in { 0.5, 0.86 } do -- ondes : anneaux dont seul le bord droit est visible
+		local onde = creer("Frame", f, {
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(d, d),
+		})
+		local rond = Instance.new("UICorner")
+		rond.CornerRadius = UDim.new(1, 0)
+		rond.Parent = onde
+		local trait = Instance.new("UIStroke")
+		trait.Thickness = 2.5
+		trait.Color = Color3.new(1, 1, 1)
+		trait.Parent = onde
+		local fondu = Instance.new("UIGradient")
+		fondu.Color = ColorSequence.new(encre)
+		fondu.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.82, 1),
+			NumberSequenceKeypoint.new(0.83, 0),
+			NumberSequenceKeypoint.new(1, 0),
+		})
+		fondu.Parent = trait
+	end
+end
 
 -- réglages lus au même endroit partout ; l'ancien « Réduire les effets » devient « Légers »
 function Ecran.lire(settings: { [string]: any }): { [string]: any }
@@ -68,7 +126,11 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		})
 		Kit.coin(b, 1)
 		Kit.contour(b, 0.17, if a then nil else Kit.TRAIT)
-		Kit.icone(b, x[2], 2.2, { Position = dim(0, 0.9, 0.5, -1.1) })
+		if x[1] == "son" then
+			iconeSon(b, { Position = dim(0, 0.9, 0.5, -1.1) })
+		else
+			Kit.icone(b, x[2], 2.2, { Position = dim(0, 0.9, 0.5, -1.1) })
+		end
 		Kit.titre(b, x[3], 1.25, { Position = dim(0, 3.8, 0, 0), Size = dim(1, -4.4, 1, 0) }, { ajuste = true })
 		Kit.cliquable(b, "Page_" .. x[1], function()
 			etat.page = x[1]
@@ -158,18 +220,24 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				{ "A", "Valider et sauter" },
 				{ "B", "Fermer le menu" },
 				{ "X", "Agir près d'un objet, filtrer dans un menu" },
-				{ "Y", "Monter sur ta monture, action rapide dans un menu" },
+				{ "Y", "Monter sur ton dragon, puis décoller et te poser" },
+				{ "R2", "En vol : élan. A pour monter, B pour descendre" },
+				{ "Bas", "Quitter le dragon (croix directionnelle)" },
 			}
 			elseif Kit.tel() or Kit.format == "Tablet" then {
 				{ "", "Joystick à gauche pour marcher, bouton à droite pour sauter" },
 				{ "", "Touche l'invite près d'un objet pour agir" },
+				{ "", "Sur ton dragon : « Voler », « Monter », « Descendre », « Élan », « Atterrir »" },
 				{ "", "Touche ton argent pour voir tes statistiques" },
 				{ "", "Touche à côté d'un menu pour le fermer" },
 			}
 			else {
 				{ "E", "Agir : voler un œuf, récolter, incuber, améliorer" },
-				{ "G", "Monter ou descendre de ta monture" },
-				{ "Espace", "Sauter, et planer en monture si ta selle le permet" },
+				{ "G", "Monter sur ton dragon ou en descendre" },
+				{ "F", "Sur ton dragon : décoller, puis te poser" },
+				{ "Espace", "Sauter ; en vol : monter" },
+				{ "C", "En vol : descendre ou piquer (aussi Ctrl)" },
+				{ "Maj", "En vol : élan" },
 				{ "Échap", "Menu Roblox : volume, qualité graphique" },
 			}
 		local ha = math.min(if tel then 4.4 else 5.2, ctx.h / #aide - 0.6)

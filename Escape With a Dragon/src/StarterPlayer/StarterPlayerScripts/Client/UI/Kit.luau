@@ -294,6 +294,7 @@ end
 
 -- ===== textes =====
 -- Téléphone : aucun texte sous 1,15 rem (lisibilité demandée par l'utilisateur).
+local TextService = game:GetService("TextService")
 local POLICES = {
 	titre = Enum.Font.FredokaOne,
 	gras = Enum.Font.BuilderSansExtraBold,
@@ -301,6 +302,15 @@ local POLICES = {
 } :: { [string]: Enum.Font }
 function Kit.corps(rem: number): number
 	return px(if Kit.tel() then math.max(rem, 1.15) else math.max(rem, 0.9))
+end
+-- place prise par un texte, en pixels (mêmes police et taille que Kit.texte) ; largeur donnée : texte replié
+function Kit.mesure(texte: string, t: number, police: string?, largeur: number?): Vector2
+	return TextService:GetTextSize(
+		texte,
+		math.min(Kit.corps(t), 100),
+		POLICES[police or "texte"],
+		Vector2.new(if largeur then math.max(largeur, 1) else 1e5, 1e5)
+	)
 end
 -- o : t (taille en rem), police, couleur, contour (texte blanc cerclé d'encre), l (largeur fixe : réduit si trop long), multi (retour à la ligne)
 function Kit.texte(parent: Instance, texte: string, o: Props?, p: Props?): TextLabel

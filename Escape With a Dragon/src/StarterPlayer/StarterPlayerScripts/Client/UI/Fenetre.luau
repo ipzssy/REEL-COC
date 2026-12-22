@@ -109,6 +109,17 @@ local function support(gui: ScreenGui, l: number, h: number, dy: number, z: numb
 		coin = 2,
 		trait = 0.28,
 	})
+	-- audit F28 : les clics dans une partie vide restent dans la fenêtre (avant : ils atteignaient le voile du fond,
+	-- posé derrière, et fermaient le menu)
+	creer("TextButton", p, {
+		Name = "Fond",
+		Text = "",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+		Selectable = false,
+		ZIndex = 0,
+	})
 	return r, p, creer("UIScale", r, { Scale = 1 })
 end
 local function entrer(e: UIScale)
@@ -163,6 +174,7 @@ export type Options = {
 	icone: string,
 	couleur: string,
 	onglets: { Onglet },
+	gabarit: string?, -- titre le plus long du groupe : les onglets gardent leur place d'une page à l'autre
 	actif: string,
 	l: number,
 	h: number,
@@ -212,7 +224,15 @@ function Fenetre.creer(gui: ScreenGui, o: Options): Fen
 	Kit.ligne(gauche, 0.45, if auCentre then Enum.HorizontalAlignment.Center else nil)
 	local tt = if o.centre then (if tel then 2.4 else 2.9) elseif tel then 2 else 2.35
 	if o.matiere then
-		Royaume.ruban(gauche, o.titre, couleurMenu, tt * 0.86, ht - 1.1, { Name = "Titre" })
+		Royaume.ruban(
+			gauche,
+			o.titre,
+			couleurMenu,
+			tt * 0.86,
+			ht - 1.1,
+			{ Name = "Titre" },
+			if #o.onglets > 1 then o.gabarit else nil
+		)
 	else
 		Kit.titre(gauche, o.titre, tt, { Name = "Titre" }, { contour = 0.13 })
 	end

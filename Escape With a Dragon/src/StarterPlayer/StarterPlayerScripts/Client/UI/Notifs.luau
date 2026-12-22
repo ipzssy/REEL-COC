@@ -34,6 +34,8 @@ local GENRES = {
 	Success = { "45c21f", "sparkle", "C'est fait !" },
 	Error = { "f2404f", "al", "Impossible" },
 	Warning = { "ff8a1f", "al", "Attention" },
+	Fuite = { "ff8a1f", "al", "Attention" }, -- œuf volé : retirée dès que la fuite se termine par une capture
+	Capture = { "f2404f", "al", "Attrapé !" }, -- audit F52 : une capture n'est pas une action « Impossible »
 	Info = { "2490ff", "index", "À savoir" },
 	Announce = { "8a3fe0", "sparkle", "Annonce" }, -- Admin (phase 9) : annonce de l'équipe
 	Night = { "4a35d8", "night", "La nuit tombe" },
@@ -43,6 +45,12 @@ local GENRES = {
 	Dragon = { "ee4a2f", "dragon", "Nouveau dragon" },
 	Equip = { "45c21f", "dragon", "Équipement" }, -- CQ V2 : résultat de « Équiper les meilleurs »
 } :: { [string]: { string } }
+
+-- audit F25 : pixels occupés à droite par un autre panneau (Roll des lézards) ; les notifications passent à sa gauche
+local ecart = 0
+local function placeLibre(): UDim2
+	return if ancre.Y == 1 then place - UDim2.fromOffset(ecart, 0) else place
+end
 
 -- place les notifications dans l'interface reconstruite
 function Notifs.monter(parent: Frame, bas: number)
@@ -54,7 +62,7 @@ function Notifs.monter(parent: Frame, bas: number)
 	zone = Kit.zone(parent, {
 		Name = "Notifications",
 		AnchorPoint = ancre,
-		Position = place,
+		Position = placeLibre(),
 		Size = dim(0, if tel then 24 else 26, 0, 17),
 		ZIndex = 5,
 	})
@@ -69,7 +77,7 @@ end
 local menuOuvert = false
 type Attente = { genre: string, titre: string?, texte: string, o: Kit.Props? }
 local enAttente: { Attente } = {}
-local ACTIONS = { Money = true, Reward = true, Success = true, Error = true, Equip = true }
+local ACTIONS = { Money = true, Reward = true, Success = true, Error = true, Equip = true, Capture = true }
 
 -- CQ intégration V2 : gestionnaire central. Menu ouvert, la notification va dans la bande libre à côté de la
 -- fenêtre (en bas, sous Index/Rebirth ou sous Monture/Réglages), jamais sur un titre, un prix, un bouton ou une
@@ -80,7 +88,7 @@ local function placer()
 	end
 	local l = zone:FindFirstChildOfClass("UIListLayout")
 	if not menuOuvert then
-		zone.AnchorPoint, zone.Position, zone.Size = ancre, place, taille0
+		zone.AnchorPoint, zone.Position, zone.Size = ancre, placeLibre(), taille0
 		if l then
 			l.VerticalAlignment = if ancre.Y == 0 then Enum.VerticalAlignment.Top else Enum.VerticalAlignment.Bottom
 		end
@@ -112,6 +120,13 @@ local function placer()
 	zone.AnchorPoint, zone.Position, zone.Size = Vector2.new(0.5, 0), dim(0.5, 0, 0, 0.3), taille0
 	if l then
 		l.VerticalAlignment = Enum.VerticalAlignment.Top
+	end
+end
+
+function Notifs.ecarter(pixels: number)
+	if pixels ~= ecart then
+		ecart = pixels
+		placer()
 	end
 end
 
@@ -214,6 +229,13 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 	if genre == "Equip" then
 		Kit.son("equipe") -- CQ V2 : dragons équipés
 	end
+	if genre == "Capture" then -- « Cours jusqu'au village ! » n'a plus lieu d'être
+		for i = #liste, 1, -1 do
+			if liste[i].genre == "Fuite" then
+				retirer(liste[i])
+			end
+		end
+	end
 	for _, t in liste do
 		if t.cle == cle then -- même message : on compte au lieu d'empiler
 			t.n += 1
@@ -227,14 +249,22 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 		retirer(liste[1])
 	end
 	ordre += 1
-	local long = (utf8.len(texte) or #texte) > 42 -- deux lignes plutôt qu'un texte minuscule
+	local long = (utf8.len(texte) or #texte) > 42 -- plusieurs lignes plutôt qu'un texte minuscule
+	local lb = if op.bouton then 7.4 else 0.6
+	-- audit F26 : hauteur selon le nombre réel de lignes (une phrase longue débordait de la carte)
+	local ht = 1.5
+	if long then
+		local largeur = zone.AbsoluteSize.X
+		if largeur <= 0 then
+			largeur = taille0.X.Offset
+		end
+		ht = Kit.mesure(texte .. "  × 9", 0.98, nil, largeur - Kit.px(5.2 + lb)).Y / Kit.rem
+	end
+	local haut = if long then math.max(6, ht + 2.9) else 4.6
+	local y0 = (haut - ht - 1.75) / 2
 	local f: Frame, sous: TextLabel
 	Royaume.dans(function() -- CQ V3 : palette Royaume (encre brune, boutons en relief) quand le thème est actif
-		f = carte(
-			zone,
-			hex(g[1]),
-			{ LayoutOrder = ordre, Size = dim(1, 0, 0, if long then 6 else 4.6), Name = "Toast" }
-		)
+		f = carte(zone, hex(g[1]), { LayoutOrder = ordre, Size = dim(1, 0, 0, haut), Name = "Toast" })
 		if op.image then
 			Kit.image(f, op.image, { Position = dim(0, 0.9, 0.5, -2.2), Size = dim(0, 4.4, 0, 4.4), ZIndex = 2 })
 		else
@@ -246,16 +276,15 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 				{ Position = if Royaume.actif then dim(0, 1.05, 0.5, -1.2) else dim(0, 1.5, 0.5, -1.45), ZIndex = 2 }
 			)
 		end
-		local lb = if op.bouton then 7.4 else 0.6
 		Kit.titre(
 			f,
 			titre or g[3],
 			1.2,
-			{ Position = dim(0, 5.2, 0.5, if long then -2.45 else -1.75), Size = dim(1, -5.2 - lb, 0, 1.6), ZIndex = 2 },
+			{ Position = dim(0, 5.2, 0, y0), Size = dim(1, -5.2 - lb, 0, 1.6), ZIndex = 2 },
 			{ ajuste = true }
 		)
 		sous = Kit.texte(f, texte, { t = 0.98, couleur = Kit.SOURD, ajuste = not long, multi = long }, {
-			Position = dim(0, 5.2, 0.5, if long then -0.7 else 0.05),
+			Position = dim(0, 5.2, 0, y0 + 1.75),
 			Size = dim(1, -5.2 - lb, 0, if long then 0 else 1.5),
 			ZIndex = 2,
 		})
@@ -344,7 +373,7 @@ function Notifs.sacPlein()
 	Kit.titre(f, "Sac plein", 1.3, { Position = dim(0, 5, 0.5, -1.8), ZIndex = 2 })
 	Kit.texte(
 		f,
-		"Vends tes orbes au comptoir de ta base.",
+		"Vends tes orbes sur le tapis vert de ta base.",
 		{ t = 1.05, ajuste = true },
 		{ Position = dim(0, 5, 0.5, 0.05), Size = dim(1, -5.6, 0, 1.5), ZIndex = 2 }
 	)

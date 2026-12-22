@@ -58,7 +58,7 @@ function VolSpectacle.preparerCorps(model: Model): Corps
 		if d:IsA("Bone") then
 			if d.Name == "Tete" then
 				c.tete = d
-			elseif d.Name == "Cou" then
+			elseif d.Name == "Cou" or d.Name == "Cou1" then -- audit : l'os s'appelle Cou1, le cou ne suivait jamais
 				c.cou = d
 			else
 				local k = tonumber(string.match(d.Name, "^Queue(%d)$"))

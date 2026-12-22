@@ -4,9 +4,12 @@
 local Shared = game.ReplicatedStorage.Shared
 local Catalog = require(Shared.Catalog)
 local Images = require(Shared.Config.Images)
+local DragonDepart = require(Shared.Config.DragonDepart)
 local Kit = require(script.Parent.Kit)
 local Royaume = require(script.Parent.Royaume)
 local Donnees = require(script.Parent.Donnees)
+local Apercu = require(script.Parent.Apercu)
+local ModelFactory = require(Shared.Util.ModelFactory)
 
 local Cartes = {}
 type Props = Kit.Props
@@ -127,7 +130,24 @@ function Cartes.vue(parent: Instance, l: number, h: number, o: { [string]: any }
 			Kit.coin(halo, coin)
 		end
 	end
-	local r = Images.Rects[o.cle]
+	local r: { number }? = Images.Rects[o.cle]
+	local exclusif = if DragonDepart.V324 then DragonDepart.V324.Espece else ""
+	if o.depart and o.cle == "D_" .. exclusif then
+		-- audit F13 : le dragon de départ (« Fulguraile ») n'a pas de portrait dessiné. Son vrai modèle 3D prend la place ;
+		-- avant, la carte montrait le dragon du catalogue, un autre animal que celui reçu.
+		r = nil
+		local mutation = o.mutation or "Normal"
+		Apercu.montrer(f, UDim2.new(), UDim2.fromScale(1, 1), {
+			cle = string.format("Depart_%s_%dx%d", o.place or "", l, h),
+			contenu = exclusif .. "|" .. mutation .. "|depart",
+			fond = c,
+			recul = 0.95,
+			sansFond = true,
+			modele = function()
+				return ModelFactory.dragon(Catalog.Dragons[exclusif] :: any, mutation, true)
+			end,
+		})
+	end
 	if r then
 		-- la partie du portrait visible : largeur entière (zoom 1,12), hauteur coupée selon le cadre
 		local z = o.zoom or 1.12
@@ -254,6 +274,7 @@ function Cartes.carte(parent: Instance, l: number, sp: any, o: { [string]: any }
 		rarete = sp.rarity,
 		mutation = o.mutation,
 		cle = o.image or ((if o.lezard then "L_" else "D_") .. sp.id),
+		depart = o.depart,
 		noir = noir,
 		zoom = if o.lezard then 1.18 else 1.12,
 	}).Position =
@@ -412,6 +433,8 @@ function Cartes.grande(parent: Instance, echelle: number, sp: any, o: { [string]
 			rarete = sp.rarity,
 			mutation = o.mutation,
 			cle = (if o.lezard then "L_" else "D_") .. sp.id,
+			depart = o.depart,
+			place = "grande",
 			coin = 1,
 			trait = 0.18,
 		}).Position =

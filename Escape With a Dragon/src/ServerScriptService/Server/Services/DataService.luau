@@ -176,10 +176,27 @@ function DataService.newUid(profile: Profile): string
 	return uid
 end
 
+local function ouvrirStore(): boolean
+	local ok, result = pcall(function()
+		return DataStoreService:GetDataStore(STORE_NAME)
+	end)
+	if ok then
+		store = result
+	end
+	return ok
+end
+
 local function update(key: string, fn: (any) -> any): (boolean, any)
 	if RunService:IsStudio() and DataService.debug.failWrites > 0 then
 		DataService.debug.failWrites -= 1
 		return false, "panne DataStore simulée (test Studio)"
+	end
+	if not store and not RunService:IsStudio() then
+		-- Audit C2 : en jeu, la mémoire ne remplace JAMAIS le DataStore. Le joueur recevait un profil vide, puis perdait
+		-- toute sa partie. On réessaie ; sans succès, l'erreur remonte et le chargement est refusé avec un message clair.
+		if not ouvrirStore() then
+			return false, "DataStore indisponible"
+		end
 	end
 	if not store then
 		local raw = memoryStore[key]
@@ -411,9 +428,36 @@ function DataService.save(player: Player, release: boolean): boolean
 	return false
 end
 
+-- Audit C1 : le joueur est parti pendant le chargement. Le verrou vient d'être posé pour rien : on le rend tout de
+-- suite (avant, il bloquait sa prochaine connexion jusqu'à 3 minutes). Les données ne sont pas touchées.
+local function rendreVerrou(player: Player)
+	if Players:GetPlayerByUserId(player.UserId) then
+		return -- déjà revenu sur ce serveur : le verrou est le sien
+	end
+	releasing[player.UserId] = true
+	for essai = 1, RELEASE_RETRIES do
+		local ok = update(keyFor(player), function(stored)
+			if stored and stored.lock and stored.lock.jobId == SERVER_ID then
+				stored.lock = nil
+				return stored
+			end
+			return nil
+		end)
+		if ok then
+			break
+		end
+		task.wait(essai)
+	end
+	readOnly[player.UserId] = nil
+	releasing[player.UserId] = nil
+end
+
 local function onPlayerAdded(player: Player)
 	local profile = DataService.load(player)
 	if not player.Parent then
+		if profile then
+			rendreVerrou(player)
+		end
 		return
 	end
 	if not profile then
@@ -437,13 +481,12 @@ local function onPlayerRemoving(player: Player)
 end
 
 function DataService.init()
-	local ok, result = pcall(function()
-		return DataStoreService:GetDataStore(STORE_NAME)
-	end)
-	if ok then
-		store = result
-	else
-		warn("[DataService] DataStore indisponible (Studio sans accès API ?) : sauvegarde EN MÉMOIRE uniquement.")
+	if not ouvrirStore() then
+		warn(
+			if RunService:IsStudio()
+				then "[DataService] DataStore indisponible (Studio sans accès API ?) : sauvegarde EN MÉMOIRE uniquement."
+				else "[DataService] DataStore indisponible : nouvelle tentative à chaque chargement."
+		)
 	end
 	-- Test d'accès réel (GetDataStore réussit même sans accès API)
 	if store and RunService:IsStudio() then
@@ -506,6 +549,11 @@ end
 -- Vrai si ce joueur joue sur une sauvegarde d'ESSAI (Studio + ProfilVierge) : jamais sa sauvegarde réelle.
 function DataService.isTrialKey(player: Player): boolean
 	return string.sub(keyFor(player), 1, 6) == "ESSAI_"
+end
+
+-- Vrai pendant la sauvegarde finale d'un joueur : plus aucune boucle de jeu ne doit modifier son profil.
+function DataService.enDepart(player: Player): boolean
+	return releasing[player.UserId] == true
 end
 
 function DataService.usingRealStore(): boolean

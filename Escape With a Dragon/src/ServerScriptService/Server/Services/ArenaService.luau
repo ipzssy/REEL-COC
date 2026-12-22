@@ -40,6 +40,7 @@ type Carte = {
 	nom: string,
 	rarete: string,
 	mutation: string?,
+	depart: boolean?, -- dragon de départ : apparence exclusive
 	famille: string,
 	element: string,
 	fiche: AreneCombat.Fiche,
@@ -106,6 +107,7 @@ local function carte(uid: string, d: { [string]: any }): Carte?
 		nom = d.name or sp.name,
 		rarete = sp.rarity,
 		mutation = d.mutation,
+		depart = d.depart == true,
 		famille = sp.archetype,
 		element = sp.element,
 		fiche = f,
@@ -158,7 +160,7 @@ local function noterInstantane(player: Player)
 	local eq = {}
 	for _, c in equipe(player) do
 		-- jamais de donnée personnelle : espèce et mutation seulement
-		table.insert(eq, { species = c.species, mutation = c.mutation })
+		table.insert(eq, { species = c.species, mutation = c.mutation, depart = c.depart })
 	end
 	instantanes[player.UserId] = { proprietaire = player.UserId, nom = player.DisplayName, cote = a.cote, equipe = eq }
 end
@@ -170,6 +172,7 @@ local function carteVue(c: Carte): { [string]: any }
 		nom = c.nom,
 		rarete = c.rarete,
 		mutation = c.mutation,
+		depart = c.depart,
 		famille = c.famille,
 		element = c.element,
 		capacite = Cfg.Familles[c.famille].nom,
@@ -262,10 +265,11 @@ local function placer(player: Player, cf: CFrame, fige: boolean)
 end
 
 local function rendreLaMain(player: Player)
-	if player.Parent ~= Players then
+	if player.Parent ~= Players or duelDe[player] then
 		return
 	end
 	placer(player, CFrame.new(0, 4, Cfg.Colisee.ParvisZ - 10) * CFrame.Angles(0, math.pi, 0), false)
+	player:SetAttribute("EnDuel", nil) -- jusque-là, peutJouer refuse un nouveau duel
 end
 
 -- ===== modèles des dragons sur les plots =====
@@ -279,7 +283,7 @@ local function poserDragon(duel: Duel, cote: string, c: Carte)
 		ancien:Destroy()
 	end
 	local sp = Catalog.Dragons[c.species]
-	local ok, modele = pcall(ModelFactory.dragon, sp :: any, c.mutation)
+	local ok, modele = pcall(ModelFactory.dragon, sp :: any, c.mutation, c.depart)
 	local m: Model
 	if ok and modele then
 		m = modele
@@ -304,6 +308,7 @@ local function poserDragon(duel: Duel, cote: string, c: Carte)
 	local bas = m:GetBoundingBox().Position.Y - taille.Y / 2
 	m:PivotTo(cf + Vector3.new(0, cf.Position.Y - bas, 0))
 	m.Name = "Combattant" .. cote
+	m:SetAttribute("AreneEspece", c.species)
 	m:SetAttribute("AreneCote", cote)
 	m:SetAttribute("AreneDuel", duel.id)
 	m:SetAttribute("AreneIA", duel.cotes[cote].ia)
@@ -422,6 +427,9 @@ local function ecrireClassement(player: Player)
 	if not store or not p or not a or p.adminGranted then
 		return -- comptes ayant reçu un don de l'Admin : hors classements (règle existante)
 	end
+	if DataService.isTrialKey(player) or player.UserId <= 0 then
+		return -- audit F36 : un profil d'essai n'écrit jamais dans le classement du vrai compte
+	end
 	local t = os.clock()
 	if t - (derniereEcriture[player.UserId] or -math.huge) < Cfg.Classement.EcritureMin then
 		return
@@ -443,11 +451,13 @@ local function rafraichirClassement()
 			local pages = (store :: OrderedDataStore):GetSortedAsync(false, Cfg.Classement.Taille)
 			for _, e in pages:GetCurrentPage() do
 				local id = tonumber(e.key) or 0
-				if not noms[id] then
+				if id > 0 and not noms[id] then
 					local ok, n = pcall(Players.GetNameFromUserIdAsync, Players, id)
-					noms[id] = if ok then n else "?"
+					noms[id] = if ok then n else nil :: any -- nouvelle tentative au prochain rafraîchissement
 				end
-				table.insert(liste, { nom = noms[id], points = e.value })
+				if noms[id] then -- audit F36 : jamais de ligne « ? »
+					table.insert(liste, { nom = noms[id], points = e.value })
+				end
 			end
 		end)
 	end
@@ -662,6 +672,8 @@ local function lancerDuel(mode: string, a: CoteDuel, b: CoteDuel)
 	for cote, c in duel.cotes do
 		if c.player then
 			duelDe[c.player] = { duel = duel, cote = cote }
+			-- audit F38 : lu par la monture, la téléportation, la piste, le baptême de l'air et l'assistance
+			c.player:SetAttribute("EnDuel", true)
 			if refs then
 				placer(c.player, if cote == "A" then refs.posteA else refs.posteB, true)
 			end
@@ -708,7 +720,7 @@ local function coteIA(rng: Random, cote: number, competence: number, inst: Arene
 	local eq = {}
 	if inst then
 		for i, x in inst.equipe do
-			local c = carte("R" .. i, { species = x.species, mutation = x.mutation })
+			local c = carte("R" .. i, { species = x.species, mutation = x.mutation, depart = x.depart })
 			if c then
 				table.insert(eq, c)
 			end
@@ -748,11 +760,25 @@ local function retirerDeFile(player: Player)
 	end
 end
 
+local peutJouer: (Player) -> (boolean, string?)
+
 local function boucleFile()
 	if enCours or #file == 0 then
 		return
 	end
+	-- audit F75 : un joueur en vol, poursuivi ou qui porte un œuf garde sa place et passe son tour. Avant, le duel le
+	-- téléportait dans l'arène au milieu de son action.
+	local prets, occupes = {}, {}
+	for _, e in file do
+		local pl = Players:GetPlayerByUserId(e.id)
+		if pl then
+			table.insert(if peutJouer(pl) then prets else occupes, e)
+		end
+	end
+	table.clear(file)
+	table.move(prets, 1, #prets, 1, file)
 	local paires, reflets = AreneFile.apparier(file, historique, os.clock(), Cfg)
+	table.move(occupes, 1, #occupes, #file + 1, file)
 	local pairesJ = {}
 	for _, p in paires do
 		local pa, pb = Players:GetPlayerByUserId(p[1].id), Players:GetPlayerByUserId(p[2].id)
@@ -831,9 +857,9 @@ local function abandon(player: Player, raison: string)
 end
 
 -- ===== remotes (toutes via Guard.on) =====
-local function peutJouer(player: Player): (boolean, string?)
+function peutJouer(player: Player): (boolean, string?)
 	local v = Session.Volatile[player]
-	if duelDe[player] then
+	if duelDe[player] or player:GetAttribute("EnDuel") then
 		return false, "Tu es déjà en duel"
 	end
 	if v and v.mount then
@@ -841,6 +867,9 @@ local function peutJouer(player: Player): (boolean, string?)
 	end
 	if v and v.carryingEgg then
 		return false, "Rapporte d'abord ton œuf à ta base"
+	end
+	if v and v.chasedBy then
+		return false, "Échappe d'abord au gardien"
 	end
 	if #equipe(player) == 0 then
 		return false, "Il te faut au moins un dragon"
@@ -931,7 +960,6 @@ function ArenaService.start()
 		else
 			retirerDeFile(player)
 			table.insert(file, { id = player.UserId, cote = a.cote, depuis = os.clock() })
-			Session.notify(player, "Reward", "Recherche d'un adversaire…")
 		end
 		envoyerProfil(player)
 	end, L.Queue)
@@ -979,6 +1007,21 @@ function ArenaService.start()
 		arena(player)
 		noterInstantane(player)
 		envoyerProfil(player)
+	end)
+	-- audit F77 : la liste « Ton équipe » datait de la connexion (vide pour un débutant, même après ses éclosions).
+	-- Le profil d'arène repart dès que la collection change, une fois par demi-seconde au plus.
+	local envoiPrevu: { [Player]: boolean } = {}
+	Session.addFactListener(function(player, event)
+		if (event ~= "egg_hatched" and event ~= "dragon_fused") or envoiPrevu[player] then
+			return
+		end
+		envoiPrevu[player] = true
+		task.delay(0.5, function()
+			envoiPrevu[player] = nil
+			if player.Parent then
+				envoyerProfil(player)
+			end
+		end)
 	end)
 	-- déconnexion : défaite classée enregistrée AVANT la sauvegarde finale (aucune perte matérielle)
 	DataService.Releasing.Event:Connect(function(player)

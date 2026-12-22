@@ -9,6 +9,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
 local Layout = require(Shared.Config.Layout)
+local Catalog = require(Shared.Catalog)
 
 local Monde9 = {}
 
@@ -63,6 +64,17 @@ end
 local function meshFolder(index: number): Instance?
 	local root = ServerStorage:FindFirstChild("Monde9Meshes")
 	return root and root:FindFirstChild(string.format("Biome%02d", index))
+end
+
+-- Audit (F54) : biome sans maquette habillé du décor recoloré d'un autre biome (GameConfig.Monde9.Variantes), ou nil.
+type Variante = { Source: number, Teinte: { number }, Lueur: string, Lueurs: { [string]: string } }
+local function variante(index: number): Variante?
+	return ((GameConfig.Monde9 :: any).Variantes or {})[index]
+end
+
+-- Un décor modelé est-il prévu pour ce biome (sa maquette ou une variante) ?
+function Monde9.prevu(index: number): boolean
+	return table.find(GameConfig.Monde9.Biomes, index) ~= nil or variante(index) ~= nil
 end
 
 -- Tous les maillages du biome sont-ils importés ? Sinon on ne touche à rien (pas de décor à moitié posé).
@@ -232,6 +244,22 @@ local function range(energy: number): number
 	return math.clamp(math.sqrt(energy) / 3, 8, 40)
 end
 
+-- Blocs prototypes posés par WorldBuilder.decor, enfants directs du biome : rangés dès que le décor modelé est là.
+-- CQ V9 : « Cristal » (pylônes jaunes du biome 7, cristaux des biomes 5 et 8). Audit avant lancement : restaient encore
+-- visibles 24 champignons (biome 4), 22 rochers et coulées (biome 6) et 15 nuages-boules (biome 9).
+local PROTOTYPES: { [string]: boolean } = {
+	Cristal = true,
+	Monolithe = true,
+	Pied = true,
+	Chapeau = true,
+	Coulee = true,
+	Roche = true,
+	Nuage = true,
+	Tronc = true,
+	Feuillage = true,
+	Cactus = true,
+}
+
 -- Cache l'ancien visuel du biome (collisions et attributs conservés) et archive l'habillage prototype.
 local function retire(model: Model, index: number)
 	for _, name in { "Sol", "Chemin", "Falaise", "Porte", "PortePilier" } do
@@ -253,14 +281,14 @@ local function retire(model: Model, index: number)
 			end
 		end
 	end
-	-- CQ V9 : blocs prototypes « Cristal » (pylônes jaunes du biome 7, cristaux des biomes 5 et 8) encore visibles
-	-- au milieu du décor de la maquette : archivés (pas supprimés), comme l'ancien habillage.
+	-- blocs prototypes encore visibles au milieu du décor de la maquette : archivés (pas supprimés), comme l'ancien
+	-- habillage
 	for _, p in model:GetChildren() do
-		if p:IsA("BasePart") and p.Name == "Cristal" then
+		if p:IsA("BasePart") and PROTOTYPES[p.Name] then
 			local arch = ServerStorage:FindFirstChild("ArchivesDecor") or Instance.new("Folder")
 			arch.Name = "ArchivesDecor"
 			arch.Parent = ServerStorage
-			p.Name = string.format("Biome%02d_Cristal", index)
+			p.Name = string.format("Biome%02d_%s", index, p.Name)
 			p.Parent = arch
 		end
 	end
@@ -295,12 +323,12 @@ end
 -- ni près des nids (|x| ≥ 93). Seulement si le décor Monde9 du biome est réellement posé.
 local BERGE_SEG = 10
 local BERGE_X0, BERGE_X1 = 93, 100
-function Monde9.berges(model: Model, index: number)
+function Monde9.berges(model: Model, index: number, source: number?)
 	local mod = script.Parent:FindFirstChild("BergesBiomes")
 	if not mod or not mod:IsA("ModuleScript") then
 		return
 	end
-	local data = ((require :: any)(mod) :: { [number]: { gauche: { number }, droite: { number } } })[index]
+	local data = ((require :: any)(mod) :: { [number]: { gauche: { number }, droite: { number } } })[source or index]
 	if not data then
 		return
 	end
@@ -332,32 +360,121 @@ function Monde9.berges(model: Model, index: number)
 end
 local berges = Monde9.berges
 
+-- Audit (F44) : plaque gravée d'un panneau de porte. Visible du côté -Z de `cf`. fond = false : texte seul (le panneau
+-- sculpté de la maquette sert de fond).
+local function plaque(parent: Instance, nom: string, texte: string, cf: CFrame, fond: boolean)
+	local p = Instance.new("Part")
+	p.Name = nom
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Material = Enum.Material.SmoothPlastic
+	p.Color = Color3.fromRGB(38, 28, 66)
+	p.Transparency = if fond then 0 else 1
+	p.Size = Vector3.new(46, 7.2, 0.3)
+	p.CFrame = cf
+	local g = Instance.new("SurfaceGui")
+	g.Name = "Gravure"
+	g.Face = Enum.NormalId.Front
+	g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	g.PixelsPerStud = 20
+	g.LightInfluence = 0.15
+	g.MaxDistance = 260 -- une face gravée reste dessinée même si la pièce est masquée de loin (Monde9Lod)
+	local t = Instance.new("TextLabel")
+	t.BackgroundTransparency = 1
+	t.Size = UDim2.fromScale(0.86, 0.62)
+	t.Position = UDim2.fromScale(0.07, 0.19)
+	t.Font = Enum.Font.FredokaOne
+	t.TextScaled = true
+	t.TextColor3 = Color3.fromRGB(255, 251, 243)
+	t.Text = texte
+	local s = Instance.new("UIStroke")
+	s.Thickness = 4
+	s.Color = Color3.fromRGB(24, 14, 46)
+	s.Parent = t
+	t.Parent = g
+	g.Parent = p
+	p:SetAttribute("M9Lod", 4)
+	CollectionService:AddTag(p, "M9Lod")
+	p.Parent = parent
+end
+
+-- Audit (F44) : l'arche de blocs du village occupait exactement la place du seuil sculpté du biome 1 et le cachait
+-- (son titre était de plus coupé par la poutre). Masquée, pas supprimée, quand le seuil sculpté est posé.
+local function retireArcheVillage(model: Model)
+	local zone = model.Parent
+	local racine = zone and zone.Parent
+	local village = racine and racine:FindFirstChild("Village")
+	if not village then
+		return
+	end
+	for _, p in village:GetChildren() do
+		if p:IsA("BasePart") and p.Name:match("^Arche_[GDH]") then
+			p.Transparency = 1
+			p.CanCollide = false
+			p.CanQuery = false
+			for _, g in p:GetChildren() do
+				if g:IsA("BillboardGui") then
+					g.Enabled = false
+				end
+			end
+		end
+	end
+end
+
 function Monde9.apply(model: Model, index: number): boolean
-	if not table.find(GameConfig.Monde9.Biomes, index) then
+	if not Monde9.prevu(index) then
 		return false
 	end
-	local d = dataOf(index)
-	local miss = Monde9.missing(index)
+	local va = variante(index)
+	local source = if va then va.Source else index
+	local d = dataOf(source)
+	local miss = Monde9.missing(source)
 	if not d or #miss > 0 then
 		warn(string.format("[Monde9] biome %d : %d maillage(s) absent(s), ancien décor conservé", index, #miss))
 		return false
 	end
-	local f = meshFolder(index) :: Instance
+	local f = meshFolder(source) :: Instance
 	local folder = Instance.new("Folder")
 	folder.Name = "Monde9"
+	-- les 12 biomes ont la même disposition : le décor d'un autre biome se pose par simple décalage
+	local centre = Layout.biomeCenter(index)
+	local decalage = centre - Layout.biomeCenter(source)
+	local np, n2 = Layout.NidPercheLocal, Layout.nestLocal(2)
+	local perche = Vector3.new(np.X - n2.X, np.Y - 0.6, np.Z - n2.Z) -- -0,6 : œuf au même niveau dans le nid qu'au sol
+	local function lueur(hex: string): string
+		return if va then va.Lueurs[hex] or va.Lueur else hex
+	end
 	local count, retires = 0, 0
 	for _, p in d.parts do
 		local n = d.names[p.k]
-		if blocksGameplay(n[1], p.cf.Position, index, p.size) then
+		local nom = n[1] :: string
+		if va and nom:find("^U_Txt") then
+			continue -- nom du biome d'origine : le vrai nom est gravé plus bas
+		end
+		if blocksGameplay(nom, p.cf.Position, source, p.size) then
 			retires += 1
 			continue
 		end
-		local src = f:FindFirstChild(n[1], true) :: MeshPart
+		local src = f:FindFirstChild(nom, true) :: MeshPart
 		local part = src:Clone()
-		part.Name = n[1]
-		part.Size = p.size
-		part.CFrame = p.cf + Vector3.new(0, lift(n[1]), 0)
-		style(part, { n[2], n[3], n[4] }, p.size)
+		part.Name = nom
+		local taille = p.size
+		local cf = p.cf + decalage + Vector3.new(0, lift(nom), 0)
+		if nom:find("^U_Terrain") then
+			-- audit (F59) : relief de 258 studs centré à +1 pour un biome de 260 : fente de 2 studs sur le vide entre deux
+			-- biomes. Étiré de moins de 1 % et recentré : les reliefs se rejoignent.
+			taille = Vector3.new(taille.X, taille.Y, Layout.BiomeLength + 0.4)
+			cf = CFrame.new(cf.X, cf.Y, centre.Z) * cf.Rotation
+		end
+		part.Size = taille
+		part.CFrame = cf
+		style(part, { n[2], if n[3] then lueur(n[3]) else nil, n[4] }, taille)
+		if va and (n[2] == "vc" or n[2] == "verre") then
+			part.Color = Color3.new(va.Teinte[1], va.Teinte[2], va.Teinte[3]) -- multiplie les couleurs par sommet
+		end
 		if p.lod > 0 then
 			part:SetAttribute("M9Lod", p.lod)
 			CollectionService:AddTag(part, "M9Lod")
@@ -366,6 +483,14 @@ function Monde9.apply(model: Model, index: number): boolean
 			end
 		end
 		part.Parent = folder
+		if nom:find("^U_Nid%d+_1_") then
+			-- audit (F8) : le nid perché n'avait aucun décor (œuf posé sur un disque) : copie du nid sculpté du biome
+			local haut = part:Clone()
+			haut.CFrame = cf + perche
+			haut:SetAttribute("Perche", true)
+			haut.Parent = folder
+			count += 1
+		end
 		count += 1
 		if count % 200 == 0 then
 			task.wait()
@@ -387,17 +512,39 @@ function Monde9.apply(model: Model, index: number): boolean
 			break
 		end
 		local a = Instance.new("Attachment")
-		a.WorldPosition = l.pos
+		a.WorldPosition = l.pos + decalage
 		a.Parent = holder
 		local pl = Instance.new("PointLight")
-		pl.Color = Color3.fromHex(l.color)
+		pl.Color = Color3.fromHex(lueur(l.color))
 		pl.Range = range(l.energy)
 		pl.Brightness = 1.2
 		pl.Shadows = false
 		pl.Parent = a
 	end
+	-- audit (F44) : vu depuis les biomes, le dos des panneaux n'était qu'un rectangle lumineux vide ; il indique
+	-- maintenant le chemin du retour, le liseré lumineux de la maquette servant de cadre
+	local porte = centre.Z + Layout.BiomeLength / 2
+	plaque(
+		folder,
+		"PanneauRetour",
+		if index == 1 then "VILLAGE" else "VERS LE VILLAGE",
+		CFrame.new(0, 31, porte - 0.3),
+		true
+	)
+	if va then
+		plaque(
+			folder,
+			"PanneauNom",
+			Catalog.Biomes[index].name,
+			CFrame.new(0, 31, porte + 2.3) * CFrame.Angles(0, math.pi, 0),
+			false
+		)
+	end
 	retire(model, index)
-	berges(model, index)
+	berges(model, index, source)
+	if index == 1 then
+		retireArcheVillage(model)
+	end
 	folder:SetAttribute("DecorRetire", retires) -- CQ V10 final : décors non posés devant nids et gardien
 	folder.Parent = model
 	model:SetAttribute("Monde9", count)

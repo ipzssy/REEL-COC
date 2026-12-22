@@ -4899,7 +4899,8 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 			)
 		end
 		for k = 0, 2 do
-			local a = k * 2 * math.pi / 3 + math.pi / 3
+			-- audit (F31) : une griffe se dressait juste devant la pierre gravée ; l'avant du nid reste libre
+			local a = k * 2 * math.pi / 3
 			local pied = g * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, 3.9)
 			griffe(
 				A,
@@ -4948,7 +4949,7 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		end
 		local function majIncubation()
 			local r = inc:GetAttribute("EggRarity") :: string?
-			local c = if r then Catalog.rarityColor(r) else V3.Rune
+			local c = if r then Catalog.rarityTexte(r) else V3.Rune
 			lueur.Color = c
 			lueur.Brightness = if r then 1.2 else 0.5
 			etincelles.Enabled = r ~= nil
@@ -4964,7 +4965,7 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 			A,
 			"PierreNid",
 			Vector3.new(3.6, 1.4, 0.35),
-			g * CFrame.new(0, 1.0, -4.6) * CFrame.Angles(math.rad(-22), 0, 0),
+			g * CFrame.new(0, 1.2, -4.8) * CFrame.Angles(math.rad(-22), 0, 0),
 			REF.PierreClaire,
 			Enum.Material.Slate
 		)
@@ -5815,9 +5816,25 @@ local function buildBiome(root: Instance, index: number): BiomeRefs
 	BiomeDressing.dress(model, index, nests)
 	-- CQ V6 lot 2 : décor des maquettes V2 si activé et téléversé (visuel seulement, chargé sans bloquer le démarrage)
 	task.spawn(function()
-		local ok, err = pcall(Monde9.apply, model, index)
+		local ok, pose = pcall(Monde9.apply, model, index)
 		if not ok then
-			warn("[Monde9] biome " .. index .. " : " .. tostring(err))
+			warn("[Monde9] biome " .. index .. " : " .. tostring(pose))
+		elseif pose then
+			-- audit : relief ajouté après coup (Monde9 vient d'effacer le relief prototype de ce biome)
+			if index == 1 then
+				WorldAmbience.crete()
+			end
+			local np = Layout.NidPercheLocal
+			WorldAmbience.piton(center + Vector3.new(np.X, 0, np.Z), np.Y, index)
+			local piton = model:FindFirstChild("PitonNidPerche")
+			local blocs: { Instance } = if piton then piton:GetChildren() else {}
+			for _, p in blocs do
+				if p.Name == "Plateforme" and p:IsA("BasePart") then
+					p.Transparency = 1 -- garde une surface d'atterrissage parfaitement plate sous l'herbe
+				else
+					p:Destroy() -- cubes empilés : la vraie roche les remplace, collisions comprises
+				end
+			end
 		end
 	end)
 	local refs: BiomeRefs = { index = index, model = model, nests = nests }
@@ -6111,7 +6128,7 @@ end
 
 function WorldBuilder.build()
 	local root = Workspace:FindFirstChild("Monde") or Build.make("Folder", { Name = "Monde", Parent = Workspace })
-	WorldAmbience.build()
+	WorldAmbience.build(root) -- éclairage, relief et mer
 	buildVillage(root)
 	buildLimits(root)
 	dressVillage(root:FindFirstChild("Village") :: Instance)

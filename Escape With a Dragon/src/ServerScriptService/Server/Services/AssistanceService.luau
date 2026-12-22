@@ -12,6 +12,8 @@ local Layout = require(Shared.Config.Layout)
 local Assistance = require(Shared.Logic.Assistance)
 local RollSocles = require(game.ReplicatedStorage.Shared.Logic.RollSocles)
 local Economy = require(Shared.Logic.Economy)
+local EconomieActive = require(Shared.EconomieActive)
+local Catalog = require(Shared.Catalog)
 local MontureDepart = require(Shared.Logic.MontureDepart)
 local Sensations = require(Shared.Config.Sensations)
 local DataService = require(script.Parent.DataService)
@@ -67,16 +69,41 @@ end
 
 function AssistanceService.facts(p: { [string]: any }): Assistance.Facts
 	local U = GameConfig.Upgrades.LizardHarvestSpeed
-	local lv = p.upgrades.LizardHarvestSpeed or 0
-	-- 2026-12-18 nuit : Roll sur socles PAYANT (un lancement pour tous les socles), plus d'adoption en attente
-	local socles = RollSocles.socles(p.upgrades.RollSlots, GameConfig.Roll :: any)
-	local prixLancement = RollSocles.prixLancement(socles, p.rebirths, GameConfig.Roll :: any)
-	local rollOk = p.money >= prixLancement
-	local prixAttente: number? = nil
-	-- CQ final phase 1 : ne pas conseiller une amélioration qui empêcherait le premier lancement recommandé juste après
+	local niveaux = p.upgrades
+	local lv = niveaux.LizardHarvestSpeed or 0
+	-- V324 : lancer est gratuit, c'est l'ADOPTION du lézard tiré qui se paie (audit F20) : prix du moins cher en attente
 	local nbLezards = compter(p.lizards)
-	local coutAdoption: number? = if nbLezards <= 1 then prixLancement else nil
-	local coutAmelioration = Economy.upgradeCost(U.Base, U.Growth, lv)
+	local prixAttente: number? = nil
+	for _, r in p.rollSlots or {} do
+		local l = if RollSocles.adoptable(r) then Catalog.Lizards[r.lizard] else nil
+		if l then
+			local prix = RollSocles.prixAdoption(l.price, p.rebirths, GameConfig.Roll :: any)
+			prixAttente = math.min(prixAttente or prix, prix)
+		end
+	end
+	-- jamais un conseil d'achat qui empêcherait d'adopter le tout premier lézard
+	local function bloque(cout: number): boolean
+		return nbLezards == 0 and prixAttente ~= nil and p.money - cout < prixAttente
+	end
+	local function achat(id: string): (boolean, number)
+		local u = (GameConfig.Upgrades :: any)[id]
+		local n = niveaux[id] or 0
+		local cout = EconomieActive.coutAmelioration(id, u, n)
+		return n < u.Max and p.money >= cout and not bloque(cout), cout
+	end
+	local vitessePayable = achat("LizardHarvestSpeed")
+	local valeurPayable = achat("OrbSellValue")
+	local lezardsPayable = achat("LizardSlots")
+	local b = GameConfig.Base
+	local places = p.productionSlots or b.StartingProductionSlots
+	local prixHabitat = Economy.slotPrice(
+		places + 1,
+		b.StartingProductionSlots,
+		b.SlotBasePrice,
+		b.SlotPriceGrowth,
+		p.rebirths,
+		b.SlotRebirthPriceIncrease
+	)
 	local baptemeDispo, baptemeConnu = false, false
 	local fb = AssistanceService.faitsBapteme
 	if fb then
@@ -87,12 +114,12 @@ function AssistanceService.facts(p: { [string]: any }): Assistance.Facts
 			return d.slot ~= nil
 		end),
 		unplacedDragons = compter(p.dragons, function(d)
-			return d.slot == nil
+			return d.slot == nil and d.role ~= "mount" and d.role ~= "companion" -- monture, compagnon : à leur place
 		end),
 		orbsSold = p.stats.soldByHand or 0,
 		money = p.money,
 		lizardUpgrades = lv,
-		lizards = compter(p.lizards),
+		lizards = nbLezards,
 		eggsSecured = p.stats.eggsSecured or p.stats.eggsStolen or 0,
 		incubating = compter(p.eggs, function(e)
 			return e.state == "incubating"
@@ -103,10 +130,16 @@ function AssistanceService.facts(p: { [string]: any }): Assistance.Facts
 		end),
 		collector = p.collector or 0,
 		backpack = p.backpack or 0,
-		upgradeAffordable = lv < U.Max and p.money >= Economy.upgradeCost(U.Base, U.Growth, lv),
-		rollAffordable = rollOk,
+		upgradeAffordable = lv < U.Max and vitessePayable,
+		rollAffordable = prixAttente ~= nil and p.money >= prixAttente,
 		adoptPending = prixAttente ~= nil,
-		upgradeBlocksAdopt = coutAdoption ~= nil and nbLezards <= 1 and p.money - coutAmelioration < coutAdoption,
+		upgradeBlocksAdopt = false, -- déjà compté dans chaque « payable » (bloque)
+		habitats = places - b.StartingProductionSlots,
+		habitatPayable = places < b.MaxProductionSlots and p.money >= prixHabitat and not bloque(prixHabitat),
+		valeurOrbes = niveaux.OrbSellValue or 0,
+		valeurPayable = valeurPayable,
+		lezardsActifs = niveaux.LizardSlots or 0,
+		lezardsPayable = lezardsPayable,
 		baptemeDispo = baptemeDispo,
 		baptemeConnu = baptemeConnu,
 		revenu = tonumber(p.totalEarned) or 0,

@@ -60,7 +60,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		contour = 0.2,
 		ajuste = true,
 		x = Enum.TextXAlignment.Center,
-		couleur = hex(pal.couleur),
+		couleur = hex(pal.couleur):Lerp(Kit.BLANC, 0.6), -- audit F34 : bronze sur rayons bruns, illisible
 	})
 	local titrePorte = "« " .. pal.titre .. " de l'arène »"
 	if p.titre then
@@ -106,8 +106,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	)
 	Kit.texte(
 		g,
-		"Classé : seule ta maîtrise compte (statistiques normalisées). Aucune perte en cas de défaite.",
-		{ t = 0.9, couleur = Kit.BLANC, multi = true, x = Enum.TextXAlignment.Center },
+		"Seule ta maîtrise compte : tous les dragons ont la même force. Une défaite retire quelques points de rang, jamais de pièces ni de dragon.",
+		{ t = 0.95, couleur = Kit.BLANC, multi = true, contour = 0.09, x = Enum.TextXAlignment.Center },
 		{ LayoutOrder = 7 }
 	)
 	Kit.ressort(g, 8)

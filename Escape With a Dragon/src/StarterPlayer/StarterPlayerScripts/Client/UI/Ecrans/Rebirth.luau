@@ -29,23 +29,44 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local v = Kit.boite(c, en(0, 0, lg, ctx.h), { fond = hex("ff8a1f"), coin = 1.4, trait = 0.2 })
 	v.ClipsDescendants = true
 	Kit.rayons(v, hex("ffb52e"), 1)
+	-- audit F49 : le multiplicateur cachait la tête du phénix. La tête est en haut, bien visible ; le multiplicateur
+	-- passe en bas, sur un voile sombre.
 	local t = math.max(lg, ctx.h * 0.86) -- au moins la largeur du panneau : aucun bord coupé visible
 	local portrait = Kit.image(v, "D_PhenixDraconique", {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.fromScale(0.5, 1),
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = dim(0.5, 0, 0, if tel then 0 else 0.4),
 		Size = dim(0, t, 0, t),
 		ZIndex = 2,
 	})
 	Kit.coin(portrait, 1.25)
-	Kit.titre(v, "Multiplicateur permanent", 1.25, {
-		Position = dim(0, 0, 0, if tel then 0.4 else 1),
-		Size = dim(1, 0, 0, 1.6),
+	local hm = if tel then 6.2 else 8.6
+	local voile = Kit.boite(v, {
+		Name = "Voile",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = dim(1, 0, 0, hm + 2.4),
 		ZIndex = 3,
+	}, { fond = hex("3a0d05"), coin = 1.25 })
+	Kit.creer("UIGradient", voile, {
+		Rotation = 90,
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.35, 0.3),
+			NumberSequenceKeypoint.new(1, 0),
+		}),
+	})
+	local bas = Kit.zone(v, {
+		Name = "Multiplicateur",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = dim(1, 0, 0, hm),
+		ZIndex = 4,
+	})
+	Kit.titre(bas, "Multiplicateur permanent", 1.25, {
+		Size = dim(1, 0, 0, 1.6),
 	}, { contour = 0.12, x = Enum.TextXAlignment.Center, ajuste = true })
-	local m = Kit.zone(
-		v,
-		{ Position = dim(0, 0, 0, if tel then 1.9 else 2.8), Size = dim(1, 0, 0, if tel then 4 else 5.6), ZIndex = 3 }
-	)
+	local m =
+		Kit.zone(bas, { Position = dim(0, 0, 0, if tel then 1.6 else 2), Size = dim(1, 0, 0, if tel then 4 else 5.6) })
 	Kit.ligne(m, if tel then 0.5 else 0.9, Enum.HorizontalAlignment.Center)
 	local tm = if tel then 3.2 else 4.4
 	local avant = 1 + s.rebirths * rb.MultiplierPerRebirth

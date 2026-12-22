@@ -365,8 +365,8 @@ local function construireUi()
 	g.DisplayOrder = 4
 	local q = Instance.new("TextButton")
 	q.Name = "Quitter"
-	q.AnchorPoint = Vector2.new(0.5, 1)
-	q.Position = UDim2.new(0.5, 0, 1, -96)
+	q.AnchorPoint = Vector2.new(0.5, 0)
+	q.Position = UDim2.new(0.5, 0, 0, 92) -- audit F23 : sous Accueil / Sauvage (avant : sur le bouton Lézards)
 	q.Size = UDim2.fromOffset(118, 34)
 	q.BackgroundColor3 = Color3.fromRGB(60, 40, 28)
 	q.BackgroundTransparency = 0.25

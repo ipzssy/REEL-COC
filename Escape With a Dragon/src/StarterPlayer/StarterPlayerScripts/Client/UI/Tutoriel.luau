@@ -15,11 +15,14 @@ local GameConfig = require(Shared.Config.GameConfig)
 local Layout = require(Shared.Config.Layout)
 local RollSocles = require(Shared.Logic.RollSocles)
 local Assistance = require(Shared.Logic.Assistance)
+local CheminLumiere = require(Shared.Logic.CheminLumiere)
 local Net = require(Shared.Net)
 
 local UI = script.Parent
 local State = require(UI.Parent.Controllers.State)
 local VolFx = require(UI.Parent.Controllers.VolFx)
+local CheminSol = require(UI.Parent.Controllers.CheminSol)
+local Nids = require(UI.Parent.Controllers.Nids)
 local Cartes = require(UI.Cartes)
 local Donnees = require(UI.Donnees)
 local Fenetre = require(UI.Fenetre)
@@ -39,7 +42,15 @@ local DUREE_DEPLIEE = 5 -- secondes avant que la bulle se replie pendant le jeu 
 local ETAPES = AideTextes
 
 -- ===== cibles =====
-type Cible = { ui: GuiObject?, monde: Vector3?, sol: boolean? } -- sol : flèches au sol jusqu'à elle
+-- sol : chemin de lumière au sol jusqu'à elle ; chemin : but du chemin quand la flèche montre une étape (l'arche)
+type Cible = { ui: GuiObject?, monde: Vector3?, sol: boolean?, chemin: Vector3? }
+-- conseils d'achat -> amélioration à montrer dans le menu « Améliorer »
+local ACHATS: { [number]: string } = {
+	[ID.ameliorer_lezards] = "LizardHarvestSpeed",
+	[ID.agrandir_base] = "ProductionSlots",
+	[ID.valeur_orbes] = "OrbSellValue",
+	[ID.plus_de_lezards] = "LizardSlots",
+}
 local function dans(menu: Frame, ...: string): GuiObject?
 	for _, nom in { ... } do
 		local o = menu:FindFirstChild(nom, true)
@@ -87,28 +98,28 @@ local function couve(s: { [string]: any }): (number?, number, number)
 	local total = math.max(1, (mieux.readyAt or t) - (mieux.startedAt or t))
 	return mieux.incubator or 1, reste, 1 - reste / total
 end
--- nid garni le plus proche dans le premier biome (recherche faite une fois par seconde)
+-- nid garni le plus proche dans le premier biome (recherche faite une fois par seconde) ; un nid perché n'est montré
+-- qu'à un joueur en selle
 local nid: Vector3? = nil
 local function chercherNid(pos: Vector3)
-	nid = nil
-	local centre = Layout.biomeCenter(1)
-	local mieux = math.huge
-	for _, p in Workspace:GetDescendants() do
-		if p:IsA("ProximityPrompt") and p.ActionText == "Voler l'œuf" then
-			local o = p.Parent
-			local q = if o and o:IsA("BasePart")
-				then o.Position
-				elseif o and o:IsA("Attachment") then o.WorldPosition
-				elseif o and o:IsA("Model") then o:GetPivot().Position
-				else nil
-			if q and math.abs(q.Z - centre.Z) < Layout.BiomeLength / 2 and (q - pos).Magnitude < mieux then
-				mieux, nid = (q - pos).Magnitude, q
+	local p = Nids.proche(1, pos, lp:GetAttribute("Monture") == nil)
+	nid = if p then p.Position else Layout.biomeCenter(1) + Layout.nestLocal(2) -- pas encore chargé : nid du milieu
+end
+
+-- lézard tiré le moins cher qui attend son adoption : socle, prix, nom
+local function socleAdoptable(s: { [string]: any }): (number?, number?, string?)
+	local socle, mieux, nom = nil :: number?, nil :: number?, nil :: string?
+	for i = 1, GameConfig.Roll.MaxRollSlots do
+		local r = (s.rollSlots or {})[tostring(i)]
+		local l = if RollSocles.adoptable(r) then Catalog.Lizards[r.lizard] else nil
+		if l then
+			local prix = RollSocles.prixAdoption(l.price, s.rebirths, GameConfig.Roll :: any)
+			if not mieux or prix < mieux then
+				socle, mieux, nom = i, prix, l.name
 			end
 		end
 	end
-	if not nid then -- pas encore chargé : le nid du milieu
-		nid = centre + Layout.nestLocal(2)
-	end
+	return socle, mieux, nom
 end
 
 local ARCHE = Vector3.new(0, 5, Layout.WildEntranceZ)
@@ -116,10 +127,8 @@ local function viser(n: number, s: { [string]: any }, pos: Vector3): Cible?
 	local menu, fen = Hud.menu()
 	if fen and menu then
 		-- menu ouvert : on ne guide que s'il sert à l'étape
-		if n == ID.ameliorer_lezards then
-			return {
-				ui = if menu == "Ameliorations" then dans(fen, "Acheter_LizardHarvestSpeed") else dans(fen, "Fermer"),
-			}
+		if ACHATS[n] then
+			return { ui = if menu == "Ameliorations" then dans(fen, "Acheter_" .. ACHATS[n]) else dans(fen, "Fermer") }
 		elseif n == ID.roll or n == ID.adopter_lezard then
 			return { ui = dans(fen, "Fermer") } -- le Roll se lance sur les socles de la base
 		elseif n == ID.ouvrir_index then
@@ -172,14 +181,23 @@ local function viser(n: number, s: { [string]: any }, pos: Vector3): Cible?
 		return base(L.SellZone + Vector3.new(0, 7, 0))
 	elseif n == ID.economies then
 		return { ui = Hud.cible("argent") }
-	elseif n == ID.ameliorer_lezards then
+	elseif ACHATS[n] then
 		return { ui = Hud.cible("ameliorer") }
-	elseif n == ID.roll or n == ID.adopter_lezard then
-		return base(Layout.rollLocal(1) + Vector3.new(0, 6, 0)) -- 2026-12-18 nuit : socles de Roll en 3D
-	elseif n == ID.zone_sauvage or (n == ID.voler_oeuf and pos.Z > Layout.WildEntranceZ) or n == ID.oeuf_a_l_abri then
-		return { monde = ARCHE, sol = true }
-	elseif n == ID.voler_oeuf then
-		return if nid then { monde = nid + Vector3.new(0, 6, 0), sol = true } else nil
+	elseif n == ID.roll then
+		return base(Layout.rollLocal(1) + Vector3.new(-7.5, 5, 3)) -- V324 : le levier (SoclesFx.construireLevier)
+	elseif n == ID.adopter_lezard then
+		-- audit F51 : le socle du lézard qui attend (avant : toujours le premier, même déjà adopté)
+		local i = socleAdoptable(s)
+		return if i then base(Layout.rollLocal(i) + Vector3.new(0, 6, 0)) else nil
+	elseif n == ID.oeuf_a_l_abri then
+		return { monde = ARCHE }
+	elseif n == ID.zone_sauvage or n == ID.voler_oeuf or n == ID.deuxieme_oeuf then
+		if not nid then
+			return nil
+		elseif pos.Z > Layout.WildEntranceZ then
+			return { monde = ARCHE, sol = true, chemin = nid }
+		end
+		return { monde = nid + Vector3.new(0, 6, 0), sol = true, chemin = nid }
 	elseif n == ID.incuber then
 		local occupes = {}
 		for _, e in s.eggs do
@@ -198,23 +216,12 @@ local function viser(n: number, s: { [string]: any }, pos: Vector3): Cible?
 	return { ui = Hud.cible("index") }
 end
 
--- prix du lancement sur tous les socles (2026-12-18 nuit : le Roll se paie au lancement)
-local function prixRoll(s: { [string]: any }): number?
-	local R = GameConfig.Roll :: any
-	return RollSocles.prixLancement(RollSocles.socles((s.upgrades or {}).RollSlots, R), s.rebirths, R)
-end
-
 -- progression montrée sous la consigne : part, texte
 local function avance(n: number, s: { [string]: any }): (number?, string?)
 	if n == ID.eclosion then
 		local i, reste, part = couve(s)
 		if i and reste > 0 then
 			return part, "Prêt dans " .. Donnees.duree(reste)
-		end
-	elseif n == ID.adopter_lezard then
-		local prix = prixRoll(s)
-		if prix then
-			return s.money / prix, Donnees.fmt(math.min(s.money, prix)) .. " / " .. Donnees.fmt(prix) .. " pièces"
 		end
 	end
 	return nil, nil
@@ -234,11 +241,9 @@ local function consigne(n: number, s: { [string]: any }): string
 	elseif n == ID.voler_libre and not s.mounted then
 		return "Monte sur ton dragon (bouton Monture), puis décolle : touche F, bouton « Voler » ou saut maintenu."
 	elseif n == ID.adopter_lezard then
-		local prix = prixRoll(s)
-		if prix and s.money < prix then
-			return "Il te manque "
-				.. Donnees.fmt(prix - s.money)
-				.. " pièces : tes dragons les produisent. Vends tes orbes pour aller plus vite."
+		local _, prix, nom = socleAdoptable(s)
+		if prix and nom then
+			return nom .. " attend sur son socle : adopte-le pour " .. Donnees.fmt(prix) .. " pièces."
 		end
 	end
 	return ETAPES[n].x
@@ -252,7 +257,6 @@ local voiles: { Frame } = {}
 local fleche: ImageLabel
 local pan: Frame
 local carte: GuiObject? = nil
-local pas: { BasePart } = {}
 local montree, depliee, finDepliee = 0, true, 0
 local majBulle: (({ [string]: any }) -> ())? = nil
 local repereInvite: Attachment? = nil -- V253 : point de l'invite « Poser », au-dessus du lit (visible)
@@ -427,9 +431,6 @@ local function effacer()
 		vue = nil
 	end
 	bulle, carte, majBulle = nil, nil, nil
-	for _, p in pas do
-		p.Parent = nil
-	end
 	Hud.aideTutoriel = nil
 	Hud.touches = {}
 end
@@ -656,88 +657,33 @@ local function placer(b: GuiObject, g: ScreenGui, r: { number }?, menu: boolean)
 	b.Position = UDim2.fromOffset(mieux.X, mieux.Y)
 end
 
--- flèches au sol : droit vers la cible, en passant par l'entrée de la base et par l'arche
-local dernierSol = 0
-local function dansBase(b: number, p: Vector3): boolean
-	local l = Layout.Bases[b]:PointToObjectSpace(p)
-	local demi = Layout.BaseSize.X / 2 + 2 -- V312 : base compacte (avant : 54 en dur)
-	return math.abs(l.X) < demi and math.abs(l.Z) < demi
-end
-local function chemin(b: number, de: Vector3, a: Vector3): Vector3
-	if dansBase(b, de) ~= dansBase(b, a) then
-		-- V312 : la porte draconique est au milieu du rempart avant
-		local porte = Layout.toWorld(b, Vector3.new(0, 0, -(Layout.BaseSizeBrut.Z / 2 + 3)) * Layout.Echelle)
-		if (porte - de).Magnitude > 10 then
-			return porte
-		end
-	elseif (de.Z < Layout.WildEntranceZ) ~= (a.Z < Layout.WildEntranceZ) then
-		return Vector3.new(0, 0, Layout.WildEntranceZ)
-	end
-	return a
-end
-local function creerPas()
-	for i = 1, 6 do
-		local p = Instance.new("Part")
-		p.Name = "PasTutoriel"
-		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
-		p.Size = Vector3.new(4, 0.1, 4)
-		p.Transparency = 1
-		local g = Instance.new("SurfaceGui")
-		g.Face = Enum.NormalId.Top
-		g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-		g.PixelsPerStud = 32
-		g.LightInfluence = 0
-		g.Parent = p
-		Kit.image(g, "pas", { Size = UDim2.fromScale(1, 1), Rotation = -90 }) -- pointe vers l'avant de la pièce
-		pas[i] = p
-	end
-end
-local rayon = RaycastParams.new()
-local function sol(b: number, de: Vector3, cible: Vector3?)
+-- chemin au sol vers la cible : par la porte de la base, la route et l'arche (Controllers/CheminSol, partagé avec
+-- l'introduction ; avant l'audit, les flèches allaient tout droit et pointaient de côté)
+local function sol(b: number, cible: Vector3?)
 	if not cible then
-		for _, p in pas do
-			p.Parent = nil
-		end
+		CheminSol.ranger("conseil")
 		return
 	end
-	if os.clock() - dernierSol < 0.05 then
-		return
+	local base = Layout.Bases[b]
+	local function reperes(x: number, z: number): CheminLumiere.P
+		local p = (base * CFrame.new(x, 0, z)).Position
+		return { x = p.X, z = p.Z }
 	end
-	dernierSol = os.clock()
-	rayon.FilterDescendantsInstances = { lp.Character :: any }
-	local a = chemin(b, de, cible)
-	local d = Vector3.new(a.X - de.X, 0, a.Z - de.Z)
-	local long = d.Magnitude
-	local u = if long > 0.1 then d.Unit else Vector3.zAxis
-	local glisse = if Kit.reduit then 0 else (os.clock() * 5) % 6
-	for i, p in pas do
-		local k = 5 + (i - 1) * 6 + glisse
-		local q = de + u * k
-		local hit = if k < long - 2
-			then Workspace:Raycast(q + Vector3.new(0, 5, 0), Vector3.new(0, -22, 0), rayon)
-			else nil
-		if hit then
-			p.CFrame = CFrame.lookAlong(hit.Position + Vector3.new(0, 0.15, 0), u)
-			p.Parent = Workspace
-		else
-			p.Parent = nil
-		end
-	end
-end
-
--- CQ V10 : sans indication, rien de l'aide ne doit rester dans le monde (la dernière flèche au sol restait près du
--- collecteur). Les pièces sont seulement retirées : une nouvelle indication peut revenir à tout moment.
-local function rangerSol()
-	for _, p in pas do
-		p.Parent = nil
-	end
+	local but = { x = cible.X, z = cible.Z }
+	CheminSol.montrer(
+		"conseil",
+		if cible.Z < Layout.WildEntranceZ
+			then CheminLumiere.versNid(reperes, but)
+			else CheminLumiere.versBase(reperes, but),
+		Kit.reduit
+	)
 end
 
 local function image()
 	local v, b = vue, bulle
 	local n, s = etape()
 	if not n or not s then
-		rangerSol()
+		CheminSol.ranger("conseil")
 		return
 	end
 	if not v or not b then
@@ -749,7 +695,7 @@ local function image()
 	local cam = Workspace.CurrentCamera
 	if not g.Enabled or Fenetre.dialogueOuvert() or not racine or not cam then
 		v.Visible = false
-		sol(s.baseIndex, Vector3.zero, nil)
+		sol(s.baseIndex, nil)
 		return
 	end
 	local menu = Hud.menu()
@@ -763,7 +709,7 @@ local function image()
 			carte.Visible = false
 		end
 		cacherVoiles()
-		sol(s.baseIndex, Vector3.zero, nil)
+		sol(s.baseIndex, nil)
 		local ui = c and c.ui
 		if niveau(s) == "complet" and ui and ui.AbsoluteSize.X > 2 then
 			local m = Kit.px(0.6)
@@ -787,7 +733,7 @@ local function image()
 			carte.Visible = false
 		end
 		cacherVoiles()
-		sol(s.baseIndex, Vector3.zero, nil)
+		sol(s.baseIndex, nil)
 		placer(b, g, nil, menu ~= nil)
 		Hud.aideTutoriel = nil
 		Hud.touches = {}
@@ -795,7 +741,7 @@ local function image()
 	end
 	v.Visible = c ~= nil
 	if not c then
-		sol(s.baseIndex, Vector3.zero, nil)
+		sol(s.baseIndex, nil)
 		return
 	end
 	local W, H = g.AbsoluteSize.X, g.AbsoluteSize.Y
@@ -842,7 +788,7 @@ local function image()
 		pan.Visible = false
 		-- refonte V2 : plus de zone assombrie autour de la cible (rien n'est imposé)
 		cacherVoiles()
-		sol(s.baseIndex, Vector3.zero, nil)
+		sol(s.baseIndex, nil)
 	else
 		halo.Visible = false
 		cacherVoiles()
@@ -896,7 +842,7 @@ local function image()
 				carte.Visible = dedans and depliee
 				carte.Position = UDim2.fromOffset(x - tf - Kit.px(0.6), y - tf)
 			end
-			sol(s.baseIndex, racine.Position, if c.sol and s.assist and s.assist.path then w else nil)
+			sol(s.baseIndex, if c.sol and s.assist and s.assist.path then c.chemin or w else nil)
 		end
 	end
 	placer(b, g, r, menu ~= nil)
@@ -904,7 +850,7 @@ local function image()
 		deplier(false)
 		return
 	end
-	if depliee and not menu then
+	if depliee and not menu and lp:GetAttribute("Monture") == nil then -- en selle, Y et B servent à voler
 		Hud.aideTutoriel = { { "Y", "Plus tard" }, { "B", "Masquer l'aide" } }
 		Hud.touches = {
 			Y = function()
@@ -923,8 +869,6 @@ local function image()
 end
 
 function Tutoriel.start()
-	rayon.FilterType = Enum.RaycastFilterType.Exclude
-	creerPas()
 	local signature = ""
 	local function changer()
 		if State.Current then
@@ -963,7 +907,7 @@ function Tutoriel.start()
 			local n, s = etape()
 			local char = lp.Character
 			if n and s and char then
-				if n == ID.voler_oeuf then
+				if n == ID.voler_oeuf or n == ID.zone_sauvage or n == ID.deuxieme_oeuf then
 					chercherNid(char:GetPivot().Position)
 				end
 				if majBulle then

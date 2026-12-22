@@ -146,7 +146,7 @@ local function prise()
 	local rarete = (oeuf and oeuf:GetAttribute("Rarity") :: string?) or inv.rarete or "Commun"
 	local r = Catalog.Rarities[rarete]
 	local ordre = if r then r.order else 1
-	local couleur = Catalog.rarityColor(rarete)
+	local couleur = Catalog.rarityTexte(rarete)
 	local fx = Sensations.prise(ordre, P, SensationsJeu.RaretesMax)
 	SensationsFx.arretImage(fx.arret)
 	SensationsFx.flash(couleur, fx.flash, 0.35 + 0.25 * Sensations.intensite(ordre, SensationsJeu.RaretesMax))

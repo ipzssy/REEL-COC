@@ -40,6 +40,13 @@ export type Facts = {
 	revenu: number?, -- pièces gagnées depuis la création du profil (totalEarned)
 	montureDispo: boolean?, -- une monture (ou le dragon de départ avec son harnais) peut être montée maintenant
 	montureConnue: boolean?, -- monture choisie, selle possédée ou Renaissance : le joueur sait déjà monter
+	-- Audit avant lancement (F20, F53) : suite logique après l'introduction, achats utiles
+	habitats: number?, -- habitats achetés
+	habitatPayable: boolean?,
+	valeurOrbes: number?, -- niveaux de « Valeur des orbes »
+	valeurPayable: boolean?,
+	lezardsActifs: number?, -- niveaux de « Lézards actifs »
+	lezardsPayable: boolean?,
 }
 export type Context = {
 	carryingEgg: boolean, -- vol en cours (le gardien poursuit le porteur) : silence
@@ -182,26 +189,26 @@ Assistance.Hints = {
 		end,
 		-- CQ final phase 1 : après le Roll et l'adoption, et jamais si la dépense bloque l'adoption suivante
 		can = function(f)
-			return f.upgradeAffordable and not f.upgradeBlocksAdopt
+			return f.lizards >= 1 and f.upgradeAffordable and not f.upgradeBlocksAdopt
 		end,
 	},
 	{
+		-- V324 : le lancement est GRATUIT et aucun lézard n'est offert au départ : toujours faisable, connu dès le
+		-- premier lézard (audit F20 : l'ancienne condition, 2 lézards et un prix, taisait le conseil)
 		id = "roll",
 		event = "rolled",
 		known = function(f)
-			return f.lizards >= 2
-		end,
-		can = function(f)
-			return f.placedDragons >= 1
+			return f.lizards >= 1
 		end,
 	},
 	{
 		id = "adopter_lezard",
 		known = function(f)
-			return f.lizards >= 2
+			return f.lizards >= 1
 		end,
+		-- un lézard tiré attend sur son socle et le joueur a de quoi l'adopter
 		can = function(f)
-			return f.rollAffordable
+			return f.adoptPending == true and f.rollAffordable
 		end,
 	},
 	{
@@ -258,6 +265,43 @@ Assistance.Hints = {
 			return f.montureDispo == true and (f.revenu or 0) > 0
 		end,
 	},
+	-- ===== Audit avant lancement (F20, F53) : la suite, une fois le premier lézard au travail =====
+	{
+		id = "deuxieme_oeuf",
+		known = function(f)
+			return f.eggsSecured >= 2 or f.hatched >= 2
+		end,
+		can = function(f, c)
+			return not c.night and f.hatched >= 1
+		end,
+	},
+	{ -- un dragon attend une place : un habitat de plus rapporte tout de suite
+		id = "agrandir_base",
+		known = function(f)
+			return (f.habitats or 0) >= 1
+		end,
+		can = function(f)
+			return f.unplacedDragons >= 1 and f.habitatPayable == true and not f.upgradeBlocksAdopt
+		end,
+	},
+	{
+		id = "valeur_orbes",
+		known = function(f)
+			return (f.valeurOrbes or 0) >= 1
+		end,
+		can = function(f)
+			return f.valeurPayable == true and not f.upgradeBlocksAdopt
+		end,
+	},
+	{ -- seulement avec un deuxième lézard à mettre au travail
+		id = "plus_de_lezards",
+		known = function(f)
+			return (f.lezardsActifs or 0) >= 1
+		end,
+		can = function(f)
+			return f.lizards >= 2 and f.lezardsPayable == true
+		end,
+	},
 } :: { Hint }
 
 Assistance.Index = {} :: { [string]: number }
@@ -296,34 +340,68 @@ function Assistance.event(s: State, event: string, f: Facts): boolean
 	return Assistance.learn(s, f) or changed
 end
 
--- CQ final phase 1 : ordre de PROPOSITION (l'ordre de Hints reste celui de l'ancien tutoriel : il sert aux textes
--- et à la conversion des anciennes sauvegardes). Le Roll et l'adoption passent avant la première amélioration.
--- V253 : la caresse du dragon de départ passe juste après la pose (apparition -> salut -> caresse -> 1re orbe...).
+-- Ordre de PROPOSITION (l'ordre de Hints reste celui de l'ancien tutoriel : il sert aux textes et à la conversion des
+-- anciennes sauvegardes). Audit avant lancement (F20) : récolter et vendre, tirer un lézard (gratuit), l'adopter, puis
+-- un deuxième œuf et les achats qui rapportent. Monter et voler passent avant le baptême de l'air, facultatif.
 Assistance.Ordre = {} :: { number }
+for _, id in
+	{
+		"rejoindre_base",
+		"poser_dragon",
+		"caresser_dragon",
+		"premiere_orbe",
+		"lezard_transporte",
+		"ramasser_orbes",
+		"vendre",
+		"roll",
+		"adopter_lezard",
+		"monter_dragon",
+		"voler_libre",
+		"bapteme",
+		"zone_sauvage",
+		"voler_oeuf",
+		"oeuf_a_l_abri",
+		"incuber",
+		"eclosion",
+		"agrandir_base",
+		"deuxieme_oeuf",
+		"valeur_orbes",
+		"ameliorer_lezards",
+		"plus_de_lezards",
+		"economies",
+		"ouvrir_index",
+	}
 do
-	local deplaces =
-		{ ameliorer_lezards = true, caresser_dragon = true, bapteme = true, monter_dragon = true, voler_libre = true }
-	for i, h in Assistance.Hints do
-		-- V253 suite : monter son dragon et voler librement passent AVANT le baptême de l'air (facultatif) : le vrai
-		-- vol est proposé dès le 1er revenu ; le baptême ne vient qu'ensuite, s'il n'est pas devenu inutile
-		if h.id == "zone_sauvage" then
-			table.insert(Assistance.Ordre, Assistance.Index.monter_dragon)
-			table.insert(Assistance.Ordre, Assistance.Index.voler_libre)
-		end
-		-- V253 : le baptême de l'air passe avant la zone sauvage (il n'est proposable qu'après la 1re amélioration ou
-		-- 3 min de jeu : il ne coupe jamais le début, et découvrir le vol au village précède la 1re poursuite)
-		if h.id == "zone_sauvage" then
-			table.insert(Assistance.Ordre, Assistance.Index.bapteme)
-		end
-		if not deplaces[h.id] then
-			table.insert(Assistance.Ordre, i)
-		end
-		if h.id == "poser_dragon" then
-			table.insert(Assistance.Ordre, Assistance.Index.caresser_dragon)
-		elseif h.id == "adopter_lezard" then
-			table.insert(Assistance.Ordre, Assistance.Index.ameliorer_lezards)
+	table.insert(Assistance.Ordre, Assistance.Index[id])
+end
+
+-- Achat utile le plus accessible (audit F53 : 6 000 pièces dormaient au bout de 30 minutes, l'objectif de l'écran ne
+-- parlait que de l'Index). Chaque prix est pondéré par ce que l'achat apporte MAINTENANT ; le plus petit gagne.
+export type Achats = {
+	sansHabitat: number, -- dragons qui attendent une place
+	deborde: boolean, -- les orbes s'accumulent : les lézards ne suivent plus
+	lezards: number, -- lézards possédés
+	actifs: number, -- lézards qui peuvent travailler en même temps
+	prix: { [string]: number }, -- amélioration -> prix du prochain niveau (absente : niveau maximal)
+}
+function Assistance.achat(a: Achats): (string?, number)
+	local poids: { [string]: number } = {
+		ProductionSlots = if a.sansHabitat > 0 then 0.5 else 1.6,
+		OrbSellValue = 1,
+		LizardHarvestSpeed = if a.lezards == 0 then math.huge elseif a.deborde then 0.6 else 2,
+		LizardSlots = if a.lezards <= a.actifs then math.huge elseif a.deborde then 0.5 else 1.8,
+		RollSlots = 1.5,
+		RollLuck = 2.5,
+	}
+	local id: string? = nil
+	local note, cout = math.huge, 0
+	for _, x in { "ProductionSlots", "OrbSellValue", "LizardHarvestSpeed", "LizardSlots", "RollSlots", "RollLuck" } do
+		local p = a.prix[x]
+		if p and p * poids[x] < note then
+			id, note, cout = x, p * poids[x], p
 		end
 	end
+	return id, cout
 end
 
 -- L'indication à montrer maintenant (nil : rien). Ne modifie pas l'état.
@@ -359,7 +437,7 @@ function Assistance.fromTutorial(s: State, step: number?)
 	end
 end
 
--- Premier Roll d'un joueur qui n'a que son lézard de départ : un Commun (adoptable pour 250 pièces), une seule fois
+-- Premier Roll d'un joueur sans lézard (ou avec son seul lézard de départ, anciens profils) : un Commun (adoptable pour 250 pièces), une seule fois
 -- par profil (`used` = drapeau enregistré). Ne dépend plus d'une étape : valable que l'aide soit active ou non.
 function Assistance.guaranteedRoll(used: boolean?, lizards: number): boolean
 	return not used and lizards <= 1

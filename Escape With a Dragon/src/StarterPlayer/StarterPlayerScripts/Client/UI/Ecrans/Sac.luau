@@ -87,8 +87,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		Kit.texte(
 			f,
 			if n > 0
-				then "Tout se vend au comptoir VENTE de ta base."
-				else "Récolte les orbes dans le bassin Collecte de ta base.",
+				then "Tout se vend sur le tapis vert « Vente » de ta base."
+				else "Prends les orbes au collecteur, au milieu de ta base.",
 			{ t = 0.95, couleur = Kit.SOURD, multi = true },
 			{ Position = dim(0, m, 0, y + 2.1), Size = dim(0, li, 0, 0) }
 		)
@@ -103,7 +103,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	vt.Name = "ValeurSac"
 	Kit.bouton(
 		f,
-		"Aller au comptoir",
+		"Aller à la vente",
 		{ cle = "Comptoir", c = "vert", i = "home", t = 1.2 },
 		en(m, yb, li, 3.7),
 		function()

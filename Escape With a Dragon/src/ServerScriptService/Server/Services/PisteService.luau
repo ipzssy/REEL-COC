@@ -49,20 +49,24 @@ local function publier(player: Player, e: Piste.Etat)
 	player:SetAttribute("PisteProgres", Piste.fraction(e, CFG))
 end
 
+-- Le joueur court-il pour de vrai ? À pied, au sol, en mouvement : jamais en vol, ni immobile, ni en duel.
+-- Même règle pour la piste et pour l'œuf porté en aventure (audit F50 : l'œuf entraînait un joueur immobile).
+local function courtPourDeVrai(player: Player): boolean
+	local v = Session.Volatile[player]
+	local root = rootOf(player)
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if not v or not root or not hum or v.mount or player:GetAttribute("EnDuel") == true then
+		return false
+	end
+	local vit = root.AssemblyLinearVelocity
+	return hum.FloorMaterial ~= Enum.Material.Air and Vector3.new(vit.X, 0, vit.Z).Magnitude >= 4
+end
+
 -- indice de la piste sous le joueur (nil = hors de toute piste ou entraînement interdit)
 local function pisteSous(player: Player): number?
 	local v = Session.Volatile[player]
 	local root = rootOf(player)
-	-- V324 (corrections) : on s'entraîne À PIED, en courant pour de vrai (œuf porté permis) ; jamais en vol ni
-	-- en survolant la piste, ni immobile
-	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	if not v or not root or not hum or v.mount or player:GetAttribute("EnDuel") == true then
-		return nil
-	end
-	if
-		hum.FloorMaterial == Enum.Material.Air
-		or Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z).Magnitude < 4
-	then
+	if not v or not root or not courtPourDeVrai(player) then
 		return nil
 	end
 	-- 2026-12-19 : seul le PROPRIÉTAIRE s'entraîne sur sa piste (un visiteur peut la regarder, pas l'utiliser)
@@ -121,7 +125,7 @@ local function tick()
 		end
 		-- expérience d'AVENTURE : porter un véritable œuf À PIED fait progresser la piste, à taux réduit
 		-- (V324, corrections : plus en vol, le vol ne donne jamais de vitesse)
-		if v.carryingEgg and not v.mount then
+		if v.carryingEgg and courtPourDeVrai(player) then
 			local d = math.clamp(now - (aventure[player] or now), 0, 1)
 			aventure[player] = now
 			if d > 0 then
@@ -153,6 +157,8 @@ local function tick()
 		progresser(player, profile, dt, "Piste")
 	end
 end
+
+PisteService.tick = tick -- essais automatiques (tests/sauvegardes_audit)
 
 -- ===== Construction : piste compacte, sol de runes, petites statues de dragons =====
 local PIERRE = Color3.fromRGB(150, 140, 128)

@@ -25,6 +25,7 @@ local State = require(script.Parent.State)
 local CreatureAnim = require(script.Parent.CreatureAnim)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
 local Donnees = require(script.Parent.Parent.UI.Donnees)
+local Notifs = require(script.Parent.Parent.UI.Notifs)
 
 local SoclesFx = {}
 local lp = Players.LocalPlayer
@@ -533,7 +534,7 @@ local function poserLezard(base: number, i: number, r: { [string]: any }): Resul
 		string.upper(Donnees.rarete(species.rarity)) .. " · " .. probaTexte(odds[species.id]),
 		0.26,
 		0.2,
-		couleur
+		Catalog.rarityTexte(species.rarity)
 	)
 	etiquette(
 		fond,
@@ -969,7 +970,7 @@ local function majUi(s: { [string]: any })
 	for _, r in NOMS_COURTS do
 		local p = parR[r]
 		if p and p > 0 then
-			local c = Catalog.rarityColor(r)
+			local c = Catalog.rarityTexte(r, true)
 			table.insert(
 				lignes,
 				string.format('<font color="#%s">%s</font>  %s', c:ToHex(), Donnees.rarete(r), probaTexte(p))
@@ -1072,8 +1073,11 @@ function SoclesFx.start()
 			task.wait(0.2)
 			local s = State.Current
 			if s then
-				local visible = pres(s)
+				-- audit F76 : un menu ouvert reste entier, le panneau se retire au lieu de cacher son coin
+				local hud = lp.PlayerGui:FindFirstChild("HUD")
+				local visible = pres(s) and not (hud and hud:FindFirstChild("Fenetre"))
 				ui.gui.Enabled = visible
+				Notifs.ecarter(if visible then math.ceil(ui.panneau.AbsoluteSize.X) + 12 else 0)
 				if visible then
 					if next(odds) == nil then
 						local ok, o = pcall(function()

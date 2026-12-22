@@ -21,6 +21,9 @@ local Shared = game.ReplicatedStorage.Shared
 local Net = require(Shared.Net)
 local Cfg = require(Shared.Config.Arene)
 local AreneCombat = require(Shared.Logic.AreneCombat)
+local CorpsVivant = require(Shared.Logic.CorpsVivant)
+local HabitatsVol = require(Shared.Config.HabitatsVol) :: any
+local Catalog = require(Shared.Catalog)
 local CreatureAnim = require(script.Parent.CreatureAnim)
 
 local AreneFx = {}
@@ -353,7 +356,7 @@ local function construireCombat(info: { [string]: any }): Combat
 		Font = FONT,
 		TextScaled = true,
 		TextColor3 = Color3.new(1, 1, 1),
-		Text = if info.mode == "classe" then "Abandonner (sans perte)" else "Quitter l'entraînement",
+		Text = if info.mode == "classe" then "Abandonner" else "Quitter l'entraînement",
 	})
 	coin(quitter, 0.3)
 	trait(quitter)
@@ -367,7 +370,7 @@ local function construireCombat(info: { [string]: any }): Combat
 		quitter.Text = if info.mode == "classe" then "Confirmer : défaite classée" else "Confirmer"
 		task.delay(3, function()
 			if quitter.Parent then
-				quitter.Text = if info.mode == "classe" then "Abandonner (sans perte)" else "Quitter l'entraînement"
+				quitter.Text = if info.mode == "classe" then "Abandonner" else "Quitter l'entraînement"
 			end
 		end)
 	end)
@@ -492,7 +495,7 @@ local function montrerResultat(c: Combat, r: { [string]: any })
 		table.insert(
 			lignes,
 			if r.abandon == r.toi
-				then "Tu as quitté le duel : défaite classée, aucune perte."
+				then "Tu as quitté le duel : défaite classée."
 				else `{r.adversaire} a quitté le duel : victoire.`
 		)
 	end
@@ -686,6 +689,18 @@ local function surFx(data: { [string]: any })
 	end
 end
 
+-- audit F39 : les combattants respirent et bougent (avant : figés sur leur plot), ailes à l'échelle de la base
+local function animer(m: Instance)
+	if not m:IsA("Model") or not m:GetAttribute("AreneCote") then
+		return
+	end
+	local sp = Catalog.Dragons[m:GetAttribute("AreneEspece") :: any]
+	if sp then
+		CreatureAnim.allongerAiles(m, CorpsVivant.facteurAiles(sp.id, sp.archetype or "", HabitatsVol.Ailes))
+	end
+	CreatureAnim.loop(m, "Repos")
+end
+
 -- marque des dragons pilotés par l'IA (jamais présentés comme des joueurs)
 local function marquerIA(m: Instance)
 	if not m:IsA("Model") or m:GetAttribute("AreneIA") ~= true then
@@ -744,12 +759,77 @@ local function surEtat(e: { [string]: any })
 	voile("ultime", if mien.prep or mien.etourdi then 1 else 1 - mien.jauge / CC.Jauge)
 end
 
+-- ===== recherche d'un adversaire (audit F35 : rien ne disait que la recherche continuait) =====
+local recherche: { gui: ScreenGui, texte: TextLabel, depuis: number }? = nil
+local function majRecherche(enFile: boolean)
+	if not enFile then
+		if recherche then
+			recherche.gui:Destroy()
+			recherche = nil
+		end
+		return
+	end
+	if recherche then
+		return
+	end
+	local gui = creer("ScreenGui", player:WaitForChild("PlayerGui"), {
+		Name = "AreneRecherche",
+		ResetOnSpawn = false,
+		DisplayOrder = 6,
+	})
+	local f = creer("Frame", gui, {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 58),
+		Size = UDim2.fromOffset(430, 44),
+		BackgroundColor3 = hex("3b1d1d"),
+		BackgroundTransparency = 0.08,
+	})
+	creer("UISizeConstraint", f, { MaxSize = Vector2.new(430, 44) })
+	coin(f, 0.35)
+	trait(f, hex("ffc42e"), 2)
+	local l = texte(f, "", {
+		Position = UDim2.fromScale(0.04, 0.2),
+		Size = UDim2.fromScale(0.66, 0.6),
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	local b = creer("TextButton", f, {
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.fromScale(0.98, 0.5),
+		Size = UDim2.fromScale(0.24, 0.72),
+		BackgroundColor3 = hex("5a6478"),
+		Font = FONT,
+		TextScaled = true,
+		TextColor3 = Color3.new(1, 1, 1),
+		Text = "Annuler",
+	})
+	coin(b, 0.35)
+	trait(b, ENCRE, 1.5)
+	b.Activated:Connect(function()
+		envoyer("ArenaCancel")
+	end)
+	local r = { gui = gui, texte = l, depuis = os.clock() }
+	recherche = r
+	task.spawn(function()
+		while recherche == r do
+			local t = math.floor(os.clock() - r.depuis)
+			local occupe = AreneFx.profil and AreneFx.profil.occupe
+			l.Text = if player:GetAttribute("Monture") ~= nil
+				then "Arène : descends de ton dragon"
+				elseif player:GetAttribute("CarryingEgg") == true then "Arène : rapporte d'abord ton œuf"
+				elseif occupe then `Colisée occupé : tu es dans la file ({t} s)`
+				else `Recherche d'un adversaire… {t} s`
+			task.wait(0.5)
+		end
+	end)
+end
+
 local function surEvenement(nom: string, data: { [string]: any })
 	if nom == "fx" then
 		surFx(data)
 		return
 	end
 	if nom == "debut" then
+		majRecherche(false)
 		fermerCombat()
 		local ok, Hud = pcall(require, (script.Parent.Parent :: any).UI.Hud)
 		if ok then
@@ -781,8 +861,11 @@ local function surEvenement(nom: string, data: { [string]: any })
 		local sien = if c.toi == "A" then data.B else data.A
 		c.vues.moi.sous.Text = `{mien.nom} · {mien.famille} · {nomElement(mien.element)}`
 		c.vues.lui.sous.Text = `{sien.nom} · {sien.famille} · {nomElement(sien.element)}`
-		remplir(c.vues.moi.pv, 1)
-		remplir(c.vues.lui.pv, 1)
+		for _, x in { { c.vues.moi, mien }, { c.vues.lui, sien } } :: { { any } } do
+			remplir(x[1].pv, 1)
+			local pv = math.floor(x[2].pv or 0)
+			x[1].pvT.Text = `{pv} / {pv}` -- audit F40 : la jauge pleine gardait le « 0 » de la manche précédente
+		end
 		remplir(c.vues.moi.jauge, 0)
 		remplir(c.vues.lui.jauge, 0)
 		majAffinite(c, data.A, data.B)
@@ -823,6 +906,7 @@ function AreneFx.start()
 	Net.event("ArenaProfile").OnClientEvent:Connect(function(p)
 		AreneFx.profil = p
 		AreneFx.version += 1
+		majRecherche(p.enFile == true and p.enDuel ~= true)
 		local f = AreneFx.surProfil
 		if f then
 			task.spawn(f)
@@ -850,6 +934,7 @@ function AreneFx.start()
 		if col then
 			col.ChildAdded:Connect(function(m)
 				task.wait(0.2)
+				pcall(animer, m)
 				pcall(marquerIA, m)
 			end)
 		end
