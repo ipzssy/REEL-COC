@@ -102,36 +102,35 @@ local function tuile(
 	local f = Kit.boite(
 		g,
 		{ LayoutOrder = ordre, Name = "Case_" .. o.nom },
-		{ coin = 1.05, trait = 0.17, fond = if o.connu then o.couleur else hex("9fb3c9") }
+		{ coin = 0.9, trait = 0.17, fond = if o.connu then o.couleur else hex("3f4467") }
 	)
 	if o.connu and o.sequence then
 		f.BackgroundColor3 = Kit.BLANC
 		creer("UIGradient", f, { Color = o.sequence, Rotation = 45 })
 	end
-	local m, hb = px(0.3), px(if Kit.tel() then 3.4 else 3.7)
-	local v = Kit.boite(
-		f,
-		{ Position = UDim2.fromOffset(m, m), Size = UDim2.fromOffset(l - 2 * m, h - 2 * m - hb) },
-		{ coin = 0.7, trait = 0.12, fond = if o.connu then Kit.eclaircir(o.couleur, 0.35) else hex("c9d8e7") }
-	)
-	Kit.ecailles(v, 0.7, 0.3)
+	local hb = px(if Kit.tel() then 3.4 else 3.7)
+	local v = Kit.zone(f, { Size = UDim2.fromOffset(l, h - hb) })
+	if o.connu then
+		Kit.lueur(v, 1, 0.7)
+	end
 	o.dessin(v)
-	local b = Kit.boite(
-		f,
-		{ Position = UDim2.fromOffset(m, h - m - hb), Size = UDim2.fromOffset(l - 2 * m, hb) },
-		{ coin = 0.6, trait = 0.12, fond = if o.connu then Kit.BLANC else hex("e9f1f9") }
-	)
+	local b = creer("Frame", f, {
+		Position = UDim2.fromOffset(0, h - hb),
+		Size = UDim2.fromOffset(l, hb),
+		BackgroundColor3 = if o.connu then o.couleur:Lerp(Kit.NOIR, 0.7) else Kit.PUITS,
+	})
+	Kit.coin(b, 0.9, "bas")
 	Kit.titre(
 		b,
 		if o.connu then o.nom else "???",
 		1.15,
 		{ Position = dim(0, 0.3, 0, 0.25), Size = dim(1, -0.6, 0, 1.6) },
-		{ ajuste = true, x = CENTRE, couleur = if o.connu then nil else Kit.SOURD }
+		{ ajuste = true, x = CENTRE, contour = 0.12, couleur = if o.connu then nil else Kit.SOURD }
 	)
 	Kit.texte(
 		b,
 		o.sous,
-		{ t = 0.95, police = "gras", ajuste = true, x = CENTRE, couleur = Kit.SOURD },
+		{ t = 0.95, police = "gras", ajuste = true, x = CENTRE, couleur = if o.connu then hex("ffe08a") else Kit.SOURD },
 		{ Position = dim(0, 0.3, 0, if Kit.tel() then 1.8 else 2), Size = dim(1, -0.6, 0, 1.35) }
 	)
 end
@@ -143,7 +142,7 @@ local function centre(v: Instance, part: number, cle: string, noir: boolean)
 		SizeConstraint = Enum.SizeConstraint.RelativeYY,
 	})
 	if noir then
-		i.ImageColor3, i.ImageTransparency = Color3.new(), 0.58
+		i.ImageColor3, i.ImageTransparency = Kit.NOIR, 0.3
 	end
 end
 local function bille(v: Instance, mutation: string, x: number, part: number)
@@ -185,15 +184,26 @@ local function bille(v: Instance, mutation: string, x: number, part: number)
 	creer("UICorner", eclat, { CornerRadius = UDim.new(0.5, 0) })
 end
 
--- biomes dont les œufs peuvent contenir cette rareté (poids réels du catalogue)
-local function ou(rarete: string): string
-	local l = {}
-	for _, e in Catalog.EggList do
-		if (e.rarityWeights[rarete] or 0) > 0 and e.biome then
-			table.insert(l, Donnees.biome(e.biome))
+-- œufs dont peut sortir cette rareté (poids réels du catalogue), la meilleure chance d'abord
+local function ou(rarete: string): { string }
+	local l: { { id: string, part: number, ordre: number } } = {}
+	for i, e in Catalog.EggList do
+		local poids, total = e.rarityWeights[rarete] or 0, 0
+		for _, p in e.rarityWeights do
+			total += p
+		end
+		if poids > 0 and e.biome then
+			table.insert(l, { id = e.id, part = poids / total, ordre = i })
 		end
 	end
-	return table.concat(l, ", ")
+	table.sort(l, function(a, b)
+		return if math.abs(a.part - b.part) > 1e-6 then a.part > b.part else a.ordre < b.ordre
+	end)
+	local ids = {}
+	for i, x in l do
+		ids[i] = x.id
+	end
+	return ids
 end
 
 local GENRES = {
@@ -246,10 +256,10 @@ local function ecran(genre: string): Fenetre.Ecran
 				Text = "",
 				LayoutOrder = i,
 				Size = dim(1, -1, 0, hc),
-				BackgroundColor3 = if a then Kit.eclaircir(x.couleur, 0.16) else Kit.BLANC,
+				BackgroundColor3 = Kit.PANNEAU,
 			})
-			Kit.coin(b, 1)
-			Kit.contour(b, if a then 0.34 else 0.17, if a then Kit.BOUTONS.bleu[1] else Kit.TRAIT)
+			Kit.coin(b, 0.8)
+			Kit.contour(b, if a then 0.32 else 0.13, if a then Kit.OR else nil)
 			local bord = creer("Frame", b, { Size = dim(0, 0.9, 1, 0), BackgroundColor3 = x.couleur })
 			Kit.coin(bord, 0.45)
 			Kit.titre(
@@ -305,27 +315,39 @@ local function ecran(genre: string): Fenetre.Ecran
 		local y = 0
 		local cartes: { any } = {} -- { objet, nom }
 		if especes then
-			Commun.recherche(ctx, c, info.invite, en(x0, 0, ld - 22, 2.8), function(t)
+			local ho = Kit.hauteurChamp(2.8)
+			Commun.recherche(ctx, c, info.invite, en(x0, 0, ld - 22, ho), function(t)
 				for _, x in cartes do
 					x[1].Visible = Commun.contient(x[2], t)
 				end
 			end)
-			local m = Kit.boite(c, en(x0 + ld - 21.4, 0, 21.4, 2.8), { coin = 0.9, trait = 0.15, couleur = Kit.TRAIT })
+			local m = Kit.boite(c, en(x0 + ld - 21.4, 0, 21.4, ho), { coin = 0.7 })
 			Kit.texte(
 				m,
 				"Manquants seulement",
 				{ t = 1, police = "gras", ajuste = true },
 				{ Position = dim(0, 0.8, 0, 0), Size = dim(1, -6.4, 1, 0) }
 			)
-			Kit.interrupteur(m, "Manquants", etat.manquants == true, {
-				AnchorPoint = Vector2.new(1, 0.5),
-				Position = dim(1, if tel then -0.1 else -0.5, 0.5, 0),
-				Size = if tel then dim(0, 5.4, 0, 2.6) else dim(0, 4.6, 0, 2.2),
-			}, function()
+			local function basculer()
 				etat.manquants = not etat.manquants
 				ctx.refaire()
-			end)
-			y = 3.6
+			end
+			Kit.interrupteur(m, "Manquants", etat.manquants == true, {
+				AnchorPoint = Vector2.new(1, 0.5),
+				Position = dim(1, if tel then -0.2 else -0.5, 0.5, 0),
+				Size = if tel then dim(0, 5.4, 0, 2.7) else dim(0, 4.6, 0, 2.2),
+			}, basculer)
+			if Kit.doigt() then -- toute la ligne répond au doigt
+				local ligne = creer("TextButton", m, {
+					Text = "",
+					BackgroundTransparency = 1,
+					Size = UDim2.fromScale(1, 1),
+					ZIndex = 6,
+				})
+				Kit.cliquable(ligne, "ManquantsLigne", basculer)
+				ligne.Selectable = false -- pour le doigt ; à la manette, l'interrupteur suffit
+			end
+			y = ho + 0.8
 			local source: { any } = if genre == "dragons" then Catalog.DragonList :: any else Catalog.LizardList :: any
 			for _, sp in source do
 				if sp.rarity == cat.id and not (etat.manquants and vus[sp.id]) then
@@ -372,7 +394,7 @@ local function ecran(genre: string): Fenetre.Ecran
 									{ "speedLizard", "Vitesse", Donnees.net(sp.moveSpeed) },
 									{ "orb", "Orbes portées", "× " .. sp.capacity },
 								},
-							}, { { "Fermer", "blanc" } })
+							}, { { "Fermer", "neutre" } })
 						else
 							Commun.grandeCarte(ctx, {
 								sp = sp,
@@ -386,7 +408,7 @@ local function ecran(genre: string): Fenetre.Ecran
 									level = 1,
 									power = sp.baseStats.power,
 								})),
-							}, { { "Fermer", "blanc" } })
+							}, { { "Fermer", "neutre" } })
 						end
 					end,
 				}, { LayoutOrder = i })
@@ -509,7 +531,7 @@ local function ecran(genre: string): Fenetre.Ecran
 		else
 			texte = string.format("Encore %d à trouver pour gagner %s, pour toujours.", reste, bonus)
 		end
-		local f = Kit.bande(c, en(x0, ctx.h - 3.5, ld, 3.5), hex("e2f7d8"), hex("2a8410"))
+		local f = Kit.bande(c, en(x0, ctx.h - 3.5, ld, 3.5))
 		Kit.icone(f, if reste == 0 then "sparkle" else "stats", 2.3, { Position = dim(0, 0.8, 0.5, -1.15) })
 		local lb = if reste > 0 and especes then 14.5 else 0
 		Kit.texte(
@@ -526,28 +548,54 @@ local function ecran(genre: string): Fenetre.Ecran
 				{
 					AnchorPoint = Vector2.new(1, 0.5),
 					Position = dim(1, -0.5, 0.5, 0),
-					Size = dim(0, 14, 0, 2.7),
+					Size = dim(0, 14, 0, if tel then 3 else 2.7),
 				},
 				function()
 					if genre == "lizards" then -- 2026-12-18 nuit : le Roll se lance sur les socles de la base
 						ctx.notifier("Info", "Les lézards s'obtiennent aux socles de Roll de ta base.")
 						return
 					end
-					local d = Fenetre.dialogue(
-						ctx.gui,
-						{ titre = cat.nom .. " : où les trouver ?", couleur = "index", l = 46, h = 21 }
-					)
+					-- les œufs en image : avant, une phrase de six noms de biomes dans une boîte vide
+					local oeufs = ou(cat.id)
+					local colonnes = if #oeufs == 4 then 2 else 3
+					local hc, ec = if tel then 4.8 else 5.6, 0.7
+					local rangs = math.ceil(#oeufs / colonnes)
+					local d = Fenetre.dialogue(ctx.gui, {
+						titre = cat.nom .. " : où les trouver ?",
+						couleur = "index",
+						l = 62,
+						h = 6.45 + 2.3 + rangs * (hc + ec) + 4,
+					})
 					Kit.texte(
 						d.corps,
-						"Cette rareté peut sortir des œufs de : " .. ou(cat.id) .. ".",
-						{ t = 1.15, multi = true },
-						{ Position = dim(0, 0, 0, 0.2), Size = dim(1, 0, 0, 0) }
+						"Vole ces œufs, la meilleure chance d'abord :",
+						{ t = 1.15, x = CENTRE },
+						{ Size = dim(1, 0, 0, 1.6) }
 					)
+					local lc = (d.l - (colonnes - 1) * ec) / colonnes
+					for i, id in oeufs do
+						local nom, image = Donnees.oeuf(id)
+						local k, rang = (i - 1) % colonnes, (i - 1) // colonnes
+						local p = Kit.puits(d.corps, en(k * (lc + ec), 2.3 + rang * (hc + ec), lc, hc))
+						p.Name = "Oeuf_" .. i
+						Kit.image(p, image, {
+							AnchorPoint = Vector2.new(0, 0.5),
+							Position = dim(0, 0.2, 0.5, 0),
+							Size = dim(0, hc - 0.2, 0, hc - 0.2),
+						})
+						Kit.titre(
+							p,
+							nom,
+							1.2,
+							{ Position = dim(0, hc + 0.3, 0, 0), Size = dim(1, -hc - 0.9, 1, 0) },
+							{ ajuste = true, contour = 0.12 }
+						)
+					end
 					Kit.bouton(
 						d.corps,
 						"Compris",
 						{ cle = "Compris", c = "bleu" },
-						{ Position = dim(0, 0, 0, d.h - 3.5), Size = dim(1, 0, 0, 3.4) },
+						en((d.l - 24) / 2, d.h - 3.5, 24, 3.4),
 						d.fermer
 					)
 				end

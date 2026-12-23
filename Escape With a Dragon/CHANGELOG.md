@@ -1,6 +1,6 @@
 # CHANGELOG.md
 
-## Audit avant lancement — 2026-12-22 et 23 (lots 8 à 20 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
+## Audit avant lancement — 2026-12-22 au 24 (lots 8 à 21 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
 
 - **Sauvegardes et serveur** : l'absence est mesurée une fois et gardée jusqu'au calcul des gains ; les orbes du collecteur
   gardent leur valeur ; un retour rapide ne perd plus les orbes au-delà de 60 ; orbes en vol créditées au départ ; entrée
@@ -58,6 +58,17 @@
   - Manette : la carte choisie reste sélectionnée à l'ouverture, en défilant et après la grande carte.
   - Selle et fiole refusées en plein vol au lieu de faire tomber le joueur ; aperçu 3D gardé quand l'écran change de format.
   - Poursuite : plus de zone, au fond d'un biome, où le gardien ne pouvait ni attraper ni abandonner.
+- **Lot 21, nouvelles interfaces** (F357 à F369 ; règles : `UI/CHARTE_INTERFACE.md` ; planches `23` à `25`).
+  - Tout est redessiné dans un seul style : écran de jeu, fenêtres, annonces, conseils, éclosion, fusion, Rebirth, duel, poursuite
+    et panneaux de la base. Fond sombre, une couleur par menu, gros chiffres, prix en vert, cartes à la couleur de la rareté.
+  - Aucune fonction retirée. Aucune image ajoutée : cadres, ombres et écailles sont dessinés par Roblox, les icônes sont celles
+    du jeu. « La forge » s'appelle maintenant « Améliorations ».
+  - Menus plus légers : ils glissent au lieu de grandir, les cartes se dessinent trois par trois, une fenêtre fermée est supprimée
+    par petits paquets (`Kit.jeter`).
+  - Téléphone : rien sous les boutons de Roblox ni sur le bouton de saut ; champs et filtres plus hauts.
+  - Index : « Où les trouver ? » montre les œufs en images, la meilleure chance d'abord.
+  - « Lézards au repos » remplace « débordés » quand aucun ne travaille.
+  - Réglages morts retirés : `GameConfig.UI`, cadres d'`IconesV3`.
 - **Tests** : nouvelles suites `arene_serveur`, `absence`, `incubateurs`, `appareil`, `onglets`, `depart`, `graphismes`,
   `annonces`, `formedecor`.
 - Rectification : le message du commit 3c8d2a2 annonce « 33 textes et 21 textes d'économie corrigés ». Deux points n'ont pas été

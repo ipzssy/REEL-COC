@@ -1,10 +1,9 @@
 --!strict
--- Écran 16 : notifications. Œuf rare en bandeau, « Sac plein » près du sac, le reste en petites cartes à droite
--- (3 au plus, 1 sur téléphone). Rien ne couvre le centre de l'écran.
+-- Notifications : cartes de nuit à droite (3 au plus, 1 sur téléphone), la couleur du message dans un carré ; œuf rare en
+-- bandeau, « Sac plein » près du sac. Rien ne couvre le centre de l'écran.
 local joueur = game:GetService("Players").LocalPlayer
 local Donnees = require(script.Parent.Donnees)
 local Kit = require(script.Parent.Kit)
-local Royaume = require(script.Parent.Royaume)
 local dim, creer = Kit.dim, Kit.creer
 local hex = Color3.fromHex
 
@@ -59,7 +58,11 @@ local function placeLibre(calque: Instance?): UDim2
 	end
 	-- audit F165 : au téléphone, la carte passait sous la consigne de l'introduction
 	local bas = Kit.basBandeau(calque)
-	return if bas then UDim2.new(place.X, UDim.new(0, math.max(place.Y.Offset, bas + Kit.px(0.8)))) else place
+	-- et sous le panneau du Roll : elle se range à sa gauche (0,8 rem : sa marge au bord de l'écran)
+	return UDim2.new(
+		if ecart > 0 then UDim.new(1, -ecart - Kit.px(0.8)) else place.X,
+		if bas then UDim.new(0, math.max(place.Y.Offset, bas + Kit.px(0.8))) else place.Y
+	)
 end
 
 -- place les notifications dans l'interface reconstruite. En rem : bas = marge sous la zone (hors téléphone),
@@ -112,16 +115,16 @@ local function placer()
 	end
 	local gui = zone:FindFirstAncestorWhichIsA("ScreenGui")
 	local fen = gui and gui:FindFirstChild("Fenetre")
-	local pan = fen and fen:FindFirstChild("Panneau", true) :: GuiObject?
-	local ecran = gui and gui.AbsoluteSize or Vector2.new(1920, 1080)
+	-- la place qu'elle aura une fois arrivée : pendant l'animation, la bande libre était mal mesurée
+	local cadre: Rect? = if fen then fen:GetAttribute("Place") :: any else nil
 	local minimum = 13 * Kit.rem
-	if pan and pan:IsA("GuiObject") and pan.AbsoluteSize.X > 0 then
-		local gaucheL = pan.AbsolutePosition.X
-		local droiteL = ecran.X - (pan.AbsolutePosition.X + pan.AbsoluteSize.X)
+	if gui and cadre then
+		local gaucheL = cadre.Min.X - gui.AbsolutePosition.X
+		local droiteL = gui.AbsolutePosition.X + gui.AbsoluteSize.X - cadre.Max.X
 		local largeur = math.max(gaucheL, droiteL) - Kit.rem
 		if largeur >= minimum then
 			local aGauche = gaucheL >= droiteL
-			local bas = pan.AbsolutePosition.Y + pan.AbsoluteSize.Y
+			local bas = cadre.Max.Y - gui.AbsolutePosition.Y
 			zone.AnchorPoint = Vector2.new(if aGauche then 0 else 1, 1)
 			zone.Position = if aGauche
 				then UDim2.fromOffset(Kit.rem * 0.5, bas)
@@ -175,46 +178,25 @@ function Notifs.menu(ouvert: boolean)
 	end
 end
 
-local function carte(parent: Instance, couleur: Color3, p: Kit.Props): Frame
-	if Royaume.actif then
-		-- CQ V3 : carte de parchemin cerclée de brun et d'or, sceau de couleur à gauche (thème Royaume draconique)
-		local f = Kit.boite(parent, p, { fond = hex("f6e7c6"), coin = 0.7, trait = 0.22 })
-		local tr = f:FindFirstChildOfClass("UIStroke")
-		if tr then
-			tr.Color = Royaume.CONTOUR
-		end
-		creer("UIGradient", f, {
-			Rotation = 90,
-			Color = ColorSequence.new(hex("fff6dc"), hex("ead4a4")),
-		})
-		local l = creer("Frame", f, {
-			Name = "Lisere",
-			BackgroundTransparency = 1,
-			Position = dim(0, 0.22, 0, 0.22),
-			Size = dim(1, -0.44, 1, -0.44),
-		})
-		Kit.coin(l, 0.5)
-		Kit.contour(l, 0.13, Royaume.LISERE)
-		local b = creer("Frame", f, {
-			Name = "Bord",
-			Position = dim(0, 0.45, 0.5, 0),
-			AnchorPoint = Vector2.new(0, 0.5),
-			Size = dim(0, 3.6, 0, 3.6),
-			BackgroundColor3 = couleur,
-		})
-		Kit.coin(b, 1.8)
-		Kit.contour(b, 0.16, Royaume.CONTOUR)
-		creer("UIGradient", b, {
-			Rotation = 90,
-			Color = ColorSequence.new(couleur:Lerp(Color3.new(1, 1, 1), 0.35), couleur:Lerp(Royaume.CONTOUR, 0.35)),
-		})
-		return f
+-- carte de nuit : pictogramme (ou portrait) dans un carré de la couleur du message, titre de cette couleur, phrase blanche
+local function carte(parent: Instance, couleur: Color3, picto: string, image: string?, p: Kit.Props): Frame
+	local f = Kit.boite(parent, p, { fond = Kit.FOND, coin = 0.8, trait = 0.2 })
+	local b = Kit.boite(f, {
+		Name = "Bord",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = dim(0, 0.8, 0.5, 0),
+		Size = dim(0, 3.5, 0, 3.5),
+	}, { fond = couleur, coin = 0.7, trait = 0.15 })
+	local milieu = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 2 }
+	if image then
+		Kit.image(b, image, milieu).Size = dim(0, 4.2, 0, 4.2)
+	else
+		Kit.picto(b, picto, 2.6, Kit.BLANC, milieu)
 	end
-	local f = Kit.boite(parent, p, { coin = 1.2, trait = 0.2 })
-	local b = creer("Frame", f, { Name = "Bord", Size = dim(0, 1.5, 1, 0), BackgroundColor3 = couleur })
-	Kit.coin(b, 1.1)
-	creer("Frame", f, { Position = dim(0, 0.8, 0, 0), Size = dim(0, 1, 1, 0) }) -- bord droit net
 	return f
+end
+local function clair(c: Color3): Color3 -- la couleur du message, lisible sur la nuit
+	return c:Lerp(Kit.BLANC, 0.4)
 end
 local function entrer(o: Frame)
 	local s = creer("UIScale", o, { Scale = if Kit.reduit then 1 else 0.7 })
@@ -301,7 +283,7 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 	if largeur <= 0 then
 		largeur = taille0.X.Offset
 	end
-	largeur -= Kit.px(5.2 + lb)
+	largeur -= Kit.px(5.4 + lb)
 	-- plusieurs lignes plutôt qu'un texte réduit. Audit F306 : phrase plus grande et à l'encre (brun clair, 0,98 avant)
 	local long = Kit.mesure(texte, CORPS).X > largeur
 	-- audit F26 : hauteur selon le nombre réel de lignes (une phrase longue débordait de la carte)
@@ -316,41 +298,32 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 		retirer(liste[1])
 	end
 	local y0 = (haut - ht - 1.75) / 2
-	local f: Frame, sous: TextLabel
-	Royaume.dans(function() -- CQ V3 : palette Royaume (encre brune, boutons en relief) quand le thème est actif
-		f = carte(zone, hex(g[1]), { LayoutOrder = ordre, Size = dim(1, 0, 0, haut), Name = "Toast" })
-		if op.image then
-			Kit.image(f, op.image, { Position = dim(0, 0.9, 0.5, -2.2), Size = dim(0, 4.4, 0, 4.4), ZIndex = 2 })
-		else
-			Kit.picto(
-				f,
-				g[2],
-				if Royaume.actif then 2.4 else 2.9,
-				if Royaume.actif then Color3.new(1, 1, 1) else hex("b3182c"),
-				{ Position = if Royaume.actif then dim(0, 1.05, 0.5, -1.2) else dim(0, 1.5, 0.5, -1.45), ZIndex = 2 }
-			)
-		end
-		Kit.titre(
-			f,
-			titre or g[3],
-			1.2,
-			{ Position = dim(0, 5.2, 0, y0), Size = dim(1, -5.2 - lb, 0, 1.6), ZIndex = 2 },
-			{ ajuste = true }
-		)
-		sous = Kit.texte(f, texte, { t = CORPS, couleur = Kit.ENCRE, ajuste = not long, multi = long }, {
-			Position = dim(0, 5.2, 0, y0 + 1.75),
-			Size = dim(1, -5.2 - lb, 0, if long then 0 else 1.6),
-			ZIndex = 2,
-		})
-		if op.bouton then
-			Kit.bouton(f, op.bouton[1], { cle = "ActionToast", c = "vert", t = 1.1 }, {
-				AnchorPoint = Vector2.new(1, 0.5),
-				Position = dim(1, -0.6, 0.5, 0),
-				Size = dim(0, 6.4, 0, 3),
-				ZIndex = 3,
-			}, op.bouton[2])
-		end
-	end)
+	local couleur = hex(g[1])
+	local f = carte(zone, couleur, g[2], op.image, {
+		Name = "Toast",
+		LayoutOrder = ordre,
+		Size = dim(1, 0, 0, haut),
+	})
+	Kit.titre(
+		f,
+		titre or g[3],
+		1.2,
+		{ Position = dim(0, 5.1, 0, y0), Size = dim(1, -5.1 - lb, 0, 1.6), ZIndex = 2 },
+		{ ajuste = true, couleur = clair(couleur) }
+	)
+	local sous = Kit.texte(f, texte, { t = CORPS, ajuste = not long, multi = long }, {
+		Position = dim(0, 5.1, 0, y0 + 1.75),
+		Size = dim(1, -5.1 - lb, 0, if long then 0 else 1.6),
+		ZIndex = 2,
+	})
+	if op.bouton then
+		Kit.bouton(f, op.bouton[1], { cle = "ActionToast", c = "vert", t = 1.1 }, {
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = dim(1, -0.6, 0.5, 0),
+			Size = dim(0, 6.4, 0, 3),
+			ZIndex = 3,
+		}, op.bouton[2])
+	end
 	entrer(f)
 	local t: Toast = {
 		o = f,
@@ -391,18 +364,18 @@ local function oeufRare(texte: string)
 	end
 	local parent = zone.Parent :: Frame
 	local tel = Kit.tel()
+	-- au téléphone, sous la vitesse du joueur, qu'il couvrait
+	local y0, haut, ecartHaut = Kit.px(if tel then 6.7 else 7.6), Kit.px(4.6), Kit.px(1)
+	local function place(): UDim2
+		return UDim2.new(0.5, 0, 0, Kit.sousRecherche(parent, y0, haut, ecartHaut))
+	end
 	local f = Kit.boite(parent, {
 		Name = "OeufRare",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(
-			0.5,
-			0,
-			0,
-			Kit.sousRecherche(parent, Kit.px(if tel then 5.8 else 7.6), Kit.px(4.6), Kit.px(1))
-		),
-		Size = dim(0, if tel then 30 else 34, 0, 4.6),
+		Position = place(),
+		Size = dim(0, if tel then 28 else 34, 0, 4.6),
 		ZIndex = 6,
-	}, { fond = hex("f5304f"), coin = 1.2, trait = 0.2 })
+	}, { fond = Kit.FOND, coin = 0.8, trait = 0.2, couleur = Kit.OR })
 	bandeau = f
 	Kit.image(f, "O_Cosmique", { Position = dim(0, -0.8, 0.5, -3.6), Size = dim(0, 7, 0, 7), ZIndex = 2 })
 	Kit.titre(
@@ -410,18 +383,14 @@ local function oeufRare(texte: string)
 		"Œuf rare repéré !",
 		1.6,
 		{ Position = dim(0, 6.4, 0.5, -2), Size = dim(1, -7.2, 0, 2.1) },
-		{ contour = 0.13, ajuste = true }
+		{ contour = 0.13, ajuste = true, couleur = Kit.OR }
 	)
-	Kit.texte(
-		f,
-		texte,
-		{ t = 1.1, contour = 0.1, ajuste = true },
-		{ Position = dim(0, 6.4, 0.5, 0.15), Size = dim(1, -7.2, 0, 1.6) }
-	)
+	Kit.texte(f, texte, { t = 1.1, ajuste = true }, { Position = dim(0, 6.4, 0.5, 0.15), Size = dim(1, -7.2, 0, 1.6) })
 	entrer(f)
 	task.spawn(function()
 		local fin = os.clock() + 6
 		while os.clock() < fin and not introduction() do -- à l'arrivée, l'annonce précède parfois l'introduction
+			f.Position = place() -- la recherche d'un adversaire peut commencer pendant l'annonce
 			task.wait(0.1)
 		end
 		if bandeau == f then
@@ -437,7 +406,8 @@ function Notifs.sacPlein()
 	end
 	local parent = zone.Parent :: Frame
 	local tel = Kit.tel()
-	local f = carte(parent, hex("f2404f"), {
+	local rouge = hex("f2404f")
+	local f = carte(parent, rouge, "backpack", nil, {
 		Name = "SacPlein",
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = dim(0.5, 0, 1, if tel then -13.5 else -14.8),
@@ -445,13 +415,12 @@ function Notifs.sacPlein()
 		ZIndex = 5,
 	})
 	plein = f
-	Kit.symbole(f, "al", 2.5, hex("b3182c"), { Position = dim(0, 1.6, 0.5, -1.25), ZIndex = 2 })
-	Kit.titre(f, "Sac plein", 1.3, { Position = dim(0, 5, 0.5, -1.8), ZIndex = 2 })
+	Kit.titre(f, "Sac plein", 1.3, { Position = dim(0, 5.1, 0.5, -1.8), ZIndex = 2 }, { couleur = clair(rouge) })
 	Kit.texte(
 		f,
 		"Vends tes orbes sur le tapis vert de ta base.",
 		{ t = 1.05, ajuste = true },
-		{ Position = dim(0, 5, 0.5, 0.05), Size = dim(1, -5.6, 0, 1.5), ZIndex = 2 }
+		{ Position = dim(0, 5.1, 0.5, 0.05), Size = dim(1, -5.7, 0, 1.5), ZIndex = 2 }
 	)
 	entrer(f)
 	task.delay(4, function()
@@ -484,7 +453,7 @@ function Notifs.reussite(texte: string)
 		-- largeur d'après le texte : 11 titres de conseil sur 24 dépassaient des 19 rem de la pastille
 		Size = dim(0, math.max(19, Kit.mesure(texte, 1.4, "titre").X / Kit.rem + 4.6), 0, 3.4),
 		ZIndex = 7,
-	}, { fond = Kit.BOUTONS.vert[1], coin = 1.2, trait = 0.2 })
+	}, { fond = Kit.BOUTONS.vert[1], coin = 0.8, trait = 0.2 })
 	Kit.ligne(f, 0.6, Enum.HorizontalAlignment.Center)
 	Kit.symbole(f, "ok", 1.8, Kit.BLANC, { LayoutOrder = 1 })
 	Kit.titre(f, texte, 1.4, { LayoutOrder = 2 }, { contour = 0.12 })

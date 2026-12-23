@@ -11,7 +11,6 @@ local Cartes = require(UI.Cartes)
 local Donnees = require(UI.Donnees)
 local Hud = require(UI.Hud)
 local Kit = require(UI.Kit)
-local Royaume = require(UI.Royaume)
 local dim, creer, px = Kit.dim, Kit.creer, Kit.px
 
 local Resultat = {}
@@ -38,20 +37,18 @@ end
 function Resultat.passer(gui: ScreenGui, clic: () -> ()): GuiButton
 	local b: GuiButton = nil :: any
 	Hud.avec(function()
-		Royaume.dans(function() -- audit F305 : bouton en relief, comme dans les menus (rectangle blanc avant)
-			b = Kit.bouton(
-				gui,
-				if Kit.manette then "Passer (B)" else "Passer",
-				{ cle = "PasserScene", c = "gris", t = 1.3 },
-				{
-					AnchorPoint = Vector2.new(1, 1),
-					Position = dim(1, -1.6, 1, -1.6),
-					Size = dim(0, 10, 0, auDoigt(3.6)),
-					ZIndex = 8,
-				},
-				clic
-			).o
-		end)
+		b = Kit.bouton(
+			gui,
+			if Kit.manette then "Passer (B)" else "Passer",
+			{ cle = "PasserScene", c = "neutre", t = 1.3 },
+			{
+				AnchorPoint = Vector2.new(1, 1),
+				Position = dim(1, -1.6, 1, -1.6),
+				Size = dim(0, 10, 0, auDoigt(3.6)),
+				ZIndex = 8,
+			},
+			clic
+		).o
 	end)
 	if Kit.manette then
 		GuiService.SelectedObject = b
@@ -94,7 +91,7 @@ function Resultat.montrer(gui: ScreenGui, o: Options): boolean
 		-- pénombre du côté de la carte seulement : le dragon reste en pleine lumière
 		local nuit = creer("Frame", fond, {
 			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = Kit.ENCRE,
+			BackgroundColor3 = Kit.NOIR,
 			BackgroundTransparency = 1,
 		})
 		creer("UIGradient", nuit, {
@@ -165,7 +162,7 @@ function Resultat.montrer(gui: ScreenGui, o: Options): boolean
 		-- reflet qui traverse la carte
 		local reflet =
 			creer("Frame", carte, { Name = "Reflet", Size = UDim2.fromScale(1, 1), ZIndex = 6, Visible = anime })
-		Kit.coin(reflet, 1.6 * ech)
+		Kit.coin(reflet, 1.3 * ech)
 		local bande = creer("UIGradient", reflet, {
 			Rotation = 24,
 			Offset = Vector2.new(-1.2, 0),
@@ -177,7 +174,7 @@ function Resultat.montrer(gui: ScreenGui, o: Options): boolean
 				NumberSequenceKeypoint.new(1, 1),
 			}),
 		})
-		local cadre = carte:FindFirstChild("Cadre") :: UIGradient?
+		local cadre = carte:FindFirstChild("Cadre", true) :: UIGradient? -- bord d'une mutation
 
 		-- titre au-dessus du dragon
 		local zt = Kit.zone(fond, {
@@ -229,25 +226,23 @@ function Resultat.montrer(gui: ScreenGui, o: Options): boolean
 		})
 		Kit.ligne(bas, 0.8, Enum.HorizontalAlignment.Center)
 		for i, b in o.boutons do
-			Royaume.dans(function()
-				local x = Kit.bouton(
-					bas,
-					b[1],
-					{ cle = "Resultat_" .. i, c = b[2], i = b[3], gros = not tel, t = if tel then 1.25 else 1.45 },
-					{ LayoutOrder = i, Size = dim(0, 0, 0, hb) },
-					function()
-						if not fini then
-							fini, choisi = true, true
-							if b[4] then
-								b[4]()
-							end
+			local x = Kit.bouton(
+				bas,
+				b[1],
+				{ cle = "Resultat_" .. i, c = b[2], i = b[3], gros = not tel, t = if tel then 1.25 else 1.45 },
+				{ LayoutOrder = i, Size = dim(0, 0, 0, hb) },
+				function()
+					if not fini then
+						fini, choisi = true, true
+						if b[4] then
+							b[4]()
 						end
 					end
-				)
-				if i == 1 and Kit.manette then
-					GuiService.SelectedObject = x.o
 				end
-			end)
+			)
+			if i == 1 and Kit.manette then
+				GuiService.SelectedObject = x.o
+			end
 		end
 
 		-- éclats autour de la carte

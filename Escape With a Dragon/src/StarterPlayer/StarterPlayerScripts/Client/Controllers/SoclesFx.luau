@@ -760,81 +760,86 @@ local function construireUi(cle: string): Panneau
 		ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	})
-	local h = if tel then 15.6 else 15.2
-	-- en bas à droite, au-dessus de la bande d'aide d'une manette. Tablette : au-dessus du bouton de saut de Roblox
-	-- (210 pixels), qu'il cachait ; au téléphone, la place manque et il le couvre, le temps d'être près des socles
-	local bas = if Kit.manette then Kit.px(4.8) elseif tel then Kit.px(0.8) else Kit.px(1.4)
-	if Kit.format == "Tablet" and Appareil.tactile() then
-		bas = 212
+	local h = if tel then 15.45 else 16.8 -- au téléphone, il s'arrête sous « Monture »
+	-- en bas à droite, au-dessus de la bande d'aide d'une manette. Au doigt : au-dessus du bouton de saut de Roblox, qu'il
+	-- cachait (70 pixels de côté sur un petit écran, 120 au-delà)
+	local bas = if Kit.manette then Kit.px(4.8) else Kit.px(1.4)
+	local cam = Workspace.CurrentCamera
+	if not Kit.manette and Kit.doigt() and cam and Appareil.tactile() then
+		bas = if math.min(cam.ViewportSize.X, cam.ViewportSize.Y) <= 500 then 92 else 212
 	end
 	local f = Kit.boite(g, {
 		Name = "Panneau",
 		AnchorPoint = Vector2.new(1, 1),
 		Position = UDim2.new(1, -Kit.px(if tel then 0.8 else 1.4), 1, -bas),
 		Size = dim(0, LARGE, 0, h),
-	}, { coin = 1.3, trait = 0.2 })
-	Royaume.degrade(f, 90, 0, Color3.fromHex("fff6dc"), 0.5, Color3.fromHex("f6e7c6"), 1, Color3.fromHex("ead4a4"))
-	local lisere = Kit.zone(f, { Name = "Lisere", Position = dim(0, 0.2, 0, 0.2), Size = dim(1, -0.4, 1, -0.4) })
-	Kit.coin(lisere, 1.1)
-	Kit.contour(lisere, 0.14, Royaume.LISERE)
-	Royaume.ruban(f, "Roll des lézards", Kit.MENU.roll, 1.3, 2.4, {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = dim(0.5, 0, 0, 0.1),
-	})
+	}, { fond = Kit.FOND, coin = 1, trait = 0.22 })
+	local ht = if tel then 3.2 else 2.9
+	Kit.titre(
+		Royaume.tete(f, Kit.MENU.roll, ht, 1),
+		"Roll des lézards",
+		1.45,
+		{ Position = dim(0, 1, 0, 0), Size = dim(1, -2, 0, ht - 0.2), ZIndex = 3 },
+		{ contour = 0.15, ajuste = true }
+	)
 	local m = 0.9
 	local l = LARGE - 2 * m
 
 	-- levier
-	local corps = Kit.zone(f, { Name = "Levier", Position = dim(0, m, 0, 1.8), Size = dim(0, l, 1, -1.8) })
-	local function pastille(x: number, couleur: string): TextLabel
-		local p = Kit.boite(corps, en(x, 0, (l - 0.6) / 2, 2.4), {
-			fond = Color3.fromHex(couleur),
-			coin = 0.9,
-			trait = 0.14,
-		})
-		return Kit.titre(
-			p,
-			"",
-			1.15,
-			{ Position = dim(0, 0.4, 0, 0), Size = dim(1, -0.8, 1, 0) },
-			{ ajuste = true, contour = 0.11, x = Enum.TextXAlignment.Center }
-		)
+	local yl = ht + (if tel then 0.3 else 0.7)
+	local corps = Kit.zone(f, { Name = "Levier", Position = dim(0, m, 0, yl), Size = dim(0, l, 1, -yl) })
+	local function pastille(x: number, icone: string): TextLabel
+		local p = Kit.puits(corps, en(x, 0, (l - 0.6) / 2, 2.4))
+		Kit.icone(p, icone, 2, { AnchorPoint = Vector2.new(0, 0.5), Position = dim(0, 0.35, 0.5, 0) })
+		return Kit.titre(p, "", 1.15, { Position = dim(0, 2.6, 0, 0), Size = dim(1, -2.9, 1, 0) }, { ajuste = true })
 	end
-	local socles, chance = pastille(0, "2490ff"), pastille((l + 0.6) / 2, "8a3fe0")
-	local y = if tel then 2.7 else 3
-	local bouton =
-		Kit.bouton(corps, "", { cle = "LancerRoll", c = "vert", gros = true, t = 1.6 }, en(0, y, l, 4.4), lancer)
-	y += if tel then 4.6 else 4.8
+	local socles, chance = pastille(0, "roll"), pastille((l + 0.6) / 2, "chance")
+	local y = if tel then 2.65 else 3
+	local bouton = Kit.bouton(
+		corps,
+		"",
+		{ cle = "LancerRoll", c = "vert", gros = true, t = 1.6 },
+		en(0, y, l, if tel then 3.9 else 4.4),
+		lancer
+	)
+	y += if tel then 4.05 else 4.8
 	local info = Kit.texte(
 		corps,
 		"",
-		{ t = 1.05, couleur = Kit.ENCRE, ajuste = true, x = Enum.TextXAlignment.Center },
+		{ t = 1.05, couleur = Kit.SOURD, ajuste = true, x = Enum.TextXAlignment.Center },
 		en(0, y, l, 1.5)
 	)
-	y += if tel then 1.7 else 1.8
+	y += if tel then 1.55 else 1.8
 	Kit.bouton(
 		corps,
 		"Probabilités",
-		{ cle = "Probabilites", c = "bleu", t = 1.1 },
-		en((l - 12) / 2, y, 12, if tel then 4.1 else 2.8),
+		{ cle = "Probabilites", c = "neutre", t = 1.1 },
+		en((l - 12) / 2, y, 12, if tel then 3.2 else 2.8),
 		function()
 			deplier(true)
 		end
 	)
 
 	-- probabilités
-	local probas = Kit.zone(f, { Name = "Tableau", Position = dim(0, m, 0, 1.9), Size = dim(0, l, 1, -2.6) })
-	local hr = (h - 2.6) / RANGEES
+	-- devant l'en-tête (ZIndex 2) : sa croix passait derrière et ne se voyait plus
+	local yt = 3.55
+	local probas = Kit.zone(f, {
+		Name = "Tableau",
+		Position = dim(0, m, 0, yt),
+		Size = dim(0, l, 1, -4.1),
+		ZIndex = 3,
+	})
+	local hr = (h - 4.1) / RANGEES
 	local lignes = {}
 	for i = 1, RANGEES do
 		local r = Kit.boite(probas, {
 			Name = "Rang" .. i,
 			Position = dim(0, 0, 0, (i - 1) * hr),
 			Size = dim(1, 0, 0, hr),
-			BackgroundTransparency = if i % 2 == 1 then 0.75 else 1,
-		}, { fond = Color3.fromHex("c9a566"), coin = 0.4 })
+			BackgroundTransparency = if i % 2 == 1 then 0.3 else 1,
+		}, { fond = Kit.PANNEAU, coin = 0.4 })
 		local function texte(x: Enum.TextXAlignment, k: number, largeur: number): TextLabel
-			return Kit.texte(r, "", { t = math.min(1.25, hr * 0.78), police = "gras", ajuste = true, x = x }, {
+			return Kit.texte(r, "", { t = math.min(1.25, hr * 0.82), police = "gras", ajuste = true, x = x }, {
 				AnchorPoint = Vector2.new(k, 0),
 				Position = dim(k, if k == 0 then 0.4 else -0.4, 0, 0),
 				Size = dim(largeur, -0.6, 1, 0),
@@ -844,8 +849,8 @@ local function construireUi(cle: string): Panneau
 	end
 	Kit.bouton(probas, "", { cle = "FermerProbabilites", c = "rouge", i = "x", t = 1.4 }, {
 		AnchorPoint = Vector2.new(1, 0),
-		Position = dim(1, m + 0.9, 0, -4),
-		Size = if tel then dim(0, 4.2, 0, 4) else dim(0, 3.4, 0, 3.4),
+		Position = dim(1, m - 0.3, 0, (if tel then 0.1 else 0.2) - yt),
+		Size = if tel then dim(0, 3.7, 0, 3) else dim(0, 2.7, 0, 2.5),
 		ZIndex = 5,
 	}, function()
 		deplier(false)
@@ -880,9 +885,7 @@ local function panneau(): Panneau
 		if u then
 			u.gui:Destroy()
 		end
-		Royaume.dans(function()
-			pret = construireUi(cle)
-		end)
+		pret = construireUi(cle)
 		ui = pret
 		deplier(ouvertes)
 	end)
@@ -933,7 +936,7 @@ local function majUi(u: Panneau, s: { [string]: any })
 	local function ligne(r: string, nom: string, p: number)
 		k += 1
 		local x = u.lignes[k]
-		x.nom.Text, x.nom.TextColor3 = nom, Catalog.rarityTexte(r, true)
+		x.nom.Text, x.nom.TextColor3 = nom, Catalog.rarityTexte(r)
 		x.p.Text = Donnees.chance(p)
 	end
 	for _, r in NOMS_COURTS do
@@ -1072,7 +1075,11 @@ function SoclesFx.start()
 				if u then
 					u.gui.Enabled = visible
 				end
-				Hud.coin(visible)
+				Hud.coin(
+					if u and visible
+						then Rect.new(u.f.AbsolutePosition, u.f.AbsolutePosition + u.f.AbsoluteSize)
+						else nil
+				)
 				Notifs.ecarter(if u and visible then math.ceil(u.f.AbsoluteSize.X) + 12 else 0)
 				-- audit F178 : au doigt, les deux invites se chevauchaient, et toucher « Adopter » tirait le levier, ce
 				-- qui remplaçait le lézard ; le levier reste au bouton du panneau, et en face de lui

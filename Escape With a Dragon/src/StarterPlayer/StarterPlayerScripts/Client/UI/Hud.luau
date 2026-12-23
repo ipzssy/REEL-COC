@@ -1,5 +1,5 @@
 --!strict
--- HUD et menus (phase 8, direction « Grand Ciel »). Ce module tient la coque : boutons permanents, ouverture et
+-- Écran de jeu et menus (charte : UI/CHARTE_INTERFACE.md). Ce module tient la coque : boutons permanents, ouverture et
 -- fermeture des écrans (UI/Ecrans), onglets, manette, réglages. Il n'affiche que l'état envoyé par le serveur.
 -- Toute l'interface est mesurée en rem et reconstruite quand l'écran, la taille choisie ou la commande change.
 local ContextActionService = game:GetService("ContextActionService")
@@ -214,41 +214,6 @@ local function gameplay(visible: boolean)
 	end
 end
 
--- phase 2 : un écran « Royaume » est construit et rafraîchi avec la palette du Royaume
-local function portee(c: Courant, f: () -> ())
-	if Royaume.ecran(c.id) then
-		Royaume.dans(f)
-	else
-		f()
-	end
-end
-
--- Validation CQ V3 : sur une matière sombre (antre, forge, autel), le texte posé directement sur le fond (hors des
--- cadres opaques) passe en clair avec un contour ; avant, « Choisir un compagnon » ou « Sur qui l'utiliser ? »
--- restaient brun foncé sur la grotte ou l'autel, illisibles.
-local SOMBRES = { antre = true, forge = true, autel = true }
-local function eclaircir(z: Instance, matiere: string?)
-	if not (matiere and SOMBRES[matiere]) then
-		return
-	end
-	for _, x in z:GetChildren() do
-		if x:IsA("TextLabel") then
-			x.TextColor3 = Color3.fromHex("fff6dc")
-			local t = x:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke")
-			t.Color, t.Thickness, t.Transparency = Color3.fromHex("1a0d05"), 1.5, 0
-			t.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
-			t.Parent = x
-		elseif
-			x:IsA("Frame")
-			and x.BackgroundTransparency >= 0.99
-			and not x:IsA("ScrollingFrame")
-			and not x:FindFirstChildOfClass("UIStroke")
-		then
-			eclaircir(x, matiere) -- conteneur invisible : on descend ; un cadre visible garde ses couleurs
-		end
-	end
-end
-
 local function remplir(c: Courant)
 	local s = State.Current
 	if not s then
@@ -258,14 +223,14 @@ local function remplir(c: Courant)
 	local nom = if sel and sel:IsDescendantOf(c.fen.racine) then sel.Name else nil
 	local defil: { [string]: Vector2 } = {}
 	for _, d in c.fen.corps:GetDescendants() do
-		if d:IsA("ScrollingFrame") then
+		if d:IsA("ScrollingFrame") and not Kit.jete(d) then
 			defil[d.Name] = d.CanvasPosition
 		end
 	end
 	Apercu.detacher(c.fen.racine) -- les aperçus 3D survivent à la reconstruction du menu
 	for _, z in { c.fen.corps, c.fen.droite } do
 		for _, x in z:GetChildren() do
-			if x:IsA("GuiObject") then
+			if x:IsA("GuiObject") and x.Name ~= "Jete" then
 				Kit.jeter(x)
 			end
 		end
@@ -278,21 +243,18 @@ local function remplir(c: Courant)
 	c.ctx.s = s
 	c.ctx.defil = defil
 	c.sig = c.ecran.signature(s, c.ctx.etat)
-	portee(c, function()
-		c.ecran.construire(c.ctx)
-		if c.ecran.droite then
-			c.ecran.droite(c.ctx, c.fen.droite)
-		else
-			Commun.bourse(c.ctx, c.fen.droite)
-		end
-		for _, f in c.vifs do
-			f(s)
-		end
-	end)
-	eclaircir(c.fen.corps, Royaume.matiere(c.id))
+	c.ecran.construire(c.ctx)
+	if c.ecran.droite then
+		c.ecran.droite(c.ctx, c.fen.droite)
+	else
+		Commun.bourse(c.ctx, c.fen.droite)
+	end
+	for _, f in c.vifs do
+		f(s)
+	end
 	local function replacer()
 		for _, d in c.fen.corps:GetDescendants() do
-			if d:IsA("ScrollingFrame") and defil[d.Name] then
+			if d:IsA("ScrollingFrame") and defil[d.Name] and not Kit.jete(d) then
 				d.CanvasPosition = defil[d.Name]
 			end
 		end
@@ -359,9 +321,13 @@ local function recouvrir()
 	end
 	local d = Fenetre.dialogueOuvert()
 	local cadre = if courant then courant.fen.cadre elseif d then d.cadre else nil
-	for _, o in coque:GetChildren() do
-		-- « Ombre » et « …_Lisere » suivent leur plaque
-		if not o:IsA("GuiObject") or o.Name == "Ombre" or string.find(o.Name, "_Lisere", 1, true) then
+	local zones = coque:GetChildren()
+	local etat = coque:FindFirstChild("EtatMonture", true) -- elle dépasse à gauche de la case « Monture »
+	if etat then
+		table.insert(zones, etat)
+	end
+	for _, o in zones do
+		if not o:IsA("GuiObject") then
 			continue
 		end
 		local cache = false
@@ -412,15 +378,11 @@ function ouvrir(nomVoulu: string, sansAnim: boolean?)
 		etat.cherche = nil
 		etat.compte = nil
 	end
-	local function titreDe(nom: string): string
-		local e = ECRANS[nom] :: any
-		return if Royaume.ecran(nom) and e.titreRoyaume then e.titreRoyaume else e.titre
-	end
 	local onglets = {}
-	local gabarit = titreDe(id)
+	local gabarit = ecran.titre
 	for _, o in ongletsDe(groupe) do
 		table.insert(onglets, { id = o[1], texte = o[2], pastille = pastilles(o[1]) })
-		local tt = titreDe(o[1])
+		local tt = ECRANS[o[1]].titre
 		if #tt > #gabarit then
 			gabarit = tt
 		end
@@ -437,7 +399,7 @@ function ouvrir(nomVoulu: string, sansAnim: boolean?)
 	local c: Courant = { id = id, ecran = ecran, sig = "", vifs = {}, actions = {}, noms = {} } :: any
 	local memeGroupe = avant ~= nil and (avant.ecran.groupe or avant.id) == groupe
 	local options: Fenetre.Options = {
-		titre = titreDe(id),
+		titre = ecran.titre,
 		gabarit = gabarit,
 		icone = ecran.icone,
 		couleur = ecran.couleur,
@@ -446,17 +408,13 @@ function ouvrir(nomVoulu: string, sansAnim: boolean?)
 		l = t[1],
 		h = t[2],
 		sansAnim = sansAnim or memeGroupe,
-		centre = ecran.centre,
-		matiere = Royaume.matiere(id),
 		fermer = fermer,
 		onglet = function(autre)
 			ouvrir(autre)
 		end,
 	}
 	c.id = id
-	portee(c, function()
-		c.fen = Fenetre.creer(gui, options)
-	end)
+	c.fen = Fenetre.creer(gui, options)
 	c.fen.racine:SetAttribute("Menu", id)
 	c.ctx = {
 		corps = c.fen.corps,
@@ -491,9 +449,7 @@ function ouvrir(nomVoulu: string, sansAnim: boolean?)
 				end
 				local n, r0 = #c.vifs, Kit.rem
 				Kit.rem = remFen
-				portee(c, function()
-					objet = construire()
-				end)
+				objet = construire()
 				Kit.rem = r0
 				suivis = table.move(c.vifs, n + 1, #c.vifs, 1, {})
 				task.defer(Hud.aide) -- « Y : Protéger » suit le dragon montré
@@ -558,28 +514,25 @@ function Hud.dialogue(o: OptionsDialogue): boolean
 	if courant or Fenetre.dialogueOuvert() or not gui or not gui.Enabled then
 		return false
 	end
-	local rem = math.min(remHud, gui.AbsoluteSize.X * 0.97 / (o.l + 1.8), gui.AbsoluteSize.Y * 0.95 / (o.h + 0.4))
+	local rem = math.min(remHud, gui.AbsoluteSize.X * 0.97 / (o.l + 0.6), gui.AbsoluteSize.Y * 0.95 / (o.h + 0.15))
 	Kit.nouvellesCles() -- F323 : à la deuxième ouverture, « Recuperer_2 » : la manette choisissait « Plus tard »
 	avec(rem, function()
-		Royaume.dans(function()
-			local d = Fenetre.dialogue(gui, {
-				titre = o.titre,
-				couleur = o.couleur,
-				l = o.l,
-				h = o.h,
-				croix = true,
-				ferme = function()
-					surHud = nil
-					o.ferme()
-					gameplay(true)
-					recouvrir()
-					Hud.aide()
-					Hud.Change:Fire()
-				end,
-			})
-			surHud = o
-			o.construire(d)
-		end)
+		local d = Fenetre.dialogue(gui, {
+			titre = o.titre,
+			couleur = o.couleur,
+			l = o.l,
+			h = o.h,
+			ferme = function()
+				surHud = nil
+				o.ferme()
+				gameplay(true)
+				recouvrir()
+				Hud.aide()
+				Hud.Change:Fire()
+			end,
+		})
+		surHud = o
+		o.construire(d)
 	end)
 	gameplay(false)
 	recouvrir()
@@ -611,104 +564,26 @@ local function monter()
 	end
 end
 
--- ===== éléments permanents =====
-local function plaque(p: Kit.Props, rayon: number, violet: boolean?): Frame
-	local q: Kit.Props = p
-	local ombre = creer("Frame", coque, {
-		AnchorPoint = q.AnchorPoint or Vector2.zero,
-		Position = q.Position + dim(0, 0, 0, 0.22),
-		Size = q.Size,
-		BackgroundColor3 = Kit.ENCRE,
-		BackgroundTransparency = 0.67,
-		ZIndex = 1,
-	})
-	ombre.Name = "Ombre"
-	Kit.coin(ombre, rayon)
-	local dy = dim(0, 0, 0, 0.22)
-	q.ZIndex = 2
-	local f: Frame
-	local cadre: Frame? = nil
-	if Kit.theme == "royaume" and violet then
-		f = Royaume.plaque(coque, q, rayon)
-	else
-		f = Kit.boite(coque, q, { coin = rayon, trait = 0.2 })
-		if Kit.theme == "royaume" then -- parchemin cerclé d'or
-			-- liseré posé PAR-DESSUS la plaque (cadre frère qui la suit) : un enfant serait rangé par la disposition
-			-- automatique de la plaque et repousserait son contenu hors de l'écran (jour/nuit vide, vu le 2026-12-15)
-			local c = creer("Frame", coque, {
-				Name = (q.Name or "Plaque") .. "_Lisere",
-				AnchorPoint = f.AnchorPoint,
-				Position = f.Position,
-				Size = f.Size,
-				BackgroundTransparency = 1,
-				ZIndex = 3,
-			})
-			local l = creer("Frame", c, {
-				Name = "Lisere",
-				BackgroundTransparency = 1,
-				Position = dim(0, 0.2, 0, 0.2),
-				Size = dim(1, -0.4, 1, -0.4),
-				ZIndex = 3,
-			})
-			Kit.coin(l, math.max(0.3, rayon - 0.2))
-			Kit.contour(l, 0.14, Royaume.LISERE)
-			for _, prop in { "Position", "Size", "AnchorPoint" } do
-				f:GetPropertyChangedSignal(prop):Connect(function()
-					(c :: any)[prop] = (f :: any)[prop]
-				end)
-			end
-			cadre = c
-		end
-	end
-	-- audit F166 : « Objectif » replié gardait l'ombre du panneau déplié
-	for _, prop in { "Position", "Size", "AnchorPoint" } do
-		f:GetPropertyChangedSignal(prop):Connect(function()
-			(ombre :: any)[prop] = if prop == "Position" then f.Position + dy else (f :: any)[prop]
-		end)
-	end
-	local function suivre()
-		ombre.Visible = f.Visible
-		if cadre then
-			cadre.Visible = f.Visible
-		end
-	end
-	f:GetPropertyChangedSignal("Visible"):Connect(suivre)
-	f.Destroying:Connect(function()
-		if cadre then
-			cadre:Destroy()
-		end
-	end)
-	suivre()
-	return f
-end
-
--- ===== tailles du HUD =====
--- Cases V3 (UI/maquettes_hud_v3, PROPOSITION) : 140 px sur l'écran PC de 1920 px (7,3 rem), 109 px sur le téléphone
--- de 1688 px (5,15 rem). Écrans tactiles : jamais un bouton sous 48 px, jamais une icône de compteur sous 24 px
--- (planche UI/icones_v3/export/_lisibilite.png : 24 px réservé aux compteurs, 48 px et plus pour les boutons).
-local MIN_BOUTON, MIN_COMPTEUR = 48, 24 -- pixels, PROVISOIRE
-local function stylesV3(): boolean
-	return Kit.theme == "royaume" and Kit.IconesV3.Actif
-end
-local function tactile(): boolean
-	return Kit.format == "Phone" or Kit.format == "Tablet"
-end
+-- ===== tailles de l'écran de jeu =====
+-- Écrans tactiles : jamais un bouton sous 48 px, jamais une icône de compteur sous 24 px
+local MIN_BOUTON, MIN_COMPTEUR = 48, 24
 -- taille en rem, relevée au minimum en pixels sur écran tactile
 local function auMoins(rem: number, pixels: number): number
-	return if tactile() then math.max(rem, pixels / Kit.rem) else rem
+	return if Kit.doigt() then math.max(rem, pixels / Kit.rem) else rem
 end
 local function tailleCase(): number
-	local tel = Kit.tel()
-	local t = if stylesV3() then (if tel then 5.15 else 7.3) else (if tel then 4.8 else 5.6)
-	return auMoins(t, MIN_BOUTON)
+	return auMoins(if Kit.tel() then 5.15 else 6.4, MIN_BOUTON)
+end
+local function ecartCase(): number
+	return if Kit.tel() then 1.1 else 1
 end
 -- première ligne libre sous Accueil / Sauvage, en rem depuis le haut de l'écran (à lire dans Hud.avec)
 function Hud.sousNavigation(): number
 	return if Kit.tel() then auMoins(3.6, MIN_BOUTON) + 1.3 else auMoins(4.2, MIN_BOUTON) + 1.7
 end
--- Bandeau d'une phrase (introduction, recherche d'un adversaire), dans Hud.avec et Royaume.dans : sous cette ligne, entre
--- la plaque d'argent et la monture. Au téléphone, trop large pour la place entre les deux, il passe sous la vitesse, et
--- sous l'alerte des lézards (`alerte` : elle ne vient jamais pendant l'introduction).
+-- Bandeau d'une phrase (introduction, recherche d'un adversaire), dans Hud.avec : sous cette ligne, entre l'argent et la
+-- monture. Au téléphone, trop large pour la place entre les deux, il passe sous la vitesse, et sous l'alerte des lézards
+-- (`alerte` : elle ne vient jamais pendant l'introduction).
 function Hud.bandeau(g: ScreenGui, nom: string, liste: { Royaume.BoutonBandeau }, alerte: boolean): Royaume.Bandeau
 	local haut, cote = Hud.sousNavigation(), 13.5
 	if Kit.tel() then
@@ -717,57 +592,14 @@ function Hud.bandeau(g: ScreenGui, nom: string, liste: { Royaume.BoutonBandeau }
 	end
 	return Royaume.bandeau(g, nom, liste, haut, cote)
 end
-local function ecartCase(): number
-	return if stylesV3() then (if Kit.tel() then 1.25 else 1.2) else 1 -- 1,2 : quatre cases tiennent au-dessus des statistiques
-end
 
--- bouton carré du HUD : couleur du menu, icône qui dépasse, nom
-local function carre(
-	parent: Instance,
-	cle: string,
-	icone: string,
-	nom: string,
-	menu: string,
-	ordre: number,
-	clic: () -> ()
-): ((string?) -> (), GuiObject)
-	local tel = Kit.tel()
-	local t = tailleCase()
-	local m = Kit.MENU[menu]
-	if Kit.theme == "royaume" then -- maquettes V2 : écusson à pointe, liseré d'or
-		return Royaume.ecusson(parent, cle, icone, nom, m, ordre, t, clic)
-	end
-	local b = creer("TextButton", nil, {
-		Text = "",
-		LayoutOrder = ordre,
-		Size = dim(0, t, 0, t),
-		BackgroundColor3 = Kit.assombrir(m, 0.6),
-	})
-	Kit.coin(b, 1.4)
-	Kit.contour(b, 0.2)
-	local f = creer("Frame", b, { Name = "Face", Size = dim(1, 0, 1, -0.36) })
-	Kit.coin(f, 1.4)
-	creer("UIGradient", f, { Rotation = 90, Color = ColorSequence.new(Kit.eclaircir(m, 0.7), m) })
-	Kit.ecailles(f, 1.4, 0.2)
-	local ti = if tel then 3 else 3.6
-	Kit.icone(b, icone, ti, { AnchorPoint = Vector2.new(0.5, 0), Position = dim(0.5, 0, 0, -0.55), ZIndex = 2 })
-	Kit.titre(b, nom, 1, {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = dim(0.5, 0, 1, if tel then -0.35 else -0.6),
-		Size = dim(1, 0.5, 0, 1.4),
-		ZIndex = 3,
-	}, { contour = 0.13, ajuste = true, x = Enum.TextXAlignment.Center })
-	Kit.cliquable(b, cle, clic)
-	b.Parent = parent
-	return Kit.pastille(b), b
-end
-
-local function colonne(x: number, droite: boolean, y: number): Frame
+-- ===== éléments permanents =====
+local function colonne(x: number, droite: boolean, y: number, l: number): Frame
 	local z = Kit.zone(coque, {
 		Name = if droite then "Droite" else "Gauche",
 		AnchorPoint = Vector2.new(if droite then 1 else 0, 0),
 		Position = dim(if droite then 1 else 0, if droite then -x else x, 0, y),
-		Size = dim(0, tailleCase(), 0, 14),
+		Size = dim(0, l, 0, 14),
 		ZIndex = 2,
 	})
 	Kit.pile(z, ecartCase(), nil, if droite then Enum.HorizontalAlignment.Right else nil)
@@ -798,20 +630,34 @@ local statsOuvertes = false
 local bandeUtilisee: Rect? = nil -- place des boutons Roblox lors de la dernière construction
 local objectifReplie: boolean? = nil -- choix du joueur gardé pendant la session
 -- audit F198, F308 : le panneau du Roll se pose sur la carte « Objectif », à moitié cachée : elle se retire (le nouveau
--- panneau, plus haut, la touche aussi au téléphone et sur tablette)
-local coin = { carte = nil :: GuiObject?, voulue = false, prise = false }
+-- panneau, plus haut, la touche aussi au téléphone et sur tablette). De même pour une case de la colonne de droite : sur
+-- une petite tablette, il coupait le nom de « Réglages »
+local coin = {
+	carte = nil :: GuiObject?,
+	voulue = false,
+	zone = nil :: Rect?,
+	colonne = nil :: GuiObject?,
+	cases = {} :: { [GuiObject]: number }, -- place de chaque case dans la colonne : cachée, la colonne ne la tient plus
+}
 local function majCoin()
+	local z = coin.zone
 	if coin.carte then
-		montrer(coin.carte, coin.voulue and not coin.prise)
+		montrer(coin.carte, coin.voulue and z == nil)
+	end
+	local haut = if coin.colonne then coin.colonne.AbsolutePosition.Y else 0
+	for o, y in coin.cases do
+		montrer(o, z == nil or haut + y + o.AbsoluteSize.Y <= z.Min.Y + 2 or haut + y >= z.Max.Y - 2)
 	end
 end
-function Hud.coin(prise: boolean)
-	if prise ~= coin.prise then
-		coin.prise = prise
+-- zone : place du panneau à l'écran, nil quand il se retire
+function Hud.coin(zone: Rect?)
+	if zone ~= coin.zone then
+		coin.zone = zone
 		majCoin()
 	end
 end
 local connexionsHud: { RBXScriptConnection } = {}
+local VIDE = hex("454965") -- case vide du sac, sur le verre sombre
 local function construireHud()
 	local tel, touche = Kit.tel(), Kit.format == "Phone" or Kit.format == "Tablet"
 	local aide = Kit.manette
@@ -832,59 +678,53 @@ local function construireHud()
 	bandeUtilisee = bandeRoblox
 	local hautR = bandeRoblox.Max.Y / Kit.rem
 
-	-- argent et gain par minute ; toucher la plaque montre les statistiques
+	-- argent et gain par minute, sans boîte ; au doigt, toucher l'argent montre les statistiques
 	local xa = if tel then math.max(1.4, bandeRoblox.Min.X / Kit.rem + 0.4) else 1.4
 	local ya = if tel then 0.8 else math.max(4.2, hautR + 0.3)
-	local royal = Kit.theme == "royaume"
-	local pa = plaque({ Name = "PlaqueArgent", Position = dim(0, xa, 0, ya), Size = dim(0, 11.5, 0, 4) }, 2, true)
+	local pa = Kit.zone(coque, {
+		Name = "PlaqueArgent",
+		Position = dim(0, xa, 0, ya),
+		Size = dim(0, if tel then 11.5 else 15, 0, 4),
+		ZIndex = 2,
+	})
 	local ba = creer("TextButton", pa, { Text = "", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) })
-	Kit.icone(ba, "coin", 3.1, { Position = dim(0, 0.4, 0.5, -1.55) })
-	local argent = Kit.titre(
-		ba,
-		"0",
-		1.8,
-		{ Name = "Montant", Position = dim(0, 3.9, 0, 0.3), Size = dim(1, -4.6, 0, 1.95) },
-		{ ajuste = true, contour = if royal then 0.13 else nil }
-	)
-	local gain = Kit.texte(ba, "", {
-		t = 0.98,
-		police = "gras",
-		couleur = if royal then hex("8dff6a") else Kit.PLUS,
-		ajuste = true,
-		contour = if royal then 0.1 else nil,
-	}, { Name = "Gain", Position = dim(0, 3.9, 0, 2.1), Size = dim(1, -4.6, 0, 1.25) }) -- loin du liseré du bas
+	local tia = if tel then 3 else 3.7
+	Kit.icone(ba, "coin", tia, { Position = dim(0, 0, 0, if tel then 0.1 else -0.1) })
+	local argent = Kit.titre(ba, "0", if tel then 2.1 else 2.7, {
+		Name = "Montant",
+		Position = dim(0, tia + 0.45, 0, if tel then -0.1 else -0.25),
+		Size = dim(1, -tia - 0.45, 0, if tel then 2.5 else 3.1),
+	}, { ajuste = true, contour = 0.2, couleur = hex("ffd84a") })
+	local gain = Kit.texte(ba, "", { t = 1.15, police = "gras", couleur = Kit.PLUS, ajuste = true, contour = 0.15 }, {
+		Name = "Gain",
+		Position = dim(0, tia + 0.5, 0, if tel then 2.3 else 2.65),
+		Size = dim(1, -tia - 0.5, 0, 1.4),
+	})
 	-- V324 (brief §8) : compteur PERMANENT de vitesse sous l'argent : icône illustrée, valeur seule (pas de « studs/s »),
-	-- couleur bleu électrique distincte de l'or, courte animation à chaque gain. Compact (lisible au téléphone).
+	-- bleu distinct de l'or, courte animation à chaque gain. Compact (lisible au téléphone).
 	-- audit : vitesse et alerte des lézards sur une même ligne (l'alerte passait derrière le bouton Index)
 	local rangee = Kit.zone(pa, {
 		Name = "SousArgent",
-		Position = dim(0, 0.2, 1, 0.35),
+		Position = dim(0, if tel then 0.2 else 0.4, 1, 0.35),
 		Size = dim(0, 0, 0, auMoins(2.5, MIN_COMPTEUR + 6)),
 		AutomaticSize = Enum.AutomaticSize.X,
 	})
-	Kit.ligne(rangee, 0.5)
-	local pv = Kit.boite(rangee, {
+	Kit.ligne(rangee, 0.9)
+	local pv = Kit.zone(rangee, {
 		Name = "CompteurVitesse",
 		LayoutOrder = 1,
 		Size = dim(0, 0, 0, auMoins(2.5, MIN_COMPTEUR + 6)),
 		AutomaticSize = Enum.AutomaticSize.X,
-	}, { fond = hex("1d6fd1"), coin = 0.95, trait = 0.13 })
-	if stylesV3() then
-		Royaume.degrade(pv, 90, 0, hex("63d4ff"), 0.5, hex("2a8ff0"), 1, hex("1546a8"))
-		local trait = pv:FindFirstChildOfClass("UIStroke")
-		if trait then
-			trait.Color = Royaume.CONTOUR
-		end
-	end
-	Kit.marge(pv, 0.25, 0, 0.8, 0)
-	Kit.ligne(pv, 0.35)
-	Kit.icone(pv, "speedPlayer", auMoins(2.1, MIN_COMPTEUR + 2), { LayoutOrder = 1 })
-	local vitesse = Kit.texte(pv, "16", {
-		t = 1.15,
-		police = "gras",
-		couleur = Kit.BLANC,
-		contour = if royal then 0.12 else nil,
-	}, { Name = "Vitesse", LayoutOrder = 2, Size = dim(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X })
+	})
+	Kit.ligne(pv, 0.5)
+	Kit.icone(pv, "speedPlayer", auMoins(if tel then 2.2 else 2.9, MIN_COMPTEUR + 2), { LayoutOrder = 1 })
+	local vitesse = Kit.titre(
+		pv,
+		"16",
+		if tel then 1.7 else 2.1,
+		{ Name = "Vitesse", LayoutOrder = 2 },
+		{ contour = 0.18, couleur = hex("86d5ff") }
+	)
 	local derniereVitesse = -1
 	table.insert(vifsHud, function(s)
 		local v = tonumber(s.speed) or 0
@@ -898,7 +738,7 @@ local function construireHud()
 	end)
 	-- CQ final phase 1 : les lézards ne suivent plus la production (les orbes s'accumulent au collecteur)
 	local dernierEtat: any = {}
-	-- CQ intégration V2 : pastille compacte (icône lézard + débit) au lieu d'une grande barre rouge ; un clic explique
+	-- étiquette compacte (icône lézard et débit) ; un clic explique
 	-- au téléphone, « Accueil » couvrait le haut de la pastille (audit F93) : elle a sa ligne, centrée sous l'argent
 	local alerteLezards = Kit.boite(if tel then pa else rangee, {
 		Name = "AlerteLezards",
@@ -908,21 +748,14 @@ local function construireHud()
 		Size = dim(0, 0, 0, auMoins(1.9, MIN_COMPTEUR + 4)),
 		AutomaticSize = Enum.AutomaticSize.X,
 		Visible = false,
-	}, { fond = hex("ff8a1f"), coin = 0.95, trait = 0.13 })
-	if stylesV3() then -- maquettes V3 : pastille d'alerte rouge-orange, contour sombre, liseré d'or
-		Royaume.degrade(alerteLezards, 90, 0, hex("ffb07a"), 0.5, hex("f2563a"), 1, hex("a8201a"))
-		local trait = alerteLezards:FindFirstChildOfClass("UIStroke")
-		if trait then
-			trait.Color = Royaume.CONTOUR
-		end
-	end
+	}, { fond = hex("ff8a1f"), coin = 0.6, trait = 0.13 })
 	Kit.marge(alerteLezards, 0.25, 0, 0.7, 0)
 	Kit.ligne(alerteLezards, 0.3)
 	Kit.icone(alerteLezards, "lizard", auMoins(1.6, MIN_COMPTEUR), { LayoutOrder = 1 })
 	local texteAlerte = Kit.texte(
 		alerteLezards,
 		"Lézards débordés",
-		{ t = if tel then 1.1 else 0.85, police = "gras", couleur = Kit.BLANC },
+		{ t = if tel then 1.1 else 0.95, police = "gras", contour = 0.12 },
 		{ LayoutOrder = 2, Size = dim(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X }
 	)
 	alerteLezards.Active = true
@@ -934,6 +767,10 @@ local function construireHud()
 			return
 		end
 		local etat, orbes, debit = Donnees.transport(dernierEtat)
+		if debit <= 0 then
+			Hud.notify("Warning", "Tes lézards se reposent tous. Mets-en un au travail : menu Lézards.")
+			return
+		end
 		Hud.notify(
 			"Warning",
 			string.format(
@@ -958,22 +795,13 @@ local function construireHud()
 		ZIndex = 2,
 	})
 	Kit.ligne(nav, 0.8, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Top)
-	local tb = dim(0, if tel then 10.2 else 12.6, 0, hNav)
-	-- V253 : avec les cases V3, Accueil et Sauvage prennent le même cadre léger (liseré d'or, émail bleu / vert des
-	-- maquettes, icônes V3 home / wild) ; gris = indisponible (transport d'un œuf, zone sauvage fermée la nuit)
-	local function boutonNav(texte: string, o: { [string]: any }, p: { [string]: any }, clic: () -> ()): Kit.Bouton
-		if stylesV3() then
-			return Royaume.navV3(nav, o.cle, texte, { c = o.c, i = o.i, h = hNav, tt = o.t }, p, clic)
-		end
-		return Kit.bouton(nav, texte, o, p, clic)
-	end
-	local accueil = boutonNav(
+	local tb = dim(0, if tel then 10.2 else 11.6, 0, hNav)
+	-- gris = indisponible (transport d'un œuf, zone sauvage fermée la nuit)
+	local accueil = Kit.bouton(
+		nav,
 		"Accueil",
-		{ cle = "accueil", c = "bleu", i = "home", gros = not tel, t = if tel then 1.3 else 1.45 },
-		{
-			LayoutOrder = 1,
-			Size = tb,
-		},
+		{ cle = "accueil", c = "bleu", i = "home", t = if tel then 1.3 else 1.5 },
+		{ LayoutOrder = 1, Size = tb },
 		function()
 			if player:GetAttribute("CarryingEgg") then -- le serveur refuse aussi : on explique sans attendre
 				Hud.notify("Error", "Pas pendant le transport d'un œuf : rapporte-le d'abord")
@@ -982,9 +810,10 @@ local function construireHud()
 			envoyer("Teleport", "Home")
 		end
 	)
-	local sauvage = boutonNav(
+	local sauvage = Kit.bouton(
+		nav,
 		"Sauvage",
-		{ cle = "sauvage", c = "vert", i = "wild", gros = not tel, t = if tel then 1.3 else 1.45 },
+		{ cle = "sauvage", c = "vert", i = "wild", t = if tel then 1.3 else 1.5 },
 		{ LayoutOrder = 2, Size = tb },
 		function()
 			if player:GetAttribute("CarryingEgg") then
@@ -1001,12 +830,13 @@ local function construireHud()
 	local hj = if tel then 3 else math.clamp(hautR - 0.5, 2.2, 3.2)
 	-- audit F303 : centrée sur ces boutons (elle touchait presque le bord du haut)
 	local yj = math.max(0.3, (bandeRoblox.Min.Y + bandeRoblox.Max.Y) / 2 / Kit.rem - hj / 2)
-	local pj = plaque({
+	local pj = Royaume.verre(coque, {
 		Name = "JourNuit",
 		AnchorPoint = Vector2.new(1, 0),
 		Position = dim(1, -1.4, 0, if tel then 0.8 else yj),
 		Size = dim(0, 19, 0, hj), -- 16 au téléphone : la jauge n'y faisait plus que 11 pixels (audit F303)
-	}, hj / 2)
+		ZIndex = 2,
+	})
 	Kit.marge(pj, 0.6, 0)
 	Kit.ligne(pj, 0.45)
 	local ti = auMoins(math.min(2.2, hj - 0.5), MIN_COMPTEUR)
@@ -1045,72 +875,79 @@ local function construireHud()
 		end
 	end)
 
-	-- colonnes ; sur ordinateur, à droite, sous la liste des joueurs de Roblox
-	-- sous l'alerte des lézards (ya + 4,4 à ya + 6,6) : en tablette, elle passait sous l'écusson Index
-	-- audit F101 : + 0,6 pour que l'anneau d'un conseil autour d'Index ne touche plus le compteur de vitesse
-	local gauche = colonne(1.4, false, if tel then 6 else ya + 7.6)
-	local yd = if tel then 6 elseif touche then 7 else math.max(7, hautR + 175 / Kit.rem)
-	local droite = colonne(1.4, true, yd)
-	local pIndex = carre(gauche, "index", "index", "Index", "index", 1, function()
+	-- Colonnes. À gauche : boutons larges, icône et nom côte à côte ; carrés au doigt. À droite, sur ordinateur, sous la
+	-- liste des joueurs de Roblox.
+	-- audit F101 : assez bas pour que l'anneau d'un conseil autour d'Index ne touche pas la vitesse
+	local cote = tailleCase()
+	local lc, hc = cote, cote
+	if not touche then
+		lc, hc = 11, 3.9
+	end
+	-- au téléphone, sous les boutons de Roblox : ils couvraient le haut d'« Index »
+	local yg = if tel then math.max(6, hautR + 0.15) else ya + 7.8
+	local gauche = colonne(1.4, false, yg, lc)
+	local yd = if tel then yg elseif touche then 7 else math.max(7, hautR + 175 / Kit.rem)
+	local droite = colonne(1.4, true, yd, cote)
+	Royaume.case(gauche, "index", "index", "Index", Kit.MENU.index, 1, lc, hc, function()
 		Hud.open("Index")
 	end)
-	local pRebirth = carre(gauche, "rebirth", "rebirth", "Rebirth", "rebirth", 2, function()
+	local pRebirth = Royaume.case(gauche, "rebirth", "rebirth", "Rebirth", Kit.MENU.rebirth, 2, lc, hc, function()
 		Hud.open("Rebirth")
 	end)
-	-- finalisation : accès à l'Arène (sous Index et Rebirth ; aucun bouton existant déplacé)
-	carre(gauche, "arene", "arena", "Arène", "dragons", 3, function()
+	Royaume.case(gauche, "arene", "arena", "Arène", Kit.MENU.arene, 3, lc, hc, function()
 		Hud.open("Arene")
 	end)
-	-- audit F304 : le cadeau du jour avait un bouton à part, plus petit, sans nom ni « ! ». Quatrième case de la colonne sur
-	-- PC ; au doigt (joystick), à la manette (bande d'aide) et dans une petite fenêtre de PC (elle passait sous les
-	-- statistiques), la place manque dessous : à droite d'« Arène »
-	local finColonne = ya + 7.6 + 4 * tailleCase() + 3 * ecartCase()
-	local hautStats = gui.AbsoluteSize.Y / Kit.rem - bas - 8.4
-	local aCote = touche or aide or finColonne + 0.6 > hautStats
-	local pCadeau, bCadeau = carre(
-		if aCote then coque else gauche,
+	-- audit F304 : cadeau du jour, quatrième case de la colonne ; au doigt, le joystick prend la place dessous : la case
+	-- passe à droite d'« Arène »
+	local pCadeau, bCadeau = Royaume.case(
+		if touche then coque else gauche,
 		"cadeau",
 		"cadeau",
 		"Cadeau",
-		"compagnons",
+		Kit.MENU.compagnons,
 		4,
+		lc,
+		hc,
 		function()
 			cadeau.clic()
 		end
 	)
 	pCadeau("!")
 	bCadeau.Visible = false
-	if aCote then
-		local cote = tailleCase()
-		bCadeau.Position = dim(0, 1.4 + cote + 1.1, 0, (if tel then 6 else ya + 7.6) + 2 * (cote + ecartCase()))
+	if touche then
+		bCadeau.Position = dim(0, 1.4 + cote + 1.1, 0, yg + 2 * (cote + ecartCase()))
 		bCadeau.ZIndex = 2
 	end
-	local _, bMonture = carre(droite, "monture", "mount", "Monture", "montures", 1, monter)
-	-- phase 2 : état de la monture à gauche de l'écusson (montée, à pied, aucune) ; dessous, il cachait le nom
-	local etatMonture = Kit.plaque(bMonture, "", Kit.ENCRE, Kit.BLANC, 0.78, {
+	local _, bMonture = Royaume.case(droite, "monture", "mount", "Monture", Kit.MENU.montures, 1, cote, cote, monter)
+	-- phase 2 : état de la monture à gauche de la case (montée, à pied, aucune) ; dessous, il cachait le nom
+	local etatMonture = Kit.plaque(bMonture, "", Kit.NOIR, Kit.BLANC, 0.85, {
 		Name = "EtatMonture",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(0, -Kit.px(1.2), 0.4, 0), -- hors du halo des conseils (audit F182)
 		ZIndex = 6,
 	})
 	local texteMonture = etatMonture:FindFirstChildWhichIsA("TextLabel", true)
-	if stylesV3() then -- maquettes V3 : étiquette sombre cerclée d'or, comme les compteurs
-		local trait = etatMonture:FindFirstChildOfClass("UIStroke")
-		if trait then
-			trait.Color = hex("e09a1c")
+	local _, bReglages = Royaume.case(
+		droite,
+		"reglages",
+		"settings",
+		"Réglages",
+		Kit.MENU.parametres,
+		2,
+		cote,
+		cote,
+		function()
+			Hud.open("Parametres")
 		end
-	end
-	carre(droite, "reglages", "settings", "Réglages", "parametres", 2, function()
-		Hud.open("Parametres")
-	end)
-	pIndex(nil)
+	)
+	coin.colonne, coin.cases = droite, { [bMonture] = 0, [bReglages] = Kit.px(cote + ecartCase()) }
 
 	-- barre du bas
-	local t = tailleCase()
+	local t = cote
 	local barre = Kit.zone(coque, {
 		Name = "Barre",
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = dim(0.5, 0, 1, -bas + (if tel then 0 else 0.4)),
+		Position = dim(0.5, 0, 1, -bas),
 		Size = dim(0, t * 5 + 4, 0, t),
 		ZIndex = 2,
 	})
@@ -1125,7 +962,7 @@ local function construireHud()
 			{ "ameliorer", "upgrade", "Améliorer", "ameliorations", "Ameliorations" },
 		} :: { { string } }
 	do
-		local p, bouton = carre(barre, x[1], x[2], x[3], x[4], i, function()
+		local p, bouton = Royaume.case(barre, x[1], x[2], x[3], Kit.MENU[x[4]], i, t, t, function()
 			Hud.open(x[5])
 		end)
 		if x[1] == "oeufs" then
@@ -1142,42 +979,49 @@ local function construireHud()
 		end
 	end
 
-	-- sac à dos
-	local ls = if tel then 23 else 28
-	local ps = plaque({
+	-- sac à dos : une ligne fine au-dessus des menus
+	local hs = if tel then 2.6 else 2.4
+	local ps = Royaume.verre(coque, {
 		Name = "sacados",
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = dim(0.5, 0, 1, -bas - t - (if tel then 0.8 else 0.7)),
-		Size = dim(0, ls, 0, if tel then 3.3 else 3.7),
-	}, 1.3)
-	local tis = if tel then 2.6 else 2.9
-	Kit.icone(ps, "backpack", tis, { Position = dim(0, 0.5, 0.5, -tis / 2) })
-	Kit.titre(ps, "Sac à dos", 1.1, { Position = dim(0, 4, 0, 0.25) })
+		Position = dim(0.5, 0, 1, -bas - t - 0.8),
+		Size = dim(0, if tel then 23 else 27, 0, hs),
+		ZIndex = 2,
+	})
+	local tis = hs * 1.2
+	Kit.icone(ps, "backpack", tis, { AnchorPoint = Vector2.new(0, 0.5), Position = dim(0, 0.3, 0.46, 0) })
 	local nsac = Kit.texte(
 		ps,
 		"",
-		{ t = 1.1, police = "gras", x = Enum.TextXAlignment.Right },
-		{ Name = "Compte", AnchorPoint = Vector2.new(1, 0), Position = dim(1, -1, 0, 0.25) }
+		{ t = 1.15, police = "gras", contour = 0.12, x = Enum.TextXAlignment.Right },
+		{ Name = "Compte", AnchorPoint = Vector2.new(1, 0.5), Position = dim(1, -0.7, 0.5, 0) }
 	)
-	local seg = Kit.zone(ps, { Position = dim(0, 4, 1, -1.4), Size = dim(1, -5, 0, 0.9) })
-	Kit.ligne(seg, 0.18)
+	local seg = Kit.zone(ps, {
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = dim(0, tis + 0.7, 0.5, 0),
+		Size = dim(1, -tis - 5.8, 0, 1),
+	})
+	Kit.ligne(seg, 0.2)
 	local cases: { Frame } = {}
 	for i = 1, GameConfig.Backpack.Capacity do
 		local f = creer("Frame", seg, { LayoutOrder = i, Size = UDim2.fromScale(0, 1) })
 		Kit.etire(f)
-		Kit.coin(f, 0.25)
-		Kit.contour(f, 0.1)
+		Kit.coin(f, 0.2)
 		cases[i] = f
 	end
 
 	-- statistiques (toujours visibles sur PC et console, sur demande ailleurs) et objectif
-	local pst = plaque({
+	local pst = Royaume.verre(coque, {
 		Name = "Statistiques",
 		AnchorPoint = if touche then Vector2.zero else Vector2.new(0, 1),
 		Position = if touche then dim(0, xa, 0, ya + 4.6) else dim(0, 1.4, 1, -bas),
 		Size = dim(0, 15.5, 0, if tel then 8.6 else 8.4),
 		Visible = false,
-	}, 1.3)
+		ZIndex = 2,
+	})
+	if touche then
+		pst.BackgroundTransparency = 0.1 -- ouverte par-dessus les boutons de gauche
+	end
 	Kit.marge(pst, 0.9, 0.55)
 	Kit.pile(pst, 0.25, Enum.VerticalAlignment.Center)
 	local majStats = lignesStats(pst)
@@ -1197,7 +1041,7 @@ local function construireHud()
 	local replier: ((boolean) -> ())? = nil
 	do -- phase 2 : objectif facultatif et rétractable (aussi sur téléphone, replié par défaut)
 		local largeur = if tel then 17 else 21
-		local f = plaque({
+		local f = Royaume.verre(coque, {
 			Name = "Objectif",
 			AnchorPoint = if touche then Vector2.new(1, 0) else Vector2.new(1, 1),
 			-- sous la colonne de droite, quelle que soit la taille des cases
@@ -1207,10 +1051,11 @@ local function construireHud()
 			Size = dim(0, largeur, 0, 5.8),
 			Visible = false,
 			ClipsDescendants = true,
-		}, 1.3)
+			ZIndex = 2,
+		})
 		po = f
-		Kit.icone(f, "stats", 1.9, { Position = dim(0, 0.8, 0, 0.5) })
-		Kit.titre(f, "Objectif", 1.25, { Position = dim(0, 3.1, 0, 0.6) })
+		Kit.icone(f, "stats", 2.1, { Position = dim(0, 0.7, 0, 0.45) })
+		Kit.section(f, "Objectif", { Position = dim(0, 3.1, 0, 0.6) }, { t = 1.25 })
 		local function basculer()
 			local v = not objectifReplie
 			objectifReplie = v
@@ -1218,7 +1063,7 @@ local function construireHud()
 				replier(v)
 			end
 		end
-		local fleche = Kit.bouton(f, "", { cle = "ObjectifReplier", c = "blanc", i = "bas", t = 0.9 }, {
+		local fleche = Kit.bouton(f, "", { cle = "ObjectifReplier", c = "neutre", i = "bas", t = 0.9 }, {
 			AnchorPoint = Vector2.new(1, 0),
 			Position = dim(1, -0.5, 0, 0.45),
 			Size = dim(0, 2.4, 0, 2.1),
@@ -1273,7 +1118,7 @@ local function construireHud()
 				local pret = o.argent >= o.cout
 				no.Text = if pret then "Prêt !" else Donnees.fmt(o.argent) .. " / " .. Donnees.fmt(o.cout)
 				to.Text = (if pret then "Achète : " else "Prochain achat : ") .. o.nom
-				pl.BackgroundColor3 = if pret then hex("45c21f") else hex("ffb300")
+				pl.BackgroundColor3 = if pret then Kit.BOUTONS.vert[1] else Kit.BOUTONS.jaune[1]
 				ro(math.clamp(o.argent / math.max(1, o.cout), 0, 1))
 				return
 			end
@@ -1293,13 +1138,14 @@ local function construireHud()
 
 	-- phase 2 : indicateur de difficulté de l'œuf regardé (ou transporté), sous Accueil / Sauvage
 	local COULEURS_RISQUE = { Accessible = hex("2fbf4a"), Risque = hex("ff8a1f"), TresDifficile = hex("e0303a") }
-	local pr = plaque({
+	local pr = Royaume.verre(coque, {
 		Name = "DifficulteOeuf",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = dim(0.5, 0, 0, Hud.sousNavigation()),
 		Size = dim(0, if tel then 21 else 24, 0, 2.6),
 		Visible = false,
-	}, 1.3)
+		ZIndex = 2,
+	})
 	Kit.icone(pr, "egg", 2, { Position = dim(0, 0.5, 0.5, -1) })
 	local texteRisque = Kit.texte(
 		pr,
@@ -1307,7 +1153,7 @@ local function construireHud()
 		{ t = 1, police = "gras", ajuste = true },
 		{ Name = "Texte", Position = dim(0, 3, 0, 0.35) }
 	)
-	local pastilleRisque = Kit.plaque(pr, "", Kit.ENCRE, Kit.BLANC, 0.9, {
+	local pastilleRisque = Kit.plaque(pr, "", Kit.NOIR, Kit.BLANC, 0.9, {
 		Name = "Niveau",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = dim(1, -0.5, 0.5, 0),
@@ -1333,7 +1179,7 @@ local function construireHud()
 			local y = Kit.sousRecherche(gui, yRisque, pr.AbsoluteSize.Y, ecartRisque)
 			pr.Position = UDim2.new(0.5, 0, 0, y)
 			texteRisque.Text = (if porte and not vuRisque then "Transport · " else "") .. r.oeuf
-			pastilleRisque.BackgroundColor3 = COULEURS_RISQUE[r.niveau] or Kit.ENCRE
+			pastilleRisque.BackgroundColor3 = COULEURS_RISQUE[r.niveau] or Kit.NOIR
 			if motRisque then
 				motRisque.Text = r.mot
 			end
@@ -1374,18 +1220,19 @@ local function construireHud()
 			parMin *= GameConfig.DayNight.NightProductionMult
 		end
 		gain.Text = "+" .. Donnees.fmt(parMin) .. " /min"
-		local etat = Donnees.transport(s)
+		local etat, _, debit = Donnees.transport(s)
 		alerteLezards.Visible = etat ~= "ok" and next(s.lizards) ~= nil -- audit F12 : jamais sans lézard
 		alerteLezards.BackgroundColor3 = if etat == "deborde" then hex("f2404f") else hex("ff8a1f")
 		dernierEtat = s
-		texteAlerte.Text = if etat == "deborde"
-			then (if tel then "Débordés" else "Lézards débordés")
+		texteAlerte.Text = if debit <= 0 -- tous au repos : « débordés » conseillait d'acheter de la vitesse
+			then (if tel then "Au repos" else "Lézards au repos")
+			elseif etat == "deborde" then (if tel then "Débordés" else "Lézards débordés")
 			else (if tel then "Presque pleins" else "Lézards presque pleins")
 		local n, max = s.backpack, s.backpackCapacity
 		nsac.Text = n .. " / " .. max
-		nsac.TextColor3 = if n >= max then Kit.MOINS else Kit.ENCRE
+		nsac.TextColor3 = if n >= max then Kit.MOINS else Kit.BLANC
 		for i, f in cases do
-			f.BackgroundColor3 = if i > n then Kit.PUITS elseif n >= max then hex("f2404f") else hex("29b6f6")
+			f.BackgroundColor3 = if i > n then VIDE elseif n >= max then hex("f2404f") else hex("29b6f6")
 		end
 		local pret = pastilles("Oeufs")
 		pastilleOeufs(pret)
@@ -1427,11 +1274,11 @@ local function construireHud()
 		end
 		majRisque()
 		local uid = Donnees.monture(s)
-		etatMonture.Visible = not intro -- audit : l'anneau de l'introduction entoure déjà le bouton
+		montrer(etatMonture, not intro) -- audit : l'anneau de l'introduction entoure déjà le bouton
 		if texteMonture then
 			texteMonture.Text = if s.mounted then "En selle" elseif uid then "À pied" else "Aucune"
 		end
-		etatMonture.BackgroundColor3 = if s.mounted then hex("2fbf4a") elseif uid then Kit.ENCRE else hex("8e8a80")
+		etatMonture.BackgroundColor3 = if s.mounted then hex("2fbf4a") elseif uid then Kit.NOIR else Kit.BOUTONS.gris[1]
 	end)
 
 	-- au-dessus des menus : la réponse du serveur à un bouton doit se voir pendant qu'un menu est ouvert
@@ -1444,7 +1291,7 @@ local function construireHud()
 	local etroit = touche or gui.AbsoluteSize.X / Kit.rem < 84
 	Notifs.monter(
 		Kit.zone(gui, { Name = "Messages", ZIndex = 35 }),
-		bas + (if etroit then t + 5.1 else 7.4),
+		bas + (if etroit then t + 4.2 else 7.4),
 		yd + 2 * tailleCase() + ecartCase() + (if touche then 7.4 else 0)
 	)
 
@@ -1459,9 +1306,10 @@ local function construireHud()
 			AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.fromScale(0, 1),
 			Size = dim(1, 0, 0, 3.6),
+			BackgroundColor3 = Kit.NOIR,
+			BackgroundTransparency = 0.15,
 			ZIndex = 40,
 		})
-		creer("Frame", f, { Size = dim(1, 0, 0, 0.2), BackgroundColor3 = Kit.ENCRE })
 		local z = Kit.zone(f, { Name = "Touches" })
 		Kit.ligne(z, 2, Enum.HorizontalAlignment.Center)
 	end
@@ -1591,7 +1439,7 @@ local function toutRefaire()
 	remHud = Kit.rem
 	gui:SetAttribute("Profile", base)
 	gui:SetAttribute("ProfileViewport", Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize)
-	Royaume.dans(construireHud)
+	construireHud()
 	if ouvert then
 		ouvrir(ouvert, true)
 		gameplay(false)
@@ -1691,11 +1539,9 @@ function Hud.refresh()
 	end
 	appliquerReglages(s.settings or {})
 	avec(remHud, function()
-		Royaume.dans(function()
-			for _, f in vifsHud do
-				f(s)
-			end
-		end)
+		for _, f in vifsHud do
+			f(s)
+		end
 	end)
 	recouvrir() -- interface reconstruite sous une fenêtre ouverte : ses rangées n'ont leur place qu'à l'image suivante
 	nouveautes(s)
@@ -1715,11 +1561,9 @@ function Hud.refresh()
 			remplir(c)
 		end
 	else
-		portee(c, function()
-			for _, f in c.vifs do
-				f(s)
-			end
-		end)
+		for _, f in c.vifs do
+			f(s)
+		end
 	end
 end
 

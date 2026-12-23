@@ -9,7 +9,7 @@ local Cartes = require(UI.Cartes)
 local Donnees = require(UI.Donnees)
 local Fenetre = require(UI.Fenetre)
 local Kit = require(UI.Kit)
-local px, dim, en, creer = Kit.px, Kit.dim, Kit.en, Kit.creer
+local px, dim, en = Kit.px, Kit.dim, Kit.en
 
 local MesOeufs = {}
 
@@ -58,18 +58,16 @@ function MesOeufs.construire(ctx: Fenetre.Ctx)
 	end, nil, table.find(liste, choix)).change()
 	local e = choix.e
 	local _, image = Donnees.oeuf(e.eggId)
-	local f = Kit.boite(c, en(lg + 1.1, 0, lf, ctx.h), { coin = 1.3, trait = 0.17, couleur = Kit.TRAIT })
+	local f = Kit.boite(c, en(lg + 1.1, 0, lf, ctx.h), { coin = 1 })
 	local m = if tel then 0.7 else 0.9
 	local li = lf - 2 * m
 	local hv = if tel then 8 else 15
-	local couleur = Kit.RARETE[e.rarityHint] or Kit.RARETE.Commun
-	local v = Kit.boite(f, en(m, m, li, hv), { coin = 1, trait = 0.17 })
-	creer("UIGradient", v, { Rotation = 80, Color = ColorSequence.new(Kit.eclaircir(couleur, 0.3), couleur) })
-	Kit.ecailles(v, 1, 0.3)
+	local v = Commun.toile(f, { Size = dim(1, 0, 0, m + hv) }, 1, e.rarityHint)
+	Kit.lueur(v, 1, 0.6)
 	Kit.image(v, image, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = dim(0, hv, 0, hv),
+		Size = dim(0, hv + m, 0, hv + m),
 	})
 	local z = Kit.zone(v, { Position = dim(0, 0.6, 0, 0.6), Size = dim(1, -1.2, 0, 1.7), ZIndex = 3 })
 	Kit.ligne(z, 0.35)

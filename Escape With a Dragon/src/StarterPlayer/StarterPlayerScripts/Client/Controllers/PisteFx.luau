@@ -21,7 +21,6 @@ local Net = require(Shared.Net)
 local Scene = require(script.Parent.Scene)
 local Hud = require(script.Parent.Parent.UI.Hud)
 local Kit = require(script.Parent.Parent.UI.Kit)
-local Royaume = require(script.Parent.Parent.UI.Royaume)
 
 local PisteFx = {}
 local lp = Players.LocalPlayer
@@ -378,7 +377,7 @@ local function construireUi(clic: () -> ())
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	})
 	local tel = Kit.tel()
-	ui.quitter = Kit.bouton(g, "Quitter", { cle = "Quitter", c = "blanc", t = if tel then 1.4 else 1.25 }, {
+	ui.quitter = Kit.bouton(g, "Quitter", { cle = "Quitter", c = "rouge", t = if tel then 1.4 else 1.25 }, {
 		AnchorPoint = Vector2.new(0.5, 0),
 		Size = UDim2.fromOffset(Kit.px(if tel then 9 else 8), math.max(42, Kit.px(3))),
 	}, clic).o
@@ -591,9 +590,7 @@ function PisteFx.start()
 	end
 	local function preparerUi()
 		Hud.avec(function()
-			Royaume.dans(function()
-				construireUi(clic)
-			end)
+			construireUi(clic)
 		end)
 	end
 	preparerUi()

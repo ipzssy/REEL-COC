@@ -236,7 +236,7 @@ function SensationsFx.bandeau(titre: string, couleur: Color3, sousTitre: string?
 	t.Parent = f
 	local st = Instance.new("UIStroke")
 	st.Thickness = 3
-	st.Color = couleur:Lerp(Color3.new(0, 0, 0), 0.65)
+	st.Color = Kit.NOIR
 	st.Parent = t
 	local s: TextLabel? = nil
 	if sousTitre then
@@ -244,7 +244,7 @@ function SensationsFx.bandeau(titre: string, couleur: Color3, sousTitre: string?
 		ns.BackgroundTransparency = 1
 		ns.Position = UDim2.fromScale(0, 0.62)
 		ns.Size = UDim2.fromScale(1, 0.34)
-		ns.Font = Enum.Font.GothamBold
+		ns.Font = Enum.Font.BuilderSansExtraBold
 		ns.TextScaled = true
 		ns.Text = sousTitre
 		ns.TextColor3 = Color3.new(1, 1, 1)
@@ -288,11 +288,11 @@ function SensationsFx.indicateur(texte: string?, tension: number)
 		local f = Instance.new("Frame")
 		f.Name = "Poursuite"
 		f.AnchorPoint = Vector2.new(0.5, 0)
-		f.BackgroundColor3 = Color3.fromRGB(24, 12, 16)
-		f.BackgroundTransparency = 0.25
+		f.BackgroundColor3 = Kit.NOIR
+		f.BackgroundTransparency = 0.35
 		f.Parent = g
 		local c = Instance.new("UICorner")
-		c.CornerRadius = UDim.new(0, 12)
+		c.CornerRadius = UDim.new(0.2, 0)
 		c.Parent = f
 		local t = Instance.new("TextLabel")
 		t.BackgroundTransparency = 1
@@ -305,7 +305,7 @@ function SensationsFx.indicateur(texte: string?, tension: number)
 		local fond = Instance.new("Frame")
 		fond.Position = UDim2.new(0, 12, 0.68, 0)
 		fond.Size = UDim2.new(1, -24, 0.18, 0)
-		fond.BackgroundColor3 = Color3.fromRGB(60, 40, 45)
+		fond.BackgroundColor3 = Kit.PUITS
 		fond.BorderSizePixel = 0
 		fond.Parent = f
 		local cf = Instance.new("UICorner")

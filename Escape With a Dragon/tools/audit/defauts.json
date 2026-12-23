@@ -5,7 +5,7 @@
   "Quatre niveaux de preuve, jamais confondus : **programmé** (écrit), **synchronisé** (dans la place privée), **testé",
   "automatiquement** (bancs hors ligne), **vu en jeu** (regardé ou mesuré dans une vraie partie, profil d'essai isolé).",
   "",
-  "Deux limites à connaître. Du 22 au 23 décembre, la plupart des essais ont été faits avec la fenêtre de Studio réduite :",
+  "Deux limites à connaître. Du 22 au 24 décembre, la plupart des essais ont été faits avec la fenêtre de Studio réduite :",
   "l'interface et les mesures y sont réelles, mais la 3D n'est pas affichée. Tout défaut qui se juge sur l'image 3D reste donc",
   "« à regarder, Studio affiché ». Téléphones, tablettes et télé sont **simulés** par Studio, jamais de vrais appareils.",
   "",
@@ -4025,6 +4025,149 @@
    "fix": "Pour un même texte, la taille ne peut que diminuer",
    "etat": "PSV",
    "preuve": "82 changements et 9 avertissements avant, 3 et 0 après"
+  },
+  {
+   "id": "F357",
+   "g": "P2",
+   "titre": "Les menus saccadaient en s'ouvrant et en se fermant",
+   "lieu": "Toutes les fenêtres",
+   "repro": "60 dragons ; ouvrir puis fermer « Dragons »",
+   "cause": "La fenêtre grandissait : tous ses textes étaient recalculés à chaque image ; à la fermeture, elle était supprimée d'un bloc",
+   "fix": "Elle glisse au lieu de grandir ; fermée, elle est cachée tout de suite puis supprimée par petits paquets",
+   "etat": "PSV",
+   "preuve": "Meilleure ouverture 114 → 73 ms, meilleure fermeture 99 → 34 ms (PC chargé, 60 dragons ; interface seulement)"
+  },
+  {
+   "id": "F358",
+   "g": "P2",
+   "titre": "Téléphone : titres de fenêtres et haut d'« Index » sous les boutons de Roblox",
+   "lieu": "Cadeaux, petites fenêtres, écran de jeu",
+   "repro": "Petit téléphone simulé, ouvrir « Cadeaux du jour »",
+   "cause": "La place prise par ces boutons n'était pas comptée",
+   "fix": "Titres et colonnes commencent après eux",
+   "etat": "PSV",
+   "preuve": "Galaxy A06 et iPhone 7 simulés ; planche 25"
+  },
+  {
+   "id": "F359",
+   "g": "P2",
+   "titre": "Écran tactile : le panneau du Roll couvrait le bouton de saut",
+   "lieu": "Base, devant le levier",
+   "repro": "S'approcher du levier avec un téléphone",
+   "cause": "Panneau posé dans le même coin que ce bouton",
+   "fix": "Il se pose au-dessus, selon la taille de l'écran",
+   "etat": "PSV",
+   "preuve": "Galaxy A06, Redmi Pad et iPad 10 simulés ; planche 25"
+  },
+  {
+   "id": "F360",
+   "g": "P3",
+   "titre": "Probabilités du Roll : la croix rouge était cachée derrière le bandeau",
+   "lieu": "Panneau du Roll",
+   "repro": "Toucher « Probabilités »",
+   "cause": "Le bandeau était dessiné par-dessus la croix",
+   "fix": "La croix passe devant",
+   "etat": "PSV",
+   "preuve": "PC et Galaxy A06 simulé ; planche 25"
+  },
+  {
+   "id": "F361",
+   "g": "P3",
+   "titre": "« Qui laisse sa place ? » : les cartes sortaient de la fenêtre",
+   "lieu": "Compagnons",
+   "repro": "Avoir trois compagnons, en choisir un quatrième",
+   "cause": "Taille des cartes calculée sans la hauteur du bandeau",
+   "fix": "Les trois cartes tiennent dans le cadre",
+   "etat": "PSV",
+   "preuve": "Vu sur PC ; planche 25"
+  },
+  {
+   "id": "F362",
+   "g": "P3",
+   "titre": "« Œuf rare repéré » s'affichait sous « Recherche d'un adversaire »",
+   "lieu": "Écran de jeu",
+   "repro": "Chercher un adversaire quand un œuf rare apparaît",
+   "cause": "La nouvelle annonce se posait à la même hauteur",
+   "fix": "Elle se pose dessous ; plus étroite au téléphone",
+   "etat": "PSV",
+   "preuve": "PC et Galaxy A06 simulé ; planche 25"
+  },
+  {
+   "id": "F363",
+   "g": "P3",
+   "titre": "Téléphone : le titre du gardien couvrait l'objectif",
+   "lieu": "Entrée du repaire d'un gardien",
+   "repro": "Entrer dans le biome 3 avec un téléphone",
+   "cause": "Largeur fixée à 60 % de l'écran",
+   "fix": "Titre plus étroit, posé entre les boutons",
+   "etat": "PSV",
+   "preuve": "Galaxy A06 simulé ; planche 25"
+  },
+  {
+   "id": "F364",
+   "g": "P3",
+   "titre": "Télé : « À pied » était coupé par le bord des fenêtres",
+   "lieu": "Écran de jeu, télé",
+   "repro": "Xbox simulée, ouvrir « Arène »",
+   "cause": "Cette étiquette ne suivait pas la règle des boutons coupés",
+   "fix": "Elle s'efface quand une fenêtre la touche",
+   "etat": "PSV",
+   "preuve": "Xbox simulée : Rebirth et Dragons ; planche 24b"
+  },
+  {
+   "id": "F365",
+   "g": "P3",
+   "titre": "Téléphone : recherche et filtres trop bas pour le doigt",
+   "lieu": "Dragons, Compagnons, Lézards, Incubateurs, Index",
+   "repro": "Toucher un filtre sur un petit téléphone",
+   "cause": "Hauteur prévue pour la souris",
+   "fix": "26 pixels au moins ; toute la ligne « Manquants seulement » réagit",
+   "etat": "PSV",
+   "preuve": "Galaxy A06 et iPhone 7 simulés"
+  },
+  {
+   "id": "F366",
+   "g": "P3",
+   "titre": "« Où les trouver ? » répondait par une longue phrase",
+   "lieu": "Index",
+   "repro": "Index, toucher « Où les trouver ? »",
+   "cause": "Liste de biomes écrite à la suite",
+   "fix": "Les œufs sont montrés en images, la meilleure chance d'abord",
+   "etat": "PSV",
+   "preuve": "Galaxy A06 et iPhone 7 simulés ; planche 24a"
+  },
+  {
+   "id": "F367",
+   "g": "P3",
+   "titre": "Arène au téléphone : texte serré, « Placer » trop bas pour le doigt",
+   "lieu": "Fenêtre Arène, téléphone",
+   "repro": "Ouvrir « Arène » sur un petit téléphone",
+   "cause": "Texte prévu pour un grand écran",
+   "fix": "Phrase plus courte, médaille à côté du rang, boutons plus hauts",
+   "etat": "PSV",
+   "preuve": "Galaxy A06 et iPhone 7 simulés ; planche 24a"
+  },
+  {
+   "id": "F368",
+   "g": "P3",
+   "titre": "Petite tablette : le panneau du Roll coupait « Réglages » et cachait un message",
+   "lieu": "Base, devant le levier",
+   "repro": "Redmi Pad simulé, s'approcher du levier pendant une annonce",
+   "cause": "Panneau remonté sans regarder ce qu'il touche",
+   "fix": "« Réglages » s'efface tant qu'on reste devant le levier ; le message se pose à gauche du panneau",
+   "etat": "PSV",
+   "preuve": "Redmi Pad et Galaxy A06 simulés ; planche 25"
+  },
+  {
+   "id": "F369",
+   "g": "P3",
+   "titre": "« Lézards débordés » affiché alors qu'ils se reposaient tous",
+   "lieu": "Écran de jeu",
+   "repro": "Mettre tous ses lézards au repos",
+   "cause": "Aucun lézard au travail était compté comme des lézards trop lents",
+   "fix": "« Lézards au repos », avec le bon conseil ; l'objectif ne propose plus d'acheter leur vitesse",
+   "etat": "PSV",
+   "preuve": "Vu en jeu ; planche 25"
   }
  ]
 }

@@ -82,8 +82,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		end
 		cartes.change()
 	end
-	Commun.recherche(ctx, c, "Chercher une monture", en(0, 0, lg, 2.8), filtrer)
-	local puits = Kit.puits(c, en(0, 3.4, lg, ctx.h - 3.4))
+	local ho = Kit.hauteurChamp(2.8)
+	Commun.recherche(ctx, c, "Chercher une monture", en(0, 0, lg, ho), filtrer)
+	local puits = Kit.puits(c, en(0, ho + 0.6, lg, ctx.h - ho - 0.6))
 	local g, lc, canevas = Kit.grille(puits, { Name = "Liste" }, Kit.px(lg), 2, 0.76)
 	cartes = Commun.liste(ctx, g, canevas, 2, #liste, "", function(case, i)
 		local e = liste[i]
@@ -93,7 +94,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			sansNiveau = true,
 			choisi = e == choix,
 			valeur = if e.uid == uidM
-				then (if va then sienne.name else "Sans selle")
+				-- « Harnais d'apprenti » descendait à 8 pixels sur une carte de téléphone
+				then (if not va then "Sans selle" elseif sienne == harnais.Selle then "Harnais" else sienne.name)
 				elseif va then "Selle compatible"
 				elseif selle then "Autre selle"
 				else "Sans selle",
@@ -108,7 +110,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local x0, ld = lg + 1.1, ctx.l - lg - 1.1
 	local hi = if tel then 5.8 else 7.2
 	local ht = ctx.h - hi - 4.4 - 1.6
-	local v = Kit.boite(c, en(x0, 0, ld, ht), { fond = Color3.fromHex("9bdcf7"), coin = 1.4, trait = 0.2 })
+	local v = Kit.boite(c, en(x0, 0, ld, ht), { coin = 1 })
 	-- CQ V3 (image de secours) : l'illustration est posée derrière l'aperçu 3D, comme sur la fiche de l'Antre ; avant,
 	-- le cadre restait vide pendant le téléchargement du modèle (ou si son maillage arrivait après le premier dessin)
 	local sujet = Commun.sujetDragon(choix)
@@ -118,8 +120,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		cle = "D_" .. choix.sp.id,
 		depart = choix.d.depart,
 		place = "monture",
-		coin = 1.4,
-		trait = 0,
+		coin = 1,
 		entier = true,
 	})
 	Commun.apercu3D(v, "Monture", sujet)
@@ -146,7 +147,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	-- selle
 	local equipee = selleDe(choix)
 	local va = equipee ~= nil and DragonRoles.fits(equipee, choix.sp.archetype)
-	local l1 = (ld - 0.9) * 0.565
+	local l1 = (ld - 0.9) * (if tel then 0.52 else 0.565) -- au téléphone, « 18, comme à pied » descendait à 8 pixels
+	local lb = if tel then 6.6 else 8 -- bouton de la selle
 	local f1 = Kit.bande(c, en(x0, ht + 0.8, l1, hi))
 	local ti = if tel then 4 else hi - 1.4
 	if equipee then
@@ -162,7 +164,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		f1,
 		if equipee then equipee.name else "Aucune selle",
 		1.3,
-		{ Position = dim(0, ti + 1.2, 0, if tel then 0.5 else 1), Size = dim(1, -(ti + 10.4), 0, 1.7) },
+		{ Position = dim(0, ti + 1.2, 0, if tel then 0.5 else 1), Size = dim(1, -(ti + 2.4 + lb), 0, 1.7) },
 		{ ajuste = true }
 	)
 	Kit.puce(
@@ -179,7 +181,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	Kit.bouton(f1, if equipee then "Changer" else "Choisir", { cle = "ChangerSelle", c = "bleu", t = 1.1 }, {
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = dim(1, -0.7, 0.5, 0),
-		Size = dim(0, 8, 0, 3.3),
+		Size = dim(0, lb, 0, 3.3),
 	}, function()
 		ctx.ouvrir("Selles")
 	end)
@@ -261,7 +263,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	Kit.bouton(
 		c,
 		if estM and not balade then "Ne plus monter" else "Voir les selles",
-		{ cle = "Desseller", c = "blanc", gros = true, t = 1.2 },
+		{ cle = "Desseller", c = "neutre", gros = true, t = 1.2 },
 		en(x0 + ld * 0.6 + 0.4, y, ld * 0.4 - 0.4, 4.2),
 		function()
 			if estM and not balade then

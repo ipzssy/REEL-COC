@@ -776,9 +776,7 @@ local function construireUi()
 end
 
 local function preparerUi()
-	Hud.avec(function()
-		Royaume.dans(construireUi)
-	end)
+	Hud.avec(construireUi)
 end
 
 local function changer()

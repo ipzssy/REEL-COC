@@ -11,7 +11,6 @@ local Donnees = require(UI.Donnees)
 local Fenetre = require(UI.Fenetre)
 local Kit = require(UI.Kit)
 local dim, en, creer = Kit.dim, Kit.en, Kit.creer
-local hex = Color3.fromHex
 
 local Ecran = { titre = "Roll de lézards", icone = "roll", couleur = "roll", groupe = "lezards" }
 local R = GameConfig.Roll
@@ -73,8 +72,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local lf = 21
 	local lg = ctx.l - lf - 1.1
 	local hb = if tel then 5 else 6.6
-	local couleur = if sp then Kit.RARETE[sp.rarity] else hex("7fb2dd")
-	local v = Kit.boite(c, en(0, 0, lg, ctx.h - hb), { fond = couleur, coin = 1.4, trait = 0.2 })
+	local couleur = if sp then Kit.RARETE[sp.rarity] else Kit.MENU.roll
+	local v = Kit.boite(c, en(0, 0, lg, ctx.h - hb), { fond = couleur, coin = 1 })
 	v.ClipsDescendants = true
 	Kit.rayons(v, Kit.eclaircir(couleur, 0.62), 1)
 	local hv = ctx.h - hb
@@ -217,8 +216,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	end
 
 	-- chances par rareté et stations
-	local f = Kit.boite(c, en(lg + 1.1, 0, lf, ctx.h), { coin = 1.3, trait = 0.17, couleur = Kit.TRAIT })
-	Kit.titre(f, "Tes chances", 1.4, { Position = dim(0, 0.9, 0, 0.6) })
+	local f = Kit.boite(c, en(lg + 1.1, 0, lf, ctx.h), { coin = 1 })
+	Kit.section(f, "Tes chances", { Position = dim(0, 0.9, 0, 0.6) })
 	Kit.texte(
 		f,
 		"Chance de Roll niveau " .. (s.upgrades.RollLuck or 0),
@@ -246,9 +245,12 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				Name = "Chance_" .. r.id,
 				LayoutOrder = i,
 				Size = dim(1, -0.7, 0, 2.05),
-				BackgroundColor3 = if sp and sp.rarity == r.id then hex("ffe9a8") else Kit.PUITS,
+				BackgroundColor3 = Kit.PUITS,
 			})
 			Kit.coin(lig, 0.6)
+			if sp and sp.rarity == r.id then
+				Kit.contour(lig, 0.2, Kit.OR)
+			end
 			local pt = creer("Frame", lig, {
 				Position = dim(0, 0.7, 0.5, -0.6),
 				Size = dim(0, 1.2, 0, 1.2),
@@ -283,13 +285,17 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			Text = "",
 			Position = dim(0, 0.9 + (i - 1) * (lst + 0.4), 1, -4.2),
 			Size = dim(0, lst, 0, 3.4),
-			BackgroundColor3 = if i == n then Kit.BOUTONS.jaune[1] elseif ouverte then Kit.BLANC else hex("c3d4e6"),
+			BackgroundColor3 = if i == n
+				then Kit.BOUTONS.jaune[1]
+				elseif ouverte then Kit.BOUTONS.neutre[1]
+				else Kit.PUITS,
 		})
 		Kit.coin(b, 0.8)
 		Kit.contour(b, 0.15)
 		if ouverte then
 			Kit.titre(b, tostring(i), 1.3, { Size = UDim2.fromScale(1, 1), AutomaticSize = Enum.AutomaticSize.None }, {
 				x = Enum.TextXAlignment.Center,
+				contour = 0.13,
 			})
 			if s.rollSlots[tostring(i)] and i ~= n then
 				Kit.pastille(b)("!")

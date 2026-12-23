@@ -43,8 +43,9 @@ AreneFx.surProfil = nil :: (() -> ())?
 local player = Players.LocalPlayer
 local hex = Color3.fromHex
 local FONT_T, FONT = Enum.Font.FredokaOne, Enum.Font.BuilderSansExtraBold
-local ENCRE = hex("1b2238")
+local ENCRE = Kit.NOIR
 local COUL = { esquive = hex("2490ff"), capacite = hex("ff8a1f"), ultime = hex("9b4dff") }
+local NUIT, NUIT_BAS = "343753", "1c1e33" -- panneaux du duel, comme les fenêtres du jeu
 -- audit F307 : une icône par action, la même sur les boutons du combat et sur les cartes du choix
 local ICONE = { esquive = "speedPlayer", capacite = "strength", ultime = "sparkle" }
 
@@ -107,7 +108,7 @@ local function texte(parent: Instance, t: string, p: { [string]: any }): TextLab
 	return l
 end
 local function barre(parent: Instance, couleur: Color3, p: { [string]: any }): Frame
-	local f = creer("Frame", parent, { BackgroundColor3 = hex("2a3150") })
+	local f = creer("Frame", parent, { BackgroundColor3 = Kit.PUITS })
 	for k, v in p do
 		(f :: any)[k] = v
 	end
@@ -286,9 +287,9 @@ local function carteCombattant(parent: Instance, droite: boolean): { [string]: a
 		Size = UDim2.fromScale(0.33, 0.15),
 		BackgroundTransparency = 0.1,
 	})
-	fond(f, "5b2a22", "2a1213")
-	coin(f, 0.15)
-	trait(f, hex("ffc42e"), 2)
+	fond(f, NUIT, NUIT_BAS)
+	coin(f, 0.12)
+	trait(f)
 	local nom = texte(f, "", { Position = UDim2.fromScale(0.04, 0.04), Size = UDim2.fromScale(0.92, 0.26) })
 	local sous = texte(f, "", {
 		Position = UDim2.fromScale(0.04, 0.3),
@@ -331,7 +332,7 @@ local function boutonAction(
 	creer("UIAspectRatioConstraint", b, { AspectRatio = 1, DominantAxis = Enum.DominantAxis.Height })
 	creer("UIGradient", b, { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), hex("a9a9bd")) })
 	coin(b, 0.5)
-	trait(b, Color3.new(1, 1, 1), 3)
+	trait(b, nil, 3)
 	-- au-dessus du voile de recharge : le nom reste blanc (« Ultime » était gris sur violet, audit F307)
 	local doigt = Appareil.tactile()
 	Kit.icone(b, ICONE[cle], 1, {
@@ -428,11 +429,12 @@ local function construireCombat(info: { [string]: any }): Combat
 	local lui = carteCombattant(racine, true)
 	lui.ia.Visible = info.adversaire.ia
 	lui.ia.Text = if info.adversaire.reflet then "REFLET · IA" else "IA"
+	lui.ia.Size = UDim2.fromScale(if info.adversaire.reflet then 0.5 else 0.16, 0.24)
 	-- audit F307 : chrono et score sur une plaque, affinité sur une pastille (posés à même le décor avant)
 	local plaque = creer("Frame", racine, { AnchorPoint = Vector2.new(0.5, 0), BackgroundTransparency = 0.1 })
-	fond(plaque, "5b2a22", "2a1213")
-	coin(plaque, 0.15)
-	trait(plaque, hex("ffc42e"), 2)
+	fond(plaque, NUIT, NUIT_BAS)
+	coin(plaque, 0.12)
+	trait(plaque)
 	local chrono = texte(plaque, "", {
 		Position = UDim2.fromScale(0.06, 0.06),
 		Size = UDim2.fromScale(0.88, 0.52),
@@ -447,8 +449,8 @@ local function construireCombat(info: { [string]: any }): Combat
 		AnchorPoint = Vector2.new(0.5, 0),
 		Font = Enum.Font.BuilderSansBold,
 		TextScaled = false,
-		BackgroundColor3 = hex("2a1213"),
-		BackgroundTransparency = 0.15,
+		BackgroundColor3 = Kit.NOIR,
+		BackgroundTransparency = 0.35,
 		Visible = false,
 	})
 	coin(affinite, 0.5)
@@ -485,7 +487,7 @@ local function construireCombat(info: { [string]: any }): Combat
 	local partir = if info.mode == "classe" then "Abandonner" else "Quitter l'entraînement"
 	local confirme = 0
 	local quitter: Kit.Bouton
-	quitter = Kit.bouton(racine, partir, { cle = "AreneQuitter", c = "gris", t = 1.4 }, {
+	quitter = Kit.bouton(racine, partir, { cle = "AreneQuitter", c = "neutre", t = 1.4 }, {
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.fromScale(0.02, 0.97),
 		Size = UDim2.fromOffset(Kit.px(19), math.max(Kit.px(3.8), if Appareil.tactile() then 40 else 0)),
@@ -537,9 +539,9 @@ local function construireCombat(info: { [string]: any }): Combat
 		BackgroundTransparency = 0.08,
 		Visible = false,
 	})
-	fond(choix, "4c221d", "210f10")
-	coin(choix, 0.08)
-	trait(choix, hex("ffc42e"), 2)
+	fond(choix, NUIT, NUIT_BAS)
+	coin(choix, 0.06)
+	trait(choix, nil, 3)
 	local resultat = creer("Frame", racine, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
@@ -547,9 +549,9 @@ local function construireCombat(info: { [string]: any }): Combat
 		Visible = false,
 		ZIndex = 10,
 	})
-	fond(resultat, "4c221d", "210f10")
-	coin(resultat, 0.06)
-	trait(resultat, hex("ffc42e"), 3)
+	fond(resultat, NUIT, NUIT_BAS)
+	coin(resultat, 0.05)
+	trait(resultat, nil, 3)
 	return {
 		gui = gui,
 		toi = info.toi,
@@ -630,9 +632,11 @@ local function montrerChoix(c: Combat, data: { [string]: any })
 		if dispo and not premier then
 			premier = b
 		end
-		fond(b, if dispo then "a8402a" else "4a4a4e", if dispo then "5a1c12" else "2b2b2f")
+		b.BackgroundColor3 = if dispo
+			then (Kit.RARETE[carte.rarete] or Kit.RARETE.Commun):Lerp(Kit.NOIR, 0.6)
+			else Kit.PUITS
 		coin(b, 0.1)
-		trait(b, hex("ffc42e"), 2)
+		trait(b)
 		local vue = Cartes.vue(b, vl, vh, {
 			rarete = carte.rarete,
 			mutation = carte.mutation,
@@ -1062,18 +1066,16 @@ local function majRecherche(enFile: boolean, debut: number?)
 	local b: Royaume.Bandeau
 	local Hud = require((script.Parent.Parent :: any).UI.Hud) :: any
 	Hud.avec(function()
-		Royaume.dans(function()
-			b = Hud.bandeau(gui, "Recherche", { -- nom lu par Kit.basBandeau
-				{
-					cle = "AreneAnnuler",
-					texte = "Annuler",
-					l = if Kit.tel() then 7.4 else 6.6,
-					clic = function()
-						envoyer("ArenaCancel")
-					end,
-				},
-			}, true)
-		end)
+		b = Hud.bandeau(gui, "Recherche", { -- nom lu par Kit.basBandeau
+			{
+				cle = "AreneAnnuler",
+				texte = "Annuler",
+				l = if Kit.tel() then 7.4 else 6.6,
+				clic = function()
+					envoyer("ArenaCancel")
+				end,
+			},
+		}, true)
 	end)
 	local depuis = debut or os.clock()
 	gui:SetAttribute("Depuis", depuis)

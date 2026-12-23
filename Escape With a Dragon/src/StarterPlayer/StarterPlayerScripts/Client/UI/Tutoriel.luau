@@ -28,7 +28,6 @@ local Donnees = require(UI.Donnees)
 local Fenetre = require(UI.Fenetre)
 local Hud = require(UI.Hud)
 local Kit = require(UI.Kit)
-local Royaume = require(UI.Royaume)
 local Notifs = require(UI.Notifs)
 local AideTextes = require(UI.AideTextes)
 
@@ -53,8 +52,8 @@ local ACHATS: { [number]: string } = {
 }
 local function dans(menu: Frame, ...: string): GuiObject?
 	for _, nom in { ... } do
-		local o = menu:FindFirstChild(nom, true)
-		if o and o:IsA("GuiObject") and o.Visible then
+		local o = Kit.trouver(menu, nom)
+		if o and o.Visible then
 			return o
 		end
 	end
@@ -306,29 +305,9 @@ local function construireBulle(n: number, s: { [string]: any })
 	})
 	bulle = b
 	b:SetAttribute("Depliee", depliee) -- lu par Kit.conseilDeplie
-	Kit.coin(b, 1.6)
-	Kit.contour(b, 0.24)
-	if Royaume.actif then
-		-- CQ V3 : bulle de parchemin médiévale (cerclage brun, liseré d'or), même famille que les fenêtres Royaume
-		b.BackgroundColor3 = Color3.fromHex("f6e7c6")
-		local tr = b:FindFirstChildOfClass("UIStroke")
-		if tr then
-			tr.Color = Royaume.CONTOUR
-		end
-		creer("UIGradient", b, {
-			Rotation = 90,
-			Color = ColorSequence.new(Color3.fromHex("fff6dc"), Color3.fromHex("e6cd98")),
-		})
-		local lg = creer("Frame", b, {
-			Name = "Lisere",
-			BackgroundTransparency = 1,
-			Position = dim(0, 0.3, 0, 0.3),
-			Size = dim(1, -0.6, 1, -0.6),
-			ZIndex = 5,
-		})
-		Kit.coin(lg, 1.3)
-		Kit.contour(lg, 0.14, Royaume.LISERE)
-	end
+	Kit.coin(b, 1)
+	Kit.contour(b, 0.22)
+	b.BackgroundColor3 = Kit.FOND
 	b.SelectionImageObject = Kit.HALO
 	b.Activated:Connect(function()
 		deplier(not depliee)
@@ -347,7 +326,7 @@ local function construireBulle(n: number, s: { [string]: any })
 	Kit.marge(tete, if depliee then 6.4 else 3.6, 0, 0, 0)
 	Kit.ligne(tete, 0.5)
 	if depliee then
-		Kit.plaque(tete, "Conseil", Kit.ENCRE, Kit.BLANC, 1, { LayoutOrder = 1 })
+		Kit.plaque(tete, "Conseil", Kit.OR, Kit.NOIR, 1, { LayoutOrder = 1 })
 		if e.puce then
 			Kit.puce(tete, e.puce, nil, { t = 0.9 }, { LayoutOrder = 2 })
 		end
@@ -377,7 +356,7 @@ local function construireBulle(n: number, s: { [string]: any })
 		)
 		Kit.marge(q, 0.8, 0.5)
 		local precision = if Kit.doigt() then e.qTactile or e.q else e.q
-		Kit.texte(q, precision, { t = 1.05, multi = true, couleur = Color3.fromHex("33496c") })
+		Kit.texte(q, precision, { t = 1.05, multi = true, couleur = Kit.SOURD })
 	end
 	if n == ID.bapteme then
 		-- V253 : l'intention « commencer » est envoyée au serveur, qui décide de tout (BaptemeService)
@@ -413,11 +392,11 @@ local function construireBulle(n: number, s: { [string]: any })
 		Kit.bouton(
 			bas,
 			"Plus tard",
-			{ cle = "PlusTard", c = "blanc", t = 1.05 },
+			{ cle = "PlusTard", c = "neutre", t = 1.05 },
 			{ Size = UDim2.new(0.42, -Kit.px(0.3), 1, 0) },
 			plusTard
 		)
-		Kit.bouton(bas, "Masquer l'aide", { cle = "PasserTutoriel", c = "blanc", t = 1.05 }, {
+		Kit.bouton(bas, "Masquer l'aide", { cle = "PasserTutoriel", c = "neutre", t = 1.05 }, {
 			Position = UDim2.new(0.42, Kit.px(0.3), 0, 0),
 			Size = UDim2.new(0.58, -Kit.px(0.3), 1, 0),
 		}, passer)
@@ -545,7 +524,7 @@ function dessiner()
 		vue = v
 		for i = 1, 4 do -- assombrissement autour de la zone, sans jamais bloquer les clics
 			voiles[i] =
-				creer("Frame", v, { BackgroundColor3 = Kit.ENCRE, BackgroundTransparency = 0.55, Visible = false })
+				creer("Frame", v, { BackgroundColor3 = Kit.NOIR, BackgroundTransparency = 0.55, Visible = false })
 		end
 		halo = Kit.zone(v, { Name = "Halo", ZIndex = 2, Visible = false })
 		Kit.coin(halo, 1.7)
@@ -588,11 +567,7 @@ function dessiner()
 		local largeur = if depliee then (if Kit.tel() then 24 else 26) elseif Kit.tel() then 15 else 16
 		Kit.rem = remAvant
 			* Assistance.bubbleScale(remAvant, Kit.tel(), if cam then cam.ViewportSize.X else 800, largeur)
-		local ok, err: any = pcall(function()
-			Royaume.dans(function() -- palette Royaume (encre brune, boutons en relief) quand le thème est actif
-				construireBulle(n, s)
-			end)
-		end)
+		local ok, err: any = pcall(construireBulle, n, s)
 		Kit.rem = remAvant
 		if not ok then
 			warn(err)

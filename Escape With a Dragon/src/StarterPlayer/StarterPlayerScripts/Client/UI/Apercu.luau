@@ -51,7 +51,7 @@ local function vivant(vp: ViewportFrame): boolean
 end
 -- Un grand menu fermé se détruit en plusieurs images (Kit.jeter) : son aperçu est encore là, mais plus pour longtemps.
 local function jete(vp: ViewportFrame): boolean
-	return vp.Parent ~= nil and not vp:IsDescendantOf(game)
+	return vp.Parent ~= nil and (vp:FindFirstAncestor("Jete") ~= nil or not vp:IsDescendantOf(game))
 end
 
 -- CQ intégration V2 : l'indicateur ne cache plus rien. L'image du dragon reste visible derrière l'aperçu (fond

@@ -81,7 +81,7 @@ Lire `OUTILS_EXTERNES.md` : Figma (interfaces, plugin installé, compte à conne
 variable `SFXMINT_API_KEY`, jamais dans le dépôt), Blender, Roblox Studio, GitHub, ChatGPT. Versions gratuites uniquement.
 Interfaces sans abonnement : `OUTILS_DESIGN_ALTERNATIVES.md`. Sons : `SONS/CHARTE_SONORE.md` avant tout son. ChatGPT :
 `POUR_CHATGPT/` (relancer `python tools/index_ressources.py` avant chaque commit de visuels ou de sons ; `tools/rendu_ui.py`
-le fait déjà). Interfaces et icônes : lire `UI/LIRE_MOI.md` (DA des icônes V2 ; V1 refusée et archivée). Penpot : `OUTILS_EXTERNES.md`.
+le fait déjà). Interfaces : `UI/CHARTE_INTERFACE.md` (style actuel). Icônes : `UI/LIRE_MOI.md`. Penpot : `OUTILS_EXTERNES.md`.
 
 ## Plugins Roblox et IA (2026-12-17)
 Lire `PLUGINS_ROBLOX.md` avant toute création 3D, effet, animation ou optimisation : MCP officiel déjà branché (ne pas

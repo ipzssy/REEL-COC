@@ -2,10 +2,11 @@
 -- Écran 2 : sac à dos. Le serveur garde un nombre d'orbes et leur valeur totale (pas d'élément par orbe) :
 -- les orbes affichées ont donc toutes la valeur moyenne réelle du sac.
 local UI = script.Parent.Parent
+local Commun = require(UI.Commun)
 local Donnees = require(UI.Donnees)
 local Fenetre = require(UI.Fenetre)
 local Kit = require(UI.Kit)
-local dim, en, creer = Kit.dim, Kit.en, Kit.creer
+local dim, en = Kit.dim, Kit.en
 local hex = Color3.fromHex
 
 local Ecran = { titre = "Sac", icone = "backpack", couleur = "sac", groupe = "sac" }
@@ -48,7 +49,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local orbe = math.min(h - (if tel then 2.2 else 3.2), 7.4)
 	for i = 1, max do
 		local x, y = 1 + (i - 1) % 5 * (l + 0.9), 1 + (i - 1) // 5 * (h + 0.9)
-		local f = Kit.boite(puits, en(x, y, l, h), { coin = 1.1, trait = 0.17, couleur = Kit.TRAIT })
+		local f = Kit.boite(puits, en(x, y, l, h), { coin = 0.8 })
 		f.Name = "Case" .. i
 		if i <= n then
 			-- audit F222 : l'image « orbe » est une boule blanche ; ici l'orbe a la même icône que partout ailleurs
@@ -64,12 +65,11 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		end
 	end
 	-- fiche
-	local f = Kit.boite(c, en(lg + 1.1, 0, lf, ctx.h), { coin = 1.3, trait = 0.17, couleur = Kit.TRAIT })
+	local f = Kit.boite(c, en(lg + 1.1, 0, lf, ctx.h), { coin = 1 })
 	local m, li = 0.9, lf - 1.8
 	local hv = if tel then 7.4 else 14
-	local v = Kit.boite(f, en(m, m, li, hv), { coin = 1, trait = 0.17 })
-	creer("UIGradient", v, { Rotation = 80, Color = ColorSequence.new(hex("e2f8ff"), hex("4fcff5")) })
-	Kit.ecailles(v, 1, 0.3)
+	local v = Commun.toile(f, { Size = dim(1, 0, 0, m + hv) }, 1, hex("2ea8e6"))
+	Kit.lueur(v, 1, 0.6)
 	local milieu = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) }
 	if n > 0 then
 		Kit.icone(v, "orb", hv * 0.75, milieu)

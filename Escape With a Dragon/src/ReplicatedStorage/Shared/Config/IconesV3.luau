@@ -6,15 +6,13 @@
 -- (V2 des maquettes dans le thème Royaume, sinon l'icône d'origine d'Icons.luau) : on peut donc téléverser
 -- et activer les icônes une par une, sans jamais afficher d'image vide.
 --
--- Actif : interrupteur PROVISOIRE (à déplacer dans GameConfig.UI.IconesV3 si on le souhaite). false = aucune
--- icône V3, l'interface redevient exactement celle d'avant. Les cases du HUD dessinées au style V3 suivent aussi
--- cet interrupteur (Royaume.ecusson).
+-- Actif : false = aucune icône V3, l'interface reprend celles des maquettes.
 local IconesV3 = {}
 
 IconesV3.Actif = true -- PROVISOIRE
 
 -- clé → "rbxassetid://…" ("" tant que l'image n'est pas téléversée). V253 : les 23 téléversées le 2026-12-17 (place
--- privée de test, fichiers icon_<clé>_256.png) ; cases V3 aussi (case_<émail>.png).
+-- privée de test, fichiers icon_<clé>_256.png).
 IconesV3.Ids = {
 	backpack = "rbxassetid://109547333673806",
 	coin = "rbxassetid://121505713863647",
@@ -52,28 +50,6 @@ IconesV3.Ids = {
 	medal = "rbxassetid://90966371530801",
 	reward = "rbxassetid://70556900679742",
 } :: { [string]: string }
-
--- Cases V3 du HUD, image carrée étirée en entier (176 px) : facultatives. Tant que l'id est vide, la case est dessinée
--- par code (UIGradient, UIStroke, UICorner) dans les mêmes couleurs.
--- V253 (2026-12-17) : cadres ALLÉGÉS case_<émail>_v2 (UI/cadres_v3/export/case_<émail>_v2.png, À TÉLÉVERSER) ; seuls
--- ceux-là sont lus par Royaume.caseV3. Les cases lourdes case_<émail> (ids ci-dessous) ne servent plus, conservées
--- pour revenir en arrière (remettre "case_" .. email dans Royaume.caseV3).
--- tranche : réservé aux futurs cadres 9 tranches (SliceCenter de UI/cadres_v3/decoupes.json), inutilisé pour les cases.
-export type Cadre = { id: string, tranche: { number }? }
-IconesV3.Cadres = {
-	case_bleu = { id = "rbxassetid://94200689459645" },
-	case_vert = { id = "rbxassetid://108484868856527" },
-	case_rouge = { id = "rbxassetid://74170408418212" },
-	case_orange = { id = "rbxassetid://124236170422350" },
-	case_violet = { id = "rbxassetid://114665946425893" },
-	case_or = { id = "rbxassetid://132375087325756" },
-	case_bleu_v2 = { id = "" },
-	case_vert_v2 = { id = "" },
-	case_rouge_v2 = { id = "" },
-	case_orange_v2 = { id = "" },
-	case_violet_v2 = { id = "" },
-	case_or_v2 = { id = "" },
-} :: { [string]: Cadre }
 
 -- Noms V2 (InterfaceV2, « icone_<nom> ») → clé V3 : un écran qui demande directement une icône V2 reçoit aussi la V3.
 IconesV3.DEPUIS_V2 = {
@@ -118,15 +94,6 @@ end
 -- Image V3 si disponible, sinon l'image de repli fournie (icône actuelle).
 function IconesV3.image(cle: string, repli: string?): string
 	return IconesV3.id(cle) or repli or ""
-end
-
--- Cadre V3 téléversé (ou nil : dessin par code).
-function IconesV3.cadre(nom: string): Cadre?
-	if not IconesV3.Actif then
-		return nil
-	end
-	local c = IconesV3.Cadres[nom]
-	return if c and valide(c.id) then c else nil
 end
 
 -- Nombre d'icônes V3 effectivement disponibles (contrôle et journal).

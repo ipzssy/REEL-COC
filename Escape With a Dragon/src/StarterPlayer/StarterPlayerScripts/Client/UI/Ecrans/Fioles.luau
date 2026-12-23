@@ -51,8 +51,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local fiole = Catalog.MutationItems[etat.fiole]
 	local lg = if tel then 23 else 25
 	-- sous la liste : ce que fait la fiole choisie (la colonne restait vide avec une seule fiole)
-	local hi = 13 -- au téléphone, avec 11, la phrase du bas couvrait « Puissance » (audit F190)
+	local hi, hr = 14, if tel then 4.4 else 5 -- au téléphone, avec 11, la phrase couvrait « Puissance » (audit F190)
 	local zone = Kit.defile(c, en(0, 0, lg, ctx.h - hi - 0.6))
+	local defile = #miennes * (hr + 0.6) > ctx.h - hi - 0.8 -- sinon les lignes prennent toute la largeur
 	zone.Name = "Fioles"
 	local liste = Kit.pile(zone, 0.6)
 	Kit.marge(zone, 0.25, 0.25)
@@ -62,11 +63,11 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		local b = creer("TextButton", nil, {
 			Text = "",
 			LayoutOrder = i,
-			Size = dim(1, -0.9, 0, if tel then 4.4 else 5),
-			BackgroundColor3 = if a then Kit.eclaircir(Kit.BOUTONS.bleu[1], 0.16) else Kit.BLANC,
+			Size = dim(1, if defile then -0.9 else 0, 0, hr),
+			BackgroundColor3 = Kit.PANNEAU,
 		})
 		Kit.coin(b, 1)
-		Kit.contour(b, if a then 0.3 else 0.17, if a then Kit.BOUTONS.bleu[1] else Kit.TRAIT)
+		Kit.contour(b, if a then 0.32 else 0.13, if a then Kit.OR else nil)
 		local r = creer("Frame", b, {
 			Position = dim(0, 0.8, 0.5, -1.5),
 			Size = dim(0, 3, 0, 3),
@@ -95,7 +96,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		Kit.plaque(
 			b,
 			"× " .. s.items[it.id],
-			Kit.ENCRE,
+			Kit.NOIR,
 			Kit.BLANC,
 			1.1,
 			{ AnchorPoint = Vector2.new(1, 0.5), Position = dim(1, -0.8, 0.5, 0) }
@@ -114,14 +115,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 
 	do
 		local mu = Catalog.Mutations[fiole.applies]
-		local m = Kit.MUTATION[fiole.applies]
-		local f = Kit.boite(c, en(0, ctx.h - hi, lg, hi), {
-			fond = if m then Kit.eclaircir(m[1], 0.22) else Kit.BLANC,
-			coin = 1,
-			trait = 0.17,
-		})
+		local f = Kit.bande(c, en(0.25, ctx.h - hi, lg - 0.5, hi))
 		f.Name = "EffetFiole"
-		Kit.titre(f, "Mutation " .. Donnees.mutation(fiole.applies), 1.3, { Position = dim(0, 1, 0, 0.7) })
+		Kit.section(f, "Mutation " .. Donnees.mutation(fiole.applies), { Position = dim(0, 1, 0, 0.7) })
 		local lignes = {
 			{ "coin", string.format("Production × %s", Donnees.net(MutationStats.productionMult(mu))) },
 			{
@@ -131,7 +127,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			{ "strength", string.format("Puissance + %d", MutationStats.power(0, mu)) },
 		}
 		for i, l in lignes do
-			Kit.puce(f, l[2], l[1], { t = 1 }, { Position = dim(0, 1, 0, 1.4 + i * 2.2) })
+			Kit.puce(f, l[2], l[1], { t = 1, fond = Kit.PUITS }, { Position = dim(0, 1, 0, 1.3 + i * 2.4) })
 		end
 		Kit.texte(f, "Sur un dragon : tout de suite. Sur un œuf : à l'éclosion.", {
 			t = 0.9,
@@ -143,7 +139,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	-- cibles possibles
 	local x0, ld = lg + 1.1, ctx.l - lg - 1.1
 	etat.cibles = etat.cibles or "dragon"
-	Kit.titre(c, "Sur qui l'utiliser ?", 1.35, { Position = dim(0, x0, 0, 0.4) })
+	Kit.section(c, "Sur qui l'utiliser ?", { Position = dim(0, x0, 0, 0.4) })
 	local choix = Kit.zone(c, en(x0 + ld - 20, 0, 20, 3))
 	Kit.ligne(choix, 0, Enum.HorizontalAlignment.Right)
 	Kit.segments(choix, "Cibles", { { "dragon", "Dragons" }, { "egg", "Œufs" } }, etat.cibles, {}, function(v)

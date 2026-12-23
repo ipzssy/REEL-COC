@@ -5,7 +5,7 @@ Contrôle qualité avant lancement. Chaque défaut a une fiche ; l'état est mis
 Quatre niveaux de preuve, jamais confondus : **programmé** (écrit), **synchronisé** (dans la place privée), **testé
 automatiquement** (bancs hors ligne), **vu en jeu** (regardé ou mesuré dans une vraie partie, profil d'essai isolé).
 
-Deux limites à connaître. Du 22 au 23 décembre, la plupart des essais ont été faits avec la fenêtre de Studio réduite :
+Deux limites à connaître. Du 22 au 24 décembre, la plupart des essais ont été faits avec la fenêtre de Studio réduite :
 l'interface et les mesures y sont réelles, mais la 3D n'est pas affichée. Tout défaut qui se juge sur l'image 3D reste donc
 « à regarder, Studio affiché ». Téléphones, tablettes et télé sont **simulés** par Studio, jamais de vrais appareils.
 
@@ -18,8 +18,8 @@ personnelle n'est jamais utilisée.
 |---|---|---|---|
 | P0 (perte de données, faille majeure ou jeu bloqué) | 1 | 1 | 0 |
 | P1 (problème important de jeu, de progression ou de performance) | 36 | 33 | 3 |
-| P2 (défaut secondaire visuel, ergonomique ou fonctionnel) | 149 | 138 | 11 |
-| P3 (finition, facultatif) | 175 | 154 | 21 |
+| P2 (défaut secondaire visuel, ergonomique ou fonctionnel) | 152 | 141 | 11 |
+| P3 (finition, facultatif) | 185 | 164 | 21 |
 
 « Réglé » = vu en jeu, ou prouvé par un test automatique quand le défaut ne se voit pas à l'écran.
 
@@ -1759,6 +1759,33 @@ personnelle n'est jamais utilisée.
 - **Statut** : programmé · synchronisé · vu en jeu
 - **Preuve** : Xbox simulée : retour sur la bonne carte ; appui réel sur une manette non essayé
 
+### F357 · Les menus saccadaient en s'ouvrant et en se fermant
+
+- **Emplacement** : Toutes les fenêtres
+- **Reproduction** : 60 dragons ; ouvrir puis fermer « Dragons »
+- **Cause** : La fenêtre grandissait : tous ses textes étaient recalculés à chaque image ; à la fermeture, elle était supprimée d'un bloc
+- **Correction** : Elle glisse au lieu de grandir ; fermée, elle est cachée tout de suite puis supprimée par petits paquets
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Meilleure ouverture 114 → 73 ms, meilleure fermeture 99 → 34 ms (PC chargé, 60 dragons ; interface seulement)
+
+### F358 · Téléphone : titres de fenêtres et haut d'« Index » sous les boutons de Roblox
+
+- **Emplacement** : Cadeaux, petites fenêtres, écran de jeu
+- **Reproduction** : Petit téléphone simulé, ouvrir « Cadeaux du jour »
+- **Cause** : La place prise par ces boutons n'était pas comptée
+- **Correction** : Titres et colonnes commencent après eux
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Galaxy A06 et iPhone 7 simulés ; planche 25
+
+### F359 · Écran tactile : le panneau du Roll couvrait le bouton de saut
+
+- **Emplacement** : Base, devant le levier
+- **Reproduction** : S'approcher du levier avec un téléphone
+- **Cause** : Panneau posé dans le même coin que ce bouton
+- **Correction** : Il se pose au-dessus, selon la taille de l'écran
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Galaxy A06, Redmi Pad et iPad 10 simulés ; planche 25
+
 
 ## Fiches P3
 
@@ -3336,3 +3363,93 @@ personnelle n'est jamais utilisée.
 - **Correction** : Pour un même texte, la taille ne peut que diminuer
 - **Statut** : programmé · synchronisé · vu en jeu
 - **Preuve** : 82 changements et 9 avertissements avant, 3 et 0 après
+
+### F360 · Probabilités du Roll : la croix rouge était cachée derrière le bandeau
+
+- **Emplacement** : Panneau du Roll
+- **Reproduction** : Toucher « Probabilités »
+- **Cause** : Le bandeau était dessiné par-dessus la croix
+- **Correction** : La croix passe devant
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC et Galaxy A06 simulé ; planche 25
+
+### F361 · « Qui laisse sa place ? » : les cartes sortaient de la fenêtre
+
+- **Emplacement** : Compagnons
+- **Reproduction** : Avoir trois compagnons, en choisir un quatrième
+- **Cause** : Taille des cartes calculée sans la hauteur du bandeau
+- **Correction** : Les trois cartes tiennent dans le cadre
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu sur PC ; planche 25
+
+### F362 · « Œuf rare repéré » s'affichait sous « Recherche d'un adversaire »
+
+- **Emplacement** : Écran de jeu
+- **Reproduction** : Chercher un adversaire quand un œuf rare apparaît
+- **Cause** : La nouvelle annonce se posait à la même hauteur
+- **Correction** : Elle se pose dessous ; plus étroite au téléphone
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC et Galaxy A06 simulé ; planche 25
+
+### F363 · Téléphone : le titre du gardien couvrait l'objectif
+
+- **Emplacement** : Entrée du repaire d'un gardien
+- **Reproduction** : Entrer dans le biome 3 avec un téléphone
+- **Cause** : Largeur fixée à 60 % de l'écran
+- **Correction** : Titre plus étroit, posé entre les boutons
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Galaxy A06 simulé ; planche 25
+
+### F364 · Télé : « À pied » était coupé par le bord des fenêtres
+
+- **Emplacement** : Écran de jeu, télé
+- **Reproduction** : Xbox simulée, ouvrir « Arène »
+- **Cause** : Cette étiquette ne suivait pas la règle des boutons coupés
+- **Correction** : Elle s'efface quand une fenêtre la touche
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Xbox simulée : Rebirth et Dragons ; planche 24b
+
+### F365 · Téléphone : recherche et filtres trop bas pour le doigt
+
+- **Emplacement** : Dragons, Compagnons, Lézards, Incubateurs, Index
+- **Reproduction** : Toucher un filtre sur un petit téléphone
+- **Cause** : Hauteur prévue pour la souris
+- **Correction** : 26 pixels au moins ; toute la ligne « Manquants seulement » réagit
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Galaxy A06 et iPhone 7 simulés
+
+### F366 · « Où les trouver ? » répondait par une longue phrase
+
+- **Emplacement** : Index
+- **Reproduction** : Index, toucher « Où les trouver ? »
+- **Cause** : Liste de biomes écrite à la suite
+- **Correction** : Les œufs sont montrés en images, la meilleure chance d'abord
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Galaxy A06 et iPhone 7 simulés ; planche 24a
+
+### F367 · Arène au téléphone : texte serré, « Placer » trop bas pour le doigt
+
+- **Emplacement** : Fenêtre Arène, téléphone
+- **Reproduction** : Ouvrir « Arène » sur un petit téléphone
+- **Cause** : Texte prévu pour un grand écran
+- **Correction** : Phrase plus courte, médaille à côté du rang, boutons plus hauts
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Galaxy A06 et iPhone 7 simulés ; planche 24a
+
+### F368 · Petite tablette : le panneau du Roll coupait « Réglages » et cachait un message
+
+- **Emplacement** : Base, devant le levier
+- **Reproduction** : Redmi Pad simulé, s'approcher du levier pendant une annonce
+- **Cause** : Panneau remonté sans regarder ce qu'il touche
+- **Correction** : « Réglages » s'efface tant qu'on reste devant le levier ; le message se pose à gauche du panneau
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Redmi Pad et Galaxy A06 simulés ; planche 25
+
+### F369 · « Lézards débordés » affiché alors qu'ils se reposaient tous
+
+- **Emplacement** : Écran de jeu
+- **Reproduction** : Mettre tous ses lézards au repos
+- **Cause** : Aucun lézard au travail était compté comme des lézards trop lents
+- **Correction** : « Lézards au repos », avec le bon conseil ; l'objectif ne propose plus d'acheter leur vitesse
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu en jeu ; planche 25

@@ -23,6 +23,10 @@ local Catalog = require(Shared.Catalog)
 local Net = require(Shared.Net)
 local State = require(script.Parent.State)
 local CreatureAnim = require(script.Parent.CreatureAnim)
+local UI = script.Parent.Parent.UI
+local Hud = require(UI.Hud)
+local Kit = require(UI.Kit)
+local Resultat = require(UI.Resultat)
 
 local Bienvenue = {}
 local CFG = GameConfig.PremiereExperience.Bienvenue
@@ -136,65 +140,35 @@ local function aura(model: Model, effets: string?)
 	end)
 end
 
--- Bandeau : « <nom> t'a choisi ! » + bouton Passer (grand, au doigt comme à la souris).
+-- « <nom> t'a choisi ! » en grand, et le même bouton « Passer » que les autres scènes.
 local function bandeau(nom: string, passer: () -> ()): ScreenGui
 	local g = Instance.new("ScreenGui")
 	g.Name = "Bienvenue"
 	g.IgnoreGuiInset = true
 	g.ResetOnSpawn = false
 	g.DisplayOrder = 30
-	local cadre = Instance.new("Frame")
-	cadre.AnchorPoint = Vector2.new(0.5, 0)
-	cadre.Position = UDim2.new(0.5, 0, 0.1, 0)
-	cadre.Size = UDim2.new(0.5, 0, 0, 96)
-	cadre.BackgroundColor3 = Color3.fromHex("f6e7c6")
-	cadre.Parent = g
-	local lim = Instance.new("UISizeConstraint")
-	lim.MinSize = Vector2.new(300, 0)
-	lim.MaxSize = Vector2.new(620, 200)
-	lim.Parent = cadre
-	local coin = Instance.new("UICorner")
-	coin.CornerRadius = UDim.new(0, 18)
-	coin.Parent = cadre
-	local trait = Instance.new("UIStroke")
-	trait.Color = Color3.fromHex("6b3f1d")
-	trait.Thickness = 3
-	trait.Parent = cadre
-	local titre = Instance.new("TextLabel")
-	titre.BackgroundTransparency = 1
-	titre.Position = UDim2.new(0, 16, 0, 8)
-	titre.Size = UDim2.new(1, -32, 0, 48)
-	titre.Font = Enum.Font.FredokaOne
-	titre.TextScaled = true
-	titre.TextColor3 = Color3.fromHex("4a2a12")
-	titre.Text = nom .. " t'a choisi !"
-	titre.Parent = cadre
-	local sous = Instance.new("TextLabel")
-	sous.BackgroundTransparency = 1
-	sous.Position = UDim2.new(0, 16, 0, 56)
-	sous.Size = UDim2.new(1, -150, 0, 30)
-	sous.Font = Enum.Font.BuilderSansBold
-	sous.TextScaled = true
-	sous.TextXAlignment = Enum.TextXAlignment.Left
-	sous.TextColor3 = Color3.fromHex("6b4a2a")
-	sous.Text = "Ton premier dragon. Va lui dire bonjour !"
-	sous.Parent = cadre
-	local b = Instance.new("TextButton")
-	b.Name = "Passer"
-	b.AnchorPoint = Vector2.new(1, 1)
-	b.Position = UDim2.new(1, -10, 1, -8)
-	b.Size = UDim2.fromOffset(120, 40)
-	b.BackgroundColor3 = Color3.fromHex("ffffff")
-	b.Font = Enum.Font.BuilderSansExtraBold
-	b.TextSize = 20
-	b.TextColor3 = Color3.fromHex("4a2a12")
-	b.Text = "Passer"
-	local cb = Instance.new("UICorner")
-	cb.CornerRadius = UDim.new(0, 12)
-	cb.Parent = b
-	b.Parent = cadre
-	b.Activated:Connect(passer)
+	g.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	g.Parent = lp:WaitForChild("PlayerGui")
+	Hud.avec(function()
+		local tel = Kit.tel()
+		local milieu = { ajuste = true, x = Enum.TextXAlignment.Center }
+		local t = if tel then 3 else 4
+		local titre = table.clone(milieu) :: Kit.Props
+		titre.contour, titre.couleur = 0.28, Kit.OR
+		Kit.titre(g, nom .. " t'a choisi !", t, {
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.fromScale(0.5, 0.1),
+			Size = Kit.dim(0.8, 0, 0, t * 1.3),
+		}, titre)
+		local sous = table.clone(milieu) :: Kit.Props
+		sous.t, sous.police, sous.contour = if tel then 1.5 else 1.8, "gras", 0.16
+		Kit.texte(g, "Ton premier dragon. Va lui dire bonjour !", sous, {
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0.1, Kit.px(t * 1.35)),
+			Size = Kit.dim(0.8, 0, 0, 2.2),
+		})
+	end)
+	Resultat.passer(g, passer)
 	return g
 end
 

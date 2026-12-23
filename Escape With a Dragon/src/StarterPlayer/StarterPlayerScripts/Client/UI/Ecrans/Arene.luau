@@ -15,7 +15,7 @@ local hex = Color3.fromHex
 local Ecran = {
 	titre = "Arène",
 	icone = "arena",
-	couleur = "dragons",
+	couleur = "arene",
 	taille = { PC = { 74, 45 }, Tablet = { 74, 45 }, Phone = { 74, 35 }, Console = { 74, 43 } },
 }
 
@@ -51,19 +51,31 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 
 	-- ===== colonne de gauche : rang et actions =====
 	local lg = ctx.l * 0.34
-	local cadre = Kit.boite(c, en(0, 0, lg, ctx.h), { fond = hex("7a1f1f"), coin = 1.4, trait = 0.2 })
-	Kit.rayons(cadre, hex(pal.couleur), 0.6)
+	local cadre = Kit.boite(c, en(0, 0, lg, ctx.h), { coin = 1 })
+	Kit.coin(Kit.lueur(cadre, 1, 0.45, hex(pal.couleur)), 1)
 	-- contenu dans une zone à part : sinon la pile range aussi les rayons et pousse les boutons hors de l'écran
 	-- (vu au format téléphone le 2026-12-18)
 	local g = Kit.zone(cadre, { ZIndex = 2 })
 	Kit.marge(g, 1, if tel then 0.6 else 1)
-	Kit.pile(g, if tel then 0.3 else 0.5, nil, Enum.HorizontalAlignment.Center)
-	Kit.titre(g, pal.nom, if tel then 2 else 2.4, { LayoutOrder = 1, Size = dim(1, 0, 0, if tel then 2.4 else 3) }, {
-		contour = 0.2,
-		ajuste = true,
-		x = Enum.TextXAlignment.Center,
-		couleur = hex(pal.couleur):Lerp(Kit.BLANC, 0.6), -- audit F34 : bronze sur rayons bruns, illisible
-	})
+	Kit.pile(g, if tel then 0.3 else 0.65, nil, Enum.HorizontalAlignment.Center)
+	-- toute la hauteur libre : grande médaille ; au téléphone elle devenait minuscule, elle se pose à côté du rang
+	local vide = Kit.zone(g, { Name = "Medaille", LayoutOrder = if tel then 8 else 0, Size = dim(1, 0, 0, 0) })
+	Kit.etire(vide)
+	local teinteRang = hex(pal.couleur):Lerp(Kit.BLANC, 0.6) -- audit F34 : bronze sur rayons bruns, illisible
+	if tel then
+		local z = Kit.zone(g, { Name = "Rang", LayoutOrder = 1, Size = dim(1, 0, 0, 2.8) })
+		Kit.ligne(z, 0.5, Enum.HorizontalAlignment.Center)
+		Kit.icone(z, "medal", 2.8, { LayoutOrder = 1 })
+		Kit.titre(z, pal.nom, 2, { LayoutOrder = 2 }, { contour = 0.2, couleur = teinteRang })
+	else
+		Kit.icone(vide, "medal", 1, { Size = UDim2.fromScale(1, 1) })
+		Kit.titre(g, pal.nom, 2.4, { LayoutOrder = 1, Size = dim(1, 0, 0, 3) }, {
+			contour = 0.2,
+			ajuste = true,
+			x = Enum.TextXAlignment.Center,
+			couleur = teinteRang,
+		})
+	end
 	local titrePorte = "« " .. pal.titre .. " de l'arène »"
 	if p.titre then
 		for _, r in Cfg.Recompenses do
@@ -118,11 +130,10 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	)
 	Kit.texte(
 		g,
-		"Seule ta maîtrise compte : tous les dragons ont la même force. Une défaite retire quelques points de rang, jamais de pièces ni de dragon.",
-		{ t = 1.1, couleur = Kit.BLANC, multi = true, contour = 0.09, x = Enum.TextXAlignment.Center },
+		"Tous les dragons ont la même force. Une défaite coûte quelques points de rang, rien d'autre.",
+		{ t = 1, couleur = Kit.SOURD, multi = true, x = Enum.TextXAlignment.Center },
 		{ LayoutOrder = 7 }
 	)
-	Kit.ressort(g, 8)
 	local hb = if tel then 3.2 else 4
 	local libre = not p.enDuel
 	local bClasse = Kit.bouton(
@@ -156,7 +167,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			ctx.fermer()
 		end
 	end)
-	Kit.bouton(ligne, NOMS_DIFF[diff], { cle = "AreneDifficulte", c = "blanc", t = 1 }, {
+	Kit.bouton(ligne, NOMS_DIFF[diff], { cle = "AreneDifficulte", c = "neutre", t = 1 }, {
 		Position = dim(0.62, 0.3, 0, 0),
 		Size = dim(0.38, -0.3, 1, 0),
 	}, function()
@@ -175,7 +186,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		Kit.bouton(
 			onglets,
 			o[2],
-			{ cle = "AreneVue" .. o[1], c = if vue == o[1] then "rouge" else "blanc", t = 1.05 },
+			{ cle = "AreneVue" .. o[1], c = if vue == o[1] then "rouge" else "neutre", t = 1.05 },
 			{
 				LayoutOrder = i,
 				Size = dim(0.333, -0.4, 1, 0),
@@ -190,15 +201,14 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local liste =
 		Kit.defile(zone, { Name = "ListeArene", Position = dim(0, 0.6, 0, 0.6), Size = dim(1, -1.2, 1, -1.2) })
 	liste.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	Kit.pile(liste, 0.4)
-	Kit.marge(liste, 0.15, 0.15) -- le contour des lignes et de la place choisie était coupé à gauche
+	Kit.pile(liste, 0.6)
+	Kit.marge(liste, 0.4, 0.4) -- le contour des lignes et de la place choisie était coupé à gauche
 
-	local function rangee(ordre: number, h: number, fond: Color3?): Frame
-		local r = Kit.boite(
-			liste,
-			{ LayoutOrder = ordre, Size = dim(1, -0.8, 0, h) },
-			{ fond = fond or hex("fff4e0"), coin = 0.8, trait = 0.12 }
-		)
+	local function rangee(ordre: number, h: number, choisie: boolean?): Frame
+		local r = Kit.puits(liste, { LayoutOrder = ordre, Size = dim(1, -0.8, 0, h) })
+		if choisie then
+			Kit.contour(r, 0.22, Kit.OR)
+		end
 		return r
 	end
 
@@ -228,7 +238,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				pos
 		end
 		local hs = if tel then 6.6 else 8.6
-		local ls = (ld - 1.2 - 0.8 - 2 * 0.5) / Cfg.Match.TailleEquipe -- largeur d'une place, en rem
+		local ls = (ld - 1.2 - 2 * 0.4 - 0.8 - 2 * 0.5) / Cfg.Match.TailleEquipe -- largeur d'une place, en rem
 		local lp = math.min(hs - 0.8, ls * 0.46)
 		local slots = Kit.zone(liste, { LayoutOrder = 1, Size = dim(1, -0.8, 0, hs) })
 		Kit.ligne(slots, 0.5)
@@ -239,10 +249,10 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				Text = "",
 				LayoutOrder = i,
 				Size = dim(0, ls, 1, 0),
-				BackgroundColor3 = if choisi then hex("ffd75c") else Kit.BLANC,
+				BackgroundColor3 = Kit.PUITS,
 			})
-			Kit.coin(b, 1)
-			Kit.contour(b, if choisi then 0.3 else 0.17, if choisi then hex("ff9d1f") else Kit.TRAIT)
+			Kit.coin(b, 0.8)
+			Kit.contour(b, if choisi then 0.32 else 0.13, if choisi then Kit.OR else nil)
 			local xt = 0.8
 			if d and parUid[d.uid] then
 				portrait(b, d.uid, lp, hs - 0.8, dim(0, 0.4, 0, 0.4))
@@ -284,8 +294,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			for _, e in p.equipe do
 				dans = dans or e.uid == d.uid
 			end
-			local hr = if tel then 3.4 else 3.8
-			local r = rangee(10 + i, hr, if dans then hex("ffe08a") else nil)
+			local hr = if tel then 3.6 else 3.8
+			local r = rangee(10 + i, hr, dans)
 			portrait(r, d.uid, hr - 0.5, hr - 0.5, dim(0, 0.25, 0, 0.25))
 			local xt = hr + 0.4
 			Kit.texte(r, d.nom, { t = 1.1, police = "gras", ajuste = true }, {
@@ -308,7 +318,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				{
 					AnchorPoint = Vector2.new(1, 0.5),
 					Position = dim(1, -0.4, 0.5, 0),
-					Size = dim(0.2, 0, 0.8, 0),
+					Size = dim(0.2, 0, 1, -0.5),
 				},
 				function()
 					if not dans then
@@ -329,11 +339,12 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		)
 		for i, r in Cfg.Recompenses do
 			local a = p.possede[r.id] == true
-			local row = rangee(i, if tel then 3 else 3.2, if a then hex("e2f7d8") else nil)
+			local row = rangee(i, if tel then 3 else 3.2)
 			Kit.texte(row, (if r.type == "titre" then "Titre « " .. r.nom .. " »" else r.nom), {
 				t = 1.05,
 				police = "gras",
 				ajuste = true,
+				couleur = if a then Kit.PLUS else nil,
 			}, { AnchorPoint = Vector2.new(0, 0.5), Position = dim(0, 0.8, 0.5, 0), Size = dim(0.45, 0, 0, 1.6) })
 			Kit.texte(row, condition(r), { t = 0.95, ajuste = true }, {
 				AnchorPoint = Vector2.new(0, 0.5),
@@ -369,7 +380,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			{ LayoutOrder = 0 }
 		)
 		local function bloc(ordre: number, titre: string, l: { { nom: string, points: number } })
-			Kit.titre(liste, titre, 1.3, { LayoutOrder = ordre })
+			Kit.section(liste, titre, { LayoutOrder = ordre })
 			if #l == 0 then
 				Kit.texte(liste, "—", { t = 1 }, { LayoutOrder = ordre + 1 })
 			end

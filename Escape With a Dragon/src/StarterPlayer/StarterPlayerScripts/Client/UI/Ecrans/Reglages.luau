@@ -22,7 +22,8 @@ local PAGES = {
 	{ "tutoriel", "", "Aide" },
 } :: { { string } }
 
-local CUIR = Color3.fromHex("8a4a10") -- comme les autres icônes du menu (violet avant)
+local hex = Color3.fromHex
+local TEINTES = { son = hex("4fb8ff"), commandes = hex("a98bff"), tutoriel = hex("62d66b") }
 -- Icônes absentes de la planche du kit, en formes simples, à la taille d'une icône.
 local function forme(f: Instance, x: number, y: number, l: number, h: number, coin: number, couleur: Color3): Frame
 	local o = creer("Frame", f, {
@@ -38,10 +39,10 @@ end
 local function iconeCommandes(parent: Instance, p: { [string]: any })
 	local f = creer("Frame", parent, { Name = "Icone", BackgroundTransparency = 1, Size = dim(0, 2.2, 0, 2.2) })
 	f.Position = p.Position
-	local clair = Color3.fromHex("fff4e0")
-	forme(f, 0.17, 0.62, 0.3, 0.46, 0.33, CUIR).Rotation = 16
-	forme(f, 0.83, 0.62, 0.3, 0.46, 0.33, CUIR).Rotation = -16
-	forme(f, 0.5, 0.5, 0.92, 0.48, 0.45, CUIR)
+	local fond, clair = TEINTES.commandes, Kit.NOIR
+	forme(f, 0.17, 0.62, 0.3, 0.46, 0.33, fond).Rotation = 16
+	forme(f, 0.83, 0.62, 0.3, 0.46, 0.33, fond).Rotation = -16
+	forme(f, 0.5, 0.5, 0.92, 0.48, 0.45, fond)
 	forme(f, 0.28, 0.48, 0.26, 0.09, 0.05, clair)
 	forme(f, 0.28, 0.48, 0.09, 0.26, 0.05, clair)
 	forme(f, 0.66, 0.54, 0.12, 0.12, 0.2, clair)
@@ -50,13 +51,13 @@ end
 local function iconeAide(parent: Instance, p: { [string]: any })
 	local f = creer("Frame", parent, { Name = "Icone", BackgroundTransparency = 1, Size = dim(0, 2.2, 0, 2.2) })
 	f.Position = p.Position
-	forme(f, 0.5, 0.5, 0.92, 0.92, 1.1, CUIR)
+	forme(f, 0.5, 0.5, 0.92, 0.92, 1.1, TEINTES.tutoriel)
 	local t = Kit.titre(f, "?", 1.6, { Size = UDim2.fromScale(1, 1) }, { x = Enum.TextXAlignment.Center })
-	t.TextColor3 = Color3.fromHex("fff4e0")
+	t.TextColor3 = Kit.NOIR
 end
 -- haut-parleur et deux ondes
 local function iconeSon(parent: Instance, p: { [string]: any })
-	local encre = CUIR
+	local encre = TEINTES.son
 	local f = creer("Frame", parent, { Name = "Icone", BackgroundTransparency = 1, Size = dim(0, 2.2, 0, 2.2) })
 	f.Position = p.Position
 	local caisse = creer("Frame", f, {
@@ -157,17 +158,23 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			Text = "",
 			Position = dim(0, 0, 0, (i - 1) * 4.4),
 			Size = dim(0, lg, 0, 3.8),
-			BackgroundColor3 = if a then Color3.fromHex("ffcf4d") else Kit.BLANC,
+			BackgroundColor3 = Kit.PANNEAU,
 		})
-		Kit.coin(b, 1)
-		Kit.contour(b, 0.17, if a then nil else Kit.TRAIT)
+		Kit.coin(b, 0.8)
+		Kit.contour(b, if a then 0.32 else 0.13, if a then Kit.OR else nil)
 		local dessin = DESSINS[x[1]]
 		if dessin then
 			dessin(b, { Position = dim(0, 0.9, 0.5, -1.1) })
 		else
 			Kit.icone(b, x[2], 2.2, { Position = dim(0, 0.9, 0.5, -1.1) })
 		end
-		Kit.titre(b, x[3], 1.25, { Position = dim(0, 3.8, 0, 0), Size = dim(1, -4.4, 1, 0) }, { ajuste = true })
+		Kit.titre(
+			b,
+			x[3],
+			1.25,
+			{ Position = dim(0, 3.8, 0, 0), Size = dim(1, -4.4, 1, 0) },
+			{ ajuste = true, couleur = if a then Kit.OR else nil }
+		)
 		Kit.cliquable(b, "Page_" .. x[1], function()
 			etat.page = x[1]
 			ctx.refaire()
@@ -289,7 +296,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				else
 					local z = Kit.zone(f, { Position = dim(0, 0.8, 0.5, -1.3), Size = dim(0, 5, 0, 2.6) })
 					Kit.ligne(z, 0, Enum.HorizontalAlignment.Center)
-					Kit.plaque(z, a[1], Kit.ENCRE, Kit.BLANC, 1.15)
+					Kit.plaque(z, a[1], Kit.BLANC, Kit.NOIR, 1.15)
 				end
 			end
 			Kit.texte(f, a[2], { t = 1.15, ajuste = true }, { Position = dim(0, x, 0, 0), Size = dim(1, -x - 1, 1, 0) })
@@ -297,14 +304,14 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	else
 		local a = s.assist or { level = "complet", path = false, grimoire = {} }
 		local NOMS = { complet = "Complète", discret = "Discrète", aucun = "Aucune" }
-		Kit.titre(c, "Aide du jeu", 1.5, { Position = dim(0, x0, 0, 0), Size = dim(0, ld, 0, 2.2) }, { ajuste = true })
+		Kit.section(c, "Aide du jeu", { Position = dim(0, x0, 0, 0), Size = dim(0, ld, 0, 2.2) }, { ajuste = true })
 		local lb = (ld - 1.2) / 3
 		for i, niv in Assistance.Levels do
 			local actif = a.level == niv
 			Kit.bouton(
 				c,
 				NOMS[niv],
-				{ cle = "Aide_" .. niv, c = if actif then "vert" else "blanc", t = 1.2 },
+				{ cle = "Aide_" .. niv, c = if actif then "vert" else "neutre", t = 1.2 },
 				en(x0 + (i - 1) * (lb + 0.6), 2.6, lb, 3.4),
 				function()
 					ctx.envoyer("Assistance", niv)
@@ -323,7 +330,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		Kit.bouton(
 			c,
 			if a.path then "Chemin lumineux : activé" else "Chemin lumineux : désactivé",
-			{ cle = "Chemin", c = if a.path then "bleu" else "blanc", t = 1.15 },
+			{ cle = "Chemin", c = if a.path then "bleu" else "neutre", t = 1.15 },
 			en(x0, 9, ld, 3.2),
 			function()
 				ctx.envoyer("Assistance", if a.path then "chemin_off" else "chemin_on")
@@ -340,10 +347,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				end
 			end
 		end
-		Kit.titre(
+		Kit.section(
 			c,
 			`Grimoire · {vues}/{total} découvertes`,
-			1.35,
 			{ Position = dim(0, x0, 0, y), Size = dim(0, ld, 0, 2) },
 			{ ajuste = true }
 		)

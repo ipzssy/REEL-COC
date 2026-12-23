@@ -22,7 +22,6 @@ local Hud = require(UI.Hud)
 local Kit = require(UI.Kit)
 local Royaume = require(UI.Royaume)
 local dim, creer, en = Kit.dim, Kit.creer, Kit.en
-local hex = Color3.fromHex
 
 local CadeauxFx = {}
 
@@ -246,20 +245,12 @@ local function construire(d: Fenetre.Dialogue)
 			Size = dim(0, l, 0, h),
 		})
 		x += l + ECART
-		Kit.coin(f, 1.1)
-		Royaume.degrade(f, 90, 0, c:Lerp(Kit.BLANC, 0.35), 0.5, c, 1, c:Lerp(Royaume.CONTOUR, 0.4))
-		Kit.contour(f, 0.2, Royaume.CONTOUR)
-		local lisere = Kit.zone(f, { Position = dim(0, 0.2, 0, 0.2), Size = dim(1, -0.4, 1, -0.4) })
-		Kit.coin(lisere, 0.9)
-		Kit.contour(lisere, 0.12, Royaume.LISERE)
-		local halo = Kit.zone(f, {
-			Name = "Halo",
-			Position = dim(0, -0.3, 0, -0.3),
-			Size = dim(1, 0.6, 1, 0.6),
-			Visible = false,
-		})
-		Kit.coin(halo, 1.4)
-		Kit.contour(halo, 0.4, hex("ffe45c"))
+		Kit.coin(f, 0.9)
+		Royaume.degrade(f, 90, 0, c:Lerp(Kit.BLANC, 0.35), 0.6, c, 1, c:Lerp(Kit.NOIR, 0.25))
+		Kit.contour(f, 0.17)
+		local halo = Kit.zone(f, { Name = "Halo", ZIndex = 6, Visible = false })
+		Kit.coin(halo, 0.9)
+		Kit.contour(halo, 0.4, Kit.OR)
 		vignette(f, (CFG :: any).Cartes[i].image, c:Lerp(Kit.BLANC, 0.15), 2.2, l - 0.4)
 		Kit.titre(
 			f,
@@ -268,32 +259,34 @@ local function construire(d: Fenetre.Dialogue)
 			{ Name = "Jour", Position = dim(0, 0, 0, 0.7), Size = dim(1, 0, 0, 1.8), ZIndex = 2 },
 			{ contour = 0.13, ajuste = true, x = Enum.TextXAlignment.Center }
 		)
-		local prix = Kit.boite(f, {
+		local prix = creer("Frame", f, {
 			Name = "Prix",
-			AnchorPoint = Vector2.new(0.5, 1),
-			Position = dim(0.5, 0, 1, -0.75),
-			Size = dim(1, -1.3, 0, 2.5),
+			AnchorPoint = Vector2.new(0, 1),
+			Position = UDim2.fromScale(0, 1),
+			Size = dim(1, 0, 0, 2.9),
+			BackgroundColor3 = c:Lerp(Kit.NOIR, 0.72),
 			ZIndex = 2,
-		}, { fond = hex("fff4e0"), coin = 1.1, trait = 0.12 })
+		})
+		Kit.coin(prix, 0.9, "bas")
 		Kit.ligne(prix, 0, Enum.HorizontalAlignment.Center)
 		local montant = Kit.pieceMontant(prix, "", if grand then 1.5 else 1.3, { Name = "Montant" })
-		local ruban = Kit.plaque(f, "AUJOURD'HUI", hex("ffe45c"), hex("5a2c00"), 1, {
+		local ruban = Kit.plaque(f, "AUJOURD'HUI", Kit.OR, Kit.NOIR, 1, {
 			Name = "Ruban",
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = dim(0.5, 0, 0, -0.1),
-			ZIndex = 5,
+			Position = dim(0.5, 0, 0, -0.4), -- au téléphone, il touchait « Jour 1 »
+			ZIndex = 7,
 			Visible = false,
 		})
 		local pris = creer("Frame", f, {
 			Name = "Pris",
 			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = Royaume.CONTOUR,
+			BackgroundColor3 = Kit.NOIR,
 			BackgroundTransparency = 0.4,
 			ZIndex = 4,
 			Visible = false,
 		})
-		Kit.coin(pris, 1.1)
-		Kit.symbole(pris, "ok", 4.6, hex("8dff6a"), {
+		Kit.coin(pris, 0.9)
+		Kit.symbole(pris, "ok", 4.6, Kit.PLUS, {
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.45),
 		})
@@ -321,8 +314,8 @@ local function construire(d: Fenetre.Dialogue)
 				fermer()
 			end
 		end),
-		plusTard = bouton("PlusTard", "Plus tard", "gris", 1.35, -11.5, 15, fermer),
-		demain = bouton("Demain", "Reviens demain !", "gris", 1.5, 0, 22, fermer),
+		plusTard = bouton("PlusTard", "Plus tard", "neutre", 1.35, -11.5, 15, fermer),
+		demain = bouton("Demain", "Reviens demain !", "neutre", 1.5, 0, 22, fermer),
 	}
 	maj()
 	if Kit.manette then

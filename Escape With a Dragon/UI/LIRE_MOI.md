@@ -1,5 +1,8 @@
 # UI/ — sources des interfaces et des icônes (chaîne validée le 2026-12-17 : Penpot + HTML/CSS + SVG + Blender)
 
+**Style actuel des interfaces (24 décembre 2026) : `CHARTE_INTERFACE.md`.** Les icônes V3 et V4 servent toujours. Les cadres V3 et
+les maquettes décrits plus bas ne servent plus : le jeu dessine ses fenêtres sans image de cadre.
+
 ## Direction artistique des icônes V2 (demandée le 2026-12-17, PROPOSITION non validée)
 Les icônes V1 ont été jugées trop génériques, trop simples et sans identité draconique. Elles sont sauvegardées dans
 `ARCHIVES/icones_v1_2026-12-17/` (tag git `icones-v1-sauvegarde`) et restent en service dans le jeu jusqu'à validation.

@@ -1,7 +1,8 @@
 --!strict
--- Kit graphique « Grand Ciel » (phase 8) : panneaux clairs, texte encre, une couleur par menu, boutons à lèvre.
--- Traduction exacte de tools/maquettes/style.css. Unité : le rem des maquettes, converti en pixels par Kit.px.
--- L'interface est reconstruite quand l'écran ou la taille choisie change : tous les traits restent nets.
+-- Kit graphique « Nuit draconique » (refonte du 2026-12-23, charte : UI/CHARTE_INTERFACE.md) : un fond sombre, du texte
+-- blanc, des couleurs plates réservées à ce qui se touche ou se collectionne. Aucune image de cadre : tout est dessiné
+-- par le moteur. Unité : le rem, converti en pixels par Kit.px. L'interface est reconstruite quand l'écran ou la taille
+-- choisie change : tous les traits restent nets.
 local TweenService = game:GetService("TweenService")
 
 local Shared = game.ReplicatedStorage.Shared
@@ -69,39 +70,42 @@ function Kit.son(cle: string)
 		end
 	end)
 end
--- Phase 2 : thème en cours de construction (« royaume » pendant Royaume.dans) ; capturé par chaque bouton créé, pour
--- que son clic s'exécute avec la même palette (boîtes de dialogue ouvertes depuis un écran « Royaume »).
-Kit.theme = nil :: string?
-Kit.portee = nil :: ((() -> ()) -> ())?
-
 local hex = Color3.fromHex
-Kit.ENCRE, Kit.PAPIER, Kit.PUITS = hex("14233f"), hex("f2f8fe"), hex("dfeaf6")
-Kit.TRAIT, Kit.SOURD, Kit.BLANC = hex("bfd2e6"), hex("455a7c"), Color3.new(1, 1, 1)
-Kit.PLUS, Kit.MOINS = hex("1d7a0a"), hex("b3182c")
+Kit.NOIR = hex("0c0d17") -- traits, ombres, voile, texte posé sur l'or
+Kit.PUITS = hex("171827") -- creux : jauge vide, champ de saisie
+Kit.FOND = hex("242639") -- intérieur des fenêtres
+Kit.PANNEAU = hex("343753") -- boîtes posées sur le fond
+Kit.TRAIT = hex("565b85") -- bord discret, place libre
+Kit.BLANC, Kit.SOURD = Color3.new(1, 1, 1), hex("b9bedd") -- texte, texte secondaire
+Kit.OR = hex("ffc531") -- choisi, titre de partie
+Kit.PLUS, Kit.MOINS = hex("7df25b"), hex("ff7a70")
+-- face, lèvre, texte (blanc cerclé de noir si rien n'est dit)
 Kit.BOUTONS = {
-	vert = { hex("45c21f"), hex("2a8410") },
-	bleu = { hex("2490ff"), hex("0f5cb4") },
-	jaune = { hex("ffb300"), hex("c47600") },
-	rouge = { hex("f2404f"), hex("a81c33") },
-	rose = { hex("e0337a"), hex("97184d") },
-	blanc = { hex("ffffff"), hex("cfdeee"), Kit.ENCRE },
-	gris = { hex("b6c2d1"), hex("8e9db1"), hex("33445f") },
+	vert = { hex("3ecb33"), hex("1c7a19") },
+	bleu = { hex("2c98f7"), hex("1456a6") },
+	jaune = { hex("ffb01c"), hex("b56a00") },
+	rouge = { hex("f3414d"), hex("9c1929") },
+	rose = { hex("f0559b"), hex("982260") },
+	violet = { hex("9a58f5"), hex("5325aa") },
+	neutre = { hex("5f659a"), hex("363a61") }, -- second choix
+	gris = { hex("474a64"), hex("2c2e43"), Kit.SOURD }, -- indisponible
 } :: { [string]: { any } }
--- la même couleur sur le bouton du HUD et sur le bandeau de la fenêtre
+-- la même couleur sur le bouton de l'écran de jeu et sur le bandeau de la fenêtre
 Kit.MENU = {
-	sac = hex("c9752c"),
-	dragons = hex("ee4a2f"),
-	lezards = hex("12a474"),
-	index = hex("2176ff"),
+	sac = hex("d9792a"),
+	dragons = hex("f0502f"),
+	lezards = hex("17a866"),
+	index = hex("2c8df5"),
 	roll = hex("f58a07"),
-	fusion = hex("e0337a"),
-	montures = hex("0b9db4"),
-	selles = hex("b0692c"),
-	compagnons = hex("f0568f"),
-	rebirth = hex("ea580c"),
-	ameliorations = hex("3fa31c"),
-	incubateurs = hex("e3a008"),
-	parametres = hex("4f6484"),
+	fusion = hex("e6428a"),
+	montures = hex("10a3bd"),
+	selles = hex("c07434"),
+	compagnons = hex("ee5a98"),
+	rebirth = hex("a049ec"),
+	ameliorations = hex("6460f2"),
+	incubateurs = hex("e5a112"),
+	parametres = hex("5b6b93"),
+	arene = hex("cf3048"),
 } :: { [string]: Color3 }
 Kit.RARETE = {
 	Commun = hex("9fb0c2"),
@@ -179,6 +183,10 @@ end
 function Kit.doigt(): boolean
 	return Kit.format == "Phone" or Kit.format == "Tablet"
 end
+-- hauteur d'un filtre ou d'un champ de recherche, en rem : au moins 26 pixels sous le doigt au téléphone
+function Kit.hauteurChamp(h: number): number
+	return if Kit.tel() then math.max(h, 3.1) else h
+end
 
 -- haut et bas d'un bandeau (Hud.bandeau), en pixels depuis le haut de `calque` ; nil quand il n'est pas affiché
 local function etendue(calque: Instance?, ecran: string, cadre: string): (number?, number?)
@@ -252,15 +260,48 @@ function Kit.creer(classe: string, parent: Instance?, p: Props?): any
 end
 local creer = Kit.creer
 
-function Kit.coin(parent: Instance, rem: number)
-	creer("UICorner", parent, { CornerRadius = UDim.new(0, px(rem)) })
+-- cote : « haut » ou « bas » quand seuls ces deux coins sont arrondis
+function Kit.coin(parent: Instance, rem: number, cote: string?)
+	local c = creer("UICorner", parent, { CornerRadius = UDim.new(0, px(rem)) })
+	if cote == "haut" then
+		c.BottomLeftRadius, c.BottomRightRadius = UDim.new(), UDim.new()
+	elseif cote == "bas" then
+		c.TopLeftRadius, c.TopRightRadius = UDim.new(), UDim.new()
+	end
 end
 function Kit.contour(parent: Instance, rem: number?, couleur: Color3?): UIStroke
 	return creer("UIStroke", parent, {
 		Thickness = math.max(1, (rem or 0.17) * Kit.rem),
-		Color = couleur or Kit.ENCRE,
+		Color = couleur or Kit.NOIR,
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 	})
+end
+-- ombre portée du moteur, sous une fenêtre ou une carte posée sur le jeu
+function Kit.ombre(parent: Instance, flou: number, bas: number, opacite: number)
+	creer("UIShadow", parent, {
+		BlurRadius = UDim.new(0, px(flou)),
+		Offset = dim(0, 0, 0, bas),
+		Color = Kit.NOIR,
+		Transparency = 1 - opacite,
+	})
+end
+-- rayures de lumière en biais, posées sur une couleur (bandeau des fenêtres, boutons de l'écran de jeu). `pas` : largeur
+-- d'une rayure et de son vide, en part de l'élément
+function Kit.rayures(parent: Instance, coin: number, pas: number, opacite: number, cote: string?): Frame
+	local f = creer("Frame", nil, { Name = "Rayures", Size = UDim2.fromScale(1, 1) })
+	Kit.coin(f, coin, cote)
+	local n = NumberSequenceKeypoint.new
+	local g = creer("UIGradient", f, {
+		Rotation = 25,
+		Transparency = NumberSequence.new({ n(0, 1), n(0.5, 1), n(0.51, 1 - opacite), n(0.99, 1 - opacite), n(1, 1) }),
+	})
+	-- réglages récents du moteur : sans eux, pas de rayures plutôt qu'une moitié éclaircie
+	f.Visible = pcall(function()
+		g.Scale = pas
+		g.TileMode = (Enum :: any).GradientTileMode.Repeat
+	end)
+	f.Parent = parent
+	return f
 end
 function Kit.marge(parent: Instance, g: number, h: number, d: number?, b: number?)
 	creer("UIPadding", parent, {
@@ -284,7 +325,7 @@ export type Boite = { fond: Color3?, coin: number?, trait: number?, couleur: Col
 function Kit.boite(parent: Instance, p: { [string]: any }, o: Props?): Frame
 	local f = creer("Frame", nil, p)
 	local b: Props = o or {}
-	f.BackgroundColor3 = b.fond or Kit.BLANC
+	f.BackgroundColor3 = b.fond or Kit.PANNEAU
 	if b.coin then
 		Kit.coin(f, b.coin)
 	end
@@ -295,8 +336,7 @@ function Kit.boite(parent: Instance, p: { [string]: any }, o: Props?): Frame
 	return f
 end
 function Kit.puits(parent: Instance, p: { [string]: any }): Frame
-	local bord = if Kit.theme == "royaume" then Kit.TRAIT else hex("b3c8de") -- audit F212 : liseré bleu sur parchemin
-	return Kit.boite(parent, p, { fond = Kit.PUITS, coin = 1.1, trait = 0.08, couleur = bord })
+	return Kit.boite(parent, p, { fond = Kit.PUITS, coin = 0.8 })
 end
 
 local HAUT, GAUCHE = Enum.VerticalAlignment.Top, Enum.HorizontalAlignment.Left
@@ -355,7 +395,7 @@ function Kit.mesure(texte: string, t: number, police: string?, largeur: number?)
 		Vector2.new(if largeur then math.max(largeur, 1) else 1e5, 1e5)
 	)
 end
--- o : t (taille en rem), police, couleur, contour (texte blanc cerclé d'encre), l (largeur fixe : réduit si trop long), multi (retour à la ligne)
+-- o : t (taille en rem), police, couleur, contour (texte cerclé de noir), l (largeur fixe : réduit si trop long), multi (retour à la ligne)
 function Kit.texte(parent: Instance, texte: string, o: Props?, p: Props?): TextLabel
 	local b: Props = o or {}
 	local h = Kit.corps(b.t or 1)
@@ -363,7 +403,7 @@ function Kit.texte(parent: Instance, texte: string, o: Props?, p: Props?): TextL
 		BackgroundTransparency = 1,
 		Font = POLICES[b.police or "texte"],
 		TextSize = math.min(h, 100),
-		TextColor3 = b.couleur or (if b.contour then Kit.BLANC else Kit.ENCRE),
+		TextColor3 = b.couleur or Kit.BLANC,
 		Text = texte,
 		TextXAlignment = b.x or Enum.TextXAlignment.Left,
 		TextYAlignment = if b.multi then Enum.TextYAlignment.Top else Enum.TextYAlignment.Center,
@@ -383,7 +423,7 @@ function Kit.texte(parent: Instance, texte: string, o: Props?, p: Props?): TextL
 	if b.contour then
 		creer("UIStroke", l, {
 			Thickness = math.max(1, (if type(b.contour) == "number" then b.contour else 0.13) * Kit.rem),
-			Color = Kit.ENCRE,
+			Color = Kit.NOIR,
 			ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
 			LineJoinMode = Enum.LineJoinMode.Round,
 		})
@@ -399,10 +439,15 @@ function Kit.titre(parent: Instance, texte: string, t: number, p: Props?, o: Pro
 	b.t, b.police = t, "titre"
 	return Kit.texte(parent, texte, b, p)
 end
+-- titre d'une partie d'écran, en or
+function Kit.section(parent: Instance, texte: string, p: Props?, o: Props?): TextLabel
+	local b = table.clone(props(o))
+	b.couleur, b.contour = Kit.OR, 0.12
+	return Kit.titre(parent, texte, b.t or 1.35, p, b)
+end
 
 -- ===== images =====
--- CQ intégration V2 : dans le thème « Royaume », les 36 icônes ORIGINALES des maquettes (InterfaceV2) remplacent
--- les icônes « Grand Ciel ». Clé du Kit → nom de l'icône V2 ; une clé V2 directe (« favori », « bouclier »…) marche aussi.
+-- Nom d'une icône dans Config/InterfaceV2 (dessins originaux) quand Config/IconesV3 ne l'a pas.
 local ICONES_V2: { [string]: string } = {
 	speedPlayer = "course", -- CQ V3 : Vitesse du joueur (botte ailée)
 	speedLizard = "lezardRapide", -- CQ V3 : Vitesse des lézards
@@ -430,70 +475,24 @@ local ICONES_V2: { [string]: string } = {
 	lock = "cadenas",
 	fusion = "fusion",
 }
--- icônes V3 sans équivalent dans l'ancien atlas : image de repli hors du thème Royaume
-local REPLI_ICONE: { [string]: string } = {
-	speedPlayer = "speed",
-	speedLizard = "speed",
-	-- icônes V4 (2026-12-18) : repli sur l'icône utilisée avant
-	arena = "strength",
-	chance = "sparkle",
-	production = "dragon",
-	incubation = "egg",
-	medal = "sparkle",
-	reward = "coin",
-}
-function Kit.iconeV2(cle: string): string?
+local function iconeV2(cle: string): string?
 	local r = InterfaceV2["icone_" .. (ICONES_V2[cle] or cle)]
 	return if r then r.id else nil
 end
--- Icônes V3 (Config/IconesV3) : prioritaires dans TOUS les thèmes dès que l'interrupteur est actif et l'id renseigné,
--- pour qu'un même objet ait la même image partout (HUD Royaume, menus Grand Ciel, notifications). Repli : V2 dans le
--- thème Royaume, sinon l'icône d'origine (Icons.luau, recadrée).
-Kit.IconesV3 = IconesV3
-function Kit.iconeV3(cle: string): string?
-	return IconesV3.id(cle)
-end
--- une image en couleur existe pour cette clé (V3, V2 du thème, ou icône d'origine) ?
+-- une image en couleur existe pour cette clé ? (V3, sinon V2, sinon la première planche d'icônes)
 function Kit.aImage(cle: string): boolean
-	return IconesV3.id(cle) ~= nil or Icons[cle] ~= nil or (Kit.theme == "royaume" and Kit.iconeV2(cle) ~= nil)
+	return IconesV3.id(cle) ~= nil or iconeV2(cle) ~= nil or Icons[cle] ~= nil
 end
--- image redimensionnable sans déformation (9 tranches) ; ech = pixels d'écran par pixel de l'image
-function Kit.tranches(parent: Instance?, nom: string, ech: number, p: Props?): ImageLabel
-	local r = InterfaceV2[nom]
-	local i = creer("ImageLabel", nil, {
-		Name = nom,
-		BackgroundTransparency = 1,
-		Image = if r then r.id else "",
-		ScaleType = if r and r.tranche then Enum.ScaleType.Slice else Enum.ScaleType.Stretch,
-		Size = UDim2.fromScale(1, 1),
-	})
-	if r and r.tranche then
-		local t = r.tranche
-		i.SliceCenter = Rect.new(t[1], t[2], t[3], t[4])
-		i.SliceScale = ech
-	end
-	for k, v in props(p) do
-		i[k] = v
-	end
-	i.Parent = parent
-	return i
-end
-Kit.InterfaceV2 = InterfaceV2
 function Kit.icone(parent: Instance, cle: string, rem: number, p: Props?): ImageLabel
-	local ic: Icons.Icon? = Icons[cle] or Icons[REPLI_ICONE[cle] or ""]
-	local v3 = IconesV3.id(cle)
-	local v2 = if not v3 and Kit.theme == "royaume" then Kit.iconeV2(cle) else nil
+	local entiere = IconesV3.id(cle) or iconeV2(cle)
+	local ic: Icons.Icon? = if entiere then nil else Icons[cle]
 	local i = creer("ImageLabel", nil, {
 		Name = "Icone",
 		BackgroundTransparency = 1,
 		Size = dim(0, rem, 0, rem),
-		Image = v3 or v2 or (if ic then ic.id else ""),
+		Image = entiere or (if ic then ic.id else ""),
 		ScaleType = Enum.ScaleType.Fit,
 	})
-	i:SetAttribute("Serie", if v3 then "V3" elseif v2 then "V2" elseif ic then "V1" else "aucune")
-	if v3 or v2 then
-		ic = nil -- image entière, sans recadrage
-	end
 	if ic and ic.rect then
 		i.ImageRectOffset = Vector2.new(ic.rect[1], ic.rect[2])
 		i.ImageRectSize = Vector2.new(ic.rect[3], ic.rect[3])
@@ -527,7 +526,7 @@ function Kit.versDroite(parent: Instance, rem: number, ordre: number)
 	Kit.image(z, "fleche", { Size = UDim2.fromScale(1, 1), Rotation = -90 })
 end
 function Kit.symbole(parent: Instance, nom: string, rem: number, couleur: Color3?, p: Props?): ImageLabel
-	local i = Kit.image(nil :: any, "P_" .. nom, { Size = dim(0, rem, 0, rem), ImageColor3 = couleur or Kit.ENCRE })
+	local i = Kit.image(nil :: any, "P_" .. nom, { Size = dim(0, rem, 0, rem), ImageColor3 = couleur or Kit.BLANC })
 	for k, v in props(p) do
 		(i :: any)[k] = v
 	end
@@ -541,18 +540,15 @@ function Kit.picto(parent: Instance, nom: string, rem: number, couleur: Color3?,
 	end
 	return Kit.symbole(parent, nom, rem, couleur, p)
 end
-function Kit.ecailles(parent: Instance, coin: number?, opacite: number?): ImageLabel
+-- écailles à peine visibles : la matière du fond des fenêtres
+function Kit.ecailles(parent: Instance, coin: number, opacite: number, cote: string?): ImageLabel
 	local i = Kit.image(parent, "Ecailles", {
 		Size = UDim2.fromScale(1, 1),
 		ScaleType = Enum.ScaleType.Tile,
-		TileSize = UDim2.fromOffset(px(2.75), px(2.375)),
-		-- CQ intégration V2 : plus d'écailles blanches répétitives dans le thème « Royaume »
-		ImageTransparency = if Kit.theme == "royaume" then 1 else 1 - (opacite or 0.2),
-		Visible = Kit.theme ~= "royaume",
+		TileSize = UDim2.fromOffset(px(3.4), px(2.95)),
+		ImageTransparency = 1 - opacite,
 	})
-	if coin then
-		Kit.coin(i, coin)
-	end
+	Kit.coin(i, coin, cote)
 	return i
 end
 -- rayons de lumière qui remplissent une boîte, coins arrondis compris (ClipsDescendants coupe à angle droit)
@@ -587,7 +583,7 @@ function Kit.eclaircir(c: Color3, part: number): Color3 -- part de la couleur d'
 	return Kit.BLANC:Lerp(c, part)
 end
 function Kit.assombrir(c: Color3, part: number): Color3
-	return Kit.ENCRE:Lerp(c, part)
+	return Kit.NOIR:Lerp(c, part)
 end
 
 -- ===== animations =====
@@ -612,30 +608,48 @@ function Kit.anime(
 end
 
 -- CQ V4 : un grand menu (Antre à 2 000 dragons : ~2 000 cases et ~30 cartes) coûtait une image de 781 ms à détruire
--- d'un coup lors d'un changement de filtre. Le menu est retiré de l'écran immédiatement, puis détruit par paquets
--- de 400 éléments par image (des feuilles vers la racine).
-function Kit.jeter(x: Instance)
+-- d'un coup lors d'un changement de filtre. Le menu est caché immédiatement, puis détruit par paquets de 250 éléments par
+-- image (des feuilles vers la racine). Audit F357 : le retirer du jeu d'un bloc coûtait déjà 36 ms pour l'écran
+-- « Dragons ». Il reste donc quelques images à sa place, caché, sous le nom « Jete » : `Kit.jete` le reconnaît.
+function Kit.jeter(x: GuiObject)
 	local tout = x:GetDescendants()
-	if #tout < 400 then
+	if #tout < 250 then
 		x:Destroy()
 		return
 	end
-	x.Parent = nil
+	x.Name, x.Visible = "Jete", false
 	task.spawn(function()
 		for i = #tout, 1, -1 do
-			tout[i]:Destroy()
-			if i % 400 == 0 then
-				task.wait()
+			if (#tout - i) % 250 == 0 then
+				task.wait() -- rien dans l'image du clic, déjà chargée
 			end
+			tout[i]:Destroy()
 		end
 		x:Destroy()
 	end)
+end
+function Kit.jete(o: Instance): boolean -- détruit, ou dans un menu qui l'est bientôt
+	return o.Name == "Jete" or not o:IsDescendantOf(game) or o:FindFirstAncestor("Jete") ~= nil
+end
+-- élément de ce nom dans une fenêtre ; l'ancien contenu, encore là quelques images, porte les mêmes noms
+function Kit.trouver(racine: Instance, nom: string): GuiObject?
+	local o = racine:FindFirstChild(nom, true)
+	if o and Kit.jete(o) then
+		o = nil
+		for _, x in racine:GetDescendants() do
+			if x.Name == nom and not Kit.jete(x) then
+				o = x
+				break
+			end
+		end
+	end
+	return if o and o:IsA("GuiObject") then o else nil
 end
 
 -- ===== boutons =====
 export type Bouton = {
 	o: TextButton,
-	couleur: (string) -> (), -- vert, bleu, jaune, rouge, rose, blanc, gris
+	couleur: (string) -> (), -- une clé de Kit.BOUTONS
 	texte: (string) -> (),
 	prix: (string?) -> (), -- pièce + montant après le texte
 	icone: (string?) -> (),
@@ -682,9 +696,14 @@ function Kit.cliquable(b: GuiButton, cle: string, clic: () -> ())
 	b.Name = if cles[cle] > 1 then cle .. "_" .. cles[cle] else cle
 	b.Selectable = true
 	b.SelectionImageObject = halo
-	local s = creer("UIScale", b)
+	local s: UIScale? = nil -- posée au premier survol : un menu a des dizaines de boutons jamais touchés
 	local function va(v: number)
-		Kit.anime(s, 0.09, { Scale = if Kit.reduit then 1 else v })
+		if not s and v == 1 then
+			return
+		end
+		local e: UIScale = s or creer("UIScale", b)
+		s = e
+		Kit.anime(e, 0.09, { Scale = if Kit.reduit then 1 else v })
 	end
 	b.MouseEnter:Connect(function()
 		va(1.03)
@@ -699,91 +718,59 @@ function Kit.cliquable(b: GuiButton, cle: string, clic: () -> ())
 		va(1)
 	end)
 	local dernier = 0
-	local portee = if Kit.theme then Kit.portee else nil
 	b.Activated:Connect(function()
 		if os.clock() - dernier < 0.15 then
 			return -- double clic involontaire
 		end
 		dernier = os.clock()
 		Kit.son("clic")
-		if portee then
-			portee(clic)
-		else
-			clic()
-		end
+		clic()
 	end)
+end
+
+-- Relief plat des boutons : une face un peu plus claire en haut, une lèvre sombre dessous, qui s'enfonce à l'appui. Rend la
+-- face et la fonction qui change ses couleurs.
+local LEVRE = 0.36
+function Kit.relief(b: GuiButton, coin: number): (Frame, (Color3, Color3) -> ())
+	local face = creer("Frame", b, { Name = "Face", Size = dim(1, 0, 1, -LEVRE) })
+	Kit.coin(face, coin)
+	local brillant = creer("UIGradient", face, { Rotation = 90 })
+	local function enfonce(y: number)
+		return function()
+			face.Position = dim(0, 0, 0, y)
+		end
+	end
+	b.MouseButton1Down:Connect(enfonce(LEVRE * 0.8))
+	b.MouseButton1Up:Connect(enfonce(0))
+	b.MouseLeave:Connect(enfonce(0))
+	return face,
+		function(couleur: Color3, levre: Color3)
+			local clair, k = couleur:Lerp(Kit.BLANC, 0.17), ColorSequenceKeypoint.new
+			b.BackgroundColor3 = levre
+			brillant.Color = ColorSequence.new({ k(0, clair), k(0.48, clair), k(0.5, couleur), k(1, couleur) })
+		end
 end
 
 -- o : cle, c (couleur), i (pictogramme), t (taille du texte), gros ; p : propriétés (Size, Position…)
 function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { [string]: any }, clic: () -> ()): Bouton
 	local gros = o.gros
 	local t = o.t or (if gros then 1.5 else 1.15)
-	local rayon = if gros then 1.2 else 1
 	local b = creer("TextButton", nil, { Text = "", Size = dim(0, 0, 0, if gros then 4.2 else 3.2) })
 	for k, v in p do
 		b[k] = v
 	end
-	Kit.coin(b, rayon)
-	local traitB = Kit.contour(b, 0.17)
-	local royal = Kit.theme == "royaume"
-	local levre = if royal then 0.42 else 0.34
-	local face = creer("Frame", b, { Name = "Face", Size = dim(1, 0, 1, -levre) })
-	Kit.coin(face, rayon)
-	local brillant = creer("UIGradient", face, { Rotation = 90 })
-	local relief: ImageLabel? = nil
-	local reflet: Frame? = nil
-	if royal then
-		-- CQ intégration V2 : le vrai bouton en relief des maquettes (image 9 tranches : face, lèvre, contour)
-		-- ZIndex -1 : sous la face et le texte (superposition « Sibling » : à égalité, le dernier créé passerait dessus)
-		local r = Kit.tranches(b, "bouton_vert", 1, { Name = "Relief", ZIndex = -1, Visible = false })
-		local function echelle()
-			r.SliceScale = math.max(0.05, b.AbsoluteSize.Y / 150)
-		end
-		b:GetPropertyChangedSignal("AbsoluteSize"):Connect(echelle)
-		task.defer(echelle)
-		relief = r
-	end
-	if royal then
-		-- maquettes V2 : reflet en haut de la face, et la face s'enfonce à l'appui (état « appuyé »)
-		reflet = creer("Frame", face, {
-			Name = "Reflet",
-			Position = dim(0, 0.6, 0, 0.25),
-			Size = dim(1, -1.2, 0.38, 0),
-			BackgroundTransparency = 0.45,
-		})
-		Kit.coin(reflet :: Frame, rayon * 0.8)
-		creer("UIGradient", reflet :: Frame, {
-			Rotation = 90,
-			Transparency = NumberSequence.new(0.1, 1),
-		})
-		local function enfonce(v: boolean)
-			face.Position = if v then dim(0, 0, 0, levre * 0.8) else UDim2.new()
-			if relief then
-				relief.Position = if v then dim(0, 0, 0, levre * 0.6) else UDim2.new()
-			end
-		end
-		b.MouseButton1Down:Connect(function()
-			enfonce(true)
-		end)
-		b.MouseButton1Up:Connect(function()
-			enfonce(false)
-		end)
-		b.MouseLeave:Connect(function()
-			enfonce(false)
-		end)
-	end
+	Kit.coin(b, 0.75)
+	Kit.contour(b, 0.17)
+	local face, teindre = Kit.relief(b, 0.75)
 	local contenu =
 		Kit.zone(face, { Name = "Contenu", Size = UDim2.new(1, -px(0.7), 1, 0), Position = dim(0, 0.35, 0, 0) })
 	Kit.ligne(contenu, 0.4, Enum.HorizontalAlignment.Center)
 	local ic: GuiObject? = nil
 	local trace: ImageLabel? = nil -- symbole au trait : à la couleur du texte
-	local ombres: { ImageLabel } = {}
-	local lab = Kit.titre(contenu, texte, t, { LayoutOrder = 2, Name = "Texte" }, { contour = 0.11 })
-	local trait = lab:FindFirstChildOfClass("UIStroke") :: UIStroke
+	local lab = Kit.titre(contenu, texte, t, { LayoutOrder = 2, Name = "Texte" }, { contour = 0.12 })
 	local piece = Kit.icone(contenu, "coin", t * 1.3, { LayoutOrder = 3, Visible = false })
-	local montant = Kit.titre(contenu, "", t, { LayoutOrder = 4, Visible = false, Name = "Prix" }, { contour = 0.11 })
-	local trait2 = montant:FindFirstChildOfClass("UIStroke") :: UIStroke
-	local couleurTexte = Kit.BLANC
+	local montant = Kit.titre(contenu, "", t, { LayoutOrder = 4, Visible = false, Name = "Prix" }, { contour = 0.12 })
+	local couleurTexte, opacite = Kit.BLANC, 0
 	local self: Bouton = { o = b } :: any
 	-- le contenu se réduit s'il dépasse la largeur du bouton
 	local ech = creer("UIScale", contenu)
@@ -815,43 +802,16 @@ function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { 
 		liste:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(ajuster)
 		face:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajuster)
 	end
-	local RELIEFS = { vert = "vert", bleu = "bleu", jaune = "or", rouge = "rouge", violet = "violet", gris = "off" }
 	function self.couleur(nom: string)
 		local c = Kit.BOUTONS[nom] or Kit.BOUTONS.bleu
-		if relief then -- image si la couleur existe dans les maquettes ; sinon (blanc, rose) le dessin du Kit
-			local img = RELIEFS[nom]
-			local r = img and InterfaceV2["bouton_" .. img]
-			relief.Visible = r ~= nil
-			if r then
-				relief.Image = r.id
-			end
-			b.BackgroundTransparency = if r then 1 else 0
-			face.BackgroundTransparency = if r then 1 else 0
-			traitB.Enabled = r == nil
-			if reflet then
-				reflet.Visible = r == nil
-			end
-		end
-		b.BackgroundColor3 = c[2]
-		brillant.Color = if c[4] -- palette à trois teintes (Royaume) : haut, milieu, bas
-			then ColorSequence.new({
-				ColorSequenceKeypoint.new(0, c[4]),
-				ColorSequenceKeypoint.new(0.55, c[1]),
-				ColorSequenceKeypoint.new(1, c[5] or c[1]),
-			})
-			else ColorSequence.new({
-				ColorSequenceKeypoint.new(0, c[1]:Lerp(Kit.BLANC, 0.33)),
-				ColorSequenceKeypoint.new(0.45, c[1]),
-				ColorSequenceKeypoint.new(1, c[1]),
-			})
-		couleurTexte = c[3] or Kit.BLANC -- false (palette Royaume) : texte blanc cerclé, comme nil
+		teindre(c[1], c[2])
+		couleurTexte, opacite = c[3] or Kit.BLANC, if nom == "gris" then 0.4 else 0
 		lab.TextColor3, montant.TextColor3 = couleurTexte, couleurTexte
-		trait.Enabled, trait2.Enabled = not c[3], not c[3]
+		piece.ImageTransparency = opacite
 		if trace then
 			trace.ImageColor3 = couleurTexte
-			for _, x in ombres do
-				x.Visible = not c[3]
-			end
+		elseif ic and ic:IsA("ImageLabel") then
+			ic.ImageTransparency = opacite
 		end
 	end
 	function self.texte(v: string)
@@ -866,21 +826,14 @@ function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { 
 		if ic then
 			ic:Destroy()
 			ic, trace = nil, nil
-			table.clear(ombres)
 		end
-		if nom and (IconesV3.id(nom) or Icons[nom] or (royal and Kit.iconeV2(nom))) then
-			ic = Kit.icone(contenu, nom, t * 1.45, { LayoutOrder = 1 })
+		if nom and Kit.aImage(nom) then
+			ic = Kit.icone(contenu, nom, t * 1.5, { LayoutOrder = 1, ImageTransparency = opacite })
 		elseif nom then
-			-- symbole au trait, cerclé d'encre comme le texte à côté (audit F309 : pâle sur un bouton gris ou jaune)
+			-- symbole au trait, cerclé de noir comme le texte à côté (audit F309 : pâle sur un bouton gris ou jaune)
 			local z = Kit.zone(contenu, { Name = "Symbole", LayoutOrder = 1, Size = dim(0, t * 1.1, 0, t * 1.1) })
 			for _, d in { Vector2.xAxis, -Vector2.xAxis, Vector2.yAxis, -Vector2.yAxis } do
-				table.insert(
-					ombres,
-					Kit.symbole(z, nom, t * 1.1, nil, {
-						Position = dim(0, d.X * 0.11, 0, d.Y * 0.11),
-						Visible = trait.Enabled,
-					})
-				)
+				Kit.symbole(z, nom, t * 1.1, Kit.NOIR, { Position = dim(0, d.X * 0.12, 0, d.Y * 0.12) })
 			end
 			trace = Kit.symbole(z, nom, t * 1.1, couleurTexte)
 			ic = z
@@ -895,50 +848,35 @@ function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { 
 		self.prix(o.prix)
 	end
 	Kit.cliquable(b, o.cle or texte, clic)
-	-- en superposition « Global », un bouton placé au-dessus (ZIndex) recouvrirait son propre texte
-	if b.ZIndex > 1 then
-		local function monter(d: Instance)
-			if d:IsA("GuiObject") and d.ZIndex < b.ZIndex and d.Name ~= "Relief" then
-				d.ZIndex = b.ZIndex
-			end
-		end
-		for _, d in b:GetDescendants() do
-			monter(d)
-		end
-		b.DescendantAdded:Connect(monter)
-	end
 	b.Parent = parent
 	return self
 end
 
 -- ===== petits éléments =====
--- étiquette ronde (o.actif : sur fond encre)
+-- étiquette (o.actif : choisie, texte noir sur l'or)
 function Kit.puce(parent: Instance, texte: string, picto: string?, o: Props?, p: Props?): (Frame, TextLabel)
 	local b: Props = o or {}
 	local t = b.t or 0.95
 	-- audit F154, F346 : au doigt, une puce cliquable faisait 17 à 19 pixels de haut (téléphone), 22 à 24 (iPad)
-	local h = Kit.corps(t) * (if b.clic and Kit.doigt() then 2.5 else 1.75)
+	local h = Kit.corps(t) * (if b.clic and Kit.doigt() then 2.5 else 1.85)
 	local f = creer(if b.clic then "TextButton" else "Frame", nil, {
-		BackgroundColor3 = if b.actif then Kit.ENCRE else (b.fond or Kit.BLANC),
+		BackgroundColor3 = if b.actif then Kit.OR else (b.fond or Kit.PANNEAU),
 		Size = UDim2.fromOffset(0, h),
 		AutomaticSize = Enum.AutomaticSize.X,
 	})
 	if b.clic then
 		f.Text = ""
 	end
-	creer("UICorner", f, { CornerRadius = UDim.new(0.5, 0) })
-	Kit.contour(f, 0.12)
+	Kit.coin(f, 0.6)
+	Kit.contour(f, 0.13)
 	local int = Kit.zone(f, { Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X })
 	Kit.marge(int, if picto then 0.45 else 0.8, 0, 0.8, 0)
 	Kit.ligne(int, 0.35)
+	local couleur = if b.actif then Kit.NOIR else (b.couleur or Kit.BLANC)
 	if picto then
-		Kit.picto(int, picto, t * 1.4, if b.actif then Kit.BLANC else nil, { LayoutOrder = 1 })
+		Kit.picto(int, picto, t * 1.4, couleur, { LayoutOrder = 1 })
 	end
-	local l = Kit.texte(int, texte, {
-		t = t,
-		police = "gras",
-		couleur = if b.actif then Kit.BLANC else b.couleur,
-	}, { LayoutOrder = 2 })
+	local l = Kit.texte(int, texte, { t = t, police = "gras", couleur = couleur }, { LayoutOrder = 2 })
 	for k, v in props(p) do
 		f[k] = v
 	end
@@ -965,10 +903,8 @@ function Kit.plaque(
 	})
 	Kit.coin(f, 0.5)
 	Kit.contour(f, 0.11)
-	local int = Kit.zone(f, { Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X })
-	Kit.marge(int, 0.5, 0)
-	Kit.ligne(int, 0.2)
-	local l = Kit.texte(int, texte, { t = ts, police = "gras", couleur = couleur })
+	Kit.marge(f, 0.5, 0)
+	local l = Kit.texte(f, texte, { t = ts, police = "gras", couleur = couleur }, { Size = UDim2.fromScale(0, 1) })
 	for k, v in props(p) do
 		f[k] = v
 	end
@@ -988,14 +924,14 @@ function Kit.pieceMontant(parent: Instance, montant: string, t: number?, p: Prop
 end
 -- jauge ; renvoie la fonction qui change son remplissage (0 à 1)
 function Kit.jauge(parent: Instance, part: number, couleur: Color3?, p: Props?): (Frame, (number) -> ())
-	local f = creer("Frame", nil, { BackgroundColor3 = hex("c3d4e6"), Size = dim(1, 0, 0, 1.05) })
+	local f = creer("Frame", nil, { BackgroundColor3 = Kit.PUITS, Size = dim(1, 0, 0, 1.05) })
 	for k, v in props(p) do
 		f[k] = v
 	end
-	creer("UICorner", f, { CornerRadius = UDim.new(0.5, 0) })
+	creer("UICorner", f, { CornerRadius = UDim.new(0.4, 0) })
 	Kit.contour(f, 0.13)
 	local i = creer("Frame", f, { Name = "Plein", BackgroundColor3 = couleur or Kit.BOUTONS.vert[1] })
-	creer("UICorner", i, { CornerRadius = UDim.new(0.5, 0) })
+	creer("UICorner", i, { CornerRadius = UDim.new(0.4, 0) })
 	creer("UIGradient", i, {
 		Rotation = 90,
 		Color = ColorSequence.new(Kit.BLANC, Color3.fromRGB(205, 205, 215)),
@@ -1056,7 +992,7 @@ function Kit.interrupteur(parent: Instance, cle: string, actif: boolean, p: { [s
 	local b = creer("TextButton", nil, {
 		Text = "",
 		Size = if Kit.tel() then dim(0, 5.8, 0, 3) else dim(0, 4.6, 0, 2.4), -- téléphone : à la taille d'un doigt
-		BackgroundColor3 = if actif then Kit.BOUTONS.vert[1] else hex("b6c5d6"),
+		BackgroundColor3 = if actif then Kit.BOUTONS.vert[1] else Kit.PUITS,
 	})
 	for k, v in p do
 		b[k] = v
@@ -1068,6 +1004,7 @@ function Kit.interrupteur(parent: Instance, cle: string, actif: boolean, p: { [s
 		AnchorPoint = Vector2.new(0, 0.5),
 		Size = UDim2.fromOffset(rond, rond),
 		Position = UDim2.new(0, if actif then large - rond - px(0.25) else px(0.25), 0.5, 0),
+		BackgroundColor3 = if actif then Kit.BLANC else Kit.SOURD,
 	})
 	creer("UICorner", r, { CornerRadius = UDim.new(0.5, 0) })
 	Kit.contour(r, 0.13)
@@ -1088,11 +1025,7 @@ function Kit.segments(
 	local f = Kit.boite(
 		parent,
 		{ Size = dim(0, 0, 0, if Kit.tel() then 3 else 2.6), AutomaticSize = Enum.AutomaticSize.X },
-		{
-			fond = Kit.PUITS,
-			coin = 0.9,
-			trait = 0.15,
-		}
+		{ fond = Kit.PUITS, coin = 0.7, trait = 0.13 }
 	)
 	for k, v in p do
 		(f :: any)[k] = v
@@ -1105,23 +1038,23 @@ function Kit.segments(
 			LayoutOrder = i,
 			Size = UDim2.fromScale(0, 1),
 			AutomaticSize = Enum.AutomaticSize.X,
-			BackgroundColor3 = Kit.BOUTONS.bleu[1],
+			BackgroundColor3 = Kit.OR,
 			BackgroundTransparency = if a then 0 else 1,
 		})
 		b:SetAttribute("Actif", a)
-		Kit.coin(b, 0.85)
+		Kit.coin(b, 0.6)
 		Kit.marge(b, 0.95, 0)
 		Kit.ligne(b, 0)
-		Kit.texte(b, o[2], { t = 1, police = "gras", couleur = if a then Kit.BLANC else Kit.SOURD })
+		Kit.texte(b, o[2], { t = 1, police = "gras", couleur = if a then Kit.NOIR else Kit.SOURD })
 		Kit.cliquable(b, cle .. "_" .. i, function()
 			clic(o[1])
 		end)
 		b.Parent = f
 	end
 end
--- ligne blanche encadrée
-function Kit.bande(parent: Instance, p: { [string]: any }, fond: Color3?, couleur: Color3?): Frame
-	return Kit.boite(parent, p, { fond = fond, coin = 1, trait = 0.15, couleur = couleur or Kit.TRAIT })
+-- rangée posée sur le fond
+function Kit.bande(parent: Instance, p: { [string]: any }, fond: Color3?): Frame
+	return Kit.boite(parent, p, { fond = fond, coin = 0.8 })
 end
 -- liste déroulante ; la taille du contenu suit la disposition donnée
 function Kit.defile(parent: Instance, p: { [string]: any }): ScrollingFrame
@@ -1129,7 +1062,7 @@ function Kit.defile(parent: Instance, p: { [string]: any }): ScrollingFrame
 		BackgroundTransparency = 1,
 		Size = UDim2.fromScale(1, 1),
 		ScrollBarThickness = px(0.5),
-		ScrollBarImageColor3 = Kit.ENCRE,
+		ScrollBarImageColor3 = Kit.SOURD,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		CanvasSize = UDim2.new(),
 		VerticalScrollBarInset = Enum.ScrollBarInset.None,
@@ -1154,17 +1087,14 @@ function Kit.grille(
 	local f = Kit.defile(parent, p)
 	local m, e = px(marge or 1), px(0.85)
 	local l = math.floor((largeur - 2 * m - (n - 1) * e) / n)
-	-- audit F223 : l'ornement de rareté dépasse la carte de 14 % de sa largeur ; sans cette place, la liste en rognait la
-	-- pointe sur la première rangée (grille à marge imposée : son écran s'en occupe)
-	local haut = if marge then m else math.max(m, math.ceil(l * 0.14))
 	local g = creer("UIGridLayout", f, {
 		CellSize = UDim2.fromOffset(l, math.floor(l / rapport)),
-		CellPadding = UDim2.fromOffset(e, px(1)),
+		CellPadding = UDim2.fromOffset(e, px(0.85)),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	})
-	Kit.marge(f, marge or 1, haut / Kit.rem, marge or 1, marge or 1)
+	Kit.marge(f, marge or 1, marge or 1)
 	local function canevas()
-		f.CanvasSize = UDim2.fromOffset(0, g.AbsoluteContentSize.Y + haut + m)
+		f.CanvasSize = UDim2.fromOffset(0, g.AbsoluteContentSize.Y + 2 * m)
 	end
 	g:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(canevas)
 	canevas()
@@ -1181,7 +1111,7 @@ function Kit.touche(parent: Instance, nom: string, ordre: number?, t: number?)
 	})
 	creer("UICorner", f, { CornerRadius = UDim.new(if #nom > 1 then 0.25 else 0.5, 0) })
 	Kit.contour(f, 0.13)
-	Kit.texte(f, nom, { t = s * 0.52, police = "gras", couleur = Kit.BLANC, x = Enum.TextXAlignment.Center }, {
+	Kit.texte(f, nom, { t = s * 0.52, police = "gras", contour = 0.1, x = Enum.TextXAlignment.Center }, {
 		Size = UDim2.fromScale(1, 1),
 		AutomaticSize = Enum.AutomaticSize.None,
 	})

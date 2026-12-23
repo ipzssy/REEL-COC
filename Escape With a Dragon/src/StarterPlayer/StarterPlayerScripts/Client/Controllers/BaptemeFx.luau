@@ -150,7 +150,7 @@ local function construire(): Panneau
 		Position = dim(0.5, 0, 0, if tel then 4.5 else 5.5),
 		Size = dim(0, if tel then 26 else 24, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
-	}, { fond = Kit.PAPIER, coin = 1.2, trait = 0.17 })
+	}, { fond = Kit.FOND, coin = 1, trait = 0.2 })
 	Kit.marge(cadre, 1, 0.7)
 	Kit.pile(cadre, 0.35)
 	local tete = Kit.zone(cadre, { LayoutOrder = 1, Size = dim(1, 0, 0, 2.2) })

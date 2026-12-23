@@ -358,7 +358,7 @@ local function spawnNest(n: NestState, rendu: EggContent?)
 		and os.clock() - derniereAnnonce > ANNONCE_MIN
 	then
 		derniereAnnonce = os.clock()
-		Session.notifyAll("RareEgg", `Œuf {Session.rarityName(content.rarity)} apparu : {biome.name} !`)
+		Session.notifyAll("RareEgg", `Œuf {Session.rarityName(content.rarity)} : {biome.name} !`)
 	end
 end
 

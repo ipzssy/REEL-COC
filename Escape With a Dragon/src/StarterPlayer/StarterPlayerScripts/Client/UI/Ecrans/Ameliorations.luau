@@ -9,20 +9,21 @@ local Commun = require(UI.Commun)
 local Donnees = require(UI.Donnees)
 local Fenetre = require(UI.Fenetre)
 local Kit = require(UI.Kit)
+local Royaume = require(UI.Royaume)
 local dim, en, creer = Kit.dim, Kit.en, Kit.creer
 local hex = Color3.fromHex
 
-local Ecran = { titre = "Améliorations", titreRoyaume = "La forge", icone = "upgrade", couleur = "ameliorations" }
+local Ecran = { titre = "Améliorations", icone = "upgrade", couleur = "ameliorations" }
 
--- id, icône, nom, couleur du fond
+-- id, icône, nom, couleur (la même que sur les deux panneaux de la base)
 local LISTE = {
-	{ "OrbSellValue", "orb", "Valeur des orbes", "29b6f6" },
-	{ "LizardHarvestSpeed", "speedLizard", "Vitesse des lézards", "12a474" },
-	{ "LizardSlots", "lizard", "Lézards actifs", "7fd35a" },
-	{ "ProductionSlots", "production", "Habitats de dragons", "ff8d6b" },
-	{ "Strength", "strength", "Force", "ff9aa3" },
-	{ "RollLuck", "chance", "Chance de Roll", "58cfc0" },
-	{ "RollSlots", "roll", "Socles de Roll", "ffc27a" },
+	{ "OrbSellValue", "orb", "Valeur des orbes", "1fa2ff" },
+	{ "LizardHarvestSpeed", "speedLizard", "Vitesse des lézards", "00c9a7" },
+	{ "LizardSlots", "lizard", "Lézards actifs", "6fd321" },
+	{ "ProductionSlots", "production", "Habitats de dragons", "ff4a2a" },
+	{ "Strength", "strength", "Force", "f2a30f" },
+	{ "RollLuck", "chance", "Chance de Roll", "9b4dff" },
+	{ "RollSlots", "roll", "Socles de Roll", "ff3d8b" },
 } :: { { string } }
 
 -- CQ V3 : dernier achat envoyé (l'écran est reconstruit quand le serveur confirme : l'effet est joué sur la nouvelle carte)
@@ -201,7 +202,7 @@ end
 
 -- audit F103 : ce que montre « Détails » : jusqu'où chaque taille d'œuf se rapporte, puis trois phrases courtes
 type Portee = { nom: string, kg: number, biome: number }
-type Progression = { portees: { Portee }, vitesse: string, force: string, note: string, conseil: string }
+type Progression = { portees: { Portee }, vitesse: string, force: string, note: string, conseil: string, picto: string }
 
 local function progression(s: any): Progression
 	local v, f, nf = mesures(s, 0, 0)
@@ -259,19 +260,22 @@ local function progression(s: any): Progression
 	end
 	-- CQ intégration V2 : un conseil court pour le débutant ; les calculs restent dans « Détails »
 	local conseil: string
+	local picto = "strength"
 	if moyen >= CFG.Biomes then
-		conseil = "Conseil : tous les biomes sont à ta portée avec un œuf Moyen. Vise la Valeur des orbes."
+		picto = "orb"
+		conseil = "Tous les biomes sont à ta portée avec un œuf Moyen. Vise la Valeur des orbes."
 	elseif niveauxVitesse then
+		picto = "speedPlayer"
 		conseil = string.format(
-			"Conseil : encore %d niveau%s de Piste draconique pour atteindre le biome %d avec un œuf Moyen.",
+			"Encore %d niveau%s de Piste draconique pour atteindre le biome %d avec un œuf Moyen.",
 			niveauxVitesse,
 			if niveauxVitesse > 1 then "x" else "",
 			moyen + 1
 		)
 	else
-		conseil = string.format("Conseil : la Force et l'entraînement t'aideront à atteindre le biome %d.", moyen + 1)
+		conseil = string.format("La Force et l'entraînement t'aideront à atteindre le biome %d.", moyen + 1)
 	end
-	return { portees = portees, vitesse = lv, force = lf, note = note, conseil = conseil }
+	return { portees = portees, vitesse = lv, force = lf, note = note, conseil = conseil, picto = picto }
 end
 
 function Ecran.signature(s: { [string]: any }, etat: { [string]: any }): string
@@ -301,32 +305,24 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local s, etat, c = ctx.s, ctx.etat, ctx.corps
 	local tel = Kit.tel()
 	local e = if tel then 0.6 else 0.9
-	-- CQ intégration V2 : une seule ligne de conseil ; les calculs détaillés sont facultatifs (bouton « Détails »)
-	local bande = if tel then 3.5 else 3.2
-	local l, h = (ctx.l - 3 * e) / 4, (ctx.h - 2 * e - bande) / 2
+	-- sept améliorations et, dans la huitième case, un conseil ; les calculs détaillés sont facultatifs (« Détails »)
+	local l, h = (ctx.l - 3 * e) / 4, (ctx.h - e) / 2
 	local prog = progression(s)
-	local bp = Kit.boite(c, en(0, ctx.h - bande, ctx.l, bande), {
-		coin = 1,
-		trait = 0.15,
-		fond = if Kit.theme == "royaume" then Kit.PAPIER else hex("eef5ff"),
-	})
+	local bp = Kit.puits(c, en(3 * (l + e), h + e, l, h))
 	bp.Name = "Progression"
-	local lb = if tel then 7.5 else 8.5
-	Kit.texte(bp, prog.conseil, {
-		t = if tel then 0.9 else 1.05,
-		police = "gras",
-		couleur = Kit.ENCRE,
-		ajuste = true,
-	}, {
+	Kit.section(bp, "Conseil", { Position = dim(0, 0.9, 0, if tel then 0.4 else 0.9) })
+	Kit.texte(bp, prog.conseil, { t = 1.15, multi = true }, {
 		Name = "Conseil",
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = dim(0, 0.8, 0.5, 0),
-		Size = dim(1, -lb - 1.6, 0, 1.6),
+		Position = dim(0, 0.9, 0, if tel then 2.4 else 3.4),
+		Size = dim(1, -1.8, 0, 0),
 	})
-	Kit.bouton(bp, "Détails", { cle = "DetailsForge", c = "blanc", i = "stats", t = 0.95 }, {
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = dim(1, -0.4, 0.5, 0),
-		Size = dim(0, lb, 0, bande - (if tel then 0.5 else 0.7)),
+	local taille = math.min(7, h - 14.6) -- le milieu de la case restait vide
+	if taille >= 3 then
+		Kit.icone(bp, prog.picto, taille, { AnchorPoint = Vector2.new(0.5, 1), Position = dim(0.5, 0, 1, -5) })
+	end
+	Kit.bouton(bp, "Détails", { cle = "DetailsForge", c = "neutre", i = "stats", t = 1.15 }, {
+		Position = dim(0, 0.8, 1, if tel then -3.5 else -4.3),
+		Size = dim(1, -1.6, 0, if tel then 3 else 3.5),
 	}, function()
 		local d =
 			Fenetre.dialogue(ctx.gui, { titre = "Tes œufs et tes biomes", couleur = "ameliorations", l = 52, h = 27 })
@@ -334,7 +330,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		local n = #prog.portees
 		local lc = (d.l - (n - 1) * 0.6) / n
 		for k, x in prog.portees do
-			local f = Kit.boite(d.corps, en((k - 1) * (lc + 0.6), 0, lc, 10), { coin = 1, trait = 0.15 })
+			local f = Kit.boite(d.corps, en((k - 1) * (lc + 0.6), 0, lc, 10), { coin = 0.8 })
 			f.Name = "Taille" .. k
 			Kit.icone(f, "egg", 2.6 + 0.45 * k, {
 				AnchorPoint = Vector2.new(0.5, 0.5),
@@ -352,7 +348,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			Kit.plaque(
 				f,
 				if x.biome <= 0 then "Trop lourd" else "Biome " .. x.biome,
-				if x.biome <= 0 then hex("8e8a80") else hex("2fbf4a"),
+				if x.biome <= 0 then Kit.BOUTONS.gris[1] else Kit.BOUTONS.vert[1],
 				Kit.BLANC,
 				0.95,
 				{ AnchorPoint = Vector2.new(0.5, 1), Position = dim(0.5, 0, 1, -0.4) }
@@ -369,7 +365,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				Size = dim(1, -2.6, 0, 1.4),
 			})
 		end
-		Kit.bouton(d.corps, "Fermer", { cle = "FermerDetailsForge", c = "blanc" }, {
+		Kit.bouton(d.corps, "Fermer", { cle = "FermerDetailsForge", c = "neutre" }, {
 			Position = dim(0, 0, 1, -3.4),
 			Size = dim(1, 0, 0, 3.4),
 		}, d.fermer)
@@ -378,23 +374,24 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	for i, x in LISTE do
 		local id = x[1]
 		local n, max = Donnees.amelioration(s, id)
-		local f = Kit.boite(c, en((i - 1) % 4 * (l + e), (i - 1) // 4 * (h + e), l, h), { coin = 1.3, trait = 0.2 })
-		f.Name = "Carte_" .. id
 		local couleur = hex(x[4])
-		local v =
-			creer("TextButton", nil, { Text = "", Position = dim(0, 0.1, 0, 0.1), Size = dim(1, -0.2, 0, h - hb) })
-		Kit.coin(v, 1.2)
-		Kit.contour(v, 0.15)
-		creer("UIGradient", v, { Rotation = 80, Color = ColorSequence.new(Kit.eclaircir(couleur, 0.25), couleur) })
-		Kit.ecailles(v, 1.2, 0.3)
+		local f = Kit.boite(c, en((i - 1) % 4 * (l + e), (i - 1) // 4 * (h + e), l, h), {
+			fond = couleur:Lerp(Kit.NOIR, 0.7),
+			coin = 1,
+			trait = 0.17,
+		})
+		f.Name = "Carte_" .. id
+		local v = creer("TextButton", nil, { Text = "", Size = dim(1, 0, 0, h - hb) })
+		Kit.coin(v, 1, "haut")
+		Royaume.degrade(v, 90, 0, couleur:Lerp(Kit.BLANC, 0.3), 0.6, couleur, 1, couleur:Lerp(Kit.NOIR, 0.2))
 		local ti = math.min(if tel then 4 else 8, h - hb - 0.8)
 		Kit.icone(v, x[2], ti, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
 		local plaque = Kit.plaque(
 			v,
 			n .. " / " .. max,
-			Kit.ENCRE,
+			Kit.NOIR,
 			Kit.BLANC,
-			1,
+			1.05,
 			{ AnchorPoint = Vector2.new(1, 0), Position = dim(1, -0.5, 0, 0.5) }
 		)
 		Kit.cliquable(v, "Info_" .. id, function()

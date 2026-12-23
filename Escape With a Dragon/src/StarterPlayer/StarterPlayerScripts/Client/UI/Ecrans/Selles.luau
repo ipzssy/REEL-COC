@@ -14,7 +14,7 @@ local dim, creer = Kit.dim, Kit.creer
 
 local Ecran = { titre = "Selles", icone = "mount", couleur = "selles", groupe = "dragons" }
 local FONDS =
-	{ Cuir = "e9c08f", Voltige = "9fd0ff", Ondine = "8ce8dc", Course = "ff9d94", Royale = "ffd75c" } :: { [string]: string }
+	{ Cuir = "c98646", Voltige = "3f9df0", Ondine = "1fb9a6", Course = "f0564a", Royale = "f2ae1c" } :: { [string]: string }
 
 function Ecran.signature(s: { [string]: any }, _etat: { [string]: any }): string
 	local l = {}
@@ -40,22 +40,17 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			Name = "Cadre_" .. z.id,
 			Position = dim(0, (i - 1) * (l + 0.9), 0, 0.3),
 			Size = dim(0, l, 0, ctx.h - 0.5),
-		}, { coin = 1.4, trait = if eq then 0.42 else 0.2, couleur = if eq then Kit.BOUTONS.vert[1] else nil })
+		}, { coin = 1, trait = if eq then 0.36 else 0.17, couleur = if eq then Kit.BOUTONS.vert[1] else nil })
 		local hs = if tel then 5.4 else 6.3
 		local hc = if tel then 2.7 else 4.4
 		local hi = ctx.h - 0.5 - 2.4 - hs - hc - 3.3 - 3.2
-		local fond = Color3.fromHex(FONDS[z.id] or "dfeaf6")
-		local v = Kit.boite(
-			f,
-			{ Position = dim(0, 0.75, 0, 0.75), Size = dim(1, -1.5, 0, hi) },
-			{ coin = 1, trait = 0.16 }
-		)
-		creer("UIGradient", v, { Rotation = 80, Color = ColorSequence.new(Kit.eclaircir(fond, 0.35), fond) })
-		Kit.ecailles(v, 1, 0.3)
+		local fond = if FONDS[z.id] then Color3.fromHex(FONDS[z.id]) else Kit.MENU.selles
+		local v = Commun.toile(f, { Size = dim(1, 0, 0, hi + 0.75) }, 1, fond)
+		Kit.lueur(v, 1, 0.6)
 		Kit.image(v, "S_" .. z.id, {
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(1.05, 1.05),
+			Size = UDim2.fromScale(1, 1),
 			SizeConstraint = if hi < l - 1.5 then Enum.SizeConstraint.RelativeYY else Enum.SizeConstraint.RelativeXX,
 		})
 		local y = hi + 1.2
@@ -108,7 +103,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				ctx.envoyer("EquipSaddle", z.id)
 			end)
 		else
-			Commun.achat(ctx, f, { cle = "Selle_" .. z.id, c = "jaune" }, pb, z.price, "pour cette selle.", function()
+			Commun.achat(ctx, f, { cle = "Selle_" .. z.id }, pb, z.price, "pour cette selle.", function()
 				ctx.envoyer("BuySaddle", z.id)
 			end)
 		end

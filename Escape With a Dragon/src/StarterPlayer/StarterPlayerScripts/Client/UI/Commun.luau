@@ -12,6 +12,7 @@ local Cartes = require(script.Parent.Cartes)
 local Donnees = require(script.Parent.Donnees)
 local Fenetre = require(script.Parent.Fenetre)
 local Kit = require(script.Parent.Kit)
+local Royaume = require(script.Parent.Royaume)
 
 local Commun = {}
 local px, dim, creer, en = Kit.px, Kit.dim, Kit.creer, Kit.en
@@ -51,7 +52,7 @@ end
 
 -- champ de recherche : le texte est gardé dans ctx.etat.cherche ; change() filtre sans reconstruire
 function Commun.recherche(ctx: Ctx, parent: Instance, invite: string, p: Props, change: (string) -> ())
-	local f = Kit.boite(parent, p, { coin = 0.9, trait = 0.15, couleur = Kit.TRAIT })
+	local f = Kit.boite(parent, p, { fond = Kit.PUITS, coin = 0.7, trait = 0.13 })
 	Kit.symbole(f, "loupe", 1.3, Kit.SOURD, { AnchorPoint = Vector2.new(0, 0.5), Position = dim(0, 0.8, 0.5, 0) })
 	local t: TextBox = creer("TextBox", f, {
 		Name = "Recherche",
@@ -60,7 +61,7 @@ function Commun.recherche(ctx: Ctx, parent: Instance, invite: string, p: Props, 
 		Size = dim(1, -3, 1, 0),
 		Font = Enum.Font.BuilderSansBold,
 		TextSize = Kit.corps(1.05),
-		TextColor3 = Kit.ENCRE,
+		TextColor3 = Kit.BLANC,
 		PlaceholderText = invite,
 		PlaceholderColor3 = Kit.SOURD,
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -78,12 +79,12 @@ end
 
 -- bouton de filtre : chaque appui passe au choix suivant
 function Commun.suivant(parent: Instance, cle: string, picto: string, texte: string, p: Props, clic: () -> ())
-	local b = creer("TextButton", nil, { Text = "", BackgroundColor3 = Kit.BLANC })
+	local b = creer("TextButton", nil, { Text = "", BackgroundColor3 = Kit.PANNEAU })
 	for k, v in p do
 		b[k] = v
 	end
-	Kit.coin(b, 0.9)
-	Kit.contour(b, 0.15, Kit.TRAIT)
+	Kit.coin(b, 0.7)
+	Kit.contour(b, 0.13)
 	Kit.symbole(b, picto, 1.2, nil, { AnchorPoint = Vector2.new(0, 0.5), Position = dim(0, 0.7, 0.5, 0) })
 	Kit.texte(
 		b,
@@ -113,6 +114,21 @@ function Commun.puces(ctx: Ctx, parent: Instance, champ: string, options: { { st
 	return f
 end
 
+-- fond d'une illustration en haut d'un panneau ou d'une carte, bord à bord (couleur, ou nom d'une rareté)
+function Commun.toile(parent: Instance, p: Props, coin: number, couleur: Color3 | string): Frame
+	local clair, c, sombre
+	if type(couleur) == "string" then
+		clair, c, sombre = Royaume.fond(couleur)
+	else
+		clair, c, sombre = couleur:Lerp(Kit.BLANC, 0.35), couleur, couleur:Lerp(Kit.NOIR, 0.2)
+	end
+	local f = creer("Frame", nil, p)
+	Kit.coin(f, coin, "haut")
+	Royaume.degrade(f, 90, 0, clair, 0.6, c, 1, sombre)
+	f.Parent = parent
+	return f
+end
+
 -- message au milieu d'une liste vide
 function Commun.vide(parent: Instance, picto: string, texte: string): Frame
 	local f = Kit.zone(parent, { Name = "Vide" })
@@ -125,13 +141,16 @@ function Commun.vide(parent: Instance, picto: string, texte: string): Frame
 	return f
 end
 
--- case en pointillés : place libre
-function Commun.libre(parent: Instance, p: Props, titre: string, sous: string?): Frame
-	local bord = if Kit.theme == "royaume" then Kit.TRAIT else Color3.fromHex("8fa6c0")
-	local f = Kit.boite(parent, p, { coin = 1.05, trait = 0.16, couleur = bord })
-	f.BackgroundTransparency = 0.55
+-- place libre : l'icône éteinte de ce qu'elle attend, à la taille de la place
+function Commun.libre(parent: Instance, p: Props, picto: string, titre: string, sous: string?): Frame
+	local f = Kit.boite(parent, p, { fond = Kit.PUITS, coin = 0.9, trait = 0.13, couleur = Kit.TRAIT })
 	Kit.pile(f, 0.3, Enum.VerticalAlignment.Center, Enum.HorizontalAlignment.Center)
-	Kit.symbole(f, "plus", 2.4, Kit.SOURD, { LayoutOrder = 1 })
+	Kit.icone(f, picto, 1, {
+		LayoutOrder = 1,
+		Size = UDim2.fromScale(0.8, 0.36),
+		ImageColor3 = Kit.SOURD,
+		ImageTransparency = 0.5,
+	})
 	Kit.titre(
 		f,
 		titre,
@@ -171,7 +190,7 @@ function Commun.apercu3D(parent: GuiObject, cle: string, x: Sujet)
 	Apercu.montrer(parent, UDim2.new(), UDim2.fromScale(1, 1), {
 		cle = cle,
 		contenu = x.sp.id .. "|" .. (x.mutation or "") .. (if x.depart then "|depart" else ""),
-		fond = Kit.eclaircir(Kit.RARETE[x.sp.rarity] or Kit.RARETE.Commun, 0.55),
+		fond = Kit.RARETE[x.sp.rarity] or Kit.RARETE.Commun,
 		recul = if x.lezard then nil else 0.95,
 		modele = function()
 			return modele(x)
@@ -208,7 +227,7 @@ function Commun.grandeCarte(ctx: Ctx, x: Sujet, boutons: { { any } }?)
 	end
 end
 
--- illustration de la fiche : élément, rareté, mutation ; toucher l'image ouvre la grande carte, « Voir en 3D » l'aperçu
+-- illustration de la fiche : élément, rareté, mutation ; toucher l'image ouvre la grande carte, « 3D » l'aperçu
 function Commun.fiche(ctx: Ctx, parent: Instance, p: Props, l: number, h: number, x: Sujet, boutons: { { any } }?)
 	local f = creer("TextButton", nil, { Text = "", BackgroundTransparency = 1, Size = dim(0, l, 0, h) })
 	for k, v in p do
@@ -221,7 +240,7 @@ function Commun.fiche(ctx: Ctx, parent: Instance, p: Props, l: number, h: number
 		depart = x.depart,
 		place = "fiche",
 		coin = 1,
-		trait = 0.17,
+		cote = "haut",
 		zoom = if h < l * 0.5 then 1.0 else 1.1,
 	})
 	if ctx.etat.vue3D then
@@ -234,7 +253,7 @@ function Commun.fiche(ctx: Ctx, parent: Instance, p: Props, l: number, h: number
 	end
 	Cartes.rarete(e, x.sp.rarity, 0.95, { LayoutOrder = 2 })
 	Cartes.mutation(e, x.mutation, 0.95, { LayoutOrder = 3 })
-	Kit.puce(f, if ctx.etat.vue3D then "Voir l'image" else "Voir en 3D", "tour", {
+	Kit.puce(f, if ctx.etat.vue3D then "Image" else "3D", "tour", {
 		cle = "Voir3D",
 		t = 0.95,
 		clic = function()
@@ -301,15 +320,11 @@ function Commun.liste(
 		ctx.etat["liste" .. nom] = cle
 		ctx.defil[nom] = nil
 	end
-	local remC, themeC = Kit.rem, Kit.theme
-	local function dansContexte(g: () -> ()) -- même taille de texte et même palette qu'à la construction du menu
+	local remC = Kit.rem
+	local function dansContexte(g: () -> ()) -- même taille de texte qu'à la construction du menu
 		local r0 = Kit.rem
 		Kit.rem = remC
-		if themeC == "royaume" and Kit.portee then
-			Kit.portee(g)
-		else
-			g()
-		end
+		g()
 		Kit.rem = r0
 	end
 	local cases: { Frame } = {}
@@ -322,7 +337,7 @@ function Commun.liste(
 	local plusTard: () -> ()
 	local function remplir(limite: number)
 		prevu = false
-		if not grille:IsDescendantOf(game) then
+		if Kit.jete(grille) then
 			return
 		end
 		if not aJour then
@@ -334,6 +349,8 @@ function Commun.liste(
 				end
 			end
 		end
+		-- Toutes les places sont lues avant de poser ou d'ôter une carte (audit F357) : en lire une après un changement
+		-- obligeait le moteur à recalculer la fenêtre, plusieurs fois par image.
 		local haut, hv = cadre.AbsolutePosition.Y, cadre.AbsoluteSize.Y
 		local function distance(i: number): number
 			local y = cases[i].AbsolutePosition.Y - haut
@@ -350,44 +367,53 @@ function Commun.liste(
 				dernier = math.min(n, (math.ceil((haut + 2 * hv - y1) / pas) + 2) * colonnes)
 			end
 		end
-		local reste, encore = limite, false
+		local dabord = if rang
+				and Kit.manette
+				and not cartes[rang]
+				and cases[rang].Visible
+				and distance(rang) <= 0
+			then rang
+			else nil
+		local aPoser: { number }, avances: { number } = {}, {} -- les cartes visibles d'abord, puis un écran d'avance
+		for k = premier, dernier do
+			local i = visibles[k]
+			if not cartes[i] and i ~= dabord then
+				local d = distance(i)
+				if d <= 0 then
+					table.insert(aPoser, i)
+				elseif avance and d <= hv then
+					table.insert(avances, i)
+				end
+			end
+		end
+		table.move(avances, 1, #avances, #aPoser + 1, aPoser)
+		local aOter: { number } = {}
+		local choisi = GuiService.SelectedObject -- manette : cette carte reste, sinon la sélection se perd
+		for i in cartes do
+			if (not cases[i].Visible or distance(i) > 3 * hv) and not (choisi and choisi:IsDescendantOf(cases[i])) then
+				table.insert(aOter, i)
+			end
+		end
+
 		local function poser(i: number)
 			dansContexte(function()
 				cartes[i] = construire(cases[i], i)
 			end)
 		end
-		if rang and Kit.manette and not cartes[rang] and cases[rang].Visible and distance(rang) <= 0 then
-			poser(rang)
+		if dabord then
+			poser(dabord)
 		end
-		for passe = 1, if avance then 2 else 1 do -- les cartes visibles d'abord, puis un écran d'avance
-			for k = premier, dernier do
-				local i = visibles[k]
-				if not cartes[i] and distance(i) <= (if passe == 1 then 0 else hv) then
-					if reste > 0 then
-						reste -= 1
-						poser(i)
-					else
-						encore = true
-					end
-				end
-			end
+		for k = 1, math.min(limite, #aPoser) do
+			poser(aPoser[k])
 		end
 		-- détruire six cartes d'un coup coûte autant que d'en construire six : même budget par image
-		local aDetruire = limite
-		local choisi = GuiService.SelectedObject -- manette : cette carte reste, sinon la sélection se perd
-		for i, k in cartes do
-			if (not cases[i].Visible or distance(i) > 3 * hv) and not (choisi and choisi:IsDescendantOf(cases[i])) then
-				if aDetruire <= 0 then
-					encore = true
-					break
-				end
-				aDetruire -= 1
-				Kit.rendreCles(cases[i]) -- audit F355 : refaite plus tard, elle garde son nom, et la manette la retrouve
-				k.o:Destroy()
-				cartes[i] = nil
-			end
+		for k = 1, math.min(limite, #aOter) do
+			local i = aOter[k]
+			Kit.rendreCles(cases[i]) -- audit F355 : refaite plus tard, elle garde son nom, et la manette la retrouve
+			cartes[i].o:Destroy()
+			cartes[i] = nil
 		end
-		if encore then
+		if #aPoser > limite or #aOter > limite then
 			plusTard()
 		end
 	end
@@ -416,8 +442,12 @@ function Commun.liste(
 		if place then
 			canevas()
 			cadre.CanvasPosition = place
+			remplir(math.huge)
+		elseif Kit.manette then
+			remplir(colonnes) -- la sélection se pose sur une carte dès l'ouverture
+		else
+			task.delay(0, plusTard) -- l'image du clic construit déjà la fenêtre : les cartes viennent dans les suivantes
 		end
-		remplir(if place then math.huge else colonnes)
 		task.delay(0.35, function() -- après l'animation d'ouverture
 			avance = true
 			plusTard()
@@ -428,15 +458,13 @@ end
 
 -- argent du joueur, à droite du bandeau ; suit l'état en direct
 function Commun.bourse(ctx: Ctx, p: Instance)
-	local f = creer("Frame", p, {
+	local f = Kit.boite(p, {
 		Name = "Bourse",
 		LayoutOrder = 9,
-		BackgroundColor3 = Kit.BLANC,
 		Size = dim(0, 0, 0, 2.7),
 		AutomaticSize = Enum.AutomaticSize.X,
-	})
-	creer("UICorner", f, { CornerRadius = UDim.new(0.5, 0) })
-	Kit.contour(f, 0.15)
+	}, { fond = Kit.NOIR, coin = 0.7 })
+	f.BackgroundTransparency = 0.45
 	local z = Kit.zone(f, { Size = UDim2.fromScale(0, 1), AutomaticSize = Enum.AutomaticSize.X })
 	Kit.marge(z, 0.5, 0, 0.9, 0)
 	Kit.ligne(z, 0)
@@ -479,7 +507,7 @@ function Commun.confirmer(
 	Kit.bouton(
 		d.corps,
 		non or "Annuler",
-		{ cle = "Non", c = "blanc" },
+		{ cle = "Non", c = "neutre" },
 		{ Position = dim(0, 0, 0, y), Size = dim(0.45, -0.5, 0, 3.4) },
 		d.fermer
 	)

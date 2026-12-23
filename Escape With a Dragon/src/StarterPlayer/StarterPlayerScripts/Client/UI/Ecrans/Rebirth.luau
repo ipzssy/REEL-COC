@@ -26,7 +26,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local rb, base = GameConfig.Rebirth, GameConfig.Base
 	local cout, places = Donnees.rebirth(s)
 	local lg = (ctx.l - 1.1) * 0.488
-	local v = Kit.boite(c, en(0, 0, lg, ctx.h), { fond = hex("ff8a1f"), coin = 1.4, trait = 0.2 })
+	local v = Kit.boite(c, en(0, 0, lg, ctx.h), { fond = hex("ff8a1f"), coin = 1 })
 	v.ClipsDescendants = true
 	Kit.rayons(v, hex("ffb52e"), 1)
 	-- audit F49 : le multiplicateur cachait la tête du phénix. La tête est en haut, bien visible ; le multiplicateur
@@ -38,7 +38,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		Size = dim(0, t, 0, t),
 		ZIndex = 2,
 	})
-	Kit.coin(portrait, 1.25)
+	Kit.coin(portrait, 1)
 	local hm = if tel then 6.2 else 8.6
 	local voile = Kit.boite(v, {
 		Name = "Voile",
@@ -46,7 +46,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		Position = UDim2.fromScale(0, 1),
 		Size = dim(1, 0, 0, hm + 2.4),
 		ZIndex = 3,
-	}, { fond = hex("3a0d05"), coin = 1.25 })
+	}, { fond = hex("3a0d05"), coin = 1 })
 	Kit.creer("UIGradient", voile, {
 		Rotation = 90,
 		Transparency = NumberSequence.new({
@@ -84,7 +84,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local x0, ld = lg + 1.1, ctx.l - lg - 1.1
 	local hc = if tel then 8.2 else 10.4
 	local f = Kit.bande(c, en(x0, 0, ld, hc))
-	Kit.titre(f, "Conditions", 1.4, { Position = dim(0, 1, 0, if tel then 0.4 else 0.8) })
+	Kit.section(f, "Conditions", { Position = dim(0, 1, 0, if tel then 0.4 else 0.8) })
 	local function ligne(y: number, texte: string): (TextLabel, Frame)
 		local z = Kit.zone(f, { Position = dim(0, 1, 0, y), Size = dim(1, -2, 0, 1.8) })
 		Kit.texte(z, texte, { t = 1.1, ajuste = true }, { Position = dim(0, 2.3, 0, 0), Size = dim(0.56, -2.3, 1, 0) })
@@ -116,12 +116,12 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local yk = hc + 0.8
 	local hk = ctx.h - yk - hb - 0.8
 	local lk = (ld - 0.8) / 2
+	local grand = not tel and hk > 19
 	local achetees = math.max(0, s.productionSlots - base.StartingProductionSlots)
 	for i, x in
 		{
 			{
 				"Tu gardes",
-				"e2f7d8",
 				Kit.PLUS,
 				"ok",
 				{
@@ -133,7 +133,6 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			},
 			{
 				"Tu recommences",
-				"ffe3e5",
 				Kit.MOINS,
 				"tour",
 				{
@@ -148,23 +147,21 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			},
 		} :: { { any } }
 	do
-		local k = Kit.boite(
-			c,
-			en(x0 + (i - 1) * (lk + 0.8), yk, lk, hk),
-			{ fond = hex(x[2]), coin = 1.1, trait = 0.17, couleur = x[3] }
-		)
+		local k = Kit.boite(c, en(x0 + (i - 1) * (lk + 0.8), yk, lk, hk), { coin = 0.8 })
 		k.Name = if i == 1 then "Garde" else "Recommence"
 		Kit.marge(k, if tel then 0.6 else 0.9, if tel then 0.5 else 0.9)
 		Kit.pile(k, if tel then 0.15 else 0.45)
-		Kit.titre(k, x[1], 1.3, { LayoutOrder = 0 }, { couleur = x[3] })
-		for j, texte in x[5] do
-			local z = Kit.zone(k, { LayoutOrder = j, Size = dim(1, 0, 0, if tel then 1.75 else 2.5) })
-			Kit.symbole(z, x[4], 1.1, x[3], { Position = dim(0, 0, 0, 0.1) })
+		Kit.titre(k, x[1], if grand then 1.5 else 1.3, { LayoutOrder = 0 }, { couleur = x[2] })
+		for j, texte in x[4] do
+			local hz = if tel then 1.75 elseif grand then 3.3 else 2.5
+			local z = Kit.zone(k, { LayoutOrder = j, Size = dim(1, 0, 0, hz) })
+			Kit.symbole(z, x[3], if grand then 1.35 else 1.1, x[2], { Position = dim(0, 0, 0, 0.1) })
 			-- audit F145 / F152 : sans retour à la ligne, Roblox coupe aussi la réduction du texte : sur téléphone la
 			-- dernière ligne sortait de sa carte
-			Kit.texte(z, texte, { t = 1, ajuste = true }, {
-				Position = dim(0, 1.6, 0, 0),
-				Size = dim(1, -1.6, 1, 0),
+			local xt = if grand then 1.9 else 1.6
+			Kit.texte(z, texte, { t = if grand then 1.2 else 1, ajuste = true }, {
+				Position = dim(0, xt, 0, 0),
+				Size = dim(1, -xt, 1, 0),
 				TextYAlignment = Enum.TextYAlignment.Top,
 			})
 		end

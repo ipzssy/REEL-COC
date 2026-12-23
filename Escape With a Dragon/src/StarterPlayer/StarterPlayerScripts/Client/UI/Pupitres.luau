@@ -11,6 +11,7 @@
 -- V318 (2026-12-19, demande du propriétaire) : PANNEAUX MURAUX plaqués contre la face intérieure du rempart avant, de
 -- part et d'autre de la porte, tournés vers la cour : plus de poteaux ni de socle, entrée et allée entièrement libres.
 local Players = game:GetService("Players")
+local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
@@ -114,29 +115,30 @@ local GRES = Color3.fromRGB(222, 196, 158) -- WorldBuilder REF.Pierre (remparts)
 local GRES_SOMBRE = Color3.fromRGB(150, 128, 104)
 local MUR_EPAISSEUR = 2.2 * 0.8 -- épaisseur du rempart en jeu (2,2 brut × échelle des bases)
 local TITRE = 0.14 -- part de la hauteur occupée par le titre du tableau
+-- les cases sont dessinées en pixels du tableau (810 × 570) : bandeau du nom, valeurs, puis niveau et prix
+local PX = 60 -- pixels par stud
+local BANDE, BAS, MARGE, ECART = 48, 72, 14, 12
 
 local BOIS_CLAIR = Color3.fromRGB(138, 92, 52)
 local FER = Color3.fromRGB(58, 56, 60)
-local NOIR = Color3.new(0, 0, 0)
-local VERT = Color3.fromRGB(70, 220, 70)
-local ROUGE = Color3.fromRGB(230, 60, 50)
-local OR = Color3.fromRGB(255, 205, 40)
+local NOIR = Kit.NOIR
+local VERT, ROUGE, OR = Kit.BOUTONS.vert, Kit.BOUTONS.rouge, Kit.BOUTONS.jaune -- face et lèvre
 
 type Panneau = {
 	id: string,
 	gemme: BasePart,
 	niveau: TextLabel,
-	avant: TextLabel,
-	apres: TextLabel,
-	fleche: TextLabel,
+	mots: { TextLabel }, -- valeur actuelle, chevron, valeur suivante
+	large: number, -- place de cette ligne et du prix, en pixels du tableau
+	largePrix: number,
 	bouton: TextButton,
+	levre: Frame, -- bas du bouton, plus sombre
+	piece: ImageLabel,
 	prix: TextLabel,
 	n: number?,
 	invite: ProximityPrompt?,
 	haut: boolean, -- case de la rangée du haut (panneau à deux rangées)
-	cadre: Frame,
-	pos: UDim2, -- place et taille au repos : relues pendant l'animation d'achat, elles grossissaient à chaque achat rapide
-	taille: UDim2,
+	echelle: UIScale, -- effet d'achat
 }
 local panneaux: { Panneau } = {}
 local dossier: Folder? = nil
@@ -168,9 +170,13 @@ local function part(
 	return p
 end
 
-local function coin(o: GuiObject, r: number)
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(r, 0)
+-- arrondi en pixels du tableau ; `haut` : les deux coins du haut seulement (bandeau collé au bord)
+local function coin(o: GuiObject, r: number, haut: boolean?)
+	local c = Instance.new("UICorner") :: any -- arrondis par coin : plus récents que les types
+	c.CornerRadius = UDim.new(0, r)
+	if haut then
+		c.BottomLeftRadius, c.BottomRightRadius = UDim.new(), UDim.new()
+	end
 	c.Parent = o
 end
 
@@ -205,97 +211,148 @@ local function texte(parent: Instance, t: string, pos: UDim2, taille: UDim2, cou
 	return l
 end
 
+-- mots d'une ligne (valeurs, prix) : une seule taille, la plus grande qui tienne dans la largeur
+local function mot(parent: Instance, ordre: number, couleur: Color3): TextLabel
+	local l = Instance.new("TextLabel")
+	l.BackgroundTransparency = 1
+	l.LayoutOrder = ordre
+	l.Size = UDim2.new()
+	l.AutomaticSize = Enum.AutomaticSize.XY
+	l.Font = Enum.Font.FredokaOne
+	l.Text = ""
+	l.TextColor3 = couleur
+	l.Parent = parent
+	contour(l, 4)
+	return l
+end
+local function ecrire(mots: { TextLabel }, textes: { string }, max: number, large: number)
+	local change = false
+	for i, m in mots do
+		change = change or m.Text ~= (textes[i] or "")
+	end
+	if not change then
+		return -- appelée à chaque gain d'argent
+	end
+	local total = 0
+	for i, m in mots do
+		local t = textes[i] or ""
+		m.Text, m.Visible = t, t ~= ""
+		if t ~= "" then
+			total += TextService:GetTextSize(t, 100, m.Font, Vector2.new(1e4, 1e4)).X
+		end
+	end
+	local taille = math.floor(math.min(max, 100 * (large - ECART * (#textes - 1)) / math.max(1, total)))
+	for _, m in mots do
+		m.TextSize = taille
+	end
+end
+local function rangee(parent: Instance, ecart: number)
+	local l = Instance.new("UIListLayout")
+	l.FillDirection = Enum.FillDirection.Horizontal
+	l.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	l.VerticalAlignment = Enum.VerticalAlignment.Center
+	l.SortOrder = Enum.SortOrder.LayoutOrder
+	l.Padding = UDim.new(0, ecart)
+	l.Parent = parent
+end
+
 -- Une case d'amélioration dans la surface du tableau
 local function caseUi(surface: Frame, c: Case, achat: () -> ()): Panneau
-	local couleur = Color3.fromHex(c.couleur)
+	local couleur, blanc = Color3.fromHex(c.couleur), Color3.new(1, 1, 1)
+	local l = math.floor((c.l - 0.024) * LARGEUR * PX)
+	local h = math.floor((c.h * (1 - TITRE) - 0.02) * HAUTEUR * PX)
+	local haute = c.h == 1 -- toute la hauteur du tableau : l'icône au-dessus des valeurs, sinon à leur gauche
 	local cadre = Instance.new("Frame")
 	cadre.Name = "Case_" .. c.id
-	cadre.Position = UDim2.fromScale(c.x + 0.012, TITRE + c.y * (1 - TITRE) + 0.01)
-	cadre.Size = UDim2.fromScale(c.l - 0.024, c.h * (1 - TITRE) - 0.02)
+	cadre.AnchorPoint = Vector2.new(0.5, 0.5)
+	cadre.Position = UDim2.fromScale(c.x + c.l / 2, TITRE + (c.y + c.h / 2) * (1 - TITRE))
+	cadre.Size = UDim2.fromOffset(l, h)
 	-- 2026-12-18 nuit (retour ChatGPT V307) : fond ENTIÈREMENT de la couleur de l'amélioration (plus de case noire),
 	-- dégradé clair en haut, plus soutenu en bas, épais contour noir façon dessin animé
 	cadre.BackgroundColor3 = couleur
 	cadre.Parent = surface
-	coin(cadre, 0.08)
+	coin(cadre, 20)
 	contour(cadre, 7, NOIR, true)
 	local degrade = Instance.new("UIGradient")
-	degrade.Color = ColorSequence.new(couleur:Lerp(Color3.new(1, 1, 1), 0.3), couleur:Lerp(Color3.new(0, 0, 0), 0.22))
+	degrade.Color = ColorSequence.new(couleur:Lerp(blanc, 0.3), couleur:Lerp(Color3.new(0, 0, 0), 0.22))
 	degrade.Rotation = 90
 	degrade.Parent = cadre
-	-- bannière de titre de la couleur de l'amélioration
-	local banniere = Instance.new("Frame")
-	banniere.AnchorPoint = Vector2.new(0.5, 0)
-	banniere.Position = UDim2.fromScale(0.5, 0.04)
-	banniere.Size = UDim2.fromScale(0.94, 0.2)
-	banniere.BackgroundColor3 = couleur:Lerp(Color3.new(0, 0, 0), 0.35)
-	banniere.Parent = cadre
-	coin(banniere, 0.3)
-	contour(banniere, 4, NOIR, true)
-	texte(banniere, c.nom, UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.95, 0.9), Color3.new(1, 1, 1), 60)
-	-- grosse icône illustrée à gauche, niveau en dessous
-	-- Kit.icone : icône V3 si son image existe, sinon V2 / icône d'origine (le panneau n'est jamais vide)
-	local icone = Kit.icone(cadre, c.icone, 10, {
+	local echelle = Instance.new("UIScale")
+	echelle.Parent = cadre
+	-- bandeau du nom, sur toute la largeur
+	local bandeau = Instance.new("Frame")
+	bandeau.Size = UDim2.new(1, 0, 0, BANDE)
+	bandeau.BackgroundColor3 = couleur:Lerp(NOIR, 0.45)
+	bandeau.Parent = cadre
+	coin(bandeau, 20, true)
+	texte(bandeau, c.nom, UDim2.fromScale(0.5, 0.5), UDim2.new(1, -2 * MARGE, 0.84, 0), blanc, 36)
+	-- grosse icône illustrée. Kit.icone : icône V3 si son image existe, sinon V2 / icône d'origine (jamais vide)
+	local milieu = h - BANDE - BAS
+	local ti = if haute then 184 else 102
+	Kit.icone(cadre, c.icone, 1, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.2, 0.47),
-		Size = UDim2.fromScale(0.4, 0.46),
+		Position = if haute
+			then UDim2.new(0.5, 0, 0, BANDE + milieu * 0.35)
+			else UDim2.fromOffset(MARGE + ti / 2, BANDE + milieu / 2 + 4),
+		Size = UDim2.fromOffset(ti, ti),
 	})
-	local ratio = Instance.new("UIAspectRatioConstraint")
-	ratio.Parent = icone
-	local niveau =
-		texte(cadre, "NIV. 0", UDim2.fromScale(0.19, 0.79), UDim2.fromScale(0.32, 0.12), Color3.new(1, 1, 1), 60)
 	-- valeur actuelle > suivante
-	local avant = texte(cadre, "", UDim2.fromScale(0.53, 0.46), UDim2.fromScale(0.3, 0.32), Color3.new(1, 1, 1), 150)
-	local fleche = texte(cadre, ">", UDim2.fromScale(0.71, 0.46), UDim2.fromScale(0.08, 0.26), OR, 140)
-	local apres =
-		texte(cadre, "", UDim2.fromScale(0.87, 0.46), UDim2.fromScale(0.26, 0.32), Color3.fromRGB(255, 245, 120), 150)
-	-- bouton en relief + prix
-	local socle = Instance.new("Frame") -- ombre portée sous le bouton (relief)
-	socle.AnchorPoint = Vector2.new(0.5, 0.5)
-	socle.Position = UDim2.fromScale(0.67, 0.87)
-	socle.Size = UDim2.fromScale(0.6, 0.2)
-	socle.BackgroundColor3 = Color3.fromRGB(20, 60, 20)
+	local large = if haute then l - 2 * MARGE else l - ti - 3 * MARGE
+	local valeurs = Instance.new("Frame")
+	valeurs.Name = "Valeurs"
+	valeurs.BackgroundTransparency = 1
+	valeurs.AnchorPoint = Vector2.new(0.5, 0.5)
+	valeurs.Position = if haute
+		then UDim2.new(0.5, 0, 0, BANDE + milieu * 0.82)
+		else UDim2.fromOffset(l - MARGE - large / 2, BANDE + milieu / 2 + 4)
+	valeurs.Size = UDim2.fromOffset(large, 90)
+	valeurs.Parent = cadre
+	rangee(valeurs, ECART)
+	local mots = { mot(valeurs, 1, blanc), mot(valeurs, 2, Kit.OR), mot(valeurs, 3, Color3.fromRGB(255, 245, 120)) }
+	-- niveau, puis bouton en relief avec le prix
+	local lp = math.floor(l * 0.6)
+	local ln = l - lp - 3 * MARGE
+	local niveau =
+		texte(cadre, "NIV. 0", UDim2.new(0, MARGE + ln / 2, 1, -MARGE - 27), UDim2.fromOffset(ln, 36), blanc, 34)
+	local socle = Instance.new("Frame") -- lèvre du bouton (relief)
+	socle.AnchorPoint = Vector2.new(1, 1)
+	socle.Position = UDim2.new(1, -MARGE, 1, -MARGE)
+	socle.Size = UDim2.fromOffset(lp, 54)
+	socle.BackgroundColor3 = VERT[2]
 	socle.Parent = cadre
-	coin(socle, 0.35)
+	coin(socle, 14)
+	contour(socle, 5, NOIR, true)
 	local bouton = Instance.new("TextButton")
 	bouton.Name = "Acheter"
 	bouton.Text = ""
 	bouton.AutoButtonColor = true
-	bouton.AnchorPoint = Vector2.new(0.5, 0.5)
-	bouton.Position = UDim2.fromScale(0.67, 0.84)
-	bouton.Size = UDim2.fromScale(0.6, 0.2)
-	bouton.BackgroundColor3 = VERT
-	bouton.Parent = cadre
-	coin(bouton, 0.35)
-	contour(bouton, 5, NOIR, true)
-	local reflet = Instance.new("UIGradient")
-	reflet.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(150, 150, 150))
-	reflet.Rotation = 90
-	reflet.Parent = bouton
-	local piece = Instance.new("ImageLabel")
-	piece.BackgroundTransparency = 1
-	piece.Image = Kit.iconeV3("coin") or ""
-	piece.AnchorPoint = Vector2.new(0, 0.5)
-	piece.Position = UDim2.fromScale(0.03, 0.5)
-	piece.Size = UDim2.fromScale(0.22, 0.85)
-	piece.ScaleType = Enum.ScaleType.Fit
-	piece.Parent = bouton
-	local prix = texte(bouton, "", UDim2.fromScale(0.6, 0.5), UDim2.fromScale(0.74, 0.86), Color3.new(1, 1, 1), 90)
+	bouton.Size = UDim2.new(1, 0, 1, -8)
+	bouton.BackgroundColor3 = VERT[1]
+	bouton.Parent = socle
+	coin(bouton, 14)
+	local contenu = Instance.new("Frame")
+	contenu.BackgroundTransparency = 1
+	contenu.Size = UDim2.fromScale(1, 1)
+	contenu.Parent = bouton
+	rangee(contenu, 8)
+	local piece = Kit.icone(contenu, "coin", 1, { LayoutOrder = 1, Size = UDim2.fromOffset(38, 38) })
+	local prix = mot(contenu, 2, blanc)
 	bouton.Activated:Connect(achat)
 	return {
 		id = c.id,
 		gemme = nil :: any,
 		niveau = niveau,
-		avant = avant,
-		apres = apres,
-		fleche = fleche,
+		mots = mots,
+		large = large,
+		largePrix = lp - 2 * MARGE,
 		bouton = bouton,
+		levre = socle,
+		piece = piece,
 		prix = prix,
 		n = nil,
 		invite = nil,
 		haut = c.h < 1 and c.y == 0,
-		cadre = cadre,
-		pos = cadre.Position,
-		taille = cadre.Size,
+		echelle = echelle,
 	}
 end
 
@@ -483,7 +540,7 @@ local function construire(baseIndex: number)
 		sg.Adornee = tableau
 		sg.Face = Enum.NormalId.Front
 		sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-		sg.PixelsPerStud = 60
+		sg.PixelsPerStud = PX
 		sg.LightInfluence = 0
 		sg.Brightness = 1.15
 		sg.MaxDistance = 110
@@ -492,18 +549,15 @@ local function construire(baseIndex: number)
 		sg.Parent = guis
 		local surface = Instance.new("Frame")
 		surface.Size = UDim2.fromScale(1, 1)
-		surface.BackgroundColor3 = Color3.fromRGB(122, 80, 46) -- bois clair (plus de fond noir)
+		surface.BackgroundColor3 = Kit.FOND -- la nuit des fenêtres du jeu
 		surface.Parent = sg
-		coin(surface, 0.03)
-		contour(surface, 12, couleur, true)
+		coin(surface, 17)
+		contour(surface, 12, NOIR, true)
 		local titre = Instance.new("Frame")
-		titre.AnchorPoint = Vector2.new(0.5, 0)
-		titre.Position = UDim2.fromScale(0.5, 0.012)
-		titre.Size = UDim2.fromScale(0.6, TITRE - 0.024)
+		titre.Size = UDim2.fromScale(1, TITRE - 0.012) -- bandeau sur toute la largeur, comme une fenêtre
 		titre.BackgroundColor3 = couleur
 		titre.Parent = surface
-		coin(titre, 0.3)
-		contour(titre, 5, NOIR, true)
+		coin(titre, 17, true)
 		texte(titre, def.nom, UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.95, 0.9), Color3.new(1, 1, 1), 90)
 		local brille = Instance.new("ParticleEmitter")
 		brille.Enabled = false
@@ -556,21 +610,21 @@ local function rafraichir(s: { [string]: any })
 		if p.invite then -- rien à acheter au maximum ; au doigt, la case du haut se touche et reste lisible
 			p.invite.Enabled = n < max and not (p.haut and Appareil.tactile())
 		end
+		local vaut = Donnees.valeurAmelioration(p.id, n)
+		p.piece.Visible = n < max
 		if n >= max then
-			p.avant.Text = Donnees.valeurAmelioration(p.id, n)
-			p.fleche.Text = ""
-			p.apres.Text = ""
-			p.prix.Text = "MAXIMUM"
-			p.bouton.BackgroundColor3 = OR
+			ecrire(p.mots, { vaut }, 72, p.large)
+			ecrire({ p.prix }, { "MAXIMUM" }, 36, p.largePrix)
+			p.bouton.BackgroundColor3, p.levre.BackgroundColor3 = OR[1], OR[2]
 			p.bouton.AutoButtonColor = false
 		else
 			local _, cout = Donnees.achats(s, p.id, 1)
 			local riche = cout <= (s.money or 0)
-			p.avant.Text = Donnees.valeurAmelioration(p.id, n)
-			p.fleche.Text = ">" -- chevron : la police n'affiche pas ➜
-			p.apres.Text = Donnees.valeurAmelioration(p.id, n + 1)
-			p.prix.Text = Donnees.fmt(cout)
-			p.bouton.BackgroundColor3 = if riche then VERT else ROUGE
+			-- chevron : la police n'affiche pas ➜
+			ecrire(p.mots, { vaut, ">", Donnees.valeurAmelioration(p.id, n + 1) }, 72, p.large)
+			ecrire({ p.prix }, { Donnees.fmt(cout) }, 36, p.largePrix - 46)
+			local c = if riche then VERT else ROUGE
+			p.bouton.BackgroundColor3, p.levre.BackgroundColor3 = c[1], c[2]
 			p.bouton.AutoButtonColor = true
 		end
 		if p.n ~= nil and n > p.n then -- confirmé par le serveur : effet et son d'achat
@@ -578,14 +632,10 @@ local function rafraichir(s: { [string]: any })
 			if em then
 				em:Emit(30)
 			end
-			local pos, taille = p.pos, p.taille
-			p.cadre.Size = UDim2.new(taille.X.Scale * 0.9, 0, taille.Y.Scale * 0.9, 0)
-			p.cadre.Position = UDim2.new(pos.X.Scale + taille.X.Scale * 0.05, 0, pos.Y.Scale + taille.Y.Scale * 0.05, 0)
-			TweenService:Create(
-				p.cadre,
-				TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-				{ Size = taille, Position = pos }
-			):Play()
+			p.echelle.Scale = 0.9
+			TweenService
+				:Create(p.echelle, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
+				:Play()
 			Kit.son("enclume")
 		end
 		p.n = n

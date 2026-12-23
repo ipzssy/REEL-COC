@@ -889,21 +889,16 @@ local function presentation(info: Guardians.Guardian, part: BasePart)
 	local haut = if Kit.tel() then 58 else 92
 	frame.AnchorPoint = Vector2.new(0.5, 1)
 	frame.Position = UDim2.new(0.5, 0, 1, -Kit.px(if Kit.manette then 13.4 elseif Kit.tel() then 7 else 10))
-	frame.BackgroundColor3 = Color3.fromRGB(14, 10, 24)
+	frame.BackgroundColor3 = Kit.NOIR
 	frame.BackgroundTransparency = 1
 	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 16)
+	corner.CornerRadius = UDim.new(0, Kit.px(0.8))
 	corner.Parent = frame
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = info.accent
-	stroke.Thickness = 2.5
-	stroke.Transparency = 1
-	stroke.Parent = frame
 	local title = Instance.new("TextLabel")
 	title.BackgroundTransparency = 1
 	title.Size = UDim2.new(1, 0, 0.42, 0)
 	title.Position = UDim2.fromScale(0, 0.06)
-	title.Font = Enum.Font.GothamBold
+	title.Font = Enum.Font.BuilderSansExtraBold
 	title.TextScaled = true
 	title.TextColor3 = info.accent
 	title.TextTransparency = 1
@@ -916,7 +911,7 @@ local function presentation(info: Guardians.Guardian, part: BasePart)
 	name.TextColor3 = Color3.new(1, 1, 1)
 	name.Text = info.name
 	local ns = Instance.new("UIStroke")
-	ns.Color = info.accent:Lerp(Color3.new(0, 0, 0), 0.5)
+	ns.Color = Kit.NOIR
 	ns.Thickness = 2
 	ns.Transparency = 1
 	ns.Parent = name
@@ -924,7 +919,8 @@ local function presentation(info: Guardians.Guardian, part: BasePart)
 	local sc = Instance.new("UISizeConstraint")
 	sc.MaxSize = Vector2.new(520, haut)
 	sc.Parent = frame
-	frame.Size = UDim2.new(0.6, 0, 0, haut)
+	-- au téléphone, 60 % de l'écran mordaient sur la carte « Objectif »
+	frame.Size = if Kit.tel() then UDim2.fromOffset(Kit.px(34), haut) else UDim2.new(0.6, 0, 0, haut)
 	frame.Parent = gui
 	gui.Parent = pg
 	Hud.titre(3.5)
@@ -934,8 +930,7 @@ local function presentation(info: Guardians.Guardian, part: BasePart)
 	end
 	local function fade(to: number, t: number)
 		local info_ = TweenInfo.new(t, Enum.EasingStyle.Quad)
-		TweenService:Create(frame, info_, { BackgroundTransparency = 0.25 + 0.75 * to }):Play()
-		TweenService:Create(stroke, info_, { Transparency = to }):Play()
+		TweenService:Create(frame, info_, { BackgroundTransparency = 0.35 + 0.65 * to }):Play()
 		TweenService:Create(title, info_, { TextTransparency = to }):Play()
 		TweenService:Create(name, info_, { TextTransparency = to }):Play()
 		TweenService:Create(ns, info_, { Transparency = to }):Play()

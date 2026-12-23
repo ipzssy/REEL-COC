@@ -8,8 +8,7 @@ local Commun = require(UI.Commun)
 local Donnees = require(UI.Donnees)
 local Fenetre = require(UI.Fenetre)
 local Kit = require(UI.Kit)
-local px, dim, en, creer = Kit.px, Kit.dim, Kit.en, Kit.creer
-local hex = Color3.fromHex
+local px, dim, en = Kit.px, Kit.dim, Kit.en
 
 local Ecran = { titre = "Compagnons", icone = "friends", couleur = "compagnons", groupe = "dragons" }
 local MAX = GameConfig.Companions.Max
@@ -50,13 +49,13 @@ local function remplacer(ctx: Fenetre.Ctx, actifs: { Donnees.Dragon }, suivre: (
 		couleur = "compagnons",
 		l = 52,
 		h = if Kit.tel() then 27 else 29,
-		croix = true,
 	})
 	local z = Kit.zone(d.corps)
 	Kit.ligne(z, 1.2, Enum.HorizontalAlignment.Center)
 	for j, a in actifs do
 		local t, p = bonus(a.d)
-		Commun.carteDragon(z, px((d.h - 1) * 0.76), a, {
+		-- trois cartes et leurs écarts tiennent dans la boîte : elles en touchaient les bords
+		Commun.carteDragon(z, px(math.min((d.h - 1) * 0.76, (d.l - 2 * 1.2 - 1) / 3)), a, {
 			ordre = j,
 			sansNiveau = true,
 			valeur = t,
@@ -77,16 +76,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local lf = if tel then 22 else 24
 	local lg = ctx.l - lf - 1.1
 	local ht = (ctx.h - 3.6) * (if tel then 0.52 else 0.6)
-	local scene = Kit.boite(c, en(0, 0, lg, ht), { coin = 1.4, trait = 0.2 })
-	local k = ColorSequenceKeypoint.new
-	creer("UIGradient", scene, {
-		Rotation = 90,
-		Color = ColorSequence.new({
-			k(0, hex("8f7ae0")), -- ciel du soir (avant : deux aplats bleu et vert coupés net)
-			k(0.55, hex("dd9ad2")),
-			k(1, hex("ffd391")),
-		}),
-	})
+	local scene = Kit.puits(c, en(0, 0, lg, ht))
+	Kit.coin(Kit.lueur(scene, 1, 0.5, Kit.MENU.compagnons), 0.8)
 	local rang = Kit.zone(scene)
 	local ecart = if tel then 1.5 else 3
 	Kit.ligne(rang, ecart, Enum.HorizontalAlignment.Center)
@@ -117,14 +108,19 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				end,
 			})
 		else
-			Commun.libre(rang, { LayoutOrder = i, Size = dim(0, lc, 0, lc / 0.76) }, "Place libre", "Choisis en bas")
+			Commun.libre(
+				rang,
+				{ LayoutOrder = i, Size = dim(0, lc, 0, lc / 0.76) },
+				"dragon",
+				"Place libre",
+				"Choisis en bas"
+			)
 		end
 	end
 	local y = ht + 0.6
-	Kit.titre(
+	Kit.section(
 		c,
 		if #actifs < MAX then "Choisir un compagnon" else "Remplacer par",
-		1.35,
 		{ Position = dim(0, 0.2, 0, y + 0.4) }
 	)
 	local noms =
@@ -135,7 +131,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		etat.stat = ordre[(table.find(ordre, etat.stat) or 1) % #ordre + 1]
 		ctx.refaire()
 	end
-	Commun.suivant(c, "FiltreStat", "filtre", noms[etat.stat], en(lg - 17, y, 17, 2.6), filtreSuivant)
+	local ho = Kit.hauteurChamp(2.6)
+	Commun.suivant(c, "FiltreStat", "filtre", noms[etat.stat], en(lg - 17, y, 17, ho), filtreSuivant)
 	ctx.action("X", filtreSuivant)
 	local libres = {}
 	for _, e in Donnees.dragons(s) do
@@ -149,7 +146,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		local _, vb = Donnees.compagnon(b.d)
 		return if va ~= vb then va > vb else a.uid < b.uid
 	end)
-	y += 3
+	y += ho + 0.4
 	local puits = Kit.puits(c, en(0, y, lg, ctx.h - y))
 	if #libres == 0 then
 		Commun.vide(puits, "dragon", "Aucun autre dragon disponible pour cette statistique.")
@@ -205,8 +202,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		})
 	end).change()
 	-- bonus
-	local f = Kit.boite(c, en(lg + 1.1, 0, lf, ctx.h), { coin = 1.3, trait = 0.17, couleur = Kit.TRAIT })
-	Kit.titre(f, "Bonus actifs", 1.55, { Position = dim(0, 1, 0, 0.8) })
+	local f = Kit.boite(c, en(lg + 1.1, 0, lf, ctx.h), { coin = 1 })
+	Kit.section(f, "Bonus actifs", { Position = dim(0, 1, 0, 0.8) })
 	local cap = GameConfig.Companions.CapPerStat
 	Kit.texte(
 		f,
@@ -215,18 +212,27 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		{ Position = dim(0, 1, 0, 2.8) }
 	)
 	local b = s.companionBonus or { strength = 0, speed = 0, luck = 0 }
-	local hh = if tel then 4.3 else 5.4
+	-- les trois bonus prennent la hauteur libre (un tiers de la colonne restait vide)
+	local hh = if tel then 4.3 else math.min(9, (ctx.h - 10.4) / 3 - 0.6)
+	local k = if tel then 1 else math.clamp(hh / 5.4, 1, 1.6)
+	local ym = (hh - (if tel then 1.4 else 2.2)) / 2 + 0.2 -- milieu de la ligne, au-dessus de la jauge
+	local centre = Vector2.new(0, 0.5)
 	for i, st in { "strength", "speed", "luck" } do
 		local inf = Donnees.STATS[st]
 		local p = Kit.puits(f, en(1, 4.8 + (i - 1) * (hh + 0.6), lf - 2, hh))
-		Kit.icone(p, inf[2], 2.4, { Position = dim(0, 0.8, 0, 0.5) })
-		Kit.titre(p, inf[1], 1.25, { Position = dim(0, 3.6, 0, 0.9) })
-		Kit.texte(
-			p,
-			"+" .. Donnees.pct(b[st]),
-			{ t = 1.4, police = "gras", x = Enum.TextXAlignment.Right, ajuste = true },
-			{ Name = "Bonus_" .. st, Position = dim(0.5, 0, 0, 0.7), Size = dim(0.5, -0.8, 0, 2) }
-		)
+		Kit.icone(p, inf[2], 2.4 * k, { AnchorPoint = centre, Position = dim(0, 0.8, 0, ym) })
+		Kit.titre(p, inf[1], 1.1 + 0.15 * k, { AnchorPoint = centre, Position = dim(0, 1.2 + 2.4 * k, 0, ym) })
+		Kit.texte(p, "+" .. Donnees.pct(b[st]), {
+			t = 1.4 * k,
+			police = "gras",
+			x = Enum.TextXAlignment.Right,
+			ajuste = true,
+		}, {
+			Name = "Bonus_" .. st,
+			AnchorPoint = centre,
+			Position = dim(0.55, 0, 0, ym),
+			Size = dim(0.45, -0.8, 0, 2 * k),
+		})
 		Kit.jauge(
 			p,
 			b[st] / cap,
@@ -235,7 +241,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		)
 	end
 	if ctx.h - (5 + 3 * (hh + 0.6)) > 4.5 then
-		local n = Kit.bande(f, en(1, ctx.h - 5.6, lf - 2, 4.7), hex("fff3cf"), hex("ffb300"))
+		local n = Kit.puits(f, en(1, ctx.h - 5.6, lf - 2, 4.7))
 		Kit.icone(n, "home", 2, { Position = dim(0, 0.7, 0, 0.7) })
 		Kit.texte(
 			n,

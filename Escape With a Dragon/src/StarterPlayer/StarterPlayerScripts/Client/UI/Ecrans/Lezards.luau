@@ -77,7 +77,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local hl = cellule + 1 -- une rangée de cartes
 	local rangs = math.max(1, math.ceil(places / 5))
 	local ha = hl * rangs + (if rangs > 1 then 0.2 else 0)
-	local yRepos = 2 * entete + ha + 0.7 + hl + 1 + 3.1
+	local ho = Kit.hauteurChamp(2.6) -- champ de recherche
+	local yRepos = 2 * entete + ha + 0.7 + hl + 1 + ho + 0.5
 	local rangsRepos = math.max(1, math.ceil(#repos / 5))
 	local hRepos = rangsRepos * cellule + (rangsRepos - 1) + 2.5
 	local deborde = ctx.h - yRepos < cellule + 2
@@ -95,7 +96,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		g.ScrollingEnabled = not deborde
 	end
 
-	Kit.titre(c, "Au travail", 1.35, { Position = dim(0, 0.2, 0, titre / 2 - 1.05) })
+	Kit.section(c, "Au travail", { Position = dim(0, 0.2, 0, titre / 2 - 1.05) })
 	Kit.puce(
 		c,
 		string.format("%d %s sur %d", #actifs, if #actifs > 1 then "places" else "place", places),
@@ -119,12 +120,12 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		carte(ga, la, e, i, true)
 	end
 	for i = #actifs + 1, places do
-		Commun.libre(ga, { LayoutOrder = i }, "Place libre")
+		Commun.libre(ga, { LayoutOrder = i }, "lizard", "Place libre")
 	end
 
 	local y = entete + ha + 0.7
 	-- Phase 9 : explorateurs (courent avec le joueur dans les biomes, bonus de vitesse plafonné)
-	Kit.titre(c, "Explorateurs", 1.35, { Position = dim(0, 0.2, 0, y + titre / 2 - 0.75) })
+	Kit.section(c, "Explorateurs", { Position = dim(0, 0.2, 0, y + titre / 2 - 0.75) })
 	local total = 0
 	for _, e in explos do
 		total += Donnees.bonusExplorateur(e)
@@ -138,13 +139,18 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	)
 	local prixPlace = SpeedBonus.explorerSlotPrice(s.explorerSlots or 0, EX)
 	if prixPlace then
-		Kit.puce(c, "Emplacement · " .. Donnees.fmt(prixPlace), "plus", {
+		local achat = Kit.puce(c, "Emplacement · " .. Donnees.fmt(prixPlace), "plus", {
 			cle = "PlaceExplorateur",
 			t = 0.95,
 			clic = function()
 				ctx.envoyer("BuyExplorerSlot")
 			end,
 		}, { AnchorPoint = Vector2.new(1, 0), Position = dim(0, lg, 0, y + 0.12) })
+		local function couleur(etatJoueur: { [string]: any }) -- vert comme tout achat à ta portée
+			achat.BackgroundColor3 = if etatJoueur.money >= prixPlace then Kit.BOUTONS.vert[1] else Kit.PANNEAU
+		end
+		couleur(s)
+		ctx.vif(couleur)
 	end
 	y += entete
 	local ge, le = Kit.grille(Kit.zone(c, en(0, y, lg, hl + 0.3)), { Name = "Explorateurs" }, px(lg), 5, rapport, 0.5)
@@ -154,10 +160,10 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		carte(ge, le, e, i, false, true)
 	end
 	for i = #explos + 1, placesExplo do
-		Commun.libre(ge, { LayoutOrder = i }, "Place libre", "Explorateur")
+		Commun.libre(ge, { LayoutOrder = i }, "lizard", "Place libre", "Explorateur")
 	end
 	y += hl + 1
-	Kit.titre(c, "Au repos", 1.35, { Position = dim(0, 0.2, 0, y + 0.4) })
+	Kit.section(c, "Au repos", { Position = dim(0, 0.2, 0, y + 0.4) })
 	local cartes: Commun.Liste
 	local function filtrer(t: string)
 		for i, x in cartes.cases do
@@ -165,8 +171,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		end
 		cartes.change()
 	end
-	Commun.recherche(ctx, c, "Chercher un lézard", en(lg - 19, y, 19, 2.6), filtrer)
-	y += 3.1
+	Commun.recherche(ctx, c, "Chercher un lézard", en(lg - 19, y, 19, ho), filtrer)
+	y += ho + 0.5
 	local puits = Kit.puits(c, en(0, y, lg, hRepos))
 	if #repos == 0 then
 		Commun.vide(
@@ -185,7 +191,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	filtrer(etat.cherche or "")
 
 	-- fiche
-	local f = Kit.boite(ctx.corps, en(lg + 1.1, 0, lf, ctx.h), { coin = 1.3, trait = 0.17, couleur = Kit.TRAIT })
+	local f = Kit.boite(ctx.corps, en(lg + 1.1, 0, lf, ctx.h), { coin = 1 })
 	if not choix then
 		Commun.vide(f, "roll", "Aucun lézard pour l'instant. Le Roll est gratuit !")
 		return
@@ -199,7 +205,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	for _, x in Catalog.LizardList do
 		vmax, cmax = math.max(vmax, x.moveSpeed), math.max(cmax, x.capacity)
 	end
-	Commun.fiche(ctx, f, { Position = dim(0, m, 0, m) }, li, ht, {
+	Commun.fiche(ctx, f, {}, lf, ht + m, {
 		sp = sp,
 		lezard = true,
 		uid = choix.uid,
@@ -207,7 +213,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			{ "speedLizard", "Vitesse", Donnees.net(vitesse) },
 			{ "orb", "Orbes portées", "× " .. sp.capacity },
 		},
-	}, { { "Fermer", "blanc" } })
+	}, { { "Fermer", "neutre" } })
 	local y1 = m + ht + 0.6
 	Kit.titre(f, sp.name, 1.55, { Position = dim(0, m, 0, y1), Size = dim(0, li, 0, 2) }, { ajuste = true })
 	local desc = Kit.texte(
@@ -228,7 +234,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		Kit.bouton(
 			f,
 			if prix then "Niveau " .. (choix.niveau + 1) .. " · " .. Donnees.fmt(prix) else "Niveau maximum",
-			{ cle = "AmeliorerExplorateur", c = if prix then "vert" else "blanc", t = 1.05 },
+			{ cle = "AmeliorerExplorateur", c = if prix then "vert" else "neutre", t = 1.05 },
 			en(m, ctx.h - m - 3.7, demi, 3.7),
 			function()
 				if prix then
@@ -239,7 +245,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		Kit.bouton(
 			f,
 			"Retour à la récolte",
-			{ cle = "Recolte", c = "blanc", t = 1.05 },
+			{ cle = "Recolte", c = "neutre", t = 1.05 },
 			en(m + demi + 0.5, ctx.h - m - 3.7, demi, 3.7),
 			function()
 				ctx.envoyer("SetLizardRole", choix.uid, "harvester")
@@ -252,7 +258,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		if auTravail then "Mettre au repos" else "Mettre au travail",
 		{
 			cle = "Travail",
-			c = if auTravail then "blanc" else "vert",
+			c = if auTravail then "neutre" else "vert",
 			t = 1.05,
 		},
 		en(m, ctx.h - m - 3.7, demi, 3.7),
@@ -262,8 +268,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	)
 	Kit.bouton(
 		f,
-		"Explorer avec moi",
-		{ cle = "Explorer", c = if #explos < placesExplo then "vert" else "blanc", t = 1.05 },
+		if Kit.tel() then "Explorer" else "Explorer avec moi",
+		{ cle = "Explorer", c = if #explos < placesExplo then "vert" else "neutre", t = 1.05 },
 		en(m + demi + 0.5, ctx.h - m - 3.7, demi, 3.7),
 		function()
 			ctx.envoyer("SetLizardRole", choix.uid, "explorer")

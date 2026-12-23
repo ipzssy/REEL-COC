@@ -11,7 +11,6 @@ local Donnees = require(UI.Donnees)
 local Fenetre = require(UI.Fenetre)
 local Kit = require(UI.Kit)
 local px, dim, en, creer = Kit.px, Kit.dim, Kit.en, Kit.creer
-local hex = Color3.fromHex
 
 local Ecran = { titre = "Fusion", icone = "fusion", couleur = "fusion", groupe = "dragons" }
 local TAILLES: { [string]: number } = {}
@@ -75,7 +74,6 @@ local function choisir(ctx: Fenetre.Ctx, champ: string, liste: { Donnees.Dragon 
 		couleur = "fusion",
 		l = if tel then 72 else 70,
 		h = if tel then 34 else 42,
-		croix = true,
 	})
 	if #liste == 0 then
 		Commun.vide(
@@ -133,7 +131,7 @@ local function maintenir(ctx: Fenetre.Ctx, a: Donnees.Dragon, b: Donnees.Dragon,
 	Kit.bouton(
 		d.corps,
 		"Annuler",
-		{ cle = "Non", c = "blanc" },
+		{ cle = "Non", c = "neutre" },
 		{ Position = dim(0, 0, 0, y), Size = dim(0.36, -0.5, 0, 3.7) },
 		d.fermer
 	)
@@ -146,7 +144,7 @@ local function maintenir(ctx: Fenetre.Ctx, a: Donnees.Dragon, b: Donnees.Dragon,
 		m.o:FindFirstChild("Face"),
 		{ Name = "Avance", BackgroundTransparency = 0.5, Size = UDim2.fromScale(0, 1) }
 	)
-	Kit.coin(plein, 1)
+	Kit.coin(plein, 0.75)
 	local jeton, fait = 0, false
 	local function debut()
 		jeton += 1
@@ -213,18 +211,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 
 	local hb = if tel then 6.6 else 7.4
 	local haut = ctx.h - hb - 0.9
-	local f = Kit.boite(c, en(0, 0, ctx.l, haut), { fond = Kit.BLANC, coin = 1.4, trait = 0.2 })
-	local k = ColorSequenceKeypoint.new
-	creer("UIGradient", f, {
-		Rotation = 10,
-		Color = ColorSequence.new({
-			k(0, hex("ffd45c")), -- de l'or des deux dragons au bleu du résultat (avant : deux aplats coupés net)
-			k(0.45, hex("ffae7a")),
-			k(0.7, hex("c79be8")),
-			k(1, hex("6fb9f7")),
-		}),
-	})
-	Kit.ecailles(f, 1.4, 0.25)
+	local f = Kit.puits(c, en(0, 0, ctx.l, haut))
+	Kit.coin(Kit.lueur(f, 1, 0.5, Kit.MENU.fusion), 0.8)
 	local ecart, fl = if tel then 1.2 else 2, if tel then 4.5 else 7
 	-- audit F345 : sur iPad, la rangée (deux cartes, « + », flèche, résultat 1,14 fois plus grand) sortait de la fenêtre
 	local place3 = (ctx.l - 4 * ecart - fl - 4.8) / 3.14
@@ -243,7 +231,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				rang,
 				{ Text = "", BackgroundTransparency = 1, LayoutOrder = ordre, Size = dim(0, lc, 0, lc / 0.76) }
 			)
-			Commun.libre(v, { Size = UDim2.fromScale(1, 1) }, "Choisir", "un dragon")
+			Commun.libre(v, { Size = UDim2.fromScale(1, 1) }, "dragon", "Choisir", "un dragon")
 			Kit.cliquable(v, champ, clic)
 		end
 	end
@@ -265,6 +253,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		Commun.libre(
 			rang,
 			{ LayoutOrder = 5, Size = dim(0, lc * 1.14, 0, lc * 1.14 / 0.76) },
+			"fusion",
 			"Résultat",
 			"dragon obtenu"
 		)
@@ -316,7 +305,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 					{ "speed", "Vol", fleche(Donnees.dec(da.v.vitesse, 1), Donnees.dec(vr.vitesse, 1)) },
 					{ "strength", "Puissance", fleche(tostring(da.v.puissance), tostring(vr.puissance)) },
 				},
-			}, { { "Fermer", "blanc" } })
+			}, { { "Fermer", "neutre" } })
 		end,
 	}, { LayoutOrder = 5 })
 
@@ -348,7 +337,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		Kit.plaque(
 			q,
 			(if pc > 0 then "+" else "") .. pc .. " %",
-			if part < 0 then hex("c22738") else Kit.PLUS,
+			if part < 0 then Kit.BOUTONS.rouge[2] else Kit.BOUTONS.vert[2],
 			Kit.BLANC,
 			1.05,
 			{ Name = "Ecart", AnchorPoint = Vector2.new(1, 0), Position = dim(1, -0.8, 0, if tel then 0.45 else 2.1) }

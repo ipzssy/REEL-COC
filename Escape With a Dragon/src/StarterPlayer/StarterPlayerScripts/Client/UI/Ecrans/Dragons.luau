@@ -11,8 +11,7 @@ local Cartes = require(UI.Cartes)
 local Kit = require(UI.Kit)
 local dim, en = Kit.dim, Kit.en
 
-local Dragons =
-	{ titre = "Dragons", titreRoyaume = "Antre des dragons", icone = "dragon", couleur = "dragons", groupe = "dragons" }
+local Dragons = { titre = "Dragons", icone = "dragon", couleur = "dragons", groupe = "dragons" }
 
 local TRIS =
 	{ { "production", "Production" }, { "rarete", "Rareté" }, { "mutation", "Mutation" }, { "niveau", "Niveau" } }
@@ -123,7 +122,7 @@ local function details(ctx: Fenetre.Ctx, e: Donnees.Dragon, mieux: { [string]: n
 		{ t = 1, couleur = Kit.SOURD, ajuste = true },
 		{ LayoutOrder = 5, Size = dim(1, 0, 0, 1.6) }
 	)
-	Kit.bouton(d.corps, "Fermer", { cle = "FermerDetails", c = "blanc" }, {
+	Kit.bouton(d.corps, "Fermer", { cle = "FermerDetails", c = "neutre" }, {
 		Position = dim(0, 0, 1, -3.4),
 		Size = dim(1, 0, 0, 3.4),
 	}, d.fermer)
@@ -231,7 +230,8 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 		end
 	end
 	local lm = if tel then 9.5 else 12 -- bouton « Meilleurs »
-	Commun.recherche(ctx, c, "Nom, rareté, mutation…", en(0, 0, lg - 20 - lm - 0.5, 2.8), filtrer)
+	local ho = Kit.hauteurChamp(2.8)
+	Commun.recherche(ctx, c, "Nom, rareté, mutation…", en(0, 0, lg - 20 - lm - 0.5, ho), filtrer)
 	Kit.bouton(
 		c,
 		if tel then "Meilleurs" else "Équiper les meilleurs",
@@ -241,12 +241,12 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 			i = "ok",
 			t = if tel then 1 else 0.95,
 		},
-		en(lg - 20 - lm, -0.1, lm, 3),
+		en(lg - 20 - lm, -0.1, lm, ho + 0.2),
 		function()
 			Dragons.meilleurs(ctx)
 		end
 	)
-	Commun.suivant(c, "FiltreRarete", "filtre", if r then r.name else "Rareté", en(lg - 19.5, 0, 9.5, 2.8), function()
+	Commun.suivant(c, "FiltreRarete", "filtre", if r then r.name else "Rareté", en(lg - 19.5, 0, 9.5, ho), function()
 		repeat -- passe à la rareté suivante que le joueur possède
 			etat.rarete = (etat.rarete + 1) % (#Catalog.RarityList + 1)
 			local x = Catalog.RarityList[etat.rarete]
@@ -257,7 +257,7 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 		until a
 		ctx.refaire()
 	end)
-	Commun.suivant(c, "Tri", "tri", TRIS[etat.tri][2], en(lg - 9.5, 0, 9.5, 2.8), function()
+	Commun.suivant(c, "Tri", "tri", TRIS[etat.tri][2], en(lg - 9.5, 0, 9.5, ho), function()
 		etat.tri = etat.tri % #TRIS + 1
 		ctx.refaire()
 	end)
@@ -267,41 +267,23 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 		etat.vue = v[etat.vue]
 		ctx.refaire()
 	end)
-	Commun.puces(ctx, c, "vue", {
-		{ "tous", "Tous" },
-		{ "prod", "Posés" },
-		{ "mut", "Mutations" },
-		{ "mont", "Montables" },
-		{ "fav", "Favoris" },
-	}, en(0, 3.4, lg, 2))
+	-- chaque filtre dit combien il en montre (avant : une seconde rangée de compteurs ; les espèces sont dans l'Index)
 	local _, _, poses = Donnees.production(s)
-	local compte = Kit.zone(c, en(lg - 40, 3.4, 40, 2))
-	Kit.ligne(compte, 0.5, Enum.HorizontalAlignment.Right)
-	Kit.puce(
-		compte,
-		string.format("%d / %d", poses, s.productionSlots) .. (if tel then "" else " posés"), -- court : ne recouvre plus le filtre « Favoris » sur PC
-		"home",
-		{ t = 0.95 }
-	)
-	if Kit.format == "PC" or Kit.format == "Console" then
-		-- CQ V2 : possédés (aucune limite d'inventaire dans le jeu), espèces découvertes, favoris protégés
-		local especes, favoris = {}, 0
-		for _, e in tous do
-			especes[e.sp.id] = true
-			favoris += if e.d.locked then 1 else 0
-		end
-		local nEsp, nCat = 0, 0
-		for _ in especes do
-			nEsp += 1
-		end
-		for _ in Catalog.Dragons do
-			nCat += 1
-		end
-		Kit.puce(compte, Donnees.pluriel(#tous, "dragon"), "dragon", { t = 0.95 }, { LayoutOrder = 2 })
-		Kit.puce(compte, string.format("%d / %d espèces", nEsp, nCat), "index", { t = 0.95 }, { LayoutOrder = 3 })
-		Kit.puce(compte, Donnees.pluriel(favoris, "favori"), "lock", { t = 0.95 }, { LayoutOrder = 4 })
+	local mutes, montables, favoris = 0, 0, 0
+	for _, e in tous do
+		mutes += if e.d.mutation ~= "Normal" then 1 else 0
+		montables += if e.sp.saddleCompatible then 1 else 0
+		favoris += if e.d.locked then 1 else 0
 	end
-	local puits = Kit.puits(c, en(0, 6, lg, ctx.h - 6))
+	Commun.puces(ctx, c, "vue", {
+		{ "tous", "Tous " .. #tous },
+		{ "prod", string.format("Posés %d/%d", poses, s.productionSlots) },
+		{ "mut", "Mutations " .. mutes },
+		{ "mont", "Montables " .. montables },
+		{ "fav", "Favoris " .. favoris },
+	}, en(0, if tel then 4 else 3.4, lg, 2))
+	local yl = if tel then 6.9 else 6 -- au téléphone, les filtres sont plus hauts et touchaient les boutons
+	local puits = Kit.puits(c, en(0, yl, lg, ctx.h - yl))
 	-- CQ intégration V2 : 6 colonnes sur PC (cartes un peu plus petites), 5 sur tablette et console, 4 sur téléphone
 	local colonnes = if tel then 4 elseif Kit.format == "PC" then 6 else 5
 	local grille, lc, canevas = Kit.grille(puits, { Name = "Liste" }, Kit.px(lg), colonnes, 0.76)
@@ -334,7 +316,7 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 	-- fiche : refaite seule quand on choisit un autre dragon (F333). Avant, toute la fenêtre l'était : 92 ms d'arrêt et la
 	-- liste qui clignotait dès qu'on l'avait fait défiler.
 	local fiche = ctx.partie(function()
-		local f = Kit.boite(c, en(lg + 1.1, 0, lf, ctx.h), { coin = 1.3, trait = 0.17, couleur = Kit.TRAIT })
+		local f = Kit.boite(c, en(lg + 1.1, 0, lf, ctx.h), { coin = 1 })
 		if choix then
 			Dragons.fiche(ctx, f, lf, choix, tous)
 		else
@@ -359,10 +341,10 @@ function Dragons.fiche(ctx: Fenetre.Ctx, f: Frame, lf: number, e: Donnees.Dragon
 	local li = lf - 2 * m
 	-- audit F156 : le portrait laisse exactement la place des lignes de texte, des actions et du panneau des jauges
 	-- (téléphone : une jauge et « Détails » ; ailleurs quatre jauges). Sur console, « Puissance » sortait du panneau.
-	local panneau = if tel then 2.45 + 0.35 + 2.8 + 1.2 else 4 * 2.45 + 3 * 0.35 + 1.2
+	local panneau = if tel then 2.45 + 0.35 + 3.1 + 1.2 else 4 * 2.45 + 3 * 0.35 + 1.2
 	local ht = math.min(15, ctx.h - (2 * m + 0.5 + 5.1 + 7.4) - panneau)
-	Commun.fiche(ctx, f, { Position = dim(0, m, 0, m) }, li, ht, Commun.sujetDragon(e), {
-		{ "Fermer", "blanc" },
+	Commun.fiche(ctx, f, {}, lf, ht + m, Commun.sujetDragon(e), {
+		{ "Fermer", "neutre" },
 		{
 			"Libérer",
 			"rouge",
@@ -374,13 +356,12 @@ function Dragons.fiche(ctx: Fenetre.Ctx, f: Frame, lf: number, e: Donnees.Dragon
 	})
 	local y = m + ht + 0.5
 	Kit.titre(f, e.sp.name, 1.55, { Position = dim(0, m, 0, y), Size = dim(0, li - 5.4, 0, 2) }, { ajuste = true })
-	Kit.plaque(
+	Kit.titre(
 		f,
 		"Niv. " .. (e.d.level or 1),
-		Kit.ENCRE,
-		Kit.BLANC,
-		1.05,
-		{ AnchorPoint = Vector2.new(1, 0), Position = dim(1, -m, 0, y + 0.1) }
+		1.25,
+		{ AnchorPoint = Vector2.new(1, 0), Position = dim(1, -m, 0, y + 0.25) },
+		{ couleur = Kit.OR }
 	)
 	-- CQ V2 : chaque information est nommée (la famille « Astral » se confondait avec la mutation Astral)
 	-- CQ V3 : deux lignes plus grandes au lieu d'une ligne réduite (lisibilité)
@@ -393,7 +374,7 @@ function Dragons.fiche(ctx: Fenetre.Ctx, f: Frame, lf: number, e: Donnees.Dragon
 				else "Mutation " .. Donnees.mutation(e.d.mutation),
 			Donnees.taille(e.d.size)
 		),
-		{ t = 1.05, couleur = Kit.ENCRE, ajuste = true },
+		{ t = 1.05, ajuste = true },
 		{ Position = dim(0, m, 0, y + 2.1), Size = dim(0, li, 0, 1.4) }
 	)
 	Kit.texte(
@@ -403,9 +384,10 @@ function Dragons.fiche(ctx: Fenetre.Ctx, f: Frame, lf: number, e: Donnees.Dragon
 		{ Position = dim(0, m, 0, y + 3.5), Size = dim(0, li, 0, 1.4) }
 	)
 	y += 5.1
-	local p = Kit.puits(f, en(m, y, li, ctx.h - y - m - 7.4))
+	local hp = ctx.h - y - m - (if tel then 7.4 else 7.8)
+	local p = Kit.puits(f, en(m, y, li, hp))
 	Kit.marge(p, 0.8, 0.6)
-	Kit.pile(p, 0.35)
+	Kit.pile(p, if tel then 0.35 else math.clamp((hp - 1.2 - 4 * 2.45) / 3, 0.35, 1.4)) -- quatre lignes réparties
 	local mieux = { parMin = 1, orbe = 1, vite = 0.1, puissance = 1 }
 	for _, x in tous do -- jauges : comparées à ton meilleur dragon
 		mieux.parMin = math.max(mieux.parMin, x.v.parMin)
@@ -419,9 +401,9 @@ function Dragons.fiche(ctx: Fenetre.Ctx, f: Frame, lf: number, e: Donnees.Dragon
 		Kit.stat(p, 2, "orb", "Valeur d'une orbe", Donnees.fmt(e.v.orbe), e.v.orbe / mieux.orbe, hex("29b6f6"))
 	end
 	if tel then
-		Kit.bouton(p, "Détails", { cle = "Details", c = "blanc", i = "stats", t = 1.05 }, {
+		Kit.bouton(p, "Détails", { cle = "Details", c = "neutre", i = "stats", t = 1.05 }, {
 			LayoutOrder = 3,
-			Size = dim(1, 0, 0, 2.8),
+			Size = dim(1, 0, 0, 3.1),
 		}, function()
 			details(ctx, e, mieux)
 		end)
@@ -438,7 +420,7 @@ function Dragons.fiche(ctx: Fenetre.Ctx, f: Frame, lf: number, e: Donnees.Dragon
 		Kit.stat(p, 4, "strength", "Puissance", tostring(e.v.puissance), e.v.puissance / mieux.puissance, hex("f2404f"))
 	end
 	-- actions
-	local y1, y2 = ctx.h - m - 6.9, ctx.h - m - 3.3
+	local y1, y2 = ctx.h - m - (if tel then 6.9 else 7.2), ctx.h - m - 3.3
 	local function ameliorer(x: number, cout: number?, texte: string, genre: string)
 		local pr = { Position = dim(0, x, 0, y1), Size = dim(0, (li - 0.6) / 2, 0, 3.3) }
 		if cout then
@@ -470,7 +452,7 @@ function Dragons.fiche(ctx: Fenetre.Ctx, f: Frame, lf: number, e: Donnees.Dragon
 	local role = DragonRoles.roleOf(e.d)
 	Kit.bouton(f, if e.d.slot then "Retirer" elseif ROLES[role] then "Poser (" .. ROLES[role] .. ")" else "Poser", {
 		cle = "Poser",
-		c = if e.d.slot then "blanc" else "bleu",
+		c = if e.d.slot then "neutre" else "bleu",
 		i = if e.d.slot then nil else "home",
 		t = if ROLES[role] then 0.95 else 1.15,
 	}, { Position = dim(0, m, 0, y2), Size = dim(0, li - 8, 0, 3.3) }, function()

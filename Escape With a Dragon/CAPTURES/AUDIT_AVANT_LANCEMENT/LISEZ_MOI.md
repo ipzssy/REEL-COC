@@ -1,7 +1,7 @@
 # Audit avant lancement : planches de captures
 
-Pour ChatGPT et le propriétaire. Captures **réelles** de Roblox Studio (place privée, profils d'essai isolés), prises les 22
-et 23 décembre 2026. Aucune maquette. Le jeu n'est pas publié.
+Pour ChatGPT et le propriétaire. Captures **réelles** de Roblox Studio (place privée, profils d'essai isolés), prises du
+22 au 24 décembre 2026. Aucune maquette. Le jeu n'est pas publié.
 
 La liste complète des défauts et leur état : [AUDIT_AVANT_LANCEMENT.md](../../AUDIT_AVANT_LANCEMENT.md). Les numéros (F12…)
 renvoient à cette liste.
@@ -10,6 +10,9 @@ renvoient à cette liste.
 
 - **Fond noir, portrait vide ou gris** : la fenêtre de Studio était réduite. L'interface est juste, mais la 3D ne s'affiche
   pas. Ces images ne disent rien de la 3D ni de la fluidité.
+- **Ciel et herbe derrière l'interface** (planches `23` à `25`) : fond d'essai uni, pas le décor du jeu.
+- **Interfaces** : refaites le 24 décembre. Les planches `23` à `25` montrent l'état actuel ; les planches `07` à `13`, `17` à `22`
+  montrent l'ancien style, même quand elles disent « état actuel ».
 - **Téléphone, tablette, télé** : simulés par Studio, jamais de vrais appareils.
 - **Main jaune** : curseur de l'outil d'essai, absent du jeu.
 - **Aplats de couleur unie** : nom en jeu du testeur, masqué exprès.
@@ -25,6 +28,9 @@ renvoient à cette liste.
 
 | Fichier | Ce qu'on y voit | Défauts |
 |---|---|---|
+| **`23a`, `23b`, `23c`** | **Nouvelles interfaces, PC, avant et après** | refonte |
+| **`24a`, `24b`** | **Nouvelles interfaces, téléphone, tablette et télé** | refonte, F364, F366, F367 |
+| **`25`** | **Défauts trouvés et corrigés pendant la refonte** | F358 à F363, F368, F369 |
 | `01`, `02` | Les 12 biomes, même direction de vue, avant et après | F54, F78, F79 |
 | `03a`, `03b` | Monuments, cascades et passages entre biomes | F8, F59, F79, F80, F83, F84 |
 | `04` | Gardien géant et mutations | F58, F78 |
@@ -49,7 +55,8 @@ renvoient à cette liste.
 
 ## Questions pour ChatGPT
 
-1. Quels éléments ont encore l'air d'un prototype ?
-2. Un enfant de dix ans comprend-il chaque écran en deux secondes ? Sinon, lequel et pourquoi ?
-3. Planche `15` : 91 dragons sur 93 sont à facettes, deux sont sculptés. Garder ce style, ou resculpter d'abord les plus vus ?
-4. Planche `02` : les biomes 10 à 12 réutilisent des décors du jeu recolorés. Est-ce assez beau pour le lancement ?
+1. Planches `23` et `24` : les nouvelles interfaces sont-elles propres, claires et cohérentes ? Quel écran reste le moins bon ?
+2. Quels éléments ont encore l'air d'un prototype ?
+3. Un enfant de dix ans comprend-il chaque écran en deux secondes ? Sinon, lequel et pourquoi ?
+4. Planche `15` : 91 dragons sur 93 sont à facettes, deux sont sculptés. Garder ce style, ou resculpter d'abord les plus vus ?
+5. Planche `02` : les biomes 10 à 12 réutilisent des décors du jeu recolorés. Est-ce assez beau pour le lancement ?

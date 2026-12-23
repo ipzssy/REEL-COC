@@ -12,7 +12,6 @@ local Ecran = {
 	titre = "Content de te revoir !",
 	icone = "day",
 	couleur = "roll",
-	centre = true,
 	taille = { PC = { 58, 42 }, Tablet = { 58, 42 }, Phone = { 58, 35 }, Console = { 58, 42 } },
 }
 
@@ -49,9 +48,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local hb, hs = 4.2, if tel then 4.2 else 5
 	local y, e = 2.4, if tel then 0.6 else 0.9
 	local hv = ctx.h - y - hb - hs - 2 * e
-	local v = Kit.boite(c, en(0, y, ctx.l, hv), { fond = hex("ffc22e"), coin = 1.4, trait = 0.2 })
+	local v = Kit.boite(c, en(0, y, ctx.l, hv), { fond = hex("f2a614"), coin = 1 })
 	v.ClipsDescendants = true
-	Kit.rayons(v, hex("ffd96e"), 1)
+	Kit.rayons(v, hex("ffc94d"), 1)
 	-- tes deux meilleurs dragons encadrent le montant
 	local d = Donnees.dragons(s)
 	table.sort(d, function(a, b)
@@ -80,6 +79,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		{
 			x = Enum.TextXAlignment.Center,
 			ajuste = true,
+			contour = 0.16,
 		}
 	)
 	local m = Kit.zone(v, {

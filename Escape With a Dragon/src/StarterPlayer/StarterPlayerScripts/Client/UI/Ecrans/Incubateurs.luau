@@ -31,7 +31,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	end
 	local n = GameConfig.Eggs.MaxIncubators
 	local hr = if tel then 5 else 8 -- réserve
-	local hi = ctx.h - hr - 4.2
+	local ho = Kit.hauteurChamp(2.5) -- bouton de tri
+	local hi = ctx.h - hr - ho - 1.7
 	local l = (ctx.l - (n - 1) * 1.1 - 0.6) / n
 	local hb = if tel then 5.6 else 7.2
 	for i = 1, n do
@@ -41,6 +42,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			Commun.libre(
 				c,
 				en(x, 0.3, l, hi),
+				"egg",
 				"Incubateur libre",
 				if #reserve > 0 then "Choisis un œuf ci-dessous" else "Vole un œuf pour le remplir"
 			).Name = "Libre_"
@@ -51,25 +53,18 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		local _, image = Donnees.oeuf(e.eggId)
 		local pret = (e.readyAt or math.huge) <= Donnees.maintenant()
 		local f = Kit.boite(c, en(x, 0.3, l, hi), {
-			coin = 1.4,
-			trait = if pret then 0.42 else 0.2,
-			couleur = if pret then Kit.BOUTONS.jaune[1] else nil,
+			coin = 1,
+			trait = if pret then 0.36 else 0.17,
+			couleur = if pret then Kit.OR else nil,
 		})
 		f.Name = "Incubateur_" .. i
 		local hv = hi - hb
-		local v = Kit.boite(
-			f,
-			en(0.2, 0.2, l - 0.4, hv),
-			{ fond = if pret then hex("ffc53d") else nil, coin = 1.2, trait = 0.15 }
-		)
+		local v = Commun.toile(f, { Size = dim(1, 0, 0, hv) }, 1, e.rarityHint)
 		v.ClipsDescendants = true
 		if pret then
-			Kit.rayons(v, hex("ffdf85"), 1)
-		else
-			local couleur = Kit.RARETE[e.rarityHint] or Kit.RARETE.Commun
-			creer("UIGradient", v, { Rotation = 80, Color = ColorSequence.new(Kit.eclaircir(couleur, 0.3), couleur) })
-			Kit.ecailles(v, 1.2, 0.3)
+			Kit.rayons(v, Kit.BLANC, 0.4)
 		end
+		Kit.lueur(v, 1.1, 0.6)
 		local t = math.min(hv, l) * 1.05
 		local img = Kit.image(v, image, {
 			Name = "Oeuf",
@@ -91,7 +86,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		Kit.ligne(h, 0.35)
 		Cartes.rarete(h, e.rarityHint, 0.95, { LayoutOrder = 1 })
 		Cartes.mutation(h, e.guaranteedMutation, 0.95, { LayoutOrder = 2 })
-		Kit.plaque(v, Donnees.taille(e.size), Kit.ENCRE, Kit.BLANC, 0.95, {
+		Kit.plaque(v, Donnees.taille(e.size), Kit.NOIR, Kit.BLANC, 0.95, {
 			AnchorPoint = Vector2.new(1, 0),
 			Position = dim(1, -0.6, 0, 0.6),
 			ZIndex = 3,
@@ -121,15 +116,16 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				ctx.fermer()
 			end)
 		else
-			local z = Kit.zone(f, { Position = dim(0, 0.9, 0, hv + 2.5), Size = dim(1, -1.8, 0, 1.7) })
-			local ic = Kit.icone(z, "day", 1.7)
+			local z =
+				Kit.zone(f, { Position = dim(0, 0.9, 0, hv + (if tel then 2.7 else 3.4)), Size = dim(1, -1.8, 0, 2) })
+			local ic = Kit.icone(z, "day", 2)
 			local _, remplir =
-				Kit.jauge(z, 0, hex("29b6f6"), { Position = dim(0, 2.1, 0.5, -0.5), Size = dim(1, -7.2, 0, 1) })
+				Kit.jauge(z, 0, hex("29b6f6"), { Position = dim(0, 2.4, 0.5, -0.6), Size = dim(1, -8, 0, 1.2) })
 			local reste = Kit.texte(
 				z,
 				"",
-				{ t = 1.2, police = "gras", x = Enum.TextXAlignment.Right, ajuste = true },
-				{ Name = "Reste", Position = dim(1, -4.8, 0, 0), Size = dim(0, 4.8, 1, 0) }
+				{ t = 1.5, police = "gras", x = Enum.TextXAlignment.Right, ajuste = true },
+				{ Name = "Reste", Position = dim(1, -5.1, 0, 0), Size = dim(0, 5.1, 1, 0) }
 			)
 			local nuitAvant: boolean? = nil
 			ctx.vif(function()
@@ -141,22 +137,22 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				if nuit ~= nuitAvant then
 					nuitAvant = nuit
 					ic:Destroy()
-					ic = Kit.icone(z, if nuit then "night" else "day", 1.7)
+					ic = Kit.icone(z, if nuit then "night" else "day", 2)
 				end
 			end)
-			if not tel then
-				Kit.texte(
-					f,
-					"La nuit, l'incubation va deux fois plus vite",
-					{ t = 0.95, couleur = Kit.SOURD, ajuste = true, x = Enum.TextXAlignment.Center },
-					{ Position = dim(0, 0.6, 1, -2), Size = dim(1, -1.2, 0, 1.4) }
-				)
-			end
 		end
 	end
 	-- réserve
 	local y = hi + 1
-	Kit.titre(c, "En réserve", 1.35, { Position = dim(0, 0.2, 0, y + 0.3) })
+	Kit.section(c, "En réserve", { Position = dim(0, 0.2, 0, y + 0.3) })
+	if not tel then
+		Kit.texte(
+			c,
+			"La nuit, l'incubation va deux fois plus vite.",
+			{ t = 1.05, couleur = Kit.SOURD, ajuste = true, x = Enum.TextXAlignment.Center },
+			en(16, y + 0.45, ctx.l - 28, 1.5)
+		)
+	end
 	Kit.puce(c, Donnees.pluriel(#reserve, "œuf"), nil, { t = 0.95 }, { Position = dim(0, 8.7, 0, y + 0.2) })
 	if #reserve > 1 then
 		Commun.suivant(
@@ -164,7 +160,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			"TriOeufs",
 			"tri",
 			if etat.triOeufs then "Récents" else "Rareté",
-			en(ctx.l - 10, y, 10, 2.5),
+			en(ctx.l - 10, y, 10, ho),
 			function()
 				etat.triOeufs = not etat.triOeufs
 				ctx.refaire()
@@ -176,13 +172,13 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			return (tonumber(a.uid) or 0) > (tonumber(b.uid) or 0)
 		end)
 	end
-	y += 3
+	y += ho + 0.5
 	local z = Kit.defile(c, en(0, y, ctx.l, ctx.h - y))
 	z.Name = "Reserve"
 	z.ScrollingDirection = Enum.ScrollingDirection.X
 	z.HorizontalScrollBarInset = Enum.ScrollBarInset.None
 	if #reserve == 0 then
-		Commun.libre(c, en(0.3, y + 0.2, ctx.l - 0.6, ctx.h - y - 0.4), "Aucun œuf en réserve")
+		Commun.libre(c, en(0.3, y + 0.2, ctx.l - 0.6, ctx.h - y - 0.4), "egg", "Aucun œuf en réserve")
 		return
 	end
 	local lc, hc = (ctx.l - 3 * 0.9 - 0.6) / 4, ctx.h - y - 1
@@ -193,9 +189,10 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			Text = "",
 			Position = dim(0, 0.3 + (i - 1) * (lc + 0.9), 0, 0.3),
 			Size = dim(0, lc, 0, hc),
+			BackgroundColor3 = (Kit.RARETE[e.rarityHint] or Kit.RARETE.Commun):Lerp(Kit.NOIR, 0.55),
 		})
-		Kit.coin(b, 1)
-		Kit.contour(b, 0.2, Kit.RARETE[e.rarityHint])
+		Kit.coin(b, 0.8)
+		Kit.contour(b, 0.17)
 		Kit.image(b, image, { Position = dim(0, -0.1, 0.5, -hc * 0.55), Size = dim(0, hc * 1.1, 0, hc * 1.1) })
 		local tx = hc * 1.02
 		Kit.titre(

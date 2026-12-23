@@ -517,10 +517,11 @@ function Donnees.prochainAchat(s: { [string]: any }): any
 		end
 	end
 	local attendent, vides = Assistance.habitats(tonumber(s.productionSlots) or 0, occupes, sansHabitat)
+	local etat, _, debit = Donnees.transport(s)
 	local id, cout = Assistance.achat({
 		sansHabitat = attendent,
 		libres = vides,
-		deborde = Donnees.transport(s) ~= "ok",
+		deborde = etat ~= "ok" and debit > 0, -- tous au repos : les rendre plus rapides ne changerait rien
 		lezards = lezards,
 		actifs = Donnees.placesLezards(s),
 		prix = prix,

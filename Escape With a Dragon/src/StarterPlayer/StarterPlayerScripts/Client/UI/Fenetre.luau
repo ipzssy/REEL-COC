@@ -1,6 +1,6 @@
 --!strict
--- Fenêtres de la phase 8 : bandeau de la couleur du menu, frange d'écailles, onglets, fermeture, ouverture et fermeture
--- animées, fond flouté. Une seule grande fenêtre à la fois (Hud) ; les boîtes de dialogue se posent par-dessus.
+-- Fenêtres : fond de nuit, bandeau de la couleur du menu, onglets accrochés au contenu, croix, ouverture et fermeture
+-- animées. Une seule grande fenêtre à la fois (Hud) ; les boîtes de dialogue se posent par-dessus.
 local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 
@@ -36,7 +36,6 @@ export type Ecran = {
 	groupe: string?, -- onglets partagés
 	taille: { [string]: { number } }?, -- largeur et hauteur en rem selon le format
 	droite: ((Ctx, Frame) -> ())?, -- remplace la bourse
-	centre: boolean?, -- titre seul, centré dans le bandeau
 	signature: ({ [string]: any }, { [string]: any }) -> string, -- l'écran n'est reconstruit que si elle change
 	construire: (Ctx) -> (),
 }
@@ -65,7 +64,7 @@ local function fond(n: number)
 	if ouvertes > 0 and not cinema then
 		flou.Enabled = true
 	end
-	local but = if ouvertes > 0 then 14 else 0
+	local but = if ouvertes > 0 then 10 else 0
 	Kit.anime(flou, 0.2, { Size = but })
 	if but == 0 then
 		task.delay(0.25, function()
@@ -83,7 +82,7 @@ local function voile(gui: ScreenGui, z: number, opacite: number, clic: () -> ())
 		Name = "Voile",
 		Text = "",
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Kit.ENCRE,
+		BackgroundColor3 = Kit.NOIR,
 		BackgroundTransparency = 1,
 		Selectable = false,
 		ZIndex = z,
@@ -93,8 +92,9 @@ local function voile(gui: ScreenGui, z: number, opacite: number, clic: () -> ())
 	return v
 end
 
--- support centré + ombre + panneau ; l'échelle sert uniquement à l'animation
-local function support(gui: ScreenGui, l: number, h: number, dy: number, z: number): (Frame, Frame, UIScale)
+local COIN = 1.1
+-- support centré, panneau de nuit et son ombre
+local function support(gui: ScreenGui, l: number, h: number, dy: number, z: number): (Frame, Frame)
 	local r = Kit.zone(gui, {
 		Name = "Fenetre",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -102,19 +102,13 @@ local function support(gui: ScreenGui, l: number, h: number, dy: number, z: numb
 		Size = dim(0, l, 0, h),
 		ZIndex = z,
 	})
-	local ombre = creer("Frame", r, {
-		Name = "Ombre",
-		Position = dim(0, -0.28, 0, 0.6),
-		Size = dim(1, 0.56, 1, 0.45),
-		BackgroundColor3 = Kit.ENCRE,
-		BackgroundTransparency = 0.6,
+	local p = Kit.boite(r, { Name = "Panneau", Size = UDim2.fromScale(1, 1), Active = true }, {
+		fond = Kit.FOND,
+		coin = COIN,
+		trait = 0.26,
 	})
-	Kit.coin(ombre, 2.2)
-	local p = Kit.boite(r, { Name = "Panneau", Size = UDim2.fromScale(1, 1), ZIndex = 2, Active = true }, {
-		fond = Kit.PAPIER,
-		coin = 2,
-		trait = 0.28,
-	})
+	Kit.ombre(p, 2.2, 0.8, 0.55)
+	Kit.ecailles(p, COIN, 0.05)
 	-- audit F28 : les clics dans une partie vide restent dans la fenêtre (avant : ils atteignaient le voile du fond,
 	-- posé derrière, et fermaient le menu)
 	creer("TextButton", p, {
@@ -126,7 +120,7 @@ local function support(gui: ScreenGui, l: number, h: number, dy: number, z: numb
 		Selectable = false,
 		ZIndex = 0,
 	})
-	return r, p, creer("UIScale", r, { Scale = 1 })
+	return r, p
 end
 -- place à l'écran une fois l'animation d'ouverture finie
 local function place(gui: ScreenGui, l: number, h: number, dy: number): Rect
@@ -134,65 +128,56 @@ local function place(gui: ScreenGui, l: number, h: number, dy: number): Rect
 	local demi = Vector2.new(px(l), px(h)) / 2
 	return Rect.new(milieu - demi, milieu + demi)
 end
-local function entrer(e: UIScale)
+-- Une fenêtre arrive et repart en glissant. Avant, elle grandissait : le moteur replaçait tous ses éléments et redessinait
+-- ses textes à chaque image, soit 50 à 62 ms par image pour l'écran « Dragons », contre 14 à 19 ms en glissant (audit F357).
+-- `bond` : la grande carte, légère, garde son bond.
+local function entrer(r: Frame, bond: UIScale?)
 	Kit.son("ouverture")
-	e.Scale = if Kit.reduit then 1 else 0.82
-	Kit.anime(e, 0.26, { Scale = 1 }, Enum.EasingStyle.Back)
+	if Kit.reduit then
+		return
+	end
+	if bond then
+		bond.Scale = 0.82
+		Kit.anime(bond, 0.26, { Scale = 1 }, Enum.EasingStyle.Back)
+	else
+		local but = r.Position
+		r.Position = but + dim(0, 0, 0, 5)
+		Kit.anime(r, 0.26, { Position = but }, Enum.EasingStyle.Back)
+	end
 end
-local function sortir(r: Frame, e: UIScale, v: GuiObject?)
+local function sortir(r: Frame, v: GuiObject?, bond: UIScale?)
 	Kit.son("fermeture")
 	if v then
 		Kit.anime(v, 0.15, { BackgroundTransparency = 1 })
 		task.delay(0.17, v.Destroy, v)
 	end
-	for _, b in r:GetDescendants() do -- plus aucun clic possible pendant la sortie
-		if b:IsA("GuiButton") then
-			b.Interactable = false
-		end
+	creer("TextButton", r, { -- plus aucun clic possible pendant la sortie
+		Name = "Garde",
+		Text = "",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Selectable = false,
+		ZIndex = 100,
+	})
+	if bond then
+		Kit.anime(bond, 0.15, { Scale = 0.7 }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+		Kit.anime(r, 0.15, { Position = r.Position + UDim2.fromScale(0, 0.06) })
+	else
+		Kit.anime(r, 0.15, { Position = r.Position + UDim2.fromScale(0, 1) }, nil, Enum.EasingDirection.In)
 	end
-	Kit.anime(e, 0.15, { Scale = 0.7 }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
-	Kit.anime(r, 0.15, { Position = r.Position + UDim2.fromScale(0, 0.06) })
 	task.delay(if Kit.reduit then 0 else 0.15, Kit.jeter, r)
-end
-
--- bandeau coloré + frange ; renvoie la hauteur occupée (rem)
-local function bandeau(p: Frame, l: number, couleur: Color3, ht: number): Frame
-	local clair = couleur:Lerp(Kit.BLANC, 0.22)
-	local frange = Kit.zone(
-		p,
-		{ Name = "Frange", Position = dim(0, 0, 0, ht - 0.1), Size = dim(1, 0, 0, 1.9), ClipsDescendants = true }
-	)
-	for i, c in { couleur:Lerp(Kit.ENCRE, 0.45), couleur } do
-		Kit.image(frange, "Frange", {
-			Position = dim(0, if i == 1 then -1.2 else 0, 0, if i == 1 then 0.28 else 0),
-			Size = dim(1, if i == 1 then 1.2 else 0, 0, 1.2),
-			ScaleType = Enum.ScaleType.Tile,
-			TileSize = UDim2.fromOffset(px(2.4), px(1.2)),
-			ImageColor3 = c,
-			ZIndex = i,
-		})
-	end
-	local t = creer("Frame", p, { Name = "Tete", Size = dim(1, 0, 0, ht), ZIndex = 2 })
-	Kit.coin(t, 1.95)
-	creer("UIGradient", t, { Rotation = 90, Color = ColorSequence.new(clair, couleur) })
-	local bas = creer("Frame", t, { Position = dim(0, 0, 0, 2), Size = dim(1, 0, 0, ht - 2) }) -- blanc : le dégradé multiplie
-	creer("UIGradient", bas, { Rotation = 90, Color = ColorSequence.new(clair:Lerp(couleur, 2 / ht), couleur) })
-	Kit.ecailles(t, 1.95, 0.2)
-	return t
 end
 
 export type Options = {
 	titre: string,
 	icone: string,
-	couleur: string,
+	couleur: string, -- clé de Kit.MENU
 	onglets: { Onglet },
 	gabarit: string?, -- titre le plus long du groupe : les onglets gardent leur place d'une page à l'autre
 	actif: string,
 	l: number,
 	h: number,
 	sansAnim: boolean?,
-	centre: boolean?,
-	matiere: string?, -- phase 2 : écran en style « Royaume » (antre, forge, parchemin…)
 	fermer: () -> (),
 	onglet: (string) -> (),
 }
@@ -210,100 +195,85 @@ function Fenetre.creer(gui: ScreenGui, o: Options): Fen
 	local tel = Kit.tel()
 	local ht = if tel then 4.4 else 4.9
 	local dy = if tel then 0 elseif Kit.manette then -1.4 else 0.6
-	local v = voile(gui, 10, 0.35, o.fermer)
-	local r, p, ech = support(gui, o.l, o.h, dy, 11)
-	r:SetAttribute("Couleur", o.couleur)
+	local v = voile(gui, 10, 0.3, o.fermer)
+	local r, p = support(gui, o.l, o.h, dy, 11)
 	r.SelectionGroup = true
 	for _, d in { "Up", "Down", "Left", "Right" } do -- la manette reste dans la fenêtre
 		(r :: any)["SelectionBehavior" .. d] = Enum.SelectionBehavior.Stop
 	end
-	local couleurMenu = Kit.MENU[o.couleur] or Kit.MENU.parametres
-	local t: Frame
-	if o.matiere then -- Royaume : anneau de pierre, intérieur de la matière, titre sur un ruban
-		Royaume.habiller(p, o.matiere, 0.7, ht + 0.35)
-		t = Kit.zone(p, { Name = "Tete", Size = dim(1, 0, 0, ht), ZIndex = 2 })
-	else
-		t = bandeau(p, o.l, couleurMenu, ht)
-	end
+	local couleur = Kit.MENU[o.couleur] or Kit.MENU.parametres
+	local t = Royaume.tete(p, couleur, ht, COIN)
 	local g = retraitRoblox(gui, (gui.AbsoluteSize.X - px(o.l)) / 2, (gui.AbsoluteSize.Y - px(o.h)) / 2 + px(dy))
 		/ Kit.rem
 	local ti = if tel then 5 else 5.8
-	if not o.centre then
-		Kit.icone(t, o.icone, ti, { Position = dim(0, g - 0.2, 0, ht - 0.55 - ti), ZIndex = 3 })
-	end
-	local gauche = Kit.zone(t, { Position = dim(0, g + ti + 0.4, 0, 0), Size = dim(1, -(g + ti), 1, 0), ZIndex = 3 })
-	-- CQ V3 : sans onglets, le ruban d'une fenêtre Royaume est centré (comme sur les maquettes)
-	local auCentre = o.centre or (o.matiere ~= nil and #o.onglets <= 1)
-	if auCentre then
-		gauche.Position, gauche.Size = UDim2.new(), UDim2.fromScale(1, 1)
-	end
-	Kit.ligne(gauche, 0.45, if auCentre then Enum.HorizontalAlignment.Center else nil)
-	local tt = if o.centre then (if tel then 2.4 else 2.9) elseif tel then 2 else 2.35
+	Kit.icone(t, o.icone, ti, { Position = dim(0, g - 0.2, 0, ht - 0.45 - ti), ZIndex = 3 })
+	local debut = g + ti + 0.4
+	local tt = if tel then 2 else 2.3
 	local part: number?, margeOnglet = 1, 0.95
+	local textes: { number } = {}
 	if #o.onglets > 1 then
-		local textes = {}
 		for i, x in o.onglets do
-			textes[i] = Kit.mesure(x.texte, 1.08, "titre").X / Kit.rem
+			textes[i] = Kit.mesure(x.texte, 1.15, "titre").X / Kit.rem
 		end
-		local voulu = if o.matiere
-			then Royaume.largeurRuban(o.titre, tt * 0.86, ht - 1.1, o.gabarit)
-			else Kit.mesure(o.titre, tt, "titre").X
-		part, margeOnglet = Onglets.repartir(o.l, g + ti + 0.4, textes, voulu / Kit.rem, Kit.manette == true)
+		-- le titre le plus long du groupe : les onglets ne bougent pas d'une page à l'autre
+		local voulu = math.max(Kit.mesure(o.titre, tt, "titre").X, Kit.mesure(o.gabarit or "", tt, "titre").X) / Kit.rem
+		part, margeOnglet = Onglets.repartir(o.l, debut, textes, voulu, Kit.manette == true)
+		debut += if part then voulu * part + 0.9 else 0
 	end
-	if not part then
-		r:SetAttribute("SansRuban", true)
-	elseif o.matiere then
-		Royaume.ruban(
-			gauche,
-			o.titre,
-			couleurMenu,
-			tt * 0.86 * part,
-			(ht - 1.1) * part,
-			{ Name = "Titre" },
-			if #o.onglets > 1 then o.gabarit else nil
-		)
+	if part then
+		Kit.titre(t, o.titre, tt * part, {
+			Name = "Titre",
+			AnchorPoint = Vector2.new(0, 0.5),
+			Position = dim(0, g + ti + 0.4, 0.48, 0),
+			ZIndex = 3,
+		}, { contour = 0.18 })
 	else
-		Kit.titre(gauche, o.titre, tt * part, { Name = "Titre" }, { contour = 0.13 })
+		r:SetAttribute("SansTitre", true) -- cinq onglets sur un petit écran : l'icône et l'onglet disent déjà la page
 	end
-	local lb = Kit.zone(gauche, { LayoutOrder = 1, Size = dim(0, 0.4, 0, 1) })
+	-- onglets : celui de la page a la couleur du contenu, dont il fait partie
 	local pastilles: { [string]: (string?) -> () } = {}
-	if #o.onglets > 1 and Kit.manette then
-		lb.Size = dim(0, 2.8, 0, 2)
-		Kit.touche(lb, "LB")
-	end
-	for i, x in o.onglets do
-		if #o.onglets < 2 then
-			break -- un onglet seul ne mène nulle part et décentrait le titre
-		end
-		local a = x.id == o.actif
-		local b = creer("TextButton", nil, {
-			Text = "",
-			LayoutOrder = i + 1,
-			Size = dim(0, 0, 0, if tel then 2.9 else 2.45),
-			AutomaticSize = Enum.AutomaticSize.X,
-			BackgroundColor3 = if a then Kit.BLANC else Kit.ENCRE,
-			BackgroundTransparency = if a then 0 else 0.65,
-		})
-		Kit.coin(b, 0.9)
-		if a then
-			Kit.contour(b, 0.16)
-		end
-		local int = Kit.zone(b, { Size = UDim2.fromScale(0, 1), AutomaticSize = Enum.AutomaticSize.X })
-		Kit.marge(int, margeOnglet, 0)
-		Kit.ligne(int, 0)
-		Kit.titre(int, x.texte, 1.08, nil, { couleur = if a then Kit.ENCRE else Kit.BLANC })
-		pastilles[x.id] = Kit.pastille(b)
-		pastilles[x.id](x.pastille)
-		Kit.cliquable(b, "Onglet_" .. x.id, function()
+	if #o.onglets > 1 then -- un onglet seul ne mène nulle part
+		local rang =
+			Kit.zone(t, { Name = "Onglets", Position = dim(0, debut, 0, 0), Size = dim(1, -debut, 1, 0), ZIndex = 3 })
+		Kit.ligne(rang, 0.45, nil, Enum.VerticalAlignment.Bottom)
+		for i, x in o.onglets do
+			local a = x.id == o.actif
+			local b = creer("TextButton", nil, {
+				Text = "",
+				LayoutOrder = i + 1,
+				-- largeur calculée : avec AutomaticSize, une pastille élargissait son onglet
+				Size = dim(0, textes[i] + 2 * margeOnglet, 0, if a then ht - 0.75 else ht - 1.15),
+				BackgroundColor3 = if a then Kit.FOND else couleur:Lerp(Kit.NOIR, 0.42),
+			})
+			Kit.coin(b, 0.8, "haut")
 			if not a then
-				o.onglet(x.id)
+				creer("Frame", b, {
+					Name = "Filet",
+					AnchorPoint = Vector2.new(0, 1),
+					Position = UDim2.fromScale(0, 1),
+					Size = dim(1, 0, 0, 0.2),
+					BackgroundColor3 = Kit.NOIR,
+				})
 			end
-		end)
-		b.Parent = gauche
-	end
-	if #o.onglets > 1 and Kit.manette then
-		local rb = Kit.zone(gauche, { LayoutOrder = 99, Size = dim(0, 2.8, 0, 2) })
-		Kit.touche(rb, "RB")
+			local int = Kit.zone(b, { Size = UDim2.fromScale(1, 1), ZIndex = 2 })
+			Kit.ligne(int, 0, Enum.HorizontalAlignment.Center)
+			Kit.titre(int, x.texte, 1.15, nil, { contour = 0.13, couleur = if a then Kit.OR else nil })
+			pastilles[x.id] = Kit.pastille(b)
+			pastilles[x.id](x.pastille)
+			Kit.cliquable(b, "Onglet_" .. x.id, function()
+				if not a then
+					o.onglet(x.id)
+				end
+			end)
+			b.Parent = rang
+		end
+		if Kit.manette then
+			for i, nom in { "LB", "RB" } do
+				local z =
+					Kit.zone(rang, { LayoutOrder = if i == 1 then 0 else 99, Size = dim(0, 2.8, 0, ht * 0.5 + 1) })
+				Kit.touche(z, nom)
+			end
+		end
 	end
 	local droite = Kit.zone(t, {
 		Name = "Droite",
@@ -319,18 +289,17 @@ function Fenetre.creer(gui: ScreenGui, o: Options): Fen
 		Size = dim(0, 3.4, 0, 3.4),
 		ZIndex = 4,
 	}, o.fermer)
-	-- audit F211 : le contenu touchait le cadre doré (gauche, droite, bas) et laissait une bande vide sous le titre
-	local mx, my = 1.1, 1.75
-	if o.matiere then
-		mx, my = 1.6, 1.25
-	end
-	local l, h = o.l - 2 * mx, o.h - ht - 2.75
+	-- audit F211 : le contenu ne touche jamais le bord, et suit le bandeau sans bande vide
+	local mx, my = 1.4, 1.2
+	local l, h = o.l - 2 * mx, o.h - ht - 2.5
 	local corps = Kit.zone(p, { Name = "Corps", Position = dim(0, mx, 0, ht + my), Size = dim(0, l, 0, h), ZIndex = 1 })
 	fond(1)
+	local cadre = place(gui, o.l, o.h, dy)
+	r:SetAttribute("Place", cadre) -- les messages se rangent à côté (Notifs), même pendant qu'elle glisse
 	if not o.sansAnim then
-		entrer(ech)
+		entrer(r)
 	else
-		v.BackgroundTransparency = 0.65
+		v.BackgroundTransparency = 0.7
 		corps.Position += dim(0, 1.6, 0, 0)
 		Kit.anime(corps, 0.16, { Position = dim(0, mx, 0, ht + my) })
 	end
@@ -341,7 +310,7 @@ function Fenetre.creer(gui: ScreenGui, o: Options): Fen
 		droite = droite,
 		l = l,
 		h = h,
-		cadre = place(gui, o.l, o.h, dy),
+		cadre = cadre,
 		pastilles = pastilles,
 		fermer = function(rapide: boolean?)
 			if fini then
@@ -353,7 +322,7 @@ function Fenetre.creer(gui: ScreenGui, o: Options): Fen
 				v:Destroy()
 				Kit.jeter(r)
 			else
-				sortir(r, ech, v)
+				sortir(r, v)
 			end
 		end,
 	}
@@ -383,62 +352,45 @@ local function rendreSelection(gui: ScreenGui, avant: GuiObject?)
 		Fenetre.viser(fenetre, avant.Name)
 	end
 end
--- o : titre, couleur (menu), l, h ; fermée par B, par le voile ou par ses boutons. croix = true pour un choix sans
--- bouton « Annuler » : au téléphone il remplit presque l'écran, et rien ne montrait comme en sortir (audit F218)
+-- o : titre, couleur (menu), l, h ; fermée par B, par la croix, par le voile ou par ses boutons
 function Fenetre.dialogue(gui: ScreenGui, o: Kit.Props): Dialogue
 	local avant = GuiService.SelectedObject
 	local self: Dialogue = {} :: any
-	local l, h = o.l or 38, o.h or 20
-	-- audit F301 : dans le cadre de parchemin, textes et boutons touchaient presque la bordure (3 px). Le cadre est un peu
-	-- plus grand et les marges plus larges : la place du contenu ne change pas
-	local royaume = Kit.theme == "royaume"
-	local cote, haut, bas = 1.3, 3.6 + 1.75, 1.1
-	if royaume then
-		cote, haut, bas = 2.2, 4.8, 2
-		l, h = l + 1.8, h + 0.35
-	end
+	local l, h = (o.l or 38) + 0.6, (o.h or 20) + 0.15
+	local cote, haut, bas = 1.6, 4.9, 1.7
 	local v = voile(gui, 30, 0.5, function()
 		self.fermer()
 	end)
-	local r, p, ech = support(gui, l, h, 0, 31)
+	local r, p = support(gui, l, h, 0, 31)
 	r.Name = "Dialogue"
 	r.SelectionGroup = true
-	local tete: Frame
 	for _, d in { "Up", "Down", "Left", "Right" } do
 		(r :: any)["SelectionBehavior" .. d] = Enum.SelectionBehavior.Stop
 	end
-	if royaume then -- ouverte depuis un écran « Royaume » : parchemin et ruban
-		Royaume.habiller(p, "parchemin", 0.6, 3.9)
-		tete = Kit.zone(p, { Name = "Tete", Size = dim(1, 0, 0, 3.6), ZIndex = 2 })
-		Royaume.ruban(tete, o.titre or "", Kit.MENU[o.couleur or "parametres"], 1.35, 2.8, {
-			AnchorPoint = Vector2.new(0.5, 0),
-			Position = dim(0.5, 0, 0, 0.55),
-		})
-	else
-		tete = bandeau(p, l, Kit.MENU[o.couleur or "parametres"], 3.6)
-		Kit.titre(tete, o.titre or "", 1.6, {
-			Position = dim(0, 1.3, 0, 0.6),
-			Size = dim(1, if o.croix then -6 else -2.6, 0, 2.4),
-			ZIndex = 3,
-		}, {
-			contour = 0.12,
-			ajuste = true,
-		})
-	end
-	if o.croix then
-		Kit.bouton(tete, "", { cle = "Fermer", c = "rouge", i = "x", t = 1.4 }, {
-			AnchorPoint = Vector2.new(1, 0.5),
-			Position = dim(1, -0.95, 0, 2.35),
-			Size = dim(0, 3.2, 0, 3.2),
-			ZIndex = 4,
-		}, function()
-			self.fermer()
-		end)
-	end
+	local tete = Royaume.tete(p, Kit.MENU[o.couleur or "parametres"], 3.7, COIN)
+	-- au téléphone, une boîte haute passe sous les boutons de Roblox : son titre commence après eux. Le texte est à 0,9 rem
+	-- du haut : s'ils ne touchent que ce bord, il garde sa place
+	local g = retraitRoblox(gui, (gui.AbsoluteSize.X - px(l)) / 2, (gui.AbsoluteSize.Y - px(h)) / 2 + px(0.9)) / Kit.rem
+	local xt = math.max(1.6, g + 0.4)
+	local tel = Kit.tel()
+	Kit.titre(tete, o.titre or "", 1.65, {
+		Name = "Titre",
+		Position = dim(0, xt, 0, 0),
+		Size = dim(1, -xt - 4.8, 0, 3.5),
+		ZIndex = 3,
+	}, { contour = 0.16, ajuste = true })
+	Kit.bouton(tete, "", { cle = "Fermer", c = "rouge", i = "x", t = 1.3 }, {
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = dim(1, -0.6, 0, 1.75),
+		Size = if tel then dim(0, 3.5, 0, 3.1) else dim(0, 2.9, 0, 2.7),
+		ZIndex = 4,
+	}, function()
+		self.fermer()
+	end)
 	self.racine, self.l, self.h, self.cadre = r, l - 2 * cote, h - haut - bas, place(gui, l, h, 0)
 	self.corps = Kit.zone(p, en(cote, haut, self.l, self.h))
 	fond(1)
-	entrer(ech)
+	entrer(r)
 	function self.fermer()
 		local i = table.find(pile, self)
 		if not i then
@@ -446,7 +398,7 @@ function Fenetre.dialogue(gui: ScreenGui, o: Kit.Props): Dialogue
 		end
 		table.remove(pile, i)
 		fond(-1)
-		sortir(r, ech, v)
+		sortir(r, v)
 		if o.ferme then
 			o.ferme()
 		end
@@ -475,14 +427,14 @@ function Fenetre.calque(gui: ScreenGui, l: number, h: number): Dialogue
 	r.SelectionGroup = true
 	local ech = creer("UIScale", r)
 	fond(1)
-	entrer(ech)
+	entrer(r, ech)
 	self.racine, self.corps, self.l, self.h = r, r, l, h
 	function self.fermer()
 		local i = table.find(pile, self)
 		if i then
 			table.remove(pile, i)
 			fond(-1)
-			sortir(r, ech, v)
+			sortir(r, v, ech)
 			rendreSelection(gui, avant)
 		end
 	end
@@ -498,8 +450,8 @@ function Fenetre.viser(r: Instance, nom: string?)
 	if not Kit.manette or not r:IsDescendantOf(game) then
 		return
 	end
-	local voulu = if nom then r:FindFirstChild(nom, true) else nil
-	if voulu and voulu:IsA("GuiObject") then
+	local voulu = if nom then Kit.trouver(r, nom) else nil
+	if voulu then
 		GuiService.SelectedObject = voulu
 		return
 	end
@@ -509,8 +461,9 @@ function Fenetre.viser(r: Instance, nom: string?)
 			b:IsA("GuiButton")
 			and b.Selectable
 			and b.Visible
-			and b.Name ~= "Fermer"
+			and string.sub(b.Name, 1, 6) ~= "Fermer"
 			and string.sub(b.Name, 1, 7) ~= "Onglet_"
+			and not Kit.jete(b)
 		then
 			local n = b.AbsolutePosition.Y * 2 + b.AbsolutePosition.X - (if b:GetAttribute("Choisi") then 1e5 else 0)
 			if n < note then
