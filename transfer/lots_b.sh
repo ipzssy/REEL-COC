@@ -21,6 +21,8 @@ case $1-$SUB in
   ba-a17) A=5; P="yd3:1-62 yh3:1-48 yl3:1-84";;
   ba-a18) A=5; P="ye1:1-59 yi1:1-47 yl4:1-31";;
   ba-a19) A=5; P="ye2:1-30 yi2:1-65 yl5:1-63";;
+  ba2-a01) A=5; P="yi4:1-35 yi6:1-41 yj2:1-43 yk1:1-56";;
+  ba2-a02) A=5; P="yi5:1-44 yj1:1-43 yj3:1-48 yl4:1-31";;
   *) echo "rien pour $1-$SUB"; exit 1;;
 esac
 [ $A -gt 1 ] && export APER=$A
