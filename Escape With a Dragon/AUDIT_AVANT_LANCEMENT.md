@@ -18,10 +18,24 @@ personnelle n'est jamais utilisée.
 |---|---|---|---|
 | P0 (perte de données, faille majeure ou jeu bloqué) | 1 | 1 | 0 |
 | P1 (problème important de jeu, de progression ou de performance) | 36 | 33 | 3 |
-| P2 (défaut secondaire visuel, ergonomique ou fonctionnel) | 130 | 119 | 11 |
-| P3 (finition, facultatif) | 153 | 130 | 23 |
+| P2 (défaut secondaire visuel, ergonomique ou fonctionnel) | 136 | 125 | 11 |
+| P3 (finition, facultatif) | 162 | 141 | 21 |
 
 « Réglé » = vu en jeu, ou prouvé par un test automatique quand le défaut ne se voit pas à l'écran.
+
+## Conditions du lancement
+
+| Condition | Remplie | Où on en est |
+|---|---|---|
+| Aucun défaut P0 ou P1 ouvert | NON | F1, F56, F140 |
+| Introduction jouable en entier | OUI | Jouée du début à la fin, au clavier puis au doigt sur téléphone simulé ; plan d'ouverture encore à regarder (F1, F140) |
+| Boucle principale vérifiée | OUI | Vol d'un œuf, éclosion, production, récolte, vente, lézards, fusion et Rebirth faits dans de vraies parties |
+| Sauvegardes fiables | OUI | Vraie déconnexion puis retour, verrous et pannes testés automatiquement |
+| Multijoueur vérifié | NON | Un duel à deux joueurs essayé le 18 décembre, avant l'audit ; quatre vrais joueurs jamais essayés |
+| Performances acceptables | EN PARTIE | 53,7 images par seconde dans la base d'un débutant ; bases pleines à mesurer, Studio affiché |
+| Essais sur de vrais appareils | NON | Téléphones, tablettes et télé seulement simulés ; aucune vraie manette |
+| Retours de plusieurs testeurs | NON | Seul le propriétaire a joué |
+| Images publicitaires fidèles au jeu | NON | À refaire avec l'interface et le décor actuels |
 
 ## Défauts restants
 
@@ -50,8 +64,6 @@ personnelle n'est jamais utilisée.
 | F197 | P3 | Biomes : une porte ou une grotte sans sa lumière | programmé · synchronisé |
 | F253 | P3 | Deux gardiens portent le nom d'un dragon à collectionner | ACCORD REQUIS |
 | F271 | P3 | Piste gratuite : le biome 12 s'ouvre après 12 à 23 min de course | ACCORD REQUIS |
-| F281 | P3 | Une écoute de plus à chaque reconstruction de l'interface | programmé · synchronisé |
-| F282 | P3 | Décor : une écoute de plus par lumière à chaque retour | programmé · synchronisé |
 | F283 | P3 | Biomes : les lumières des nids sont au mauvais endroit | programmé · synchronisé |
 | F285 | P3 | Des cristaux poussent dans le levier du Roll | programmé · synchronisé |
 | F286 | P3 | Colisée : bannières des tours posées à l'envers | programmé · synchronisé |
@@ -1576,6 +1588,60 @@ personnelle n'est jamais utilisée.
 - **Statut** : programmé · synchronisé
 - **Preuve** : Couleurs et rangées relues sur les modèles ; image à regarder, Studio affiché
 
+### F316 · Un dragon rappelé, éclos ou fusionné prenait l'habitat du premier dragon pendant qu'on le montait
+
+- **Emplacement** : Base ; compagnons, éclosion, fusion
+- **Reproduction** : Monter le premier dragon, puis rappeler un compagnon avec une base pleine
+- **Cause** : La place quittée par le premier dragon n'était pas gardée
+- **Correction** : Cette place reste réservée ; l'autre dragon attend dans le menu Dragons et le joueur est prévenu
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : tests/transactions.spec.luau ; en jeu : compagnon en réserve, premier dragon revenu chez lui à la descente
+
+### F317 · Base pleine : en changeant de compagnon, un habitat restait vide et l'ancien compagnon en réserve
+
+- **Emplacement** : Menu Dragons, Compagnons
+- **Reproduction** : Base pleine, trois compagnons ; en remplacer un
+- **Cause** : Deux demandes séparées : la première ne trouvait aucune place
+- **Correction** : Une seule demande d'échange, traitée d'un coup par le serveur
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : tests/transactions.spec.luau ; échange fait à l'écran, une seule notification
+
+### F318 · Voleur arrêté derrière la frontière du fond : la poursuite ne finissait pas
+
+- **Emplacement** : Fond des 12 biomes
+- **Reproduction** : Voler un œuf, s'arrêter 14 à 60 studs derrière la frontière
+- **Cause** : Distance d'abandon plus grande que la portée du gardien
+- **Correction** : Distance calculée avec la taille du gardien : il laisse un voleur qu'il ne peut plus attraper
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : tests/guardianchase.spec.luau, 12 biomes ; en jeu, biome 1 : poursuite finie 26 studs derrière la frontière
+
+### F321 · Panneau du Roll et bouton « Quitter » cliquables par-dessus « Cadeaux du jour »
+
+- **Emplacement** : Base
+- **Reproduction** : Ouvrir le cadeau près du levier du Roll
+- **Cause** : Cette fenêtre n'était pas comptée comme ouverte
+- **Correction** : Ils s'effacent, puis reviennent
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu en jeu près du levier
+
+### F322 · Téléphone : « Cadeaux du jour » se fermait et se rouvrait tout seul
+
+- **Emplacement** : Interface, téléphone
+- **Reproduction** : Ouvrir le cadeau au téléphone
+- **Cause** : Un changement de la bande du haut refaisait toute l'interface
+- **Correction** : Pas de reconstruction tant que la fenêtre est ouverte
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Téléphone simulé : même fenêtre pendant 5 s
+
+### F325 · Marais : passerelle et lanternes effacées d'un bout à l'autre
+
+- **Emplacement** : Biomes 4 et 10
+- **Reproduction** : Marcher sur la passerelle
+- **Cause** : Un seul modèle de 247 studs : l'effacement du décor le prenait en entier
+- **Correction** : Passerelle et pièces de moins de 4 studs de haut exclues
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : tests/formedecor.spec.luau ; en jeu : aucun effacement sur toute la marche
+
 
 ## Fiches P3
 
@@ -2755,8 +2821,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Tourner le téléphone plusieurs fois
 - **Cause** : Écoute absente de la liste à couper
 - **Correction** : La ranger dans la liste coupée
-- **Statut** : programmé · synchronisé
-- **Preuve** : Relu seulement : le nombre d'écoutes ne se mesure pas en jeu
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : 22 reconstructions de l'interface en jeu : mémoire inchangée (8,64 Mo avant et après)
 
 ### F282 · Décor : une écoute de plus par lumière à chaque retour
 
@@ -2764,8 +2830,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : S'éloigner puis revenir plusieurs fois
 - **Cause** : Écoute jamais coupée quand le décor est retiré
 - **Correction** : La couper au retrait du décor
-- **Statut** : programmé · synchronisé
-- **Preuve** : Relu seulement : le nombre d'écoutes ne se mesure pas en jeu
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : 60 retraits de 39 lumières et émetteurs en jeu : mémoire inchangée (88 puis 84 Ko)
 
 ### F283 · Biomes : les lumières des nids sont au mauvais endroit
 
@@ -2955,3 +3021,84 @@ personnelle n'est jamais utilisée.
 - **Correction** : Bouton descendu de l'épaisseur du liseré, aligné sur le titre
 - **Statut** : programmé · synchronisé · vu en jeu
 - **Preuve** : Avant et après en jeu ; état final, planche 10
+
+### F319 · Duel : abandonner entre deux manches fermait l'écran de résultat
+
+- **Emplacement** : Colisée
+- **Reproduction** : Perdre une manche, abandonner pendant la pause
+- **Cause** : Après la pause, une manche de plus commençait et recouvrait le résultat
+- **Correction** : La pause s'arrête dès que le duel est jugé
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : tests/arene_serveur.spec.luau ; en jeu : écran « Défaite » resté affiché
+
+### F320 · Devant le 3e incubateur, la touche ouvrait la Fusion
+
+- **Emplacement** : Base, autel de fusion
+- **Reproduction** : Un œuf en main, aller au 3e incubateur
+- **Cause** : Autel à six studs, sur la même touche
+- **Correction** : « Fusionner » s'efface près d'un incubateur ou avec un œuf en main
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : tests/basereference.spec.luau ; en jeu : une seule invite à chaque place
+
+### F323 · Manette : à la deuxième ouverture, « Plus tard » était choisi d'avance
+
+- **Emplacement** : Cadeaux du jour, télé
+- **Reproduction** : Ouvrir, fermer, rouvrir le cadeau à la manette
+- **Cause** : Le dernier bouton choisi était gardé en mémoire
+- **Correction** : Le choix repart sur « Récupérer »
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Télé simulée : « Récupérer » choisi aux deux ouvertures
+
+### F324 · « Cadeaux du jour » revenait tout seul après « Plus tard »
+
+- **Emplacement** : Cadeaux du jour
+- **Reproduction** : Ouvrir le cadeau soi-même, choisir « Plus tard »
+- **Cause** : L'ouverture automatique ne savait pas qu'il avait été vu
+- **Correction** : Elle ne se fait plus une fois la fenêtre vue
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : En jeu : aucune réouverture en 20 s de marche
+
+### F326 · Le titre du gardien couvrait la carte « Sac à dos »
+
+- **Emplacement** : Première approche d'un gardien
+- **Reproduction** : Approcher un gardien pour la première fois
+- **Cause** : Même place à l'écran
+- **Correction** : La carte s'efface pendant le titre
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : En jeu, biome 2 : carte effacée 3,5 s, puis revenue
+
+### F327 · La flèche de la carte « Objectif » ne se retournait plus
+
+- **Emplacement** : Interface, en bas à droite
+- **Reproduction** : Plier puis déplier la carte
+- **Cause** : La flèche était cherchée sous un ancien nom
+- **Correction** : Nom corrigé
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vue pliée et dépliée en jeu
+
+### F328 · Fusion : la part de la monture était oubliée
+
+- **Emplacement** : Menu Dragons, Fusion
+- **Reproduction** : Choisir sa monture pour la fusion
+- **Cause** : Seuls les dragons posés étaient comptés
+- **Correction** : La monture compte pour moitié, comme dans la production
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : tests/fusion.spec.luau ; en jeu : 194 par minute pour une monture
+
+### F329 · Bandeau de l'introduction : ancien style, trop bas au téléphone
+
+- **Emplacement** : Introduction, recherche d'un adversaire, « Quitter » la piste
+- **Reproduction** : Commencer une partie au téléphone
+- **Cause** : Dessiné à part, à une place fixe
+- **Correction** : Un seul bandeau au style du jeu, placé par l'interface ; boutons d'au moins 42 pixels au doigt
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Neuf formats simulés : texte entier, rien de couvert ; « Annuler » essayé sur une vraie recherche ; planche 20
+
+### F330 · Calculs faits à chaque image pour des objets lointains
+
+- **Emplacement** : Socles du Roll, dragons des bases
+- **Reproduction** : Relever le coût des scripts avec quatre bases pleines
+- **Cause** : Aucun arrêt selon la distance
+- **Correction** : Rien n'est calculé quand l'objet est loin
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Socles : 0,09 puis 0,03 ms par image ; total des scripts inchangé, environ 2 ms (Studio réduit : ce n'est pas une mesure d'images par seconde)

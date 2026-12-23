@@ -299,4 +299,91 @@ return function(T)
 	T.eq(apres, avant + 1, "adoption : un seul lézard ajouté malgré la double demande")
 	T.ok(prof.money < argent and r1.adopte == true, "adoption payée en pièces et marquée")
 	C.fermer()
+
+	-- 11. Base pleine (F316, F317) : l'habitat du dragon de départ l'attend pendant la balade, et un compagnon remplacé
+	-- prend l'habitat que le nouveau vient de quitter
+	do
+		local E = Faux.serveur(Faux.stockage(1), "serveur-E")
+		local BaseE, MountE, FusE = E.service("BaseService"), E.service("MountService"), E.service("FusionService")
+		local x = E.rejoindre(1)
+		local px = E.attendreProfil(x)
+		px.productionSlots, px.money = 3, 1e9
+		local dits = {}
+		E.shared("Net").event("Notify").FireClient = function(_, _, _, texte)
+			table.insert(dits, texte)
+		end
+		local function dit(motif)
+			for _, t in dits do
+				if string.find(t, motif, 1, true) then
+					return true
+				end
+			end
+			return false
+		end
+		local function habitatsVides()
+			local pris = 0
+			for _, d in px.dragons do
+				pris += if d.slot then 1 else 0
+			end
+			return px.productionSlots - pris
+		end
+		local dep = BaseE.createDragon(px, "Voltrave", "Moyen", "Normal")
+		px.dragons[dep].depart = true
+		local t2, t3 = BaseE.createDragon(px, especes[1], "Moyen", "Normal"), nil
+		t3 = BaseE.createDragon(px, especes[2], "Moyen", "Normal")
+		local k = {}
+		for i = 1, 3 do
+			k[i] = BaseE.createDragon(px, especes[2 + i], "Moyen", "Normal")
+			T.ok(MountE.setRole(x, k[i], "companion"), "base pleine : compagnon choisi")
+		end
+		T.eq(habitatsVides(), 0, "base pleine au départ")
+		T.eq(px.dragons[dep].slot, 1, "le dragon de départ travaille à l'habitat 1")
+
+		-- en balade sur le dragon de départ (même état que MountService.mount) : on rappelle un compagnon
+		local vol = E.service("Session").Volatile[x]
+		local function partir()
+			vol.mount = { uid = dep, speed = 0, strength = 0, depart = true, perchoir = px.dragons[dep].slot }
+			px.dragons[dep].slot = nil
+		end
+		partir()
+		MountE.setRole(x, k[1], "none")
+		T.eq(px.dragons[k[1]].slot, nil, "balade : le compagnon rappelé ne prend pas l'habitat du dragon de départ")
+		T.ok(dit("Aucun habitat libre"), "balade : le joueur sait que son compagnon attend")
+		-- fusion pendant la balade : le résultat attend lui aussi
+		local f1 = BaseE.createDragon(px, "Braisillon", "Moyen", "Normal", BaseE.perchoirReserve(x))
+		local f2 = BaseE.createDragon(px, "Braisillon", "Moyen", "Normal", BaseE.perchoirReserve(x))
+		T.ok(px.dragons[f1].slot == nil and px.dragons[f2].slot == nil, "balade : un dragon éclos attend une place")
+		local ok, _, f3 = FusE.fuse(x, f1, f2, true)
+		T.ok(ok and px.dragons[f3].slot == nil, "balade : le dragon fusionné attend une place")
+		MountE.dismount(x)
+		T.eq(px.dragons[dep].slot, 1, "à la descente, le dragon de départ retrouve son habitat")
+		T.ok(MountE.setRole(x, k[1], "companion"), "le compagnon repart avec le joueur")
+		px.dragons[f3] = nil
+
+		-- remplacer un compagnon par un dragon au travail : un seul geste, aucun habitat vide, aucun faux message
+		table.clear(dits)
+		E.attendre(3)
+		E.envoyer("SetDragonRole", x, t2, "companion", k[1])
+		T.eq(px.dragons[t2].role, "companion", "remplacement : le nouveau compagnon suit le joueur")
+		T.eq(px.dragons[k[1]].role, nil, "remplacement : l'ancien ne suit plus")
+		T.eq(px.dragons[k[1]].slot, 2, "remplacement : l'ancien prend l'habitat laissé libre")
+		T.ok(
+			not dit("Aucun habitat libre"),
+			"remplacement : pas de « Aucun habitat libre » à côté d'un habitat vide"
+		)
+		T.ok(dit("s'installe dans un habitat libre"), "remplacement : le joueur sait où est l'ancien")
+		T.eq(habitatsVides(), 0, "remplacement : aucun habitat vide")
+		-- remplacement refusé (même espèce qu'un autre compagnon) : rien ne change
+		local jumeau = BaseE.createDragon(px, especes[4], "Moyen", "Normal")
+		E.attendre(3)
+		E.envoyer("SetDragonRole", x, jumeau, "companion", t2)
+		T.eq(px.dragons[jumeau].role, nil, "même espèce qu'un autre compagnon : refusé")
+		T.eq(px.dragons[t2].role, "companion", "remplacement refusé : personne n'est renvoyé")
+		-- un dragon au travail devient compagnon sans remplacer personne : le meilleur dragon en attente prend sa place
+		MountE.setRole(x, k[2], "none")
+		T.eq(px.dragons[k[2]].slot, nil, "base pleine : il attend")
+		T.ok(MountE.setRole(x, t3, "companion"), "un dragon au travail devient compagnon")
+		T.eq(habitatsVides(), 0, "son habitat ne reste pas vide")
+		E.fermer()
+	end
 end

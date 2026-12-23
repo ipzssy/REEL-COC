@@ -623,8 +623,12 @@ local function jouerManche(duel: Duel): boolean
 			victoires = { A = m.A.victoires, B = m.B.victoires },
 		}
 	end)
-	task.wait(Cfg.Match.TempsFinManche)
-	return not termine
+	if termine then
+		task.wait(Cfg.Match.TempsFinManche)
+		return false
+	end
+	-- F319 : abandon ou départ pendant la pause, le résultat est déjà à l'écran. Une manche de plus le recouvrait
+	return attendre(duel, Cfg.Match.TempsFinManche)
 end
 
 local function terminer(duel: Duel)

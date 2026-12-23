@@ -182,17 +182,17 @@ end
 
 -- Introduction : bas de la consigne, en pixels depuis le haut de `calque` ; nil quand elle n'est pas affichée. Tout ce
 -- qui se pose en haut de l'écran passe dessous : notifications, jauge du gardien, titres, compte à rebours.
-function Kit.basConsigne(calque: Instance?): number?
+function Kit.basConsigne(calque: Instance?, ecran: string?, cadre: string?): number?
 	local joueur = game:GetService("Players").LocalPlayer
 	local pg = joueur and joueur:FindFirstChildOfClass("PlayerGui")
-	local intro = pg and pg:FindFirstChild("Introduction")
-	local c = intro and intro:FindFirstChild("Consigne")
+	local g = pg and pg:FindFirstChild(ecran or "Introduction")
+	local c = g and g:FindFirstChild(cadre or "Consigne")
 	if
 		calque
 		and calque:IsA("GuiBase2d")
-		and intro
-		and intro:IsA("ScreenGui")
-		and intro.Enabled
+		and g
+		and g:IsA("ScreenGui")
+		and g.Enabled
 		and c
 		and c:IsA("GuiObject")
 		and c.Visible
@@ -200,6 +200,10 @@ function Kit.basConsigne(calque: Instance?): number?
 		return c.AbsolutePosition.Y + c.AbsoluteSize.Y - calque.AbsolutePosition.Y
 	end
 	return nil
+end
+-- le même, pour la consigne ou pour « Recherche d'un adversaire »
+function Kit.basBandeau(calque: Instance?): number?
+	return Kit.basConsigne(calque) or Kit.basConsigne(calque, "AreneRecherche", "Recherche")
 end
 
 -- ===== briques =====

@@ -1101,7 +1101,8 @@ function EggService.hatchReady(player: Player): number
 					e.species, e.size, e.mutation = depart, "Moyen", "Normal"
 				end
 				local nouveau = not profile.index.dragons[e.species]
-				local dragonUid = BaseService.createDragon(profile, e.species, e.size, e.mutation)
+				local reserve = BaseService.perchoirReserve(player)
+				local dragonUid = BaseService.createDragon(profile, e.species, e.size, e.mutation, reserve)
 				if dragonUid and depart then
 					profile.dragons[dragonUid].depart = true
 				end
@@ -1253,7 +1254,18 @@ end
 
 -- Un gardien par voleur (règle pure : GuardianChase.assign) ; les renforts revenus au nid disparaissent.
 local function assignGuardians()
+	local GG = GameConfig.Guardian
 	for biome = 1, Layout.BiomeCount do
+		local group, targets = {}, {}
+		local corps = 0 -- longueur du corps du gardien de ce biome
+		for _, g in guardians do
+			if g.biome == biome then
+				table.insert(group, g)
+				table.insert(targets, g.target or false)
+				corps = g.part.Size.Z
+			end
+		end
+		local abandon = GuardianChase.abandonFond(corps, GG.CatchDistance, GG.AbandonFond)
 		local thieves = {}
 		local _, fond = biomeBounds(biome)
 		for player, c in carried do
@@ -1262,21 +1274,9 @@ local function assignGuardians()
 			if
 				r
 				and GuardianChase.canAcquire(biome, c.nest.biome, Layout.biomeAt(r.Position))
-				and GuardianChase.aPortee(
-					r.Position.Z,
-					fond,
-					v ~= nil and v.chasedBy == biome,
-					GameConfig.Guardian.AbandonFond
-				)
+				and GuardianChase.aPortee(r.Position.Z, fond, v ~= nil and v.chasedBy == biome, abandon)
 			then
 				table.insert(thieves, player)
-			end
-		end
-		local group, targets = {}, {}
-		for _, g in guardians do
-			if g.biome == biome then
-				table.insert(group, g)
-				table.insert(targets, g.target or false)
 			end
 		end
 		if not GameConfig.Guardian.Reinforcements then

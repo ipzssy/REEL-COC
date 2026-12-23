@@ -311,7 +311,7 @@ local function ranger(player: Player, profile: { [string]: any }, uid: string)
 	if not d or DragonRoles.roleOf(d) ~= "none" then
 		return
 	end
-	BaseService.autoAssign(profile, uid)
+	BaseService.autoAssign(profile, uid, BaseService.perchoirReserve(player))
 	local nom = Catalog.Dragons[d.species].name
 	Session.notify(
 		player,
@@ -322,7 +322,9 @@ local function ranger(player: Player, profile: { [string]: any }, uid: string)
 	)
 end
 
-function MountService.setRole(player: Player, uid: string, role: string): (boolean, string?)
+-- remplace : compagnon qui laisse sa place à `uid`. F317 : en deux demandes, l'ancien cherchait un habitat avant que le
+-- nouveau ne quitte le sien (« Aucun habitat libre », à côté d'un habitat vide).
+function MountService.setRole(player: Player, uid: string, role: string, remplace: string?): (boolean, string?)
 	local profile = Session.profile(player)
 	local d = profile and profile.dragons[uid]
 	if not profile or not d then
@@ -346,14 +348,37 @@ function MountService.setRole(player: Player, uid: string, role: string): (boole
 		return true, nil
 	end
 	local ancienne = MontureDepart.monture(profile.dragons)
+	local habitat = d.slot
+	local sortant = if role == "companion" and remplace and remplace ~= uid then profile.dragons[remplace] else nil
+	if sortant and DragonRoles.roleOf(sortant) ~= "companion" then
+		sortant = nil
+	end
+	if sortant then
+		sortant.role = nil
+	end
 	local ok, why = DragonRoles.setRole(profile.dragons, uid, role, GameConfig.Companions.Max)
 	if ok then
 		if role == "none" then
 			ranger(player, profile, uid)
 		elseif role == "mount" and ancienne and ancienne ~= uid then
 			ranger(player, profile, ancienne) -- elle prend l'habitat que la nouvelle monture vient de quitter
+		elseif sortant then
+			ranger(player, profile, remplace :: string)
+		end
+		if habitat and not d.slot then -- son habitat ne reste pas vide si un dragon attend une place
+			local vide = true
+			for _, autre in profile.dragons do
+				vide = vide and autre.slot ~= habitat
+			end
+			local installe = if vide then BaseService.installerEnAttente(player, profile) else nil
+			if installe then
+				local nom = Catalog.Dragons[profile.dragons[installe].species].name
+				Session.notify(player, "Info", nom .. " prend l'habitat laissé libre.")
+			end
 		end
 		MountService.refresh(player)
+	elseif sortant then
+		sortant.role = "companion" -- refusé : personne n'est renvoyé
 	end
 	return ok, why
 end
@@ -395,9 +420,14 @@ function MountService.start()
 			Session.notify(player, if ok then "Reward" else "Error", msg)
 		end
 	end
-	Guard.on("SetDragonRole", { uidArg, idArg } :: any, function(player, uid: string, role: string)
-		report(player, MountService.setRole(player, uid, role))
-	end)
+	local remplaceArg = { kind = "string", maxLen = 12, optional = true }
+	Guard.on(
+		"SetDragonRole",
+		{ uidArg, idArg, remplaceArg } :: any,
+		function(player, uid: string, role: string, remplace: string?)
+			report(player, MountService.setRole(player, uid, role, remplace))
+		end
+	)
 	Guard.on("BuySaddle", { idArg } :: any, function(player, id: string)
 		report(player, MountService.buySaddle(player, id))
 	end)

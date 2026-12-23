@@ -33,6 +33,7 @@ local Nids = require(script.Parent.Nids)
 local State = require(script.Parent.State)
 local Hud = require(script.Parent.Parent.UI.Hud)
 local Kit = require(script.Parent.Parent.UI.Kit)
+local Royaume = require(script.Parent.Parent.UI.Royaume)
 
 local IntroFx = {}
 
@@ -70,8 +71,10 @@ local etat = {
 	etape = nil :: string?,
 	aides = true,
 	gui = nil :: ScreenGui?,
-	bulle = nil :: TextLabel?,
-	cadre = nil :: Frame?,
+	bandeau = nil :: Royaume.Bandeau?,
+	phrase = "",
+	seul = false, -- phrase sans les boutons (« Bravo »)
+	cle = "", -- format et taille du HUD à la construction du bandeau
 	anneauBouton = nil :: Frame?, -- halo posé autour d'un bouton de l'écran
 	repere = nil :: Instance?, -- dossier des repères de l'étape (détruit à chaque changement)
 	cible = nil :: BasePart?,
@@ -708,94 +711,71 @@ local function majRepere()
 	end
 end
 
-local function construireUi()
-	local cam = Workspace.CurrentCamera
-	local petit = cam ~= nil and cam.ViewportSize.X < 1000 -- téléphone : la phrase et les boutons tiennent sur une ligne
-	local g = Instance.new("ScreenGui")
-	g.Name = "Introduction"
-	g.ResetOnSpawn = false
-	g.DisplayOrder = 6
-	g.Enabled = false
-	local cadre = Instance.new("Frame")
-	cadre.Name = "Consigne" -- lu par SensationsFx : l'indicateur de poursuite passe dessous
-	cadre.AnchorPoint = Vector2.new(0.5, 0)
-	cadre.Position = UDim2.new(0.5, 0, 0, 58)
-	cadre.Size = UDim2.fromOffset(0, 40)
-	cadre.AutomaticSize = Enum.AutomaticSize.X
-	cadre.BackgroundColor3 = Color3.fromRGB(40, 26, 16)
-	cadre.BackgroundTransparency = 0.25
-	cadre.Parent = g
-	local coin = Instance.new("UICorner")
-	coin.CornerRadius = UDim.new(0.5, 0)
-	coin.Parent = cadre
-	local trait = Instance.new("UIStroke")
-	trait.Color = OR
-	trait.Thickness = 2
-	trait.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	trait.Parent = cadre
-	local liste = Instance.new("UIListLayout")
-	liste.FillDirection = Enum.FillDirection.Horizontal
-	liste.VerticalAlignment = Enum.VerticalAlignment.Center
-	liste.Padding = UDim.new(0, 10)
-	liste.SortOrder = Enum.SortOrder.LayoutOrder
-	liste.Parent = cadre
-	local marge = Instance.new("UIPadding")
-	marge.PaddingLeft, marge.PaddingRight = UDim.new(0, 16), UDim.new(0, 8)
-	marge.Parent = cadre
-	local t = Instance.new("TextLabel")
-	t.BackgroundTransparency = 1
-	t.Size = UDim2.fromOffset(0, 40)
-	t.AutomaticSize = Enum.AutomaticSize.X
-	t.Font = Enum.Font.FredokaOne
-	t.TextSize = if petit then 15 else 20
-	t.TextColor3 = Color3.new(1, 1, 1)
-	t.LayoutOrder = 0
-	t.Parent = cadre
-	local function bouton(texte: string, ordre: number, action: () -> ()): TextButton
-		local bt = Instance.new("TextButton")
-		bt.Size = UDim2.fromOffset(0, 30)
-		bt.AutomaticSize = Enum.AutomaticSize.X
-		bt.BackgroundColor3 = Color3.fromRGB(80, 56, 36)
-		bt.Font = Enum.Font.FredokaOne
-		bt.TextSize = if petit then 13 else 16
-		bt.Text = texte
-		bt.TextColor3 = Color3.fromRGB(255, 230, 190)
-		bt.LayoutOrder = ordre
-		local c = Instance.new("UICorner")
-		c.CornerRadius = UDim.new(0.5, 0)
-		c.Parent = bt
-		local m = Instance.new("UIPadding")
-		m.PaddingLeft, m.PaddingRight = UDim.new(0, 10), UDim.new(0, 10)
-		m.Parent = bt
-		bt.Activated:Connect(action)
-		bt.Parent = cadre
-		return bt
+local function ecrire(phrase: string, seul: boolean?)
+	etat.phrase, etat.seul = phrase, seul == true
+	if etat.bandeau then
+		etat.bandeau.ecrire(phrase, seul)
 	end
-	local aides: TextButton
-	aides = bouton("Aides : oui", 2, function()
-		etat.aides = not etat.aides
-		aides.Text = if etat.aides then "Aides : oui" else "Aides : non"
-		majRepere()
-	end)
-	bouton("Passer", 3, function()
-		Net.event("Intro"):FireServer("passer")
-	end)
-	-- halo qui bat autour du bouton à toucher (Monture, Voler, Atterrir)
-	local h = Instance.new("Frame")
-	h.Name = "HaloBouton"
-	h.BackgroundTransparency = 1
-	h.Visible = false
-	h.Parent = g
-	local ch = Instance.new("UICorner")
-	ch.CornerRadius = UDim.new(0, 18)
-	ch.Parent = h
-	local th = Instance.new("UIStroke")
-	th.Color = OR
-	th.Thickness = 5
-	th.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	th.Parent = h
-	etat.gui, etat.bulle, etat.cadre, etat.anneauBouton = g, t, cadre, h
+end
+
+-- Première interface que voit un nouveau joueur : mêmes briques et mêmes tailles que le HUD. C'était un dessin à part, en
+-- pixels fixes : lettres et boutons minuscules sur une télé, trop petits pour un doigt au téléphone.
+local function construireUi()
+	local cle = `{Kit.format} {Kit.rem} {Kit.manette}`
+	if etat.cle == cle then
+		return
+	end
+	etat.cle = cle
+	local ancien = etat.gui
+	local g = Kit.creer("ScreenGui", nil, {
+		Name = "Introduction",
+		ResetOnSpawn = false,
+		DisplayOrder = 6,
+		Enabled = ancien ~= nil and ancien.Enabled,
+		ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, -- comme le HUD
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	})
 	g.Parent = lp:WaitForChild("PlayerGui")
+	local tel = Kit.tel()
+	local function libelle(): string
+		return if etat.aides then "Aides : oui" else "Aides : non"
+	end
+	local b: Royaume.Bandeau
+	b = Hud.bandeau(g, "Consigne", { -- nom lu par Kit.basConsigne : ce qui s'affiche en haut passe dessous
+		{
+			cle = "IntroAides",
+			texte = libelle(),
+			l = if tel then 8.6 else 7.8,
+			clic = function()
+				etat.aides = not etat.aides
+				b.boutons[1].texte(libelle())
+				majRepere()
+			end,
+		},
+		{
+			cle = "IntroPasser",
+			texte = "Passer",
+			l = if tel then 6.6 else 5.8,
+			clic = function()
+				Net.event("Intro"):FireServer("passer")
+			end,
+		},
+	}, false)
+	-- halo qui bat autour du bouton à toucher (Monture, Voler, Atterrir)
+	local h = Kit.zone(g, { Name = "HaloBouton", Visible = false })
+	Kit.coin(h, 1.25)
+	Kit.contour(h, 0.35, OR)
+	etat.gui, etat.bandeau, etat.anneauBouton = g, b, h
+	ecrire(etat.phrase, etat.seul)
+	if ancien then
+		ancien:Destroy()
+	end
+end
+
+local function preparerUi()
+	Hud.avec(function()
+		Royaume.dans(construireUi)
+	end)
 end
 
 local function changer()
@@ -808,27 +788,21 @@ local function changer()
 	local actif = e ~= nil and e ~= "libre"
 	if avant == "piste" and e == "libre" then -- introduction jouée jusqu'au bout
 		etat.bravo = os.clock() + 5
-		if etat.bulle then
-			etat.bulle.Text = "Bravo, tu es prêt ! À toi de jouer."
-		end
+		ecrire("Bravo, tu es prêt ! À toi de jouer.", true)
 	end
 	if etat.gui then
 		etat.gui.Enabled = actif or etat.bravo > os.clock()
 	end
-	if etat.bulle and actif then
-		etat.bulle.Text = consigne()
+	if actif then
+		ecrire(consigne())
 	end
 	if avant ~= nil and (actif or etat.bravo > os.clock()) then
 		son()
 	end
-	if etat.cadre then
-		for _, x in etat.cadre:GetChildren() do -- « Aides » et « Passer » : seulement pendant l'introduction
-			if x:IsA("TextButton") then
-				x.Visible = actif
-			end
-		end
-		local s = etat.cadre:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
-		s.Parent = etat.cadre
+	local cadre = etat.bandeau and etat.bandeau.f
+	if cadre then
+		local s = cadre:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+		s.Parent = cadre
 		s.Scale = 1.15
 		TweenService:Create(s, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	end
@@ -852,8 +826,8 @@ local function boutonUtile(): GuiObject?
 end
 
 local function majInterface()
-	local g, bulle, cadre, h = etat.gui, etat.bulle, etat.cadre, etat.anneauBouton
-	if not g or not bulle or not cadre or not h then
+	local g, cadre, h = etat.gui, etat.bandeau and etat.bandeau.f, etat.anneauBouton
+	if not g or not cadre or not h then
 		return
 	end
 	local menu = Hud.menu() ~= nil
@@ -868,8 +842,8 @@ local function majInterface()
 		return
 	end
 	local texte = consigne()
-	if bulle.Text ~= texte then
-		bulle.Text = texte
+	if etat.phrase ~= texte then
+		ecrire(texte)
 	end
 	local o = if etat.aides and not menu and not eclosion then boutonUtile() else nil
 	if o and o.Visible and o.AbsoluteSize.X > 2 then
@@ -927,7 +901,8 @@ local function suivre()
 end
 
 function IntroFx.start()
-	construireUi()
+	preparerUi()
+	Hud.Change.Event:Connect(preparerUi) -- HUD reconstruit à une autre taille : le bandeau suit
 	lp:GetAttributeChangedSignal("IntroEtape"):Connect(changer)
 	lp.CharacterAdded:Connect(function()
 		task.wait(1)

@@ -48,9 +48,11 @@ function Scene.rendre()
 end
 
 -- Une fenêtre, une scène ou un duel a tout l'écran (le HUD est éteint pendant une scène ou un duel).
+-- F321 : « Dialogue » aussi. Le panneau du Roll restait par-dessus les cadeaux du jour, et un doigt y lançait un tirage.
 function Scene.occupe(): boolean
 	local hud = ecrans():FindFirstChild("HUD") :: ScreenGui?
-	return hud ~= nil and (not hud.Enabled or hud:FindFirstChild("Fenetre") ~= nil)
+	return hud ~= nil
+		and (not hud.Enabled or hud:FindFirstChild("Fenetre") ~= nil or hud:FindFirstChild("Dialogue") ~= nil)
 end
 
 -- Duel en cours, ou son résultat encore à l'écran (il y reste jusqu'à 12 s après la fin du duel, avec SA caméra) :

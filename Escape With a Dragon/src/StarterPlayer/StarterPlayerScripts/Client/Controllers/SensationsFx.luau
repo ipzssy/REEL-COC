@@ -210,7 +210,7 @@ function SensationsFx.bandeau(titre: string, couleur: Color3, sousTitre: string?
 	-- audit F169 : pendant l'introduction, le titre couvrait la consigne et la jauge du gardien : il passe dessous, sans
 	-- la deuxième ligne que la consigne dit déjà
 	local milieu, haut = 0.3 * g.AbsoluteSize.Y, 96
-	local bas = Kit.basConsigne(g)
+	local bas = Kit.basBandeau(g)
 	if bas and milieu - haut / 2 < bas + place.h + 16 then
 		haut = 64
 		milieu = bas + place.h + 16 + haut / 2
@@ -271,7 +271,7 @@ end
 
 -- pendant l'introduction, la consigne occupe déjà cette place : l'indicateur passe dessous
 local function hautIndicateur(): number
-	local bas = Kit.basConsigne(gui)
+	local bas = Kit.basBandeau(gui)
 	return if bas then math.max(place.y, bas + 8) else place.y
 end
 

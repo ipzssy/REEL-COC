@@ -168,6 +168,42 @@ return function(T)
 		end
 	end
 
+	-- F319 : abandon pendant la pause entre deux manches. « Choisis ton dragon » recouvrait l'écran de résultat
+	do
+		local _, A = ouvrir("ar8")
+		local ps = { (joueur(A, 1, 0)), (joueur(A, 2, 0)) }
+		A.shared("Logic/AreneCombat").pas = function(m)
+			m.fini, m.score = true, 1 -- le côté A gagne la première manche
+			return {}
+		end
+		local cote, suite, sorti = {}, {}, false
+		A.shared("Net").event("ArenaEvent").FireClient = function(_, p, genre, d)
+			if genre == "debut" then
+				cote[d.toi] = p
+			elseif genre == "finManche" and not sorti then
+				sorti = true
+				task.defer(function()
+					A.envoyer("ArenaForfeit", cote.B)
+				end)
+			end
+			if p == cote.A then
+				table.insert(suite, genre)
+			end
+		end
+		A.envoyer("ArenaQueue", ps[1], "classe")
+		A.envoyer("ArenaQueue", ps[2], "classe")
+		T.ok(
+			jusque(A, 120, function()
+				A.battre(0.1)
+				return table.find(suite, "fin") ~= nil
+			end),
+			"F319 : le duel se termine"
+		)
+		local i = table.find(suite, "resultat")
+		T.ok(i ~= nil, "F319 : le résultat est envoyé dès l'abandon")
+		T.ok(i ~= nil and table.find(suite, "choix", i) == nil, "F319 : aucune nouvelle manche après le résultat")
+	end
+
 	-- l'état du combat part 10 fois par seconde (Net), même quand le serveur tourne à 60 images par seconde
 	do
 		local _, A = ouvrir("ar5")

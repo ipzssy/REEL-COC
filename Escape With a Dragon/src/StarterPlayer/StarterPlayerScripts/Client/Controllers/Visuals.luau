@@ -420,12 +420,16 @@ end
 -- translucide pour ce joueur seulement. Jamais en selle (la monture reste visible).
 local VUE_TRANSLUCIDE = 0.75 -- PROVISOIRE
 local function degagerVue(model: Model, camPos: Vector3, tete: Vector3?)
+	local proche = tete ~= nil and (model:GetPivot().Position - camPos).Magnitude < 45
+	if not proche and (model:GetAttribute("VueDegagee") or 0) == 0 then
+		return -- loin et opaque : le cas de presque tous les dragons, à chaque image
+	end
 	local corps = model:FindFirstChildWhichIsA("BasePart", true)
 	if corps and corps.LocalTransparencyModifier > 0.95 then
 		return -- déjà masqué par un autre effet (baptême de l'air, fusion) : ne rien annuler
 	end
 	local voulu = 0
-	if tete and (model:GetPivot().Position - camPos).Magnitude < 45 then
+	if tete and proche then
 		local cf, taille = model:GetBoundingBox()
 		local demi = taille / 2
 		local function dedans(q: Vector3, f: number): boolean

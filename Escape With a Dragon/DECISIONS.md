@@ -1,9 +1,12 @@
 # DECISIONS.md
 
 ## [P] 2026-12-23 — Audit avant lancement, suite (à valider par le propriétaire)
-- Gardien : il abandonne quand le voleur est 60 studs derrière le fond de son biome, choisit un autre voleur s'il y en a un et
-  repart dès que le premier revient (`Guardian.AbandonFond`). Avant, la poursuite restait affichée sans fin.
-- Dragon qui n'est plus ni monture ni compagnon : il prend un habitat libre ; s'il n'y en a pas, un message le dit.
+- Gardien : derrière le fond de son biome, il abandonne un voleur qu'il ne peut plus attraper (moitié de son corps + distance de
+  capture + 4 studs, `GuardianChase.abandonFond`), choisit un autre voleur s'il y en a un et repart dès que le premier revient.
+  Avant, la poursuite restait affichée sans fin.
+- Dragon qui n'est plus ni monture ni compagnon : il prend un habitat libre ; s'il n'y en a pas, un message le dit. L'habitat du
+  premier dragon lui reste réservé pendant qu'on le monte.
+- Autel de fusion et 3e incubateur, même touche : « Fusionner » s'affiche seulement plus près de l'autel, jamais un œuf en main.
 - Réponse à un geste (« À savoir », « Impossible ») : affichée tout de suite, même avec une fenêtre ouverte. Les autres annonces
   attendent la fermeture ; une annonce restée 1,2 s à l'écran ne revient pas.
 - Dialogue de choix : une croix, toujours, en plus du fond à toucher et de B à la manette.

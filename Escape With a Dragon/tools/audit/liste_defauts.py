@@ -53,6 +53,10 @@ def ecrire(donnees: dict) -> None:
         l.append(f"| {g} ({sens}) | {len(du)} | {ok} | {len(du) - ok} |")
     l += ["", "« Réglé » = vu en jeu, ou prouvé par un test automatique quand le défaut ne se voit pas à l'écran.", ""]
     restants = [x for x in d if not clos(x["etat"])]
+    graves = [x["id"] for x in restants if x["g"] in ("P0", "P1")]
+    l += ["## Conditions du lancement", "", "| Condition | Remplie | Où on en est |", "|---|---|---|"]
+    l.append(f"| Aucun défaut P0 ou P1 ouvert | {'NON' if graves else 'OUI'} | {', '.join(graves) or 'aucun'} |")
+    l += [f"| {c} | {e} | {detail} |" for c, e, detail in donnees["conditions"]] + [""]
     l += ["## Défauts restants", ""]
     if restants:
         l += ["| Id | Gravité | Défaut | État |", "|---|---|---|---|"]

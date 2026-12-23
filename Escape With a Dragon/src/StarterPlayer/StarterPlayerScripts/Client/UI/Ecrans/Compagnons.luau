@@ -44,7 +44,7 @@ local function bonus(d: { [string]: any }): (string, string)
 end
 
 -- l'équipe est complète : le joueur choisit lequel laisse sa place
-local function remplacer(ctx: Fenetre.Ctx, actifs: { Donnees.Dragon }, suivre: () -> ())
+local function remplacer(ctx: Fenetre.Ctx, actifs: { Donnees.Dragon }, suivre: (string?) -> ())
 	local d = Fenetre.dialogue(ctx.gui, {
 		titre = "Qui laisse sa place ?",
 		couleur = "compagnons",
@@ -64,8 +64,7 @@ local function remplacer(ctx: Fenetre.Ctx, actifs: { Donnees.Dragon }, suivre: (
 			cle = "Remplacer_" .. j,
 			clic = function()
 				d.fermer()
-				ctx.envoyer("SetDragonRole", a.uid, "none")
-				suivre()
+				suivre(a.uid)
 			end,
 		})
 	end
@@ -162,8 +161,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			valeur = t,
 			picto = p,
 			clic = function()
-				local function suivre()
-					ctx.envoyer("SetDragonRole", e.uid, "companion")
+				local function suivre(remplace: string?) -- F317 : un seul message, le serveur fait l'échange
+					ctx.envoyer("SetDragonRole", e.uid, "companion", remplace)
 				end
 				local function choisir()
 					-- audit F194 : en selle, le serveur refuse ce dragon et dit pourquoi : ne renvoyer personne avant
@@ -174,8 +173,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 					end
 					for _, a in actifs do -- même espèce : une seule place possible, la sienne
 						if a.d.species == e.d.species then
-							ctx.envoyer("SetDragonRole", a.uid, "none")
-							suivre()
+							suivre(a.uid)
 							return
 						end
 					end

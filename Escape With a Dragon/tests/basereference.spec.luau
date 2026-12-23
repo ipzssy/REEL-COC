@@ -92,6 +92,29 @@ return function(T)
 			(Vector3.new(-21.4, 2.94, -31.04) - devant).Magnitude > 5,
 			"devant l'autel, « Fusionner » reste la plus proche"
 		)
+		-- F320 : même touche que l'incubateur voisin. Devant un incubateur, œuf en main ou non, l'autel s'efface
+		local Fusion = require("../src/ReplicatedStorage/Shared/Logic/Fusion")
+		local nids = {}
+		for i = 1, 3 do
+			local p = b1:FindFirstChild("Incubateur" .. i, true)
+			nids[i] = origin:PointToObjectSpace(p.CFrame.Position) * Layout.Echelle
+		end
+		local function visible(joueur, porte)
+			local d = math.huge
+			for _, n in nids do
+				d = math.min(d, (n - joueur).Magnitude)
+			end
+			return Fusion.inviteVisible((autel - joueur).Magnitude, d, porte)
+		end
+		local versCour = (Vector3.new(0, nids[3].Y, 0) - nids[3]) * Vector3.new(0, 0, 1)
+		for _, recul in { 2.5, 3.5, 5 } do
+			for _, cote in { -2, -1, 0, 1, 2 } do
+				local joueur = nids[3] + versCour.Unit * recul + Vector3.new(cote, 0, 0)
+				T.ok(not visible(joueur, false), `3e incubateur ({recul} ; {cote}) : son invite passe avant l'autel`)
+			end
+		end
+		T.ok(visible(devant, false), "devant l'autel : « Fusionner » proposé")
+		T.ok(not visible(devant, true), "un œuf dans les mains : « Fusionner » s'efface")
 	end
 
 	local function aabb(ref, p)

@@ -1,6 +1,6 @@
 # CHANGELOG.md
 
-## Audit avant lancement — 2026-12-22 et 23 (lots 8 à 18 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
+## Audit avant lancement — 2026-12-22 et 23 (lots 8 à 19 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
 
 - **Sauvegardes et serveur** : l'absence est mesurée une fois et gardée jusqu'au calcul des gains ; les orbes du collecteur
   gardent leur valeur ; un retour rapide ne perd plus les orbes au-delà de 60 ; orbes en vol créditées au départ ; entrée
@@ -8,7 +8,7 @@
 - **Arène** : partir pendant la téléportation ne bloque plus le serveur ; serveur qui ferme = duel annulé sans conséquence ;
   résultat classé écrit avant la sauvegarde du départ ; état envoyé 10 fois par seconde au lieu de 60.
 - **Œufs et poursuites** : un quatrième œuf se range en réserve quand les incubateurs sont pleins ; un gardien abandonne
-  60 studs derrière le fond de son biome (`GameConfig.Guardian.AbandonFond`) et repart si le voleur revient ; il se pose
+  derrière le fond de son biome et repart si le voleur revient ; il se pose
   pour ramasser et décolle pour atteindre un nid perché ; un voleur est ramené au village à toute heure de la nuit.
 - **Vol** : atterrissage sans dérive (`Vol.FreinageAtterrissage`), plus d'arrêt net au-dessus d'un toit, deux dispositions
   des boutons de vol (téléphone, tablette).
@@ -39,6 +39,15 @@
     recolorés, pavage réaligné (35 maillages, `tools/studio/install_monde9_retouches.luau`) ; pelouse prolongée sous les
     collines (F146) ; chemin doré relevé.
   - Dépôt : nom en jeu du testeur masqué sur 20 anciennes images.
+- **Lot 19, relecture du code des lots 12 à 18** : treize défauts, tous corrigés (F316 à F328), puis le bandeau (F329).
+  - Dragons : la place du premier dragon est gardée pendant qu'on le monte ; changer de compagnon se fait en un seul échange ;
+    la part de la monture compte dans la Fusion.
+  - Poursuite : distance d'abandon calculée avec la taille du gardien (`GuardianChase.abandonFond`).
+  - Duel : abandonner entre deux manches garde l'écran de résultat.
+  - Base : devant un incubateur, la touche ne propose plus la Fusion ; la passerelle du marais ne s'efface plus.
+  - Cadeaux du jour : plus de bouton par-dessus, plus de réouverture seule, bon choix à la manette.
+  - Interface : un seul bandeau pour l'introduction et la recherche d'un adversaire (`Royaume.bandeau`, `Hud.bandeau`) ;
+    « Quitter » la piste au même style ; le titre du gardien ne couvre plus le sac.
 - **Tests** : nouvelles suites `arene_serveur`, `absence`, `incubateurs`, `appareil`, `onglets`, `depart`, `graphismes`,
   `annonces`, `formedecor`.
 - Rectification : le message du commit 3c8d2a2 annonce « 33 textes et 21 textes d'économie corrigés ». Deux points n'ont pas été

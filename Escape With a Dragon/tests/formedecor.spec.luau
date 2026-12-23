@@ -55,4 +55,6 @@ return function(T)
 		end
 	end
 	T.ok(n >= 300, `{n} maillages décrits`)
+	-- F325 : la passerelle du marais et ses lanternes, un seul maillage chacune sur tout le chemin
+	T.ok(not vus["133335516981195"] and not vus["140094193252163"], "la passerelle ne s'efface jamais")
 end

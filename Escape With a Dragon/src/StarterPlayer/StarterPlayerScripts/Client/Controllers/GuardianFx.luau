@@ -36,6 +36,7 @@ local GuardianPose = require(ReplicatedStorage.Shared.Logic.GuardianPose)
 local GuardianHit = require(ReplicatedStorage.Shared.Logic.GuardianHit)
 local Sensations = require(ReplicatedStorage.Shared.Logic.Sensations)
 local SensationsJeu = require(ReplicatedStorage.Shared.Config.SensationsJeu)
+local Hud = require(script.Parent.Parent.UI.Hud)
 local Kit = require(script.Parent.Parent.UI.Kit)
 local Capture = require(ReplicatedStorage.Shared.Logic.Capture)
 local CaptureCfg = require(ReplicatedStorage.Shared.Config.Capture)
@@ -926,6 +927,7 @@ local function presentation(info: Guardians.Guardian, part: BasePart)
 	frame.Size = UDim2.new(0.6, 0, 0, haut)
 	frame.Parent = gui
 	gui.Parent = pg
+	Hud.titre(3.5)
 	local nom = part:FindFirstChildOfClass("BillboardGui")
 	if nom then
 		nom.Enabled = false

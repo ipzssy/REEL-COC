@@ -3,9 +3,10 @@
 -- 1. Play avec un profil d'essai isolé (ServerStorage « ProfilVierge »).
 -- 2. Serveur : workspace.Monde.Base2/Base3/Base4:SetAttribute("Rebirths", 1 / 6 / 3), attendre 2 s.
 -- 3. Capture de chaque vue : { défaut, texte, caméra, point visé, "nuit" si la vue se juge la nuit }.
--- Vérifié le 2026-12-23 (lancer de rayon) : aucune vue n'est bouchée par un mur visible.
+-- 4. Biomes : passer par _G.CAM (pilote_audit) et attendre 2 s, le niveau de détail suit la vraie caméra.
+-- Vérifié le 2026-12-23 (rayon, puis volumes du décor pour les nids) : aucune vue n'est bouchée par un mur ou un arbre.
 local V = Vector3.new
-return {
+local vues = {
 	{ "F31 F238", "incubateurs vus de l'entrée", V(-97, 7, -97), V(-114.6, 3.5, -122) },
 	{ "F287", "cristaux au pied d'un incubateur", V(-119, 4, -115.5), V(-123.4, 1.2, -123) },
 	{ "F137", "cristaux du collecteur", V(-106.5, 4, -97), V(-110.1, 2, -99.5) },
@@ -35,3 +36,20 @@ return {
 	{ "F94", "bout du monde, biome 12", V(0, 16, -3236), V(0, 26, -3322), "nuit" },
 	{ "F283 F197", "nid 1 du biome 1", V(-40, 12, -246), V(-62, 4, -260), "nuit" },
 }
+for i = 1, 12 do
+	local zc = -200 - (i - 0.5) * 260
+	table.insert(
+		vues,
+		{ "F54 F314", "biome " .. i .. ", même vue que les planches 01 et 02", V(-20, 26, zc + 124), V(5, 8, zc) }
+	)
+	-- 1, 8 et 11 : caméra décalée, un cerisier ou une géode la bouchait
+	local cam = if i == 1
+		then V(-43, 10, zc + 77)
+		elseif i % 3 == 2 and i > 6 then V(-42, 10, zc + 72)
+		else V(-46, 10, zc + 81)
+	table.insert(vues, { "F313", "nid 1 du biome " .. i, cam, V(-62, 4, zc + 70) })
+	if i % 3 == 1 then
+		table.insert(vues, { "F313", "nid perché du biome " .. i, V(56, 41, zc + 108), V(74, 33, zc + 96) })
+	end
+end
+return vues

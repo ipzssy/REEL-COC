@@ -15,10 +15,11 @@ renvoient à cette liste.
 - **Aplats de couleur unie** : nom en jeu du testeur, masqué exprès.
 - **AVANT** : interface ou décor avant la correction. Un écran a pu être corrigé en plusieurs fois : dans ce cas, chaque APRÈS
   montre la correction citée, et la planche finale (`11`, `17c`) montre l'état actuel.
+- **Bandeau de l'introduction** : sombre sur les planches `07` à `09`, `17a` et `19a` ; le nouveau est sur la planche `20`.
 - **Mots** : quelques textes ont encore changé après la capture (« couveuse » est devenu « incubateur »).
 - **Corrigé, mais pas encore regardé en 3D** : les nids, les chemins, les troncs et le pavage des biomes (F313, F314), le décor
   qui s'efface devant la caméra (F310), la hauteur du chemin doré (F312), et les petits décors du village, des bases et du
-  Colisée (F281 à F299). Les planches `01`, `02` et `16` ont été prises avant ces retouches.
+  Colisée (F283 à F299). Les planches `01`, `02` et `16` ont été prises avant ces retouches.
 
 ## Les planches
 
@@ -42,6 +43,7 @@ renvoient à cette liste.
 | `17a`, `17b`, `17c` | Téléphone ; `17c` : état actuel | numéros écrits sur la planche |
 | `18a`, `18b` | Tablette et télé | F90, F141, F149, F156, F176, F198, F202, F308 |
 | `19a`, `19b`, `19c` | Détails d'interface | numéros écrits sur la planche |
+| `20` | Bandeau de l'introduction, recherche d'un adversaire, cadeaux, fusion | F321, F328, F329 |
 
 ## Questions pour ChatGPT
 

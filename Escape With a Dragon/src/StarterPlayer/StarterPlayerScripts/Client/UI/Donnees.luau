@@ -228,21 +228,23 @@ function Donnees.dragons(s: { [string]: any }): { Dragon }
 	end
 	return l
 end
-function Donnees.production(s: { [string]: any }): (number, number, number) -- pièces/min, orbes/min, dragons posés
-	local t, o, n = 0, 0, 0
-	-- V324 corrections : la monture produit à rythme réduit (Shared/Logic/ProductionMonture, même règle que le serveur)
+-- part de sa production qu'un dragon donne en ce moment : 1 dans un habitat, moins pour la monture, 0 en réserve
+-- (V324 corrections, même règle que le serveur : Shared/Logic/ProductionMonture)
+function Donnees.partProduction(s: { [string]: any }): (Dragon) -> number
 	local monte = if s.mounted then Players.LocalPlayer:GetAttribute("MontureDepart") else nil
 	local uidM = ProductionMonture.uid(s.dragons, if type(monte) == "string" then monte else nil)
-	local ratio = GameConfig.Production.MontureRatio
+	return function(e: Dragon): number
+		return if e.d.slot then 1 elseif e.uid == uidM then GameConfig.Production.MontureRatio else 0
+	end
+end
+function Donnees.production(s: { [string]: any }): (number, number, number) -- pièces/min, orbes/min, dragons posés
+	local t, o, n = 0, 0, 0
+	local part = Donnees.partProduction(s)
 	for _, e in Donnees.dragons(s) do
-		if e.d.slot then
-			t += e.v.parMin
-			o += e.v.orbesMin
-			n += 1
-		elseif e.uid == uidM then
-			t += e.v.parMin * ratio
-			o += e.v.orbesMin * ratio
-		end
+		local k = part(e)
+		t += e.v.parMin * k
+		o += e.v.orbesMin * k
+		n += if e.d.slot then 1 else 0
 	end
 	return t, o, n
 end

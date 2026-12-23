@@ -16,6 +16,14 @@ export type DragonIn = {
 }
 export type Recipe = { inputs: { string }, result: string, sameSpecies: boolean? }
 
+-- F320 : l'autel est à six studs du 3e incubateur, sur la même touche. « Fusionner » ne s'affiche que pour un joueur
+-- nettement plus près de l'autel que d'un incubateur, et jamais un œuf dans les mains (E ouvrait la Fusion au lieu de le
+-- poser). Distances en studs du joueur à l'invite de l'autel et à l'incubateur le plus proche.
+local AVANCE = 2.5
+function Fusion.inviteVisible(autel: number, incubateur: number, porteOeuf: boolean): boolean
+	return not porteOeuf and autel + AVANCE < incubateur
+end
+
 -- Index de la recette applicable à deux mutations (ordre indifférent), ou nil.
 function Fusion.findRecipe(recipes: { Recipe }, mutA: string, mutB: string): (number?, Recipe?)
 	for i, r in recipes do
@@ -70,7 +78,8 @@ end
 -- Bilan économique affiché avant confirmation. perMin : pièces/minute de chaque dragon une fois placé.
 --   before/after : production cumulée des deux dragons, puis du dragon obtenu ; change : écart relatif (-0,25 = -25 %)
 --   perSlot : gain par emplacement occupé (comparé à la moyenne des deux dragons)
---   baseBefore/baseAfter : effet immédiat sur la base (seuls les dragons placés produisent).
+--   baseBefore/baseAfter : effet immédiat sur la base. partA, partB : part de sa production que chaque dragon donne en ce
+--   moment (1 dans un habitat, 0 en réserve, MontureRatio pour la monture : F328, elle était comptée à zéro).
 export type Balance = {
 	before: number,
 	after: number,
@@ -83,8 +92,8 @@ function Fusion.balance(
 	perMinA: number,
 	perMinB: number,
 	perMinResult: number,
-	placedA: boolean,
-	placedB: boolean,
+	partA: number,
+	partB: number,
 	resultPlaced: boolean
 ): Balance
 	local before = perMinA + perMinB
@@ -96,7 +105,7 @@ function Fusion.balance(
 		after = perMinResult,
 		change = rel(perMinResult, before),
 		perSlot = rel(perMinResult, before / 2),
-		baseBefore = (if placedA then perMinA else 0) + (if placedB then perMinB else 0),
+		baseBefore = perMinA * partA + perMinB * partB,
 		baseAfter = if resultPlaced then perMinResult else 0,
 	}
 end

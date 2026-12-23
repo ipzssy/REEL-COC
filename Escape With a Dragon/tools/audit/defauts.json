@@ -12,6 +12,48 @@
   "Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/` (« planche 10 » = fichiers `10…`). Le jeu n'est pas publié ; la sauvegarde",
   "personnelle n'est jamais utilisée."
  ],
+ "conditions": [
+  [
+   "Introduction jouable en entier",
+   "OUI",
+   "Jouée du début à la fin, au clavier puis au doigt sur téléphone simulé ; plan d'ouverture encore à regarder (F1, F140)"
+  ],
+  [
+   "Boucle principale vérifiée",
+   "OUI",
+   "Vol d'un œuf, éclosion, production, récolte, vente, lézards, fusion et Rebirth faits dans de vraies parties"
+  ],
+  [
+   "Sauvegardes fiables",
+   "OUI",
+   "Vraie déconnexion puis retour, verrous et pannes testés automatiquement"
+  ],
+  [
+   "Multijoueur vérifié",
+   "NON",
+   "Un duel à deux joueurs essayé le 18 décembre, avant l'audit ; quatre vrais joueurs jamais essayés"
+  ],
+  [
+   "Performances acceptables",
+   "EN PARTIE",
+   "53,7 images par seconde dans la base d'un débutant ; bases pleines à mesurer, Studio affiché"
+  ],
+  [
+   "Essais sur de vrais appareils",
+   "NON",
+   "Téléphones, tablettes et télé seulement simulés ; aucune vraie manette"
+  ],
+  [
+   "Retours de plusieurs testeurs",
+   "NON",
+   "Seul le propriétaire a joué"
+  ],
+  [
+   "Images publicitaires fidèles au jeu",
+   "NON",
+   "À refaire avec l'interface et le décor actuels"
+  ]
+ ],
  "defauts": [
   {
    "id": "C2",
@@ -3156,8 +3198,8 @@
    "repro": "Tourner le téléphone plusieurs fois",
    "cause": "Écoute absente de la liste à couper",
    "fix": "La ranger dans la liste coupée",
-   "etat": "PS",
-   "preuve": "Relu seulement : le nombre d'écoutes ne se mesure pas en jeu"
+   "etat": "PSV",
+   "preuve": "22 reconstructions de l'interface en jeu : mémoire inchangée (8,64 Mo avant et après)"
   },
   {
    "id": "F282",
@@ -3167,8 +3209,8 @@
    "repro": "S'éloigner puis revenir plusieurs fois",
    "cause": "Écoute jamais coupée quand le décor est retiré",
    "fix": "La couper au retrait du décor",
-   "etat": "PS",
-   "preuve": "Relu seulement : le nombre d'écoutes ne se mesure pas en jeu"
+   "etat": "PSV",
+   "preuve": "60 retraits de 39 lumières et émetteurs en jeu : mémoire inchangée (88 puis 84 Ko)"
   },
   {
    "id": "F283",
@@ -3532,6 +3574,171 @@
    "fix": "Bouton descendu de l'épaisseur du liseré, aligné sur le titre",
    "etat": "PSV",
    "preuve": "Avant et après en jeu ; état final, planche 10"
+  },
+  {
+   "id": "F316",
+   "g": "P2",
+   "titre": "Un dragon rappelé, éclos ou fusionné prenait l'habitat du premier dragon pendant qu'on le montait",
+   "lieu": "Base ; compagnons, éclosion, fusion",
+   "repro": "Monter le premier dragon, puis rappeler un compagnon avec une base pleine",
+   "cause": "La place quittée par le premier dragon n'était pas gardée",
+   "fix": "Cette place reste réservée ; l'autre dragon attend dans le menu Dragons et le joueur est prévenu",
+   "etat": "PSTV",
+   "preuve": "tests/transactions.spec.luau ; en jeu : compagnon en réserve, premier dragon revenu chez lui à la descente"
+  },
+  {
+   "id": "F317",
+   "g": "P2",
+   "titre": "Base pleine : en changeant de compagnon, un habitat restait vide et l'ancien compagnon en réserve",
+   "lieu": "Menu Dragons, Compagnons",
+   "repro": "Base pleine, trois compagnons ; en remplacer un",
+   "cause": "Deux demandes séparées : la première ne trouvait aucune place",
+   "fix": "Une seule demande d'échange, traitée d'un coup par le serveur",
+   "etat": "PSTV",
+   "preuve": "tests/transactions.spec.luau ; échange fait à l'écran, une seule notification"
+  },
+  {
+   "id": "F318",
+   "g": "P2",
+   "titre": "Voleur arrêté derrière la frontière du fond : la poursuite ne finissait pas",
+   "lieu": "Fond des 12 biomes",
+   "repro": "Voler un œuf, s'arrêter 14 à 60 studs derrière la frontière",
+   "cause": "Distance d'abandon plus grande que la portée du gardien",
+   "fix": "Distance calculée avec la taille du gardien : il laisse un voleur qu'il ne peut plus attraper",
+   "etat": "PSTV",
+   "preuve": "tests/guardianchase.spec.luau, 12 biomes ; en jeu, biome 1 : poursuite finie 26 studs derrière la frontière"
+  },
+  {
+   "id": "F319",
+   "g": "P3",
+   "titre": "Duel : abandonner entre deux manches fermait l'écran de résultat",
+   "lieu": "Colisée",
+   "repro": "Perdre une manche, abandonner pendant la pause",
+   "cause": "Après la pause, une manche de plus commençait et recouvrait le résultat",
+   "fix": "La pause s'arrête dès que le duel est jugé",
+   "etat": "PSTV",
+   "preuve": "tests/arene_serveur.spec.luau ; en jeu : écran « Défaite » resté affiché"
+  },
+  {
+   "id": "F320",
+   "g": "P3",
+   "titre": "Devant le 3e incubateur, la touche ouvrait la Fusion",
+   "lieu": "Base, autel de fusion",
+   "repro": "Un œuf en main, aller au 3e incubateur",
+   "cause": "Autel à six studs, sur la même touche",
+   "fix": "« Fusionner » s'efface près d'un incubateur ou avec un œuf en main",
+   "etat": "PSTV",
+   "preuve": "tests/basereference.spec.luau ; en jeu : une seule invite à chaque place"
+  },
+  {
+   "id": "F321",
+   "g": "P2",
+   "titre": "Panneau du Roll et bouton « Quitter » cliquables par-dessus « Cadeaux du jour »",
+   "lieu": "Base",
+   "repro": "Ouvrir le cadeau près du levier du Roll",
+   "cause": "Cette fenêtre n'était pas comptée comme ouverte",
+   "fix": "Ils s'effacent, puis reviennent",
+   "etat": "PSV",
+   "preuve": "Vu en jeu près du levier"
+  },
+  {
+   "id": "F322",
+   "g": "P2",
+   "titre": "Téléphone : « Cadeaux du jour » se fermait et se rouvrait tout seul",
+   "lieu": "Interface, téléphone",
+   "repro": "Ouvrir le cadeau au téléphone",
+   "cause": "Un changement de la bande du haut refaisait toute l'interface",
+   "fix": "Pas de reconstruction tant que la fenêtre est ouverte",
+   "etat": "PSV",
+   "preuve": "Téléphone simulé : même fenêtre pendant 5 s"
+  },
+  {
+   "id": "F323",
+   "g": "P3",
+   "titre": "Manette : à la deuxième ouverture, « Plus tard » était choisi d'avance",
+   "lieu": "Cadeaux du jour, télé",
+   "repro": "Ouvrir, fermer, rouvrir le cadeau à la manette",
+   "cause": "Le dernier bouton choisi était gardé en mémoire",
+   "fix": "Le choix repart sur « Récupérer »",
+   "etat": "PSV",
+   "preuve": "Télé simulée : « Récupérer » choisi aux deux ouvertures"
+  },
+  {
+   "id": "F324",
+   "g": "P3",
+   "titre": "« Cadeaux du jour » revenait tout seul après « Plus tard »",
+   "lieu": "Cadeaux du jour",
+   "repro": "Ouvrir le cadeau soi-même, choisir « Plus tard »",
+   "cause": "L'ouverture automatique ne savait pas qu'il avait été vu",
+   "fix": "Elle ne se fait plus une fois la fenêtre vue",
+   "etat": "PSV",
+   "preuve": "En jeu : aucune réouverture en 20 s de marche"
+  },
+  {
+   "id": "F325",
+   "g": "P2",
+   "titre": "Marais : passerelle et lanternes effacées d'un bout à l'autre",
+   "lieu": "Biomes 4 et 10",
+   "repro": "Marcher sur la passerelle",
+   "cause": "Un seul modèle de 247 studs : l'effacement du décor le prenait en entier",
+   "fix": "Passerelle et pièces de moins de 4 studs de haut exclues",
+   "etat": "PSTV",
+   "preuve": "tests/formedecor.spec.luau ; en jeu : aucun effacement sur toute la marche"
+  },
+  {
+   "id": "F326",
+   "g": "P3",
+   "titre": "Le titre du gardien couvrait la carte « Sac à dos »",
+   "lieu": "Première approche d'un gardien",
+   "repro": "Approcher un gardien pour la première fois",
+   "cause": "Même place à l'écran",
+   "fix": "La carte s'efface pendant le titre",
+   "etat": "PSV",
+   "preuve": "En jeu, biome 2 : carte effacée 3,5 s, puis revenue"
+  },
+  {
+   "id": "F327",
+   "g": "P3",
+   "titre": "La flèche de la carte « Objectif » ne se retournait plus",
+   "lieu": "Interface, en bas à droite",
+   "repro": "Plier puis déplier la carte",
+   "cause": "La flèche était cherchée sous un ancien nom",
+   "fix": "Nom corrigé",
+   "etat": "PSV",
+   "preuve": "Vue pliée et dépliée en jeu"
+  },
+  {
+   "id": "F328",
+   "g": "P3",
+   "titre": "Fusion : la part de la monture était oubliée",
+   "lieu": "Menu Dragons, Fusion",
+   "repro": "Choisir sa monture pour la fusion",
+   "cause": "Seuls les dragons posés étaient comptés",
+   "fix": "La monture compte pour moitié, comme dans la production",
+   "etat": "PSTV",
+   "preuve": "tests/fusion.spec.luau ; en jeu : 194 par minute pour une monture"
+  },
+  {
+   "id": "F329",
+   "g": "P3",
+   "titre": "Bandeau de l'introduction : ancien style, trop bas au téléphone",
+   "lieu": "Introduction, recherche d'un adversaire, « Quitter » la piste",
+   "repro": "Commencer une partie au téléphone",
+   "cause": "Dessiné à part, à une place fixe",
+   "fix": "Un seul bandeau au style du jeu, placé par l'interface ; boutons d'au moins 42 pixels au doigt",
+   "etat": "PSV",
+   "preuve": "Neuf formats simulés : texte entier, rien de couvert ; « Annuler » essayé sur une vraie recherche ; planche 20"
+  },
+  {
+   "id": "F330",
+   "g": "P3",
+   "titre": "Calculs faits à chaque image pour des objets lointains",
+   "lieu": "Socles du Roll, dragons des bases",
+   "repro": "Relever le coût des scripts avec quatre bases pleines",
+   "cause": "Aucun arrêt selon la distance",
+   "fix": "Rien n'est calculé quand l'objet est loin",
+   "etat": "PSV",
+   "preuve": "Socles : 0,09 puis 0,03 ms par image ; total des scripts inchangé, environ 2 ms (Studio réduit : ce n'est pas une mesure d'images par seconde)"
   }
  ]
 }

@@ -33,6 +33,7 @@ local fenetre: Fenetre.Dialogue? = nil
 local cartes: { Carte } = {}
 local boutons: { recuperer: Kit.Bouton, plusTard: Kit.Bouton, demain: Kit.Bouton }? = nil
 local dejaOuvert = false
+local vue = false -- ouverte au moins une fois pendant cette visite, par sa case ou toute seule
 local introJouee = false -- audit F22 : introduction jouée pendant cette session, aucune fenêtre ne s'ouvre toute seule
 
 local function etat(): Cadeaux.Etat
@@ -219,7 +220,7 @@ end
 -- assombries et cochées. Fermer ne fait rien perdre : le serveur garde le cadeau jusqu'à ce qu'il soit récupéré.
 local LARGE, GRANDE, ECART, HAUT = 8.6, 10.4, 0.9, 17 -- rem
 local function construire(d: Fenetre.Dialogue)
-	fenetre = d
+	fenetre, vue = d, true
 	table.clear(cartes)
 	table.clear(vignettes)
 	Kit.texte(
@@ -368,7 +369,7 @@ local function essayerOuvrir()
 			-- attend un moment calme (2 s minimum), écran libre ; si l'action reprend, la fenêtre se ferme seule
 			repeat
 				task.wait(2)
-			until not dispo() or (calme() and ouvrir())
+			until vue or not dispo() or (calme() and ouvrir()) -- F324 : déjà vue, elle ne revient pas toute seule
 		end)
 	end
 end

@@ -19,6 +19,9 @@ local GameConfig = require(Shared.Config.GameConfig)
 local Piste = require(Shared.Logic.PisteDraconique)
 local Net = require(Shared.Net)
 local Scene = require(script.Parent.Scene)
+local Hud = require(script.Parent.Parent.UI.Hud)
+local Kit = require(script.Parent.Parent.UI.Kit)
+local Royaume = require(script.Parent.Parent.UI.Royaume)
 
 local PisteFx = {}
 local lp = Players.LocalPlayer
@@ -359,59 +362,42 @@ local ui: { [string]: any } = {}
 
 -- V324 (brief §7) : plus de grande fenêtre noire. Seul reste un petit bouton discret « Quitter » ; les gains RÉELS
 -- s'animent autour du personnage (chiffres qui montent, éclairs, traînée de vent), l'œuf évolue dans ses bras.
-local function construireUi()
-	local g = Instance.new("ScreenGui")
-	g.Name = "PisteDraconique"
-	g.ResetOnSpawn = false
-	g.Enabled = false
-	g.DisplayOrder = 4
-	local q = Instance.new("TextButton")
-	q.Name = "Quitter"
-	q.AnchorPoint = Vector2.new(0.5, 0)
-	q.Position = UDim2.new(0.5, 0, 0, 108) -- audit F23 : sous Accueil / Sauvage et sous le bandeau de l'introduction
-	q.Size = UDim2.fromOffset(118, 34)
-	q.BackgroundColor3 = Color3.fromRGB(60, 40, 28)
-	q.BackgroundTransparency = 0.25
-	q.Font = FONT
-	q.Text = "Quitter" -- la police n'a pas de croix : un vide décalait le mot
-	q.TextColor3 = Color3.fromRGB(255, 230, 190)
-	q.TextScaled = true
-	q.Parent = g
-	local c4 = Instance.new("UICorner")
-	c4.CornerRadius = UDim.new(0.5, 0)
-	c4.Parent = q
-	local s4 = Instance.new("UIStroke")
-	s4.Thickness = 2
-	s4.Color = Color3.fromRGB(255, 190, 70)
-	s4.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	s4.Parent = q
-	local pad = Instance.new("UIPadding")
-	pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 5), UDim.new(0, 5)
-	pad.Parent = q
-	ui.quitter = q
-	ui.gui = g
+-- Aux tailles du HUD (avant : 34 pixels de haut partout, trop petit pour un doigt).
+local function construireUi(clic: () -> ())
+	local cle = `{Kit.format} {Kit.rem} {Kit.manette}`
+	if ui.cle == cle then
+		return
+	end
+	local ancien = ui.gui
+	local g = Kit.creer("ScreenGui", nil, {
+		Name = "PisteDraconique",
+		ResetOnSpawn = false,
+		Enabled = ancien ~= nil and ancien.Enabled,
+		ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, -- comme le HUD
+		DisplayOrder = 4,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	})
+	local tel = Kit.tel()
+	ui.quitter = Kit.bouton(g, "Quitter", { cle = "Quitter", c = "blanc", t = if tel then 1.4 else 1.25 }, {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Size = UDim2.fromOffset(Kit.px(if tel then 9 else 8), math.max(42, Kit.px(3))),
+	}, clic).o
+	ui.gui, ui.cle, ui.haut, ui.ecart = g, cle, Kit.px(Hud.sousNavigation()), Kit.px(0.8)
 	g.Parent = lp:WaitForChild("PlayerGui")
+	if ancien then
+		ancien:Destroy()
+	end
 end
 
--- Petit écran (audit F179) : à 108 px du haut, « Quitter » tombait au milieu de la vue, sur le personnage. Il se place
--- juste sous Accueil / Sauvage, sous la consigne de l'introduction ou sous la bulle de conseil si elles sont affichées.
+-- « Quitter » : juste sous Accueil / Sauvage, et sous ce qui s'y trouve déjà (consigne de l'introduction, recherche d'un
+-- adversaire, bulle de conseil). Audits F23 et F179 : à 108 pixels fixes, il tombait sur le personnage au téléphone.
 local function placerQuitter(hud: Instance?)
 	local g = ui.gui
-	local y = 108
-	if math.min(g.AbsoluteSize.X, g.AbsoluteSize.Y) <= 500 then
-		y = 8
-		local intro = lp.PlayerGui:FindFirstChild("Introduction") :: ScreenGui?
-		local conseil = (hud and hud:FindFirstChild("Tutoriel")) :: GuiObject?
-		for _, x in
-			{
-				if intro and intro.Enabled then intro:FindFirstChild("Consigne") else nil,
-				if conseil and conseil.Visible then conseil:FindFirstChild("Bulle") else nil,
-			} :: { any }
-		do
-			if x.Visible then
-				y = math.max(y, x.AbsolutePosition.Y + x.AbsoluteSize.Y - g.AbsolutePosition.Y + 8)
-			end
-		end
+	local y = math.max(ui.haut, (Kit.basBandeau(g) or 0) + ui.ecart)
+	local conseil = (hud and hud:FindFirstChild("Tutoriel")) :: GuiObject?
+	local bulle = (if conseil and conseil.Visible then conseil:FindFirstChild("Bulle") else nil) :: GuiObject?
+	if bulle and bulle.Visible and bulle.AbsolutePosition.Y - g.AbsolutePosition.Y < 0.5 * g.AbsoluteSize.Y then
+		y = math.max(y, bulle.AbsolutePosition.Y + bulle.AbsoluteSize.Y - g.AbsolutePosition.Y + ui.ecart)
 	end
 	ui.quitter.Position = UDim2.new(0.5, 0, 0, y)
 end
@@ -593,8 +579,7 @@ local function courir(dt: number)
 end
 
 function PisteFx.start()
-	construireUi()
-	ui.quitter.Activated:Connect(function()
+	local function clic()
 		Net.event("Piste"):FireServer("quitter")
 		suspenduJusqua = os.clock() + 3 -- audit F123 : la course automatique reprenait aussitôt la main
 		local i = lp:GetAttribute("PisteBase") :: number?
@@ -603,7 +588,16 @@ function PisteFx.start()
 		if i and hum then
 			hum:MoveTo((centre(i) * CFrame.new(CFG.RayonZone + 3, 0, 0)).Position) -- vers l'allée
 		end
-	end)
+	end
+	local function preparerUi()
+		Hud.avec(function()
+			Royaume.dans(function()
+				construireUi(clic)
+			end)
+		end)
+	end
+	preparerUi()
+	Hud.Change.Event:Connect(preparerUi) -- HUD reconstruit à une autre taille : le bouton suit
 	local function suivre(p: Player)
 		local precedent = niveauDe(p)
 		p:GetAttributeChangedSignal("Entrainement"):Connect(function()

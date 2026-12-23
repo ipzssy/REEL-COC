@@ -624,7 +624,7 @@ local function placer(b: GuiObject, g: ScreenGui, r: { number }?, menu: boolean)
 	if Kit.format == "Phone" or Kit.format == "Tablet" then
 		-- au doigt : toujours en haut au centre, jamais au milieu de l'écran (CQ V8 : pouces et vue libres). Audit F175 :
 		-- quand le conseil visait un bouton, elle allait dans un coin et couvrait le cadeau du jour et le joystick.
-		local x, y = (W - w) / 2, Kit.px(5) + haut
+		local x, y = (W - w) / 2, math.max(Kit.px(5), Kit.basBandeau(g) or 0) + haut
 		if Kit.tel() and y + h > Kit.px(13) then -- avec un bouton, elle descend au niveau des notifications (Notifs)
 			x = math.min(x, W - Kit.px(32.6) - w)
 		end

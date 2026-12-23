@@ -858,4 +858,58 @@ function Royaume.ornements(f: GuiObject, rang: number, couleur: Color3)
 	end
 end
 
+-- Bandeau d'une phrase sur parchemin cerclé d'or, ses boutons à droite (placé par Hud.bandeau : `haut` depuis le haut de
+-- l'écran, `cote` à laisser libre de chaque côté, en rem). Sa largeur suit la phrase, qui se réduit si elle est trop
+-- longue. `ecrire` se rappelle ensuite de n'importe où (seul : sans les boutons).
+export type BoutonBandeau = { cle: string, texte: string, l: number, clic: () -> () }
+export type Bandeau = { f: Frame, boutons: { Kit.Bouton }, ecrire: (string, boolean?) -> () }
+function Royaume.bandeau(gui: ScreenGui, nom: string, liste: { BoutonBandeau }, haut: number, cote: number): Bandeau
+	local tel, rem = Kit.tel(), Kit.rem
+	local t = if tel then 1.6 else 1.45
+	local hb = math.max(2.7, if Kit.doigt() then 42 / rem else 0) -- 42 pixels : la taille d'un doigt
+	local f = Kit.boite(gui, {
+		Name = nom,
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = dim(0.5, 0, 0, haut),
+		Size = dim(0, 10, 0, hb + 1),
+	}, { coin = 1.2, trait = 0.2, couleur = Royaume.CONTOUR })
+	degrade(f, 90, 0, hex("fff6dc"), 0.5, hex("f6e7c6"), 1, hex("ead4a4"))
+	local lisere = Kit.zone(f, { Name = "Lisere", Position = dim(0, 0.2, 0, 0.2), Size = dim(1, -0.4, 1, -0.4) })
+	Kit.coin(lisere, 1)
+	Kit.contour(lisere, 0.14, Royaume.LISERE)
+	local droite = 0.5
+	local boutons: { Kit.Bouton } = {}
+	for i = #liste, 1, -1 do
+		local b = liste[i]
+		boutons[i] = Kit.bouton(f, b.texte, { cle = b.cle, c = "blanc", t = 1.05 }, {
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = dim(1, -droite, 0.5, 0),
+			Size = dim(0, b.l, 0, hb),
+		}, b.clic)
+		droite += b.l + 0.8
+	end
+	local texte = Kit.texte(f, "", { t = t, police = "gras", ajuste = true, x = Enum.TextXAlignment.Center }, {
+		Name = "Phrase",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = dim(0, 1.1, 0.5, 0),
+	})
+	local function ecrire(phrase: string, seul: boolean?)
+		for _, b in boutons do
+			b.o.Visible = not seul
+		end
+		local marges = (1.1 + (if seul then 1.1 else droite + 0.1)) * rem
+		local avant = Kit.rem
+		Kit.rem = rem
+		local large = Kit.mesure(string.gsub(phrase, "%d", "0"), t, "gras").X -- un compteur ne fait pas trembler le cadre
+		Kit.rem = avant
+		texte.Text = phrase
+		texte.Size = UDim2.new(1, -marges, 0, texte.Size.Y.Offset)
+		f.Size = UDim2.fromOffset(
+			math.min(math.ceil(large + marges) + 3, gui.AbsoluteSize.X - 2 * cote * rem),
+			f.Size.Y.Offset
+		)
+	end
+	return { f = f, boutons = boutons, ecrire = ecrire }
+end
+
 return Royaume

@@ -1,8 +1,8 @@
 # TESTS.md
 
-## Audit avant lancement — 2026-12-22 et 23 (place privée v343 à v400, rien publié)
+## Audit avant lancement — 2026-12-22 et 23 (place privée v343 à v406, rien publié)
 
-Chaque partie a son propre profil neuf (`Audit_debutant_1` à `Audit_debutant_44`) : la sauvegarde personnelle n'est ni lue ni
+Chaque partie a son propre profil neuf (`Audit_debutant_1` à `Audit_debutant_49`) : la sauvegarde personnelle n'est ni lue ni
 écrite. Le détail, défaut par défaut, est dans AUDIT_AVANT_LANCEMENT.md ; les images dans `CAPTURES/AUDIT_AVANT_LANCEMENT/`.
 
 **Vu en jeu, Studio affiché (22 décembre)**
@@ -35,15 +35,23 @@ Chaque partie a son propre profil neuf (`Audit_debutant_1` à `Audit_debutant_44
 | Sept lézards tirés puis adoptés, récolte au collecteur | sept orbes dans le sac, vendues sur le tapis vert |
 | Décor entre la caméra et le joueur | effacé, puis rendu (mesuré ; image à regarder) |
 | Les 48 nids après retouche | œuf posé sur son coussin (mesuré ; image à regarder) |
+| Voleur arrêté 26 studs derrière la frontière du fond, biome 1 | poursuite finie |
+| Compagnon rappelé pendant qu'on monte le premier dragon ; échange de compagnon, base pleine | chacun revient à sa place, un seul message |
+| Duel : abandon entre deux manches | l'écran de résultat reste |
+| Bandeau de l'introduction et de la recherche d'un adversaire, neuf formats | texte entier, rien de couvert, boutons d'au moins 42 pixels au doigt |
+| Cadeaux du jour sur PC, téléphone et télé | la fenêtre ne se rouvre pas seule ; « Récupérer » choisi d'avance à la manette |
+| Mémoire : 27 ouvertures de fenêtres, trois tours des 12 biomes, 22 reconstructions de l'interface, 4 éclosions, 4 fusions, 7 duels | jeu : de 8,4 à 9,0 Mo côté joueur, 4,6 Mo côté serveur ; aucune accumulation |
+| Coût des scripts du joueur, quatre bases pleines (`tools/studio/cout_scripts.luau`) | environ 2 ms par image ; le rendu n'est pas compté : ce n'est pas une mesure d'images par seconde |
 
 **Appareils simulés par Studio** (jamais de vrais appareils) : iPhone 16 Pro, iPhone 7, Galaxy A06, iPad 9 et 10, Redmi Pad, Xbox,
 PC 1366 × 768. Introduction complète au doigt sur iPhone et Galaxy A06.
 
-**Automatique** : `tools/check.sh`, 271 824 assertions, aucune suite en échec. Les suites `arene_serveur`, `absence`, `annonces`
+**Automatique** : `tools/check.sh`, 271 727 assertions, aucune suite en échec. Les suites `arene_serveur`, `absence`, `annonces`
 et `basereference` échouent bien sur l'ancien code.
 
 **Relecture indépendante** : cinq relecteurs automatiques ont regardé les planches sans connaître les corrections. Leurs
-remarques ont donné les fiches F300 à F315 ; quatre ont été écartées après contrôle dans le jeu.
+remarques ont donné les fiches F300 à F315 ; quatre ont été écartées après contrôle dans le jeu. Quatre autres ont relu le code
+des lots 12 à 18 : treize défauts réels, tous corrigés (F316 à F328).
 
 **Pas encore vérifié**
 

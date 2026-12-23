@@ -58,7 +58,7 @@ local function placeLibre(calque: Instance?): UDim2
 		return place - UDim2.fromOffset(ecart, 0)
 	end
 	-- audit F165 : au téléphone, la carte passait sous la consigne de l'introduction
-	local bas = Kit.basConsigne(calque)
+	local bas = Kit.basBandeau(calque)
 	return if bas then UDim2.new(place.X, UDim.new(0, math.max(place.Y.Offset, bas + Kit.px(0.8)))) else place
 end
 

@@ -90,7 +90,7 @@ function FusionService.fuse(player: Player, uidA: string, uidB: string, confirme
 	Session.discover(profile, "sizes", res.size)
 	Session.discover(profile, "fusions", Catalog.fusionId(ri))
 	if not res.slot then
-		BaseService.autoAssign(profile, uid)
+		BaseService.autoAssign(profile, uid, BaseService.perchoirReserve(player))
 	end
 	BaseService.refreshSlots(player)
 	BaseService.RolesChanged:Fire(player) -- un compagnon ou la monture a pu être consommé

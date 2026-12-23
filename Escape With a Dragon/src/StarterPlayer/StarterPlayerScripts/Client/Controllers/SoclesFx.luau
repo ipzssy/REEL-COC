@@ -674,6 +674,11 @@ end
 RunService.Heartbeat:Connect(function()
 	local t = os.clock()
 	local cam = Workspace.CurrentCamera
+	local mienne = State.Current and State.Current.baseIndex
+	local premier = mienne and autels[mienne] and autels[mienne][1]
+	if not cam or not premier or (premier.dessus.Position - cam.CFrame.Position).Magnitude > 130 then
+		return -- trop loin pour voir ces petits mouvements
+	end
 	if cam then
 		for _, r in resultats do
 			if r.info.Enabled then

@@ -21,6 +21,7 @@ local SAUF = {
 	"Fissures",
 	"RiviereLave",
 	"nenuphars",
+	"Passerelle", -- F325 : un seul maillage pour tout le chemin du marais ; il s'effaçait d'un bout à l'autre
 	"eclats_sol",
 }
 -- hors des biomes : cerisiers, crâne d'entrée (crâne, dents, cornes, runes), statue du village, rochers des rives
@@ -74,6 +75,9 @@ local function besoins(): { { id: number, taille: Vector3 } }
 			end
 			if math.max(taille.X, taille.Y, taille.Z) < 6 then
 				continue
+			end
+			if t[3] + taille.Y / 2 < 4 then
+				continue -- F325 : ne monte jamais à hauteur du joueur (dalles, socles, étangs), ne peut pas le cacher
 			end
 			local exclu = false
 			for _, s in SAUF do

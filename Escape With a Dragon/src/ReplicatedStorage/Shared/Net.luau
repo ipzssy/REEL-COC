@@ -31,7 +31,7 @@ Net.Events = {
 	"EquipBest", -- C->S : (critère : "production" | "vitesse" | "puissance" | "general") — phase 2 intégration
 	"UpgradeDragon", -- C->S : (dragonUid: string, kind: "Level" | "Speed") — phase 6
 	"SetSetting", -- C->S : (key: string, value: any)
-	"SetDragonRole", -- C->S : (uid, "none"|"companion"|"mount") — phase 7
+	"SetDragonRole", -- C->S : (uid, "none"|"companion"|"mount", compagnon remplacé?) — phase 7
 	"BuySaddle", -- C->S : (id de selle)
 	"EquipSaddle", -- C->S : (id de selle)
 	"ToggleMount", -- C->S : () monter / descendre

@@ -14,7 +14,9 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Catalog = require(Shared.Catalog)
+local GameConfig = require(Shared.Config.GameConfig)
 local Layout = require(Shared.Config.Layout)
+local Fusion = require(Shared.Logic.Fusion)
 local Net = require(Shared.Net)
 local ModelFactory = require(Shared.Util.ModelFactory)
 local CreatureAnim = require(script.Parent.CreatureAnim)
@@ -542,6 +544,47 @@ local function idle()
 	end
 end
 
+-- F320 : l'autel et le 3e incubateur répondent à la même touche. « Fusionner » s'efface quand le joueur est devant
+-- l'incubateur, ou porte un œuf (règle et marges : Shared/Logic/Fusion.inviteVisible).
+local autel: ProximityPrompt? = nil
+local nids: { BasePart } = {}
+local prochaine = 0
+local function majInvite()
+	local now = os.clock()
+	if now < prochaine then
+		return
+	end
+	prochaine = now + 0.15
+	local base = State.Current and State.Current.baseIndex
+	local racine = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not base or not racine or (Layout.fusionCFrame(base).Position - racine.Position).Magnitude > 50 then
+		return
+	end
+	if not autel or not autel:IsDescendantOf(Workspace) or autel:GetAttribute("Base") ~= base then
+		local monde = Workspace:FindFirstChild("Monde")
+		local b = monde and monde:FindFirstChild("Base" .. base)
+		autel = b and b:FindFirstChild("PromptFusion", true) :: ProximityPrompt?
+		table.clear(nids)
+		for i = 1, GameConfig.Eggs.MaxIncubators do
+			local p = b and b:FindFirstChild("Incubateur" .. i, true)
+			if p and p:IsA("BasePart") then
+				table.insert(nids, p)
+			end
+		end
+	end
+	local support = autel and autel.Parent
+	if not autel or not support then
+		return
+	end
+	local centre = if support:IsA("Attachment") then support.WorldPosition else (support :: BasePart).Position
+	local d = math.huge
+	for _, p in nids do
+		d = math.min(d, (p.Position - racine.Position).Magnitude)
+	end
+	autel.Enabled =
+		Fusion.inviteVisible((centre - racine.Position).Magnitude, d, lp:GetAttribute("CarryingEgg") == true)
+end
+
 function FusionFx.start()
 	Net.event("FusionReveal").OnClientEvent:Connect(function(data)
 		local ok, err = pcall(function()
@@ -576,6 +619,7 @@ function FusionFx.start()
 		end
 	end)
 	RunService.RenderStepped:Connect(idle)
+	RunService.Heartbeat:Connect(majInvite)
 end
 
 return FusionFx

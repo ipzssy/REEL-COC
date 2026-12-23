@@ -152,6 +152,13 @@ end
 function Hud.gui(): ScreenGui
 	return gui
 end
+-- F326 : le titre d'un gardien s'affiche à la place de la carte du sac, au lieu de la couvrir
+local finTitre = 0
+function Hud.titre(duree: number)
+	finTitre = os.clock() + duree
+	Hud.refresh()
+	task.delay(duree + 0.05, Hud.refresh)
+end
 function Hud.menu(): (string?, Frame?)
 	local c = courant
 	if c then
@@ -546,6 +553,7 @@ function Hud.dialogue(o: OptionsDialogue): boolean
 		return false
 	end
 	local rem = math.min(remHud, gui.AbsoluteSize.X * 0.97 / (o.l + 1.8), gui.AbsoluteSize.Y * 0.95 / (o.h + 0.4))
+	Kit.nouvellesCles() -- F323 : à la deuxième ouverture, « Recuperer_2 » : la manette choisissait « Plus tard »
 	avec(rem, function()
 		Royaume.dans(function()
 			local d = Fenetre.dialogue(gui, {
@@ -687,6 +695,21 @@ local function tailleCase(): number
 	local tel = Kit.tel()
 	local t = if stylesV3() then (if tel then 5.15 else 7.3) else (if tel then 4.8 else 5.6)
 	return auMoins(t, MIN_BOUTON)
+end
+-- première ligne libre sous Accueil / Sauvage, en rem depuis le haut de l'écran (à lire dans Hud.avec)
+function Hud.sousNavigation(): number
+	return if Kit.tel() then auMoins(3.6, MIN_BOUTON) + 1.3 else auMoins(4.2, MIN_BOUTON) + 1.7
+end
+-- Bandeau d'une phrase (introduction, recherche d'un adversaire), dans Hud.avec et Royaume.dans : sous cette ligne, entre
+-- la plaque d'argent et la monture. Au téléphone, trop large pour la place entre les deux, il passe sous la vitesse, et
+-- sous l'alerte des lézards (`alerte` : elle ne vient jamais pendant l'introduction).
+function Hud.bandeau(g: ScreenGui, nom: string, liste: { Royaume.BoutonBandeau }, alerte: boolean): Royaume.Bandeau
+	local haut, cote = Hud.sousNavigation(), 13.5
+	if Kit.tel() then
+		haut = 5.75 + auMoins(2.5, MIN_COMPTEUR + 6) + (if alerte then 0.35 + auMoins(1.9, MIN_COMPTEUR + 4) else 0)
+		cote = 2 + tailleCase()
+	end
+	return Royaume.bandeau(g, nom, liste, haut, cote)
 end
 local function ecartCase(): number
 	return if stylesV3() then (if Kit.tel() then 1.25 else 1.2) else 1 -- 1,2 : quatre cases tiennent au-dessus des statistiques
@@ -1210,7 +1233,7 @@ local function construireHud()
 			f.Size = dim(0, largeur, 0, if v then 3 else 5.8)
 			detail.Visible = not v
 			for _, d in fleche.o:GetDescendants() do -- flèche vers le bas : déplier ; vers le haut : replier
-				if d:IsA("ImageLabel") and d:GetAttribute("Cle") == "bas" then
+				if d:IsA("ImageLabel") and d.Name == "P_bas" then -- F327 : nom donné par Kit.symbole
 					-- audit F203 : une liste ignore la rotation de ses éléments ; l'image est donc lue à l'envers
 					local r = d.ImageRectSize
 					if (r.Y < 0) == v then
@@ -1267,7 +1290,7 @@ local function construireHud()
 	local pr = plaque({
 		Name = "DifficulteOeuf",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = dim(0.5, 0, 0, (if tel then 0.7 else 0.9) + hNav + (if tel then 0.6 else 0.8)),
+		Position = dim(0.5, 0, 0, Hud.sousNavigation()),
 		Size = dim(0, if tel then 21 else 24, 0, 2.6),
 		Visible = false,
 	}, 1.3)
@@ -1291,11 +1314,7 @@ local function construireHud()
 	pastilleRisque:GetPropertyChangedSignal("AbsoluteSize"):Connect(largeurTexte)
 	largeurTexte()
 	-- audit F4 : pendant une poursuite, l'indicateur de distance prend la place de cette carte (ils se superposaient)
-	SensationsFx.placerIndicateur(
-		Kit.px((if tel then 0.7 else 0.9) + hNav + (if tel then 0.6 else 0.8)),
-		Kit.px(if tel then 19 else 18),
-		Kit.px(2.9)
-	)
+	SensationsFx.placerIndicateur(Kit.px(Hud.sousNavigation()), Kit.px(if tel then 19 else 18), Kit.px(2.9))
 	local motRisque = pastilleRisque:FindFirstChildWhichIsA("TextLabel", true)
 	local vuRisque: { mot: string, niveau: string, oeuf: string }? = nil
 	local function majRisque()
@@ -1386,7 +1405,7 @@ local function construireHud()
 		montrer(gauche, not porte and not intro)
 		montrer(bCadeau, cadeau.attend and not porte and not intro)
 		montrer(barre, not intro)
-		montrer(ps, not intro)
+		montrer(ps, not intro and os.clock() >= finTitre)
 		montrer(pst, (if touche then statsOuvertes else not tutoriel and not intro) and not leger)
 		local o = Donnees.prochainAchat(s) or Donnees.objectif(s)
 		if po and majObjectif then
@@ -1887,9 +1906,10 @@ function Hud.start()
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(change)
 	-- audit F150 : le chat masqué pendant un menu rétrécit la barre Roblox ; tout était alors reconstruit un quart de
 	-- seconde après chaque ouverture. La barre ne compte que sans menu, et si elle a vraiment changé.
+	-- F322 : ni pendant la petite fenêtre des cadeaux, qui se fermait puis se rouvrait toute seule au téléphone.
 	local function bandeChangee(): boolean
 		local a, b = GuiService.TopbarInset, bandeUtilisee
-		return courant == nil and (b == nil or a.Min ~= b.Min or a.Max ~= b.Max)
+		return courant == nil and surHud == nil and (b == nil or a.Min ~= b.Min or a.Max ~= b.Max)
 	end
 	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(function()
 		task.delay(0.25, function()

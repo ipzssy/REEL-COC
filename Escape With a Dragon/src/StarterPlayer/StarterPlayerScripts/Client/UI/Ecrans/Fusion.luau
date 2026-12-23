@@ -282,12 +282,14 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local mut = Catalog.Mutations[res.mutation]
 	local cout = Fusion.cost(GameConfig.Fusion, Catalog.Rarities[da.sp.rarity].productionMult, mut.mult)
 	local vr = Donnees.vue(s, res)
+	local part = Donnees.partProduction(s)
+	local partA, partB = part(da), part(db)
 	local bilan = Fusion.balance(
 		math.floor(da.v.parMin), -- comme sur les deux cartes : 134 + 134 affichait 269
 		math.floor(db.v.parMin),
 		vr.parMin,
-		da.d.slot ~= nil,
-		db.d.slot ~= nil,
+		partA,
+		partB,
 		res.slot ~= nil or Donnees.placeLibre(s) ~= nil -- le serveur place le dragon obtenu s'il reste une place
 	)
 	Cartes.carte(rang, px(lc * 1.14), da.sp, {
@@ -359,7 +361,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		bilan.change,
 		if da.d.slot ~= nil and db.d.slot ~= nil
 			then "Les deux produisent déjà dans ta base"
-			elseif da.d.slot == nil and db.d.slot == nil then "Aucun des deux ne produit en ce moment"
+			elseif partA + partB == 0 then "Aucun des deux ne produit en ce moment"
 			else string.format(
 				"Leur part dans ta base : %s",
 				fleche(Donnees.fmt(bilan.baseBefore), Donnees.fmt(bilan.baseAfter)) .. " /min"

@@ -49,7 +49,8 @@ function BaseService.createDragon(
 	profile: { [string]: any },
 	speciesId: string,
 	sizeId: string,
-	mutation: string
+	mutation: string,
+	reserve: number? -- habitat à laisser libre (perchoirReserve)
 ): string?
 	local species = Catalog.Dragons[speciesId]
 	local size = Catalog.Sizes[sizeId]
@@ -69,12 +70,23 @@ function BaseService.createDragon(
 	Session.discover(profile, "dragons", speciesId)
 	Session.discover(profile, "mutations", mutation)
 	Session.discover(profile, "sizes", sizeId)
-	BaseService.autoAssign(profile, uid)
+	BaseService.autoAssign(profile, uid, reserve)
 	return uid
 end
 
-function BaseService.autoAssign(profile: { [string]: any }, uid: string)
+-- F316 : habitat que le dragon de départ a laissé le temps d'une balade. Il l'attend : personne ne s'y installe tout
+-- seul, sinon il ne travaille plus à la descente (nil : pas de balade en cours).
+function BaseService.perchoirReserve(player: Player): number?
+	local v = Session.Volatile[player]
+	local m = v and v.mount
+	return if m and m.depart then m.perchoir else nil
+end
+
+function BaseService.autoAssign(profile: { [string]: any }, uid: string, reserve: number?)
 	local used = {}
+	if reserve then
+		used[reserve] = true
+	end
 	for _, d in profile.dragons do
 		if d.slot then
 			used[d.slot] = true
@@ -141,8 +153,9 @@ local function entreesDragons(profile: { [string]: any }): { MeilleursDragons.En
 	return liste
 end
 
--- Habitat de plus (menu ou panneau, audit C10) : le meilleur dragon qui attend une place s'y installe tout de suite.
-function BaseService.installerEnAttente(player: Player, profile: { [string]: any })
+-- Habitat de plus (menu ou panneau, audit C10) ou habitat laissé libre (F317) : le meilleur dragon qui attend une place
+-- s'y installe tout de suite. Renvoie son uid, nil si personne n'a bougé.
+function BaseService.installerEnAttente(player: Player, profile: { [string]: any }): string?
 	local choix: MeilleursDragons.Entree? = nil
 	for _, e in entreesDragons(profile) do
 		if not e.slot and not e.role and not BaseService.enSelle(player, e.uid) then
@@ -151,9 +164,11 @@ function BaseService.installerEnAttente(player: Player, profile: { [string]: any
 			end
 		end
 	end
-	if choix then
-		BaseService.autoAssign(profile, choix.uid)
+	if not choix then
+		return nil
 	end
+	BaseService.autoAssign(profile, choix.uid, BaseService.perchoirReserve(player))
+	return if profile.dragons[choix.uid].slot then choix.uid else nil
 end
 
 -- Audit C13 : le dragon qui porte son joueur ne change ni de place, ni de forme, ni de propriétaire (uid nil : n'importe

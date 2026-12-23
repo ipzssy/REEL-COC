@@ -32,6 +32,7 @@ local CreatureAnim = require(script.Parent.CreatureAnim)
 local Donnees = require(script.Parent.Parent.UI.Donnees)
 local Kit = require(script.Parent.Parent.UI.Kit)
 local Cartes = require(script.Parent.Parent.UI.Cartes)
+local Royaume = require(script.Parent.Parent.UI.Royaume)
 
 local AreneFx = {}
 AreneFx.profil = nil :: { [string]: any }?
@@ -1037,11 +1038,11 @@ local function surEtat(e: { [string]: any })
 end
 
 -- ===== recherche d'un adversaire (audit F35 : rien ne disait que la recherche continuait) =====
-local recherche: { gui: ScreenGui, texte: TextLabel, depuis: number }? = nil
-local function majRecherche(enFile: boolean)
+local recherche: ScreenGui? = nil
+local function majRecherche(enFile: boolean, debut: number?)
 	if not enFile then
 		if recherche then
-			recherche.gui:Destroy()
+			recherche:Destroy()
 			recherche = nil
 		end
 		return
@@ -1052,42 +1053,40 @@ local function majRecherche(enFile: boolean)
 	local gui = creer("ScreenGui", player:WaitForChild("PlayerGui"), {
 		Name = "AreneRecherche",
 		ResetOnSpawn = false,
+		ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, -- comme le HUD
 		DisplayOrder = 6,
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	})
-	local f = creer("Frame", gui, {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 58),
-		Size = UDim2.fromOffset(430, 44),
-		BackgroundTransparency = 0.08,
-	})
-	fond(f, "5b2a22", "2a1213")
-	creer("UISizeConstraint", f, { MaxSize = Vector2.new(430, 44) })
-	coin(f, 0.35)
-	trait(f, hex("ffc42e"), 2)
-	local l = texte(f, "", {
-		Position = UDim2.fromScale(0.04, 0.2),
-		Size = UDim2.fromScale(0.66, 0.6),
-		TextXAlignment = Enum.TextXAlignment.Left,
-	})
-	Kit.bouton(f, "Annuler", { cle = "AreneAnnuler", c = "gris", t = 1 }, {
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.fromScale(0.98, 0.5),
-		Size = UDim2.fromScale(0.24, 0.76),
-	}, function()
-		envoyer("ArenaCancel")
+	recherche = gui
+	local b: Royaume.Bandeau
+	local Hud = require((script.Parent.Parent :: any).UI.Hud) :: any
+	Hud.avec(function()
+		Royaume.dans(function()
+			b = Hud.bandeau(gui, "Recherche", { -- nom lu par Kit.basBandeau
+				{
+					cle = "AreneAnnuler",
+					texte = "Annuler",
+					l = if Kit.tel() then 7.4 else 6.6,
+					clic = function()
+						envoyer("ArenaCancel")
+					end,
+				},
+			}, true)
+		end)
 	end)
-	local r = { gui = gui, texte = l, depuis = os.clock() }
-	recherche = r
+	local depuis = debut or os.clock()
+	gui:SetAttribute("Depuis", depuis)
 	task.spawn(function()
-		while recherche == r do
-			local t = math.floor(os.clock() - r.depuis)
+		while recherche == gui do
+			local t = math.floor(os.clock() - depuis)
 			local occupe = AreneFx.profil and AreneFx.profil.occupe
-			l.Text = if player:GetAttribute("Monture") ~= nil
-				then "Arène : descends de ton dragon"
-				elseif player:GetAttribute("CarryingEgg") == true then "Arène : rapporte d'abord ton œuf"
-				elseif occupe then `Colisée occupé : tu es dans la file ({t} s)`
-				else `Recherche d'un adversaire… {t} s`
+			b.ecrire(
+				if player:GetAttribute("Monture") ~= nil
+					then "Arène : descends de ton dragon"
+					elseif player:GetAttribute("CarryingEgg") == true then "Arène : rapporte d'abord ton œuf"
+					elseif occupe then `Colisée occupé : tu es dans la file ({t} s)`
+					else `Recherche d'un adversaire… {t} s`
+			)
 			task.wait(0.5)
 		end
 	end)
@@ -1205,6 +1204,14 @@ function AreneFx.start()
 		end
 	end)
 	Net.event("ArenaState").OnClientEvent:Connect(surEtat)
+	local H = require((script.Parent.Parent :: any).UI.Hud) :: any
+	H.Change.Event:Connect(function() -- HUD reconstruit à une autre taille : le bandeau de recherche suit
+		local g = recherche
+		if g then
+			majRecherche(false)
+			majRecherche(true, g:GetAttribute("Depuis") :: number)
+		end
+	end)
 	-- pupitre du parvis : ouvre le menu Arène (aucun bâtiment n'est obligatoire : le HUD y mène aussi)
 	ProximityPromptService.PromptTriggered:Connect(function(prompt)
 		if prompt.Name == "InviteArene" then
