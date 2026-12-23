@@ -28,6 +28,8 @@ local GraphicsProfile = require(script.Parent.GraphicsProfile)
 local Scene = require(script.Parent.Scene)
 local Donnees = require(script.Parent.Parent.UI.Donnees)
 local Hud = require(script.Parent.Parent.UI.Hud)
+local Kit = require(script.Parent.Parent.UI.Kit)
+local Royaume = require(script.Parent.Parent.UI.Royaume)
 local Notifs = require(script.Parent.Parent.UI.Notifs)
 
 local SoclesFx = {}
@@ -463,16 +465,6 @@ local function etiquette(parent: Instance, t: string, y: number, h: number, c: C
 	return l
 end
 
-local function probaTexte(p: number?): string
-	if not p or p <= 0 then
-		return "?"
-	end
-	if p >= 0.01 then
-		return Donnees.pct(p)
-	end
-	return "1 sur " .. Donnees.fmt(math.floor(1 / p + 0.5))
-end
-
 local function poserLezard(base: number, i: number, r: { [string]: any }): Resultat?
 	local a = autels[base] and autels[base][i]
 	local species = Catalog.Lizards[r.lizard]
@@ -537,7 +529,7 @@ local function poserLezard(base: number, i: number, r: { [string]: any }): Resul
 		-- string.upper laisse les accents en minuscules (« LéGENDAIRE »)
 		string.gsub(string.upper(Donnees.rarete(species.rarity)), "é", "É")
 			.. " · "
-			.. probaTexte(odds[species.id]),
+			.. (if odds[species.id] then Donnees.chance(odds[species.id]) else "?"),
 		0.26,
 		0.2,
 		Catalog.rarityTexte(species.rarity)
@@ -705,66 +697,6 @@ RunService.Heartbeat:Connect(function()
 end)
 
 -- ===== panneau de lancement (près des socles) =====
-local ui: { [string]: any } = {}
-
-local function texte(
-	p: Instance,
-	t: string,
-	pos: UDim2,
-	taille: UDim2,
-	c: Color3,
-	max: number,
-	ax: Enum.TextXAlignment?
-)
-	local l = Instance.new("TextLabel")
-	l.BackgroundTransparency = 1
-	l.Position, l.Size = pos, taille
-	l.Font = FONT
-	l.Text = t
-	l.TextColor3 = c
-	l.TextScaled = true
-	l.TextXAlignment = ax or Enum.TextXAlignment.Left
-	local k = Instance.new("UITextSizeConstraint")
-	k.MaxTextSize = max
-	k.Parent = l
-	local s = Instance.new("UIStroke")
-	s.Thickness = 2.5
-	s.Parent = l
-	l.Parent = p
-	return l
-end
-
-local function bouton(p: Instance, nom: string, t: string, pos: UDim2, taille: UDim2, c: Color3): TextButton
-	local b = Instance.new("TextButton")
-	b.Name = nom
-	b.Position, b.Size = pos, taille
-	b.BackgroundColor3 = c
-	b.Font = FONT
-	b.Text = t
-	b.TextScaled = true
-	b.TextColor3 = Color3.new(1, 1, 1)
-	b.Parent = p
-	local k = Instance.new("UICorner")
-	k.CornerRadius = UDim.new(0, 12)
-	k.Parent = b
-	local s = Instance.new("UIStroke")
-	s.Thickness = 3
-	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	s.Parent = b
-	local s2 = Instance.new("UIStroke")
-	s2.Thickness = 2
-	s2.Parent = b
-	local g = Instance.new("UIGradient")
-	g.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(170, 170, 170))
-	g.Rotation = 90
-	g.Parent = b
-	local m = Instance.new("UIPadding") -- « LEVIER · GRATUIT » touchait les deux bords
-	m.PaddingLeft, m.PaddingRight = UDim.new(0, 14), UDim.new(0, 14)
-	m.PaddingTop, m.PaddingBottom = UDim.new(0, 5), UDim.new(0, 5)
-	m.Parent = b
-	return b
-end
-
 -- le serveur refuse un tirage à moins de 4 s du précédent : avant, le levier descendait et sonnait pour rien
 local pretA = 0
 local function lancer()
@@ -782,225 +714,174 @@ local function lancer()
 	end)
 end
 
--- 2026-12-18 nuit (retour ChatGPT V307) : plus de fenêtre noire. Carte « parchemin » comme les autres menus
--- (crème, bordure dorée, contour d'encre, bandeau de titre en relief), texte brun foncé ; les probabilités sont
--- repliées par défaut dans une section dépliable (« Probabilités ▼ ») pour ne pas encombrer l'écran.
-local CREME = Color3.fromRGB(252, 236, 196)
-local ENCRE = Color3.fromRGB(58, 34, 18)
-local OR_BORD = Color3.fromRGB(232, 166, 48)
-local HAUT_REPLIE, LARGE_REPLIE, LARGE_DEPLIE = 214, 300, 572 -- dépliée vers la GAUCHE (Réglages reste libre)
+-- Audit F308 : refait avec les briques du Kit (parchemin cerclé d'or, ruban, boutons en relief), aux tailles du HUD.
+-- Avant : un dessin à part, en pixels fixes, avec des lettres de 10 pixels au téléphone et de 12 sur une télé.
+-- Repris des retours précédents : jamais par-dessus le sac ni la barre de menus (audits F176, F202), probabilités
+-- repliées par défaut (V307). Dépliées, elles prennent la place du levier dans le même cadre ; la croix y revient.
+type Panneau = {
+	cle: string, -- format, taille et manette à la construction
+	gui: ScreenGui,
+	f: Frame,
+	corps: Frame,
+	probas: Frame,
+	lignes: { { nom: TextLabel, p: TextLabel } },
+	socles: TextLabel,
+	chance: TextLabel,
+	info: TextLabel,
+	lancer: Kit.Bouton,
+	etat: string, -- libellé du bouton
+}
+local LARGE, RANGEES = 22, 8 -- largeur en rem, lignes du tableau
+local ui: Panneau? = nil
+local ouvertes = false
+local inviteLevier: ProximityPrompt? = nil
+local niveauChance: string? = nil
 
--- Audit F176 : dépliées à gauche, les probabilités couvraient le sac et la barre de menus (sauf sur un grand écran de
--- PC), et leur bouton n'avait que 15 px de haut au téléphone. Sans assez de place à gauche, elles remplacent le levier
--- dans le même cadre ; au téléphone, le bouton est plus haut.
--- Audit F202 : sur tablette, le panneau couvrait la moitié d'« Améliorer ». Il prend la place à droite de la barre, sans
--- la dépasser.
-local function echelle(hud: Instance?): number
-	local cam = Workspace.CurrentCamera
-	if not cam then
-		return 1
-	end
-	local e = math.clamp(cam.ViewportSize.Y / 720, 0.6, 1.1)
-	local barre = (hud and hud:FindFirstChild("Barre", true)) :: GuiObject?
-	if barre and barre.AbsoluteSize.X > 0 then
-		local libre = cam.ViewportSize.X - barre.AbsolutePosition.X - barre.AbsoluteSize.X - 20
-		e = math.clamp(libre / LARGE_REPLIE, 0.6, e)
-	end
-	return e
-end
-
-local function disposer(hud: Instance?)
-	local e = ui.echelle.Scale
-	local ecran = ui.gui.AbsoluteSize.X
-	local barre = (hud and hud:FindFirstChild("Barre", true)) :: GuiObject?
-	local droite = if barre then barre.AbsolutePosition.X + barre.AbsoluteSize.X else 0.65 * ecran
-	local bascule = ecran - droite < LARGE_DEPLIE * e + 24
-	local doigt = Appareil.tactile()
-	local haut = if doigt then HAUT_REPLIE + 14 else HAUT_REPLIE
-	-- grand écran tactile : le bouton de saut de Roblox (210 px) reste entièrement dessous, sinon son bord dépassait
-	local cam = Workspace.CurrentCamera
-	local grand = doigt and cam ~= nil and math.min(cam.ViewportSize.X, cam.ViewportSize.Y) > 500
-	local bas = if grand then math.max(12, 210 - math.floor(haut * e)) else 12
-	local ouvertes = ui.ouvertes == true
-	local cle = `{bascule}{doigt}{ouvertes}{bas}`
-	if cle == ui.disposition then
-		return
-	end
-	ui.disposition = cle
-	local seules = bascule and ouvertes
-	for _, x in ui.corps do
-		x.Visible = not seules
-	end
-	ui.panneau.Size = UDim2.fromOffset(if ouvertes and not bascule then LARGE_DEPLIE else LARGE_REPLIE, haut)
-	ui.panneau.Position = UDim2.new(1, -12, 1, -bas)
-	ui.probas.Visible = ouvertes
-	ui.probas.TextSize = if seules then 18 else 16
-	local b = ui.depli
-	if seules then
-		b.Position, b.Size, b.Text = UDim2.fromOffset(158, 20), UDim2.fromOffset(122, 40), "◀ Retour"
-	else
-		b.Position = UDim2.fromOffset(if doigt then 43 else 60, 164)
-		b.Size = if doigt then UDim2.fromOffset(200, 40) else UDim2.fromOffset(166, 26)
-		b.Text = if ouvertes then "Probabilités ▶" elseif bascule then "Probabilités" else "◀ Probabilités"
+local function deplier(oui: boolean)
+	ouvertes = oui
+	if ui then
+		ui.corps.Visible, ui.probas.Visible = not oui, oui
 	end
 end
 
-local function construireUi()
-	local g = Instance.new("ScreenGui")
-	g.Name = "SoclesRoll"
-	g.ResetOnSpawn = false
-	g.Enabled = false
-	g.DisplayOrder = 4
-	local f = Instance.new("Frame")
-	f.Name = "Panneau"
-	-- en bas à droite : la colonne de boutons (Monture, Réglages) et la barre de menus restent libres, même au téléphone
-	f.AnchorPoint = Vector2.new(1, 1)
-	f.Position = UDim2.new(1, -12, 1, -12)
-	f.Size = UDim2.fromOffset(LARGE_REPLIE, HAUT_REPLIE)
-	f.BackgroundColor3 = OR_BORD
-	f.Parent = g
-	local k = Instance.new("UICorner")
-	k.CornerRadius = UDim.new(0, 18)
-	k.Parent = f
-	local s = Instance.new("UIStroke")
-	s.Thickness = 4
-	s.Color = ENCRE
-	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	s.Parent = f
-	local interieur = Instance.new("Frame") -- parchemin dans le cadre doré
-	interieur.Name = "Parchemin"
-	interieur.Position = UDim2.fromOffset(7, 7)
-	interieur.Size = UDim2.new(1, -14, 1, -14)
-	interieur.BackgroundColor3 = CREME
-	interieur.Parent = f
-	local k2 = Instance.new("UICorner")
-	k2.CornerRadius = UDim.new(0, 13)
-	k2.Parent = interieur
-	local gr = Instance.new("UIGradient")
-	gr.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(236, 214, 170))
-	gr.Rotation = 90
-	gr.Parent = interieur
-	local echelle = Instance.new("UIScale")
-	echelle.Parent = f
-	ui.echelle = echelle
-	ui.panneau = f
-	-- contenu principal collé au bord droit ; la colonne des probabilités s'ouvre à sa gauche
-	local principal = Instance.new("Frame")
-	principal.Name = "Principal"
-	principal.BackgroundTransparency = 1
-	principal.AnchorPoint = Vector2.new(1, 0)
-	principal.Position = UDim2.fromScale(1, 0)
-	principal.Size = UDim2.new(0, 286, 1, 0)
-	principal.Parent = interieur
-	-- bandeau de titre en relief (débordant en haut, comme les onglets des menus)
-	local bandeau = Instance.new("Frame")
-	bandeau.Name = "Bandeau"
-	bandeau.AnchorPoint = Vector2.new(0.5, 0.5)
-	bandeau.Position = UDim2.new(0.5, 0, 0, 4)
-	bandeau.Size = UDim2.fromOffset(236, 38)
-	bandeau.BackgroundColor3 = Color3.fromRGB(196, 60, 200)
-	bandeau.Parent = f
-	local k3 = Instance.new("UICorner")
-	k3.CornerRadius = UDim.new(0, 12)
-	k3.Parent = bandeau
-	local s3 = Instance.new("UIStroke")
-	s3.Thickness = 3
-	s3.Color = ENCRE
-	s3.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	s3.Parent = bandeau
-	local g3 = Instance.new("UIGradient")
-	g3.Color = ColorSequence.new(Color3.fromRGB(255, 140, 255), Color3.fromRGB(150, 40, 170))
-	g3.Rotation = 90
-	g3.Parent = bandeau
-	texte(
-		bandeau,
-		"ROLL DES LÉZARDS",
-		UDim2.fromOffset(8, 4),
-		UDim2.new(1, -16, 1, -8),
-		Color3.new(1, 1, 1),
-		26,
-		Enum.TextXAlignment.Center
-	)
-	-- pastilles socles / chance (texte brun sur crème, pas de contour)
-	local function pastille(x: number, c: Color3): TextLabel
-		local p = Instance.new("Frame")
-		p.Position = UDim2.fromOffset(x, 34)
-		p.Size = UDim2.fromOffset(134, 32)
-		p.BackgroundColor3 = c
-		p.Parent = principal
-		local kp = Instance.new("UICorner")
-		kp.CornerRadius = UDim.new(0, 10)
-		kp.Parent = p
-		local sp = Instance.new("UIStroke")
-		sp.Thickness = 2.5
-		sp.Color = ENCRE
-		sp.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		sp.Parent = p
-		return texte(
+local function construireUi(cle: string): Panneau
+	local dim, creer, en = Kit.dim, Kit.creer, Kit.en
+	local tel = Kit.tel()
+	local g = creer("ScreenGui", nil, {
+		Name = "SoclesRoll",
+		ResetOnSpawn = false,
+		Enabled = false,
+		DisplayOrder = 4,
+		ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	})
+	local h = if tel then 15.6 else 15.2
+	-- en bas à droite, au-dessus de la bande d'aide d'une manette. Tablette : au-dessus du bouton de saut de Roblox
+	-- (210 pixels), qu'il cachait ; au téléphone, la place manque et il le couvre, le temps d'être près des socles
+	local bas = if Kit.manette then Kit.px(4.8) elseif tel then Kit.px(0.8) else Kit.px(1.4)
+	if Kit.format == "Tablet" and Appareil.tactile() then
+		bas = 212
+	end
+	local f = Kit.boite(g, {
+		Name = "Panneau",
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -Kit.px(if tel then 0.8 else 1.4), 1, -bas),
+		Size = dim(0, LARGE, 0, h),
+	}, { coin = 1.3, trait = 0.2 })
+	Royaume.degrade(f, 90, 0, Color3.fromHex("fff6dc"), 0.5, Color3.fromHex("f6e7c6"), 1, Color3.fromHex("ead4a4"))
+	local lisere = Kit.zone(f, { Name = "Lisere", Position = dim(0, 0.2, 0, 0.2), Size = dim(1, -0.4, 1, -0.4) })
+	Kit.coin(lisere, 1.1)
+	Kit.contour(lisere, 0.14, Royaume.LISERE)
+	Royaume.ruban(f, "Roll des lézards", Kit.MENU.roll, 1.3, 2.4, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = dim(0.5, 0, 0, 0.1),
+	})
+	local m = 0.9
+	local l = LARGE - 2 * m
+
+	-- levier
+	local corps = Kit.zone(f, { Name = "Levier", Position = dim(0, m, 0, 1.8), Size = dim(0, l, 1, -1.8) })
+	local function pastille(x: number, couleur: string): TextLabel
+		local p = Kit.boite(corps, en(x, 0, (l - 0.6) / 2, 2.4), {
+			fond = Color3.fromHex(couleur),
+			coin = 0.9,
+			trait = 0.14,
+		})
+		return Kit.titre(
 			p,
 			"",
-			UDim2.fromOffset(6, 3),
-			UDim2.new(1, -12, 1, -6),
-			Color3.new(1, 1, 1),
-			22,
-			Enum.TextXAlignment.Center
+			1.15,
+			{ Position = dim(0, 0.4, 0, 0), Size = dim(1, -0.8, 1, 0) },
+			{ ajuste = true, contour = 0.11, x = Enum.TextXAlignment.Center }
 		)
 	end
-	ui.socles = pastille(6, Color3.fromRGB(50, 160, 230))
-	ui.chance = pastille(146, Color3.fromRGB(150, 80, 230))
-	ui.lancer = bouton(
-		principal,
-		"Lancer",
-		"LANCER",
-		UDim2.fromOffset(6, 76),
-		UDim2.fromOffset(274, 58),
-		Color3.fromRGB(70, 200, 60)
+	local socles, chance = pastille(0, "2490ff"), pastille((l + 0.6) / 2, "8a3fe0")
+	local y = if tel then 2.7 else 3
+	local bouton =
+		Kit.bouton(corps, "", { cle = "LancerRoll", c = "vert", gros = true, t = 1.6 }, en(0, y, l, 4.4), lancer)
+	y += if tel then 4.6 else 4.8
+	local info = Kit.texte(
+		corps,
+		"",
+		{ t = 1.05, couleur = Kit.ENCRE, ajuste = true, x = Enum.TextXAlignment.Center },
+		en(0, y, l, 1.5)
 	)
-	ui.lancer.Activated:Connect(lancer)
-	ui.info =
-		texte(principal, "", UDim2.fromOffset(8, 138), UDim2.fromOffset(270, 22), ENCRE, 15, Enum.TextXAlignment.Center)
-	ui.info.TextWrapped = true
-	local trait = ui.info:FindFirstChildOfClass("UIStroke")
-	if trait then
-		trait.Enabled = false
+	y += if tel then 1.7 else 1.8
+	Kit.bouton(
+		corps,
+		"Probabilités",
+		{ cle = "Probabilites", c = "bleu", t = 1.1 },
+		en((l - 12) / 2, y, 12, if tel then 4.1 else 2.8),
+		function()
+			deplier(true)
+		end
+	)
+
+	-- probabilités
+	local probas = Kit.zone(f, { Name = "Tableau", Position = dim(0, m, 0, 1.9), Size = dim(0, l, 1, -2.6) })
+	local hr = (h - 2.6) / RANGEES
+	local lignes = {}
+	for i = 1, RANGEES do
+		local r = Kit.boite(probas, {
+			Name = "Rang" .. i,
+			Position = dim(0, 0, 0, (i - 1) * hr),
+			Size = dim(1, 0, 0, hr),
+			BackgroundTransparency = if i % 2 == 1 then 0.75 else 1,
+		}, { fond = Color3.fromHex("c9a566"), coin = 0.4 })
+		local function texte(x: Enum.TextXAlignment, k: number, largeur: number): TextLabel
+			return Kit.texte(r, "", { t = math.min(1.25, hr * 0.78), police = "gras", ajuste = true, x = x }, {
+				AnchorPoint = Vector2.new(k, 0),
+				Position = dim(k, if k == 0 then 0.4 else -0.4, 0, 0),
+				Size = dim(largeur, -0.6, 1, 0),
+			})
+		end
+		lignes[i] = { nom = texte(Enum.TextXAlignment.Left, 0, 0.62), p = texte(Enum.TextXAlignment.Right, 1, 0.38) }
 	end
-	-- section dépliable des probabilités
-	local depli = Instance.new("TextButton")
-	depli.Name = "Probabilites"
-	depli.Position = UDim2.fromOffset(60, 164)
-	depli.Size = UDim2.fromOffset(166, 26)
-	depli.BackgroundColor3 = Color3.fromRGB(240, 200, 120)
-	depli.Font = FONT
-	depli.TextSize = 17
-	depli.TextColor3 = ENCRE
-	depli.Text = "◀ Probabilités"
-	depli.Parent = principal
-	local kd = Instance.new("UICorner")
-	kd.CornerRadius = UDim.new(0, 10)
-	kd.Parent = depli
-	local sd = Instance.new("UIStroke")
-	sd.Thickness = 2
-	sd.Color = ENCRE
-	sd.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	sd.Parent = depli
-	ui.probas = texte(interieur, "", UDim2.fromOffset(12, 26), UDim2.fromOffset(270, 172), ENCRE, 22)
-	ui.probas.TextYAlignment = Enum.TextYAlignment.Top
-	ui.probas.TextScaled = false
-	ui.probas.TextSize = 16
-	ui.probas.RichText = true
-	ui.probas.Visible = false
-	local tp = ui.probas:FindFirstChildOfClass("UIStroke")
-	if tp then
-		tp.Enabled = false
-	end
-	ui.depli = depli
-	ui.gui = g
-	ui.corps = { ui.socles.Parent, ui.chance.Parent, ui.lancer, ui.info }
-	depli.Activated:Connect(function()
-		ui.ouvertes = not ui.ouvertes
-		disposer(lp.PlayerGui:FindFirstChild("HUD"))
+	Kit.bouton(probas, "", { cle = "FermerProbabilites", c = "rouge", i = "x", t = 1.4 }, {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = dim(1, m + 0.9, 0, -4),
+		Size = if tel then dim(0, 4.2, 0, 4) else dim(0, 3.4, 0, 3.4),
+		ZIndex = 5,
+	}, function()
+		deplier(false)
 	end)
+
 	g.Parent = lp:WaitForChild("PlayerGui")
+	return {
+		cle = cle,
+		gui = g,
+		f = f,
+		corps = corps,
+		probas = probas,
+		lignes = lignes,
+		socles = socles,
+		chance = chance,
+		info = info,
+		lancer = bouton,
+		etat = "",
+	}
+end
+
+-- le panneau du format en cours (téléphone tourné, manette branchée, fenêtre redimensionnée : refait)
+local function panneau(): Panneau
+	local pret: Panneau = nil :: any
+	Hud.avec(function()
+		local cle = `{Kit.format} {Kit.rem} {Kit.manette}`
+		local u = ui
+		if u and u.cle == cle then
+			pret = u
+			return
+		end
+		if u then
+			u.gui:Destroy()
+		end
+		Royaume.dans(function()
+			pret = construireUi(cle)
+		end)
+		ui = pret
+		deplier(ouvertes)
+	end)
+	return pret
 end
 
 local NOMS_COURTS = {
@@ -1025,19 +906,15 @@ local function chanceTotale(s: { [string]: any }): number
 		+ ((s.companionBonus or {}).luck or 0)
 end
 
-local function majUi(s: { [string]: any })
+local function majUi(u: Panneau, s: { [string]: any })
 	local n = RollSocles.socles((s.upgrades or {}).RollSlots, CFG)
-	ui.socles.Text = "Socles " .. n .. " / " .. CFG.MaxRollSlots
-	ui.chance.Text = "Chance " .. RollSocles.texteChance(chanceTotale(s))
-	if animEnCours then
-		ui.lancer.Text = "PASSER"
-		ui.lancer.BackgroundColor3 = Color3.fromRGB(255, 180, 0)
-	elseif os.clock() < pretA then
-		ui.lancer.Text = "RECHARGE…"
-		ui.lancer.BackgroundColor3 = Color3.fromRGB(150, 150, 150)
-	else
-		ui.lancer.Text = "LEVIER · GRATUIT"
-		ui.lancer.BackgroundColor3 = Color3.fromRGB(70, 220, 70)
+	u.socles.Text = "Socles " .. n .. " / " .. CFG.MaxRollSlots
+	u.chance.Text = "Chance " .. RollSocles.texteChance(chanceTotale(s))
+	local etat = if animEnCours then "Passer" elseif os.clock() < pretA then "Recharge…" else "Lancer le Roll"
+	if etat ~= u.etat then
+		u.etat = etat
+		u.lancer.texte(etat)
+		u.lancer.couleur(if etat == "Passer" then "jaune" elseif etat == "Recharge…" then "gris" else "vert")
 	end
 	-- probabilités réelles par rareté (actualisées avec la chance du joueur)
 	local parR = RollSocles.parRarete(odds, function(id)
@@ -1046,16 +923,18 @@ local function majUi(s: { [string]: any })
 	end)
 	-- huit lignes tiennent : la dernière regroupe tout le reste (avec la Chance au maximum, un tirage sur douze sortait
 	-- une rareté absente du tableau)
-	local lignes = {}
+	local k = 0
 	local reste, premiere = 0, nil :: string?
 	local function ligne(r: string, nom: string, p: number)
-		local c = Catalog.rarityTexte(r, true)
-		table.insert(lignes, string.format('<font color="#%s">%s</font>  %s', c:ToHex(), nom, probaTexte(p)))
+		k += 1
+		local x = u.lignes[k]
+		x.nom.Text, x.nom.TextColor3 = nom, Catalog.rarityTexte(r, true)
+		x.p.Text = Donnees.chance(p)
 	end
 	for _, r in NOMS_COURTS do
 		local p = parR[r]
 		if p and p > 0 then
-			if #lignes < 7 then
+			if k < RANGEES - 1 then
 				ligne(r, Donnees.rarete(r), p)
 			else
 				premiere = premiere or r
@@ -1066,7 +945,9 @@ local function majUi(s: { [string]: any })
 	if premiere then
 		ligne(premiere, Donnees.rarete(premiere) .. " ou mieux", reste)
 	end
-	ui.probas.Text = "<b>Par socle :</b>\n" .. table.concat(lignes, "\n")
+	for i = k + 1, RANGEES do
+		u.lignes[i].nom.Text, u.lignes[i].p.Text = "", ""
+	end
 	local attente = 0
 	for i = 1, n do
 		local r = s.rollSlots and s.rollSlots[tostring(i)]
@@ -1074,9 +955,9 @@ local function majUi(s: { [string]: any })
 			attente += 1
 		end
 	end
-	ui.info.Text = if attente > 0
-		then attente .. " lézard" .. (if attente > 1 then "s" else "") .. " à adopter (devant le socle)"
-		else "Tirage gratuit · tu choisis qui adopter"
+	u.info.Text = if attente > 0
+		then attente .. " lézard" .. (if attente > 1 then "s" else "") .. " à adopter, devant le socle"
+		else "Tirage gratuit : tu choisis qui adopter"
 end
 
 local function pres(s: { [string]: any }): boolean
@@ -1105,7 +986,6 @@ end
 
 function SoclesFx.start()
 	dossier.Parent = Workspace
-	construireUi()
 	local monde = Workspace:WaitForChild("Monde")
 	for b = 1, #Layout.Bases do
 		task.spawn(function()
@@ -1138,7 +1018,7 @@ function SoclesFx.start()
 		pi.RequiresLineOfSight = false
 		pi.Parent = lv.pommeau
 		pi.Triggered:Connect(lancer)
-		ui.inviteLevier = pi
+		inviteLevier = pi
 		-- tirages en attente au chargement (reconnexion) : posés tout de suite, sans animation
 		local s0 = State.Current
 		if s0 and s0.rollSlots and next(s0.rollSlots) then
@@ -1179,24 +1059,25 @@ function SoclesFx.start()
 			local s = State.Current
 			if s then
 				-- audit F76 : un menu ouvert reste entier, le panneau se retire au lieu de cacher son coin
-				local hud = lp.PlayerGui:FindFirstChild("HUD")
 				local visible = pres(s)
 					and not Scene.occupe()
 					-- au doigt, « Voler » s'affiche au même endroit (audit F184) : en selle, il reste les invites
 					and not (Appareil.tactile() and lp:GetAttribute("Monture") ~= nil)
-				ui.gui.Enabled = visible
+				local u = if visible then panneau() else ui
+				if u then
+					u.gui.Enabled = visible
+				end
 				Hud.coin(visible)
-				Notifs.ecarter(if visible then math.ceil(ui.panneau.AbsoluteSize.X) + 12 else 0)
+				Notifs.ecarter(if u and visible then math.ceil(u.f.AbsoluteSize.X) + 12 else 0)
 				-- audit F178 : au doigt, les deux invites se chevauchaient, et toucher « Adopter » tirait le levier, ce
 				-- qui remplaçait le lézard ; le levier reste au bouton du panneau, et en face de lui
-				if ui.inviteLevier then
-					ui.inviteLevier.Enabled = not (Appareil.tactile() and adoptionProche())
+				if inviteLevier then
+					inviteLevier.Enabled = not (Appareil.tactile() and adoptionProche())
 				end
-				if not visible and ui.ouvertes then
-					ui.ouvertes = false
-					disposer(hud)
+				if not visible and ouvertes then
+					deplier(false)
 				end
-				if visible then
+				if u and visible then
 					if next(odds) == nil then
 						local ok, o = pcall(function()
 							return Net.func("GetCatalogOdds"):InvokeServer("Lizards")
@@ -1205,9 +1086,7 @@ function SoclesFx.start()
 							odds = o
 						end
 					end
-					majUi(s)
-					ui.echelle.Scale = echelle(hud)
-					disposer(hud)
+					majUi(u, s)
 				end
 			end
 		end
@@ -1215,8 +1094,8 @@ function SoclesFx.start()
 	-- la chance change (achat, Index, compagnons ; audit F116) : probabilités à recharger
 	State.Changed.Event:Connect(function(s)
 		local niv = s and string.format("%.4f", chanceTotale(s))
-		if niv ~= ui.niveauChance then
-			ui.niveauChance = niv
+		if niv ~= niveauChance then
+			niveauChance = niv
 			table.clear(odds)
 		end
 	end)

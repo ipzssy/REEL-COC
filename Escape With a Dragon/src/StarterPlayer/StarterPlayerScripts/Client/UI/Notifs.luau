@@ -245,6 +245,7 @@ local function hauteurLibre(): number
 end
 
 local ordre = 0
+local CORPS = 1.1 -- taille de la phrase, en rem
 -- o : image (portrait), bouton { texte, fonction }, duree ; vu : secondes déjà passées à l'écran avant un menu
 function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props?, vu: number?)
 	local op: Kit.Props = o or {}
@@ -275,7 +276,7 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 	if genre == "Equip" then
 		Kit.son("equipe") -- CQ V2 : dragons équipés
 	end
-	if genre == "Capture" then -- « Cours jusqu'au village ! » n'a plus lieu d'être
+	if genre == "Capture" then -- « Rapporte l'œuf dans ta base ! » n'a plus lieu d'être
 		for i = #liste, 1, -1 do
 			if liste[i].genre == "Fuite" then
 				retirer(liste[i])
@@ -295,18 +296,17 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 		retirer(liste[1])
 	end
 	ordre += 1
-	local long = (utf8.len(texte) or #texte) > 42 -- plusieurs lignes plutôt qu'un texte minuscule
 	local lb = if op.bouton then 7.4 else 0.6
-	-- audit F26 : hauteur selon le nombre réel de lignes (une phrase longue débordait de la carte)
-	local ht = 1.5
-	if long then
-		local largeur = zone.AbsoluteSize.X
-		if largeur <= 0 then
-			largeur = taille0.X.Offset
-		end
-		ht = Kit.mesure(texte .. "  × 9", 0.98, nil, largeur - Kit.px(5.2 + lb)).Y / Kit.rem
+	local largeur = zone.AbsoluteSize.X
+	if largeur <= 0 then
+		largeur = taille0.X.Offset
 	end
-	local haut = if long then math.max(6, ht + 2.9) else 4.6
+	largeur -= Kit.px(5.2 + lb)
+	-- plusieurs lignes plutôt qu'un texte réduit. Audit F306 : phrase plus grande et à l'encre (brun clair, 0,98 avant)
+	local long = Kit.mesure(texte, CORPS).X > largeur
+	-- audit F26 : hauteur selon le nombre réel de lignes (une phrase longue débordait de la carte)
+	local ht = if long then Kit.mesure(texte .. "  × 9", CORPS, nil, largeur).Y / Kit.rem else 1.6
+	local haut = if long then math.max(6, ht + 2.9) else 4.7
 	local libre = hauteurLibre() - haut
 	for _, t in liste do
 		libre -= t.haut + 0.6
@@ -337,9 +337,9 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 			{ Position = dim(0, 5.2, 0, y0), Size = dim(1, -5.2 - lb, 0, 1.6), ZIndex = 2 },
 			{ ajuste = true }
 		)
-		sous = Kit.texte(f, texte, { t = 0.98, couleur = Kit.SOURD, ajuste = not long, multi = long }, {
+		sous = Kit.texte(f, texte, { t = CORPS, couleur = Kit.ENCRE, ajuste = not long, multi = long }, {
 			Position = dim(0, 5.2, 0, y0 + 1.75),
-			Size = dim(1, -5.2 - lb, 0, if long then 0 else 1.5),
+			Size = dim(1, -5.2 - lb, 0, if long then 0 else 1.6),
 			ZIndex = 2,
 		})
 		if op.bouton then
@@ -492,6 +492,8 @@ function Notifs.montrer(genre: string, texte: string)
 		Notifs.toast("Money", if n then "Vente : +" .. Donnees.fmt(n) else nil, "Tes orbes sont vendues")
 	elseif string.find(texte, "Nouveau lézard", 1, true) then
 		return -- la découverte ou l'arrivée est annoncée avec son portrait (Hud)
+	elseif genre == "Reward" and introduction() and string.find(texte, "^Œuf ") then
+		return -- audit F311 : la consigne de l'introduction le dit déjà (œuf à l'abri, œuf posé)
 	elseif genre == "Night" or genre == "Day" then
 		local t = string.gsub(texte, "^%u+ : ", "")
 		Notifs.toast(genre, nil, string.upper(string.sub(t, 1, 1)) .. string.sub(t, 2), { duree = 5 })

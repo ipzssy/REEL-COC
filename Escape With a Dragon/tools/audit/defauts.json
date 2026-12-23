@@ -3,9 +3,14 @@
   "Contrôle qualité avant lancement. Chaque défaut a une fiche ; l'état est mis à jour à chaque lot.",
   "",
   "Quatre niveaux de preuve, jamais confondus : **programmé** (écrit), **synchronisé** (dans la place privée), **testé",
-  "automatiquement** (bancs hors ligne), **vu en jeu** (regardé dans Roblox Studio, 3D visible, profil d'essai isolé).",
+  "automatiquement** (bancs hors ligne), **vu en jeu** (regardé ou mesuré dans une vraie partie, profil d'essai isolé).",
   "",
-  "Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauvegarde personnelle n'est jamais utilisée."
+  "Deux limites à connaître. Du 22 au 23 décembre, la plupart des essais ont été faits avec la fenêtre de Studio réduite :",
+  "l'interface et les mesures y sont réelles, mais la 3D n'est pas affichée. Tout défaut qui se juge sur l'image 3D reste donc",
+  "« à regarder, Studio affiché ». Téléphones, tablettes et télé sont **simulés** par Studio, jamais de vrais appareils.",
+  "",
+  "Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/` (« planche 10 » = fichiers `10…`). Le jeu n'est pas publié ; la sauvegarde",
+  "personnelle n'est jamais utilisée."
  ],
  "defauts": [
   {
@@ -116,7 +121,7 @@
    "cause": "La monture de départ n'est publiée qu'à la connexion, jamais après l'éclosion",
    "fix": "Publier la monture dès la naissance ; le bouton fait monter directement",
    "etat": "PSV",
-   "preuve": "07_introduction_deroule.jpg"
+   "preuve": "Partie complète d'un nouveau joueur, planche 07"
   },
   {
    "id": "F11",
@@ -160,7 +165,7 @@
    "cause": "Le texte ne tient pas compte de la monture",
    "fix": "Consigne en deux temps : se poser et descendre, puis courir",
    "etat": "PSV",
-   "preuve": "07_introduction_deroule.jpg"
+   "preuve": "Avant et après, planche 08"
   },
   {
    "id": "F20",
@@ -182,7 +187,7 @@
    "cause": "Ouverture automatique dès l'étape « libre »",
    "fix": "Attendre un moment calme, plus tard, et utiliser une pastille en attendant",
    "etat": "PSV",
-   "preuve": "10_fenetres_avant_apres.jpg"
+   "preuve": "Aucune fenêtre à la fin de l'introduction, planche 07"
   },
   {
    "id": "F28",
@@ -248,7 +253,7 @@
    "cause": "Décor de blocs et de cylindres lumineux, sol plat",
    "fix": "Décors des biomes 4, 8 et 9 repris avec leurs propres couleurs ; structure, nids et chemins inchangés ; réversible",
    "etat": "PSV",
-   "preuve": "02_biomes_7_a_12_avant_apres.jpg (à juger par le propriétaire)"
+   "preuve": "Avant et après, planche 02 (à juger par le propriétaire)"
   },
   {
    "id": "F56",
@@ -270,7 +275,7 @@
    "cause": "Texture des dragons à facettes appliquée sur un dépliage incompatible",
    "fix": "Matière et couleur propres à la mutation, relief conservé, yeux ajoutés",
    "etat": "PSV",
-   "preuve": "15_mutations_avant_apres.jpg"
+   "preuve": "Avant et après, planche 04"
   },
   {
    "id": "F66",
@@ -280,8 +285,8 @@
    "repro": "Choisir une monture, puis vendre une selle ou fusionner",
    "cause": "La comparaison lit 4 des 5 informations de la monture : elle croit toujours à un changement",
    "fix": "Comparer les 5 informations",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Achat, changement de rôle et fusion en selle : jamais désarçonné (mesuré en jeu, Studio réduit)"
   },
   {
    "id": "F68",
@@ -313,8 +318,8 @@
    "repro": "S'inscrire en duel puis partir en vol",
    "cause": "Aucune vérification au moment du départ",
    "fix": "Il garde sa place et passe son tour",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Œuf dans les mains, demande de duel : refus « Rapporte d'abord ton œuf à ta base » ; en selle : refus clair (mesuré en jeu, Studio réduit)"
   },
   {
    "id": "F78",
@@ -325,7 +330,7 @@
    "cause": "Maillages importés avec leurs faces tournées vers l'intérieur",
    "fix": "593 maillages corrigés, gardiens affichés des deux côtés ; réversible",
    "etat": "PSV",
-   "preuve": "01 et 02 (biomes), 04_gardiens_avant_apres.jpg"
+   "preuve": "Avant et après, planches 01, 02 et 04"
   },
   {
    "id": "F79",
@@ -336,7 +341,7 @@
    "cause": "L'import fait un demi-tour, la préparation des fichiers ne corrigeait que la moitié",
    "fix": "Chaque maillage et chaque relief remis à l'endroit ; réversible",
    "etat": "PSV",
-   "preuve": "01_biomes_1_a_6_avant_apres.jpg, 02_biomes_7_a_12_avant_apres.jpg"
+   "preuve": "Avant et après, planches 01, 02 et 03"
   },
   {
    "id": "F90",
@@ -347,7 +352,7 @@
    "cause": "Défaut créé par la correction F33",
    "fix": "Ruban de largeur fixe",
    "etat": "PSV",
-   "preuve": "10_fenetres_avant_apres.jpg"
+   "preuve": "Avant et après, planches 10, 17 et 18"
   },
   {
    "id": "F105",
@@ -401,8 +406,8 @@
    "repro": "Plusieurs œufs rares en même temps",
    "cause": "Une annonce par œuf, sans limite",
    "fix": "Une annonce au plus toutes les 20 s",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PST",
+   "preuve": "Test annonces : 12 œufs légendaires en 3 s, une seule annonce (échec vérifié sans la limite)"
   },
   {
    "id": "F4",
@@ -413,7 +418,7 @@
    "cause": "Jauge de danger et carte de l'œuf à la même place",
    "fix": "Places séparées",
    "etat": "PSV",
-   "preuve": "09_poursuite_deroule.jpg"
+   "preuve": "Avant et après, planches 08 et 09"
   },
   {
    "id": "F5",
@@ -424,7 +429,7 @@
    "cause": "Le HUD ne connaît pas l'introduction",
    "fix": "Masquer objectif et menus inutiles jusqu'à la fin de l'introduction",
    "etat": "PSV",
-   "preuve": "07_introduction_deroule.jpg"
+   "preuve": "Avant et après, planche 08"
   },
   {
    "id": "F6",
@@ -434,8 +439,8 @@
    "repro": "Nouveau profil pendant la nuit",
    "cause": "L'exception du débutant n'est pas transmise à l'interface",
    "fix": "Transmettre l'exception",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Introduction pendant la nuit, téléphone simulé (Galaxy A06) : zone annoncée ouverte pour le débutant"
   },
   {
    "id": "F8",
@@ -446,7 +451,7 @@
    "cause": "Assemblages de primitives restés visibles à côté des sculptures",
    "fix": "Pitons en roche naturelle avec le vrai nid, têtes de dragon sculptées sur les portails, blocs provisoires des biomes 4, 6 et 9 retirés",
    "etat": "PSV",
-   "preuve": "05_village_avant_apres.jpg, 03_monuments_avant_apres.jpg"
+   "preuve": "Avant et après, planches 03 et 05"
   },
   {
    "id": "F12",
@@ -468,7 +473,7 @@
    "cause": "L'os de l'aile replie dans le mauvais sens quand le dragon porte son joueur",
    "fix": "Ailes à demi ouvertes vers l'arrière en selle ; dragon de face, à l'arrêt et en vol revus",
    "etat": "PSV",
-   "preuve": "14_vol_et_ailes.jpg"
+   "preuve": "Avant et après, planches 08 et 14"
   },
   {
    "id": "F17",
@@ -478,8 +483,8 @@
    "repro": "Ouvrir une fenêtre pendant l'introduction",
    "cause": "Ordre d'affichage supérieur aux fenêtres",
    "fix": "Passer sous les fenêtres",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Réglages ouverts pendant l'introduction, téléphone simulé (Galaxy A06) : titre dégagé"
   },
   {
    "id": "F18",
@@ -490,7 +495,7 @@
    "cause": "La couleur de l'atmosphère ne change pas la nuit",
    "fix": "Atmosphère assombrie avec la nuit",
    "etat": "PSV",
-   "preuve": "05_village_avant_apres.jpg"
+   "preuve": "Avant et après, planche 16"
   },
   {
    "id": "F21",
@@ -523,7 +528,7 @@
    "cause": "Reste d'un essai",
    "fix": "Ranger dans ServerStorage",
    "etat": "PSV",
-   "preuve": "Absent de la place privée (contrôlé dans Studio)"
+   "preuve": "Retiré du monde (Workspace vide en mode édition), rangé dans ServerStorage.EssaisMCP"
   },
   {
    "id": "F25",
@@ -534,7 +539,7 @@
    "cause": "Même coin d'écran",
    "fix": "Décaler les notifications quand le panneau est ouvert",
    "etat": "PSV",
-   "preuve": "12_lezards_deroule.jpg"
+   "preuve": "Message à gauche du panneau, planche 12"
   },
   {
    "id": "F26",
@@ -545,7 +550,7 @@
    "cause": "Largeur fixe",
    "fix": "Largeur adaptée au texte",
    "etat": "PSV",
-   "preuve": "09_poursuite_deroule.jpg"
+   "preuve": "« Bien joué ! » entier dans sa pastille, planche 19 (image d'avant de F200)"
   },
   {
    "id": "F27",
@@ -556,7 +561,7 @@
    "cause": "Largeur du ruban calculée sur le titre",
    "fix": "Ruban de largeur fixe : les onglets ne bougent plus",
    "etat": "PSV",
-   "preuve": "10_fenetres_avant_apres.jpg"
+   "preuve": "Avant et après, planche 10"
   },
   {
    "id": "F29",
@@ -572,13 +577,13 @@
   {
    "id": "F31",
    "g": "P2",
-   "titre": "Panneaux des couveuses cachés par les défenses",
+   "titre": "Panneaux des incubateurs cachés par les défenses",
    "lieu": "Base",
-   "repro": "Regarder les couveuses depuis l'entrée",
+   "repro": "Regarder les incubateurs depuis l'entrée",
    "cause": "Panneaux trop bas",
    "fix": "Remonter et avancer les panneaux",
    "etat": "PS",
-   "preuve": ""
+   "preuve": "Écrit et synchronisé ; image à regarder, Studio affiché"
   },
   {
    "id": "F33",
@@ -589,7 +594,7 @@
    "cause": "L'image du ruban est rognée, et non réduite, quand la fenêtre est plus petite qu'elle",
    "fix": "Ruban dessiné en morceaux nets, titre centré dessus",
    "etat": "PSV",
-   "preuve": "10_fenetres_avant_apres.jpg"
+   "preuve": "Avant et après, planche 10"
   },
   {
    "id": "F34",
@@ -600,7 +605,7 @@
    "cause": "Écran non repris lors de la refonte",
    "fix": "Même habillage que les autres",
    "etat": "PSV",
-   "preuve": "10_fenetres_avant_apres.jpg"
+   "preuve": "Avant et après, planche 10"
   },
   {
    "id": "F35",
@@ -611,7 +616,7 @@
    "cause": "Aucun retour",
    "fix": "Bandeau « Recherche d'un adversaire »",
    "etat": "PSV",
-   "preuve": "13_duel_deroule.jpg"
+   "preuve": "Recherche avec « Annuler », planche 13"
   },
   {
    "id": "F37",
@@ -633,7 +638,7 @@
    "cause": "Apparence exclusive ignorée",
    "fix": "Même modèle que dans la base",
    "etat": "PSV",
-   "preuve": "13_duel_deroule.jpg"
+   "preuve": "Vrai dragon du joueur en combat, planche 13"
   },
   {
    "id": "F41",
@@ -655,7 +660,7 @@
    "cause": "Dragons de profil et sans couleur, socles trop petits",
    "fix": "Deux vrais dragons colorés tournés vers l'allée, socles agrandis",
    "etat": "PSV",
-   "preuve": "06_colisee_avant_apres.jpg"
+   "preuve": "Avant et après, planche 06"
   },
   {
    "id": "F43",
@@ -666,7 +671,7 @@
    "cause": "Ancienne pièce encore construite",
    "fix": "Ne plus la construire quand la sculpture est posée",
    "etat": "PSV",
-   "preuve": "06_colisee_avant_apres.jpg"
+   "preuve": "Avant et après, planche 06"
   },
   {
    "id": "F44",
@@ -677,7 +682,7 @@
    "cause": "Aucun texte au dos, titre flottant caché par la poutre",
    "fix": "Texte utile au dos (direction du village), titre gravé sur la poutre",
    "etat": "PSV",
-   "preuve": "05_village_avant_apres.jpg"
+   "preuve": "Avant et après, planche 05"
   },
   {
    "id": "F49",
@@ -688,7 +693,7 @@
    "cause": "Cadrage",
    "fix": "Recadrer",
    "etat": "PSV",
-   "preuve": "10_fenetres_avant_apres.jpg"
+   "preuve": "Avant et après, planche 10"
   },
   {
    "id": "F51",
@@ -710,7 +715,7 @@
    "cause": "Dessus des reliefs des biomes vus de loin",
    "fix": "Mer continue sous la carte et falaises derrière les remparts",
    "etat": "PSV",
-   "preuve": "05_village_avant_apres.jpg"
+   "preuve": "Avant et après, planche 05"
   },
   {
    "id": "F57",
@@ -732,7 +737,7 @@
    "cause": "Reliefs posés à l'envers (F79) et bords de collines ouverts",
    "fix": "Reliefs remis à l'endroit, parois rocheuses entre les biomes. Trous restants : F92",
    "etat": "PSV",
-   "preuve": "03_monuments_avant_apres.jpg"
+   "preuve": "Avant et après, planche 03"
   },
   {
    "id": "F60",
@@ -765,7 +770,7 @@
    "cause": "Rien sous la carte",
    "fix": "Mer sous la carte, falaises naturelles derrière les remparts, anciennes dalles effacées",
    "etat": "PSTV",
-   "preuve": "tests/falaise.spec.luau ; 05_village_avant_apres.jpg"
+   "preuve": "tests/falaise.spec.luau ; avant et après, planche 05"
   },
   {
    "id": "F67",
@@ -775,8 +780,8 @@
    "repro": "Choisir Fulguraile comme compagnon",
    "cause": "L'apparence du catalogue est utilisée",
    "fix": "Transmettre l'apparence exclusive",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Compagnon et scène de fusion : apparence Fulguraile gardée (mesuré en jeu, Studio réduit)"
   },
   {
    "id": "F69",
@@ -786,8 +791,8 @@
    "repro": "Cliquer sur « Sauvage »",
    "cause": "Orientation d'arrivée vers le village",
    "fix": "Personnage et caméra tournés vers l'arche",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Arrivée face à la zone sauvage, PC et téléphone simulé (Galaxy A06)"
   },
   {
    "id": "F70",
@@ -809,7 +814,7 @@
    "cause": "Aucun halo",
    "fix": "Halo et flèche sur le bouton Monture",
    "etat": "PSV",
-   "preuve": "07_introduction_deroule.jpg"
+   "preuve": "Partie complète d'un nouveau joueur, planche 07"
   },
   {
    "id": "F72",
@@ -820,7 +825,7 @@
    "cause": "Une touche pour deux actions",
    "fix": "En selle, Y décolle et se pose",
    "etat": "PS",
-   "preuve": ""
+   "preuve": "Relu seulement : la manette simulée n'atteint pas les commandes de vol ; à essayer avec une vraie manette"
   },
   {
    "id": "F73",
@@ -830,8 +835,8 @@
    "repro": "Suivre un conseil",
    "cause": "Recherche dans les 13 597 objets de la carte",
    "fix": "Recherche limitée aux nids",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "720 images en 12 s avec les conseils : aucune au-delà de 23 ms (Studio réduit : prouve l'absence de saccade, pas les images par seconde)"
   },
   {
    "id": "F76",
@@ -841,8 +846,8 @@
    "repro": "Ouvrir un menu près des socles",
    "cause": "Ordre d'affichage",
    "fix": "Le panneau se retire quand un menu est ouvert",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Fenêtre ouverte devant les socles, téléphone simulé (Galaxy A06) : panneau retiré"
   },
   {
    "id": "F77",
@@ -864,7 +869,7 @@
    "cause": "La transparence est perdue à l'export",
    "fix": "Transparence réglée pièce par pièce",
    "etat": "PSV",
-   "preuve": "03_monuments_avant_apres.jpg"
+   "preuve": "Avant et après, planche 03"
   },
   {
    "id": "F81",
@@ -874,8 +879,8 @@
    "repro": "Regarder le sanctuaire englouti",
    "cause": "Même cause que F80, étang posé au-dessus de sa rive",
    "fix": "Brume retirée, eau posée au niveau de la rive",
-   "etat": "P",
-   "preuve": "brume vue en jeu ; bord de l'étang à revoir"
+   "etat": "PS",
+   "preuve": "Brume vue en jeu ; bord de l'étang à regarder, Studio affiché"
   },
   {
    "id": "F82",
@@ -886,7 +891,7 @@
    "cause": "Rivière plus longue que le biome",
    "fix": "Rivière arrêtée au bord, marche de son lit fermée",
    "etat": "PSV",
-   "preuve": "03_monuments_avant_apres.jpg"
+   "preuve": "Rivière arrêtée au bord du biome 6, vu en jeu (aucune image d'avant)"
   },
   {
    "id": "F83",
@@ -897,7 +902,7 @@
    "cause": "Pièces mal orientées dans les fichiers d'origine",
    "fix": "Pièces remises à l'endroit",
    "etat": "PSV",
-   "preuve": "03_monuments_avant_apres.jpg"
+   "preuve": "Avant et après, planche 03"
   },
   {
    "id": "F86",
@@ -952,7 +957,7 @@
    "cause": "Facettes tordues et première colonne trop loin",
    "fix": "Parois refaites, une colonne à chaque sommet, visibles des deux côtés",
    "etat": "PS",
-   "preuve": ""
+   "preuve": "22 parois posées sans erreur ; image à regarder, Studio affiché"
   },
   {
    "id": "F93",
@@ -962,8 +967,8 @@
    "repro": "Avoir plus d'orbes que les lézards ne peuvent en porter",
    "cause": "Même place que le bouton",
    "fix": "Alerte sous l'argent",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "PC : planche 10 ; téléphone simulé (Galaxy A06) : alerte sous la vitesse, planche 17"
   },
   {
    "id": "F98",
@@ -996,7 +1001,7 @@
    "cause": "Finition",
    "fix": "Masquer le bouton, effets remplis",
    "etat": "PS",
-   "preuve": "Partie débutant complète, profil isolé Audit_debutant_7 : cadeau pris (0 → 150 pièces), « Plus tard » retiré ; illustrations à revoir, Studio affiché"
+   "preuve": "Cadeau pris (0 → 150 pièces), « Plus tard » retiré ; illustrations 3D à revoir, Studio affiché"
   },
   {
    "id": "F40",
@@ -1006,8 +1011,8 @@
    "repro": "Début d'une manche",
    "cause": "Texte non réinitialisé",
    "fix": "Réinitialiser",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Début de manche, téléphone simulé (Galaxy A06) : jauge et chiffre d'accord"
   },
   {
    "id": "F45",
@@ -1029,7 +1034,7 @@
    "cause": "Taille du texte",
    "fix": "Agrandir",
    "etat": "PSV",
-   "preuve": "06_colisee_avant_apres.jpg"
+   "preuve": "Avant et après, planche 06"
   },
   {
    "id": "F47",
@@ -1040,7 +1045,7 @@
    "cause": "Icône partagée",
    "fix": "Icône propre",
    "etat": "PSV",
-   "preuve": "11_fenetres_finales.jpg"
+   "preuve": "Avant et après, planche 10"
   },
   {
    "id": "F52",
@@ -1050,8 +1055,8 @@
    "repro": "Se faire attraper",
    "cause": "Type de message générique",
    "fix": "Titre « Attrapé ! », ancien message retiré",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "« Attrapé ! » seul à l'écran, PC"
   },
   {
    "id": "F61",
@@ -1060,9 +1065,9 @@
    "lieu": "Biomes",
    "repro": "Regarder un gardien",
    "cause": "Étiquette dans le décor",
-   "fix": "Étiquette au-dessus",
-   "etat": "PSV",
-   "preuve": "nom au-dessus du décor, 12 biomes regardés"
+   "fix": "Nom devant le décor, effacé au-delà de 120 studs",
+   "etat": "PS",
+   "preuve": "12 biomes regardés le 22 décembre ; nom passé devant le décor depuis, mesuré en jeu ; image à regarder, Studio affiché"
   },
   {
    "id": "F63",
@@ -1073,7 +1078,7 @@
    "cause": "À vérifier",
    "fix": "À vérifier",
    "etat": "E",
-   "preuve": "pièces du décor retourné (F79), à leur place depuis la correction"
+   "preuve": "C'était le décor retourné du biome 3 (F79) ; pièces en place depuis, planche 1"
   },
   {
    "id": "F84",
@@ -1084,7 +1089,7 @@
    "cause": "La matière lumineuse rougit les couleurs",
    "fix": "Teinte compensée",
    "etat": "PSV",
-   "preuve": "01_biomes_1_a_6_avant_apres.jpg"
+   "preuve": "Avant et après, planche 03"
   },
   {
    "id": "F85",
@@ -1117,7 +1122,7 @@
    "cause": "Un seul faisceau plat",
    "fix": "Rideaux de lumière",
    "etat": "PS",
-   "preuve": ""
+   "preuve": "Écrit et synchronisé ; image à regarder, Studio affiché"
   },
   {
    "id": "F95",
@@ -1149,8 +1154,8 @@
    "repro": "Lancer un duel",
    "cause": "Taille de texte automatique",
    "fix": "Taille plafonnée",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Tailles relevées en jeu : « Annuler » 103 × 31, « Quitter l'entraînement » 382 × 56"
   },
   {
    "id": "F99",
@@ -1182,8 +1187,8 @@
    "repro": "Recevoir le conseil Index",
    "cause": "Bouton trop près du compteur",
    "fix": "Colonne de gauche un peu plus basse",
-   "etat": "PS",
-   "preuve": "Partie débutant complète, profil isolé Audit_debutant_7 : plus de contact entre le compteur de vitesse et la colonne ; halo d'Index pas encore revu"
+   "etat": "PSV",
+   "preuve": "Conseil Index avec son halo : ne touche plus le compteur de vitesse, téléphone simulé (Galaxy A06)"
   },
   {
    "id": "F102",
@@ -1226,8 +1231,8 @@
    "repro": "Tourner en vol",
    "cause": "Mauvais nom d'os",
    "fix": "Nom corrigé",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Mesuré en vol : cou droit en ligne droite, tête tournée de 17 à 18° du côté du virage, à droite comme à gauche"
   },
   {
    "id": "F107",
@@ -1303,8 +1308,8 @@
    "repro": "Se faire rattraper en vol avec un œuf",
    "cause": "Seule la distance horizontale était mesurée",
    "fix": "Le gardien se pose avant de ramasser",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Capture en vol : le gardien se pose avant de ramasser (mesuré en jeu, Studio réduit)"
   },
   {
    "id": "F114",
@@ -1314,8 +1319,8 @@
    "repro": "Voler l'œuf perché et rester debout sur la plateforme",
    "cause": "Debout sur la plateforme, le joueur était compté comme « au sol » et le gardien restait dessous",
    "fix": "Il décolle quand la cible est sur une plateforme",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Debout sur la plateforme : gardien en vol, rattrapé en 5,8 s (mesuré en jeu, Studio réduit)"
   },
   {
    "id": "F115",
@@ -1325,8 +1330,8 @@
    "repro": "Regarder un nid depuis sa monture",
    "cause": "Le bonus de selle était compté en entier, le serveur n'en garde que 20 % avec un œuf",
    "fix": "Même calcul que le serveur",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "En selle devant un nid du biome 6 : « Très difficile » ; avec l'œuf 17,7 contre 22 pour le gardien, l'annonce est juste"
   },
   {
    "id": "F116",
@@ -1336,8 +1341,8 @@
    "repro": "Changer de compagnon ou gagner un bonus d'Index, puis regarder les probabilités",
    "cause": "Seule l'amélioration de chance était surveillée, ni l'Index ni les compagnons",
    "fix": "Rechargé dès que la chance réelle change",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Probabilités à jour après un changement de chance, téléphone simulé (Galaxy A06)"
   },
   {
    "id": "F117",
@@ -1358,8 +1363,8 @@
    "repro": "Être en file d'attente et lancer une éclosion",
    "cause": "La cinématique rendait la caméra normale en plein duel",
    "fix": "La cinématique s'arrête et l'arène reprend la vue de combat",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Duel lancé pendant une fusion puis pendant une éclosion : la caméra revient au duel, interface rendue à la fin"
   },
   {
    "id": "F119",
@@ -1380,8 +1385,8 @@
    "repro": "Tenir la touche devant un nid la nuit",
    "cause": "Refus silencieux",
    "fix": "Le refus est annoncé",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Nid touché pendant la nuit, téléphone simulé (Galaxy A06) : le refus est écrit"
   },
   {
    "id": "F121",
@@ -1391,8 +1396,8 @@
    "repro": "Se faire prendre plus de 20 s après la tombée de la nuit",
    "cause": "Retour essayé une seule fois, à 20 s",
    "fix": "Vérifié pendant toute la nuit",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Rattrapé 25 s après la tombée de la nuit : ramené au village (mesuré en jeu, Studio réduit)"
   },
   {
    "id": "F122",
@@ -1424,8 +1429,8 @@
    "repro": "S'éloigner d'un dragon muté puis revenir",
    "cause": "Pose de repos mesurée de nouveau à chaque retour, sur un dragon en mouvement",
    "fix": "Pose mesurée une seule fois et gardée",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "23 ornements suivis, aller-retour de 600 studs : écart 0,000 stud (mesuré en jeu, Studio réduit)"
   },
   {
    "id": "F125",
@@ -1435,8 +1440,8 @@
    "repro": "Faire éclore un œuf juste au changement jour/nuit",
    "cause": "L'éclairage du début de la scène était remis tel quel",
    "fix": "L'éclairage du moment est relu à la fin",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Éclosion à cheval sur la tombée de la nuit : éclairage de nuit gardé ensuite (mesuré en jeu, Studio réduit)"
   },
   {
    "id": "F126",
@@ -1446,8 +1451,8 @@
    "repro": "Traverser les biomes 4, 5, 6 à pied",
    "cause": "Le numéro du biome était retenu, pas l'effet réellement affiché",
    "fix": "Particules changées à l'entrée de chaque biome",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Biomes 4 à 12 traversés : chacun a ses particules (mesuré en jeu, Studio réduit)"
   },
   {
    "id": "F127",
@@ -1457,8 +1462,8 @@
    "repro": "Passer en qualité Faible",
    "cause": "Distances lues une seule fois au démarrage",
    "fix": "Relues à chaque passage",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "À 230 studs : 0 créature affichée en Faible, 7 en Élevé, changement immédiat (mesuré en jeu, Studio réduit)"
   },
   {
    "id": "F128",
@@ -1468,8 +1473,8 @@
    "repro": "Appuyer sur « Passer » au début de la scène",
    "cause": "L'animation de caméra continuait",
    "fix": "Animation coupée avant de rendre la caméra",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "« Passer » dès le début : caméra rendue derrière le joueur (mesuré en jeu, Studio réduit)"
   },
   {
    "id": "F129",
@@ -1479,8 +1484,8 @@
    "repro": "Un voisin fait éclore son œuf pendant qu'on est loin, puis revenir",
    "cause": "L'état voulu par le serveur n'était pas publié",
    "fix": "État publié et relu",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Aller-retour : les effets éteints par le serveur restent éteints (mesuré en jeu, Studio réduit)"
   },
   {
    "id": "F130",
@@ -1490,8 +1495,8 @@
    "repro": "Laisser un œuf Épique plusieurs minutes dans son nid",
    "cause": "Rotations ajoutées les unes aux autres",
    "fix": "Vibration autour de la pose de repos",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "150 s d'affilée : inclinaison stable à 3,2° (mesuré en jeu, Studio réduit)"
   },
   {
    "id": "F131",
@@ -1501,8 +1506,8 @@
    "repro": "Obtenir un nouveau lézard pendant que d'autres travaillent",
    "cause": "Le couloir dépendait du rang dans la liste",
    "fix": "Chaque lézard garde son couloir",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Un lézard part au repos puis revient : les autres gardent leur couloir, plus grand pas 0,4 stud (mesuré en jeu, Studio réduit)"
   },
   {
    "id": "F132",
@@ -1512,8 +1517,8 @@
    "repro": "Valider en volant et voler encore deux minutes",
    "cause": "L'attente expirait sans revérifier",
    "fix": "Scène sautée si le joueur vole toujours",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Rebirth validé en plein vol : aucune scène, caméra gardée ; elle part une fois au sol (mesuré en jeu, Studio réduit)"
   },
   {
    "id": "F133",
@@ -1524,7 +1529,7 @@
    "cause": "Seuls les dragons ajoutés ensuite étaient animés",
    "fix": "Les dragons déjà présents le sont aussi",
    "etat": "PS",
-   "preuve": ""
+   "preuve": "Relu seulement : il faut un deuxième joueur qui arrive pendant une manche"
   },
   {
    "id": "F134",
@@ -1578,8 +1583,8 @@
    "repro": "Recevoir un bandeau pendant l'introduction",
    "cause": "Même place à l'écran",
    "fix": "Le bandeau passe sous la consigne",
-   "etat": "PS",
-   "preuve": ""
+   "etat": "PSV",
+   "preuve": "Bandeau sous la consigne, PC et téléphones simulés"
   },
   {
    "id": "F140",
@@ -1598,10 +1603,10 @@
    "titre": "Bouton des cadeaux allumé par-dessus le voile d'une fenêtre, et décentré",
    "lieu": "Client/Controllers/CadeauxFx",
    "repro": "Ouvrir une fenêtre",
-   "cause": "Interface à part, jamais assombrie ; centre à 44 au lieu de 72",
-   "fix": "À corriger",
-   "etat": "O",
-   "preuve": ""
+   "cause": "Interface à part, à une place fixe, jamais assombrie",
+   "fix": "Il suit la colonne de gauche du HUD et se cache avec elle",
+   "etat": "PSV",
+   "preuve": "Bouton sous « Arène » ou à sa droite, caché par les fenêtres : PC, téléphones, tablettes et télé simulés"
   },
   {
    "id": "F142",
@@ -1610,9 +1615,9 @@
    "lieu": "Client/UI/Ecrans/Lezards",
    "repro": "Ouvrir la fenêtre Lézards sans lézard",
    "cause": "Texte prévu pour une liste vide de lézards au repos",
-   "fix": "À corriger",
-   "etat": "O",
-   "preuve": ""
+   "fix": "Deux textes : aucun lézard, ou tous au travail",
+   "etat": "PSV",
+   "preuve": "Fenêtre sans lézard : texte juste, PC et téléphone simulé (iPhone 16 Pro)"
   },
   {
    "id": "F143",
@@ -1621,9 +1626,9 @@
    "lieu": "Client/UI/Ecrans/Ameliorations",
    "repro": "La forge, Détails",
    "cause": "Trois éléments trop serrés",
-   "fix": "À corriger",
-   "etat": "O",
-   "preuve": ""
+   "fix": "La pastille du biome a sa propre place",
+   "etat": "PSV",
+   "preuve": "La forge, Détails : poids lisible, PC et téléphone simulé (Galaxy A06)"
   },
   {
    "id": "F144",
@@ -1632,9 +1637,9 @@
    "lieu": "Client/UI/Ecrans/Arene",
    "repro": "Ouvrir Arène, onglet Équipe",
    "cause": "Aucun portrait, liste coupée à gauche, textes collés au bord",
-   "fix": "À corriger avec les cartes déjà utilisées ailleurs",
-   "etat": "O",
-   "preuve": ""
+   "fix": "Cartes de dragon du reste du jeu, places avec portrait",
+   "etat": "PSV",
+   "preuve": "Avant et après, planche 10"
   },
   {
    "id": "F145",
@@ -1643,9 +1648,1890 @@
    "lieu": "Client/UI/Ecrans/Rebirth",
    "repro": "Ouvrir Rebirth",
    "cause": "Alignement",
-   "fix": "À corriger",
-   "etat": "O",
-   "preuve": ""
+   "fix": "Coches alignées sur la première ligne du texte",
+   "etat": "PSV",
+   "preuve": "Avant et après, planche 10"
+  },
+  {
+   "id": "F137",
+   "g": "P3",
+   "titre": "Cristaux du village et des bases : de simples pavés de verre",
+   "lieu": "Shared/Util/Build, village, bases",
+   "repro": "Regarder un cristal de près",
+   "cause": "Une pièce rectangulaire en verre",
+   "fix": "Deux formes à facettes, même taille et même nombre de pièces",
+   "etat": "PS",
+   "preuve": "261 cristaux remplacés, aucun pavé restant (compté en jeu) ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F146",
+   "g": "P3",
+   "titre": "Fossé et mer visibles entre la pelouse et les collines",
+   "lieu": "Tout le tour du village et du Colisée",
+   "repro": "Voler près du bord du village et regarder vers le bas",
+   "cause": "La pelouse s'arrêtait au mur invisible, les collines commencent 4 à 14 studs plus loin",
+   "fix": "Pelouse prolongée de 18 studs, sous les collines",
+   "etat": "PSTV",
+   "preuve": "Balayage de la carte construite, en jeu : 11 trous avant, aucun visible après (2 cases hors de la carte) ; 12 biomes sans trou ; test basereference (échec vérifié sur l'ancien code)"
+  },
+  {
+   "id": "F147",
+   "g": "P2",
+   "titre": "Téléphone : bouton des cadeaux coupé par le bas de l'écran",
+   "lieu": "Client/Controllers/CadeauxFx",
+   "repro": "Rejoindre le jeu sur un téléphone",
+   "cause": "Place fixe, 150 pixels sous le milieu de l'écran",
+   "fix": "Il suit la colonne de gauche du HUD",
+   "etat": "PSV",
+   "preuve": "Téléphones, tablettes et télé simulés, planche 17"
+  },
+  {
+   "id": "F148",
+   "g": "P2",
+   "titre": "Téléphone : « Voler » posé sur les fenêtres ouvertes",
+   "lieu": "Client/Controllers/VolFx",
+   "repro": "Monter en selle, puis ouvrir Réglages",
+   "cause": "Bouton jamais caché",
+   "fix": "Caché dès qu'une fenêtre est ouverte",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (iPhone 16 Pro) et téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F149",
+   "g": "P1",
+   "titre": "Antre des dragons : onglet « Compagnons » impossible à toucher",
+   "lieu": "Client/UI/Fenetre, Shared/Logic/Onglets",
+   "repro": "Ouvrir Dragons sur téléphone, tablette ou télé",
+   "cause": "Cinq onglets plus larges que l'en-tête",
+   "fix": "Place calculée avant de dessiner : le ruban rétrécit d'abord",
+   "etat": "PSTV",
+   "preuve": "Test onglets (tous les formats) ; vu sur téléphones, tablette, télé simulés et PC"
+  },
+  {
+   "id": "F150",
+   "g": "P2",
+   "titre": "Téléphone : le tchat ne revient plus après la première fenêtre",
+   "lieu": "Client/UI/Hud",
+   "repro": "Ouvrir puis fermer une fenêtre",
+   "cause": "Interface reconstruite menu ouvert : « caché » retenu comme normal",
+   "fix": "L'état d'origine est gardé, la reconstruction inutile est retirée",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (iPhone 16 Pro) : tchat revenu après chaque fenêtre"
+  },
+  {
+   "id": "F151",
+   "g": "P2",
+   "titre": "Cadeaux du jour : cartes hors de l'écran",
+   "lieu": "Client/Controllers/CadeauxFx",
+   "repro": "Ouvrir les cadeaux sur un téléphone",
+   "cause": "Taille lue une seule fois, au démarrage",
+   "fix": "Taille recalculée à chaque changement d'écran",
+   "etat": "PSV",
+   "preuve": "Avant et après, planche 17"
+  },
+  {
+   "id": "F152",
+   "g": "P3",
+   "titre": "Rebirth au téléphone : dernière ligne hors de sa carte",
+   "lieu": "Client/UI/Ecrans/Rebirth",
+   "repro": "Ouvrir Rebirth sur un petit téléphone",
+   "cause": "Réduction du texte coupée faute de retour à la ligne",
+   "fix": "Retour à la ligne remis",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F153",
+   "g": "P1",
+   "titre": "Téléphone : un lézard mis au repos ne peut plus être rappelé",
+   "lieu": "Client/UI/Ecrans/Lezards",
+   "repro": "Mettre un lézard au repos avec dix lézards",
+   "cause": "Il restait 3 pixels de haut pour la liste « Au repos »",
+   "fix": "La colonne défile d'un bloc",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (iPhone 16 Pro), dix lézards : mis au repos puis rappelé"
+  },
+  {
+   "id": "F154",
+   "g": "P3",
+   "titre": "Téléphone : petits boutons de 17 à 23 pixels de haut",
+   "lieu": "Client/UI/Kit",
+   "repro": "Toucher un filtre ou une pastille",
+   "cause": "Tailles prévues pour la souris",
+   "fix": "Hauteur minimale plus grande sur téléphone",
+   "etat": "PSV",
+   "preuve": "Contrôle automatique des tailles : 0 remarque sur les fenêtres principales"
+  },
+  {
+   "id": "F155",
+   "g": "P2",
+   "titre": "Téléphone : boutons de vol sur l'horloge, Monture et Réglages",
+   "lieu": "Client/Controllers/VolFx, Shared/Config/Vol",
+   "repro": "Décoller sur un téléphone",
+   "cause": "Places prévues pour une tablette",
+   "fix": "Deux dispositions, refaites quand l'écran change de taille",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (Galaxy A06), téléphone simulé (iPhone 16 Pro) et tablette simulée (iPad)"
+  },
+  {
+   "id": "F156",
+   "g": "P3",
+   "titre": "Télé : jauge « Puissance » hors de son panneau",
+   "lieu": "Client/UI/Ecrans/Dragons",
+   "repro": "Ouvrir la fiche d'un dragon à la manette",
+   "cause": "Portrait trop haut",
+   "fix": "Portrait ajusté à la place qui reste",
+   "etat": "PSV",
+   "preuve": "télé simulée (Xbox)"
+  },
+  {
+   "id": "F157",
+   "g": "P2",
+   "titre": "Index : la collection d'œufs bloquée à 12 / 15",
+   "lieu": "Client/UI/Ecrans/Index",
+   "repro": "Trouver les douze œufs des biomes",
+   "cause": "Trois œufs spéciaux, jamais donnés, étaient comptés",
+   "fix": "Ils ne comptent que si le joueur en a un",
+   "etat": "PSV",
+   "preuve": "« Œufs des biomes 0 / 12 », téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F158",
+   "g": "P3",
+   "titre": "Sac : onglet « Fioles » toujours vide",
+   "lieu": "Client/UI/Hud",
+   "repro": "Ouvrir le Sac",
+   "cause": "Aucune action du jeu ne donne encore de fiole",
+   "fix": "L'onglet apparaît quand le joueur en possède une",
+   "etat": "PSV",
+   "preuve": "PC et téléphone simulé, avec et sans fiole"
+  },
+  {
+   "id": "F159",
+   "g": "P3",
+   "titre": "Cadeau récupéré : gerbe de pièces 58 pixels trop haut",
+   "lieu": "Client/Controllers/CadeauxFx",
+   "repro": "Récupérer un cadeau",
+   "cause": "Hauteur de la barre Roblox comptée deux fois",
+   "fix": "Un seul repère pour toute la fenêtre",
+   "etat": "PSV",
+   "preuve": "Pièces au bon endroit, PC et téléphone simulé (iPhone 16 Pro)"
+  },
+  {
+   "id": "F160",
+   "g": "P1",
+   "titre": "Œuf coincé dans les mains quand les incubateurs sont pleins",
+   "lieu": "ServerScriptService/Server/Services/EggService",
+   "repro": "Trois œufs en incubation, en rapporter un quatrième",
+   "cause": "Aucune action ne permettait de le poser",
+   "fix": "L'incubateur le range en réserve et le dit",
+   "etat": "PSTV",
+   "preuve": "Test incubateurs ; fait en jeu sur téléphone simulé (iPhone 16 Pro)"
+  },
+  {
+   "id": "F161",
+   "g": "P2",
+   "titre": "Atterrissage : la monture glisse encore de 66 studs",
+   "lieu": "Client/Controllers/VolFx, Shared/Config/Vol",
+   "repro": "Toucher « Atterrir » et lâcher le joystick",
+   "cause": "Freinage faible, et la descente relançait la monture",
+   "fix": "Freinage doublé, la descente ne relance plus",
+   "etat": "PSV",
+   "preuve": "Atterrissage droit, relevé en jeu"
+  },
+  {
+   "id": "F162",
+   "g": "P2",
+   "titre": "Vol arrêté net au-dessus de la statue du village",
+   "lieu": "Shared/Logic/VolMonture",
+   "repro": "Planer au ras de la statue",
+   "cause": "À moins de 3,5 studs d'un toit, la monture se posait d'office",
+   "fix": "Elle ne se pose que lente et au ras du sol",
+   "etat": "PSV",
+   "preuve": "Passage au-dessus de la statue sans arrêt, relevé en jeu"
+  },
+  {
+   "id": "F163",
+   "g": "P3",
+   "titre": "Téléphone : première lettre du titre d'éclosion cachée",
+   "lieu": "Client/UI/Resultat",
+   "repro": "Faire éclore un œuf sur un téléphone",
+   "cause": "Largeur des boutons Roblox non comptée",
+   "fix": "Titre décalé de leur largeur réelle",
+   "etat": "PSV",
+   "preuve": "Titre entier : iPhone 16 Pro simulé ; Galaxy A06 simulé, planche 17"
+  },
+  {
+   "id": "F164",
+   "g": "P3",
+   "titre": "Téléphone à encoche : scènes coupées net sur les côtés",
+   "lieu": "Client/Controllers/FusionFx, RenaissanceFx, SensationsFx",
+   "repro": "Fusionner deux dragons sur un téléphone",
+   "cause": "Fonds limités à la zone sûre de l'écran",
+   "fix": "Les fonds vont jusqu'au bord",
+   "etat": "PSV",
+   "preuve": "Fusion avant et après, planche 17"
+  },
+  {
+   "id": "F165",
+   "g": "P3",
+   "titre": "Téléphone : notification sous la consigne de l'introduction",
+   "lieu": "Client/UI/Notifs",
+   "repro": "Recevoir une notification pendant l'introduction",
+   "cause": "Même place à l'écran",
+   "fix": "Notification sous la consigne",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F166",
+   "g": "P3",
+   "titre": "« Objectif » replié garde l'ombre du panneau déplié",
+   "lieu": "Client/UI/Hud",
+   "repro": "Replier la carte « Objectif »",
+   "cause": "Ombre de hauteur fixe",
+   "fix": "L'ombre suit la carte",
+   "etat": "PSV",
+   "preuve": "PC 1366"
+  },
+  {
+   "id": "F167",
+   "g": "P3",
+   "titre": "Étoile du propriétaire par-dessus Rebirth, Arène et les fenêtres",
+   "lieu": "Client/UI/AdminPanel",
+   "repro": "Jouer avec le compte du propriétaire",
+   "cause": "Place fixe, jamais cachée",
+   "fix": "Cachée pendant les fenêtres et les duels (fini par F177)",
+   "etat": "PSV",
+   "preuve": "Voir F177"
+  },
+  {
+   "id": "F168",
+   "g": "P2",
+   "titre": "Téléphone avec un clavier branché : interface du PC",
+   "lieu": "Shared/Util/Appareil",
+   "repro": "Brancher un clavier à un téléphone",
+   "cause": "« Pas de clavier » servait de preuve",
+   "fix": "Une seule règle pour tout le jeu, avec son test",
+   "etat": "PSTV",
+   "preuve": "Test appareil ; avant et après sur téléphone simulé (iPhone 16 Pro)"
+  },
+  {
+   "id": "F169",
+   "g": "P2",
+   "titre": "Introduction au téléphone : titres et compte à rebours sur la consigne",
+   "lieu": "Client/Controllers/SensationsFx, IntroFx",
+   "repro": "Faire l'introduction sur un téléphone",
+   "cause": "Tailles et places fixes",
+   "fix": "Placés dessous, à la taille de l'écran",
+   "etat": "PSV",
+   "preuve": "Avant et après, téléphone simulé (Galaxy A06), planche 17"
+  },
+  {
+   "id": "F170",
+   "g": "P3",
+   "titre": "Téléphone : les onglets glissent de 44 pixels sous le doigt",
+   "lieu": "Client/UI/Fenetre",
+   "repro": "Changer d'onglet juste après l'ouverture",
+   "cause": "La barre Roblox rétrécit quand le tchat est caché",
+   "fix": "La plus grande largeur vue est gardée",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (iPhone 16 Pro) et téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F171",
+   "g": "P2",
+   "titre": "Une seule erreur arrête l'horloge du HUD pour toute la partie",
+   "lieu": "Client/UI/Hud",
+   "repro": "Jouer à la manette : bande d'aide vide",
+   "cause": "Toutes les mises à jour dans le même fil",
+   "fix": "Chacune dans son fil",
+   "etat": "PSV",
+   "preuve": "Bande d'aide remplie, télé simulée (Xbox)"
+  },
+  {
+   "id": "F172",
+   "g": "P3",
+   "titre": "Carte de transport : « Très difficile » couvre le texte",
+   "lieu": "Client/UI/Hud",
+   "repro": "S'approcher d'un œuf lourd",
+   "cause": "Largeur partagée au hasard",
+   "fix": "Le mot de droite prend sa place d'abord",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F173",
+   "g": "P3",
+   "titre": "Petit téléphone : la jauge du gardien barre son texte",
+   "lieu": "Client/Controllers/SensationsFx",
+   "repro": "Voler un œuf sur un petit téléphone",
+   "cause": "Place en pixels",
+   "fix": "Place en proportion de l'écran",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F174",
+   "g": "P2",
+   "titre": "Duel au téléphone : fiche du joueur sous les boutons Roblox",
+   "lieu": "Client/Controllers/AreneFx",
+   "repro": "Lancer un duel sur un téléphone",
+   "cause": "Fiches à une place fixe",
+   "fix": "Deux fiches égales entre ces boutons et le chrono",
+   "etat": "PSV",
+   "preuve": "Téléphone simulé (Galaxy A06), après correction, planche 13"
+  },
+  {
+   "id": "F175",
+   "g": "P3",
+   "titre": "Téléphone : bulle de conseil sur le cadeau et le joystick",
+   "lieu": "Client/UI/Tutoriel",
+   "repro": "Recevoir un conseil qui montre un bouton",
+   "cause": "Bulle envoyée dans un coin",
+   "fix": "Toujours en haut, au centre",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F176",
+   "g": "P2",
+   "titre": "Roll : les probabilités couvrent le sac et la barre de menus",
+   "lieu": "Client/Controllers/SoclesFx",
+   "repro": "Ouvrir « Probabilités » devant les socles",
+   "cause": "Dépliées à gauche sans vérifier la place",
+   "fix": "Elles remplacent le levier dans le même cadre",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (Galaxy A06) et télé simulée (Xbox), planches 17 et 18"
+  },
+  {
+   "id": "F177",
+   "g": "P3",
+   "titre": "Étoile du propriétaire sur les commandes du téléphone",
+   "lieu": "Client/UI/AdminPanel",
+   "repro": "Jouer au téléphone avec le compte du propriétaire",
+   "cause": "Place fixe",
+   "fix": "À côté d'Index, seulement quand rien n'est ouvert",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F178",
+   "g": "P2",
+   "titre": "Au doigt, toucher « Adopter » tirait le levier",
+   "lieu": "Client/Controllers/SoclesFx",
+   "repro": "Toucher « Adopter » devant le premier socle",
+   "cause": "Les deux invites se chevauchaient",
+   "fix": "Le levier n'a son invite qu'en face de lui",
+   "etat": "PSV",
+   "preuve": "Adoption au doigt, téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F179",
+   "g": "P3",
+   "titre": "Petit écran : « Quitter » de la piste au milieu de la vue",
+   "lieu": "Client/Controllers/PisteFx",
+   "repro": "Courir sur la piste au téléphone",
+   "cause": "Place fixe, 108 pixels sous le haut",
+   "fix": "Sous Accueil et Sauvage, ou sous la bulle",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F180",
+   "g": "P2",
+   "titre": "Panneau PRODUCTION : rangée du haut impossible à acheter au clavier",
+   "lieu": "Client/UI/Pupitres",
+   "repro": "Se placer devant Habitats, appuyer sur E",
+   "cause": "Une seule touche : la rangée du bas gagnait toujours",
+   "fix": "R (ou Y) pour la rangée du haut",
+   "etat": "PSV",
+   "preuve": "Clavier et télé simulée (Xbox)"
+  },
+  {
+   "id": "F181",
+   "g": "P2",
+   "titre": "Manette : Y adopte le lézard et fait aussi monter sur le dragon",
+   "lieu": "Client/UI/Hud",
+   "repro": "Appuyer sur Y devant un socle",
+   "cause": "Même touche pour deux actions",
+   "fix": "L'invite passe d'abord",
+   "etat": "PSV",
+   "preuve": "télé simulée (Xbox)"
+  },
+  {
+   "id": "F182",
+   "g": "P3",
+   "titre": "« À pied » caché sous le halo du conseil",
+   "lieu": "Client/UI/Hud",
+   "repro": "Recevoir le conseil « Monture »",
+   "cause": "Étiquette collée au bouton",
+   "fix": "Étiquette écartée du halo",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F183",
+   "g": "P2",
+   "titre": "Téléphone : la bulle de conseil prend le toucher d'une invite",
+   "lieu": "Client/UI/Tutoriel, Hud",
+   "repro": "Toucher « Adopter » sous la bulle",
+   "cause": "La bulle passait devant",
+   "fix": "Elle s'efface tant qu'elle couvre une invite",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F184",
+   "g": "P2",
+   "titre": "Téléphone : « Voler » par-dessus le panneau du Roll",
+   "lieu": "Client/Controllers/SoclesFx",
+   "repro": "Aller aux socles en selle",
+   "cause": "Deux boutons au même endroit",
+   "fix": "En selle, seules les invites restent",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F185",
+   "g": "P2",
+   "titre": "Téléphone : vue de travers après Accueil ou Sauvage",
+   "lieu": "Client/Controllers/Bienvenue",
+   "repro": "Toucher « Sauvage »",
+   "cause": "La caméra tactile de Roblox gardait son ancien cap",
+   "fix": "Une image en mode libre la fait repartir du bon cap",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F186",
+   "g": "P2",
+   "titre": "Rebirth : panneau du Roll, cadeau et joystick par-dessus la scène",
+   "lieu": "Client/Controllers/Scene, RenaissanceFx",
+   "repro": "Faire un Rebirth au téléphone",
+   "cause": "Seul le HUD était caché",
+   "fix": "Un module commun cache et rend l'interface pour toutes les scènes",
+   "etat": "PSV",
+   "preuve": "Avant et après, téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F187",
+   "g": "P3",
+   "titre": "Téléphone : icône du tchat sur la fenêtre après une fusion",
+   "lieu": "Client/Controllers/Scene, FusionFx",
+   "repro": "Fusionner, puis revenir à la fenêtre",
+   "cause": "Tchat rendu alors qu'une fenêtre est ouverte",
+   "fix": "Module commun aux scènes",
+   "etat": "PSV",
+   "preuve": "Avant et après, téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F188",
+   "g": "P3",
+   "titre": "Annonce d'œuf rare sous la consigne de l'introduction",
+   "lieu": "Client/UI/Notifs",
+   "repro": "Arriver pendant une annonce",
+   "cause": "Même place à l'écran",
+   "fix": "Pas d'annonce avant la fin de l'introduction",
+   "etat": "PSV",
+   "preuve": "PC, avant et après"
+  },
+  {
+   "id": "F189",
+   "g": "P3",
+   "titre": "Flèche d'aide posée sur « Rebirth »",
+   "lieu": "Client/UI/Tutoriel",
+   "repro": "Suivre un conseil dont la cible est à gauche",
+   "cause": "La cible était derrière la colonne de boutons",
+   "fix": "La flèche reste entre les deux colonnes",
+   "etat": "PSV",
+   "preuve": "PC 1366, avant et après"
+  },
+  {
+   "id": "F190",
+   "g": "P3",
+   "titre": "Fioles au téléphone : une phrase couvre « Puissance »",
+   "lieu": "Client/UI/Ecrans/Fioles",
+   "repro": "Ouvrir Fioles sur un petit téléphone",
+   "cause": "Carte trop basse",
+   "fix": "Carte plus haute",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (Galaxy A06), avant et après"
+  },
+  {
+   "id": "F191",
+   "g": "P2",
+   "titre": "Duel classé : partir juste après la fin efface le résultat",
+   "lieu": "ServerScriptService/Server/Services/ArenaService",
+   "repro": "Quitter dans les 2,5 s après la dernière manche",
+   "cause": "Résultat écrit après la sauvegarde du départ",
+   "fix": "Résultat appliqué avant la sauvegarde",
+   "etat": "PST",
+   "preuve": "Test arene_serveur (échec vérifié sur l'ancien code)"
+  },
+  {
+   "id": "F192",
+   "g": "P2",
+   "titre": "Retour d'absence : les orbes du collecteur perdent leur valeur",
+   "lieu": "ServerScriptService/Server/Services/OfflineService",
+   "repro": "Retirer ses dragons, quitter, revenir",
+   "cause": "Tout était vendu au prix des dragons posés aujourd'hui",
+   "fix": "Les anciennes orbes gardent leur valeur et partent d'abord",
+   "etat": "PST",
+   "preuve": "Test absence (échec vérifié sur l'ancien code)"
+  },
+  {
+   "id": "F193",
+   "g": "P2",
+   "titre": "Touche maintenue devant une invite : la monture décolle aussi",
+   "lieu": "Client/Controllers/VolFx",
+   "repro": "En selle, maintenir F devant un socle",
+   "cause": "Même touche pour deux actions",
+   "fix": "L'invite à maintenir passe d'abord",
+   "etat": "PSV",
+   "preuve": "Au clavier ; manette relue seulement"
+  },
+  {
+   "id": "F194",
+   "g": "P3",
+   "titre": "Choisir sa monture comme compagnon renvoie l'autre pour rien",
+   "lieu": "Client/UI/Ecrans/Compagnons",
+   "repro": "En selle, choisir sa monture comme compagnon",
+   "cause": "L'autre partait avant le refus du serveur",
+   "fix": "Le refus est vérifié d'abord",
+   "etat": "PSV",
+   "preuve": "PC 1366"
+  },
+  {
+   "id": "F195",
+   "g": "P2",
+   "titre": "Une éclosion part sous le résultat d'un duel",
+   "lieu": "Client/Controllers/Scene, HatchReveal",
+   "repro": "Un œuf éclot à la fin d'un duel",
+   "cause": "Le résultat reste jusqu'à 12 s après le duel",
+   "fix": "L'éclosion attend que le résultat soit fermé",
+   "etat": "PSV",
+   "preuve": "PC 1366 : éclosion juste après « Continuer »"
+  },
+  {
+   "id": "F196",
+   "g": "P3",
+   "titre": "« Quitter » de la piste rallumé après une scène",
+   "lieu": "Client/Controllers/PisteFx",
+   "repro": "Courir, puis lancer un duel",
+   "cause": "La scène rallumait tout",
+   "fix": "Bouton coupé à la fin de la course",
+   "etat": "PSV",
+   "preuve": "PC 1366"
+  },
+  {
+   "id": "F197",
+   "g": "P3",
+   "titre": "Biomes : une porte ou une grotte sans sa lumière",
+   "lieu": "ServerScriptService/Server/World/Monde9",
+   "repro": "Comparer les biomes la nuit",
+   "cause": "Les lumières ignorées comptaient dans le plafond",
+   "fix": "Seules les lumières posées comptent, plafond 11",
+   "etat": "PS",
+   "preuve": "Comptées en jeu : 8 à 11 par biome ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F198",
+   "g": "P3",
+   "titre": "Télé : carte « Objectif » à moitié sous le panneau du Roll",
+   "lieu": "Client/UI/Hud",
+   "repro": "Aller aux socles à la manette",
+   "cause": "Même coin de l'écran",
+   "fix": "La carte se retire",
+   "etat": "PSV",
+   "preuve": "télé simulée (Xbox), avant et après, planche 18"
+  },
+  {
+   "id": "F199",
+   "g": "P2",
+   "titre": "« Fusionner » passe devant « Lézards actifs »",
+   "lieu": "ServerScriptService/Server/World/WorldBuilder",
+   "repro": "Se placer devant le panneau PRODUCTION",
+   "cause": "Autel de fusion trop près du panneau",
+   "fix": "Invite de l'autel éloignée",
+   "etat": "PSTV",
+   "preuve": "Test basereference ; panneau essayé au clavier"
+  },
+  {
+   "id": "F200",
+   "g": "P3",
+   "titre": "Trois notifications de suite couvrent « Réglages »",
+   "lieu": "Client/UI/Notifs, Hud",
+   "repro": "Recevoir trois annonces",
+   "cause": "Pile sans limite de hauteur",
+   "fix": "Jamais plus haut que la colonne de droite",
+   "etat": "PSV",
+   "preuve": "Avant et après sur PC, planche 19 ; tablette simulée (iPad)"
+  },
+  {
+   "id": "F201",
+   "g": "P3",
+   "titre": "« Quitter » encore proposé sous le résultat d'un duel",
+   "lieu": "Client/Controllers/AreneFx",
+   "repro": "Finir un duel",
+   "cause": "Bouton oublié",
+   "fix": "Caché dès le résultat",
+   "etat": "PSV",
+   "preuve": "PC"
+  },
+  {
+   "id": "F202",
+   "g": "P2",
+   "titre": "Tablette : panneau du Roll sur la moitié d'« Améliorer »",
+   "lieu": "Client/Controllers/SoclesFx",
+   "repro": "Aller aux socles sur une tablette",
+   "cause": "Largeur fixe",
+   "fix": "Il prend la place à droite de la barre",
+   "etat": "PSV",
+   "preuve": "tablette simulée (iPad), avant et après, planche 18"
+  },
+  {
+   "id": "F203",
+   "g": "P3",
+   "titre": "Carte « Objectif » : la flèche ne change jamais de sens",
+   "lieu": "Client/UI/Hud",
+   "repro": "Replier puis déplier la carte",
+   "cause": "Une liste ignore la rotation de ses éléments",
+   "fix": "Image lue à l'envers",
+   "etat": "PSV",
+   "preuve": "PC et tablette simulée"
+  },
+  {
+   "id": "F204",
+   "g": "P3",
+   "titre": "Petit téléphone : « Accueil » couvre la plaque d'argent",
+   "lieu": "Client/UI/Hud",
+   "repro": "Regarder le haut de l'écran",
+   "cause": "Boutons centrés sans regarder la plaque",
+   "fix": "Ils se décalent juste assez",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (Galaxy A06), avant et après"
+  },
+  {
+   "id": "F205",
+   "g": "P3",
+   "titre": "Téléphone : flèche d'« Objectif » trop petite pour un doigt",
+   "lieu": "Client/UI/Hud",
+   "repro": "Replier la carte au doigt",
+   "cause": "21 × 19 pixels",
+   "fix": "Tout l'en-tête répond",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F206",
+   "g": "P2",
+   "titre": "Poursuite sans fin d'un voleur parti vers le fond",
+   "lieu": "Shared/Logic/GuardianChase",
+   "repro": "Voler un œuf et fuir vers le biome suivant",
+   "cause": "Le gardien s'arrête à sa frontière sans abandonner",
+   "fix": "Il abandonne 60 studs plus loin, choisit un autre voleur et repart au retour",
+   "etat": "PSTV",
+   "preuve": "Test guardianchase ; en jeu : abandon à 64 studs, complice poursuivi aussitôt, chasse reprise au retour"
+  },
+  {
+   "id": "F207",
+   "g": "P3",
+   "titre": "Résultat de duel : grand vide, ou texte sous « Continuer »",
+   "lieu": "Client/Controllers/AreneFx",
+   "repro": "Gagner un duel classé avec récompenses",
+   "cause": "Panneau de hauteur fixe",
+   "fix": "Hauteur selon le nombre de lignes",
+   "etat": "PSV",
+   "preuve": "PC, téléphone et télé simulés, planche 13"
+  },
+  {
+   "id": "F208",
+   "g": "P2",
+   "titre": "Duel : choix, combat et résultat d'aspect prototype",
+   "lieu": "Client/Controllers/AreneFx",
+   "repro": "Lancer un duel",
+   "cause": "Aplats de couleur, seulement des noms",
+   "fix": "Portraits, boutons en relief, recharge en cercle",
+   "etat": "PSV",
+   "preuve": "Avant et après, planche 13"
+  },
+  {
+   "id": "F209",
+   "g": "P3",
+   "titre": "Arène : liste des dragons vide après « Passer »",
+   "lieu": "ServerScriptService/Server/Services/ArenaService",
+   "repro": "Passer l'introduction, ouvrir l'Arène",
+   "cause": "Liste lue seulement à certaines actions",
+   "fix": "Relue à chaque changement de la collection",
+   "etat": "PSTV",
+   "preuve": "Test arene_serveur ; PC, avant et après"
+  },
+  {
+   "id": "F210",
+   "g": "P3",
+   "titre": "« La nuit tombe » affichée après le lever du jour",
+   "lieu": "Client/UI/Notifs",
+   "repro": "Garder une fenêtre ouverte pendant la nuit",
+   "cause": "Annonce gardée en attente",
+   "fix": "Jour et nuit s'effacent l'un l'autre",
+   "etat": "PSV",
+   "preuve": "Tablette simulée, avant et après"
+  },
+  {
+   "id": "F211",
+   "g": "P3",
+   "titre": "Contenu des fenêtres collé au cadre doré",
+   "lieu": "Client/UI/Fenetre",
+   "repro": "Ouvrir une fenêtre",
+   "cause": "Marge oubliée",
+   "fix": "Marge ajoutée partout",
+   "etat": "PSV",
+   "preuve": "Avant et après, planche 10"
+  },
+  {
+   "id": "F212",
+   "g": "P3",
+   "titre": "Liserés bleus et icônes au trait sur le parchemin",
+   "lieu": "Client/UI/Kit, Ecrans",
+   "repro": "Ouvrir Arène, Réglages ou Sac",
+   "cause": "Couleurs d'un ancien thème",
+   "fix": "Liserés bruns, icônes du jeu",
+   "etat": "PSV",
+   "preuve": "PC, planches 10 et 11"
+  },
+  {
+   "id": "F213",
+   "g": "P3",
+   "titre": "Fusion : phrases peu claires",
+   "lieu": "Client/UI/Ecrans/Fusion",
+   "repro": "Ouvrir Fusion",
+   "cause": "« Aucun habitat » au lieu de dire que rien ne produit",
+   "fix": "Phrases réécrites",
+   "etat": "PSV",
+   "preuve": "Avant et après, planche 10"
+  },
+  {
+   "id": "F214",
+   "g": "P3",
+   "titre": "Montures : la vitesse en vol n'est pas donnée",
+   "lieu": "Client/UI/Ecrans/Montures",
+   "repro": "Ouvrir Montures",
+   "cause": "Seule la vitesse au sol était écrite",
+   "fix": "Ligne « En vol », une icône par sorte de vitesse",
+   "etat": "PSV",
+   "preuve": "Avant et après, planche 10"
+  },
+  {
+   "id": "F215",
+   "g": "P2",
+   "titre": "Montures : harnais gratuit promis à tous les dragons",
+   "lieu": "Client/UI/Donnees, Ecrans/Montures",
+   "repro": "Choisir un autre dragon que le premier",
+   "cause": "Règle du premier dragon affichée pour tous",
+   "fix": "« Il te faudra aussi une selle qui lui va »",
+   "etat": "PSV",
+   "preuve": "Avant et après, planche 19"
+  },
+  {
+   "id": "F216",
+   "g": "P3",
+   "titre": "Un dragon sans rôle reste sans habitat, sans message",
+   "lieu": "ServerScriptService/Server/Services/MountService",
+   "repro": "Renvoyer un compagnon, habitats libres",
+   "cause": "Rien ne le replaçait",
+   "fix": "Il prend un habitat libre, sinon le jeu le dit",
+   "etat": "PSTV",
+   "preuve": "Test transactions ; PC"
+  },
+  {
+   "id": "F217",
+   "g": "P2",
+   "titre": "Réponses « À savoir » retenues jusqu'à la fermeture du menu",
+   "lieu": "Client/UI/Notifs",
+   "repro": "Toucher « Incuber » loin des incubateurs",
+   "cause": "Seules certaines annonces passaient",
+   "fix": "Une réponse à un geste s'affiche tout de suite",
+   "etat": "PSV",
+   "preuve": "PC, planche 11"
+  },
+  {
+   "id": "F218",
+   "g": "P2",
+   "titre": "Trois dialogues de choix sans croix",
+   "lieu": "Client/UI/Fenetre, Fusion, Dragons, Compagnons",
+   "repro": "Ouvrir « Choisis le deuxième dragon »",
+   "cause": "Il fallait toucher le fond, sans le savoir",
+   "fix": "Croix ajoutée ; B ferme aussi",
+   "etat": "PSV",
+   "preuve": "PC, téléphone et télé simulés, planches 11, 17, 18 et 19"
+  },
+  {
+   "id": "F219",
+   "g": "P3",
+   "titre": "Pastilles des onglets périmées",
+   "lieu": "Client/UI/Fenetre, Hud",
+   "repro": "Utiliser une fiole",
+   "cause": "Nombre écrit à l'ouverture seulement",
+   "fix": "Pastilles suivies en direct",
+   "etat": "PSV",
+   "preuve": "téléphone simulé (Galaxy A06) : 2, puis 1, puis plus rien"
+  },
+  {
+   "id": "F220",
+   "g": "P3",
+   "titre": "Une annonce déjà lue revient à chaque fermeture de fenêtre",
+   "lieu": "Client/UI/Notifs",
+   "repro": "Recevoir une annonce, ouvrir puis fermer une fenêtre",
+   "cause": "Remise en attente sans regarder si elle a été lue",
+   "fix": "Lue 1,2 s : elle ne revient pas",
+   "etat": "PSV",
+   "preuve": "PC : annonce longue vue une fois, annonce brève revue une fois"
+  },
+  {
+   "id": "F221",
+   "g": "P3",
+   "titre": "Textes flous : cadenas de la fusion, force, durées, noms des œufs",
+   "lieu": "Client/UI/Ecrans",
+   "repro": "Lire Fusion, La forge, Mes œufs",
+   "cause": "Phrases trop courtes ou en minutes",
+   "fix": "Phrases complètes, durées en heures, nom entier de l'œuf",
+   "etat": "PSV",
+   "preuve": "PC, planches 10 et 19"
+  },
+  {
+   "id": "F222",
+   "g": "P2",
+   "titre": "Sac : des boules blanches à la place des orbes",
+   "lieu": "Client/UI/Ecrans/Sac",
+   "repro": "Récolter des orbes, ouvrir le Sac",
+   "cause": "Image prévue pour être teintée, jamais teintée",
+   "fix": "Icône d'orbe du reste du jeu",
+   "etat": "PSV",
+   "preuve": "Avant et après avec de vraies orbes récoltées, planches 10 et 19 ; téléphone simulé, planche 17"
+  },
+  {
+   "id": "F223",
+   "g": "P3",
+   "titre": "Couronnes et gemmes des cartes rognées en haut des listes",
+   "lieu": "Client/UI/Kit, Ecrans/Lezards",
+   "repro": "Ouvrir Dragons ou Lézards avec des raretés hautes",
+   "cause": "Marge du haut plus petite que l'ornement",
+   "fix": "Marge calculée d'après la carte",
+   "etat": "PSV",
+   "preuve": "Avant et après avec de vrais lézards adoptés, planches 10 et 19 ; téléphone simulé, planche 17"
+  },
+  {
+   "id": "F224",
+   "g": "P2",
+   "titre": "Nuit : promesse de retour fausse avec un œuf en main",
+   "lieu": "Zone sauvage, tombée de la nuit",
+   "repro": "Voler un œuf juste avant la nuit, puis attendre",
+   "cause": "Le même message partait à tous les joueurs",
+   "fix": "Message à part : continue à courir vers le village",
+   "etat": "PSV",
+   "preuve": "Œuf en main à la tombée de la nuit : « Continue à courir », PC"
+  },
+  {
+   "id": "F225",
+   "g": "P2",
+   "titre": "« Apprends à voler » : la bulle disparaît une fois en selle",
+   "lieu": "Bulle de conseil",
+   "repro": "Passer l'introduction, puis monter sur le dragon",
+   "cause": "Sans cible à montrer, toute l'aide était cachée",
+   "fix": "La bulle reste et son bouton devient « Décoller ! »",
+   "etat": "PSV",
+   "preuve": "Bulle « Décoller ! » en selle, téléphone simulé, planche 17"
+  },
+  {
+   "id": "F226",
+   "g": "P2",
+   "titre": "Selles : « Plané Oui / Non » ne sert plus à rien",
+   "lieu": "Menu Dragons, onglet Selles",
+   "repro": "Comparer deux selles",
+   "cause": "Vieille règle, plus lue par le jeu",
+   "fix": "Afficher le vrai bonus de vitesse en vol",
+   "etat": "PSV",
+   "preuve": "Onglet Selles, planche 11"
+  },
+  {
+   "id": "F227",
+   "g": "P2",
+   "titre": "Duel : touche « Q » fausse sur un clavier français",
+   "lieu": "Arène, boutons d'action",
+   "repro": "Faire un duel en AZERTY ou à la manette",
+   "cause": "Noms des touches écrits en dur",
+   "fix": "Lire la vraie touche ; B, X, Y à la manette",
+   "etat": "PSV",
+   "preuve": "Duel au clavier français : A, E, Espace, PC"
+  },
+  {
+   "id": "F228",
+   "g": "P3",
+   "titre": "Conseil « encore de la place » alors que la base est pleine",
+   "lieu": "Conseil « Un deuxième dragon »",
+   "repro": "Passer l'introduction, puis faire éclore un œuf",
+   "cause": "Le dragon offert n'était pas compté",
+   "fix": "Conseil retiré dès que le joueur a deux dragons",
+   "etat": "PST",
+   "preuve": "Test assistance"
+  },
+  {
+   "id": "F229",
+   "g": "P2",
+   "titre": "« Bien joué » : le texte sort de sa pastille verte",
+   "lieu": "Haut de l'écran",
+   "repro": "Finir un conseil au titre long",
+   "cause": "Pastille de largeur fixe",
+   "fix": "Largeur calculée d'après le texte",
+   "etat": "PSV",
+   "preuve": "Titre le plus long, téléphone simulé (Galaxy A06) : pastille 242 pixels, texte 201"
+  },
+  {
+   "id": "F230",
+   "g": "P3",
+   "titre": "Plaque du lézard : « LéGENDAIRE » et vitesse coupée",
+   "lieu": "Socles de Roll",
+   "repro": "Tirer un lézard légendaire",
+   "cause": "Accents oubliés, chiffre après la virgule retiré",
+   "fix": "Accents en majuscules, vitesse avec sa virgule",
+   "etat": "PSV",
+   "preuve": "Plaque d'un lézard légendaire, PC"
+  },
+  {
+   "id": "F231",
+   "g": "P3",
+   "titre": "Relancer efface les lézards non adoptés, sans le dire",
+   "lieu": "Conseil du premier Roll",
+   "repro": "Tirer un lézard rare, puis relancer",
+   "cause": "Le conseil disait « autant que tu veux »",
+   "fix": "Le conseil prévient avant de relancer",
+   "etat": "PSV",
+   "preuve": "Bulle dépliée, téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F232",
+   "g": "P3",
+   "titre": "« Incubateur libre » demandé alors que tout est occupé",
+   "lieu": "Menu Œufs, bouton Incuber",
+   "repro": "Trois œufs en incubation, en poser un quatrième",
+   "cause": "Un seul message pour deux cas différents",
+   "fix": "Message à part quand tout est occupé",
+   "etat": "PSV",
+   "preuve": "« Tes incubateurs sont occupés : range-le en réserve », téléphone simulé (iPhone 16 Pro)"
+  },
+  {
+   "id": "F233",
+   "g": "P3",
+   "titre": "Longue incubation affichée « 480 min 0 s »",
+   "lieu": "Incubateurs de la base",
+   "repro": "Incuber un œuf primordial, puis appuyer dessus",
+   "cause": "Temps toujours écrit en minutes",
+   "fix": "Écrire « 8 h 00 » à partir d'une heure",
+   "etat": "PSV",
+   "preuve": "« Incubation 10 h 00 », PC"
+  },
+  {
+   "id": "F234",
+   "g": "P3",
+   "titre": "Éclosion : « ArcEnCiel » au lieu de « Arc-en-ciel »",
+   "lieu": "Message d'éclosion",
+   "repro": "Faire éclore un œuf Arc-en-ciel",
+   "cause": "Nom interne affiché au joueur",
+   "fix": "Afficher le nom français du catalogue",
+   "etat": "PSV",
+   "preuve": "Fiche « Arc-en-ciel », PC"
+  },
+  {
+   "id": "F235",
+   "g": "P3",
+   "titre": "« Meilleurs récolteurs » montrait l'argent gagné",
+   "lieu": "Village, panneaux de classement",
+   "repro": "Lire le premier panneau de classement",
+   "cause": "Mauvais titre, nombres écrits à l'anglaise",
+   "fix": "Titre « Pièces gagnées », nombres à la française",
+   "etat": "PSV",
+   "preuve": "Panneau du village, PC"
+  },
+  {
+   "id": "F236",
+   "g": "P3",
+   "titre": "Les messages citent « Mes dragons », un menu absent",
+   "lieu": "Messages de la monture",
+   "repro": "Descendre du dragon, habitats tous pris",
+   "cause": "Ancien nom du menu resté dans les phrases",
+   "fix": "Écrire « menu Dragons, onglet Montures »",
+   "etat": "PSV",
+   "preuve": "« Aucun habitat libre : ton dragon t'attend dans le menu Dragons », PC"
+  },
+  {
+   "id": "F237",
+   "g": "P3",
+   "titre": "Prix écrits en entier : « Il te faut 427004953 pièces »",
+   "lieu": "Refus d'achat : lézards et fusion",
+   "repro": "Adopter un lézard cher sans assez de pièces",
+   "cause": "Nombre brut collé dans la phrase",
+   "fix": "Prix raccourci : « 427 M »",
+   "etat": "PSV",
+   "preuve": "« Il te faut 77,7 K pièces pour adopter… », PC"
+  },
+  {
+   "id": "F238",
+   "g": "P3",
+   "titre": "Trois noms pour l'incubateur : couveuse, nid, incubateur",
+   "lieu": "Base et introduction",
+   "repro": "Suivre l'introduction jusqu'à la base",
+   "cause": "Un mot différent selon les fichiers",
+   "fix": "Dire « incubateur » partout",
+   "etat": "PSV",
+   "preuve": "12 invites « Incubateur » dans la carte, aucun « couveuse » (relevé en jeu) ; l'ancien panneau de bois n'existe plus"
+  },
+  {
+   "id": "F239",
+   "g": "P3",
+   "titre": "Cinq noms pour la place d'un dragon",
+   "lieu": "Améliorer, Dragons, Rebirth",
+   "repro": "Chercher « habitat » dans Améliorer",
+   "cause": "Anciens mots restés : dalle, place, producteurs",
+   "fix": "Dire « habitat » partout",
+   "etat": "PSV",
+   "preuve": "La forge et Rebirth, PC, planche 10"
+  },
+  {
+   "id": "F240",
+   "g": "P3",
+   "titre": "Deux mots pour une même chose : Roll, Rebirth, autel",
+   "lieu": "Améliorer, Rebirth, fusion",
+   "repro": "Comparer le conseil et la carte des socles",
+   "cause": "Anciens mots restés dans quatre textes",
+   "fix": "Un seul mot pour chaque chose",
+   "etat": "PSV",
+   "preuve": "La forge, PC, planche 10"
+  },
+  {
+   "id": "F241",
+   "g": "P3",
+   "titre": "Symboles absents de la police : croix, coche, flèche",
+   "lieu": "Piste, socles, introduction",
+   "repro": "Courir sur la piste ou adopter un lézard",
+   "cause": "La police du jeu n'a pas ces symboles",
+   "fix": "Symboles retirés : « Quitter », « ADOPTÉ ! »",
+   "etat": "PSV",
+   "preuve": "« ADOPTÉ ! » sur PC, « Quitter » sur téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F242",
+   "g": "P3",
+   "titre": "Quitter un entraînement affiche « défaite classée »",
+   "lieu": "Arène, écran de fin",
+   "repro": "Lancer un entraînement, puis le quitter",
+   "cause": "Le type de duel n'était pas regardé",
+   "fix": "« Tu as quitté l'entraînement »",
+   "etat": "PSV",
+   "preuve": "Entraînement quitté, PC"
+  },
+  {
+   "id": "F243",
+   "g": "P3",
+   "titre": "« F devant le socle » affiché aussi au téléphone",
+   "lieu": "Panneau des socles de Roll",
+   "repro": "Lancer un Roll au téléphone ou à la manette",
+   "cause": "Touche écrite en dur",
+   "fix": "Écrire seulement « devant le socle »",
+   "etat": "PSV",
+   "preuve": "Panneau des socles, téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F244",
+   "g": "P3",
+   "titre": "Conseils de vol sans explication pour le téléphone",
+   "lieu": "Bulles de conseil sur le vol",
+   "repro": "Ouvrir la bulle de vol sur un téléphone",
+   "cause": "Même texte sur tous les appareils",
+   "fix": "Texte à part qui montre les boutons de l'écran",
+   "etat": "PSV",
+   "preuve": "Bulle dépliée, téléphone simulé (Galaxy A06)"
+  },
+  {
+   "id": "F245",
+   "g": "P3",
+   "titre": "Rebirth : la hausse du prix des lézards n'est pas dite",
+   "lieu": "Écran Rebirth",
+   "repro": "Faire un Rebirth, puis adopter un lézard",
+   "cause": "L'écran n'annonçait que la hausse des habitats",
+   "fix": "Ligne « Lézards plus chers à adopter »",
+   "etat": "PSV",
+   "preuve": "Fenêtre et question du Rebirth, planches 10 et 11"
+  },
+  {
+   "id": "F246",
+   "g": "P3",
+   "titre": "Choisir une monture vide son habitat sans prévenir",
+   "lieu": "Menu Dragons, onglet Montures",
+   "repro": "Choisir un dragon posé dans un habitat",
+   "cause": "La demande partait sans question",
+   "fix": "Demander avant : moitié moins d'orbes",
+   "etat": "PSV",
+   "preuve": "« Choisir Arc-Tonnerre ? », PC"
+  },
+  {
+   "id": "F247",
+   "g": "P3",
+   "titre": "« Les gardiens te poursuivent » : il n'y en a qu'un",
+   "lieu": "Message après un vol d'œuf",
+   "repro": "Voler un œuf",
+   "cause": "Texte resté au pluriel",
+   "fix": "« Le gardien te poursuit »",
+   "etat": "PSV",
+   "preuve": "« Cours jusqu'au village ! Le gardien te poursuit. », vol sur le nid perché, PC"
+  },
+  {
+   "id": "F248",
+   "g": "P3",
+   "titre": "Index : « Lancer un Roll » ne lance rien",
+   "lieu": "Index, onglet Lézards",
+   "repro": "Toucher le bouton vert",
+   "cause": "Le Roll se fait maintenant sur les socles",
+   "fix": "Bouton renommé « Où les trouver ? »",
+   "etat": "PSV",
+   "preuve": "Index, onglet Lézards, PC"
+  },
+  {
+   "id": "F249",
+   "g": "P3",
+   "titre": "Objectif : majuscule de trop à « Épiques »",
+   "lieu": "Objectif à l'écran",
+   "repro": "Arriver à l'objectif des dragons épiques",
+   "cause": "La mise en minuscules oublie le É",
+   "fix": "Écrire « épiques » directement",
+   "etat": "PSV",
+   "preuve": "« Complète les dragons épiques de l'Index », PC"
+  },
+  {
+   "id": "F250",
+   "g": "P3",
+   "titre": "Arène : « 1 victoires »",
+   "lieu": "Écran de l'arène",
+   "repro": "Gagner son premier duel classé",
+   "cause": "Mots toujours au pluriel",
+   "fix": "Accorder avec le nombre",
+   "etat": "PSV",
+   "preuve": "Écran Arène, PC"
+  },
+  {
+   "id": "F251",
+   "g": "P3",
+   "titre": "« Piste devant ta base » : elle est dans la base",
+   "lieu": "Améliorer, bouton Force",
+   "repro": "Toucher Force, puis chercher la piste",
+   "cause": "Ancien emplacement resté dans le texte",
+   "fix": "« Piste draconique de ta base »",
+   "etat": "PSV",
+   "preuve": "Réponse du bouton Force, PC"
+  },
+  {
+   "id": "F252",
+   "g": "P3",
+   "titre": "Cadeaux : cartes décochées après le jour 7",
+   "lieu": "Fenêtre des cadeaux",
+   "repro": "Récupérer le cadeau du jour 7",
+   "cause": "Le compteur repart tout de suite à zéro",
+   "fix": "Garder les 7 cartes cochées jusqu'au lendemain",
+   "etat": "PSV",
+   "preuve": "tests/cadeaux.spec.luau ; nouvelle fenêtre regardée en jeu : les sept cartes restent cochées, « Reviens demain ! »"
+  },
+  {
+   "id": "F253",
+   "g": "P3",
+   "titre": "Deux gardiens portent le nom d'un dragon à collectionner",
+   "lieu": "Biomes du volcan et de la foudre",
+   "repro": "Comparer les gardiens et l'Index",
+   "cause": "Magmaroc et Fulgurion sont utilisés deux fois",
+   "fix": "Renommer les deux gardiens : choix du propriétaire",
+   "etat": "A",
+   "preuve": "Noms libres proposés : Basaltor et Voltarion"
+  },
+  {
+   "id": "F254",
+   "g": "P3",
+   "titre": "Montures : « encore trop petits » est une fausse raison",
+   "lieu": "Menu Dragons, onglet Montures",
+   "repro": "N'avoir que des dragons communs",
+   "cause": "Un dragon ne grandit pas ; sa rareté compte",
+   "fix": "Conseiller un dragon Rare ou mieux",
+   "etat": "PSV",
+   "preuve": "Montures sans dragon assez grand, PC"
+  },
+  {
+   "id": "F255",
+   "g": "P2",
+   "titre": "Duel à la manette : impossible de choisir son dragon",
+   "lieu": "Arène, choix et écran de fin",
+   "repro": "Lancer un duel à la manette",
+   "cause": "Aucun bouton n'était sélectionné",
+   "fix": "Sélectionner le premier dragon, puis « Continuer »",
+   "etat": "PSV",
+   "preuve": "télé simulée (Xbox)"
+  },
+  {
+   "id": "F256",
+   "g": "P3",
+   "titre": "Cadeaux à la manette : A et B ne font rien",
+   "lieu": "Fenêtre des cadeaux",
+   "repro": "Revenir en jeu à la manette avec un cadeau",
+   "cause": "Aucun bouton choisi, touche B non prévue",
+   "fix": "A récupère le cadeau, B ferme la fenêtre",
+   "etat": "PSV",
+   "preuve": "télé simulée (Xbox)"
+  },
+  {
+   "id": "F257",
+   "g": "P2",
+   "titre": "Reconnexion : les orbes au-delà de 60 disparaissent",
+   "lieu": "Collecteur, retour en jeu",
+   "repro": "Quitter avec plus de 60 orbes, puis revenir",
+   "cause": "Le plafond de 60 coupait aussi les orbes déjà gagnées",
+   "fix": "Le plafond ne vise plus que l'absence",
+   "etat": "PST",
+   "preuve": "Test offline"
+  },
+  {
+   "id": "F258",
+   "g": "P2",
+   "titre": "Roll : prix d'adoption périmé après une Renaissance",
+   "lieu": "Socles du Roll",
+   "repro": "Tirer un lézard, faire un Rebirth, lire la plaque",
+   "cause": "Prix écrit une seule fois, à la révélation",
+   "fix": "Plaque et touche F suivent les Renaissances",
+   "etat": "PSV",
+   "preuve": "Plaque et invite avant et après un Rebirth, PC"
+  },
+  {
+   "id": "F259",
+   "g": "P3",
+   "titre": "Roll : les trois raretés les plus rares ne sont pas affichées",
+   "lieu": "Panneau Probabilités du Roll",
+   "repro": "Ouvrir Probabilités avec beaucoup de Chance",
+   "cause": "La liste s'arrêtait à 8 lignes",
+   "fix": "La 8e ligne regroupe le reste : « ou mieux »",
+   "etat": "PSV",
+   "preuve": "Probabilités avec beaucoup de chance, PC"
+  },
+  {
+   "id": "F260",
+   "g": "P3",
+   "titre": "Poser un œuf avec E : œuf pris au hasard, sans le dire",
+   "lieu": "Incubateurs de la base",
+   "repro": "Garder plusieurs œufs en réserve, appuyer sur E",
+   "cause": "Liste lue sans ordre, message sans œuf ni durée",
+   "fix": "Le plus ancien d'abord ; rareté et durée dites",
+   "etat": "PST",
+   "preuve": "Test incubateurs"
+  },
+  {
+   "id": "F261",
+   "g": "P2",
+   "titre": "Équipe complète : habitat vidé sans avertir, compagnon perdu",
+   "lieu": "Écran Compagnons",
+   "repro": "Avec 3 compagnons, en choisir un autre",
+   "cause": "Remplacement fait avant l'avertissement",
+   "fix": "Avertir d'abord ; même espèce : prendre sa place",
+   "etat": "PSV",
+   "preuve": "« Emmener Galopin des Brises ? », PC"
+  },
+  {
+   "id": "F262",
+   "g": "P2",
+   "titre": "Force : « Œuf porté sans ralentir » annonce un poids faux",
+   "lieu": "Écran Améliorations, carte Force",
+   "repro": "Force niveau 14, porter un œuf Gros",
+   "cause": "Le texte oubliait le ralenti dû à la taille",
+   "fix": "Afficher le vrai ralenti d'un œuf Gros",
+   "etat": "PSV",
+   "preuve": "Carte Force, PC"
+  },
+  {
+   "id": "F263",
+   "g": "P2",
+   "titre": "Carte d'éclosion : chiffres plus bas que la fiche du dragon",
+   "lieu": "Carte d'éclosion",
+   "repro": "Au Rebirth 10, éclore puis ouvrir la fiche",
+   "cause": "Valeurs brutes, sans les bonus du joueur",
+   "fix": "Même calcul que la fiche du dragon",
+   "etat": "PSV",
+   "preuve": "Carte d'éclosion et fiche du dragon : mêmes chiffres, PC"
+  },
+  {
+   "id": "F264",
+   "g": "P3",
+   "titre": "Le gain par minute ne double pas la nuit",
+   "lieu": "HUD, sous l'argent",
+   "repro": "Regarder « +X /min » quand la nuit tombe",
+   "cause": "Le HUD montrait toujours la valeur de jour",
+   "fix": "Doubler le chiffre pendant la nuit",
+   "etat": "PSV",
+   "preuve": "Argent par minute doublé la nuit, PC"
+  },
+  {
+   "id": "F265",
+   "g": "P3",
+   "titre": "Piste : « +1 force » alors que la Force monte de 2",
+   "lieu": "Piste, animation de niveau",
+   "repro": "Gagner un niveau sur la piste",
+   "cause": "L'animation montrait les niveaux, pas la Force",
+   "fix": "Multiplier par la Force gagnée à chaque niveau",
+   "etat": "PSV",
+   "preuve": "« +2 force », PC"
+  },
+  {
+   "id": "F266",
+   "g": "P3",
+   "titre": "Levier du Roll : il bouge et sonne sans rien tirer",
+   "lieu": "Levier du Roll",
+   "repro": "Relancer 3 s après le tirage précédent",
+   "cause": "Le serveur refuse avant 4 s, sans message",
+   "fix": "Levier bloqué, bouton « RECHARGE… »",
+   "etat": "PSV",
+   "preuve": "Levier relancé trop tôt : « RECHARGE… », PC"
+  },
+  {
+   "id": "F267",
+   "g": "P3",
+   "titre": "Montures : vitesse à pied sans le bonus des explorateurs",
+   "lieu": "Écran Montures",
+   "repro": "Avoir des explorateurs, ouvrir Montures",
+   "cause": "Le calcul oubliait le bonus des explorateurs",
+   "fix": "Ajouter le bonus, réduit avec un œuf",
+   "etat": "PSV",
+   "preuve": "Montures avec un explorateur, PC"
+  },
+  {
+   "id": "F268",
+   "g": "P3",
+   "titre": "Arène : le total de la semaine passée reste affiché",
+   "lieu": "Écran Arène, médailles",
+   "repro": "Finir à 600 / 600, revenir la semaine suivante",
+   "cause": "Remise à zéro seulement au prochain gain",
+   "fix": "Envoyer 0 si la semaine a changé",
+   "etat": "PST",
+   "preuve": "Test arene_serveur"
+  },
+  {
+   "id": "F269",
+   "g": "P3",
+   "titre": "Fiche du dragon : « Aller-retour » est le temps d'une orbe",
+   "lieu": "Fiche du dragon",
+   "repro": "Lire la fiche, puis chronométrer le dragon",
+   "cause": "Nom resté d'avant les vols groupés",
+   "fix": "Libellé « Temps par orbe »",
+   "etat": "PSV",
+   "preuve": "Fiche du dragon, PC, planche 11"
+  },
+  {
+   "id": "F270",
+   "g": "P3",
+   "titre": "Attente annoncée trop courte quand les lézards débordent",
+   "lieu": "Fenêtre « Pas assez de pièces »",
+   "repro": "Lézards débordés, tenter un achat trop cher",
+   "cause": "Calcul sur toute la production, pas sur la vente",
+   "fix": "Compter seulement ce que les lézards portent",
+   "etat": "PSV",
+   "preuve": "Même achat : 2 h 24 avec dix lézards, 8 h 08 avec un seul, PC"
+  },
+  {
+   "id": "F271",
+   "g": "P3",
+   "titre": "Piste gratuite : le biome 12 s'ouvre après 12 à 23 min de course",
+   "lieu": "Piste draconique, ECONOMY.md",
+   "repro": "Courir sur la piste sans rien faire d'autre",
+   "cause": "La Force ne coûte plus rien, le document la faisait encore payer",
+   "fix": "Document corrigé ; garder ou ralentir la piste : choix du propriétaire",
+   "etat": "A",
+   "preuve": "Durées calculées hors ligne ; ECONOMY.md corrigé"
+  },
+  {
+   "id": "F272",
+   "g": "P2",
+   "titre": "Qualité « Auto » : le niveau monte et descend sans fin",
+   "lieu": "Réglages graphiques, mode Auto",
+   "repro": "Appareil à 45 images/s en Élevé, 60 en Moyen",
+   "cause": "Le jeu oubliait que le niveau n'avait pas tenu",
+   "fix": "Attendre 4 fois plus avant de réessayer",
+   "etat": "PST",
+   "preuve": "Test graphismes"
+  },
+  {
+   "id": "F273",
+   "g": "P3",
+   "titre": "Premier œuf : pas d'éclosion automatique après un départ",
+   "lieu": "Couveuse, tout premier œuf",
+   "repro": "Poser le 1er œuf, quitter avant 5 s, revenir",
+   "cause": "Éclosion programmée une seule fois, au dépôt",
+   "fix": "La reprogrammer au retour du joueur",
+   "etat": "PSV",
+   "preuve": "Départ 2 s avant l'éclosion, retour : l'œuf éclot seul (vraie déconnexion, vraie sauvegarde d'essai)"
+  },
+  {
+   "id": "F274",
+   "g": "P3",
+   "titre": "Invite « Poser » : elle garde un ancien dragon",
+   "lieu": "Habitat libre",
+   "repro": "Fusionner le dragon proposé, appuyer sur E",
+   "cause": "Dragon figé à la création de l'invite",
+   "fix": "Refaire l'invite si ce dragon n'attend plus",
+   "etat": "PSV",
+   "preuve": "Dragon proposé devenu compagnon : l'invite propose le suivant, PC"
+  },
+  {
+   "id": "F275",
+   "g": "P3",
+   "titre": "Duel : état envoyé 60 fois par seconde au lieu de 10",
+   "lieu": "Arène, pendant un duel",
+   "repro": "Lancer un duel et compter les envois",
+   "cause": "Envoi placé hors de la boucle à 10 pas",
+   "fix": "Envoyer seulement quand le combat avance",
+   "etat": "PST",
+   "preuve": "Test arene_serveur"
+  },
+  {
+   "id": "F276",
+   "g": "P3",
+   "titre": "« Base libre » garde le décor du joueur parti",
+   "lieu": "Base libérée",
+   "repro": "Un joueur à 6 Renaissances quitte la partie",
+   "cause": "Nombre de Renaissances jamais remis à zéro",
+   "fix": "Le remettre à 0 au départ",
+   "etat": "PST",
+   "preuve": "Test depart"
+  },
+  {
+   "id": "F277",
+   "g": "P3",
+   "titre": "Panneau d'améliorations : la case grossit à chaque achat",
+   "lieu": "Panneau mural d'améliorations",
+   "repro": "Acheter très vite la même amélioration",
+   "cause": "Taille relue en pleine animation",
+   "fix": "Retenir la taille normale à la création",
+   "etat": "PSV",
+   "preuve": "Achats très rapides : la case garde sa taille, PC"
+  },
+  {
+   "id": "F278",
+   "g": "P3",
+   "titre": "Serveur plein : l'arrivée à la base est retardée",
+   "lieu": "Arrivée en jeu, 4e joueur",
+   "repro": "Rejoindre un serveur où 3 joueurs jouent",
+   "cause": "L'arrivée attendait la recherche des amis",
+   "fix": "Chercher les amis à part",
+   "etat": "PST",
+   "preuve": "Test depart"
+  },
+  {
+   "id": "F279",
+   "g": "P3",
+   "titre": "Sac à dos : orbes portées invisibles à l'arrivée",
+   "lieu": "Dos du personnage",
+   "repro": "Quitter avec des orbes dans le sac, revenir",
+   "cause": "Seule la réapparition mettait le sac à jour",
+   "fix": "L'afficher aussi si le personnage est déjà là",
+   "etat": "PSV",
+   "preuve": "Retour avec des orbes : sac visible sur le dos (relevé en jeu)"
+  },
+  {
+   "id": "F280",
+   "g": "P3",
+   "titre": "Départ : orbes en vol perdues selon l'ordre des événements",
+   "lieu": "Départ d'un joueur, production",
+   "repro": "Quitter avec des orbes en vol",
+   "cause": "Suivi parfois vidé avant d'être compté",
+   "fix": "Ne rien vider tant que le profil est là",
+   "etat": "PST",
+   "preuve": "Test depart"
+  },
+  {
+   "id": "F281",
+   "g": "P3",
+   "titre": "Une écoute de plus à chaque reconstruction de l'interface",
+   "lieu": "HUD, bouton Œufs",
+   "repro": "Tourner le téléphone plusieurs fois",
+   "cause": "Écoute absente de la liste à couper",
+   "fix": "La ranger dans la liste coupée",
+   "etat": "PS",
+   "preuve": "Relu seulement : le nombre d'écoutes ne se mesure pas en jeu"
+  },
+  {
+   "id": "F282",
+   "g": "P3",
+   "titre": "Décor : une écoute de plus par lumière à chaque retour",
+   "lieu": "Décor lointain, petits appareils",
+   "repro": "S'éloigner puis revenir plusieurs fois",
+   "cause": "Écoute jamais coupée quand le décor est retiré",
+   "fix": "La couper au retrait du décor",
+   "etat": "PS",
+   "preuve": "Relu seulement : le nombre d'écoutes ne se mesure pas en jeu"
+  },
+  {
+   "id": "F283",
+   "g": "P3",
+   "titre": "Biomes : les lumières des nids sont au mauvais endroit",
+   "lieu": "Les 12 biomes, nids au sol",
+   "repro": "Aller au nid 1 du biome 1 : pas de lumière",
+   "cause": "Position écrite avant d'accrocher la lumière",
+   "fix": "Accrocher d'abord, puis placer ; ignorer les égarées",
+   "etat": "PS",
+   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F284",
+   "g": "P2",
+   "titre": "Colisée : l'herbe et les pavés scintillent pendant les duels",
+   "lieu": "Colisée, autour de la piste",
+   "repro": "Lancer un duel et regarder autour de la piste",
+   "cause": "Herbe et pavés exactement à la même hauteur",
+   "fix": "Pavés remontés de 0,1",
+   "etat": "PS",
+   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F285",
+   "g": "P3",
+   "titre": "Des cristaux poussent dans le levier du Roll",
+   "lieu": "Les 4 bases, levier du Roll",
+   "repro": "Faire 2 Renaissances, aller au levier du Roll",
+   "cause": "Place des cristaux choisie avant le levier",
+   "fix": "Cristaux déplacés dans un coin libre",
+   "etat": "PS",
+   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F286",
+   "g": "P3",
+   "titre": "Colisée : bannières des tours posées à l'envers",
+   "lieu": "Colisée, les 4 tours",
+   "repro": "Regarder une tour depuis l'extérieur",
+   "cause": "L'emblème doré est tourné vers la tour",
+   "fix": "Bannières tournées d'un demi-tour",
+   "etat": "PS",
+   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F287",
+   "g": "P3",
+   "titre": "Les cristaux au pied des incubateurs flottent",
+   "lieu": "Les 4 bases, 12 incubateurs",
+   "repro": "Regarder les cristaux à côté d'un incubateur",
+   "cause": "Cristaux posés trop haut",
+   "fix": "Cristaux descendus de 1 stud",
+   "etat": "PS",
+   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F288",
+   "g": "P3",
+   "titre": "Tapis de vente : la bordure de pierre est invisible",
+   "lieu": "Les 4 bases, tapis de vente",
+   "repro": "Chercher le cadre de pierre autour du tapis",
+   "cause": "La bordure est juste sous le pavé",
+   "fix": "Bordures de pierre et d'or remontées",
+   "etat": "PS",
+   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F289",
+   "g": "P3",
+   "titre": "L'eau de l'abreuvoir scintille avec la pierre",
+   "lieu": "Les 4 bases, zone des lézards",
+   "repro": "Regarder l'abreuvoir des lézards",
+   "cause": "Eau et pierre exactement à la même hauteur",
+   "fix": "Eau remontée au-dessus du bac",
+   "etat": "PS",
+   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F290",
+   "g": "P3",
+   "titre": "Bases : les bannières des tours flottent devant les tours",
+   "lieu": "Les 4 bases, tours d'angle",
+   "repro": "Regarder une tour d'angle depuis la cour",
+   "cause": "Distance fausse depuis que les bases sont réduites",
+   "fix": "Bannières collées contre la tour",
+   "etat": "PS",
+   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F291",
+   "g": "P3",
+   "titre": "Colisée : les herses est et ouest sont en l'air",
+   "lieu": "Colisée, portes est et ouest",
+   "repro": "Regarder les barreaux des deux portes",
+   "cause": "Barreaux trop courts pour le passage",
+   "fix": "Barreaux allongés du sol au linteau",
+   "etat": "PS",
+   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F292",
+   "g": "P3",
+   "titre": "Petits décors en l'air dans le village et les bases",
+   "lieu": "Place du village et bases",
+   "repro": "Regarder de près fleurs, trophées et lanternes",
+   "cause": "Pièces posées un peu trop haut ou trop loin",
+   "fix": "Cinq familles de pièces remises au contact",
+   "etat": "PS",
+   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F293",
+   "g": "P3",
+   "titre": "Statues de dragon : bout de queue et crête en l'air",
+   "lieu": "Pistes d'entraînement des 4 bases",
+   "repro": "Regarder de près les statues de la piste",
+   "cause": "Queue mal placée et une crête en trop",
+   "fix": "Queue recollée, dernière crête retirée",
+   "etat": "PS",
+   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F294",
+   "g": "P3",
+   "titre": "Le seuil de la porte scintille après 1 Rebirth",
+   "lieu": "Les 4 bases, porte et allée du Roll",
+   "repro": "Faire 1 Rebirth, regarder le seuil",
+   "cause": "Seuil et cour exactement à la même hauteur",
+   "fix": "Seuil un peu baissé, allée du Roll remontée",
+   "etat": "PS",
+   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F295",
+   "g": "P3",
+   "titre": "Décor de Rebirth planté hors du rempart, runes en l'air",
+   "lieu": "Les 4 bases, bords et allée",
+   "repro": "Faire 6 Rebirths, faire le tour de la base",
+   "cause": "Places prévues pour les anciennes bases, plus grandes",
+   "fix": "Cristaux dedans, bannières au mur, runes au sol",
+   "etat": "PS",
+   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F296",
+   "g": "P3",
+   "titre": "Les bases 3 et 4 sont plus loin de l'arche",
+   "lieu": "Village, bases 3 et 4",
+   "repro": "Rapporter un œuf à pied en base 1, puis en base 3",
+   "cause": "Disposition voulue du village compact",
+   "fix": "Rien à changer",
+   "etat": "E",
+   "preuve": "Disposition voulue du village compact"
+  },
+  {
+   "id": "F297",
+   "g": "P3",
+   "titre": "Colisée : anneaux de la piste très proches en hauteur",
+   "lieu": "Colisée, piste",
+   "repro": "Regarder les anneaux de la piste en duel",
+   "cause": "Écart petit, mais suffisant : pas de défaut prouvé",
+   "fix": "Pas obligatoire ; écarts agrandis quand même",
+   "etat": "E",
+   "preuve": "Aucune face confondue ; écarts agrandis quand même"
+  },
+  {
+   "id": "F298",
+   "g": "P3",
+   "titre": "Bases et pistes : couches de sol très proches",
+   "lieu": "Habitats fermés, allées et pistes",
+   "repro": "Regarder de loin la mousse d'un habitat fermé",
+   "cause": "Écart petit, mais aucune face confondue",
+   "fix": "Pas obligatoire ; mousse un peu remontée",
+   "etat": "E",
+   "preuve": "Aucune face confondue ; mousse remontée quand même"
+  },
+  {
+   "id": "F299",
+   "g": "P2",
+   "titre": "Grands disques d'or en l'air sur les habitats fermés",
+   "lieu": "Les 4 bases, habitats 3 à 8",
+   "repro": "Faire 3 Rebirths, regarder les habitats fermés",
+   "cause": "Les anneaux suivent la hauteur des nids surélevés",
+   "fix": "Anneaux posés au sol",
+   "etat": "PS",
+   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F300",
+   "g": "P3",
+   "titre": "Textes et nombres : accords, arrondis et mots différents d'un écran à l'autre",
+   "lieu": "Dragons, Fusion, La forge, Roll, Lézards",
+   "repro": "Lire « Taille Grand », 269 pour deux dragons à 134, des chances à trois décimales",
+   "cause": "Textes assemblés mot à mot ; chaque écran arrondissait à sa façon",
+   "fix": "« Taille : Grand », « par habitat », un seul arrondi, un seul chiffre pour le ralentissement d'un œuf",
+   "etat": "PSV",
+   "preuve": "Toutes les fenêtres relues sur PC, téléphone, tablette et télé simulés ; planches 10, 11 et 17"
+  },
+  {
+   "id": "F301",
+   "g": "P3",
+   "titre": "Petites fenêtres : texte collé au cadre doré",
+   "lieu": "Questions, choix, « Pas assez de pièces », « Où les trouver ? »",
+   "repro": "Ouvrir « Équiper les meilleurs »",
+   "cause": "Marge du parchemin absente dans les petits dialogues",
+   "fix": "Même marge partout, texte centré sous le titre",
+   "etat": "PSV",
+   "preuve": "Avant et après, planche 19"
+  },
+  {
+   "id": "F302",
+   "g": "P2",
+   "titre": "Boutons du jeu coupés derrière une fenêtre ouverte",
+   "lieu": "Toutes les fenêtres, écrans 16/9 et téléphone",
+   "repro": "Ouvrir Selles : « Rebirt » et « onture » dépassent du cadre",
+   "cause": "L'interface de jeu restait entière derrière la fenêtre",
+   "fix": "Une zone touchée par la fenêtre s'efface ; les autres restent",
+   "etat": "PSV",
+   "preuve": "PC, téléphone, tablette et télé simulés, planches 10, 17 et 18"
+  },
+  {
+   "id": "F303",
+   "g": "P3",
+   "titre": "Pastille « Nuit dans » collée au bord, jauge écrasée sur téléphone",
+   "lieu": "En haut à droite",
+   "repro": "Regarder la jauge du jour sur un petit téléphone",
+   "cause": "Largeur fixe ; hauteur calculée sans la barre de Roblox",
+   "fix": "Alignée sur Accueil et Sauvage, plus large ; la jauge garde sa place",
+   "etat": "PSV",
+   "preuve": "Avant et après, planche 17 ; PC, trois téléphones, tablette et télé simulés"
+  },
+  {
+   "id": "F304",
+   "g": "P2",
+   "titre": "Cadeau du jour : petit bouton sans nom, fenêtre dans l'ancien style",
+   "lieu": "Colonne de gauche, fenêtre des cadeaux",
+   "repro": "Finir l'introduction, ouvrir les cadeaux",
+   "cause": "Écran fait avant la nouvelle interface",
+   "fix": "Case « Cadeau » comme les autres, à droite d'Arène si la place manque ; fenêtre refaite avec le cadre du jeu",
+   "etat": "PSV",
+   "preuve": "Avant et après, planches 10, 18 et 19 ; cadeau vraiment récupéré sur PC et téléphone simulé"
+  },
+  {
+   "id": "F305",
+   "g": "P2",
+   "titre": "Scènes : « Continuer » sous les rayons, « Passer » coupé, boutons trop petits au doigt",
+   "lieu": "Éclosion, fusion, Rebirth",
+   "repro": "Faire éclore un œuf sur téléphone",
+   "cause": "Ordre d'affichage commun à toute la scène ; hauteur calculée pour un grand écran",
+   "fix": "Boutons du jeu devant les rayons ; 42 pixels de haut au moins sur téléphone (28 avant)",
+   "etat": "PSV",
+   "preuve": "Avant et après, planches 17 et 19"
+  },
+  {
+   "id": "F306",
+   "g": "P3",
+   "titre": "Notifications trop petites, en double ou restées trop longtemps",
+   "lieu": "Messages à droite",
+   "repro": "Lire un message pendant une fuite ; poser son premier œuf",
+   "cause": "Petit corps de texte ; la scène et le serveur annonçaient le même fait",
+   "fix": "Texte plus grand, doublons retirés",
+   "etat": "PSV",
+   "preuve": "Avant et après, planche 19"
+  },
+  {
+   "id": "F307",
+   "g": "P2",
+   "titre": "Duel : noms et attaques coupés sur les cartes de choix",
+   "lieu": "Arène, PC, téléphone et télé",
+   "repro": "Choisir Croc-Venin : la carte affiche « 3. »",
+   "cause": "Texte ajusté à une taille, affiché à une autre ; cartes trop étroites",
+   "fix": "Texte mesuré à sa taille finale, cartes plus larges, écriture d'au moins 12 pixels sur téléphone",
+   "etat": "PSV",
+   "preuve": "Avant et après, planches 13 et 17 ; tous les textes tiennent dans leur cadre"
+  },
+  {
+   "id": "F308",
+   "g": "P2",
+   "titre": "Roll : panneau d'ancien style, chances difficiles à comparer, « Objectif » dessous",
+   "lieu": "Socles des lézards",
+   "repro": "S'approcher du levier, ouvrir les probabilités",
+   "cause": "Panneau fait avant la nouvelle interface ; deux façons d'écrire une chance",
+   "fix": "Panneau refait, une ligne par rareté, « Objectif » caché pendant ce temps",
+   "etat": "PSV",
+   "preuve": "Avant et après, planches 11, 17 et 18"
+  },
+  {
+   "id": "F309",
+   "g": "P3",
+   "titre": "Icônes à double sens, contrastes faibles, portraits coupés net",
+   "lieu": "Réglages, Index, Montures, raretés",
+   "repro": "Lire l'onglet « Commandes » ; ouvrir Montures avec un dragon muté",
+   "cause": "Icônes reprises d'autres boutons ; image carrée dans un cadre large",
+   "fix": "Manette et point d'interrogation, encres plus foncées, bords des portraits fondus, portrait posé sur le bas du cadre",
+   "etat": "PSV",
+   "preuve": "PC, planches 10, 11 et 19 ; téléphone simulé, planche 17"
+  },
+  {
+   "id": "F310",
+   "g": "P2",
+   "titre": "Un arbre ou un mur passe devant la caméra et cache tout l'écran",
+   "lieu": "Prairie et forêt, porte-crâne des bases, gradins du Colisée",
+   "repro": "Courir sous les arbres de la prairie avec un œuf",
+   "cause": "Décor sans collision : la caméra de Roblox ne le voit pas",
+   "fix": "Ce qui passe entre la caméra et le joueur devient presque transparent, puis revient ; gradins et torches cachés côté caméra pendant un duel",
+   "etat": "PS",
+   "preuve": "tests/formedecor.spec.luau ; effacement puis retour mesurés en jeu ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F311",
+   "g": "P2",
+   "titre": "Poursuite : titre sur la tête du gardien, voile rouge sur les boutons, deux consignes à la fois",
+   "lieu": "Vol d'un œuf",
+   "repro": "Voler un œuf et regarder l'écran",
+   "cause": "Chaque effet s'affichait au centre, sans tenir compte des autres",
+   "fix": "Titre du gardien en bas, voile sous les boutons, une seule consigne, jauge cachée quand le gardien est loin",
+   "etat": "PSV",
+   "preuve": "Interface finale, planche 09"
+  },
+  {
+   "id": "F312",
+   "g": "P2",
+   "titre": "Introduction : « Suis le chemin doré », mais on ne le voit pas",
+   "lieu": "Base, pelouse et village",
+   "repro": "Commencer une partie et chercher le chemin",
+   "cause": "Ruban posé au ras du sol, caché par les pavés et l'herbe",
+   "fix": "Ruban et flèches relevés au-dessus des pavés",
+   "etat": "PS",
+   "preuve": "Hauteurs mesurées en jeu ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F313",
+   "g": "P2",
+   "titre": "L'œuf à voler est caché dans un gros œuf de décor",
+   "lieu": "Les 48 nids",
+   "repro": "Regarder un nid de près avant de voler l'œuf",
+   "cause": "Le modèle du nid contenait déjà un œuf, plus gros que celui à voler",
+   "fix": "Œuf de décor remplacé par un coussin ; l'œuf à voler est posé dessus",
+   "etat": "PS",
+   "preuve": "48 nids mesurés en jeu ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F314",
+   "g": "P2",
+   "titre": "Plaques presque noires sur les chemins, troncs noirs, bord du pavage en dents de scie",
+   "lieu": "Biomes 2, 4 et 10 (chemins), forêt (troncs), biomes 9 et 12 (pavage)",
+   "repro": "Traverser la forêt à pied",
+   "cause": "Couleurs sombres écrasées à l'import des modèles ; rangées de pavés décalées",
+   "fix": "Huit modèles recolorés, 48 rangées de pavés réalignées",
+   "etat": "PS",
+   "preuve": "Couleurs et rangées relues sur les modèles ; image à regarder, Studio affiché"
+  },
+  {
+   "id": "F315",
+   "g": "P3",
+   "titre": "Lézards : bord du haut du bouton « Plus de places » coupé",
+   "lieu": "Client/UI/Ecrans/Lezards",
+   "repro": "Adopter un lézard, ouvrir Lézards",
+   "cause": "Bouton collé au bord de la liste qui défile, son liseré dépassait",
+   "fix": "Bouton descendu de l'épaisseur du liseré, aligné sur le titre",
+   "etat": "PSV",
+   "preuve": "Avant et après en jeu ; état final, planche 10"
   }
  ]
 }

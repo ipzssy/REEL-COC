@@ -158,7 +158,7 @@ local function prise()
 	SensationsFx.eclat(inv.pos, fx.eclat, couleur, 10 + ordre)
 	if ordre >= P.BandeauDes then
 		SensationsFx.son("PriseOeufRare", 0.9)
-		SensationsFx.bandeau(`Œuf {if r then r.name else rarete} !`, couleur, "Cours jusqu'au village !", 1.4)
+		SensationsFx.bandeau(`Œuf {if r then r.name else rarete} !`, couleur, "Rapporte-le dans ta base !", 1.4)
 	else
 		SensationsFx.son("PriseOeuf", 0.9)
 	end

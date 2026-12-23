@@ -1,5 +1,49 @@
 # CHANGELOG.md
 
+## Audit avant lancement — 2026-12-22 et 23 (lots 8 à 18 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
+
+- **Sauvegardes et serveur** : l'absence est mesurée une fois et gardée jusqu'au calcul des gains ; les orbes du collecteur
+  gardent leur valeur ; un retour rapide ne perd plus les orbes au-delà de 60 ; orbes en vol créditées au départ ; entrée
+  refusée si la sauvegarde vient d'une version plus récente du jeu.
+- **Arène** : partir pendant la téléportation ne bloque plus le serveur ; serveur qui ferme = duel annulé sans conséquence ;
+  résultat classé écrit avant la sauvegarde du départ ; état envoyé 10 fois par seconde au lieu de 60.
+- **Œufs et poursuites** : un quatrième œuf se range en réserve quand les incubateurs sont pleins ; un gardien abandonne
+  60 studs derrière le fond de son biome (`GameConfig.Guardian.AbandonFond`) et repart si le voleur revient ; il se pose
+  pour ramasser et décolle pour atteindre un nid perché ; un voleur est ramené au village à toute heure de la nuit.
+- **Vol** : atterrissage sans dérive (`Vol.FreinageAtterrissage`), plus d'arrêt net au-dessus d'un toit, deux dispositions
+  des boutons de vol (téléphone, tablette).
+- **Introduction** : plan d'ouverture joué à chaque fois ; retour à « Vole un œuf » si l'œuf est perdu ; titres et compte à
+  rebours à la taille de l'écran ; le premier œuf éclot aussi tout seul après une déconnexion.
+- **Téléphone, tablette, télé** : onglets calculés avant de dessiner (`Logic/Onglets`), une seule règle pour reconnaître
+  l'appareil (`Util/Appareil`), cadeaux, Roll, piste, bulle de conseil et notifications replacés, invites au doigt séparées ;
+  à la manette et au clavier, une touche ne fait plus qu'une action.
+- **Scènes plein écran** : `Controllers/Scene` cache et rend l'interface, la caméra et le tchat pour les éclosions, fusions,
+  Rebirths et duels.
+- **Duel** : écrans de choix, de combat et de résultat refaits (portraits, recharge en cercle, hauteur selon le contenu).
+- **Fenêtres** : marges, liserés bruns, croix sur tous les dialogues de choix, pastilles à jour, ornements entiers, vraie icône
+  des orbes, vitesse en vol ; réponse à un geste affichée tout de suite, annonce déjà lue non répétée.
+- **Textes et chiffres** : 32 textes, 14 chiffres ou messages d'économie et 11 défauts de durée corrigés ; un seul mot par chose
+  (incubateur, habitat, Roll, Rebirth) ; durées en heures ; gain par minute doublé affiché la nuit.
+- **Carte** (à regarder, Studio affiché) : quatorze défauts de décor corrigés (bannières, herses, bordures, disques d'or des
+  habitats fermés…), cristaux à facettes, lumières des biomes au bon endroit.
+- **Créatures** : ornements de mutation qui suivent le dragon, œufs rares qui vibrent sans pencher, lézards qui gardent leur
+  couloir, particules propres à chaque biome, qualité « Faible » qui agit vraiment.
+- **Lot 18, relecture indépendante des planches** : seize défauts de plus, tous corrigés (F300 à F315).
+  - Interface : une fenêtre ouverte efface les boutons qu'elle coupe ; cadeaux du jour, panneau du Roll, pastille du jour et de la
+    nuit et boutons des scènes refaits avec le cadre du jeu ; notifications plus grandes et sans doublon ; textes du duel mesurés
+    à leur taille finale ; portraits fondus dans leur cadre.
+  - Caméra : le décor entre la caméra et le joueur devient presque transparent, puis revient (`Controllers/VueDegagee`,
+    `Controllers/FormesDecor`, `Logic/FormeDecor`) ; gradins et torches cachés côté caméra pendant un duel.
+  - Poursuite : une seule consigne à la fois, titre du gardien en bas, voile rouge sous les boutons.
+  - Décor (à regarder, Studio affiché) : un coussin remplace le gros œuf de décor des 48 nids ; plaques et troncs presque noirs
+    recolorés, pavage réaligné (35 maillages, `tools/studio/install_monde9_retouches.luau`) ; pelouse prolongée sous les
+    collines (F146) ; chemin doré relevé.
+  - Dépôt : nom en jeu du testeur masqué sur 20 anciennes images.
+- **Tests** : nouvelles suites `arene_serveur`, `absence`, `incubateurs`, `appareil`, `onglets`, `depart`, `graphismes`,
+  `annonces`, `formedecor`.
+- Rectification : le message du commit 3c8d2a2 annonce « 33 textes et 21 textes d'économie corrigés ». Deux points n'ont pas été
+  changés, car ils demandent un choix du propriétaire : les noms de deux gardiens (F253) et la piste gratuite (F271).
+
 ## Audit avant lancement — 2026-12-22 (lots 1 à 7 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
 
 - **Sauvegardes** : plus jamais de profil vide si Roblox est en panne (entrée refusée avec un message), verrou rendu si le

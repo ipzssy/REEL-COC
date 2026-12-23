@@ -206,7 +206,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			t = if tel then 1.4 else 1.6,
 		}, en(0, y, lg, 4.2), lancer)
 	end
-	ctx.action("Y", clic)
+	ctx.action("Y", clic, if sp and cur then "Relancer" else "Lancer le Roll")
 	if not tel then
 		Kit.texte(
 			c,

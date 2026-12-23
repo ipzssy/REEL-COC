@@ -38,8 +38,12 @@ def clos(etat: str) -> bool:
     return etat == "E" or "V" in etat or etat in ("PST", "PT")
 
 
+def rang(x: dict) -> tuple:
+    return (x["g"], x["id"][0], int(x["id"][1:]))
+
+
 def ecrire(donnees: dict) -> None:
-    d = donnees["defauts"]
+    d = sorted(donnees["defauts"], key=rang)
     l = ["# AUDIT AVANT LANCEMENT", ""]
     l += donnees["intro"] + [""]
     l += ["## Où on en est", "", "| Gravité | Total | Réglés | Restants |", "|---|---|---|---|"]

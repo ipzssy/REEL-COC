@@ -166,8 +166,15 @@ function Cartes.vue(parent: Instance, l: number, h: number, o: { [string]: any }
 		if o.entier then -- CQ V4 (montures) : le portrait entier, centré, au lieu d'une bande coupée (la tête seule)
 			local cote = math.min(l, h) * 0.96
 			i.ImageRectSize, i.ImageRectOffset = Vector2.new(r[4], r[4]), Vector2.new(r[2], r[3])
-			i.AnchorPoint, i.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+			i.AnchorPoint, i.Position = Vector2.new(0.5, 1), UDim2.fromScale(0.5, 1) -- le cou part du bas du cadre
 			i.Size = UDim2.fromOffset(cote, cote)
+			if l > cote * 1.05 then
+				-- audit F309 : une aile coupée net au bord de l'image, au milieu d'un cadre plus large : bords fondus
+				local n = NumberSequenceKeypoint.new
+				creer("UIGradient", i, {
+					Transparency = NumberSequence.new({ n(0, 1), n(0.12, 0), n(0.88, 0), n(1, 1) }),
+				})
+			end
 		end
 		Kit.coin(i, coin)
 		if i.Image == "" then -- image pas encore importée : icône du jeu, jamais un cadre vide
@@ -200,7 +207,12 @@ function Cartes.vue(parent: Instance, l: number, h: number, o: { [string]: any }
 					)
 				)
 			end
-			creer("UIGradient", i, { Color = ColorSequence.new(pts), Rotation = 35 })
+			local fondu = i:FindFirstChildOfClass("UIGradient") -- bords déjà fondus : un seul dégradé par image
+			if fondu then
+				fondu.Color = ColorSequence.new(pts)
+			else
+				creer("UIGradient", i, { Color = ColorSequence.new(pts), Rotation = 35 })
+			end
 			if o.mutation == "Spectral" then
 				i.ImageTransparency = 0.1 -- phase 2 : moins transparent, la créature reste lisible
 			end
@@ -363,8 +375,8 @@ function Cartes.carte(parent: Instance, l: number, sp: any, o: { [string]: any }
 			Kit.symbole(
 				r,
 				"cad",
-				1.2,
-				nil,
+				1.35,
+				hex("3b1c06"), -- audit F309 : pâle sur le jaune
 				{ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) }
 			)
 		end

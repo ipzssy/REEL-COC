@@ -117,7 +117,8 @@ Kit.RARETE = {
 	Secret = hex("4a4458"),
 	Primordial = hex("ff3a0a"),
 } :: { [string]: Color3 }
-Kit.TEXTE_FONCE = { Divin = true, Celeste = true, Commun = true, Legendaire = true, PeuCommun = true }
+Kit.TEXTE_FONCE =
+	{ Divin = true, Celeste = true, Commun = true, Legendaire = true, PeuCommun = true, Transcendant = true }
 Kit.MUTATION = { -- fond, texte
 	Or = { hex("ffc21a"), hex("3b2200") },
 	Diamant = { hex("8fe9ff"), hex("06344a") },
@@ -714,7 +715,9 @@ function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { 
 	local contenu =
 		Kit.zone(face, { Name = "Contenu", Size = UDim2.new(1, -px(0.7), 1, 0), Position = dim(0, 0.35, 0, 0) })
 	Kit.ligne(contenu, 0.4, Enum.HorizontalAlignment.Center)
-	local ic: ImageLabel? = nil
+	local ic: GuiObject? = nil
+	local trace: ImageLabel? = nil -- symbole au trait : à la couleur du texte
+	local ombres: { ImageLabel } = {}
 	local lab = Kit.titre(contenu, texte, t, { LayoutOrder = 2, Name = "Texte" }, { contour = 0.11 })
 	local trait = lab:FindFirstChildOfClass("UIStroke") :: UIStroke
 	local piece = Kit.icone(contenu, "coin", t * 1.3, { LayoutOrder = 3, Visible = false })
@@ -726,7 +729,9 @@ function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { 
 	local ech = creer("UIScale", contenu)
 	local liste = contenu:FindFirstChildOfClass("UIListLayout") :: UIListLayout
 	local function ajuster()
-		local dispo, besoin = face.AbsoluteSize.X - px(0.7), liste.AbsoluteContentSize.X / math.max(0.01, ech.Scale)
+		-- audit F309 : un texte long (« Explorer avec moi » au téléphone) touchait les deux bords
+		local marge = if lab.Visible and lab.Text ~= "" then 1.5 else 0.7
+		local dispo, besoin = face.AbsoluteSize.X - px(marge), liste.AbsoluteContentSize.X / math.max(0.01, ech.Scale)
 		if dispo > 4 and b.AutomaticSize == Enum.AutomaticSize.None then
 			ech.Scale = math.clamp(dispo / math.max(1, besoin), 0.5, 1)
 		end
@@ -774,10 +779,11 @@ function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { 
 		couleurTexte = c[3] or Kit.BLANC -- false (palette Royaume) : texte blanc cerclé, comme nil
 		lab.TextColor3, montant.TextColor3 = couleurTexte, couleurTexte
 		trait.Enabled, trait2.Enabled = not c[3], not c[3]
-		local cle: string = if ic then (ic:GetAttribute("Cle") :: string?) or "" else ""
-		-- thème capturé à la création (royal) : un changement de couleur plus tard, hors du thème, ne teinte pas l'image
-		if ic and not (IconesV3.id(cle) or Icons[cle] or (royal and Kit.iconeV2(cle))) then
-			ic.ImageColor3 = couleurTexte
+		if trace then
+			trace.ImageColor3 = couleurTexte
+			for _, x in ombres do
+				x.Visible = not c[3]
+			end
 		end
 	end
 	function self.texte(v: string)
@@ -791,20 +797,32 @@ function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { 
 	function self.icone(nom: string?)
 		if ic then
 			ic:Destroy()
-			ic = nil
+			ic, trace = nil, nil
+			table.clear(ombres)
 		end
-		if nom then
-			local image = IconesV3.id(nom) or Icons[nom] or (royal and Kit.iconeV2(nom))
-			local n = Kit.picto(contenu, nom, t * (if image then 1.45 else 1.1), couleurTexte, { LayoutOrder = 1 })
-			n:SetAttribute("Cle", nom)
-			ic = n
+		if nom and (IconesV3.id(nom) or Icons[nom] or (royal and Kit.iconeV2(nom))) then
+			ic = Kit.icone(contenu, nom, t * 1.45, { LayoutOrder = 1 })
+		elseif nom then
+			-- symbole au trait, cerclé d'encre comme le texte à côté (audit F309 : pâle sur un bouton gris ou jaune)
+			local z = Kit.zone(contenu, { Name = "Symbole", LayoutOrder = 1, Size = dim(0, t * 1.1, 0, t * 1.1) })
+			for _, d in { Vector2.xAxis, -Vector2.xAxis, Vector2.yAxis, -Vector2.yAxis } do
+				table.insert(
+					ombres,
+					Kit.symbole(z, nom, t * 1.1, nil, {
+						Position = dim(0, d.X * 0.11, 0, d.Y * 0.11),
+						Visible = trait.Enabled,
+					})
+				)
+			end
+			trace = Kit.symbole(z, nom, t * 1.1, couleurTexte)
+			ic = z
 		end
 	end
-	self.couleur(o.c or "bleu")
-	self.texte(texte)
 	if o.i then
 		self.icone(o.i)
 	end
+	self.couleur(o.c or "bleu")
+	self.texte(texte)
 	if o.prix then
 		self.prix(o.prix)
 	end

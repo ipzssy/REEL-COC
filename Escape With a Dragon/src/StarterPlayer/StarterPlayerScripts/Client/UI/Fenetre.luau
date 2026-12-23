@@ -24,7 +24,7 @@ export type Ctx = {
 	fermer: () -> (),
 	envoyer: (string, ...any) -> (),
 	notifier: (string, string) -> (),
-	action: (string, () -> ()) -> (), -- "X" ou "Y" à la manette
+	action: (string, () -> (), string?) -> (), -- "X" ou "Y" à la manette ; le nom s'affiche dans le bandeau d'aide
 }
 export type Ecran = {
 	titre: string,
@@ -44,6 +44,7 @@ export type Fen = {
 	droite: Frame,
 	l: number,
 	h: number,
+	cadre: Rect, -- place à l'écran, en pixels (audit F302)
 	pastilles: { [string]: (string?) -> () }, -- par onglet : change la pastille rouge (audit F219)
 	fermer: (rapide: boolean?) -> (),
 }
@@ -123,6 +124,12 @@ local function support(gui: ScreenGui, l: number, h: number, dy: number, z: numb
 		ZIndex = 0,
 	})
 	return r, p, creer("UIScale", r, { Scale = 1 })
+end
+-- place à l'écran une fois l'animation d'ouverture finie
+local function place(gui: ScreenGui, l: number, h: number, dy: number): Rect
+	local milieu = gui.AbsolutePosition + gui.AbsoluteSize / 2 + Vector2.new(0, px(dy))
+	local demi = Vector2.new(px(l), px(h)) / 2
+	return Rect.new(milieu - demi, milieu + demi)
 end
 local function entrer(e: UIScale)
 	Kit.son("ouverture")
@@ -331,6 +338,7 @@ function Fenetre.creer(gui: ScreenGui, o: Options): Fen
 		droite = droite,
 		l = l,
 		h = h,
+		cadre = place(gui, o.l, o.h, dy),
 		pastilles = pastilles,
 		fermer = function(rapide: boolean?)
 			if fini then
@@ -349,7 +357,7 @@ function Fenetre.creer(gui: ScreenGui, o: Options): Fen
 end
 
 -- ===== boîtes de dialogue =====
-export type Dialogue = { corps: Frame, l: number, h: number, racine: Frame, fermer: () -> () }
+export type Dialogue = { corps: Frame, l: number, h: number, racine: Frame, fermer: () -> (), cadre: Rect? }
 local pile: { Dialogue } = {}
 function Fenetre.dialogueOuvert(): Dialogue?
 	return pile[#pile]
@@ -365,6 +373,14 @@ function Fenetre.dialogue(gui: ScreenGui, o: Kit.Props): Dialogue
 	local avant = GuiService.SelectedObject
 	local self: Dialogue = {} :: any
 	local l, h = o.l or 38, o.h or 20
+	-- audit F301 : dans le cadre de parchemin, textes et boutons touchaient presque la bordure (3 px). Le cadre est un peu
+	-- plus grand et les marges plus larges : la place du contenu ne change pas
+	local royaume = Kit.theme == "royaume"
+	local cote, haut, bas = 1.3, 3.6 + 1.75, 1.1
+	if royaume then
+		cote, haut, bas = 2.2, 4.8, 2
+		l, h = l + 1.8, h + 0.35
+	end
 	local v = voile(gui, 30, 0.5, function()
 		self.fermer()
 	end)
@@ -375,7 +391,7 @@ function Fenetre.dialogue(gui: ScreenGui, o: Kit.Props): Dialogue
 	for _, d in { "Up", "Down", "Left", "Right" } do
 		(r :: any)["SelectionBehavior" .. d] = Enum.SelectionBehavior.Stop
 	end
-	if Kit.theme == "royaume" then -- ouverte depuis un écran « Royaume » : parchemin et ruban
+	if royaume then -- ouverte depuis un écran « Royaume » : parchemin et ruban
 		Royaume.habiller(p, "parchemin", 0.6, 3.9)
 		tete = Kit.zone(p, { Name = "Tete", Size = dim(1, 0, 0, 3.6), ZIndex = 2 })
 		Royaume.ruban(tete, o.titre or "", Kit.MENU[o.couleur or "parametres"], 1.35, 2.8, {
@@ -403,8 +419,8 @@ function Fenetre.dialogue(gui: ScreenGui, o: Kit.Props): Dialogue
 			self.fermer()
 		end)
 	end
-	self.racine, self.l, self.h = r, l - 2.6, h - 3.6 - 1.75 - 1.1
-	self.corps = Kit.zone(p, en(1.3, 3.6 + 1.75, self.l, self.h))
+	self.racine, self.l, self.h, self.cadre = r, l - 2 * cote, h - haut - bas, place(gui, l, h, 0)
+	self.corps = Kit.zone(p, en(cote, haut, self.l, self.h))
 	fond(1)
 	entrer(ech)
 	function self.fermer()

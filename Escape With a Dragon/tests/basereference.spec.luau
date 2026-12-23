@@ -61,6 +61,12 @@ return function(T)
 		end
 	end
 	T.eq(paves, 0, "village et bases : aucun cristal en forme de pavé")
+	-- audit F146 : les collines commencent 4 à 14 studs après le mur (WorldAmbience) ; la pelouse doit passer dessous,
+	-- sinon on voit la mer entre les deux
+	for _, nom in { "Sol", "ReserveColisee" } do
+		local bord = game.Workspace.Monde.Village[nom].Size.X / 2
+		T.ok(bord >= Layout.VillageSize.X / 2 + 16, `pelouse {nom} : passe sous les collines ({bord})`)
+	end
 
 	-- audit F199 : devant le panneau PRODUCTION (client, UI/Pupitres), ses cases passent avant « Fusionner ». Même touche
 	-- E : l'invite la plus proche gagne. Cotes de jeu, repère de la base.

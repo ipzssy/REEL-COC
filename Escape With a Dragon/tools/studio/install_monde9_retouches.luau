@@ -7,6 +7,10 @@
 --                         lave arrêtée au bord du biome 6 (F82).
 --   ETAPE = "coutures"  : parois de roche qui ferment les jours entre deux reliefs voisins (F59 : la mer se voyait sous la
 --                         colline d'à côté). Rangées dans Monde9Meshes.Coutures, posées par Monde9.apply.
+--   ETAPE = "nids"      : le gros œuf de décor posé au centre de chaque nid cachait l'œuf à voler ; il devient un coussin
+--                         de paille (ou de neige, de cendre...) sur lequel l'œuf est posé, ses voisins s'écartent (F313).
+--   ETAPE = "teintes"   : plaques presque noires des chemins des biomes 2, 4 et 10, troncs noirs de la forêt, bord en
+--                         dents de scie du dallage des biomes 9 et 12 (F314).
 --   ETAPE = "annuler"   : remet les maillages d'avant et range les parois.
 -- Les identifiants d'avant restent dans ServerStorage.ArchivesMonde9.AvantRetouche. Les mêmes corrections sont faites à la
 -- source (blender/scripts/monde9/emble9.py et cq8.py) pour les prochains exports.
@@ -323,8 +327,217 @@ if ETAPE == "monuments" then
 		o.em:Destroy()
 	end
 	return table.concat(out, "\n")
+elseif ETAPE == "nids" or ETAPE == "teintes" then
+	-- Ces retouches gardent exactement l'encombrement des pièces : Monde9Data ne change pas. Repère : celui de la pièce, en
+	-- studs du jeu. Attribut « Retouche2 » ; l'identifiant d'avant est rangé sous « <nom>__2 ».
+	local ECH = 0.411
+	-- l'import a gardé les couleurs linéaires de Blender : les teintes sombres du dessin sont devenues presque noires
+	local function versDessin(c: Color3, clair: number): Color3
+		local function f(x: number): number
+			local s = if x <= 0.0031308 then 12.92 * x else 1.055 * x ^ (1 / 2.4) - 0.055
+			return math.clamp(s * clair, 0, 1)
+		end
+		return Color3.new(f(c.R), f(c.G), f(c.B))
+	end
+	local function eclaircir(o, seuil: number, clair: number)
+		for _, id in o.em:GetColors() do
+			local c = o.em:GetColor(id)
+			if c and math.max(c.R, c.G, c.B) < seuil then
+				o.em:SetColor(id, versDessin(c, clair))
+			end
+		end
+	end
+	local COUSSIN = { "d9b060", "c9a656", "c98f4e", "bfa050", "dcecf8", "7d6a62", "55619a", "9a82cc", "fff6dc" }
+	-- hauteur du centre de chaque nid dans le jeu (Monde9Data) ; l'œuf est posé 2,5 studs au-dessus du sol (EggService)
+	local CENTRE = {
+		{ 3.08, 3.01, 3.04 },
+		{ 2.69, 2.69, 2.69 },
+		{ 3.22, 3.35, 3.26 },
+		{ 4, 4.07, 4 },
+		{ 3.04, 3, 2.9 },
+		{ 2.63, 2.39, 2.46 },
+		{ 3.12, 3.12, 3.12 },
+		{ 2.72, 2.48, 2.58 },
+		{ 2.93, 2.93, 2.94 },
+	}
+	local function nid(b: number, i: number)
+		return function(o)
+			if b == 2 or b == 4 then
+				eclaircir(o, 0.16, 1)
+			end
+			local oeufs, fond = {}, nil
+			for _, m in o.morceaux do
+				if #m.faces == 80 and m.taille.Y > 4.5 then
+					table.insert(oeufs, m)
+				elseif #m.faces == 60 and m.taille.X > 14 then
+					fond = m
+				end
+			end
+			table.sort(oeufs, function(x, y)
+				return x.taille.Y > y.taille.Y
+			end)
+			attendu("œufs de décor du nid", #oeufs, 1 + b % 3)
+			attendu("fond du nid", if fond then 1 else 0, 1)
+			local c = oeufs[1]
+			local bas, haut = fond.max.Y - 0.05, 2.5 - CENTRE[b][i + 1] + 0.3
+			for s in c.sommets do
+				local w = o.monde[s]
+				local u = math.clamp(((w.Y - c.centre.Y) / (c.taille.Y / 2) + 0.2) / 1.2, 0, 1)
+				local k = 1.42 - 0.17 * u
+				o.monde[s] = Vector3.new(
+					c.centre.X + (w.X - c.centre.X) * k,
+					bas + (haut - bas) * u,
+					c.centre.Z + (w.Z - c.centre.Z) * k
+				)
+			end
+			local rnd, col = Random.new(b * 10 + i), Color3.fromHex(COUSSIN[b])
+			for _, f in c.faces do
+				local s = o.em:GetFaceVertices(f)
+				local n = (o.monde[s[2]] - o.monde[s[1]]):Cross(o.monde[s[3]] - o.monde[s[1]])
+				if n.Magnitude > 1e-5 then
+					local ni = o.em:AddNormal(n.Unit)
+					o.em:SetFaceNormals(f, { ni, ni, ni })
+				end
+				local v = rnd:NextNumber(0.86, 1.08)
+				local ci =
+					o.em:AddColor(Color3.new(math.min(1, col.R * v), math.min(1, col.G * v), math.min(1, col.B * v)), 1)
+				o.em:SetFaceColors(f, { ci, ci, ci })
+			end
+			for k = 2, #oeufs do
+				local d = (oeufs[k].centre - c.centre) * Vector3.new(1, 0, 1)
+				deplacer(o, oeufs[k], d.Unit * 0.9)
+			end
+		end
+	end
+	local function dallage(o)
+		local rangs = {}
+		for _, m in o.morceaux do
+			local c = couleur(o, m)
+			local _, sat = (c :: Color3):ToHSV()
+			if #m.faces == 12 and sat < 0.25 then
+				local k = math.round(m.centre.Z)
+				rangs[k] = rangs[k] or {}
+				table.insert(rangs[k], m)
+			end
+		end
+		local n = 0
+		for _, l in rangs do
+			n += 1
+			table.sort(l, function(x, y)
+				return x.min.X < y.min.X
+			end)
+			local g, d = l[1], l[#l]
+			pave(o, g, Vector3.new(-35.3, g.min.Y, g.min.Z), g.max)
+			if d.max.X > 29.65 and d.min.X < 28.5 then
+				pave(o, d, d.min, Vector3.new(29.65, d.max.Y, d.max.Z))
+			elseif d.min.X >= 28.5 then
+				retirer(o, d)
+			end
+		end
+		attendu("rangées du dallage", n, 48)
+	end
+	local LISTE = {}
+	if ETAPE == "nids" then
+		for b = 1, 9 do
+			for i = 0, 2 do
+				table.insert(LISTE, { b, string.format("U_Nid%d_%d_vc", b, i), nid(b, i) })
+			end
+		end
+	else
+		local function tronc(o)
+			eclaircir(o, 0.16, 1)
+		end
+		LISTE = {
+			{
+				2,
+				"U_SolChemin2_vc",
+				function(o)
+					eclaircir(o, 0.25, 1.3)
+				end,
+			},
+			{
+				4,
+				"U_SolChemin4_vc",
+				function(o)
+					eclaircir(o, 0.25, 1.7)
+				end,
+			},
+			{ 9, "U_SolChemin9_vc", dallage },
+			{ 2, "U_ArbreMere_vc", tronc },
+			{ 2, "M_geant_vc", tronc },
+			{ 2, "L_geant_vc", tronc },
+			{ 2, "M_geant2_vc", tronc },
+			{ 2, "L_geant2_vc", tronc },
+		}
+	end
+	local out, arch = {}, archives()
+	for _, r in LISTE do
+		local p = source[string.format("Biome%02d", r[1])]:FindFirstChild(r[2], true)
+		if not p or p:GetAttribute("Retouche2") then
+			table.insert(out, r[2] .. " : " .. (if p then "déjà retouché" else "absent"))
+			continue
+		end
+		local o = ouvrir(p, CFrame.new(), p.MeshSize * ECH)
+		local demi = p.MeshSize * ECH / 2
+		r[3](o)
+		local mn, mx = Vector3.one * 1e9, Vector3.one * -1e9
+		for _, w in o.monde do
+			mn, mx = mn:Min(w), mx:Max(w)
+		end
+		-- un triangle de quelques millièmes de stud garde l'encombrement d'origine
+		for _, coin in
+			{ if (mn + demi).Magnitude > 1e-3 then -demi else nil, if (demi - mx).Magnitude > 1e-3 then demi else nil }
+		do
+			local s = {}
+			for k, d in { Vector3.zero, Vector3.new(0.004, 0, 0), Vector3.new(0, 0.004, 0) } do
+				local w = coin - d * math.sign(coin.X)
+				s[k] = o.em:AddVertex(w / o.ech)
+				o.monde[s[k]] = w
+			end
+			local f = o.em:AddTriangle(s[1], s[2], s[3])
+			local ni, ci = o.em:AddNormal(Vector3.yAxis), o.em:AddColor(Color3.new(0.5, 0.5, 0.5), 1)
+			o.em:SetFaceNormals(f, { ni, ni, ni })
+			o.em:SetFaceColors(f, { ci, ci, ci })
+		end
+		for s, w in o.monde do
+			o.em:SetPosition(s, w / o.ech)
+		end
+		o.em:RemoveUnused()
+		local id = publier(o.em, string.format("Decor %02d %s", r[1], (r[2]:gsub("_", " "))))
+		local neuf = AssetService:CreateMeshPartAsync(
+			Content.fromUri("rbxassetid://" .. id),
+			{ CollisionFidelity = p.CollisionFidelity, RenderFidelity = p.RenderFidelity }
+		)
+		if (neuf.MeshSize - p.MeshSize).Magnitude > 0.05 then
+			error(r[2] .. " : encombrement changé, rien n'est posé (" .. tostring(neuf.MeshSize) .. ")", 0)
+		end
+		local deux, avant, faces = p.DoubleSided, p.Size, #o.em:GetFaces()
+		arch:SetAttribute(r[2] .. "__2", p.MeshId:match("%d+"))
+		p:ApplyMesh(neuf)
+		p.Size = avant
+		p.DoubleSided = deux
+		p:SetAttribute("Retouche2", 1)
+		table.insert(out, string.format("%s : %d → %d faces · id %s", r[2], o.faces, faces, id))
+		o.em:Destroy()
+	end
+	return table.concat(out, "\n")
 elseif ETAPE == "annuler" then
 	local arch = archives()
+	for nom, id in arch:GetAttributes() do -- nids et teintes : même encombrement, les données ne changent pas
+		local court = nom:match("^(.+)__2$")
+		local p = court and source:FindFirstChild(court, true)
+		if p and p:GetAttribute("Retouche2") then
+			local neuf = AssetService:CreateMeshPartAsync(
+				Content.fromUri("rbxassetid://" .. id),
+				{ CollisionFidelity = p.CollisionFidelity, RenderFidelity = p.RenderFidelity }
+			)
+			local deux, avant = p.DoubleSided, p.Size
+			p:ApplyMesh(neuf)
+			p.Size = avant
+			p.DoubleSided = deux
+			p:SetAttribute("Retouche2", nil)
+		end
+	end
 	for _, r in RETOUCHES do
 		local p = source[string.format("Biome%02d", r.biome)]:FindFirstChild(r.nom, true)
 		local ancien = arch:GetAttribute(r.nom)

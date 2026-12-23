@@ -51,12 +51,13 @@ local function vivant(vp: ViewportFrame): boolean
 end
 
 -- CQ intégration V2 : l'indicateur ne cache plus rien. L'image du dragon reste visible derrière l'aperçu (fond
--- transparent) ; un petit anneau « 3D… » tourne dans un coin jusqu'à ce que le modèle soit prêt.
+-- transparent) ; un petit anneau « 3D… » tourne au bord jusqu'à ce que le modèle soit prêt.
 local function indicateur(vp: ViewportFrame): Frame
 	local f = Instance.new("Frame")
 	f.Name = "Chargement"
-	f.AnchorPoint = Vector2.new(1, 0)
-	f.Position = UDim2.new(1, -6, 0, 6)
+	-- audit F309 : dans le coin du haut, il recouvrait « Niv. 1 » sur la carte d'éclosion au téléphone
+	f.AnchorPoint = Vector2.new(1, 0.5)
+	f.Position = UDim2.new(1, -6, 0.5, 0)
 	f.Size = UDim2.fromScale(0.3, 0.22)
 	f.SizeConstraint = Enum.SizeConstraint.RelativeYY
 	f.BackgroundColor3 = Color3.new(0, 0, 0)

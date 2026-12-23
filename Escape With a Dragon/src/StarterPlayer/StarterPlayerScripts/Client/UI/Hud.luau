@@ -124,6 +124,7 @@ type Courant = {
 	ctx: Fenetre.Ctx,
 	vifs: { ({ [string]: any }) -> () },
 	actions: { [string]: () -> () },
+	noms: { [string]: string }, -- nom de chaque action, pour le bandeau d'aide
 }
 local courant: Courant? = nil
 local vifsHud: { ({ [string]: any }) -> () } = {}
@@ -287,6 +288,7 @@ local function remplir(c: Courant)
 	Kit.nouvellesCles()
 	table.clear(c.vifs)
 	table.clear(c.actions)
+	table.clear(c.noms)
 	c.ctx.s = s
 	c.sig = c.ecran.signature(s, c.ctx.etat)
 	portee(c, function()
@@ -337,6 +339,61 @@ local function pastilles(id: string): string?
 	return if n > 0 then tostring(n) else nil
 end
 
+-- ===== zones du HUD sous une fenêtre =====
+-- audit F302 : une fenêtre coupait en deux les cases, la bourse ou la carte « Objectif » qui dépassaient de son bord. Une
+-- zone du HUD que la fenêtre touche se cache tant qu'elle est ouverte ; les autres restent. `montrer` garde le choix du jeu.
+local voulus: { [GuiObject]: boolean } = {}
+local couverts: { [GuiObject]: boolean } = {}
+local function montrer(o: GuiObject, v: boolean)
+	voulus[o] = v
+	o.Visible = v and not couverts[o]
+end
+-- une rangée ou une colonne sans fond prend la place de ses boutons
+local function placeDe(o: GuiObject): (Vector2, Vector2)
+	local a, b = o.AbsolutePosition, o.AbsolutePosition + o.AbsoluteSize
+	if o.BackgroundTransparency < 1 then
+		return a, b
+	end
+	local x0, y0, x1, y1 = math.huge, math.huge, -math.huge, -math.huge
+	for _, e in o:GetChildren() do
+		if e:IsA("GuiObject") and e.Visible then
+			local p, q = e.AbsolutePosition, e.AbsolutePosition + e.AbsoluteSize
+			x0, y0, x1, y1 = math.min(x0, p.X), math.min(y0, p.Y), math.max(x1, q.X), math.max(y1, q.Y)
+		end
+	end
+	if x0 < x1 then
+		return Vector2.new(x0, y0), Vector2.new(x1, y1)
+	end
+	return a, b
+end
+local function recouvrir()
+	if not coque then
+		return
+	end
+	local d = Fenetre.dialogueOuvert()
+	local cadre = if courant then courant.fen.cadre elseif d then d.cadre else nil
+	for _, o in coque:GetChildren() do
+		-- « Ombre » et « …_Lisere » suivent leur plaque
+		if not o:IsA("GuiObject") or o.Name == "Ombre" or string.find(o.Name, "_Lisere", 1, true) then
+			continue
+		end
+		local cache = false
+		if cadre then
+			local a, b = placeDe(o)
+			-- menu ouvert, les notifications prennent la place des statistiques (Notifs.menu)
+			cache = o.Name == "Statistiques"
+				or (a.X < cadre.Max.X - 2 and b.X > cadre.Min.X + 2 and a.Y < cadre.Max.Y - 2 and b.Y > cadre.Min.Y + 2)
+		end
+		if cache ~= (couverts[o] == true) then
+			if voulus[o] == nil then
+				voulus[o] = o.Visible
+			end
+			couverts[o] = cache
+			o.Visible = voulus[o] == true and not cache
+		end
+	end
+end
+
 local ouvrir: (string, boolean?) -> ()
 local function fermer(rapide: boolean?)
 	local c = courant
@@ -349,6 +406,7 @@ local function fermer(rapide: boolean?)
 	GuiService.SelectedObject = nil
 	Kit.rem = remHud
 	gameplay(true)
+	recouvrir()
 	Hud.aide()
 	Hud.Change:Fire()
 end
@@ -389,7 +447,7 @@ function ouvrir(nomVoulu: string, sansAnim: boolean?)
 	end
 	Kit.rem = remFen
 	Kit.nouvellesCles()
-	local c: Courant = { id = id, ecran = ecran, sig = "", vifs = {}, actions = {} } :: any
+	local c: Courant = { id = id, ecran = ecran, sig = "", vifs = {}, actions = {}, noms = {} } :: any
 	local memeGroupe = avant ~= nil and (avant.ecran.groupe or avant.id) == groupe
 	local options: Fenetre.Options = {
 		titre = titreDe(id),
@@ -432,8 +490,9 @@ function ouvrir(nomVoulu: string, sansAnim: boolean?)
 		fermer = fermer,
 		envoyer = envoyer,
 		notifier = Hud.notify,
-		action = function(touche, f)
+		action = function(touche, f, nom)
 			c.actions[touche] = f
+			c.noms[touche] = nom or (if touche == "X" then "Filtrer" else "Action rapide")
 		end,
 	}
 	courant = c
@@ -443,6 +502,7 @@ function ouvrir(nomVoulu: string, sansAnim: boolean?)
 	else
 		gameplay(false)
 	end
+	recouvrir()
 	if Kit.manette then
 		task.defer(Fenetre.viser, c.fen.racine)
 	end
@@ -467,6 +527,60 @@ end
 function Hud.montrerDragon(uid: string)
 	etatDe("dragons").choix = uid
 	ouvrir("Dragons")
+end
+
+-- petite fenêtre ouverte depuis le jeu, sans menu (cadeau du jour, audit F304) : même cadre, même voile, même croix et
+-- même touche B que les autres. nil si un menu, une fenêtre ou une cinématique occupe l'écran. `o.construire` remplit la
+-- fenêtre ; il est rappelé quand l'interface est reconstruite (écran tourné, manette branchée…).
+type OptionsDialogue = {
+	titre: string,
+	couleur: string,
+	l: number,
+	h: number,
+	construire: (Fenetre.Dialogue) -> (),
+	ferme: () -> (),
+}
+local surHud: OptionsDialogue? = nil
+function Hud.dialogue(o: OptionsDialogue): boolean
+	if courant or Fenetre.dialogueOuvert() or not gui or not gui.Enabled then
+		return false
+	end
+	local rem = math.min(remHud, gui.AbsoluteSize.X * 0.97 / (o.l + 1.8), gui.AbsoluteSize.Y * 0.95 / (o.h + 0.4))
+	avec(rem, function()
+		Royaume.dans(function()
+			local d = Fenetre.dialogue(gui, {
+				titre = o.titre,
+				couleur = o.couleur,
+				l = o.l,
+				h = o.h,
+				croix = true,
+				ferme = function()
+					surHud = nil
+					o.ferme()
+					gameplay(true)
+					recouvrir()
+					Hud.aide()
+					Hud.Change:Fire()
+				end,
+			})
+			surHud = o
+			o.construire(d)
+		end)
+	end)
+	gameplay(false)
+	recouvrir()
+	Hud.aide()
+	Hud.Change:Fire()
+	return true
+end
+-- cadeau du jour : sa case n'existe que si un cadeau attend
+local cadeau = { attend = false, clic = function() end }
+function Hud.cadeau(attend: boolean, clic: () -> ())
+	cadeau.clic = clic
+	if attend ~= cadeau.attend then
+		cadeau.attend = attend
+		Hud.refresh()
+	end
 end
 
 -- monte ou descend si tout est prêt, sinon ouvre le menu pour choisir monture et selle
@@ -575,7 +689,7 @@ local function tailleCase(): number
 	return auMoins(t, MIN_BOUTON)
 end
 local function ecartCase(): number
-	return if stylesV3() then (if Kit.tel() then 1.25 else 1.8) else 1
+	return if stylesV3() then (if Kit.tel() then 1.25 else 1.2) else 1 -- 1,2 : quatre cases tiennent au-dessus des statistiques
 end
 
 -- bouton carré du HUD : couleur du menu, icône qui dépasse, nom
@@ -654,11 +768,12 @@ end
 local statsOuvertes = false
 local bandeUtilisee: Rect? = nil -- place des boutons Roblox lors de la dernière construction
 local objectifReplie: boolean? = nil -- choix du joueur gardé pendant la session
--- audit F198 : sur PC et console, le panneau du Roll se pose sur la carte « Objectif », à moitié cachée : elle se retire
+-- audit F198, F308 : le panneau du Roll se pose sur la carte « Objectif », à moitié cachée : elle se retire (le nouveau
+-- panneau, plus haut, la touche aussi au téléphone et sur tablette)
 local coin = { carte = nil :: GuiObject?, voulue = false, prise = false }
 local function majCoin()
 	if coin.carte then
-		coin.carte.Visible = coin.voulue and not (coin.prise and not Kit.doigt())
+		montrer(coin.carte, coin.voulue and not coin.prise)
 	end
 end
 function Hud.coin(prise: boolean)
@@ -677,6 +792,8 @@ local function construireHud()
 		c:Disconnect()
 	end
 	table.clear(connexionsHud)
+	table.clear(voulus)
+	table.clear(couverts)
 	Kit.nouvellesCles()
 	if coque then
 		coque:Destroy()
@@ -853,11 +970,13 @@ local function construireHud()
 
 	-- jour et nuit : sur une ligne, à la hauteur des boutons Roblox (la liste des joueurs est juste dessous)
 	local hj = if tel then 3 else math.clamp(hautR - 0.5, 2.2, 3.2)
+	-- audit F303 : centrée sur ces boutons (elle touchait presque le bord du haut)
+	local yj = math.max(0.3, (bandeRoblox.Min.Y + bandeRoblox.Max.Y) / 2 / Kit.rem - hj / 2)
 	local pj = plaque({
 		Name = "JourNuit",
 		AnchorPoint = Vector2.new(1, 0),
-		Position = dim(1, -1.4, 0, if tel then 0.8 else 0.3),
-		Size = dim(0, if tel then 16 else 19, 0, hj),
+		Position = dim(1, -1.4, 0, if tel then 0.8 else yj),
+		Size = dim(0, 19, 0, hj), -- 16 au téléphone : la jauge n'y faisait plus que 11 pixels (audit F303)
 	}, hj / 2)
 	Kit.marge(pj, 0.6, 0)
 	Kit.ligne(pj, 0.45)
@@ -913,6 +1032,30 @@ local function construireHud()
 	carre(gauche, "arene", "arena", "Arène", "dragons", 3, function()
 		Hud.open("Arene")
 	end)
+	-- audit F304 : le cadeau du jour avait un bouton à part, plus petit, sans nom ni « ! ». Quatrième case de la colonne sur
+	-- PC ; au doigt (joystick), à la manette (bande d'aide) et dans une petite fenêtre de PC (elle passait sous les
+	-- statistiques), la place manque dessous : à droite d'« Arène »
+	local finColonne = ya + 7.6 + 4 * tailleCase() + 3 * ecartCase()
+	local hautStats = gui.AbsoluteSize.Y / Kit.rem - bas - 8.4
+	local aCote = touche or aide or finColonne + 0.6 > hautStats
+	local pCadeau, bCadeau = carre(
+		if aCote then coque else gauche,
+		"cadeau",
+		"cadeau",
+		"Cadeau",
+		"compagnons",
+		4,
+		function()
+			cadeau.clic()
+		end
+	)
+	pCadeau("!")
+	bCadeau.Visible = false
+	if aCote then
+		local cote = tailleCase()
+		bCadeau.Position = dim(0, 1.4 + cote + 1.1, 0, (if tel then 6 else ya + 7.6) + 2 * (cote + ecartCase()))
+		bCadeau.ZIndex = 2
+	end
 	local _, bMonture = carre(droite, "monture", "mount", "Monture", "montures", 1, monter)
 	-- phase 2 : état de la monture à gauche de l'écusson (montée, à pied, aucune) ; dessous, il cachait le nom
 	local etatMonture = Kit.plaque(bMonture, "", Kit.ENCRE, Kit.BLANC, 0.78, {
@@ -1013,7 +1156,7 @@ local function construireHud()
 		pst.ZIndex = 4
 		Kit.cliquable(ba, "argent", function()
 			statsOuvertes = not statsOuvertes
-			pst.Visible = statsOuvertes
+			montrer(pst, statsOuvertes)
 		end)
 	else
 		ba.Name = "argent"
@@ -1158,7 +1301,7 @@ local function construireHud()
 	local function majRisque()
 		local porte = player:GetAttribute("CarryingEgg") == true
 		local r = vuRisque or (if porte then RisqueOeuf.dernier else nil)
-		pr.Visible = r ~= nil and not tutoriel and not introduction() and player:GetAttribute("Poursuite") == nil
+		montrer(pr, r ~= nil and not tutoriel and not introduction() and player:GetAttribute("Poursuite") == nil)
 		if r then
 			texteRisque.Text = (if porte and not vuRisque then "Transport · " else "") .. r.oeuf
 			pastilleRisque.BackgroundColor3 = COULEURS_RISQUE[r.niveau] or Kit.ENCRE
@@ -1240,10 +1383,11 @@ local function construireHud()
 			sauvage.couleur(if porte or nuitFermee then "gris" else "vert")
 			sauvage.icone(if porte then "cad" else "wild")
 		end
-		gauche.Visible = not porte and not intro
-		barre.Visible = not intro
-		ps.Visible = not intro
-		pst.Visible = (if touche then statsOuvertes else not tutoriel and not intro) and not leger
+		montrer(gauche, not porte and not intro)
+		montrer(bCadeau, cadeau.attend and not porte and not intro)
+		montrer(barre, not intro)
+		montrer(ps, not intro)
+		montrer(pst, (if touche then statsOuvertes else not tutoriel and not intro) and not leger)
 		local o = Donnees.prochainAchat(s) or Donnees.objectif(s)
 		if po and majObjectif then
 			coin.carte, coin.voulue = po, o ~= nil and not tutoriel and not leger and not intro
@@ -1256,7 +1400,7 @@ local function construireHud()
 		local uid = Donnees.monture(s)
 		etatMonture.Visible = not intro -- audit : l'anneau de l'introduction entoure déjà le bouton
 		if texteMonture then
-			texteMonture.Text = if s.mounted then "Montée" elseif uid then "À pied" else "Aucune"
+			texteMonture.Text = if s.mounted then "En selle" elseif uid then "À pied" else "Aucune"
 		end
 		etatMonture.BackgroundColor3 = if s.mounted then hex("2fbf4a") elseif uid then Kit.ENCRE else hex("8e8a80")
 	end)
@@ -1353,8 +1497,8 @@ function Hud.aide()
 					{ "A", "Choisir" },
 					{ "B", "Fermer" },
 					if ONGLETS[courant.ecran.groupe or ""] then { "RB", "Onglet suivant" } else { "", "" },
-					if courant.actions.X then { "X", "Filtrer" } else { "", "" },
-					if courant.actions.Y then { "Y", "Action rapide" } else { "", "" },
+					if courant.actions.X then { "X", courant.noms.X } else { "", "" },
+					if courant.actions.Y then { "Y", courant.noms.Y } else { "", "" },
 				}
 				elseif player:GetAttribute("EnVol") then {
 					{ "A", "Monter" },
@@ -1399,6 +1543,10 @@ end
 -- ===== reconstruction =====
 local function toutRefaire()
 	local ouvert = if courant then courant.id else nil
+	local petite = surHud
+	if petite then
+		Fenetre.fermerDialogues()
+	end
 	if courant then
 		Fenetre.fermerDialogues()
 		courant.fen.fermer(true)
@@ -1417,6 +1565,8 @@ local function toutRefaire()
 	if ouvert then
 		ouvrir(ouvert, true)
 		gameplay(false)
+	elseif petite then
+		Hud.dialogue(petite)
 	end
 	Hud.refresh()
 	Hud.Change:Fire()
@@ -1481,7 +1631,9 @@ local function nouveautes(s: { [string]: any })
 		end
 		for uid, e in s.eggs do
 			if e.state == "incubating" and (e.readyAt or math.huge) <= Donnees.maintenant() then
-				if not prets[uid] then
+				if not prets[uid] and introduction() then
+					prets[uid] = true -- audit F311 : le premier œuf éclot tout seul, l'annonce clignotait juste avant
+				elseif not prets[uid] then
 					prets[uid] = true
 					local _, image = Donnees.oeuf(e.eggId)
 					Notifs.toast("Egg", nil, "Incubateur " .. tostring(e.incubator or 1), {
@@ -1515,6 +1667,7 @@ function Hud.refresh()
 			end
 		end)
 	end)
+	recouvrir() -- interface reconstruite sous une fenêtre ouverte : ses rangées n'ont leur place qu'à l'image suivante
 	nouveautes(s)
 	local c = courant
 	if not c then

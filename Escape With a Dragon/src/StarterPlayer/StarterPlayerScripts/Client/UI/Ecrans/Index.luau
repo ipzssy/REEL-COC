@@ -163,6 +163,26 @@ local function bille(v: Instance, mutation: string, x: number, part: number)
 		r.BackgroundColor3 = Kit.BLANC
 		creer("UIGradient", r, { Color = ColorSequence.new(Kit.BLANC, hex("8fa6bf")), Rotation = 60 })
 	end
+	-- audit F309 : « Normal » et « Or » restaient des disques plats : ombre en bas, éclat en haut, comme une vraie perle
+	local ombre = creer("Frame", r, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = hex("1a1030") })
+	creer("UICorner", ombre, { CornerRadius = UDim.new(0.5, 0) })
+	creer("UIGradient", ombre, {
+		Rotation = 65,
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.5, 1),
+			NumberSequenceKeypoint.new(1, 0.45),
+		}),
+	})
+	local eclat = creer("Frame", r, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.34, 0.27),
+		Size = UDim2.fromScale(0.36, 0.2),
+		Rotation = -32,
+		BackgroundColor3 = Kit.BLANC,
+		BackgroundTransparency = 0.2,
+	})
+	creer("UICorner", eclat, { CornerRadius = UDim.new(0.5, 0) })
 end
 
 -- biomes dont les œufs peuvent contenir cette rareté (poids réels du catalogue)

@@ -1,6 +1,56 @@
 # TESTS.md
 
+## Audit avant lancement — 2026-12-22 et 23 (place privée v343 à v400, rien publié)
 
+Chaque partie a son propre profil neuf (`Audit_debutant_1` à `Audit_debutant_44`) : la sauvegarde personnelle n'est ni lue ni
+écrite. Le détail, défaut par défaut, est dans AUDIT_AVANT_LANCEMENT.md ; les images dans `CAPTURES/AUDIT_AVANT_LANCEMENT/`.
+
+**Vu en jeu, Studio affiché (22 décembre)**
+
+| Essai | Résultat |
+|---|---|
+| Partie débutant complète, sans aide ni accélération | nid atteint en 10,5 s, poursuite finie 5,9 s après le vol, œuf posé 14 s après le vol, introduction jusqu'à « libre » |
+| Récolte et vente à pied | 15 orbes sur 15, vente de 0 à 696 pièces |
+| 12 biomes, pitons, portes, falaises, Colisée, nuit, mutations, gardiens | regardés un par un, avant et après |
+| Poursuite depuis le nid 3, capture, œuf repris au sol | bon ; aucune téléportation |
+| Duel classé, cadeau du jour, deuxième éclosion | bons |
+| Images par seconde dans la base d'un débutant, de jour | 53,7 en moyenne, pire image 39 ms, 295 dessins, 258 312 triangles, 2 305 Mo |
+
+**Vu en jeu, Studio réduit (22 et 23 décembre)** : l'interface et les mesures sont réelles, la 3D n'est pas affichée.
+
+| Essai | Résultat |
+|---|---|
+| Tous les boutons de toutes les fenêtres, un par un | tout répond ; défauts F215 à F223 trouvés et corrigés |
+| Contrôle automatique de l'interface (textes coupés, boutons trop petits ou superposés) | 0 remarque sur 13 fenêtres, PC, téléphone, tablette et télé |
+| Déconnexion 2 s avant l'éclosion du premier œuf, puis retour | l'œuf éclot seul, l'introduction reprend à la bonne étape |
+| Gardien : fuite vers le fond, complice resté dans le biome, retour | abandon à 64 studs, complice poursuivi aussitôt, chasse reprise au retour |
+| Nid perché : rester debout sur la plateforme avec l'œuf | le gardien s'envole, capture en 5,8 s, il se pose avant de ramasser |
+| Nuit : rattrapé 25 s après la tombée de la nuit | ramené au village |
+| Monture : achat, changement de rôle, fusion en selle | jamais désarçonné |
+| Duel lancé pendant une fusion puis pendant une éclosion | la caméra revient au duel, interface rendue à la fin |
+| Rebirth validé en vol, puis passé dès le début | aucune scène en vol ; caméra rendue derrière le joueur |
+| Conseils affichés pendant 12 s | 720 images, aucune au-delà de 23 ms (prouve l'absence de saccade, pas les images par seconde) |
+| Vraie fusion, deux habitats achetés, vrai Rebirth | 595 + 595 → 860 pièces par minute ; argent à 0, ventes × 2, cadeaux × 1,5, 2 habitats |
+| Au doigt sur téléphone simulé : œuf posé, éclos, dragon monté, décollage, atterrissage | bon ; boutons de 42 à 66 pixels |
+| Sept lézards tirés puis adoptés, récolte au collecteur | sept orbes dans le sac, vendues sur le tapis vert |
+| Décor entre la caméra et le joueur | effacé, puis rendu (mesuré ; image à regarder) |
+| Les 48 nids après retouche | œuf posé sur son coussin (mesuré ; image à regarder) |
+
+**Appareils simulés par Studio** (jamais de vrais appareils) : iPhone 16 Pro, iPhone 7, Galaxy A06, iPad 9 et 10, Redmi Pad, Xbox,
+PC 1366 × 768. Introduction complète au doigt sur iPhone et Galaxy A06.
+
+**Automatique** : `tools/check.sh`, 271 824 assertions, aucune suite en échec. Les suites `arene_serveur`, `absence`, `annonces`
+et `basereference` échouent bien sur l'ancien code.
+
+**Relecture indépendante** : cinq relecteurs automatiques ont regardé les planches sans connaître les corrections. Leurs
+remarques ont donné les fiches F300 à F315 ; quatre ont été écartées après contrôle dans le jeu.
+
+**Pas encore vérifié**
+
+- Studio affiché : plan d'ouverture de l'introduction, corrections de décor du 22 et du 23 décembre, nids et chemins retouchés,
+  décor qui s'efface devant la caméra, poursuites en image dans les biomes 2 à 12, images par seconde avec une base pleine puis
+  quatre bases pleines.
+- Quatre vrais joueurs ensemble, vrais téléphones et tablettes, vraie manette (commandes de vol).
 
 ## Profil débutant en ligne — 2026-12-19 nuit (place privée v336, NON publiée)
 
@@ -66,7 +116,7 @@ Déplacements au clavier (W/A/D/Espace/E/F) et clics de souris dans le jeu ; cam
 | Départ | 0 pièce, 0 dragon, 0 lézard, bulle « Un œuf brille… », compteur de vitesse 18,0 |
 | Introduction complète | vol de l'œuf → fuite → couveuse → éclosion Voltrave RARE (Fulguraile) → monture sans selle → 3 anneaux → libre |
 | Fulguraile | texture Fulguraile dans l'habitat ET sur la monture (SurfaceAppearance vérifiée) |
-| Entrée en crâne | 4 bases, 30,8 × 27,6 × 27,5 studs, « Base de Aisko_hm » sur la plaque, autres bases « Base libre » |
+| Entrée en crâne | 4 bases, 30,8 × 27,6 × 27,5 studs, « Base de [joueur] » sur la plaque, autres bases « Base libre » |
 | Nid perché | 12 nids à y = 30,5, 12 œufs « Nid perché · … », œuf pris à dos de dragon |
 | Cadeaux | ouverture automatique après l'introduction, 150 reçus, 2e réclamation refusée |
 | Capture (essai précédent) | capturé sans téléportation ; délai de reprise allongé à 3,5 s (invite non observée à 0,6 s) |
@@ -256,7 +306,7 @@ lumières, rond d'apparition et sorties d'habitats sans obstacle (test baserefer
 | Essai | Résultat |
 |---|---|
 | Démarrage serveur après synchronisation | OK, aucune erreur de script (seul avertissement connu : rbxassetid://203785492, type de ressource) |
-| Base de référence (base 1) | construite : 1 484 pièces, 12 lumières, 8 Perchoir, enseigne gravée « Base de Aisko_hm » ; bases 2-4 : 714 pièces, 19 lumières (ancienne architecture) |
+| Base de référence (base 1) | construite : 1 484 pièces, 12 lumières, 8 Perchoir, enseigne gravée « Base de [joueur] » ; bases 2-4 : 714 pièces, 19 lumières (ancienne architecture) |
 | `preparerMigration("migr21")` | DataStore réel = true ; profil v2 écrit sous `ESSAI_migr21_<UserId>` |
 | Chargement migr21 | sortie : `[DataService] migration 2 -> 3 … emplacements 21 -> 8 (plafond 8), 13 dragon(s) rangé(s) dans l'inventaire, 1460539 pièces rendues` |
 | `verifierMigration` (1re session) | **MIGRATION RÉELLE : TOUT EST CONFORME** (version 3, 8 emplacements, niveau 6, 30/30 dragons, 8 posés, 3 lézards, 0 incohérence) |
@@ -767,7 +817,7 @@ Test E — performances (partiel) :
 ## Studio — CQ V4 suite (2026-12-10, Play Solo, lieu cloud enregistré en version 25)
 Vidéos : `REFERENCES/tests_studio_2026-12-10/demo_cq_v4_{1,2,3}_*.mp4` (3 x 30 s, hors git).
 - `tools/check.sh` : TOUT EST VERT après chaque modification.
-- Village (capture) : statue dorée, classements remplis (« 1. Aisko_hm · … »), allées, cristaux. ✅
+- Village (capture) : statue dorée, classements remplis (« 1. [joueur] · … »), allées, cristaux. ✅
 - Gardien biome 1 (capture) : vrai dragon, plus de bloc rose ; agrandi et posé au sol après une 1re capture. ✅
   Poursuite déclenchée par un vrai vol d'œuf : NON refaite (mécanique serveur inchangée).
 - Icônes : 20/20 affichées au HUD (captures avant/après recadrage et correction du chevauchement). ✅
@@ -1237,7 +1287,7 @@ Deux profils vierges (`ProfilVierge`), aucune ressource injectée. Planches : `C
 | Écran Arène et classement au format téléphone | OK (image) |
 | Duel classé à 2 joueurs (serveur local + 2 clients) | OK : appariement, choix, dégâts des deux côtés |
 | Déconnexion d'un joueur en plein duel | OK : victoire de l'autre, +16 points, +37 médailles, titre débloqué |
-| Classement global (univers privé) | OK : « 1. Aisko_hm Bronze · 984 » |
+| Classement global (univers privé) | OK : « 1. [joueur] Bronze · 984 » |
 | Éclosions, Renaissance, Colisée à l'image | OK (planches) |
 | Performances, Studio affiché | 59 images/s ; 2 clients : 0,6-0,8 Go libres sur 8 Go |
 | Reconnexion après coupure (20 s) | non prévue en V1 (défaite immédiate) |

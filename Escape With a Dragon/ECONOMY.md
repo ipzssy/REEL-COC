@@ -144,10 +144,10 @@ Production × 60 % plafonnée à 12 h ; argent seulement via le débit des léza
 ## Statistiques affichées (CQ phase 6 — une grandeur = un nom)
 | Nom affiché | Calcul | Où |
 |---|---|---|
-| Pièces par orbe | valeur d'une orbe à la vente : base × rareté × mutation × taille × puissance × niveau × multiplicateurs de vente | carte du dragon (l'éclosion affiche « Pièces par orbe (de base) », sans multiplicateurs) |
-| Orbes/min | `60 / aller-retour` (de jour ; ×2 la nuit) | carte du dragon, total de la base |
+| Valeur d'une orbe | base × rareté × mutation × taille × puissance × niveau × multiplicateurs de vente | fiche du dragon, éclosion, fusion (même calcul partout) |
+| Orbes/min | `60 / temps par orbe` (de jour ; ×2 la nuit) | carte du dragon, total de la base |
 | Pièces/min | `pièces/orbe × orbes/min × multiplicateurs de vente` | carte du dragon, total de la base |
-| Aller-retour (s) | `durée de l'espèce × 16 / vitesse de vol`, minimum 1,5 s | carte du dragon |
+| Temps par orbe (s) | `durée de l'espèce × 16 / vitesse de vol`, minimum 1,5 s | carte du dragon |
 | Vitesse de vol | vitesse de l'espèce × taille × (1 + 5 % × niveau de vol) | carte du dragon, éclosion |
 | Puissance | puissance tirée à l'éclosion, +1 % de valeur par point | carte du dragon |
 | Multiplicateurs de vente | Renaissance × Valeur des orbes × Amis (détaillés) | en-tête « Mes dragons » |
@@ -279,7 +279,8 @@ manquent, défavorable quand elles sont libres. Réglages : `MUTATIONS.json` (g�
 - Boutique : aucun prix fixé avant validation (SHOP_DESIGN.md).
 
 ## V318 (2026-12-19) — équilibrage sans achat de vitesse
-Achat de Vitesse retiré ; la Force reste achetable et la piste fixe la vitesse. Outil : `tools/sim_sans_vitesse.luau`.
+Achat de Vitesse retiré ; la Force et la vitesse se gagnent gratuitement sur la piste. Le simulateur, lui, fait encore payer la
+Force (voir la fin de ce document). Outil : `tools/sim_sans_vitesse.luau`.
 | Réglage | Médiane biome à 30 h | Biome 8 | Biome 12 |
 |---|---|---|---|
 | Avant (achat de vitesse) | 8 | 10,4 h | 41,6 h |
@@ -295,3 +296,6 @@ Achat de Vitesse retiré ; la Force reste achetable et la piste fixe la vitesse.
 - Débutant simulé (`lune run tools/sim_debutant 30 v324=1 main=0`, 18 parties, médianes) : fin de l'introduction 1:30, premier
   lézard 4:32, première amélioration 5:10, quatrième habitat 10:46, 20 840 pièces en 30 minutes, plus long creux 1:24.
 - Joueur actif (`tools/sim_progression`) : Rebirth 1 à 0,4 h, 5 à 2,8 h, 10 à 14,4 h, 20 à 28,5 h, 50 à 67,3 h ; biome 12 à 36,9 h.
+  Ces durées supposent la Force payée en pièces. Avec la piste gratuite du vrai jeu : biome 12 possible après 12 à 23 min de
+  piste, Rebirth 1 vers 1 h, 10 vers 5 à 6 h, 20 vers 7 à 10 h, 50 vers 25 à 42 h. Aucune valeur n'a été changée : garder ce
+  rythme ou ralentir la piste est un choix du propriétaire (F271).

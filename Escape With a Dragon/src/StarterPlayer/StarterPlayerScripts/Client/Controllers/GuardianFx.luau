@@ -36,6 +36,7 @@ local GuardianPose = require(ReplicatedStorage.Shared.Logic.GuardianPose)
 local GuardianHit = require(ReplicatedStorage.Shared.Logic.GuardianHit)
 local Sensations = require(ReplicatedStorage.Shared.Logic.Sensations)
 local SensationsJeu = require(ReplicatedStorage.Shared.Config.SensationsJeu)
+local Kit = require(script.Parent.Parent.UI.Kit)
 local Capture = require(ReplicatedStorage.Shared.Logic.Capture)
 local CaptureCfg = require(ReplicatedStorage.Shared.Config.Capture)
 local SensationsFx = require(script.Parent.SensationsFx)
@@ -556,6 +557,8 @@ local function placerNom(part: BasePart, m: Model)
 	local bb = part:FindFirstChildOfClass("BillboardGui")
 	if bb then
 		local _, taille = m:GetBoundingBox()
+		-- le relief et les grands arbres le coupaient encore dans neuf biomes sur douze : dessiné par-dessus, de près
+		bb.AlwaysOnTop, bb.MaxDistance = true, 120
 		bb.StudsOffset = Vector3.zero
 		bb.StudsOffsetWorldSpace = Vector3.new(0, taille.Y - part.Size.Y / 2 + 3, 0)
 	end
@@ -857,8 +860,9 @@ RunService:BindToRenderStep("SecousseGardien", Enum.RenderPriority.Camera.Value 
 	end
 end)
 
--- Présentation à la première rencontre : bandeau-titre discret en haut de l'écran
-local function presentation(info: Guardians.Guardian)
+-- Présentation à la première rencontre : bandeau-titre au-dessus de la barre de menus. Audit F311 : en haut de l'écran, il
+-- cachait la tête du gardien qu'il présente, et son nom flottait juste à côté.
+local function presentation(info: Guardians.Guardian, part: BasePart)
 	local pg = Players.LocalPlayer:FindFirstChild("PlayerGui")
 	if not pg then
 		return
@@ -881,9 +885,9 @@ local function presentation(info: Guardians.Guardian)
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 20
 	local frame = Instance.new("Frame")
-	frame.AnchorPoint = Vector2.new(0.5, 0)
-	frame.Position = UDim2.new(0.5, 0, 0.17, 0)
-	frame.Size = UDim2.fromOffset(520, 92)
+	local haut = if Kit.tel() then 58 else 92
+	frame.AnchorPoint = Vector2.new(0.5, 1)
+	frame.Position = UDim2.new(0.5, 0, 1, -Kit.px(if Kit.manette then 13.4 elseif Kit.tel() then 7 else 10))
 	frame.BackgroundColor3 = Color3.fromRGB(14, 10, 24)
 	frame.BackgroundTransparency = 1
 	local corner = Instance.new("UICorner")
@@ -917,11 +921,15 @@ local function presentation(info: Guardians.Guardian)
 	ns.Parent = name
 	name.Parent = frame
 	local sc = Instance.new("UISizeConstraint")
-	sc.MaxSize = Vector2.new(520, 92)
+	sc.MaxSize = Vector2.new(520, haut)
 	sc.Parent = frame
-	frame.Size = UDim2.new(0.6, 0, 0, 92)
+	frame.Size = UDim2.new(0.6, 0, 0, haut)
 	frame.Parent = gui
 	gui.Parent = pg
+	local nom = part:FindFirstChildOfClass("BillboardGui")
+	if nom then
+		nom.Enabled = false
+	end
 	local function fade(to: number, t: number)
 		local info_ = TweenInfo.new(t, Enum.EasingStyle.Quad)
 		TweenService:Create(frame, info_, { BackgroundTransparency = 0.25 + 0.75 * to }):Play()
@@ -935,6 +943,9 @@ local function presentation(info: Guardians.Guardian)
 		fade(1, 0.6)
 		task.wait(0.7)
 		gui:Destroy()
+		if nom then
+			nom.Enabled = true
+		end
 	end)
 end
 
@@ -1222,7 +1233,9 @@ local function poursuiteLocale(distance: number?)
 	affiche = true
 	local t = Sensations.tension(distance, PS)
 	SensationsFx.vignette(Sensations.vignette(t, PS))
-	SensationsFx.indicateur(Sensations.libelleDistance(distance, PS), t)
+	-- audit F311 : pendant l'introduction, la jauge tient sous la consigne, donc sur l'œuf porté : seulement s'il approche
+	local loin = joueur:GetAttribute("IntroEtape") == "fuite" and distance > PS.Indicateur[2].jusqua
+	SensationsFx.indicateur(if loin then nil else Sensations.libelleDistance(distance, PS), t)
 	SensationsFx.tension(PS.VolumeTension * t)
 	local iv = Sensations.intervalleBattement(t, PS)
 	if iv and now >= prochainCoeur then
@@ -1310,7 +1323,7 @@ local function update(dt: number)
 			if v.extra and v.model.PrimaryPart then
 				son(v.model.PrimaryPart, "rugissement", 0.8, 1.12 - 0.03 * (v.biome - 1), 260)
 			end
-			task.spawn(presentation, Guardians[v.biome] or Guardians[1]) -- peut attendre la fermeture d'une fenêtre
+			task.spawn(presentation, Guardians[v.biome] or Guardians[1], part) -- peut attendre la fermeture d'une fenêtre
 		end
 		local chasing = part:GetAttribute("Chasing") == true
 		-- CQ V6 : vitesse lissée. Les positions répliquées arrivent moins souvent que les images : la vitesse brute

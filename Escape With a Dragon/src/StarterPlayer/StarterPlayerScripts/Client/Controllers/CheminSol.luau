@@ -22,6 +22,9 @@ local FLECHES = 13
 local ESPACE = 8 -- studs entre deux flèches
 local VITESSE = 7 -- studs/s, glissement des flèches vers le but
 local DEBUT = 3.5 -- studs laissés libres devant les pieds
+-- Au-dessus du sol trouvé. Audit F312 : à 0,18, le ruban passait sous les allées (0,20) et sous les pavés des biomes
+-- (jusqu'à 0,5), que le rayon ne voit pas : le « chemin doré » annoncé était invisible par endroits.
+local HAUT_RUBAN, HAUT_FLECHE = 0.32, 0.56
 
 type P = CheminLumiere.P
 type Pieces = {
@@ -46,6 +49,7 @@ local function ruban(parent: Instance, a: Attachment, b: Attachment, largeur: nu
 	r.FaceCamera = false -- posé à plat (l'axe Y des attaches donne la largeur)
 	r.Width0, r.Width1 = largeur, largeur
 	r.Segments = 1
+	r.ZOffset = 1 -- audit F312 : dessiné un peu devant, les pavés plus hauts que le sol ne le cachent plus
 	r.LightEmission, r.LightInfluence = 0.6, 0
 	r.Color = ColorSequence.new(c)
 	r.Transparency = NumberSequence.new(tr)
@@ -71,7 +75,7 @@ local function creer(): Pieces
 		a.Parent = ancre
 		attaches[i] = a
 		if i > 1 then
-			rubans[i - 1] = ruban(ancre, attaches[i - 1], a, 3.4, 0.68, OR)
+			rubans[i - 1] = ruban(ancre, attaches[i - 1], a, 3.4, 0.55, OR)
 			filets[i - 1] = ruban(ancre, attaches[i - 1], a, 0.55, 0.3, CLAIR)
 		end
 	end
@@ -158,7 +162,7 @@ local function poserRubans(p: Pieces)
 				q += d * math.min(DEBUT, l * 0.8)
 			end
 			p.attaches[i].CFrame =
-				CFrame.fromMatrix(q + Vector3.new(0, 0.18, 0), Vector3.yAxis, Vector3.new(-d.Z, 0, d.X))
+				CFrame.fromMatrix(q + Vector3.new(0, HAUT_RUBAN, 0), Vector3.yAxis, Vector3.new(-d.Z, 0, d.X))
 		end
 		if i > 1 then
 			p.rubans[i - 1].Enabled = i <= #sol
@@ -183,7 +187,7 @@ local function poserFleches(p: Pieces, fixe: boolean)
 			local q = a + v.Unit * (d - debut)
 			local plat = v * Vector3.new(1, 0, 1)
 			f.CFrame = CFrame.lookAlong(
-				q + Vector3.new(0, 0.32, 0),
+				q + Vector3.new(0, HAUT_FLECHE, 0),
 				if plat.Magnitude > 0.01 then plat.Unit else Vector3.zAxis
 			)
 			f.Parent = p.dossier

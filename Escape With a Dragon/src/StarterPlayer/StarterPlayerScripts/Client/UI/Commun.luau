@@ -321,7 +321,12 @@ function Commun.confirmer(
 	if illustration then
 		illustration(Kit.zone(d.corps, en(0, 0, 10, d.h - 4.4)))
 	end
-	Kit.texte(d.corps, texte, { t = 1.2, multi = true }, { Position = dim(0, x, 0, 0.3), Size = dim(1, -x, 0, 0) })
+	Kit.texte(
+		d.corps,
+		texte,
+		{ t = 1.2, multi = true, x = if illustration then nil else Enum.TextXAlignment.Center }, -- sous le titre centré
+		{ Position = dim(0, x, 0, 0.3), Size = dim(1, -x, 0, 0) }
+	)
 	local y = d.h - 3.5
 	Kit.bouton(
 		d.corps,
@@ -352,7 +357,7 @@ function Commun.tropCher(ctx: Ctx, cout: number, quoi: string)
 	end
 	local d = Fenetre.dialogue(ctx.gui, { titre = "Pas assez de pièces", couleur = "rebirth", l = 36, h = 20 })
 	local lig = Kit.zone(d.corps, en(0, 0.2, d.l, 2))
-	Kit.ligne(lig, 0.4)
+	Kit.ligne(lig, 0.4, Enum.HorizontalAlignment.Center)
 	Kit.texte(lig, "Il te manque", { t = 1.2 }, { LayoutOrder = 1 })
 	Kit.pieceMontant(lig, Donnees.fmt(cout - argent), 1.25, { LayoutOrder = 2 })
 	Kit.texte(lig, quoi, { t = 1.2 }, { LayoutOrder = 3 })
@@ -370,11 +375,8 @@ function Commun.tropCher(ctx: Ctx, cout: number, quoi: string)
 			if m > 600
 				then "À ton rythme actuel : plus de 10 heures."
 				else "À ton rythme actuel : environ " .. duree .. ".",
-			{
-				t = 1.05,
-				couleur = Kit.SOURD,
-			},
-			{ Position = dim(0, 0, 0, 4.9) }
+			{ t = 1.05, couleur = Kit.SOURD, x = Enum.TextXAlignment.Center },
+			{ Position = dim(0, 0, 0, 4.9), Size = dim(1, 0, 0, 1.6) }
 		)
 	end
 	Kit.bouton(

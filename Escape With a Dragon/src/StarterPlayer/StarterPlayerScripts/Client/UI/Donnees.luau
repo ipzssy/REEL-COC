@@ -35,6 +35,14 @@ end
 function Donnees.dec(n: number, d: number): string
 	return Donnees.virgule(string.format("%." .. d .. "f", n))
 end
+-- « 12 500 » : nombre entier écrit en entier, milliers séparés
+function Donnees.milliers(n: number): string
+	local s, k = string.format("%d", math.floor(n + 0.5)), 1
+	while k > 0 do
+		s, k = string.gsub(s, "^(-?%d+)(%d%d%d)", "%1 %2")
+	end
+	return s
+end
 -- sans zéro inutile : 22,8 · 48
 function Donnees.net(n: number): string
 	return Donnees.virgule(string.format("%.4g", math.floor(n * 10 + 0.5) / 10))
@@ -52,7 +60,8 @@ function Donnees.chance(p: number): string
 	elseif v >= 0.01 then
 		return Donnees.dec(v, 2) .. " %"
 	end
-	return "1 sur " .. Donnees.fmt(math.floor(1 / p + 0.5))
+	local n = 1 / p
+	return "1 sur " .. (if n < 1e6 then Donnees.milliers(n) else Donnees.fmt(math.floor(n + 0.5)))
 end
 function Donnees.duree(s: number): string
 	s = math.max(0, math.ceil(s))

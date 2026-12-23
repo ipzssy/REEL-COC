@@ -200,9 +200,7 @@ end
 local function ecranOccupe(): boolean
 	local pg = lp:FindFirstChildOfClass("PlayerGui")
 	local hud = pg and pg:FindFirstChild("HUD")
-	local cadeaux = pg and pg:FindFirstChild("CadeauxQuotidiens")
-	return (hud ~= nil and hud:FindFirstChild("Fenetre") ~= nil)
-		or (cadeaux ~= nil and cadeaux:IsA("ScreenGui") and cadeaux.Enabled)
+	return hud ~= nil and (hud:FindFirstChild("Fenetre") ~= nil or hud:FindFirstChild("Dialogue") ~= nil)
 end
 
 -- En vol, le saut de Roblox ne sert à rien et se trouvait sous nos boutons : il devient transparent, puis revient au sol.

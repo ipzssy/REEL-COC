@@ -80,13 +80,19 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	)
 	Kit.texte(
 		g,
-		p.points
-			.. " points"
-			.. (if suivant then " · " .. suivant.nom .. " à " .. suivant.seuil else " · rang maximal"),
+		-- audit F300 : « 1000 points · Argent à 1025 » : ni unité ni séparateur
+		Donnees.milliers(p.points)
+			.. " points · "
+			.. (
+				if suivant
+					then "rang " .. suivant.nom .. " à " .. Donnees.milliers(suivant.seuil) .. " points"
+					else "rang maximal"
+			),
 		{ t = 1.05, couleur = Kit.BLANC, contour = true, ajuste = true, x = Enum.TextXAlignment.Center },
 		{ LayoutOrder = 3 }
 	)
-	local _, rj = Kit.jauge(g, 0, hex(pal.couleur), { LayoutOrder = 4, Size = dim(1, 0, 0, 1.1) })
+	-- éclaircie : le bronze sur le panneau rouge sombre ne se voyait pas
+	local _, rj = Kit.jauge(g, 0, hex(pal.couleur):Lerp(Kit.BLANC, 0.35), { LayoutOrder = 4, Size = dim(1, 0, 0, 1.1) })
 	rj(if suivant then (p.points - pal.seuil) / math.max(1, suivant.seuil - pal.seuil) else 1)
 	Kit.texte(
 		g,
@@ -113,7 +119,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	Kit.texte(
 		g,
 		"Seule ta maîtrise compte : tous les dragons ont la même force. Une défaite retire quelques points de rang, jamais de pièces ni de dragon.",
-		{ t = 0.95, couleur = Kit.BLANC, multi = true, contour = 0.09, x = Enum.TextXAlignment.Center },
+		{ t = 1.1, couleur = Kit.BLANC, multi = true, contour = 0.09, x = Enum.TextXAlignment.Center },
 		{ LayoutOrder = 7 }
 	)
 	Kit.ressort(g, 8)
@@ -269,7 +275,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			Kit.texte(
 				liste,
 				`Place {place} : {Donnees.nom(sel.famille)} · {Cfg.NomsElements[sel.element] or sel.element} — capacité « {sel.capacite} », ultime « {sel.ultime} »`,
-				{ t = 0.95, multi = true },
+				{ t = 1.05, multi = true },
 				{ LayoutOrder = 2 }
 			)
 		end
@@ -287,23 +293,14 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				Position = dim(0, xt, 0.5, 0),
 				Size = dim(0.38, -xt, 0, 1.6),
 			})
-			Kit.texte(
-				r,
-				Donnees.nom(d.famille)
-					.. " · "
-					.. (Cfg.NomsElements[d.element] or d.element)
-					.. " · indice "
-					.. d.indice,
-				{
-					t = 0.95,
-					ajuste = true,
-				},
-				{
-					AnchorPoint = Vector2.new(0, 0.5),
-					Position = dim(0.38, 0.5, 0.5, 0),
-					Size = dim(0.41, -0.5, 0, 1.5),
-				}
-			)
+			Kit.texte(r, Donnees.nom(d.famille) .. " · " .. (Cfg.NomsElements[d.element] or d.element), {
+				t = 0.95,
+				ajuste = true,
+			}, {
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = dim(0.38, 0.5, 0.5, 0),
+				Size = dim(0.41, -0.5, 0, 1.5),
+			})
 			Kit.bouton(
 				r,
 				if dans then "Engagé" else "Placer",

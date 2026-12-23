@@ -74,6 +74,8 @@ for i, name in
 		"onglets", -- audit F149 : onglets, argent et croix des fenêtres tiennent sur tous les formats
 		"appareil", -- audit F168 : téléphone, tablette, PC ou console, clavier ou manette branchés
 		"incubateurs", -- audit F160 : trois incubateurs pris, l'œuf porté va en réserve
+		"annonces", -- audit C15 : une annonce d'œuf rare au plus toutes les 20 secondes
+		"formedecor", -- audit F310 : décor sans collision rendu transparent quand il cache le joueur
 	}
 do
 	local voulu = if paquet

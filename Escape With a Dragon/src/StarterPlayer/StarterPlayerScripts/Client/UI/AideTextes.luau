@@ -59,8 +59,8 @@ local AideTextes = {
 		q = "Une fois l'œuf en main, ne t'arrête plus.",
 	},
 	{
-		t = "Cours jusqu'au village !",
-		x = "Passe l'arche avant que le gardien ne te rattrape.",
+		t = "Rapporte l'œuf !",
+		x = "Au village, tu es à l'abri : passe l'arche avant que le gardien ne te rattrape.",
 		q = "S'il t'attrape, l'œuf tombe : reprends-le vite, avant qu'il ne le ramène au nid.",
 	},
 	{

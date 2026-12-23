@@ -141,6 +141,7 @@ local function buildGui(): Ui
 	gui.ClipToDeviceSafeArea = false -- audit F164 : les rayons étaient coupés net au bord d'un téléphone à encoche
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 50
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling -- audit F305 : le relief des boutons passait sous les rayons
 	for i = 0, 1 do -- bandes de cinéma, prolongées hors de l'écran (celle du bas s'arrêtait à la zone sûre du téléphone)
 		local b = Instance.new("Frame")
 		b.Size = UDim2.new(1, 400, 0.09, 200)
@@ -212,7 +213,7 @@ local function resultat(gui: ScreenGui, sp: any, data: { [string]: any })
 			{ "orb", "Valeur d'une orbe", vr.orbe, math.max(va.orbe, vb.orbe) },
 			{ "strength", "Puissance", vr.puissance, math.max(va.puissance, vb.puissance) },
 		},
-		boutons = { { "Super !", "rose", "sparkle" } },
+		boutons = { { "Super !", "vert", "sparkle" } },
 		duree = 20,
 	})
 end
@@ -359,8 +360,9 @@ local function play(data: { [string]: any })
 		local eye = Vector3.new(math.sin(ang) * dist, 7.5 - 2 * math.min(t / T_FLASH, 1) + lift, math.cos(ang) * dist)
 		local n = os.clock() * 22
 		local jitter = Vector3.new(math.noise(n, 1), math.noise(n, 2), math.noise(n, 3)) * shake
-		local look = Vector3.new(if cam.ViewportSize.X > cam.ViewportSize.Y then 4.5 * lift else 0, 3.4 + 5.4 * lift, 0) -- place pour la carte à droite
-		cam.CFrame = CFrame.lookAt(origin:PointToWorldSpace((eye + jitter) * E), origin:PointToWorldSpace(look * E))
+		local look = Vector3.new(0, 3.4 + 5.4 * lift, 0)
+		local vue = CFrame.lookAt(origin:PointToWorldSpace((eye + jitter) * E), origin:PointToWorldSpace(look * E))
+		cam.CFrame = if ui and lift > 0 then Resultat.cadrer(ui.gui, vue, 58, lift) else vue -- place pour la carte
 		cam.FieldOfView = 58
 	end
 	local wait0 = os.clock()

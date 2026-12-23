@@ -110,7 +110,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			clic = function()
 				ctx.ouvrir("Ameliorations")
 			end,
-		}, { AnchorPoint = Vector2.new(1, 0), Position = dim(0, lg, 0, 0) })
+		}, { AnchorPoint = Vector2.new(1, 0), Position = dim(0, lg, 0, 0.12) }) -- 0,12 : le liseré, sinon coupé
 	end
 	local ga, la = Kit.grille(Kit.zone(c, en(0, entete, lg, ha + 0.3)), { Name = "AuTravail" }, px(lg), 5, rapport, 0.5)
 	fixe(ga)
@@ -144,7 +144,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			clic = function()
 				ctx.envoyer("BuyExplorerSlot")
 			end,
-		}, { AnchorPoint = Vector2.new(1, 0), Position = dim(0, lg, 0, y) })
+		}, { AnchorPoint = Vector2.new(1, 0), Position = dim(0, lg, 0, y + 0.12) })
 	end
 	y += entete
 	local ge, le = Kit.grille(Kit.zone(c, en(0, y, lg, hl + 0.3)), { Name = "Explorateurs" }, px(lg), 5, rapport, 0.5)
@@ -271,7 +271,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	)
 	ctx.action("Y", function()
 		ctx.envoyer("RestLizard", choix.uid, auTravail)
-	end)
+	end, if auTravail then "Mettre au repos" else "Mettre au travail")
 end
 
 return Ecran

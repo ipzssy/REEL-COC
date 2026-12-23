@@ -274,7 +274,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			end
 		end
 	)
-	ctx.action("Y", act)
+	ctx.action("Y", act, principal)
 end
 
 return Ecran

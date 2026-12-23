@@ -474,6 +474,7 @@ Royaume.EMAUX_HUD = {
 	lezards = "vert",
 	oeufs = "or",
 	ameliorer = "violet",
+	cadeau = "rose",
 } :: { [string]: string }
 -- haut (clair), milieu, bas (sombre) de chaque émail ; repris des PNG case_*.png
 Royaume.EMAUX = {
@@ -483,6 +484,7 @@ Royaume.EMAUX = {
 	orange = { hex("ffe0a0"), hex("ff9a2a"), hex("c4500a") },
 	violet = { hex("f0c4ff"), hex("b46af0"), hex("5a1eb0") },
 	["or"] = { hex("fff6b0"), hex("ffd03a"), hex("d08a0a") },
+	rose = { hex("ffc4dc"), hex("f0568f"), hex("b01a5a") }, -- cadeau du jour (audit F304) : dessiné, sans image
 } :: { [string]: { Color3 } }
 Royaume.FER = { hex("f2f5f8"), hex("a8b0bc"), hex("4e5560") }
 -- émail le plus proche d'une couleur de menu (boutons sans émail attitré)

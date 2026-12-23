@@ -17,6 +17,7 @@ local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local StarterGui = game:GetService("StarterGui")
+local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
 
 local Shared = game.ReplicatedStorage.Shared
@@ -42,7 +43,10 @@ local hex = Color3.fromHex
 local FONT_T, FONT = Enum.Font.FredokaOne, Enum.Font.BuilderSansExtraBold
 local ENCRE = hex("1b2238")
 local COUL = { esquive = hex("2490ff"), capacite = hex("ff8a1f"), ultime = hex("9b4dff") }
+-- audit F307 : une icône par action, la même sur les boutons du combat et sur les cartes du choix
+local ICONE = { esquive = "speedPlayer", capacite = "strength", ultime = "sparkle" }
 
+local majMarques: () -> ()
 type Combat = {
 	gui: ScreenGui,
 	toi: string,
@@ -122,6 +126,18 @@ local function nomElement(e: string): string
 	return Cfg.NomsElements[e] or e
 end
 
+-- plus grand corps (px) qui tient dans l × h ; aux petites tailles les lettres sont plus larges qu'en proportion
+-- (audit F307 : « Quadrupède · Foudre » passait à la ligne et perdait « Foudre »), d'où la vérification à la taille finale
+local function corps(t: string, police: Enum.Font, l: number, h: number): number
+	local infini = Vector2.new(1e5, 1e5)
+	local v = TextService:GetTextSize(t, 100, police, infini)
+	local c = math.floor(math.max(6, math.min(l / math.max(1, v.X), h / math.max(1, v.Y)) * 100))
+	while c > 6 and TextService:GetTextSize(t, c, police, infini).X > l do
+		c -= 1
+	end
+	return c
+end
+
 local function envoyer(nom: string, ...: any)
 	Net.event(nom):FireServer(...)
 end
@@ -135,6 +151,56 @@ local function viser(b: GuiObject?)
 end
 
 -- ===== caméra =====
+-- Audit F307 : la caméra passe au-dessus des gradins. Un brasero et sa flamme montaient au milieu de l'image, et les
+-- marches nues du premier rang en couvraient le bas. Ce côté du décor s'efface pendant le duel, chez ce joueur seulement.
+local PLAN = Vector3.new(1, 0, 1)
+local effaces: { [Instance]: boolean } = {}
+local arrivees: RBXScriptConnection? = nil
+local function rendreDecor()
+	if arrivees then
+		arrivees:Disconnect()
+		arrivees = nil
+	end
+	for d in effaces do
+		if d:IsA("Fire") then
+			d.Enabled = true
+		elseif d:IsA("BasePart") then
+			d.LocalTransparencyModifier = 0
+		end
+	end
+	table.clear(effaces)
+end
+local function degager(centre: Vector3, camera: Vector3)
+	rendreDecor()
+	local monde = Workspace:FindFirstChild("Monde")
+	local colisee = monde and monde:FindFirstChild("ColiseeDesBlasons")
+	if not colisee then
+		return
+	end
+	local cote = (camera - centre) * PLAN
+	local function effacer(d: Instance)
+		local p = if d:IsA("Fire") then d.Parent else d
+		if
+			not p
+			or not p:IsA("BasePart")
+			or not (string.find(p.Name, "^Rang%d") or string.find(p.Name, "^Brasero"))
+			or ((p.Position - centre) * PLAN):Angle(cote) > math.rad(40)
+		then
+			return
+		end
+		if d:IsA("Fire") then
+			effaces[d] = true
+			d.Enabled = false
+		elseif d:IsA("BasePart") then
+			effaces[d] = true
+			d.LocalTransparencyModifier = 1
+		end
+	end
+	for _, d in colisee:GetDescendants() do
+		effacer(d)
+	end
+	arrivees = colisee.DescendantAdded:Connect(effacer) -- le Colisée arrive par morceaux
+end
 local function cameraCombat(centre: Vector3, toi: string)
 	local cam = Workspace.CurrentCamera
 	local c = Cfg.Colisee.Camera
@@ -144,9 +210,11 @@ local function cameraCombat(centre: Vector3, toi: string)
 	cam.FieldOfView = if tel then c.FovTelephone else c.Fov
 	local pos = centre + Vector3.new(s * c.Distance * 0.35, c.Hauteur, -c.Distance)
 	local cf = CFrame.lookAt(pos, centre + Vector3.new(0, 4, 0))
+	degager(centre, pos)
 	TweenService:Create(cam, TweenInfo.new(0.8, Enum.EasingStyle.Sine), { CFrame = cf }):Play()
 end
 local function cameraNormale()
+	rendreDecor()
 	local cam = Workspace.CurrentCamera
 	cam.CameraType = Enum.CameraType.Custom
 	cam.FieldOfView = 70
@@ -262,12 +330,26 @@ local function boutonAction(
 	creer("UIGradient", b, { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), hex("a9a9bd")) })
 	coin(b, 0.5)
 	trait(b, Color3.new(1, 1, 1), 3)
-	texte(b, titre, { Position = UDim2.fromScale(0.08, 0.3), Size = UDim2.fromScale(0.84, 0.3), Font = FONT_T })
+	-- au-dessus du voile de recharge : le nom reste blanc (« Ultime » était gris sur violet, audit F307)
+	local doigt = Appareil.tactile()
+	Kit.icone(b, ICONE[cle], 1, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, if doigt then 0.36 else 0.31),
+		Size = UDim2.fromScale(0.46, 0.46),
+		ZIndex = 5,
+	})
+	texte(b, titre, {
+		Position = UDim2.fromScale(0.09, if doigt then 0.59 else 0.54),
+		Size = UDim2.fromScale(0.82, 0.21),
+		Font = FONT_T,
+		ZIndex = 5,
+	})
 	texte(b, touche, {
-		Position = UDim2.fromScale(0.25, 0.64),
-		Size = UDim2.fromScale(0.5, 0.18),
+		Position = UDim2.fromScale(0.22, 0.75),
+		Size = UDim2.fromScale(0.56, 0.16),
 		TextColor3 = hex("ffe6a8"),
-		Visible = not Appareil.tactile(),
+		Visible = not doigt,
+		ZIndex = 5,
 	})
 	-- recharge : un cercle entier, coupé par un dégradé (audit F208 : le rectangle arrondi dépassait du bouton rond)
 	local voile = creer("Frame", b, {
@@ -326,6 +408,7 @@ local function fermerCombat()
 	c.gui:Destroy()
 	cameraNormale()
 	rendreHud()
+	majMarques()
 end
 
 local function construireCombat(info: { [string]: any }): Combat
@@ -343,24 +426,30 @@ local function construireCombat(info: { [string]: any }): Combat
 	local lui = carteCombattant(racine, true)
 	lui.ia.Visible = info.adversaire.ia
 	lui.ia.Text = if info.adversaire.reflet then "REFLET · IA" else "IA"
-	local chrono = texte(racine, "", {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromScale(0.5, 0.02),
-		Size = UDim2.fromScale(0.16, 0.07),
+	-- audit F307 : chrono et score sur une plaque, affinité sur une pastille (posés à même le décor avant)
+	local plaque = creer("Frame", racine, { AnchorPoint = Vector2.new(0.5, 0), BackgroundTransparency = 0.1 })
+	fond(plaque, "5b2a22", "2a1213")
+	coin(plaque, 0.15)
+	trait(plaque, hex("ffc42e"), 2)
+	local chrono = texte(plaque, "", {
+		Position = UDim2.fromScale(0.06, 0.06),
+		Size = UDim2.fromScale(0.88, 0.52),
 		Font = FONT_T,
 	})
-	local score = texte(racine, "0 - 0", {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromScale(0.5, 0.09),
-		Size = UDim2.fromScale(0.12, 0.05),
+	local score = texte(plaque, "0 - 0", {
+		Position = UDim2.fromScale(0.06, 0.58),
+		Size = UDim2.fromScale(0.88, 0.35),
 		TextColor3 = hex("ffc42e"),
 	})
 	local affinite = texte(racine, "", {
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromScale(0.5, 0.15),
-		Size = UDim2.fromScale(0.42, 0.04),
 		Font = Enum.Font.BuilderSansBold,
+		TextScaled = false,
+		BackgroundColor3 = hex("2a1213"),
+		BackgroundTransparency = 0.15,
+		Visible = false,
 	})
+	coin(affinite, 0.5)
 	local annonce = texte(racine, "", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.4),
@@ -394,10 +483,10 @@ local function construireCombat(info: { [string]: any }): Combat
 	local partir = if info.mode == "classe" then "Abandonner" else "Quitter l'entraînement"
 	local confirme = 0
 	local quitter: Kit.Bouton
-	quitter = Kit.bouton(racine, partir, { cle = "AreneQuitter", c = "gris", t = 1.1 }, {
+	quitter = Kit.bouton(racine, partir, { cle = "AreneQuitter", c = "gris", t = 1.4 }, {
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.fromScale(0.02, 0.97),
-		Size = UDim2.fromOffset(Kit.px(15), math.max(Kit.px(3.2), if Appareil.tactile() then 40 else 0)),
+		Size = UDim2.fromOffset(Kit.px(19), math.max(Kit.px(3.8), if Appareil.tactile() then 40 else 0)),
 	}, function()
 		if os.clock() - confirme < 3 then
 			envoyer("ArenaForfeit")
@@ -423,11 +512,18 @@ local function construireCombat(info: { [string]: any }): Combat
 		local taille = UDim2.fromOffset(math.min(0.33 * l, l / 2 - math.max(0.06 * l, 44) - x), haut)
 		moi.f.Position, moi.f.Size = UDim2.fromOffset(x, y), taille
 		lui.f.Position, lui.f.Size = UDim2.new(0.99, 0, 0, y), taille
+		plaque.Position = UDim2.new(0.5, 0, 0, y)
+		plaque.Size = UDim2.fromOffset(2 * math.max(0.06 * l, 44) - 12, haut)
+		local ha = math.max(0.042 * h, 20)
+		affinite.TextSize = math.floor(ha * 0.72)
+		local large = TextService:GetTextSize(affinite.Text, affinite.TextSize, affinite.Font, Vector2.new(1e5, 1e5)).X
 		affinite.Position = UDim2.new(0.5, 0, 0, y + haut + 6)
-		affinite.Size = UDim2.new(0.42, 0, 0, math.max(0.04 * h, 14))
+		affinite.Size = UDim2.fromOffset(large + 1.2 * ha, ha)
+		affinite.Visible = affinite.Text ~= ""
 	end
 	placer()
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placer)
+	affinite:GetPropertyChangedSignal("Text"):Connect(placer)
 	local barreRoblox = GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(placer)
 	gui.Destroying:Connect(function()
 		barreRoblox:Disconnect()
@@ -502,10 +598,13 @@ local function montrerChoix(c: Combat, data: { [string]: any })
 	-- il n'y a encore aucun combat derrière
 	local L, H = taille(c)
 	local hc = math.max(H * 0.36, math.min(170, H * 0.5))
-	f.Size = UDim2.new(0.8, 0, 0, hc)
-	f.Position = UDim2.fromScale(0.5, if H < 500 then 0.57 else 0.6)
-	local lc, m = 0.8 * L * 0.3, 0.8 * L * 0.012
-	local vl, vh = math.floor(math.min(hc * 0.59, lc * 0.38)), math.floor(hc * 0.59)
+	-- audit F307 : panneau plus large et portrait plus étroit au téléphone (le nom des attaques y faisait 7 px)
+	local petit = H < 500
+	local large = if petit then 0.95 else 0.8
+	f.Size = UDim2.new(large, 0, 0, hc)
+	f.Position = UDim2.fromScale(0.5, if petit then 0.57 else 0.6)
+	local lc, m = large * L * 0.3, large * L * 0.012
+	local vl, vh = math.floor(math.min(hc * 0.59, lc * (if petit then 0.32 else 0.38))), math.floor(hc * 0.59)
 	local x0 = vl + 2 * m
 	texte(f, `Manche {data.manche} : choisis ton dragon ({data.temps} s)`, {
 		Position = UDim2.fromScale(0.03, 0.03),
@@ -514,6 +613,8 @@ local function montrerChoix(c: Combat, data: { [string]: any })
 	})
 	local eq = c.info.moi.equipe
 	local premier: GuiObject? = nil
+	-- audit F307 : même taille de lettres d'une carte à l'autre (un nom court était deux fois plus gros qu'un long)
+	local rangs: { [number]: { corps: number, l: { TextLabel } } } = {}
 	for i, carte in eq do
 		local dispo = table.find(data.disponibles, i) ~= nil
 		local b = creer("TextButton", f, {
@@ -546,26 +647,43 @@ local function montrerChoix(c: Combat, data: { [string]: any })
 				ZIndex = 5,
 			})
 			Kit.coin(voile, 0.7)
+			texte(voile, "Déjà engagé", {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromScale(0.92, 0.2),
+			})
 		end
-		local function ligne(t: string, y: number, h: number, p: { [string]: any }?)
+		local function ligne(rang: number, t: string, y: number, h: number, p: { [string]: any }?, cle: string?)
+			local x = x0
+			if cle then
+				local cote = math.floor(h * hc * 0.7 * 1.15)
+				Kit.icone(b, ICONE[cle], 1, {
+					Position = UDim2.new(0, x, y - h * 0.08, 0),
+					Size = UDim2.fromOffset(cote, cote),
+				})
+				x += cote + 4
+			end
 			local o: { [string]: any } = p or {}
-			o.Position, o.Size = UDim2.new(0, x0, y, 0), UDim2.new(1, -x0 - m, h, 0)
-			o.TextXAlignment = Enum.TextXAlignment.Left
-			texte(b, t, o)
+			o.Position, o.Size = UDim2.new(0, x, y, 0), UDim2.new(1, -x - m, h, 0)
+			o.TextXAlignment, o.TextScaled, o.TextWrapped = Enum.TextXAlignment.Left, false, false
+			local label = texte(b, t, o)
+			local r: { corps: number, l: { TextLabel } } = rangs[rang] or { corps = 1000, l = {} }
+			r.corps = math.min(r.corps, corps(t, label.Font, lc - x - m, h * hc * 0.7))
+			table.insert(r.l, label)
+			rangs[rang] = r
 		end
 		local petite = Enum.Font.BuilderSansBold
-		ligne(`{i}. {carte.nom}`, 0.07, 0.2)
+		ligne(1, `{i}. {carte.nom}`, 0.07, 0.21)
 		-- petit écran : la famille seule (à deux, illisible) ; l'élément se lit toujours sur l'icône du portrait
 		local famille = Donnees.nom(carte.famille)
-		ligne(if H < 500 then famille else `{famille} · {nomElement(carte.element)}`, 0.3, 0.14, { Font = petite })
+		ligne(2, if petit then famille else `{famille} · {nomElement(carte.element)}`, 0.31, 0.16, { Font = petite })
 		Cartes.element(b, carte.element, math.max(1.9, vh * 0.2 / Kit.rem), {
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.new(0, m + 4, 0.5, 4 - vh / 2),
 			ZIndex = 6,
 		})
-		ligne(carte.capacite, 0.46, 0.14, { Font = petite, TextColor3 = hex("ffe6a8") })
-		ligne(carte.ultime, 0.61, 0.14, { Font = petite, TextColor3 = hex("ffe6a8") })
-		ligne(if dispo then `Indice {carte.indice}` else "Déjà engagé", 0.79, 0.15)
+		ligne(3, carte.capacite, 0.54, 0.16, { Font = petite, TextColor3 = hex("ffe6a8") }, "capacite")
+		ligne(3, carte.ultime, 0.76, 0.16, { Font = petite, TextColor3 = hex("ffe6a8") }, "ultime")
 		b.Activated:Connect(function()
 			if dispo then
 				envoyer("ArenaPick", i)
@@ -576,6 +694,16 @@ local function montrerChoix(c: Combat, data: { [string]: any })
 				end
 			end
 		end)
+	end
+	local limite = math.huge
+	for rang = 1, 3 do -- le nom, puis la famille, puis les attaques : jamais plus gros que la ligne du dessus
+		local r = rangs[rang]
+		if r then
+			limite = math.min(limite, r.corps)
+			for _, l in r.l do
+				l.TextSize = limite
+			end
+		end
 	end
 	viser(premier)
 end
@@ -657,10 +785,16 @@ local function montrerResultat(c: Combat, r: { [string]: any })
 	-- au milieu, ou juste sous les fiches quand il est haut (petit écran)
 	local sousFiches = 0.02 * H + math.max(0.15 * H, HAUT_FICHE) + 6 + total / 2
 	f.Position = UDim2.new(0.5, 0, 0, math.min(math.max(H / 2, sousFiches), H - total / 2 - 2))
-	local ok = Kit.bouton(f, "Continuer", { cle = "AreneContinuer", c = "vert", t = 1.7, gros = true }, {
+	-- audit F307 : lettres à la hauteur du bouton (petites sur un grand écran)
+	local ok = Kit.bouton(f, "Continuer", {
+		cle = "AreneContinuer",
+		c = "vert",
+		t = 0.42 * hBouton / Kit.rem,
+		gros = true,
+	}, {
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -1.25 * marge),
-		Size = UDim2.fromOffset(Kit.px(16), hBouton),
+		Size = UDim2.fromOffset(3.8 * hBouton, hBouton),
 		ZIndex = 11,
 	}, fermerCombat)
 	viser(ok.o)
@@ -820,6 +954,20 @@ local function animer(m: Instance)
 	CreatureAnim.loop(m, "Repos")
 end
 
+-- audit F307 : dans son propre duel, le joueur lit déjà « IA » sur la fiche de l'adversaire ; la marque posée au-dessus du
+-- dragon est pour les spectateurs
+function majMarques()
+	local monde = Workspace:FindFirstChild("Monde")
+	local col = monde and monde:FindFirstChild("ColiseeDesBlasons")
+	for _, m in if col then col:GetChildren() else {} do
+		local a = m:FindFirstChild("MarqueIA")
+		local bb = a and a:FindFirstChildOfClass("BillboardGui")
+		if bb then
+			bb.Enabled = combat == nil
+		end
+	end
+end
+
 -- marque des dragons pilotés par l'IA (jamais présentés comme des joueurs)
 local function marquerIA(m: Instance)
 	if not m:IsA("Model") or m:GetAttribute("AreneIA") ~= true then
@@ -840,8 +988,12 @@ local function marquerIA(m: Instance)
 		Size = Vector3.one,
 		Position = cf.Position + Vector3.new(0, t.Y / 2 + 3, 0),
 	})
-	local bb = creer("BillboardGui", a, { Size = UDim2.fromOffset(150, 36), MaxDistance = 200 })
-	local l = texte(bb, "REFLET · IA", {
+	local bb = creer("BillboardGui", a, {
+		Size = UDim2.fromOffset(64, 34),
+		MaxDistance = 200,
+		Enabled = combat == nil,
+	})
+	local l = texte(bb, "IA", {
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 0,
 		BackgroundColor3 = hex("1aa6c4"),
@@ -954,6 +1106,7 @@ local function surEvenement(nom: string, data: { [string]: any })
 			pcall((Hud :: any).fermer)
 		end
 		combat = construireCombat(data)
+		majMarques()
 		actions(combat :: Combat, false)
 		lier()
 		if data.centre then
@@ -982,6 +1135,7 @@ local function surEvenement(nom: string, data: { [string]: any })
 	end
 	if nom == "choix" then
 		c.annonce.Text = ""
+		c.chrono.Text = `Manche {data.manche}`
 		montrerChoix(c, data)
 	elseif nom == "intro" then
 		c.phase = "intro"

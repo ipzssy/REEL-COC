@@ -1,5 +1,29 @@
 # DECISIONS.md
 
+## [P] 2026-12-23 — Audit avant lancement, suite (à valider par le propriétaire)
+- Gardien : il abandonne quand le voleur est 60 studs derrière le fond de son biome, choisit un autre voleur s'il y en a un et
+  repart dès que le premier revient (`Guardian.AbandonFond`). Avant, la poursuite restait affichée sans fin.
+- Dragon qui n'est plus ni monture ni compagnon : il prend un habitat libre ; s'il n'y en a pas, un message le dit.
+- Réponse à un geste (« À savoir », « Impossible ») : affichée tout de suite, même avec une fenêtre ouverte. Les autres annonces
+  attendent la fermeture ; une annonce restée 1,2 s à l'écran ne revient pas.
+- Dialogue de choix : une croix, toujours, en plus du fond à toucher et de B à la manette.
+- Listes de cartes : 14 % de la largeur d'une carte réservés au-dessus de la première rangée, pour l'ornement de rareté.
+- Icônes de vitesse : botte ailée au sol, ailes en vol, lézard qui court pour les lézards.
+- Un seul mot par chose : incubateur, habitat, Roll, Rebirth. « Aller-retour (s) », validé en phase 6, devient « Temps par
+  orbe » : la valeur affichée a toujours été le temps d'une orbe. Titre du premier duel : « Recrue du Colisée ».
+- Décor devant la caméra : transparent à 80 % tant qu'il gêne (`VueDegagee`, `VOILE`) ; collisions, modèles et biomes inchangés.
+- Bouton coupé par le cadre d'une fenêtre : il disparaît le temps de la fenêtre ; un bouton entier reste visible.
+- Nids : l'œuf à voler est le seul œuf du nid ; un coussin remplace l'œuf de décor. Retour arrière : étape « annuler » de
+  `tools/studio/install_monde9_retouches.luau`, anciens identifiants dans `ServerStorage.ArchivesMonde9.AvantRetouche`, ou
+  version 383 de la place.
+- Couleurs des modèles Blender : écrites en valeurs linéaires, lues par Roblox comme du sRGB ; les teintes sombres deviennent
+  presque noires (5b412a → 170b04). Seuls les défauts visibles ont été recolorés dans Studio. Au prochain export, convertir les
+  couleurs de sommets avant l'envoi.
+- Cadeau du jour : quatrième case de la colonne de gauche ; à droite d'« Arène » si l'écran est trop bas.
+- Choix en attente du propriétaire : dragons à facettes (F56), famille « Raie » (F62), sphinx du biome 3 (F104), noms des gardiens
+  Magmaroc et Fulgurion, déjà portés par deux dragons (F253 ; libres : Basaltor et Voltarion), piste gratuite qui permet le biome
+  12 après 12 à 23 minutes de course (F271).
+
 ## [P] 2026-12-22 — Audit avant lancement (à valider par le propriétaire sur images)
 - Biomes 10, 11, 12 : décors des biomes 4, 8, 9 repris et recolorés (`GameConfig.Monde9.Variantes`) ; structure, nids et
   chemins inchangés ; retour arrière : vider cette table.
@@ -376,7 +400,7 @@ Instructions complètes : `CQ_V6_INSTRUCTIONS.md`.
 - [V] CQ phase 6 : améliorations individuelles des dragons conservées telles quelles ; vraies cartes de dragons
   (portrait/aperçu 3D, nom, rareté, taille, mutation, niveau, production, force, vitesse, boutons) ajoutées aux finitions.
 - [V] CQ phase 6 : statistiques nommées sans ambiguïté — « pièces/orbe », « orbes/min », « pièces/min »,
-  « aller-retour (s) », « vitesse de vol », « puissance », multiplicateurs de vente détaillés.
+  « aller-retour (s) » (« temps par orbe » depuis le 2026-12-23), « vitesse de vol », « puissance », multiplicateurs de vente détaillés.
 - [?] Bonus de l'Index : non défini par le cahier des charges disponible → 0 % en jeu (GAME_DESIGN.md, « manquant »).
 - [P] Phase 6 : améliorations individuelles des dragons (Niveau +12 %/niv., Vitesse de vol +5 %/niv.) conservées à la Renaissance.
 - [V] 2026-12-10 : CQ V5 validé avec réserves ; liste de finitions conservée dans PROGRESS.md (ne bloque pas le développement).

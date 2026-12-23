@@ -140,9 +140,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 					"Ton argent",
 					"Tes habitats achetés" .. (if achetees > 0 then " (" .. achetees .. ")" else ""),
 					-- phrases courtes : sur un petit téléphone, elles descendaient à 8 pixels
-					"Habitats : +"
+					"Habitats "
 						.. Donnees.pct(base.SlotRebirthPriceIncrease)
-						.. " à l'achat",
+						.. " plus chers",
 					"Lézards plus chers à adopter", -- GameConfig.Roll.PrixParRenaissance : jamais annoncé avant
 				},
 			},
@@ -235,7 +235,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			bouton.icone(if e == "ok" then "rebirth" else "cad")
 		end
 	end)
-	ctx.action("Y", lancer)
+	ctx.action("Y", lancer, "Faire mon Rebirth")
 end
 
 return Ecran

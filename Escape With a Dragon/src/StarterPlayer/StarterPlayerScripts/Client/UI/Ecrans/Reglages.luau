@@ -18,13 +18,45 @@ local PAGES = {
 	{ "effets", "sparkle", "Effets" },
 	{ "affichage", "day", "Affichage" },
 	{ "son", "", "Son" }, -- audit (F47) : haut-parleur dessiné (la même étoile que « Effets » avant)
-	{ "commandes", "mount", "Commandes" },
-	{ "tutoriel", "index", "Aide" },
+	{ "commandes", "", "Commandes" }, -- audit F309 : manette et « ? » dessinés (la selle et l'Index avant)
+	{ "tutoriel", "", "Aide" },
 } :: { { string } }
 
--- Aucune icône de son dans la planche du kit : haut-parleur et deux ondes en formes simples, à la taille d'une icône.
+local CUIR = Color3.fromHex("8a4a10") -- comme les autres icônes du menu (violet avant)
+-- Icônes absentes de la planche du kit, en formes simples, à la taille d'une icône.
+local function forme(f: Instance, x: number, y: number, l: number, h: number, coin: number, couleur: Color3): Frame
+	local o = creer("Frame", f, {
+		BackgroundColor3 = couleur,
+		BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(x, y),
+		Size = UDim2.fromScale(l, h),
+	})
+	Kit.coin(o, coin)
+	return o
+end
+local function iconeCommandes(parent: Instance, p: { [string]: any })
+	local f = creer("Frame", parent, { Name = "Icone", BackgroundTransparency = 1, Size = dim(0, 2.2, 0, 2.2) })
+	f.Position = p.Position
+	local clair = Color3.fromHex("fff4e0")
+	forme(f, 0.17, 0.62, 0.3, 0.46, 0.33, CUIR).Rotation = 16
+	forme(f, 0.83, 0.62, 0.3, 0.46, 0.33, CUIR).Rotation = -16
+	forme(f, 0.5, 0.5, 0.92, 0.48, 0.45, CUIR)
+	forme(f, 0.28, 0.48, 0.26, 0.09, 0.05, clair)
+	forme(f, 0.28, 0.48, 0.09, 0.26, 0.05, clair)
+	forme(f, 0.66, 0.54, 0.12, 0.12, 0.2, clair)
+	forme(f, 0.8, 0.42, 0.12, 0.12, 0.2, clair)
+end
+local function iconeAide(parent: Instance, p: { [string]: any })
+	local f = creer("Frame", parent, { Name = "Icone", BackgroundTransparency = 1, Size = dim(0, 2.2, 0, 2.2) })
+	f.Position = p.Position
+	forme(f, 0.5, 0.5, 0.92, 0.92, 1.1, CUIR)
+	local t = Kit.titre(f, "?", 1.6, { Size = UDim2.fromScale(1, 1) }, { x = Enum.TextXAlignment.Center })
+	t.TextColor3 = Color3.fromHex("fff4e0")
+end
+-- haut-parleur et deux ondes
 local function iconeSon(parent: Instance, p: { [string]: any })
-	local encre = Color3.fromHex("8a4a10") -- cuir, comme les autres icônes du menu (violet avant)
+	local encre = CUIR
 	local f = creer("Frame", parent, { Name = "Icone", BackgroundTransparency = 1, Size = dim(0, 2.2, 0, 2.2) })
 	f.Position = p.Position
 	local caisse = creer("Frame", f, {
@@ -111,6 +143,9 @@ function Ecran.signature(s: { [string]: any }, etat: { [string]: any }): string
 	return table.concat(l, "|") .. (if a then tostring(a.level) .. tostring(a.path) .. g else "")
 end
 
+local DESSINS: { [string]: (Instance, { [string]: any }) -> () } =
+	{ son = iconeSon, commandes = iconeCommandes, tutoriel = iconeAide }
+
 function Ecran.construire(ctx: Fenetre.Ctx)
 	local s, etat, c = ctx.s, ctx.etat, ctx.corps
 	local tel = Kit.tel()
@@ -126,8 +161,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		})
 		Kit.coin(b, 1)
 		Kit.contour(b, 0.17, if a then nil else Kit.TRAIT)
-		if x[1] == "son" then
-			iconeSon(b, { Position = dim(0, 0.9, 0.5, -1.1) })
+		local dessin = DESSINS[x[1]]
+		if dessin then
+			dessin(b, { Position = dim(0, 0.9, 0.5, -1.1) })
 		else
 			Kit.icone(b, x[2], 2.2, { Position = dim(0, 0.9, 0.5, -1.1) })
 		end

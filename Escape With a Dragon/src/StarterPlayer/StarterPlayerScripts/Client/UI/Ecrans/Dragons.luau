@@ -61,7 +61,7 @@ function Dragons.meilleurs(ctx: Fenetre.Ctx)
 	Kit.texte(
 		d.corps,
 		"Choisis ce qui compte le plus. Tes favoris (cadenas) déjà posés restent en place ; montures et compagnons ne bougent pas. Aucun dragon n'est supprimé.",
-		{ t = 1.05, multi = true },
+		{ t = 1.2, multi = true },
 		{ Position = dim(0, 0, 0, 0.2), Size = dim(1, 0, 0, 0) }
 	)
 	local AIDE = {
@@ -85,7 +85,7 @@ function Dragons.meilleurs(ctx: Fenetre.Ctx)
 			ctx.etat.critere = mode
 			ctx.envoyer("EquipBest", mode)
 		end)
-		Kit.texte(z, a[3], { t = 0.9, couleur = Kit.SOURD, ajuste = true, x = Enum.TextXAlignment.Center }, {
+		Kit.texte(z, a[3], { t = 1, couleur = Kit.SOURD, ajuste = true, x = Enum.TextXAlignment.Center }, {
 			Position = dim(0, 0, 0, 3.7),
 			Size = dim(1, 0, 0, 1.4),
 		})
@@ -467,7 +467,7 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 		{
 			"Libérer",
 			"rouge",
-			"x",
+			"wild", -- audit F309 : il repart dans la nature (croix de fermeture avant)
 			function()
 				Dragons.liberer(ctx, e)
 			end,
@@ -488,7 +488,7 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 	Kit.texte(
 		f,
 		string.format(
-			"%s · Taille %s",
+			"%s · Taille : %s",
 			if (e.d.mutation or "Normal") == "Normal"
 				then "Sans mutation"
 				else "Mutation " .. Donnees.mutation(e.d.mutation),
@@ -610,7 +610,7 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 	)
 	ctx.action("Y", function()
 		ctx.envoyer("ToggleDragonLock", e.uid)
-	end)
+	end, if e.d.locked then "Retirer le cadenas" else "Protéger")
 end
 
 return Dragons

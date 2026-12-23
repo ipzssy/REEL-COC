@@ -154,14 +154,21 @@ local function valeur(id: string, n: number): string
 	end
 	return "+" .. Donnees.net(n * u.PerLevel)
 end
--- l'avantage concret (phase 6)
-local function avantage(id: string, n: number, s: any): string
+-- l'avantage concret (phase 6). `de` : niveau d'aujourd'hui, si `n` est celui d'après
+local function avantage(id: string, n: number, s: any, de: number?): string
 	local u = GameConfig.Upgrades[id]
 	local function bonus(stat: string): number -- Index + compagnons, comme le serveur
 		return 1 + ((s.indexBonus or {})[stat] or 0) + ((s.companionBonus or {})[stat] or 0)
 	end
 	if id == "Strength" then
-		return "Œuf Gros : −" .. ralentiGros((5 + n * u.PerLevel) * bonus("strength"), n) .. " % de vitesse"
+		local function perte(k: number): string
+			return "−" .. ralentiGros((5 + k * u.PerLevel) * bonus("strength"), k) .. " %"
+		end
+		-- audit F300 : la carte donnait le chiffre du niveau suivant et « Détails » celui d'aujourd'hui, sans le dire
+		if de and de < n then
+			return "Œuf Gros : vitesse " .. perte(de) .. " → " .. perte(n)
+		end
+		return "Œuf Gros : vitesse " .. perte(n)
 	elseif id == "Speed" then
 		return "Tu cours à " .. Donnees.net((GameConfig.Player.BaseWalkSpeed + n * u.PerLevel) * bonus("speed"))
 	elseif id == "RollLuck" then
@@ -430,7 +437,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		if not tel then
 			effet = Kit.texte(
 				f,
-				avantage(id, math.min(max, n + 1), s),
+				avantage(id, math.min(max, n + 1), s, n),
 				{ t = 0.92, couleur = Kit.SOURD, ajuste = true, x = Enum.TextXAlignment.Center },
 				{ Position = dim(0, 0.5, 0, y + 1.9), Size = dim(1, -1, 0, 1.35) }
 			)

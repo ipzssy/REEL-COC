@@ -19,6 +19,7 @@ local State = require(script.Parent.State)
 local CreatureAnim = require(script.Parent.CreatureAnim)
 local Scene = require(script.Parent.Scene)
 local Kit = require(script.Parent.Parent.UI.Kit)
+local Resultat = require(script.Parent.Parent.UI.Resultat)
 
 local RenaissanceFx = {}
 
@@ -61,6 +62,7 @@ local function jouer(n: number, baseIndex: number)
 	ecran.ClipToDeviceSafeArea = false -- audit F164
 	ecran.DisplayOrder = 50
 	ecran.ResetOnSpawn = false
+	ecran.ZIndexBehavior = Enum.ZIndexBehavior.Sibling -- audit F305 : le relief des boutons passait sous les rayons
 	local function bande(y: number): Frame
 		local f = Instance.new("Frame")
 		f.BackgroundColor3 = Color3.new(0, 0, 0)
@@ -119,11 +121,6 @@ local function jouer(n: number, baseIndex: number)
 		ecran:Destroy()
 		enCours = false
 	end
-	local passer = Kit.bouton(ecran, "Passer", { c = "gris", t = 1 }, {
-		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -Kit.px(1), 1, -Kit.px(1)),
-		Visible = false,
-	}, terminer)
 	local entree = UserInputService.InputBegan:Connect(function(i)
 		if
 			os.clock() - debut >= PASSABLE and (i.KeyCode == Enum.KeyCode.Escape or i.KeyCode == Enum.KeyCode.ButtonB)
@@ -138,7 +135,7 @@ local function jouer(n: number, baseIndex: number)
 	end)
 	task.delay(PASSABLE, function()
 		if not fini then
-			passer.o.Visible = true
+			Resultat.passer(ecran, terminer)
 		end
 	end)
 

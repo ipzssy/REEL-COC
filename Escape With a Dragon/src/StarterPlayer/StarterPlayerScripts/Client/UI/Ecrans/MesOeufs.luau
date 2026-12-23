@@ -138,11 +138,11 @@ function MesOeufs.construire(ctx: Fenetre.Ctx)
 			)
 		end
 	end
-	ctx.action("Y", function()
-		if e.state ~= "incubating" then
+	if e.state ~= "incubating" then
+		ctx.action("Y", function()
 			ctx.envoyer("PlaceEgg", choix.uid)
-		end
-	end)
+		end, "Incuber")
+	end
 end
 
 function MesOeufs.ecran(titre: string, icone: string, couleur: string, groupe: string): Fenetre.Ecran

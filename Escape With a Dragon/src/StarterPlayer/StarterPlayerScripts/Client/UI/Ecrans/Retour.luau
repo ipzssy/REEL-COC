@@ -160,7 +160,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	)
 	ctx.action("Y", function()
 		ctx.ouvrir("Oeufs")
-	end)
+	end, "Voir mes œufs")
 end
 
 return Ecran

@@ -1,0 +1,51 @@
+# Audit avant lancement : planches de captures
+
+Pour ChatGPT et le propriétaire. Captures **réelles** de Roblox Studio (place privée, profils d'essai isolés), prises les 22
+et 23 décembre 2026. Aucune maquette. Le jeu n'est pas publié.
+
+La liste complète des défauts et leur état : [AUDIT_AVANT_LANCEMENT.md](../../AUDIT_AVANT_LANCEMENT.md). Les numéros (F12…)
+renvoient à cette liste.
+
+## À savoir avant de juger
+
+- **Fond noir, portrait vide ou gris** : la fenêtre de Studio était réduite. L'interface est juste, mais la 3D ne s'affiche
+  pas. Ces images ne disent rien de la 3D ni de la fluidité.
+- **Téléphone, tablette, télé** : simulés par Studio, jamais de vrais appareils.
+- **Main jaune** : curseur de l'outil d'essai, absent du jeu.
+- **Aplats de couleur unie** : nom en jeu du testeur, masqué exprès.
+- **AVANT** : interface ou décor avant la correction. Un écran a pu être corrigé en plusieurs fois : dans ce cas, chaque APRÈS
+  montre la correction citée, et la planche finale (`11`, `17c`) montre l'état actuel.
+- **Mots** : quelques textes ont encore changé après la capture (« couveuse » est devenu « incubateur »).
+- **Corrigé, mais pas encore regardé en 3D** : les nids, les chemins, les troncs et le pavage des biomes (F313, F314), le décor
+  qui s'efface devant la caméra (F310), la hauteur du chemin doré (F312), et les petits décors du village, des bases et du
+  Colisée (F281 à F299). Les planches `01`, `02` et `16` ont été prises avant ces retouches.
+
+## Les planches
+
+| Fichier | Ce qu'on y voit | Défauts |
+|---|---|---|
+| `01`, `02` | Les 12 biomes, même direction de vue, avant et après | F54, F78, F79 |
+| `03a`, `03b` | Monuments, cascades et passages entre biomes | F8, F59, F79, F80, F83, F84 |
+| `04` | Gardien géant et mutations | F58, F78 |
+| `05` | Porte de la zone sauvage, village vu du ciel, nid perché | F8, F44, F55, F65 |
+| `06` | Entrée du Colisée et ses deux dragons | F42, F43, F46 |
+| `07` | Introduction complète d'un nouveau joueur, dans l'ordre | F5, F10, F16, F22, F71 |
+| `08a`, `08b` | Introduction, avant et après | F1, F2, F4, F5, F13 à F16, F20, F88 |
+| `09` | Une poursuite, dans l'ordre | F4, F52, F311 |
+| `10a`, `10b`, `10c` | Quatorze fenêtres, avant et après | F13, F33, F34, F47, F49, F90, F144, F211 à F214, F222, F239, F304 |
+| `11a`, `11b` | Autres fenêtres, état actuel | F212, F218, F245, F269, F300, F308 |
+| `12` | Lézards : levier, adoption, récolte, vente (ancien panneau du Roll) | F25, F29, F51 |
+| `13a`, `13b` | Duel au Colisée | F35, F39, F174, F207, F208, F307 |
+| `14` | Vol et ailes | F14 |
+| `15` | Tous les modèles de dragons et de lézards | F56, F62 |
+| `16` | La nuit | F18 |
+| `17a`, `17b`, `17c` | Téléphone ; `17c` : état actuel | numéros écrits sur la planche |
+| `18a`, `18b` | Tablette et télé | F90, F141, F149, F156, F176, F198, F202, F308 |
+| `19a`, `19b`, `19c` | Détails d'interface | numéros écrits sur la planche |
+
+## Questions pour ChatGPT
+
+1. Quels éléments ont encore l'air d'un prototype ?
+2. Un enfant de dix ans comprend-il chaque écran en deux secondes ? Sinon, lequel et pourquoi ?
+3. Planche `15` : 91 dragons sur 93 sont à facettes, deux sont sculptés. Garder ce style, ou resculpter d'abord les plus vus ?
+4. Planche `02` : les biomes 10 à 12 réutilisent des décors du jeu recolorés. Est-ce assez beau pour le lancement ?

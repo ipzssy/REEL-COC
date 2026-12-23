@@ -174,6 +174,7 @@ local function buildGui(): (ScreenGui, GuiButton, Frame)
 	gui.ClipToDeviceSafeArea = false -- audit F164 : les rayons étaient coupés net au bord d'un téléphone à encoche
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 50
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling -- audit F305 : le relief des boutons passait sous les rayons
 	local flash = Instance.new("Frame")
 	flash.Name = "Flash"
 	flash.Size = UDim2.fromScale(1, 1)
@@ -906,6 +907,9 @@ local function play(r: Reveal)
 		end
 	end)
 	tween(scaleVal, if ok then 0.6 / speed else 0.01, { Value = full * fit }, Enum.EasingStyle.Back)
+	-- le dragon s'anime aussitôt : boucle de repos, puis son geste (salut, rugissement ou présentation). Audit F305 :
+	-- cinématique passée, il restait figé à côté de sa fiche
+	CreatureAnim.loop(dragon, "Repos")
 	if ok then
 		-- finalisation : nom de la rareté en grand, à la couleur de la rareté (lisible sur tout décor)
 		local ban = Instance.new("TextLabel")
@@ -935,7 +939,10 @@ local function play(r: Reveal)
 		end
 		ban.Text = nomR
 		ban.TextColor3 = rcol
-		ban.TextStrokeTransparency = 0
+		local bord = Instance.new("UIStroke") -- audit F305 : illisible sur un ciel de la même couleur
+		bord.Color = Color3.fromRGB(24, 12, 50)
+		bord.Thickness = math.max(2, cam.ViewportSize.Y / 270)
+		bord.Parent = ban
 		ban.Parent = gui
 		tween(ban, 0.35 / speed, { Size = UDim2.fromScale(0.6, 0.1 + 0.015 * tier) }, Enum.EasingStyle.Back)
 		-- contre-jour (raretés hautes) : la silhouette sombre s'éclaire de face
@@ -944,8 +951,6 @@ local function play(r: Reveal)
 			tween(cc, 0.9 / speed, { Brightness = 0 })
 		end
 		sfx(gui, "revelation", 0.6)
-		-- le dragon s'anime aussitôt : boucle de repos puis son geste (salut, rugissement ou présentation)
-		CreatureAnim.loop(dragon, "Repos")
 		task.delay(0.45 / speed, function()
 			if dragon.Parent and not skipRequested then
 				CreatureAnim.oneShot(dragon, sens.geste)
@@ -993,7 +998,11 @@ local function play(r: Reveal)
 		end
 	end
 	approche:Cancel() -- audit F128 : passée tôt, l'approche écrasait le cadrage de la fiche
-	cam.CFrame = CFrame.lookAt(ORIGIN + Vector3.new(-5, 7, -20), ORIGIN + Vector3.new(0, 1.2, 0))
+	cam.CFrame = Resultat.cadrer(
+		gui,
+		CFrame.lookAt(ORIGIN + Vector3.new(-5, 7, -20), ORIGIN + Vector3.new(0, 1.2, 0)),
+		cam.FieldOfView
+	)
 
 	-- 11. fiche
 	skipRequested = false
@@ -1002,7 +1011,17 @@ local function play(r: Reveal)
 	if ban then
 		ban:Destroy() -- la fiche reprend la rareté
 	end
+	-- audit F305 : à côté de sa fiche, il déploie ses ailes de temps en temps (repliées tout du long avant)
+	local fiche = true
+	task.spawn(function()
+		local geste = if CreatureAnim.dispo(dragon).Presentation then "Presentation" else "Salut"
+		while fiche and dragon.Parent do
+			CreatureAnim.oneShot(dragon, geste)
+			task.wait(6)
+		end
+	end)
 	showCard(gui, r, species, rcol)
+	fiche = false
 	duel:Disconnect()
 	gui:Destroy()
 	scene:Destroy()

@@ -515,7 +515,7 @@ local function buildVillage(root: Instance)
 	Build.part(
 		village,
 		"Sol",
-		Layout.VillageSize,
+		Layout.VillageSize + Vector3.new(36, 0, 0), -- audit F146 : la pelouse passe SOUS les collines
 		CFrame.new(center),
 		Color3.fromRGB(120, 200, 100),
 		Enum.Material.Grass
@@ -828,11 +828,11 @@ local function buildVillage(root: Instance)
 	-- de WorldAmbience écartées). Sol visuel seulement tant que l'arène n'est pas intégrée.
 	local cz, rs = Layout.ColiseeCenter, Layout.ColiseeReserve
 	local zSud = Layout.VillageNorthZ
-	local zNordRes = cz.Z + 70 + 12
+	local zNordRes = cz.Z + 70 + 34 -- audit F146 : la mer se voyait entre l'herbe et les collines
 	Build.part(
 		village,
 		"ReserveColisee",
-		Vector3.new(math.max(rs.X + 40, Layout.VillageSize.X), 2, zNordRes - zSud),
+		Vector3.new(math.max(rs.X + 40, Layout.VillageSize.X) + 36, 2, zNordRes - zSud),
 		CFrame.new(cz.X, -1, (zSud + zNordRes) / 2),
 		Color3.fromRGB(120, 200, 100),
 		Enum.Material.Grass,

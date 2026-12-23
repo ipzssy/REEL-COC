@@ -3,18 +3,23 @@
 Contrôle qualité avant lancement. Chaque défaut a une fiche ; l'état est mis à jour à chaque lot.
 
 Quatre niveaux de preuve, jamais confondus : **programmé** (écrit), **synchronisé** (dans la place privée), **testé
-automatiquement** (bancs hors ligne), **vu en jeu** (regardé dans Roblox Studio, 3D visible, profil d'essai isolé).
+automatiquement** (bancs hors ligne), **vu en jeu** (regardé ou mesuré dans une vraie partie, profil d'essai isolé).
 
-Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauvegarde personnelle n'est jamais utilisée.
+Deux limites à connaître. Du 22 au 23 décembre, la plupart des essais ont été faits avec la fenêtre de Studio réduite :
+l'interface et les mesures y sont réelles, mais la 3D n'est pas affichée. Tout défaut qui se juge sur l'image 3D reste donc
+« à regarder, Studio affiché ». Téléphones, tablettes et télé sont **simulés** par Studio, jamais de vrais appareils.
+
+Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/` (« planche 10 » = fichiers `10…`). Le jeu n'est pas publié ; la sauvegarde
+personnelle n'est jamais utilisée.
 
 ## Où on en est
 
 | Gravité | Total | Réglés | Restants |
 |---|---|---|---|
 | P0 (perte de données, faille majeure ou jeu bloqué) | 1 | 1 | 0 |
-| P1 (problème important de jeu, de progression ou de performance) | 33 | 28 | 5 |
-| P2 (défaut secondaire visuel, ergonomique ou fonctionnel) | 74 | 48 | 26 |
-| P3 (finition, facultatif) | 41 | 23 | 18 |
+| P1 (problème important de jeu, de progression ou de performance) | 36 | 33 | 3 |
+| P2 (défaut secondaire visuel, ergonomique ou fonctionnel) | 130 | 119 | 11 |
+| P3 (finition, facultatif) | 153 | 130 | 23 |
 
 « Réglé » = vu en jeu, ou prouvé par un test automatique quand le défaut ne se voit pas à l'écran.
 
@@ -24,53 +29,41 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 |---|---|---|---|
 | F1 | P1 | Première image : le débutant tourne le dos à son objectif | programmé · synchronisé |
 | F56 | P1 | 91 dragons sur 93 restent à facettes, à côté de deux dragons sculptés | ACCORD REQUIS |
-| F66 | P1 | Joueur éjecté de sa monture à la moindre actualisation | programmé · synchronisé |
-| F75 | P1 | Joueur en vol, poursuivi ou chargé d'un œuf jeté dans un duel | programmé · synchronisé |
-| C15 | P2 | Annonces d'œufs légendaires possibles en rafale | programmé · synchronisé |
-| F6 | P2 | La nuit, la zone sauvage est annoncée fermée au débutant alors qu'elle est ouverte pour lui | programmé · synchronisé |
-| F17 | P2 | La consigne de l'introduction couvre le titre des fenêtres | programmé · synchronisé |
-| F31 | P2 | Panneaux des couveuses cachés par les défenses | programmé · synchronisé |
-| F62 | P2 | Famille « Raie » plate et peu lisible | ACCORD REQUIS |
-| F67 | P2 | Le premier dragon perd son apparence exclusive en compagnon et pendant la fusion | programmé · synchronisé |
-| F69 | P2 | Bouton « Sauvage » : arrivée dos à la zone sauvage | programmé · synchronisé |
-| F72 | P2 | Manette : Y fait descendre du dragon au lieu de décoller | programmé · synchronisé |
-| F73 | P2 | Saccade d'environ 35 ms chaque seconde | programmé · synchronisé |
-| F76 | P2 | Panneau du Roll dessiné par-dessus les fenêtres | programmé · synchronisé |
-| F81 | P2 | Marais : brume en boules opaques et étang en plastique vert | programmé |
-| F92 | P2 | Trous au pied des parois entre les biomes | programmé · synchronisé |
-| F93 | P2 | « Lézards débordés » cachée derrière l'Index | programmé · synchronisé |
-| F30 | P3 | Cadeaux du jour : illustrations peu lisibles, « Plus tard » reste après la récompense | programmé · synchronisé |
-| F40 | P3 | Duel : texte « 0 / 1260 » sur une jauge pleine | programmé · synchronisé |
-| F52 | P3 | Capture titrée « Impossible », ancien message encore affiché | programmé · synchronisé |
-| F94 | P3 | Barrière de nuit et bout du monde : grands rectangles nets | programmé · synchronisé |
-| F97 | P3 | Boutons « Annuler » et « Abandonner » trop gros | programmé · synchronisé |
-| F101 | P3 | Halo du conseil Index posé sur le compteur de vitesse | programmé · synchronisé |
-| F104 | P3 | Sphinx du biome 3 faits de blocs simples | ACCORD REQUIS |
-| F106 | P3 | Cou du dragon monté figé dans les virages | programmé · synchronisé |
-| F113 | P2 | Capture en vol : le gardien « ramasse » l'œuf au sol sans descendre | programmé · synchronisé |
-| F114 | P2 | Sommet du nid perché : porteur d'œuf impossible à rattraper | programmé · synchronisé |
-| F115 | P2 | « Accessible » faux quand le joueur est monté | programmé · synchronisé |
-| F116 | P2 | Panneau du Roll : probabilités périmées | programmé · synchronisé |
-| F118 | P2 | Duel qui commence pendant une éclosion, une fusion ou une Renaissance : caméra perdue | programmé · synchronisé |
-| F120 | P3 | La nuit, « Voler l'œuf » ne fait rien et n'explique rien | programmé · synchronisé |
-| F121 | P3 | Voleur rattrapé tard dans la nuit jamais ramené au village | programmé · synchronisé |
-| F124 | P2 | Ornements de mutation décalés du dragon après un aller-retour | programmé · synchronisé |
-| F125 | P2 | Éclosion à cheval sur le jour et la nuit : mauvais éclairage ensuite | programmé · synchronisé |
-| F126 | P2 | À partir du biome 5, les particules restent celles du biome précédent | programmé · synchronisé |
-| F127 | P2 | Qualité « Faible » sans effet sur la distance d'affichage des dragons | programmé · synchronisé |
-| F128 | P2 | « Passer » pendant la Renaissance : caméra tirée vers la scène | programmé · synchronisé |
-| F129 | P3 | Lumières éteintes de loin qui se rallument à l'approche | programmé · synchronisé |
-| F130 | P3 | Les œufs rares penchent de plus en plus au lieu de vibrer | programmé · synchronisé |
-| F131 | P3 | Ajouter un lézard fait sauter les autres d'un couloir à l'autre | programmé · synchronisé |
-| F132 | P3 | Renaissance validée en selle : la scène prend la caméra en plein vol | programmé · synchronisé |
-| F133 | P3 | Arriver pendant un duel : dragons figés | programmé · synchronisé |
-| F139 | P2 | Un bandeau de notification recouvre la consigne de l'introduction | programmé · synchronisé |
 | F140 | P1 | Le plan d'ouverture sur l'œuf ne se jouait presque jamais | programmé · synchronisé |
-| F141 | P3 | Bouton des cadeaux allumé par-dessus le voile d'une fenêtre, et décentré | OUVERT |
-| F142 | P2 | Lézards : « Tous tes lézards travaillent » alors qu'il n'y en a aucun | OUVERT |
-| F143 | P3 | « Tes œufs et tes biomes » : pastille verte sur le poids | OUVERT |
-| F144 | P2 | Arène, onglet « Équipe » : aspect de prototype | OUVERT |
-| F145 | P3 | Rebirth : coches plus basses que leur texte | OUVERT |
+| F31 | P2 | Panneaux des incubateurs cachés par les défenses | programmé · synchronisé |
+| F62 | P2 | Famille « Raie » plate et peu lisible | ACCORD REQUIS |
+| F72 | P2 | Manette : Y fait descendre du dragon au lieu de décoller | programmé · synchronisé |
+| F81 | P2 | Marais : brume en boules opaques et étang en plastique vert | programmé · synchronisé |
+| F92 | P2 | Trous au pied des parois entre les biomes | programmé · synchronisé |
+| F284 | P2 | Colisée : l'herbe et les pavés scintillent pendant les duels | programmé · synchronisé |
+| F299 | P2 | Grands disques d'or en l'air sur les habitats fermés | programmé · synchronisé |
+| F310 | P2 | Un arbre ou un mur passe devant la caméra et cache tout l'écran | programmé · synchronisé |
+| F312 | P2 | Introduction : « Suis le chemin doré », mais on ne le voit pas | programmé · synchronisé |
+| F313 | P2 | L'œuf à voler est caché dans un gros œuf de décor | programmé · synchronisé |
+| F314 | P2 | Plaques presque noires sur les chemins, troncs noirs, bord du pavage en dents de scie | programmé · synchronisé |
+| F30 | P3 | Cadeaux du jour : illustrations peu lisibles, « Plus tard » reste après la récompense | programmé · synchronisé |
+| F61 | P3 | Nom des gardiens coupé par le décor | programmé · synchronisé |
+| F94 | P3 | Barrière de nuit et bout du monde : grands rectangles nets | programmé · synchronisé |
+| F104 | P3 | Sphinx du biome 3 faits de blocs simples | ACCORD REQUIS |
+| F133 | P3 | Arriver pendant un duel : dragons figés | programmé · synchronisé |
+| F137 | P3 | Cristaux du village et des bases : de simples pavés de verre | programmé · synchronisé |
+| F197 | P3 | Biomes : une porte ou une grotte sans sa lumière | programmé · synchronisé |
+| F253 | P3 | Deux gardiens portent le nom d'un dragon à collectionner | ACCORD REQUIS |
+| F271 | P3 | Piste gratuite : le biome 12 s'ouvre après 12 à 23 min de course | ACCORD REQUIS |
+| F281 | P3 | Une écoute de plus à chaque reconstruction de l'interface | programmé · synchronisé |
+| F282 | P3 | Décor : une écoute de plus par lumière à chaque retour | programmé · synchronisé |
+| F283 | P3 | Biomes : les lumières des nids sont au mauvais endroit | programmé · synchronisé |
+| F285 | P3 | Des cristaux poussent dans le levier du Roll | programmé · synchronisé |
+| F286 | P3 | Colisée : bannières des tours posées à l'envers | programmé · synchronisé |
+| F287 | P3 | Les cristaux au pied des incubateurs flottent | programmé · synchronisé |
+| F288 | P3 | Tapis de vente : la bordure de pierre est invisible | programmé · synchronisé |
+| F289 | P3 | L'eau de l'abreuvoir scintille avec la pierre | programmé · synchronisé |
+| F290 | P3 | Bases : les bannières des tours flottent devant les tours | programmé · synchronisé |
+| F291 | P3 | Colisée : les herses est et ouest sont en l'air | programmé · synchronisé |
+| F292 | P3 | Petits décors en l'air dans le village et les bases | programmé · synchronisé |
+| F293 | P3 | Statues de dragon : bout de queue et crête en l'air | programmé · synchronisé |
+| F294 | P3 | Le seuil de la porte scintille après 1 Rebirth | programmé · synchronisé |
+| F295 | P3 | Décor de Rebirth planté hors du rempart, runes en l'air | programmé · synchronisé |
 
 ## Fiches P0
 
@@ -165,7 +158,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : La monture de départ n'est publiée qu'à la connexion, jamais après l'éclosion
 - **Correction** : Publier la monture dès la naissance ; le bouton fait monter directement
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 07_introduction_deroule.jpg
+- **Preuve** : Partie complète d'un nouveau joueur, planche 07
 
 ### F11 · Choisir le premier dragon comme monture vide la base et coupe le revenu de moitié
 
@@ -201,7 +194,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Le texte ne tient pas compte de la monture
 - **Correction** : Consigne en deux temps : se poser et descendre, puis courir
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 07_introduction_deroule.jpg
+- **Preuve** : Avant et après, planche 08
 
 ### F20 · Après l'introduction, les conseils ne parlent ni du Roll gratuit, ni du prochain œuf
 
@@ -219,7 +212,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Ouverture automatique dès l'étape « libre »
 - **Correction** : Attendre un moment calme, plus tard, et utiliser une pastille en attendant
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 10_fenetres_avant_apres.jpg
+- **Preuve** : Aucune fenêtre à la fin de l'introduction, planche 07
 
 ### F28 · Un clic dans une zone vide d'une fenêtre la ferme
 
@@ -273,7 +266,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Décor de blocs et de cylindres lumineux, sol plat
 - **Correction** : Décors des biomes 4, 8 et 9 repris avec leurs propres couleurs ; structure, nids et chemins inchangés ; réversible
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 02_biomes_7_a_12_avant_apres.jpg (à juger par le propriétaire)
+- **Preuve** : Avant et après, planche 02 (à juger par le propriétaire)
 
 ### F56 · 91 dragons sur 93 restent à facettes, à côté de deux dragons sculptés
 
@@ -291,7 +284,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Texture des dragons à facettes appliquée sur un dépliage incompatible
 - **Correction** : Matière et couleur propres à la mutation, relief conservé, yeux ajoutés
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 15_mutations_avant_apres.jpg
+- **Preuve** : Avant et après, planche 04
 
 ### F66 · Joueur éjecté de sa monture à la moindre actualisation
 
@@ -299,8 +292,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Choisir une monture, puis vendre une selle ou fusionner
 - **Cause** : La comparaison lit 4 des 5 informations de la monture : elle croit toujours à un changement
 - **Correction** : Comparer les 5 informations
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Achat, changement de rôle et fusion en selle : jamais désarçonné (mesuré en jeu, Studio réduit)
 
 ### F68 · Depuis les bases de droite, l'introduction envoie vers un nid perché
 
@@ -326,8 +319,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : S'inscrire en duel puis partir en vol
 - **Cause** : Aucune vérification au moment du départ
 - **Correction** : Il garde sa place et passe son tour
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Œuf dans les mains, demande de duel : refus « Rapporte d'abord ton œuf à ta base » ; en selle : refus clair (mesuré en jeu, Studio réduit)
 
 ### F78 · Décors des biomes et gardiens creux, vus de l'intérieur
 
@@ -336,7 +329,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Maillages importés avec leurs faces tournées vers l'intérieur
 - **Correction** : 593 maillages corrigés, gardiens affichés des deux côtés ; réversible
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 01 et 02 (biomes), 04_gardiens_avant_apres.jpg
+- **Preuve** : Avant et après, planches 01, 02 et 04
 
 ### F79 · Décors des biomes posés à l'envers : monuments enterrés dans les collines
 
@@ -345,7 +338,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : L'import fait un demi-tour, la préparation des fichiers ne corrigeait que la moitié
 - **Correction** : Chaque maillage et chaque relief remis à l'endroit ; réversible
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 01_biomes_1_a_6_avant_apres.jpg, 02_biomes_7_a_12_avant_apres.jpg
+- **Preuve** : Avant et après, planches 01, 02 et 03
 
 ### F90 · Onglets poussés hors du cadre dans quatre fenêtres
 
@@ -354,7 +347,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Défaut créé par la correction F33
 - **Correction** : Ruban de largeur fixe
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 10_fenetres_avant_apres.jpg
+- **Preuve** : Avant et après, planches 10, 17 et 18
 
 ### F105 · La scène de bienvenue pouvait démarrer pendant l'introduction
 
@@ -382,6 +375,33 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Correction** : Le plan attend le personnage (15 s au plus)
 - **Statut** : programmé · synchronisé
 - **Preuve** : Trajet de caméra enregistré en jeu : 1,2 s sur l'œuf, puis retour à la base ; image à regarder, Studio affiché
+
+### F149 · Antre des dragons : onglet « Compagnons » impossible à toucher
+
+- **Emplacement** : Client/UI/Fenetre, Shared/Logic/Onglets
+- **Reproduction** : Ouvrir Dragons sur téléphone, tablette ou télé
+- **Cause** : Cinq onglets plus larges que l'en-tête
+- **Correction** : Place calculée avant de dessiner : le ruban rétrécit d'abord
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : Test onglets (tous les formats) ; vu sur téléphones, tablette, télé simulés et PC
+
+### F153 · Téléphone : un lézard mis au repos ne peut plus être rappelé
+
+- **Emplacement** : Client/UI/Ecrans/Lezards
+- **Reproduction** : Mettre un lézard au repos avec dix lézards
+- **Cause** : Il restait 3 pixels de haut pour la liste « Au repos »
+- **Correction** : La colonne défile d'un bloc
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (iPhone 16 Pro), dix lézards : mis au repos puis rappelé
+
+### F160 · Œuf coincé dans les mains quand les incubateurs sont pleins
+
+- **Emplacement** : ServerScriptService/Server/Services/EggService
+- **Reproduction** : Trois œufs en incubation, en rapporter un quatrième
+- **Cause** : Aucune action ne permettait de le poser
+- **Correction** : L'incubateur le range en réserve et le dit
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : Test incubateurs ; fait en jeu sur téléphone simulé (iPhone 16 Pro)
 
 
 ## Fiches P2
@@ -419,8 +439,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Plusieurs œufs rares en même temps
 - **Cause** : Une annonce par œuf, sans limite
 - **Correction** : Une annonce au plus toutes les 20 s
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · testé automatiquement
+- **Preuve** : Test annonces : 12 œufs légendaires en 3 s, une seule annonce (échec vérifié sans la limite)
 
 ### F4 · Bandeaux empilés en haut pendant la poursuite
 
@@ -429,7 +449,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Jauge de danger et carte de l'œuf à la même place
 - **Correction** : Places séparées
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 09_poursuite_deroule.jpg
+- **Preuve** : Avant et après, planches 08 et 09
 
 ### F5 · Pendant l'introduction, l'objectif contredit la consigne et tous les menus sont affichés
 
@@ -438,7 +458,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Le HUD ne connaît pas l'introduction
 - **Correction** : Masquer objectif et menus inutiles jusqu'à la fin de l'introduction
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 07_introduction_deroule.jpg
+- **Preuve** : Avant et après, planche 08
 
 ### F6 · La nuit, la zone sauvage est annoncée fermée au débutant alors qu'elle est ouverte pour lui
 
@@ -446,8 +466,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Nouveau profil pendant la nuit
 - **Cause** : L'exception du débutant n'est pas transmise à l'interface
 - **Correction** : Transmettre l'exception
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Introduction pendant la nuit, téléphone simulé (Galaxy A06) : zone annoncée ouverte pour le débutant
 
 ### F8 · Éléments en blocs : portail, pitons des nids perchés, cascades
 
@@ -456,7 +476,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Assemblages de primitives restés visibles à côté des sculptures
 - **Correction** : Pitons en roche naturelle avec le vrai nid, têtes de dragon sculptées sur les portails, blocs provisoires des biomes 4, 6 et 9 retirés
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 05_village_avant_apres.jpg, 03_monuments_avant_apres.jpg
+- **Preuve** : Avant et après, planches 03 et 05
 
 ### F12 · Alerte « Lézards débordés » sans aucun lézard, cachée sous l'Index
 
@@ -474,7 +494,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : L'os de l'aile replie dans le mauvais sens quand le dragon porte son joueur
 - **Correction** : Ailes à demi ouvertes vers l'arrière en selle ; dragon de face, à l'arrêt et en vol revus
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 14_vol_et_ailes.jpg
+- **Preuve** : Avant et après, planches 08 et 14
 
 ### F17 · La consigne de l'introduction couvre le titre des fenêtres
 
@@ -482,8 +502,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Ouvrir une fenêtre pendant l'introduction
 - **Cause** : Ordre d'affichage supérieur aux fenêtres
 - **Correction** : Passer sous les fenêtres
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Réglages ouverts pendant l'introduction, téléphone simulé (Galaxy A06) : titre dégagé
 
 ### F18 · La nuit, le ciel reste bleu clair sous l'horizon
 
@@ -492,7 +512,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : La couleur de l'atmosphère ne change pas la nuit
 - **Correction** : Atmosphère assombrie avec la nuit
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 05_village_avant_apres.jpg
+- **Preuve** : Avant et après, planche 16
 
 ### F21 · Conseils dépassés : comptoir, bouton LANCER, prix du lancement, œuf qui retourne au nid
 
@@ -519,7 +539,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Reste d'un essai
 - **Correction** : Ranger dans ServerStorage
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : Absent de la place privée (contrôlé dans Studio)
+- **Preuve** : Retiré du monde (Workspace vide en mode édition), rangé dans ServerStorage.EssaisMCP
 
 ### F25 · Notifications cachées par le panneau du Roll
 
@@ -528,7 +548,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Même coin d'écran
 - **Correction** : Décaler les notifications quand le panneau est ouvert
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 12_lezards_deroule.jpg
+- **Preuve** : Message à gauche du panneau, planche 12
 
 ### F26 · Texte de félicitations qui déborde de sa pastille
 
@@ -537,7 +557,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Largeur fixe
 - **Correction** : Largeur adaptée au texte
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 09_poursuite_deroule.jpg
+- **Preuve** : « Bien joué ! » entier dans sa pastille, planche 19 (image d'avant de F200)
 
 ### F27 · Les onglets changent de place d'une page à l'autre
 
@@ -546,7 +566,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Largeur du ruban calculée sur le titre
 - **Correction** : Ruban de largeur fixe : les onglets ne bougent plus
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 10_fenetres_avant_apres.jpg
+- **Preuve** : Avant et après, planche 10
 
 ### F29 · Le premier lézard commun transporte presque tout : il n'est plus « une petite aide »
 
@@ -557,14 +577,14 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Statut** : programmé · synchronisé · testé automatiquement
 - **Preuve** : tools/sim_debutant.luau
 
-### F31 · Panneaux des couveuses cachés par les défenses
+### F31 · Panneaux des incubateurs cachés par les défenses
 
 - **Emplacement** : Base
-- **Reproduction** : Regarder les couveuses depuis l'entrée
+- **Reproduction** : Regarder les incubateurs depuis l'entrée
 - **Cause** : Panneaux trop bas
 - **Correction** : Remonter et avancer les panneaux
 - **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Preuve** : Écrit et synchronisé ; image à regarder, Studio affiché
 
 ### F33 · Titre des fenêtres posé sur le bord du ruban, ruban coupé net
 
@@ -573,7 +593,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : L'image du ruban est rognée, et non réduite, quand la fenêtre est plus petite qu'elle
 - **Correction** : Ruban dessiné en morceaux nets, titre centré dessus
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 10_fenetres_avant_apres.jpg
+- **Preuve** : Avant et après, planche 10
 
 ### F34 · Fenêtre Arène dans l'ancien style
 
@@ -582,7 +602,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Écran non repris lors de la refonte
 - **Correction** : Même habillage que les autres
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 10_fenetres_avant_apres.jpg
+- **Preuve** : Avant et après, planche 10
 
 ### F35 · Duel classé : aucune information pendant la recherche d'adversaire
 
@@ -591,7 +611,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Aucun retour
 - **Correction** : Bandeau « Recherche d'un adversaire »
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 13_duel_deroule.jpg
+- **Preuve** : Recherche avec « Annuler », planche 13
 
 ### F37 · « Aucune perte en cas de défaite » alors que 16 points sont perdus
 
@@ -609,7 +629,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Apparence exclusive ignorée
 - **Correction** : Même modèle que dans la base
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 13_duel_deroule.jpg
+- **Preuve** : Vrai dragon du joueur en combat, planche 13
 
 ### F41 · Aucune commande de vol dans les Réglages
 
@@ -627,7 +647,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Dragons de profil et sans couleur, socles trop petits
 - **Correction** : Deux vrais dragons colorés tournés vers l'allée, socles agrandis
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 06_colisee_avant_apres.jpg
+- **Preuve** : Avant et après, planche 06
 
 ### F43 · Restes de l'ancienne tête en blocs derrière l'arche du Colisée
 
@@ -636,7 +656,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Ancienne pièce encore construite
 - **Correction** : Ne plus la construire quand la sculpture est posée
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 06_colisee_avant_apres.jpg
+- **Preuve** : Avant et après, planche 06
 
 ### F44 · Dos des panneaux de biome : grands rectangles lumineux vides ; titre du portail coupé
 
@@ -645,7 +665,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Aucun texte au dos, titre flottant caché par la poutre
 - **Correction** : Texte utile au dos (direction du village), titre gravé sur la poutre
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 05_village_avant_apres.jpg
+- **Preuve** : Avant et après, planche 05
 
 ### F49 · Illustration de la Renaissance coupée et cachée
 
@@ -654,7 +674,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Cadrage
 - **Correction** : Recadrer
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 10_fenetres_avant_apres.jpg
+- **Preuve** : Avant et après, planche 10
 
 ### F51 · La flèche montre un socle déjà adopté
 
@@ -672,7 +692,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Dessus des reliefs des biomes vus de loin
 - **Correction** : Mer continue sous la carte et falaises derrière les remparts
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 05_village_avant_apres.jpg
+- **Preuve** : Avant et après, planche 05
 
 ### F57 · Panneau PRODUCTION : cartes du bas cachées par l'autel de fusion
 
@@ -690,7 +710,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Reliefs posés à l'envers (F79) et bords de collines ouverts
 - **Correction** : Reliefs remis à l'endroit, parois rocheuses entre les biomes. Trous restants : F92
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 03_monuments_avant_apres.jpg
+- **Preuve** : Avant et après, planche 03
 
 ### F60 · Raretés « Secret » et « Cosmique » illisibles sur fond sombre
 
@@ -717,7 +737,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Rien sous la carte
 - **Correction** : Mer sous la carte, falaises naturelles derrière les remparts, anciennes dalles effacées
 - **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
-- **Preuve** : tests/falaise.spec.luau ; 05_village_avant_apres.jpg
+- **Preuve** : tests/falaise.spec.luau ; avant et après, planche 05
 
 ### F67 · Le premier dragon perd son apparence exclusive en compagnon et pendant la fusion
 
@@ -725,8 +745,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Choisir Fulguraile comme compagnon
 - **Cause** : L'apparence du catalogue est utilisée
 - **Correction** : Transmettre l'apparence exclusive
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Compagnon et scène de fusion : apparence Fulguraile gardée (mesuré en jeu, Studio réduit)
 
 ### F69 · Bouton « Sauvage » : arrivée dos à la zone sauvage
 
@@ -734,8 +754,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Cliquer sur « Sauvage »
 - **Cause** : Orientation d'arrivée vers le village
 - **Correction** : Personnage et caméra tournés vers l'arche
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Arrivée face à la zone sauvage, PC et téléphone simulé (Galaxy A06)
 
 ### F70 · Flèches au sol des conseils tournées d'un quart de tour
 
@@ -753,7 +773,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Aucun halo
 - **Correction** : Halo et flèche sur le bouton Monture
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 07_introduction_deroule.jpg
+- **Preuve** : Partie complète d'un nouveau joueur, planche 07
 
 ### F72 · Manette : Y fait descendre du dragon au lieu de décoller
 
@@ -762,7 +782,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Une touche pour deux actions
 - **Correction** : En selle, Y décolle et se pose
 - **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Preuve** : Relu seulement : la manette simulée n'atteint pas les commandes de vol ; à essayer avec une vraie manette
 
 ### F73 · Saccade d'environ 35 ms chaque seconde
 
@@ -770,8 +790,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Suivre un conseil
 - **Cause** : Recherche dans les 13 597 objets de la carte
 - **Correction** : Recherche limitée aux nids
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : 720 images en 12 s avec les conseils : aucune au-delà de 23 ms (Studio réduit : prouve l'absence de saccade, pas les images par seconde)
 
 ### F76 · Panneau du Roll dessiné par-dessus les fenêtres
 
@@ -779,8 +799,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Ouvrir un menu près des socles
 - **Cause** : Ordre d'affichage
 - **Correction** : Le panneau se retire quand un menu est ouvert
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Fenêtre ouverte devant les socles, téléphone simulé (Galaxy A06) : panneau retiré
 
 ### F77 · Arène : « Ton équipe » figée à la connexion
 
@@ -798,7 +818,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : La transparence est perdue à l'export
 - **Correction** : Transparence réglée pièce par pièce
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 03_monuments_avant_apres.jpg
+- **Preuve** : Avant et après, planche 03
 
 ### F81 · Marais : brume en boules opaques et étang en plastique vert
 
@@ -806,8 +826,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Regarder le sanctuaire englouti
 - **Cause** : Même cause que F80, étang posé au-dessus de sa rive
 - **Correction** : Brume retirée, eau posée au niveau de la rive
-- **Statut** : programmé
-- **Preuve** : brume vue en jeu ; bord de l'étang à revoir
+- **Statut** : programmé · synchronisé
+- **Preuve** : Brume vue en jeu ; bord de l'étang à regarder, Studio affiché
 
 ### F82 · La rivière de lave déborde de 54 studs dans le biome 7
 
@@ -816,7 +836,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Rivière plus longue que le biome
 - **Correction** : Rivière arrêtée au bord, marche de son lit fermée
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 03_monuments_avant_apres.jpg
+- **Preuve** : Rivière arrêtée au bord du biome 6, vu en jeu (aucune image d'avant)
 
 ### F83 · Escaliers à l'envers et porte flottante
 
@@ -825,7 +845,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Pièces mal orientées dans les fichiers d'origine
 - **Correction** : Pièces remises à l'endroit
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 03_monuments_avant_apres.jpg
+- **Preuve** : Avant et après, planche 03
 
 ### F86 · Posé derrière sa base, le chemin de lumière traverse le mur
 
@@ -870,7 +890,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Facettes tordues et première colonne trop loin
 - **Correction** : Parois refaites, une colonne à chaque sommet, visibles des deux côtés
 - **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Preuve** : 22 parois posées sans erreur ; image à regarder, Studio affiché
 
 ### F93 · « Lézards débordés » cachée derrière l'Index
 
@@ -878,8 +898,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Avoir plus d'orbes que les lézards ne peuvent en porter
 - **Cause** : Même place que le bouton
 - **Correction** : Alerte sous l'argent
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC : planche 10 ; téléphone simulé (Galaxy A06) : alerte sous la vitesse, planche 17
 
 ### F98 · Objectif : « Achète un habitat » alors qu'un habitat est vide
 
@@ -914,8 +934,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Se faire rattraper en vol avec un œuf
 - **Cause** : Seule la distance horizontale était mesurée
 - **Correction** : Le gardien se pose avant de ramasser
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Capture en vol : le gardien se pose avant de ramasser (mesuré en jeu, Studio réduit)
 
 ### F114 · Sommet du nid perché : porteur d'œuf impossible à rattraper
 
@@ -923,8 +943,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Voler l'œuf perché et rester debout sur la plateforme
 - **Cause** : Debout sur la plateforme, le joueur était compté comme « au sol » et le gardien restait dessous
 - **Correction** : Il décolle quand la cible est sur une plateforme
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Debout sur la plateforme : gardien en vol, rattrapé en 5,8 s (mesuré en jeu, Studio réduit)
 
 ### F115 · « Accessible » faux quand le joueur est monté
 
@@ -932,8 +952,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Regarder un nid depuis sa monture
 - **Cause** : Le bonus de selle était compté en entier, le serveur n'en garde que 20 % avec un œuf
 - **Correction** : Même calcul que le serveur
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : En selle devant un nid du biome 6 : « Très difficile » ; avec l'œuf 17,7 contre 22 pour le gardien, l'annonce est juste
 
 ### F116 · Panneau du Roll : probabilités périmées
 
@@ -941,8 +961,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Changer de compagnon ou gagner un bonus d'Index, puis regarder les probabilités
 - **Cause** : Seule l'amélioration de chance était surveillée, ni l'Index ni les compagnons
 - **Correction** : Rechargé dès que la chance réelle change
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Probabilités à jour après un changement de chance, téléphone simulé (Galaxy A06)
 
 ### F118 · Duel qui commence pendant une éclosion, une fusion ou une Renaissance : caméra perdue
 
@@ -950,8 +970,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Être en file d'attente et lancer une éclosion
 - **Cause** : La cinématique rendait la caméra normale en plein duel
 - **Correction** : La cinématique s'arrête et l'arène reprend la vue de combat
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Duel lancé pendant une fusion puis pendant une éclosion : la caméra revient au duel, interface rendue à la fin
 
 ### F119 · Près des bords de la zone sauvage, le chemin de retour file à travers le décor
 
@@ -977,8 +997,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : S'éloigner d'un dragon muté puis revenir
 - **Cause** : Pose de repos mesurée de nouveau à chaque retour, sur un dragon en mouvement
 - **Correction** : Pose mesurée une seule fois et gardée
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : 23 ornements suivis, aller-retour de 600 studs : écart 0,000 stud (mesuré en jeu, Studio réduit)
 
 ### F125 · Éclosion à cheval sur le jour et la nuit : mauvais éclairage ensuite
 
@@ -986,8 +1006,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Faire éclore un œuf juste au changement jour/nuit
 - **Cause** : L'éclairage du début de la scène était remis tel quel
 - **Correction** : L'éclairage du moment est relu à la fin
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Éclosion à cheval sur la tombée de la nuit : éclairage de nuit gardé ensuite (mesuré en jeu, Studio réduit)
 
 ### F126 · À partir du biome 5, les particules restent celles du biome précédent
 
@@ -995,8 +1015,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Traverser les biomes 4, 5, 6 à pied
 - **Cause** : Le numéro du biome était retenu, pas l'effet réellement affiché
 - **Correction** : Particules changées à l'entrée de chaque biome
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Biomes 4 à 12 traversés : chacun a ses particules (mesuré en jeu, Studio réduit)
 
 ### F127 · Qualité « Faible » sans effet sur la distance d'affichage des dragons
 
@@ -1004,8 +1024,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Passer en qualité Faible
 - **Cause** : Distances lues une seule fois au démarrage
 - **Correction** : Relues à chaque passage
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : À 230 studs : 0 créature affichée en Faible, 7 en Élevé, changement immédiat (mesuré en jeu, Studio réduit)
 
 ### F128 · « Passer » pendant la Renaissance : caméra tirée vers la scène
 
@@ -1013,8 +1033,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Appuyer sur « Passer » au début de la scène
 - **Cause** : L'animation de caméra continuait
 - **Correction** : Animation coupée avant de rendre la caméra
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : « Passer » dès le début : caméra rendue derrière le joueur (mesuré en jeu, Studio réduit)
 
 ### F135 · « Quitter » de la piste affiché par-dessus toutes les fenêtres
 
@@ -1031,26 +1051,530 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Recevoir un bandeau pendant l'introduction
 - **Cause** : Même place à l'écran
 - **Correction** : Le bandeau passe sous la consigne
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Bandeau sous la consigne, PC et téléphones simulés
 
 ### F142 · Lézards : « Tous tes lézards travaillent » alors qu'il n'y en a aucun
 
 - **Emplacement** : Client/UI/Ecrans/Lezards
 - **Reproduction** : Ouvrir la fenêtre Lézards sans lézard
 - **Cause** : Texte prévu pour une liste vide de lézards au repos
-- **Correction** : À corriger
-- **Statut** : OUVERT
-- **Preuve** : à venir
+- **Correction** : Deux textes : aucun lézard, ou tous au travail
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Fenêtre sans lézard : texte juste, PC et téléphone simulé (iPhone 16 Pro)
 
 ### F144 · Arène, onglet « Équipe » : aspect de prototype
 
 - **Emplacement** : Client/UI/Ecrans/Arene
 - **Reproduction** : Ouvrir Arène, onglet Équipe
 - **Cause** : Aucun portrait, liste coupée à gauche, textes collés au bord
-- **Correction** : À corriger avec les cartes déjà utilisées ailleurs
-- **Statut** : OUVERT
-- **Preuve** : à venir
+- **Correction** : Cartes de dragon du reste du jeu, places avec portrait
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après, planche 10
+
+### F147 · Téléphone : bouton des cadeaux coupé par le bas de l'écran
+
+- **Emplacement** : Client/Controllers/CadeauxFx
+- **Reproduction** : Rejoindre le jeu sur un téléphone
+- **Cause** : Place fixe, 150 pixels sous le milieu de l'écran
+- **Correction** : Il suit la colonne de gauche du HUD
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Téléphones, tablettes et télé simulés, planche 17
+
+### F148 · Téléphone : « Voler » posé sur les fenêtres ouvertes
+
+- **Emplacement** : Client/Controllers/VolFx
+- **Reproduction** : Monter en selle, puis ouvrir Réglages
+- **Cause** : Bouton jamais caché
+- **Correction** : Caché dès qu'une fenêtre est ouverte
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (iPhone 16 Pro) et téléphone simulé (Galaxy A06)
+
+### F150 · Téléphone : le tchat ne revient plus après la première fenêtre
+
+- **Emplacement** : Client/UI/Hud
+- **Reproduction** : Ouvrir puis fermer une fenêtre
+- **Cause** : Interface reconstruite menu ouvert : « caché » retenu comme normal
+- **Correction** : L'état d'origine est gardé, la reconstruction inutile est retirée
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (iPhone 16 Pro) : tchat revenu après chaque fenêtre
+
+### F151 · Cadeaux du jour : cartes hors de l'écran
+
+- **Emplacement** : Client/Controllers/CadeauxFx
+- **Reproduction** : Ouvrir les cadeaux sur un téléphone
+- **Cause** : Taille lue une seule fois, au démarrage
+- **Correction** : Taille recalculée à chaque changement d'écran
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après, planche 17
+
+### F155 · Téléphone : boutons de vol sur l'horloge, Monture et Réglages
+
+- **Emplacement** : Client/Controllers/VolFx, Shared/Config/Vol
+- **Reproduction** : Décoller sur un téléphone
+- **Cause** : Places prévues pour une tablette
+- **Correction** : Deux dispositions, refaites quand l'écran change de taille
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (Galaxy A06), téléphone simulé (iPhone 16 Pro) et tablette simulée (iPad)
+
+### F157 · Index : la collection d'œufs bloquée à 12 / 15
+
+- **Emplacement** : Client/UI/Ecrans/Index
+- **Reproduction** : Trouver les douze œufs des biomes
+- **Cause** : Trois œufs spéciaux, jamais donnés, étaient comptés
+- **Correction** : Ils ne comptent que si le joueur en a un
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : « Œufs des biomes 0 / 12 », téléphone simulé (Galaxy A06)
+
+### F161 · Atterrissage : la monture glisse encore de 66 studs
+
+- **Emplacement** : Client/Controllers/VolFx, Shared/Config/Vol
+- **Reproduction** : Toucher « Atterrir » et lâcher le joystick
+- **Cause** : Freinage faible, et la descente relançait la monture
+- **Correction** : Freinage doublé, la descente ne relance plus
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Atterrissage droit, relevé en jeu
+
+### F162 · Vol arrêté net au-dessus de la statue du village
+
+- **Emplacement** : Shared/Logic/VolMonture
+- **Reproduction** : Planer au ras de la statue
+- **Cause** : À moins de 3,5 studs d'un toit, la monture se posait d'office
+- **Correction** : Elle ne se pose que lente et au ras du sol
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Passage au-dessus de la statue sans arrêt, relevé en jeu
+
+### F168 · Téléphone avec un clavier branché : interface du PC
+
+- **Emplacement** : Shared/Util/Appareil
+- **Reproduction** : Brancher un clavier à un téléphone
+- **Cause** : « Pas de clavier » servait de preuve
+- **Correction** : Une seule règle pour tout le jeu, avec son test
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : Test appareil ; avant et après sur téléphone simulé (iPhone 16 Pro)
+
+### F169 · Introduction au téléphone : titres et compte à rebours sur la consigne
+
+- **Emplacement** : Client/Controllers/SensationsFx, IntroFx
+- **Reproduction** : Faire l'introduction sur un téléphone
+- **Cause** : Tailles et places fixes
+- **Correction** : Placés dessous, à la taille de l'écran
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après, téléphone simulé (Galaxy A06), planche 17
+
+### F171 · Une seule erreur arrête l'horloge du HUD pour toute la partie
+
+- **Emplacement** : Client/UI/Hud
+- **Reproduction** : Jouer à la manette : bande d'aide vide
+- **Cause** : Toutes les mises à jour dans le même fil
+- **Correction** : Chacune dans son fil
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Bande d'aide remplie, télé simulée (Xbox)
+
+### F174 · Duel au téléphone : fiche du joueur sous les boutons Roblox
+
+- **Emplacement** : Client/Controllers/AreneFx
+- **Reproduction** : Lancer un duel sur un téléphone
+- **Cause** : Fiches à une place fixe
+- **Correction** : Deux fiches égales entre ces boutons et le chrono
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Téléphone simulé (Galaxy A06), après correction, planche 13
+
+### F176 · Roll : les probabilités couvrent le sac et la barre de menus
+
+- **Emplacement** : Client/Controllers/SoclesFx
+- **Reproduction** : Ouvrir « Probabilités » devant les socles
+- **Cause** : Dépliées à gauche sans vérifier la place
+- **Correction** : Elles remplacent le levier dans le même cadre
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (Galaxy A06) et télé simulée (Xbox), planches 17 et 18
+
+### F178 · Au doigt, toucher « Adopter » tirait le levier
+
+- **Emplacement** : Client/Controllers/SoclesFx
+- **Reproduction** : Toucher « Adopter » devant le premier socle
+- **Cause** : Les deux invites se chevauchaient
+- **Correction** : Le levier n'a son invite qu'en face de lui
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Adoption au doigt, téléphone simulé (Galaxy A06)
+
+### F180 · Panneau PRODUCTION : rangée du haut impossible à acheter au clavier
+
+- **Emplacement** : Client/UI/Pupitres
+- **Reproduction** : Se placer devant Habitats, appuyer sur E
+- **Cause** : Une seule touche : la rangée du bas gagnait toujours
+- **Correction** : R (ou Y) pour la rangée du haut
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Clavier et télé simulée (Xbox)
+
+### F181 · Manette : Y adopte le lézard et fait aussi monter sur le dragon
+
+- **Emplacement** : Client/UI/Hud
+- **Reproduction** : Appuyer sur Y devant un socle
+- **Cause** : Même touche pour deux actions
+- **Correction** : L'invite passe d'abord
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : télé simulée (Xbox)
+
+### F183 · Téléphone : la bulle de conseil prend le toucher d'une invite
+
+- **Emplacement** : Client/UI/Tutoriel, Hud
+- **Reproduction** : Toucher « Adopter » sous la bulle
+- **Cause** : La bulle passait devant
+- **Correction** : Elle s'efface tant qu'elle couvre une invite
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (Galaxy A06)
+
+### F184 · Téléphone : « Voler » par-dessus le panneau du Roll
+
+- **Emplacement** : Client/Controllers/SoclesFx
+- **Reproduction** : Aller aux socles en selle
+- **Cause** : Deux boutons au même endroit
+- **Correction** : En selle, seules les invites restent
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (Galaxy A06)
+
+### F185 · Téléphone : vue de travers après Accueil ou Sauvage
+
+- **Emplacement** : Client/Controllers/Bienvenue
+- **Reproduction** : Toucher « Sauvage »
+- **Cause** : La caméra tactile de Roblox gardait son ancien cap
+- **Correction** : Une image en mode libre la fait repartir du bon cap
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (Galaxy A06)
+
+### F186 · Rebirth : panneau du Roll, cadeau et joystick par-dessus la scène
+
+- **Emplacement** : Client/Controllers/Scene, RenaissanceFx
+- **Reproduction** : Faire un Rebirth au téléphone
+- **Cause** : Seul le HUD était caché
+- **Correction** : Un module commun cache et rend l'interface pour toutes les scènes
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après, téléphone simulé (Galaxy A06)
+
+### F191 · Duel classé : partir juste après la fin efface le résultat
+
+- **Emplacement** : ServerScriptService/Server/Services/ArenaService
+- **Reproduction** : Quitter dans les 2,5 s après la dernière manche
+- **Cause** : Résultat écrit après la sauvegarde du départ
+- **Correction** : Résultat appliqué avant la sauvegarde
+- **Statut** : programmé · synchronisé · testé automatiquement
+- **Preuve** : Test arene_serveur (échec vérifié sur l'ancien code)
+
+### F192 · Retour d'absence : les orbes du collecteur perdent leur valeur
+
+- **Emplacement** : ServerScriptService/Server/Services/OfflineService
+- **Reproduction** : Retirer ses dragons, quitter, revenir
+- **Cause** : Tout était vendu au prix des dragons posés aujourd'hui
+- **Correction** : Les anciennes orbes gardent leur valeur et partent d'abord
+- **Statut** : programmé · synchronisé · testé automatiquement
+- **Preuve** : Test absence (échec vérifié sur l'ancien code)
+
+### F193 · Touche maintenue devant une invite : la monture décolle aussi
+
+- **Emplacement** : Client/Controllers/VolFx
+- **Reproduction** : En selle, maintenir F devant un socle
+- **Cause** : Même touche pour deux actions
+- **Correction** : L'invite à maintenir passe d'abord
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Au clavier ; manette relue seulement
+
+### F195 · Une éclosion part sous le résultat d'un duel
+
+- **Emplacement** : Client/Controllers/Scene, HatchReveal
+- **Reproduction** : Un œuf éclot à la fin d'un duel
+- **Cause** : Le résultat reste jusqu'à 12 s après le duel
+- **Correction** : L'éclosion attend que le résultat soit fermé
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC 1366 : éclosion juste après « Continuer »
+
+### F199 · « Fusionner » passe devant « Lézards actifs »
+
+- **Emplacement** : ServerScriptService/Server/World/WorldBuilder
+- **Reproduction** : Se placer devant le panneau PRODUCTION
+- **Cause** : Autel de fusion trop près du panneau
+- **Correction** : Invite de l'autel éloignée
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : Test basereference ; panneau essayé au clavier
+
+### F202 · Tablette : panneau du Roll sur la moitié d'« Améliorer »
+
+- **Emplacement** : Client/Controllers/SoclesFx
+- **Reproduction** : Aller aux socles sur une tablette
+- **Cause** : Largeur fixe
+- **Correction** : Il prend la place à droite de la barre
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : tablette simulée (iPad), avant et après, planche 18
+
+### F206 · Poursuite sans fin d'un voleur parti vers le fond
+
+- **Emplacement** : Shared/Logic/GuardianChase
+- **Reproduction** : Voler un œuf et fuir vers le biome suivant
+- **Cause** : Le gardien s'arrête à sa frontière sans abandonner
+- **Correction** : Il abandonne 60 studs plus loin, choisit un autre voleur et repart au retour
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : Test guardianchase ; en jeu : abandon à 64 studs, complice poursuivi aussitôt, chasse reprise au retour
+
+### F208 · Duel : choix, combat et résultat d'aspect prototype
+
+- **Emplacement** : Client/Controllers/AreneFx
+- **Reproduction** : Lancer un duel
+- **Cause** : Aplats de couleur, seulement des noms
+- **Correction** : Portraits, boutons en relief, recharge en cercle
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après, planche 13
+
+### F215 · Montures : harnais gratuit promis à tous les dragons
+
+- **Emplacement** : Client/UI/Donnees, Ecrans/Montures
+- **Reproduction** : Choisir un autre dragon que le premier
+- **Cause** : Règle du premier dragon affichée pour tous
+- **Correction** : « Il te faudra aussi une selle qui lui va »
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après, planche 19
+
+### F217 · Réponses « À savoir » retenues jusqu'à la fermeture du menu
+
+- **Emplacement** : Client/UI/Notifs
+- **Reproduction** : Toucher « Incuber » loin des incubateurs
+- **Cause** : Seules certaines annonces passaient
+- **Correction** : Une réponse à un geste s'affiche tout de suite
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC, planche 11
+
+### F218 · Trois dialogues de choix sans croix
+
+- **Emplacement** : Client/UI/Fenetre, Fusion, Dragons, Compagnons
+- **Reproduction** : Ouvrir « Choisis le deuxième dragon »
+- **Cause** : Il fallait toucher le fond, sans le savoir
+- **Correction** : Croix ajoutée ; B ferme aussi
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC, téléphone et télé simulés, planches 11, 17, 18 et 19
+
+### F222 · Sac : des boules blanches à la place des orbes
+
+- **Emplacement** : Client/UI/Ecrans/Sac
+- **Reproduction** : Récolter des orbes, ouvrir le Sac
+- **Cause** : Image prévue pour être teintée, jamais teintée
+- **Correction** : Icône d'orbe du reste du jeu
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après avec de vraies orbes récoltées, planches 10 et 19 ; téléphone simulé, planche 17
+
+### F224 · Nuit : promesse de retour fausse avec un œuf en main
+
+- **Emplacement** : Zone sauvage, tombée de la nuit
+- **Reproduction** : Voler un œuf juste avant la nuit, puis attendre
+- **Cause** : Le même message partait à tous les joueurs
+- **Correction** : Message à part : continue à courir vers le village
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Œuf en main à la tombée de la nuit : « Continue à courir », PC
+
+### F225 · « Apprends à voler » : la bulle disparaît une fois en selle
+
+- **Emplacement** : Bulle de conseil
+- **Reproduction** : Passer l'introduction, puis monter sur le dragon
+- **Cause** : Sans cible à montrer, toute l'aide était cachée
+- **Correction** : La bulle reste et son bouton devient « Décoller ! »
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Bulle « Décoller ! » en selle, téléphone simulé, planche 17
+
+### F226 · Selles : « Plané Oui / Non » ne sert plus à rien
+
+- **Emplacement** : Menu Dragons, onglet Selles
+- **Reproduction** : Comparer deux selles
+- **Cause** : Vieille règle, plus lue par le jeu
+- **Correction** : Afficher le vrai bonus de vitesse en vol
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Onglet Selles, planche 11
+
+### F227 · Duel : touche « Q » fausse sur un clavier français
+
+- **Emplacement** : Arène, boutons d'action
+- **Reproduction** : Faire un duel en AZERTY ou à la manette
+- **Cause** : Noms des touches écrits en dur
+- **Correction** : Lire la vraie touche ; B, X, Y à la manette
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Duel au clavier français : A, E, Espace, PC
+
+### F229 · « Bien joué » : le texte sort de sa pastille verte
+
+- **Emplacement** : Haut de l'écran
+- **Reproduction** : Finir un conseil au titre long
+- **Cause** : Pastille de largeur fixe
+- **Correction** : Largeur calculée d'après le texte
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Titre le plus long, téléphone simulé (Galaxy A06) : pastille 242 pixels, texte 201
+
+### F255 · Duel à la manette : impossible de choisir son dragon
+
+- **Emplacement** : Arène, choix et écran de fin
+- **Reproduction** : Lancer un duel à la manette
+- **Cause** : Aucun bouton n'était sélectionné
+- **Correction** : Sélectionner le premier dragon, puis « Continuer »
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : télé simulée (Xbox)
+
+### F257 · Reconnexion : les orbes au-delà de 60 disparaissent
+
+- **Emplacement** : Collecteur, retour en jeu
+- **Reproduction** : Quitter avec plus de 60 orbes, puis revenir
+- **Cause** : Le plafond de 60 coupait aussi les orbes déjà gagnées
+- **Correction** : Le plafond ne vise plus que l'absence
+- **Statut** : programmé · synchronisé · testé automatiquement
+- **Preuve** : Test offline
+
+### F258 · Roll : prix d'adoption périmé après une Renaissance
+
+- **Emplacement** : Socles du Roll
+- **Reproduction** : Tirer un lézard, faire un Rebirth, lire la plaque
+- **Cause** : Prix écrit une seule fois, à la révélation
+- **Correction** : Plaque et touche F suivent les Renaissances
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Plaque et invite avant et après un Rebirth, PC
+
+### F261 · Équipe complète : habitat vidé sans avertir, compagnon perdu
+
+- **Emplacement** : Écran Compagnons
+- **Reproduction** : Avec 3 compagnons, en choisir un autre
+- **Cause** : Remplacement fait avant l'avertissement
+- **Correction** : Avertir d'abord ; même espèce : prendre sa place
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : « Emmener Galopin des Brises ? », PC
+
+### F262 · Force : « Œuf porté sans ralentir » annonce un poids faux
+
+- **Emplacement** : Écran Améliorations, carte Force
+- **Reproduction** : Force niveau 14, porter un œuf Gros
+- **Cause** : Le texte oubliait le ralenti dû à la taille
+- **Correction** : Afficher le vrai ralenti d'un œuf Gros
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Carte Force, PC
+
+### F263 · Carte d'éclosion : chiffres plus bas que la fiche du dragon
+
+- **Emplacement** : Carte d'éclosion
+- **Reproduction** : Au Rebirth 10, éclore puis ouvrir la fiche
+- **Cause** : Valeurs brutes, sans les bonus du joueur
+- **Correction** : Même calcul que la fiche du dragon
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Carte d'éclosion et fiche du dragon : mêmes chiffres, PC
+
+### F272 · Qualité « Auto » : le niveau monte et descend sans fin
+
+- **Emplacement** : Réglages graphiques, mode Auto
+- **Reproduction** : Appareil à 45 images/s en Élevé, 60 en Moyen
+- **Cause** : Le jeu oubliait que le niveau n'avait pas tenu
+- **Correction** : Attendre 4 fois plus avant de réessayer
+- **Statut** : programmé · synchronisé · testé automatiquement
+- **Preuve** : Test graphismes
+
+### F284 · Colisée : l'herbe et les pavés scintillent pendant les duels
+
+- **Emplacement** : Colisée, autour de la piste
+- **Reproduction** : Lancer un duel et regarder autour de la piste
+- **Cause** : Herbe et pavés exactement à la même hauteur
+- **Correction** : Pavés remontés de 0,1
+- **Statut** : programmé · synchronisé
+- **Preuve** : Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché
+
+### F299 · Grands disques d'or en l'air sur les habitats fermés
+
+- **Emplacement** : Les 4 bases, habitats 3 à 8
+- **Reproduction** : Faire 3 Rebirths, regarder les habitats fermés
+- **Cause** : Les anneaux suivent la hauteur des nids surélevés
+- **Correction** : Anneaux posés au sol
+- **Statut** : programmé · synchronisé
+- **Preuve** : Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché
+
+### F302 · Boutons du jeu coupés derrière une fenêtre ouverte
+
+- **Emplacement** : Toutes les fenêtres, écrans 16/9 et téléphone
+- **Reproduction** : Ouvrir Selles : « Rebirt » et « onture » dépassent du cadre
+- **Cause** : L'interface de jeu restait entière derrière la fenêtre
+- **Correction** : Une zone touchée par la fenêtre s'efface ; les autres restent
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC, téléphone, tablette et télé simulés, planches 10, 17 et 18
+
+### F304 · Cadeau du jour : petit bouton sans nom, fenêtre dans l'ancien style
+
+- **Emplacement** : Colonne de gauche, fenêtre des cadeaux
+- **Reproduction** : Finir l'introduction, ouvrir les cadeaux
+- **Cause** : Écran fait avant la nouvelle interface
+- **Correction** : Case « Cadeau » comme les autres, à droite d'Arène si la place manque ; fenêtre refaite avec le cadre du jeu
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après, planches 10, 18 et 19 ; cadeau vraiment récupéré sur PC et téléphone simulé
+
+### F305 · Scènes : « Continuer » sous les rayons, « Passer » coupé, boutons trop petits au doigt
+
+- **Emplacement** : Éclosion, fusion, Rebirth
+- **Reproduction** : Faire éclore un œuf sur téléphone
+- **Cause** : Ordre d'affichage commun à toute la scène ; hauteur calculée pour un grand écran
+- **Correction** : Boutons du jeu devant les rayons ; 42 pixels de haut au moins sur téléphone (28 avant)
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après, planches 17 et 19
+
+### F307 · Duel : noms et attaques coupés sur les cartes de choix
+
+- **Emplacement** : Arène, PC, téléphone et télé
+- **Reproduction** : Choisir Croc-Venin : la carte affiche « 3. »
+- **Cause** : Texte ajusté à une taille, affiché à une autre ; cartes trop étroites
+- **Correction** : Texte mesuré à sa taille finale, cartes plus larges, écriture d'au moins 12 pixels sur téléphone
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après, planches 13 et 17 ; tous les textes tiennent dans leur cadre
+
+### F308 · Roll : panneau d'ancien style, chances difficiles à comparer, « Objectif » dessous
+
+- **Emplacement** : Socles des lézards
+- **Reproduction** : S'approcher du levier, ouvrir les probabilités
+- **Cause** : Panneau fait avant la nouvelle interface ; deux façons d'écrire une chance
+- **Correction** : Panneau refait, une ligne par rareté, « Objectif » caché pendant ce temps
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après, planches 11, 17 et 18
+
+### F310 · Un arbre ou un mur passe devant la caméra et cache tout l'écran
+
+- **Emplacement** : Prairie et forêt, porte-crâne des bases, gradins du Colisée
+- **Reproduction** : Courir sous les arbres de la prairie avec un œuf
+- **Cause** : Décor sans collision : la caméra de Roblox ne le voit pas
+- **Correction** : Ce qui passe entre la caméra et le joueur devient presque transparent, puis revient ; gradins et torches cachés côté caméra pendant un duel
+- **Statut** : programmé · synchronisé
+- **Preuve** : tests/formedecor.spec.luau ; effacement puis retour mesurés en jeu ; image à regarder, Studio affiché
+
+### F311 · Poursuite : titre sur la tête du gardien, voile rouge sur les boutons, deux consignes à la fois
+
+- **Emplacement** : Vol d'un œuf
+- **Reproduction** : Voler un œuf et regarder l'écran
+- **Cause** : Chaque effet s'affichait au centre, sans tenir compte des autres
+- **Correction** : Titre du gardien en bas, voile sous les boutons, une seule consigne, jauge cachée quand le gardien est loin
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Interface finale, planche 09
+
+### F312 · Introduction : « Suis le chemin doré », mais on ne le voit pas
+
+- **Emplacement** : Base, pelouse et village
+- **Reproduction** : Commencer une partie et chercher le chemin
+- **Cause** : Ruban posé au ras du sol, caché par les pavés et l'herbe
+- **Correction** : Ruban et flèches relevés au-dessus des pavés
+- **Statut** : programmé · synchronisé
+- **Preuve** : Hauteurs mesurées en jeu ; image à regarder, Studio affiché
+
+### F313 · L'œuf à voler est caché dans un gros œuf de décor
+
+- **Emplacement** : Les 48 nids
+- **Reproduction** : Regarder un nid de près avant de voler l'œuf
+- **Cause** : Le modèle du nid contenait déjà un œuf, plus gros que celui à voler
+- **Correction** : Œuf de décor remplacé par un coussin ; l'œuf à voler est posé dessus
+- **Statut** : programmé · synchronisé
+- **Preuve** : 48 nids mesurés en jeu ; image à regarder, Studio affiché
+
+### F314 · Plaques presque noires sur les chemins, troncs noirs, bord du pavage en dents de scie
+
+- **Emplacement** : Biomes 2, 4 et 10 (chemins), forêt (troncs), biomes 9 et 12 (pavage)
+- **Reproduction** : Traverser la forêt à pied
+- **Cause** : Couleurs sombres écrasées à l'import des modèles ; rangées de pavés décalées
+- **Correction** : Huit modèles recolorés, 48 rangées de pavés réalignées
+- **Statut** : programmé · synchronisé
+- **Preuve** : Couleurs et rangées relues sur les modèles ; image à regarder, Studio affiché
 
 
 ## Fiches P3
@@ -1071,7 +1595,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Finition
 - **Correction** : Masquer le bouton, effets remplis
 - **Statut** : programmé · synchronisé
-- **Preuve** : Partie débutant complète, profil isolé Audit_debutant_7 : cadeau pris (0 → 150 pièces), « Plus tard » retiré ; illustrations à revoir, Studio affiché
+- **Preuve** : Cadeau pris (0 → 150 pièces), « Plus tard » retiré ; illustrations 3D à revoir, Studio affiché
 
 ### F40 · Duel : texte « 0 / 1260 » sur une jauge pleine
 
@@ -1079,8 +1603,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Début d'une manche
 - **Cause** : Texte non réinitialisé
 - **Correction** : Réinitialiser
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Début de manche, téléphone simulé (Galaxy A06) : jauge et chiffre d'accord
 
 ### F45 · Sac : « comptoir » et « bassin » dépassés
 
@@ -1098,7 +1622,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Taille du texte
 - **Correction** : Agrandir
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 06_colisee_avant_apres.jpg
+- **Preuve** : Avant et après, planche 06
 
 ### F47 · Même icône pour « Son » et « Effets »
 
@@ -1107,7 +1631,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Icône partagée
 - **Correction** : Icône propre
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 11_fenetres_finales.jpg
+- **Preuve** : Avant et après, planche 10
 
 ### F52 · Capture titrée « Impossible », ancien message encore affiché
 
@@ -1115,17 +1639,17 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Se faire attraper
 - **Cause** : Type de message générique
 - **Correction** : Titre « Attrapé ! », ancien message retiré
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : « Attrapé ! » seul à l'écran, PC
 
 ### F61 · Nom des gardiens coupé par le décor
 
 - **Emplacement** : Biomes
 - **Reproduction** : Regarder un gardien
 - **Cause** : Étiquette dans le décor
-- **Correction** : Étiquette au-dessus
-- **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : nom au-dessus du décor, 12 biomes regardés
+- **Correction** : Nom devant le décor, effacé au-delà de 120 studs
+- **Statut** : programmé · synchronisé
+- **Preuve** : 12 biomes regardés le 22 décembre ; nom passé devant le décor depuis, mesuré en jeu ; image à regarder, Studio affiché
 
 ### F63 · Pièces détachées dans le biome 3 (portail, planches)
 
@@ -1134,7 +1658,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : À vérifier
 - **Correction** : À vérifier
 - **Statut** : ÉCARTÉ (pas un défaut)
-- **Preuve** : pièces du décor retourné (F79), à leur place depuis la correction
+- **Preuve** : C'était le décor retourné du biome 3 (F79) ; pièces en place depuis, planche 1
 
 ### F84 · Lave affichée rouge pur
 
@@ -1143,7 +1667,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : La matière lumineuse rougit les couleurs
 - **Correction** : Teinte compensée
 - **Statut** : programmé · synchronisé · vu en jeu
-- **Preuve** : 01_biomes_1_a_6_avant_apres.jpg
+- **Preuve** : Avant et après, planche 03
 
 ### F85 · Panneaux des biomes 10 à 12 sans numéro
 
@@ -1170,7 +1694,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Un seul faisceau plat
 - **Correction** : Rideaux de lumière
 - **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Preuve** : Écrit et synchronisé ; image à regarder, Studio affiché
 
 ### F95 · « Quitter » (piste) sous le bandeau de l'introduction
 
@@ -1196,8 +1720,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Lancer un duel
 - **Cause** : Taille de texte automatique
 - **Correction** : Taille plafonnée
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Tailles relevées en jeu : « Annuler » 103 × 31, « Quitter l'entraînement » 382 × 56
 
 ### F99 · Lézards : un onglet seul décentre le titre
 
@@ -1223,8 +1747,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Recevoir le conseil Index
 - **Cause** : Bouton trop près du compteur
 - **Correction** : Colonne de gauche un peu plus basse
-- **Statut** : programmé · synchronisé
-- **Preuve** : Partie débutant complète, profil isolé Audit_debutant_7 : plus de contact entre le compteur de vitesse et la colonne ; halo d'Index pas encore revu
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Conseil Index avec son halo : ne touche plus le compteur de vitesse, téléphone simulé (Galaxy A06)
 
 ### F102 · Index, Mutations : « Normal » est un cercle vide
 
@@ -1259,8 +1783,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Tourner en vol
 - **Cause** : Mauvais nom d'os
 - **Correction** : Nom corrigé
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Mesuré en vol : cou droit en ligne droite, tête tournée de 17 à 18° du côté du virage, à droite comme à gauche
 
 ### F109 · Mise à jour du serveur pendant un duel classé : défaite pour abandon
 
@@ -1304,8 +1828,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Tenir la touche devant un nid la nuit
 - **Cause** : Refus silencieux
 - **Correction** : Le refus est annoncé
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Nid touché pendant la nuit, téléphone simulé (Galaxy A06) : le refus est écrit
 
 ### F121 · Voleur rattrapé tard dans la nuit jamais ramené au village
 
@@ -1313,8 +1837,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Se faire prendre plus de 20 s après la tombée de la nuit
 - **Cause** : Retour essayé une seule fois, à 20 s
 - **Correction** : Vérifié pendant toute la nuit
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Rattrapé 25 s après la tombée de la nuit : ramené au village (mesuré en jeu, Studio réduit)
 
 ### F123 · Piste : « Quitter » laisse le joueur planté sur le cercle
 
@@ -1331,8 +1855,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Un voisin fait éclore son œuf pendant qu'on est loin, puis revenir
 - **Cause** : L'état voulu par le serveur n'était pas publié
 - **Correction** : État publié et relu
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Aller-retour : les effets éteints par le serveur restent éteints (mesuré en jeu, Studio réduit)
 
 ### F130 · Les œufs rares penchent de plus en plus au lieu de vibrer
 
@@ -1340,8 +1864,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Laisser un œuf Épique plusieurs minutes dans son nid
 - **Cause** : Rotations ajoutées les unes aux autres
 - **Correction** : Vibration autour de la pose de repos
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : 150 s d'affilée : inclinaison stable à 3,2° (mesuré en jeu, Studio réduit)
 
 ### F131 · Ajouter un lézard fait sauter les autres d'un couloir à l'autre
 
@@ -1349,8 +1873,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Obtenir un nouveau lézard pendant que d'autres travaillent
 - **Cause** : Le couloir dépendait du rang dans la liste
 - **Correction** : Chaque lézard garde son couloir
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Un lézard part au repos puis revient : les autres gardent leur couloir, plus grand pas 0,4 stud (mesuré en jeu, Studio réduit)
 
 ### F132 · Renaissance validée en selle : la scène prend la caméra en plein vol
 
@@ -1358,8 +1882,8 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Reproduction** : Valider en volant et voler encore deux minutes
 - **Cause** : L'attente expirait sans revérifier
 - **Correction** : Scène sautée si le joueur vole toujours
-- **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Rebirth validé en plein vol : aucune scène, caméra gardée ; elle part une fois au sol (mesuré en jeu, Studio réduit)
 
 ### F133 · Arriver pendant un duel : dragons figés
 
@@ -1368,7 +1892,7 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Cause** : Seuls les dragons ajoutés ensuite étaient animés
 - **Correction** : Les dragons déjà présents le sont aussi
 - **Statut** : programmé · synchronisé
-- **Preuve** : à venir
+- **Preuve** : Relu seulement : il faut un deuxième joueur qui arrive pendant une manche
 
 ### F134 · Depuis la base voisine, le chemin traverse son mur
 
@@ -1388,6 +1912,15 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 - **Statut** : programmé · synchronisé · testé automatiquement
 - **Preuve** : cheminlumiere.spec
 
+### F137 · Cristaux du village et des bases : de simples pavés de verre
+
+- **Emplacement** : Shared/Util/Build, village, bases
+- **Reproduction** : Regarder un cristal de près
+- **Cause** : Une pièce rectangulaire en verre
+- **Correction** : Deux formes à facettes, même taille et même nombre de pièces
+- **Statut** : programmé · synchronisé
+- **Preuve** : 261 cristaux remplacés, aucun pavé restant (compté en jeu) ; image à regarder, Studio affiché
+
 ### F138 · « À découvrir » écrit en deux tailles
 
 - **Emplacement** : Client/UI/Cartes
@@ -1401,25 +1934,1024 @@ Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/`. Le jeu n'est pas publié ; la sauv
 
 - **Emplacement** : Client/Controllers/CadeauxFx
 - **Reproduction** : Ouvrir une fenêtre
-- **Cause** : Interface à part, jamais assombrie ; centre à 44 au lieu de 72
-- **Correction** : À corriger
-- **Statut** : OUVERT
-- **Preuve** : à venir
+- **Cause** : Interface à part, à une place fixe, jamais assombrie
+- **Correction** : Il suit la colonne de gauche du HUD et se cache avec elle
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Bouton sous « Arène » ou à sa droite, caché par les fenêtres : PC, téléphones, tablettes et télé simulés
 
 ### F143 · « Tes œufs et tes biomes » : pastille verte sur le poids
 
 - **Emplacement** : Client/UI/Ecrans/Ameliorations
 - **Reproduction** : La forge, Détails
 - **Cause** : Trois éléments trop serrés
-- **Correction** : À corriger
-- **Statut** : OUVERT
-- **Preuve** : à venir
+- **Correction** : La pastille du biome a sa propre place
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : La forge, Détails : poids lisible, PC et téléphone simulé (Galaxy A06)
 
 ### F145 · Rebirth : coches plus basses que leur texte
 
 - **Emplacement** : Client/UI/Ecrans/Rebirth
 - **Reproduction** : Ouvrir Rebirth
 - **Cause** : Alignement
-- **Correction** : À corriger
-- **Statut** : OUVERT
-- **Preuve** : à venir
+- **Correction** : Coches alignées sur la première ligne du texte
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après, planche 10
+
+### F146 · Fossé et mer visibles entre la pelouse et les collines
+
+- **Emplacement** : Tout le tour du village et du Colisée
+- **Reproduction** : Voler près du bord du village et regarder vers le bas
+- **Cause** : La pelouse s'arrêtait au mur invisible, les collines commencent 4 à 14 studs plus loin
+- **Correction** : Pelouse prolongée de 18 studs, sous les collines
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : Balayage de la carte construite, en jeu : 11 trous avant, aucun visible après (2 cases hors de la carte) ; 12 biomes sans trou ; test basereference (échec vérifié sur l'ancien code)
+
+### F152 · Rebirth au téléphone : dernière ligne hors de sa carte
+
+- **Emplacement** : Client/UI/Ecrans/Rebirth
+- **Reproduction** : Ouvrir Rebirth sur un petit téléphone
+- **Cause** : Réduction du texte coupée faute de retour à la ligne
+- **Correction** : Retour à la ligne remis
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (Galaxy A06)
+
+### F154 · Téléphone : petits boutons de 17 à 23 pixels de haut
+
+- **Emplacement** : Client/UI/Kit
+- **Reproduction** : Toucher un filtre ou une pastille
+- **Cause** : Tailles prévues pour la souris
+- **Correction** : Hauteur minimale plus grande sur téléphone
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Contrôle automatique des tailles : 0 remarque sur les fenêtres principales
+
+### F156 · Télé : jauge « Puissance » hors de son panneau
+
+- **Emplacement** : Client/UI/Ecrans/Dragons
+- **Reproduction** : Ouvrir la fiche d'un dragon à la manette
+- **Cause** : Portrait trop haut
+- **Correction** : Portrait ajusté à la place qui reste
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : télé simulée (Xbox)
+
+### F158 · Sac : onglet « Fioles » toujours vide
+
+- **Emplacement** : Client/UI/Hud
+- **Reproduction** : Ouvrir le Sac
+- **Cause** : Aucune action du jeu ne donne encore de fiole
+- **Correction** : L'onglet apparaît quand le joueur en possède une
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC et téléphone simulé, avec et sans fiole
+
+### F159 · Cadeau récupéré : gerbe de pièces 58 pixels trop haut
+
+- **Emplacement** : Client/Controllers/CadeauxFx
+- **Reproduction** : Récupérer un cadeau
+- **Cause** : Hauteur de la barre Roblox comptée deux fois
+- **Correction** : Un seul repère pour toute la fenêtre
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Pièces au bon endroit, PC et téléphone simulé (iPhone 16 Pro)
+
+### F163 · Téléphone : première lettre du titre d'éclosion cachée
+
+- **Emplacement** : Client/UI/Resultat
+- **Reproduction** : Faire éclore un œuf sur un téléphone
+- **Cause** : Largeur des boutons Roblox non comptée
+- **Correction** : Titre décalé de leur largeur réelle
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Titre entier : iPhone 16 Pro simulé ; Galaxy A06 simulé, planche 17
+
+### F164 · Téléphone à encoche : scènes coupées net sur les côtés
+
+- **Emplacement** : Client/Controllers/FusionFx, RenaissanceFx, SensationsFx
+- **Reproduction** : Fusionner deux dragons sur un téléphone
+- **Cause** : Fonds limités à la zone sûre de l'écran
+- **Correction** : Les fonds vont jusqu'au bord
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Fusion avant et après, planche 17
+
+### F165 · Téléphone : notification sous la consigne de l'introduction
+
+- **Emplacement** : Client/UI/Notifs
+- **Reproduction** : Recevoir une notification pendant l'introduction
+- **Cause** : Même place à l'écran
+- **Correction** : Notification sous la consigne
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (Galaxy A06)
+
+### F166 · « Objectif » replié garde l'ombre du panneau déplié
+
+- **Emplacement** : Client/UI/Hud
+- **Reproduction** : Replier la carte « Objectif »
+- **Cause** : Ombre de hauteur fixe
+- **Correction** : L'ombre suit la carte
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC 1366
+
+### F167 · Étoile du propriétaire par-dessus Rebirth, Arène et les fenêtres
+
+- **Emplacement** : Client/UI/AdminPanel
+- **Reproduction** : Jouer avec le compte du propriétaire
+- **Cause** : Place fixe, jamais cachée
+- **Correction** : Cachée pendant les fenêtres et les duels (fini par F177)
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Voir F177
+
+### F170 · Téléphone : les onglets glissent de 44 pixels sous le doigt
+
+- **Emplacement** : Client/UI/Fenetre
+- **Reproduction** : Changer d'onglet juste après l'ouverture
+- **Cause** : La barre Roblox rétrécit quand le tchat est caché
+- **Correction** : La plus grande largeur vue est gardée
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (iPhone 16 Pro) et téléphone simulé (Galaxy A06)
+
+### F172 · Carte de transport : « Très difficile » couvre le texte
+
+- **Emplacement** : Client/UI/Hud
+- **Reproduction** : S'approcher d'un œuf lourd
+- **Cause** : Largeur partagée au hasard
+- **Correction** : Le mot de droite prend sa place d'abord
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (Galaxy A06)
+
+### F173 · Petit téléphone : la jauge du gardien barre son texte
+
+- **Emplacement** : Client/Controllers/SensationsFx
+- **Reproduction** : Voler un œuf sur un petit téléphone
+- **Cause** : Place en pixels
+- **Correction** : Place en proportion de l'écran
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (Galaxy A06)
+
+### F175 · Téléphone : bulle de conseil sur le cadeau et le joystick
+
+- **Emplacement** : Client/UI/Tutoriel
+- **Reproduction** : Recevoir un conseil qui montre un bouton
+- **Cause** : Bulle envoyée dans un coin
+- **Correction** : Toujours en haut, au centre
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (Galaxy A06)
+
+### F177 · Étoile du propriétaire sur les commandes du téléphone
+
+- **Emplacement** : Client/UI/AdminPanel
+- **Reproduction** : Jouer au téléphone avec le compte du propriétaire
+- **Cause** : Place fixe
+- **Correction** : À côté d'Index, seulement quand rien n'est ouvert
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (Galaxy A06)
+
+### F179 · Petit écran : « Quitter » de la piste au milieu de la vue
+
+- **Emplacement** : Client/Controllers/PisteFx
+- **Reproduction** : Courir sur la piste au téléphone
+- **Cause** : Place fixe, 108 pixels sous le haut
+- **Correction** : Sous Accueil et Sauvage, ou sous la bulle
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (Galaxy A06)
+
+### F182 · « À pied » caché sous le halo du conseil
+
+- **Emplacement** : Client/UI/Hud
+- **Reproduction** : Recevoir le conseil « Monture »
+- **Cause** : Étiquette collée au bouton
+- **Correction** : Étiquette écartée du halo
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (Galaxy A06)
+
+### F187 · Téléphone : icône du tchat sur la fenêtre après une fusion
+
+- **Emplacement** : Client/Controllers/Scene, FusionFx
+- **Reproduction** : Fusionner, puis revenir à la fenêtre
+- **Cause** : Tchat rendu alors qu'une fenêtre est ouverte
+- **Correction** : Module commun aux scènes
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après, téléphone simulé (Galaxy A06)
+
+### F188 · Annonce d'œuf rare sous la consigne de l'introduction
+
+- **Emplacement** : Client/UI/Notifs
+- **Reproduction** : Arriver pendant une annonce
+- **Cause** : Même place à l'écran
+- **Correction** : Pas d'annonce avant la fin de l'introduction
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC, avant et après
+
+### F189 · Flèche d'aide posée sur « Rebirth »
+
+- **Emplacement** : Client/UI/Tutoriel
+- **Reproduction** : Suivre un conseil dont la cible est à gauche
+- **Cause** : La cible était derrière la colonne de boutons
+- **Correction** : La flèche reste entre les deux colonnes
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC 1366, avant et après
+
+### F190 · Fioles au téléphone : une phrase couvre « Puissance »
+
+- **Emplacement** : Client/UI/Ecrans/Fioles
+- **Reproduction** : Ouvrir Fioles sur un petit téléphone
+- **Cause** : Carte trop basse
+- **Correction** : Carte plus haute
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (Galaxy A06), avant et après
+
+### F194 · Choisir sa monture comme compagnon renvoie l'autre pour rien
+
+- **Emplacement** : Client/UI/Ecrans/Compagnons
+- **Reproduction** : En selle, choisir sa monture comme compagnon
+- **Cause** : L'autre partait avant le refus du serveur
+- **Correction** : Le refus est vérifié d'abord
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC 1366
+
+### F196 · « Quitter » de la piste rallumé après une scène
+
+- **Emplacement** : Client/Controllers/PisteFx
+- **Reproduction** : Courir, puis lancer un duel
+- **Cause** : La scène rallumait tout
+- **Correction** : Bouton coupé à la fin de la course
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC 1366
+
+### F197 · Biomes : une porte ou une grotte sans sa lumière
+
+- **Emplacement** : ServerScriptService/Server/World/Monde9
+- **Reproduction** : Comparer les biomes la nuit
+- **Cause** : Les lumières ignorées comptaient dans le plafond
+- **Correction** : Seules les lumières posées comptent, plafond 11
+- **Statut** : programmé · synchronisé
+- **Preuve** : Comptées en jeu : 8 à 11 par biome ; image à regarder, Studio affiché
+
+### F198 · Télé : carte « Objectif » à moitié sous le panneau du Roll
+
+- **Emplacement** : Client/UI/Hud
+- **Reproduction** : Aller aux socles à la manette
+- **Cause** : Même coin de l'écran
+- **Correction** : La carte se retire
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : télé simulée (Xbox), avant et après, planche 18
+
+### F200 · Trois notifications de suite couvrent « Réglages »
+
+- **Emplacement** : Client/UI/Notifs, Hud
+- **Reproduction** : Recevoir trois annonces
+- **Cause** : Pile sans limite de hauteur
+- **Correction** : Jamais plus haut que la colonne de droite
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après sur PC, planche 19 ; tablette simulée (iPad)
+
+### F201 · « Quitter » encore proposé sous le résultat d'un duel
+
+- **Emplacement** : Client/Controllers/AreneFx
+- **Reproduction** : Finir un duel
+- **Cause** : Bouton oublié
+- **Correction** : Caché dès le résultat
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC
+
+### F203 · Carte « Objectif » : la flèche ne change jamais de sens
+
+- **Emplacement** : Client/UI/Hud
+- **Reproduction** : Replier puis déplier la carte
+- **Cause** : Une liste ignore la rotation de ses éléments
+- **Correction** : Image lue à l'envers
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC et tablette simulée
+
+### F204 · Petit téléphone : « Accueil » couvre la plaque d'argent
+
+- **Emplacement** : Client/UI/Hud
+- **Reproduction** : Regarder le haut de l'écran
+- **Cause** : Boutons centrés sans regarder la plaque
+- **Correction** : Ils se décalent juste assez
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (Galaxy A06), avant et après
+
+### F205 · Téléphone : flèche d'« Objectif » trop petite pour un doigt
+
+- **Emplacement** : Client/UI/Hud
+- **Reproduction** : Replier la carte au doigt
+- **Cause** : 21 × 19 pixels
+- **Correction** : Tout l'en-tête répond
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (Galaxy A06)
+
+### F207 · Résultat de duel : grand vide, ou texte sous « Continuer »
+
+- **Emplacement** : Client/Controllers/AreneFx
+- **Reproduction** : Gagner un duel classé avec récompenses
+- **Cause** : Panneau de hauteur fixe
+- **Correction** : Hauteur selon le nombre de lignes
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC, téléphone et télé simulés, planche 13
+
+### F209 · Arène : liste des dragons vide après « Passer »
+
+- **Emplacement** : ServerScriptService/Server/Services/ArenaService
+- **Reproduction** : Passer l'introduction, ouvrir l'Arène
+- **Cause** : Liste lue seulement à certaines actions
+- **Correction** : Relue à chaque changement de la collection
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : Test arene_serveur ; PC, avant et après
+
+### F210 · « La nuit tombe » affichée après le lever du jour
+
+- **Emplacement** : Client/UI/Notifs
+- **Reproduction** : Garder une fenêtre ouverte pendant la nuit
+- **Cause** : Annonce gardée en attente
+- **Correction** : Jour et nuit s'effacent l'un l'autre
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Tablette simulée, avant et après
+
+### F211 · Contenu des fenêtres collé au cadre doré
+
+- **Emplacement** : Client/UI/Fenetre
+- **Reproduction** : Ouvrir une fenêtre
+- **Cause** : Marge oubliée
+- **Correction** : Marge ajoutée partout
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après, planche 10
+
+### F212 · Liserés bleus et icônes au trait sur le parchemin
+
+- **Emplacement** : Client/UI/Kit, Ecrans
+- **Reproduction** : Ouvrir Arène, Réglages ou Sac
+- **Cause** : Couleurs d'un ancien thème
+- **Correction** : Liserés bruns, icônes du jeu
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC, planches 10 et 11
+
+### F213 · Fusion : phrases peu claires
+
+- **Emplacement** : Client/UI/Ecrans/Fusion
+- **Reproduction** : Ouvrir Fusion
+- **Cause** : « Aucun habitat » au lieu de dire que rien ne produit
+- **Correction** : Phrases réécrites
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après, planche 10
+
+### F214 · Montures : la vitesse en vol n'est pas donnée
+
+- **Emplacement** : Client/UI/Ecrans/Montures
+- **Reproduction** : Ouvrir Montures
+- **Cause** : Seule la vitesse au sol était écrite
+- **Correction** : Ligne « En vol », une icône par sorte de vitesse
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après, planche 10
+
+### F216 · Un dragon sans rôle reste sans habitat, sans message
+
+- **Emplacement** : ServerScriptService/Server/Services/MountService
+- **Reproduction** : Renvoyer un compagnon, habitats libres
+- **Cause** : Rien ne le replaçait
+- **Correction** : Il prend un habitat libre, sinon le jeu le dit
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : Test transactions ; PC
+
+### F219 · Pastilles des onglets périmées
+
+- **Emplacement** : Client/UI/Fenetre, Hud
+- **Reproduction** : Utiliser une fiole
+- **Cause** : Nombre écrit à l'ouverture seulement
+- **Correction** : Pastilles suivies en direct
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : téléphone simulé (Galaxy A06) : 2, puis 1, puis plus rien
+
+### F220 · Une annonce déjà lue revient à chaque fermeture de fenêtre
+
+- **Emplacement** : Client/UI/Notifs
+- **Reproduction** : Recevoir une annonce, ouvrir puis fermer une fenêtre
+- **Cause** : Remise en attente sans regarder si elle a été lue
+- **Correction** : Lue 1,2 s : elle ne revient pas
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC : annonce longue vue une fois, annonce brève revue une fois
+
+### F221 · Textes flous : cadenas de la fusion, force, durées, noms des œufs
+
+- **Emplacement** : Client/UI/Ecrans
+- **Reproduction** : Lire Fusion, La forge, Mes œufs
+- **Cause** : Phrases trop courtes ou en minutes
+- **Correction** : Phrases complètes, durées en heures, nom entier de l'œuf
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC, planches 10 et 19
+
+### F223 · Couronnes et gemmes des cartes rognées en haut des listes
+
+- **Emplacement** : Client/UI/Kit, Ecrans/Lezards
+- **Reproduction** : Ouvrir Dragons ou Lézards avec des raretés hautes
+- **Cause** : Marge du haut plus petite que l'ornement
+- **Correction** : Marge calculée d'après la carte
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après avec de vrais lézards adoptés, planches 10 et 19 ; téléphone simulé, planche 17
+
+### F228 · Conseil « encore de la place » alors que la base est pleine
+
+- **Emplacement** : Conseil « Un deuxième dragon »
+- **Reproduction** : Passer l'introduction, puis faire éclore un œuf
+- **Cause** : Le dragon offert n'était pas compté
+- **Correction** : Conseil retiré dès que le joueur a deux dragons
+- **Statut** : programmé · synchronisé · testé automatiquement
+- **Preuve** : Test assistance
+
+### F230 · Plaque du lézard : « LéGENDAIRE » et vitesse coupée
+
+- **Emplacement** : Socles de Roll
+- **Reproduction** : Tirer un lézard légendaire
+- **Cause** : Accents oubliés, chiffre après la virgule retiré
+- **Correction** : Accents en majuscules, vitesse avec sa virgule
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Plaque d'un lézard légendaire, PC
+
+### F231 · Relancer efface les lézards non adoptés, sans le dire
+
+- **Emplacement** : Conseil du premier Roll
+- **Reproduction** : Tirer un lézard rare, puis relancer
+- **Cause** : Le conseil disait « autant que tu veux »
+- **Correction** : Le conseil prévient avant de relancer
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Bulle dépliée, téléphone simulé (Galaxy A06)
+
+### F232 · « Incubateur libre » demandé alors que tout est occupé
+
+- **Emplacement** : Menu Œufs, bouton Incuber
+- **Reproduction** : Trois œufs en incubation, en poser un quatrième
+- **Cause** : Un seul message pour deux cas différents
+- **Correction** : Message à part quand tout est occupé
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : « Tes incubateurs sont occupés : range-le en réserve », téléphone simulé (iPhone 16 Pro)
+
+### F233 · Longue incubation affichée « 480 min 0 s »
+
+- **Emplacement** : Incubateurs de la base
+- **Reproduction** : Incuber un œuf primordial, puis appuyer dessus
+- **Cause** : Temps toujours écrit en minutes
+- **Correction** : Écrire « 8 h 00 » à partir d'une heure
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : « Incubation 10 h 00 », PC
+
+### F234 · Éclosion : « ArcEnCiel » au lieu de « Arc-en-ciel »
+
+- **Emplacement** : Message d'éclosion
+- **Reproduction** : Faire éclore un œuf Arc-en-ciel
+- **Cause** : Nom interne affiché au joueur
+- **Correction** : Afficher le nom français du catalogue
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Fiche « Arc-en-ciel », PC
+
+### F235 · « Meilleurs récolteurs » montrait l'argent gagné
+
+- **Emplacement** : Village, panneaux de classement
+- **Reproduction** : Lire le premier panneau de classement
+- **Cause** : Mauvais titre, nombres écrits à l'anglaise
+- **Correction** : Titre « Pièces gagnées », nombres à la française
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Panneau du village, PC
+
+### F236 · Les messages citent « Mes dragons », un menu absent
+
+- **Emplacement** : Messages de la monture
+- **Reproduction** : Descendre du dragon, habitats tous pris
+- **Cause** : Ancien nom du menu resté dans les phrases
+- **Correction** : Écrire « menu Dragons, onglet Montures »
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : « Aucun habitat libre : ton dragon t'attend dans le menu Dragons », PC
+
+### F237 · Prix écrits en entier : « Il te faut 427004953 pièces »
+
+- **Emplacement** : Refus d'achat : lézards et fusion
+- **Reproduction** : Adopter un lézard cher sans assez de pièces
+- **Cause** : Nombre brut collé dans la phrase
+- **Correction** : Prix raccourci : « 427 M »
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : « Il te faut 77,7 K pièces pour adopter… », PC
+
+### F238 · Trois noms pour l'incubateur : couveuse, nid, incubateur
+
+- **Emplacement** : Base et introduction
+- **Reproduction** : Suivre l'introduction jusqu'à la base
+- **Cause** : Un mot différent selon les fichiers
+- **Correction** : Dire « incubateur » partout
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : 12 invites « Incubateur » dans la carte, aucun « couveuse » (relevé en jeu) ; l'ancien panneau de bois n'existe plus
+
+### F239 · Cinq noms pour la place d'un dragon
+
+- **Emplacement** : Améliorer, Dragons, Rebirth
+- **Reproduction** : Chercher « habitat » dans Améliorer
+- **Cause** : Anciens mots restés : dalle, place, producteurs
+- **Correction** : Dire « habitat » partout
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : La forge et Rebirth, PC, planche 10
+
+### F240 · Deux mots pour une même chose : Roll, Rebirth, autel
+
+- **Emplacement** : Améliorer, Rebirth, fusion
+- **Reproduction** : Comparer le conseil et la carte des socles
+- **Cause** : Anciens mots restés dans quatre textes
+- **Correction** : Un seul mot pour chaque chose
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : La forge, PC, planche 10
+
+### F241 · Symboles absents de la police : croix, coche, flèche
+
+- **Emplacement** : Piste, socles, introduction
+- **Reproduction** : Courir sur la piste ou adopter un lézard
+- **Cause** : La police du jeu n'a pas ces symboles
+- **Correction** : Symboles retirés : « Quitter », « ADOPTÉ ! »
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : « ADOPTÉ ! » sur PC, « Quitter » sur téléphone simulé (Galaxy A06)
+
+### F242 · Quitter un entraînement affiche « défaite classée »
+
+- **Emplacement** : Arène, écran de fin
+- **Reproduction** : Lancer un entraînement, puis le quitter
+- **Cause** : Le type de duel n'était pas regardé
+- **Correction** : « Tu as quitté l'entraînement »
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Entraînement quitté, PC
+
+### F243 · « F devant le socle » affiché aussi au téléphone
+
+- **Emplacement** : Panneau des socles de Roll
+- **Reproduction** : Lancer un Roll au téléphone ou à la manette
+- **Cause** : Touche écrite en dur
+- **Correction** : Écrire seulement « devant le socle »
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Panneau des socles, téléphone simulé (Galaxy A06)
+
+### F244 · Conseils de vol sans explication pour le téléphone
+
+- **Emplacement** : Bulles de conseil sur le vol
+- **Reproduction** : Ouvrir la bulle de vol sur un téléphone
+- **Cause** : Même texte sur tous les appareils
+- **Correction** : Texte à part qui montre les boutons de l'écran
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Bulle dépliée, téléphone simulé (Galaxy A06)
+
+### F245 · Rebirth : la hausse du prix des lézards n'est pas dite
+
+- **Emplacement** : Écran Rebirth
+- **Reproduction** : Faire un Rebirth, puis adopter un lézard
+- **Cause** : L'écran n'annonçait que la hausse des habitats
+- **Correction** : Ligne « Lézards plus chers à adopter »
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Fenêtre et question du Rebirth, planches 10 et 11
+
+### F246 · Choisir une monture vide son habitat sans prévenir
+
+- **Emplacement** : Menu Dragons, onglet Montures
+- **Reproduction** : Choisir un dragon posé dans un habitat
+- **Cause** : La demande partait sans question
+- **Correction** : Demander avant : moitié moins d'orbes
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : « Choisir Arc-Tonnerre ? », PC
+
+### F247 · « Les gardiens te poursuivent » : il n'y en a qu'un
+
+- **Emplacement** : Message après un vol d'œuf
+- **Reproduction** : Voler un œuf
+- **Cause** : Texte resté au pluriel
+- **Correction** : « Le gardien te poursuit »
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : « Cours jusqu'au village ! Le gardien te poursuit. », vol sur le nid perché, PC
+
+### F248 · Index : « Lancer un Roll » ne lance rien
+
+- **Emplacement** : Index, onglet Lézards
+- **Reproduction** : Toucher le bouton vert
+- **Cause** : Le Roll se fait maintenant sur les socles
+- **Correction** : Bouton renommé « Où les trouver ? »
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Index, onglet Lézards, PC
+
+### F249 · Objectif : majuscule de trop à « Épiques »
+
+- **Emplacement** : Objectif à l'écran
+- **Reproduction** : Arriver à l'objectif des dragons épiques
+- **Cause** : La mise en minuscules oublie le É
+- **Correction** : Écrire « épiques » directement
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : « Complète les dragons épiques de l'Index », PC
+
+### F250 · Arène : « 1 victoires »
+
+- **Emplacement** : Écran de l'arène
+- **Reproduction** : Gagner son premier duel classé
+- **Cause** : Mots toujours au pluriel
+- **Correction** : Accorder avec le nombre
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Écran Arène, PC
+
+### F251 · « Piste devant ta base » : elle est dans la base
+
+- **Emplacement** : Améliorer, bouton Force
+- **Reproduction** : Toucher Force, puis chercher la piste
+- **Cause** : Ancien emplacement resté dans le texte
+- **Correction** : « Piste draconique de ta base »
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Réponse du bouton Force, PC
+
+### F252 · Cadeaux : cartes décochées après le jour 7
+
+- **Emplacement** : Fenêtre des cadeaux
+- **Reproduction** : Récupérer le cadeau du jour 7
+- **Cause** : Le compteur repart tout de suite à zéro
+- **Correction** : Garder les 7 cartes cochées jusqu'au lendemain
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : tests/cadeaux.spec.luau ; nouvelle fenêtre regardée en jeu : les sept cartes restent cochées, « Reviens demain ! »
+
+### F253 · Deux gardiens portent le nom d'un dragon à collectionner
+
+- **Emplacement** : Biomes du volcan et de la foudre
+- **Reproduction** : Comparer les gardiens et l'Index
+- **Cause** : Magmaroc et Fulgurion sont utilisés deux fois
+- **Correction** : Renommer les deux gardiens : choix du propriétaire
+- **Statut** : ACCORD REQUIS
+- **Preuve** : Noms libres proposés : Basaltor et Voltarion
+
+### F254 · Montures : « encore trop petits » est une fausse raison
+
+- **Emplacement** : Menu Dragons, onglet Montures
+- **Reproduction** : N'avoir que des dragons communs
+- **Cause** : Un dragon ne grandit pas ; sa rareté compte
+- **Correction** : Conseiller un dragon Rare ou mieux
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Montures sans dragon assez grand, PC
+
+### F256 · Cadeaux à la manette : A et B ne font rien
+
+- **Emplacement** : Fenêtre des cadeaux
+- **Reproduction** : Revenir en jeu à la manette avec un cadeau
+- **Cause** : Aucun bouton choisi, touche B non prévue
+- **Correction** : A récupère le cadeau, B ferme la fenêtre
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : télé simulée (Xbox)
+
+### F259 · Roll : les trois raretés les plus rares ne sont pas affichées
+
+- **Emplacement** : Panneau Probabilités du Roll
+- **Reproduction** : Ouvrir Probabilités avec beaucoup de Chance
+- **Cause** : La liste s'arrêtait à 8 lignes
+- **Correction** : La 8e ligne regroupe le reste : « ou mieux »
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Probabilités avec beaucoup de chance, PC
+
+### F260 · Poser un œuf avec E : œuf pris au hasard, sans le dire
+
+- **Emplacement** : Incubateurs de la base
+- **Reproduction** : Garder plusieurs œufs en réserve, appuyer sur E
+- **Cause** : Liste lue sans ordre, message sans œuf ni durée
+- **Correction** : Le plus ancien d'abord ; rareté et durée dites
+- **Statut** : programmé · synchronisé · testé automatiquement
+- **Preuve** : Test incubateurs
+
+### F264 · Le gain par minute ne double pas la nuit
+
+- **Emplacement** : HUD, sous l'argent
+- **Reproduction** : Regarder « +X /min » quand la nuit tombe
+- **Cause** : Le HUD montrait toujours la valeur de jour
+- **Correction** : Doubler le chiffre pendant la nuit
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Argent par minute doublé la nuit, PC
+
+### F265 · Piste : « +1 force » alors que la Force monte de 2
+
+- **Emplacement** : Piste, animation de niveau
+- **Reproduction** : Gagner un niveau sur la piste
+- **Cause** : L'animation montrait les niveaux, pas la Force
+- **Correction** : Multiplier par la Force gagnée à chaque niveau
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : « +2 force », PC
+
+### F266 · Levier du Roll : il bouge et sonne sans rien tirer
+
+- **Emplacement** : Levier du Roll
+- **Reproduction** : Relancer 3 s après le tirage précédent
+- **Cause** : Le serveur refuse avant 4 s, sans message
+- **Correction** : Levier bloqué, bouton « RECHARGE… »
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Levier relancé trop tôt : « RECHARGE… », PC
+
+### F267 · Montures : vitesse à pied sans le bonus des explorateurs
+
+- **Emplacement** : Écran Montures
+- **Reproduction** : Avoir des explorateurs, ouvrir Montures
+- **Cause** : Le calcul oubliait le bonus des explorateurs
+- **Correction** : Ajouter le bonus, réduit avec un œuf
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Montures avec un explorateur, PC
+
+### F268 · Arène : le total de la semaine passée reste affiché
+
+- **Emplacement** : Écran Arène, médailles
+- **Reproduction** : Finir à 600 / 600, revenir la semaine suivante
+- **Cause** : Remise à zéro seulement au prochain gain
+- **Correction** : Envoyer 0 si la semaine a changé
+- **Statut** : programmé · synchronisé · testé automatiquement
+- **Preuve** : Test arene_serveur
+
+### F269 · Fiche du dragon : « Aller-retour » est le temps d'une orbe
+
+- **Emplacement** : Fiche du dragon
+- **Reproduction** : Lire la fiche, puis chronométrer le dragon
+- **Cause** : Nom resté d'avant les vols groupés
+- **Correction** : Libellé « Temps par orbe »
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Fiche du dragon, PC, planche 11
+
+### F270 · Attente annoncée trop courte quand les lézards débordent
+
+- **Emplacement** : Fenêtre « Pas assez de pièces »
+- **Reproduction** : Lézards débordés, tenter un achat trop cher
+- **Cause** : Calcul sur toute la production, pas sur la vente
+- **Correction** : Compter seulement ce que les lézards portent
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Même achat : 2 h 24 avec dix lézards, 8 h 08 avec un seul, PC
+
+### F271 · Piste gratuite : le biome 12 s'ouvre après 12 à 23 min de course
+
+- **Emplacement** : Piste draconique, ECONOMY.md
+- **Reproduction** : Courir sur la piste sans rien faire d'autre
+- **Cause** : La Force ne coûte plus rien, le document la faisait encore payer
+- **Correction** : Document corrigé ; garder ou ralentir la piste : choix du propriétaire
+- **Statut** : ACCORD REQUIS
+- **Preuve** : Durées calculées hors ligne ; ECONOMY.md corrigé
+
+### F273 · Premier œuf : pas d'éclosion automatique après un départ
+
+- **Emplacement** : Couveuse, tout premier œuf
+- **Reproduction** : Poser le 1er œuf, quitter avant 5 s, revenir
+- **Cause** : Éclosion programmée une seule fois, au dépôt
+- **Correction** : La reprogrammer au retour du joueur
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Départ 2 s avant l'éclosion, retour : l'œuf éclot seul (vraie déconnexion, vraie sauvegarde d'essai)
+
+### F274 · Invite « Poser » : elle garde un ancien dragon
+
+- **Emplacement** : Habitat libre
+- **Reproduction** : Fusionner le dragon proposé, appuyer sur E
+- **Cause** : Dragon figé à la création de l'invite
+- **Correction** : Refaire l'invite si ce dragon n'attend plus
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Dragon proposé devenu compagnon : l'invite propose le suivant, PC
+
+### F275 · Duel : état envoyé 60 fois par seconde au lieu de 10
+
+- **Emplacement** : Arène, pendant un duel
+- **Reproduction** : Lancer un duel et compter les envois
+- **Cause** : Envoi placé hors de la boucle à 10 pas
+- **Correction** : Envoyer seulement quand le combat avance
+- **Statut** : programmé · synchronisé · testé automatiquement
+- **Preuve** : Test arene_serveur
+
+### F276 · « Base libre » garde le décor du joueur parti
+
+- **Emplacement** : Base libérée
+- **Reproduction** : Un joueur à 6 Renaissances quitte la partie
+- **Cause** : Nombre de Renaissances jamais remis à zéro
+- **Correction** : Le remettre à 0 au départ
+- **Statut** : programmé · synchronisé · testé automatiquement
+- **Preuve** : Test depart
+
+### F277 · Panneau d'améliorations : la case grossit à chaque achat
+
+- **Emplacement** : Panneau mural d'améliorations
+- **Reproduction** : Acheter très vite la même amélioration
+- **Cause** : Taille relue en pleine animation
+- **Correction** : Retenir la taille normale à la création
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Achats très rapides : la case garde sa taille, PC
+
+### F278 · Serveur plein : l'arrivée à la base est retardée
+
+- **Emplacement** : Arrivée en jeu, 4e joueur
+- **Reproduction** : Rejoindre un serveur où 3 joueurs jouent
+- **Cause** : L'arrivée attendait la recherche des amis
+- **Correction** : Chercher les amis à part
+- **Statut** : programmé · synchronisé · testé automatiquement
+- **Preuve** : Test depart
+
+### F279 · Sac à dos : orbes portées invisibles à l'arrivée
+
+- **Emplacement** : Dos du personnage
+- **Reproduction** : Quitter avec des orbes dans le sac, revenir
+- **Cause** : Seule la réapparition mettait le sac à jour
+- **Correction** : L'afficher aussi si le personnage est déjà là
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Retour avec des orbes : sac visible sur le dos (relevé en jeu)
+
+### F280 · Départ : orbes en vol perdues selon l'ordre des événements
+
+- **Emplacement** : Départ d'un joueur, production
+- **Reproduction** : Quitter avec des orbes en vol
+- **Cause** : Suivi parfois vidé avant d'être compté
+- **Correction** : Ne rien vider tant que le profil est là
+- **Statut** : programmé · synchronisé · testé automatiquement
+- **Preuve** : Test depart
+
+### F281 · Une écoute de plus à chaque reconstruction de l'interface
+
+- **Emplacement** : HUD, bouton Œufs
+- **Reproduction** : Tourner le téléphone plusieurs fois
+- **Cause** : Écoute absente de la liste à couper
+- **Correction** : La ranger dans la liste coupée
+- **Statut** : programmé · synchronisé
+- **Preuve** : Relu seulement : le nombre d'écoutes ne se mesure pas en jeu
+
+### F282 · Décor : une écoute de plus par lumière à chaque retour
+
+- **Emplacement** : Décor lointain, petits appareils
+- **Reproduction** : S'éloigner puis revenir plusieurs fois
+- **Cause** : Écoute jamais coupée quand le décor est retiré
+- **Correction** : La couper au retrait du décor
+- **Statut** : programmé · synchronisé
+- **Preuve** : Relu seulement : le nombre d'écoutes ne se mesure pas en jeu
+
+### F283 · Biomes : les lumières des nids sont au mauvais endroit
+
+- **Emplacement** : Les 12 biomes, nids au sol
+- **Reproduction** : Aller au nid 1 du biome 1 : pas de lumière
+- **Cause** : Position écrite avant d'accrocher la lumière
+- **Correction** : Accrocher d'abord, puis placer ; ignorer les égarées
+- **Statut** : programmé · synchronisé
+- **Preuve** : Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché
+
+### F285 · Des cristaux poussent dans le levier du Roll
+
+- **Emplacement** : Les 4 bases, levier du Roll
+- **Reproduction** : Faire 2 Renaissances, aller au levier du Roll
+- **Cause** : Place des cristaux choisie avant le levier
+- **Correction** : Cristaux déplacés dans un coin libre
+- **Statut** : programmé · synchronisé
+- **Preuve** : Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché
+
+### F286 · Colisée : bannières des tours posées à l'envers
+
+- **Emplacement** : Colisée, les 4 tours
+- **Reproduction** : Regarder une tour depuis l'extérieur
+- **Cause** : L'emblème doré est tourné vers la tour
+- **Correction** : Bannières tournées d'un demi-tour
+- **Statut** : programmé · synchronisé
+- **Preuve** : Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché
+
+### F287 · Les cristaux au pied des incubateurs flottent
+
+- **Emplacement** : Les 4 bases, 12 incubateurs
+- **Reproduction** : Regarder les cristaux à côté d'un incubateur
+- **Cause** : Cristaux posés trop haut
+- **Correction** : Cristaux descendus de 1 stud
+- **Statut** : programmé · synchronisé
+- **Preuve** : Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché
+
+### F288 · Tapis de vente : la bordure de pierre est invisible
+
+- **Emplacement** : Les 4 bases, tapis de vente
+- **Reproduction** : Chercher le cadre de pierre autour du tapis
+- **Cause** : La bordure est juste sous le pavé
+- **Correction** : Bordures de pierre et d'or remontées
+- **Statut** : programmé · synchronisé
+- **Preuve** : Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché
+
+### F289 · L'eau de l'abreuvoir scintille avec la pierre
+
+- **Emplacement** : Les 4 bases, zone des lézards
+- **Reproduction** : Regarder l'abreuvoir des lézards
+- **Cause** : Eau et pierre exactement à la même hauteur
+- **Correction** : Eau remontée au-dessus du bac
+- **Statut** : programmé · synchronisé
+- **Preuve** : Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché
+
+### F290 · Bases : les bannières des tours flottent devant les tours
+
+- **Emplacement** : Les 4 bases, tours d'angle
+- **Reproduction** : Regarder une tour d'angle depuis la cour
+- **Cause** : Distance fausse depuis que les bases sont réduites
+- **Correction** : Bannières collées contre la tour
+- **Statut** : programmé · synchronisé
+- **Preuve** : Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché
+
+### F291 · Colisée : les herses est et ouest sont en l'air
+
+- **Emplacement** : Colisée, portes est et ouest
+- **Reproduction** : Regarder les barreaux des deux portes
+- **Cause** : Barreaux trop courts pour le passage
+- **Correction** : Barreaux allongés du sol au linteau
+- **Statut** : programmé · synchronisé
+- **Preuve** : Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché
+
+### F292 · Petits décors en l'air dans le village et les bases
+
+- **Emplacement** : Place du village et bases
+- **Reproduction** : Regarder de près fleurs, trophées et lanternes
+- **Cause** : Pièces posées un peu trop haut ou trop loin
+- **Correction** : Cinq familles de pièces remises au contact
+- **Statut** : programmé · synchronisé
+- **Preuve** : Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché
+
+### F293 · Statues de dragon : bout de queue et crête en l'air
+
+- **Emplacement** : Pistes d'entraînement des 4 bases
+- **Reproduction** : Regarder de près les statues de la piste
+- **Cause** : Queue mal placée et une crête en trop
+- **Correction** : Queue recollée, dernière crête retirée
+- **Statut** : programmé · synchronisé
+- **Preuve** : Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché
+
+### F294 · Le seuil de la porte scintille après 1 Rebirth
+
+- **Emplacement** : Les 4 bases, porte et allée du Roll
+- **Reproduction** : Faire 1 Rebirth, regarder le seuil
+- **Cause** : Seuil et cour exactement à la même hauteur
+- **Correction** : Seuil un peu baissé, allée du Roll remontée
+- **Statut** : programmé · synchronisé
+- **Preuve** : Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché
+
+### F295 · Décor de Rebirth planté hors du rempart, runes en l'air
+
+- **Emplacement** : Les 4 bases, bords et allée
+- **Reproduction** : Faire 6 Rebirths, faire le tour de la base
+- **Cause** : Places prévues pour les anciennes bases, plus grandes
+- **Correction** : Cristaux dedans, bannières au mur, runes au sol
+- **Statut** : programmé · synchronisé
+- **Preuve** : Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché
+
+### F296 · Les bases 3 et 4 sont plus loin de l'arche
+
+- **Emplacement** : Village, bases 3 et 4
+- **Reproduction** : Rapporter un œuf à pied en base 1, puis en base 3
+- **Cause** : Disposition voulue du village compact
+- **Correction** : Rien à changer
+- **Statut** : ÉCARTÉ (pas un défaut)
+- **Preuve** : Disposition voulue du village compact
+
+### F297 · Colisée : anneaux de la piste très proches en hauteur
+
+- **Emplacement** : Colisée, piste
+- **Reproduction** : Regarder les anneaux de la piste en duel
+- **Cause** : Écart petit, mais suffisant : pas de défaut prouvé
+- **Correction** : Pas obligatoire ; écarts agrandis quand même
+- **Statut** : ÉCARTÉ (pas un défaut)
+- **Preuve** : Aucune face confondue ; écarts agrandis quand même
+
+### F298 · Bases et pistes : couches de sol très proches
+
+- **Emplacement** : Habitats fermés, allées et pistes
+- **Reproduction** : Regarder de loin la mousse d'un habitat fermé
+- **Cause** : Écart petit, mais aucune face confondue
+- **Correction** : Pas obligatoire ; mousse un peu remontée
+- **Statut** : ÉCARTÉ (pas un défaut)
+- **Preuve** : Aucune face confondue ; mousse remontée quand même
+
+### F300 · Textes et nombres : accords, arrondis et mots différents d'un écran à l'autre
+
+- **Emplacement** : Dragons, Fusion, La forge, Roll, Lézards
+- **Reproduction** : Lire « Taille Grand », 269 pour deux dragons à 134, des chances à trois décimales
+- **Cause** : Textes assemblés mot à mot ; chaque écran arrondissait à sa façon
+- **Correction** : « Taille : Grand », « par habitat », un seul arrondi, un seul chiffre pour le ralentissement d'un œuf
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Toutes les fenêtres relues sur PC, téléphone, tablette et télé simulés ; planches 10, 11 et 17
+
+### F301 · Petites fenêtres : texte collé au cadre doré
+
+- **Emplacement** : Questions, choix, « Pas assez de pièces », « Où les trouver ? »
+- **Reproduction** : Ouvrir « Équiper les meilleurs »
+- **Cause** : Marge du parchemin absente dans les petits dialogues
+- **Correction** : Même marge partout, texte centré sous le titre
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après, planche 19
+
+### F303 · Pastille « Nuit dans » collée au bord, jauge écrasée sur téléphone
+
+- **Emplacement** : En haut à droite
+- **Reproduction** : Regarder la jauge du jour sur un petit téléphone
+- **Cause** : Largeur fixe ; hauteur calculée sans la barre de Roblox
+- **Correction** : Alignée sur Accueil et Sauvage, plus large ; la jauge garde sa place
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après, planche 17 ; PC, trois téléphones, tablette et télé simulés
+
+### F306 · Notifications trop petites, en double ou restées trop longtemps
+
+- **Emplacement** : Messages à droite
+- **Reproduction** : Lire un message pendant une fuite ; poser son premier œuf
+- **Cause** : Petit corps de texte ; la scène et le serveur annonçaient le même fait
+- **Correction** : Texte plus grand, doublons retirés
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après, planche 19
+
+### F309 · Icônes à double sens, contrastes faibles, portraits coupés net
+
+- **Emplacement** : Réglages, Index, Montures, raretés
+- **Reproduction** : Lire l'onglet « Commandes » ; ouvrir Montures avec un dragon muté
+- **Cause** : Icônes reprises d'autres boutons ; image carrée dans un cadre large
+- **Correction** : Manette et point d'interrogation, encres plus foncées, bords des portraits fondus, portrait posé sur le bas du cadre
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC, planches 10, 11 et 19 ; téléphone simulé, planche 17
+
+### F315 · Lézards : bord du haut du bouton « Plus de places » coupé
+
+- **Emplacement** : Client/UI/Ecrans/Lezards
+- **Reproduction** : Adopter un lézard, ouvrir Lézards
+- **Cause** : Bouton collé au bord de la liste qui défile, son liseré dépassait
+- **Correction** : Bouton descendu de l'épaisseur du liseré, aligné sur le titre
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Avant et après en jeu ; état final, planche 10

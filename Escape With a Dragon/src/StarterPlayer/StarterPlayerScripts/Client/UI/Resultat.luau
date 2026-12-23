@@ -11,6 +11,7 @@ local Cartes = require(UI.Cartes)
 local Donnees = require(UI.Donnees)
 local Hud = require(UI.Hud)
 local Kit = require(UI.Kit)
+local Royaume = require(UI.Royaume)
 local dim, creer, px = Kit.dim, Kit.creer, Kit.px
 
 local Resultat = {}
@@ -28,27 +29,56 @@ export type Options = {
 	duree: number, -- secondes avant la fermeture automatique
 }
 
+-- audit F305 : au téléphone, ces boutons ne faisaient que 28 pixels de haut ; 42 au moins, à la taille du doigt
+local function auDoigt(rem: number): number
+	return if Kit.doigt() then math.max(rem, 42 / Kit.rem) else rem
+end
+
 -- bouton « Passer » des cinématiques
 function Resultat.passer(gui: ScreenGui, clic: () -> ()): GuiButton
 	local b: GuiButton = nil :: any
 	Hud.avec(function()
-		b = Kit.bouton(
-			gui,
-			if Kit.manette then "Passer (B)" else "Passer",
-			{ cle = "PasserScene", c = "blanc", t = 1.2 },
-			{
-				AnchorPoint = Vector2.new(1, 1),
-				Position = dim(1, -1.6, 1, -1.6),
-				Size = dim(0, 9, 0, 3.4),
-				ZIndex = 8,
-			},
-			clic
-		).o
+		Royaume.dans(function() -- audit F305 : bouton en relief, comme dans les menus (rectangle blanc avant)
+			b = Kit.bouton(
+				gui,
+				if Kit.manette then "Passer (B)" else "Passer",
+				{ cle = "PasserScene", c = "gris", t = 1.3 },
+				{
+					AnchorPoint = Vector2.new(1, 1),
+					Position = dim(1, -1.6, 1, -1.6),
+					Size = dim(0, 10, 0, auDoigt(3.6)),
+					ZIndex = 8,
+				},
+				clic
+			).o
+		end)
 	end)
 	if Kit.manette then
 		GuiService.SelectedObject = b
 	end
 	return b
+end
+
+-- en rem : écran (W, H), échelle, largeur et hauteur de la carte, et son centre : à droite, ou au milieu d'un écran étroit
+local function mise(gui: ScreenGui): (number, number, number, number, number, number)
+	local tel = Kit.tel()
+	local W, H = gui.AbsoluteSize.X / Kit.rem, gui.AbsoluteSize.Y / Kit.rem
+	local ech = math.clamp((H - (if tel then 7.5 else 15)) / 30, 0.6, 1.2)
+	local l = 21 * ech
+	return W, H, ech, l, 30 * ech, if W > 60 then W - l / 2 - (if tel then 9 else 8) else W / 2
+end
+-- audit F305 : caméra tournée pour que le dragon visé soit au milieu de la place libre à gauche de la carte, donc sous
+-- le titre (il restait au milieu de l'écran, le titre à côté). part : 0 (aucun décalage) à 1
+function Resultat.cadrer(gui: ScreenGui, vue: CFrame, fov: number, part: number?): CFrame
+	local angle = 0
+	Hud.avec(function()
+		local W, H, _, l, _, cx = mise(gui)
+		if W > 60 then
+			local x = (cx - l / 2 - 1) / 2 - W / 2
+			angle = math.atan(x * math.tan(math.rad(fov) / 2) / (H / 2))
+		end
+	end)
+	return CFrame.new(vue.Position) * CFrame.Angles(0, angle * (part or 1), 0) * vue.Rotation
 end
 
 -- affiche la carte et attend le choix du joueur ; renvoie faux si personne n'a répondu à temps
@@ -58,10 +88,7 @@ function Resultat.montrer(gui: ScreenGui, o: Options): boolean
 	local anime = not Kit.reduit
 	Hud.avec(function()
 		local tel = Kit.tel()
-		local W, H = gui.AbsoluteSize.X / Kit.rem, gui.AbsoluteSize.Y / Kit.rem
-		local ech = math.clamp((H - (if tel then 7.5 else 15)) / 30, 0.6, 1.2)
-		local l, h = 21 * ech, 30 * ech
-		local cx = if W > 60 then W - l / 2 - (if tel then 9 else 8) else W / 2
+		local W, H, ech, l, h, cx = mise(gui)
 		local cy = H / 2 + (if tel then -2.2 else 0.6)
 		local fond = Kit.zone(gui, { Name = "Resultat", ZIndex = 5 })
 		-- pénombre du côté de la carte seulement : le dragon reste en pleine lumière
@@ -192,32 +219,35 @@ function Resultat.montrer(gui: ScreenGui, o: Options): boolean
 		end
 
 		-- boutons sous la carte
+		local hb = auDoigt(if tel then 3.6 else 4.2)
 		local bas = Kit.zone(fond, {
 			Name = "Boutons",
 			AnchorPoint = Vector2.new(0.5, 0),
 			Position = dim(0, cx, 0, cy + h / 2 + (if tel then 0.9 else 1.3)),
-			Size = dim(0, math.max(l, 24), 0, if tel then 3.6 else 4.2),
+			Size = dim(0, math.max(l, 24), 0, hb),
 			ZIndex = 4,
 		})
 		Kit.ligne(bas, 0.8, Enum.HorizontalAlignment.Center)
 		for i, b in o.boutons do
-			local x = Kit.bouton(
-				bas,
-				b[1],
-				{ cle = "Resultat_" .. i, c = b[2], i = b[3], gros = not tel, t = if tel then 1.25 else 1.45 },
-				{ LayoutOrder = i },
-				function()
-					if not fini then
-						fini, choisi = true, true
-						if b[4] then
-							b[4]()
+			Royaume.dans(function()
+				local x = Kit.bouton(
+					bas,
+					b[1],
+					{ cle = "Resultat_" .. i, c = b[2], i = b[3], gros = not tel, t = if tel then 1.25 else 1.45 },
+					{ LayoutOrder = i, Size = dim(0, 0, 0, hb) },
+					function()
+						if not fini then
+							fini, choisi = true, true
+							if b[4] then
+								b[4]()
+							end
 						end
 					end
+				)
+				if i == 1 and Kit.manette then
+					GuiService.SelectedObject = x.o
 				end
-			)
-			if i == 1 and Kit.manette then
-				GuiService.SelectedObject = x.o
-			end
+			end)
 		end
 
 		-- éclats autour de la carte

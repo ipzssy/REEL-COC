@@ -1,7 +1,7 @@
 # ASSET_IDS.md — assets Roblox importés (compte créateur, Open Cloud, 2026-12-10)
 
 Tous approuvés par la modération. **Le jeu n'est PAS publié** : ces assets sont seulement dans l'inventaire du
-créateur et dans le lieu cloud « Lieu d'Aisko_hm : 12092026_1 » (ReplicatedStorage.Assets, enregistré en version 12).
+créateur et dans le lieu cloud « Lieu du propriétaire : 12092026_1 » (ReplicatedStorage.Assets, enregistré en version 12).
 Reconstruction du dossier Assets : exécuter `tools/studio/install_assets.luau` dans Studio (mode Édition) puis enregistrer.
 
 ## Créatures (Model FBX + Decal ColorMap ; néons = 2e FBX fusionné, matériau Neon)

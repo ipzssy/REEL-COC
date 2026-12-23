@@ -71,7 +71,7 @@ function SensationsFx.reduit(): boolean
 end
 
 -- ===== écran =====
-local gui: ScreenGui? = nil
+local gui: ScreenGui? = nil -- bandeaux et indicateur, par-dessus l'interface
 local bords: { Frame } = {}
 local voile: Frame? = nil
 local indic: Frame? = nil
@@ -82,13 +82,19 @@ local function ecran(): ScreenGui
 	if gui and gui.Parent then
 		return gui
 	end
-	local g = Instance.new("ScreenGui")
-	g.Name = "Sensations"
-	g.ResetOnSpawn = false
-	-- tout l'écran, encoche comprise : le voile rouge laissait deux bandes nues sur les côtés d'un téléphone (F164)
-	g.ScreenInsets = Enum.ScreenInsets.None
-	g.DisplayOrder = 12
-	g.Parent = lp:WaitForChild("PlayerGui")
+	local function calque(nom: string, ordre: number): ScreenGui
+		local x = Instance.new("ScreenGui")
+		x.Name = nom
+		x.ResetOnSpawn = false
+		-- tout l'écran, encoche comprise : le voile rouge laissait deux bandes nues sur les côtés d'un téléphone (F164)
+		x.ScreenInsets = Enum.ScreenInsets.None
+		x.DisplayOrder = ordre
+		x.Parent = lp:WaitForChild("PlayerGui")
+		return x
+	end
+	local g = calque("Sensations", 12)
+	-- audit F311 : la vignette et les éclairs teintaient les boutons, la bourse et les textes : ils passent dessous
+	local dessous = calque("SensationsFond", -1)
 	-- vignette : 4 bords en dégradé (aucune image à importer)
 	bords = {}
 	local defs: { { pos: UDim2, taille: UDim2, rot: number } } = {
@@ -113,7 +119,7 @@ local function ecran(): ScreenGui
 			NumberSequenceKeypoint.new(1, 1),
 		})
 		gr.Parent = f
-		f.Parent = g
+		f.Parent = dessous
 		table.insert(bords, f)
 	end
 	local v = Instance.new("Frame")
@@ -121,7 +127,7 @@ local function ecran(): ScreenGui
 	v.Size = UDim2.fromScale(1, 1)
 	v.BorderSizePixel = 0
 	v.BackgroundTransparency = 1
-	v.Parent = g
+	v.Parent = dessous
 	voile = v
 	gui = g
 	return g

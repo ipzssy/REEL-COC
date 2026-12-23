@@ -122,6 +122,13 @@ local function socleAdoptable(s: { [string]: any }): (number?, number?, string?)
 	return socle, mieux, nom
 end
 
+-- « Bien joué : récolte tes orbes » (audit F306 : majuscule après les deux-points)
+local function minuscule(t: string): string
+	local n = utf8.offset(t, 2) or #t + 1
+	local c = string.sub(t, 1, n - 1)
+	return (if c == "À" then "à" elseif c == "É" then "é" else string.lower(c)) .. string.sub(t, n)
+end
+
 local ARCHE = Vector3.new(0, 5, Layout.WildEntranceZ)
 local function viser(n: number, s: { [string]: any }, pos: Vector3): Cible?
 	local menu, fen = Hud.menu()
@@ -891,7 +898,7 @@ function Tutoriel.start()
 			local a = s.assist
 			if avant and a and a.done and a.done[Assistance.Hints[avant].id] and not Kit.reduit then
 				Hud.avec(function()
-					Notifs.reussite("Bien joué : " .. ETAPES[avant].t)
+					Notifs.reussite("Bien joué : " .. minuscule(ETAPES[avant].t))
 				end)
 			end
 			signature = sig

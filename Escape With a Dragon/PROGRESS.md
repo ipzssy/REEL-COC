@@ -1,5 +1,17 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
+## 2026-12-23 — AUDIT AVANT LANCEMENT, LOTS 1 À 18 (place privée v400 ; rien publié)
+- 320 fiches de défaut dans AUDIT_AVANT_LANCEMENT.md : 283 réglées, 37 restantes (aucun P0 ; 3 P1).
+- Les 3 P1 restants : première image et plan d'ouverture de l'introduction (F1, F140 : écrits, à regarder avec Studio affiché),
+  dragons à facettes (F56 : décision artistique du propriétaire).
+- 32 des 37 restants sont écrits et synchronisés ; ils se jugent sur l'image 3D ou demandent un deuxième joueur ou une manette.
+  Les 5 autres attendent un choix du propriétaire (F56, F62, F104, F253, F271).
+- Planches avant/après pour ChatGPT : `CAPTURES/AUDIT_AVANT_LANCEMENT/` (30 planches et une notice).
+- Reste à faire : contrôle 3D et images par seconde avec Studio affiché, essai à quatre joueurs, vrais appareils, puis version
+  publiée sans les dossiers d'essai (`ServerStorage.EssaisMCP` et archives).
+- Conditions du lancement non remplies à ce jour : P1 ouverts, performance avec des bases pleines, multijoueur, vrais appareils,
+  avis de testeurs.
+
 ## 2026-12-19 — V324 CORRECTIONS : INTRO COMPLÈTE JOUÉE AU CLAVIER (place privée v330 ; rien publié)
 - Intro entière jouée sans déplacement automatique du jeu : œuf -> fuite -> couveuse -> éclosion -> monture -> 3 anneaux -> piste -> libre.
 - Vérifiés en arrière-plan : Roll gratuit, sac rempli + tapis vert avant tout lézard, adoption, capture sans téléportation, reprise de l'œuf, migration.
@@ -99,7 +111,7 @@ manuelle au sac non montrée (les lézards avaient déjà vidé le collecteur).
 
 ## 2026-12-19 — V312 SYNCHRONISÉE ET VUE EN JEU (place privée, version 314 enregistrée ; rien publié)
 Profil d'essai neuf (argent 0, 2 habitats). Vu à l'image : base compacte identique ×4 (702 pièces chacune), porte avec
-« Base de Aisko_hm » gravé, collecteur, vente, nids, habitats ouverts/scellés, lézard face au joueur avec plaque
+« Base de [joueur] » gravé, collecteur, vente, nids, habitats ouverts/scellés, lézard face au joueur avec plaque
 réduite, classements autour de la fontaine, entrée de l'arène (nom gravé). Roll : refusé depuis la place, accepté
 dans la base. FPS 4 bases : client 59,9 i/s, serveur 59,8 Hz. Corrigé après l'image : étiquette flottante du Colisée
 retirée. Planche : `CAPTURES/2026-12-19_reorganisation/PLANCHE_V312_EN_JEU.jpg`.

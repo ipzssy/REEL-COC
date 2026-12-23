@@ -283,8 +283,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local cout = Fusion.cost(GameConfig.Fusion, Catalog.Rarities[da.sp.rarity].productionMult, mut.mult)
 	local vr = Donnees.vue(s, res)
 	local bilan = Fusion.balance(
-		da.v.parMin,
-		db.v.parMin,
+		math.floor(da.v.parMin), -- comme sur les deux cartes : 134 + 134 affichait 269
+		math.floor(db.v.parMin),
 		vr.parMin,
 		da.d.slot ~= nil,
 		db.d.slot ~= nil,
@@ -369,11 +369,11 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local libere = da.d.slot ~= nil and db.d.slot ~= nil
 	bilanCadre(
 		l1 + 0.9,
-		"Production par place, par minute",
+		"Production par habitat, par minute",
 		bilan.before / 2,
 		bilan.after,
 		bilan.perSlot,
-		if libere then "1 place libérée" else "Deux dragons deviennent un seul",
+		if libere then "1 habitat libéré" else "Deux dragons deviennent un seul",
 		libere
 	)
 	local x3 = ctx.l - l3
@@ -410,7 +410,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		if ctx.s.money >= cout then
 			lancer()
 		end
-	end)
+	end, "Fusionner")
 	Kit.texte(
 		c,
 		"Ces deux dragons disparaissent", -- « de départ » désignait aussi le dragon reçu au début du jeu

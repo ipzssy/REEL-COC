@@ -487,7 +487,8 @@ local function prendre(player: Player, content: EggContent, n: NestState, model:
 	hum.WalkSpeed = carrySpeed(player, content)
 	player:SetAttribute("CarryingEgg", true)
 	EggService.refreshFlight(player) -- §0.5 : le vol avec l'œuf est permis, plus lent
-	Session.notify(player, "Fuite", "Cours jusqu'au village ! Le gardien te poursuit.")
+	-- audit F311 : un seul but affiché (« Cours jusqu'au village » et « Rapporte l'œuf dans ta base » à la fois avant)
+	Session.notify(player, "Fuite", "Rapporte l'œuf dans ta base ! Le gardien s'arrête au village.")
 	Session.fact(player, "egg_stolen")
 	Session.sync(player)
 end
