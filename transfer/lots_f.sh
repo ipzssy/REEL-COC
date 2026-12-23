@@ -107,6 +107,10 @@ case $1-$SUB in
   fg-n17) A=1; P="f20:76-80";;
   fg-n18) A=1; P="f20:81-85";;
   fg-n19) A=1; P="f20:86-90";;
+  fh-n04) A=1; P="f20:36-49";;
+  fh-n05) A=1; P="f20:50-63";;
+  fh-n06) A=1; P="f20:64-77";;
+  fh-n15) A=1; P="f20:78-90";;
   *) echo "rien pour $1-$SUB"; exit 1;;
 esac
 [ $A -gt 1 ] && export APER=$A
