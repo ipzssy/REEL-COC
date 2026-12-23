@@ -175,6 +175,9 @@ end
 function Kit.tel(): boolean
 	return Kit.format == "Phone"
 end
+function Kit.doigt(): boolean
+	return Kit.format == "Phone" or Kit.format == "Tablet"
+end
 
 -- Introduction : bas de la consigne, en pixels depuis le haut de `calque` ; nil quand elle n'est pas affichée. Tout ce
 -- qui se pose en haut de l'écran passe dessous : notifications, jauge du gardien, titres, compte à rebours.
@@ -994,11 +997,16 @@ function Kit.segments(
 	p: { [string]: any },
 	clic: (any) -> ()
 )
-	local f = Kit.boite(parent, { Size = dim(0, 0, 0, 2.6), AutomaticSize = Enum.AutomaticSize.X }, {
-		fond = Kit.PUITS,
-		coin = 0.9,
-		trait = 0.15,
-	})
+	-- au téléphone, 2,6 rem faisaient 23 pixels de haut, peu pour un doigt (audit F154)
+	local f = Kit.boite(
+		parent,
+		{ Size = dim(0, 0, 0, if Kit.tel() then 3 else 2.6), AutomaticSize = Enum.AutomaticSize.X },
+		{
+			fond = Kit.PUITS,
+			coin = 0.9,
+			trait = 0.15,
+		}
+	)
 	for k, v in p do
 		(f :: any)[k] = v
 	end

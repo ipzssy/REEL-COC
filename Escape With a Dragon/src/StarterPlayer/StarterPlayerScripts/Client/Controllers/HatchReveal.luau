@@ -1027,7 +1027,7 @@ function HatchReveal.enqueue(r: Reveal)
 	playing = true
 	task.spawn(function()
 		while #queue > 0 do
-			while player:GetAttribute("EnDuel") == true do
+			while Scene.duel() do
 				task.wait(0.5) -- les œufs suivants attendent la fin du duel
 			end
 			local nxt = table.remove(queue, 1) :: Reveal

@@ -53,4 +53,10 @@ function Scene.occupe(): boolean
 	return hud ~= nil and (not hud.Enabled or hud:FindFirstChild("Fenetre") ~= nil)
 end
 
+-- Duel en cours, ou son résultat encore à l'écran (il y reste jusqu'à 12 s après la fin du duel, avec SA caméra) :
+-- une éclosion partait dessous, puis perdait la vue (audit F195).
+function Scene.duel(): boolean
+	return Players.LocalPlayer:GetAttribute("EnDuel") == true or ecrans():FindFirstChild("AreneCombat") ~= nil
+end
+
 return Scene

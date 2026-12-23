@@ -1,6 +1,7 @@
 -- Audit avant lancement : le VRAI ArenaService, avec de vrais départs au mauvais moment (F108, F109, F112).
 local Faux = require("./fauxserveur")
 local serde = require("@lune/serde")
+local task = require("@lune/task")
 local V3 = (require("@lune/roblox") :: any).Vector3
 
 local function ouvrir(id)
@@ -114,6 +115,57 @@ return function(T)
 		local a = serde.decode("json", stock.data.P_1).data.arena or {}
 		T.eq(a.defaites, 1, "départ en plein duel : défaite enregistrée")
 		T.eq((A.profil(p2).arena or {}).victoires, 1, "départ en plein duel : victoire pour l'autre")
+	end
+
+	-- F191 : partir, ou fermeture du serveur, dans les 2,5 s qui suivent la dernière manche : le résultat reste acquis
+	for _, cas in { "perdant", "gagnant", "fermeture" } do
+		local stock, A = ouvrir("ar7" .. cas)
+		local ps = { (joueur(A, 1, 0)), (joueur(A, 2, 0)) }
+		A.shared("Logic/AreneCombat").pas = function(m)
+			m.fini, m.score = true, 1 -- le côté A gagne chaque manche
+			return {}
+		end
+		local cote, sorti = {}, false
+		A.shared("Net").event("ArenaEvent").FireClient = function(_, p, genre, d)
+			if genre == "debut" then
+				cote[d.toi] = p
+			elseif genre == "finManche" and d.victoires.A == 2 and not sorti then
+				sorti = true
+				task.defer(function()
+					if cas == "fermeture" then
+						A.fermer()
+					else
+						A.quitter(cote[if cas == "gagnant" then "A" else "B"])
+					end
+				end)
+			end
+		end
+		A.envoyer("ArenaQueue", ps[1], "classe")
+		A.envoyer("ArenaQueue", ps[2], "classe")
+		T.ok(
+			jusque(A, 120, function()
+				A.battre(0.1)
+				return sorti
+			end),
+			`F191 ({cas}) : la dernière manche est jouée`
+		)
+		local function bilan(c)
+			return serde.decode("json", stock.data["P_" .. cote[c].UserId]).data.arena or {}
+		end
+		local partants = if cas == "gagnant" then { "A" } elseif cas == "perdant" then { "B" } else { "A", "B" }
+		jusque(A, 60, function()
+			for _, c in partants do
+				if bilan(c).duels ~= 1 then
+					return false
+				end
+			end
+			return true
+		end)
+		for _, c in partants do
+			local a = bilan(c)
+			T.eq(a.duels, 1, `F191 ({cas}) : duel compté dans la sauvegarde`)
+			T.eq(if c == "A" then a.victoires else a.defaites, 1, `F191 ({cas}) : résultat du côté {c} gardé`)
+		end
 	end
 
 	-- l'état du combat part 10 fois par seconde (Net), même quand le serveur tourne à 60 images par seconde

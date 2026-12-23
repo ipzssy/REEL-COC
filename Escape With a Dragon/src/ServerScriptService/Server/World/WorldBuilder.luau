@@ -589,10 +589,7 @@ local function buildVillage(root: Instance)
 			end
 		end
 	end
-	-- Arrière-plan : îles flottantes et cascades (décor sans collision, hors des murs du village). V253 (2026-12-17) :
-	-- retirées (ILES_VILLAGE = false, PROVISOIRE) — vues depuis la place (capture CQ V253), un disque d'herbe posé sur
-	-- un caillou et des cascades qui s'arrêtent dans le vide lisaient comme des structures flottantes involontaires.
-	-- true les rétablit telles quelles (aucune autre dépendance).
+	-- Arrière-plan : îles flottantes, retirées (ILES_VILLAGE = false) : vues de la place, elles semblaient être des erreurs.
 	for i, at in
 		{
 			Vector3.new(-half.X - 60, 90, pc.Z + 60),
@@ -2446,16 +2443,11 @@ local function rCristaux(parent: Instance, cf: CFrame, color: Color3, s: number)
 	return grand :: Part
 end
 
--- V253 (contrôle qualité V248, retours du propriétaire) : « les dragons doivent rester visibles », « éviter les obstacles
--- qui cachent les créatures et bloquent la caméra ». Règles communes aux 8 habitats (vérifiées hors Studio par
--- tests/basereference.spec.luau) :
---   * rien au-dessus du lit jusqu'à 6 studs (colonne de rayon 4,5) ; plafonds, toits et voûtes supprimés ou reculés
---     derrière le lit ;
---   * rien devant l'ouverture sur 10 studs (sortie horizontale des dragons, largeur 10, jusqu'à 6 studs au-dessus du lit),
---     y compris le décor des AUTRES habitats (l'écurie 3 est sous la sortie de la voûte 6, la tour 4 sous celle du balcon 7,
---     la grotte 1 à côté de celle de l'écurie 3 : leurs éléments hauts sont donc sur le côté opposé) ;
---   * les grands volumes sont derrière ou sur les côtés : ils encadrent le dragon sans le cacher depuis la cour et depuis
---     le point d'apparition.
+-- Les dragons doivent rester visibles : règles des 8 habitats, vérifiées par tests/basereference.spec.luau :
+--   * rien au-dessus du lit jusqu'à 6 studs (colonne de rayon 4,5) ;
+--   * rien devant l'ouverture sur 10 studs (sortie des dragons, largeur 10, 6 studs de haut), y compris le décor des AUTRES
+--     habitats (3 sous la sortie du 6, 4 sous celle du 7, 1 à côté de celle du 3 : leurs éléments hauts sont à l'opposé) ;
+--   * les grands volumes sont derrière ou sur les côtés, sans cacher le dragon depuis la cour ou le point d'apparition.
 local function habitatReference(model: Model, origin: CFrame, i: number, rng: Random): (BasePart, Vector3)
 	local h = HabitatsVol.habitatBrut(i)
 	local col = Layout.LocalBrut.Collector
@@ -4038,7 +4030,7 @@ local function buildBaseReference(root: Instance, index: number): BaseRefs
 			Build.light(rLanterneSuspendue(A, L(p.X + 2.3, 7.2, p.Z), 0.5), REF.Lumiere, 20, 0.7)
 		end
 	end
-	rPanneau(A, face(Vector3.new(-35.8, 0.1, 18.6), VERS_DROITE), "Couveuses", 4.4, 1.2)
+	rPanneau(A, face(Vector3.new(-35.8, 0.1, 18.6), VERS_DROITE), "Incubateurs", 4.4, 1.2)
 
 	-- 14. Enclos des lézards (stations de Roll) : bain de sable cerclé de pierres, pierre plate où se chauffer.
 	-- Pièces « Roll<i> » inchangées (invites du client), invisibles.
@@ -5765,9 +5757,8 @@ local function buildBiome(root: Instance, index: number): BiomeRefs
 		nest:SetAttribute("Biome", index)
 		nests[n] = nest
 	end
-	-- V324 (brief §13) : nid PERCHÉ au sommet d'un piton rocheux (accessible en vol à dos de dragon). Roches empilées
-	-- de la couleur du biome, plateforme assez large pour s'y poser, lueur visible de loin. Ne modifie pas la disposition
-	-- du biome (le décor aléatoire s'écarte simplement du piton).
+	-- nid PERCHÉ au sommet d'un piton (accessible en vol) : roches de la couleur du biome, plateforme assez large pour s'y
+	-- poser, lueur visible de loin ; le décor aléatoire s'écarte du piton
 	do
 		local np = Layout.NidPercheLocal
 		local pied = center + Vector3.new(np.X, 0, np.Z)

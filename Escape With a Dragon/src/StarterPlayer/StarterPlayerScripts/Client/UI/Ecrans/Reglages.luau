@@ -232,7 +232,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				{ "", "Touche à côté d'un menu pour le fermer" },
 			}
 			else {
-				{ "E", "Agir : voler un œuf, récolter, incuber, améliorer" },
+				{ "E", "Agir : voler un œuf, récolter, incuber, améliorer (ou la touche affichée)" },
 				{ "G", "Monter sur ton dragon ou en descendre" },
 				{ "F", "Sur ton dragon : décoller, puis te poser" },
 				{ "Espace", "Sauter ; en vol : monter" },
@@ -329,7 +329,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 					{ LayoutOrder = 1, Size = dim(1, 0, 0, 1.7) },
 					{ ajuste = true, couleur = if vue then nil else Kit.SOURD }
 				)
-				Kit.texte(f, e.x .. " " .. e.q, { t = 1, multi = true, couleur = Kit.SOURD }, { LayoutOrder = 2 })
+				local x = if Kit.doigt() then e.xTactile or e.x else e.x
+				local q = if Kit.doigt() then e.qTactile or e.q else e.q
+				Kit.texte(f, x .. " " .. q, { t = 1, multi = true, couleur = Kit.SOURD }, { LayoutOrder = 2 })
 			end
 		end
 		local function canevas()

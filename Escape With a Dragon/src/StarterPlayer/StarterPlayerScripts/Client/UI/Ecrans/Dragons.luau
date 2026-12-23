@@ -63,7 +63,7 @@ function Dragons.meilleurs(ctx: Fenetre.Ctx)
 	)
 	local AIDE = {
 		production = { "coin", "jaune", "Le plus de pièces par minute" },
-		vitesse = { "speed", "bleu", "Les allers-retours les plus courts" },
+		vitesse = { "speed", "bleu", "Le plus d'orbes par minute" },
 		puissance = { "strength", "rouge", "La plus grande puissance" },
 		general = { "sparkle", "vert", "Le meilleur équilibre des trois" },
 	}

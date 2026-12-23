@@ -1,6 +1,7 @@
 --!strict
 -- Écran 16 : notifications. Œuf rare en bandeau, « Sac plein » près du sac, le reste en petites cartes à droite
 -- (3 au plus, 1 sur téléphone). Rien ne couvre le centre de l'écran.
+local joueur = game:GetService("Players").LocalPlayer
 local Donnees = require(script.Parent.Donnees)
 local Kit = require(script.Parent.Kit)
 local Royaume = require(script.Parent.Royaume)
@@ -325,19 +326,26 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 	end)
 end
 
+-- audit F139 : pendant l'introduction, la consigne a cette place, et cet œuf est hors de portée d'un débutant
+local function introduction(): boolean
+	local e = joueur:GetAttribute("IntroEtape")
+	return e ~= nil and e ~= "libre"
+end
+
 local function oeufRare(texte: string)
 	if bandeau then
 		bandeau:Destroy()
+		bandeau = nil
+	end
+	if introduction() then
+		return
 	end
 	local parent = zone.Parent :: Frame
 	local tel = Kit.tel()
-	-- audit F139 : la consigne de l'introduction occupe déjà cette place : le bandeau passe dessous
-	local bas = Kit.basConsigne(parent)
-	local y = math.max(Kit.px(if tel then 5.8 else 7.6), if bas then bas + Kit.px(1.2) else 0)
 	local f = Kit.boite(parent, {
 		Name = "OeufRare",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, y),
+		Position = dim(0.5, 0, 0, if tel then 5.8 else 7.6),
 		Size = dim(0, if tel then 30 else 34, 0, 4.6),
 		ZIndex = 6,
 	}, { fond = hex("f5304f"), coin = 1.2, trait = 0.2 })
@@ -357,7 +365,11 @@ local function oeufRare(texte: string)
 		{ Position = dim(0, 6.4, 0.5, 0.15), Size = dim(1, -7.2, 0, 1.6) }
 	)
 	entrer(f)
-	task.delay(6, function()
+	task.spawn(function()
+		local fin = os.clock() + 6
+		while os.clock() < fin and not introduction() do -- à l'arrivée, l'annonce précède parfois l'introduction
+			task.wait(0.1)
+		end
 		if bandeau == f then
 			bandeau = nil
 			sortir(f)

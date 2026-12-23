@@ -654,6 +654,19 @@ end
 local statsOuvertes = false
 local bandeUtilisee: Rect? = nil -- place des boutons Roblox lors de la dernière construction
 local objectifReplie: boolean? = nil -- choix du joueur gardé pendant la session
+-- audit F198 : sur PC et console, le panneau du Roll se pose sur la carte « Objectif », à moitié cachée : elle se retire
+local coin = { carte = nil :: GuiObject?, voulue = false, prise = false }
+local function majCoin()
+	if coin.carte then
+		coin.carte.Visible = coin.voulue and not (coin.prise and not Kit.doigt())
+	end
+end
+function Hud.coin(prise: boolean)
+	if prise ~= coin.prise then
+		coin.prise = prise
+		majCoin()
+	end
+end
 local connexionsHud: { RBXScriptConnection } = {}
 local function construireHud()
 	local tel, touche = Kit.tel(), Kit.format == "Phone" or Kit.format == "Tablet"
@@ -1209,7 +1222,8 @@ local function construireHud()
 		pst.Visible = (if touche then statsOuvertes else not tutoriel and not intro) and not leger
 		local o = Donnees.prochainAchat(s) or Donnees.objectif(s)
 		if po and majObjectif then
-			po.Visible = o ~= nil and not tutoriel and not leger and not intro
+			coin.carte, coin.voulue = po, o ~= nil and not tutoriel and not leger and not intro
+			majCoin()
 			if o then
 				majObjectif(o)
 			end
@@ -1318,7 +1332,7 @@ function Hud.aide()
 					{ "Y", "Se poser" },
 				}
 				elseif player:GetAttribute("Monture") ~= nil then {
-					{ "Y", "Décoller" },
+					{ "Y", if inviteY() then texteY() else "Décoller" },
 					{ "Bas", "Quitter le dragon" },
 					{ "LB", "Menus" },
 				}

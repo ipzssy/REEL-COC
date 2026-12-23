@@ -39,7 +39,7 @@ function Mobilite.start()
 						hum.Sit
 					)
 				then
-					hum.WalkSpeed = Donnees.vitesseAPied(s)
+					hum.WalkSpeed = Donnees.vitesseAPied(s, joueur:GetAttribute("CarryingEgg") == true)
 					warn("[Mobilite] vitesse locale bloquée à 0 : remise à " .. hum.WalkSpeed)
 				end
 			end

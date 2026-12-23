@@ -27,6 +27,7 @@ local CreatureAnim = require(script.Parent.CreatureAnim)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
 local Scene = require(script.Parent.Scene)
 local Donnees = require(script.Parent.Parent.UI.Donnees)
+local Hud = require(script.Parent.Parent.UI.Hud)
 local Notifs = require(script.Parent.Parent.UI.Notifs)
 
 local SoclesFx = {}
@@ -1165,6 +1166,7 @@ function SoclesFx.start()
 					-- au doigt, « Voler » s'affiche au même endroit (audit F184) : en selle, il reste les invites
 					and not (Appareil.tactile() and lp:GetAttribute("Monture") ~= nil)
 				ui.gui.Enabled = visible
+				Hud.coin(visible)
 				Notifs.ecarter(if visible then math.ceil(ui.panneau.AbsoluteSize.X) + 12 else 0)
 				-- audit F178 : au doigt, les deux invites se chevauchaient, et toucher « Adopter » tirait le levier, ce
 				-- qui remplaçait le lézard ; le levier reste au bouton du panneau, et en face de lui

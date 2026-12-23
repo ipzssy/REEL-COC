@@ -675,13 +675,16 @@ function Monde9.apply(model: Model, index: number): boolean
 	holder.Size = Vector3.one
 	holder.CFrame = model:GetPivot()
 	holder.Parent = folder
-	for k, l in d.lights do
-		if k > GameConfig.Monde9.MaxLightsPerBiome then
-			break
-		end
+	local posees = 0
+	for _, l in d.lights do
 		local place = l.pos + decalage
 		if math.abs(place.Z - centre.Z) > Layout.BiomeLength / 2 + 15 then
 			continue -- lumière de la maquette restée à l'origine, hors de ce biome
+		end
+		-- audit F197 : les lumières ignorées comptaient dans le plafond ; la porte ou la grotte restait sans la sienne
+		posees += 1
+		if posees > GameConfig.Monde9.MaxLightsPerBiome then
+			break
 		end
 		local a = Instance.new("Attachment")
 		a.Parent = holder -- AVANT WorldPosition : sans parent, l'attache oublie la place de son support et part au loin

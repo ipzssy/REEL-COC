@@ -239,14 +239,18 @@ local function consigne(n: number, s: { [string]: any }): string
 			return "Ton œuf couve. Continue à vendre des orbes en l'attendant."
 		end
 	elseif n == ID.voler_libre and not s.mounted then
-		return "Monte sur ton dragon (bouton Monture), puis décolle : touche F, bouton « Voler » ou saut maintenu."
+		local decoller = if Kit.doigt()
+			then "touche « Voler »"
+			else "appuie sur " .. (if Kit.manette then "Y" else "F")
+		return "Monte sur ton dragon (bouton Monture), puis " .. decoller .. " ou maintiens le saut."
 	elseif n == ID.adopter_lezard then
 		local _, prix, nom = socleAdoptable(s)
 		if prix and nom then
 			return nom .. " attend sur son socle : adopte-le pour " .. Donnees.fmt(prix) .. " pièces."
 		end
 	end
-	return ETAPES[n].x
+	local e = ETAPES[n]
+	return if Kit.doigt() then e.xTactile or e.x else e.x
 end
 
 -- ===== affichage =====
@@ -372,7 +376,7 @@ local function construireBulle(n: number, s: { [string]: any })
 			}
 		)
 		Kit.marge(q, 0.8, 0.5)
-		local precision = if Kit.format == "Phone" or Kit.format == "Tablet" then e.qTactile or e.q else e.q
+		local precision = if Kit.doigt() then e.qTactile or e.q else e.q
 		Kit.texte(q, precision, { t = 1.05, multi = true, couleur = Color3.fromHex("33496c") })
 	end
 	if n == ID.bapteme then
@@ -794,8 +798,23 @@ local function image()
 		if w then
 			local p, devant = cam:WorldToScreenPoint(w)
 			local x, y = p.X - g.AbsolutePosition.X, p.Y - g.AbsolutePosition.Y
-			local mx, my = tf + Kit.px(1), tf + Kit.px(5)
-			local dedans = devant and x > mx and x < W - mx and y > my and y < H - Kit.px(12)
+			-- reste entre les colonnes de boutons du HUD (Index, Rebirth à gauche ; Monture, Réglages à droite), même si la
+			-- cible se trouve derrière elles : la flèche semblait montrer « Rebirth » (audit F189)
+			local gauche, droite = 0, W
+			for _, nom in { "index", "rebirth" } do
+				local bt = Hud.cible(nom)
+				if bt and bt.AbsoluteSize.X > 2 then
+					gauche = math.max(gauche, bt.AbsolutePosition.X - g.AbsolutePosition.X + bt.AbsoluteSize.X)
+				end
+			end
+			for _, nom in { "monture", "reglages" } do
+				local bt = Hud.cible(nom)
+				if bt and bt.AbsoluteSize.X > 2 then
+					droite = math.min(droite, bt.AbsolutePosition.X - g.AbsolutePosition.X)
+				end
+			end
+			local marge = tf + math.max(Kit.px(1), gauche, W - droite)
+			local dedans = devant and x > marge and x < W - marge and y > tf + Kit.px(5) and y < H - Kit.px(12)
 			if dedans then
 				fleche.Rotation = 0
 				fleche.Position = UDim2.fromOffset(x, y - tf + bat)
@@ -805,21 +824,6 @@ local function image()
 					dx, dy = -dx, math.abs(dy) + H
 				end
 				local a = math.atan2(dy, dx)
-				-- reste entre les colonnes de boutons du HUD (Index, Rebirth à gauche ; Monture, Réglages à droite)
-				local gauche, droite = 0, W
-				for _, nom in { "index", "rebirth" } do
-					local bt = Hud.cible(nom)
-					if bt and bt.AbsoluteSize.X > 2 then
-						gauche = math.max(gauche, bt.AbsolutePosition.X - g.AbsolutePosition.X + bt.AbsoluteSize.X)
-					end
-				end
-				for _, nom in { "monture", "reglages" } do
-					local bt = Hud.cible(nom)
-					if bt and bt.AbsoluteSize.X > 2 then
-						droite = math.min(droite, bt.AbsolutePosition.X - g.AbsolutePosition.X)
-					end
-				end
-				local marge = math.max(mx, gauche + tf, W - droite + tf)
 				local ex, ey = W / 2 - marge, H / 2 - Kit.px(13)
 				-- vers le bas : s'arrête au-dessus de la jauge du sac à dos
 				local sac = Hud.cible("sacados")

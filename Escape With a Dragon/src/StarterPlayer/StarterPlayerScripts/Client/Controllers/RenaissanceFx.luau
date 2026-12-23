@@ -30,9 +30,7 @@ local enCours = false
 local joueur = Players.LocalPlayer
 
 local function occupe(): boolean
-	return joueur:GetAttribute("Monture") ~= nil
-		or joueur:GetAttribute("CarryingEgg") == true
-		or joueur:GetAttribute("EnDuel") == true
+	return joueur:GetAttribute("Monture") ~= nil or joueur:GetAttribute("CarryingEgg") == true or Scene.duel()
 end
 
 local function tw(o: Instance, t: number, props: { [string]: any }, style: Enum.EasingStyle?)

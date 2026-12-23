@@ -685,7 +685,26 @@ end
 function VolFx.start()
 	boutons = creerBoutons()
 	actions = creerActions(boutons)
+	-- audit F193 : une invite à MAINTENIR sur la même touche (« Adopter », rangée du haut d'un panneau) passe avant le
+	-- décollage : F ou Y faisait les deux
+	local invites: { [ProximityPrompt]: boolean } = {}
+	local serviceInvites = game:GetService("ProximityPromptService")
+	serviceInvites.PromptShown:Connect(function(p: ProximityPrompt)
+		invites[p] = true
+	end)
+	serviceInvites.PromptHidden:Connect(function(p: ProximityPrompt)
+		invites[p] = nil
+	end)
 	actions.decoller.Pressed:Connect(function()
+		local f = UserInputService:IsKeyDown(Enum.KeyCode.F)
+		local y = UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonY)
+		for p in invites do
+			if p.Enabled and p.HoldDuration > 0 and p:IsDescendantOf(Workspace) then
+				if (f and p.KeyboardKeyCode == Enum.KeyCode.F) or (y and p.GamepadKeyCode == Enum.KeyCode.ButtonY) then
+					return
+				end
+			end
+		end
 		basculer = true
 	end)
 	actions.atterrir.Pressed:Connect(function()

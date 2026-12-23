@@ -873,8 +873,10 @@ local function abandon(player: Player, raison: string)
 		if duel.manche then
 			AreneCombat.interrompre(duel.manche)
 		end
-		appliquerResultats(duel) -- tout de suite : avant la sauvegarde finale si le joueur s'en va
 	end
+	-- tout de suite : avant la sauvegarde finale si le joueur s'en va. Même quand la dernière manche vient de finir :
+	-- partir dans les 2,5 s qui suivent effaçait la défaite du perdant, ou la victoire du gagnant (audit F191)
+	appliquerResultats(duel)
 end
 
 -- ===== remotes (toutes via Guard.on) =====
@@ -1048,7 +1050,7 @@ function ArenaService.start()
 	DataService.Releasing.Event:Connect(function(player)
 		retirerDeFile(player)
 		local d = duelDe[player]
-		if d and DataService.fermeture then
+		if d and DataService.fermeture and not d.duel.match.fini then
 			-- audit F109 : le serveur se ferme (mise à jour) : duel annulé SANS conséquence, personne n'a abandonné
 			d.duel.applique = true
 			d.duel.match.fini = true

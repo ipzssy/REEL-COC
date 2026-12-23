@@ -139,7 +139,7 @@ local function commandes(): string
 	elseif Appareil.tactile() then
 		return "Boutons Monter, Descendre et Élan à droite"
 	end
-	return "Espace : monter · Ctrl : descendre · Maj : élan"
+	return "Espace : monter · C : descendre · Maj : élan"
 end
 
 local function construire(): Panneau

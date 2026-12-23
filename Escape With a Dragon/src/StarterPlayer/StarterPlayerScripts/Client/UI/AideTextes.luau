@@ -2,8 +2,17 @@
 -- Textes de l'assistance contextuelle (refonte V2) : bulle de conseil (Tutoriel.luau) et pages du grimoire
 -- (Réglages > Aide). Même ordre que Shared/Logic/Assistance.Hints.
 -- t : titre · x : consigne · q : pourquoi · puce : étiquette à côté du numéro · interface : la cible est un bouton
--- qTactile : « pourquoi » sur téléphone et tablette, quand q nomme des touches du clavier
-type Etape = { t: string, x: string, q: string, qTactile: string?, puce: string?, interface: boolean?, pan: string? }
+-- xTactile, qTactile : les mêmes sur téléphone et tablette, quand x ou q nomme des touches du clavier
+type Etape = {
+	t: string,
+	x: string,
+	q: string,
+	xTactile: string?,
+	qTactile: string?,
+	puce: string?,
+	interface: boolean?,
+	pan: string?,
+}
 -- même ordre qu'Assistance.Hints ; ailleurs, toujours ID.<identifiant>, jamais un numéro. Aussi les pages du grimoire.
 local AideTextes = {
 	{
@@ -99,6 +108,7 @@ local AideTextes = {
 		t = "Dis bonjour !",
 		x = "Approche-toi de ton dragon et caresse-le.",
 		q = "Content, il part aussitôt chercher ses premières orbes. Ordinateur : touche F.",
+		qTactile = "Content, il part aussitôt chercher ses premières orbes.",
 		puce = "Ton dragon",
 	},
 	{ -- V253 : baptême de l'air (bouton « Voler ! » dans la bulle, ou invite « Voler » sur le dragon)
@@ -118,7 +128,8 @@ local AideTextes = {
 	},
 	{
 		t = "Apprends à voler",
-		x = "Décolle : touche F, bouton « Voler » ou maintiens le saut. Puis vole où tu veux !",
+		x = "Décolle : touche F (manette : Y) ou maintiens le saut. Puis vole où tu veux !",
+		xTactile = "Décolle : bouton « Voler » ou maintiens le saut. Puis vole où tu veux !",
 		q = "Monter : Espace · Descendre ou piquer : C · Élan : Maj · Atterrir : F. Manette : A, B, R2, Y.",
 		qTactile = "Les boutons Monter, Descendre, Élan et Atterrir sont à droite de l'écran.",
 		puce = "Ton dragon",

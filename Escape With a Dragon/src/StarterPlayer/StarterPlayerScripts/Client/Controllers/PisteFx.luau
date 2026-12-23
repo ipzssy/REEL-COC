@@ -552,6 +552,7 @@ local function courir(dt: number)
 	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not i or not hum or not root or lp:GetAttribute("Entrainement") ~= "piste" then
 		derniere = nil
+		ui.gui.Enabled = false -- audit F196 : l'arène ou une scène pouvait rallumer « Quitter » après la course
 		return
 	end
 	-- audit F135 : « Quitter » restait affiché par-dessus toutes les fenêtres

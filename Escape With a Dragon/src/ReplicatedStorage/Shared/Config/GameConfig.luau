@@ -190,7 +190,7 @@ GameConfig.Economie = {
 -- arrière). Un biome n'est remplacé que si TOUS ses maillages sont téléversés (World/Monde9Assets).
 GameConfig.Monde9 = {
 	Biomes = { 1, 2, 3, 4, 5, 6, 7, 8, 9 } :: { number }, -- PROVISOIRE : 1-3 validés, 4-6 validés provisoirement (CQ V8, corrigés), 7-9 en essai
-	MaxLightsPerBiome = 10, -- PROVISOIRE : à mesurer (FPS) dans Studio
+	MaxLightsPerBiome = 11, -- PROVISOIRE : à mesurer (FPS) dans Studio
 	-- Audit avant lancement (F54) : les biomes 10 à 12 n'ont pas de maquette (monolithes au néon, sol plat). Ils
 	-- reprennent le décor TERMINÉ d'un autre biome, recoloré : `Source` = biome d'origine, `Teinte` = multiplicateur des
 	-- couleurs peintes (0 à 1), `Lueurs` = remplacement de chaque lueur, `Lueur` = lueur par défaut. La disposition de

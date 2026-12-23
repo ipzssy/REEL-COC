@@ -163,6 +163,12 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 					ctx.envoyer("SetDragonRole", e.uid, "companion")
 				end
 				local function choisir()
+					-- audit F194 : en selle, le serveur refuse ce dragon et dit pourquoi : ne renvoyer personne avant
+					local depart = game.Players.LocalPlayer:GetAttribute("MontureDepart")
+					if s.mounted and (DragonRoles.roleOf(e.d) == "mount" or depart == e.uid) then
+						suivre()
+						return
+					end
 					for _, a in actifs do -- même espèce : une seule place possible, la sienne
 						if a.d.species == e.d.species then
 							ctx.envoyer("SetDragonRole", a.uid, "none")

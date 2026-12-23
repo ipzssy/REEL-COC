@@ -51,7 +51,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local fiole = Catalog.MutationItems[etat.fiole]
 	local lg = if tel then 23 else 25
 	-- sous la liste : ce que fait la fiole choisie (la colonne restait vide avec une seule fiole)
-	local hi = if tel then 11 else 13
+	local hi = 13 -- au téléphone, avec 11, la phrase du bas couvrait « Puissance » (audit F190)
 	local zone = Kit.defile(c, en(0, 0, lg, ctx.h - hi - 0.6))
 	zone.Name = "Fioles"
 	local liste = Kit.pile(zone, 0.6)
@@ -144,7 +144,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local x0, ld = lg + 1.1, ctx.l - lg - 1.1
 	etat.cibles = etat.cibles or "dragon"
 	Kit.titre(c, "Sur qui l'utiliser ?", 1.35, { Position = dim(0, x0, 0, 0.4) })
-	local choix = Kit.zone(c, en(x0 + ld - 20, 0, 20, 2.6))
+	local choix = Kit.zone(c, en(x0 + ld - 20, 0, 20, 3))
 	Kit.ligne(choix, 0, Enum.HorizontalAlignment.Right)
 	Kit.segments(choix, "Cibles", { { "dragon", "Dragons" }, { "egg", "Œufs" } }, etat.cibles, {}, function(v)
 		etat.cibles = v

@@ -124,6 +124,26 @@ return function(T)
 		T.ok(pr.money >= 1000000, `F111 : au juste prix ({pr.money} pièces)`)
 	end
 
+	-- F192 : sans lézard, le collecteur plein garde sa valeur même si les dragons restés en place sont faibles
+	do
+		local stock = Faux.stockage(1)
+		graine(stock, 1, {
+			dragons = {
+				["1"] = { species = "Braisillon", level = 1, size = "Moyen", mutation = "Normal", power = 5, slot = 1 },
+			},
+			lizards = {},
+			collector = 60,
+			collectorValue = 60000,
+		})
+		local A = ouvrir("ab5", stock)
+		local p = A.rejoindre(1)
+		des(A, p)
+		A.attendre(4)
+		local pr = A.profil(p)
+		T.eq(pr.collector, 60, "F192 : collecteur toujours plein")
+		T.ok(math.abs(pr.collectorValue - 60000) < 1, `F192 : sa valeur ne change pas ({pr.collectorValue})`)
+	end
+
 	-- F110 : sauvegarde écrite par une version plus récente du jeu
 	do
 		local stock = Faux.stockage(1)

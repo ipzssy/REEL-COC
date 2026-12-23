@@ -49,14 +49,17 @@ local function onLoaded(player: Player, profile: { [string]: any })
 	})
 	profile.lastSeen = now
 	-- audit F111 : les orbes déjà au collecteur gardent LEUR valeur. Avant, tout partait au prix des dragons posés
-	-- aujourd'hui : 0 pièce pour un joueur qui les avait tous retirés.
-	local total = r.orbsProduced + profile.collector
-	local moyenne = if total > 0 then (r.orbsProduced * avgValue + profile.collectorValue) / total else 0
+	-- aujourd'hui : 0 pièce pour un joueur qui les avait tous retirés. Les anciennes sont vendues en premier ; les
+	-- orbes jetées (collecteur plein) ne comptent pas dans leur prix (audit F192).
+	local moyenne = if profile.collector > 0 then profile.collectorValue / profile.collector else 0
+	local anciennes = math.min(r.orbsSold, profile.collector)
+	local restantes = profile.collector - anciennes
 	local earned = 0
 	if r.orbsSold > 0 then
-		earned = HarvestService.sellRaw(player, r.orbsSold, r.orbsSold * moyenne)
+		local valeur = anciennes * moyenne + (r.orbsSold - anciennes) * avgValue
+		earned = HarvestService.sellRaw(player, r.orbsSold, valeur)
 	end
-	profile.collectorValue = r.collectorEnd * moyenne
+	profile.collectorValue = restantes * moyenne + (r.collectorEnd - restantes) * avgValue
 	profile.collector = r.collectorEnd
 	ProductionService.refreshCollector(player)
 	if r.realElapsed >= GameConfig.Offline.MinSecondsForSummary then
