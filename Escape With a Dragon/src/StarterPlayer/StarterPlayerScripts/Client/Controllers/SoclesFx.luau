@@ -19,11 +19,13 @@ local GameConfig = require(Shared.Config.GameConfig)
 local Layout = require(Shared.Config.Layout)
 local Catalog = require(Shared.Catalog)
 local RollSocles = require(Shared.Logic.RollSocles)
+local Appareil = require(Shared.Util.Appareil)
 local ModelFactory = require(Shared.Util.ModelFactory)
 local Net = require(Shared.Net)
 local State = require(script.Parent.State)
 local CreatureAnim = require(script.Parent.CreatureAnim)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
+local Scene = require(script.Parent.Scene)
 local Donnees = require(script.Parent.Parent.UI.Donnees)
 local Notifs = require(script.Parent.Parent.UI.Notifs)
 
@@ -786,6 +788,43 @@ local CREME = Color3.fromRGB(252, 236, 196)
 local ENCRE = Color3.fromRGB(58, 34, 18)
 local OR_BORD = Color3.fromRGB(232, 166, 48)
 local HAUT_REPLIE, LARGE_REPLIE, LARGE_DEPLIE = 214, 300, 572 -- dépliée vers la GAUCHE (Réglages reste libre)
+
+-- Audit F176 : dépliées à gauche, les probabilités couvraient le sac et la barre de menus (sauf sur un grand écran de
+-- PC), et leur bouton n'avait que 15 px de haut au téléphone. Sans assez de place à gauche, elles remplacent le levier
+-- dans le même cadre ; au téléphone, le bouton est plus haut.
+local function disposer(hud: Instance?)
+	local e = ui.echelle.Scale
+	local ecran = ui.gui.AbsoluteSize.X
+	local barre = (hud and hud:FindFirstChild("Barre", true)) :: GuiObject?
+	local droite = if barre then barre.AbsolutePosition.X + barre.AbsoluteSize.X else 0.65 * ecran
+	local bascule = ecran - droite < LARGE_DEPLIE * e + 24
+	local doigt = e < 0.9 and Appareil.tactile()
+	local ouvertes = ui.ouvertes == true
+	local cle = `{bascule}{doigt}{ouvertes}`
+	if cle == ui.disposition then
+		return
+	end
+	ui.disposition = cle
+	local seules = bascule and ouvertes
+	for _, x in ui.corps do
+		x.Visible = not seules
+	end
+	ui.panneau.Size = UDim2.fromOffset(
+		if ouvertes and not bascule then LARGE_DEPLIE else LARGE_REPLIE,
+		if doigt then HAUT_REPLIE + 14 else HAUT_REPLIE
+	)
+	ui.probas.Visible = ouvertes
+	ui.probas.TextSize = if seules then 18 else 16
+	local b = ui.depli
+	if seules then
+		b.Position, b.Size, b.Text = UDim2.fromOffset(158, 20), UDim2.fromOffset(122, 40), "◀ Retour"
+	else
+		b.Position = UDim2.fromOffset(if doigt then 43 else 60, 164)
+		b.Size = if doigt then UDim2.fromOffset(200, 40) else UDim2.fromOffset(166, 26)
+		b.Text = if ouvertes then "Probabilités ▶" elseif bascule then "Probabilités" else "◀ Probabilités"
+	end
+end
+
 local function construireUi()
 	local g = Instance.new("ScreenGui")
 	g.Name = "SoclesRoll"
@@ -924,7 +963,7 @@ local function construireUi()
 	sd.Color = ENCRE
 	sd.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	sd.Parent = depli
-	ui.probas = texte(interieur, "", UDim2.fromOffset(12, 28), UDim2.fromOffset(262, 168), ENCRE, 17)
+	ui.probas = texte(interieur, "", UDim2.fromOffset(12, 26), UDim2.fromOffset(270, 172), ENCRE, 22)
 	ui.probas.TextYAlignment = Enum.TextYAlignment.Top
 	ui.probas.TextScaled = false
 	ui.probas.TextSize = 16
@@ -934,13 +973,13 @@ local function construireUi()
 	if tp then
 		tp.Enabled = false
 	end
-	depli.Activated:Connect(function()
-		ui.probas.Visible = not ui.probas.Visible
-		depli.Text = if ui.probas.Visible then "Probabilités ▶" else "◀ Probabilités"
-		f.Size = UDim2.fromOffset(if ui.probas.Visible then LARGE_DEPLIE else LARGE_REPLIE, HAUT_REPLIE)
-	end)
 	ui.depli = depli
 	ui.gui = g
+	ui.corps = { ui.socles.Parent, ui.chance.Parent, ui.lancer, ui.info }
+	depli.Activated:Connect(function()
+		ui.ouvertes = not ui.ouvertes
+		disposer(lp.PlayerGui:FindFirstChild("HUD"))
+	end)
 	g.Parent = lp:WaitForChild("PlayerGui")
 end
 
@@ -1031,6 +1070,19 @@ local function pres(s: { [string]: any }): boolean
 	return rel.X > a.X - 13 and rel.X < a.X + 6 and rel.Z < a.Z + 6 and rel.Z > b.Z - 6 and rel.Y < 15
 end
 
+-- un lézard à adopter est-il à portée de main ?
+local function adoptionProche(): boolean
+	local char = lp.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	for _, x in resultats do
+		local pi = x.invite
+		if root and pi and pi.Enabled and (x.ancre.Position - root.Position).Magnitude <= pi.MaxActivationDistance then
+			return true
+		end
+	end
+	return false
+end
+
 function SoclesFx.start()
 	dossier.Parent = Workspace
 	construireUi()
@@ -1066,6 +1118,7 @@ function SoclesFx.start()
 		pi.RequiresLineOfSight = false
 		pi.Parent = lv.pommeau
 		pi.Triggered:Connect(lancer)
+		ui.inviteLevier = pi
 		-- tirages en attente au chargement (reconnexion) : posés tout de suite, sans animation
 		local s0 = State.Current
 		if s0 and s0.rollSlots and next(s0.rollSlots) then
@@ -1107,9 +1160,21 @@ function SoclesFx.start()
 			if s then
 				-- audit F76 : un menu ouvert reste entier, le panneau se retire au lieu de cacher son coin
 				local hud = lp.PlayerGui:FindFirstChild("HUD")
-				local visible = pres(s) and not (hud and hud:FindFirstChild("Fenetre"))
+				local visible = pres(s)
+					and not Scene.occupe()
+					-- au doigt, « Voler » s'affiche au même endroit (audit F184) : en selle, il reste les invites
+					and not (Appareil.tactile() and lp:GetAttribute("Monture") ~= nil)
 				ui.gui.Enabled = visible
 				Notifs.ecarter(if visible then math.ceil(ui.panneau.AbsoluteSize.X) + 12 else 0)
+				-- audit F178 : au doigt, les deux invites se chevauchaient, et toucher « Adopter » tirait le levier, ce
+				-- qui remplaçait le lézard ; le levier reste au bouton du panneau, et en face de lui
+				if ui.inviteLevier then
+					ui.inviteLevier.Enabled = not (Appareil.tactile() and adoptionProche())
+				end
+				if not visible and ui.ouvertes then
+					ui.ouvertes = false
+					disposer(hud)
+				end
 				if visible then
 					if next(odds) == nil then
 						local ok, o = pcall(function()
@@ -1122,6 +1187,7 @@ function SoclesFx.start()
 					majUi(s)
 					local cam = Workspace.CurrentCamera
 					ui.echelle.Scale = if cam then math.clamp(cam.ViewportSize.Y / 720, 0.6, 1.1) else 1
+					disposer(hud)
 				end
 			end
 		end

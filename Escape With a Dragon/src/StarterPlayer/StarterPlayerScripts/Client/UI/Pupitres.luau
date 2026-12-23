@@ -5,7 +5,7 @@
 --   Panneau 2 — PROGRESSION : socles de Roll et chance CÔTE À CÔTE (V318 : la vitesse du joueur ne s'achète plus).
 -- Chaque case : couleur vive propre, grosse icône, texte blanc épais à contour noir, valeur actuelle > suivante, prix,
 -- « MAXIMUM » au plafond, bouton en relief. Achat DIRECT sur le panneau (clic / toucher) ou par l'invite de la case
--- (E / bouton X) -> BuyUpgrade(id, 1) ; le serveur recalcule prix, maximum et argent. Effet et son quand le serveur
+-- (E / bouton X ; rangée du haut : R / bouton Y) -> BuyUpgrade(id, 1) ; le serveur recalcule prix, maximum et argent. Effet et son quand le serveur
 -- confirme le nouveau niveau. Construits côté client dans SA base. La Force et la vitesse n'ont pas de case : elles se
 -- gagnent sur la Piste draconique.
 -- V318 (2026-12-19, demande du propriétaire) : PANNEAUX MURAUX plaqués contre la face intérieure du rempart avant, de
@@ -21,6 +21,7 @@ local UI = script.Parent
 local Kit = require(UI.Kit)
 local Donnees = require(UI.Donnees)
 local State = require(UI.Parent.Controllers.State)
+local Appareil = require(Shared.Util.Appareil)
 
 local Pupitres = {}
 local lp = Players.LocalPlayer
@@ -131,6 +132,8 @@ type Panneau = {
 	bouton: TextButton,
 	prix: TextLabel,
 	n: number?,
+	invite: ProximityPrompt?,
+	haut: boolean, -- case de la rangée du haut (panneau à deux rangées)
 	cadre: Frame,
 	pos: UDim2, -- place et taille au repos : relues pendant l'animation d'achat, elles grossissaient à chaque achat rapide
 	taille: UDim2,
@@ -288,6 +291,8 @@ local function caseUi(surface: Frame, c: Case, achat: () -> ()): Panneau
 		bouton = bouton,
 		prix = prix,
 		n = nil,
+		invite = nil,
+		haut = c.h < 1 and c.y == 0,
 		cadre = cadre,
 		pos = cadre.Position,
 		taille = cadre.Size,
@@ -528,12 +533,15 @@ local function construire(baseIndex: number)
 			invite.ActionText = "Améliorer"
 			invite.ObjectText = c.nom
 			invite.HoldDuration = 0.3
-			invite.KeyboardKeyCode = Enum.KeyCode.E
-			invite.GamepadKeyCode = Enum.KeyCode.ButtonX
+			-- audit F180 : avec une seule touche, l'invite la plus proche gagnait toujours, donc la rangée du bas :
+			-- Habitats et Valeur des orbes ne s'achetaient ni au clavier ni à la manette
+			invite.KeyboardKeyCode = if p.haut then Enum.KeyCode.R else Enum.KeyCode.E
+			invite.GamepadKeyCode = if p.haut then Enum.KeyCode.ButtonY else Enum.KeyCode.ButtonX
 			invite.MaxActivationDistance = 9
 			invite.RequiresLineOfSight = false
 			invite.Parent = a
 			invite.Triggered:Connect(acheter)
+			p.invite = invite
 			table.insert(panneaux, p)
 		end
 	end
@@ -545,6 +553,9 @@ local function rafraichir(s: { [string]: any })
 	for _, p in panneaux do
 		local n, max = Donnees.amelioration(s, p.id)
 		p.niveau.Text = "NIV. " .. n
+		if p.invite then -- rien à acheter au maximum ; au doigt, la case du haut se touche et reste lisible
+			p.invite.Enabled = n < max and not (p.haut and Appareil.tactile())
+		end
 		if n >= max then
 			p.avant.Text = Donnees.valeurAmelioration(p.id, n)
 			p.fleche.Text = ""

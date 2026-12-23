@@ -15,7 +15,6 @@ local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 local Lighting = game:GetService("Lighting")
-local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = game.ReplicatedStorage.Shared
@@ -25,6 +24,7 @@ local ModelFactory = require(Shared.Util.ModelFactory)
 local EggFamilies = require(game.ReplicatedStorage.Shared.Logic.EggFamilies)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
 local CreatureAnim = require(script.Parent.CreatureAnim)
+local Scene = require(script.Parent.Scene)
 local SensationsFx = require(script.Parent.SensationsFx)
 local Sensations = require(Shared.Logic.Sensations)
 local SensationsJeu = require(Shared.Config.SensationsJeu)
@@ -93,31 +93,6 @@ export type Reveal = {
 local queue: { Reveal } = {}
 local playing = false
 local skipRequested = false
-
--- ---------- HUD du jeu masqué pendant la cinématique (retour Studio du 2026-12-09) ----------
-local hiddenGuis: { ScreenGui } = {}
-local function hideHud()
-	for _, g in player:WaitForChild("PlayerGui"):GetChildren() do
-		if g:IsA("ScreenGui") and g.Name ~= "Eclosion" and g.Enabled then
-			g.Enabled = false
-			table.insert(hiddenGuis, g)
-		end
-	end
-	pcall(function()
-		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false)
-	end)
-end
-local function restoreHud()
-	for _, g in hiddenGuis do
-		if g.Parent then
-			g.Enabled = true
-		end
-	end
-	table.clear(hiddenGuis)
-	pcall(function()
-		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, true)
-	end)
-end
 
 -- ---------- utilitaires ----------
 local function tween(
@@ -214,10 +189,10 @@ local function buildGui(): (ScreenGui, GuiButton, Frame)
 			b.BackgroundColor3 = Color3.new(0, 0, 0)
 			b.BorderSizePixel = 0
 			b.AnchorPoint = Vector2.new(0, y)
-			b.Position = UDim2.new(0, -200, y, 0) -- jusqu'aux bords d'un téléphone à encoche
-			b.Size = UDim2.new(1, 400, 0, 0)
+			b.Position = UDim2.new(0, -200, y, 400 * y - 200) -- prolongées hors de l'écran, au-delà de la zone sûre
+			b.Size = UDim2.new(1, 400, 0, 200)
 			b.Parent = gui
-			TweenService:Create(b, TweenInfo.new(0.4), { Size = UDim2.new(1, 400, 0.05, 0) }):Play()
+			TweenService:Create(b, TweenInfo.new(0.4), { Size = UDim2.new(1, 400, 0.05, 200) }):Play()
 		end
 	end
 	gui.Parent = player:WaitForChild("PlayerGui")
@@ -663,7 +638,7 @@ local function play(r: Reveal)
 	scene.Name = "ScèneÉclosion"
 	scene.Parent = Workspace
 	local gui, skip, flash = buildGui()
-	hideHud()
+	Scene.cacher("Eclosion") -- HUD du jeu masqué pendant la cinématique (retour Studio du 2026-12-09)
 	-- audit F118 : un duel commence pendant la scène : on l'écourte et on rend la caméra (AreneFx reprend la sienne)
 	local duel = player:GetAttributeChangedSignal("EnDuel"):Connect(function()
 		if player:GetAttribute("EnDuel") == true then
@@ -1041,7 +1016,7 @@ local function play(r: Reveal)
 			(Lighting :: any)[k] = v
 		end
 	end
-	restoreHud()
+	Scene.rendre()
 end
 
 function HatchReveal.enqueue(r: Reveal)
@@ -1063,7 +1038,7 @@ function HatchReveal.enqueue(r: Reveal)
 				warn("[Éclosion] cinématique interrompue :", err)
 				local cam = Workspace.CurrentCamera
 				cam.CameraType = Enum.CameraType.Custom
-				restoreHud()
+				Scene.rendre()
 			end
 		end
 		playing = false

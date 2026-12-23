@@ -12,6 +12,7 @@
 
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
@@ -205,6 +206,16 @@ local function derriere(racine: BasePart, vers: Vector3): CFrame
 	return CFrame.lookAt(oeil, vers + Vector3.new(0, 1, 0))
 end
 
+-- Oriente la caméra de jeu. Audit F185 : au doigt, celle de Roblox recalcule son cap d'après ses déplacements et
+-- ignorait l'orientation posée ici (après « Sauvage », la vue restait de travers) ; une image en mode Scriptable la fait
+-- repartir de la nôtre.
+local function orienter(cam: Camera, cf: CFrame)
+	cam.CameraType = Enum.CameraType.Scriptable
+	cam.CFrame = cf
+	RunService.RenderStepped:Wait()
+	cam.CameraType = Enum.CameraType.Custom
+end
+
 local enCours = false -- scène d'accueil en cours (la caméra lui appartient)
 local traite = false -- accueil déjà décidé pour cette session (joué, ou profil déjà accueilli)
 local function jouer(s: { [string]: any })
@@ -350,13 +361,13 @@ local function surveillerRetours()
 				if type(s.intro) == "table" and s.intro.etape == "oeuf" then
 					lit = p + Layout.Bases[s.baseIndex].LookVector * 20 -- audit F1 : vers la sortie, là où est l'œuf
 				end
-				cam.CFrame = derriere(racine, lit or (home.Position + home.LookVector * 20))
+				orienter(cam, derriere(racine, lit or (home.Position + home.LookVector * 20)))
 			end
 		elseif avant and (p - avant).Magnitude > 30 and (p - Layout.WildSpawn.Position).Magnitude < 8 then
 			-- audit F69 : bouton « Sauvage », la caméra regarde l'arche (avant : le village, dos à la zone sauvage)
 			local cam = Workspace.CurrentCamera
 			if cam.CameraType == Enum.CameraType.Custom then
-				cam.CFrame = derriere(racine, p + Layout.WildSpawn.LookVector * 20)
+				orienter(cam, derriere(racine, p + Layout.WildSpawn.LookVector * 20))
 			end
 		end
 		avant = p

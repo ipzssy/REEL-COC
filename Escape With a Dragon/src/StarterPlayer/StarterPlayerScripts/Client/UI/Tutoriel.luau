@@ -610,45 +610,30 @@ local function placer(b: GuiObject, g: ScreenGui, r: { number }?, menu: boolean)
 	local w, h = b.AbsoluteSize.X, b.AbsoluteSize.Y
 	local haut = if depliee then Kit.px(5) else Kit.px(1.6) -- la tête du guide dépasse
 	local bas = if Kit.manette then Kit.px(4.6) else m
-	if not menu and not r then
-		-- dans le jeu : en bas à gauche sur grand écran, en haut au centre au doigt (pouces et vue libres)
-		if Kit.format == "PC" or Kit.format == "Console" then
-			b.Position = UDim2.fromOffset(m, H - h - bas)
-		else -- CQ V8 : jamais au centre de l'écran (vue de jeu libre), même dépliée au doigt
-			b.Position = UDim2.fromOffset((W - w) / 2, Kit.px(5) + haut)
+	if Kit.format == "Phone" or Kit.format == "Tablet" then
+		-- au doigt : toujours en haut au centre, jamais au milieu de l'écran (CQ V8 : pouces et vue libres). Audit F175 :
+		-- quand le conseil visait un bouton, elle allait dans un coin et couvrait le cadeau du jour et le joystick.
+		local x, y = (W - w) / 2, Kit.px(5) + haut
+		if Kit.tel() and y + h > Kit.px(13) then -- avec un bouton, elle descend au niveau des notifications (Notifs)
+			x = math.min(x, W - Kit.px(32.6) - w)
+		end
+		b.Position = UDim2.fromOffset(x, y)
+		-- audit F183 : posée sur « Adopter », la bulle prenait le toucher ; elle s'efface tant qu'elle couvre une invite
+		if Hud.inviteSous(x + g.AbsolutePosition.X, y + g.AbsolutePosition.Y, w, h) then
+			b.Visible = false
 		end
 		return
 	end
-	-- 2026-12-18 : au doigt, la bulle ne recouvre plus la colonne Index / Rebirth (elle se place à sa droite)
-	local gx = m + Kit.px(0.6)
-	-- 2026-12-18 : en bas, la bulle passe au-dessus de la barre Sac / Dragons / ... si elle la chevaucherait
-	local function yBas(x: number): number
-		return H - h - bas
+	if not menu and not r then -- dans le jeu, sur grand écran : en bas à gauche
+		b.Position = UDim2.fromOffset(m, H - h - bas)
+		return
 	end
-	if Kit.format ~= "PC" and Kit.format ~= "Console" then
-		local col = g:FindFirstChild("Gauche", true) :: GuiObject?
-		if col and col.Visible then
-			gx = math.max(gx, col.AbsolutePosition.X - g.AbsolutePosition.X + col.AbsoluteSize.X + m)
-		end
-		local barre = g:FindFirstChild("Barre", true) :: GuiObject?
-		if barre and barre.Visible then
-			local bx = barre.AbsolutePosition.X - g.AbsolutePosition.X
-			local by = barre.AbsolutePosition.Y - g.AbsolutePosition.Y
-			local bw = barre.AbsoluteSize.X
-			yBas = function(x: number): number
-				local y = H - h - bas
-				if x < bx + bw + m and x + w > bx - m then
-					y = math.max(haut + Kit.px(1), math.min(y, by - h - m))
-				end
-				return y
-			end
-		end
-	end
-	local mieux, note = Vector2.new(gx, yBas(gx)), -math.huge
+	local gx, yBas = m + Kit.px(0.6), H - h - bas
+	local mieux, note = Vector2.new(gx, yBas), -math.huge
 	for _, p in
 		{
-			Vector2.new(gx, yBas(gx)),
-			Vector2.new(W - w - m, yBas(W - w - m)),
+			Vector2.new(gx, yBas),
+			Vector2.new(W - w - m, yBas),
 			Vector2.new(gx, haut + Kit.px(1)),
 			Vector2.new(W - w - m, haut + Kit.px(1)),
 		}
@@ -775,8 +760,11 @@ local function image()
 		if bord or dessous then
 			if bord then
 				local droite = cx < W / 2
+				-- « À pied » (à gauche du bouton Monture) reste lisible : la flèche se place avant l'étiquette
+				local etat = ui:FindFirstChild("EtatMonture") :: GuiObject?
+				local x0 = if etat and etat.Visible then etat.AbsolutePosition.X - g.AbsolutePosition.X - m else x
 				fleche.Rotation = if droite then 90 else -90
-				fleche.Position = UDim2.fromOffset(if droite then x + w + tf - bat else x - tf + bat, cy)
+				fleche.Position = UDim2.fromOffset(if droite then x + w + tf - bat else math.min(x, x0) - tf + bat, cy)
 			else
 				fleche.Rotation = 180
 				fleche.Position = UDim2.fromOffset(math.clamp(cx, tf, W - tf), y + h + tf - bat)

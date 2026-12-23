@@ -740,9 +740,12 @@ local function construireHud()
 	-- CQ final phase 1 : les lézards ne suivent plus la production (les orbes s'accumulent au collecteur)
 	local dernierEtat: any = {}
 	-- CQ intégration V2 : pastille compacte (icône lézard + débit) au lieu d'une grande barre rouge ; un clic explique
-	local alerteLezards = Kit.boite(rangee, {
+	-- au téléphone, « Accueil » couvrait le haut de la pastille (audit F93) : elle a sa ligne, centrée sous l'argent
+	local alerteLezards = Kit.boite(if tel then pa else rangee, {
 		Name = "AlerteLezards",
 		LayoutOrder = 2,
+		AnchorPoint = Vector2.new(if tel then 0.5 else 0, 0),
+		Position = dim(0.5, 0, 1, 0.7 + auMoins(2.5, MIN_COMPTEUR + 6)),
 		Size = dim(0, 0, 0, auMoins(1.9, MIN_COMPTEUR + 4)),
 		AutomaticSize = Enum.AutomaticSize.X,
 		Visible = false,
@@ -760,7 +763,7 @@ local function construireHud()
 	local texteAlerte = Kit.texte(
 		alerteLezards,
 		"Lézards débordés",
-		{ t = 0.85, police = "gras", couleur = Kit.BLANC },
+		{ t = if tel then 1.1 else 0.85, police = "gras", couleur = Kit.BLANC },
 		{ LayoutOrder = 2, Size = dim(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X }
 	)
 	alerteLezards.Active = true
@@ -899,7 +902,7 @@ local function construireHud()
 	local etatMonture = Kit.plaque(bMonture, "", Kit.ENCRE, Kit.BLANC, 0.78, {
 		Name = "EtatMonture",
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(0, -Kit.px(0.3), 0.4, 0),
+		Position = UDim2.new(0, -Kit.px(1.2), 0.4, 0), -- hors du halo des conseils (audit F182)
 		ZIndex = 6,
 	})
 	local texteMonture = etatMonture:FindFirstChildWhichIsA("TextLabel", true)
@@ -1171,7 +1174,9 @@ local function construireHud()
 		alerteLezards.Visible = etat ~= "ok" and next(s.lizards) ~= nil -- audit F12 : jamais sans lézard
 		alerteLezards.BackgroundColor3 = if etat == "deborde" then hex("f2404f") else hex("ff8a1f")
 		dernierEtat = s
-		texteAlerte.Text = if etat == "deborde" then "Lézards débordés" else "Lézards presque pleins"
+		texteAlerte.Text = if etat == "deborde"
+			then (if tel then "Débordés" else "Lézards débordés")
+			else (if tel then "Presque pleins" else "Lézards presque pleins")
 		local n, max = s.backpack, s.backpackCapacity
 		nsac.Text = n .. " / " .. max
 		nsac.TextColor3 = if n >= max then Kit.MOINS else Kit.ENCRE
@@ -1244,6 +1249,49 @@ local function construireHud()
 	end
 end
 
+-- invites du monde affichées en ce moment (« Adopter », « Poser l'œuf », rangées d'un panneau...)
+local invites: { [ProximityPrompt]: boolean } = {}
+ProximityPromptService.PromptShown:Connect(function(p: ProximityPrompt)
+	invites[p] = true
+end)
+ProximityPromptService.PromptHidden:Connect(function(p: ProximityPrompt)
+	invites[p] = nil
+end)
+-- audit F181 : une invite sur Y (« Adopter », rangée du haut d'un panneau) passe avant « Monture » : le même appui
+-- adoptait le lézard ET faisait monter sur le dragon
+local function inviteY(): ProximityPrompt?
+	for p in invites do
+		if p.Enabled and p.GamepadKeyCode == Enum.KeyCode.ButtonY then
+			return p
+		end
+	end
+	return nil
+end
+local function texteY(): string
+	local p = inviteY()
+	return if p then string.split(p.ActionText, " · ")[1] else "Monture"
+end
+-- audit F183 : une invite est-elle affichée sous ce rectangle ? (coordonnées d'écran ; une invite de Roblox mesure 72 px
+-- de haut et jusqu'à 230 px de large)
+function Hud.inviteSous(x: number, y: number, w: number, h: number): boolean
+	local cam = Workspace.CurrentCamera
+	for p in invites do
+		local o: any = p.Parent
+		if cam and o and p.Enabled then
+			local pos = if o:IsA("Attachment")
+				then o.WorldPosition
+				elseif o:IsA("Model") then o:GetPivot().Position
+				else o.Position
+			local v, devant = cam:WorldToScreenPoint(pos)
+			local dx, dy = v.X + p.UIOffset.X - x - w / 2, v.Y + p.UIOffset.Y - y - h / 2
+			if devant and math.abs(dx) < w / 2 + 115 and math.abs(dy) < h / 2 + 38 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 local aideTexte = ""
 Hud.aideTutoriel = nil :: { { string } }? -- posée par le tutoriel quand sa bulle est affichée
 function Hud.aide()
@@ -1274,7 +1322,7 @@ function Hud.aide()
 					{ "Bas", "Quitter le dragon" },
 					{ "LB", "Menus" },
 				}
-				else { { "Y", "Monture" }, { "X", "Agir" }, { "LB", "Menus" }, { "A", "Sauter" } }
+				else { { "Y", texteY() }, { "X", "Agir" }, { "LB", "Menus" }, { "A", "Sauter" } }
 		)
 	local cle = ""
 	for _, x in l do
@@ -1545,6 +1593,8 @@ local function touches()
 						f()
 					end
 					return COULE
+				elseif k == Enum.KeyCode.ButtonY and inviteY() then
+					return PASSE
 				elseif k == Enum.KeyCode.ButtonY and not enSelle() then
 					if not (Hud.touches.Y and Hud.touches.Y()) then
 						monter()

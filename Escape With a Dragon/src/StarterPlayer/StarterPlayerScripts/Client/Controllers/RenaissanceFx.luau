@@ -17,6 +17,7 @@ local VortexStages = require(Shared.Config.VortexStages)
 local GameConfig = require(Shared.Config.GameConfig)
 local State = require(script.Parent.State)
 local CreatureAnim = require(script.Parent.CreatureAnim)
+local Scene = require(script.Parent.Scene)
 local Kit = require(script.Parent.Parent.UI.Kit)
 
 local RenaissanceFx = {}
@@ -52,8 +53,6 @@ local function jouer(n: number, baseIndex: number)
 	local cam = Workspace.CurrentCamera
 	local ancienType, ancienCF, ancienFov = cam.CameraType, cam.CFrame, cam.FieldOfView
 	local gui = joueur:WaitForChild("PlayerGui")
-	local hud = gui:FindFirstChild("HUD") :: ScreenGui?
-	local hudAvant = hud and hud.Enabled
 	local fini = false
 	local debut = os.clock()
 
@@ -69,10 +68,10 @@ local function jouer(n: number, baseIndex: number)
 		f.BackgroundColor3 = Color3.new(0, 0, 0)
 		f.BorderSizePixel = 0
 		f.AnchorPoint = Vector2.new(0, y)
-		f.Position = UDim2.new(0, -200, y, 0)
-		f.Size = UDim2.new(1, 400, 0, 0)
+		f.Position = UDim2.new(0, -200, y, 400 * y - 200) -- prolongée hors de l'écran, au-delà de la zone sûre
+		f.Size = UDim2.new(1, 400, 0, 200)
 		f.Parent = ecran
-		tw(f, 0.5, { Size = UDim2.new(1, 400, if Kit.format == "Phone" then 0.07 else 0.11, 0) })
+		tw(f, 0.5, { Size = UDim2.new(1, 400, if Kit.format == "Phone" then 0.07 else 0.11, 200) })
 		return f
 	end
 	bande(0)
@@ -118,9 +117,7 @@ local function jouer(n: number, baseIndex: number)
 		cam.CameraType = if ancienType == Enum.CameraType.Scriptable then Enum.CameraType.Custom else ancienType
 		cam.CFrame = ancienCF
 		cam.FieldOfView = ancienFov
-		if hud then
-			hud.Enabled = hudAvant == true
-		end
+		Scene.rendre()
 		ecran:Destroy()
 		enCours = false
 	end
@@ -147,9 +144,7 @@ local function jouer(n: number, baseIndex: number)
 		end
 	end)
 
-	if hud then
-		hud.Enabled = false
-	end
+	Scene.cacher("Renaissance")
 	cam.CameraType = Enum.CameraType.Scriptable
 	local function plan(de: CFrame, a: CFrame, t: number)
 		if fini then
@@ -268,7 +263,19 @@ function RenaissanceFx.start()
 				if occupe() then
 					return -- audit F132 : toujours en vol au bout de deux minutes : jamais de caméra prise en plein vol
 				end
-				jouer(n, base)
+				local ok, err = pcall(function()
+					jouer(n, base)
+				end)
+				if not ok then -- jamais d'écran vide ni de caméra figée
+					warn("[Rebirth] cinématique interrompue :", err)
+					local ecran = joueur.PlayerGui:FindFirstChild("Renaissance")
+					if ecran then
+						ecran:Destroy()
+					end
+					Workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
+					Scene.rendre()
+					enCours = false
+				end
 			end)
 		end
 		dernier = n

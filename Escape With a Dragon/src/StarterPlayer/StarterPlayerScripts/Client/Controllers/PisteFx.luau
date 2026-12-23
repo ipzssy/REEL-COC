@@ -18,6 +18,7 @@ local CFG = require(Shared.Config.PisteDraconique)
 local GameConfig = require(Shared.Config.GameConfig)
 local Piste = require(Shared.Logic.PisteDraconique)
 local Net = require(Shared.Net)
+local Scene = require(script.Parent.Scene)
 
 local PisteFx = {}
 local lp = Players.LocalPlayer
@@ -392,6 +393,29 @@ local function construireUi()
 	g.Parent = lp:WaitForChild("PlayerGui")
 end
 
+-- Petit écran (audit F179) : à 108 px du haut, « Quitter » tombait au milieu de la vue, sur le personnage. Il se place
+-- juste sous Accueil / Sauvage, sous la consigne de l'introduction ou sous la bulle de conseil si elles sont affichées.
+local function placerQuitter(hud: Instance?)
+	local g = ui.gui
+	local y = 108
+	if math.min(g.AbsoluteSize.X, g.AbsoluteSize.Y) <= 500 then
+		y = 8
+		local intro = lp.PlayerGui:FindFirstChild("Introduction") :: ScreenGui?
+		local conseil = (hud and hud:FindFirstChild("Tutoriel")) :: GuiObject?
+		for _, x in
+			{
+				if intro and intro.Enabled then intro:FindFirstChild("Consigne") else nil,
+				if conseil and conseil.Visible then conseil:FindFirstChild("Bulle") else nil,
+			} :: { any }
+		do
+			if x.Visible then
+				y = math.max(y, x.AbsolutePosition.Y + x.AbsoluteSize.Y - g.AbsolutePosition.Y + 8)
+			end
+		end
+	end
+	ui.quitter.Position = UDim2.new(0.5, 0, 0, y)
+end
+
 -- chiffre de gain qui jaillit près du personnage puis monte et s'efface (BillboardGui dans le monde)
 local function jaillir(root: BasePart, t: string, couleur: Color3, decal: number)
 	local bb = Instance.new("BillboardGui")
@@ -532,7 +556,8 @@ local function courir(dt: number)
 	end
 	-- audit F135 : « Quitter » restait affiché par-dessus toutes les fenêtres
 	local hud = lp.PlayerGui:FindFirstChild("HUD")
-	ui.gui.Enabled = not (hud and hud:FindFirstChild("Fenetre"))
+	ui.gui.Enabled = not Scene.occupe()
+	placerQuitter(hud)
 	local now = os.clock()
 	if vecteurJoueur().Magnitude > 0.1 then
 		suspenduJusqua = now + 1.2 -- le joueur reprend la main : il peut sortir tout de suite

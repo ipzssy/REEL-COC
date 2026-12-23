@@ -9,7 +9,6 @@ local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local StarterGui = game:GetService("StarterGui")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
@@ -20,6 +19,7 @@ local Net = require(Shared.Net)
 local ModelFactory = require(Shared.Util.ModelFactory)
 local CreatureAnim = require(script.Parent.CreatureAnim)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
+local Scene = require(script.Parent.Scene)
 local State = require(script.Parent.State)
 local UI = script.Parent.Parent.UI
 local Donnees = require(UI.Donnees)
@@ -141,10 +141,10 @@ local function buildGui(): Ui
 	gui.ClipToDeviceSafeArea = false -- audit F164 : les rayons étaient coupés net au bord d'un téléphone à encoche
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 50
-	for i = 0, 1 do -- bandes de cinéma
+	for i = 0, 1 do -- bandes de cinéma, prolongées hors de l'écran (celle du bas s'arrêtait à la zone sûre du téléphone)
 		local b = Instance.new("Frame")
-		b.Size = UDim2.new(1, 400, 0.09, 0)
-		b.Position = UDim2.new(0, -200, if i == 0 then 0 else 0.91, 0)
+		b.Size = UDim2.new(1, 400, 0.09, 200)
+		b.Position = UDim2.new(0, -200, if i == 0 then 0 else 0.91, if i == 0 then -200 else 0)
 		b.BackgroundColor3 = Color3.fromRGB(10, 6, 24)
 		b.BorderSizePixel = 0
 		b.Parent = gui
@@ -321,22 +321,13 @@ local function play(data: { [string]: any })
 	-- caméra et interface du propriétaire
 	local ui: Ui? = nil
 	local oldType, oldCF, oldFov = cam.CameraType, cam.CFrame, cam.FieldOfView
-	local hidden: { ScreenGui } = {}
 	local skipped = mine and GraphicsProfile.passerCinematiques
 	local passer: GuiButton? = nil
 	local carte = 0 -- 0 : pas encore, 1 : affichée, 2 : refermée par le joueur
 	local cacher, montrer = function() end, function() end
 	if mine then
 		cacher, montrer = masquer()
-		for _, g in lp.PlayerGui:GetChildren() do
-			if g:IsA("ScreenGui") and g.Enabled then
-				g.Enabled = false
-				table.insert(hidden, g)
-			end
-		end
-		pcall(function()
-			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false)
-		end)
+		Scene.cacher("FusionFx")
 		local u = buildGui()
 		ui = u
 		u.title.Text = "FUSION…"
@@ -514,14 +505,7 @@ local function play(data: { [string]: any })
 		if label then
 			label.Enabled = true
 		end
-		for _, g in hidden do
-			if g.Parent then
-				g.Enabled = true
-			end
-		end
-		pcall(function()
-			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, true)
-		end)
+		Scene.rendre()
 	end
 end
 
@@ -574,14 +558,7 @@ function FusionFx.start()
 			if gui then -- c'était la nôtre : caméra et interface rendues au joueur
 				gui:Destroy()
 				Workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
-				for _, g in lp.PlayerGui:GetChildren() do
-					if g:IsA("ScreenGui") then
-						g.Enabled = true
-					end
-				end
-				pcall(function()
-					StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, true)
-				end)
+				Scene.rendre()
 			end
 		end
 	end)
