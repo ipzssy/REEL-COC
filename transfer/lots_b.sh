@@ -48,6 +48,16 @@ case $1-$SUB in
   bb2-a04) A=1; P="yj3:17-48 yj4:1-54 yk1:1-3";;
   bb2-a05) A=1; P="yk1:4-56 yk2:1-33 yk4:1-2";;
   bb2-a06) A=1; P="yk4:3-52 yk5:1-39";;
+  bb3-a10) A=1; P="yi1:9-16";;
+  bb3-a11) A=1; P="yi1:17-25";;
+  bb3-a12) A=1; P="yi1:26-34";;
+  bb3-a13) A=1; P="yi1:35-43";;
+  bb3-a14) A=1; P="yi1:44-47 yk6:8-12";;
+  bb3-a15) A=1; P="yk6:13-21";;
+  bb3-a16) A=1; P="yk6:22-30";;
+  bb3-a17) A=1; P="yk6:31-39";;
+  bb3-a18) A=1; P="yk6:40-48";;
+  bb3-a19) A=1; P="yk6:49-57";;
   *) echo "rien pour $1-$SUB"; exit 1;;
 esac
 [ $A -gt 1 ] && export APER=$A
