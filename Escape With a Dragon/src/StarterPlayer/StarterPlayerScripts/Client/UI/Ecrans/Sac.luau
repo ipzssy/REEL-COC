@@ -45,16 +45,16 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local rangs = math.ceil(max / 5)
 	local h = (ctx.h - 5.2 - 2 - (rangs - 1) * 0.9) / rangs
 	local l = (lg - 2 - 4 * 0.9) / 5
-	local orbe = math.min(h - (if tel then 2.4 else 3.4), 5.4)
+	local orbe = math.min(h - (if tel then 2.2 else 3.2), 7.4)
 	for i = 1, max do
 		local x, y = 1 + (i - 1) % 5 * (l + 0.9), 1 + (i - 1) // 5 * (h + 0.9)
 		local f = Kit.boite(puits, en(x, y, l, h), { coin = 1.1, trait = 0.17, couleur = Kit.TRAIT })
 		f.Name = "Case" .. i
 		if i <= n then
-			Kit.image(f, "orbe", {
+			-- audit F222 : l'image « orbe » est une boule blanche ; ici l'orbe a la même icône que partout ailleurs
+			Kit.icone(f, "orb", orbe, {
 				AnchorPoint = Vector2.new(0.5, 0),
 				Position = dim(0.5, 0, 0, if tel then 0.4 else 0.8),
-				Size = dim(0, orbe, 0, orbe),
 			})
 			local z = Kit.zone(f, { Position = dim(0, 0, 1, if tel then -1.9 else -2.3), Size = dim(1, 0, 0, 1.6) })
 			Kit.ligne(z, 0, Enum.HorizontalAlignment.Center)
@@ -72,7 +72,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	Kit.ecailles(v, 1, 0.3)
 	local milieu = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) }
 	if n > 0 then
-		Kit.image(v, "orbe", milieu).Size = dim(0, hv * 0.68, 0, hv * 0.68)
+		Kit.icone(v, "orb", hv * 0.75, milieu)
 	else
 		Kit.icone(v, "backpack", hv * 0.6, milieu) -- sac vide : l'image semblait manquer
 	end

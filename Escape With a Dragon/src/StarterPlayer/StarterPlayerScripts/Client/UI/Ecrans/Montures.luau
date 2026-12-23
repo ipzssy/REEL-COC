@@ -82,7 +82,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		end
 	end)
 	local puits = Kit.puits(c, en(0, 3.4, lg, ctx.h - 3.4))
-	local g, lc = Kit.grille(puits, { Name = "Liste" }, Kit.px(lg), 2, 0.76, 0.9)
+	local g, lc = Kit.grille(puits, { Name = "Liste" }, Kit.px(lg), 2, 0.76)
 	for i, e in liste do
 		local sienne = selleDe(e)
 		local va = sienne and DragonRoles.fits(sienne, e.sp.archetype)

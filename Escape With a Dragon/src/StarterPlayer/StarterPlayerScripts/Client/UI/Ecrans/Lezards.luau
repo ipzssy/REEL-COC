@@ -71,14 +71,15 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	-- audit F142 / F153 : « Au travail » et « Explorateurs » prenaient toute la hauteur. Sur téléphone il restait 3 pixels
 	-- pour « Au repos » : un lézard mis au repos ne pouvait plus être rappelé. Si une rangée entière ne tient pas, la
 	-- colonne défile d'un bloc (une seule zone à faire glisser), sinon rien ne change.
-	local entete = if tel then 3.1 else 2.3 -- ligne de titre (les boutons ronds sont plus hauts sur téléphone)
+	local titre = if tel then 3.1 else 2.3 -- ligne de titre (les boutons ronds sont plus hauts sur téléphone)
+	local entete = titre + (if tel then 0.2 else 0.8) -- plus la place des ornements qui dépassent des cartes
 	local cellule = ((lg - 1 - 4 * 0.85) / 5) / rapport
 	local hl = cellule + 1 -- une rangée de cartes
 	local rangs = math.max(1, math.ceil(places / 5))
 	local ha = hl * rangs + (if rangs > 1 then 0.2 else 0)
 	local yRepos = 2 * entete + ha + 0.7 + hl + 1 + 3.1
 	local rangsRepos = math.max(1, math.ceil(#repos / 5))
-	local hRepos = rangsRepos * cellule + (rangsRepos - 1) + 2
+	local hRepos = rangsRepos * cellule + (rangsRepos - 1) + 2.5
 	local deborde = ctx.h - yRepos < cellule + 2
 	local c: GuiObject = ctx.corps
 	if deborde then
@@ -94,13 +95,13 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		g.ScrollingEnabled = not deborde
 	end
 
-	Kit.titre(c, "Au travail", 1.35, { Position = dim(0, 0.2, 0, entete / 2 - 1.05) })
+	Kit.titre(c, "Au travail", 1.35, { Position = dim(0, 0.2, 0, titre / 2 - 1.05) })
 	Kit.puce(
 		c,
 		string.format("%d %s sur %d", #actifs, if #actifs > 1 then "places" else "place", places),
 		nil,
 		{ t = 0.95 },
-		{ AnchorPoint = Vector2.new(0, 0.5), Position = dim(0, 8.5, 0, entete / 2 - 0.15) }
+		{ AnchorPoint = Vector2.new(0, 0.5), Position = dim(0, 8.5, 0, titre / 2 - 0.15) }
 	)
 	if places < GameConfig.Lizards.MaxActiveSlots then
 		Kit.puce(c, "Plus de places", "plus", {
@@ -113,6 +114,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	end
 	local ga, la = Kit.grille(Kit.zone(c, en(0, entete, lg, ha + 0.3)), { Name = "AuTravail" }, px(lg), 5, rapport, 0.5)
 	fixe(ga)
+	ga.ClipsDescendants = false -- audit F223 : toutes ses rangées sont visibles, et la découpe rognait les ornements
 	for i, e in actifs do
 		carte(ga, la, e, i, true)
 	end
@@ -122,7 +124,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 
 	local y = entete + ha + 0.7
 	-- Phase 9 : explorateurs (courent avec le joueur dans les biomes, bonus de vitesse plafonné)
-	Kit.titre(c, "Explorateurs", 1.35, { Position = dim(0, 0.2, 0, y + entete / 2 - 0.75) })
+	Kit.titre(c, "Explorateurs", 1.35, { Position = dim(0, 0.2, 0, y + titre / 2 - 0.75) })
 	local total = 0
 	for _, e in explos do
 		total += Donnees.bonusExplorateur(e)
@@ -132,7 +134,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		string.format("%d sur %d · vitesse +%s", #explos, placesExplo, Donnees.pct(math.min(EX.Cap, total))),
 		nil,
 		{ t = 0.95 },
-		{ AnchorPoint = Vector2.new(0, 0.5), Position = dim(0, 9.8, 0, y + entete / 2 - 0.15) }
+		{ AnchorPoint = Vector2.new(0, 0.5), Position = dim(0, 9.8, 0, y + titre / 2 - 0.15) }
 	)
 	local prixPlace = SpeedBonus.explorerSlotPrice(s.explorerSlots or 0, EX)
 	if prixPlace then
@@ -147,6 +149,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	y += entete
 	local ge, le = Kit.grille(Kit.zone(c, en(0, y, lg, hl + 0.3)), { Name = "Explorateurs" }, px(lg), 5, rapport, 0.5)
 	fixe(ge)
+	ge.ClipsDescendants = false
 	for i, e in explos do
 		carte(ge, le, e, i, false, true)
 	end

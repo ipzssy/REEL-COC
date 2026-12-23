@@ -1068,14 +1068,17 @@ function Kit.grille(
 	local f = Kit.defile(parent, p)
 	local m, e = px(marge or 1), px(0.85)
 	local l = math.floor((largeur - 2 * m - (n - 1) * e) / n)
+	-- audit F223 : l'ornement de rareté dépasse la carte de 14 % de sa largeur ; sans cette place, la liste en rognait la
+	-- pointe sur la première rangée (grille à marge imposée : son écran s'en occupe)
+	local haut = if marge then m else math.max(m, math.ceil(l * 0.14))
 	local g = creer("UIGridLayout", f, {
 		CellSize = UDim2.fromOffset(l, math.floor(l / rapport)),
 		CellPadding = UDim2.fromOffset(e, px(1)),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	})
-	Kit.marge(f, marge or 1, marge or 1)
+	Kit.marge(f, marge or 1, haut / Kit.rem, marge or 1, marge or 1)
 	local function canevas()
-		f.CanvasSize = UDim2.fromOffset(0, g.AbsoluteContentSize.Y + 2 * m)
+		f.CanvasSize = UDim2.fromOffset(0, g.AbsoluteContentSize.Y + haut + m)
 	end
 	g:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(canevas)
 	canevas()
