@@ -21,6 +21,11 @@ case $1-$SUB in
   ma-a17) A=1; P="wj1:32-44 wj2:1-48 wk1:1-16";;
   ma-a18) A=1; P="wk1:17-30 wk2:1-50 wk3:1-13";;
   ma-a19) A=1; P="wk3:14-48 wk4:1-42";;
+  mb-a01) A=1; P="wl1:1-32 wl3:1-27 wl2:1-17";;
+  mb-a02) A=1; P="wl2:18-65 wm1:1-29";;
+  mb-a03) A=1; P="wm1:30-46 wm2:1-31 wm3:1-28";;
+  mb-a04) A=1; P="wm3:29-56 wn1:1-33 wn2:1-16";;
+  mb-a05) A=1; P="wn2:17-93";;
   *) echo "rien pour $1-$SUB"; exit 1;;
 esac
 [ $A -gt 1 ] && export APER=$A
