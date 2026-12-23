@@ -1,12 +1,12 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
-## 2026-12-23 — AUDIT AVANT LANCEMENT, LOTS 1 À 19 (place privée v406 ; rien publié)
-- 335 fiches de défaut dans AUDIT_AVANT_LANCEMENT.md : 300 réglées, 35 restantes (aucun P0 ; 3 P1).
+## 2026-12-23 — AUDIT AVANT LANCEMENT, LOTS 1 À 20 (place privée v418 ; rien publié)
+- 361 fiches de défaut dans AUDIT_AVANT_LANCEMENT.md : 326 réglées, 35 restantes (aucun P0 ; 3 P1).
 - Les 3 P1 restants : première image et plan d'ouverture de l'introduction (F1, F140 : écrits, à regarder avec Studio affiché),
   dragons à facettes (F56 : décision artistique du propriétaire).
 - 30 des 35 restants sont écrits et synchronisés ; ils se jugent sur l'image 3D ou demandent un deuxième joueur ou une manette.
   Les 5 autres attendent un choix du propriétaire (F56, F62, F104, F253, F271).
-- Planches avant/après pour ChatGPT : `CAPTURES/AUDIT_AVANT_LANCEMENT/` (31 planches et une notice).
+- Planches avant/après pour ChatGPT : `CAPTURES/AUDIT_AVANT_LANCEMENT/` (33 planches et une notice).
 - Reste à faire : contrôle 3D et images par seconde avec Studio affiché, essai à quatre joueurs, vrais appareils, puis version
   publiée sans les dossiers d'essai (`ServerStorage.EssaisMCP` et archives).
 - Conditions du lancement non remplies à ce jour : P1 ouverts, performance avec des bases pleines, multijoueur, vrais appareils,

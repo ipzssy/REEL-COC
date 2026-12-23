@@ -49,6 +49,10 @@ end
 local function vivant(vp: ViewportFrame): boolean
 	return vp:FindFirstChildOfClass("WorldModel") ~= nil
 end
+-- Un grand menu fermé se détruit en plusieurs images (Kit.jeter) : son aperçu est encore là, mais plus pour longtemps.
+local function jete(vp: ViewportFrame): boolean
+	return vp.Parent ~= nil and not vp:IsDescendantOf(game)
+end
 
 -- CQ intégration V2 : l'indicateur ne cache plus rien. L'image du dragon reste visible derrière l'aperçu (fond
 -- transparent) ; un petit anneau « 3D… » tourne au bord jusqu'à ce que le modèle soit prêt.
@@ -218,6 +222,7 @@ function Apercu.montrer(parent: GuiObject, position: UDim2, taille: UDim2, o: Op
 	local c: Cache = if ancien
 			and ancien.contenu == o.contenu
 			and vivant(ancien.vp)
+			and not jete(ancien.vp)
 		then ancien
 		else { contenu = o.contenu, vp = creer(o) }
 	cache[o.cle] = c -- un aperçu remplacé se détruit tout seul

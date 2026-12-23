@@ -75,38 +75,35 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		return if Donnees.harnaisVa(e.d) then harnais.Selle else selle
 	end
 	local lg = if tel then 24 else 22
-	local cartes: { any } = {}
-	Commun.recherche(ctx, c, "Chercher une monture", en(0, 0, lg, 2.8), function(t)
-		for _, x in cartes do
-			x[1].o.Visible = Commun.contient(x[2], t)
+	local cartes: Commun.Liste
+	local function filtrer(t: string)
+		for i, x in cartes.cases do
+			x.Visible = Commun.contient(liste[i].sp.name, t)
 		end
-	end)
+		cartes.change()
+	end
+	Commun.recherche(ctx, c, "Chercher une monture", en(0, 0, lg, 2.8), filtrer)
 	local puits = Kit.puits(c, en(0, 3.4, lg, ctx.h - 3.4))
-	local g, lc = Kit.grille(puits, { Name = "Liste" }, Kit.px(lg), 2, 0.76)
-	for i, e in liste do
+	local g, lc, canevas = Kit.grille(puits, { Name = "Liste" }, Kit.px(lg), 2, 0.76)
+	cartes = Commun.liste(ctx, g, canevas, 2, #liste, "", function(case, i)
+		local e = liste[i]
 		local sienne = selleDe(e)
 		local va = sienne and DragonRoles.fits(sienne, e.sp.archetype)
-		table.insert(
-			cartes,
-			{
-				Commun.carteDragon(g, lc, e, {
-					ordre = i,
-					sansNiveau = true,
-					choisi = e == choix,
-					valeur = if e.uid == uidM
-						then (if va then sienne.name else "Sans selle")
-						elseif va then "Selle compatible"
-						elseif selle then "Autre selle"
-						else "Sans selle",
-					clic = function()
-						etat.monture = e.uid
-						ctx.refaire()
-					end,
-				}),
-				e.sp.name,
-			} :: { any }
-		)
-	end
+		return Commun.carteDragon(case, lc, e, {
+			sansNiveau = true,
+			choisi = e == choix,
+			valeur = if e.uid == uidM
+				then (if va then sienne.name else "Sans selle")
+				elseif va then "Selle compatible"
+				elseif selle then "Autre selle"
+				else "Sans selle",
+			clic = function()
+				etat.monture = e.uid
+				ctx.refaire()
+			end,
+		})
+	end, nil, table.find(liste, choix))
+	filtrer(etat.cherche or "") -- le texte cherché reste dans son champ quand l'écran se refait
 
 	local x0, ld = lg + 1.1, ctx.l - lg - 1.1
 	local hi = if tel then 5.8 else 7.2

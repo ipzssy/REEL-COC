@@ -6,7 +6,8 @@ return function(_G)
 	-- ===== interface : appareils simulés et contrôle automatique des écrans =====
 	-- _G.APPAREIL("iphone_16_pro") simule un appareil (sans argument : écran normal) ; _G.FENETRE() : fenêtre ouverte et sa
 	-- croix ; _G.VERIFUI(opts) : textes coupés, boutons hors de l'écran, trop petits ou superposés ; _G.LIRE() : résultat du
-	-- contrôle fait tout seul 1 s après chaque ouverture de fenêtre. Un appareil simulé n'est pas un appareil réel.
+	-- contrôle fait tout seul 1 s après chaque ouverture de fenêtre (VERIFUI, DEBORDS et BOUCLES). Un appareil simulé
+	-- n'est pas un appareil réel.
 	local TS, US, GS =
 		game:GetService("TextService"), game:GetService("UserInputService"), game:GetService("GuiService")
 	_G.APPAREIL = function(id)
@@ -228,6 +229,133 @@ return function(_G)
 					else ""
 			)
 	end
+	-- _G.DEBORDS(tol) : éléments peints qui sortent de leur cadre (fond visible et contour, ou corps de la fenêtre).
+	-- Marge à l'échelle de l'écran : les ornements dépassent un peu partout. Rien sur ce qui défile ou se coupe.
+	local function peint(o)
+		return (o.BackgroundTransparency < 0.9 and o.AbsoluteSize.X > 3 and o.AbsoluteSize.Y > 3)
+			or ((o:IsA("ImageLabel") or o:IsA("ImageButton")) and o.Image ~= "" and o.ImageTransparency < 0.9)
+			or ((o:IsA("TextLabel") or o:IsA("TextButton")) and o.Text ~= "" and o.TextTransparency < 0.9)
+	end
+	local function cadre(o)
+		return o.Name == "Corps" or (o.BackgroundTransparency < 0.9 and o:FindFirstChildOfClass("UIStroke") ~= nil)
+	end
+	-- le cadre d'un élément, ou nil s'il est coupé avant ou n'a pas de cadre
+	local function cadreDe(o, racine)
+		local a = o.Parent
+		while a and a ~= racine and a:IsA("GuiObject") do
+			if a.ClipsDescendants then
+				return nil
+			elseif cadre(a) then
+				return a
+			end
+			a = a.Parent
+		end
+		return nil
+	end
+	-- texte : seulement la place écrite
+	local function ecrit(o)
+		local p, s, t = o.AbsolutePosition, o.AbsoluteSize, o.TextBounds
+		local gx, gy =
+			if o.TextXAlignment == Enum.TextXAlignment.Left
+				then 0
+				elseif o.TextXAlignment == Enum.TextXAlignment.Right then 1
+				else 0.5,
+			if o.TextYAlignment == Enum.TextYAlignment.Top
+				then 0
+				elseif o.TextYAlignment == Enum.TextYAlignment.Bottom then 1
+				else 0.5
+		return p + Vector2.new((s.X - t.X) * gx, (s.Y - t.Y) * gy), t
+	end
+	_G.DEBORDS = function(tol)
+		tol = tol or math.max(5, workspace.CurrentCamera.ViewportSize.Y / 70)
+		local hud = P.PlayerGui:FindFirstChild("HUD")
+		local out, vus = {}, {}
+		for _, nom in { "Fenetre", "Dialogue" } do
+			local racine = hud and hud:FindFirstChild(nom)
+			for _, o in racine and racine:GetDescendants() or {} do
+				local a = if o:IsA("GuiObject") and peint(o) and visible(o) then cadreDe(o, racine) else nil
+				if not a then
+					continue
+				end
+				local texte = o:IsA("TextLabel") or o:IsA("TextButton")
+				local p, s = o.AbsolutePosition, o.AbsoluteSize
+				if texte and o.BackgroundTransparency >= 0.9 then
+					p, s = ecrit(o)
+				end
+				local q, t = a.AbsolutePosition, a.AbsoluteSize
+				local cotes = {
+					gauche = q.X - p.X,
+					droite = p.X + s.X - q.X - t.X,
+					haut = q.Y - p.Y,
+					bas = p.Y + s.Y - q.Y - t.Y,
+				}
+				for cote, m in cotes do
+					local cle = `{a.Name}>{o.Name}:{cote}:{math.round(m / 3)}`
+					if m > tol and not vus[cle] then
+						vus[cle] = true
+						table.insert(
+							out,
+							`DÉBORDE {a.Name} > {o.Parent.Name}/{o.Name} {if texte then o.Text else ""} : {math.round(
+								m
+							)} px, {cote}`
+						)
+					end
+				end
+			end
+		end
+		return if #out > 0 then table.concat(out, "\n", 1, math.min(#out, 25)) else "rien ne déborde"
+	end
+	-- _G.PETITS(seuil) : boutons visibles plus petits qu'un doigt (fenêtre et HUD)
+	_G.PETITS = function(seuil)
+		local l, vus = {}, {}
+		for _, o in P.PlayerGui.HUD:GetDescendants() do
+			if o:IsA("GuiButton") and o.Interactable and o.Name ~= "Fond" and o.Name ~= "Voile" and visible(o) then
+				local s = o.AbsoluteSize
+				local c = `{o.Name} {math.floor(s.X)}x{math.floor(s.Y)}`
+				if s.X > 1 and math.min(s.X, s.Y) < seuil and not vus[c] then
+					vus[c] = true
+					table.insert(l, c)
+				end
+			end
+		end
+		return if #l > 0 then table.concat(l, " | ") else "aucun"
+	end
+	-- _G.HUDB() : boutons du HUD et leur point à cliquer
+	_G.HUDB = function()
+		local l = {}
+		for _, x in P.PlayerGui.HUD:GetDescendants() do
+			if
+				x:IsA("GuiButton")
+				and table.find({
+					"sac",
+					"dragons",
+					"lezards",
+					"oeufs",
+					"ameliorer",
+					"index",
+					"rebirth",
+					"arene",
+					"cadeau",
+					"monture",
+					"reglages",
+				}, x.Name)
+			then
+				local c = x.AbsolutePosition + x.AbsoluteSize / 2
+				table.insert(l, `{x.Name} ({math.round(c.X)},{math.round(c.Y)})`)
+			end
+		end
+		return table.concat(l, " ")
+	end
+	-- _G.BOUCLES() : avertissements « re-entrancy » du moteur, c'est-à-dire une taille qui se recalcule sans fin (F356)
+	_G.BOUCLES = function()
+		local n = 0
+		for _, e in game:GetService("LogService"):GetLogHistory() do
+			if e.message:find("re-entrancy", 1, true) then
+				n += 1
+			end
+		end
+		return n
+	end
 	_G.AUTO, _G.AUTOOPT = {}, { minTexte = 9, minBouton = 24 }
 	task.spawn(function()
 		P.PlayerGui:WaitForChild("HUD").ChildAdded:Connect(function(f)
@@ -236,7 +364,12 @@ return function(_G)
 			end
 			task.wait(1)
 			if f.Parent then
-				table.insert(_G.AUTO, `## {_G.FENETRE()}\n{_G.VERIFUI(_G.AUTOOPT)}`)
+				local boucles = _G.BOUCLES()
+				table.insert(
+					_G.AUTO,
+					`## {_G.FENETRE()}\n{_G.VERIFUI(_G.AUTOOPT)}\n{_G.DEBORDS()}`
+						.. (if boucles > 0 then `\nTAILLE EN BOUCLE : {boucles} avertissements` else "")
+				)
 			end
 		end)
 	end)

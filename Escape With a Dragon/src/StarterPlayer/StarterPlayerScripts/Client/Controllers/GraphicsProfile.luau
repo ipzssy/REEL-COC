@@ -152,7 +152,7 @@ GraphicsProfile.choix = "auto" -- auto, faible, moyen, eleve, ultra
 GraphicsProfile.adapte = 0 -- niveaux retirés par l'adaptation automatique (0 à 3)
 GraphicsProfile.fpsMedian = 0 -- dernière mesure (affichée dans l'Admin)
 
-function GraphicsProfile.device(): string
+local function lireAppareil(): string
 	if GuiService:IsTenFootInterface() then
 		return "Console"
 	end
@@ -173,9 +173,7 @@ local function _indexOf(name: string): number
 	return 3
 end
 
--- niveau de départ du mode automatique (avant l'adaptation aux FPS)
-function GraphicsProfile.autoStart(): number
-	local dev = GraphicsProfile.device()
+local function lireDepart(dev: string): number
 	local i = if dev == "Telephone" then 1 elseif dev == "Tablette" then 2 else 3
 	local ok, level = pcall(function()
 		return UserSettings().GameSettings.SavedQualityLevel.Value
@@ -185,6 +183,29 @@ function GraphicsProfile.autoStart(): number
 		i = math.min(i, if level <= 3 then 1 elseif level <= 6 then 2 else 3)
 	end
 	return i
+end
+
+-- Relus une fois par seconde. Avant, ils l'étaient à chaque appel, plusieurs fois par image : un dixième du temps des
+-- scripts au réglage téléphone (audit F331).
+local appareil, depart, relire = "PC", 3, 0
+local function actualiser()
+	local t = os.clock()
+	if t >= relire then
+		relire = t + 1
+		appareil = lireAppareil()
+		depart = lireDepart(appareil)
+	end
+end
+
+function GraphicsProfile.device(): string
+	actualiser()
+	return appareil
+end
+
+-- niveau de départ du mode automatique (avant l'adaptation aux FPS)
+function GraphicsProfile.autoStart(): number
+	actualiser()
+	return depart
 end
 
 function GraphicsProfile.level(): string

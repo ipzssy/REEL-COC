@@ -44,6 +44,8 @@ renvoient à cette liste.
 | `18a`, `18b` | Tablette et télé | F90, F141, F149, F156, F176, F198, F202, F308 |
 | `19a`, `19b`, `19c` | Détails d'interface | numéros écrits sur la planche |
 | `20` | Bandeau de l'introduction, recherche d'un adversaire, cadeaux, fusion | F321, F328, F329 |
+| `21` | Recherche d'un adversaire et reste de l'écran, listes de dragons | F334, F339, F340, F342, F344 |
+| `22` | iPad : compagnons et fusion | F345, F346 |
 
 ## Questions pour ChatGPT
 

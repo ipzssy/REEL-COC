@@ -88,10 +88,15 @@ local function choisir(ctx: Fenetre.Ctx, champ: string, liste: { Donnees.Dragon 
 		return
 	end
 	local p = Kit.puits(d.corps, en(0, 0, d.l, d.h))
-	local g, l = Kit.grille(p, { Name = "Choix" }, px(d.l), if tel then 5 else 6, 0.76)
+	local colonnes = if tel then 5 else 6
+	local g, l, canevas = Kit.grille(p, { Name = "Choix" }, px(d.l), colonnes, 0.76)
+	local rang: number? = nil
 	for i, e in liste do
-		Commun.carteDragon(g, l, e, {
-			ordre = i,
+		rang = if ctx.etat[champ] == e.uid then i else rang
+	end
+	Commun.liste(ctx, g, canevas, colonnes, #liste, champ, function(case, i)
+		local e = liste[i]
+		return Commun.carteDragon(case, l, e, {
 			choisi = ctx.etat[champ] == e.uid,
 			clic = function()
 				ctx.etat[champ] = e.uid
@@ -102,7 +107,7 @@ local function choisir(ctx: Fenetre.Ctx, champ: string, liste: { Donnees.Dragon 
 				ctx.refaire()
 			end,
 		})
-	end
+	end, nil, rang).change()
 end
 
 -- dragon important : il faut maintenir le bouton 1,2 s (souris, doigt ou manette)
@@ -220,9 +225,12 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		}),
 	})
 	Kit.ecailles(f, 1.4, 0.25)
-	local lc = math.min(if tel then 10.5 else 18.5, (haut - 2.4) * 0.76 / 1.14)
+	local ecart, fl = if tel then 1.2 else 2, if tel then 4.5 else 7
+	-- audit F345 : sur iPad, la rangée (deux cartes, « + », flèche, résultat 1,14 fois plus grand) sortait de la fenêtre
+	local place3 = (ctx.l - 4 * ecart - fl - 4.8) / 3.14
+	local lc = math.min(if tel then 10.5 else 18.5, (haut - 2.4) * 0.76 / 1.14, place3)
 	local rang = Kit.zone(f, { ZIndex = 2 })
-	Kit.ligne(rang, if tel then 1.2 else 2, Enum.HorizontalAlignment.Center)
+	Kit.ligne(rang, ecart, Enum.HorizontalAlignment.Center)
 	local function place(e: Donnees.Dragon?, champ: string, ordre: number, liste: { Donnees.Dragon })
 		local function clic()
 			choisir(ctx, champ, liste)
@@ -242,7 +250,6 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	place(a, "fusionA", 1, paires)
 	Kit.titre(rang, "+", if tel then 3.2 else 4.5, { LayoutOrder = 2 }, { contour = 0.22 })
 	place(b, "fusionB", 3, avec)
-	local fl = if tel then 4.5 else 7
 	Kit.versDroite(rang, fl, 4)
 
 	local function cadre(x: number, l: number): Frame

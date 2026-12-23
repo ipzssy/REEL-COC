@@ -29,6 +29,7 @@ local CorpsVivant = require(Shared.Logic.CorpsVivant)
 local HabitatsVol = require(Shared.Config.HabitatsVol) :: any
 local Catalog = require(Shared.Catalog)
 local CreatureAnim = require(script.Parent.CreatureAnim)
+local Scene = require(script.Parent.Scene)
 local Donnees = require(script.Parent.Parent.UI.Donnees)
 local Kit = require(script.Parent.Parent.UI.Kit)
 local Cartes = require(script.Parent.Parent.UI.Cartes)
@@ -1078,6 +1079,9 @@ local function majRecherche(enFile: boolean, debut: number?)
 	gui:SetAttribute("Depuis", depuis)
 	task.spawn(function()
 		while recherche == gui do
+			-- F339 : une fenêtre ou une scène a tout l'écran (« Annuler » prenait ses clics ; il est aussi dans l'écran Arène),
+			-- et l'introduction garde une seule phrase à la fois
+			gui.Enabled = not Scene.occupe() and Kit.basConsigne(gui) == nil and not Kit.conseilDeplie()
 			local t = math.floor(os.clock() - depuis)
 			local occupe = AreneFx.profil and AreneFx.profil.occupe
 			b.ecrire(
@@ -1087,7 +1091,7 @@ local function majRecherche(enFile: boolean, debut: number?)
 					elseif occupe then `Colisée occupé : tu es dans la file ({t} s)`
 					else `Recherche d'un adversaire… {t} s`
 			)
-			task.wait(0.5)
+			task.wait(0.2)
 		end
 	end)
 end

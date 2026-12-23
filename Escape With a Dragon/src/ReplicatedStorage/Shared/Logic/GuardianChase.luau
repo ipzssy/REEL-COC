@@ -80,9 +80,11 @@ end
 -- Audit F206 : un gardien ne dépasse jamais le fond de son biome. Un voleur enfui plus loin le bloquait à la frontière :
 -- poursuite affichée sans fin, et plus aucun autre voleur du biome n'était poursuivi. Il abandonne donc `abandon` studs
 -- derrière la frontière, et repart dès que le voleur rentre dans le biome. Le fond est vers les z négatifs.
--- F318 : `abandon` suit ce qu'il peut attraper (la moitié de son corps, puis sa distance de capture), plus une marge.
+-- F318, F338 : `abandon` suit ce qu'il peut attraper (la moitié de son corps, puis sa distance de capture, depuis l'endroit
+-- où son centre s'arrête, ARRET_FOND studs avant la frontière), plus une marge.
+GuardianChase.ARRET_FOND = 4
 function GuardianChase.abandonFond(longueurCorps: number, capture: number, marge: number): number
-	return longueurCorps / 2 + capture + marge
+	return longueurCorps / 2 + capture - GuardianChase.ARRET_FOND + marge
 end
 
 function GuardianChase.aPortee(z: number, fond: number, dejaPoursuivi: boolean, abandon: number): boolean

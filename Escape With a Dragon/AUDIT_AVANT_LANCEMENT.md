@@ -18,8 +18,8 @@ personnelle n'est jamais utilisée.
 |---|---|---|---|
 | P0 (perte de données, faille majeure ou jeu bloqué) | 1 | 1 | 0 |
 | P1 (problème important de jeu, de progression ou de performance) | 36 | 33 | 3 |
-| P2 (défaut secondaire visuel, ergonomique ou fonctionnel) | 136 | 125 | 11 |
-| P3 (finition, facultatif) | 162 | 141 | 21 |
+| P2 (défaut secondaire visuel, ergonomique ou fonctionnel) | 149 | 138 | 11 |
+| P3 (finition, facultatif) | 175 | 154 | 21 |
 
 « Réglé » = vu en jeu, ou prouvé par un test automatique quand le défaut ne se voit pas à l'écran.
 
@@ -1642,6 +1642,123 @@ personnelle n'est jamais utilisée.
 - **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
 - **Preuve** : tests/formedecor.spec.luau ; en jeu : aucun effacement sur toute la marche
 
+### F333 · Menu Dragons : choisir un dragon figeait le jeu et faisait clignoter la liste
+
+- **Emplacement** : Menu Dragons, Collection
+- **Reproduction** : 60 dragons ; toucher une carte
+- **Cause** : Toute la fenêtre était refaite pour changer la fiche
+- **Correction** : Seule la fiche est refaite ; la liste ne bouge plus
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Une image de 92 ms avant, 22 à 30 ms après (PC)
+
+### F334 · L'habitat gardé au premier dragon était encore proposé, et donné, à un autre
+
+- **Emplacement** : Éclosion, menu Dragons
+- **Reproduction** : Monter le premier dragon, puis poser un autre dragon
+- **Cause** : L'écran et la demande « Poser » ne savaient pas que la place était gardée
+- **Correction** : La place gardée n'est plus proposée, et le serveur la refuse
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : tests/transactions.spec.luau ; en jeu : « L'habitat vide attend le dragon que tu montes » ; planche 21
+
+### F336 · Changer un rôle en plein vol faisait tomber le joueur
+
+- **Emplacement** : Menu Dragons, Montures et Compagnons
+- **Reproduction** : En vol, changer le rôle du dragon monté ou le remplacer
+- **Cause** : Seul le changement de monture était refusé en vol
+- **Correction** : Refusé dans tous les cas, avec « Descends d'abord de ton dragon »
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : tests/transactions.spec.luau ; refus vus en jeu
+
+### F337 · Premier dragon compagnon, monté puis descendu : deux rôles à la fois, bonus perdu
+
+- **Emplacement** : Base ; compagnons
+- **Reproduction** : Choisir le premier dragon comme compagnon, le monter, descendre
+- **Cause** : La descente lui redonnait un habitat sans regarder son rôle
+- **Correction** : Il reste compagnon ; une sauvegarde déjà touchée se répare au chargement, sans perdre de dragon
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : tests/transactions.spec.luau, tests/profileschema.spec.luau ; vu en jeu
+
+### F339 · « Recherche d'un adversaire » restait par-dessus les fenêtres et les scènes
+
+- **Emplacement** : Arène, partout
+- **Reproduction** : Lancer une recherche, ouvrir « Cadeaux du jour »
+- **Cause** : Ce bandeau ne savait pas qu'une fenêtre avait tout l'écran
+- **Correction** : Il s'efface, puis revient ; la recherche continue
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu en jeu avec le cadeau du jour
+
+### F340 · « Recherche d'un adversaire » cachait la carte de risque du nid et deux annonces
+
+- **Emplacement** : PC, tablette, télé
+- **Reproduction** : Chercher un adversaire, s'approcher d'un nid
+- **Cause** : Tous se posaient à la même hauteur
+- **Correction** : Ils se posent sous le bandeau
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Carte du nid, œuf rare et « Bien joué » vus sous le bandeau ; planche 21
+
+### F341 · Changer de commande pendant l'éclosion effaçait la consigne de l'introduction
+
+- **Emplacement** : Introduction
+- **Reproduction** : Toucher une manette pendant la première éclosion
+- **Cause** : Le bandeau refait copiait l'état éteint de l'ancien
+- **Correction** : Son état vient de l'étape en cours
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Interface refaite pendant l'éclosion : la consigne revient
+
+### F344 · Montures, Compagnons et filtres : le jeu se figeait avec beaucoup de dragons
+
+- **Emplacement** : Fenêtres à cartes
+- **Reproduction** : 60 dragons ; ouvrir « Montures » ou changer de filtre
+- **Cause** : Toutes les cartes étaient dessinées dans la même image
+- **Correction** : Une seule liste pour sept écrans : elle dessine ce qu'on voit, puis la suite (`Commun.liste`)
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Montures 128 → 56 ms, Compagnons 132 → 39 ms, filtres 157 → 66 ms ; 200 dragons sur Galaxy A06 simulé : 73 ms, aucune case vide
+
+### F345 · iPad : les cartes de « Compagnons » et de « Fusion » dépassaient de leur cadre
+
+- **Emplacement** : Fenêtres Compagnons et Fusion, iPad
+- **Reproduction** : Ouvrir « Compagnons » sur un iPad
+- **Cause** : Largeur des cartes calculée sur la hauteur seulement
+- **Correction** : Elle tient compte aussi de la place en largeur
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : iPad 9e et 10e génération simulés : rien ne dépasse ; planche 22
+
+### F348 · « Habitat libre : poser ici » proposé pour le dragon que l'on monte
+
+- **Emplacement** : Base
+- **Reproduction** : Monter le premier dragon devant un habitat libre
+- **Cause** : L'invite ne regardait pas quel dragon attendait
+- **Correction** : Invite réservée aux dragons vraiment en attente
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : En jeu : en selle, aucune invite « Poser »
+
+### F349 · Changer de selle ou utiliser une fiole en plein vol faisait tomber le joueur
+
+- **Emplacement** : Menus Selles et Fioles
+- **Reproduction** : En vol, changer de selle
+- **Cause** : Le dragon était recréé sous le joueur
+- **Correction** : Refusé en vol, avant de rien changer ni consommer
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : tests/transactions.spec.luau ; en jeu : « Descends d'abord de ton dragon », selle et fiole intactes
+
+### F352 · L'aperçu 3D du dragon disparaissait quand l'interface se refaisait menu ouvert
+
+- **Emplacement** : Fenêtres à aperçu 3D
+- **Reproduction** : Menu Dragons ouvert, changer de commande
+- **Cause** : L'aperçu était détruit avec l'ancienne fenêtre
+- **Correction** : Il est mis de côté puis rendu à la nouvelle fenêtre
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Interface refaite deux fois menu ouvert : l'aperçu reste
+
+### F353 · Manette : plus rien de sélectionné après avoir fermé la grande carte
+
+- **Emplacement** : Fenêtres à cartes, manette
+- **Reproduction** : Ouvrir la grande carte d'un dragon, la fermer
+- **Cause** : La sélection n'était pas rendue
+- **Correction** : Elle revient sur la carte d'où l'on vient
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Xbox simulée : retour sur la bonne carte ; appui réel sur une manette non essayé
+
 
 ## Fiches P3
 
@@ -3102,3 +3219,120 @@ personnelle n'est jamais utilisée.
 - **Correction** : Rien n'est calculé quand l'objet est loin
 - **Statut** : programmé · synchronisé · vu en jeu
 - **Preuve** : Socles : 0,09 puis 0,03 ms par image ; total des scripts inchangé, environ 2 ms (Studio réduit : ce n'est pas une mesure d'images par seconde)
+
+### F331 · L'appareil et le niveau de qualité étaient relus à chaque image
+
+- **Emplacement** : Tous les écrans, en permanence
+- **Reproduction** : Relever le coût des scripts (`tools/studio/cout_scripts.luau`)
+- **Cause** : La règle qui reconnaît l'appareil tournait à chaque image
+- **Correction** : Relus une fois par seconde
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : 12,7 puis 0,7 ms de scripts par seconde ; niveaux vérifiés sur cinq appareils simulés
+
+### F332 · Téléphone : toute l'interface était refaite après chaque fermeture de fenêtre
+
+- **Emplacement** : Interface, téléphone
+- **Reproduction** : Ouvrir puis fermer un menu au téléphone
+- **Cause** : La barre de Roblox glisse pendant 0,3 s ; mesurée en route, elle paraissait changée
+- **Correction** : La mesure attend la fin du glissement
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Galaxy A06 simulé : aucune reconstruction après la fermeture
+
+### F335 · Près d'un incubateur, « Fusionner » pouvait rester affiché
+
+- **Emplacement** : Base, autel de fusion
+- **Reproduction** : Arriver dans une base qui se charge lentement
+- **Cause** : Les incubateurs arrivés après l'autel n'étaient jamais pris en compte
+- **Correction** : La liste est relue tant qu'elle n'est pas complète
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : En jeu : incubateur arrivé après l'autel, « Fusionner » s'efface
+
+### F338 · Fond d'un biome : quelques studs où le gardien ne pouvait ni attraper ni abandonner
+
+- **Emplacement** : Fond des biomes 1 à 11
+- **Reproduction** : Voler un œuf, s'arrêter 14 à 22 studs derrière la frontière
+- **Cause** : Distance d'abandon comptée depuis la frontière, pas depuis l'endroit où il s'arrête
+- **Correction** : Les deux distances partent du même point (`GuardianChase.ARRET_FOND`)
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : tests/guardianchase.spec.luau, 12 biomes ; en jeu, biome 1 : œuf repris à 13 studs, abandon à 17
+
+### F342 · Téléphone : la bulle de conseil se posait sur « Recherche d'un adversaire »
+
+- **Emplacement** : Conseils, téléphone
+- **Reproduction** : Chercher un adversaire avec un conseil affiché
+- **Cause** : Place calculée sans tenir compte de ce bandeau
+- **Correction** : Repliée, la bulle se pose à côté ; dépliée, elle efface le bandeau le temps de la lire
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Galaxy A06 simulé : bandeau effacé, puis revenu ; planche 21
+
+### F343 · La commande « créer un dragon » de l'admin prenait l'habitat gardé
+
+- **Emplacement** : Menu admin
+- **Reproduction** : Créer un dragon pour un joueur en selle sur le premier dragon
+- **Cause** : Elle n'avait pas reçu la règle de la place gardée
+- **Correction** : Même règle que partout
+- **Statut** : programmé · synchronisé · testé automatiquement
+- **Preuve** : tests/transactions.spec.luau (règle commune) ; commande non essayée en jeu
+
+### F346 · iPad : filtres et petites pastilles trop bas pour le doigt
+
+- **Emplacement** : Fenêtres à filtres, iPad
+- **Reproduction** : Toucher un filtre de « Dragons » sur un iPad
+- **Cause** : Hauteur de 22 à 24 pixels
+- **Correction** : Plus hauts dès que l'on joue au doigt
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : iPad simulés : aucun bouton sous 30 pixels dans Dragons, Fusion, Compagnons et Lézards
+
+### F347 · Manette : « Onglet suivant » annoncé dans une fenêtre sans onglet
+
+- **Emplacement** : Fenêtre Lézards, manette
+- **Reproduction** : Ouvrir « Lézards » avec une manette
+- **Cause** : La légende ne comptait pas les onglets
+- **Correction** : Annoncé seulement s'il y a plusieurs onglets
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Xbox simulée : « Choisir, Fermer » seulement
+
+### F350 · Un compagnon restait invisible après le baptême de l'air
+
+- **Emplacement** : Compagnons
+- **Reproduction** : Faire le baptême sur un compagnon, puis descendre
+- **Cause** : La descente ne redonnait pas la liste des compagnons
+- **Correction** : Liste renvoyée à chaque descente
+- **Statut** : programmé · synchronisé · testé automatiquement
+- **Preuve** : tests/transactions.spec.luau ; baptême non rejoué en jeu
+
+### F351 · « Ne plus monter » absent après avoir choisi une autre monture en selle
+
+- **Emplacement** : Fenêtre Montures
+- **Reproduction** : En selle sur le premier dragon, choisir une autre monture, descendre
+- **Cause** : L'ancien dragon restait annoncé comme monture de départ
+- **Correction** : État renvoyé à chaque descente
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : tests/transactions.spec.luau ; en jeu : état remis à zéro à la descente
+
+### F354 · Manette : à l'ouverture, la sélection partait sur la première carte
+
+- **Emplacement** : Fenêtres à cartes, manette
+- **Reproduction** : Choisir une carte de la 2e rangée, fermer, rouvrir
+- **Cause** : La carte choisie n'était pas encore dessinée
+- **Correction** : Elle est dessinée en premier
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Xbox simulée : carte choisie de la 2e rangée sélectionnée dès l'ouverture
+
+### F355 · Manette : la sélection se perdait après un long défilement
+
+- **Emplacement** : Fenêtres à cartes, manette
+- **Reproduction** : Descendre de plusieurs écrans dans la collection
+- **Cause** : La carte sélectionnée était détruite en sortant de l'écran
+- **Correction** : Elle est gardée tant qu'elle est sélectionnée
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Xbox simulée : même carte après quatre écrans, aller et retour
+
+### F356 · Téléphone : un bouton changeait de taille en boucle
+
+- **Emplacement** : Menu Dragons, bouton Vitesse
+- **Reproduction** : iPhone 7 simulé, ouvrir « Dragons » avec un prix long
+- **Cause** : Le texte réduit changeait la place disponible, et ainsi de suite
+- **Correction** : Pour un même texte, la taille ne peut que diminuer
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : 82 changements et 9 avertissements avant, 3 et 0 après

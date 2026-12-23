@@ -250,6 +250,9 @@ function Donnees.production(s: { [string]: any }): (number, number, number) -- p
 end
 function Donnees.placeLibre(s: { [string]: any }): number?
 	local pris = {}
+	if s.perchoir then
+		pris[s.perchoir] = true -- il attend le dragon de départ, en balade avec le joueur (F334)
+	end
 	for _, d in s.dragons do
 		if d.slot then
 			pris[d.slot] = true

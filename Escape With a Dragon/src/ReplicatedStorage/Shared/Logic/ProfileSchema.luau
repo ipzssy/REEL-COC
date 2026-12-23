@@ -283,7 +283,16 @@ function ProfileSchema.check(data: any, repair: boolean): { string }
 			end
 		end
 	end
-	-- 4. bonus économiques : 0 tant qu'aucune source n'est validée (phase 1) ; on signale sans corriger
+	-- 4. un seul rôle par dragon : posé dans un habitat, il produit (F337 : la descente d'un compagnon lui en donnait deux)
+	for uid, d in (data.dragons or {}) :: any do
+		if type(d) == "table" and d.slot ~= nil and d.role ~= nil then
+			table.insert(issues, `dragon {uid} : posé et {d.role} à la fois`)
+			if repair then
+				d.role = nil
+			end
+		end
+	end
+	-- 5. bonus économiques : 0 tant qu'aucune source n'est validée (phase 1) ; on signale sans corriger
 	if type(data.econBonuses) == "table" then
 		for k, x in data.econBonuses do
 			if x ~= 0 then

@@ -1,12 +1,12 @@
 -- Coût des SCRIPTS du client, script par script (contexte Server, pendant un Play, après pilote_audit).
 -- Ce n'est PAS une mesure d'images par seconde : le rendu n'est pas compté. Valable aussi quand Studio est réduit.
--- `SECONDES` de relevé ; le total et chaque script sont donnés en millisecondes par image.
+-- `SECONDES` de relevé ; le total et chaque script sont donnés en millisecondes par seconde (à diviser par les images par
+-- seconde pour un coût par image).
 local SECONDES = 10
 
 local SPS = game:GetService("ScriptProfilerService")
 local joueur = game.Players:GetPlayers()[1]
 
--- nombre d'images pendant le relevé : compté par le moteur au même moment
 local recu: string? = nil
 local ecoute = SPS.OnNewData:Connect(function(pl, json)
 	if pl then

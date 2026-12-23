@@ -353,6 +353,18 @@ return function(T)
 		local f1 = BaseE.createDragon(px, "Braisillon", "Moyen", "Normal", BaseE.perchoirReserve(x))
 		local f2 = BaseE.createDragon(px, "Braisillon", "Moyen", "Normal", BaseE.perchoirReserve(x))
 		T.ok(px.dragons[f1].slot == nil and px.dragons[f2].slot == nil, "balade : un dragon éclos attend une place")
+		-- F334 : la fiche d'éclosion et le menu Dragons demandaient cet habitat, et le serveur le donnait
+		table.clear(dits)
+		E.attendre(3)
+		E.envoyer("AssignDragon", x, f1, 1)
+		T.eq(px.dragons[f1].slot, nil, "balade : l'habitat du dragon de départ ne se donne pas")
+		T.ok(dit("Descends d'abord"), "balade : le joueur sait pourquoi")
+		E.attendre(3)
+		E.envoyer("AssignDragon", x, t2, 0)
+		T.eq(px.dragons[t2].slot, nil, "balade : retirer un autre dragon reste possible")
+		E.attendre(3)
+		E.envoyer("AssignDragon", x, t2, 2)
+		T.eq(px.dragons[t2].slot, 2, "balade : un autre habitat libre se remplit")
 		local ok, _, f3 = FusE.fuse(x, f1, f2, true)
 		T.ok(ok and px.dragons[f3].slot == nil, "balade : le dragon fusionné attend une place")
 		MountE.dismount(x)
@@ -384,6 +396,70 @@ return function(T)
 		T.eq(px.dragons[k[2]].slot, nil, "base pleine : il attend")
 		T.ok(MountE.setRole(x, t3, "companion"), "un dragon au travail devient compagnon")
 		T.eq(habitatsVides(), 0, "son habitat ne reste pas vide")
+
+		-- F336, F337 : le dragon de départ est compagnon et porte le joueur (aucune monture choisie)
+		MountE.setRole(x, t2, "none")
+		T.ok(MountE.setRole(x, dep, "companion"), "le dragon de départ suit le joueur")
+		T.eq(px.dragons[dep].slot, nil, "compagnon : plus d'habitat")
+		px.productionSlots = 8
+		vol.mount = { uid = dep, speed = 0, strength = 0, depart = true }
+		x:SetAttribute("EnVol", true)
+		local autre = BaseE.createDragon(px, "Cendrillon", "Moyen", "Normal")
+		local okV, pourquoi = MountE.setRole(x, autre, "companion", dep)
+		T.ok(not okV and pourquoi == BaseE.DESCENDS, "en vol : son dragon ne cède pas sa place de compagnon")
+		T.ok(vol.mount ~= nil and px.dragons[dep].role == "companion", "en vol : le joueur ne tombe pas")
+		T.ok(px.dragons[autre].slot ~= nil, "refusé : l'autre dragon garde son habitat")
+		MountE.refresh(x)
+		T.ok(
+			not string.find(x:GetAttribute("Compagnons"), "Voltrave", 1, true),
+			"monté : il ne vole pas aussi à côté du joueur"
+		)
+		x:SetAttribute("EnVol", nil)
+		table.clear(dits)
+		MountE.dismount(x)
+		T.ok(px.dragons[dep].role == "companion" and px.dragons[dep].slot == nil, "à la descente : un seul rôle")
+		T.ok(not dit("Aucun habitat libre"), "à la descente : aucun faux message")
+		T.ok(
+			string.find(x:GetAttribute("Compagnons"), "Voltrave", 1, true) ~= nil,
+			"à la descente : il suit de nouveau"
+		)
+		-- en vol sur une monture choisie : en choisir une autre attend l'atterrissage
+		local m1 = BaseE.createDragon(px, "Voltrave", "Grand", "Or")
+		local m2 = BaseE.createDragon(px, "Voltrave", "Grand", "Diamant")
+		T.ok(MountE.setRole(x, m1, "mount"), "monture choisie")
+		vol.mount = { uid = m1, speed = 0, strength = 0 }
+		x:SetAttribute("EnVol", true)
+		T.ok(not MountE.setRole(x, m2, "mount"), "en vol : changer de monture est refusé")
+		T.ok(vol.mount ~= nil and px.dragons[m1].role == "mount", "en vol : il garde sa monture")
+		x:SetAttribute("EnVol", nil)
+		T.ok(MountE.setRole(x, m2, "mount"), "au sol : la monture change")
+		T.eq(px.dragons[m1].role, nil, "au sol : l'ancienne rentre")
+
+		-- F349 : en vol, ni la selle ni une fiole ne font tomber le joueur
+		local MutE = E.service("MutationService")
+		px.saddles.Cuir, px.saddles.Royale, px.saddle = true, true, "Cuir"
+		px.items.FioleOr = 1
+		vol.mount = { uid = m2, speed = 0, strength = 0 }
+		x:SetAttribute("EnVol", true)
+		local okS, pourquoiS = MountE.equipSaddle(x, "Royale")
+		T.ok(not okS and pourquoiS == BaseE.DESCENDS, "en vol : changer de selle est refusé")
+		T.ok(px.saddle == "Cuir" and vol.mount ~= nil, "en vol : même selle, le joueur ne tombe pas")
+		local mutation = px.dragons[m2].mutation
+		local okF, pourquoiF = MutE.apply(x, "FioleOr", "dragon", m2)
+		T.ok(not okF and pourquoiF == BaseE.DESCENDS, "en vol : une fiole sur le dragon monté est refusée")
+		T.ok(px.items.FioleOr == 1 and px.dragons[m2].mutation == mutation, "fiole refusée : rien n'est consommé")
+		x:SetAttribute("EnVol", nil)
+		T.ok(MountE.equipSaddle(x, "Royale"), "au sol : la selle change")
+		-- F350, F351 : la descente republie les compagnons et la monture, quelle que soit la monture
+		x:SetAttribute("Compagnons", "")
+		x:SetAttribute("MontureDepart", dep)
+		vol.mount = { uid = m2, speed = 0, strength = 0 }
+		MountE.dismount(x)
+		T.ok(
+			string.find(x:GetAttribute("Compagnons"), "Voltrave", 1, true) ~= nil,
+			"à la descente : les compagnons sont tous republiés"
+		)
+		T.eq(x:GetAttribute("MontureDepart"), nil, "à la descente : la monture choisie n'est plus celle du départ")
 		E.fermer()
 	end
 end

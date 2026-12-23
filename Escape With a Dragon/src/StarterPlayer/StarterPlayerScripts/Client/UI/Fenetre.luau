@@ -20,6 +20,9 @@ export type Ctx = {
 	gui: ScreenGui,
 	vif: (({ [string]: any }) -> ()) -> (), -- mise à jour sans reconstruction : à chaque état reçu et chaque seconde
 	refaire: () -> (),
+	-- F333 : prépare une partie de l'écran qui se refait seule (la fonction rendue la construit, puis la remplace)
+	partie: (() -> GuiObject) -> () -> (),
+	defil: { [string]: Vector2 }, -- place de chaque liste avant la reconstruction, par nom
 	ouvrir: (string) -> (),
 	fermer: () -> (),
 	envoyer: (string, ...any) -> (),
@@ -149,7 +152,7 @@ local function sortir(r: Frame, e: UIScale, v: GuiObject?)
 	end
 	Kit.anime(e, 0.15, { Scale = 0.7 }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
 	Kit.anime(r, 0.15, { Position = r.Position + UDim2.fromScale(0, 0.06) })
-	task.delay(if Kit.reduit then 0 else 0.15, r.Destroy, r)
+	task.delay(if Kit.reduit then 0 else 0.15, Kit.jeter, r)
 end
 
 -- bandeau coloré + frange ; renvoie la hauteur occupée (rem)
@@ -348,7 +351,7 @@ function Fenetre.creer(gui: ScreenGui, o: Options): Fen
 			fond(-1)
 			if rapide then
 				v:Destroy()
-				r:Destroy()
+				Kit.jeter(r)
 			else
 				sortir(r, ech, v)
 			end
@@ -365,6 +368,19 @@ end
 function Fenetre.fermerDialogues()
 	for i = #pile, 1, -1 do
 		pile[i].fermer()
+	end
+end
+-- manette : la sélection revient où elle était ; si la fenêtre a été refaite entre-temps, sur le bouton du même nom.
+-- Après une grande carte, plus rien n'était sélectionné (audit F353).
+local function rendreSelection(gui: ScreenGui, avant: GuiObject?)
+	if not Kit.manette or not avant then
+		return
+	end
+	local fenetre = gui:FindFirstChild("Fenetre")
+	if avant:IsDescendantOf(game) then
+		GuiService.SelectedObject = avant
+	elseif fenetre then
+		Fenetre.viser(fenetre, avant.Name)
 	end
 end
 -- o : titre, couleur (menu), l, h ; fermée par B, par le voile ou par ses boutons. croix = true pour un choix sans
@@ -434,9 +450,7 @@ function Fenetre.dialogue(gui: ScreenGui, o: Kit.Props): Dialogue
 		if o.ferme then
 			o.ferme()
 		end
-		if Kit.manette and avant and avant:IsDescendantOf(game) then
-			GuiService.SelectedObject = avant
-		end
+		rendreSelection(gui, avant)
 	end
 	table.insert(pile, self)
 	if Kit.manette then
@@ -446,6 +460,7 @@ function Fenetre.dialogue(gui: ScreenGui, o: Kit.Props): Dialogue
 end
 -- grande carte au centre de l'écran, sans panneau
 function Fenetre.calque(gui: ScreenGui, l: number, h: number): Dialogue
+	local avant = GuiService.SelectedObject
 	local self: Dialogue = {} :: any
 	local v = voile(gui, 30, 0.6, function()
 		self.fermer()
@@ -468,6 +483,7 @@ function Fenetre.calque(gui: ScreenGui, l: number, h: number): Dialogue
 			table.remove(pile, i)
 			fond(-1)
 			sortir(r, ech, v)
+			rendreSelection(gui, avant)
 		end
 	end
 	table.insert(pile, self)

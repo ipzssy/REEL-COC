@@ -58,6 +58,23 @@ local function refreshSpeed(player: Player)
 	EggService.refreshCarrySpeed(player)
 end
 
+-- Compagnons visibles par tous : « uid|espèce|mutation|taille|départ;… » (même règle que le bonus). Le dernier champ
+-- garde l'apparence exclusive du dragon de départ (audit F67). Celui qui porte son joueur n'y est pas : on le voyait
+-- deux fois (F337).
+local function publishCompanions(player: Player, profile: { [string]: any })
+	local list = {}
+	for uid, d in profile.dragons do
+		if DragonRoles.roleOf(d) == "companion" and not BaseService.enSelle(player, uid) then
+			table.insert(list, table.concat({ uid, d.species, d.mutation, d.size, if d.depart then "1" else "0" }, "|"))
+		end
+	end
+	table.sort(list)
+	local text = table.concat(list, ";")
+	if player:GetAttribute("Compagnons") ~= text then
+		player:SetAttribute("Compagnons", text)
+	end
+end
+
 -- Descend de la monture (sans effet si le joueur est à pied).
 function MountService.dismount(player: Player)
 	local v = Session.Volatile[player]
@@ -66,17 +83,24 @@ function MountService.dismount(player: Player)
 	end
 	local m = v.mount
 	v.mount = nil
+	local profile = Session.profile(player)
 	if m.depart then
 		-- retour au perchoir : son habitat s'il est libre, sinon le premier libre, sinon « Mes dragons »
-		local profile = Session.profile(player)
 		local d = profile and profile.dragons[m.uid]
-		if profile and d and not d.slot and d.role ~= "mount" then
+		-- F337 : compagnon, il le reste (il recevait en plus un habitat : deux rôles, bonus perdu)
+		if profile and d and DragonRoles.roleOf(d) == "none" then
 			d.slot = MontureDepart.retour(profile.dragons, m.uid, m.perchoir, profile.productionSlots)
 			if not d.slot and player.Parent then
 				Session.notify(player, "Info", "Aucun habitat libre : ton dragon t'attend dans le menu Dragons.")
 			end
 		end
 	end
+	-- audit F350 : le compagnon qui portait le joueur réapparaît, aussi après un baptême de l'air ; audit F351 : une monture
+	-- choisie pendant la balade n'est plus prise pour le dragon de départ
+	if profile then
+		publishCompanions(player, profile)
+	end
+	MountService.publierDepart(player)
 	player:SetAttribute("Monture", nil)
 	player:SetAttribute("Plane", nil)
 	player:SetAttribute("EnVol", nil)
@@ -158,6 +182,7 @@ local function seat(
 		perchoir = extra.perchoir,
 		selleVol = extra.selleVol,
 	}
+	publishCompanions(player, profile)
 	player:SetAttribute("Plane", nil) -- §0.4 : l'ancien plané (saut maintenu) est remplacé par le vrai vol
 	player:SetAttribute("Monture", cleMonture(d, saddleId))
 	refreshSpeed(player)
@@ -241,22 +266,6 @@ end
 -- Branché par BaptemeService : la demande de descente (bouton Monture) pendant un baptême passe par lui.
 MountService.surDescenteBapteme = nil :: ((Player) -> ())?
 
--- Compagnons visibles par tous : « uid|espèce|mutation|taille|départ;… » (même règle que le bonus). Le dernier champ
--- garde l'apparence exclusive du dragon de départ (audit F67).
-local function publishCompanions(player: Player, profile: { [string]: any })
-	local list = {}
-	for uid, d in profile.dragons do
-		if DragonRoles.roleOf(d) == "companion" then
-			table.insert(list, table.concat({ uid, d.species, d.mutation, d.size, if d.depart then "1" else "0" }, "|"))
-		end
-	end
-	table.sort(list)
-	local text = table.concat(list, ";")
-	if player:GetAttribute("Compagnons") ~= text then
-		player:SetAttribute("Compagnons", text)
-	end
-end
-
 -- Après tout changement de rôle, fusion ou fiole : descend si la monture n'est plus valable, recalcule les bonus.
 function MountService.refresh(player: Player)
 	local profile, v = Session.profile(player), Session.Volatile[player]
@@ -333,21 +342,28 @@ function MountService.setRole(player: Player, uid: string, role: string, remplac
 	if role == "mount" and not Catalog.Dragons[d.species].saddleCompatible then
 		return false, "Ce dragon est trop petit ou trop léger pour être monté"
 	end
-	if BaseService.enSelle(player, uid) and (role == "companion" or player:GetAttribute("EnVol")) then
-		return false, BaseService.DESCENDS -- audit C13
+	local ancienne = MontureDepart.monture(profile.dragons)
+	local function porte(autre: string?): boolean
+		return autre ~= nil and BaseService.enSelle(player, autre)
+	end
+	-- audit C13, F336 : en vol, rien ne retire au joueur le dragon qui le porte (il tombait) : ni son propre rôle, ni un
+	-- compagnon qui prend sa place, ni une nouvelle monture
+	if
+		porte(uid) and (role == "companion" or player:GetAttribute("EnVol"))
+		or player:GetAttribute("EnVol") and (porte(remplace) or role == "mount" and porte(ancienne))
+	then
+		return false, BaseService.DESCENDS
 	end
 	if role == "mount" and d.depart and DEPART.Actif then
 		-- audit F11 : le dragon de départ se monte sans rôle et rentre seul à son habitat. Le « choisir » libère donc
 		-- la monture précédente, au lieu de vider sa place (la base perdait la moitié de ses revenus).
-		local autre = MontureDepart.monture(profile.dragons)
-		if autre and autre ~= uid then
-			DragonRoles.setRole(profile.dragons, autre, "none", GameConfig.Companions.Max)
-			ranger(player, profile, autre)
+		if ancienne and ancienne ~= uid then
+			DragonRoles.setRole(profile.dragons, ancienne, "none", GameConfig.Companions.Max)
+			ranger(player, profile, ancienne)
 		end
 		MountService.refresh(player)
 		return true, nil
 	end
-	local ancienne = MontureDepart.monture(profile.dragons)
 	local habitat = d.slot
 	local sortant = if role == "companion" and remplace and remplace ~= uid then profile.dragons[remplace] else nil
 	if sortant and DragonRoles.roleOf(sortant) ~= "companion" then
@@ -406,6 +422,9 @@ function MountService.equipSaddle(player: Player, id: string): (boolean, string?
 	local profile = Session.profile(player)
 	if not profile or not SADDLES[id] or not profile.saddles[id] then
 		return false, "Tu ne possèdes pas cette selle"
+	end
+	if player:GetAttribute("EnVol") and BaseService.enSelle(player) then -- audit F349 : le joueur tombait
+		return false, BaseService.DESCENDS
 	end
 	profile.saddle = id
 	MountService.refresh(player)

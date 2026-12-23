@@ -315,6 +315,7 @@ function Session.sync(player: Player)
 		saddles = profile.saddles,
 		saddle = profile.saddle,
 		mounted = v.mount ~= nil,
+		perchoir = if v.mount and v.mount.depart then v.mount.perchoir else nil, -- habitat gardé au dragon de départ (F334)
 		companionBonus = Session.companionBonus(profile),
 		productionSlots = profile.productionSlots,
 		strength = Session.strength(profile),

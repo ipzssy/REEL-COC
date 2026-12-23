@@ -726,12 +726,14 @@ local function construireUi()
 		return
 	end
 	etat.cle = cle
-	local ancien = etat.gui
+	local ancien, avant = etat.gui, etat.bandeau
 	local g = Kit.creer("ScreenGui", nil, {
 		Name = "Introduction",
 		ResetOnSpawn = false,
 		DisplayOrder = 6,
-		Enabled = ancien ~= nil and ancien.Enabled,
+		-- F341 : d'après l'étape. Copié de l'ancien écran, il restait éteint après l'éclosion si la commande changeait
+		-- pendant la scène (manette, doigt) : plus de consigne ni de « Passer »
+		Enabled = (etat.etape ~= nil and etat.etape ~= "libre") or etat.bravo > os.clock(),
 		ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets, -- comme le HUD
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	})
@@ -765,6 +767,7 @@ local function construireUi()
 	local h = Kit.zone(g, { Name = "HaloBouton", Visible = false })
 	Kit.coin(h, 1.25)
 	Kit.contour(h, 0.35, OR)
+	b.f.Visible = avant == nil or avant.f.Visible -- caché par une scène ou un menu : il le reste
 	etat.gui, etat.bandeau, etat.anneauBouton = g, b, h
 	ecrire(etat.phrase, etat.seul)
 	if ancien then

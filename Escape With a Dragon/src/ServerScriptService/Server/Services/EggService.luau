@@ -1398,7 +1398,7 @@ local function borner(g: GuardianState, p: Vector3, minZ: number): Vector3
 	return Vector3.new(
 		math.clamp(p.X, -halfW, halfW),
 		math.clamp(p.Y, g.home.Y, math.max(g.home.Y, plafond)),
-		math.clamp(p.Z, minZ + 4, Layout.WildEntranceZ - 4)
+		math.clamp(p.Z, minZ + GuardianChase.ARRET_FOND, Layout.WildEntranceZ - 4)
 	)
 end
 
@@ -1748,7 +1748,7 @@ local function stepGuardian(g: GuardianState, dt: number)
 	nextPos = Vector3.new(
 		math.clamp(nextPos.X, -halfW, halfW),
 		pos.Y,
-		math.clamp(nextPos.Z, minZ + 4, Layout.WildEntranceZ - 4)
+		math.clamp(nextPos.Z, minZ + GuardianChase.ARRET_FOND, Layout.WildEntranceZ - 4)
 	)
 	g.part.CFrame = CFrame.lookAt(nextPos, nextPos + flat.Unit)
 end

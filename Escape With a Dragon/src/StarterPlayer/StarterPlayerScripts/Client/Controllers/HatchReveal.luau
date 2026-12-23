@@ -233,8 +233,9 @@ local function showCard(gui: ScreenGui, r: Reveal, species: any, rarityColor: Co
 		)
 		else nil
 	local function poser()
-		if libre and r.uid then
-			Net.event("AssignDragon"):FireServer(r.uid, libre)
+		local place = if libre and State.Current then Donnees.placeLibre(State.Current) else nil
+		if place and r.uid then -- place relue : elle a pu être prise pendant la lecture de la fiche
+			Net.event("AssignDragon"):FireServer(r.uid, place)
 		end
 	end
 	local choisi = Resultat.montrer(gui, {

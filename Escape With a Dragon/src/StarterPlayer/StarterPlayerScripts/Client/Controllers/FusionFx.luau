@@ -560,7 +560,12 @@ local function majInvite()
 	if not base or not racine or (Layout.fusionCFrame(base).Position - racine.Position).Magnitude > 50 then
 		return
 	end
-	if not autel or not autel:IsDescendantOf(Workspace) or autel:GetAttribute("Base") ~= base then
+	if
+		not autel
+		or not autel:IsDescendantOf(Workspace)
+		or autel:GetAttribute("Base") ~= base
+		or #nids < GameConfig.Eggs.MaxIncubators -- les pièces de la base peuvent arriver après l'autel (F335)
+	then
 		local monde = Workspace:FindFirstChild("Monde")
 		local b = monde and monde:FindFirstChild("Base" .. base)
 		autel = b and b:FindFirstChild("PromptFusion", true) :: ProximityPrompt?

@@ -71,7 +71,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	-- audit F142 / F153 : « Au travail » et « Explorateurs » prenaient toute la hauteur. Sur téléphone il restait 3 pixels
 	-- pour « Au repos » : un lézard mis au repos ne pouvait plus être rappelé. Si une rangée entière ne tient pas, la
 	-- colonne défile d'un bloc (une seule zone à faire glisser), sinon rien ne change.
-	local titre = if tel then 3.1 else 2.3 -- ligne de titre (les boutons ronds sont plus hauts sur téléphone)
+	local titre = if tel then 3.1 elseif Kit.doigt() then 2.5 else 2.3 -- ligne de titre (boutons ronds plus hauts au doigt)
 	local entete = titre + (if tel then 0.2 else 0.8) -- plus la place des ornements qui dépassent des cartes
 	local cellule = ((lg - 1 - 4 * 0.85) / 5) / rapport
 	local hl = cellule + 1 -- une rangée de cartes
@@ -158,12 +158,14 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	end
 	y += hl + 1
 	Kit.titre(c, "Au repos", 1.35, { Position = dim(0, 0.2, 0, y + 0.4) })
-	local cartes: { any } = {} -- { carte, nom }
-	Commun.recherche(ctx, c, "Chercher un lézard", en(lg - 19, y, 19, 2.6), function(t)
-		for _, x in cartes do
-			x[1].o.Visible = Commun.contient(x[2], t)
+	local cartes: Commun.Liste
+	local function filtrer(t: string)
+		for i, x in cartes.cases do
+			x.Visible = Commun.contient(repos[i].sp.name, t)
 		end
-	end)
+		cartes.change()
+	end
+	Commun.recherche(ctx, c, "Chercher un lézard", en(lg - 19, y, 19, 2.6), filtrer)
 	y += 3.1
 	local puits = Kit.puits(c, en(0, y, lg, hRepos))
 	if #repos == 0 then
@@ -175,14 +177,12 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				else "Tes lézards au repos attendront ici."
 		)
 	end
-	local g, l = Kit.grille(puits, { Name = "AuRepos" }, px(lg), 5, rapport)
+	local g, l, canevas = Kit.grille(puits, { Name = "AuRepos" }, px(lg), 5, rapport)
 	fixe(g)
-	for i, e in repos do
-		table.insert(cartes, { carte(g, l, e, i, false), e.sp.name } :: { any })
-	end
-	for _, x in cartes do
-		x[1].o.Visible = Commun.contient(x[2], etat.cherche or "")
-	end
+	cartes = Commun.liste(ctx, g, canevas, 5, #repos, "", function(case, i)
+		return carte(case, l, repos[i], i, false)
+	end, if deborde then c :: any else nil, if choix then table.find(repos, choix) else nil)
+	filtrer(etat.cherche or "")
 
 	-- fiche
 	local f = Kit.boite(ctx.corps, en(lg + 1.1, 0, lf, ctx.h), { coin = 1.3, trait = 0.17, couleur = Kit.TRAIT })

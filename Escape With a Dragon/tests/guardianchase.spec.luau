@@ -68,11 +68,11 @@ return function(T)
 	local CG = require("../src/ReplicatedStorage/Shared/Config/GameConfig").Guardian
 	for biome = 1, 12 do
 		local corps = CG.BodyLength + (biome - 1) * CG.BodyLengthPerBiome
-		local atteinte = corps / 2 + CG.CatchDistance - 4 -- son centre s'arrête 4 studs avant le fond (EggService)
+		local atteinte = corps / 2 + CG.CatchDistance - G.ARRET_FOND -- où son centre s'arrête (EggService)
 		local abandon = G.abandonFond(corps, CG.CatchDistance, CG.AbandonFond)
 		T.ok(abandon > atteinte, `biome {biome} : il n'abandonne pas un voleur qu'il peut encore attraper`)
 		T.ok(
-			abandon - atteinte <= 10,
+			abandon - atteinte <= 2,
 			`biome {biome} : hors d'atteinte de {abandon - atteinte} studs au plus, puis il abandonne`
 		)
 		T.ok(

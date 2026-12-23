@@ -7,9 +7,9 @@ local MeilleursDragons = require(game.ReplicatedStorage.Shared.Logic.MeilleursDr
 local Commun = require(UI.Commun)
 local Donnees = require(UI.Donnees)
 local Fenetre = require(UI.Fenetre)
-local RunService = game:GetService("RunService")
+local Cartes = require(UI.Cartes)
 local Kit = require(UI.Kit)
-local dim, en, creer = Kit.dim, Kit.en, Kit.creer
+local dim, en = Kit.dim, Kit.en
 
 local Dragons =
 	{ titre = "Dragons", titreRoyaume = "Antre des dragons", icone = "dragon", couleur = "dragons", groupe = "dragons" }
@@ -18,8 +18,8 @@ local TRIS =
 	{ { "production", "Production" }, { "rarete", "Rareté" }, { "mutation", "Mutation" }, { "niveau", "Niveau" } }
 local ROLES = { companion = "Compagnon", mount = "Monture" } :: { [string]: string }
 
-function Dragons.signature(s: { [string]: any }, etat: { [string]: any }): string
-	local l = { string.format("%d|%.4f|%s", s.productionSlots, Donnees.multiplicateurVente(s), etat.choix or "") }
+function Dragons.signature(s: { [string]: any }): string -- le choix n'y est pas : il ne refait que la fiche (F333)
+	local l = { string.format("%d|%.4f", s.productionSlots, Donnees.multiplicateurVente(s)) }
 	for uid, d in s.dragons do
 		table.insert(
 			l,
@@ -208,28 +208,26 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 	choix = choix or montres[1] or tous[1]
 
 	-- outils
-	local cartes: { any } = {} -- { carte, nom }
+	local liste: Commun.Liste
+	local cles: { string } = {} -- ce que la recherche lit, par dragon montré
+	local rang: number? = nil -- sa place dans la liste
+	for i, e in montres do
+		cles[i] = cleRecherche(e)
+		rang = if choix and choix.uid == e.uid then i else rang
+	end
 	local vide: Frame
-	local apresFiltre: () -> () = function() end
+	local choisir: ((number) -> ())? = nil -- montre dans la fiche le dragon de la énième case
 	local function filtrer(t: string)
-		local n = 0
-		for _, x in cartes do
-			local ok = Commun.contient(x[2], t)
-			x[1].o.Visible = ok
-			n += if ok then 1 else 0
+		local premier: number? = nil
+		for i, x in liste.cases do
+			x.Visible = Commun.contient(cles[i], t)
+			premier = premier or (if x.Visible then i else nil)
 		end
-		vide.Visible = n == 0
-		apresFiltre() -- CQ V4 : un seul rappel (avant : un écouteur « Visible » par case, 2 000 à 2 000 dragons)
+		vide.Visible = premier == nil
+		liste.change()
 		-- la fiche ne doit jamais montrer un dragon que la recherche vient de cacher
-		if choix and not Commun.contient(cleRecherche(choix), t) and n > 0 then
-			for _, x in cartes do
-				if x[1].o.Visible then
-					etat.choix = x[3]
-					etat.garderFocus = true
-					task.defer(ctx.refaire)
-					break
-				end
-			end
+		if choisir and premier and choix and not Commun.contient(cleRecherche(choix), t) then
+			choisir(premier)
 		end
 	end
 	local lm = if tel then 9.5 else 12 -- bouton « Meilleurs »
@@ -306,156 +304,57 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 	local puits = Kit.puits(c, en(0, 6, lg, ctx.h - 6))
 	-- CQ intégration V2 : 6 colonnes sur PC (cartes un peu plus petites), 5 sur tablette et console, 4 sur téléphone
 	local colonnes = if tel then 4 elseif Kit.format == "PC" then 6 else 5
-	local grille, lc = Kit.grille(puits, { Name = "Liste" }, Kit.px(lg), colonnes, 0.76)
+	local grille, lc, canevas = Kit.grille(puits, { Name = "Liste" }, Kit.px(lg), colonnes, 0.76)
 	vide = Commun.vide(puits, "egg", "Aucun dragon ne correspond à ces filtres.")
-	-- Grille « à la demande » : une case vide par dragon (la grille garde sa hauteur, la recherche masque des cases),
-	-- la carte n'est construite que près de la zone visible et détruite quand elle s'en éloigne beaucoup. Avec 200
-	-- dragons, l'ouverture construisait ~5 200 éléments et chargeait 200 portraits ; seules ~30 cartes existent ici.
-	local remC, themeC = Kit.rem, Kit.theme
-	local function dansContexte(f: () -> ()) -- même taille de texte et même palette qu'à la construction du menu
-		local r0 = Kit.rem
-		Kit.rem = remC
-		if themeC == "royaume" and Kit.portee then
-			Kit.portee(f)
-		else
-			f()
-		end
-		Kit.rem = r0
-	end
-	local cases: { { case: Frame, e: Donnees.Dragon, i: number, carte: GuiObject? } } = {}
-	for i, e in montres do
-		local case = creer("Frame", grille, { Name = "Case_" .. e.uid, LayoutOrder = i, BackgroundTransparency = 1 })
-		table.insert(cases, { case = case, e = e, i = i })
-		table.insert(cartes, { { o = case }, cleRecherche(e), e.uid } :: { any })
-	end
-	local function construireCase(x: { case: Frame, e: Donnees.Dragon, i: number, carte: GuiObject? })
-		local e = x.e
-		dansContexte(function()
-			local k = Commun.carteDragon(x.case, lc, e, {
-				ordre = x.i,
+	liste = Commun.liste(
+		ctx,
+		grille,
+		canevas,
+		colonnes,
+		#montres,
+		`{etat.vue} {etat.rarete} {etat.tri}`,
+		function(case, i): Cartes.Carte
+			local e = montres[i]
+			return Commun.carteDragon(case, lc, e, {
 				choisi = choix ~= nil and choix.uid == e.uid,
 				clic = function()
 					if etat.choix == e.uid then
 						Commun.grandeCarte(ctx, Commun.sujetDragon(e))
+					elseif choisir then
+						choisir(i)
 					end
-					etat.choix = e.uid
-					ctx.refaire()
 				end,
 			})
-			x.carte = k.o
-		end)
-	end
-	local prevu = false
-	local plusTard: () -> ()
-	-- Au défilement, 3 cartes au plus par image (6 jusqu'au CQ V3) (mesure CQ V2 : une image de 221 ms quand tout se construisait d'un
-	-- coup) ; les cartes visibles passent avant celles d'avance. L'ouverture construit tout l'écran d'un coup.
-	-- CQ V3 (grandes collections) : le coût par image ne dépend plus du nombre de dragons. Les rangées proches de
-	-- la vue sont calculées directement (pas de rangée mesuré sur les cases visibles) et seules les cartes
-	-- construites sont parcourues pour la libération (avant : trois passes sur toutes les cases, soit ~6 000 lectures
-	-- de position par image à 2 000 dragons).
-	local visibles: { typeof(cases[1]) } = {}
-	local visiblesAJour = false
-	local construites: { [typeof(cases[1])]: boolean } = {}
-	local function remplir(limite: number?)
-		prevu = false
-		if not grille.Parent then
-			return
-		end
-		if not visiblesAJour then
-			visiblesAJour = true
-			table.clear(visibles)
-			for _, x in cases do
-				if x.case.Visible then
-					table.insert(visibles, x)
-				end
-			end
-		end
-		local haut, hv = grille.AbsolutePosition.Y, grille.AbsoluteSize.Y
-		local proche, loin = hv, hv * 3 -- construit jusqu'à un écran au-delà, libère au-delà de trois
-		local function distance(x: { case: Frame }): number
-			local y = x.case.AbsolutePosition.Y - haut
-			return if y < 0 then -y - x.case.AbsoluteSize.Y else y - hv
-		end
-		local reste, encore = limite or math.huge, false
-		local n = #visibles
-		local premier, dernierI = 1, n
-		if n > colonnes then
-			local y0 = visibles[1].case.AbsolutePosition.Y - haut
-			local pas = visibles[colonnes + 1].case.AbsolutePosition.Y - visibles[1].case.AbsolutePosition.Y
-			if pas > 0 then
-				local r0 = math.max(0, math.floor((-proche - y0) / pas) - 1)
-				local r1 = math.ceil((hv + proche - y0) / pas) + 1
-				premier, dernierI = r0 * colonnes + 1, math.min(n, (r1 + 1) * colonnes)
-			end
-		end
-		for passe = 1, 2 do
-			for k = premier, dernierI do
-				local x = visibles[k]
-				if not x.carte then
-					local d = distance(x)
-					if if passe == 1 then d <= 0 else d < proche then
-						if reste > 0 then
-							construireCase(x)
-							construites[x] = true
-							reste -= 1
-						else
-							encore = true
-						end
-					end
-				end
-			end
-		end
-		-- CQ V3 (cause de la pire image) : une carte compte ~60 instances ; en détruire six d'un coup coûtait autant
-		-- qu'en construire six. La libération suit donc le même budget par image que la construction.
-		local aDetruire = limite or math.huge
-		for x in construites do
-			if not x.carte then
-				construites[x] = nil
-			elseif not x.case.Visible or distance(x) > loin then
-				if aDetruire <= 0 then
-					encore = true
-					break
-				end
-				local carte = x.carte :: GuiObject
-				carte:Destroy()
-				x.carte = nil
-				construites[x] = nil
-				aDetruire -= 1
-			end
-		end
-		if encore then
-			plusTard()
-		end
-	end
-	function plusTard() -- CQ V3 : une seule passe par image, à l'image suivante (avant : jusqu'à deux par image)
-		if not prevu then
-			prevu = true
-			RunService.Heartbeat:Once(function()
-				remplir(3) -- 3 cartes par image (mesure CQ V3 : ~60 instances par carte, voir le rapport)
-			end)
-		end
-	end
-	grille:GetPropertyChangedSignal("CanvasPosition"):Connect(plusTard)
-	grille:GetPropertyChangedSignal("AbsoluteSize"):Connect(plusTard)
-	local disposition = grille:FindFirstChildOfClass("UIGridLayout")
-	if disposition then -- les cases ne sont placées qu'au calcul de la grille
-		disposition:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(plusTard)
-	end
-	task.delay(0.1, plusTard)
+		end,
+		nil,
+		rang
+	)
 	filtrer(etat.cherche or "")
-	remplir()
-	apresFiltre = function() -- la recherche masque ou montre des cases : on remplit ce qui devient visible
-		visiblesAJour = false
-		plusTard()
-	end
 
-	-- fiche
-	local f = Kit.boite(c, en(lg + 1.1, 0, lf, ctx.h), { coin = 1.3, trait = 0.17, couleur = Kit.TRAIT })
-	if not choix then
-		Commun.vide(f, "dragon", "Ton premier dragon t'attend dans la zone sauvage.")
-		return
+	-- fiche : refaite seule quand on choisit un autre dragon (F333). Avant, toute la fenêtre l'était : 92 ms d'arrêt et la
+	-- liste qui clignotait dès qu'on l'avait fait défiler.
+	local fiche = ctx.partie(function()
+		local f = Kit.boite(c, en(lg + 1.1, 0, lf, ctx.h), { coin = 1.3, trait = 0.17, couleur = Kit.TRAIT })
+		if choix then
+			Dragons.fiche(ctx, f, lf, choix, tous)
+		else
+			Commun.vide(f, "dragon", "Ton premier dragon t'attend dans la zone sauvage.")
+		end
+		return f
+	end)
+	choisir = function(i: number)
+		choix = montres[i]
+		etat.choix = montres[i].uid
+		for k, x in liste.cartes do
+			x.choisir(k == i)
+		end
+		fiche()
 	end
-	local e = choix :: Donnees.Dragon
+	fiche()
+end
+
+function Dragons.fiche(ctx: Fenetre.Ctx, f: Frame, lf: number, e: Donnees.Dragon, tous: { Donnees.Dragon })
+	local etat, tel = ctx.etat, Kit.tel()
 	local m = if tel then 0.6 else 0.9
 	local li = lf - 2 * m
 	-- audit F156 : le portrait laisse exactement la place des lignes de texte, des actions et du panneau des jauges
@@ -583,7 +482,12 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 		if place then
 			ctx.envoyer("AssignDragon", e.uid, place)
 		else
-			ctx.notifier("Error", "Tous tes habitats sont pris : retire un dragon ou achète un habitat")
+			ctx.notifier(
+				"Error",
+				if ctx.s.perchoir
+					then "L'habitat vide attend le dragon que tu montes"
+					else "Tous tes habitats sont pris : retire un dragon ou achète un habitat"
+			)
 		end
 	end)
 	Kit.bouton(

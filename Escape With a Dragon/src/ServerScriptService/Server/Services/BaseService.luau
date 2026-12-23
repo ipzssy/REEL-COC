@@ -436,7 +436,7 @@ function BaseService.start()
 			then
 				return
 			end
-			if BaseService.enSelle(player, uid) then
+			if BaseService.enSelle(player, uid) or slot == BaseService.perchoirReserve(player) then
 				Session.notify(player, "Error", BaseService.DESCENDS)
 				return
 			end

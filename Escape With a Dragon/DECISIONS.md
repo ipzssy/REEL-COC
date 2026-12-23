@@ -6,6 +6,8 @@
   Avant, la poursuite restait affichée sans fin.
 - Dragon qui n'est plus ni monture ni compagnon : il prend un habitat libre ; s'il n'y en a pas, un message le dit. L'habitat du
   premier dragon lui reste réservé pendant qu'on le monte.
+- Dragon posé et compagnon à la fois (ancienne erreur) : au chargement, il garde son habitat et perd l'autre rôle.
+- Recherche d'un adversaire : le bandeau s'efface devant une fenêtre, une scène ou un conseil déplié ; la recherche continue.
 - Autel de fusion et 3e incubateur, même touche : « Fusionner » s'affiche seulement plus près de l'autel, jamais un œuf en main.
 - Réponse à un geste (« À savoir », « Impossible ») : affichée tout de suite, même avec une fenêtre ouverte. Les autres annonces
   attendent la fermeture ; une annonce restée 1,2 s à l'écran ne revient pas.

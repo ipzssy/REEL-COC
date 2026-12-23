@@ -223,27 +223,6 @@ local function portee(c: Courant, f: () -> ())
 	end
 end
 
--- CQ V4 : un grand menu (Antre à 2 000 dragons : ~2 000 cases et ~30 cartes) coûtait une image de 781 ms à détruire
--- d'un coup lors d'un changement de filtre. Le menu est retiré de l'écran immédiatement, puis détruit par paquets
--- de 400 éléments par image (des feuilles vers la racine).
-local function jeter(x: Instance)
-	local tout = x:GetDescendants()
-	if #tout < 400 then
-		x:Destroy()
-		return
-	end
-	x.Parent = nil
-	task.spawn(function()
-		for i = #tout, 1, -1 do
-			tout[i]:Destroy()
-			if i % 400 == 0 then
-				task.wait()
-			end
-		end
-		x:Destroy()
-	end)
-end
-
 -- Validation CQ V3 : sur une matière sombre (antre, forge, autel), le texte posé directement sur le fond (hors des
 -- cadres opaques) passe en clair avec un contour ; avant, « Choisir un compagnon » ou « Sur qui l'utiliser ? »
 -- restaient brun foncé sur la grotte ou l'autel, illisibles.
@@ -287,7 +266,7 @@ local function remplir(c: Courant)
 	for _, z in { c.fen.corps, c.fen.droite } do
 		for _, x in z:GetChildren() do
 			if x:IsA("GuiObject") then
-				jeter(x)
+				Kit.jeter(x)
 			end
 		end
 	end
@@ -297,6 +276,7 @@ local function remplir(c: Courant)
 	table.clear(c.actions)
 	table.clear(c.noms)
 	c.ctx.s = s
+	c.ctx.defil = defil
 	c.sig = c.ecran.signature(s, c.ctx.etat)
 	portee(c, function()
 		c.ecran.construire(c.ctx)
@@ -491,6 +471,32 @@ function ouvrir(nomVoulu: string, sansAnim: boolean?)
 		refaire = function()
 			if courant == c then
 				remplir(c)
+			end
+		end,
+		defil = {},
+		partie = function(construire)
+			local objet: GuiObject? = nil
+			local suivis: { ({ [string]: any }) -> () } = {}
+			return function()
+				for _, f in suivis do -- les suivis en direct de l'ancienne partie s'en vont avec elle
+					local i = table.find(c.vifs, f)
+					if i then
+						table.remove(c.vifs, i)
+					end
+				end
+				if objet then
+					Apercu.detacher(objet) -- même dragon : son aperçu 3D est gardé
+					Kit.rendreCles(objet)
+					objet:Destroy()
+				end
+				local n, r0 = #c.vifs, Kit.rem
+				Kit.rem = remFen
+				portee(c, function()
+					objet = construire()
+				end)
+				Kit.rem = r0
+				suivis = table.move(c.vifs, n + 1, #c.vifs, 1, {})
+				task.defer(Hud.aide) -- « Y : Protéger » suit le dragon montré
 			end
 		end,
 		ouvrir = ouvrir,
@@ -1316,12 +1322,16 @@ local function construireHud()
 	-- audit F4 : pendant une poursuite, l'indicateur de distance prend la place de cette carte (ils se superposaient)
 	SensationsFx.placerIndicateur(Kit.px(Hud.sousNavigation()), Kit.px(if tel then 19 else 18), Kit.px(2.9))
 	local motRisque = pastilleRisque:FindFirstChildWhichIsA("TextLabel", true)
+	local yRisque, ecartRisque = Kit.px(Hud.sousNavigation()), Kit.px(0.8)
 	local vuRisque: { mot: string, niveau: string, oeuf: string }? = nil
 	local function majRisque()
 		local porte = player:GetAttribute("CarryingEgg") == true
 		local r = vuRisque or (if porte then RisqueOeuf.dernier else nil)
 		montrer(pr, r ~= nil and not tutoriel and not introduction() and player:GetAttribute("Poursuite") == nil)
 		if r then
+			-- F340 : la recherche d'un adversaire se pose à la même place et la cachait entièrement
+			local y = Kit.sousRecherche(gui, yRisque, pr.AbsoluteSize.Y, ecartRisque)
+			pr.Position = UDim2.new(0.5, 0, 0, y)
 			texteRisque.Text = (if porte and not vuRisque then "Transport · " else "") .. r.oeuf
 			pastilleRisque.BackgroundColor3 = COULEURS_RISQUE[r.niveau] or Kit.ENCRE
 			if motRisque then
@@ -1515,7 +1525,7 @@ function Hud.aide()
 				elseif courant then {
 					{ "A", "Choisir" },
 					{ "B", "Fermer" },
-					if ONGLETS[courant.ecran.groupe or ""] then { "RB", "Onglet suivant" } else { "", "" },
+					if #ongletsDe(courant.ecran.groupe or "") > 1 then { "RB", "Onglet suivant" } else { "", "" },
 					if courant.actions.X then { "X", courant.noms.X } else { "", "" },
 					if courant.actions.Y then { "Y", courant.noms.Y } else { "", "" },
 				}
@@ -1568,6 +1578,7 @@ local function toutRefaire()
 	end
 	if courant then
 		Fenetre.fermerDialogues()
+		Apercu.detacher(courant.fen.racine) -- audit F352 : l'aperçu 3D sert à la fenêtre refaite
 		courant.fen.fermer(true)
 		courant = nil
 	end
@@ -1763,6 +1774,9 @@ local function onglet(sens: number)
 		return
 	end
 	local l = ongletsDe(c.ecran.groupe or "")
+	if #l < 2 then -- audit F347 : un seul onglet : rien à changer
+		return
+	end
 	for i, o in l do
 		if o[1] == c.id then
 			ouvrir(l[(i - 1 + sens) % #l + 1][1])
@@ -1907,13 +1921,19 @@ function Hud.start()
 	-- audit F150 : le chat masqué pendant un menu rétrécit la barre Roblox ; tout était alors reconstruit un quart de
 	-- seconde après chaque ouverture. La barre ne compte que sans menu, et si elle a vraiment changé.
 	-- F322 : ni pendant la petite fenêtre des cadeaux, qui se fermait puis se rouvrait toute seule au téléphone.
+	-- F332 : Roblox fait glisser sa barre pendant 0,3 s ; mesurée en route, elle paraissait changée et toute l'interface
+	-- était refaite après chaque fermeture de fenêtre au téléphone. On attend sa place finale. Rien à refaire non plus
+	-- quand l'interface est cachée (duel, éclosion) : la barre reprend sa place au retour.
 	local function bandeChangee(): boolean
 		local a, b = GuiService.TopbarInset, bandeUtilisee
-		return courant == nil and surHud == nil and (b == nil or a.Min ~= b.Min or a.Max ~= b.Max)
+		return courant == nil and surHud == nil and gui.Enabled and (b == nil or a.Min ~= b.Min or a.Max ~= b.Max)
 	end
+	local glisse = 0
 	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(function()
-		task.delay(0.25, function()
-			if bandeChangee() then
+		glisse += 1
+		local n = glisse
+		task.delay(0.35, function()
+			if n == glisse and bandeChangee() then
 				change()
 			end
 		end)

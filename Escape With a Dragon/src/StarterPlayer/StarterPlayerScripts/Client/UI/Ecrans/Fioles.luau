@@ -151,8 +151,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		ctx.refaire()
 	end)
 	local puits = Kit.puits(c, en(x0, 3.2, ld, ctx.h - 3.2))
-	local g, l = Kit.grille(puits, { Name = "Cibles" }, px(ld), if tel then 4 else 5, 0.76)
-	local n = 0
+	local colonnes = if tel then 4 else 5
+	local g, l, toile = Kit.grille(puits, { Name = "Cibles" }, px(ld), colonnes, 0.76)
+	local cibles: { (Frame) -> Cartes.Carte } = {}
 	local function appliquer(genre: string, uid: string, nom: string)
 		Commun.confirmer(
 			ctx,
@@ -173,29 +174,41 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		end)
 		for _, e in d do
 			if MutationStats.canApply(e.d.mutation, fiole.applies) then
-				n += 1
-				Commun.carteDragon(g, l, e, {
-					ordre = n,
-					clic = function()
-						appliquer("dragon", e.uid, e.sp.name)
-					end,
-				})
+				table.insert(cibles, function(case)
+					return Commun.carteDragon(case, l, e, {
+						clic = function()
+							appliquer("dragon", e.uid, e.sp.name)
+						end,
+					})
+				end)
 			end
 		end
 	else
+		local uids = {}
 		for uid, e in s.eggs do
 			if MutationStats.canApply(e.guaranteedMutation or "Normal", fiole.applies) then
-				n += 1
-				Cartes.oeuf(g, l, e, {
+				table.insert(uids, uid)
+			end
+		end
+		table.sort(uids, function(a, b)
+			return (tonumber(a) or 0) < (tonumber(b) or 0)
+		end)
+		for _, uid in uids do
+			local e = s.eggs[uid]
+			table.insert(cibles, function(case)
+				return Cartes.oeuf(case, l, e, {
 					cle = "Oeuf_" .. uid,
 					clic = function()
 						appliquer("egg", uid, (string.gsub(Donnees.nomOeuf(e.eggId), "^Œuf", "L'œuf")))
 					end,
-				}, { LayoutOrder = tonumber(uid) or 0 })
-			end
+				})
+			end)
 		end
 	end
-	if n == 0 then
+	Commun.liste(ctx, g, toile, colonnes, #cibles, `{fiole.id} {etat.cibles}`, function(case, i)
+		return cibles[i](case)
+	end).change()
+	if #cibles == 0 then
 		Commun.vide(
 			puits,
 			if etat.cibles == "egg" then "egg" else "dragon",

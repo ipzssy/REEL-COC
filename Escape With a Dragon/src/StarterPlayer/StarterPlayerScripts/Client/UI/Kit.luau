@@ -180,13 +180,12 @@ function Kit.doigt(): boolean
 	return Kit.format == "Phone" or Kit.format == "Tablet"
 end
 
--- Introduction : bas de la consigne, en pixels depuis le haut de `calque` ; nil quand elle n'est pas affichée. Tout ce
--- qui se pose en haut de l'écran passe dessous : notifications, jauge du gardien, titres, compte à rebours.
-function Kit.basConsigne(calque: Instance?, ecran: string?, cadre: string?): number?
+-- haut et bas d'un bandeau (Hud.bandeau), en pixels depuis le haut de `calque` ; nil quand il n'est pas affiché
+local function etendue(calque: Instance?, ecran: string, cadre: string): (number?, number?)
 	local joueur = game:GetService("Players").LocalPlayer
 	local pg = joueur and joueur:FindFirstChildOfClass("PlayerGui")
-	local g = pg and pg:FindFirstChild(ecran or "Introduction")
-	local c = g and g:FindFirstChild(cadre or "Consigne")
+	local g = pg and pg:FindFirstChild(ecran)
+	local c = g and g:FindFirstChild(cadre)
 	if
 		calque
 		and calque:IsA("GuiBase2d")
@@ -197,13 +196,42 @@ function Kit.basConsigne(calque: Instance?, ecran: string?, cadre: string?): num
 		and c:IsA("GuiObject")
 		and c.Visible
 	then
-		return c.AbsolutePosition.Y + c.AbsoluteSize.Y - calque.AbsolutePosition.Y
+		local haut = c.AbsolutePosition.Y - calque.AbsolutePosition.Y
+		return haut, haut + c.AbsoluteSize.Y
 	end
-	return nil
+	return nil, nil
+end
+-- Introduction : bas de la consigne. Tout ce qui se pose en haut de l'écran passe dessous : notifications, jauge du
+-- gardien, titres, compte à rebours.
+function Kit.basConsigne(calque: Instance?): number?
+	local _, bas = etendue(calque, "Introduction", "Consigne")
+	return bas
 end
 -- le même, pour la consigne ou pour « Recherche d'un adversaire »
 function Kit.basBandeau(calque: Instance?): number?
-	return Kit.basConsigne(calque) or Kit.basConsigne(calque, "AreneRecherche", "Recherche")
+	local _, bas = etendue(calque, "AreneRecherche", "Recherche")
+	return Kit.basConsigne(calque) or bas
+end
+-- F342 : au téléphone, la bulle de conseil dépliée n'a pas la place de tenir sous « Recherche d'un adversaire » : la
+-- recherche s'efface le temps de la lire (elle couvrait son titre)
+function Kit.conseilDeplie(): boolean
+	local joueur = game:GetService("Players").LocalPlayer
+	local pg = joueur and joueur:FindFirstChildOfClass("PlayerGui")
+	local hud = pg and pg:FindFirstChild("HUD")
+	local v = hud and hud:FindFirstChild("Tutoriel")
+	local b = v and v:FindFirstChild("Bulle")
+	return Kit.format == "Phone"
+		and v ~= nil
+		and (v :: GuiObject).Visible
+		and b ~= nil
+		and (b :: GuiObject).Visible
+		and b:GetAttribute("Depliee") == true
+end
+-- F340 : hauteur où poser un élément prévu à `y` et haut de `h` (pixels) : sa place, ou sous la recherche d'un adversaire
+-- s'ils se touchent (au téléphone elle est plus bas : ils tiennent l'un au-dessus de l'autre)
+function Kit.sousRecherche(calque: Instance?, y: number, h: number, ecart: number): number
+	local haut, bas = etendue(calque, "AreneRecherche", "Recherche")
+	return if haut and bas and y + h > haut and y < bas + ecart then bas + ecart else y
 end
 
 -- ===== briques =====
@@ -583,6 +611,27 @@ function Kit.anime(
 	return t
 end
 
+-- CQ V4 : un grand menu (Antre à 2 000 dragons : ~2 000 cases et ~30 cartes) coûtait une image de 781 ms à détruire
+-- d'un coup lors d'un changement de filtre. Le menu est retiré de l'écran immédiatement, puis détruit par paquets
+-- de 400 éléments par image (des feuilles vers la racine).
+function Kit.jeter(x: Instance)
+	local tout = x:GetDescendants()
+	if #tout < 400 then
+		x:Destroy()
+		return
+	end
+	x.Parent = nil
+	task.spawn(function()
+		for i = #tout, 1, -1 do
+			tout[i]:Destroy()
+			if i % 400 == 0 then
+				task.wait()
+			end
+		end
+		x:Destroy()
+	end)
+end
+
 -- ===== boutons =====
 export type Bouton = {
 	o: TextButton,
@@ -594,6 +643,13 @@ export type Bouton = {
 local cles: { [string]: number } = {} -- une suite stable : la sélection manette survit à la reconstruction
 function Kit.nouvellesCles()
 	table.clear(cles)
+end
+function Kit.rendreCles(partie: Instance) -- avant de refaire une partie d'un écran : ses boutons retrouvent leur nom
+	for _, b in partie:GetDescendants() do
+		if b:IsA("GuiButton") then
+			cles[b.Name] = nil
+		end
+	end
 end
 local halo = Instance.new("Frame") -- sélection visible à la manette : blanc puis jaune
 halo.BackgroundTransparency = 1
@@ -732,12 +788,20 @@ function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { 
 	-- le contenu se réduit s'il dépasse la largeur du bouton
 	local ech = creer("UIScale", contenu)
 	local liste = contenu:FindFirstChildOfClass("UIListLayout") :: UIListLayout
+	local regle = "" -- texte et place du dernier réglage
 	local function ajuster()
 		-- audit F309 : un texte long (« Explorer avec moi » au téléphone) touchait les deux bords
 		local marge = if lab.Visible and lab.Text ~= "" then 1.5 else 0.7
 		local dispo, besoin = face.AbsoluteSize.X - px(marge), liste.AbsoluteContentSize.X / math.max(0.01, ech.Scale)
 		if dispo > 4 and b.AutomaticSize == Enum.AutomaticSize.None then
-			ech.Scale = math.clamp(dispo / math.max(1, besoin), 0.5, 1)
+			-- audit F356 : les lettres sont arrondies au pixel, la largeur ne suit donc pas tout à fait l'échelle. Pour un même
+			-- texte et une même place, l'échelle ne fait que baisser ; avant, elle montait et descendait 80 fois de suite
+			local v = math.clamp(dispo / math.max(1, besoin), 0.5, 1)
+			local cle = `{lab.Text}|{montant.Text}|{dispo}`
+			if cle ~= regle or v < ech.Scale then
+				regle = cle
+				ech.Scale = v
+			end
 		end
 	end
 	if b.Size.X.Scale == 0 and b.Size.X.Offset == 0 then -- largeur selon le contenu
@@ -852,8 +916,8 @@ end
 function Kit.puce(parent: Instance, texte: string, picto: string?, o: Props?, p: Props?): (Frame, TextLabel)
 	local b: Props = o or {}
 	local t = b.t or 0.95
-	-- audit F154 : sur téléphone, une puce cliquable faisait 17 à 19 pixels de haut, trop peu pour un doigt
-	local h = Kit.corps(t) * (if b.clic and Kit.tel() then 2.5 else 1.75)
+	-- audit F154, F346 : au doigt, une puce cliquable faisait 17 à 19 pixels de haut (téléphone), 22 à 24 (iPad)
+	local h = Kit.corps(t) * (if b.clic and Kit.doigt() then 2.5 else 1.75)
 	local f = creer(if b.clic then "TextButton" else "Frame", nil, {
 		BackgroundColor3 = if b.actif then Kit.ENCRE else (b.fond or Kit.BLANC),
 		Size = UDim2.fromOffset(0, h),
@@ -1086,7 +1150,7 @@ function Kit.grille(
 	n: number,
 	rapport: number,
 	marge: number?
-): (ScrollingFrame, number)
+): (ScrollingFrame, number, () -> ())
 	local f = Kit.defile(parent, p)
 	local m, e = px(marge or 1), px(0.85)
 	local l = math.floor((largeur - 2 * m - (n - 1) * e) / n)
@@ -1104,7 +1168,7 @@ function Kit.grille(
 	end
 	g:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(canevas)
 	canevas()
-	return f, l
+	return f, l, canevas
 end
 -- touche de manette dessinée (aide et invites)
 local TOUCHES = { A = "3fae1a", B = "e0303f", X = "1f7fe8", Y = "e09a00" } :: { [string]: string }

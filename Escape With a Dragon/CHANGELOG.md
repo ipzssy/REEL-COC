@@ -1,6 +1,6 @@
 # CHANGELOG.md
 
-## Audit avant lancement — 2026-12-22 et 23 (lots 8 à 19 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
+## Audit avant lancement — 2026-12-22 et 23 (lots 8 à 20 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
 
 - **Sauvegardes et serveur** : l'absence est mesurée une fois et gardée jusqu'au calcul des gains ; les orbes du collecteur
   gardent leur valeur ; un retour rapide ne perd plus les orbes au-delà de 60 ; orbes en vol créditées au départ ; entrée
@@ -48,6 +48,16 @@
   - Cadeaux du jour : plus de bouton par-dessus, plus de réouverture seule, bon choix à la manette.
   - Interface : un seul bandeau pour l'introduction et la recherche d'un adversaire (`Royaume.bandeau`, `Hud.bandeau`) ;
     « Quitter » la piste au même style ; le titre du gardien ne couvre plus le sac.
+- **Lot 20, fluidité des menus et relecture du lot 19** (F331 à F356).
+  - Fenêtres à cartes : une seule liste pour sept écrans (`Commun.liste`) ; elle dessine ce qu'on voit, puis la suite. Choisir un
+    dragon ne refait que sa fiche (`ctx.partie`). Au téléphone, fermer un menu ne refait plus toute l'interface.
+  - Dragons : la place gardée au premier dragon n'est plus proposée ni donnée ; aucun changement de rôle ne fait tomber le
+    joueur en vol ; un compagnon monté reste compagnon ; une sauvegarde qui avait deux rôles se répare au chargement.
+  - Recherche d'un adversaire : elle s'efface devant une fenêtre, une scène ou un conseil déplié ; le reste se pose dessous.
+  - iPad : cartes des compagnons et de la fusion remises dans leur cadre, filtres à la taille du doigt.
+  - Manette : la carte choisie reste sélectionnée à l'ouverture, en défilant et après la grande carte.
+  - Selle et fiole refusées en plein vol au lieu de faire tomber le joueur ; aperçu 3D gardé quand l'écran change de format.
+  - Poursuite : plus de zone, au fond d'un biome, où le gardien ne pouvait ni attraper ni abandonner.
 - **Tests** : nouvelles suites `arene_serveur`, `absence`, `incubateurs`, `appareil`, `onglets`, `depart`, `graphismes`,
   `annonces`, `formedecor`.
 - Rectification : le message du commit 3c8d2a2 annonce « 33 textes et 21 textes d'économie corrigés ». Deux points n'ont pas été

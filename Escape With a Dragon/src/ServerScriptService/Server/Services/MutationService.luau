@@ -39,6 +39,9 @@ function MutationService.apply(player: Player, itemId: string, targetKind: strin
 		if not d then
 			return false, "Dragon introuvable"
 		end
+		if player:GetAttribute("EnVol") and BaseService.enSelle(player, uid) then -- audit F349 : le joueur tombait
+			return false, BaseService.DESCENDS
+		end
 		local ok, why = MutationStats.canApply(d.mutation, item.applies)
 		if not ok then
 			return false, why :: string

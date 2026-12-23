@@ -394,7 +394,12 @@ local function oeufRare(texte: string)
 	local f = Kit.boite(parent, {
 		Name = "OeufRare",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = dim(0.5, 0, 0, if tel then 5.8 else 7.6),
+		Position = UDim2.new(
+			0.5,
+			0,
+			0,
+			Kit.sousRecherche(parent, Kit.px(if tel then 5.8 else 7.6), Kit.px(4.6), Kit.px(1))
+		),
 		Size = dim(0, if tel then 30 else 34, 0, 4.6),
 		ZIndex = 6,
 	}, { fond = hex("f5304f"), coin = 1.2, trait = 0.2 })
@@ -469,7 +474,13 @@ function Notifs.reussite(texte: string)
 	local f = Kit.boite(parent, {
 		Name = "Reussite",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = dim(0.5, 0, 0, if Kit.tel() then 6.4 else 6.2), -- sous Accueil / Sauvage
+		-- sous Accueil / Sauvage
+		Position = UDim2.new(
+			0.5,
+			0,
+			0,
+			Kit.sousRecherche(parent, Kit.px(if Kit.tel() then 6.4 else 6.2), Kit.px(3.4), Kit.px(0.8))
+		),
 		-- largeur d'après le texte : 11 titres de conseil sur 24 dépassaient des 19 rem de la pastille
 		Size = dim(0, math.max(19, Kit.mesure(texte, 1.4, "titre").X / Kit.rem + 4.6), 0, 3.4),
 		ZIndex = 7,

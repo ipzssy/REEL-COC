@@ -60,23 +60,15 @@ local function dans(menu: Frame, ...: string): GuiObject?
 	end
 	return nil
 end
-local function dalleLibre(s: { [string]: any }): number?
-	local pris = {}
-	for _, d in s.dragons do
-		if d.slot then
-			pris[d.slot] = true
-		end
-	end
-	for i = 1, s.productionSlots do
-		if not pris[i] then
-			return i
-		end
-	end
-	return nil
+-- Ce dragon attend-il une place ? Celui qui porte le joueur n'en cherche pas : « Habitat libre : poser ici » s'affichait
+-- à chaque balade, et le serveur refusait (audit F348).
+local function attend(s: { [string]: any }, uid: string?): boolean
+	local d = if uid then s.dragons[uid] else nil
+	return d ~= nil and not d.slot and not d.role and not (s.mounted and lp:GetAttribute("MontureDepart") == uid)
 end
 local function aPoser(s: { [string]: any }): (string?, any)
 	for uid, d in s.dragons do
-		if not d.slot and not d.role then
+		if attend(s, uid) then
 			return uid, Catalog.Dragons[d.species]
 		end
 	end
@@ -155,7 +147,7 @@ local function viser(n: number, s: { [string]: any }, pos: Vector3): Cible?
 	if n == ID.rejoindre_base then
 		return base(Vector3.new(0, 4, 4))
 	elseif n == ID.poser_dragon then
-		local i = dalleLibre(s)
+		local i = Donnees.placeLibre(s)
 		return if i then base(Layout.slotLocal(i) + Vector3.new(0, 4, 0)) else { ui = Hud.cible("dragons") }
 	elseif n == ID.caresser_dragon then
 		-- V253 : vers le premier dragon posé (dragon de départ, habitat 1)
@@ -313,6 +305,7 @@ local function construireBulle(n: number, s: { [string]: any })
 		ZIndex = 5,
 	})
 	bulle = b
+	b:SetAttribute("Depliee", depliee) -- lu par Kit.conseilDeplie
 	Kit.coin(b, 1.6)
 	Kit.contour(b, 0.24)
 	if Royaume.actif then
@@ -470,7 +463,7 @@ end
 -- CQ final phase 1 : TOUJOURS présente, que l'aide soit active, ignorée, retirée ou masquée (avant, elle disparaissait
 -- avec le conseil « Pose ton premier dragon » au bout de 60 s : une action essentielle ne dépend plus d'un conseil).
 local function majInvite(s: { [string]: any })
-	local i = dalleLibre(s)
+	local i = Donnees.placeLibre(s)
 	local uid, sp = aPoser(s)
 	local monde = Workspace:FindFirstChild("Monde")
 	local base = monde and monde:FindFirstChild("Base" .. tostring(s.baseIndex))
@@ -484,8 +477,7 @@ local function majInvite(s: { [string]: any })
 	end
 	-- l'invite reste tant que SON dragon attend encore une place (fusionné, libéré ou devenu monture : elle en propose un
 	-- autre ; avant, elle gardait l'ancien et la touche E ne faisait plus rien)
-	local propose = if uidInvite then s.dragons[uidInvite] else nil
-	if repereInvite and repereInvite.Parent == dalle and propose and not propose.slot and not propose.role then
+	if repereInvite and repereInvite.Parent == dalle and attend(s, uidInvite) then
 		return
 	end
 	if repereInvite then
@@ -624,7 +616,13 @@ local function placer(b: GuiObject, g: ScreenGui, r: { number }?, menu: boolean)
 	if Kit.format == "Phone" or Kit.format == "Tablet" then
 		-- au doigt : toujours en haut au centre, jamais au milieu de l'écran (CQ V8 : pouces et vue libres). Audit F175 :
 		-- quand le conseil visait un bouton, elle allait dans un coin et couvrait le cadeau du jour et le joystick.
-		local x, y = (W - w) / 2, math.max(Kit.px(5), Kit.basBandeau(g) or 0) + haut
+		-- F342 : sous la consigne de l'introduction, ou sous la recherche d'un adversaire si elles se touchent ; toujours
+		-- entière à l'écran (dépliée au téléphone, ses boutons sortaient par le bas)
+		local x, y = (W - w) / 2, math.max(Kit.px(5), Kit.basConsigne(g) or 0)
+		if not (depliee and Kit.tel()) then -- dépliée au téléphone, elle efface la recherche : rien à éviter
+			y = Kit.sousRecherche(g, y, haut + h, 0)
+		end
+		y = math.min(y + haut, math.max(haut, H - h - m))
 		if Kit.tel() and y + h > Kit.px(13) then -- avec un bouton, elle descend au niveau des notifications (Notifs)
 			x = math.min(x, W - Kit.px(32.6) - w)
 		end

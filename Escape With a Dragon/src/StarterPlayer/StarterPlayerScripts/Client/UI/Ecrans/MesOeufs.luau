@@ -43,17 +43,19 @@ function MesOeufs.construire(ctx: Fenetre.Ctx)
 	local lf = 23
 	local lg = ctx.l - lf - 1.1
 	local puits = Kit.puits(c, en(0, 0, lg, ctx.h))
-	local g, l = Kit.grille(puits, { Name = "Liste" }, px(lg), if tel then 4 else 5, 0.76)
-	for i, o in liste do
-		Cartes.oeuf(g, l, o.e, {
+	local colonnes = if tel then 4 else 5
+	local g, l, canevas = Kit.grille(puits, { Name = "Liste" }, px(lg), colonnes, 0.76)
+	Commun.liste(ctx, g, canevas, colonnes, #liste, "", function(case, i)
+		local o = liste[i]
+		return Cartes.oeuf(case, l, o.e, {
 			cle = "Oeuf_" .. o.uid,
 			choisi = o == choix,
 			clic = function()
 				etat.oeuf = o.uid
 				ctx.refaire()
 			end,
-		}, { LayoutOrder = i })
-	end
+		})
+	end, nil, table.find(liste, choix)).change()
 	local e = choix.e
 	local _, image = Donnees.oeuf(e.eggId)
 	local f = Kit.boite(c, en(lg + 1.1, 0, lf, ctx.h), { coin = 1.3, trait = 0.17, couleur = Kit.TRAIT })

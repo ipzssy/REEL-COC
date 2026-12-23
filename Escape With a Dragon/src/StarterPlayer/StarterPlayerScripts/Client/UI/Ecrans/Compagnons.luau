@@ -88,8 +88,10 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		}),
 	})
 	local rang = Kit.zone(scene)
-	Kit.ligne(rang, if tel then 1.5 else 3, Enum.HorizontalAlignment.Center)
-	local lc = math.min(15, (ht - 1.8) * 0.76)
+	local ecart = if tel then 1.5 else 3
+	Kit.ligne(rang, ecart, Enum.HorizontalAlignment.Center)
+	-- audit F345 : sur iPad, trois cartes de 15 débordaient de la scène, jusque sous « Bonus actifs »
+	local lc = math.min(15, (ht - 1.8) * 0.76, (lg - 2 * ecart - 2.4) / MAX)
 	for i = 1, MAX do
 		local e = actifs[i]
 		if e then
@@ -152,11 +154,12 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	if #libres == 0 then
 		Commun.vide(puits, "dragon", "Aucun autre dragon disponible pour cette statistique.")
 	end
-	local g, lg2 = Kit.grille(puits, { Name = "Liste" }, px(lg), if tel then 5 else 6, 0.76)
-	for i, e in libres do
+	local colonnes = if tel then 5 else 6
+	local g, lg2, canevas = Kit.grille(puits, { Name = "Liste" }, px(lg), colonnes, 0.76)
+	Commun.liste(ctx, g, canevas, colonnes, #libres, etat.stat, function(case, i)
+		local e = libres[i]
 		local t, p = bonus(e.d)
-		Commun.carteDragon(g, lg2, e, {
-			ordre = i,
+		return Commun.carteDragon(case, lg2, e, {
 			sansNiveau = true,
 			valeur = t,
 			picto = p,
@@ -200,7 +203,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				end
 			end,
 		})
-	end
+	end).change()
 	-- bonus
 	local f = Kit.boite(c, en(lg + 1.1, 0, lf, ctx.h), { coin = 1.3, trait = 0.17, couleur = Kit.TRAIT })
 	Kit.titre(f, "Bonus actifs", 1.55, { Position = dim(0, 1, 0, 0.8) })

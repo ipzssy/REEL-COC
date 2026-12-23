@@ -1,5 +1,8 @@
 --!strict
 -- Éléments partagés par plusieurs écrans : recherche, filtres, fiche illustrée avec aperçu 3D, grande carte, confirmations.
+local GuiService = game:GetService("GuiService")
+local RunService = game:GetService("RunService")
+
 local Shared = game.ReplicatedStorage.Shared
 local Catalog = require(Shared.Catalog)
 local ModelFactory = require(Shared.Util.ModelFactory)
@@ -64,13 +67,6 @@ function Commun.recherche(ctx: Ctx, parent: Instance, invite: string, p: Props, 
 		ClearTextOnFocus = false,
 		Text = ctx.etat.cherche or "",
 	})
-	if ctx.etat.garderFocus then -- écran refait pendant la saisie : on continue à écrire
-		ctx.etat.garderFocus = nil
-		task.defer(function()
-			t:CaptureFocus()
-			t.CursorPosition = #t.Text + 1
-		end)
-	end
 	t:GetPropertyChangedSignal("Text"):Connect(function()
 		if #t.Text > 30 then
 			t.Text = string.sub(t.Text, 1, 30)
@@ -276,6 +272,158 @@ function Commun.carteDragon(parent: Instance, l: number, e: Donnees.Dragon, o: P
 	b.picto = o.picto or (if o.valeur then nil else "coin")
 	b.cle = o.cle or ("Dragon_" .. e.uid)
 	return Cartes.carte(parent, l, e.sp, b, { LayoutOrder = o.ordre or 0 })
+end
+
+-- Longue liste de cartes (CQ intégration V2, CQ V3, F333, F344). Une case vide par élément : la liste garde sa hauteur, la
+-- recherche masque des cases. Une carte compte ~60 éléments : elle n'est construite que près de la zone visible, 3 par
+-- image, et détruite quand elle s'en éloigne beaucoup. Le coût ne dépend plus du nombre de dragons (avant : 5 200
+-- éléments pour 200 dragons dans l'Antre, une image de 130 ms dès 60 dragons dans « Montures » et « Compagnons »).
+-- `cle` dit ce que montre la liste (filtre, tri). Si elle change, c'est une autre liste : elle part du haut et se remplit
+-- rangée par rangée. Sinon l'écran refait garde sa place et toutes ses cartes visibles, sans case vide.
+-- `change` : à appeler quand les cases sont prêtes, puis chaque fois que la recherche en masque ou en montre.
+-- `vue` : la zone qui défile, quand ce n'est pas la grille. `rang` : l'élément choisi. À la manette, sa carte existe dès
+-- l'ouverture si elle est à l'écran, pour que la sélection se pose dessus (audit F354).
+export type Liste = { cases: { Frame }, cartes: { [number]: Cartes.Carte }, change: () -> () }
+function Commun.liste(
+	ctx: Ctx,
+	grille: ScrollingFrame,
+	canevas: () -> (),
+	colonnes: number,
+	nombre: number,
+	cle: string,
+	construire: (Frame, number) -> Cartes.Carte,
+	vue: ScrollingFrame?,
+	rang: number?
+): Liste
+	local cadre = vue or grille
+	local nom = cadre.Name
+	if ctx.etat["liste" .. nom] ~= cle then
+		ctx.etat["liste" .. nom] = cle
+		ctx.defil[nom] = nil
+	end
+	local remC, themeC = Kit.rem, Kit.theme
+	local function dansContexte(g: () -> ()) -- même taille de texte et même palette qu'à la construction du menu
+		local r0 = Kit.rem
+		Kit.rem = remC
+		if themeC == "royaume" and Kit.portee then
+			Kit.portee(g)
+		else
+			g()
+		end
+		Kit.rem = r0
+	end
+	local cases: { Frame } = {}
+	local cartes: { [number]: Cartes.Carte } = {} -- celles qui existent en ce moment
+	for i = 1, nombre do
+		cases[i] = creer("Frame", grille, { Name = "Case_" .. i, LayoutOrder = i, BackgroundTransparency = 1 })
+	end
+	local visibles: { number } = {}
+	local aJour, prevu, avance, commence = false, false, false, false
+	local plusTard: () -> ()
+	local function remplir(limite: number)
+		prevu = false
+		if not grille:IsDescendantOf(game) then
+			return
+		end
+		if not aJour then
+			aJour = true
+			table.clear(visibles)
+			for i, x in cases do
+				if x.Visible then
+					table.insert(visibles, i)
+				end
+			end
+		end
+		local haut, hv = cadre.AbsolutePosition.Y, cadre.AbsoluteSize.Y
+		local function distance(i: number): number
+			local y = cases[i].AbsolutePosition.Y - haut
+			return if y < 0 then -y - cases[i].AbsoluteSize.Y else y - hv
+		end
+		-- les rangées proches sont calculées d'après le pas de la grille, sans lire la place de chaque case
+		local n = #visibles
+		local premier, dernier = 1, n
+		if n > colonnes then
+			local y1 = cases[visibles[1]].AbsolutePosition.Y
+			local pas = cases[visibles[colonnes + 1]].AbsolutePosition.Y - y1
+			if pas > 0 then
+				premier = math.max(0, math.floor((haut - hv - y1) / pas) - 1) * colonnes + 1
+				dernier = math.min(n, (math.ceil((haut + 2 * hv - y1) / pas) + 2) * colonnes)
+			end
+		end
+		local reste, encore = limite, false
+		local function poser(i: number)
+			dansContexte(function()
+				cartes[i] = construire(cases[i], i)
+			end)
+		end
+		if rang and Kit.manette and not cartes[rang] and cases[rang].Visible and distance(rang) <= 0 then
+			poser(rang)
+		end
+		for passe = 1, if avance then 2 else 1 do -- les cartes visibles d'abord, puis un écran d'avance
+			for k = premier, dernier do
+				local i = visibles[k]
+				if not cartes[i] and distance(i) <= (if passe == 1 then 0 else hv) then
+					if reste > 0 then
+						reste -= 1
+						poser(i)
+					else
+						encore = true
+					end
+				end
+			end
+		end
+		-- détruire six cartes d'un coup coûte autant que d'en construire six : même budget par image
+		local aDetruire = limite
+		local choisi = GuiService.SelectedObject -- manette : cette carte reste, sinon la sélection se perd
+		for i, k in cartes do
+			if (not cases[i].Visible or distance(i) > 3 * hv) and not (choisi and choisi:IsDescendantOf(cases[i])) then
+				if aDetruire <= 0 then
+					encore = true
+					break
+				end
+				aDetruire -= 1
+				Kit.rendreCles(cases[i]) -- audit F355 : refaite plus tard, elle garde son nom, et la manette la retrouve
+				k.o:Destroy()
+				cartes[i] = nil
+			end
+		end
+		if encore then
+			plusTard()
+		end
+	end
+	function plusTard() -- une seule passe par image, à l'image suivante
+		if not prevu then
+			prevu = true
+			RunService.Heartbeat:Once(function()
+				remplir(3)
+			end)
+		end
+	end
+	cadre:GetPropertyChangedSignal("CanvasPosition"):Connect(plusTard)
+	cadre:GetPropertyChangedSignal("AbsoluteSize"):Connect(plusTard)
+	local disposition = grille:FindFirstChildOfClass("UIGridLayout")
+	if disposition then -- les cases ne sont placées qu'au calcul de la grille
+		disposition:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(plusTard)
+	end
+	local function change()
+		aJour = false
+		if commence then
+			plusTard()
+			return
+		end
+		commence = true
+		local place = ctx.defil[nom]
+		if place then
+			canevas()
+			cadre.CanvasPosition = place
+		end
+		remplir(if place then math.huge else colonnes)
+		task.delay(0.35, function() -- après l'animation d'ouverture
+			avance = true
+			plusTard()
+		end)
+	end
+	return { cases = cases, cartes = cartes, change = change }
 end
 
 -- argent du joueur, à droite du bandeau ; suit l'état en direct

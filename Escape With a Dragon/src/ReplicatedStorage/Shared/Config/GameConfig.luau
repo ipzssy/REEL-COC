@@ -281,8 +281,9 @@ GameConfig.Guardian = {
 	PathRecomputeSeconds = 0.4,
 	CatchDistance = 4, -- distance au CORPS (boîte orientée) du gardien, CQ V5
 	-- audit F206 : derrière le fond de son biome, il laisse partir le voleur ce nombre de studs après sa portée réelle.
-	-- F318 : 60 studs comptés depuis le fond avant, il en atteint 14 à 22 ; entre les deux, il restait bloqué
-	AbandonFond = 4,
+	-- F318 : 60 studs comptés depuis le fond avant, il en atteint 14 à 22 ; entre les deux, il restait bloqué. F338 : la
+	-- marge en valait encore 8 au lieu de 4 ; un stud suffit, il ne reprend un voleur laissé que s'il rentre dans le biome
+	AbandonFond = 1,
 	WakeSeconds = 1.4, -- PROVISOIRE (CQ V5) : rugissement de réveil avant la poursuite (avance du voleur)
 	BodyLength = 28, -- PROVISOIRE (CQ V5) : longueur du corps du gardien du biome 1 (dragon de production ≈ 12)
 	BodyLengthPerBiome = 1.5, -- PROVISOIRE : +1,5 stud par biome (biome 12 ≈ 44)

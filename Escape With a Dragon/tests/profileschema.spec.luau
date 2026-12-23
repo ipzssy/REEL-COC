@@ -188,4 +188,17 @@ return function(T)
 	S.migrate(bonus)
 	bonus.econBonuses.sale = 10
 	T.ok(#S.check(bonus, false) == 1, "bonus non nul signalé en phase 1")
+
+	-- 11. Un dragon posé et compagnon à la fois (F337) : il garde son habitat, le rôle en trop disparaît
+	local double = profilV1()
+	S.migrate(double)
+	double.dragons = {
+		["901"] = { species = "Braisillon", slot = 1, role = "companion" },
+		["902"] = { species = "Braisillon", role = "companion" },
+	}
+	double.nextUid = 903
+	T.ok(#S.check(double, true) == 1, "deux rôles : signalé une fois")
+	T.ok(double.dragons["901"].slot == 1 and double.dragons["901"].role == nil, "deux rôles : il reste producteur")
+	T.eq(double.dragons["902"].role, "companion", "un vrai compagnon n'est pas touché")
+	T.eq(#S.check(double, true), 0, "réparé une fois pour toutes")
 end

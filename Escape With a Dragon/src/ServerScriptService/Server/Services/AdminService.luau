@@ -389,7 +389,13 @@ H["spawn.dragon"] = function(admin, _, a)
 	return forTarget(admin, a, function(cible, profile)
 		local made = 0
 		for _ = 1, a.quantite do
-			local uid = BaseService.createDragon(profile, a.espece, a.taille, a.mutation)
+			local uid = BaseService.createDragon(
+				profile,
+				a.espece,
+				a.taille,
+				a.mutation,
+				BaseService.perchoirReserve(cible) -- F316 : jamais dans l'habitat du dragon qu'il monte
+			)
 			if uid then
 				profile.dragons[uid].level = a.niveau or 1
 				profile.dragons[uid].adminTest = if a.persistant then nil else true

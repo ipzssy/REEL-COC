@@ -1,8 +1,8 @@
 # TESTS.md
 
-## Audit avant lancement — 2026-12-22 et 23 (place privée v343 à v406, rien publié)
+## Audit avant lancement — 2026-12-22 et 23 (place privée v343 à v418, rien publié)
 
-Chaque partie a son propre profil neuf (`Audit_debutant_1` à `Audit_debutant_49`) : la sauvegarde personnelle n'est ni lue ni
+Chaque partie a son propre profil neuf (`Audit_debutant_1` à `Audit_debutant_59`) : la sauvegarde personnelle n'est ni lue ni
 écrite. Le détail, défaut par défaut, est dans AUDIT_AVANT_LANCEMENT.md ; les images dans `CAPTURES/AUDIT_AVANT_LANCEMENT/`.
 
 **Vu en jeu, Studio affiché (22 décembre)**
@@ -40,18 +40,28 @@ Chaque partie a son propre profil neuf (`Audit_debutant_1` à `Audit_debutant_49
 | Duel : abandon entre deux manches | l'écran de résultat reste |
 | Bandeau de l'introduction et de la recherche d'un adversaire, neuf formats | texte entier, rien de couvert, boutons d'au moins 42 pixels au doigt |
 | Cadeaux du jour sur PC, téléphone et télé | la fenêtre ne se rouvre pas seule ; « Récupérer » choisi d'avance à la manette |
+| Premier dragon compagnon, monté, descendu ; place gardée ; changement de rôle en vol | chacun garde sa place, refus expliqués |
+| Voleur arrêté 13 puis 17 studs derrière la frontière du fond, biome 1 | œuf repris, puis abandon : plus de zone morte |
+| Recherche d'un adversaire avec une fenêtre, un nid, une annonce ou un conseil à l'écran | rien de caché ; elle s'efface puis revient |
+| Fenêtres à cartes, 60 dragons sur PC | pire image à l'ouverture : Dragons 156 → 56 ms, Montures 128 → 56, Compagnons 132 → 39 ; aucune case vide en défilant |
+| Menu Dragons, 200 dragons, Galaxy A06 simulé | pire image 73 ms à l'ouverture ; aucune case vide en défilant |
+| Vol au-dessus des 12 biomes, réglage téléphone, quatre bases pleines | 3 498 images, pire 28 ms : aucun à-coup causé par les scripts (ce n'est pas une mesure d'images par seconde) |
+| Selle ou fiole changée en plein vol | refus expliqué, rien de consommé, le joueur ne tombe plus |
+| Compagnons, Fusion, Dragons et Lézards sur iPad 9 et 10 simulés | rien ne dépasse, aucun bouton sous 30 pixels |
+| Sélection à la manette, Xbox simulée (appuis simulés à la souris) | gardée à l'ouverture, après un long défilement et après la grande carte |
+| Bouton « Vitesse », iPhone 7 simulé | 82 changements de taille avant, 3 après ; aucun avertissement |
 | Mémoire : 27 ouvertures de fenêtres, trois tours des 12 biomes, 22 reconstructions de l'interface, 4 éclosions, 4 fusions, 7 duels | jeu : de 8,4 à 9,0 Mo côté joueur, 4,6 Mo côté serveur ; aucune accumulation |
 | Coût des scripts du joueur, quatre bases pleines (`tools/studio/cout_scripts.luau`) | environ 2 ms par image ; le rendu n'est pas compté : ce n'est pas une mesure d'images par seconde |
 
 **Appareils simulés par Studio** (jamais de vrais appareils) : iPhone 16 Pro, iPhone 7, Galaxy A06, iPad 9 et 10, Redmi Pad, Xbox,
 PC 1366 × 768. Introduction complète au doigt sur iPhone et Galaxy A06.
 
-**Automatique** : `tools/check.sh`, 271 727 assertions, aucune suite en échec. Les suites `arene_serveur`, `absence`, `annonces`
+**Automatique** : `tools/check.sh`, 271 756 assertions, aucune suite en échec. Les suites `arene_serveur`, `absence`, `annonces`
 et `basereference` échouent bien sur l'ancien code.
 
 **Relecture indépendante** : cinq relecteurs automatiques ont regardé les planches sans connaître les corrections. Leurs
 remarques ont donné les fiches F300 à F315 ; quatre ont été écartées après contrôle dans le jeu. Quatre autres ont relu le code
-des lots 12 à 18 : treize défauts réels, tous corrigés (F316 à F328).
+des lots 12 à 18 : treize défauts réels, tous corrigés (F316 à F328). Le lot 19 : onze (F334 à F343). Le lot 20 : huit. Quatre (F348 à F351) confirmés par un second relecteur ; quatre (F352 à F355) jugés sur le code par moi seul, puis vus en jeu. F356 trouvé et reproduit en jeu.
 
 **Pas encore vérifié**
 
