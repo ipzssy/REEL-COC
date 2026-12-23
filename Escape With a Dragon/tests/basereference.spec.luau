@@ -62,6 +62,32 @@ return function(T)
 	end
 	T.eq(paves, 0, "village et bases : aucun cristal en forme de pavé")
 
+	-- audit F199 : devant le panneau PRODUCTION (client, UI/Pupitres), ses cases passent avant « Fusionner ». Même touche
+	-- E : l'invite la plus proche gagne. Cotes de jeu, repère de la base.
+	local invite = b1:FindFirstChild("PromptFusion", true)
+	T.ok(invite ~= nil, "autel de fusion : invite présente")
+	if invite then
+		local autel = origin:PointToObjectSpace(invite.Parent.CFrame.Position) * Layout.Echelle
+		for _, x in { -18 - 13.5 / 4, -18 + 13.5 / 4 } do -- rangée du bas : Lézards actifs, Vitesse des lézards
+			local case = Vector3.new(x, 2.94, -31.04)
+			for _, recul in { 3, 4.5, 6 } do
+				for _, cote in { -1, 0, 1 } do
+					local joueur = case + Vector3.new(cote, 0, recul)
+					T.ok(
+						(autel - joueur).Magnitude > (case - joueur).Magnitude,
+						`à {recul} studs du panneau PRODUCTION ({x + cote}), la case passe avant l'autel`
+					)
+				end
+			end
+		end
+		-- et l'autel garde sa place quand on est devant lui
+		local devant = autel + Vector3.new(5, 0, 0)
+		T.ok(
+			(Vector3.new(-21.4, 2.94, -31.04) - devant).Magnitude > 5,
+			"devant l'autel, « Fusionner » reste la plus proche"
+		)
+	end
+
 	local function aabb(ref, p)
 		local _, _, _, r00, r01, r02, r10, r11, r12, r20, r21, r22 = ref:ToObjectSpace(p.CFrame):GetComponents()
 		local h = p.Size / 2

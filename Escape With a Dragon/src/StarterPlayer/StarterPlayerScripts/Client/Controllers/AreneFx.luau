@@ -555,6 +555,7 @@ local function montrerResultat(c: Combat, r: { [string]: any })
 	c.choix.Visible = false
 	c.alerte.Text = ""
 	c.affinite.Text = ""
+	c.quitter.Visible = false -- audit F201 : « Abandonner » restait proposé sous le résultat
 	local f = c.resultat
 	f.Visible = true
 	local titre = if r.score == 1 then "Victoire !" elseif r.score == 0 then "Défaite" else "Égalité"

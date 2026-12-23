@@ -697,7 +697,10 @@ function VolFx.start()
 	end)
 	actions.decoller.Pressed:Connect(function()
 		local f = UserInputService:IsKeyDown(Enum.KeyCode.F)
-		local y = UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonY)
+		local y = false
+		for _, manette in UserInputService:GetConnectedGamepads() do -- la manette utilisée n'est pas toujours la première
+			y = y or UserInputService:IsGamepadButtonDown(manette, Enum.KeyCode.ButtonY)
+		end
 		for p in invites do
 			if p.Enabled and p.HoldDuration > 0 and p:IsDescendantOf(Workspace) then
 				if (f and p.KeyboardKeyCode == Enum.KeyCode.F) or (y and p.GamepadKeyCode == Enum.KeyCode.ButtonY) then

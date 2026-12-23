@@ -2011,7 +2011,7 @@ local function buildFusionStation(model: Model, index: number, sansEtiquette: bo
 		st,
 		"Interaction",
 		Vector3.new(2, 2, 2),
-		cf * CFrame.new(0, 3, 3),
+		cf * CFrame.new(-5.5, 3, 0), -- audit F199 : autel éloigné du panneau (au centre, « Fusionner » gagnait sur ses cases)
 		Color3.new(),
 		nil,
 		{ Transparency = 1, CanCollide = false, CanQuery = false }

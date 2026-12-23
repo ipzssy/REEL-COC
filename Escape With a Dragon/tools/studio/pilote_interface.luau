@@ -170,7 +170,13 @@ return function(_G)
 						dire(petits, `{string.format("%.1f", t)} « {o.Text} »`)
 					end
 				end
-				if o:IsA("GuiButton") and o.Name ~= "Fond" and o.Name ~= "Voile" and s.X < v.X * 0.9 then
+				if
+					o:IsA("GuiButton")
+					and o.Interactable
+					and o.Name ~= "Fond"
+					and o.Name ~= "Voile"
+					and s.X < v.X * 0.9
+				then
 					local dehors = p.X < -2
 						or p.Y < -marge.Y - 2
 						or p.X + s.X > v.X + 2

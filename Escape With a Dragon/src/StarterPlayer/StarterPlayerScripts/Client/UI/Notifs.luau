@@ -20,6 +20,7 @@ type Toast = {
 	titre: string?,
 	texte: string,
 	opt: Kit.Props?,
+	haut: number, -- hauteur, en rem
 }
 local zone: Frame
 local bandeau: Frame? = nil
@@ -59,13 +60,16 @@ local function placeLibre(calque: Instance?): UDim2
 	return if bas then UDim2.new(place.X, UDim.new(0, math.max(place.Y.Offset, bas + Kit.px(0.8)))) else place
 end
 
--- place les notifications dans l'interface reconstruite
-function Notifs.monter(parent: Frame, bas: number)
+-- place les notifications dans l'interface reconstruite. En rem : bas = marge sous la zone (hors téléphone),
+-- sous = bas de la colonne de droite, que les cartes empilées ne dépassent jamais
+local marge, colonne = 0, 0
+function Notifs.monter(parent: Frame, bas: number, sous: number)
 	local tel = Kit.tel()
+	marge, colonne = bas, sous
 	table.clear(liste)
 	bandeau, plein = nil, nil
 	ancre = Vector2.new(1, if tel then 0 else 1)
-	place = if tel then dim(1, -8, 0, 13) else dim(1, -1.4, 1, -bas - (if Kit.format == "Tablet" then 11 else 7.4))
+	place = if tel then dim(1, -8, 0, 13) else dim(1, -1.4, 1, -bas)
 	zone = Kit.zone(parent, {
 		Name = "Notifications",
 		AnchorPoint = ancre,
@@ -220,6 +224,15 @@ local function retirer(t: Toast)
 	end
 end
 
+-- audit F200 : trois notifications de suite couvraient « Réglages ». Place libre sous la colonne de droite, en rem.
+local function hauteurLibre(): number
+	local ecran = (zone.Parent :: GuiObject).AbsoluteSize.Y / Kit.rem
+	if Kit.tel() or menuOuvert or ecart > 0 or ecran <= 0 then
+		return math.huge
+	end
+	return ecran - marge - colonne - 0.6
+end
+
 local ordre = 0
 -- o : image (portrait), bouton { texte, fonction }, duree
 function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props?)
@@ -269,6 +282,14 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 		ht = Kit.mesure(texte .. "  × 9", 0.98, nil, largeur - Kit.px(5.2 + lb)).Y / Kit.rem
 	end
 	local haut = if long then math.max(6, ht + 2.9) else 4.6
+	local libre = hauteurLibre() - haut
+	for _, t in liste do
+		libre -= t.haut + 0.6
+	end
+	while libre < 0 and #liste > 0 do -- les plus anciennes laissent la place
+		libre += liste[1].haut + 0.6
+		retirer(liste[1])
+	end
 	local y0 = (haut - ht - 1.75) / 2
 	local f: Frame, sous: TextLabel
 	Royaume.dans(function() -- CQ V3 : palette Royaume (encre brune, boutons en relief) quand le thème est actif
@@ -316,6 +337,7 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 		titre = titre,
 		texte = texte,
 		opt = o,
+		haut = haut,
 	}
 	table.insert(liste, t)
 	task.spawn(function()

@@ -793,15 +793,36 @@ local HAUT_REPLIE, LARGE_REPLIE, LARGE_DEPLIE = 214, 300, 572 -- dépliée vers 
 -- Audit F176 : dépliées à gauche, les probabilités couvraient le sac et la barre de menus (sauf sur un grand écran de
 -- PC), et leur bouton n'avait que 15 px de haut au téléphone. Sans assez de place à gauche, elles remplacent le levier
 -- dans le même cadre ; au téléphone, le bouton est plus haut.
+-- Audit F202 : sur tablette, le panneau couvrait la moitié d'« Améliorer ». Il prend la place à droite de la barre, sans
+-- la dépasser.
+local function echelle(hud: Instance?): number
+	local cam = Workspace.CurrentCamera
+	if not cam then
+		return 1
+	end
+	local e = math.clamp(cam.ViewportSize.Y / 720, 0.6, 1.1)
+	local barre = (hud and hud:FindFirstChild("Barre", true)) :: GuiObject?
+	if barre and barre.AbsoluteSize.X > 0 then
+		local libre = cam.ViewportSize.X - barre.AbsolutePosition.X - barre.AbsoluteSize.X - 20
+		e = math.clamp(libre / LARGE_REPLIE, 0.6, e)
+	end
+	return e
+end
+
 local function disposer(hud: Instance?)
 	local e = ui.echelle.Scale
 	local ecran = ui.gui.AbsoluteSize.X
 	local barre = (hud and hud:FindFirstChild("Barre", true)) :: GuiObject?
 	local droite = if barre then barre.AbsolutePosition.X + barre.AbsoluteSize.X else 0.65 * ecran
 	local bascule = ecran - droite < LARGE_DEPLIE * e + 24
-	local doigt = e < 0.9 and Appareil.tactile()
+	local doigt = Appareil.tactile()
+	local haut = if doigt then HAUT_REPLIE + 14 else HAUT_REPLIE
+	-- grand écran tactile : le bouton de saut de Roblox (210 px) reste entièrement dessous, sinon son bord dépassait
+	local cam = Workspace.CurrentCamera
+	local grand = doigt and cam ~= nil and math.min(cam.ViewportSize.X, cam.ViewportSize.Y) > 500
+	local bas = if grand then math.max(12, 210 - math.floor(haut * e)) else 12
 	local ouvertes = ui.ouvertes == true
-	local cle = `{bascule}{doigt}{ouvertes}`
+	local cle = `{bascule}{doigt}{ouvertes}{bas}`
 	if cle == ui.disposition then
 		return
 	end
@@ -810,10 +831,8 @@ local function disposer(hud: Instance?)
 	for _, x in ui.corps do
 		x.Visible = not seules
 	end
-	ui.panneau.Size = UDim2.fromOffset(
-		if ouvertes and not bascule then LARGE_DEPLIE else LARGE_REPLIE,
-		if doigt then HAUT_REPLIE + 14 else HAUT_REPLIE
-	)
+	ui.panneau.Size = UDim2.fromOffset(if ouvertes and not bascule then LARGE_DEPLIE else LARGE_REPLIE, haut)
+	ui.panneau.Position = UDim2.new(1, -12, 1, -bas)
 	ui.probas.Visible = ouvertes
 	ui.probas.TextSize = if seules then 18 else 16
 	local b = ui.depli
@@ -1187,8 +1206,7 @@ function SoclesFx.start()
 						end
 					end
 					majUi(s)
-					local cam = Workspace.CurrentCamera
-					ui.echelle.Scale = if cam then math.clamp(cam.ViewportSize.Y / 720, 0.6, 1.1) else 1
+					ui.echelle.Scale = echelle(hud)
 					disposer(hud)
 				end
 			end

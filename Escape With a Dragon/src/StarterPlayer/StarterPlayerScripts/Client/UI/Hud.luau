@@ -801,10 +801,13 @@ local function construireHud()
 
 	-- Accueil / Sauvage (au moins 48 px de haut sur écran tactile)
 	local hNav = auMoins(if tel then 3.6 else 4.2, MIN_BOUTON)
+	-- audit F204 : sur un petit téléphone, « Accueil » couvrait le bord de la plaque d'argent ; les deux boutons se
+	-- décalent (plaque de 11,5 rem, puis 0,7 d'écart, puis la moitié de leurs 21,2 rem)
+	local milieu = math.max(gui.AbsoluteSize.X / Kit.rem / 2, if tel then xa + 11.5 + 0.7 + 10.6 else 0)
 	local nav = Kit.zone(coque, {
 		Name = "Navigation",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = dim(0.5, 0, 0, if tel then 0.7 else 0.9),
+		Position = if tel then dim(0, milieu, 0, 0.7) else dim(0.5, 0, 0, 0.9),
 		Size = dim(0, if tel then 22 else 27, 0, hNav),
 		ZIndex = 2,
 	})
@@ -1036,25 +1039,41 @@ local function construireHud()
 		po = f
 		Kit.icone(f, "stats", 1.9, { Position = dim(0, 0.8, 0, 0.5) })
 		Kit.titre(f, "Objectif", 1.25, { Position = dim(0, 3.1, 0, 0.6) })
-		local fleche = Kit.bouton(f, "", { cle = "ObjectifReplier", c = "blanc", i = "bas", t = 0.9 }, {
-			AnchorPoint = Vector2.new(1, 0),
-			Position = dim(1, -0.5, 0, 0.45),
-			Size = dim(0, 2.4, 0, 2.1),
-			ZIndex = 4,
-		}, function()
+		local function basculer()
 			local v = not objectifReplie
 			objectifReplie = v
 			if replier then
 				replier(v)
 			end
-		end)
+		end
+		local fleche = Kit.bouton(f, "", { cle = "ObjectifReplier", c = "blanc", i = "bas", t = 0.9 }, {
+			AnchorPoint = Vector2.new(1, 0),
+			Position = dim(1, -0.5, 0, 0.45),
+			Size = dim(0, 2.4, 0, 2.1),
+			ZIndex = 4,
+		}, basculer)
+		if touche then -- audit F205 : 21 × 19 px au téléphone, trop petit pour un doigt ; tout l'en-tête répond
+			fleche.o.Interactable = false
+			local entete = creer("TextButton", f, {
+				Text = "",
+				BackgroundTransparency = 1,
+				Size = dim(1, 0, 0, 3),
+				ZIndex = 6,
+			})
+			Kit.cliquable(entete, "ObjectifEntete", basculer)
+		end
 		local detail = Kit.zone(f, { Name = "Detail" }) -- caché une fois replié : sa première ligne dépassait en bas
 		local function plier(v: boolean)
 			f.Size = dim(0, largeur, 0, if v then 3 else 5.8)
 			detail.Visible = not v
 			for _, d in fleche.o:GetDescendants() do -- flèche vers le bas : déplier ; vers le haut : replier
 				if d:IsA("ImageLabel") and d:GetAttribute("Cle") == "bas" then
-					d.Rotation = if v then 0 else 180
+					-- audit F203 : une liste ignore la rotation de ses éléments ; l'image est donc lue à l'envers
+					local r = d.ImageRectSize
+					if (r.Y < 0) == v then
+						d.ImageRectOffset += Vector2.new(0, r.Y)
+						d.ImageRectSize = Vector2.new(r.X, -r.Y)
+					end
 				end
 			end
 		end
@@ -1242,7 +1261,14 @@ local function construireHud()
 	if couche then
 		couche:Destroy()
 	end
-	Notifs.monter(Kit.zone(gui, { Name = "Messages", ZIndex = 35 }), if touche then 0 else bas)
+	-- audit F200 : notifications au-dessus de la carte « Objectif », ou du sac quand l'écran est étroit (tablette, fenêtre
+	-- presque carrée : elles couvraient son compteur), et jamais plus haut que la colonne de droite
+	local etroit = touche or gui.AbsoluteSize.X / Kit.rem < 84
+	Notifs.monter(
+		Kit.zone(gui, { Name = "Messages", ZIndex = 35 }),
+		bas + (if etroit then t + 5.1 else 7.4),
+		yd + 2 * tailleCase() + ecartCase() + (if touche then 7.4 else 0)
+	)
 
 	-- aide de la manette, toujours au-dessus des menus
 	local ancienne = gui:FindFirstChild("Aide")
