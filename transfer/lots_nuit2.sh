@@ -1,5 +1,5 @@
 #!/bin/bash
-# lots_nuit2.sh <w2|j1|i1|h1|d1> : liste fixe d'images de chaque machine (SUB=nom de la machine, SID=sa session). Relançable : les tranches déjà poussées sont sautées.
+# lots_nuit2.sh <w2|u3|j2|j1|i1|h1|d1> : liste fixe d'images de chaque machine (SUB=nom de la machine, SID=sa session). Relançable : les tranches déjà poussées sont sautées.
 cd "$(dirname "$0")/.."
 case $1-$SUB in
   w2-z01) SC=w; P="w11:1-28";;
@@ -26,6 +26,9 @@ case $1-$SUB in
   u3-z08) SC=u; P="u4:1-13";;
   u3-z09) SC=u; P="u5:1-20 u37:1-13";;
   u3-z16) SC=u; P="u5:21-40 u37:14-26";;
+  j2-z03) SC=j; P="j27:17-31";;
+  j2-z11) SC=j; P="j26:1-17";;
+  j2-z12) SC=j; P="j27:1-16";;
   j1-z01) SC=j; P="j10:1-26 j14:22-42 j11:18-35 j4:1-16 j31:1-14";;
   j1-z02) SC=j; P="j18:1-26 j17:1-21 j19:1-18 j6:1-16 j36:1-14";;
   j1-z03) SC=j; P="j20:26-51 j21:1-21 j19:19-36 j6:17-32 j36:15-28";;
