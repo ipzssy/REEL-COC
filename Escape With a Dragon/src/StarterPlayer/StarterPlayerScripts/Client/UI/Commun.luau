@@ -131,7 +131,8 @@ end
 
 -- case en pointillés : place libre
 function Commun.libre(parent: Instance, p: Props, titre: string, sous: string?): Frame
-	local f = Kit.boite(parent, p, { coin = 1.05, trait = 0.16, couleur = Color3.fromHex("8fa6c0") })
+	local bord = if Kit.theme == "royaume" then Kit.TRAIT else Color3.fromHex("8fa6c0")
+	local f = Kit.boite(parent, p, { coin = 1.05, trait = 0.16, couleur = bord })
 	f.BackgroundTransparency = 0.55
 	Kit.pile(f, 0.3, Enum.VerticalAlignment.Center, Enum.HorizontalAlignment.Center)
 	Kit.symbole(f, "plus", 2.4, Kit.SOURD, { LayoutOrder = 1 })

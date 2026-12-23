@@ -213,6 +213,34 @@ return function(T)
 		T.eq(vue.medaillesSemaine, 120, "médailles : semaine en cours")
 	end
 
+	-- audit F209 : introduction passée, puis dragon libéré : l'écran Arène suit aussitôt la collection
+	do
+		local _, A = ouvrir("ar5")
+		A.service("IntroService").start()
+		local vue
+		A.shared("Net").event("ArenaProfile").FireClient = function(_, _, d)
+			vue = d
+		end
+		local p = A.rejoindre(1)
+		local prof = A.attendreProfil(p)
+		A.envoyer("Intro", p, "passer")
+		T.ok(
+			jusque(A, 20, function()
+				return vue ~= nil and #vue.candidats == 1 and #vue.equipe == 1
+			end),
+			"F209 : le dragon donné par « Passer » est proposé pour l'arène"
+		)
+		local uid = A.service("BaseService").createDragon(prof, "Braisillon", "Moyen", "Normal")
+		vue = nil
+		A.envoyer("ReleaseDragon", p, uid)
+		T.ok(
+			jusque(A, 20, function()
+				return prof.dragons[uid] == nil and vue ~= nil and #vue.candidats == 1
+			end),
+			"F209 : un dragon libéré quitte la liste de l'arène"
+		)
+	end
+
 	-- annuler sa recherche pendant qu'un autre duel se prépare : on ne revient jamais dans la file
 	do
 		local _, A = ouvrir("ar4")

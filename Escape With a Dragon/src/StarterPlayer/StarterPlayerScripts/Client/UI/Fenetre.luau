@@ -306,16 +306,20 @@ function Fenetre.creer(gui: ScreenGui, o: Options): Fen
 		Size = dim(0, 3.4, 0, 3.4),
 		ZIndex = 4,
 	}, o.fermer)
-	local l, h = o.l - 2.2, o.h - ht - 1.75 - 1
-	local corps =
-		Kit.zone(p, { Name = "Corps", Position = dim(0, 1.1, 0, ht + 1.75), Size = dim(0, l, 0, h), ZIndex = 1 })
+	-- audit F211 : le contenu touchait le cadre doré (gauche, droite, bas) et laissait une bande vide sous le titre
+	local mx, my = 1.1, 1.75
+	if o.matiere then
+		mx, my = 1.6, 1.25
+	end
+	local l, h = o.l - 2 * mx, o.h - ht - 2.75
+	local corps = Kit.zone(p, { Name = "Corps", Position = dim(0, mx, 0, ht + my), Size = dim(0, l, 0, h), ZIndex = 1 })
 	fond(1)
 	if not o.sansAnim then
 		entrer(ech)
 	else
 		v.BackgroundTransparency = 0.65
 		corps.Position += dim(0, 1.6, 0, 0)
-		Kit.anime(corps, 0.16, { Position = dim(0, 1.1, 0, ht + 1.75) })
+		Kit.anime(corps, 0.16, { Position = dim(0, mx, 0, ht + my) })
 	end
 	local fini = false
 	return {

@@ -117,7 +117,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			ZIndex = 5,
 		})
 		Kit.pile(d, 0.4, nil, Enum.HorizontalAlignment.Right)
-		Kit.puce(d, "Vitesse " .. Donnees.net(sp.moveSpeed), "speed", { t = 1.05 }, { LayoutOrder = 1 })
+		Kit.puce(d, "Vitesse " .. Donnees.net(sp.moveSpeed), "speedLizard", { t = 1.05 }, { LayoutOrder = 1 })
 		Kit.puce(d, "Porte × " .. sp.capacity, "orb", { t = 1.05 }, { LayoutOrder = 2 })
 		if chances and chances[sp.id] then
 			Kit.puce(d, "Chance " .. Donnees.chance(chances[sp.id]), "sparkle", { t = 1.05 }, { LayoutOrder = 3 })

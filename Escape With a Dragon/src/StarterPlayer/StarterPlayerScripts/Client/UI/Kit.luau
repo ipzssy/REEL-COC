@@ -262,7 +262,8 @@ function Kit.boite(parent: Instance, p: { [string]: any }, o: Props?): Frame
 	return f
 end
 function Kit.puits(parent: Instance, p: { [string]: any }): Frame
-	return Kit.boite(parent, p, { fond = Kit.PUITS, coin = 1.1, trait = 0.08, couleur = hex("b3c8de") })
+	local bord = if Kit.theme == "royaume" then Kit.TRAIT else hex("b3c8de") -- audit F212 : liseré bleu sur parchemin
+	return Kit.boite(parent, p, { fond = Kit.PUITS, coin = 1.1, trait = 0.08, couleur = bord })
 end
 
 local HAUT, GAUCHE = Enum.VerticalAlignment.Top, Enum.HorizontalAlignment.Left

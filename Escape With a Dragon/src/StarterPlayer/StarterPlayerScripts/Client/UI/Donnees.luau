@@ -247,7 +247,7 @@ end
 -- ===== compagnons et montures =====
 Donnees.STATS = {
 	strength = { "Force", "strength", Color3.fromHex("f2404f") },
-	speed = { "Vitesse", "speed", Color3.fromHex("f2c200") },
+	speed = { "Vitesse", "speedPlayer", Color3.fromHex("f2c200") },
 	luck = { "Chance", "chance", Color3.fromHex("12a474") },
 } :: { [string]: { any } }
 function Donnees.compagnon(d: { [string]: any }): (string, number)

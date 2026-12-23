@@ -386,7 +386,7 @@ H["spawn.gardien"] = function(admin, _, a)
 end
 
 H["spawn.dragon"] = function(admin, _, a)
-	return forTarget(admin, a, function(_target, profile)
+	return forTarget(admin, a, function(cible, profile)
 		local made = 0
 		for _ = 1, a.quantite do
 			local uid = BaseService.createDragon(profile, a.espece, a.taille, a.mutation)
@@ -396,6 +396,7 @@ H["spawn.dragon"] = function(admin, _, a)
 				made += 1
 			end
 		end
+		Session.fact(cible, "dragon_recu")
 		return `{made} × {a.espece}`
 	end)
 end

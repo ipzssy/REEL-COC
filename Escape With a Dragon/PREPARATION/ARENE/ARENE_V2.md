@@ -206,7 +206,7 @@ draconiques : plafond 600 par semaine (README §1.6) → les prix ci-dessous se 
 
 | Récompense | Type | Condition (déterminée) |
 |---|---|---|
-| Titre « Écuyer de l'arène » | titre | 1er duel classé terminé |
+| Titre « Recrue du Colisée » | titre | 1er duel classé terminé |
 | Bannière de perchoir « Écaille de bronze » | décor de base | atteindre Bronze… (chaque palier débloque sa bannière : 8 bannières) |
 | Cadre de carte de dragon au métal du palier | interface | atteindre le palier (8 cadres) |
 | Traînée de vol « Braise » | traînée | 300 médailles |

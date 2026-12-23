@@ -94,6 +94,7 @@ local function passer(player: Player)
 		BaseService.refreshSlots(player)
 		local MountService = require(script.Parent.MountService) :: any
 		MountService.publierDepart(player) -- audit F10 : le bouton Monture fonctionne tout de suite
+		Session.fact(player, "dragon_recu")
 	end
 	publier(player, e)
 	Session.sync(player)

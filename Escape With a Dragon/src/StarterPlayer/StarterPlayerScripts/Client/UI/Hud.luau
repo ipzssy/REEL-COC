@@ -636,7 +636,7 @@ local function lignesStats(parent: Instance): ({ [string]: any }) -> ()
 	for i, x in
 		{
 			{ "strength", "Force" },
-			{ "speed", "Vitesse" },
+			{ "speedPlayer", "Vitesse" }, -- les ailes (« speed ») sont gardées pour le vol
 			{ "rebirth", "Rebirth" },
 			{ "friends", "Bonus d'amis" },
 		} :: { { string } }

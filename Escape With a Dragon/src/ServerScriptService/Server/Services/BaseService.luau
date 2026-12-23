@@ -522,6 +522,7 @@ function BaseService.start()
 		end
 		profile.dragons[uid] = nil
 		Session.sync(player)
+		Session.fact(player, "dragon_libere")
 	end)
 end
 

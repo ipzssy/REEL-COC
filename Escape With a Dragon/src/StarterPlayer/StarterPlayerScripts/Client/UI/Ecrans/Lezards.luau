@@ -56,7 +56,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			sansRarete = tel,
 			choisi = choix ~= nil and choix.uid == e.uid,
 			production = travaille,
-			picto = "speed",
+			picto = if ex then "speedPlayer" else "speedLizard",
 			valeur = if ex
 				then "+" .. Donnees.pct(Donnees.bonusExplorateur(e)) .. " · niv. " .. e.niveau
 				else Donnees.net(e.sp.moveSpeed * Donnees.bonusRecolte(s)) .. " · ×" .. e.sp.capacity,
@@ -201,7 +201,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		lezard = true,
 		uid = choix.uid,
 		stats = {
-			{ "speed", "Vitesse", Donnees.net(vitesse) },
+			{ "speedLizard", "Vitesse", Donnees.net(vitesse) },
 			{ "orb", "Orbes portées", "× " .. sp.capacity },
 		},
 	}, { { "Fermer", "blanc" } })
@@ -217,7 +217,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local p = Kit.puits(f, en(m, math.min(y1 + 4.6, ctx.h - m - 3.9 - 6.9), li, 6.6))
 	Kit.marge(p, 0.8, 0.6)
 	Kit.pile(p, 0.4)
-	Kit.stat(p, 1, "speed", "Vitesse", Donnees.net(vitesse), sp.moveSpeed / vmax, hex("f2c200"))
+	Kit.stat(p, 1, "speedLizard", "Vitesse", Donnees.net(vitesse), sp.moveSpeed / vmax, hex("f2c200"))
 	Kit.stat(p, 2, "orb", "Orbes portées", "× " .. sp.capacity, sp.capacity / cmax, hex("29b6f6"))
 	local demi = (li - 0.5) / 2
 	if explore then

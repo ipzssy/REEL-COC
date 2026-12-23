@@ -5,6 +5,8 @@ local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
 local DragonRoles = require(Shared.Logic.DragonRoles)
 local Sensations = require(Shared.Config.Sensations)
+local Vol = require(Shared.Config.Vol)
+local VolMonture = require(Shared.Logic.VolMonture)
 local Commun = require(UI.Commun)
 local Cartes = require(UI.Cartes)
 local Donnees = require(UI.Donnees)
@@ -106,7 +108,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	end
 
 	local x0, ld = lg + 1.1, ctx.l - lg - 1.1
-	local hi = if tel then 5.4 else 7.2
+	local hi = if tel then 5.8 else 7.2
 	local ht = ctx.h - hi - 4.4 - 1.6
 	local v = Kit.boite(c, en(x0, 0, ld, ht), { fond = Color3.fromHex("9bdcf7"), coin = 1.4, trait = 0.2 })
 	-- CQ V3 (image de secours) : l'illustration est posée derrière l'aperçu 3D, comme sur la fiche de l'Antre ; avant,
@@ -148,9 +150,13 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local va = equipee ~= nil and (choix.d.depart == true or DragonRoles.fits(equipee, choix.sp.archetype))
 	local l1 = (ld - 0.9) * 0.565
 	local f1 = Kit.bande(c, en(x0, ht + 0.8, l1, hi))
-	local ti = hi - 1.4
+	local ti = if tel then 4 else hi - 1.4
 	if equipee then
-		Kit.image(f1, Donnees.imageSelle(equipee), { Position = dim(0, 0.6, 0, 0.7), Size = dim(0, ti, 0, ti) })
+		Kit.image(
+			f1,
+			Donnees.imageSelle(equipee),
+			{ Position = dim(0, 0.6, 0, (hi - ti) / 2), Size = dim(0, ti, 0, ti) }
+		)
 	else
 		Kit.icone(f1, "mount", ti * 0.8, { Position = dim(0, 0.9, 0, 1) })
 	end
@@ -168,7 +174,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			elseif not va then "Incompatible"
 			elseif equipee.speed > 0 then "Vitesse +" .. Donnees.pct(equipee.speed)
 			else "Gratuit",
-		if va and equipee.speed > 0 then "speed" else nil,
+		if va and equipee.speed > 0 then "speedPlayer" else nil,
 		{ t = 0.95 },
 		{ Position = dim(0, ti + 1.2, 0, if tel then 2.6 else 3.4) }
 	)
@@ -183,17 +189,27 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local f2 = Kit.bande(c, en(x0 + l1 + 0.9, ht + 0.8, ld - l1 - 0.9, hi))
 	local mo = GameConfig.Mounts
 	local bonus = if va then equipee.speed else 0
-	Kit.marge(f2, 0.9, 0.5)
-	Kit.pile(f2, 0.3, Enum.VerticalAlignment.Center)
+	Kit.marge(f2, 0.9, if tel then 0.3 else 0.5)
+	Kit.pile(f2, if tel then 0.1 else 0.3, Enum.VerticalAlignment.Center)
+	local auSol = 0
 	local function gain(o: number, picto: string, nom: string, oeuf: boolean)
 		local pied = Donnees.vitesseAPied(s, oeuf)
 		local monte = DragonRoles.rideSpeed(pied, bonus, oeuf, mo.CarryFactor, mo.MaxSpeed)
 		-- « 20 > 20 » se lisait comme une erreur : une seule valeur quand la monture n'apporte rien
 		local avant, apres = Donnees.net(pied), Donnees.net(monte)
-		Kit.stat(f2, o, picto, nom, if avant == apres then apres .. ", comme à pied" else avant .. " > " .. apres)
+		Kit.stat(f2, o, picto, nom, if avant == apres then apres .. ", comme à pied" else avant .. " → " .. apres)
+		if not oeuf then
+			auSol = monte
+		end
 	end
-	gain(1, "speed", "Vitesse", false)
-	gain(2, "egg", "Avec un œuf", true)
+	gain(1, "speedPlayer", "Vitesse", false)
+	gain(3, "egg", "Avec un œuf", true)
+	if va then
+		-- audit F214 : rien ne disait que la monture est bien plus rapide en vol (même calcul qu'EggService.refreshFlight)
+		local selleVol = Vol.Selles[equipee.id] or Vol.Selles[Vol.SelleParDefaut]
+		local vol = VolMonture.vitesses(selleVol, auSol, nil, Vol.Oeuf, Vol.VitesseMax)
+		Kit.stat(f2, 2, "speed", "En vol", Donnees.net(math.floor(vol.croisiere + 0.5)))
+	end
 	-- actions
 	local y = ctx.h - 4.4
 	local estM = choix.uid == uidM

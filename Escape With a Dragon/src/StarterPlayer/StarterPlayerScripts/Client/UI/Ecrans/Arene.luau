@@ -185,6 +185,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		Kit.defile(zone, { Name = "ListeArene", Position = dim(0, 0.6, 0, 0.6), Size = dim(1, -1.2, 1, -1.2) })
 	liste.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	Kit.pile(liste, 0.4)
+	Kit.marge(liste, 0.15, 0.15) -- le contour des lignes et de la place choisie était coupé à gauche
 
 	local function rangee(ordre: number, h: number, fond: Color3?): Frame
 		local r = Kit.boite(

@@ -183,7 +183,7 @@ local function maintenir(ctx: Fenetre.Ctx, a: Donnees.Dragon, b: Donnees.Dragon,
 end
 
 local function fleche(avant: string, apres: string): string
-	return avant .. " > " .. apres
+	return avant .. " → " .. apres -- audit F213 : « 57,7 K > 60,9 K » se lisait comme une comparaison fausse
 end
 
 function Ecran.construire(ctx: Fenetre.Ctx)
@@ -356,10 +356,13 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		bilan.before,
 		bilan.after,
 		bilan.change,
-		string.format(
-			"Leur part dans ta base : %s",
-			fleche(Donnees.fmt(bilan.baseBefore), Donnees.fmt(bilan.baseAfter)) .. " /min"
-		),
+		if da.d.slot ~= nil and db.d.slot ~= nil
+			then "Les deux produisent déjà dans ta base"
+			elseif da.d.slot == nil and db.d.slot == nil then "Aucun des deux ne produit en ce moment"
+			else string.format(
+				"Leur part dans ta base : %s",
+				fleche(Donnees.fmt(bilan.baseBefore), Donnees.fmt(bilan.baseAfter)) .. " /min"
+			),
 		false
 	)
 	local libere = da.d.slot ~= nil and db.d.slot ~= nil
@@ -409,7 +412,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	end)
 	Kit.texte(
 		c,
-		"Les deux dragons de départ disparaissent",
+		"Ces deux dragons disparaissent", -- « de départ » désignait aussi le dragon reçu au début du jeu
 		{ t = 0.95, couleur = Kit.SOURD, ajuste = true, x = Enum.TextXAlignment.Center },
 		en(x3, haut + 5.7, l3, 1.4)
 	)

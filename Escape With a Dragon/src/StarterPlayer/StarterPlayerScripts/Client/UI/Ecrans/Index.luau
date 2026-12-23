@@ -349,7 +349,7 @@ local function ecran(genre: string): Fenetre.Ecran
 								sp = sp,
 								lezard = true,
 								stats = {
-									{ "speed", "Vitesse", Donnees.net(sp.moveSpeed) },
+									{ "speedLizard", "Vitesse", Donnees.net(sp.moveSpeed) },
 									{ "orb", "Orbes portées", "× " .. sp.capacity },
 								},
 							}, { { "Fermer", "blanc" } })

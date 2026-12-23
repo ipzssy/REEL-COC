@@ -234,7 +234,8 @@ Arene.Medailles = {
 -- "medailles" (échange contre n médailles).
 export type Recompense = { id: string, nom: string, type: string, condition: string, valeur: number }
 Arene.Recompenses = {
-	{ id = "T_Ecuyer", nom = "Écuyer de l'arène", type = "titre", condition = "duels", valeur = 1 },
+	-- « Écuyer de l'arène » est déjà le titre du rang Bronze, porté dès le début : la récompense a son propre nom
+	{ id = "T_Ecuyer", nom = "Recrue du Colisée", type = "titre", condition = "duels", valeur = 1 },
 	{ id = "E_Argent", nom = "Blason d'argent", type = "embleme", condition = "palier", valeur = 2 },
 	{ id = "E_Or", nom = "Blason d'or", type = "embleme", condition = "palier", valeur = 3 },
 	{ id = "E_Emeraude", nom = "Blason d'émeraude", type = "embleme", condition = "palier", valeur = 4 },

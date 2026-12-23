@@ -1033,9 +1033,11 @@ function ArenaService.start()
 	end)
 	-- audit F77 : la liste « Ton équipe » datait de la connexion (vide pour un débutant, même après ses éclosions).
 	-- Le profil d'arène repart dès que la collection change, une fois par demi-seconde au plus.
+	-- audit F209 : aussi au dragon de départ donné par « Passer », à un dragon libéré et à un don de l'équipe
+	local COLLECTION = { egg_hatched = true, dragon_fused = true, dragon_recu = true, dragon_libere = true }
 	local envoiPrevu: { [Player]: boolean } = {}
 	Session.addFactListener(function(player, event)
-		if (event ~= "egg_hatched" and event ~= "dragon_fused") or envoiPrevu[player] then
+		if not COLLECTION[event] or envoiPrevu[player] then
 			return
 		end
 		envoiPrevu[player] = true

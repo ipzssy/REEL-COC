@@ -70,11 +70,11 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		local p = Kit.puits(f, { Position = dim(0, 0.75, 0, y), Size = dim(1, -1.5, 0, hs) })
 		Kit.marge(p, 0.6, 0.2)
 		Kit.pile(p, 0.1, Enum.VerticalAlignment.Center)
-		Kit.stat(p, 1, "speed", "Vitesse", "+" .. Donnees.pct(z.speed))
+		Kit.stat(p, 1, "speedPlayer", "Vitesse", "+" .. Donnees.pct(z.speed))
 		Kit.stat(p, 2, "strength", "Force", if z.strength > 0 then "+" .. Donnees.pct(z.strength) else "0")
 		-- « Plané : Oui / Non » datait d'avant le vrai vol : toutes les selles volent, leur vitesse en l'air diffère
 		local air = Vol.Selles[z.id]
-		Kit.stat(p, 3, "wild", "En vol", if air then "+" .. Donnees.pct(air.vol - 1) else "0")
+		Kit.stat(p, 3, "speed", "En vol", if air then "+" .. Donnees.pct(air.vol - 1) else "0")
 		y += hs + 0.2
 		local noms = {}
 		for _, a2 in z.archetypes do

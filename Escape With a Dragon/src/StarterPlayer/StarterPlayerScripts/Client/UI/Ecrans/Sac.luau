@@ -70,11 +70,12 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local v = Kit.boite(f, en(m, m, li, hv), { coin = 1, trait = 0.17 })
 	creer("UIGradient", v, { Rotation = 80, Color = ColorSequence.new(hex("e2f8ff"), hex("4fcff5")) })
 	Kit.ecailles(v, 1, 0.3)
-	Kit.image(v, if n > 0 then "orbe" else "lueur", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = dim(0, hv * 0.68, 0, hv * 0.68),
-	})
+	local milieu = { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) }
+	if n > 0 then
+		Kit.image(v, "orbe", milieu).Size = dim(0, hv * 0.68, 0, hv * 0.68)
+	else
+		Kit.icone(v, "backpack", hv * 0.6, milieu) -- sac vide : l'image semblait manquer
+	end
 	local y = m + hv + 0.5
 	Kit.titre(
 		f,

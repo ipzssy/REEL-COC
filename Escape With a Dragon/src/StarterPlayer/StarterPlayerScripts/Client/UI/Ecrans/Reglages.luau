@@ -24,7 +24,7 @@ local PAGES = {
 
 -- Aucune icône de son dans la planche du kit : haut-parleur et deux ondes en formes simples, à la taille d'une icône.
 local function iconeSon(parent: Instance, p: { [string]: any })
-	local encre = Color3.fromHex("5b3fd6")
+	local encre = Color3.fromHex("8a4a10") -- cuir, comme les autres icônes du menu (violet avant)
 	local f = creer("Frame", parent, { Name = "Icone", BackgroundTransparency = 1, Size = dim(0, 2.2, 0, 2.2) })
 	f.Position = p.Position
 	local caisse = creer("Frame", f, {

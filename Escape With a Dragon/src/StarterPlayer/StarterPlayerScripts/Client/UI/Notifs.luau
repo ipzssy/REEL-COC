@@ -144,14 +144,16 @@ end
 function Notifs.menu(ouvert: boolean)
 	menuOuvert = ouvert
 	if ouvert then -- les annonces déjà affichées (nuit, jour…) attendent la fermeture au lieu de suivre le menu
-		for i = #liste, 1, -1 do
-			local t = liste[i]
-			if not ACTIONS[t.genre] then
+		local gardees: { Toast } = {}
+		for _, t in liste do -- de la plus ancienne à la plus récente : l'ordre d'arrivée est conservé
+			if ACTIONS[t.genre] then
+				table.insert(gardees, t)
+			else
 				table.insert(enAttente, { genre = t.genre, titre = t.titre, texte = t.texte, o = t.opt })
-				table.remove(liste, i)
 				t.o:Destroy()
 			end
 		end
+		liste = gardees
 	end
 	placer()
 	task.defer(placer) -- la fenêtre vient d'être construite : sa taille est connue au tour suivant
@@ -239,6 +241,20 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 	local op: Kit.Props = o or {}
 	local g = GENRES[genre] or GENRES.Info
 	local cle = genre .. (titre or "") .. texte
+	-- audit F210 : « La nuit tombe » s'affichait après le lever du jour (annonce gardée pendant qu'un menu était ouvert)
+	local perime = if genre == "Day" then "Night" elseif genre == "Night" then "Day" else nil
+	if perime then
+		for i = #enAttente, 1, -1 do
+			if enAttente[i].genre == perime then
+				table.remove(enAttente, i)
+			end
+		end
+		for i = #liste, 1, -1 do
+			if liste[i].genre == perime then
+				retirer(liste[i])
+			end
+		end
+	end
 	if menuOuvert and not ACTIONS[genre] then
 		table.insert(enAttente, { genre = genre, titre = titre, texte = texte, o = o })
 		return
