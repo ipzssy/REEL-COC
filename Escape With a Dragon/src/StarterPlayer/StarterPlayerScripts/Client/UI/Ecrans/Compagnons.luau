@@ -45,10 +45,13 @@ end
 
 -- l'équipe est complète : le joueur choisit lequel laisse sa place
 local function remplacer(ctx: Fenetre.Ctx, actifs: { Donnees.Dragon }, suivre: () -> ())
-	local d = Fenetre.dialogue(
-		ctx.gui,
-		{ titre = "Qui laisse sa place ?", couleur = "compagnons", l = 52, h = if Kit.tel() then 27 else 29 }
-	)
+	local d = Fenetre.dialogue(ctx.gui, {
+		titre = "Qui laisse sa place ?",
+		couleur = "compagnons",
+		l = 52,
+		h = if Kit.tel() then 27 else 29,
+		croix = true,
+	})
 	local z = Kit.zone(d.corps)
 	Kit.ligne(z, 1.2, Enum.HorizontalAlignment.Center)
 	for j, a in actifs do
@@ -103,7 +106,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 						ctx,
 						"Rappeler " .. e.sp.name .. " ?",
 						"compagnons",
-						"Il arrête de te suivre et retourne dans ta collection.",
+						"Il arrête de te suivre et retourne travailler s'il reste un habitat libre.",
 						"Rappeler",
 						"jaune",
 						function()

@@ -15,6 +15,8 @@ type Toast = {
 	cle: string,
 	n: number,
 	sous: TextLabel,
+	debut: number,
+	vu: number,
 	fin: number,
 	genre: string,
 	titre: string?,
@@ -86,9 +88,12 @@ end
 -- une à la fois, en haut au centre de l'écran (au-dessus de la barre de titre des fenêtres, loin des boutons) ;
 -- les annonces du monde (jour, nuit, œuf prêt, nouveau lézard…) attendent la fermeture du menu.
 local menuOuvert = false
-type Attente = { genre: string, titre: string?, texte: string, o: Kit.Props? }
+type Attente = { genre: string, titre: string?, texte: string, o: Kit.Props?, vu: number }
+local VUE = 1.2 -- secondes à l'écran au-delà desquelles une annonce est tenue pour lue
 local enAttente: { Attente } = {}
-local ACTIONS = { Money = true, Reward = true, Success = true, Error = true, Equip = true, Capture = true }
+-- réponses à un geste du joueur : montrées tout de suite, même fenêtre ouverte. Audit F217 : « Info » attendait la
+-- fermeture, et un bouton (« Piste 19 % », « Incuber » trop loin, niveau maximal) semblait ne rien faire
+local ACTIONS = { Money = true, Reward = true, Success = true, Error = true, Equip = true, Capture = true, Info = true }
 
 -- CQ intégration V2 : gestionnaire central. Menu ouvert, la notification va dans la bande libre à côté de la
 -- fenêtre (en bas, sous Index/Rebirth ou sous Monture/Réglages), jamais sur un titre, un prix, un bouton ou une
@@ -149,7 +154,11 @@ function Notifs.menu(ouvert: boolean)
 			if ACTIONS[t.genre] then
 				table.insert(gardees, t)
 			else
-				table.insert(enAttente, { genre = t.genre, titre = t.titre, texte = t.texte, o = t.opt })
+				-- audit F220 : « Le jour se lève » revenait à chaque fermeture de menu, quatre minutes durant
+				local vu = t.vu + os.clock() - t.debut
+				if vu < VUE then
+					table.insert(enAttente, { genre = t.genre, titre = t.titre, texte = t.texte, o = t.opt, vu = vu })
+				end
 				t.o:Destroy()
 			end
 		end
@@ -161,7 +170,7 @@ function Notifs.menu(ouvert: boolean)
 		local a = enAttente
 		enAttente = {}
 		for i = math.max(1, #a - 2), #a do -- les 3 plus récentes, sans submerger
-			Notifs.toast(a[i].genre, a[i].titre, a[i].texte, a[i].o)
+			Notifs.toast(a[i].genre, a[i].titre, a[i].texte, a[i].o, a[i].vu)
 		end
 	end
 end
@@ -236,8 +245,8 @@ local function hauteurLibre(): number
 end
 
 local ordre = 0
--- o : image (portrait), bouton { texte, fonction }, duree
-function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props?)
+-- o : image (portrait), bouton { texte, fonction }, duree ; vu : secondes déjà passées à l'écran avant un menu
+function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props?, vu: number?)
 	local op: Kit.Props = o or {}
 	local g = GENRES[genre] or GENRES.Info
 	local cle = genre .. (titre or "") .. texte
@@ -256,7 +265,7 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 		end
 	end
 	if menuOuvert and not ACTIONS[genre] then
-		table.insert(enAttente, { genre = genre, titre = titre, texte = texte, o = o })
+		table.insert(enAttente, { genre = genre, titre = titre, texte = texte, o = o, vu = 0 })
 		return
 	end
 	if genre == "Fuite" and Kit.basConsigne(zone) then
@@ -348,6 +357,8 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 		cle = cle,
 		n = 1,
 		sous = sous,
+		debut = os.clock(),
+		vu = vu or 0,
 		fin = os.clock() + (op.duree or 3.8),
 		genre = genre,
 		titre = titre,

@@ -48,7 +48,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			continue
 		end
 		local e = o.e
-		local nom, image = Donnees.oeuf(e.eggId)
+		local _, image = Donnees.oeuf(e.eggId)
 		local pret = (e.readyAt or math.huge) <= Donnees.maintenant()
 		local f = Kit.boite(c, en(x, 0.3, l, hi), {
 			coin = 1.4,
@@ -96,10 +96,16 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			Position = dim(1, -0.6, 0, 0.6),
 			ZIndex = 3,
 		})
-		Kit.titre(f, "Œuf " .. nom, 1.3, { Position = dim(0, 0.6, 0, hv + 0.5), Size = dim(1, -1.2, 0, 1.7) }, {
-			ajuste = true,
-			x = Enum.TextXAlignment.Center,
-		})
+		Kit.titre(
+			f,
+			Donnees.nomOeuf(e.eggId),
+			1.3,
+			{ Position = dim(0, 0.6, 0, hv + 0.5), Size = dim(1, -1.2, 0, 1.7) },
+			{
+				ajuste = true,
+				x = Enum.TextXAlignment.Center,
+			}
+		)
 		if pret then
 			Kit.bouton(f, "Faire éclore !", {
 				cle = "Eclore_" .. i,

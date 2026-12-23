@@ -690,7 +690,8 @@ local function companionMarks(model: Model, sp: any, mutation: string, long: num
 	label.Font = Enum.Font.FredokaOne
 	label.TextScaled = true
 	label.TextColor3 = look.color
-	label.Text = string.format("%s +%s %%", look.text, (string.gsub(string.format("%.1f", value * 100), "%.0$", "")))
+	local pct = string.gsub(string.format("%.1f", value * 100), "%.0$", "")
+	label.Text = string.format("%s +%s %%", look.text, (string.gsub(pct, "%.", ","))) -- « 7,5 % », comme dans les menus
 	local stroke = Instance.new("UIStroke")
 	stroke.Thickness = 2.5
 	stroke.Color = Color3.fromRGB(25, 20, 45)

@@ -37,7 +37,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local s, etat, c = ctx.s, ctx.etat, ctx.corps
 	local tel = Kit.tel()
 	local uidM = Donnees.monture(s)
-	local selle = Donnees.selle(s)
+	local selle = Donnees.selleAchetee(s)
 	local liste = {}
 	for _, e in Donnees.dragons(s) do
 		if e.sp.saddleCompatible then
@@ -65,13 +65,14 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		end
 	end
 	-- audit F11 : selle réellement utilisée sur un dragon donné ; le dragon de départ porte son harnais gratuit quand
-	-- aucune selle ne lui va (avant : « Aucune selle », « Il t'en faut une »)
+	-- aucune selle ne lui va (avant : « Aucune selle », « Il t'en faut une »). Audit F215 : tant qu'on montait le dragon
+	-- de départ, ce harnais était annoncé pour tous les autres, puis une selle était réclamée après le choix
 	local harnais = Sensations.Monture.Depart
 	local function selleDe(e: any): any
 		if selle and DragonRoles.fits(selle, e.sp.archetype) then
 			return selle
 		end
-		return if e.d.depart and harnais.Actif then harnais.Selle else selle
+		return if Donnees.harnaisVa(e.d) then harnais.Selle else selle
 	end
 	local lg = if tel then 24 else 22
 	local cartes: { any } = {}
@@ -84,7 +85,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local g, lc = Kit.grille(puits, { Name = "Liste" }, Kit.px(lg), 2, 0.76, 0.9)
 	for i, e in liste do
 		local sienne = selleDe(e)
-		local va = sienne and (e.d.depart or DragonRoles.fits(sienne, e.sp.archetype))
+		local va = sienne and DragonRoles.fits(sienne, e.sp.archetype)
 		table.insert(
 			cartes,
 			{
@@ -147,7 +148,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 
 	-- selle
 	local equipee = selleDe(choix)
-	local va = equipee ~= nil and (choix.d.depart == true or DragonRoles.fits(equipee, choix.sp.archetype))
+	local va = equipee ~= nil and DragonRoles.fits(equipee, choix.sp.archetype)
 	local l1 = (ld - 0.9) * 0.565
 	local f1 = Kit.bande(c, en(x0, ht + 0.8, l1, hi))
 	local ti = if tel then 4 else hi - 1.4
@@ -178,7 +179,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		{ t = 0.95 },
 		{ Position = dim(0, ti + 1.2, 0, if tel then 2.6 else 3.4) }
 	)
-	Kit.bouton(f1, if selle then "Changer" else "Choisir", { cle = "ChangerSelle", c = "bleu", t = 1.1 }, {
+	Kit.bouton(f1, if equipee then "Changer" else "Choisir", { cle = "ChangerSelle", c = "bleu", t = 1.1 }, {
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = dim(1, -0.7, 0.5, 0),
 		Size = dim(0, 8, 0, 3.3),
@@ -229,7 +230,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			ctx,
 			"Choisir " .. choix.sp.name .. " ?",
 			"montures",
-			"Il quitte son habitat : comme monture, il produit la moitié de ses orbes.",
+			"Il quitte son habitat : comme monture, il produit la moitié de ses orbes."
+				.. (if va then "" else " Il te faudra aussi une selle qui lui va."),
 			"Choisir",
 			"vert",
 			choisir
@@ -247,7 +249,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			ctx.fermer()
 		end
 	elseif estM then
-		principal, coul = if selle then "Changer de selle" else "Choisir une selle", "bleu"
+		principal, coul = if equipee then "Changer de selle" else "Choisir une selle", "bleu"
 		act = function()
 			ctx.ouvrir("Selles")
 		end

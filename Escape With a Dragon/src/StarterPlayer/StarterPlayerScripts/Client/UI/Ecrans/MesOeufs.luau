@@ -55,7 +55,7 @@ function MesOeufs.construire(ctx: Fenetre.Ctx)
 		}, { LayoutOrder = i })
 	end
 	local e = choix.e
-	local nom, image = Donnees.oeuf(e.eggId)
+	local _, image = Donnees.oeuf(e.eggId)
 	local f = Kit.boite(c, en(lg + 1.1, 0, lf, ctx.h), { coin = 1.3, trait = 0.17, couleur = Kit.TRAIT })
 	local m = if tel then 0.7 else 0.9
 	local li = lf - 2 * m
@@ -74,7 +74,13 @@ function MesOeufs.construire(ctx: Fenetre.Ctx)
 	Cartes.rarete(z, e.rarityHint, 0.95, { LayoutOrder = 1 })
 	Cartes.mutation(z, e.guaranteedMutation, 0.95, { LayoutOrder = 2 })
 	local y = m + hv + 0.5
-	Kit.titre(f, "Œuf " .. nom, 1.4, { Position = dim(0, m, 0, y), Size = dim(0, li, 0, 2) }, { ajuste = true })
+	Kit.titre(
+		f,
+		Donnees.nomOeuf(e.eggId),
+		1.4,
+		{ Position = dim(0, m, 0, y), Size = dim(0, li, 0, 2) },
+		{ ajuste = true }
+	)
 	local temps = Catalog.Incubation[e.rarityHint]
 	local taille = Catalog.Sizes[e.size]
 	local p = Kit.puits(f, en(m, y + 2.4, li, 6))

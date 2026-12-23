@@ -186,11 +186,10 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		for uid, e in s.eggs do
 			if MutationStats.canApply(e.guaranteedMutation or "Normal", fiole.applies) then
 				n += 1
-				local nom = Donnees.oeuf(e.eggId)
 				Cartes.oeuf(g, l, e, {
 					cle = "Oeuf_" .. uid,
 					clic = function()
-						appliquer("egg", uid, "L'œuf " .. nom)
+						appliquer("egg", uid, (string.gsub(Donnees.nomOeuf(e.eggId), "^Œuf", "L'œuf")))
 					end,
 				}, { LayoutOrder = tonumber(uid) or 0 })
 			end

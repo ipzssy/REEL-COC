@@ -245,5 +245,152 @@ return function(_G)
 		table.clear(_G.AUTO)
 		return t
 	end
+	-- ===== tour des boutons : textes affichés, boutons de la fenêtre et effet de chaque clic =====
+	-- _G.TXT(motif, racine) : textes visibles ; _G.BTN(motif) : boutons de la fenêtre et du dialogue, avec le point à
+	-- cliquer ; _G.HEURE() et _G.DEPUIS(t, motif) : textes apparus depuis t ; _G.BILAN() : ce qu'a changé chaque clic
+	-- (« AUCUN EFFET » = bouton muet). Les boutons hors du HUD (duel, éclosion) ne sont pas suivis par BILAN.
+	local PG = P.PlayerGui
+	local function visible(o)
+		while o and o ~= PG do
+			if (o:IsA("GuiObject") and not o.Visible) or (o:IsA("ScreenGui") and not o.Enabled) then
+				return false
+			end
+			o = o.Parent
+		end
+		return o ~= nil
+	end
+	local function estTexte(o)
+		return o:IsA("TextLabel") or o:IsA("TextButton")
+	end
+	_G.TXT = function(motif, racine)
+		local l = {}
+		for _, o in (racine or PG):GetDescendants() do
+			if
+				estTexte(o)
+				and o.Text ~= ""
+				and o.Text:find(motif or ".")
+				and not table.find(l, o.Text)
+				and visible(o)
+			then
+				table.insert(l, o.Text)
+			end
+		end
+		return table.concat(l, " | ")
+	end
+	_G.BTN = function(motif)
+		local l = {}
+		for _, nom in { "Dialogue", "Calque", "Fenetre" } do
+			local racine = PG.HUD:FindFirstChild(nom)
+			for _, o in if racine then racine:GetDescendants() else {} do
+				if o:IsA("GuiButton") and o.Name ~= "Fond" and visible(o) then
+					local c = o.AbsolutePosition + o.AbsoluteSize / 2
+					local t = if o:IsA("TextButton") and o.Text ~= "" then { o.Text } else {}
+					for _, q in o:GetDescendants() do
+						if q:IsA("TextLabel") and q.Text ~= "" and q.Visible then
+							table.insert(t, q.Text)
+						end
+					end
+					local s = string.format("%s (%d,%d) %s", o.Name, c.X, c.Y, table.concat(t, "/"))
+					if not motif or s:find(motif) then
+						table.insert(l, s)
+					end
+				end
+			end
+		end
+		return table.concat(l, "\n")
+	end
+	local journal, clics, cours = {}, {}, nil
+	_G.HEURE = function()
+		return math.floor(os.clock() * 10) / 10
+	end
+	_G.DEPUIS = function(t, motif)
+		local l = {}
+		for _, x in journal do
+			if x[1] >= t and x[2]:find(motif or "%a%a%a") then
+				table.insert(l, x[2])
+			end
+		end
+		return table.concat(l, " / ")
+	end
+	local function dansMenu(o)
+		local h = PG:FindFirstChild("HUD")
+		for _, nom in { "Dialogue", "Calque", "Fenetre", "Messages" } do
+			local r = h and h:FindFirstChild(nom)
+			if r and o:IsDescendantOf(r) then
+				return true
+			end
+		end
+		return false
+	end
+	local function effet(texte)
+		if cours and os.clock() - cours.t < 1.1 then
+			cours.n += 1
+			if texte and #texte > 2 and #cours.textes < 7 and not table.find(cours.textes, texte) then
+				table.insert(cours.textes, texte)
+			end
+		end
+	end
+	local function noter(o)
+		if o.Text ~= "" then
+			table.insert(journal, { _G.HEURE(), (o.Text:gsub("\n", " ")) })
+			if #journal > 4000 then
+				table.remove(journal, 1)
+			end
+		end
+		if dansMenu(o) and not o.Text:find("^%d+:%d+$") then
+			effet(o.Text)
+		end
+	end
+	local function suivre(o)
+		if estTexte(o) then
+			o:GetPropertyChangedSignal("Text"):Connect(function()
+				noter(o)
+			end)
+		end
+	end
+	for _, racine in { PG, workspace } do
+		for _, o in racine:GetDescendants() do
+			suivre(o)
+		end
+		racine.DescendantAdded:Connect(function(o)
+			suivre(o)
+			if estTexte(o) then
+				task.defer(function()
+					if o.Parent then
+						noter(o)
+					end
+				end)
+			end
+		end)
+	end
+	PG.DescendantRemoving:Connect(function(o)
+		if o.Name == "Dialogue" or o.Name == "Fenetre" or o.Name == "Calque" then
+			effet("[fermé : " .. o.Name .. "]")
+		end
+	end)
+	US.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+			local nom = "?"
+			for _, o in PG:GetGuiObjectsAtPosition(i.Position.X, i.Position.Y) do
+				if o:IsA("GuiButton") then
+					nom = o.Name
+					break
+				end
+			end
+			cours = { t = os.clock(), nom = nom, n = 0, textes = {} }
+			table.insert(clics, cours)
+		end
+	end)
+	_G.BILAN = function()
+		local l = {}
+		for i, c in clics do
+			table.insert(
+				l,
+				`{i}. {c.nom} : {if c.n == 0 then "AUCUN EFFET" else `{c.n} effets`} {table.concat(c.textes, " / ")}`
+			)
+		end
+		table.clear(clics)
+		return table.concat(l, "\n")
+	end
 	return "contrôle d'interface prêt"
 end

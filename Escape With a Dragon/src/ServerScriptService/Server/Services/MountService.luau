@@ -304,6 +304,24 @@ function MountService.publierDepart(player: Player)
 	end
 end
 
+-- audit F216 : un dragon qui n'est plus monture ni compagnon retrouve un habitat libre, comme le dragon de départ.
+-- Avant, il restait dans la collection sans produire, à côté d'un habitat vide, et rien ne le disait.
+local function ranger(player: Player, profile: { [string]: any }, uid: string)
+	local d = profile.dragons[uid]
+	if not d or DragonRoles.roleOf(d) ~= "none" then
+		return
+	end
+	BaseService.autoAssign(profile, uid)
+	local nom = Catalog.Dragons[d.species].name
+	Session.notify(
+		player,
+		"Info",
+		if d.slot
+			then nom .. " s'installe dans un habitat libre."
+			else "Aucun habitat libre : " .. nom .. " t'attend dans le menu Dragons."
+	)
+end
+
 function MountService.setRole(player: Player, uid: string, role: string): (boolean, string?)
 	local profile = Session.profile(player)
 	local d = profile and profile.dragons[uid]
@@ -322,12 +340,19 @@ function MountService.setRole(player: Player, uid: string, role: string): (boole
 		local autre = MontureDepart.monture(profile.dragons)
 		if autre and autre ~= uid then
 			DragonRoles.setRole(profile.dragons, autre, "none", GameConfig.Companions.Max)
+			ranger(player, profile, autre)
 		end
 		MountService.refresh(player)
 		return true, nil
 	end
+	local ancienne = MontureDepart.monture(profile.dragons)
 	local ok, why = DragonRoles.setRole(profile.dragons, uid, role, GameConfig.Companions.Max)
 	if ok then
+		if role == "none" then
+			ranger(player, profile, uid)
+		elseif role == "mount" and ancienne and ancienne ~= uid then
+			ranger(player, profile, ancienne) -- elle prend l'habitat que la nouvelle monture vient de quitter
+		end
 		MountService.refresh(player)
 	end
 	return ok, why

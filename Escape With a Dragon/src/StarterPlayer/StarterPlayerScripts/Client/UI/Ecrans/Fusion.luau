@@ -75,6 +75,7 @@ local function choisir(ctx: Fenetre.Ctx, champ: string, liste: { Donnees.Dragon 
 		couleur = "fusion",
 		l = if tel then 72 else 70,
 		h = if tel then 34 else 42,
+		croix = true,
 	})
 	if #liste == 0 then
 		Commun.vide(
@@ -270,7 +271,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		)
 		Kit.texte(
 			x,
-			"Deux dragons de la même espèce et de la même mutation donnent un seul dragon, de mutation supérieure.",
+			"Deux dragons de la même espèce et de la même mutation, sans cadenas, donnent un seul dragon, de mutation supérieure.",
 			{ t = 1.05, couleur = Kit.SOURD, multi = true, x = Enum.TextXAlignment.Center },
 			{ Position = dim(0, 1, 0, 3.1), Size = dim(1, -2, 0, 0) }
 		)

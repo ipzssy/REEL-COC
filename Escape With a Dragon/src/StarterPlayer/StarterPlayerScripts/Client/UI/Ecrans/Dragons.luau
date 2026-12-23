@@ -54,7 +54,10 @@ end
 
 -- « Équiper les meilleurs » : le joueur choisit le critère ; le serveur classe et pose (favoris et rôles intacts)
 function Dragons.meilleurs(ctx: Fenetre.Ctx)
-	local d = Fenetre.dialogue(ctx.gui, { titre = "Équiper les meilleurs", couleur = "dragons", l = 44, h = 25 })
+	local d = Fenetre.dialogue(
+		ctx.gui,
+		{ titre = "Équiper les meilleurs", couleur = "dragons", l = 44, h = 25, croix = true }
+	)
 	Kit.texte(
 		d.corps,
 		"Choisis ce qui compte le plus. Tes favoris (cadenas) déjà posés restent en place ; montures et compagnons ne bougent pas. Aucun dragon n'est supprimé.",

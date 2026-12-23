@@ -364,11 +364,12 @@ function Commun.tropCher(ctx: Ctx, cout: number, quoi: string)
 	)
 	if parMin > 0 then
 		local m = math.ceil((cout - argent) / parMin)
+		local duree = if m >= 60 then string.format("%d h %02d", m // 60, m % 60) else m .. " min"
 		Kit.texte(
 			d.corps,
 			if m > 600
 				then "À ton rythme actuel : plus de 10 heures."
-				else "À ton rythme actuel : environ " .. m .. " min.",
+				else "À ton rythme actuel : environ " .. duree .. ".",
 			{
 				t = 1.05,
 				couleur = Kit.SOURD,

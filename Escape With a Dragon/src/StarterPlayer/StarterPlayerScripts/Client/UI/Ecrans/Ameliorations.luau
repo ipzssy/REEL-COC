@@ -189,7 +189,7 @@ local function biomeTaille(v: number, f: number, nf: number, taille: string): nu
 end
 
 local function txtBiome(b: number): string
-	return if b <= 0 then "aucun" else "biome " .. b
+	return if b <= 0 then "trop lourd" else "biome " .. b
 end
 
 -- audit F103 : ce que montre « Détails » : jusqu'où chaque taille d'œuf se rapporte, puis trois phrases courtes
@@ -247,7 +247,7 @@ local function progression(s: any): Progression
 	else
 		local v3, f3, nf3 = mesures(s, 0, 1)
 		local g0, g1 = biomeTaille(v, f, nf, "Gros"), biomeTaille(v3, f3, nf3, "Gros")
-		lf = "Force +1 : œuf Gros "
+		lf = "Force : un niveau de plus, œuf Gros "
 			.. (if g1 > g0 then txtBiome(g0) .. " → " .. txtBiome(g1) else "toujours " .. txtBiome(g0))
 	end
 	-- CQ intégration V2 : un conseil court pour le débutant ; les calculs restent dans « Détails »

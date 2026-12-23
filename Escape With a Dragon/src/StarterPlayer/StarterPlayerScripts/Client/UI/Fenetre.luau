@@ -44,6 +44,7 @@ export type Fen = {
 	droite: Frame,
 	l: number,
 	h: number,
+	pastilles: { [string]: (string?) -> () }, -- par onglet : change la pastille rouge (audit F219)
 	fermer: (rapide: boolean?) -> (),
 }
 
@@ -255,6 +256,7 @@ function Fenetre.creer(gui: ScreenGui, o: Options): Fen
 		Kit.titre(gauche, o.titre, tt * part, { Name = "Titre" }, { contour = 0.13 })
 	end
 	local lb = Kit.zone(gauche, { LayoutOrder = 1, Size = dim(0, 0.4, 0, 1) })
+	local pastilles: { [string]: (string?) -> () } = {}
 	if #o.onglets > 1 and Kit.manette then
 		lb.Size = dim(0, 2.8, 0, 2)
 		Kit.touche(lb, "LB")
@@ -280,7 +282,8 @@ function Fenetre.creer(gui: ScreenGui, o: Options): Fen
 		Kit.marge(int, margeOnglet, 0)
 		Kit.ligne(int, 0)
 		Kit.titre(int, x.texte, 1.08, nil, { couleur = if a then Kit.ENCRE else Kit.BLANC })
-		Kit.pastille(b)(x.pastille)
+		pastilles[x.id] = Kit.pastille(b)
+		pastilles[x.id](x.pastille)
 		Kit.cliquable(b, "Onglet_" .. x.id, function()
 			if not a then
 				o.onglet(x.id)
@@ -328,6 +331,7 @@ function Fenetre.creer(gui: ScreenGui, o: Options): Fen
 		droite = droite,
 		l = l,
 		h = h,
+		pastilles = pastilles,
 		fermer = function(rapide: boolean?)
 			if fini then
 				return
@@ -355,7 +359,8 @@ function Fenetre.fermerDialogues()
 		pile[i].fermer()
 	end
 end
--- o : titre, couleur (menu), l, h ; fermée par B, par le voile ou par ses boutons
+-- o : titre, couleur (menu), l, h ; fermée par B, par le voile ou par ses boutons. croix = true pour un choix sans
+-- bouton « Annuler » : au téléphone il remplit presque l'écran, et rien ne montrait comme en sortir (audit F218)
 function Fenetre.dialogue(gui: ScreenGui, o: Kit.Props): Dialogue
 	local avant = GuiService.SelectedObject
 	local self: Dialogue = {} :: any
@@ -366,22 +371,37 @@ function Fenetre.dialogue(gui: ScreenGui, o: Kit.Props): Dialogue
 	local r, p, ech = support(gui, l, h, 0, 31)
 	r.Name = "Dialogue"
 	r.SelectionGroup = true
+	local tete: Frame
 	for _, d in { "Up", "Down", "Left", "Right" } do
 		(r :: any)["SelectionBehavior" .. d] = Enum.SelectionBehavior.Stop
 	end
 	if Kit.theme == "royaume" then -- ouverte depuis un écran « Royaume » : parchemin et ruban
 		Royaume.habiller(p, "parchemin", 0.6, 3.9)
-		local t = Kit.zone(p, { Name = "Tete", Size = dim(1, 0, 0, 3.6), ZIndex = 2 })
-		Royaume.ruban(t, o.titre or "", Kit.MENU[o.couleur or "parametres"], 1.35, 2.8, {
+		tete = Kit.zone(p, { Name = "Tete", Size = dim(1, 0, 0, 3.6), ZIndex = 2 })
+		Royaume.ruban(tete, o.titre or "", Kit.MENU[o.couleur or "parametres"], 1.35, 2.8, {
 			AnchorPoint = Vector2.new(0.5, 0),
 			Position = dim(0.5, 0, 0, 0.55),
 		})
 	else
-		local t = bandeau(p, l, Kit.MENU[o.couleur or "parametres"], 3.6)
-		Kit.titre(t, o.titre or "", 1.6, { Position = dim(0, 1.3, 0, 0.6), Size = dim(1, -2.6, 0, 2.4), ZIndex = 3 }, {
+		tete = bandeau(p, l, Kit.MENU[o.couleur or "parametres"], 3.6)
+		Kit.titre(tete, o.titre or "", 1.6, {
+			Position = dim(0, 1.3, 0, 0.6),
+			Size = dim(1, if o.croix then -6 else -2.6, 0, 2.4),
+			ZIndex = 3,
+		}, {
 			contour = 0.12,
 			ajuste = true,
 		})
+	end
+	if o.croix then
+		Kit.bouton(tete, "", { cle = "Fermer", c = "rouge", i = "x", t = 1.4 }, {
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = dim(1, -0.95, 0, 2.35),
+			Size = dim(0, 3.2, 0, 3.2),
+			ZIndex = 4,
+		}, function()
+			self.fermer()
+		end)
 	end
 	self.racine, self.l, self.h = r, l - 2.6, h - 3.6 - 1.75 - 1.1
 	self.corps = Kit.zone(p, en(1.3, 3.6 + 1.75, self.l, self.h))

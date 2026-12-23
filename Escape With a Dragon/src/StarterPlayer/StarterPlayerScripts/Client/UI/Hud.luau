@@ -1217,6 +1217,11 @@ local function construireHud()
 		end
 		local pret = pastilles("Oeufs")
 		pastilleOeufs(pret)
+		if courant then -- audit F219 : l'onglet « Fioles » affichait encore 3 après usage des trois
+			for id, changer in courant.fen.pastilles do
+				changer(pastilles(id))
+			end
+		end
 		local cout, places = Donnees.rebirth(s)
 		pRebirth(if s.money >= cout and s.productionSlots >= places then "!" else nil)
 		majStats(s)

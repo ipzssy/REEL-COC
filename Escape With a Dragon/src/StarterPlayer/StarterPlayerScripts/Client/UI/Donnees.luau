@@ -104,6 +104,14 @@ function Donnees.oeuf(eggId: string): (string, string)
 	return if e and e.biome then Donnees.biome(e.biome) elseif e then e.name else eggId,
 		"O_" .. EggFamilies.ofBiome(biome)
 end
+-- nom complet, avec l'article du biome : « Œuf de la Prairie enchantée »
+local ARTICLES = { "de la", "de la", "du", "du", "du", "des", "de la", "des", "du", "des", "du", "de la" }
+function Donnees.nomOeuf(eggId: string): string
+	local e = Catalog.Eggs[eggId]
+	local nom = Donnees.oeuf(eggId)
+	local article = if e and e.biomeIndex then ARTICLES[e.biomeIndex] else nil
+	return if article then `Œuf {article} {nom}` else nom
+end
 local numeros: { [string]: number } = {}
 for i, d in Catalog.DragonList do
 	numeros["D" .. d.id] = i
@@ -256,23 +264,26 @@ function Donnees.compagnon(d: { [string]: any }): (string, number)
 	return cfg.Stat[sp.archetype] or "luck",
 		DragonRoles.companionValue(Catalog.rarityRank(sp.rarity), Catalog.mutationRank(d.mutation), cfg)
 end
-function Donnees.selle(s: { [string]: any }): any
-	local equipee = nil
+-- selle achetée et choisie (nil : aucune)
+function Donnees.selleAchetee(s: { [string]: any }): any
 	for _, z in GameConfig.Saddles do
 		if z.id == s.saddle and (s.saddles or {})[z.id] then
-			equipee = z
+			return z
 		end
 	end
-	-- V253 suite : sans selle qui lui va, le dragon de départ porte le harnais d'apprenti gratuit (même règle que
-	-- le serveur : Shared/Logic/MontureDepart)
+	return nil
+end
+-- le harnais d'apprenti gratuit ne va qu'au dragon de départ (même règle que le serveur : Shared/Logic/MontureDepart)
+function Donnees.harnaisVa(d: { [string]: any }): boolean
+	-- V324 : drapeau du dragon de départ
+	return Sensations.Monture.Depart.Actif and (d.depart == true or d.species == GameConfig.StarterDragon)
+end
+-- selle portée par la monture actuelle
+function Donnees.selle(s: { [string]: any }): any
+	local equipee = Donnees.selleAchetee(s)
 	local _, d = Donnees.monture(s)
 	local sp = d and Catalog.Dragons[d.species]
-	if
-		sp
-		and Sensations.Monture.Depart.Actif
-		and (d.depart == true or d.species == GameConfig.StarterDragon) -- V324 : drapeau du dragon de départ
-		and not (equipee and DragonRoles.fits(equipee, sp.archetype))
-	then
+	if sp and Donnees.harnaisVa(d) and not (equipee and DragonRoles.fits(equipee, sp.archetype)) then
 		return Sensations.Monture.Depart.Selle
 	end
 	return equipee

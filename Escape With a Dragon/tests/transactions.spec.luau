@@ -79,12 +79,16 @@ return function(T)
 		return BaseB.createDragon(pb, espece, "Grand", mutation)
 	end
 	pb.money = 1e9
+	pb.productionSlots = 8 -- assez d'habitats pour tous les dragons de ce test
 	local selle = B.shared("Config/GameConfig").Saddles[1].id
 	T.ok(MountB.buySaddle(jb, selle), "selle achetée")
 	T.ok(not MountB.buySaddle(jb, selle), "même selle : deuxième achat refusé")
 	local m = creerB(especes[1], "Galactique")
 	local comp = { creerB(especes[2], "Astral"), creerB(especes[3], "Radioactif"), creerB(especes[4], "ArcEnCiel") }
-	T.ok(MountB.setRole(jb, m, "mount"), "monture choisie")
+	T.ok(MountB.setRole(jb, m, "mount") and pb.dragons[m].slot == nil, "monture choisie : elle quitte son habitat")
+	T.ok(MountB.setRole(jb, m, "none") and pb.dragons[m].slot ~= nil, "plus monture : elle retrouve un habitat libre")
+	T.ok(MountB.setRole(jb, comp[1], "mount") and MountB.setRole(jb, m, "mount"), "monture remplacée")
+	T.ok(pb.dragons[comp[1]].slot ~= nil, "ancienne monture : elle prend l'habitat laissé libre")
 	for _, u in comp do
 		T.ok(MountB.setRole(jb, u, "companion"), "compagnon choisi")
 	end
