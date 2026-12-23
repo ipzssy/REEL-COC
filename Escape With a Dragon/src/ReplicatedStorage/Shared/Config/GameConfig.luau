@@ -280,6 +280,7 @@ GameConfig.Guardian = {
 	OutsideEnduranceSeconds = 40, -- PROVISOIRE (variante « endurance »)
 	PathRecomputeSeconds = 0.4,
 	CatchDistance = 4, -- distance au CORPS (boîte orientée) du gardien, CQ V5
+	AbandonFond = 60, -- audit F206 : studs derrière le fond de son biome où il laisse partir le voleur
 	WakeSeconds = 1.4, -- PROVISOIRE (CQ V5) : rugissement de réveil avant la poursuite (avance du voleur)
 	BodyLength = 28, -- PROVISOIRE (CQ V5) : longueur du corps du gardien du biome 1 (dragon de production ≈ 12)
 	BodyLengthPerBiome = 1.5, -- PROVISOIRE : +1,5 stud par biome (biome 12 ≈ 44)

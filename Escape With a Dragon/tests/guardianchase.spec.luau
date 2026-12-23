@@ -45,6 +45,25 @@ return function(T)
 	T.eq(G.pickSingle("A", { "B", "C" }, { 50, 20 }), "C", "cible perdue (capturée, village) : voleur suivant")
 	T.eq(G.pickSingle("A", {}, {}), nil, "plus de voleur : retour au repaire")
 
+	-- audit F206 : voleur enfui vers le fond, plus loin que le gardien ne peut aller (biome 1 : fond à -460)
+	T.ok(G.aPortee(-400, -460, true, 60), "dans le biome : poursuite")
+	T.ok(G.aPortee(-519, -460, true, 60), "juste derrière la frontière : la poursuite continue")
+	T.ok(not G.aPortee(-521, -460, true, 60), "loin derrière la frontière : il abandonne")
+	T.ok(not G.aPortee(-500, -460, false, 60), "abandonné : il ne repart pas tant que le voleur reste derrière")
+	T.ok(G.aPortee(-459, -460, false, 60), "le voleur rentre dans le biome : il repart")
+	T.ok(G.aPortee(-190, -460, false, 60), "voleur déjà côté village : poursuivi comme avant")
+	do -- le complice qui fuit au loin ne garde plus le gardien pour lui tout seul
+		local z = { A = -1000, B = -330 }
+		local voleurs, dist = {}, {}
+		for _, nom in { "A", "B" } do
+			if G.aPortee(z[nom], -460, nom == "A", 60) then
+				table.insert(voleurs, nom)
+				table.insert(dist, math.abs(z[nom] + 456))
+			end
+		end
+		T.eq(G.pickSingle("A", voleurs, dist), "B", "le voleur resté dans le biome est poursuivi")
+	end
+
 	-- Audit F3 : pression du gardien distancé
 	local PR = require("../src/ReplicatedStorage/Shared/Config/GameConfig").Guardian.Pression
 	T.eq(G.pression(14, 200, 9, PR), 14, "gardien déjà plus rapide : vitesse inchangée")

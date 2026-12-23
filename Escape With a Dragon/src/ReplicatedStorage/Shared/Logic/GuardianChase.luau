@@ -77,6 +77,13 @@ function GuardianChase.canAcquire(guardianBiome: number, eggBiome: number, targe
 	return eggBiome == guardianBiome and targetBiome ~= 0
 end
 
+-- Audit F206 : un gardien ne dépasse jamais le fond de son biome. Un voleur enfui plus loin le bloquait à la frontière :
+-- poursuite affichée sans fin, et plus aucun autre voleur du biome n'était poursuivi. Il abandonne donc `abandon` studs
+-- derrière la frontière, et repart dès que le voleur rentre dans le biome. Le fond est vers les z négatifs.
+function GuardianChase.aPortee(z: number, fond: number, dejaPoursuivi: boolean, abandon: number): boolean
+	return z >= fond - (if dejaPoursuivi then abandon else 0)
+end
+
 -- Équité à plusieurs (CQ phase 7) : chaque voleur d'un même biome a SON gardien. `targets` : cible de chaque corps de
 -- gardien du biome (false = libre) ; `thieves` : porteurs poursuivables. Une poursuite en cours ne change jamais de
 -- cible. Renvoie les nouvelles cibles et les voleurs encore sans gardien (un renfort apparaît pour chacun).

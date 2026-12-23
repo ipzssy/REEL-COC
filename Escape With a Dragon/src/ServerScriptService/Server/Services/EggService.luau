@@ -1254,9 +1254,20 @@ end
 local function assignGuardians()
 	for biome = 1, Layout.BiomeCount do
 		local thieves = {}
+		local _, fond = biomeBounds(biome)
 		for player, c in carried do
 			local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-			if r and GuardianChase.canAcquire(biome, c.nest.biome, Layout.biomeAt(r.Position)) then
+			local v = Session.Volatile[player]
+			if
+				r
+				and GuardianChase.canAcquire(biome, c.nest.biome, Layout.biomeAt(r.Position))
+				and GuardianChase.aPortee(
+					r.Position.Z,
+					fond,
+					v ~= nil and v.chasedBy == biome,
+					GameConfig.Guardian.AbandonFond
+				)
+			then
 				table.insert(thieves, player)
 			end
 		end

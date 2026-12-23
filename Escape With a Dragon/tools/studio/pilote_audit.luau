@@ -145,6 +145,50 @@ return function(_G)
 			end
 		end)
 	end
+	-- vol jusqu'à un point en anticipant l'inertie de la monture (sinon elle dépasse d'une trentaine de studs)
+	local entrees = game.ReplicatedStorage:WaitForChild("EntreesVol", 10)
+	_G.PLANER = function(cible: Vector3, duree: number?)
+		local h = P.Character.HumanoidRootPart
+		_G.STOPVOL()
+		local t0, calme = os.clock(), 0
+		RS:BindToRenderStep("AuditPlaner", Enum.RenderPriority.Character.Value, function(dt)
+			local v, d = h.AssemblyLinearVelocity, cible - h.Position
+			local voulu = Vector3.new(d.X - v.X * 1.1, 0, d.Z - v.Z * 1.1)
+			P:Move(
+				if voulu.Magnitude > 0.8 then voulu.Unit * math.min(1, voulu.Magnitude / 10) else Vector3.zero,
+				false
+			)
+			entrees.VolAir.Monter:Fire(d.Y > 1.5)
+			entrees.VolAir.Descendre:Fire(d.Y < -1.5)
+			calme = if Vector3.new(d.X, 0, d.Z).Magnitude < 3.5 and v.Magnitude < 5 then calme + dt else 0
+		end)
+		while os.clock() - t0 < (duree or 20) and calme < 0.4 do
+			task.wait()
+		end
+		RS:UnbindFromRenderStep("AuditPlaner")
+		P:Move(Vector3.zero, false)
+		entrees.VolAir.Monter:Fire(false)
+		entrees.VolAir.Descendre:Fire(false)
+	end
+	_G.DECOLLER = function()
+		if P:GetAttribute("Monture") == nil then
+			game.ReplicatedStorage.Remotes.ToggleMount:FireServer()
+			task.wait(1.4)
+		end
+		entrees.VolSol.Decoller:Fire(true)
+		task.wait(0.15)
+		entrees.VolSol.Decoller:Fire(false)
+		task.wait(2.2)
+	end
+	_G.POSER = function()
+		entrees.VolAir.Atterrir:Fire(true)
+		task.wait(0.15)
+		entrees.VolAir.Atterrir:Fire(false)
+		local t0 = os.clock()
+		while P:GetAttribute("EnVol") and os.clock() - t0 < 12 do
+			task.wait(0.1)
+		end
+	end
 	_G.ATTENDRE = function(s) -- attend l'arrivée, s secondes au plus
 		local t = os.clock()
 		while os.clock() - t < (s or 20) and not _G.ARRIVE do

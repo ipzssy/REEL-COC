@@ -30,6 +30,7 @@ local Catalog = require(Shared.Catalog)
 local CreatureAnim = require(script.Parent.CreatureAnim)
 local Donnees = require(script.Parent.Parent.UI.Donnees)
 local Kit = require(script.Parent.Parent.UI.Kit)
+local Cartes = require(script.Parent.Parent.UI.Cartes)
 
 local AreneFx = {}
 AreneFx.profil = nil :: { [string]: any }?
@@ -61,6 +62,7 @@ type Combat = {
 	phase: string,
 }
 local combat: Combat? = nil
+local HAUT_FICHE = 62 -- hauteur minimale des fiches des combattants, en pixels (téléphone)
 
 -- ===== petites aides d'interface (échelle : tout en proportions, lisible sur téléphone) =====
 local function creer(classe: string, parent: Instance?, p: { [string]: any }): any
@@ -78,6 +80,11 @@ local function coin(o: Instance, r: number?)
 end
 local function trait(o: Instance, c: Color3?, e: number?)
 	creer("UIStroke", o, { Color = c or ENCRE, Thickness = e or 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+end
+-- fond en relief, plus clair en haut, comme le reste du jeu (audit F208 : aplats de couleur, aspect de prototype)
+local function fond(o: Instance, haut: string, bas: string)
+	(o :: any).BackgroundColor3 = Color3.new(1, 1, 1)
+	creer("UIGradient", o, { Rotation = 90, Color = ColorSequence.new(hex(haut), hex(bas)) })
 end
 local function texte(parent: Instance, t: string, p: { [string]: any }): TextLabel
 	local l = creer("TextLabel", parent, {
@@ -207,9 +214,9 @@ local function carteCombattant(parent: Instance, droite: boolean): { [string]: a
 		AnchorPoint = Vector2.new(if droite then 1 else 0, 0),
 		Position = UDim2.fromScale(if droite then 0.99 else 0.01, 0.02),
 		Size = UDim2.fromScale(0.33, 0.15),
-		BackgroundColor3 = hex("3b1d1d"),
 		BackgroundTransparency = 0.1,
 	})
+	fond(f, "5b2a22", "2a1213")
 	coin(f, 0.15)
 	trait(f, hex("ffc42e"), 2)
 	local nom = texte(f, "", { Position = UDim2.fromScale(0.04, 0.04), Size = UDim2.fromScale(0.92, 0.26) })
@@ -252,6 +259,7 @@ local function boutonAction(
 		AutoButtonColor = true,
 	})
 	creer("UIAspectRatioConstraint", b, { AspectRatio = 1, DominantAxis = Enum.DominantAxis.Height })
+	creer("UIGradient", b, { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), hex("a9a9bd")) })
 	coin(b, 0.5)
 	trait(b, Color3.new(1, 1, 1), 3)
 	texte(b, titre, { Position = UDim2.fromScale(0.08, 0.3), Size = UDim2.fromScale(0.84, 0.3), Font = FONT_T })
@@ -261,16 +269,16 @@ local function boutonAction(
 		TextColor3 = hex("ffe6a8"),
 		Visible = not Appareil.tactile(),
 	})
+	-- recharge : un cercle entier, coupé par un dégradé (audit F208 : le rectangle arrondi dépassait du bouton rond)
 	local voile = creer("Frame", b, {
 		Name = "Voile",
 		BackgroundColor3 = Color3.new(0, 0, 0),
-		BackgroundTransparency = 0.45,
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.fromScale(0, 1),
-		Size = UDim2.fromScale(1, 0),
+		Size = UDim2.fromScale(1, 1),
+		Visible = false,
 		ZIndex = 4,
 	})
 	coin(voile, 0.5)
+	creer("UIGradient", voile, { Rotation = 90 })
 	b.Activated:Connect(function()
 		if combat and combat.phase == "combat" then
 			envoyer("ArenaAction", cle)
@@ -327,6 +335,7 @@ local function construireCombat(info: { [string]: any }): Combat
 		IgnoreGuiInset = false,
 		DisplayOrder = 40,
 		ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling, -- comme le reste du jeu : boutons et portraits du Kit
 	})
 	masquerHud()
 	local racine = creer("Frame", gui, { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) })
@@ -382,20 +391,26 @@ local function construireCombat(info: { [string]: any }): Combat
 		),
 		ultime = boutonAction(racine, "ultime", "Ultime", if manette then "Y" else "E", 0.9, 0.84, 0.2),
 	}
-	local quitter = creer("TextButton", racine, {
+	local partir = if info.mode == "classe" then "Abandonner" else "Quitter l'entraînement"
+	local confirme = 0
+	local quitter: Kit.Bouton
+	quitter = Kit.bouton(racine, partir, { cle = "AreneQuitter", c = "gris", t = 1.1 }, {
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.fromScale(0.02, 0.97),
-		Size = UDim2.fromScale(0.2, 0.07),
-		BackgroundColor3 = hex("5a6478"),
-		Font = FONT,
-		TextScaled = true,
-		TextColor3 = Color3.new(1, 1, 1),
-		Text = if info.mode == "classe" then "Abandonner" else "Quitter l'entraînement",
-		SelectionImageObject = Kit.HALO,
-	})
-	coin(quitter, 0.3)
-	creer("UITextSizeConstraint", quitter, { MaxTextSize = 24 })
-	trait(quitter)
+		Size = UDim2.fromOffset(Kit.px(15), math.max(Kit.px(3.2), if Appareil.tactile() then 40 else 0)),
+	}, function()
+		if os.clock() - confirme < 3 then
+			envoyer("ArenaForfeit")
+			return
+		end
+		confirme = os.clock()
+		quitter.texte(if info.mode == "classe" then "Confirmer : défaite classée" else "Confirmer")
+		task.delay(3, function()
+			if quitter.o.Parent then
+				quitter.texte(partir)
+			end
+		end)
+	end)
 	-- audit F174 : les boutons Roblox couvraient le nom et la vie du joueur (au téléphone, presque toute la fiche). Les
 	-- deux fiches, de même taille, tiennent entre ces boutons et le chrono ; l'affinité passe dessous.
 	local function placer()
@@ -404,13 +419,12 @@ local function construireCombat(info: { [string]: any }): Combat
 			return
 		end
 		local x = math.max(0.01 * l, GuiService.TopbarInset.Min.X - gui.AbsolutePosition.X + 6)
-		local y, haut = 0.02 * h, math.max(0.15 * h, 56)
+		local y, haut = 0.02 * h, math.max(0.15 * h, HAUT_FICHE)
 		local taille = UDim2.fromOffset(math.min(0.33 * l, l / 2 - math.max(0.06 * l, 44) - x), haut)
 		moi.f.Position, moi.f.Size = UDim2.fromOffset(x, y), taille
 		lui.f.Position, lui.f.Size = UDim2.new(0.99, 0, 0, y), taille
 		affinite.Position = UDim2.new(0.5, 0, 0, y + haut + 6)
 		affinite.Size = UDim2.new(0.42, 0, 0, math.max(0.04 * h, 14))
-		quitter.Size = UDim2.new(0.2, 0, 0, math.max(0.07 * h, if Appareil.tactile() then 38 else 0))
 	end
 	placer()
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placer)
@@ -418,38 +432,24 @@ local function construireCombat(info: { [string]: any }): Combat
 	gui.Destroying:Connect(function()
 		barreRoblox:Disconnect()
 	end)
-	local confirme = 0
-	quitter.Activated:Connect(function()
-		if os.clock() - confirme < 3 then
-			envoyer("ArenaForfeit")
-			return
-		end
-		confirme = os.clock()
-		quitter.Text = if info.mode == "classe" then "Confirmer : défaite classée" else "Confirmer"
-		task.delay(3, function()
-			if quitter.Parent then
-				quitter.Text = if info.mode == "classe" then "Abandonner" else "Quitter l'entraînement"
-			end
-		end)
-	end)
 	local choix = creer("Frame", racine, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.6),
 		Size = UDim2.fromScale(0.8, 0.36),
-		BackgroundColor3 = hex("2a1414"),
-		BackgroundTransparency = 0.15,
+		BackgroundTransparency = 0.08,
 		Visible = false,
 	})
+	fond(choix, "4c221d", "210f10")
 	coin(choix, 0.08)
 	trait(choix, hex("ffc42e"), 2)
 	local resultat = creer("Frame", racine, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromScale(0.56, 0.6),
-		BackgroundColor3 = hex("2a1414"),
 		Visible = false,
 		ZIndex = 10,
 	})
+	fond(resultat, "4c221d", "210f10")
 	coin(resultat, 0.06)
 	trait(resultat, hex("ffc42e"), 3)
 	return {
@@ -467,7 +467,7 @@ local function construireCombat(info: { [string]: any }): Combat
 		chrono = chrono,
 		score = score,
 		resultat = resultat,
-		quitter = quitter,
+		quitter = quitter.o,
 		phase = "intro",
 	}
 end
@@ -479,16 +479,34 @@ local function actions(c: Combat, visible: boolean)
 	end
 end
 
+-- place disponible (une interface tout juste créée n'a pas encore de taille)
+local function taille(c: Combat): (number, number)
+	local v = c.gui.AbsoluteSize
+	if v.X < 2 or v.Y < 2 then
+		v = Workspace.CurrentCamera.ViewportSize
+	end
+	return v.X, v.Y
+end
+
 local function montrerChoix(c: Combat, data: { [string]: any })
 	c.phase = "choix"
 	actions(c, false)
 	local f = c.choix
 	for _, x in f:GetChildren() do
-		if not x:IsA("UICorner") and not x:IsA("UIStroke") then
+		if x:IsA("GuiObject") then
 			x:Destroy()
 		end
 	end
 	f.Visible = true
+	-- audit F208 : chaque carte montre le dragon (seulement des noms avant). Au téléphone, le panneau prend plus de place :
+	-- il n'y a encore aucun combat derrière
+	local L, H = taille(c)
+	local hc = math.max(H * 0.36, math.min(170, H * 0.5))
+	f.Size = UDim2.new(0.8, 0, 0, hc)
+	f.Position = UDim2.fromScale(0.5, if H < 500 then 0.57 else 0.6)
+	local lc, m = 0.8 * L * 0.3, 0.8 * L * 0.012
+	local vl, vh = math.floor(math.min(hc * 0.59, lc * 0.38)), math.floor(hc * 0.59)
+	local x0 = vl + 2 * m
 	texte(f, `Manche {data.manche} : choisis ton dragon ({data.temps} s)`, {
 		Position = UDim2.fromScale(0.03, 0.03),
 		Size = UDim2.fromScale(0.94, 0.16),
@@ -499,9 +517,8 @@ local function montrerChoix(c: Combat, data: { [string]: any })
 	for i, carte in eq do
 		local dispo = table.find(data.disponibles, i) ~= nil
 		local b = creer("TextButton", f, {
-			Position = UDim2.fromScale(0.03 + (i - 1) * 0.325, 0.24),
+			Position = UDim2.fromScale(0.025 + (i - 1 + (Cfg.Match.TailleEquipe - #eq) / 2) * 0.325, 0.24), -- centrées
 			Size = UDim2.fromScale(0.3, 0.7),
-			BackgroundColor3 = if dispo then hex("7a2a1a") else hex("3a3a3a"),
 			Text = "",
 			AutoButtonColor = dispo,
 			Selectable = dispo,
@@ -510,24 +527,45 @@ local function montrerChoix(c: Combat, data: { [string]: any })
 		if dispo and not premier then
 			premier = b
 		end
+		fond(b, if dispo then "a8402a" else "4a4a4e", if dispo then "5a1c12" else "2b2b2f")
 		coin(b, 0.1)
 		trait(b, hex("ffc42e"), 2)
-		texte(b, `{i}. {carte.nom}`, { Position = UDim2.fromScale(0.05, 0.05), Size = UDim2.fromScale(0.9, 0.22) })
-		texte(b, `{Donnees.nom(carte.famille)} · {nomElement(carte.element)}`, {
-			Position = UDim2.fromScale(0.05, 0.3),
-			Size = UDim2.fromScale(0.9, 0.16),
-			Font = Enum.Font.BuilderSansBold,
+		local vue = Cartes.vue(b, vl, vh, {
+			rarete = carte.rarete,
+			mutation = carte.mutation,
+			cle = "D_" .. carte.species,
+			depart = carte.depart,
+			place = "duel" .. i,
 		})
-		texte(b, `{carte.capacite} / {carte.ultime}`, {
-			Position = UDim2.fromScale(0.05, 0.5),
-			Size = UDim2.fromScale(0.9, 0.14),
-			Font = Enum.Font.BuilderSansBold,
-			TextColor3 = hex("ffe6a8"),
+		vue.AnchorPoint, vue.Position = Vector2.new(0, 0.5), UDim2.new(0, m, 0.5, 0)
+		if not dispo then
+			local voile = creer("Frame", vue, {
+				BackgroundColor3 = Color3.new(0, 0, 0),
+				BackgroundTransparency = 0.45,
+				Size = UDim2.fromScale(1, 1),
+				ZIndex = 5,
+			})
+			Kit.coin(voile, 0.7)
+		end
+		local function ligne(t: string, y: number, h: number, p: { [string]: any }?)
+			local o: { [string]: any } = p or {}
+			o.Position, o.Size = UDim2.new(0, x0, y, 0), UDim2.new(1, -x0 - m, h, 0)
+			o.TextXAlignment = Enum.TextXAlignment.Left
+			texte(b, t, o)
+		end
+		local petite = Enum.Font.BuilderSansBold
+		ligne(`{i}. {carte.nom}`, 0.07, 0.2)
+		-- petit écran : la famille seule (à deux, illisible) ; l'élément se lit toujours sur l'icône du portrait
+		local famille = Donnees.nom(carte.famille)
+		ligne(if H < 500 then famille else `{famille} · {nomElement(carte.element)}`, 0.3, 0.14, { Font = petite })
+		Cartes.element(b, carte.element, math.max(1.9, vh * 0.2 / Kit.rem), {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0, m + 4, 0.5, 4 - vh / 2),
+			ZIndex = 6,
 		})
-		texte(b, if dispo then `Indice {carte.indice}` else "Déjà engagé", {
-			Position = UDim2.fromScale(0.05, 0.72),
-			Size = UDim2.fromScale(0.9, 0.16),
-		})
+		ligne(carte.capacite, 0.46, 0.14, { Font = petite, TextColor3 = hex("ffe6a8") })
+		ligne(carte.ultime, 0.61, 0.14, { Font = petite, TextColor3 = hex("ffe6a8") })
+		ligne(if dispo then `Indice {carte.indice}` else "Déjà engagé", 0.79, 0.15)
 		b.Activated:Connect(function()
 			if dispo then
 				envoyer("ArenaPick", i)
@@ -558,10 +596,15 @@ local function montrerResultat(c: Combat, r: { [string]: any })
 	c.quitter.Visible = false -- audit F201 : « Abandonner » restait proposé sous le résultat
 	local f = c.resultat
 	f.Visible = true
+	-- audit F207 : hauteur selon le nombre de lignes. Fixe, elle laissait un grand vide après un entraînement et
+	-- écrivait sous « Continuer » dès la septième ligne (victoire classée avec récompenses)
+	local _, H = taille(c)
+	local marge, hTitre = H * 0.022, math.clamp(H * 0.11, 32, 90)
+	local hLigne, hBouton = math.clamp(H * 0.052, 17, 42), math.max(H * 0.08, 40)
 	local titre = if r.score == 1 then "Victoire !" elseif r.score == 0 then "Défaite" else "Égalité"
 	texte(f, titre, {
-		Position = UDim2.fromScale(0.05, 0.04),
-		Size = UDim2.fromScale(0.9, 0.16),
+		Position = UDim2.new(0.05, 0, 0, marge),
+		Size = UDim2.new(0.9, 0, 0, hTitre),
 		Font = FONT_T,
 		TextColor3 = if r.score == 1 then hex("ffc42e") else Color3.new(1, 1, 1),
 		ZIndex = 11,
@@ -603,28 +646,24 @@ local function montrerResultat(c: Combat, r: { [string]: any })
 	end
 	for i, l in lignes do
 		texte(f, l, {
-			Position = UDim2.fromScale(0.06, 0.2 + (i - 1) * 0.1),
-			Size = UDim2.fromScale(0.88, 0.08),
+			Position = UDim2.new(0.06, 0, 0, marge + hTitre + (i - 1) * hLigne),
+			Size = UDim2.new(0.88, 0, 0, hLigne * 0.86),
 			Font = Enum.Font.BuilderSansBold,
 			ZIndex = 11,
 		})
 	end
-	local ok = creer("TextButton", f, {
+	local total = 3.5 * marge + hTitre + #lignes * hLigne + hBouton
+	f.Size = UDim2.new(0.56, 0, 0, total)
+	-- au milieu, ou juste sous les fiches quand il est haut (petit écran)
+	local sousFiches = 0.02 * H + math.max(0.15 * H, HAUT_FICHE) + 6 + total / 2
+	f.Position = UDim2.new(0.5, 0, 0, math.min(math.max(H / 2, sousFiches), H - total / 2 - 2))
+	local ok = Kit.bouton(f, "Continuer", { cle = "AreneContinuer", c = "vert", t = 1.7, gros = true }, {
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.fromScale(0.5, 0.95),
-		Size = UDim2.fromScale(0.4, 0.12),
-		BackgroundColor3 = hex("45c21f"),
-		Font = FONT_T,
-		TextScaled = true,
-		TextColor3 = Color3.new(1, 1, 1),
-		Text = "Continuer",
+		Position = UDim2.new(0.5, 0, 1, -1.25 * marge),
+		Size = UDim2.fromOffset(Kit.px(16), hBouton),
 		ZIndex = 11,
-		SelectionImageObject = Kit.HALO,
-	})
-	coin(ok, 0.3)
-	trait(ok)
-	ok.Activated:Connect(fermerCombat)
-	viser(ok)
+	}, fermerCombat)
+	viser(ok.o)
 	task.delay(Cfg.Match.TempsResultat + 6, function()
 		if combat == c then
 			fermerCombat()
@@ -827,8 +866,14 @@ local function surEtat(e: { [string]: any })
 	c.chrono.Text = string.format("%d s", math.ceil(reste))
 	local CC = Cfg.Combat
 	local function voile(cle: string, part: number)
-		local b = c.boutons[cle]
-		b.voile.Size = UDim2.fromScale(1, math.clamp(part, 0, 1))
+		local v = c.boutons[cle].voile
+		v.Visible = part > 0.01
+		local g = v:FindFirstChildOfClass("UIGradient")
+		if g and v.Visible then
+			local k = math.clamp(1 - part, 0.001, 0.998)
+			local n = NumberSequenceKeypoint.new
+			g.Transparency = NumberSequence.new({ n(0, 1), n(k, 1), n(k + 0.001, 0.45), n(1, 0.45) })
+		end
 	end
 	local vit = 1
 	if c.actif then
@@ -856,14 +901,15 @@ local function majRecherche(enFile: boolean)
 		Name = "AreneRecherche",
 		ResetOnSpawn = false,
 		DisplayOrder = 6,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	})
 	local f = creer("Frame", gui, {
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 58),
 		Size = UDim2.fromOffset(430, 44),
-		BackgroundColor3 = hex("3b1d1d"),
 		BackgroundTransparency = 0.08,
 	})
+	fond(f, "5b2a22", "2a1213")
 	creer("UISizeConstraint", f, { MaxSize = Vector2.new(430, 44) })
 	coin(f, 0.35)
 	trait(f, hex("ffc42e"), 2)
@@ -872,20 +918,11 @@ local function majRecherche(enFile: boolean)
 		Size = UDim2.fromScale(0.66, 0.6),
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
-	local b = creer("TextButton", f, {
+	Kit.bouton(f, "Annuler", { cle = "AreneAnnuler", c = "gris", t = 1 }, {
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.fromScale(0.98, 0.5),
-		Size = UDim2.fromScale(0.24, 0.72),
-		BackgroundColor3 = hex("5a6478"),
-		Font = FONT,
-		TextScaled = true,
-		TextColor3 = Color3.new(1, 1, 1),
-		Text = "Annuler",
-	})
-	coin(b, 0.35)
-	creer("UITextSizeConstraint", b, { MaxTextSize = 19 })
-	trait(b, ENCRE, 1.5)
-	b.Activated:Connect(function()
+		Size = UDim2.fromScale(0.24, 0.76),
+	}, function()
 		envoyer("ArenaCancel")
 	end)
 	local r = { gui = gui, texte = l, depuis = os.clock() }
