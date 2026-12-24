@@ -23,4 +23,18 @@ case "$1-$SUB" in
   *) echo "rien pour $1-$SUB"; exit 1;;
 esac
 [ $A -gt 1 ] && export APER=$A
+# images à refaire (bras corrigés), avant le lot
+case "$1-$SUB" in
+  va-a01) R=tr2; M=tr; E="tj1:2-17";;
+  va-a02) R=li2; M=li; E="bb3:1-15";;
+  va-a03) R=li2; M=li; E="bb3:16-30";;
+  va-a04) R=tr2; M=tr; E="tj1:18-28 tm1:35-39";;
+  va-a05) R=tr2; M=tr; E="tj1:38-54";;
+  va-a06) R=tr2; M=tr; E="tj1:55-72";;
+  va-a07) R=li2; M=li; E="bb3:31-45";;
+  va-a08) R=tr2; M=tr; E="tl2:3-11 tl2:45-52";;
+  va-a13) R=tr2; M=tr; E="tl2:23-31 tm1:40-42";;
+  va-a16) R=li2; M=li; E="bb3:46-59";;
+esac
+[ -n "$E" ] && JOB=6 SCRIPT=r2bl/$M.py bash transfer/setup7.sh $R $E
 JOB=6 SCRIPT=r2bl/oi.py exec bash transfer/setup7.sh $1 $P
