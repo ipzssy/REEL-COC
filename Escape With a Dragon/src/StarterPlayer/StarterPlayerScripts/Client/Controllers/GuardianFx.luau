@@ -32,6 +32,7 @@ local Guardians = require(ReplicatedStorage.Shared.Config.Guardians)
 local GameConfig = require(ReplicatedStorage.Shared.Config.GameConfig)
 local CreatureAnim = require(script.Parent.CreatureAnim)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
+local Neon = require(ReplicatedStorage.Shared.Util.Neon)
 local GuardianPose = require(ReplicatedStorage.Shared.Logic.GuardianPose)
 local GuardianHit = require(ReplicatedStorage.Shared.Logic.GuardianHit)
 local Sensations = require(ReplicatedStorage.Shared.Logic.Sensations)
@@ -653,10 +654,10 @@ local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmi
 			d.CanQuery = false
 			d.CanTouch = false
 			if d.Name == "Neon" then
-				d.Color = info.accent
+				d.Color = Neon.pour(info.accent, Neon.DOUX)
 			elseif d.Name == "Oeil" or d.Name == "Pupille" then
 				d.Material = Enum.Material.Neon
-				d.Color = info.accent
+				d.Color = Neon.pour(info.accent, Neon.DOUX)
 			end
 			if not exclusive and (not root or d.Size.Magnitude > root.Size.Magnitude) then
 				root = d
@@ -794,12 +795,12 @@ local function buildModel(part: BasePart, biome: number): (Model?, { ParticleEmi
 			end
 		end
 		for _, d in m:GetChildren() do
-			-- un néon très clair sature en tache blanche à l'écran : on garde sa teinte, plus saturée et un peu moins vive
+			-- un néon très clair sature en tache blanche à l'écran. Lot 24 (F463) : sa vraie teinte, un peu ravivée quand elle
+			-- est pâle (l'or d'Auréon et des couronnes sortait en jaune citron)
 			if d:IsA("BasePart") and d.Material == Enum.Material.Neon and string.match(d.Name, "^Lueur") then
 				local h, sat, val = d.Color:ToHSV()
-				if sat > 0.05 and sat < 0.6 then
-					d.Color = Color3.fromHSV(h, 0.6, math.min(val, 0.92))
-				end
+				local vue = Color3.fromHSV(h, if sat > 0.05 then math.max(sat, 0.45) else sat, val)
+				d.Color = Neon.pour(vue, Neon.DOUX)
 			end
 			local owner = d:IsA("BasePart") and string.match(d.Name, "^Lueur(%w+)$")
 			local j = owner and byName[owner]

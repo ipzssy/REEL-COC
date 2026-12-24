@@ -8,6 +8,8 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
+local Neon = require(game.ReplicatedStorage.Shared.Util.Neon)
+
 local VenteFx = {}
 
 local lp = Players.LocalPlayer
@@ -31,7 +33,7 @@ local function orbe(depart: Vector3, arrivee: Vector3, delai: number)
 		p.Shape = Enum.PartType.Ball
 		p.Size = Vector3.new(0.7, 0.7, 0.7)
 		p.Material = Enum.Material.Neon
-		p.Color = Color3.fromRGB(150, 230, 255)
+		p.Color = Neon.OR -- Lot 24 (F441) : l'or des orbes du collecteur ; ce bleu clair au néon s'affichait blanc
 		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
 		p.Position = depart
 		p.Parent = Workspace.CurrentCamera

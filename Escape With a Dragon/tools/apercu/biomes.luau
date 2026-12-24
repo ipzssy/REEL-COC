@@ -1,7 +1,8 @@
 --!nocheck
 -- Lot 23 : exporte des biomes posés par le VRAI Monde9.apply, avec les maillages des maquettes retouchés par les VRAIS
 -- scripts de tools/studio, pour les regarder dans Blender (tools/apercu/rendre.py). Ce n'est PAS une capture du jeu.
--- Usage : lune run tools/apercu/biomes 1 4 10 [avant]   -> build/apercu_biomes.json (avant : sans les retouches du lot 23)
+-- Usage : lune run tools/apercu/biomes 1 4 10 [avant | lot23]   -> build/apercu_biomes.json
+-- (avant : sans les retouches des lots 23 et 24 ; lot23 : sans celles du lot 24)
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
@@ -11,8 +12,9 @@ local Monde = require("../../tests/construire_monde")
 
 local RETOUCHES = "tools/studio/install_monde9_retouches.luau"
 local LOT23 = "tools/studio/install_monde9_lot23.luau"
+local LOT24 = "tools/studio/install_monde9_lot24.luau"
 local SOURCE = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 4, 8, 9 }
-local voulus, sources, vus, avant = {}, {}, {}, false
+local voulus, sources, vus, avant, sans24 = {}, {}, {}, false, false
 for _, a in process.args do
 	local n = tonumber(a)
 	if n then
@@ -23,6 +25,8 @@ for _, a in process.args do
 		end
 	elseif a == "avant" then
 		avant = true
+	elseif a == "lot23" then
+		sans24 = true
 	end
 end
 assert(#voulus > 0, "donner au moins un numéro de biome")
@@ -78,6 +82,9 @@ lancer(RETOUCHES, "nids")
 lancer(RETOUCHES, "teintes")
 if not avant and fs.isFile(LOT23) then
 	lancer(LOT23)
+	if not sans24 and fs.isFile(LOT24) then
+		lancer(LOT24)
+	end
 end
 
 local Monde9 = exiger(serveur:FindFirstChild("Monde9", true))

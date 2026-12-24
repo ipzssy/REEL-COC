@@ -57,21 +57,27 @@ function WorldAmbience.applyLighting()
 end
 
 -- Colline : empilement de boules (herbe dessus, roche au cœur) — silhouettes douces, peu de voxels.
+-- Lot 24 : quatre boules de plus en plus petites faisaient quatre marches, avec un galet d'ardoise posé au sommet. Une boule
+-- intermédiaire fond chaque couche dans la suivante et l'ardoise coiffe la couche du haut. Mêmes tirages, dans le même
+-- ordre : aucune colline ne change de place.
 local function hill(t: Terrain, at: Vector3, radius: number, height: number, rng: Random, rocky: boolean)
 	local layers = 4
+	local avant: Vector3?, rAvant = nil, 0
 	for k = 0, layers - 1 do
 		local f = 1 - k / layers
 		local r = radius * f
 		local y = at.Y + height * (k / layers) - r * 0.55
 		local jitter = Vector3.new(rng:NextNumber(-1, 1), 0, rng:NextNumber(-1, 1)) * radius * 0.15
-		t:FillBall(
-			at + jitter + Vector3.new(0, y - at.Y, 0),
-			r,
-			if rocky and k >= 2 then Enum.Material.Rock else Enum.Material.Grass
-		)
+		local c = at + jitter + Vector3.new(0, y - at.Y, 0)
+		local matiere = if rocky and k >= 2 then Enum.Material.Rock else Enum.Material.Grass
+		if avant then
+			t:FillBall(avant:Lerp(c, 0.5), (rAvant + r) / 2, matiere)
+		end
+		t:FillBall(c, r, matiere)
+		avant, rAvant = c, r
 	end
-	if rocky then
-		t:FillBall(at + Vector3.new(0, height * 0.9, 0), radius * 0.22, Enum.Material.Slate)
+	if rocky and avant then
+		t:FillBall(avant + Vector3.new(0, rAvant * 0.3, 0), rAvant * 0.86, Enum.Material.Slate)
 	end
 end
 
@@ -190,7 +196,7 @@ local MATIERES: { [string]: Enum.Material } = {
 function WorldAmbience.falaise()
 	local t = Workspace.Terrain
 	local pas, bloc = 4, 64
-	local z0, z1 = Layout.WildEntranceZ - 8, Layout.WildEntranceZ + FalaiseVillage.Avancee
+	local z0, z1 = Layout.WildEntranceZ - pas, Layout.WildEntranceZ + FalaiseVillage.Avancee
 	for _, sens in { -1, 1 } do
 		-- restes des crêtes de buildTerrain (dalle de 2 studs et demi-boules) côté village, que Monde9 n'efface pas
 		t:FillBlock(

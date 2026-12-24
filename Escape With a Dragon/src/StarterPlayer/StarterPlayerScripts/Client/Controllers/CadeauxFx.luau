@@ -14,6 +14,7 @@ local Shared = game.ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local CFG = require(Shared.Config.Cadeaux)
 local Cadeaux = require(Shared.Logic.Cadeaux)
+local Neon = require(Shared.Util.Neon)
 local State = require(script.Parent.State)
 local UI = script.Parent.Parent.UI
 local Donnees = require(UI.Donnees)
@@ -140,7 +141,7 @@ local function modele(nom: string, teinte: Color3): Model
 			"Gemme",
 			Vector3.new(0.5, 0.5, 0.5),
 			CFrame.new(0, 1.55, 0),
-			teinte,
+			Neon.pour(teinte, Neon.DOUX),
 			Enum.Material.Neon,
 			Enum.PartType.Ball
 		)

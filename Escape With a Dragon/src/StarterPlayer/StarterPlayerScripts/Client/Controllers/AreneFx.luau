@@ -22,6 +22,7 @@ local TweenService = game:GetService("TweenService")
 
 local Shared = game.ReplicatedStorage.Shared
 local Appareil = require(Shared.Util.Appareil)
+local Neon = require(Shared.Util.Neon)
 local Net = require(Shared.Net)
 local Cfg = require(Shared.Config.Arene)
 local AreneCombat = require(Shared.Logic.AreneCombat)
@@ -841,7 +842,7 @@ local function eclat(at: Vector3, couleur: Color3, taille: number, duree: number
 		CanTouch = false,
 		Shape = Enum.PartType.Ball,
 		Material = Enum.Material.Neon,
-		Color = couleur,
+		Color = Neon.pour(couleur),
 		Size = Vector3.one * taille * 0.3,
 		Position = at,
 		Transparency = 0.2,
@@ -877,7 +878,7 @@ local function telegraphe(m: Model, kind: string, duree: number, couleur: Color3
 		CanTouch = false,
 		Shape = Enum.PartType.Cylinder,
 		Material = Enum.Material.Neon,
-		Color = couleur,
+		Color = Neon.pour(couleur),
 		Transparency = 0.55,
 		Size = Vector3.new(0.2, 2, 2),
 		CFrame = CFrame.new(sol(m)) * CFrame.Angles(0, 0, math.pi / 2),

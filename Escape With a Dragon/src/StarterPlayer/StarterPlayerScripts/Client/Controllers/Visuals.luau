@@ -12,6 +12,7 @@ local Layout = require(Shared.Config.Layout)
 local Catalog = require(Shared.Catalog)
 local Lezards = require(Shared.Config.Lezards)
 local ModelFactory = require(Shared.Util.ModelFactory)
+local Neon = require(Shared.Util.Neon)
 local VortexFx = require(script.Parent.VortexFx)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
 local Champ = require(script.Parent.Champ)
@@ -153,7 +154,7 @@ local function glassOrb(color: Color3, size: number): Part
 	core.Size = Vector3.one * size * 0.85
 	core.Material = Enum.Material.Neon
 	core.Transparency = 0
-	core.Color = color:Lerp(Color3.new(1, 1, 1), 0.08) -- couleur d'élément lisible, pas de blanc saturé
+	core.Color = Neon.pour(color:Lerp(Color3.new(1, 1, 1), 0.08)) -- même teinte que ProductionService.makeOrb
 	core.Anchored = false
 	core.Massless = true
 	local w = Instance.new("Weld")
@@ -244,11 +245,13 @@ local function attenuerEclat(model: Model)
 				continue
 			end
 			if d.Name == "Neon" then
-				d.Color = d.Color:Lerp(Color3.new(0, 0, 0), ECLAT.VeinesAssombrir)
+				-- Lot 24 (F466) : c'est la couleur VUE qu'on assombrit ; mélangée à du noir, celle du néon changeait de teinte
+				d.Color = Neon.pour(Neon.affiche(d.Color):Lerp(Color3.new(0, 0, 0), ECLAT.VeinesAssombrir))
 				d.Transparency = math.max(d.Transparency, ECLAT.VeinesTransparence)
 			elseif d.Parent and d.Parent.Name == "Ornements" then
 				d.Transparency = math.max(d.Transparency, ECLAT.OrnementsNeonTransparence)
 			elseif d.Size.Magnitude > ECLAT.GrandNeon * taille then
+				d.Color = Neon.affiche(d.Color)
 				d.Material = Enum.Material.SmoothPlastic -- surface entière : couleur gardée, plus d'éblouissement
 			else
 				d.Transparency = math.max(d.Transparency, ECLAT.PetitNeonTransparence)
@@ -289,7 +292,7 @@ local function petiteOrbe(color: Color3, parent: Instance): Part
 	p.Shape = Enum.PartType.Ball
 	p.Size = Vector3.one * 0.7
 	p.Material = Enum.Material.Neon
-	p.Color = color:Lerp(Color3.new(1, 1, 1), 0.1)
+	p.Color = Neon.pour(color:Lerp(Color3.new(1, 1, 1), 0.1)) -- Lot 24 (F441) : l'or de l'orbe, pas un jaune citron
 	p.Transparency = 0.1
 	p.Anchored = true
 	p.CanCollide = false
@@ -888,25 +891,6 @@ end
 local STRIDE = ModelFactory.LizardScale
 local ORB_BACK = 0.6 -- hauteur du dos / hauteur de la boîte englobante (crêtes comprises)
 
--- CQ V5 — circulation des lézards (repère local de la base, la vente est vers -Z) :
--- chaque lézard a SON couloir rectiligne : sa place d'attente sur la « ligne de départ » devant le réceptacle
--- et SA case sur le comptoir de vente, à la même abscisse. Couloirs espacés de 4,4 studs (lézard ~3 x 7) :
--- aucun couloir ne croise un autre, personne d'autre n'emprunte le sien.
-local LANE_STEP = 4.4
-local function laneX(i: number): number
-	local side = if i % 2 == 0 then -1 else 1
-	local k = ((i - 1) // 2) % 5
-	return side * (LANE_STEP / 2 + k * LANE_STEP)
-end
-local function parkSlot(i: number): Vector3
-	local row = (i - 1) // 10 -- au-delà de 10 lézards : rangée suivante, décalée d'un demi-couloir
-	return Vector3.new(laneX(i) + row * LANE_STEP / 2, 0, Layout.Local.Collector.Z - 6 + row * 7.5)
-end
-local function sellPoint(i: number): Vector3
-	local row = (i - 1) // 10
-	return Vector3.new(laneX(i) + row * LANE_STEP / 2, 0, Layout.Local.SellZone.Z + 7)
-end
-
 -- CQ V5 — personnalité des lézards, superposée aux animations (on modifie la pose de REPOS des os,
 -- l'Animator ajoute ses pistes par-dessus) : respiration, tête curieuse, queue qui ondule, clignements.
 -- Axes mesurés sur le squelette v4 : X = hausser/baisser, Y = tourner, Z = incliner ; paupière : Z.
@@ -1046,9 +1030,8 @@ local function updateLizards(now: number, camPos: Vector3, frameClock: number)
 		if not workers then
 			continue
 		end
-		-- CQ V5 : circulation sans chevauchement (purement visuelle, durées serveur inchangées).
-		-- Chaque lézard a SA place d'attente devant le réceptacle et devant l'estrade (2 arcs de 5),
-		-- l'aller vers la vente emprunte la voie droite, le retour la voie gauche (2 sous-voies chacune).
+		-- CQ V5 : circulation sans chevauchement (purement visuelle, durées serveur inchangées). Chaque lézard a SON
+		-- trajet (Layout.trajetLezard), qu'il fait dans les deux sens.
 		local list = travailleursTries(workers, frameClock)
 		local o = Layout.Bases[baseIndex]
 		local recs = {}
@@ -1118,16 +1101,17 @@ local function updateLizards(now: number, camPos: Vector3, frameClock: number)
 					else LOD.LezardLoinHz
 				s.prochain = frameClock + 1 / hz - 0.002
 			end
-			local park = parkSlot(i)
+			local park, versVente, avantVente, vente = Layout.trajetLezard(i)
 			local localPos: Vector3, localLook: Vector3
 			if phase == "Waiting" or phase == nil then
 				localPos = park
 				localLook = park + Vector3.new(0, 0, 4) -- attend tourné vers le réceptacle
 			else
 				local toSell = phase == "ToSell"
-				local sp = sellPoint(i)
-				local p0, p3 = if toSell then park else sp, if toSell then sp else park
-				local p1, p2 = p0:Lerp(p3, 1 / 3), p0:Lerp(p3, 2 / 3)
+				local p0, p1, p2, p3 = park, versVente, avantVente, vente
+				if not toSell then
+					p0, p1, p2, p3 = vente, avantVente, versVente, park
+				end
 				-- départ échelonné (les lézards lancés ensemble ne roulent pas en convoi superposé)
 				local delay = 0
 				local tt = math.clamp((t - delay) / (1 - delay), 0, 1)

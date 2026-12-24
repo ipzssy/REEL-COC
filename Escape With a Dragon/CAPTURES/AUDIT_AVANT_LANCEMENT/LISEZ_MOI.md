@@ -8,9 +8,10 @@ renvoient à cette liste.
 
 ## À savoir avant de juger
 
-- **Planches `27a` à `27d`** : vrai décor et vraie 3D, Studio affiché le 24 décembre. Ce sont les images les plus fiables.
-- **Planche `27e`** : l'« après » est un **rendu Blender** de la vraie construction du jeu, pas une capture. Il montre les formes, pas
-  le ciel, les textures ni les lumières de Roblox.
+- **Planches `28a` à `28c`** : vrai décor et vraie 3D, Studio affiché le 24 décembre à 16 h, après le lot 23. Ce sont les images les
+  plus fiables. Les planches `27a` à `27d`, prises à midi, montrent le décor d'avant ce lot.
+- **Planches `27e`, `28d` et `28e`** : l'« après » est un **rendu Blender** de la vraie construction du jeu, pas une capture. Il montre
+  les formes, pas le ciel, les textures ni les lumières de Roblox.
 - **Planche `27f`** : interface seule, sur fond d'essai ; téléphone et tablette simulés.
 - **Fond noir, portrait vide ou gris** : la fenêtre de Studio était réduite. L'interface est juste, mais la 3D ne s'affiche
   pas. Ces images ne disent rien de la 3D ni de la fluidité.
@@ -25,13 +26,19 @@ renvoient à cette liste.
   montre la correction citée, et la planche finale (`11`, `17c`) montre l'état actuel.
 - **Bandeau de l'introduction** : sombre sur les planches `07` à `09`, `17a` et `19a` ; le nouveau est sur la planche `20`.
 - **Mots** : quelques textes ont encore changé après la capture (« couveuse » est devenu « incubateur »).
-- **Corrigé, mais pas encore regardé dans Roblox** : le décor, les lumières et les scènes du lot 23 (F396 à F430). Les planches `01` à `05`, `07`, `09`, `12`, `14`,
-  `16` et `27a` à `27d` ont été prises avant ces retouches.
+- **Corrigé, mais pas encore regardé dans Roblox** : le lot 24 (F434 à F482) : couleur de l'or et des lumières, Colisée, bases, socles
+  du Roll, piste, Rebirth, biomes. Toutes les captures de décor ont été prises avant ces retouches ; seuls les « après » de `28d` et
+  `28e` les montrent.
 
 ## Les planches
 
 | Fichier | Ce qu'on y voit | Défauts |
 |---|---|---|
+| **`28a`** | **Bases, village et Colisée après le lot 23, vraies captures** | F289, F291, F292, F397, F399, F403, F405 à F408 |
+| **`28b`** | **Les 12 biomes avant et après le lot 23, vraies captures** | F81, F92, F410 à F413 |
+| **`28c`** | **Éclosion, fusion et Rebirth, image par image** | F427, F429, F437 (avant correction) |
+| **`28d`** | **Lot 24 : Colisée, village et bases, avant (capture) et après (rendu)** | F290, F445 à F448, F451 à F458, F460 |
+| **`28e`** | **Lot 24 : Roll, piste, lézards et biomes, avant (capture) et après (rendu)** | F415, F462, F467, F469, F471, F473, F475, F480, F481 |
 | **`27a`** | **Premières minutes d'un débutant devant le vrai décor, dans l'ordre** | F1, F197 |
 | **`27b`** | **Une vraie poursuite, puis les titres de huit gardiens** | F61, F312 |
 | **`27c`** | **Bases, village et Colisée : corrections enfin regardées** | F31, F284 à F288, F294, F295, F299 |
@@ -68,7 +75,7 @@ renvoient à cette liste.
 ## Questions pour ChatGPT
 
 1. Planches `26` et `27d` : les nouvelles interfaces sont-elles propres, claires et cohérentes ? Quel écran reste le moins bon ?
-2. Quels éléments ont encore l'air d'un prototype ?
+2. Planches `28a` à `28e` : quels éléments ont encore l'air d'un prototype ?
 3. Un enfant de dix ans comprend-il chaque écran en deux secondes ? Sinon, lequel et pourquoi ?
 4. Planche `15` : 91 dragons sur 93 sont à facettes, deux sont sculptés. Garder ce style, ou resculpter d'abord les plus vus ?
-5. Planche `02` : les biomes 10 à 12 réutilisent des décors du jeu recolorés. Est-ce assez beau pour le lancement ?
+5. Planche `28b` : les biomes 10 à 12 réutilisent des décors du jeu recolorés. Est-ce assez beau pour le lancement ?

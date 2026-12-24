@@ -1,6 +1,6 @@
 # CHANGELOG.md
 
-## Audit avant lancement — 2026-12-22 au 24 (lots 8 à 23 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
+## Audit avant lancement — 2026-12-22 au 24 (lots 8 à 24 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
 
 - **Sauvegardes et serveur** : l'absence est mesurée une fois et gardée jusqu'au calcul des gains ; les orbes du collecteur
   gardent leur valeur ; un retour rapide ne perd plus les orbes au-delà de 60 ; orbes en vol créditées au départ ; entrée
@@ -80,7 +80,7 @@
   - Textes : « un orbe », « ×2 », « /min », « Vitesse · 3,0 s par orbe », « S'entraîner ».
 - **Tests de sauvegarde** : ils attendent un fait (verrou rendu, joueur refusé), plus une durée fixe, trop courte sur un ordinateur
   chargé (`Faux.serveur().jusqua`). Le jeu n'était pas en cause.
-- **Lot 23, contrôle 3D puis corrections** (F396 à F433 ; planches `27` ; décor corrigé encore à regarder dans Roblox).
+- **Lot 23, contrôle 3D puis corrections** (F396 à F433 ; planches `27`, vraies captures après corrections : `28a`, `28b`).
   - Bases : arche du 9ᵉ Rebirth retirée, compteur du collecteur relevé, disques d'or et rectangles roses remplacés, vraie auge,
     vrais toits, têtes de dragon sculptées sur la piste, les socles du Roll et le trône du Colisée.
   - Village et Colisée : allées dégagées, lanternes allumées, vraies fleurs et coupes, arcades, herses entières, gradins sans trou.
@@ -93,6 +93,22 @@
   - Haut de l'écran : un seul message à la fois ; l'annonce d'un œuf rare attend la fin du trajet ou de la scène (F432, F433).
   - Incubateurs pleins avec un œuf prêt : l'invite propose d'éclore, au lieu d'annoncer « Ranger » (F431).
   - Outils : le monde se construit et se regarde hors de Studio (`tools/apercu`) ; essais `decorbiomes` et `liste`.
+- **Lot 24, deuxième séance 3D puis corrections** (F434 à F482 ; planches `28d` et `28e` ; image encore à regarder dans Roblox).
+  - Couleurs : Roblox éclaircit et sature les pièces lumineuses, l'or devenait jaune citron et les teintes pâles devenaient
+    blanches. Loi mesurée puis inversée (`Util/Neon`), appliquée partout : bases, village, Colisée, biomes, piste, tornades, yeux et
+    cristaux des 93 dragons et 60 lézards.
+  - Scènes : premier œuf dégagé de sa lumière jaune, corps du dragon présent dès l'ouverture, ornements des dragons mutés à la
+    bonne taille, caméra du Rebirth refaite, plus de touches ni de pancartes pendant une scène.
+  - Colisée : pierre claire, braseros, bannières, blasons, tenture sous le trône, lutrin, stèles encadrées ; herse fermée devant
+    l'arche, où un mur invisible arrêtait déjà le joueur.
+  - Bases et village : arbres, rochers et lanternes du kit, parvis pavé devant chaque base, statue centrale en or, base à neuf
+    Rebirths en ivoire et pourpre ; rune ambiguë retirée partout.
+  - Roll et piste : socles et levier à griffes et à runes, places à débloquer marquées au sol, œil de dragon au centre de la piste.
+  - Lézards : dix trajets sans collision (`Layout.trajetLezard`), le compteur du collecteur reste lisible.
+  - Biomes : 79 décors accrochés à des parois retirés, rives, bassin et pont du biome 1, chutes des îles volantes en nappes, panneaux
+    des portes attachés, temple des biomes 9 et 12 écarté du gardien ; 57 maillages retouchés dans Studio
+    (`tools/studio/install_monde9_lot24.luau`), anciens numéros gardés.
+  - Outils : filmer et photographier une séance en une fois (`tools/seance`).
 - **Tests** : nouvelles suites `arene_serveur`, `absence`, `incubateurs`, `appareil`, `onglets`, `depart`, `graphismes`,
   `annonces`, `formedecor`.
 - Rectification : le message du commit 3c8d2a2 annonce « 33 textes et 21 textes d'économie corrigés ». Deux points n'ont pas été

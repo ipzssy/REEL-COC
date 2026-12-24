@@ -1,6 +1,6 @@
 # TESTS.md
 
-## Audit avant lancement — 2026-12-22 au 24 (place privée v343 à v448, rien publié)
+## Audit avant lancement — 2026-12-22 au 24 (place privée v343 à v466, rien publié)
 
 Chaque partie a son propre profil neuf (plus de 80 parties, `Audit_debutant_…`, `Audit_ui_…` puis `Audit_3d_…`) : la sauvegarde personnelle n'est ni
 lue ni écrite. Le détail, défaut par défaut, est dans AUDIT_AVANT_LANCEMENT.md ; les images dans `CAPTURES/AUDIT_AVANT_LANCEMENT/`.
@@ -37,6 +37,29 @@ lue ni écrite. Le détail, défaut par défaut, est dans AUDIT_AVANT_LANCEMENT.
 | Trois incubateurs pleins, un œuf mûrit pendant le trajet | l'invite propose d'éclore, puis l'œuf porté prend la place |
 | Cerisier, puis piton d'un nid perché, devant la caméra | transparents à 80 %, puis rendus |
 | Débutant au format téléphone, du départ à la première carte | nid en 14,4 s de marche, poursuite de 6,5 s, aucune superposition |
+
+**Vu en jeu, Studio affiché (24 décembre, 15 h 47 à 16 h 01 ; planches `28a` à `28c`)**
+
+| Essai | Résultat |
+|---|---|
+| 188 vues : bases, village, Colisée, 12 biomes de jour et de nuit, fin du monde | corrections du lot 23 bonnes ; ce qui restait est corrigé au lot 24 |
+| Scènes filmées : plan d'ouverture, vol, deux éclosions, fusion | bonnes ; lumière du premier œuf trop forte (F434) |
+| Vrai Rebirth, filmé | caméra dans un panneau et éclair blanc (F437), scène refaite au lot 24 |
+| Levier, cinq lézards tirés, panneaux de près | bons ; dessin des socles refait (F469) |
+| Images par seconde, dix endroits | tableau dans OPTIMIZATION.md |
+
+**Vu en jeu après le lot 24, Studio réduit (24 décembre ; tout est mesuré, l'image reste à regarder)**
+
+| Essai | Résultat |
+|---|---|
+| Éclosion puis fusion de dragons Or | corps entier dès l'ouverture ; ornement à la bonne taille sur 578 images (treize fois trop grand avant, F465) |
+| Dix lézards suivis pendant 55 s | aucun ne traverse un meuble de la cour (F467) |
+| Achat du deuxième socle au panneau PROGRESSION | le socle remplace la dalle (F473) |
+| Vrai Rebirth, duel d'entraînement, vol d'un œuf | scène de 9,5 s avec la nouvelle caméra ; duel entier dans l'arène refaite ; jauge lisible |
+| Marcher vers l'arche du Colisée | arrêté à la herse ; « Entrer dans l'arène » au pupitre |
+| La nuit | six rideaux allumés sur 360 studs à l'entrée de la zone sauvage |
+| Piliers du biome 9 et géode du biome 8 devant le joueur | pierre et lumières s'effacent puis reviennent ensemble |
+| Carte complète | 57 maillages retouchés en place, 12 762 pièces, 226 lumières, aucune erreur dans la console |
 
 **Vu en jeu, Studio réduit (22 au 24 décembre)** : l'interface et les mesures sont réelles, la 3D n'est pas affichée.
 
@@ -86,7 +109,7 @@ lue ni écrite. Le détail, défaut par défaut, est dans AUDIT_AVANT_LANCEMENT.
 **Appareils simulés par Studio** (jamais de vrais appareils) : iPhone 16 Pro, iPhone 7, Galaxy A06, iPad 9 et 10, Redmi Pad, Xbox,
 PC 1366 × 768. Introduction complète au doigt sur iPhone et Galaxy A06.
 
-**Automatique** : `tools/check.sh`, 272 252 assertions, aucune suite en échec. Les suites `arene_serveur`, `absence`, `annonces`
+**Automatique** : `tools/check.sh`, 273 004 assertions, aucune suite en échec. Les suites `arene_serveur`, `absence`, `annonces`
 et `basereference` échouent bien sur l'ancien code.
 
 **Relecture indépendante** : cinq relecteurs automatiques ont regardé les planches sans connaître les corrections. Leurs
@@ -95,13 +118,16 @@ des lots 12 à 18 : treize défauts réels, tous corrigés (F316 à F328). Le lo
 Les nouvelles interfaces (lot 21) : cinq relecteurs (images et code), 29 remarques, toutes
 traitées (F370 à F393). F394 et F395 trouvés en jeu.
 Les images de la séance du 24 décembre : huit relecteurs, 96 remarques, corrigées au lot 23 (F396 à F430).
+Celles de la deuxième séance : six relecteurs ; ce qui restait est corrigé au lot 24 (F434 à F482).
+Suites ajoutées au lot 24 : `neon` (couleur que le joueur voit, 153 créatures comprises) et `mutationfx` (ornements des dragons
+mutés) ; `basereference` suit les dix trajets des lézards entre les meubles.
 Un essai oublié ne passe plus inaperçu : la suite `liste` échoue si un fichier `*.spec.luau` n'est jamais lancé ou si un nom de
 suite n'existe pas (`premiereexperience` ne tournait plus).
 
 **Pas encore vérifié**
 
-- Studio affiché : image 3D des corrections du lot 23 (décor, bases, Colisée, scènes), images par seconde après ce lot, scène
-  d'éclosion.
+- Studio affiché : image 3D du lot 24 (or, lumières, Colisée, bases, socles, biomes), Rebirth refait, éclosion de nuit, images
+  par seconde après ce lot.
 - Quatre vrais joueurs ensemble, vrais téléphones et tablettes, vraie manette (commandes de vol).
 
 ## Profil débutant en ligne — 2026-12-19 nuit (place privée v336, NON publiée)

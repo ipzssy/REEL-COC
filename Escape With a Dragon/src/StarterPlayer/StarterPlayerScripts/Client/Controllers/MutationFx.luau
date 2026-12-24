@@ -25,6 +25,7 @@ type Entry = {
 	scale: number,
 	long: number,
 	visible: boolean,
+	retrait: number, -- échelle du modèle quand ses ornements ont été retirés
 }
 local cache: { [Model]: Entry } = {}
 
@@ -79,11 +80,24 @@ local function entry(model: Model): Entry
 		folder = folder,
 		orns = orns,
 		scale = model:GetAttribute("EchelleRepos") :: number,
+		retrait = model:GetScale(),
 		long = math.max(s.X, s.Y, s.Z),
 		visible = true,
 	}
 	cache[model] = e
 	return e
+end
+
+-- Lot 24 (F465) : un modèle mis à l'échelle pendant que ses ornements sont retirés les retrouvait à leur ancienne taille :
+-- à l'éclosion, une couronne treize fois trop grande couvrait le dragon
+local function remettre(model: Model, e: Entry)
+	local k = model:GetScale() / e.retrait
+	if math.abs(k - 1) > 1e-3 then
+		for _, o in e.orns do
+			o.part.Size *= k
+		end
+	end
+	(e.folder :: Folder).Parent = model
 end
 
 local parts: { BasePart } = {}
@@ -109,7 +123,12 @@ local function step(t: number, couleurs: boolean)
 		if proche ~= e.visible then
 			e.visible = proche
 			if e.folder then
-				e.folder.Parent = if proche then model else nil
+				if proche then
+					remettre(model, e)
+				else
+					e.retrait = model:GetScale()
+					e.folder.Parent = nil
+				end
 			end
 			if e.particles then
 				e.particles.Enabled = proche
@@ -167,7 +186,7 @@ function MutationFx.start()
 	CollectionService:GetInstanceRemovedSignal("MutationFx"):Connect(function(inst)
 		local e = cache[inst :: Model]
 		if e and e.folder and not e.folder.Parent then
-			e.folder.Parent = inst -- retiré de loin : rendu au modèle (détruit avec lui ou réaffiché plus tard)
+			remettre(inst :: Model, e) -- retiré de loin : rendu au modèle (détruit avec lui ou réaffiché plus tard)
 		end
 		cache[inst :: Model] = nil
 	end)

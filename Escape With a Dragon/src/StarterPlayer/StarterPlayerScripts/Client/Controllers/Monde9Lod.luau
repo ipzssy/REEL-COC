@@ -101,6 +101,12 @@ function Monde9Lod.start()
 				e.shown = show
 				-- une pièce entièrement transparente n'est pas dessinée (aucun triangle envoyé au rendu)
 				e.part.LocalTransparencyModifier = if show then 0 else 1
+				-- le nom gravé d'une porte part avec sa plaque, sinon il resterait seul en l'air
+				for _, g in e.part:GetChildren() do
+					if g:IsA("SurfaceGui") then
+						g.Enabled = show
+					end
+				end
 			end
 		end
 	end)

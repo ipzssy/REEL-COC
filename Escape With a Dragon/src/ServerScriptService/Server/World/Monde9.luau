@@ -11,6 +11,7 @@ local GameConfig = require(Shared.Config.GameConfig)
 local Layout = require(Shared.Config.Layout)
 local Catalog = require(Shared.Catalog)
 local Build = require(Shared.Util.Build)
+local Neon = require(Shared.Util.Neon)
 local Sculptures = require(script.Parent.Sculptures)
 local Complements = require(script.Parent.Monde9Complements)
 
@@ -133,8 +134,8 @@ end
 
 -- Audit (F80) : l'export de Blender perd la transparence des matières lumineuses, tout devenait un néon opaque (écume des
 -- cascades en blocs blancs aveuglants, rayons du palais solaire en rideau jaune). Réglée ici d'après le nom de la pièce ;
--- mat = matière ordinaire au lieu du néon.
-local VOILES: { { nom: string, transparence: number, mat: boolean? } } = {
+-- mat = matière ordinaire au lieu du néon ; ton = couleur assombrie.
+local VOILES: { { nom: string, transparence: number, mat: boolean?, ton: number? } } = {
 	{ nom = "_glow_f9fcff$", transparence = 0.12, mat = true }, -- écume
 	{ nom = "_glow_f5faff$", transparence = 0.78, mat = true }, -- embrun
 	{ nom = "^U_Cascade.*_glow_f3fbff$", transparence = 0.45 }, -- filets d'eau et ondes
@@ -142,14 +143,63 @@ local VOILES: { { nom: string, transparence: number, mat: boolean? } } = {
 	{ nom = "Aurore", transparence = 0.85 }, -- CQ V9 : voile léger (Monde9Fx l'efface hors du biome 5)
 	{ nom = "U_Fissures", transparence = 0.6 }, -- CQ V9 : fissures du biome 6 trop agressives (traits rouges vifs)
 	-- lot 23 : chutes des îles volantes (blocs bleus aveuglants), halo des nids électriques, cœur du temple céleste
-	{ nom = "^[ML]_ile.*_glow_c2ecff$", transparence = 0.55 },
+	{ nom = "^[ML]_ile.*_glow_c2ecff$", transparence = 0.35, mat = true }, -- seulement si la nappe manque (voir CHUTES)
 	{ nom = "^U_Nid7_.*_glow_dff3ff$", transparence = 0.65 },
 	{ nom = "^U_Temple_glow_ffe69f$", transparence = 0.35 },
+	-- lot 24 : la porte du sanctuaire englouti était un aplat vert fluo ; un voile sombre, on devine la salle derrière
+	{ nom = "^U_SanctuaireEngloutit_glow_b6ff59$", transparence = 0.45, mat = true, ton = 0.6 },
 }
 -- Audit (F84) : le néon de Roblox rougit les couleurs. La lave orange de la maquette s'affichait rouge pur.
 local NEON: { [string]: string } = { ff5a14 = "ffa028" }
 
-local function style(p: MeshPart, class: { any }, size: Vector3)
+-- Lot 24 : les ors et les ambres du décor (fenêtres, lampes, soleil) brillaient en jaune citron (voir Shared/Util/Neon). Les
+-- sommets d'une lueur portent déjà la couleur de son nom, en valeur linéaire ; ceux des maillages repeints au lot 23 sont
+-- gris. Renvoie cette couleur de sommet pour une lueur dorée, nil pour les autres (verts, bleus, roses, lave : inchangés).
+local GRIS = Color3.fromRGB(180, 180, 180)
+local function lineaire(x: number): number
+	return if x <= 0.04045 then x / 12.92 else ((x + 0.055) / 1.055) ^ 2.4
+end
+local function estOr(c: Color3): boolean
+	local h, s = c:ToHSV()
+	return h >= 25 / 360 and h <= 60 / 360 and s > 0.2
+end
+local function sommetDore(hex: string, repeint: boolean): Color3?
+	local c = Color3.fromHex(hex)
+	if not estOr(c) then
+		return nil
+	end
+	return if repeint then GRIS else Color3.new(lineaire(c.R), lineaire(c.G), lineaire(c.B))
+end
+-- couleur à donner à la pièce pour que le joueur voie `vue`
+local function neonDore(vue: Color3, sommet: Color3): Color3
+	if estOr(vue) then
+		local h, s, v = vue:ToHSV()
+		vue = Color3.fromHSV(math.min(h, 42 / 360), math.max(s, 0.5), v) -- au-delà de 42°, un or tire sur le citron
+	end
+	local c = Neon.pourSommets(vue, sommet)
+	local b = Neon.affiche(Color3.new(c.R * sommet.R, c.G * sommet.G, c.B * sommet.B)).B
+	if vue.R >= vue.G and vue.G > vue.B and b < vue.B - 0.02 then
+		-- le maillage manque de bleu : à rouge et vert égaux, la teinte repartait vers le jaune. Moins de vert la rétablit.
+		local h = vue:ToHSV()
+		c = Neon.pourSommets(Color3.new(vue.R, b + (vue.R - b) * h * 6, b), sommet)
+	end
+	return c
+end
+
+-- Verre coloré : facettes et reflets d'un cristal, au lieu de la silhouette unie du néon
+local function verreColore(p: BasePart, c: Color3)
+	local h, sat, v = c:ToHSV()
+	p.Material = Enum.Material.Glass
+	-- CQ V10 lot 2 : moins de surexposition (cristaux du biome 8 presque blancs) : teinte plus saturée, plus sombre,
+	-- reflet réduit pour que les facettes et les nuances se lisent.
+	p.Color = Color3.fromHSV(h, math.min(1, sat * 1.25 + 0.12), v * 0.72)
+	p.Transparency = 0.12
+	p.Reflectance = 0.08
+	p.CastShadow = false
+end
+
+-- sommet : couleur des sommets d'une lueur dorée (voir sommetDore)
+local function style(p: MeshPart, class: { any }, size: Vector3, sommet: Color3?)
 	p.Anchored = true
 	p.CanCollide = false
 	p.CanQuery = false
@@ -168,18 +218,13 @@ local function style(p: MeshPart, class: { any }, size: Vector3)
 	if kind == "glow" and isCrystal(p.Name) then
 		-- CQ V9 : un cristal entier en Néon devenait une silhouette lumineuse sans facettes. Verre coloré : facettes
 		-- ombrées et reflets conservés ; la lueur vient des lumières ponctuelles du biome. PROVISOIRE (réglé à l'image).
-		local c = Color3.fromHex(class[2] :: string)
-		local h, sat, v = c:ToHSV()
-		p.Material = Enum.Material.Glass
-		-- CQ V10 lot 2 : moins de surexposition (cristaux du biome 8 presque blancs) : teinte plus saturée, plus sombre,
-		-- reflet réduit pour que les facettes et les nuances se lisent.
-		p.Color = Color3.fromHSV(h, math.min(1, sat * 1.25 + 0.12), v * 0.72)
-		p.Transparency = 0.12
-		p.Reflectance = 0.08
-		p.CastShadow = false
+		verreColore(p, Color3.fromHex(class[2] :: string))
 	elseif kind == "glow" then
 		p.Material = Enum.Material.Neon
 		p.Color = Color3.fromHex(NEON[class[2]] or class[2] :: string)
+		if sommet then
+			p.Color = neonDore(p.Color, sommet)
+		end
 		p.CastShadow = false
 		for _, v in VOILES do
 			if p.Name:find(v.nom) then
@@ -187,6 +232,8 @@ local function style(p: MeshPart, class: { any }, size: Vector3)
 				if v.mat then
 					p.Material = Enum.Material.SmoothPlastic
 				end
+				local ton = v.ton or 1
+				p.Color = Color3.new(p.Color.R * ton, p.Color.G * ton, p.Color.B * ton)
 				break
 			end
 		end
@@ -279,6 +326,8 @@ local function blocksGameplay(name: string, pos: Vector3, index: number, size: V
 		return true
 	elseif name:find("roc_flottant", 1, true) and distance(np.X, c.Z + np.Z) < 24 then
 		return true
+	elseif name:find("ruine_celeste", 1, true) and distance(84.7, c.Z - 18) < 6 then
+		return true -- lot 24 : ruine cachée dans le temple rond, que son départ (voir TEMPLE) laissait dans le gardien
 	end
 	if not name:lower():find("colonne", 1, true) then
 		return false
@@ -312,10 +361,60 @@ local function piedsDe(source: number): { [number]: Pied }
 	return pieds
 end
 
+-- Lot 24 : le temple rond du biome 9 occupait la place du gardien, dont les ailes et la queue le traversaient. Reculé et
+-- réduit sur le terrain plat entre le nid de l'est et le palais, avec sa lueur et sa lumière (positions depuis le centre).
+local TEMPLE = { de = Vector3.new(86, 0, -20), vers = Vector3.new(82, 0, 36), echelle = 0.74 }
+local function deplaceTemple(pos: Vector3): Vector3
+	return (pos - TEMPLE.de) * TEMPLE.echelle + TEMPLE.vers
+end
+
+-- Lot 24 : les chutes des îles volantes (biomes 9 et 12) étaient des pavés de néon bleu, dont plusieurs finissaient dans le
+-- vide. Nappe courbe de la cascade du biome 5, tournée vers le large, jusqu'au relief ou au nuage d'en dessous.
+-- Hauteur du pied de chaque chute, dans l'ordre des pièces ; -1 = retirée (elle était enfouie dans la falaise).
+local CHUTES: { [string]: { number } } = {
+	M_ile_glow_c2ecff = { 31, 43, 43, 44, -1, 36, -1, 44, 44, 45 },
+	M_ile_grande_glow_c2ecff = { -1, 42, 0, 45, 42, 45, 34, 66 },
+}
+-- celles qui ne tombent sur rien (bord du monde au biome 12) finissent dans un petit nuage
+local CHUTE_NUAGE: { [string]: number } = { M_ile_glow_c2ecff = 6, M_ile_grande_glow_c2ecff = 8 }
+local NAPPE = Vector3.new(46.35, 95.19, 34.36) -- cascade du biome 5 : eau de 16 studs de large, qui avance vers +X
+local EAU_CHUTE = { Color3.fromRGB(222, 236, 248), Color3.fromRGB(204, 206, 255) } -- biomes 9 et 12
+
+-- Lot 24 : panneaux de porte dont l'arche (4, 5) ou les cristaux penchés (8) coupaient les coins. Cadre, lettres et plaques
+-- descendent et rapetissent ensemble. Vaut aussi pour les portes 10 et 11, faites des mêmes maquettes.
+local PANNEAUX: { [number]: { descente: number, echelle: number } } = {
+	[4] = { descente = 2.4, echelle = 1 },
+	[5] = { descente = 4.4, echelle = 1 },
+	[8] = { descente = 2.8, echelle = 0.88 },
+}
+local PANNEAU_Y = 31 -- milieu des panneaux dans toutes les maquettes
+-- Panneaux qui flottaient 7 à 10 studs sous leur arche. Forêt : deux lianes feuillues (forme « Tige ») ; volcan et royaume
+-- céleste : deux tiges de métal. x : écart au milieu ; haut : dessous de l'arche à cet endroit.
+local SUSPENTES: { [number]: { x: number, haut: number, metal: Color3? } } = {
+	[2] = { x = 17, haut = 45 },
+	[6] = { x = 17, haut = 43.5, metal = Color3.fromRGB(70, 58, 60) },
+	[9] = { x = 17, haut = 46.5, metal = Color3.fromRGB(255, 176, 62) },
+}
+
 -- Lot 23 : réglages propres à un biome (couleur multipliée par celles du maillage)
-local REGLAGES: { { biome: number, nom: string, couleur: Color3, transparence: number? } } = {
+local MONUMENT_12 = Color3.new(0.84, 0.79, 1)
+local REGLAGES: { { biome: number, nom: string, couleur: Color3 } } = {
 	{ biome = 9, nom = "^U_Terrain9_vc$", couleur = Color3.fromRGB(226, 230, 241) }, -- sol blanc aveuglant en plein jour
-	{ biome = 12, nom = "nuage", couleur = Color3.new(0.8, 0.76, 1), transparence = 0.2 }, -- boules bleu nuit opaques
+	-- boules bleu nuit ; lot 24 : opaques, à moitié transparentes on voyait leurs faces intérieures
+	{ biome = 12, nom = "nuage", couleur = Color3.new(0.86, 0.83, 1) },
+	-- lot 24 : la teinte de nuit du biome 12 rendait l'or marron ; pierre lilas et or lisible sur les monuments
+	{ biome = 12, nom = "^U_PorteSolaire9", couleur = MONUMENT_12 },
+	{ biome = 12, nom = "^U_Seuil9", couleur = MONUMENT_12 },
+	{ biome = 12, nom = "^U_.*Palais", couleur = MONUMENT_12 },
+	{ biome = 12, nom = "^U_Temple", couleur = MONUMENT_12 },
+	{ biome = 12, nom = "^U_.*Nid9_", couleur = MONUMENT_12 },
+	{ biome = 12, nom = "colonne", couleur = MONUMENT_12 },
+	{ biome = 12, nom = "ruine_celeste", couleur = MONUMENT_12 },
+	{ biome = 12, nom = "^U_SolChemin9_vc$", couleur = Color3.new(0.7, 0.63, 0.95) },
+	-- lot 24 : chemin du même bleu que le sol, on ne le voyait plus
+	{ biome = 11, nom = "^U_SolChemin8_vc$", couleur = Color3.new(0.66, 0.56, 0.86) },
+	-- lot 24 : sol presque noir la nuit
+	{ biome = 10, nom = "^U_Terrain4_vc$", couleur = Color3.new(1, 0.64, 1) },
 }
 
 -- Range d'une PointLight depuis l'énergie Blender (W) : approximation PROVISOIRE, à régler à l'image dans Studio.
@@ -443,7 +542,7 @@ local berges = Monde9.berges
 
 -- Audit (F44) : plaque gravée d'un panneau de porte. Visible du côté -Z de `cf`. fond = false : texte seul (le panneau
 -- sculpté de la maquette sert de fond).
-local function plaque(parent: Instance, nom: string, texte: string, cf: CFrame, fond: boolean)
+local function plaque(parent: Instance, nom: string, texte: string, cf: CFrame, fond: boolean, echelle: number)
 	local p = Instance.new("Part")
 	p.Name = nom
 	p.Anchored = true
@@ -454,7 +553,7 @@ local function plaque(parent: Instance, nom: string, texte: string, cf: CFrame, 
 	p.Material = Enum.Material.SmoothPlastic
 	p.Color = Color3.fromRGB(38, 28, 66)
 	p.Transparency = if fond then 0 else 1
-	p.Size = Vector3.new(46, 7.2, 0.3)
+	p.Size = Vector3.new(46 * echelle, 7.2 * echelle, 0.3)
 	p.CFrame = cf
 	local g = Instance.new("SurfaceGui")
 	g.Name = "Gravure"
@@ -462,7 +561,9 @@ local function plaque(parent: Instance, nom: string, texte: string, cf: CFrame, 
 	g.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	g.PixelsPerStud = 20
 	g.LightInfluence = 0.15
-	g.MaxDistance = 260 -- une face gravée reste dessinée même si la pièce est masquée de loin (Monde9Lod)
+	-- une face gravée reste dessinée même si la pièce est masquée de loin (Monde9Lod). Lot 24 : à 260, le panneau restait
+	-- affiché sans son nom jusqu'à 520 à 900 studs selon la qualité.
+	g.MaxDistance = 700
 	local t = Instance.new("TextLabel")
 	t.BackgroundTransparency = 1
 	t.Size = UDim2.fromScale(0.86, 0.62)
@@ -516,18 +617,18 @@ local function clefDeVoute(parent: Instance, at: Vector3, lueur: string)
 			17,
 			{
 				Tete = { couleur = Color3.fromRGB(232, 222, 200), matiere = Enum.Material.Marble },
-				Cornes = { couleur = Color3.fromRGB(250, 205, 100), matiere = Enum.Material.Foil },
+				Cornes = { couleur = Color3.fromRGB(255, 176, 62), matiere = Enum.Material.Foil }, -- lot 24 : or, pas citron
 				Yeux = { couleur = Color3.fromHex(lueur), matiere = Enum.Material.Neon },
 			}
 		)
 	end
 end
 
--- Lot 23 : la membrane entière des ailes de Fulgurion et d'Abyssal était un néon uni (en jeu : un aplat rose ou cyan) ;
--- voile translucide, où l'aile et ses os se lisent
+-- Lot 23 : la membrane entière des ailes de Fulgurion et d'Abyssal était un néon uni (en jeu : un aplat rose ou cyan).
+-- Lot 24 : pleine. Translucide, le contour du gardien traçait à travers elle les bords de tout ce qui était derrière.
 local VOILES_AILES: { [string]: Color3 } = {
 	Gardien7 = Color3.fromRGB(64, 138, 232),
-	Gardien11 = Color3.fromRGB(90, 42, 176),
+	Gardien11 = Color3.fromRGB(116, 68, 206),
 }
 -- Audit (F78) : les maillages des gardiens ont été importés retournés, on voyait l'intérieur vide de leur corps et de
 -- leurs ailes. Roblox dessine maintenant leurs deux faces (aucun coût mesurable). Appelé par WorldBuilder.build.
@@ -547,9 +648,16 @@ function Monde9.facesPleines(racine: Instance?)
 			if p:IsA("BasePart") and p.Name:find("^LueurAile") then
 				p.Material = Enum.Material.SmoothPlastic
 				p.Color = couleur
-				p.Transparency = 0.35
 				p.CastShadow = false
 			end
+		end
+	end
+	-- lot 24 : les gemmes des ailes de la gardienne 8 étaient des boules roses sans facettes
+	local prisme = racine:FindFirstChild("Gardien8")
+	local gemmes: { Instance } = if prisme then prisme:GetChildren() else {}
+	for _, p in gemmes do
+		if p:IsA("BasePart") and p.Name:find("^LueurAile") then
+			verreColore(p, Color3.fromHex("ff79e6"))
 		end
 	end
 	-- lot 23 : le joyau du poitrail d'Auréon n'était qu'une boule blanche lumineuse
@@ -557,7 +665,7 @@ function Monde9.facesPleines(racine: Instance?)
 	local joyau = aureon and aureon:FindFirstChild("Lueur")
 	if joyau and joyau:IsA("BasePart") and joyau.Material == Enum.Material.Neon then
 		joyau.Material = Enum.Material.Foil
-		joyau.Color = Color3.fromRGB(242, 193, 74)
+		joyau.Color = Color3.fromRGB(255, 176, 62)
 		joyau.Size *= 0.6
 	end
 end
@@ -686,6 +794,119 @@ local function capitales(texte: string): string
 	return (texte:upper():gsub(utf8.charpattern, ACCENTS))
 end
 
+-- Lot 24 : quand un décor s'effaçait devant le joueur, ses fenêtres et ses lanternes restaient pleines, seules en l'air. Le
+-- corps d'un décor et ses lueurs reçoivent le même numéro (attribut « Ensemble »), que Controllers/VueDegagee suit.
+-- Seulement près du couloir de jeu, et pas pour les versions lointaines : ailleurs rien ne s'efface.
+local function liens(names: { { any } }, places: { [string]: { Part } }, index: number): { [Part]: number }
+	local numero: { [Part]: number } = {}
+	local n = 0
+	for _, nm in names do
+		local nom = nm[1] :: string
+		local lue = nom:find("_glow_%x+$") and not CHUTES[nom] -- une chute n'est pas une lueur : elle a sa propre pièce
+		local corps = if lue then places[(nom:gsub("_glow_%x+$", "_vc"))] else nil
+		local lueurs: { Part } = if corps then places[nom] or {} else {}
+		for k, p in lueurs do
+			local c = corps and corps[k]
+			if
+				c
+				and c.lod ~= 0
+				and c.lod ~= 2
+				and math.abs(c.cf.X) - math.min(c.size.X, c.size.Z) / 2 < Layout.BiomeWidth / 2 + 10
+			then
+				if not numero[c] then
+					n += 1
+					numero[c] = index * 10000 + n
+				end
+				numero[p] = numero[c]
+			end
+		end
+	end
+	return numero
+end
+
+-- Pose une chute (voir CHUTES) ; false si le maillage de la cascade manque : le voile d'origine reste
+local function chute(
+	folder: Instance,
+	f: Instance,
+	nom: string,
+	p: Part,
+	ile: Part,
+	bas: number,
+	decalage: Vector3,
+	nuit: boolean,
+	nuage: boolean
+): boolean
+	local f5 = meshFolder(5)
+	local src = f5 and f5:FindFirstChild("U_Cascade5_vc", true)
+	if not src or not src:IsA("MeshPart") then
+		return false
+	end
+	local haut = p.cf.Y + p.size.Y / 2
+	local large = math.max(p.size.X, p.size.Z) / 16 -- l'eau garde la largeur de l'ancien pavé
+	local taille = Vector3.new(NAPPE.X * large, haut - bas, NAPPE.Z * large)
+	local sens = Vector3.new(p.cf.X - ile.cf.X, 0, p.cf.Z - ile.cf.Z).Unit -- du milieu de l'île vers le large
+	local bord = Vector3.new(p.cf.X, (haut + bas) / 2, p.cf.Z) + decalage
+	local eau = src:Clone()
+	eau.Name = nom
+	eau.Size = taille
+	eau.CFrame = CFrame.fromMatrix(bord + sens * taille.X * 0.42, sens, Vector3.yAxis)
+	style(eau, { "vc" }, taille)
+	eau.Color = EAU_CHUTE[if nuit then 2 else 1]
+	eau.CastShadow = false
+	eau:SetAttribute("M9Lod", p.lod)
+	CollectionService:AddTag(eau, "M9Lod")
+	eau.Parent = folder
+	local modele = if nuage then f:FindFirstChild("M_nuage_vc", true) else nil
+	if modele and modele:IsA("MeshPart") then
+		local pied = modele:Clone()
+		pied.Name = "NuageChute"
+		pied.Size = Vector3.new(30, 12, 18)
+		pied.CFrame = CFrame.new(bord + sens * taille.X * 0.6 + Vector3.new(0, bas - bord.Y, 0))
+		style(pied, { "vc" }, pied.Size)
+		pied.Color = if nuit then Color3.new(0.86, 0.83, 1) else Color3.new(1, 1, 1)
+		pied.CastShadow = false
+		pied:SetAttribute("M9Lod", p.lod)
+		CollectionService:AddTag(pied, "M9Lod")
+		pied.Parent = folder
+	end
+	return true
+end
+
+-- Tiennent un panneau à son arche (voir SUSPENTES)
+local function suspentes(folder: Instance, source: number, porte: number): number
+	local t = SUSPENTES[source]
+	if not t then
+		return 0
+	end
+	local poses, bas = 0, PANNEAU_Y + 3.6
+	for _, x in { -t.x, t.x } do
+		local pied = CFrame.new(x, bas, porte + 0.9)
+		local s: BasePart? = nil
+		if t.metal then
+			local barre = Instance.new("Part")
+			barre.Name = "SuspentePanneau"
+			barre.Shape = Enum.PartType.Cylinder
+			barre.Size = Vector3.new(t.haut - bas, 0.9, 0.9)
+			barre.CFrame = pied * CFrame.new(0, (t.haut - bas) / 2, 0) * CFrame.Angles(0, 0, math.pi / 2)
+			style(barre :: any, { "vc" }, barre.Size)
+			barre.Color = t.metal
+			barre.Material = Enum.Material.Metal
+			barre.Parent = folder
+			s = barre
+		else
+			local ampleur = Vector3.new(22, (t.haut - bas) * 1.2, 22) -- la fleur de la forme « Tige » se perd dans l'arche
+			s = Build.forme(folder, "LianePanneau", "Tige", ampleur, pied * CFrame.Angles(0, x, 0), Color3.new(1, 1, 1))
+		end
+		if s then
+			s.CastShadow = false
+			s:SetAttribute("M9Lod", 4)
+			CollectionService:AddTag(s, "M9Lod")
+			poses += 1
+		end
+	end
+	return poses
+end
+
 function Monde9.apply(model: Model, index: number): boolean
 	if not Monde9.prevu(index) then
 		return false
@@ -711,6 +932,17 @@ function Monde9.apply(model: Model, index: number): boolean
 	end
 	local count, retires = 0, 0
 	local pieds = piedsDe(source)
+	-- pièces de même nom, dans l'ordre des données : la k-ième lueur d'un modèle répété va avec son k-ième corps
+	local places: { [string]: { Part } } = {}
+	for _, p in d.parts do
+		local nom = d.names[p.k][1] :: string
+		places[nom] = places[nom] or {}
+		table.insert(places[nom], p)
+	end
+	local ensembles = liens(d.names, places, index)
+	local vues: { [string]: number } = {}
+	local pan = PANNEAUX[source] or { descente = 0, echelle = 1 }
+	local dyPanneau = Vector3.new(0, -pan.descente, 0)
 	-- un décor retiré l'est en entier : la boule lumineuse d'un pylône ou l'or d'une colonne restait seule en l'air
 	local absents: { [string]: { Vector3 } } = {}
 	for rang, p in d.parts do
@@ -737,6 +969,7 @@ function Monde9.apply(model: Model, index: number): boolean
 	for rang, p in d.parts do
 		local n = d.names[p.k]
 		local nom = n[1] :: string
+		vues[nom] = (vues[nom] or 0) + 1
 		if va and nom:find("^U_Txt") then
 			continue -- nom du biome d'origine : le vrai nom est gravé plus bas
 		end
@@ -747,6 +980,18 @@ function Monde9.apply(model: Model, index: number): boolean
 		if nom == "U_Seuil1_glow_ff8fd0" and Sculptures.disponible("TeteDragon") then
 			clefDeVoute(folder, p.cf.Position + decalage, n[3] :: string)
 			continue
+		end
+		local fins = CHUTES[nom]
+		if fins then
+			local k = vues[nom]
+			local bas, ile = fins[k] or -1, places[(nom:gsub("_glow_%x+$", "_vc"))][k]
+			if bas < 0 then
+				retires += 1
+				continue
+			elseif chute(folder, f, nom, p, ile, bas, decalage, va ~= nil, CHUTE_NUAGE[nom] == k) then
+				count += 1
+				continue
+			end
 		end
 		-- lot 23 : copie sans couleur propre des lueurs vertes et jaunes, qui faussaient les teintes des biomes 10 et 11
 		-- (tools/studio/install_monde9_lot23.luau)
@@ -762,8 +1007,11 @@ function Monde9.apply(model: Model, index: number): boolean
 			cf = CFrame.new(cf.X, cf.Y, centre.Z) * cf.Rotation
 		elseif nom:find("^U_Txt") then
 			-- lot 23 : lettres épaisses d'un demi-stud ; de biais, leur tranche doublait chaque titre de porte
-			taille = Vector3.new(taille.X, taille.Y, 0.08)
-			cf *= CFrame.new(0, 0, -0.15)
+			taille = Vector3.new(taille.X * pan.echelle, taille.Y * pan.echelle, 0.08)
+			cf = (cf + dyPanneau + Vector3.new(0, (cf.Y - PANNEAU_Y) * (pan.echelle - 1), 0)) * CFrame.new(0, 0, -0.15)
+		elseif nom:find("^U_Panneau") then
+			taille = Vector3.new(taille.X * pan.echelle, taille.Y * pan.echelle, taille.Z)
+			cf += dyPanneau
 		elseif nom:find("^U_GeodeNid") then
 			-- lot 23 : l'ouverture de ces coquilles de cristal regardait la falaise ; tournée vers le chemin
 			local nid = CFrame.new(63 * math.sign(cf.X), 0, centre.Z + 70 * math.round((cf.Z - centre.Z) / 70))
@@ -776,8 +1024,12 @@ function Monde9.apply(model: Model, index: number): boolean
 		elseif nom:find("nenuphars", 1, true) then
 			-- lot 23 : posés au fond du marais depuis que son lit est creusé, on ne les voyait plus
 			cf += Vector3.new(0, math.max(0, EAU_MARAIS + taille.Y / 2 - 0.03 - cf.Y), 0)
-		elseif nom == "U_Temple_glow_ffe69f" then
-			taille *= 0.56
+		elseif nom:find("roseliere", 1, true) then
+			-- lot 24 : même cause, seuls les épis dépassaient ; leur pied reste 0,7 stud sous l'eau
+			cf += Vector3.new(0, math.max(0, EAU_MARAIS - 0.7 + taille.Y / 2 - cf.Y), 0)
+		elseif nom:find("^U_Temple_") then
+			taille *= if n[2] == "glow" then 0.56 * TEMPLE.echelle else TEMPLE.echelle
+			cf = cf.Rotation + deplaceTemple(cf.Position - centre) + centre
 		end
 		local pied = pieds[rang]
 		if pied and pied.action == "e" then
@@ -788,7 +1040,10 @@ function Monde9.apply(model: Model, index: number): boolean
 		end
 		part.Size = taille
 		part.CFrame = cf
-		style(part, { n[2], if n[3] then lueur(n[3]) else nil, n[4] }, taille)
+		local dore = if n[2] == "glow"
+			then sommetDore(n[3] :: string, src.Name ~= nom or src:GetAttribute("Retouche3") ~= nil)
+			else nil
+		style(part, { n[2], if n[3] then lueur(n[3]) else nil, n[4] }, taille, dore)
 		if va and (n[2] == "vc" or n[2] == "verre") then
 			part.Color = Color3.new(va.Teinte[1], va.Teinte[2], va.Teinte[3]) -- multiplie les couleurs par sommet
 		end
@@ -796,11 +1051,11 @@ function Monde9.apply(model: Model, index: number): boolean
 			part.Color = Color3.fromRGB(235, 230, 220) -- blanc plein : le néon débordait des lettres
 		end
 		for _, r in REGLAGES do
-			if r.biome == index and nom:find(r.nom) then
+			if r.biome == index and n[2] == "vc" and nom:find(r.nom) then
 				part.Color = r.couleur
-				part.Transparency = r.transparence or part.Transparency
 			end
 		end
+		part:SetAttribute("Ensemble", ensembles[p]) -- lu par Controllers/VueDegagee
 		if p.lod > 0 then
 			part:SetAttribute("M9Lod", p.lod)
 			CollectionService:AddTag(part, "M9Lod")
@@ -814,6 +1069,7 @@ function Monde9.apply(model: Model, index: number): boolean
 			local haut = part:Clone()
 			haut.CFrame = cf + perche
 			haut:SetAttribute("Perche", true)
+			haut:SetAttribute("Ensemble", if ensembles[p] then -ensembles[p] else nil) -- s'efface sans le nid du bas
 			haut.Parent = folder
 			count += 1
 		end
@@ -841,8 +1097,20 @@ function Monde9.apply(model: Model, index: number): boolean
 	local posees = 0
 	for _, l in d.lights do
 		local place = l.pos + decalage
+		local portee = range(l.energy)
 		if math.abs(place.Z - centre.Z) > Layout.BiomeLength / 2 + 15 then
 			continue -- lumière de la maquette restée à l'origine, hors de ce biome
+		end
+		if source == 9 and (place - centre - TEMPLE.de - Vector3.new(0, 12, 0)).Magnitude < 2 then
+			place = deplaceTemple(place - centre) + centre
+			portee *= TEMPLE.echelle
+		elseif place.X == 0 and math.abs(place.Z - centre.Z - Layout.BiomeLength / 2) < 4 then
+			place += dyPanneau -- lumière du panneau de porte
+		end
+		-- lot 24 : gardien du Néant noir sur noir ; la lumière du nid qu'il garde porte maintenant jusqu'à lui
+		local garde = index == 11 and (place - centre - Vector3.new(62, 6, 0)).Magnitude < 2
+		if garde then
+			portee = 32
 		end
 		-- audit F197 : les lumières ignorées comptaient dans le plafond ; la porte ou la grotte restait sans la sienne
 		posees += 1
@@ -854,8 +1122,8 @@ function Monde9.apply(model: Model, index: number): boolean
 		a.WorldPosition = place
 		local pl = Instance.new("PointLight")
 		pl.Color = Color3.fromHex(lueur(l.color))
-		pl.Range = range(l.energy)
-		pl.Brightness = 1.2
+		pl.Range = portee
+		pl.Brightness = if garde then 2.2 else 1.2
 		pl.Shadows = false
 		pl.Parent = a
 	end
@@ -866,18 +1134,21 @@ function Monde9.apply(model: Model, index: number): boolean
 		folder,
 		"PanneauRetour",
 		if index == 1 then "VILLAGE" else "VERS LE VILLAGE",
-		CFrame.new(0, 31, porte - 0.3),
-		true
+		CFrame.new(0, PANNEAU_Y, porte - 0.3) + dyPanneau,
+		true,
+		pan.echelle
 	)
 	if va then
 		plaque(
 			folder,
 			"PanneauNom",
 			string.format("%d. %s", index, capitales(Catalog.Biomes[index].name)), -- comme les panneaux sculptés 2 à 9
-			CFrame.new(0, 31, porte + 2.3) * CFrame.Angles(0, math.pi, 0),
-			false
+			CFrame.new(0, PANNEAU_Y, porte + 2.3) * CFrame.Angles(0, math.pi, 0) + dyPanneau,
+			false,
+			pan.echelle
 		)
 	end
+	count += suspentes(folder, source, porte)
 	retire(model, index)
 	berges(model, index, source)
 	if index == 1 then

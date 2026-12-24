@@ -11,6 +11,7 @@ local Shared = game.ReplicatedStorage.Shared
 local Build = require(Shared.Util.Build)
 local Layout = require(Shared.Config.Layout)
 local Arene = require(Shared.Config.Arene)
+local Neon = require(Shared.Util.Neon) -- Lot 24 (F441) : la couleur que le joueur voit vraiment
 local Sculptures = require(script.Parent.Sculptures) -- V315 : têtes de dragon modelées dans Blender
 local Catalog = require(Shared.Catalog)
 local ModelFactory = require(Shared.Util.ModelFactory)
@@ -30,14 +31,18 @@ export type Refs = {
 Colisee.Refs = nil :: Refs?
 
 local hex = Color3.fromHex
-local PIERRE = hex("c9a36a")
-local PIERRE_SOMBRE = hex("9c7a4c")
+-- Lot 24 (F452) : la façade vue du village est à contre-jour toute la journée ; ce grès doré y devenait gris-vert presque noir.
+-- Même pierre claire et taillée que les remparts des bases.
+local PIERRE = hex("dec49e")
+local PIERRE_SOMBRE = hex("bb9c70")
+local TAILLEE = Enum.Material.Cobblestone
 local SABLE = hex("e6cf98")
 local BRONZE = hex("b07a35")
 local ROUGE = hex("b3242c")
-local OR = hex("ffc42e")
+local TISSU = hex("da323e") -- bannières et tentures : le rouge des tuiles paraissait noir à l'ombre
+local OR = hex("ffb03e")
 local CYAN = hex("4fe6ff")
-local NUIT = hex("23305e")
+local NUIT = hex("3a5cc4")
 local MARBRE = hex("e8dcc0")
 local FER = hex("2b2b33")
 
@@ -97,11 +102,11 @@ local function colonne(
 	)
 end
 
-local function brasero(parent: Instance, at: Vector3, haut: number)
+local function brasero(parent: Instance, at: Vector3, haut: number, portee: number?)
 	colonne(parent, "BraseroPied", at, 1.2, haut, PIERRE_SOMBRE, Enum.Material.Slate)
 	local coupe = colonne(parent, "BraseroCoupe", at + Vector3.new(0, haut, 0), 3.4, 1.2, BRONZE, Enum.Material.Metal)
 	-- audit : le feu sortait d'un cube au néon ; lit de braises au ras de la coupe, flamme au-dessus
-	disque(parent, "BraseroBraises", at, 2.8, 0.3, at.Y + haut + 1.35, hex("ff7a1a"), Enum.Material.Neon, {
+	disque(parent, "BraseroBraises", at, 2.8, 0.3, at.Y + haut + 1.35, Neon.BRAISE, Enum.Material.Neon, {
 		CanCollide = false,
 		CanQuery = false,
 		CastShadow = false,
@@ -119,7 +124,20 @@ local function brasero(parent: Instance, at: Vector3, haut: number)
 	f.Size = 4
 	f.Heat = 6
 	f.Parent = feu
-	Build.light(coupe, hex("ffae4a"), 18, 1.2)
+	Build.light(coupe, hex("ffae4a"), portee or 18, if portee then 1.8 else 1.2)
+end
+
+-- Herse de fer, pied au sol en `cf` : barreaux tous les `pas` studs, `n` de chaque côté du milieu, et des traverses.
+local function herse(parent: Instance, cf: CFrame, n: number, pas: number, haut: number, traverses: { number })
+	local function barre(nom: string, taille: Vector3, x: number, y: number)
+		Build.part(parent, nom, taille, cf * CFrame.new(x, y, 0), FER, Enum.Material.Metal, { CanCollide = false })
+	end
+	for k = -n, n do
+		barre("Herse", Vector3.new(0.5, haut + 0.2, 0.5), k * pas, haut / 2)
+	end
+	for _, y in traverses do
+		barre("HerseTraverse", Vector3.new(2 * n * pas + 0.6, 0.5, 0.6), 0, y)
+	end
 end
 
 local function banniere(parent: Instance, cf: CFrame, couleur: Color3, h: number)
@@ -155,7 +173,7 @@ local function piste(m: Model, c: Vector3): { BasePart }
 	local props = { CanCollide = false, CanQuery = false, CanTouch = false }
 	table.insert(runes, disque(m, "RuneExterieure", c, 56, 0.1, 0.66, CYAN, Enum.Material.Neon, props))
 	disque(m, "PisteInterieure", c, 54, 0.1, 0.72, SABLE, Enum.Material.Sand, props)
-	table.insert(runes, disque(m, "RuneInterieure", c, 24, 0.1, 0.78, OR, Enum.Material.Neon, props))
+	table.insert(runes, disque(m, "RuneInterieure", c, 24, 0.1, 0.78, Neon.OR, Enum.Material.Neon, props))
 	disque(m, "PisteCoeur", c, 22, 0.1, 0.84, SABLE, Enum.Material.Sand, props)
 	local blason = disque(m, "Blason", c, 7, 0.1, 0.9, OR, Enum.Material.Foil, props)
 	Build.part(
@@ -182,7 +200,7 @@ local function piste(m: Model, c: Vector3): { BasePart }
 		)
 	end
 	-- plots Aube (soleil d'or, est) et Crépuscule (lune bleue, ouest)
-	for _, x in { { "PlotAube", 1, OR }, { "PlotCrepuscule", -1, hex("7fa8ff") } } :: { { any } } do
+	for _, x in { { "PlotAube", 1, Neon.OR }, { "PlotCrepuscule", -1, Neon.pour(hex("6f9dff")) } } :: { { any } } do
 		local p = c + Vector3.new(x[2] * cfg.Plot, 0, 0)
 		disque(m, x[1], p, 9, 0.6, 1.3, PIERRE, Enum.Material.Slate)
 		disque(m, x[1] .. "Rune", p, 7, 0.1, 1.38, x[3], Enum.Material.Neon, props)
@@ -308,22 +326,31 @@ local function mur(m: Model, c: Vector3)
 		end
 		if porte then
 			-- linteau au-dessus du passage (16 de haut)
-			Build.part(
-				f,
-				"Linteau",
-				Vector3.new(l, h - 16, 4),
-				regard(16 + (h - 16) / 2),
-				PIERRE,
-				Enum.Material.Sandstone
-			)
+			Build.part(f, "Linteau", Vector3.new(l, h - 16, 4), regard(16 + (h - 16) / 2), PIERRE, TAILLEE)
 		else
-			Build.part(f, "Travee", Vector3.new(l, h, 4), regard(h / 2), PIERRE, Enum.Material.Sandstone)
-			if i % 9 ~= 4 then -- ces travées-là sont dans les tours
+			Build.part(f, "Travee", Vector3.new(l, h, 4), regard(h / 2), PIERRE, TAILLEE)
+			-- Lot 24 (F453) : pas d'arcade contre la porte d'Honneur, dont les piliers les coupaient en deux : une bannière
+			if ecart(a, SUD) < 0.3 then
+				banniere(f, regard(13) * CFrame.new(0, 0, 2.3) * CFrame.Angles(0, math.pi, 0), TISSU, 15)
+			elseif i % 9 ~= 4 then -- ces travées-là sont dans les tours
 				arcade(f, regard(4) * CFrame.new(0, 0, 2))
 			end
-			if i % 2 == 0 then
-				Build.part(f, "Merlon", Vector3.new(l * 0.45, 3, 4), regard(h + 1.5), PIERRE, Enum.Material.Sandstone)
-			end
+		end
+		-- Lot 24 (F453) : un créneau par travée (un sur deux avant : épars, et pas en miroir de chaque côté de la porte)
+		if i % 9 ~= 4 then
+			Build.part(f, "Merlon", Vector3.new(l * 0.5, 3, 4), regard(h + 1.5), PIERRE, TAILLEE)
+		end
+		-- la façade sud, celle qu'on voit du village, porte les blasons du Colisée sur sa frise
+		if ecart(a, SUD) > 0.3 and ecart(a, SUD) < 1.1 and i % 9 ~= 4 then
+			Build.part(
+				f,
+				"FriseBlason",
+				Vector3.new(1.7, 1.7, 0.3),
+				regard(h - 4) * CFrame.new(0, 0, 2.35) * CFrame.Angles(0, 0, math.pi / 4),
+				OR,
+				Enum.Material.Foil,
+				{ CanCollide = false, CanQuery = false, CastShadow = false }
+			)
 		end
 		Build.part(
 			f,
@@ -331,42 +358,45 @@ local function mur(m: Model, c: Vector3)
 			Vector3.new(l, 1.6, 4.6),
 			regard(h - 4),
 			BRONZE,
-			Enum.Material.DiamondPlate,
+			Enum.Material.Metal, -- Lot 24 (F454) : c'était une tôle antidérapante d'usine
 			{ CanCollide = false }
 		)
 		if i % 9 == 4 then
-			banniere(f, regard(h - 12) * CFrame.new(0, 0, -2.4), if i % 2 == 0 then ROUGE else NUIT, 12)
+			banniere(f, regard(h - 12) * CFrame.new(0, 0, -2.4), if i % 2 == 0 then TISSU else NUIT, 12)
 		end
 	end
 	-- herses en mâchoires des portes Aube (est) et Crépuscule (ouest)
 	-- Lot 23 : la grille ferme toute l'ouverture (deux travées, 24 studs ; elle n'en couvrait que la moitié)
 	for _, a in { EST, OUEST } do
 		local p = c + dir(a) * r
-		local grille = CFrame.lookAt(Vector3.new(p.X, 0, p.Z), Vector3.new(c.X, 0, c.Z))
-		local function barre(nom: string, taille: Vector3, x: number, y: number)
-			Build.part(f, nom, taille, grille * CFrame.new(x, y, 0), FER, Enum.Material.Metal, { CanCollide = false })
-		end
-		for k = -6, 6 do
-			barre("Herse", Vector3.new(0.5, 16.2, 0.5), k * 1.95, 8)
-		end
-		for _, y in { 4, 9, 14 } do
-			barre("HerseTraverse", Vector3.new(24, 0.5, 0.6), 0, y)
-		end
+		herse(f, CFrame.lookAt(Vector3.new(p.X, 0, p.Z), Vector3.new(c.X, 0, c.Z)), 6, 1.95, 16, { 4, 9, 14 })
 	end
 	-- 4 tours aux diagonales
 	for i = 0, 3 do
 		local a = math.pi / 4 + i * math.pi / 2
 		local p = c + dir(a) * (r - 2)
-		colonne(f, "Tour", p, 19, 44, PIERRE_SOMBRE, Enum.Material.Sandstone)
-		colonne(f, "ToitCorniche", p + Vector3.new(0, 43.2, 0), 20.6, 1, PIERRE, Enum.Material.Sandstone)
+		colonne(f, "Tour", p, 19, 44, hex("cdb088"), TAILLEE)
+		colonne(f, "ToitCorniche", p + Vector3.new(0, 43.2, 0), 20.6, 1, MARBRE, Enum.Material.Marble)
 		toitTour(f, p + Vector3.new(0, 44, 0), 11, 15)
-		colonne(f, "Fleche", p + Vector3.new(0, 57.7, 0), 1.2, 9.3, OR, Enum.Material.Foil) -- pied pris dans la pointe
+		-- Lot 24 (F455) : épi de faîtage (boule, hampe fine, fanion) au lieu d'une longue barre dorée
+		colonne(f, "Fleche", p + Vector3.new(0, 57.7, 0), 0.6, 7, OR, Enum.Material.Foil) -- pied pris dans la pointe
+		local boule = CFrame.new(p + Vector3.new(0, 59, 0))
+		Build.shape(f, "FlecheBoule", Enum.PartType.Ball, Vector3.one * 2, boule, OR, Enum.Material.Foil)
+		Build.wedge(
+			f,
+			"FlecheFanion",
+			Vector3.new(0.15, 2.2, 4),
+			CFrame.new(p + Vector3.new(0, 63.4, 0)) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.new(0, 0, -2.2),
+			TISSU,
+			Enum.Material.Fabric
+		).CanCollide =
+			false
 		banniere(
 			f,
 			CFrame.lookAt(Vector3.new(p.X, 30, p.Z), Vector3.new(c.X, 30, c.Z))
 				* CFrame.new(0, 0, 9.8)
 				* CFrame.Angles(0, math.pi, 0),
-			ROUGE,
+			TISSU,
 			14
 		)
 	end
@@ -381,14 +411,9 @@ local function porteHonneur(m: Model, c: Vector3)
 	-- tournée vers le village (l'avant de la tête, -Z local, regarde vers l'extérieur)
 	local base = CFrame.lookAt(Vector3.new(p.X, 0, p.Z), Vector3.new(p.X, 0, p.Z) + (p - c) * Vector3.new(1, 0, 1))
 	for _, s in { -1, 1 } do
-		Build.part(
-			f,
-			"Machoire",
-			Vector3.new(4, 16, 8),
-			base * CFrame.new(s * 12, 8, 0),
-			PIERRE_SOMBRE,
-			Enum.Material.Slate
-		)
+		Build.part(f, "Machoire", Vector3.new(4, 16, 8), base * CFrame.new(s * 12, 8, 0), PIERRE_SOMBRE, TAILLEE)
+		-- Lot 24 (F452) : un grand brasero devant chaque pilier éclaire la façade, toujours à l'ombre
+		brasero(f, (base * CFrame.new(s * 17.5, 0, -7)).Position, 5, 26)
 		Build.part(
 			f,
 			"PorteChapiteau",
@@ -398,14 +423,7 @@ local function porteHonneur(m: Model, c: Vector3)
 			Enum.Material.Marble
 		)
 	end
-	Build.part(
-		f,
-		"PorteLinteau",
-		Vector3.new(30, 5, 8.4),
-		base * CFrame.new(0, 19.9, 0),
-		PIERRE,
-		Enum.Material.Sandstone
-	)
+	Build.part(f, "PorteLinteau", Vector3.new(30, 5, 8.4), base * CFrame.new(0, 19.9, 0), PIERRE, TAILLEE)
 	-- Lot 23 : la frise d'or passe SOUS le dessus du linteau (22,4) ; elle le recouvrait en entier : une grande planche
 	-- jaune, vue du ciel
 	for _, y in { 17.7, 21.95 } do
@@ -478,11 +496,33 @@ local function trone(parent: Instance, pied: CFrame)
 	})
 end
 
+-- Lot 24 (F456) : grande tenture aux armes du Colisée sous le trône, en face de la caméra de combat (avant : un mur nu, deux
+-- halos sur les côtés et du noir au milieu). cf = milieu de la tenture sur la face du mur, avant = -Z.
+local function tenture(parent: Instance, cf: CFrame)
+	local plat = { CanCollide = false, CanQuery = false, CastShadow = false }
+	local droit, dore = CFrame.Angles(0, 0, math.pi / 4), Enum.Material.Foil
+	local function piece(nom: string, taille: Vector3, at: CFrame, couleur: Color3, mat: Enum.Material)
+		return Build.part(parent, nom, taille, cf * at, couleur, mat, plat)
+	end
+	piece("Tenture", Vector3.new(13, 12, 0.3), CFrame.new(0, 0, -0.1), TISSU, Enum.Material.Fabric)
+	for _, x in { -5.9, 5.9 } do
+		piece("TentureGalon", Vector3.new(0.5, 12, 0.36), CFrame.new(x, 0, -0.13), OR, dore)
+	end
+	piece("TentureTringle", Vector3.new(14.6, 0.7, 0.8), CFrame.new(0, 6, -0.3), OR, dore)
+	piece("TentureBlason", Vector3.new(5.4, 5.4, 0.36), CFrame.new(0, -0.3, -0.16) * droit, OR, dore)
+	piece("TentureBlason", Vector3.new(4.3, 4.3, 0.36), CFrame.new(0, -0.3, -0.22) * droit, NUIT, Enum.Material.Fabric)
+	piece("TentureBlason", Vector3.new(1.9, 1.9, 0.36), CFrame.new(0, -0.3, -0.28) * droit, OR, dore)
+	local feu = piece("TentureLueur", Vector3.one * 0.2, CFrame.new(0, 1, -6), OR, dore)
+	feu.Transparency = 1
+	Build.light(feu, hex("ffd9a0"), 20, 1.1)
+end
+
 local function loge(m: Model, c: Vector3)
 	local f = Build.make("Folder", { Name = "LogeChampions", Parent = m })
 	local p = c + dir(NORD) * 54
 	local base = CFrame.lookAt(Vector3.new(p.X, 0, p.Z), Vector3.new(c.X, 0, c.Z))
-	Build.part(f, "Estrade", Vector3.new(30, 14, 16), base * CFrame.new(0, 7, 0), PIERRE, Enum.Material.Sandstone)
+	Build.part(f, "Estrade", Vector3.new(30, 14, 16), base * CFrame.new(0, 7, 0), PIERRE, TAILLEE)
+	tenture(f, base * CFrame.new(0, 7.2, -8))
 	Build.part(f, "Tapis", Vector3.new(26, 0.2, 12), base * CFrame.new(0, 14.1, 0), ROUGE, Enum.Material.Fabric)
 	for _, x in { -13, 13 } do
 		for _, z in { -6, 6 } do
@@ -581,7 +621,7 @@ local function statueAssise(parent: Instance, cf: CFrame, espece: string)
 	colonne(parent, "StatueSocle", pied + Vector3.new(0, 1.2, 0), 15.5, 3, hex("c9bda6"), Enum.Material.Marble)
 	colonne(parent, "StatueSocleOr", pied + Vector3.new(0, 3.4, 0), 16.2, 0.5, OR, Enum.Material.Foil)
 	-- liseré lumineux : un disque clair posé sur un disque néon à peine plus large
-	colonne(parent, "StatueAnneau", pied + Vector3.new(0, 4.2, 0), 14.6, 0.1, couleur, Enum.Material.Neon)
+	colonne(parent, "StatueAnneau", pied + Vector3.new(0, 4.2, 0), 14.6, 0.1, Neon.pour(couleur), Enum.Material.Neon)
 	colonne(parent, "StatueDessus", pied + Vector3.new(0, 4.2, 0), 13.4, 0.2, hex("c9bda6"), Enum.Material.Marble)
 	local ok, m = pcall(ModelFactory.dragon, sp :: any, "Normal", true)
 	if not (sp and ok and m) then
@@ -625,7 +665,7 @@ local function entreeMonumentale(village: Instance)
 			PIERRE_SOMBRE,
 			Enum.Material.Slate
 		)
-		Build.part(f, "Tour", Vector3.new(8, 26, 8), t * CFrame.new(0, 16, 0), PIERRE, Enum.Material.Cobblestone)
+		Build.part(f, "Tour", Vector3.new(8, 26, 8), t * CFrame.new(0, 16, 0), PIERRE, TAILLEE)
 		Build.part(f, "TourFrise", Vector3.new(8.6, 1.2, 8.6), t * CFrame.new(0, 22, 0), BRONZE, Enum.Material.Metal)
 		for k = -1, 1 do
 			Build.part(
@@ -638,7 +678,7 @@ local function entreeMonumentale(village: Instance)
 			)
 		end
 		-- Lot 23 : au milieu de la face avant (à l'angle de la tour, le tissu traversait la stèle voisine)
-		banniere(f, t * CFrame.new(0, 14.2, -4.25), ROUGE, 13.4)
+		banniere(f, t * CFrame.new(0, 14.2, -4.25), TISSU, 13.4)
 		statueAssise(
 			f,
 			face * CFrame.new(sx * 36, 0, -8) * CFrame.Angles(0, sx * 0.6, 0),
@@ -647,30 +687,60 @@ local function entreeMonumentale(village: Instance)
 	end
 	Build.part(f, "Arche", Vector3.new(36, 6, 6), face * CFrame.new(0, 26, 0), PIERRE, Enum.Material.Cobblestone)
 	Build.part(f, "ArcheFrise", Vector3.new(36.6, 1, 6.6), face * CFrame.new(0, 23, 0), BRONZE, Enum.Material.Metal)
-	local runes = Build.part(
+	-- Lot 24 (F441) : neuf petites runes gravées dans la frise. C'était une barre lumineuse d'un seul tenant, jaune citron.
+	local grave = { CanCollide = false, CanQuery = false, CastShadow = false }
+	for k = -4, 4 do
+		local trait = k % 2 ~= 0
+		Build.part(
+			f,
+			"ArcheRunes",
+			if trait then Vector3.new(0.2, 0.75, 0.12) else Vector3.new(0.52, 0.52, 0.12),
+			face * CFrame.new(k * 3.4, 23, -3.32) * CFrame.Angles(0, 0, if trait then 0 else math.pi / 4),
+			Neon.OR,
+			Enum.Material.Neon,
+			grave
+		)
+	end
+	-- Lot 24 (F457) : l'arche était grande ouverte, mais un mur invisible (WorldBuilder, « LimiteVillageN ») arrête le joueur
+	-- deux studs plus loin. Une herse la ferme : on voit la piste au travers et le pupitre reste la seule entrée. Un panneau
+	-- invisible porte la collision, pas les barreaux : la caméra traverse ce qui est invisible, elle buterait sur du fer.
+	-- Il va jusqu'au mur et jusqu'au-dessus de l'arche : en tombant entre les deux, un joueur n'en serait plus sorti (F468).
+	herse(f, face, 9, 1.93, 23, { 4, 10, 16, 21 })
+	Build.part(f, "HerseAppui", Vector3.new(36, 29, 5.4), face * CFrame.new(0, 14.5, 2.3), FER, nil, {
+		Transparency = 1,
+		CanTouch = false,
+		CastShadow = false,
+	})
+	-- deux lueurs chaudes sous la corniche : le portail est à contre-jour toute la journée
+	for _, x in { -12, 12 } do
+		local lueur = Build.part(f, "PortailLueur", Vector3.one * 0.2, face * CFrame.new(x, 21, -9), OR, nil, grave)
+		lueur.Transparency = 1
+		Build.light(lueur, hex("ffcf90"), 24, 1.2)
+	end
+	-- Lot 24 (F458) : lettres d'or sur bois sombre cerclé d'or, lisibles de jour comme de nuit (brunes sur pierre grise avant)
+	Build.part(
 		f,
-		"ArcheRunes",
-		Vector3.new(30, 0.35, 0.3),
-		face * CFrame.new(0, 22.3, -3.2),
+		"PlaqueCadre",
+		Vector3.new(23, 4.3, 0.3),
+		face * CFrame.new(0, 26, -3.12),
 		OR,
-		Enum.Material.Neon,
-		{ CanCollide = false }
+		Enum.Material.Foil,
+		grave
 	)
-	runes.Transparency = 0.1
 	local plaque = Build.part(
 		f,
 		"PlaqueColisee",
-		Vector3.new(22, 3.4, 0.4),
+		Vector3.new(22.2, 3.5, 0.4),
 		face * CFrame.new(0, 26, -3.2),
-		MARBRE,
-		Enum.Material.Slate,
+		hex("4a2f24"),
+		Enum.Material.Wood,
 		{ CanCollide = false }
 	)
 	local sg = Instance.new("SurfaceGui")
 	sg.Face = Enum.NormalId.Front
 	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	sg.PixelsPerStud = 30
-	sg.LightInfluence = 0.3
+	sg.LightInfluence = 0
 	sg.MaxDistance = 220
 	sg.Parent = plaque
 	local l = Instance.new("TextLabel")
@@ -679,8 +749,9 @@ local function entreeMonumentale(village: Instance)
 	l.Position = UDim2.fromScale(0.03, 0.1)
 	l.Font = Enum.Font.Fantasy
 	l.TextScaled = true
-	l.TextColor3 = hex("5a3a1a")
+	l.TextColor3 = hex("ffd884")
 	l.Text = "COLISÉE DES BLASONS"
+	Build.make("UIStroke", { Thickness = 3, Color = hex("2a160c"), Parent = l })
 	l.Parent = sg
 	-- V315 : sculpture monumentale modelée dans Blender (cornes, écailles, crocs, yeux de braise) sur l'arche
 	if not Sculptures.poser(f, "TeteDragon", face * CFrame.new(0, 29, -0.8), 15) then
@@ -691,12 +762,14 @@ local function entreeMonumentale(village: Instance)
 	local z0, z1 = pc.Z + Layout.PlazaRadius + 4, zP - 12
 	-- chemin pavé de la place jusqu'au portail (il n'y avait que de l'herbe entre les deux)
 	-- Lot 23 : il part 2 studs SOUS le bord rond de la place (dessus 0,6 contre 0,2) ; il en manquait 4, en herbe
+	-- Lot 24 (F457) : il continue derrière la herse jusque sur le dallage du Colisée (il s'arrêtait net sous l'arche)
 	local debut = pc.Z + Layout.PlazaRadius - 2
+	local fin = Layout.ColiseeCenter.Z - Arene.Colisee.RayonMur - 4
 	Build.part(
 		f,
 		"AvenueArene",
-		Vector3.new(18, 0.2, z1 + 14 - debut),
-		CFrame.new(0, 0.1, (debut + z1 + 14) / 2),
+		Vector3.new(18, 0.2, fin - debut),
+		CFrame.new(0, 0.1, (debut + fin) / 2),
 		hex("d6c4a8"),
 		Enum.Material.Pavement,
 		{ CanCollide = false }
@@ -708,17 +781,13 @@ local function entreeMonumentale(village: Instance)
 			brasero(f, Vector3.new(sx * (Layout.AvenueHalf - 3), 0, z), 4)
 		end
 	end
-	for _, sx in { -1, 1 } do
-		local liseret = Build.part(
-			f,
-			"AvenueRunes",
-			Vector3.new(0.4, 0.08, z1 - debut),
-			CFrame.new(sx * 4, 0.22, (debut + z1) / 2),
-			hex("ffc42e"),
-			Enum.Material.Neon,
-			{ CanCollide = false, CanQuery = false }
-		)
-		liseret.Transparency = 0.35
+	-- Lot 24 (F441) : petites runes serties dans le pavé, de chaque côté. C'étaient deux bandes jaunes, un marquage de route.
+	for k = 0, 5 do
+		for _, sx in { -1, 1 } do
+			local at = CFrame.new(sx * 7, 0.2, debut + 8 + k * 11) * CFrame.Angles(0, math.pi / 4, 0)
+			Build.part(f, "AvenueDalle", Vector3.new(1.9, 0.08, 1.9), at, hex("6e5a48"), Enum.Material.Slate, grave)
+			Build.part(f, "AvenueRunes", Vector3.new(0.9, 0.12, 0.9), at, Neon.OR, Enum.Material.Neon, grave)
+		end
 	end
 end
 
@@ -726,30 +795,58 @@ local function parvis(village: Instance, c: Vector3): { Frame }
 	local cfg = Arene.Colisee
 	local f = Build.make("Model", { Name = "ParvisArene", Parent = village })
 	local z = cfg.ParvisZ
-	local socle = Build.part(
+	-- Lot 24 (F459) : un vrai lutrin (socle rond, fût, tête de dragon d'or, livre des duels ouvert, blason qui luit au-dessus).
+	-- C'était une caisse brune. Même place, même invite.
+	local at = Vector3.new(0, 0, z)
+	local sansChoc = { CanCollide = false, CastShadow = false }
+	colonne(f, "PupitreMarche", at, 5.4, 0.5, PIERRE_SOMBRE, Enum.Material.Slate)
+	colonne(f, "PupitreMarche", at + Vector3.new(0, 0.5, 0), 4, 0.4, MARBRE, Enum.Material.Marble)
+	local socle = colonne(f, "PupitreArene", at + Vector3.new(0, 0.5, 0), 1.7, 2.5, MARBRE, Enum.Material.Marble)
+	local lit = CFrame.new(0, 3.75, z - 0.2) * CFrame.Angles(-0.42, 0, 0)
+	Build.part(f, "PupitrePlateau", Vector3.new(5, 0.4, 3.3), lit, BRONZE, Enum.Material.Metal)
+	Build.part(
 		f,
-		"PupitreArene",
-		Vector3.new(5, 3.5, 3),
-		CFrame.new(0, 1.75, z),
-		PIERRE_SOMBRE,
-		Enum.Material.Slate
+		"PupitreRebord",
+		Vector3.new(5, 0.7, 0.3),
+		lit * CFrame.new(0, 0.3, -1.6),
+		OR,
+		Enum.Material.Foil,
+		sansChoc
 	)
 	Build.part(
 		f,
-		"PupitrePlateau",
-		Vector3.new(6, 0.6, 4),
-		CFrame.new(0, 3.9, z - 0.3) * CFrame.Angles(-0.35, 0, 0),
-		BRONZE,
-		Enum.Material.Metal
+		"LivreCouverture",
+		Vector3.new(4.3, 0.14, 2.7),
+		lit * CFrame.new(0, 0.27, 0.1),
+		ROUGE,
+		Enum.Material.Leather,
+		sansChoc
 	)
+	for _, s in { -1, 1 } do
+		local page = lit * CFrame.new(s * 1, 0.42, 0.1) * CFrame.Angles(0, 0, s * 0.1)
+		Build.part(
+			f,
+			"LivrePage",
+			Vector3.new(1.96, 0.2, 2.4),
+			page,
+			hex("f6ecd2"),
+			Enum.Material.SmoothPlastic,
+			sansChoc
+		)
+	end
+	Sculptures.poser(f, "TeteDragon", CFrame.new(0, 1.2, z - 0.7), 2.4, {
+		Tete = { couleur = OR, matiere = Enum.Material.Metal },
+		Cornes = { couleur = hex("f1e6c8"), matiere = Enum.Material.Marble },
+		Yeux = { couleur = Neon.BRAISE, matiere = Enum.Material.Neon },
+	})
 	Build.part(
 		f,
 		"PupitreEmbleme",
-		Vector3.new(2, 2, 0.3),
-		CFrame.new(0, 2.2, z - 1.6) * CFrame.Angles(0, 0, math.pi / 4),
-		OR,
+		Vector3.new(1.1, 1.1, 0.25),
+		CFrame.new(0, 6.3, z) * CFrame.Angles(0, 0, math.pi / 4),
+		Neon.OR,
 		Enum.Material.Neon,
-		{ CanCollide = false }
+		sansChoc
 	)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "InviteArene"
@@ -764,7 +861,15 @@ local function parvis(village: Instance, c: Vector3): { Frame }
 	local listes = {}
 	for i, x in { -12, 12 } do
 		local cf = CFrame.lookAt(Vector3.new(x, 9, z + 6), Vector3.new(x, 9, z - 20))
-		local stele = Build.part(f, "SteleArene_" .. i, Vector3.new(10, 18, 2), cf, PIERRE_SOMBRE, Enum.Material.Slate)
+		Build.part(f, "SteleArene_" .. i, Vector3.new(10, 18, 2), cf, PIERRE_SOMBRE, TAILLEE)
+		-- Lot 24 (F460) : panneau sombre cerclé d'or, texte agrandi. À même la roche, deux petites lignes se perdaient en haut
+		-- d'une stèle aux trois quarts vide.
+		local encadre = { CanCollide = false, CastShadow = false }
+		local dos, devant = cf * CFrame.new(0, -0.1, -1.1), cf * CFrame.new(0, -0.1, -1.2)
+		Build.part(f, "SteleCadre", Vector3.new(9, 16.6, 0.3), dos, OR, Enum.Material.Foil, encadre)
+		local taille = Vector3.new(8.4, 16, 0.3)
+		local panneau =
+			Build.part(f, "StelePanneau", taille, devant, hex("2b2140"), Enum.Material.SmoothPlastic, encadre)
 		Build.part(
 			f,
 			"SteleCouronne",
@@ -778,13 +883,13 @@ local function parvis(village: Instance, c: Vector3): { Frame }
 		sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 		sg.PixelsPerStud = 40
 		sg.LightInfluence = 0
-		sg.Parent = stele
+		sg.Parent = panneau
 		local liste = Instance.new("Frame")
 		liste.BackgroundTransparency = 1
 		liste.Size = UDim2.fromScale(1, 1)
 		liste.Parent = sg
 		local lay = Instance.new("UIListLayout")
-		lay.Padding = UDim.new(0, 5)
+		lay.Padding = UDim.new(0, 6)
 		lay.HorizontalAlignment = Enum.HorizontalAlignment.Center
 		lay.VerticalAlignment = Enum.VerticalAlignment.Center
 		-- audit (F46) : sans cela, l'ordre alphabétique mettait le titre en dernier et « Ligne10 » après « Ligne1 »
@@ -794,23 +899,31 @@ local function parvis(village: Instance, c: Vector3): { Frame }
 		titre.Name = "Titre"
 		titre.LayoutOrder = 0
 		titre.BackgroundTransparency = 1
-		titre.Size = UDim2.new(1, -16, 0, 68)
+		titre.Size = UDim2.new(1, -24, 0, 104)
 		titre.Font = Enum.Font.FredokaOne
 		titre.TextScaled = true
-		Build.make("UITextSizeConstraint", { MaxTextSize = 36, Parent = titre }) -- audit : même taille sur les deux stèles
-		titre.TextColor3 = OR
-		titre.Text = if i == 1 then "Classement de l'arène" else "Rangs du serveur"
+		Build.make("UITextSizeConstraint", { MaxTextSize = 48, Parent = titre }) -- audit : même taille sur les deux stèles
+		titre.TextColor3 = hex("ffcf6e")
+		titre.Text = if i == 1 then "Classement\nde l'arène" else "Rangs\ndu serveur"
 		titre.Parent = liste
-		for l = 1, 10 do
+		local places = if i == 1 then 10 else 4 -- un serveur compte quatre joueurs : quatre grandes lignes
+		for l = 1, places do
 			local t = Instance.new("TextLabel")
 			t.Name = "Ligne" .. l
 			t.LayoutOrder = l
-			t.BackgroundTransparency = 1
-			t.Size = UDim2.new(1, -16, 0, 56)
+			-- une réglure par place : le tableau se lit comme un tableau, même presque vide
+			t.BackgroundColor3 = Color3.new(1, 1, 1)
+			t.BackgroundTransparency = if l % 2 == 1 then 0.9 else 0.94
+			t.Size = UDim2.new(1, -24, 0, if i == 1 then 43 else 110)
 			t.Font = Enum.Font.BuilderSansBold
 			t.TextScaled = true
 			t.TextColor3 = Color3.new(1, 1, 1)
 			t.Text = ""
+			Build.make("UICorner", { CornerRadius = UDim.new(0, 8), Parent = t })
+			-- un pseudo a jusqu'à vingt caractères : la ligne passe sur deux rangs au lieu de toucher les bords
+			local marge = UDim.new(0, 8)
+			Build.make("UIPadding", { PaddingLeft = marge, PaddingRight = marge, Parent = t })
+			Build.make("UITextSizeConstraint", { MaxTextSize = if i == 1 then 30 else 36, Parent = t })
 			t.Parent = liste
 		end
 		table.insert(listes, liste)

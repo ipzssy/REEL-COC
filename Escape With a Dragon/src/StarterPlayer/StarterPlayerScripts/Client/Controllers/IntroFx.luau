@@ -17,6 +17,7 @@
 --   F17 : la bulle se cache quand un menu est ouvert ;
 --   F68 : seul un nid AU SOL est proposé (depuis les bases de droite, le plus proche était un nid perché à 33 studs).
 
+local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -25,6 +26,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = game.ReplicatedStorage:WaitForChild("Shared")
 local Appareil = require(Shared.Util.Appareil)
+local Neon = require(Shared.Util.Neon)
 local Net = require(Shared.Net)
 local Layout = require(Shared.Config.Layout)
 local CheminLumiere = require(Shared.Logic.CheminLumiere)
@@ -39,6 +41,7 @@ local IntroFx = {}
 
 local lp = Players.LocalPlayer
 local OR = Color3.fromRGB(255, 214, 90)
+local OR_NEON = Neon.pour(OR) -- Lot 24 (F441) : le même or sur les pièces au néon, qui viraient au jaune citron
 local SON_ETAPE = "rbxassetid://121247814490694" -- son ORIGINAL déjà téléversé (passage de niveau)
 
 -- Commandes nommées selon l'appareil utilisé
@@ -201,7 +204,9 @@ local function colonne(cible: BasePart): (Attachment, Attachment)
 	local pied, haut = Instance.new("Attachment"), Instance.new("Attachment")
 	haut.Position = Vector3.new(0, 64, 0)
 	pied.Parent, haut.Parent = cible, cible
-	for _, c in { { 1.2, 0.8, 0.2 }, { 5.5, 4, 0.74 } } do
+	-- Lot 24 (F443) : le halo était un seul faisceau large, un rectangle pâle aux bords francs coupé net au pied. Trois
+	-- faisceaux de plus en plus larges et légers, qui naissent en douceur au-dessus du sol.
+	for _, c in { { 1.2, 0.8, 0.2 }, { 2.6, 2, 0.8 }, { 4.2, 3.2, 0.87 }, { 6, 4.6, 0.92 } } do
 		local b = Instance.new("Beam")
 		b.Name = "Colonne"
 		b.Attachment0, b.Attachment1 = pied, haut
@@ -210,7 +215,8 @@ local function colonne(cible: BasePart): (Attachment, Attachment)
 		b.Color = ColorSequence.new(OR:Lerp(Color3.new(1, 1, 1), 0.35), OR)
 		b.Width0, b.Width1 = c[1], c[2]
 		b.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, c[3]),
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.05, c[3]),
 			NumberSequenceKeypoint.new(0.5, c[3] + (1 - c[3]) * 0.4),
 			NumberSequenceKeypoint.new(1, 1),
 		})
@@ -224,14 +230,11 @@ end
 local function premierOeuf(parent: Instance, c: BasePart)
 	local l = Instance.new("PointLight")
 	l.Color = OR
-	l.Brightness = 5
-	l.Range = 30
 	l.Shadows = false
-	l.Parent = c
-	TweenService:Create(l, TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
-		Brightness = 2,
-		Range = 22,
-	}):Play()
+	local lampe = Instance.new("Attachment") -- au-dessus de l'œuf : placée en son centre, elle éclairait tout sauf lui
+	lampe.Position = Vector3.new(0, 3.5, 0)
+	lampe.Parent = c
+	l.Parent = lampe
 	local pe = Instance.new("ParticleEmitter")
 	pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 	pe.Color = ColorSequence.new(OR, Color3.new(1, 1, 1))
@@ -253,7 +256,7 @@ local function premierOeuf(parent: Instance, c: BasePart)
 		local p = Instance.new("Part")
 		p.Size = Vector3.new(0.25, 0.25, 1.35) -- un seizième du tour, à 3,3 studs du centre
 		p.Material = Enum.Material.Neon
-		p.Color = OR
+		p.Color = OR_NEON
 		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
 		p.CFrame = centre * CFrame.Angles(0, s * math.pi / 8, 0) * CFrame.new(3.3, 0, 0)
 		p.Parent = anneau
@@ -269,6 +272,12 @@ local function premierOeuf(parent: Instance, c: BasePart)
 		end
 		local k = os.clock() - t0
 		anneau:PivotTo(centre * CFrame.new(0, 0.3 * math.sin(k * 2), 0) * CFrame.Angles(0, k * 1.5, 0))
+		-- Lot 24 (F434) : réglée pour la nuit, cette lumière brûlait en plein jour l'herbe, les arbres et l'œuf lui-même :
+		-- tout était jaune. Faible le jour (midi), pleine la nuit, avec la même respiration.
+		local nuit = math.clamp((math.abs(Lighting.ClockTime - 12) - 4) / 3, 0, 1)
+		local souffle = 0.5 + 0.5 * math.sin(k * 3.5)
+		l.Brightness = (0.35 + 0.35 * souffle) + (0.8 + 1.2 * souffle) * nuit
+		l.Range = 14 + 2 * souffle + 7 * nuit
 	end)
 	local rayons = Instance.new("ParticleEmitter")
 	rayons.Texture = "rbxasset://textures/particles/sparkles_main.dds"
@@ -377,10 +386,12 @@ local function couveuseSpectacle(parent: Instance, inc: Instance)
 	end)
 end
 
-local function halo(parent: Instance, objet: Instance)
+-- voile : part d'or posée sur l'objet au plus fort. Lot 24 (F434) : à 0,4 l'œuf perdait ses propres couleurs
+local function halo(parent: Instance, objet: Instance, voile: number?)
+	local v = voile or 0.4
 	local h = Instance.new("Highlight")
 	h.FillColor = OR
-	h.FillTransparency = 0.6
+	h.FillTransparency = 1 - v
 	h.OutlineColor = Color3.new(1, 1, 1)
 	h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
 	h.Adornee = objet
@@ -388,7 +399,7 @@ local function halo(parent: Instance, objet: Instance)
 	TweenService:Create(
 		h,
 		TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-		{ FillTransparency = 0.9 }
+		{ FillTransparency = 1 - v / 4 }
 	):Play()
 end
 
@@ -418,7 +429,7 @@ local function construireAnneaux(parent: Instance)
 			local p = Instance.new("Part")
 			p.Size = Vector3.new(1.2, 1.2, 3.8)
 			p.Material = Enum.Material.Neon
-			p.Color = if k == 1 then OR else Color3.fromRGB(140, 220, 255)
+			p.Color = if k == 1 then OR_NEON else Neon.pour(Color3.fromRGB(140, 220, 255))
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
 			p.CFrame = centre
 				* CFrame.new(math.cos(a) * R, math.sin(a) * R, 0)
@@ -659,11 +670,11 @@ local function majRepere()
 	if e == "oeuf" and b then
 		local p, invite = oeufVise()
 		if p then
-			halo(f, p)
+			halo(f, p, 0.16)
 			local c = ancre(f, p.Position)
 			etat.cible, etat.invite = c, invite
 			etat.route = CheminLumiere.versNid(reperes(b), { x = p.Position.X, z = p.Position.Z })
-			colonne(c)
+			colonne(c).Position = Vector3.new(0, p.Size.Y / 2 + 0.5, 0) -- F434 : elle part au-dessus de l'œuf, pas de son milieu
 			premierOeuf(f, c)
 			task.spawn(ouverture, p.Position)
 		end
@@ -875,10 +886,10 @@ local function suivre()
 		if root and c then
 			local local_ = c.CFrame:PointToObjectSpace(root.Position)
 			if math.abs(local_.Z) < 6 and Vector2.new(local_.X, local_.Y).Magnitude < 11 then
-				colorerAnneau(etat.prochain, Color3.fromRGB(110, 255, 140))
+				colorerAnneau(etat.prochain, Neon.pour(Color3.fromRGB(110, 255, 140)))
 				son()
 				etat.prochain += 1
-				colorerAnneau(etat.prochain, OR)
+				colorerAnneau(etat.prochain, OR_NEON)
 				guider(etat.repere)
 				if etat.prochain > #etat.anneaux then
 					etat.envoye = true

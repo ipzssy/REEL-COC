@@ -6,9 +6,10 @@
   "automatiquement** (bancs hors ligne), **vu en jeu** (regardé ou mesuré dans une vraie partie, profil d'essai isolé).",
   "",
   "Deux limites à connaître. Du 22 au 24 décembre, la plupart des essais ont été faits avec la fenêtre de Studio réduite :",
-  "l'interface et les mesures y sont réelles, mais la 3D n'est pas affichée. Le 24 décembre, une demi-heure Studio affiché a permis",
-  "de juger la 3D et les images par seconde. Le décor corrigé ensuite (lot 23, F396 à F430) n'a été vu qu'en rendu : il reste",
-  "« à regarder ». Téléphones, tablettes et télé sont **simulés** par Studio, jamais de vrais appareils.",
+  "l'interface et les mesures y sont réelles, mais la 3D n'est pas affichée. Le 24 décembre, deux séances Studio affiché (une",
+  "demi-heure, puis un quart d'heure) ont permis de juger la 3D et les images par seconde, corrections du lot 23 comprises. Ce qui a",
+  "été repris ensuite (lot 24, F434 à F482) n'a été vu qu'en rendu ou mesuré en jeu : l'image reste « à regarder ». Téléphones,",
+  "tablettes et télé sont **simulés** par Studio, jamais de vrais appareils.",
   "",
   "Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/` (« planche 10 » = fichiers `10…`). Le jeu n'est pas publié ; la sauvegarde",
   "personnelle n'est jamais utilisée."
@@ -37,7 +38,7 @@
   [
    "Performances acceptables",
    "EN PARTIE",
-   "60 images par seconde (plafond) avec quatre bases complètes et dans les 12 biomes, sur PC ; scène de fusion à 49,7 avant correction ; vrais téléphones non mesurés"
+   "60 images par seconde (plafond) avec quatre bases complètes, dans les biomes, en poursuite et pendant une éclosion, sur PC ; 54,5 pendant la fusion ; à remesurer après le lot 24 ; vrais téléphones non mesurés"
   ],
   [
    "Essais sur de vrais appareils",
@@ -922,8 +923,8 @@
    "repro": "Regarder le sanctuaire englouti",
    "cause": "Même cause que F80, étang posé au-dessus de sa rive",
    "fix": "Brume retirée, eau posée au niveau de la rive",
-   "etat": "PS",
-   "preuve": "Brume vue en jeu ; bord de l'étang à regarder, Studio affiché"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance : étang et brume des biomes 4 et 10"
   },
   {
    "id": "F82",
@@ -999,8 +1000,8 @@
    "repro": "S'approcher du bord",
    "cause": "Facettes tordues et première colonne trop loin",
    "fix": "Parois refaites, une colonne à chaque sommet, visibles des deux côtés",
-   "etat": "PS",
-   "preuve": "Vu le 24/12 ; corrigé au lot 23 ; Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance : plus de trou entre les biomes 2 et 3"
   },
   {
    "id": "F93",
@@ -1165,7 +1166,7 @@
    "cause": "Un seul faisceau plat",
    "fix": "Rideaux de lumière",
    "etat": "PS",
-   "preuve": "Vu le 24/12 : mer unie et chemin coupé net ; mer de nuages et îlots au lot 23 ; Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+   "preuve": "Vu le 24/12 : bords du rideau encore droits. Trois largeurs superposées au lot 24 ; en jeu, il s'allume sur 360 studs la nuit ; image à regarder"
   },
   {
    "id": "F95",
@@ -1637,8 +1638,8 @@
    "repro": "Rejoindre le jeu pour la première fois",
    "cause": "L'œuf était trouvé avant l'arrivée du personnage et le plan était compté comme vu",
    "fix": "Le plan attend le personnage (15 s au plus)",
-   "etat": "PS",
-   "preuve": "Vu le 24/12 : une boule rose et un cerisier passaient devant l'œuf ; caméra déplacée au lot 23, à revoir"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance : l'œuf est dégagé pendant tout le plan ; sa lumière trop forte est la fiche F434"
   },
   {
    "id": "F141",
@@ -1703,8 +1704,8 @@
    "repro": "Regarder un cristal de près",
    "cause": "Une pièce rectangulaire en verre",
    "fix": "Deux formes à facettes, même taille et même nombre de pièces",
-   "etat": "PS",
-   "preuve": "Vu le 24/12 : cristaux posés à côté du toit ; socle rond et pose exacte au lot 23 ; Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance : cristaux du village et du collecteur ; ceux des socles du Roll sont refaits au lot 24 (F469)"
   },
   {
    "id": "F146",
@@ -3287,8 +3288,8 @@
    "repro": "Regarder l'abreuvoir des lézards",
    "cause": "Eau et pierre exactement à la même hauteur",
    "fix": "Eau remontée au-dessus du bac",
-   "etat": "PS",
-   "preuve": "Vu le 24/12 : l'eau était une plaque ; vraie auge creuse au lot 23 ; Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance ; planche 28a"
   },
   {
    "id": "F290",
@@ -3299,7 +3300,7 @@
    "cause": "Distance fausse depuis que les bases sont réduites",
    "fix": "Bannières collées contre la tour",
    "etat": "PS",
-   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+   "preuve": "Vu le 24/12 : deux cerisiers cachaient les bannières. Déplacés, bannières rouges au lot 24 ; Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d"
   },
   {
    "id": "F291",
@@ -3320,8 +3321,8 @@
    "repro": "Regarder de près fleurs, trophées et lanternes",
    "cause": "Pièces posées un peu trop haut ou trop loin",
    "fix": "Cinq familles de pièces remises au contact",
-   "etat": "PS",
-   "preuve": "Vu le 24/12 : fleurs en boules ; vraies fleurs au lot 23 ; Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance ; planche 28a"
   },
   {
    "id": "F293",
@@ -3331,8 +3332,8 @@
    "repro": "Regarder de près les statues de la piste",
    "cause": "Queue mal placée et une crête en trop",
    "fix": "Queue recollée, dernière crête retirée",
-   "etat": "PS",
-   "preuve": "Vu le 24/12 : statue en cubes ; tête sculptée au lot 23 ; Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance"
   },
   {
    "id": "F294",
@@ -4464,8 +4465,8 @@
    "repro": "Regarder l'entrée d'une base à neuf Rebirths",
    "cause": "Un décor de l'ancienne base, resté devant la nouvelle entrée",
    "fix": "Arche retirée, bannières ramenées sur les remparts",
-   "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance"
   },
   {
    "id": "F397",
@@ -4475,8 +4476,8 @@
    "repro": "Lire le compteur depuis l'entrée",
    "cause": "Le panneau était à moitié dans la pierre",
    "fix": "Relevé, incliné vers le joueur, devant la margelle",
-   "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance ; planche 28a"
   },
   {
    "id": "F398",
@@ -4486,8 +4487,8 @@
    "repro": "Regarder les socles du Roll",
    "cause": "Cerclages prévus pour les anciens socles",
    "fix": "Retirés au Roll, fins autour des incubateurs",
-   "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance"
   },
   {
    "id": "F399",
@@ -4497,8 +4498,8 @@
    "repro": "Remplir le collecteur et le regarder de près",
    "cause": "Coque en verre qui prend la couleur de l'eau ; cœur lumineux resté à l'origine du monde",
    "fix": "Coque lisse, cœur ambré soudé au centre, bassin refait",
-   "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; orbes à voir en jeu"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance, base complète, orbes en vol ; planche 28a"
   },
   {
    "id": "F400",
@@ -4508,8 +4509,8 @@
    "repro": "Regarder un habitat fermé",
    "cause": "Sceau au néon sans dessin",
    "fix": "Runes sobres gravées",
-   "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance"
   },
   {
    "id": "F401",
@@ -4520,7 +4521,7 @@
    "cause": "Matière « herbe » sur une boule rose",
    "fix": "Feuillage lisse",
    "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+   "preuve": "Vu le 24/12 : feuillage lisse, mais les arches de fleurs restaient des boules. Reprises au lot 24 ; Rendu Blender de la vraie construction ; à regarder dans Roblox"
   },
   {
    "id": "F402",
@@ -4530,8 +4531,8 @@
    "repro": "Regarder les tours",
    "cause": "Cônes imités avec des blocs",
    "fix": "Vraie forme de cône, tuiles",
-   "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance"
   },
   {
    "id": "F403",
@@ -4541,8 +4542,8 @@
    "repro": "Regarder le tapis vert",
    "cause": "Pièces provisoires",
    "fix": "Cristaux taillés, pièce frappée",
-   "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance ; planche 28a"
   },
   {
    "id": "F404",
@@ -4552,8 +4553,8 @@
    "repro": "Compter les triangles d'une base complète",
    "cause": "Même modèle détaillé pour une griffe de 3 studs et une statue de 17",
    "fix": "Versions légères sous 10 studs : tête 19 774 → 3 656, griffe 4 980 → 820",
-   "etat": "PS",
-   "preuve": "Mesuré dans Studio ; silhouette comparée sur rendu ; images par seconde à remesurer"
+   "etat": "PSV",
+   "preuve": "Mesuré le 24/12, Studio affiché : 607 000 → 491 000 triangles vus des incubateurs, 482 000 → 380 000 dans une base complète ; 60 images par seconde"
   },
   {
    "id": "F405",
@@ -4563,8 +4564,8 @@
    "repro": "Marcher de la base 3 à la place",
    "cause": "Placement en cercle sans regarder les allées",
    "fix": "Allées libres ; l'avenue de l'arène touche la place",
-   "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance ; planche 28a"
   },
   {
    "id": "F406",
@@ -4574,8 +4575,8 @@
    "repro": "Regarder une lanterne de nuit",
    "cause": "Modèle sans verre ni lumière propre",
    "fix": "Verre ambré allumé, lanternes moins nombreuses et mieux placées",
-   "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance, de jour et de nuit ; planche 28a"
   },
   {
    "id": "F407",
@@ -4585,8 +4586,8 @@
    "repro": "Faire le tour d'un panneau",
    "cause": "Pièces provisoires",
    "fix": "Tentures au dos, contour sombre des titres, vraies coupes",
-   "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance ; planche 28a"
   },
   {
    "id": "F408",
@@ -4596,8 +4597,8 @@
    "repro": "Faire le tour du Colisée",
    "cause": "Géométrie de prototype",
    "fix": "Arcades en plein cintre, trône sculpté, crocs, herses et gradins refaits",
-   "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance ; planche 28a"
   },
   {
    "id": "F409",
@@ -4618,8 +4619,8 @@
    "repro": "Passer la porte",
    "cause": "Cristaux laissés en néon plat",
    "fix": "Vrais cristaux à facettes",
-   "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance ; planche 28b"
   },
   {
    "id": "F411",
@@ -4629,8 +4630,8 @@
    "repro": "Arriver au premier nid par le chemin",
    "cause": "Coquille de cristal trop haute, ouverte vers la falaise",
    "fix": "Abaissée et tournée vers le chemin",
-   "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance ; planche 28b"
   },
   {
    "id": "F412",
@@ -4640,8 +4641,8 @@
    "repro": "Voler jusqu'au nid perché",
    "cause": "Strate de falaise redimensionnée en guise de support",
    "fix": "Piton taillé exprès pour les douze nids perchés ; rocher volant retiré",
-   "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance ; planche 28b"
   },
   {
    "id": "F413",
@@ -4651,8 +4652,8 @@
    "repro": "Regarder les champignons et les cristaux",
    "cause": "Teinte du biome multipliée par la couleur propre du maillage",
    "fix": "Copies claires des douze maillages lumineux",
-   "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance ; planche 28b"
   },
   {
    "id": "F414",
@@ -4663,7 +4664,7 @@
    "cause": "Empilement de pavés dans la maquette",
    "fix": "Nappes courbes, écume à la base ; nuages sous les chutes du palais",
    "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+   "preuve": "Vu le 24/12 : bonnes cascades ; chutes des îles volantes encore en pavés de néon (biomes 9 et 12). Nappes courbes au lot 24 ; Rendu Blender de la vraie construction ; à regarder dans Roblox"
   },
   {
    "id": "F415",
@@ -4674,7 +4675,7 @@
    "cause": "Surface posée à plat, bord en dents de scie",
    "fix": "Un plan par rive, berges de pierre et de roseaux",
    "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+   "preuve": "Vu le 24/12 : bon aux biomes 4 et 6 ; bassin du biome 1 et oasis du biome 3 repris au lot 24 ; Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28e"
   },
   {
    "id": "F416",
@@ -4685,7 +4686,7 @@
    "cause": "Membrane entière en néon",
    "fix": "Voile translucide où les os se lisent",
    "etat": "PS",
-   "preuve": "Défaut vu le 24/12, Studio affiché ; correction à regarder"
+   "preuve": "Vu le 24/12 : la membrane de Fulgurion laissait voir le contour. Pleine au lot 24 ; À regarder dans Roblox"
   },
   {
    "id": "F417",
@@ -4696,7 +4697,7 @@
    "cause": "Sol blanc pur ; nuages bleu nuit",
    "fix": "Sol et exposition adoucis ; nuages clairs",
    "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+   "preuve": "Vu le 24/12 : bon au biome 9 ; nuages du biome 12 encore translucides, opaques au lot 24 ; À regarder dans Roblox"
   },
   {
    "id": "F418",
@@ -4717,8 +4718,8 @@
    "repro": "Regarder « Prairie enchantée » depuis la base",
    "cause": "Lettres au néon épaisses d'un demi-stud",
    "fix": "Lettres fines, blanc adouci",
-   "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance ; planche 28b"
   },
   {
    "id": "F420",
@@ -4729,7 +4730,7 @@
    "cause": "Pièces retirées une par une, leur moitié lumineuse restait",
    "fix": "Un décor est retiré en entier",
    "etat": "PS",
-   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+   "preuve": "Vu le 24/12 : roseaux du biome 10 noyés, relevés au lot 24 ; À regarder dans Roblox"
   },
   {
    "id": "F421",
@@ -4772,8 +4773,8 @@
    "repro": "Fuir devant un feuillage",
    "cause": "Texte vert sans contour",
    "fix": "Cadre sombre et contour",
-   "etat": "PS",
-   "preuve": "À voir en jeu"
+   "etat": "PSV",
+   "preuve": "Vu en jeu pendant une vraie poursuite : texte cerné sur cadre sombre, lisible devant les arbres"
   },
   {
    "id": "F425",
@@ -4805,8 +4806,8 @@
    "repro": "Fusionner deux dragons",
    "cause": "Griffes et éclats devant la caméra ; panneaux de la base laissés allumés",
    "fix": "Dragons tournés vers la caméra, éclats réduits, panneaux masqués, portrait aux couleurs de la mutation",
-   "etat": "PS",
-   "preuve": "Mesuré en jeu : panneaux de la base masqués, puis rendus ; image à regarder ; 49,7 images par seconde avant correction, à remesurer"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance ; planche 28c ; 54,5 images par seconde (49,7 avant)"
   },
   {
    "id": "F428",
@@ -4827,8 +4828,8 @@
    "repro": "Regarder la fin du compte à rebours",
    "cause": "Lumière et poutre trop fortes, rubans jamais éteints",
    "fix": "Lumière réduite, rubans éteints à l'éclosion, socle refait",
-   "etat": "PS",
-   "preuve": "À voir en jeu"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12 après correction, Studio affiché, 2e séance ; planche 28c"
   },
   {
    "id": "F430",
@@ -4838,8 +4839,8 @@
    "repro": "Entrer dans le jeu",
    "cause": "La hauteur de la barre de Roblox arrivait après l'affichage",
    "fix": "L'écran attend cette hauteur, 1,5 s au plus",
-   "etat": "PS",
-   "preuve": "À voir en jeu"
+   "etat": "PSV",
+   "preuve": "Vu en jeu au téléphone simulé, deux arrivées : l'écran ne bouge plus"
   },
   {
    "id": "F431",
@@ -4873,6 +4874,578 @@
    "fix": "Titre sur une ligne, sous la jauge ou la consigne ; notifications dessous ; carte de l'œuf sur une ligne",
    "etat": "PSV",
    "preuve": "Vu en jeu sur téléphone simulé, relevé automatique : aucune superposition ; planche 27f"
+  },
+  {
+   "id": "F434",
+   "g": "P1",
+   "titre": "Premier œuf noyé dans une lumière jaune",
+   "lieu": "Introduction",
+   "repro": "Arriver avec un profil neuf, en plein jour",
+   "cause": "Lumière et voile d'or réglés pour la nuit",
+   "fix": "Lumière qui suit l'heure, voile d'or réduit, l'œuf garde ses couleurs",
+   "etat": "PS",
+   "preuve": "Mesuré en jeu, Studio réduit : valeurs de jour appliquées ; image à regarder"
+  },
+  {
+   "id": "F435",
+   "g": "P2",
+   "titre": "Deux bannières plantées dans le chemin doré du débutant",
+   "lieu": "Village",
+   "repro": "Suivre le chemin doré jusqu'à la zone sauvage",
+   "cause": "Posées dans l'intervalle de deux haies",
+   "fix": "Reculées contre les haies",
+   "etat": "PSV",
+   "preuve": "Mesuré en jeu, Studio réduit : chemin libre"
+  },
+  {
+   "id": "F436",
+   "g": "P2",
+   "titre": "« Fusionner » et pancartes des lézards affichés pendant les scènes",
+   "lieu": "Fusion, éclosion, Rebirth",
+   "repro": "Lancer une fusion près de l'autel",
+   "cause": "Les scènes ne masquaient que l'écran de jeu",
+   "fix": "Touches et pancartes cachées pendant la scène, rendues après",
+   "etat": "PSV",
+   "preuve": "Mesuré en jeu, Studio réduit"
+  },
+  {
+   "id": "F437",
+   "g": "P2",
+   "titre": "Rebirth : caméra dans un panneau, éclair tout blanc, petit titre",
+   "lieu": "Rebirth",
+   "repro": "Faire un Rebirth",
+   "cause": "Plans calculés pour l'ancienne orientation des bases",
+   "fix": "Plans refaits dans le repère de la base, éclair bref, grand titre",
+   "etat": "PS",
+   "preuve": "Trajet de caméra vérifié hors ligne dans les quatre bases ; joué en jeu (9,5 s) ; image à regarder ; planche 28c (avant)"
+  },
+  {
+   "id": "F438",
+   "g": "P3",
+   "titre": "Carte de résultat par-dessus les cornes et les ailes",
+   "lieu": "Éclosion, fusion",
+   "repro": "Faire éclore un grand dragon",
+   "cause": "Scène centrée sans tenir compte de la carte",
+   "fix": "Scène décalée du côté libre",
+   "etat": "PS",
+   "preuve": "Cadrage calculé sur dix écrans ; image à regarder"
+  },
+  {
+   "id": "F439",
+   "g": "P3",
+   "titre": "Ligne sombre dans le pavage de la cour",
+   "lieu": "Bases",
+   "repro": "Regarder l'entrée de la cour",
+   "cause": "Deux dallages superposés",
+   "fix": "Bord à bord, à la même hauteur",
+   "etat": "PS",
+   "preuve": "Rendu Blender de la vraie construction ; à regarder dans Roblox"
+  },
+  {
+   "id": "F440",
+   "g": "P3",
+   "titre": "« La nuit tombe » affiché à l'arrivée, en fin de nuit",
+   "lieu": "Écran de jeu",
+   "repro": "Entrer dans le jeu la nuit",
+   "cause": "L'annonce partait au démarrage du serveur",
+   "fix": "Pas d'annonce au démarrage",
+   "etat": "PS",
+   "preuve": "À voir en arrivant de nuit"
+  },
+  {
+   "id": "F441",
+   "g": "P2",
+   "titre": "Tout l'or lumineux s'affiche jaune citron",
+   "lieu": "Partout",
+   "repro": "Regarder une rune ou une lampe allumée",
+   "cause": "Roblox éclaircit et sature les pièces au néon : un or devient citron, une couleur pâle devient blanche",
+   "fix": "Loi mesurée sur douze couleurs de vraies images, puis inversée (`Util/Neon`) : on écrit la couleur voulue",
+   "etat": "PS",
+   "preuve": "Test `neon` : loi juste à 14 sur 255 près ; image à regarder"
+  },
+  {
+   "id": "F442",
+   "g": "P1",
+   "titre": "Éclosion : le corps du dragon arrivait après ses ornements",
+   "lieu": "Éclosion",
+   "repro": "Faire éclore un œuf",
+   "cause": "Dragon créé au moment de l'éclat, puis téléchargé",
+   "fix": "Créé et chargé pendant que l'œuf tremble",
+   "etat": "PSV",
+   "preuve": "Mesuré en jeu, Studio réduit : le corps est là dès que l'œuf s'ouvre"
+  },
+  {
+   "id": "F443",
+   "g": "P3",
+   "titre": "Halo du compte à rebours : rectangle pâle aux bords francs",
+   "lieu": "Introduction, incubateur",
+   "repro": "Regarder la fin du compte à rebours",
+   "cause": "Un seul faisceau large",
+   "fix": "Trois largeurs superposées",
+   "etat": "PS",
+   "preuve": "À regarder dans Roblox"
+  },
+  {
+   "id": "F444",
+   "g": "P3",
+   "titre": "Quatre cerisiers au même endroit dans les quatre bases",
+   "lieu": "Bases",
+   "repro": "Regarder les bases du ciel",
+   "cause": "Même décor répété sans air",
+   "fix": "Deux cerisiers, contre le mur du fond",
+   "etat": "PS",
+   "preuve": "Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d"
+  },
+  {
+   "id": "F445",
+   "g": "P2",
+   "titre": "Arbres en boules sur un bâton, cailloux en pavés noirs",
+   "lieu": "Bases",
+   "repro": "Regarder la cour",
+   "cause": "Pièces provisoires",
+   "fix": "Arbres, buissons et rochers du kit de décor",
+   "etat": "PS",
+   "preuve": "Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d"
+  },
+  {
+   "id": "F446",
+   "g": "P2",
+   "titre": "Statue centrale kaki le jour, verte la nuit, sur un cube nu",
+   "lieu": "Village",
+   "repro": "Regarder le « Gardien d'Or »",
+   "cause": "Or pâle sous une lumière bleue",
+   "fix": "Or franc, lumière chaude, plinthe ornée, plaque visible",
+   "etat": "PS",
+   "preuve": "Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d"
+  },
+  {
+   "id": "F447",
+   "g": "P2",
+   "titre": "Lampes d'entrée des bases : un cube jaune pendu à une potence",
+   "lieu": "Bases",
+   "repro": "Regarder l'entrée",
+   "cause": "Pièce provisoire",
+   "fix": "Lanternes du village en plus petit, qui éclairent",
+   "etat": "PS",
+   "preuve": "Verre dans sa cage, mesuré en jeu ; Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d"
+  },
+  {
+   "id": "F448",
+   "g": "P2",
+   "titre": "Base à neuf Rebirths plus sombre que les autres, tissus en toile de jute",
+   "lieu": "Bases, 9e Rebirth",
+   "repro": "Regarder une base à neuf Rebirths",
+   "cause": "Sol violet foncé, tissu doré",
+   "fix": "Marbre ivoire et or, tissus pourpres",
+   "etat": "PS",
+   "preuve": "Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d"
+  },
+  {
+   "id": "F449",
+   "g": "P3",
+   "titre": "Collecteur : anneau de runes brisé, griffes posées sur l'eau",
+   "lieu": "Bases",
+   "repro": "Regarder le bassin de près",
+   "cause": "Segments trop courts, rochers trop hauts",
+   "fix": "Segments joints aux angles, rochers posés au fond",
+   "etat": "PS",
+   "preuve": "Rendu Blender de la vraie construction ; à regarder dans Roblox"
+  },
+  {
+   "id": "F450",
+   "g": "P3",
+   "titre": "Paniers des lézards : trois tambours pleins",
+   "lieu": "Bases",
+   "repro": "Regarder le coin des lézards",
+   "cause": "Pièces provisoires",
+   "fix": "Paniers ouverts, cerclés, garnis de paille",
+   "etat": "PS",
+   "preuve": "Rendu Blender de la vraie construction ; à regarder dans Roblox"
+  },
+  {
+   "id": "F451",
+   "g": "P2",
+   "titre": "L'allée du village finit dans l'herbe avant la porte de la base",
+   "lieu": "Village",
+   "repro": "Marcher de la place à sa base",
+   "cause": "Allée arrêtée 8 studs trop tôt",
+   "fix": "Parvis rond pavé au croisement",
+   "etat": "PS",
+   "preuve": "Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d"
+  },
+  {
+   "id": "F452",
+   "g": "P2",
+   "titre": "Façade du Colisée presque noire",
+   "lieu": "Colisée",
+   "repro": "Regarder le Colisée depuis le village",
+   "cause": "À contre-jour toute la journée, pierre trop sombre",
+   "fix": "Pierre claire, grands braseros",
+   "etat": "PS",
+   "preuve": "Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d"
+  },
+  {
+   "id": "F453",
+   "g": "P2",
+   "titre": "Arcades coupées par les piliers de la porte, créneaux épars",
+   "lieu": "Colisée",
+   "repro": "Regarder la porte",
+   "cause": "Travées calculées sans la porte",
+   "fix": "Bannières à la place, un créneau par travée, blasons",
+   "etat": "PS",
+   "preuve": "Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d"
+  },
+  {
+   "id": "F454",
+   "g": "P3",
+   "titre": "Frise du Colisée en tôle d'usine",
+   "lieu": "Colisée",
+   "repro": "Regarder la frise de près",
+   "cause": "Mauvaise matière",
+   "fix": "Métal lisse",
+   "etat": "PS",
+   "preuve": "Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d"
+  },
+  {
+   "id": "F455",
+   "g": "P3",
+   "titre": "Longues barres dorées sur les toits",
+   "lieu": "Colisée",
+   "repro": "Regarder les tours",
+   "cause": "Épis provisoires",
+   "fix": "Boule, hampe fine, fanion",
+   "etat": "PS",
+   "preuve": "Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d"
+  },
+  {
+   "id": "F456",
+   "g": "P3",
+   "titre": "Mur nu sous le trône, en face de la caméra de combat",
+   "lieu": "Colisée",
+   "repro": "Lancer un duel",
+   "cause": "Rien n'y avait été posé",
+   "fix": "Grande tenture aux armes du Colisée",
+   "etat": "PS",
+   "preuve": "Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d"
+  },
+  {
+   "id": "F457",
+   "g": "P2",
+   "titre": "Arche du Colisée ouverte, mais un mur invisible arrête le joueur",
+   "lieu": "Colisée",
+   "repro": "Marcher vers l'arche",
+   "cause": "L'arène s'ouvre par le pupitre, pas par l'arche",
+   "fix": "Herse fermée, on voit la piste au travers",
+   "etat": "PSV",
+   "preuve": "Mesuré en jeu, Studio réduit : le joueur s'arrête à la herse ; « Entrer dans l'arène » au pupitre ; planche 28d"
+  },
+  {
+   "id": "F458",
+   "g": "P3",
+   "titre": "Nom du Colisée brun sur gris, illisible",
+   "lieu": "Colisée",
+   "repro": "Lire le nom depuis la place",
+   "cause": "Contraste trop faible",
+   "fix": "Lettres d'or sur bois sombre cerclé d'or",
+   "etat": "PS",
+   "preuve": "Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d"
+  },
+  {
+   "id": "F459",
+   "g": "P3",
+   "titre": "Pupitre d'inscription : un simple bloc",
+   "lieu": "Colisée",
+   "repro": "S'approcher du pupitre",
+   "cause": "Pièce provisoire",
+   "fix": "Lutrin sculpté, livre des duels ouvert",
+   "etat": "PS",
+   "preuve": "Rendu Blender de la vraie construction ; à regarder dans Roblox"
+  },
+  {
+   "id": "F460",
+   "g": "P2",
+   "titre": "Stèles des combattants : deux petites lignes perdues dans la pierre",
+   "lieu": "Colisée",
+   "repro": "Lire une stèle",
+   "cause": "Texte trop petit, à même la roche",
+   "fix": "Panneau sombre cerclé d'or, texte agrandi",
+   "etat": "PS",
+   "preuve": "Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d"
+  },
+  {
+   "id": "F461",
+   "g": "P3",
+   "titre": "Orbes et traînées des tornades claires brûlées en blanc",
+   "lieu": "Bases, cinq stades de tornade",
+   "repro": "Regarder la tornade au stade Solaire ou Céleste",
+   "cause": "Couleurs pâles au néon",
+   "fix": "Couleurs franches et corrigées",
+   "etat": "PS",
+   "preuve": "À regarder dans Roblox"
+  },
+  {
+   "id": "F462",
+   "g": "P3",
+   "titre": "Deux lézards au repos cachent le compteur du collecteur",
+   "lieu": "Bases",
+   "repro": "Lire le compteur depuis l'entrée",
+   "cause": "Couloirs à 2 studs du milieu",
+   "fix": "Attente de part et d'autre du compteur",
+   "etat": "PSV",
+   "preuve": "Mesuré en jeu, Studio réduit avec dix lézards"
+  },
+  {
+   "id": "F463",
+   "g": "P2",
+   "titre": "Yeux, cristaux et veines des créatures blancs ou d'une autre couleur",
+   "lieu": "43 dragons sur 93, 46 lézards sur 60",
+   "repro": "Comparer une créature à sa fiche",
+   "cause": "Même défaut du néon que F441",
+   "fix": "Couleur du catalogue rétablie",
+   "etat": "PS",
+   "preuve": "Test `neon` sur les 153 créatures ; image à regarder"
+  },
+  {
+   "id": "F464",
+   "g": "P2",
+   "titre": "Une rune gravée ressemblait à un signe repris par des groupes extrémistes",
+   "lieu": "Bases, crâne d'entrée et habitats fermés",
+   "repro": "Regarder les gravures",
+   "cause": "Rune ancienne prise comme simple motif",
+   "fix": "Retirée partout, remplacée par trois coups de griffe",
+   "etat": "PSV",
+   "preuve": "Recomptée sur les maillages dans Studio : zéro"
+  },
+  {
+   "id": "F465",
+   "g": "P1",
+   "titre": "Éclosion d'un dragon muté : une couronne treize fois trop grande cache la scène",
+   "lieu": "Éclosion, fusion",
+   "repro": "Faire éclore un dragon Or",
+   "cause": "Les ornements retirés de loin ne suivaient pas la taille du dragon",
+   "fix": "Remis à la taille du dragon quand il revient",
+   "etat": "PSTV",
+   "preuve": "Test `mutationfx` ; mesuré en jeu sur une éclosion et une fusion : proportion constante"
+  },
+  {
+   "id": "F466",
+   "g": "P2",
+   "titre": "Veines des dragons assombries qui changent de teinte",
+   "lieu": "Bases",
+   "repro": "Comparer un dragon posé et sa carte",
+   "cause": "On assombrissait la couleur du néon, pas la couleur vue",
+   "fix": "On assombrit ce que l'œil voit",
+   "etat": "PS",
+   "preuve": "À regarder dans Roblox"
+  },
+  {
+   "id": "F467",
+   "g": "P2",
+   "titre": "Lézards qui traversent la margelle, l'abreuvoir, les paniers et la pancarte « Vente »",
+   "lieu": "Bases",
+   "repro": "Regarder dix lézards travailler",
+   "cause": "Couloirs droits tracés sans regarder le décor",
+   "fix": "Dix trajets calculés entre les meubles ; pancarte devant eux",
+   "etat": "PSTV",
+   "preuve": "Test `basereference` (dix trajets) ; suivi en jeu pendant 55 s ; planche 28e"
+  },
+  {
+   "id": "F468",
+   "g": "P3",
+   "titre": "Un joueur pouvait tomber derrière la herse et y rester",
+   "lieu": "Colisée",
+   "repro": "Voler puis se laisser tomber entre la herse et le mur",
+   "cause": "Vide de deux studs",
+   "fix": "Rempli jusqu'au mur et jusqu'au-dessus de l'arche",
+   "etat": "PSV",
+   "preuve": "Mesuré en jeu, Studio réduit : plus de vide"
+  },
+  {
+   "id": "F469",
+   "g": "P2",
+   "titre": "Socles et levier du Roll : planchettes dorées, cristaux en barres de verre, taches jaunes",
+   "lieu": "Bases",
+   "repro": "Regarder les socles de près",
+   "cause": "Pièces provisoires",
+   "fix": "Quatre vraies griffes, cristaux taillés, frise de runes",
+   "etat": "PS",
+   "preuve": "Joué en jeu : levier, cinq socles, cinq lézards ; image à regarder ; planche 28e"
+  },
+  {
+   "id": "F470",
+   "g": "P2",
+   "titre": "Panneaux PRODUCTION et PROGRESSION coupés par le crâne de l'entrée",
+   "lieu": "Bases",
+   "repro": "Lire un panneau depuis la cour",
+   "cause": "Trop près du crâne",
+   "fix": "Écartés de 1,8 stud",
+   "etat": "PS",
+   "preuve": "Mesuré en jeu ; du milieu de la cour, une corne passe encore devant le haut du cadre ; image à regarder"
+  },
+  {
+   "id": "F471",
+   "g": "P3",
+   "titre": "Piste : runes sous les dalles, astérisque au centre",
+   "lieu": "Bases",
+   "repro": "Regarder la piste du dessus",
+   "cause": "Runes posées trop bas",
+   "fix": "Œil de dragon et huit runes sur médaillons",
+   "etat": "PS",
+   "preuve": "Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28e"
+  },
+  {
+   "id": "F472",
+   "g": "P3",
+   "titre": "Pierre rayée la nuit à l'entrée des bases",
+   "lieu": "Bases",
+   "repro": "Regarder le mur de nuit",
+   "cause": "Faces exactement confondues",
+   "fix": "Décalées d'un dixième de stud",
+   "etat": "PS",
+   "preuve": "À regarder dans Roblox"
+  },
+  {
+   "id": "F473",
+   "g": "P3",
+   "titre": "Base d'un débutant : quatre places vides à côté du premier socle",
+   "lieu": "Bases",
+   "repro": "Regarder le Roll au début du jeu",
+   "cause": "Rien n'annonçait les socles à acheter",
+   "fix": "Dalle et losange éteint, remplacés à l'achat",
+   "etat": "PSV",
+   "preuve": "Vu en jeu : achat au panneau, la dalle laisse place au socle"
+  },
+  {
+   "id": "F474",
+   "g": "P2",
+   "titre": "79 arbres, rochers et plaques de neige accrochés à des parois",
+   "lieu": "Biomes 1 à 12",
+   "repro": "Longer les falaises",
+   "cause": "Posés sans regarder la pente",
+   "fix": "Règle de pente dans `tools/pieds_monde9.py` : ils sont retirés",
+   "etat": "PST",
+   "preuve": "Test `decorbiomes`"
+  },
+  {
+   "id": "F475",
+   "g": "P2",
+   "titre": "Biome 1 : bassin qui flotte, pont qui s'arrête au milieu de l'eau, butte d'un autre style",
+   "lieu": "Biome 1",
+   "repro": "Faire le tour du bassin",
+   "cause": "Décor posé à plat sur un sol en pente",
+   "fix": "Soubassement et rochers, marches et îlot, falaise reculée",
+   "etat": "PS",
+   "preuve": "Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28e"
+  },
+  {
+   "id": "F476",
+   "g": "P3",
+   "titre": "Collines en marches d'escalier, pieds des arcs du biome 8 en pavés",
+   "lieu": "Limites de la carte, biome 8",
+   "repro": "Regarder l'horizon",
+   "cause": "Boules et pavés trop peu nombreux",
+   "fix": "Boules intermédiaires, roche en couches",
+   "etat": "PS",
+   "preuve": "À regarder dans Roblox"
+  },
+  {
+   "id": "F477",
+   "g": "P2",
+   "titre": "Panneaux des portes suspendus dans le vide ou coupés par leur arche",
+   "lieu": "Portes 2, 4 à 6, 8 à 12",
+   "repro": "Passer les portes",
+   "cause": "Même hauteur pour toutes les portes",
+   "fix": "Lianes ou tiges de métal ; panneaux abaissés",
+   "etat": "PS",
+   "preuve": "Mesuré en jeu ; image à regarder"
+  },
+  {
+   "id": "F478",
+   "g": "P2",
+   "titre": "Un décor s'efface devant le joueur, ses fenêtres et ses lanternes restent en l'air",
+   "lieu": "Biomes",
+   "repro": "Passer derrière un pilier du biome 9",
+   "cause": "Seule la pierre était connue du système",
+   "fix": "Un décor et ses lumières portent le même numéro",
+   "etat": "PSV",
+   "preuve": "Mesuré en jeu, Studio réduit aux biomes 8 et 9 : tout s'efface, puis tout revient"
+  },
+  {
+   "id": "F479",
+   "g": "P2",
+   "titre": "Temple rond traversé par les ailes du gardien",
+   "lieu": "Biomes 9 et 12",
+   "repro": "Regarder Auréon ou Primordrake",
+   "cause": "Posé à la place du gardien",
+   "fix": "Reculé et réduit, terrain plat",
+   "etat": "PS",
+   "preuve": "Mesuré en jeu ; image à regarder"
+  },
+  {
+   "id": "F480",
+   "g": "P3",
+   "titre": "Biomes 10 à 12 : or marron, gardien noir sur noir, sol presque noir la nuit",
+   "lieu": "Biomes 10 à 12",
+   "repro": "Traverser de nuit",
+   "cause": "Teintes trop sombres sur toute la pierre",
+   "fix": "Monuments, chemin et lumières éclaircis",
+   "etat": "PS",
+   "preuve": "À regarder dans Roblox"
+  },
+  {
+   "id": "F481",
+   "g": "P2",
+   "titre": "Maillages des biomes : cristaux sans attache, fonds noirs carrés, glaçons alignés, éclairs sans pylône",
+   "lieu": "Biomes 1 à 9",
+   "repro": "S'approcher des arcs, des repaires et de la bobine",
+   "cause": "Raccourcis de la maquette",
+   "fix": "57 maillages retouchés dans Studio (`install_monde9_lot24.luau`), anciens numéros gardés",
+   "etat": "PS",
+   "preuve": "Les 57 en place en jeu, aucun ancien ; Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28e"
+  },
+  {
+   "id": "F482",
+   "g": "P2",
+   "titre": "Fusion : lumière et éclats d'une autre couleur que la mutation",
+   "lieu": "Fusion",
+   "repro": "Fusionner deux dragons Or",
+   "cause": "Couleur corrigée pour le néon appliquée aussi à la lumière",
+   "fix": "Chaque matière reçoit sa couleur",
+   "etat": "PS",
+   "preuve": "À regarder dans Roblox"
+  },
+  {
+   "id": "F483",
+   "g": "P3",
+   "titre": "Entrée de quatre repaires presque cachée par des piles de roche",
+   "lieu": "Biomes 2, 6, 8 et 11",
+   "repro": "Chercher l'entrée du repaire",
+   "cause": "Déjà ainsi dans les maquettes",
+   "fix": "Retirer cinq piles de roche",
+   "etat": "O",
+   "preuve": "Sans effet sur le jeu"
+  },
+  {
+   "id": "F484",
+   "g": "P3",
+   "titre": "Sol coupé net entre désert et marais, loin du chemin",
+   "lieu": "Frontière 3-4, au-delà des limites de jeu",
+   "repro": "Regarder la pente en volant",
+   "cause": "Couleur peinte dans le maillage du relief",
+   "fix": "Repeindre le relief",
+   "etat": "O",
+   "preuve": "Près du chemin, des rochers et des roseaux cachent la ligne"
+  },
+  {
+   "id": "F485",
+   "g": "P3",
+   "titre": "Petits restes d'image, sans effet sur le jeu",
+   "lieu": "Biomes 2, 9 et 10",
+   "repro": "Regarder de près le gardien des biomes 9 et 10, puis la cascade ouest du biome 2",
+   "cause": "Traits noirs peints dans la texture d'Auréon, facettes blanches d'un gardien, mur nu à côté de la cascade",
+   "fix": "Renvoyer la texture (envoi de fichiers bloqué pour l'instant), retoucher les facettes, habiller le mur",
+   "etat": "O",
+   "preuve": "Vu le 24/12, Studio affiché"
   }
  ]
 }

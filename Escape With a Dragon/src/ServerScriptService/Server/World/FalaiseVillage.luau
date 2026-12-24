@@ -16,6 +16,9 @@ Falaise.Tranche = {
 Falaise.Interieur = 97 -- le couloir de jeu et l'arche restent libres
 Falaise.Exterieur = 480 -- la falaise redescend au-delà du relief (|x| > 420)
 Falaise.Avancee = 28 -- avancée maximale de la falaise vers le village (studs)
+-- Lot 24 : la falaise entrait de 8 studs dans le biome 1 ; vue de là, sa butte d'herbe réaliste passait devant la pelouse et
+-- les rochers à facettes. Son dos s'arrête maintenant 2 studs après la limite, derrière les rochers de Monde9Complements.
+Falaise.Recul = 2
 
 local function doux(t: number): number
 	t = math.clamp(t, 0, 1)
@@ -66,7 +69,9 @@ function Falaise.occupation(x: number, y: number, d: number): number
 	if h <= 0 then
 		return 0
 	end
-	return math.clamp((Falaise.epaisseur(x, y, h) - d) / 4 + 0.5, 0, 1) * math.clamp((h - y) / 4 + 0.5, 0, 1)
+	return math.clamp((Falaise.epaisseur(x, y, h) - d) / 4 + 0.5, 0, 1)
+		* math.clamp((d + Falaise.Recul) / 4 + 0.5, 0, 1)
+		* math.clamp((h - y) / 4 + 0.5, 0, 1)
 end
 
 function Falaise.matiere(x: number, y: number): string

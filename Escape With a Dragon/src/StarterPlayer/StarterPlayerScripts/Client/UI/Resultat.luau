@@ -80,16 +80,20 @@ local function mise(gui: ScreenGui): (number, number, number, number, number, nu
 end
 -- audit F305 : caméra tournée pour que le dragon visé soit au milieu de la place libre à gauche de la carte, donc sous
 -- le titre (il restait au milieu de l'écran, le titre à côté). part : 0 (aucun décalage) à 1
+-- Lot 24 (F438) : et relevée d'un vingtième de la hauteur, la scène descend d'autant. Les cornes et les ailes passaient
+-- derrière « Il rejoint ton Index », illisible.
 function Resultat.cadrer(gui: ScreenGui, vue: CFrame, fov: number, part: number?): CFrame
-	local angle = 0
+	local angle, haut = 0, 0
 	Hud.avec(function()
 		local W, H, _, l, _, cx = mise(gui)
 		if W > 60 then
 			local x = (cx - l / 2 - 1) / 2 - W / 2
 			angle = math.atan(x * math.tan(math.rad(fov) / 2) / (H / 2))
+			haut = math.atan(2 * 0.055 * math.tan(math.rad(fov) / 2))
 		end
 	end)
-	return CFrame.new(vue.Position) * CFrame.Angles(0, angle * (part or 1), 0) * vue.Rotation
+	local k = part or 1
+	return CFrame.new(vue.Position) * CFrame.Angles(0, angle * k, 0) * vue.Rotation * CFrame.Angles(haut * k, 0, 0)
 end
 
 -- affiche la carte et attend le choix du joueur ; renvoie faux si personne n'a répondu à temps

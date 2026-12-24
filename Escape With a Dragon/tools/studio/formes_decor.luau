@@ -4,7 +4,7 @@
 -- contiennent de la matière. Controllers/VueDegagee s'en sert pour rendre transparent ce qui cache le joueur.
 -- Il écrit le module Client/Controllers/FormesDecor dans Studio et renvoie le même texte, à copier dans le dépôt.
 -- Avancement dans _G.FORMES ; relancer la même commande jusqu'à « fini ».
--- À relancer après TOUTE retouche des maillages des biomes (install_monde9_retouches, install_monde9_lot23) : un maillage
+-- À relancer après TOUTE retouche des maillages des biomes (install_monde9_retouches, _lot23, _lot24, install_signes_crane) : un maillage
 -- retouché change d'identifiant, et un décor absent de la table ne s'efface plus devant le joueur (lot 23 : 132 pièces).
 local AssetService = game:GetService("AssetService")
 local W = game.ServerScriptService.Server.World
@@ -32,7 +32,7 @@ local AUTRES = {
 	73955328403706,
 	105818940820170,
 	123621454800434,
-	130540793327243,
+	78694286278923, -- runes du crâne, maillage du lot 24 (install_signes_crane.luau)
 	95582082404207,
 	100069529810359,
 	102194874083606,

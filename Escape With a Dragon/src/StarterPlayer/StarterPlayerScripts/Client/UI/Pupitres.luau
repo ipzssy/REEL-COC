@@ -23,6 +23,7 @@ local Kit = require(UI.Kit)
 local Donnees = require(UI.Donnees)
 local State = require(UI.Parent.Controllers.State)
 local Appareil = require(Shared.Util.Appareil)
+local Neon = require(Shared.Util.Neon)
 
 local Pupitres = {}
 local lp = Players.LocalPlayer
@@ -100,11 +101,12 @@ local PANNEAUX = {
 -- V312 (2026-12-19, test joueur) : les deux grands panneaux sont DANS la base, de part et d'autre de l'apparition
 -- (Layout.Local.Spawn = (0, 3, -25,6) en jeu), tournés vers la porte (lisibles dès l'entrée) : Progression à gauche, Production à droite.
 -- V318 : contre le rempart avant (axe à z = -40,9 × 0,8 = -32,7 ; face intérieure à -31,84), tournés vers la cour
--- (+Z local). Le dos du cadre touche le mur. x = ±18 : entre le pilier de la porte (±8,6) et les arbres d'angle.
+-- (+Z local). Le dos du cadre touche le mur. Lot 24 : x = ±19,8 (avant ±18). Le grand crâne de la porte s'arrête à
+-- ±12 et coupait le bord intérieur des tableaux ; ils commencent maintenant à ±13 et les tours d'angle à ±30.
 local MUR_Z = -31.84 + 0.5
 local POSES = {
-	{ centre = Vector3.new(-18, 0, MUR_Z), vers = Vector3.new(-18, 0, 0) },
-	{ centre = Vector3.new(18, 0, MUR_Z), vers = Vector3.new(18, 0, 0) },
+	{ centre = Vector3.new(-19.8, 0, MUR_Z), vers = Vector3.new(-19.8, 0, 0) },
+	{ centre = Vector3.new(19.8, 0, MUR_Z), vers = Vector3.new(19.8, 0, 0) },
 }
 local LARGEUR, HAUTEUR = 13.5, 9.5 -- tableau (studs) — V318 : 10,5 -> 9,5 (mural)
 local PIED = 0.9 -- hauteur du bas du tableau au-dessus du sol (V319 : 1,4 -> 0,9, posé sur l'appui de pierre)
@@ -114,6 +116,9 @@ local PIED = 0.9 -- hauteur du bas du tableau au-dessus du sol (V319 : 1,4 -> 0,
 local GRES = Color3.fromRGB(222, 196, 158) -- WorldBuilder REF.Pierre (remparts)
 local GRES_SOMBRE = Color3.fromRGB(150, 128, 104)
 local MUR_EPAISSEUR = 2.2 * 0.8 -- épaisseur du rempart en jeu (2,2 brut × échelle des bases)
+-- Lot 24 : l'avant-corps dépasse le mur de 0,1 stud de chaque côté. Même épaisseur, même axe, même pierre : les deux
+-- faces étaient confondues sur quatre studs et la nuit les rayait de hachures.
+local AVANT_CORPS = MUR_EPAISSEUR + 0.2
 local TITRE = 0.14 -- part de la hauteur occupée par le titre du tableau
 -- les cases sont dessinées en pixels du tableau (810 × 570) : bandeau du nom, valeurs, puis niveau et prix
 local PX = 60 -- pixels par stud
@@ -369,7 +374,7 @@ local function structure(parent: Instance, nom: string, pied: CFrame, couleur: C
 	part(
 		m,
 		"AvantCorps",
-		Vector3.new(larg, haut, MUR_EPAISSEUR),
+		Vector3.new(larg, haut, AVANT_CORPS),
 		pied * CFrame.new(0, haut / 2, zMur),
 		GRES,
 		Enum.Material.Cobblestone
@@ -386,18 +391,19 @@ local function structure(parent: Instance, nom: string, pied: CFrame, couleur: C
 		part(
 			m,
 			"Merlon",
-			Vector3.new(1.3, 1, MUR_EPAISSEUR),
+			Vector3.new(1.3, 1, AVANT_CORPS),
 			pied * CFrame.new(-larg / 2 + 0.65 + k * (larg - 1.3) / 4, haut + 0.9, zMur),
 			GRES,
 			Enum.Material.Cobblestone
 		)
 	end
-	-- niche : fond de pierre sombre légèrement en retrait, qui fait ressortir le tableau
+	-- niche : fond de pierre sombre légèrement en retrait, qui fait ressortir le tableau. Lot 24 : juste derrière lui, devant
+	-- le couronnement du rempart (à 0,26), qui traversait la niche
 	part(
 		m,
 		"Niche",
-		Vector3.new(LARGEUR + 1.2, HAUTEUR + 1.2, 0.2),
-		pied * CFrame.new(0, PIED + HAUTEUR / 2, 0.42),
+		Vector3.new(LARGEUR + 1.2, HAUTEUR + 1.2, 0.3),
+		pied * CFrame.new(0, PIED + HAUTEUR / 2, 0.33),
 		GRES_SOMBRE,
 		Enum.Material.Slate
 	)
@@ -450,7 +456,7 @@ local function structure(parent: Instance, nom: string, pied: CFrame, couleur: C
 			"Pommeau",
 			Vector3.new(0.9, 0.9, 0.9),
 			pied * CFrame.new(x, PIED + HAUTEUR + 1.8, 0.05),
-			couleur,
+			Neon.pour(couleur), -- Lot 24 (F441) : l'orange du panneau sortait jaune citron, le violet rose
 			Enum.Material.Neon,
 			Enum.PartType.Ball
 		)
@@ -499,7 +505,7 @@ local function structure(parent: Instance, nom: string, pied: CFrame, couleur: C
 		"Gemme",
 		Vector3.new(0.8, 0.8, 0.8),
 		tete.CFrame * CFrame.new(0, 0.05, -0.8),
-		couleur,
+		Neon.pour(couleur),
 		Enum.Material.Neon,
 		Enum.PartType.Ball
 	)

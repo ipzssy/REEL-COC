@@ -59,7 +59,9 @@ local function applyLighting(night: boolean)
 	end
 end
 
-local function onPhase(night: boolean)
+-- ouverture : le serveur démarre. Lot 24 (F440) : un joueur qui arrivait vers la fin de la nuit lisait « La nuit tombe » une
+-- seconde avant le lever du jour. On annonce un changement, pas l'état trouvé en arrivant (l'horloge le montre déjà).
+local function onPhase(night: boolean, ouverture: boolean)
 	DayNightService.IsNight = night
 	applyLighting(night)
 	if night then
@@ -93,7 +95,7 @@ local function onPhase(night: boolean)
 	end
 	for _, p in Players:GetPlayers() do
 		-- audit F6 : la zone reste ouverte au débutant pour son premier œuf : ne pas lui annoncer le contraire
-		if not Session.introNuit(p) then
+		if not ouverture and not Session.introNuit(p) then
 			if night then
 				Session.notify(p, "Night", "NUIT : production ×2, incubation accélérée, zone sauvage fermée")
 			else
@@ -115,8 +117,9 @@ function DayNightService.start()
 				game.ReplicatedStorage:GetAttribute("AdminCycle")
 			)
 			if s.isNight ~= last then
+				local ouverture = last == nil
 				last = s.isNight
-				onPhase(s.isNight)
+				onPhase(s.isNight, ouverture)
 			end
 			-- Barrière à sens unique : la nuit, quiconque ENTRE dans la zone sauvage est renvoyé.
 			if s.isNight then

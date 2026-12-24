@@ -265,7 +265,8 @@ local function eggVisual(content: EggContent, cf: CFrame, parent: Instance, haut
 	local rank = Catalog.rarityRank(content.rarity)
 	if rank >= 3 then -- Épique+ : lumière, particules, vibration (animée côté client)
 		local lueur = Catalog.rarityTexte(content.rarity) -- audit F60 : « Secret » (presque noir) n'éclairait rien
-		Build.light(egg, lueur, 10 + rank * 2, 1 + rank * 0.2)
+		-- lot 24 : portée réduite (16 à 22 studs avant), elle teintait en rose la patte du gardien, à 9 studs de l'œuf
+		Build.light(egg, lueur, 5 + rank * 0.8, 1 + rank * 0.2)
 		local p = Instance.new("ParticleEmitter")
 		p.Color = ColorSequence.new(lueur)
 		p.LightEmission = 1

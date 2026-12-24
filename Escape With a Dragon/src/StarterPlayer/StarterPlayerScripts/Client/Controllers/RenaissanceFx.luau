@@ -2,7 +2,7 @@
 -- Cinématique de Renaissance (PREPARATION/REBIRTH_VORTEX §3, intégrée le 2026-12-18, phase de finalisation).
 -- Purement locale : le serveur a déjà appliqué la Renaissance (RebirthService) ; on la détecte quand le nombre de
 -- Renaissances de l'état public augmente. La passer ou la rater ne change rien au jeu.
---  * Version longue 9,5 s la première fois pour un stade, courte 3 s ensuite (mémoire de la session, PROVISOIRE).
+--  * Version longue 9,3 s la première fois pour un stade, courte 3 s ensuite (mémoire de la session, PROVISOIRE).
 --  * « Passer » dès 0,8 s (bouton, Échap, bouton B). Différée tant que le joueur vole ou porte un œuf.
 --  * Les autres joueurs ne sont jamais touchés (leur vortex se met à jour comme avant).
 -- Réutilise : VortexStages (couleurs et nom du stade), Kit (sons et boutons), CreatureAnim (rugissement des dragons).
@@ -17,12 +17,13 @@ local GameConfig = require(Shared.Config.GameConfig)
 local State = require(script.Parent.State)
 local CreatureAnim = require(script.Parent.CreatureAnim)
 local Scene = require(script.Parent.Scene)
+local Hud = require(script.Parent.Parent.UI.Hud)
 local Kit = require(script.Parent.Parent.UI.Kit)
 local Resultat = require(script.Parent.Parent.UI.Resultat)
 
 local RenaissanceFx = {}
 
--- Durées : longue ≈ 9,5 s (P1-P7), courte ≈ 3 s (P3, P5, P7) ; PROVISOIRE, à juger en jeu
+-- Durées : longue ≈ 9,3 s (P1-P7), courte ≈ 3 s (P3, P5, P7) ; PROVISOIRE, à juger en jeu
 local PASSABLE = 0.8
 local vus: { [number]: boolean } = {}
 local enCours = false
@@ -46,7 +47,6 @@ local function jouer(n: number, baseIndex: number)
 	vus[n] = true
 	local st = VortexStages.forRebirths(n)
 	local origine = Layout.Bases[baseIndex]
-	local vortex = origine:PointToWorldSpace(Layout.Local.Vortex)
 	local sol = origine.Position
 	local cam = Workspace.CurrentCamera
 	local ancienType, ancienCF, ancienFov = cam.CameraType, cam.CFrame, cam.FieldOfView
@@ -80,26 +80,6 @@ local function jouer(n: number, baseIndex: number)
 	eclat.BorderSizePixel = 0
 	eclat.Size = UDim2.fromScale(1, 1)
 	eclat.Parent = ecran
-	local titre = Kit.titre(ecran, "Rebirth " .. n .. " · " .. st.name, 2.2, {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.42),
-		Size = UDim2.fromScale(0.9, 0.12),
-		TextTransparency = 1,
-		TextXAlignment = Enum.TextXAlignment.Center,
-	})
-	titre.TextColor3 = st.core
-	titre.TextStrokeColor3 = Color3.new(0, 0, 0)
-	titre.TextStrokeTransparency = 0 -- lisible sur n'importe quel décor (vu en jeu le 2026-12-18)
-	local mult = 1 + GameConfig.Rebirth.MultiplierPerRebirth * n
-	local sous = Kit.texte(ecran, "Production ×" .. mult .. " · Pièces remises à 0", { t = 1.3 }, {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.53),
-		Size = UDim2.fromScale(0.8, 0.06),
-		TextTransparency = 1,
-		TextXAlignment = Enum.TextXAlignment.Center,
-	})
-	sous.TextColor3 = Color3.new(1, 1, 1)
-	sous.TextStrokeTransparency = 0.2
 	ecran.Parent = gui
 
 	local tweenCam: Tween? = nil
@@ -140,54 +120,94 @@ local function jouer(n: number, baseIndex: number)
 		tweenCam = tw(cam, t, { CFrame = a })
 		task.wait(t)
 	end
-	local haut = vortex + Vector3.new(0, 25, 0)
-	local function orbite(angle: number, r: number, h: number): CFrame
-		local p = sol + Vector3.new(math.cos(angle) * r, h, math.sin(angle) * r)
-		return CFrame.lookAt(p, sol + Vector3.new(0, 18, 0))
+	-- Lot 24 (F437) : tous les plans partent de la base elle-même. `devant` = vers l'allée, `cote` = vers le milieu du
+	-- village : le même film dans les quatre bases. Avant, en axes du monde, seule la base 1 avait les plans prévus.
+	local devant, cote = origine.LookVector, origine.RightVector
+	if (Layout.PlazaCenter - sol):Dot(cote) < 0 then
+		cote = -cote
+	end
+	local function ici(x: number, y: number, z: number): Vector3
+		return origine:PointToWorldSpace(Vector3.new(x, y, z))
+	end
+	local function orbite(angle: number, r: number, h: number, vise: number?): CFrame
+		local p = sol + devant * (math.cos(angle) * r) + cote * (math.sin(angle) * r) + Vector3.new(0, h, 0)
+		return CFrame.lookAt(p, sol + Vector3.new(0, vise or 18, 0))
+	end
+	-- Le titre reste au tiers haut, sans jamais couvrir le joueur. Avant : 2 % de la hauteur, bleu sur le ciel, posé sur le
+	-- visage du personnage, et visible une seconde.
+	local function annoncer()
+		if fini then
+			return
+		end
+		Kit.son("equipe")
+		Hud.avec(function()
+			local h = if Kit.tel() then 4.4 else 6
+			local zone = Kit.zone(ecran, {
+				Name = "Titre",
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.fromScale(0.5, 0.14),
+				Size = Kit.dim(0.92, 0, 0, h * 1.6),
+				ZIndex = 4,
+			})
+			local titre = Kit.titre(zone, "Rebirth " .. n .. " · " .. st.name, h * 0.82, {
+				Size = Kit.dim(1, 0, 0, h),
+				TextColor3 = st.core:Lerp(Color3.new(1, 1, 1), 0.45),
+			}, { contour = 0.34, ajuste = true, x = Enum.TextXAlignment.Center })
+			local e = Kit.creer("UIScale", titre, { Scale = if Kit.reduit then 1 else 0.4 })
+			Kit.anime(e, 0.5, { Scale = 1 }, Enum.EasingStyle.Back)
+			local mult = 1 + GameConfig.Rebirth.MultiplierPerRebirth * n
+			Kit.texte(
+				zone,
+				"Production ×" .. mult .. " · Pièces remises à 0",
+				{ t = h * 0.34, police = "gras", contour = 0.18, ajuste = true, x = Enum.TextXAlignment.Center },
+				{ Position = Kit.dim(0, 0, 0, h), Size = Kit.dim(1, 0, 0, h * 0.5) }
+			)
+		end)
 	end
 
+	local tornade = ici(0, 36, 52)
+	local approche = CFrame.lookAt(ici(-5, 14, -14), tornade) -- devant les cornes du crâne, vérifié sur sa forme réelle
 	if not courte then
-		-- P1 le serment, P2 l'ancien vortex s'emballe
-		local tete = joueur.Character and joueur.Character:FindFirstChild("Head") :: BasePart?
-		local depart = if tete then CFrame.lookAt(tete.Position + Vector3.new(4, 3, 8), haut) else ancienCF
+		-- P1-P2 : la cour vue de la porte, puis la tornade qui se dresse derrière le rempart. Avant : 2,2 s de ciel vide, les
+		-- pancartes des lézards en gros plan.
 		Kit.son("ouverture")
-		plan(depart, depart * CFrame.new(0, 2, 6), 0.8)
-		plan(CFrame.lookAt(sol + Vector3.new(30, 6, 30), haut), CFrame.lookAt(sol + Vector3.new(22, 4, 22), haut), 1.4)
+		plan(CFrame.lookAt(ici(-11, 7.5, -13), ici(2, 8, 20)), approche, 2.2)
 	end
-	-- P3 effondrement : éclat blanc
+	-- P3 effondrement : la caméra fonce sur la tornade. L'éclat ne dure que le temps du changement de plan (1 s d'écran blanc
+	-- avant).
 	if not fini then
 		Kit.son("enclume")
-		tw(eclat, 0.15, { BackgroundTransparency = 0 })
-		plan(
-			CFrame.lookAt(vortex + Vector3.new(0, 40, 25), vortex),
-			CFrame.lookAt(vortex + Vector3.new(0, 20, 12), vortex),
-			if courte then 0.8 else 1
-		)
+		task.delay(0.5, function()
+			if not fini then
+				tw(eclat, 0.25, { BackgroundTransparency = 0.1 })
+			end
+		end)
+		plan(approche, CFrame.lookAt(ici(-3, 24, 3), tornade), 0.8)
 		tw(eclat, 0.6, { BackgroundTransparency = 1 })
 	end
 	if not courte and not fini then -- P4 la rune du stade (gros plan coloré du stade)
 		eclat.BackgroundColor3 = st.core
 		tw(eclat, 0.3, { BackgroundTransparency = 0.75 })
-		plan(
-			CFrame.lookAt(sol + Vector3.new(0, 10, 14), sol + Vector3.new(0, 6, 0)),
-			CFrame.lookAt(sol + Vector3.new(0, 8, 11), sol + Vector3.new(0, 6, 0)),
-			1
-		)
+		plan(CFrame.lookAt(ici(14, 10, 0), ici(0, 6, 0)), CFrame.lookAt(ici(11, 8, 0), ici(0, 6, 0)), 1)
 		tw(eclat, 0.4, { BackgroundTransparency = 1 })
 	end
 	-- P5 renaissance : orbite large autour de la base
 	if not fini then
 		Kit.son("ouverture")
+		if courte then
+			annoncer()
+		end
 		local t5 = if courte then 1.4 else 2.2
-		local a0 = 0
 		local t0 = os.clock()
 		while not fini and os.clock() - t0 < t5 do
 			local k = (os.clock() - t0) / t5
-			cam.CFrame = orbite(a0 + k * 1.6, 95, 45 - k * 10)
+			cam.CFrame = orbite(k * 1.6, 95, 45 - k * 10)
 			task.wait()
 		end
 	end
-	if not courte and not fini then -- P6 le salut des dragons de la base
+	local large = orbite(2.8, 50, 22, 8) -- par-dessus le rempart et les cerisiers du fond
+	if not courte and not fini then -- P6 le salut des dragons de la base, et le titre
+		annoncer()
 		local dossier = Workspace:FindFirstChild("VisuelsLocaux")
 		if dossier then
 			for _, m in dossier:GetChildren() do
@@ -196,13 +216,10 @@ local function jouer(n: number, baseIndex: number)
 				end
 			end
 		end
-		plan(orbite(2.2, 60, 18), orbite(2.8, 55, 14), 1.4)
+		plan(orbite(2.2, 56, 27, 8), large, 1.4)
 	end
-	-- P7 le titre
+	-- P7 retour au joueur
 	if not fini then
-		Kit.son("equipe")
-		tw(titre, 0.4, { TextTransparency = 0 })
-		tw(sous, 0.4, { TextTransparency = 0 })
 		local tete = joueur.Character and joueur.Character:FindFirstChild("Head") :: BasePart?
 		-- vu à l'image (2026-12-18) : la caméra finissait dans un arbre ; on prend le 1er angle dégagé autour du joueur
 		local fin = ancienCF
@@ -220,12 +237,12 @@ local function jouer(n: number, baseIndex: number)
 				}
 			do
 				if not Workspace:Raycast(tete.Position, d * 1.15, rp) then
-					fin = CFrame.lookAt(tete.Position + d, tete.Position)
+					fin = CFrame.lookAt(tete.Position + d, tete.Position + Vector3.new(0, 1.5, 0))
 					break
 				end
 			end
 		end
-		plan(orbite(2.8, 55, 14), fin, if courte then 0.8 else 1.7)
+		plan(large, fin, if courte then 0.8 else 1.7)
 	end
 	duel:Disconnect()
 	terminer()

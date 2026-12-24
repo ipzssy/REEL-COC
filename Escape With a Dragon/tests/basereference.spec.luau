@@ -74,7 +74,8 @@ return function(T)
 	T.ok(invite ~= nil, "autel de fusion : invite présente")
 	if invite then
 		local autel = origin:PointToObjectSpace(invite.Parent.CFrame.Position) * Layout.Echelle
-		for _, x in { -18 - 13.5 / 4, -18 + 13.5 / 4 } do -- rangée du bas : Lézards actifs, Vitesse des lézards
+		-- Lot 24 : panneau écarté du crâne de la porte (centre à -19,8, avant -18), donc plus près de l'autel
+		for _, x in { -19.8 - 13.5 / 4, -19.8 + 13.5 / 4 } do -- rangée du bas : Lézards actifs, Vitesse des lézards
 			local case = Vector3.new(x, 2.94, -31.04)
 			for _, recul in { 3, 4.5, 6 } do
 				for _, cote in { -1, 0, 1 } do
@@ -89,7 +90,7 @@ return function(T)
 		-- et l'autel garde sa place quand on est devant lui
 		local devant = autel + Vector3.new(5, 0, 0)
 		T.ok(
-			(Vector3.new(-21.4, 2.94, -31.04) - devant).Magnitude > 5,
+			(Vector3.new(-23.2, 2.94, -31.04) - devant).Magnitude > 5,
 			"devant l'autel, « Fusionner » reste la plus proche"
 		)
 		-- F320 : même touche que l'incubateur voisin. Devant un incubateur, œuf en main ou non, l'autel s'efface
@@ -149,6 +150,45 @@ return function(T)
 		end
 	end
 	T.eq(#intrus, 0, "rond d'apparition dégagé (" .. table.concat(intrus, ", ") .. ")")
+
+	-- Lot 24 (F467) : aucun lézard ne traverse un meuble de la cour. Corps de 2,2 studs de large, suivi le long de chacun des
+	-- dix trajets (cotes de jeu) ; distance à la vraie boîte du meuble, pas à son encombrement.
+	local meubles = {}
+	for _, d in b1:GetDescendants() do
+		if d:IsA("BasePart") and d.Transparency < 1 then
+			for _, m in { "Tapis", "Cristal", "Panier", "Abreuvoir", "Margelle", "Compteur" } do
+				local _, mx = aabb(origin, d)
+				if string.sub(d.Name, 1, #m) == m and mx.Y * Layout.Echelle > 0.5 then
+					table.insert(meubles, d)
+				end
+			end
+		end
+	end
+	T.ok(#meubles > 20, `meubles de la cour relevés ({#meubles})`)
+	for i = 1, 10 do
+		local a, b, c, d = Layout.trajetLezard(i)
+		local genes, l = {}, {}
+		for pas = 0, 40 do
+			local t = pas / 40
+			local u = 1 - t
+			local p = (a * (u * u * u) + b * (3 * u * u * t) + c * (3 * u * t * t) + d * (t * t * t)) / Layout.Echelle
+			for _, m in meubles do
+				local y = origin:PointToObjectSpace(m.CFrame.Position).Y
+				local q = m.CFrame:PointToObjectSpace(origin:PointToWorldSpace(Vector3.new(p.X, y, p.Z)))
+				local h = m.Size / 2
+				local pres =
+					Vector3.new(math.clamp(q.X, -h.X, h.X), math.clamp(q.Y, -h.Y, h.Y), math.clamp(q.Z, -h.Z, h.Z))
+				if (q - pres).Magnitude * Layout.Echelle < 1.1 and not genes[m.Name] then
+					genes[m.Name] = true
+					table.insert(
+						l,
+						string.format("%s (à %.2f, étape %.2f)", m.Name, (q - pres).Magnitude * Layout.Echelle, t)
+					)
+				end
+			end
+		end
+		T.eq(table.concat(l, ", "), "", `lézard {i} : trajet libre`)
+	end
 
 	-- 3. Colonne au-dessus du lit et sortie horizontale devant chaque habitat
 	local col = Layout.LocalBrut.Collector

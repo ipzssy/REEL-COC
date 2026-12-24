@@ -1,5 +1,19 @@
 # DECISIONS.md
 
+## [P] 2026-12-24 — Deuxième séance 3D et lot 24 (à valider par le propriétaire sur les planches `28d` et `28e`)
+- Pièces lumineuses : on écrit la couleur que le joueur doit voir, `Util/Neon` calcule celle à donner à Roblox. L'or du jeu est un
+  or orangé, plus un jaune citron. Toute nouvelle pièce au néon passe par ce module.
+- Colisée : pierre claire, braseros et bannières rouges ; l'arche est fermée par une herse, on entre par le pupitre, comme avant.
+- Bases : deux cerisiers au lieu de quatre, contre le mur du fond ; arbres, rochers et lanternes du village ; à neuf Rebirths, sol
+  ivoire et tissus pourpres.
+- Une rune décorative ressemblait à un signe repris par des groupes extrémistes : retirée partout, remplacée par trois coups de
+  griffe. Ne plus graver de hampe à deux bras levés.
+- Lézards : dix trajets fixes entre les meubles ; les deux premiers attendent de chaque côté du compteur.
+- Biomes : structure, chemins, nids et gardiens inchangés. Retirés : 79 décors accrochés à des parois, trois éclairs du biome 7 dont
+  le pylône manquait. Le temple rond des biomes 9 et 12 est reculé et réduit : le gardien le traversait.
+- Retour arrière : lot 23 (commit 95d8473), version 448 de la place. Anciens maillages : `ETAPE = "annuler"` dans
+  `tools/studio/install_monde9_lot24.luau` ; signes du crâne : attributs `MaillageAvant24`.
+
 ## [P] 2026-12-24 — Contrôle 3D et lot 23 (à valider par le propriétaire sur les planches `27`)
 - Sous « Accueil / Sauvage », un seul message à la fois : l'œuf dont le joueur s'occupe passe d'abord (jauge du gardien, carte de
   l'œuf). L'annonce d'un œuf rare attend, une minute au plus ; la nuit ou une annonce plus récente l'efface.

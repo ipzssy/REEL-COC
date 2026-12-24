@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 
 local GameConfig = require(game.ReplicatedStorage.Shared.Config.GameConfig)
 local Catalog = require(game.ReplicatedStorage.Shared.Catalog)
+local Neon = require(game.ReplicatedStorage.Shared.Util.Neon)
 local ProgressionInfo = require(game.ReplicatedStorage.Shared.Logic.ProgressionInfo)
 local Sensations = require(game.ReplicatedStorage.Shared.Logic.Sensations)
 local SensationsJeu = require(game.ReplicatedStorage.Shared.Config.SensationsJeu)
@@ -84,7 +85,7 @@ local function onde(pos: Vector3, couleur: Color3, rayon: number)
 	p.Shape = Enum.PartType.Cylinder
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
 	p.Material = Enum.Material.Neon
-	p.Color = couleur
+	p.Color = Neon.pour(couleur)
 	p.Transparency = 0.2
 	p.Size = Vector3.new(0.15, 1, 1)
 	p.CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, math.pi / 2)

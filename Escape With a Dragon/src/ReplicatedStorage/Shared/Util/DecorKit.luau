@@ -17,6 +17,7 @@ local DecorKit = {}
 --  width     : largeur visée (studs) ; heightOfPart : hauteur visée = hauteur de la pièce × facteur
 --  tint      : teinte appliquée à la texture (CQ V4 : entonnoir doré moins « plastique »)
 --  dome      : ajoute un dôme de verre transparent (un MeshPart texturé ne peut pas être à moitié transparent)
+--  enfonce   : studs sous le sol (Lot 24 : le pied arrondi des cerisiers et leurs pétales géants étaient posés sur l'herbe)
 type Rule = {
 	pattern: string,
 	asset: string,
@@ -28,6 +29,7 @@ type Rule = {
 	heightOfPart: number?,
 	dome: boolean?,
 	tint: Color3?, -- teinte multipliée sur la texture (SurfaceAppearance.Color)
+	enfonce: number?,
 }
 DecorKit.Rules = {
 	{ pattern = "^Perchoir%d+$", asset = "Perchoir" },
@@ -42,7 +44,15 @@ DecorKit.Rules = {
 	{ pattern = "^Incubateur%d+$", asset = "Incubateur", ground = true, width = 8, dome = true },
 	{ pattern = "^Roll%d+$", asset = "StationRoll", ground = true, width = 8 },
 	{ pattern = "^PanneauAmeliorations$", asset = "PanneauAmeliorations", ground = true, width = 16 },
-	{ pattern = "^Tronc$", asset = "Cerisier", needs = "Fleurs", hide = { "Fleurs" }, near = 14, heightOfPart = 1.6 },
+	{
+		pattern = "^Tronc$",
+		asset = "Cerisier",
+		needs = "Fleurs",
+		hide = { "Fleurs" },
+		near = 14,
+		heightOfPart = 1.6,
+		enfonce = 0.35,
+	},
 	{
 		pattern = "^Tronc$",
 		asset = "ArbreVert",
@@ -121,7 +131,7 @@ function DecorKit.swap(part: BasePart, rule: Rule): Model?
 	if rule.ground then
 		y = groundY(part) or y
 	end
-	local foot = CFrame.new(part.Position.X, y, part.Position.Z) * yaw
+	local foot = CFrame.new(part.Position.X, y - (rule.enfonce or 0), part.Position.Z) * yaw
 	m:PivotTo(foot)
 	local parts: { BasePart } = {}
 	for _, d in m:GetDescendants() do

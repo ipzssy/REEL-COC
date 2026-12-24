@@ -23,6 +23,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = game.ReplicatedStorage.Shared
 local Layout = require(Shared.Config.Layout)
+local Neon = require(Shared.Util.Neon)
 local VortexStages = require(Shared.Config.VortexStages)
 local VortexLod = require(Shared.Logic.VortexLod)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
@@ -581,6 +582,12 @@ local function construire(baseIndex: number, rebirths: number, opt: Options, par
 	if plan.orbiteurs then
 		local n = if opt.niveau <= VortexLod.COMPLET then st.orbes else math.ceil(st.orbes / 2)
 		local teintes = { st.spark, st.core:Lerp(st.spark, 0.45), st.edge:Lerp(st.spark, 0.35) }
+		-- Lot 24 (F461) : aux stades clairs (Solaire, Glacier, Aurore, Tempête, Céleste), orbes et traînées brûlaient en blanc
+		-- sur le ciel de jour : couleurs franches du stade, traînées moins lumineuses
+		local clair = not st.rainbow and lum(st.core) > 0.7
+		if clair then
+			teintes = { sature(st.core:Lerp(st.spark, 0.3)), sature(st.core), sature(st.edge) }
+		end
 		for k = 1, n do
 			local g = (k * 0.618034) % 1
 			local taille = (V.OrbeTaille + 0.45 * ((k * 0.29) % 1)) * st.scale
@@ -589,7 +596,7 @@ local function construire(baseIndex: number, rebirths: number, opt: Options, par
 			o.Material = Enum.Material.Neon
 			o.Transparency = 0
 			local c = if st.rainbow then Color3.fromHSV(g, 0.55, 1) else teintes[(k % #teintes) + 1]
-			o.Color = c
+			o.Color = Neon.pour(c)
 			local a0 = Instance.new("Attachment")
 			a0.Position = Vector3.new(0, taille * 0.4 * V.TraineeLargeur, 0)
 			a0.Parent = o
@@ -602,9 +609,9 @@ local function construire(baseIndex: number, rebirths: number, opt: Options, par
 			tr.Lifetime = st.trainee
 			tr.MinLength = 0.05
 			tr.FaceCamera = true
-			tr.LightEmission = math.min(1, 0.3 * st.eclat)
+			tr.LightEmission = math.min(1, 0.3 * st.eclat) * (if clair then 0.4 else 1)
 			tr.LightInfluence = 0
-			tr.Color = ColorSequence.new(c, st.core)
+			tr.Color = ColorSequence.new(c, if clair then sature(st.core) else st.core)
 			tr.Transparency = NumberSequence.new(0, 1)
 			tr.WidthScale = NumberSequence.new(1, 0.2)
 			tr.Parent = o

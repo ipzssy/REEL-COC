@@ -12,6 +12,7 @@ local GameConfig = require(Shared.Config.GameConfig)
 local Layout = require(Shared.Config.Layout)
 local Catalog = require(Shared.Catalog)
 local Economy = require(Shared.Logic.Economy)
+local Neon = require(Shared.Util.Neon)
 local DayNight = require(Shared.Logic.DayNight)
 local MutationStats = require(Shared.Logic.MutationStats)
 local VolsGroupes = require(Shared.Logic.VolsGroupes)
@@ -158,7 +159,8 @@ local function makeOrb(color: Color3, size: number): Part
 	core.Shape = Enum.PartType.Ball
 	core.Size = Vector3.one * size * 0.85
 	core.Material = Enum.Material.Neon
-	core.Color = color:Lerp(Color3.new(1, 1, 1), 0.08) -- couleur d'élément lisible, pas de blanc saturé
+	-- couleur d'élément lisible, pas de blanc saturé. Lot 24 (F441) : corrigée pour le néon (l'or virait au jaune citron)
+	core.Color = Neon.pour(color:Lerp(Color3.new(1, 1, 1), 0.08))
 	core.Anchored = false
 	core.Massless = true
 	core.CanCollide = false

@@ -13,6 +13,7 @@
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
+local ContentProvider = game:GetService("ContentProvider")
 local Workspace = game:GetService("Workspace")
 local Lighting = game:GetService("Lighting")
 
@@ -20,6 +21,7 @@ local Shared = game.ReplicatedStorage.Shared
 local Catalog = require(Shared.Catalog)
 local Net = require(Shared.Net)
 local ModelFactory = require(Shared.Util.ModelFactory)
+local Neon = require(Shared.Util.Neon)
 local EggFamilies = require(game.ReplicatedStorage.Shared.Logic.EggFamilies)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
 local CreatureAnim = require(script.Parent.CreatureAnim)
@@ -267,7 +269,7 @@ local function octagonRing(
 				Name = "Bord",
 				Size = Vector3.new(side + 0.05, thick, 0.45),
 				CFrame = cf,
-				Color = color,
+				Color = if neon then Neon.pour(color) else color,
 				Material = if neon then Enum.Material.Neon else Enum.Material.Slate,
 			})
 		)
@@ -441,7 +443,7 @@ local function crack(scene: Model, egg: BasePart, color: Color3, rnd: Random): {
 			Name = "Fissure",
 			Size = Vector3.new(0.09, 0.09, len),
 			CFrame = egg.CFrame * CFrame.lookAt(mid * 1.02, nxt * 1.02),
-			Color = color,
+			Color = Neon.pour(color),
 			Material = Enum.Material.Neon,
 			Transparency = 1,
 		})
@@ -658,6 +660,20 @@ local function play(r: Reveal)
 		end
 	end)
 
+	-- Lot 24 (F442) : le dragon est créé et chargé pendant que l'œuf tremble. Créé au moment de l'éclat, son corps arrivait
+	-- jusqu'à une seconde après ses cornes et ses cristaux, qui flottaient seuls au-dessus du socle vide.
+	-- Il attend 60 studs plus bas : hors champ, mais assez près pour que MutationFx lui laisse ses ornements.
+	local dragon = ModelFactory.dragon(species :: any, r.mutation, r.depart == true)
+	dragon:PivotTo(CFrame.new(ORIGIN - Vector3.new(0, 60, 0)))
+	dragon.Parent = scene
+	local charge = false
+	task.spawn(function()
+		pcall(function()
+			ContentProvider:PreloadAsync({ dragon })
+		end)
+		charge = true
+	end)
+
 	-- 1. socle et œuf
 	buildPedestal(scene, rcol)
 	local egg = buildEgg(scene, Color3.fromRGB(255, 244, 215):Lerp(rcol, 0.22), family)
@@ -722,7 +738,7 @@ local function play(r: Reveal)
 					Name = "Glyphe",
 					Size = Vector3.new(0.5, 0.5, 0.05),
 					CFrame = stone.CFrame * CFrame.new(0, 0.25, zf) * CFrame.Angles(0, 0, math.rad(45)),
-					Color = fcol.glow,
+					Color = Neon.pour(fcol.glow),
 					Material = Enum.Material.Neon,
 					Transparency = 1,
 				})
@@ -730,7 +746,7 @@ local function play(r: Reveal)
 					Name = "Glyphe",
 					Size = Vector3.new(0.12, 1.3, 0.05),
 					CFrame = stone.CFrame * CFrame.new(0, -0.1, zf),
-					Color = fcol.glow,
+					Color = Neon.pour(fcol.glow),
 					Material = Enum.Material.Neon,
 					Transparency = 1,
 				})
@@ -840,6 +856,13 @@ local function play(r: Reveal)
 		end
 	end
 
+	-- connexion lente : l'œuf attend son dragon (3 s au plus ; 1 s si la scène est passée, rien si un duel commence)
+	local debut = os.clock()
+	while not charge and gui.Parent and os.clock() - debut < (if skipRequested then 1 else 3) do
+		task.wait()
+	end
+	ok = ok and not skipRequested
+
 	-- 7. ouverture de la coquille + 8. explosion
 	attract.Enabled = false
 	-- Lot 23 : l'œuf, ses fissures et les rubans des runes partent dans tous les cas. Scène passée, l'œuf restait planté dans
@@ -900,8 +923,6 @@ local function play(r: Reveal)
 	end
 
 	-- 9. le dragon apparaît (petit → taille réelle)
-	local dragon = ModelFactory.dragon(species :: any, r.mutation, r.depart == true)
-	dragon.Parent = scene
 	local full = dragon:GetScale()
 	local box, ext = dragon:GetBoundingBox()
 	local fit = math.clamp(9 / math.max(ext.X, ext.Y, ext.Z), 0.2, 3)
@@ -1019,7 +1040,7 @@ local function play(r: Reveal)
 	approche:Cancel() -- audit F128 : passée tôt, l'approche écrasait le cadrage de la fiche
 	cam.CFrame = Resultat.cadrer(
 		gui,
-		CFrame.lookAt(ORIGIN + Vector3.new(-5, 7, -20), ORIGIN + Vector3.new(0, 1.2, 0)),
+		CFrame.lookAt(ORIGIN + Vector3.new(-5.5, 7.4, -21.8), ORIGIN + Vector3.new(0, 1.2, 0)),
 		cam.FieldOfView
 	)
 

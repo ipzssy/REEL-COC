@@ -1,5 +1,25 @@
 # OPTIMIZATION.md
 
+## Mesures du 24 décembre 2026, Studio affiché, après le lot 23 (avant le lot 24)
+Mêmes conditions que le tableau suivant ; ni film ni capture pendant une mesure. Mémoire : 3 050 Mo (3 454 avant).
+
+| Lieu | Images/s | Pire image | Dessins | Triangles | Avant le lot 23 |
+|---|---|---|---|---|---|
+| Base complète | 60,0 | 30 ms | 255 | 379 884 | 482 138 triangles |
+| Base complète vue des incubateurs | 60,0 | 20 ms | 311 | 490 967 | 59,8 images/s, 607 183 triangles |
+| Village, quatre bases complètes | 60,0 | 21 ms | 409 | 798 822 | 792 280 triangles |
+| Quatre bases complètes vues du ciel | 60,0 | 23 ms | 515 | 990 085 | 1 204 495 triangles |
+| Biome 2 | 60,0 | 21 ms | 185 | 360 516 | — |
+| Biome 8 | 60,0 | 20 ms | 504 | 258 957 | — |
+| Biome 11 | 60,0 | 25 ms | 472 | 196 549 | — |
+| Vraie poursuite | 60,0 | 26 ms | 154 | 301 439 | 59,5 images/s |
+| Scène d'éclosion | 60,0 | 19 ms | 19 | 2 148 | jamais mesurée |
+| Scène de fusion | 54,5 | 36 ms | 224 | 440 769 | 49,7 images/s, pire image 63 ms |
+
+Non mesuré : duel après le lot 23, plusieurs vrais joueurs, vrais téléphones, effet du lot 24.
+Lot 24, compté en jeu : 12 762 pièces (13 076 avant) et 226 lumières (210 avant) ; une base vide, 762 pièces et 8 lumières.
+À surveiller sur téléphone : biome 6, 86 rochers de rive de plus.
+
 ## Mesures du 24 décembre 2026, Studio affiché au premier plan (avant le lot 23)
 PC à huit cœurs, au calme, qualité « Élevé », fenêtre de 1914 × 801, 60 images par seconde au plus : la marge au-dessus de 60
 n'est pas connue. Client et serveur tournent dans l'éditeur. Téléphone, tablette et télé réels : non mesurés.
@@ -26,7 +46,7 @@ Lot 23, allègements écrits après ces mesures :
   griffe 4 980 → 820. Une base complète en porte 41 : 337 000 → 59 000 triangles.
 - Têtes des socles et de la piste masquées au loin (`SoclesFx`) ; lanternes du village moins nombreuses. Compté en jeu : 210 lumières
   dans tout le monde, dont 6 par base vide ; 13 076 pièces, dont 846 par base vide.
-- Scène de fusion : moins d'éclats, panneaux de la base masqués. À remesurer, Studio affiché.
+- Scène de fusion : moins d'éclats, panneaux de la base masqués : 49,7 → 54,5 images par seconde.
 
 ## Mesures CQ V9 (2026-12-13) — voir TESTS.md
 60 FPS (plafond du PC) dans les 9 biomes en Faible, Moyen et Élevé ; Ultra 55-58 FPS dans les biomes 6-8. Niveaux de

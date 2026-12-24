@@ -8,6 +8,7 @@
 -- prise sous LEGERE_SOUS studs : une base complète en porte 41, soit 337 000 triangles avec les originaux.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Neon = require(ReplicatedStorage.Shared.Util.Neon)
 
 local Sculptures = {}
 
@@ -19,7 +20,7 @@ local DEFAUT: { [string]: Teintes } = {
 	TeteDragon = {
 		Tete = { couleur = Color3.fromRGB(168, 156, 142), matiere = Enum.Material.Slate },
 		Cornes = { couleur = Color3.fromRGB(232, 222, 198), matiere = Enum.Material.Marble },
-		Yeux = { couleur = Color3.fromRGB(255, 150, 40), matiere = Enum.Material.Neon },
+		Yeux = { couleur = Neon.BRAISE, matiere = Enum.Material.Neon },
 	},
 	Griffe = {
 		Griffe = { couleur = Color3.fromRGB(232, 222, 198), matiere = Enum.Material.Marble },

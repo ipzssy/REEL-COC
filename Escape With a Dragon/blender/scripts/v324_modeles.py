@@ -384,16 +384,18 @@ def boite(bm, c, ax, ay, az, sx, sy, sz):
         bm.faces.new([vs[i] for i in q])
 
 
-# Glyphes runiques originaux (traits dans le plan : x à droite, y en haut, unités de la taille du glyphe)
+# Glyphes originaux (traits dans le plan : x à droite, y en haut, unités de la taille du glyphe)
+# Lot 24 (F464) : les signes 5 et 7 avaient une hampe et deux bras levés, rune reprise par des groupes extrémistes. Leurs deux
+# bras sont du même côté ; les maillages déjà importés sont repris par tools/studio/install_signes_crane.luau.
 GLYPHES = [
     [((0, -1), (0, 1)), ((0, 0.5), (0.6, 1)), ((0, 0), (0.6, 0.5))],
     [((0, -1), (0, 1)), ((-0.6, 0.4), (0.6, -0.2))],
     [((-0.5, -1), (-0.5, 1)), ((0.5, -1), (0.5, 1)), ((-0.5, 0.6), (0.5, -0.1))],
     [((0, -1), (0, 1)), ((0, 1), (0.6, 0.4)), ((0, -0.1), (0.6, -0.7))],
     [((0, -1), (0.55, 0)), ((0.55, 0), (0, 1)), ((0, 1), (-0.55, 0)), ((-0.55, 0), (0, -1))],
-    [((0, -1), (0, 1)), ((-0.6, 1), (0, 0.4)), ((0.6, 1), (0, 0.4))],
+    [((0, -1), (0, 1)), ((0, -0.1), (0.6, 0.5)), ((0.6, 1), (0, 0.4))],
     [((-0.6, -1), (0.6, 1)), ((0.6, -1), (-0.6, 1))],
-    [((0, -1), (0, 1)), ((0, 0.2), (0.6, 0.8)), ((0, 0.2), (-0.6, 0.8)), ((-0.4, -0.5), (0.4, -0.5))],
+    [((0, -1), (0, 1)), ((0, 0.2), (0.6, 0.8)), ((0, -0.3), (0.6, 0.3)), ((-0.4, -0.5), (0.4, -0.5))],
 ]
 
 

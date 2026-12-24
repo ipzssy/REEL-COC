@@ -12,6 +12,7 @@ local HabitatsVol = require(Shared.Config.HabitatsVol)
 local GameConfig = require(Shared.Config.GameConfig)
 local Catalog = require(Shared.Catalog)
 local DecorKit = require(Shared.Util.DecorKit)
+local Neon = require(Shared.Util.Neon) -- Lot 24 (F441) : la couleur que le joueur voit vraiment
 local CollectionService = game:GetService("CollectionService")
 local WorldAmbience = require(script.Parent.WorldAmbience)
 local BiomeDressing = require(script.Parent.BiomeDressing)
@@ -246,7 +247,7 @@ end
 local PAL = {
 	Cobble = Color3.fromRGB(150, 140, 175), -- pavés gris-violet
 	CobbleDark = Color3.fromRGB(110, 100, 140),
-	Gold = Color3.fromRGB(255, 196, 60),
+	Gold = Color3.fromRGB(255, 176, 62), -- Lot 24 (F441) : 196 de vert virait au jaune citron sous la lumière bleutée du ciel
 	Banner = Color3.fromRGB(165, 90, 235), -- CQ V4 : plus clair (paraissait noir à contre-jour)
 	Blossom = Color3.fromRGB(255, 170, 215),
 	BlossomDeep = Color3.fromRGB(240, 120, 190),
@@ -280,6 +281,19 @@ end
 
 -- Lot 23 : petit décor que l'on traverse, sans requête, ni contact, ni ombre
 local DECOR_LIBRE = { CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }
+local LUMIERE_LANTERNE = Color3.fromRGB(255, 200, 110)
+
+-- Lot 23 : le modèle de lanterne du kit enferme son verre dans une cage pleine (1,49 de côté, de 8,70 à 10,53 de haut) : il
+-- restait une boîte noire. Deux volumes croisés affleurent les quatre faces de la cage, barrés d'un fer. sol = pied de la
+-- lanterne, k = son échelle ; renvoie un des verres (il peut porter la lumière).
+local function verreLanterne(parent: Instance, sol: CFrame, k: number): Part
+	local coeur = sol * CFrame.new(0, 9.61 * k, 0)
+	local fer, metal = Color3.fromRGB(48, 44, 58), Enum.Material.Metal
+	Build.part(parent, "FerLanterne", Vector3.new(1.6, 0.1, 1.6) * k, coeur, fer, metal, DECOR_LIBRE)
+	local a, b = Vector3.new(1.56, 1.35, 1.05) * k, Vector3.new(1.05, 1.35, 1.56) * k
+	Build.part(parent, "VerreLanterne", a, coeur, Neon.LAMPE, Enum.Material.Neon, DECOR_LIBRE)
+	return Build.part(parent, "VerreLanterne", b, coeur, Neon.LAMPE, Enum.Material.Neon, DECOR_LIBRE)
+end
 
 local function lantern(parent: Instance, at: Vector3)
 	Build.part(
@@ -298,24 +312,9 @@ local function lantern(parent: Instance, at: Vector3)
 		PAL.Gold,
 		Enum.Material.Neon
 	)
-	Build.light(lamp, Color3.fromRGB(255, 200, 110), 18, 1.2)
-	-- Lot 23 : le modèle du kit enferme son verre dans une cage pleine (1,49 de côté, de 8,70 à 10,53 de haut) et DecorKit
-	-- masque la lampe ci-dessus : il restait une boîte noire. Deux volumes croisés affleurent les quatre faces de la cage,
-	-- barrés d'un fer. Ambre sombre : on la voit allumée de jour comme de nuit, sans halo qui éblouit.
-	if DecorKit.find("Lanterne") then
-		local coeur = CFrame.new(at + Vector3.new(0, 9.61, 0))
-		for _, t in { Vector3.new(1.56, 1.35, 1.05), Vector3.new(1.05, 1.35, 1.56) } do
-			Build.part(parent, "VerreLanterne", t, coeur, Color3.fromRGB(240, 150, 62), Enum.Material.Neon, DECOR_LIBRE)
-		end
-		Build.part(
-			parent,
-			"FerLanterne",
-			Vector3.new(1.6, 0.1, 1.6),
-			coeur,
-			Color3.fromRGB(48, 44, 58),
-			Enum.Material.Metal,
-			DECOR_LIBRE
-		)
+	Build.light(lamp, LUMIERE_LANTERNE, 18, 1.2)
+	if DecorKit.find("Lanterne") then -- DecorKit pose le modèle et masque la lampe ci-dessus
+		verreLanterne(parent, CFrame.new(at), 1)
 	end
 end
 
@@ -422,6 +421,23 @@ local function modelStatue(parent: Instance, at: Vector3): boolean
 		PAL.Gold,
 		Enum.Material.Foil
 	)
+	-- Lot 24 (F446) : le socle était un cube nu. Plinthe d'or en bas, losange frappé sur les trois faces sans plaque.
+	local bas = CFrame.new(at + Vector3.new(0, 0.35, 0))
+	Build.part(m, "SocleLisere", Vector3.new(12.5, 0.7, 12.5), bas, PAL.Gold, Enum.Material.Foil, DECOR_LIBRE)
+	for k = 1, 3 do
+		Build.part(
+			m,
+			"SocleEmbleme",
+			Vector3.new(2.6, 2.6, 0.3),
+			CFrame.new(at + Vector3.new(0, 3.2, 0))
+				* CFrame.Angles(0, k * math.pi / 2, 0)
+				* CFrame.new(0, 0, -6.05)
+				* CFrame.Angles(0, 0, math.pi / 4),
+			PAL.Gold,
+			Enum.Material.Foil,
+			DECOR_LIBRE
+		)
+	end
 	local d = src:Clone()
 	d.Name = "Dragon"
 	local _, size = d:GetBoundingBox()
@@ -430,14 +446,15 @@ local function modelStatue(parent: Instance, at: Vector3): boolean
 		if x:IsA("SurfaceAppearance") then
 			x:Destroy() -- la texture teintée devenait presque noire : métal doré uni, formes lisibles
 		elseif x:IsA("BasePart") then
-			x.Color = Color3.fromRGB(232, 180, 80)
+			-- Lot 24 (F446) : le « Gardien d'Or » était kaki le jour et vert la nuit : or pâle, filets bleus et lumière bleue
+			x.Color = Color3.fromRGB(255, 164, 44)
 			x.Material = Enum.Material.Metal
 			x.Anchored = true
 			x.CanCollide = false
 			x.CanQuery = false
 			x.CanTouch = false
 			if x.Name == "Neon" then
-				x.Color = Color3.fromRGB(140, 220, 255)
+				x.Color = Neon.pour(Color3.fromRGB(255, 224, 150))
 			end
 		end
 	end
@@ -456,7 +473,18 @@ local function modelStatue(parent: Instance, at: Vector3): boolean
 		Enum.Material.Glass,
 		{ Transparency = 0.15 }
 	)
-	Build.light(crystal, Color3.fromRGB(140, 220, 255), 30, 1.2)
+	-- la lumière du cristal ne porte plus jusqu'à la statue : c'est une lueur dorée, devant elle, qui l'éclaire
+	Build.light(crystal, Color3.fromRGB(140, 220, 255), 11, 1)
+	local feu = Build.part(
+		m,
+		"StatueLueur",
+		Vector3.one * 0.2,
+		CFrame.new(at + Vector3.new(0, 7.5 + s2.Y * 0.5, -9)),
+		PAL.Gold,
+		nil,
+		{ Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }
+	)
+	Build.light(feu, Color3.fromRGB(255, 214, 150), 22, 1)
 	return true
 end
 
@@ -660,10 +688,12 @@ local function buildVillage(root: Instance)
 		local dir = Vector3.new(e.X - pc.X, 0, e.Z - pc.Z).Unit
 		local nord = Vector3.new(-side * dir.Z, 0, math.abs(dir.X))
 		banner(village, CFrame.fromMatrix(pc + dir * 42 + nord * 7.5, nord, Vector3.yAxis), 1)
-		-- allée principale : dans l'intervalle de deux haies, tissu vers l'allée sans la surplomber (bord à x = 35)
+		-- allée principale : derrière une haie, alignée sur celle du portail, tissu vers l'allée sans la surplomber.
+		-- Lot 24 (F435) : elle se dressait dans l'intervalle de deux haies, là où passe le chemin doré du débutant. Pendant
+		-- la première marche du jeu, le tissu remplissait l'écran.
 		banner(
 			village,
-			CFrame.new(side * (Layout.PathWidth / 2 + 6), 0, Layout.WildEntranceZ + 63)
+			CFrame.new(side * (Layout.PathWidth / 2 + 10), 0, Layout.WildEntranceZ + 50)
 				* CFrame.Angles(0, if side < 0 then 0 else math.pi, 0),
 			1
 		)
@@ -715,7 +745,7 @@ local function buildVillage(root: Instance)
 		local pied = CFrame.lookAt(Vector3.new(pos.X, 0, pos.Z), Vector3.new(pc.X, 0, pc.Z)) * CFrame.new(0, 0, -4.5)
 		for k, m in
 			{
-				{ x = 0, h = 3, c = Color3.fromRGB(255, 205, 60) },
+				{ x = 0, h = 3, c = PAL.Gold },
 				{ x = -3.4, h = 2, c = Color3.fromRGB(205, 210, 220) },
 				{ x = 3.4, h = 1.3, c = Color3.fromRGB(170, 105, 60) },
 			}
@@ -740,7 +770,7 @@ local function buildVillage(root: Instance)
 		-- Lot 23 : vraie coupe à deux anses (forme « Coupe ») au lieu d'une boule sur un cube. Secours : pied, tige, vasque et col
 		-- empilés, deux anses qui touchent la vasque.
 		local coupe = pied * CFrame.new(0, 3.28, 0)
-		local or_, metal = Color3.fromRGB(255, 205, 60), Enum.Material.Metal
+		local or_, metal = PAL.Gold, Enum.Material.Metal
 		if not Build.forme(village, "TropheeCoupe", "Coupe", Vector3.one * 2.7, coupe, or_, metal) then
 			for _, c in { { 1.5, 0.3, 0.15 }, { 0.45, 0.9, 0.7 }, { 1.7, 0.7, 2.25 } } do -- diamètre, hauteur, milieu
 				Build.shape(
@@ -941,7 +971,8 @@ local function buildVillage(root: Instance)
 	local barrier = Build.part(
 		village,
 		"BarriereNuit",
-		Vector3.new(Layout.BiomeWidth, 60, 2),
+		-- Lot 24 (F94) : bien plus large que le passage : les falaises (World/FalaiseVillage) cachent les bords du rideau
+		Vector3.new(360, 60, 2),
 		CFrame.new(0, 30, Layout.WildEntranceZ),
 		Color3.fromRGB(120, 80, 255),
 		Enum.Material.SmoothPlastic,
@@ -1181,14 +1212,12 @@ local REF = {
 	Tuile = Cr(204, 78, 54),
 	Ardoise = Cr(86, 98, 132),
 	Fer = Cr(56, 54, 62),
-	Or = Cr(255, 196, 60),
-	Vitre = Cr(255, 188, 104),
+	Or = PAL.Gold,
 	Flamme = Cr(255, 140, 50),
-	FlammeCoeur = Cr(255, 220, 120),
 	Paille = Cr(232, 192, 104),
 	Rouge = Cr(200, 44, 52),
 	Creme = Cr(250, 232, 190),
-	Bleu = Cr(56, 92, 186),
+	Bleu = Cr(70, 120, 232),
 	Eau = Cr(110, 196, 240),
 	Lumiere = Cr(255, 186, 110),
 	Texte = Cr(255, 230, 160),
@@ -1234,6 +1263,37 @@ local function rPart(
 	local p = Build.part(parent, name, size, cf, color, mat)
 	rFinir(p, collision)
 	return p
+end
+
+-- Lot 24 (F445) : modèle du kit de décor (Assets.Decor), pied en `sol`, `hauteur` en studs, teinte multipliée sur sa texture.
+-- Une seule pièce aux facettes douces au lieu de boules et de pavés empilés. nil hors de Studio (essais Lune) : l'appelant garde
+-- alors ses pièces simples.
+local function rKit(
+	parent: Instance,
+	nom: string,
+	sol: CFrame,
+	hauteur: number,
+	teinte: Color3?,
+	collision: boolean?
+): Model?
+	local source = DecorKit.find(nom)
+	if not source then
+		return nil
+	end
+	local m = source:Clone()
+	local _, t = m:GetBoundingBox()
+	m:ScaleTo(m:GetScale() * hauteur / t.Y)
+	m:PivotTo(sol)
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			rFinir(d, collision)
+		elseif teinte and d:IsA("SurfaceAppearance") then
+			d.Color = teinte
+		end
+	end
+	m.Parent = parent
+	return m
 end
 
 local function rBoule(
@@ -1329,7 +1389,8 @@ local function rToitCone(parent: Instance, cf: CFrame, a: number, h: number, col
 	rBoule(parent, "Epi", Vector3.one * 0.7, cf * CFrame.new(0, h + 0.15, 0), REF.Or, Enum.Material.Foil)
 end
 
--- Lanterne suspendue (chaîne, chapeau, verre ambré ; V253 : le fond est retiré) sous un point d'attache. Renvoie le verre (porte la lumière).
+-- Lanterne suspendue (chaîne, chapeau, verre ambré ; V253 : le fond est retiré) sous un point d'attache. Renvoie le verre
+-- (porte la lumière). Secours de la lanterne du kit (essais hors Studio).
 local function rLanterneSuspendue(parent: Instance, cfHaut: CFrame, chaine: number): Part
 	if chaine >= 0.5 then -- V253 : chaînes de moins d'un demi-stud omises (invisibles)
 		rPart(
@@ -1354,15 +1415,19 @@ local function rLanterneSuspendue(parent: Instance, cfHaut: CFrame, chaine: numb
 		"LanterneLueur",
 		Vector3.new(0.72, 0.95, 0.72),
 		cfHaut * CFrame.new(0, -chaine - 0.78, 0),
-		REF.Vitre,
+		Neon.LAMPE,
 		Enum.Material.Neon
 	)
 	verre.Transparency = 0.1
 	return verre
 end
 
--- Lanterne de bois sur poteau à potence (remplace les lampadaires de métal) ; g = point au sol, potence vers -Z.
+-- Lanterne de l'entrée ; g = point au sol. Lot 24 (F447) : la même lanterne que dans le village, en plus petit, et elle
+-- éclaire. Avant : un cube jaune pendu à une potence, sans cage ni lumière.
 local function rLanterne(parent: Instance, g: CFrame): Part
+	if rKit(parent, "Lanterne", g, 7.2) then
+		return verreLanterne(parent, g, 7.2 / 11.5) -- 11,5 : hauteur du modèle au village (échelle 1 du verre)
+	end
 	rPart(parent, "LanternePieu", Vector3.new(0.55, 6.6, 0.55), g * CFrame.new(0, 3.3, 0), REF.Bois, Enum.Material.Wood)
 	rPart(
 		parent,
@@ -1379,22 +1444,26 @@ end
 local function rBrasero(parent: Instance, g: CFrame, haut: number): Part
 	rCyl(parent, "BraseroPied", haut - 0.2, 0.55, g * CFrame.new(0, (haut - 0.2) / 2, 0), REF.Fer, Enum.Material.Metal)
 	rCyl(parent, "BraseroCoupe", 0.6, 1.7, g * CFrame.new(0, haut, 0), REF.Fer, Enum.Material.Metal)
-	rCyl(parent, "BraseroBraises", 0.15, 1.3, g * CFrame.new(0, haut + 0.32, 0), REF.Flamme, Enum.Material.Neon)
+	rCyl(parent, "BraseroBraises", 0.15, 1.3, g * CFrame.new(0, haut + 0.32, 0), Neon.BRAISE, Enum.Material.Neon)
 	local f = rPart(
 		parent,
 		"BraseroFlamme",
 		Vector3.new(0.55, 1.1, 0.55),
 		g * CFrame.new(0.15, haut + 0.95, 0) * CFrame.Angles(0, math.rad(45), 0),
-		REF.Flamme,
+		Neon.BRAISE,
 		Enum.Material.Neon
 	)
 	f.Transparency = 0.15
 	return f
 end
 
--- Arbre (tronc en deux tronçons, contreforts, branches, couronne en 5 volumes) ; fleuri = cerisier rose.
+-- Arbre du kit, comme dans le village ; fleuri = cerisier rose. Secours : tronc en deux tronçons, couronne en 3 boules (Lot 24,
+-- F445 : c'était l'arbre de toutes les bases, des boules lisses posées sur un bâton).
 local function rArbre(parent: Instance, rng: Random, g: CFrame, s: number, fleuri: boolean)
 	local base = g * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0)
+	if rKit(parent, if fleuri then "Cerisier" else "ArbreVert", base * CFrame.new(0, -0.3, 0), 14 * s) then
+		return
+	end
 	rCyl(parent, "Tronc", 5.2 * s, 1.7 * s, base * CFrame.new(0, 2.5 * s, 0), REF.Bois, Enum.Material.Wood, true)
 	local haut = base
 		* CFrame.new(0, 4.8 * s, 0)
@@ -1421,38 +1490,36 @@ local function rArbre(parent: Instance, rng: Random, g: CFrame, s: number, fleur
 	end
 end
 
--- Buisson (3 volumes) avec quelques fleurs.
+-- Buisson fleuri du kit ; secours : une boule et une fleur.
 local function rBuisson(parent: Instance, rng: Random, g: CFrame, s: number, fleurs: boolean)
-	for k, b in { { 0, 1.1, 0, 2.9 }, { 1.3, 0.85, 0.5, 2.2 } } do
+	if rKit(parent, "Buisson", g * CFrame.new(0, -0.15, 0) * CFrame.Angles(0, g.Position.X, 0), 2.75 * s) then
+		return
+	end
+	local boule = g * CFrame.new(0, 1.1 * s, 0)
+	rBoule(parent, "Buisson", Vector3.one * 2.9 * s, boule, REF.Feuilles[1], Enum.Material.LeafyGrass)
+	if fleurs then
+		local a = rng:NextNumber(0, math.pi * 2)
 		rBoule(
 			parent,
-			"Buisson",
-			Vector3.one * b[4] * s,
-			g * CFrame.new(b[1] * s, b[2] * s, b[3] * s),
-			REF.Feuilles[k],
-			Enum.Material.LeafyGrass
+			"Fleur",
+			Vector3.one * 0.55,
+			g * CFrame.new(math.cos(a) * 1.1 * s, 2.1 * s, math.sin(a) * 0.9 * s),
+			REF.Fleurs[rng:NextInteger(1, #REF.Fleurs)],
+			Enum.Material.SmoothPlastic
 		)
-	end
-	if fleurs then
-		for k = 1, 1 do
-			local a = rng:NextNumber(0, math.pi * 2)
-			rBoule(
-				parent,
-				"Fleur",
-				Vector3.one * 0.55,
-				g * CFrame.new(math.cos(a) * 1.1 * s, 2.1 * s, math.sin(a) * 0.9 * s),
-				REF.Fleurs[(k + rng:NextInteger(0, 4)) % #REF.Fleurs + 1],
-				Enum.Material.SmoothPlastic
-			)
-		end
 	end
 end
 
--- Rocher (deux blocs) coiffé de mousse.
+-- Rocher du kit, enfoncé d'un cinquième, gris chaud ou verdi par la mousse. Secours : deux blocs coiffés de mousse (Lot 24,
+-- F445 : dans la cour, ces pavés presque noirs ne ressemblaient pas à des pierres).
 local function rRocher(parent: Instance, rng: Random, g: CFrame, s: number, mousse: boolean)
 	local c = g
 		* CFrame.new(0, 0.75 * s, 0)
 		* CFrame.Angles(math.rad(rng:NextNumber(-8, 8)), rng:NextNumber(0, 6.28), math.rad(rng:NextNumber(-8, 8)))
+	local teinte = if mousse then Cr(206, 226, 176) else Cr(255, 238, 214)
+	if rKit(parent, "Rocher", c * CFrame.new(0, -1.3 * s, 0), 2.6 * s, teinte, true) then
+		return
+	end
 	rPart(parent, "Rocher", Vector3.new(3.4, 2.3, 2.8) * s, c, REF.Roche, Enum.Material.Rock, true)
 	rPart(
 		parent,
@@ -1549,7 +1616,8 @@ function buildEvolutionBrut(model: Model, origin: CFrame, rebirths: number)
 			slotMat = Enum.Material.Glass,
 		},
 		[4] = {
-			floor = Color3.fromRGB(60, 45, 90),
+			-- Lot 24 (F448) : le palier le plus prestigieux avait la cour la plus sombre (60, 45, 90). Marbre ivoire et or.
+			floor = Color3.fromRGB(240, 220, 182),
 			floorMat = Enum.Material.Marble,
 			slot = PAL.Gold,
 			slotMat = Enum.Material.Foil,
@@ -1592,7 +1660,7 @@ function buildEvolutionBrut(model: Model, origin: CFrame, rebirths: number)
 				"AnneauSocle",
 				Vector3.new(0.3, HabitatsVol.RayonLitBrut * 2 + 2, HabitatsVol.RayonLitBrut * 2 + 2),
 				at(Vector3.new(sp.X, 0.05, sp.Z)) * CFrame.Angles(0, 0, math.pi / 2),
-				if rebirths >= 6 then stageCore else PAL.Gold,
+				if rebirths >= 6 then Neon.pour(stageCore) else PAL.Gold,
 				if rebirths >= 6 then Enum.Material.Neon else Enum.Material.Foil,
 				{ CanCollide = false, CastShadow = false }
 			)
@@ -1692,11 +1760,13 @@ function buildEvolutionBrut(model: Model, origin: CFrame, rebirths: number)
 	-- Palier 9 : rien de plus ici. Lot 23 : l'arche dorée de l'ancienne base barrait la vue 15 studs devant la porte et cachait
 	-- le nom du propriétaire ; le crâne d'entrée porte déjà les ornements de ce palier.
 	-- bannières aux couleurs du stade (au lieu du violet sombre du village)
+	-- Lot 24 (F448) : aux stades dorés, un tissu doré passait pour de la toile de jute. Pourpre royal, losange d'or.
+	local tissu = if accent.G > 0.6 and accent.B < 0.4
+		then Color3.fromRGB(126, 52, 190)
+		else accent:Lerp(Color3.new(1, 1, 1), 0.15)
 	for _, d in f:GetDescendants() do
 		if d:IsA("BasePart") and d.Name == "Banniere" then
-			d.Color = accent:Lerp(Color3.new(1, 1, 1), 0.15)
-		elseif d.Name == "BanniereEmbleme" and accent.G > 0.6 and accent.B < 0.4 then
-			(d :: BasePart).Color = Color3.fromRGB(88, 40, 120) -- Lot 23 : sur un tissu doré, le losange d'or ne se voyait pas
+			d.Color = tissu
 		end
 	end
 	f.Parent = model
@@ -1720,7 +1790,7 @@ local function buildFusionStation(model: Model, index: number, sansEtiquette: bo
 			p.Anchored = true
 			p.CanCollide = nom == "Station"
 			if p.Material == Enum.Material.Neon then
-				p.Color = Color3.fromRGB(214, 110, 255)
+				p.Color = Neon.pour(Color3.fromRGB(214, 110, 255))
 				p.Transparency = 0.15
 			end
 			p.Parent = st
@@ -1788,10 +1858,10 @@ end
 -- Perchoir<i>, Vortex, PanneauAmeliorations, Enseigne. Cotes de construction (réduites ensuite par Layout.Echelle).
 local V3 = {
 	Ivoire = Color3.fromRGB(232, 222, 198),
-	Rune = Color3.fromRGB(255, 176, 70),
+	Rune = Color3.fromRGB(255, 192, 72), -- or des runes, tel qu'on le voit (les pièces au néon passent par Neon.pour)
 	Magie = Color3.fromRGB(110, 220, 255),
 	Violet = Color3.fromRGB(150, 100, 230),
-	Banniere = Color3.fromRGB(170, 40, 50),
+	Banniere = Color3.fromRGB(218, 50, 62), -- Lot 24 : 170, 40, 50 paraissait presque noir à l'ombre
 	Sable = Color3.fromRGB(222, 196, 140),
 }
 
@@ -1882,7 +1952,7 @@ local function teteSculptee(parent: Instance, sol: CFrame, taille: number, pierr
 	local t: Sculptures.Teintes = {
 		Tete = { couleur = pierre, matiere = Enum.Material.Slate },
 		Cornes = { couleur = V3.Ivoire, matiere = Enum.Material.Marble },
-		Yeux = { couleur = yeux, matiere = Enum.Material.Neon },
+		Yeux = { couleur = Neon.pour(yeux), matiere = Enum.Material.Neon },
 	}
 	if not Sculptures.poser(parent, "TeteDragon", sol, taille, t) then
 		teteDragon(parent, sol * CFrame.new(0, taille * 0.27, 0), taille / 5.6, pierre, yeux)
@@ -1891,7 +1961,7 @@ end
 
 -- Anneau de rune au sol (seul le liseré lumineux dépasse). Diamètre d.
 local function anneauRune(parent: Instance, cf: CFrame, d: number, couleur: Color3, pierre: Color3)
-	local r = rCyl(parent, "AnneauRune", 0.06, d, cf * CFrame.new(0, 0.03, 0), couleur, Enum.Material.Neon)
+	local r = rCyl(parent, "AnneauRune", 0.06, d, cf * CFrame.new(0, 0.03, 0), Neon.pour(couleur), Enum.Material.Neon)
 	r.Transparency = 0.25
 	rCyl(parent, "AnneauRuneCoeur", 0.08, d - 0.6, cf * CFrame.new(0, 0.05, 0), pierre, Enum.Material.Slate)
 end
@@ -1918,7 +1988,9 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 	-- 1. Sol et cour pavée (« Dalle » : teintée à chaque palier de Renaissance, buildEvolution)
 	Build.part(model, "Sol", Layout.BaseSizeBrut, L(0, -0.4, 0), REF.Herbe, Enum.Material.LeafyGrass)
 	Build.part(model, "Dalle", Vector3.new(58, 0.3, 46), L(0, 0.1, -8), REF.Dalle, Enum.Material.Cobblestone)
-	rPart(A, "AlleePorte", Vector3.new(14, 0.3, 11), L(0, 0.08, -36), REF.Dalle, Enum.Material.Cobblestone, true)
+	-- Lot 24 (F439) : les allées de la porte et du Roll touchent la cour bord à bord, à la même hauteur. Elles la recouvraient
+	-- d'un demi-stud, un peu plus haut ou plus bas : une fine ligne sombre coupait le dallage.
+	rPart(A, "AlleePorte", Vector3.new(14, 0.3, 10.5), L(0, 0.1, -36.25), REF.Dalle, Enum.Material.Cobblestone, true)
 
 	-- 2. Remparts bas crénelés, tours d'angle
 	local function mur(a: Vector3, b: Vector3)
@@ -1956,14 +2028,13 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		rCyl(A, "Tour", 8, 6, g * CFrame.new(0, 4, 0), REF.Pierre, Enum.Material.Cobblestone, true)
 		rCyl(A, "TourCouronne", 0.8, 6.8, g * CFrame.new(0, 8.4, 0), REF.PierreSombre, Enum.Material.Slate)
 		rToitCone(A, g * CFrame.new(0, 8.8, 0), 3.6, 4.5, REF.Ardoise)
-		rPart(
-			A,
-			"TourBanniere",
-			Vector3.new(1.8, 3.6, 0.15),
-			LA(Vector3.new(c[1] * (M - 2.1), 5, c[2] * (M - 2.1)), Vector3.new(0, 5, 0)) * CFrame.new(0, 0, -0.1),
-			V3.Banniere,
-			Enum.Material.Fabric
-		)
+		-- Lot 24 (F290) : bannière rouge vif à barre et losange d'or (avant : un rectangle presque noir, sans motif)
+		local drap = LA(Vector3.new(c[1] * (M - 2.1), 5, c[2] * (M - 2.1)), Vector3.new(0, 5, 0))
+			* CFrame.new(0, 0, -0.12)
+		local barre, losange = CFrame.new(0, 1.9, 0), CFrame.new(0, 0.2, 0) * CFrame.Angles(0, 0, math.pi / 4)
+		rPart(A, "TourBanniere", Vector3.new(2.2, 3.8, 0.15), drap, V3.Banniere, Enum.Material.Fabric)
+		rPart(A, "TourBanniereOr", Vector3.new(2.6, 0.3, 0.26), drap * barre, REF.Or, Enum.Material.Foil)
+		rPart(A, "TourBanniereOr", Vector3.new(1, 1, 0.24), drap * losange, REF.Or, Enum.Material.Foil)
 	end
 
 	-- 3. PORTE DRACONIQUE : deux piliers à tête de dragon, linteau gravé du nom du propriétaire, arc de runes, braseros.
@@ -1990,7 +2061,7 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 			rPart(A, "PilierBague", Vector3.new(4.15, 0.5, 4.15), L(x, yb, zP), REF.PierreSombre, Enum.Material.Slate)
 		end
 		local runeP =
-			rPart(A, "PilierRune", Vector3.new(0.9, 4.6, 0.08), L(x, 6.5, zP - 1.93), V3.Rune, Enum.Material.Neon)
+			rPart(A, "PilierRune", Vector3.new(0.9, 4.6, 0.08), L(x, 6.5, zP - 1.93), Neon.OR, Enum.Material.Neon)
 		runeP.Transparency = 0.3
 		for _, dx in { -1.25, 1.25 } do
 			local pied = L(x + dx, 1.4, zP - 2.7)
@@ -2041,7 +2112,7 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		)
 	end
 	local arc =
-		rPart(A, "ArcRunes", Vector3.new(2 * PORTE - 2, 0.25, 0.3), L(0, 10, zP - 1.75), V3.Rune, Enum.Material.Neon)
+		rPart(A, "ArcRunes", Vector3.new(2 * PORTE - 2, 0.25, 0.3), L(0, 10, zP - 1.75), Neon.OR, Enum.Material.Neon)
 	arc.Transparency = 0.1
 	local plaque =
 		rPart(A, "PlaqueNom", Vector3.new(15, 2, 0.35), L(0, 11.4, zP - 1.85), REF.PierreClaire, Enum.Material.Slate)
@@ -2088,15 +2159,15 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		end
 	end
 	local function majPorte(rebirths: number)
-		local stade = VortexStages.forRebirths(math.max(rebirths, 0)).core
+		local stade = Neon.pour(VortexStages.forRebirths(math.max(rebirths, 0)).core)
 		for k, gm in gemmes do
 			local allumee = rebirths >= k * 2 - 1 -- 1 gemme aux Renaissances 1, 3, 5, 7, 9
 			gm.Color = if allumee then stade else REF.PierreSombre
 			gm.Material = if allumee then Enum.Material.Neon else Enum.Material.Glass
 		end
-		arc.Color = if rebirths >= 1 then stade else V3.Rune
+		arc.Color = if rebirths >= 1 then stade else Neon.OR
 		for _, f in flammes do
-			f.Color = if rebirths >= 6 then stade else REF.Flamme
+			f.Color = if rebirths >= 6 then stade else Neon.BRAISE
 		end
 		for _, w in ailes:GetChildren() do
 			(w :: BasePart).Transparency = if rebirths >= 3 then 0 else 1
@@ -2150,7 +2221,8 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		if not crane then
 			return
 		end
-		local stade = VortexStages.forRebirths(math.max(rebirths, 0)).core
+		-- Lot 24 (F441) : runes, yeux et gemme de la vraie couleur du stade (l'émeraude s'affichait cyan, l'or citron)
+		local stade = Neon.pour(VortexStages.forRebirths(math.max(rebirths, 0)).core)
 		for _, d in crane:GetDescendants() do
 			if d:IsA("BasePart") then
 				local n = d.Name
@@ -2165,7 +2237,7 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 						d.Color = stade
 					end
 				elseif n == "Runes" or n == "Yeux" then
-					d.Color = if rebirths >= 1 then stade else V3.Rune
+					d.Color = if rebirths >= 1 then stade else Neon.pour(V3.Rune)
 				end
 			end
 		end
@@ -2234,9 +2306,9 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 	-- Controllers/OrbitesFx). La pièce « Collecteur » (gameplay) devient le fond invisible du bassin.
 	collector.Transparency = 1
 	local NM = 12
-	local function bord(k: number): Vector3
-		local a = k * 2 * math.pi / NM
-		return Vector3.new(col.X + math.cos(a) * 7, 1, col.Z + math.sin(a) * 5)
+	local function bord(k: number, retrait: number?): Vector3
+		local a, r = k * 2 * math.pi / NM, retrait or 0
+		return Vector3.new(col.X + math.cos(a) * (7 - r), 1, col.Z + math.sin(a) * (5 - r))
 	end
 	for k = 0, NM - 1 do
 		local p1, p2 = bord(k), bord(k + 1)
@@ -2253,13 +2325,15 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 			true
 		)
 		-- Lot 23 : fin filet posé sur le bord intérieur (avant : néon plus large que la pierre, presque blanc) ; les cubes
-		-- d'ivoire qui traversaient les cristaux sont retirés
+		-- d'ivoire qui traversaient les cristaux sont retirés. Lot 24 (F449) : ses segments se rejoignent aux angles (chacun
+		-- était trop court de 0,35 : le filet était coupé douze fois).
+		local r1, r2 = bord(k, 0.45), bord(k + 1, 0.45)
 		local li = rPart(
 			A,
 			"MargelleRune",
-			Vector3.new(0.3, 0.16, long - 0.8),
-			cfM * CFrame.new(0.45, 0.95, 0),
-			V3.Magie,
+			Vector3.new(0.3, 0.16, (r2 - r1).Magnitude + 0.1),
+			LA((r1 + r2) / 2, r2) * CFrame.new(0, 0.95 + (k % 2) * 0.02, 0),
+			Neon.pour(V3.Magie),
 			Enum.Material.Neon
 		)
 		li.Transparency = 0.2
@@ -2276,10 +2350,13 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 	eau.CastShadow = false
 	rCyl(A, "PiedCristal", 1.1, 3, L(col.X, 1.05, col.Z), REF.PierreSombre, Enum.Material.Slate)
 	anneauRune(A, L(col.X, 1.6, col.Z), 3.4, V3.Magie, REF.PierreOmbre)
-	for k = 0, 2 do -- trois griffes qui enserrent le cristal flottant
-		local a = k * 2 * math.pi / 3 + math.pi / 6
-		local pied = L(col.X + math.cos(a) * 2.3, 1.6, col.Z + math.sin(a) * 2.3)
-		griffe(A, CFrame.lookAt(pied.Position, L(col.X, 1.6, col.Z).Position), 4.6, V3.Ivoire)
+	-- trois griffes qui enserrent le cristal flottant. Lot 24 (F449) : leurs rochers sortent de l'eau, posés sur le fond du
+	-- bassin (ils flottaient 1,2 stud au-dessus), et l'avant reste ouvert (l'un d'eux cachait le bassin derrière le compteur).
+	for k = 0, 2 do
+		local a = k * 2 * math.pi / 3 + math.pi / 2
+		local r = if k == 0 then 1.7 else 2.3 -- celle du fond est sur le petit axe du bassin : son rocher mordait la margelle
+		local pied = L(col.X + math.cos(a) * r, 0.3, col.Z + math.sin(a) * r)
+		griffe(A, CFrame.lookAt(pied.Position, L(col.X, 0.3, col.Z).Position), 4.9, V3.Ivoire)
 	end
 	for _, c in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do
 		rCristaux(A, L(col.X + c[1] * 5.6, 1.9, col.Z + c[2] * 3.1), if c[2] > 0 then V3.Magie else V3.Violet, 0.5)
@@ -2301,7 +2378,7 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 			"OrbeOrbite",
 			Vector3.one * (if k % 2 == 0 then 0.75 else 0.55),
 			CFrame.new(centreOrbite),
-			if k % 3 == 0 then REF.Or else V3.Magie,
+			if k % 3 == 0 then Neon.OR else Neon.pour(V3.Magie),
 			Enum.Material.Neon
 		)
 		orbe:SetAttribute("Orbite", true)
@@ -2375,7 +2452,7 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 			"TapisRune",
 			Vector3.new(0.5, 0.06, 0.5),
 			L(sz.X + math.cos(a) * 3.4, 0.4, sz.Z + math.sin(a) * 2.6) * CFrame.Angles(0, a + math.rad(45), 0),
-			VERT_CLAIR,
+			Neon.pour(VERT_CLAIR),
 			Enum.Material.Neon
 		)
 	end
@@ -2383,9 +2460,9 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 	for _, dz in { -3.3, 3.3 } do
 		rPart(A, "TapisFrise", Vector3.new(10.4, 0.05, 0.35), L(sz.X, 0.4, sz.Z + dz), REF.Or, Enum.Material.Foil)
 	end
-	-- cristaux verts aux quatre angles, posés sur de petits rochers
+	-- cristaux verts sur les bords du cadre, posés sur de petits rochers. Lot 24 (F467) : entre les couloirs des lézards
 	for _, c in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do
-		local x, z = sz.X + c[1] * 6.6, sz.Z + c[2] * 4.6
+		local x, z = sz.X + c[1] * 4.5, sz.Z + c[2] * 4.6
 		rPart(
 			A,
 			"TapisRoc",
@@ -2396,11 +2473,12 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		)
 		rCristaux(A, L(x, 0.65, z), VERT, 0.6) -- Lot 23 : cristaux taillés (avant : des cubes de néon presque blancs)
 	end
+	-- Lot 24 (F467) : devant les lézards qui attendent, plus dans leurs pattes : ils cachaient le mot « Vente »
 	local stele = rPart(
 		A,
 		"TapisStele",
 		Vector3.new(3.6, 1.6, 0.5),
-		L(sz.X, 0.8, sz.Z - 5.6),
+		L(sz.X, 0.8, sz.Z - 14.5),
 		REF.PierreClaire,
 		Enum.Material.Slate,
 		true
@@ -2408,17 +2486,21 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 	rTexte(stele, Enum.NormalId.Front, "Vente", 120)
 
 	-- 8. Cour des lézards (reprise des orbes) : bain de sable cerclé de pierres, paniers, abreuvoir
-	local cz = Vector3.new(-16.5, 0, -7.5)
+	local cz = Vector3.new(-17.4, 0, -7.5)
 	rCyl(A, "CourLezards", 0.2, 11, L(cz.X, 0.3, cz.Z), V3.Sable, Enum.Material.Sand, true)
 	for k = 0, 11 do
 		local a = k * math.pi / 6
 		rRocher(A, rng, L(cz.X + math.cos(a) * 5.8, 0, cz.Z + math.sin(a) * 5.8), 0.45, k % 3 == 0)
 	end
-	for k = -1, 1 do
-		rCyl(A, "Panier", 1.1, 2, L(cz.X + k * 2.6, 0.95, cz.Z + 2.4), REF.Paille, Enum.Material.WoodPlanks)
+	-- Lot 24 (F467) : paniers et abreuvoir rangés de part et d'autre du couloir du quatrième lézard (Layout.trajetLezard)
+	for k = -1, 1 do -- Lot 24 (F450) : paniers ouverts, cerclés et garnis de paille (avant : trois tambours pleins)
+		local p = L(cz.X - 1.4, 0.4, cz.Z + k * 2.6)
+		rCyl(A, "Panier", 0.95, 1.9, p * CFrame.new(0, 0.47, 0), REF.Planche, Enum.Material.WoodPlanks)
+		rCyl(A, "PanierBord", 0.22, 2.2, p * CFrame.new(0, 0.93, 0), REF.BoisSombre, Enum.Material.Wood)
+		rCyl(A, "PanierPaille", 0.12, 1.75, p * CFrame.new(0, 1.03, 0), REF.Paille, Enum.Material.Sand)
 	end
 	-- Lot 23 : un vrai bac, quatre rebords autour d'une eau plus basse qu'eux (avant : une plaque bleue sur un bloc plein)
-	local bac = L(cz.X, 0, cz.Z - 2.6)
+	local bac = L(cz.X + 4.1, 0, cz.Z) * CFrame.Angles(0, math.pi / 2, 0)
 	rPart(A, "Abreuvoir", Vector3.new(3.6, 0.6, 1.2), bac * CFrame.new(0, 0.6, 0), REF.PierreOmbre, Enum.Material.Slate)
 	for _, sx in { -1, 1 } do
 		local long = bac * CFrame.new(0, 0.75, sx * 0.675)
@@ -2526,7 +2608,7 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		local lucioles: { BasePart } = {}
 		local centreNid = (g * CFrame.new(0, 3.9, 0)).Position
 		for k = 0, 2 do
-			local l = rBoule(A, "Luciole", Vector3.one * 0.35, CFrame.new(centreNid), V3.Rune, Enum.Material.Neon)
+			local l = rBoule(A, "Luciole", Vector3.one * 0.35, CFrame.new(centreNid), Neon.OR, Enum.Material.Neon)
 			l.Transparency = 1
 			l:SetAttribute("Orbite", true)
 			l:SetAttribute("OrbiteCentre", centreNid)
@@ -2545,7 +2627,7 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 			etincelles:SetAttribute("Actif", r ~= nil)
 			etincelles.Color = ColorSequence.new(c)
 			for _, l in lucioles do
-				l.Color = c
+				l.Color = Neon.pour(c)
 				l.Transparency = if r then 0 else 1
 			end
 		end
@@ -2599,7 +2681,7 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		st:SetAttribute("RollSlot", i)
 		rolls[i] = st
 	end
-	rPart(A, "AlleeRoll", Vector3.new(9, 0.26, 52), L(33, 0.17, -10), REF.Dalle, Enum.Material.Cobblestone, true)
+	rPart(A, "AlleeRoll", Vector3.new(8.5, 0.26, 52), L(33.25, 0.12, -10), REF.Dalle, Enum.Material.Cobblestone, true)
 
 	-- 13. HABITATS en double arc (Shared/Config/HabitatsVol) : nid ouvert tourné vers le collecteur (décollage vertical).
 	-- Fermé : seule une dalle scellée au ras du sol (rune et cadenas) ; tout le nid apparaît quand il est débloqué.
@@ -2669,7 +2751,7 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		rCristaux(ouvertF, frame * CFrame.new(0, sol, 5.4), if i % 2 == 0 then V3.Magie else V3.Violet, 0.6)
 		-- pas de PointLight par nid (budget de 12 lumières par base) : le cristal néon suffit
 		if i <= 2 then -- V315 : les deux premiers habitats mis en valeur (anneau d'or au sol, deux fanions)
-			anneauRune(ouvertF, frame * CFrame.new(0, 0.08, 0), 13, REF.Or, REF.PierreOmbre)
+			anneauRune(ouvertF, frame * CFrame.new(0, 0.08, 0), 12.4, V3.Rune, REF.PierreOmbre)
 			for _, sx in { -1, 1 } do
 				local m = frame * CFrame.new(sx * 5.4, 0, 3.4)
 				rCyl(ouvertF, "MatFanion", 7.4, 0.35, m * CFrame.new(0, 3.7, 0), REF.BoisSombre, Enum.Material.Wood)
@@ -2681,6 +2763,14 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 					m * CFrame.new(-sx * 1.05, 5.7, 0),
 					if i == 1 then V3.Banniere else REF.Bleu,
 					Enum.Material.Fabric
+				)
+				rPart(
+					ouvertF,
+					"FanionOr",
+					Vector3.new(0.8, 0.8, 0.16),
+					m * CFrame.new(-sx * 1.05, 5.8, 0) * CFrame.Angles(0, 0, math.pi / 4),
+					REF.Or,
+					Enum.Material.Foil
 				)
 				rPart(
 					ouvertF,
@@ -2719,16 +2809,14 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		end
 		local menhir = frame * CFrame.new(0, 1.3, 5.3) * CFrame.Angles(-0.06, 0, 0.04) -- derrière : sortie dégagée
 		rPart(sceauF, "SceauMenhir", Vector3.new(1.3, 2.6, 0.8), menhir, REF.PierreOmbre, Enum.Material.Slate)
-		-- Lot 23 : une vraie rune gravée (hampe et deux bras), violet sourd ; le rectangle de néon uni passait pour une
-		-- texture manquante
+		-- Lot 24 (F464) : trois coups de griffe, violet sourd. La rune à deux bras levés du lot 23 est reprise par des groupes
+		-- extrémistes : pas dans un jeu pour enfants.
 		local signe = Color3.fromRGB(96, 64, 150)
-		local traits: { { any } } = {
-			{ Vector3.new(0.12, 1.1, 0.06), CFrame.new(0, 0.15, -0.42) },
-			{ Vector3.new(0.1, 0.5, 0.1), CFrame.new(-0.17, 0.45, -0.42) * CFrame.Angles(0, 0, math.rad(40)) },
-			{ Vector3.new(0.1, 0.5, 0.1), CFrame.new(0.17, 0.45, -0.42) * CFrame.Angles(0, 0, math.rad(-40)) },
-		}
-		for _, t in traits do
-			rPart(sceauF, "SceauRune", t[1], menhir * t[2], signe, Enum.Material.Neon).Transparency = 0.5
+		for k = -1, 1 do
+			local trait = CFrame.new(k * 0.26, 0.2, -0.42) * CFrame.Angles(0, 0, math.rad(-14))
+			local long = if k == 0 then 1.15 else 0.85
+			rPart(sceauF, "SceauGriffe", Vector3.new(0.11, long, 0.08), menhir * trait, signe, Enum.Material.Neon).Transparency =
+				0.5
 		end
 		local slot = Build.part(
 			model,
@@ -2782,25 +2870,16 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		Enum.Material.Cobblestone,
 		true
 	)
-	for _, c in { { -35, 36 }, { 35, 36 }, { -36, -36 }, { 36, -36 } } do
-		rArbre(V, rng, L(c[1], 0, c[2]), 0.85, c[2] > 0)
+	-- Lot 24 (F290, F444) : deux cerisiers contre le mur du fond, décalés des tours dont ils cachaient la bannière. Les deux
+	-- arbres de devant et les deux buissons de la porte sont retirés : ils mordaient sur les panneaux d'amélioration.
+	for _, c in { { -27.5, 37.6 }, { 27.5, 37.6 } } do
+		rArbre(V, rng, L(c[1], 0, c[2]), 0.85, true)
 	end
-	for _, c in
-		{
-			{ -14, -38.5 },
-			{ 14, -38.5 },
-			{ -38.5, -30 },
-			{ 38.5, 30 },
-			{ -38.5, 30 },
-			{ 0, 38.5 },
-			{ -26, 38.5 },
-			{ 26, 38.5 },
-		}
-	do
+	for _, c in { { -38.5, -30 }, { 38.5, 30 }, { -38.5, 30 }, { 0, 38.5 }, { -34, 38.4 }, { 34, 38.4 } } do
 		rBuisson(V, rng, L(c[1], 0, c[2]), 0.8, true)
 	end
 	for _, c in { { -7.5, -37 }, { 7.5, -37 } } do
-		rLanterne(A, L(c[1], 0, c[2]))
+		Build.light(rLanterne(A, L(c[1], 0, c[2])), LUMIERE_LANTERNE, 16, 1)
 	end
 
 	model:GetAttributeChangedSignal("Rebirths"):Connect(function()
@@ -3048,7 +3127,7 @@ local function dressVillageV5(village: Instance, f: Instance)
 		f,
 		"Plaque",
 		Vector3.new(7, 2.4, 0.4),
-		CFrame.new(pc + Vector3.new(0, 7.6, -5.2)), -- V253 : plaquée sur la face avant du socle (z -5), plus en l'air
+		CFrame.new(pc + Vector3.new(0, 7.4, -6.1)), -- Lot 24 (F446) : à -5,2 elle était DANS le socle (face à -6), invisible
 		gold,
 		Enum.Material.Foil,
 		free
@@ -3083,14 +3162,14 @@ local function dressVillageV5(village: Instance, f: Instance)
 		e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 		e.Color = ColorSequence.new(Color3.fromRGB(190, 235, 255), Color3.fromRGB(120, 200, 255))
 		e.LightEmission = 0.3
-		e.Size = NumberSequence.new(0.5, 0.15)
-		e.Transparency = NumberSequence.new(0.2, 1)
+		e.Size = NumberSequence.new(0.85, 0.3) -- Lot 24 : à 0,5 et 18 gouttes par seconde, les jets ne se voyaient pas
+		e.Transparency = NumberSequence.new(0.1, 1)
 		e.Lifetime = NumberRange.new(0.9, 1.2)
 		e.Speed = NumberRange.new(11, 13)
 		e.SpreadAngle = Vector2.new(6, 6)
 		e.Acceleration = Vector3.new(0, -24, 0)
 		e.EmissionDirection = Enum.NormalId.Top
-		e.Rate = 18
+		e.Rate = 26
 		e.Parent = jet
 	end
 	-- Lot 23 : six jardinières de trois fleurs sur la marche basse (large de 1,65, dessus à y = 1), au lieu de 18 boules
@@ -3230,16 +3309,34 @@ local function dressVillageV5(village: Instance, f: Instance)
 			Enum.Material.Wood,
 			free
 		)
-		for k = -3, 3 do
+		-- Lot 24 (F401) : guirlande de buissons fleuris du kit, piquée de grosses fleurs, posée SUR la poutre (dessus à 15,8).
+		-- Avant : sept boules roses au grain de neige, à moitié enfoncées dedans.
+		for k = -2, 2 do
+			local pied = cf * CFrame.new(k * 3.5, 15.65, 0) * CFrame.Angles(0, math.pi / 2 + k * 0.1, 0)
+			if not rKit(f, "Buisson", pied, 1.9 + (k * k % 3) * 0.2) then
+				Build.shape(
+					f,
+					"FeuillesArche",
+					Enum.PartType.Ball,
+					Vector3.one * 2.6,
+					pied * CFrame.new(0, 0.6, 0),
+					REF.Feuilles[1],
+					Enum.Material.LeafyGrass,
+					DECOR_LIBRE
+				)
+			end
+		end
+		for k = -3, 3 do -- une fleur devant, une derrière
+			local d = 1.15 + (k * k % 5) * 0.12
 			Build.shape(
 				f,
 				"FleursArche",
 				Enum.PartType.Ball,
-				Vector3.one * 2.4,
-				cf * CFrame.new(k * 2.3, 15.9, 0),
-				if k % 2 == 0 then PAL.Blossom else PAL.BlossomDeep,
-				Enum.Material.Grass,
-				{ CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }
+				Vector3.one * d,
+				cf * CFrame.new(k * 2.5, 16.5 + (k * k % 3) * 0.35, if k % 2 == 0 then 1 else -1),
+				if k % 3 == 0 then Color3.fromRGB(255, 232, 244) elseif k % 2 == 0 then PAL.Blossom else PAL.BlossomDeep,
+				Enum.Material.SmoothPlastic,
+				DECOR_LIBRE
 			)
 		end
 	end
@@ -3265,6 +3362,25 @@ local function dressVillage(village: Instance)
 		local to = Vector3.new(entrance.X, 0, entrance.Z)
 		local len = (to - from).Magnitude
 		local cf = CFrame.lookAt((from + to) / 2 + Vector3.new(0, 0.12, 0), to + Vector3.new(0, 0.12, 0))
+		-- Lot 24 (F451) : l'allée du village finissait dans l'herbe, 8 studs avant la porte. Un parvis rond, au croisement des
+		-- deux directions, et un pavage dans l'axe de la base la relient au dallage (AlleePorte finit à 33,2, dessus à 0,2).
+		local seuil, bout = 33.2, Layout.BaseSize.Z / 2 + 8
+		local axe = o * CFrame.new(0, 0, -(seuil + bout) / 2)
+		local rond = CFrame.new(to) * CFrame.Angles(0, 0, math.pi / 2)
+		local libre, pierre = { CanCollide = false }, Enum.Material.Cobblestone
+		deco(
+			f,
+			"ParvisPave",
+			Vector3.new(11.2, 0.24, bout - seuil),
+			axe * CFrame.new(0, 0.08, 0),
+			REF.Dalle,
+			pierre,
+			libre
+		)
+		for _, d in { { h = 0.16, d = 16.4, c = PAL.CobbleDark }, { h = 0.24, d = 15, c = REF.Dalle } } do
+			local place = rond + Vector3.new(0, d.h / 2, 0)
+			deco(f, "Parvis", Vector3.new(d.h, d.d, d.d), place, d.c, pierre, libre).Shape = Enum.PartType.Cylinder
+		end
 		deco(f, "AlleeBase", Vector3.new(10, 0.15, len), cf, pave, Enum.Material.Pavement, { CanCollide = false })
 		deco(
 			f,
@@ -3352,8 +3468,20 @@ function WorldBuilder.build()
 		Enum.Material.SmoothPlastic,
 		{ CastShadow = false }
 	)
-	rideau(fin, 78, Color3.fromRGB(46, 24, 104), Color3.fromRGB(150, 96, 255), 0.95, 0.35)
-	for _, b in fin:GetChildren() do
+	-- Lot 24 (F94) : ce voile n'avait que la largeur du mur : on en voyait les deux bords droits et le pied blanc. Il est
+	-- maintenant bien plus large que la vue, naît sous le niveau du sol et laisse deviner le ciel.
+	fin.Transparency = 1
+	local voile = Build.part(
+		wild,
+		"VoileFin",
+		Vector3.new(620, 96, 1),
+		CFrame.new(0, 34, endZ - 3),
+		Color3.new(),
+		nil,
+		{ CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }
+	)
+	rideau(voile, 92, Color3.fromRGB(46, 24, 104), Color3.fromRGB(150, 96, 255), 0.45, 0.35)
+	for _, b in voile:GetChildren() do
 		if b:IsA("Beam") then
 			b.Enabled = true
 		end

@@ -18,7 +18,7 @@ BiomeLight.Exposure = {
 	0.1, -- 7 Foudre
 	0.1, -- 8 Cristaux
 	-0.18, -- 9 Céleste (lot 23 : sol, nuages et colonnes blancs, brûlés en plein jour)
-	0.35, -- 10 Terres corrompues
+	0.55, -- 10 Terres corrompues (lot 24 : à 0,35, sol presque noir la nuit)
 	0.45, -- 11 Néant
 	0.15, -- 12 Primordial
 }

@@ -37,7 +37,8 @@ type Piece = {
 	part: MeshPart,
 	texte: string,
 	cases: { { Piece } },
-	groupe: { Piece }, -- pièces effacées ensemble (crâne : os, dents, cornes, runes, yeux, plaque)
+	groupe: { Piece }, -- pièces effacées quand celle-ci gêne (crâne : os, dents, cornes, runes, yeux, plaque)
+	lien: any, -- clé de `groupes` : le crâne, ou le numéro commun d'un décor et de ses lueurs ; nil si la pièce est seule
 	voile: number, -- transparence à atteindre
 	plaque: boolean, -- porte le nom du propriétaire
 	alpha: number,
@@ -48,7 +49,7 @@ local textes: { [string]: string } = {} -- maillage → forme, telle qu'écrite 
 local formes: { [string]: FormeDecor.Forme } = {} -- lues au premier besoin
 local pieces: { [Instance]: Piece } = {}
 local plan: { [number]: { Piece } } = {}
-local groupes: { [Instance]: { Piece } } = {}
+local groupes: { [any]: { Piece } } = {}
 local actives: { [Piece]: boolean } = {}
 
 local function forme(texte: string): FormeDecor.Forme?
@@ -75,33 +76,39 @@ local function ajouter(inst: Instance)
 	local crane = parent ~= nil and parent.Name == "EntreeCrane"
 	local id = string.match(inst.MeshId, "%d+")
 	local texte = id and textes[id]
-	if not texte and not crane then
+	-- Lot 24 : les fenêtres et les lanternes d'un décor effacé restaient pleines, seules en l'air. Monde9.apply donne le même
+	-- numéro (« Ensemble ») au corps et à ses lueurs : le lien se fait ici une fois, quel que soit l'ordre d'arrivée.
+	local lien: any = if crane then parent else inst:GetAttribute("Ensemble")
+	if not texte and not lien then
 		return
 	end
+	local lueur = not crane and string.find(inst.Name, "_glow_", 1, true) ~= nil
 	local p: Piece = {
 		part = inst,
 		texte = texte or "",
 		cases = {},
 		groupe = {},
-		voile = if crane and inst.Material == Enum.Material.Neon then VOILE_NEON else VOILE,
+		lien = lien,
+		voile = if inst.Material == Enum.Material.Neon then VOILE_NEON else VOILE,
 		plaque = crane and inst.Name == "Plaque",
 		alpha = 0,
 		vu = 0,
 	}
-	if crane and parent then
-		local g = groupes[parent]
+	p.groupe = { p }
+	if lien then
+		local g = groupes[lien]
 		if not g then
 			g = {}
-			groupes[parent] = g
+			groupes[lien] = g
 		end
 		table.insert(g, p)
-		p.groupe = g
-	else
-		p.groupe = { p }
+		if not lueur then
+			p.groupe = g -- une lueur suit son décor, mais ne l'efface pas : une fenêtre ne fait pas disparaître la tour
+		end
 	end
 	pieces[inst] = p
 	if not texte then
-		return -- yeux et plaque du crâne : suivent les autres pièces
+		return -- yeux et plaque du crâne, petites lueurs : suivent les autres pièces
 	end
 	local c, s = inst.CFrame, inst.Size / 2
 	local r = MARGE
@@ -149,13 +156,12 @@ local function retirer(inst: Instance)
 			l[#l] = nil
 		end
 	end
-	local i = table.find(p.groupe, p)
-	if i then
-		table.remove(p.groupe, i)
-	end
-	for parent, g in groupes do
-		if g == p.groupe and #g == 0 then
-			groupes[parent] = nil
+	local g = if p.lien then groupes[p.lien] else nil
+	local i = g and table.find(g, p)
+	if g and i then
+		table.remove(g, i)
+		if #g == 0 then
+			groupes[p.lien] = nil
 		end
 	end
 end

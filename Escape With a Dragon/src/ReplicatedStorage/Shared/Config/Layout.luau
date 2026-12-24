@@ -92,6 +92,30 @@ Layout.Local = {} :: { [string]: Vector3 }
 for k, v in Layout.LocalBrut :: any do
 	Layout.Local[k] = v * ECHELLE
 end
+-- Trajets des lézards (cotes de jeu, repère de la base), dans leur ordre d'arrivée, un côté puis l'autre. Chacun a son
+-- couloir, de la ligne d'attente (z -12) à la vente (z 1) : aucun n'en croise un autre. Lot 24 (F462, F467) : ils passent
+-- entre les cristaux du tapis, l'abreuvoir et les paniers ; les deux premiers attendent devant le collecteur, de part et
+-- d'autre de son compteur, et font le tour du bassin (ils traversaient la margelle). Vérifié par tests/basereference.
+Layout.CouloirsLezards = { Gauche = { 7.8, 12.7, 17.1, 21.6, 19.4 }, Droite = { 7.6, 11.7, 14.7, 19, 22 } }
+Layout.AttenteLezard = 4.3
+-- les quatre points de la courbe : attente, deux points de contrôle, vente
+function Layout.trajetLezard(i: number): (Vector3, Vector3, Vector3, Vector3)
+	local cote, k, rangee = if i % 2 == 0 then -1 else 1, ((i - 1) // 2) % 5 + 1, (i - 1) // 10
+	local x = cote * (if cote < 0 then Layout.CouloirsLezards.Gauche else Layout.CouloirsLezards.Droite)[k]
+		+ rangee * 2.1
+	local vente = Vector3.new(x, 0, Layout.Local.SellZone.Z + 7)
+	local z = Layout.Local.Collector.Z - 6 + rangee * 7.5 -- plus de dix lézards : une seconde ligne, décalée
+	if k > 1 then
+		local attente = Vector3.new(x, 0, z)
+		return attente, attente:Lerp(vente, 1 / 3), attente:Lerp(vente, 2 / 3), vente
+	end
+	-- un peu en retrait : la tête au-dessus de la margelle, les pattes devant
+	return Vector3.new(cote * Layout.AttenteLezard + rangee * 2.1, 0, z - 1.5),
+		Vector3.new(x, 0, z + 0.5),
+		Vector3.new(x, 0, vente.Z - 6),
+		vente
+end
+
 -- Ancienne station de Force (retirée le 2026-12-18) : sa place, devant l'entrée à gauche, accueille la Piste draconique
 Layout.Local.Entrainement = Vector3.new(-34 * ECHELLE, 0, -55 * ECHELLE - 17)
 -- Piste draconique (2026-12-18) : centre au sol, devant l'entrée à gauche (miroir des panneaux d'amélioration, à droite).

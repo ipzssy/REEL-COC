@@ -15,6 +15,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = game.ReplicatedStorage.Shared
 local Layout = require(Shared.Config.Layout)
 local CFG = require(Shared.Config.PisteDraconique)
+local Neon = require(Shared.Util.Neon)
 local GameConfig = require(Shared.Config.GameConfig)
 local Piste = require(Shared.Logic.PisteDraconique)
 local Net = require(Shared.Net)
@@ -145,7 +146,7 @@ local function ornements(m: Model, coque: BasePart, palier: number, k: number, c
 				"Cristal",
 				Vector3.new(0.2, 0.7 * k, 0.2),
 				CFrame.Angles(0, i * 1.57 + 0.4, 0) * CFrame.new(0, 0.35 * k, -r * 0.7) * CFrame.Angles(-0.55, 0, 0.2),
-				couleur:Lerp(Color3.new(1, 1, 1), 0.2),
+				Neon.pour(couleur:Lerp(Color3.new(1, 1, 1), 0.2)), -- Lot 24 (F441) : violets, plus blancs
 				Enum.Material.Neon
 			)
 		end
@@ -157,7 +158,7 @@ local function ornements(m: Model, coque: BasePart, palier: number, k: number, c
 				"Anneau",
 				Vector3.new(0.08, 1.5 * k, 1.5 * k),
 				CFrame.Angles(0, i * 1.57, 0.35 + 0.5 * i),
-				Color3.fromRGB(255, 214, 80),
+				Neon.OR,
 				Enum.Material.Neon,
 				Enum.PartType.Cylinder
 			)
@@ -213,7 +214,7 @@ local function creerOeuf(root: BasePart, palier: number): Model
 	coque.Name = "Coque"
 	coque.Shape = Enum.PartType.Ball
 	coque.Size = Vector3.new(1.2, 1.2, 1.2) * d.taille
-	coque.Color = couleur
+	coque.Color = if d.matiere == "Neon" then Neon.pour(couleur) else couleur
 	coque.Material = (Enum.Material :: any)[d.matiere] or Enum.Material.SmoothPlastic
 	coque.CanCollide, coque.CanQuery, coque.CanTouch, coque.Massless = false, false, false, true
 	coque.CastShadow = false
@@ -228,7 +229,8 @@ local function creerOeuf(root: BasePart, palier: number): Model
 		t.Name = "Tache"
 		t.Shape = Enum.PartType.Ball
 		t.Size = Vector3.new(0.28, 0.28, 0.28) * d.taille * (0.8 + 0.12 * k % 3)
-		t.Color = couleur:Lerp(Color3.new(1, 1, 1), 0.55)
+		local clair = couleur:Lerp(Color3.new(1, 1, 1), 0.55)
+		t.Color = if palier >= 5 then Neon.pour(clair) else clair
 		t.Material = if palier >= 5 then Enum.Material.Neon else Enum.Material.SmoothPlastic
 		t.CanCollide, t.CanQuery, t.CanTouch, t.Massless = false, false, false, true
 		t.CastShadow = false

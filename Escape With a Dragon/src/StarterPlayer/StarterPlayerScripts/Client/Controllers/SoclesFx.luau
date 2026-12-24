@@ -23,6 +23,7 @@ local RollSocles = require(Shared.Logic.RollSocles)
 local Appareil = require(Shared.Util.Appareil)
 local DecorKit = require(Shared.Util.DecorKit)
 local ModelFactory = require(Shared.Util.ModelFactory)
+local Neon = require(Shared.Util.Neon)
 local Net = require(Shared.Net)
 local State = require(script.Parent.State)
 local CreatureAnim = require(script.Parent.CreatureAnim)
@@ -107,6 +108,99 @@ local function cylindre(m: Instance, nom: string, r: number, h: number, cf: CFra
 	)
 end
 
+-- ===== Lot 24 : sculptures et runes communes aux socles et au levier =====
+local function sansContact(p: BasePart)
+	p.Anchored = true
+	p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = false, false, false, false
+end
+
+-- Cristal taillé, le même que ceux des bases (avant : une barre de verre). pied = son point au sol.
+local function cristal(m: Instance, pied: CFrame, large: number, haut: number): BasePart
+	local assets = game.ReplicatedStorage:FindFirstChild("Assets")
+	local decor = assets and assets:FindFirstChild("Decor")
+	local source = decor and decor:FindFirstChild("CristalPointe")
+	local p = (if source and source:IsA("MeshPart") then source:Clone() else Instance.new("Part")) :: BasePart
+	p.Name = "Cristal"
+	p.Size = Vector3.new(large, haut, large * 0.92)
+	p.CFrame = pied * CFrame.new(0, haut / 2, 0)
+	p.Color = NEUTRE
+	p.Material = Enum.Material.Glass
+	p.Transparency = 0.15
+	sansContact(p)
+	p.Parent = m
+	return p
+end
+
+-- Griffe d'ivoire sur son doigt de pierre, comme autour des nids. pied = point d'appui, pointe vers -Z.
+-- Place sans modèles (tests) : deux pièces simples.
+local function serre(m: Instance, pied: CFrame, taille: number)
+	local source = DecorKit.find("GriffeLegere")
+	if not source then
+		local k = taille
+		local talon = Vector3.new(0.2, 0.75, 0.2) * k
+		sansContact(
+			part(
+				m,
+				"Serre",
+				talon,
+				pied * CFrame.new(0, 0.55 * k, 0) * CFrame.Angles(-0.35, 0, 0),
+				OS_IVOIRE,
+				Enum.Material.Marble
+			)
+		)
+		local doigt = Vector3.new(0.4, 0.28, 0.65) * k
+		sansContact(
+			part(m, "Doigt", doigt, pied * CFrame.new(0, 0.14 * k, 0.15 * k), PIERRE_SOMBRE, Enum.Material.Slate)
+		)
+		return
+	end
+	local g = source:Clone()
+	g.Name = "Serre"
+	local _, boite = g:GetBoundingBox()
+	g:ScaleTo(g:GetScale() * taille / math.max(boite.X, boite.Y, boite.Z))
+	for _, d in g:GetDescendants() do
+		if d:IsA("BasePart") then
+			local ivoire = d.Name == "Griffe"
+			d.Color = if ivoire then OS_IVOIRE else PIERRE_SOMBRE
+			d.Material = if ivoire then Enum.Material.Marble else Enum.Material.Slate
+			sansContact(d)
+			d:AddTag("TeteBase") -- cachée de loin, comme les têtes (masquerTetesLointaines)
+		end
+	end
+	g:PivotTo(pied)
+	g.Parent = m
+end
+
+-- Runes : des traits droits dans un carré de 1, vus de face (x vers la gauche du lecteur, y vers le haut).
+-- Avant : deux petites barres croisées, illisibles à trois pas.
+type Traits = { { number } }
+local PLUME: Traits = { { 0.17, -0.5, 0.17, 0.5 }, { 0.17, 0.5, -0.25, 0.22 }, { 0.17, 0.12, -0.25, -0.16 } }
+local CROC: Traits = { { -0.18, 0.5, 0.2, 0 }, { 0.2, 0, -0.18, -0.5 } }
+local RUNE_OR = Neon.OR
+local function graver(m: Instance, cf: CFrame, haut: number, traits: Traits, trait: number, runes: { BasePart })
+	for _, t in traits do
+		local dx, dy = (t[3] - t[1]) * haut, (t[4] - t[2]) * haut
+		local p = part(
+			m,
+			"Rune",
+			Vector3.new(trait, math.sqrt(dx * dx + dy * dy) + trait * 0.6, 0.06),
+			cf
+				* CFrame.new((t[1] + t[3]) / 2 * haut, (t[2] + t[4]) / 2 * haut, 0)
+				* CFrame.Angles(0, 0, math.atan2(-dx, dy)),
+			RUNE_OR,
+			Enum.Material.Neon
+		)
+		sansContact(p)
+		table.insert(runes, p)
+	end
+end
+-- frise de trois runes : un croc de chaque côté de la plume. place(k) = repère de la rune k (-1, 0 ou 1)
+local function frise(m: Instance, haut: number, trait: number, runes: { BasePart }, place: (number) -> CFrame)
+	graver(m, place(0), haut, PLUME, trait, runes)
+	graver(m, place(-1) * CFrame.Angles(0, 0, math.pi), haut, CROC, trait, runes)
+	graver(m, place(1), haut, CROC, trait, runes)
+end
+
 -- repère d'un socle : origine au sol, -Z tourné vers la cour (le joueur)
 local function repere(base: number, i: number): CFrame
 	local o = Layout.Bases[base]
@@ -118,7 +212,7 @@ end
 
 -- ===== V324 : LEVIER MÉDIÉVAL DRACONIQUE (un seul levier active tous les socles ; le Roll est gratuit) =====
 -- Placé au bout de la rangée, côté allée, tourné vers le joueur. Bras de bois cerclé de fer, pommeau d'ambre lumineux,
--- montants de pierre coiffés de serres dorées, runes gravées. Animation : le bras bascule vers le bas puis remonte.
+-- montants de pierre coiffés de deux griffes, runes gravées. Animation : le bras bascule vers le bas puis remonte.
 type Levier = {
 	modele: Model,
 	bras: { BasePart },
@@ -128,7 +222,7 @@ type Levier = {
 	pommeau: BasePart,
 }
 local levier: Levier? = nil
-local OR = Color3.fromRGB(214, 168, 64)
+local OR = Color3.fromRGB(255, 176, 62) -- métal
 local BOIS = Color3.fromRGB(104, 66, 38)
 local FER = Color3.fromRGB(70, 70, 78)
 -- couleurs partagées par le levier (V324) et les socles
@@ -144,18 +238,10 @@ local function construireLevier(base: number): Levier
 	part(m, "Marche", Vector3.new(4.6, 0.5, 3.4), L * CFrame.new(0, 0.25, 0), PIERRE_SOMBRE, Enum.Material.Cobblestone)
 	part(m, "Socle", Vector3.new(3.6, 0.7, 2.4), L * CFrame.new(0, 0.85, 0), PIERRE, Enum.Material.Slate)
 	local runes: { BasePart } = {}
-	for k = -1, 1 do
-		local r = part(
-			m,
-			"Rune",
-			Vector3.new(0.35, 0.35, 0.06),
-			L * CFrame.new(k * 1.0, 0.85, -1.22),
-			AMBRE,
-			Enum.Material.Neon
-		)
-		r.CastShadow = false
-		table.insert(runes, r)
-	end
+	-- Lot 24 : la frise des socles (avant : trois carrés jaunes unis)
+	frise(m, 0.5, 0.09, runes, function(k)
+		return L * CFrame.new(k * 0.95, 0.85, -1.21)
+	end)
 	for _, x in { -1.25, 1.25 } do
 		part(m, "Montant", Vector3.new(0.6, 3.4, 0.9), L * CFrame.new(x, 2.9, 0), PIERRE_CLAIRE, Enum.Material.Slate)
 		part(
@@ -166,16 +252,8 @@ local function construireLevier(base: number): Levier
 			PIERRE_SOMBRE,
 			Enum.Material.Slate
 		)
-		for g = -1, 1 do -- serre dorée : trois griffes recourbées
-			part(
-				m,
-				"Griffe",
-				Vector3.new(0.18, 0.7, 0.18),
-				L * CFrame.new(x + g * 0.22, 5.2, -0.1) * CFrame.Angles(-0.5, 0, g * 0.25),
-				OR,
-				Enum.Material.Metal
-			)
-		end
+		-- Lot 24 : une vraie griffe par montant, tournée vers le bras (avant : trois planchettes dorées)
+		serre(m, L * CFrame.new(x * 0.88, 4.92, 0) * CFrame.Angles(0, math.pi / 2 * math.sign(x), 0), 1.2)
 	end
 	local pivot = L * CFrame.new(0, 3.6, 0)
 	local axe = part(m, "Axe", Vector3.new(2.9, 0.5, 0.5), pivot, FER, Enum.Material.Metal, Enum.PartType.Cylinder)
@@ -192,12 +270,12 @@ local function construireLevier(base: number): Levier
 	end
 	piece("Bras", Vector3.new(0.45, 3.2, 0.45), CFrame.new(0, 1.6, 0), BOIS, Enum.Material.Wood)
 	piece("Cerclage", Vector3.new(0.55, 0.18, 0.55), CFrame.new(0, 0.9, 0), FER, Enum.Material.Metal)
-	piece("Cerclage", Vector3.new(0.55, 0.18, 0.55), CFrame.new(0, 2.3, 0), FER, Enum.Material.Metal)
+	piece("Cerclage", Vector3.new(0.62, 0.22, 0.62), CFrame.new(0, 2.84, 0), OR, Enum.Material.Foil) -- monture du pommeau
 	local pommeau = piece(
 		"Pommeau",
 		Vector3.new(0.95, 0.95, 0.95),
 		CFrame.new(0, 3.35, 0),
-		AMBRE,
+		RUNE_OR,
 		Enum.Material.Neon,
 		Enum.PartType.Ball
 	)
@@ -248,7 +326,7 @@ local function actionnerLevier()
 		task.wait(0.9)
 		aller(ANGLE_BAS, ANGLE_HAUT, 0.6)
 		for _, r in lv.runes do
-			r.Color = AMBRE
+			r.Color = RUNE_OR
 		end
 		levierBouge = false
 	end)
@@ -260,7 +338,8 @@ end
 -- (petits glyphes ambrés incrustés) qui prennent la couleur de la rareté.
 local function octogone(m: Instance, nom: string, cote: number, h: number, cf: CFrame, c: Color3, mat: Enum.Material)
 	part(m, nom, Vector3.new(cote, h, cote), cf, c, mat)
-	part(m, nom, Vector3.new(cote, h, cote), cf * CFrame.Angles(0, math.pi / 4, 0), c, mat)
+	-- Lot 24 : 0,03 plus bas, sinon les deux dessus sont confondus et leurs textures croisées scintillent
+	part(m, nom, Vector3.new(cote, h, cote), cf * CFrame.new(0, -0.03, 0) * CFrame.Angles(0, math.pi / 4, 0), c, mat)
 end
 
 -- Lot 23 : tête de dragon sculptée (la même que sur la piste et au portail de l'arène) au lieu d'un assemblage de
@@ -280,7 +359,7 @@ local function teteSculptee(m: Model, pied: CFrame, taille: number, runes: { Bas
 			d.Anchored = true
 			d.CanCollide, d.CanQuery, d.CanTouch, d.CastShadow = false, false, false, false
 			if d.Name == "Yeux" then
-				d.Color, d.Material = AMBRE, Enum.Material.Neon
+				d.Color, d.Material = RUNE_OR, Enum.Material.Neon
 				table.insert(runes, d)
 			elseif d.Name == "Cornes" then
 				d.Color, d.Material = OS_IVOIRE, Enum.Material.Marble
@@ -326,6 +405,16 @@ local function masquerTetesLointaines()
 	end
 end
 
+-- griffes d'un autel : hauteur du pied, distance au centre, taille, inclinaison (réglées à l'image). Penchées un peu vers
+-- l'extérieur : la pointe s'arrête à 2,2 studs du centre, les plus gros geckos (3,2 studs de large) n'y touchent pas
+local SERRE_Y, SERRE_R, SERRE_T, SERRE_PENCHE = 0.15, 3.65, 3.05, math.rad(-2)
+-- grappe de cristaux d'un flanc : écart sur le rocher (x, z), largeur, hauteur, inclinaison (x, z)
+local GRAPPE = {
+	{ 0.12, 0.08, 0.64, 1.75, 0.02, -0.1 },
+	{ -0.18, -0.36, 0.48, 1.2, -0.3, 0.12 },
+	{ 0.3, 0.42, 0.42, 0.95, 0.34, -0.3 },
+}
+
 local function construireAutel(base: number, i: number): Autel
 	local m = Instance.new("Model")
 	m.Name = "Socle" .. i
@@ -333,57 +422,27 @@ local function construireAutel(base: number, i: number): Autel
 	octogone(m, "Marche", 6.0, 0.5, o * CFrame.new(0, 0.25, 0), PIERRE_SOMBRE, Enum.Material.Cobblestone)
 	octogone(m, "Socle", 4.7, 0.6, o * CFrame.new(0, 0.8, 0), PIERRE, Enum.Material.Slate)
 	cylindre(m, "Fut", 1.9, 1.2, o * CFrame.new(0, 1.7, 0), PIERRE_SOMBRE, Enum.Material.Slate)
-	for k = 0, 3 do -- moulures sculptées autour du fût
-		part(
-			m,
-			"Moulure",
-			Vector3.new(0.5, 1.2, 0.5),
-			o * CFrame.Angles(0, k * math.pi / 2 + math.pi / 4, 0) * CFrame.new(0, 1.7, -1.85),
-			PIERRE_CLAIRE,
-			Enum.Material.Slate
-		)
-	end
-	cylindre(m, "Plateau", 2.5, 0.45, o * CFrame.new(0, 2.5, 0), PIERRE_CLAIRE, Enum.Material.Slate)
-	cylindre(m, "Bordure", 2.62, 0.14, o * CFrame.new(0, 2.32, 0), PIERRE_SOMBRE, Enum.Material.Slate)
+	-- Lot 24 : table à deux étages. Dalle claire dessus (même hauteur qu'avant : le lézard ne bouge pas) et, dessous,
+	-- un bandeau sombre assez haut pour des runes qu'on lit de loin. Avant : de petites taches sur une tranche claire.
+	cylindre(m, "Plateau", 2.62, 0.25, o * CFrame.new(0, 2.6, 0), PIERRE_CLAIRE, Enum.Material.Slate)
+	cylindre(m, "Bordure", 2.5, 0.7, o * CFrame.new(0, 2.125, 0), PIERRE_SOMBRE, Enum.Material.Slate)
 	local runes: { BasePart } = {}
-	for k = 0, 7 do -- runes gravées sur la tranche du plateau (glyphes en deux traits)
-		local a = k * math.pi / 4
-		local g = o * CFrame.Angles(0, a, 0) * CFrame.new(0, 2.5, -2.52)
-		local r1 =
-			part(m, "Rune", Vector3.new(0.09, 0.32, 0.05), g * CFrame.Angles(0, 0, 0.35), AMBRE, Enum.Material.Neon)
-		local r2 = part(
-			m,
-			"Rune",
-			Vector3.new(0.22, 0.07, 0.05),
-			g * CFrame.new(0, 0.04 * (k % 3 - 1), 0),
-			AMBRE,
-			Enum.Material.Neon
-		)
-		r1.CanCollide, r2.CanCollide = false, false
-		table.insert(runes, r1)
-		table.insert(runes, r2)
+	for _, cote in { 0, 1, -1 } do -- l'avant d'abord (sa première rune porte la lumière), puis les flancs ; l'arrière ne se voit pas
+		frise(m, 0.5, 0.09, runes, function(k)
+			return o * CFrame.Angles(0, cote * math.pi / 2 - k * math.rad(23), 0) * CFrame.new(0, 2.125, -2.51)
+		end)
 	end
-	-- quatre serres de dragon qui agrippent le plateau
+	-- quatre griffes, les mêmes qu'autour des nids : le doigt posé au sol sur un coin de la marche, la pointe sur le plateau
 	for k = 0, 3 do
-		local a = math.pi / 4 + k * math.pi / 2
-		local g = o * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -2.55)
-		local doigt = Instance.new("WedgePart")
-		doigt.Name = "Serre"
-		doigt.Anchored = true
-		doigt.Size = Vector3.new(0.75, 1.9, 1.1)
-		doigt.CFrame = g * CFrame.new(0, 1.75, 0.05) * CFrame.Angles(math.rad(-10), 0, 0)
-		doigt.Color = PIERRE_SOMBRE
-		doigt.Material = Enum.Material.Slate
-		doigt.Parent = m
-		local ongle = part(
+		serre(
 			m,
-			"Ongle",
-			Vector3.new(0.28, 0.85, 0.28),
-			g * CFrame.new(0, 2.85, 0.45) * CFrame.Angles(math.rad(48), 0, 0),
-			OS_IVOIRE,
-			Enum.Material.Marble
+			o
+				* CFrame.Angles(0, math.pi / 4 + k * math.pi / 2, 0)
+				* CFrame.new(0, SERRE_Y, -SERRE_R)
+				* CFrame.Angles(0, math.pi, 0)
+				* CFrame.Angles(-SERRE_PENCHE, 0, 0),
+			SERRE_T
 		)
-		ongle.CanCollide = false
 	end
 	-- pilier arrière (côté clôture) et tête de dragon gueule ouverte, yeux ambrés
 	part(m, "Pilier", Vector3.new(1.3, 4.6, 1.3), o * CFrame.new(0, 2.3, 3.3), PIERRE, Enum.Material.Slate)
@@ -407,7 +466,7 @@ local function construireAutel(base: number, i: number): Autel
 				"Oeil",
 				Vector3.new(0.22, 0.2, 0.1),
 				t * CFrame.new(0.42 * sx, 0.28, -0.96),
-				AMBRE,
+				RUNE_OR,
 				Enum.Material.Neon
 			)
 			oeil.CanCollide = false
@@ -435,7 +494,7 @@ local function construireAutel(base: number, i: number): Autel
 	-- deux grappes de cristaux sur rochers, à l'avant (couleur de la rareté obtenue)
 	local cristaux: { BasePart } = {}
 	for sx = -1, 1, 2 do
-		local c0 = o * CFrame.new(3.0 * sx, 0, -1.9)
+		local c0 = o * CFrame.new(3.25 * sx, 0, -0.3) -- Lot 24 : sur les flancs, entre les griffes
 		part(
 			m,
 			"Rocher",
@@ -444,20 +503,11 @@ local function construireAutel(base: number, i: number): Autel
 			PIERRE_SOMBRE,
 			Enum.Material.Rock
 		)
-		for k = 1, 3 do
-			local c = part(
-				m,
-				"Cristal",
-				Vector3.new(0.38, 0.9 + 0.35 * k, 0.38),
-				c0
-					* CFrame.new(0.25 * (k - 2), 0.9 + 0.15 * k, 0.15 * (k % 2))
-					* CFrame.Angles(0.25 * (k - 2), 0.5 * k, 0.3 * (k - 2) * sx),
-				NEUTRE,
-				Enum.Material.Glass
-			)
-			c.CanCollide = false
-			c.Transparency = 0.15
-			table.insert(cristaux, c)
+		for _, g in GRAPPE do -- Lot 24 (F137) : cristaux taillés, plantés dans le rocher
+			local pied = CFrame.new(g[1] * sx, 0.42, g[2])
+				* CFrame.Angles(g[5], 0, g[6] * sx)
+				* CFrame.Angles(0, 3 * g[3], 0)
+			table.insert(cristaux, cristal(m, c0 * pied, g[3], g[4]))
 		end
 	end
 	local lumiere = Instance.new("PointLight")
@@ -471,13 +521,30 @@ local function construireAutel(base: number, i: number): Autel
 end
 
 local function teinter(a: Autel, c: Color3)
+	local neon = Neon.pour(c) -- Lot 24 (F441) : la vraie couleur de la rareté (l'or sortait jaune citron)
 	for _, r in a.runes do
-		r.Color = c
+		r.Color = neon
 	end
 	for _, r in a.cristaux do
 		r.Color = c
 	end
 	a.lumiere.Color = c
+end
+
+-- Lot 24 : place d'un socle pas encore acheté. Une dalle ronde au ras du pavé et un losange gravé, éteint (le violet
+-- sourd des habitats fermés) : on voit que d'autres socles viendront le long du mur. Le socle acheté la remplace.
+local places: { [number]: { [number]: Model } } = {} -- [base][socle]
+local function construirePlace(base: number, i: number): Model
+	local m = Instance.new("Model")
+	m.Name = "PlaceSocle" .. i
+	local o = repere(base, i)
+	sansContact(cylindre(m, "PlaceDalle", 2.3, 0.14, o * CFrame.new(0, 0.23, 0), PIERRE, Enum.Material.Slate))
+	for _, l in { { 2, 0.33, Color3.fromRGB(84, 62, 122) }, { 1.56, 0.36, PIERRE } } :: { { any } } do
+		local losange = CFrame.new(0, l[2] - 0.05, 0) * CFrame.Angles(0, math.pi / 4, 0)
+		sansContact(part(m, "PlaceRune", Vector3.new(l[1], 0.1, l[1]), o * losange, l[3], Enum.Material.Slate))
+	end
+	m.Parent = dossier
+	return m
 end
 
 -- (re)construit les autels d'une base selon le nombre de socles achetés
@@ -486,7 +553,15 @@ local function majBase(base: number)
 	local b = m and m:FindFirstChild("Base" .. base)
 	local n = if b then math.clamp((b:GetAttribute("SoclesRoll") :: number?) or 1, 1, CFG.MaxRollSlots) else 1
 	autels[base] = autels[base] or {}
+	places[base] = places[base] or {}
 	for i = 1, CFG.MaxRollSlots do
+		local place = places[base][i]
+		if i > n and not place then
+			places[base][i] = construirePlace(base, i)
+		elseif i <= n and place then
+			place:Destroy()
+			places[base][i] = nil
+		end
 		local a = autels[base][i]
 		if i <= n and not a then
 			local nouveau = construireAutel(base, i)
@@ -495,7 +570,7 @@ local function majBase(base: number)
 				for _, p in nouveau.modele:GetDescendants() do
 					if p:IsA("BasePart") then
 						local fin = p.CFrame
-						p.CFrame = fin * CFrame.new(0, -2.5, 0)
+						p.CFrame = fin - Vector3.new(0, 2.5, 0) -- tout monte du sol (avant : les pièces couchées glissaient de côté)
 						TweenService:Create(p, TweenInfo.new(0.8, Enum.EasingStyle.Back), { CFrame = fin }):Play()
 					end
 				end

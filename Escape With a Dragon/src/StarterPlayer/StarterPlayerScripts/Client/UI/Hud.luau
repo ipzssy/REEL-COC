@@ -1799,8 +1799,13 @@ function Hud.start()
 	GuiService.AutoSelectGuiEnabled = false -- la sélection de la manette est choisie ici
 	-- Lot 23 : la hauteur de la barre de Roblox n'est connue qu'après quelques images. Dessinés avant, les boutons
 	-- descendaient de 58 pixels sous les yeux du joueur : ils attendent donc cachés, 1,5 s au plus. Tout le reste part
-	-- sans attendre (mesures, notifications, introduction, état du joueur). Pas sur console : elle peut y rester à 0
-	attendBande = GuiService.TopbarInset.Max.Y <= 0 and Kit.detecter() ~= "Console"
+	-- sans attendre (mesures, notifications, introduction, état du joueur). Pas sur console : elle peut y rester à 0.
+	-- Lot 24 : la place prise à gauche par ses boutons arrive un dixième de seconde après la hauteur. Au téléphone,
+	-- l'argent et la vitesse restaient plus d'une demi-seconde cachés dessous, puis sautaient à côté
+	local function bandeConnue(b: Rect): boolean
+		return b.Max.Y > 0 and b.Min.X > 0
+	end
+	attendBande = not bandeConnue(GuiService.TopbarInset) and Kit.detecter() ~= "Console"
 	toutRefaire()
 
 	local function bandeDeplacee(): boolean
@@ -1813,7 +1818,7 @@ function Hud.start()
 			while calme < 0.1 and os.clock() < fin do -- connue, et arrêtée : elle peut encore glisser
 				local dt = task.wait()
 				local b = GuiService.TopbarInset
-				calme = if b.Max.Y > 0 and b.Min == avant.Min and b.Max == avant.Max then calme + dt else 0
+				calme = if bandeConnue(b) and b.Min == avant.Min and b.Max == avant.Max then calme + dt else 0
 				avant = b
 			end
 			attendBande = false

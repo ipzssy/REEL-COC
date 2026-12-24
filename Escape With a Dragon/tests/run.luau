@@ -16,6 +16,8 @@ for i, name in
 		"ratelimit",
 		"data",
 		"vortex",
+		"neon",
+		"mutationfx",
 		"eggfamilies",
 		"guardianhit",
 		"capture", -- V324 §15-16 : œuf au sol, reprise, gardien qui récupère, état de poursuite unique

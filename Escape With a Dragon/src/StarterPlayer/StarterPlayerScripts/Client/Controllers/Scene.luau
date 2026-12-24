@@ -4,11 +4,16 @@
 -- joystick restaient par-dessus (audit F186). À la fin des autres, le chat revenait au téléphone sur la fenêtre encore
 -- ouverte, où le HUD l'avait caché (audit F187).
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local StarterGui = game:GetService("StarterGui")
 
 local Scene = {}
-local caches: { ScreenGui } = {}
+local caches: { LayerCollector } = {}
 local roblox: { Enum.CoreGuiType } = {} -- chat, liste des joueurs...
+-- Lot 24 (F436) : « Fusionner » restait affiché au milieu de la fusion, et les pancartes des lézards à adopter passaient en
+-- gros plan devant la caméra du Rebirth. `Enabled` appartient aux fenêtres (Hud) : les scènes passent par le nombre
+-- d'invites montrées à la fois.
+local invites: number? = nil
 
 local function ecrans(): Instance
 	return Players.LocalPlayer:WaitForChild("PlayerGui")
@@ -17,10 +22,17 @@ end
 -- `sauf` : nom de l'écran de la scène
 function Scene.cacher(sauf: string)
 	for _, g in ecrans():GetChildren() do
-		if g:IsA("ScreenGui") and g.Name ~= sauf and g.Enabled then
-			g.Enabled = false
-			table.insert(caches, g)
+		if
+			(g:IsA("ScreenGui") and g.Name ~= sauf or g:IsA("SurfaceGui") and g.Name == "InfoLezard")
+			and (g :: LayerCollector).Enabled
+		then
+			(g :: LayerCollector).Enabled = false
+			table.insert(caches, g :: LayerCollector)
 		end
+	end
+	if not invites then
+		invites = ProximityPromptService.MaxPromptsVisible
+		ProximityPromptService.MaxPromptsVisible = 0
 	end
 	for _, t in Enum.CoreGuiType:GetEnumItems() do
 		pcall(function()
@@ -39,6 +51,10 @@ function Scene.rendre()
 		end
 	end
 	table.clear(caches)
+	if invites then
+		ProximityPromptService.MaxPromptsVisible = invites
+		invites = nil
+	end
 	for _, t in roblox do
 		pcall(function()
 			StarterGui:SetCoreGuiEnabled(t, true)

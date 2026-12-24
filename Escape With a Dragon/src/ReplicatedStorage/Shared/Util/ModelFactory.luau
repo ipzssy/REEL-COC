@@ -8,6 +8,7 @@ local CollectionService = game:GetService("CollectionService")
 
 local Accroches = require(script.Parent.Parent.Config.Accroches)
 local DragonDepart = require(script.Parent.Parent.Config.DragonDepart)
+local Neon = require(script.Parent.Neon)
 
 local ModelFactory = {}
 
@@ -164,8 +165,9 @@ function ModelFactory.dragon(species: { [string]: any }, mutation: string?, depa
 		if elem then
 			for _, d in m:GetDescendants() do
 				if d:IsA("BasePart") and d.Name == "Neon" then
-					-- CQ V5 : veines atténuées (le Neon pur sous le bloom noyait écailles et visage)
-					d.Color = elem:Lerp(Color3.new(0, 0, 0), 0.3)
+					-- CQ V5 : veines atténuées (le Neon pur sous le bloom noyait écailles et visage). Lot 24 (F463) : et de la
+					-- vraie couleur de l'espèce ; 43 dragons sur 93 luisaient en jaune citron, en blanc ou d'une autre teinte
+					d.Color = Neon.pour(elem, Neon.DOUX)
 					d.Transparency = math.max(d.Transparency, 0.2)
 				end
 			end
@@ -546,7 +548,7 @@ local ORNEMENTS: { [string]: { Ornement } } = {
 }
 -- couleur des veines lumineuses du dragon muté (sinon elles garderaient la couleur de l'espèce)
 local NEON_MUTATION: { [string]: Color3 } = {
-	Or = Color3.fromRGB(255, 170, 30),
+	Or = Color3.fromRGB(255, 186, 48),
 	Diamant = Color3.fromRGB(120, 220, 255),
 	ArcEnCiel = Color3.fromRGB(255, 120, 220),
 	Radioactif = Color3.fromRGB(150, 255, 40),
@@ -603,7 +605,7 @@ local function ornements(model: Model, mutation: string)
 				+ rot * (Vector3.new(a[1], a[2], a[3]) * long + Vector3.new(0, recul, recul))
 			part.CFrame = CFrame.new(ancre) * rot * CFrame.new((source:GetAttribute("Centre") :: Vector3) * k)
 			if o.color then
-				part.Color = o.color
+				part.Color = if o.material == Enum.Material.Neon then Neon.pour(o.color, Neon.DOUX) else o.color
 			elseif o.teinte then
 				part.Color = Color3.fromHSV((i - 1) / #o.os, 0.75, 1)
 			end
@@ -627,7 +629,7 @@ local function ornements(model: Model, mutation: string)
 			oeil.Shape = Enum.PartType.Ball
 			oeil.Size = Vector3.one * 0.027 * long
 			oeil.CFrame = CFrame.new(paupiere.WorldPosition) * rot
-			oeil.Color = NEON_MUTATION[mutation]:Lerp(Color3.new(1, 1, 1), 0.45)
+			oeil.Color = Neon.pour(NEON_MUTATION[mutation]:Lerp(Color3.new(1, 1, 1), 0.3), Neon.DOUX)
 			oeil.Material = Enum.Material.Neon
 			oeil.Anchored, oeil.CanCollide, oeil.CanQuery, oeil.CanTouch = true, false, false, false
 			oeil.CastShadow = false
@@ -674,7 +676,7 @@ function ModelFactory.applyMutation(model: Model, mutation: string?)
 		end
 		local sa = d:FindFirstChildOfClass("SurfaceAppearance")
 		if d.Name == "Neon" then
-			d.Color = NEON_MUTATION[mutation]:Lerp(Color3.new(0, 0, 0), 0.15)
+			d.Color = Neon.pour(NEON_MUTATION[mutation], Neon.DOUX)
 		elseif sa and palette then
 			sa:Destroy()
 			palette:Clone().Parent = d
@@ -849,7 +851,8 @@ function ModelFactory.lizard(species: { [string]: any }, rarityColor: Color3): M
 		m:ScaleTo(m:GetScale() * ModelFactory.LizardScale)
 		local neon = m:FindFirstChild("Neon")
 		if neon and neon:IsA("BasePart") then
-			neon.Color = Color3.fromHex(species.neonColor)
+			-- Lot 24 (F463) : le cristal du gecko et l'auréole du séraphin étaient des taches blanches sans forme
+			neon.Color = Neon.pour(Color3.fromHex(species.neonColor), Neon.DOUX)
 		end
 		return m
 	end
