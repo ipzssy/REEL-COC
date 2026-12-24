@@ -94,7 +94,9 @@ return function(T)
 	do
 		local stock, A, p = pendant("ab2")
 		A.quitter(p)
-		A.attendre(12)
+		A.jusqua(function()
+			return lire(stock, 1).lock == nil
+		end)
 		local s = lire(stock, 1)
 		T.ok(os.time() - s.data.lastSeen >= 7200, "F107 : heure du dernier départ conservée")
 		T.eq(s.data.money, 0, "F107 : rien n'est crédité à moitié")
@@ -151,7 +153,9 @@ return function(T)
 		local avant = stock.data.P_1
 		local A = ouvrir("ab4", stock)
 		local p = A.rejoindre(1)
-		A.attendre(20)
+		A.jusqua(function()
+			return p.expulse ~= nil
+		end)
 		T.ok(
 			type(p.expulse) == "string" and p.expulse:find("ancienne version") ~= nil,
 			"F110 : le joueur sait pourquoi il est refusé"

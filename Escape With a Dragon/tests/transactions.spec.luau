@@ -155,7 +155,10 @@ return function(T)
 	task.spawn(A.service("DataService").save, j2, false)
 	stock.latence = 1
 	A.quitter(j2)
-	A.attendre(30)
+	A.jusqua(function()
+		return sauvegarde(stock, 1).lock == nil
+	end)
+	A.attendre(30) -- la sauvegarde périodique en retard a eu le temps d'arriver
 	local s = sauvegarde(stock, 1)
 	T.ok(s.data.eggs.dernier ~= nil, "œuf en sécurité présent dans la sauvegarde finale")
 	T.eq(s.lock, nil, "verrou libéré malgré la sauvegarde périodique en retard")

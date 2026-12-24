@@ -6,6 +6,12 @@ local function sauvegarde(stock, id)
 	return serde.decode("json", stock.data["P_" .. id])
 end
 
+local function libre(stock, id)
+	return function()
+		return sauvegarde(stock, id).lock == nil
+	end
+end
+
 return function(T)
 	-- C1 : le joueur part pendant que son profil se charge. Le verrou est rendu : il rejoint aussitôt un autre serveur.
 	do
@@ -14,18 +20,23 @@ return function(T)
 		local p = A.rejoindre(1)
 		A.attendreProfil(p).money = 777
 		A.quitter(p)
-		A.attendre(20)
+		A.jusqua(libre(stock, 1))
 		T.eq(sauvegarde(stock, 1).lock, nil, "C1 : verrou rendu après un départ normal")
+		stock.latence = 40 -- lecture très lente : le joueur part à coup sûr avant la réponse
 		local vite = A.rejoindre(1)
-		A.attendre(1) -- la lecture est en cours
+		local ecrites = #stock.ecritures
+		A.jusqua(function() -- le verrou vient d'être posé
+			return #stock.ecritures > ecrites
+		end)
 		A.quitter(vite)
-		A.attendre(20)
+		stock.latence = 3
+		A.jusqua(libre(stock, 1))
 		T.eq(sauvegarde(stock, 1).lock, nil, "C1 : départ pendant le chargement, verrou rendu tout de suite")
 		T.eq(sauvegarde(stock, 1).data.money, 777, "C1 : données intactes")
 		local t0 = #B.avertissements
 		local q = B.rejoindre(1)
-		B.attendre(15)
-		T.ok(B.profil(q) ~= nil, "C1 : l'autre serveur l'accueille en quelques secondes")
+		T.ok(B.attendreProfil(q) ~= nil, "C1 : l'autre serveur l'accueille")
+		T.eq(B.refus, 0, "C1 : dès sa première demande, sans trouver le verrou pris")
 		T.eq(#B.avertissements, t0, "C1 : aucun avertissement")
 	end
 
@@ -36,11 +47,13 @@ return function(T)
 		local p = A.rejoindre(2)
 		A.attendreProfil(p).money = 5555
 		A.quitter(p)
-		A.attendre(10)
+		A.jusqua(libre(stock, 2))
 		stock.coupe = true
 		local B = Faux.serveur(stock, "B2")
 		local q = B.rejoindre(2)
-		B.attendre(60)
+		B.jusqua(function()
+			return q.expulse ~= nil
+		end)
 		T.eq(B.profil(q), nil, "C2 : aucun profil de remplacement")
 		T.ok(type(q.expulse) == "string", "C2 : le joueur est renvoyé avec un message")
 		T.eq(sauvegarde(stock, 2).data.money, 5555, "C2 : sauvegarde intacte")
@@ -80,7 +93,9 @@ return function(T)
 		end
 		T.ok(charge, "C4 : le lézard porte des orbes")
 		prof.lizards["900"].rest = true
-		A.attendre(3)
+		A.jusqua(function()
+			return total(prof) == depart
+		end)
 		T.eq(total(prof), depart, "C4 : lézard mis au repos, sa charge revient au collecteur")
 		prof.lizards["900"].rest = nil
 		for _ = 1, 400 do
@@ -91,7 +106,7 @@ return function(T)
 		end
 		T.ok(total(prof) < depart, "C4 : il est reparti chargé")
 		A.quitter(p)
-		A.attendre(10)
+		A.jusqua(libre(stock, 4))
 		local s = sauvegarde(stock, 4).data
 		T.eq(s.collector + s.orbsSold, depart, "C4 : départ du joueur, aucune orbe perdue ni en double")
 	end

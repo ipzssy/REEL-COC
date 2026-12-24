@@ -64,7 +64,7 @@ lue ni écrite. Le détail, défaut par défaut, est dans AUDIT_AVANT_LANCEMENT.
 **Appareils simulés par Studio** (jamais de vrais appareils) : iPhone 16 Pro, iPhone 7, Galaxy A06, iPad 9 et 10, Redmi Pad, Xbox,
 PC 1366 × 768. Introduction complète au doigt sur iPhone et Galaxy A06.
 
-**Automatique** : `tools/check.sh`, 271 777 assertions, aucune suite en échec. Les suites `arene_serveur`, `absence`, `annonces`
+**Automatique** : `tools/check.sh`, 271 782 assertions, aucune suite en échec. Les suites `arene_serveur`, `absence`, `annonces`
 et `basereference` échouent bien sur l'ancien code.
 
 **Relecture indépendante** : cinq relecteurs automatiques ont regardé les planches sans connaître les corrections. Leurs

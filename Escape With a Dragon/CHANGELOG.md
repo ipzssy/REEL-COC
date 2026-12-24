@@ -78,6 +78,8 @@
   - Taille « Grande » au téléphone : l'heure ne couvre plus « Sauvage », le Roll ne cache plus « Monture ».
   - Le nom d'un gardien attend la fermeture du menu ouvert au lieu d'être perdu.
   - Textes : « un orbe », « ×2 », « /min », « Vitesse · 3,0 s par orbe », « S'entraîner ».
+- **Tests de sauvegarde** : ils attendent un fait (verrou rendu, joueur refusé), plus une durée fixe, trop courte sur un ordinateur
+  chargé (`Faux.serveur().jusqua`). Le jeu n'était pas en cause.
 - **Tests** : nouvelles suites `arene_serveur`, `absence`, `incubateurs`, `appareil`, `onglets`, `depart`, `graphismes`,
   `annonces`, `formedecor`.
 - Rectification : le message du commit 3c8d2a2 annonce « 33 textes et 21 textes d'économie corrigés ». Deux points n'ont pas été

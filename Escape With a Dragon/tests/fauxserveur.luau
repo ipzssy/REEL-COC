@@ -119,6 +119,17 @@ function Faux.serveur(stock, jobId, options)
 		return n
 	end
 	S.attendre = attendre
+	-- Attend un fait, pas une durée : sur un ordinateur chargé, quelques centièmes de seconde réels ne suffisent pas toujours.
+	function S.jusqua(fait)
+		for _ = 1, 400 do
+			if fait() then
+				return true
+			end
+			attendre(1)
+		end
+		return false
+	end
+	S.refus = 0 -- demandes au stockage annulées par le service (verrou d'un autre serveur, version plus récente)
 
 	local battement = signal()
 	function S.battre(dt)
@@ -179,6 +190,7 @@ function Faux.serveur(stock, jobId, options)
 			attendre(stock.latence)
 			local v = fn(stock.data[k] and serde.decode("json", stock.data[k]))
 			if v == nil then
+				S.refus += 1
 				return nil
 			end
 			stock.data[k] = json(v) -- photo prise d'un coup, au moment de la transformation
