@@ -1,5 +1,18 @@
 # DECISIONS.md
 
+## [P] 2026-12-24 — Contrôle 3D et lot 23 (à valider par le propriétaire sur les planches `27`)
+- Sous « Accueil / Sauvage », un seul message à la fois : l'œuf dont le joueur s'occupe passe d'abord (jauge du gardien, carte de
+  l'œuf). L'annonce d'un œuf rare attend, une minute au plus ; la nuit ou une annonce plus récente l'efface.
+- Incubateurs pleins et un œuf prêt : il éclot avant qu'on range celui qu'on porte.
+- Éclosion, fusion et Rebirth : une scène à la fois. Si une autre attend, la carte d'éclosion dure 12 s au lieu de 25.
+- Sculptures de moins de 10 studs : version légère, même silhouette ; les grandes statues gardent le modèle détaillé.
+- Biomes : structure, chemins, nids et gardiens inchangés. Seuls des défauts ont été repris : pieds, rives, cascades, cristaux,
+  couleurs. Les nids perchés reposent sur un piton taillé exprès.
+- Retirés, car ils gênaient ou flottaient : arche dorée du 9ᵉ Rebirth (elle barrait l'entrée), sphinx de droite du biome 3 (noyé
+  dans le nid perché), rocher volant du biome 7.
+- Retour arrière : lot 22 (commit 6849ae4), version 434 de la place ; anciens maillages dans
+  `ServerStorage.ArchivesMonde9.AvantRetouche`.
+
 ## [P] 2026-12-24 — Nouvelles interfaces (à valider par le propriétaire sur les planches `23` à `26`)
 - Demande du 23 décembre : refaire chaque interface dans l'esprit du jeu Roblox « Steal an Egg », mais pour notre jeu. Seules les
   habitudes du genre sont reprises ; aucune image, icône, phrase ou marque n'est copiée.

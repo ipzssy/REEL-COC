@@ -17,12 +17,13 @@ local function lookAtCorrect(at, cible, haut)
 end
 local CFrameFix = setmetatable({ lookAt = lookAtCorrect }, { __index = roblox.CFrame })
 
-local function construire()
-	if not fs.isDir("build") then
-		fs.writeDir("build")
+-- Lune refuse de poser deux fois la même méthode : une seule fois, même quand deux suites d'un paquet construisent le monde
+local posees = false
+local function poserMethodes()
+	if posees then
+		return
 	end
-	local r = process.exec("rojo", { "build", "default.project.json", "-o", SORTIE })
-	assert(r.ok, "rojo build : " .. r.stderr)
+	posees = true
 	roblox.implementMethod("Instance", "WaitForChild", function(self, name)
 		return self:FindFirstChild(name)
 	end)
@@ -32,13 +33,23 @@ local function construire()
 		end,
 	}
 	for _, m in { "GetPropertyChangedSignal", "GetAttributeChangedSignal" } do
-		roblox.implementMethod("Instance", m, function()
-			return signal
+		roblox.implementMethod("Instance", m, function(self, nom)
+			-- outils (tools/apercu/exporter.luau) : suivre un signal, par exemple les Rebirths d'une base
+			return _G.SIGNAL_MONDE and _G.SIGNAL_MONDE(self, m, nom) or signal
 		end)
 	end
 	for _, m in { "FillBlock", "FillBall", "FillCylinder", "FillWedge", "FillRegion", "Clear", "WriteVoxels" } do
 		pcall(roblox.implementMethod, "Terrain", m, function() end)
 	end
+end
+
+local function construire()
+	if not fs.isDir("build") then
+		fs.writeDir("build")
+	end
+	local r = process.exec("rojo", { "build", "default.project.json", "-o", SORTIE })
+	assert(r.ok, "rojo build : " .. r.stderr)
+	poserMethodes()
 	local game = roblox.deserializePlace(fs.readFile(SORTIE))
 	-- cristaux à facettes (tools/studio/install_cristaux.luau) : dans Studio seulement, donc des gabarits ici
 	local parent = game:GetService("ServerStorage")
@@ -50,6 +61,9 @@ local function construire()
 	for _, nom in { "Double", "Pointe" } do
 		local m = roblox.Instance.new("MeshPart")
 		m.Name, m.Parent = nom, parent
+	end
+	if _G.AVANT_MONDE then
+		_G.AVANT_MONDE(game) -- tools/apercu/exporter.luau : ajoute les formes modelées par code
 	end
 	local Random = {}
 	Random.__index = Random

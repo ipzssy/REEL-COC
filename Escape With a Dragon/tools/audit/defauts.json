@@ -6,8 +6,9 @@
   "automatiquement** (bancs hors ligne), **vu en jeu** (regardé ou mesuré dans une vraie partie, profil d'essai isolé).",
   "",
   "Deux limites à connaître. Du 22 au 24 décembre, la plupart des essais ont été faits avec la fenêtre de Studio réduite :",
-  "l'interface et les mesures y sont réelles, mais la 3D n'est pas affichée. Tout défaut qui se juge sur l'image 3D reste donc",
-  "« à regarder, Studio affiché ». Téléphones, tablettes et télé sont **simulés** par Studio, jamais de vrais appareils.",
+  "l'interface et les mesures y sont réelles, mais la 3D n'est pas affichée. Le 24 décembre, une demi-heure Studio affiché a permis",
+  "de juger la 3D et les images par seconde. Le décor corrigé ensuite (lot 23, F396 à F430) n'a été vu qu'en rendu : il reste",
+  "« à regarder ». Téléphones, tablettes et télé sont **simulés** par Studio, jamais de vrais appareils.",
   "",
   "Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/` (« planche 10 » = fichiers `10…`). Le jeu n'est pas publié ; la sauvegarde",
   "personnelle n'est jamais utilisée."
@@ -16,7 +17,7 @@
   [
    "Introduction jouable en entier",
    "OUI",
-   "Jouée du début à la fin, au clavier puis au doigt sur téléphone simulé ; plan d'ouverture encore à regarder (F1, F140)"
+   "Jouée du début à la fin, au clavier puis au doigt sur téléphone simulé ; revue le 24 décembre devant le vrai décor, jusqu'au deuxième anneau"
   ],
   [
    "Boucle principale vérifiée",
@@ -36,7 +37,7 @@
   [
    "Performances acceptables",
    "EN PARTIE",
-   "53,7 images par seconde dans la base d'un débutant ; bases pleines à mesurer, Studio affiché"
+   "60 images par seconde (plafond) avec quatre bases complètes et dans les 12 biomes, sur PC ; scène de fusion à 49,7 avant correction ; vrais téléphones non mesurés"
   ],
   [
    "Essais sur de vrais appareils",
@@ -118,8 +119,8 @@
    "repro": "Nouveau profil, regarder la première image",
    "cause": "Le personnage apparaît face au fond de la base vide",
    "fix": "Apparition face à la sortie et court plan de caméra qui montre l'œuf lumineux",
-   "etat": "PS",
-   "preuve": "Trajet de caméra enregistré en jeu (voir F140) ; image à regarder, Studio affiché"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12, Studio affiché : départ, trajet, nid, vol, fuite et éclosion lisibles dès la première seconde ; planche 27a"
   },
   {
    "id": "F2",
@@ -624,8 +625,8 @@
    "repro": "Regarder les incubateurs depuis l'entrée",
    "cause": "Panneaux trop bas",
    "fix": "Remonter et avancer les panneaux",
-   "etat": "PS",
-   "preuve": "Écrit et synchronisé ; image à regarder, Studio affiché"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12, Studio affiché ; planche 27c"
   },
   {
    "id": "F33",
@@ -999,7 +1000,7 @@
    "cause": "Facettes tordues et première colonne trop loin",
    "fix": "Parois refaites, une colonne à chaque sommet, visibles des deux côtés",
    "etat": "PS",
-   "preuve": "22 parois posées sans erreur ; image à regarder, Studio affiché"
+   "preuve": "Vu le 24/12 ; corrigé au lot 23 ; Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
   },
   {
    "id": "F93",
@@ -1042,8 +1043,8 @@
    "repro": "Prendre un cadeau",
    "cause": "Finition",
    "fix": "Masquer le bouton, effets remplis",
-   "etat": "PS",
-   "preuve": "Cadeau pris (0 → 150 pièces), « Plus tard » retiré ; illustrations 3D à revoir, Studio affiché"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12, Studio affiché : fenêtre des cadeaux nette devant le vrai décor ; planche 27d"
   },
   {
    "id": "F40",
@@ -1108,8 +1109,8 @@
    "repro": "Regarder un gardien",
    "cause": "Étiquette dans le décor",
    "fix": "Nom devant le décor, effacé au-delà de 120 studs",
-   "etat": "PS",
-   "preuve": "12 biomes regardés le 22 décembre ; nom passé devant le décor depuis, mesuré en jeu ; image à regarder, Studio affiché"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12, Studio affiché : titres de dix gardiens entiers, devant le décor ; planche 27b"
   },
   {
    "id": "F63",
@@ -1164,7 +1165,7 @@
    "cause": "Un seul faisceau plat",
    "fix": "Rideaux de lumière",
    "etat": "PS",
-   "preuve": "Écrit et synchronisé ; image à regarder, Studio affiché"
+   "preuve": "Vu le 24/12 : mer unie et chemin coupé net ; mer de nuages et îlots au lot 23 ; Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
   },
   {
    "id": "F95",
@@ -1637,7 +1638,7 @@
    "cause": "L'œuf était trouvé avant l'arrivée du personnage et le plan était compté comme vu",
    "fix": "Le plan attend le personnage (15 s au plus)",
    "etat": "PS",
-   "preuve": "Trajet de caméra enregistré en jeu : 1,2 s sur l'œuf, puis retour à la base ; image à regarder, Studio affiché"
+   "preuve": "Vu le 24/12 : une boule rose et un cerisier passaient devant l'œuf ; caméra déplacée au lot 23, à revoir"
   },
   {
    "id": "F141",
@@ -1703,7 +1704,7 @@
    "cause": "Une pièce rectangulaire en verre",
    "fix": "Deux formes à facettes, même taille et même nombre de pièces",
    "etat": "PS",
-   "preuve": "261 cristaux remplacés, aucun pavé restant (compté en jeu) ; image à regarder, Studio affiché"
+   "preuve": "Vu le 24/12 : cristaux posés à côté du toit ; socle rond et pose exacte au lot 23 ; Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
   },
   {
    "id": "F146",
@@ -2274,8 +2275,8 @@
    "repro": "Comparer les biomes la nuit",
    "cause": "Les lumières ignorées comptaient dans le plafond",
    "fix": "Seules les lumières posées comptent, plafond 11",
-   "etat": "PS",
-   "preuve": "Comptées en jeu : 8 à 11 par biome ; image à regarder, Studio affiché"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12, Studio affiché : premier nid, de jour et de nuit ; planche 27a"
   },
   {
    "id": "F198",
@@ -3220,8 +3221,8 @@
    "repro": "Aller au nid 1 du biome 1 : pas de lumière",
    "cause": "Position écrite avant d'accrocher la lumière",
    "fix": "Accrocher d'abord, puis placer ; ignorer les égarées",
-   "etat": "PS",
-   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12, Studio affiché ; planche 27a"
   },
   {
    "id": "F284",
@@ -3231,8 +3232,8 @@
    "repro": "Lancer un duel et regarder autour de la piste",
    "cause": "Herbe et pavés exactement à la même hauteur",
    "fix": "Pavés remontés de 0,1",
-   "etat": "PS",
-   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12, Studio affiché ; planche 27c"
   },
   {
    "id": "F285",
@@ -3242,8 +3243,8 @@
    "repro": "Faire 2 Renaissances, aller au levier du Roll",
    "cause": "Place des cristaux choisie avant le levier",
    "fix": "Cristaux déplacés dans un coin libre",
-   "etat": "PS",
-   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12, Studio affiché ; planche 27c"
   },
   {
    "id": "F286",
@@ -3253,8 +3254,8 @@
    "repro": "Regarder une tour depuis l'extérieur",
    "cause": "L'emblème doré est tourné vers la tour",
    "fix": "Bannières tournées d'un demi-tour",
-   "etat": "PS",
-   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12, Studio affiché ; planche 27c"
   },
   {
    "id": "F287",
@@ -3264,8 +3265,8 @@
    "repro": "Regarder les cristaux à côté d'un incubateur",
    "cause": "Cristaux posés trop haut",
    "fix": "Cristaux descendus de 1 stud",
-   "etat": "PS",
-   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12, Studio affiché ; planche 27c"
   },
   {
    "id": "F288",
@@ -3275,8 +3276,8 @@
    "repro": "Chercher le cadre de pierre autour du tapis",
    "cause": "La bordure est juste sous le pavé",
    "fix": "Bordures de pierre et d'or remontées",
-   "etat": "PS",
-   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12, Studio affiché ; planche 27c"
   },
   {
    "id": "F289",
@@ -3287,7 +3288,7 @@
    "cause": "Eau et pierre exactement à la même hauteur",
    "fix": "Eau remontée au-dessus du bac",
    "etat": "PS",
-   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+   "preuve": "Vu le 24/12 : l'eau était une plaque ; vraie auge creuse au lot 23 ; Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
   },
   {
    "id": "F290",
@@ -3308,8 +3309,8 @@
    "repro": "Regarder les barreaux des deux portes",
    "cause": "Barreaux trop courts pour le passage",
    "fix": "Barreaux allongés du sol au linteau",
-   "etat": "PS",
-   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12, Studio affiché : herses en place ; élargies à toute l'ouverture au lot 23"
   },
   {
    "id": "F292",
@@ -3320,7 +3321,7 @@
    "cause": "Pièces posées un peu trop haut ou trop loin",
    "fix": "Cinq familles de pièces remises au contact",
    "etat": "PS",
-   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+   "preuve": "Vu le 24/12 : fleurs en boules ; vraies fleurs au lot 23 ; Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
   },
   {
    "id": "F293",
@@ -3331,7 +3332,7 @@
    "cause": "Queue mal placée et une crête en trop",
    "fix": "Queue recollée, dernière crête retirée",
    "etat": "PS",
-   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+   "preuve": "Vu le 24/12 : statue en cubes ; tête sculptée au lot 23 ; Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
   },
   {
    "id": "F294",
@@ -3341,8 +3342,8 @@
    "repro": "Faire 1 Rebirth, regarder le seuil",
    "cause": "Seuil et cour exactement à la même hauteur",
    "fix": "Seuil un peu baissé, allée du Roll remontée",
-   "etat": "PS",
-   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12, Studio affiché ; planche 27c"
   },
   {
    "id": "F295",
@@ -3352,8 +3353,8 @@
    "repro": "Faire 6 Rebirths, faire le tour de la base",
    "cause": "Places prévues pour les anciennes bases, plus grandes",
    "fix": "Cristaux dedans, bannières au mur, runes au sol",
-   "etat": "PS",
-   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12, Studio affiché ; planche 27c"
   },
   {
    "id": "F296",
@@ -3396,8 +3397,8 @@
    "repro": "Faire 3 Rebirths, regarder les habitats fermés",
    "cause": "Les anneaux suivent la hauteur des nids surélevés",
    "fix": "Anneaux posés au sol",
-   "etat": "PS",
-   "preuve": "Mesuré hors ligne sur la carte construite ; image à regarder, Studio affiché"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12, Studio affiché ; planche 27c"
   },
   {
    "id": "F300",
@@ -3517,8 +3518,8 @@
    "repro": "Courir sous les arbres de la prairie avec un œuf",
    "cause": "Décor sans collision : la caméra de Roblox ne le voit pas",
    "fix": "Ce qui passe entre la caméra et le joueur devient presque transparent, puis revient ; gradins et torches cachés côté caméra pendant un duel",
-   "etat": "PS",
-   "preuve": "tests/formedecor.spec.luau ; effacement puis retour mesurés en jeu ; image à regarder, Studio affiché"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12, Studio affiché : le crâne et les arbres s'effacent devant le joueur ; yeux et runes suivent depuis le lot 23 ; revérifié en jeu après la retouche des maillages (cerisier, piton d'un nid perché)"
   },
   {
    "id": "F311",
@@ -3539,8 +3540,8 @@
    "repro": "Commencer une partie et chercher le chemin",
    "cause": "Ruban posé au ras du sol, caché par les pavés et l'herbe",
    "fix": "Ruban et flèches relevés au-dessus des pavés",
-   "etat": "PS",
-   "preuve": "Hauteurs mesurées en jeu ; image à regarder, Studio affiché"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12, Studio affiché, pendant deux vraies poursuites ; planche 27b"
   },
   {
    "id": "F313",
@@ -3550,8 +3551,8 @@
    "repro": "Regarder un nid de près avant de voler l'œuf",
    "cause": "Le modèle du nid contenait déjà un œuf, plus gros que celui à voler",
    "fix": "Œuf de décor remplacé par un coussin ; l'œuf à voler est posé dessus",
-   "etat": "PS",
-   "preuve": "48 nids mesurés en jeu ; image à regarder, Studio affiché"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12, Studio affiché : l'œuf à voler se voit seul dans la plupart des nids ; derniers œufs de décor retirés au lot 23"
   },
   {
    "id": "F314",
@@ -3561,8 +3562,8 @@
    "repro": "Traverser la forêt à pied",
    "cause": "Couleurs sombres écrasées à l'import des modèles ; rangées de pavés décalées",
    "fix": "Huit modèles recolorés, 48 rangées de pavés réalignées",
-   "etat": "PS",
-   "preuve": "Couleurs et rangées relues sur les modèles ; image à regarder, Studio affiché"
+   "etat": "PSV",
+   "preuve": "Vu le 24/12, Studio affiché ; dernières pièces trop sombres recolorées au lot 23"
   },
   {
    "id": "F315",
@@ -4454,6 +4455,424 @@
    "fix": "« Touche le cadenas d'un dragon pour le garder ici. »",
    "etat": "PSV",
    "preuve": "iPhone 7 simulé ; planche 26c"
+  },
+  {
+   "id": "F396",
+   "g": "P1",
+   "titre": "Arche dorée en travers du crâne d'entrée",
+   "lieu": "Bases, 9ᵉ Rebirth",
+   "repro": "Regarder l'entrée d'une base à neuf Rebirths",
+   "cause": "Un décor de l'ancienne base, resté devant la nouvelle entrée",
+   "fix": "Arche retirée, bannières ramenées sur les remparts",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+  },
+  {
+   "id": "F397",
+   "g": "P1",
+   "titre": "Compteur du collecteur coupé par la margelle",
+   "lieu": "Bases, collecteur",
+   "repro": "Lire le compteur depuis l'entrée",
+   "cause": "Le panneau était à moitié dans la pierre",
+   "fix": "Relevé, incliné vers le joueur, devant la margelle",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+  },
+  {
+   "id": "F398",
+   "g": "P1",
+   "titre": "Grands disques d'or à plat le long du mur",
+   "lieu": "Bases, socles du Roll et incubateurs",
+   "repro": "Regarder les socles du Roll",
+   "cause": "Cerclages prévus pour les anciens socles",
+   "fix": "Retirés au Roll, fins autour des incubateurs",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+  },
+  {
+   "id": "F399",
+   "g": "P2",
+   "titre": "Orbes du collecteur marron, eau trouée",
+   "lieu": "Bases, collecteur",
+   "repro": "Remplir le collecteur et le regarder de près",
+   "cause": "Coque en verre qui prend la couleur de l'eau ; cœur lumineux resté à l'origine du monde",
+   "fix": "Coque lisse, cœur ambré soudé au centre, bassin refait",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; orbes à voir en jeu"
+  },
+  {
+   "id": "F400",
+   "g": "P2",
+   "titre": "Bornes des habitats fermés : rectangles rose vif",
+   "lieu": "Bases, habitats",
+   "repro": "Regarder un habitat fermé",
+   "cause": "Sceau au néon sans dessin",
+   "fix": "Runes sobres gravées",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+  },
+  {
+   "id": "F401",
+   "g": "P2",
+   "titre": "Feuillage rose granuleux",
+   "lieu": "Village, bases",
+   "repro": "S'approcher d'un cerisier",
+   "cause": "Matière « herbe » sur une boule rose",
+   "fix": "Feuillage lisse",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+  },
+  {
+   "id": "F402",
+   "g": "P2",
+   "titre": "Toits des tours en dents ou en disques empilés",
+   "lieu": "Bases, Colisée",
+   "repro": "Regarder les tours",
+   "cause": "Cônes imités avec des blocs",
+   "fix": "Vraie forme de cône, tuiles",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+  },
+  {
+   "id": "F403",
+   "g": "P3",
+   "titre": "Tapis de vente : cristaux en cubes, pièce sans dessin",
+   "lieu": "Bases",
+   "repro": "Regarder le tapis vert",
+   "cause": "Pièces provisoires",
+   "fix": "Cristaux taillés, pièce frappée",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+  },
+  {
+   "id": "F404",
+   "g": "P2",
+   "titre": "337 000 triangles pour les seules sculptures d'une base",
+   "lieu": "Bases",
+   "repro": "Compter les triangles d'une base complète",
+   "cause": "Même modèle détaillé pour une griffe de 3 studs et une statue de 17",
+   "fix": "Versions légères sous 10 studs : tête 19 774 → 3 656, griffe 4 980 → 820",
+   "etat": "PS",
+   "preuve": "Mesuré dans Studio ; silhouette comparée sur rendu ; images par seconde à remesurer"
+  },
+  {
+   "id": "F405",
+   "g": "P2",
+   "titre": "Fleurs et mâts plantés sur les allées",
+   "lieu": "Village",
+   "repro": "Marcher de la base 3 à la place",
+   "cause": "Placement en cercle sans regarder les allées",
+   "fix": "Allées libres ; l'avenue de l'arène touche la place",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+  },
+  {
+   "id": "F406",
+   "g": "P2",
+   "titre": "Lanternes noires, éteintes même la nuit",
+   "lieu": "Village",
+   "repro": "Regarder une lanterne de nuit",
+   "cause": "Modèle sans verre ni lumière propre",
+   "fix": "Verre ambré allumé, lanternes moins nombreuses et mieux placées",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+  },
+  {
+   "id": "F407",
+   "g": "P2",
+   "titre": "Classements : dos vide, titres collés, trophées en boules",
+   "lieu": "Village",
+   "repro": "Faire le tour d'un panneau",
+   "cause": "Pièces provisoires",
+   "fix": "Tentures au dos, contour sombre des titres, vraies coupes",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+  },
+  {
+   "id": "F408",
+   "g": "P2",
+   "titre": "Colisée : rectangles noirs sur le mur, trône en bloc jaune, encoches des gradins",
+   "lieu": "Colisée",
+   "repro": "Faire le tour du Colisée",
+   "cause": "Géométrie de prototype",
+   "fix": "Arcades en plein cintre, trône sculpté, crocs, herses et gradins refaits",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+  },
+  {
+   "id": "F409",
+   "g": "P1",
+   "titre": "Décors qui flottent : temple, arbres, rochers",
+   "lieu": "Biomes 1 à 12",
+   "repro": "Regarder le pied des décors",
+   "cause": "Le relief a été creusé après la pose des décors",
+   "fix": "208 pieds recalculés sur le relief (`tools/pieds_monde9.py`), socles du temple",
+   "etat": "PST",
+   "preuve": "Suite `decorbiomes` ; Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+  },
+  {
+   "id": "F410",
+   "g": "P1",
+   "titre": "Portes 8 et 11 : barres de néon nues",
+   "lieu": "Biomes 8 et 11",
+   "repro": "Passer la porte",
+   "cause": "Cristaux laissés en néon plat",
+   "fix": "Vrais cristaux à facettes",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+  },
+  {
+   "id": "F411",
+   "g": "P1",
+   "titre": "Nid du biome 8 : muraille sombre devant l'œuf",
+   "lieu": "Biome 8",
+   "repro": "Arriver au premier nid par le chemin",
+   "cause": "Coquille de cristal trop haute, ouverte vers la falaise",
+   "fix": "Abaissée et tournée vers le chemin",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+  },
+  {
+   "id": "F412",
+   "g": "P1",
+   "titre": "Nid perché du biome 7 : pointe suspendue et planche bleue",
+   "lieu": "Biome 7",
+   "repro": "Voler jusqu'au nid perché",
+   "cause": "Strate de falaise redimensionnée en guise de support",
+   "fix": "Piton taillé exprès pour les douze nids perchés ; rocher volant retiré",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+  },
+  {
+   "id": "F413",
+   "g": "P1",
+   "titre": "Biomes 10 et 11 : lueurs d'une autre couleur que prévu",
+   "lieu": "Biomes 10 et 11",
+   "repro": "Regarder les champignons et les cristaux",
+   "cause": "Teinte du biome multipliée par la couleur propre du maillage",
+   "fix": "Copies claires des douze maillages lumineux",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+  },
+  {
+   "id": "F414",
+   "g": "P2",
+   "titre": "Cascades en escalier de blocs bleus",
+   "lieu": "Biomes 1, 2, 4, 5, 6, 8, 9, 12",
+   "repro": "Regarder une cascade",
+   "cause": "Empilement de pavés dans la maquette",
+   "fix": "Nappes courbes, écume à la base ; nuages sous les chutes du palais",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox ; planche 27e"
+  },
+  {
+   "id": "F415",
+   "g": "P2",
+   "titre": "Étangs, marais et lave sans rive",
+   "lieu": "Biomes 1, 3, 4, 6, 10",
+   "repro": "Regarder le bord de l'eau",
+   "cause": "Surface posée à plat, bord en dents de scie",
+   "fix": "Un plan par rive, berges de pierre et de roseaux",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+  },
+  {
+   "id": "F416",
+   "g": "P2",
+   "titre": "Ailes de deux gardiens en néon uni",
+   "lieu": "Biomes 7 et 11",
+   "repro": "Regarder Fulgurion ou Abyssal",
+   "cause": "Membrane entière en néon",
+   "fix": "Voile translucide où les os se lisent",
+   "etat": "PS",
+   "preuve": "Défaut vu le 24/12, Studio affiché ; correction à regarder"
+  },
+  {
+   "id": "F417",
+   "g": "P2",
+   "titre": "Biome 9 aveuglant, nuages opaques au biome 12",
+   "lieu": "Biomes 9 et 12",
+   "repro": "Traverser en plein jour",
+   "cause": "Sol blanc pur ; nuages bleu nuit",
+   "fix": "Sol et exposition adoucis ; nuages clairs",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+  },
+  {
+   "id": "F418",
+   "g": "P2",
+   "titre": "Sphinx noyé dans le rocher du nid perché",
+   "lieu": "Biome 3",
+   "repro": "Regarder le temple depuis le nid",
+   "cause": "Le nid perché a été ajouté sur le sphinx de droite",
+   "fix": "Sphinx de droite retiré",
+   "etat": "PST",
+   "preuve": "Suite `decorbiomes` : aucun décor dans un nid, un gardien ou le chemin"
+  },
+  {
+   "id": "F419",
+   "g": "P2",
+   "titre": "Titres des portes dédoublés vus de biais",
+   "lieu": "Portes des biomes",
+   "repro": "Regarder « Prairie enchantée » depuis la base",
+   "cause": "Lettres au néon épaisses d'un demi-stud",
+   "fix": "Lettres fines, blanc adouci",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+  },
+  {
+   "id": "F420",
+   "g": "P3",
+   "titre": "Petits restes : champignon dans un gardien, lampes sans colonne, épis en l'air",
+   "lieu": "Biomes 2, 4, 9, 10, 12",
+   "repro": "Regarder les abords des repaires",
+   "cause": "Pièces retirées une par une, leur moitié lumineuse restait",
+   "fix": "Un décor est retiré en entier",
+   "etat": "PS",
+   "preuve": "Rendu de la vraie construction, avant et après ; à regarder dans Roblox"
+  },
+  {
+   "id": "F421",
+   "g": "P2",
+   "titre": "Vol d'un œuf : deux œufs côte à côte, sol brûlé en jaune",
+   "lieu": "Nids",
+   "repro": "Voler un œuf légendaire",
+   "cause": "Copie d'animation à côté du vrai œuf ; projecteur au sol",
+   "fix": "Un seul œuf visible, halo sur l'œuf seulement",
+   "etat": "PST",
+   "preuve": "Bancs `sensations` et `transport` ; mesuré en jeu : un seul œuf visible pendant le vol ; lumière du nid à regarder"
+  },
+  {
+   "id": "F422",
+   "g": "P2",
+   "titre": "La carte « Transport » décrivait un autre œuf",
+   "lieu": "Écran de jeu",
+   "repro": "Voler un œuf avec d'autres œufs en réserve",
+   "cause": "La carte lisait le dernier œuf du sac",
+   "fix": "Elle lit l'œuf porté",
+   "etat": "PSTV",
+   "preuve": "Banc automatique ; vu en jeu : la carte décrit bien l'œuf volé"
+  },
+  {
+   "id": "F423",
+   "g": "P2",
+   "titre": "L'œuf porté cachait l'horizon",
+   "lieu": "Transport à pied",
+   "repro": "Courir avec un gros œuf",
+   "cause": "Œuf posé trop haut au-dessus de la tête",
+   "fix": "Abaissé selon sa taille ; un « Gros » cache encore une petite partie du ciel",
+   "etat": "PST",
+   "preuve": "Banc automatique ; mesuré en jeu : bas de l'œuf 1,2 stud au-dessus du centre de la tête ; image à regarder"
+  },
+  {
+   "id": "F424",
+   "g": "P2",
+   "titre": "Jauge de poursuite illisible devant les arbres",
+   "lieu": "Poursuite",
+   "repro": "Fuir devant un feuillage",
+   "cause": "Texte vert sans contour",
+   "fix": "Cadre sombre et contour",
+   "etat": "PS",
+   "preuve": "À voir en jeu"
+  },
+  {
+   "id": "F425",
+   "g": "P3",
+   "titre": "Annonces qui se gênent",
+   "lieu": "Écran de jeu",
+   "repro": "Voler un œuf rare, rentrer à la base",
+   "cause": "Chaque annonce s'affichait sans regarder les autres",
+   "fix": "Une à la fois ; titre rare au-dessus de l'œuf ; « Y aller » seulement de loin",
+   "etat": "PSTV",
+   "preuve": "Banc automatique ; vu en jeu : « Y aller » seulement de loin, annonces l'une après l'autre"
+  },
+  {
+   "id": "F426",
+   "g": "P1",
+   "titre": "Éclosion passée : l'œuf restait planté dans le dragon",
+   "lieu": "Éclosion",
+   "repro": "Passer la scène avec B",
+   "cause": "La scène sautée ne rangeait pas la coquille",
+   "fix": "Tout ce qui sert à l'attente est rangé",
+   "etat": "PSV",
+   "preuve": "Vu en jeu : éclosion passée au retour arrière, plus rien de la coquille dans le monde"
+  },
+  {
+   "id": "F427",
+   "g": "P2",
+   "titre": "Fusion : dragons cachés, panneau « Production » derrière la carte",
+   "lieu": "Fusion",
+   "repro": "Fusionner deux dragons",
+   "cause": "Griffes et éclats devant la caméra ; panneaux de la base laissés allumés",
+   "fix": "Dragons tournés vers la caméra, éclats réduits, panneaux masqués, portrait aux couleurs de la mutation",
+   "etat": "PS",
+   "preuve": "Mesuré en jeu : panneaux de la base masqués, puis rendus ; image à regarder ; 49,7 images par seconde avant correction, à remesurer"
+  },
+  {
+   "id": "F428",
+   "g": "P2",
+   "titre": "Deux scènes pouvaient se chevaucher",
+   "lieu": "Éclosion, fusion, Rebirth",
+   "repro": "Poser un œuf prêt pendant une fusion",
+   "cause": "Aucune scène ne regardait si une autre était en cours",
+   "fix": "La suivante attend son tour",
+   "etat": "PSV",
+   "preuve": "Vu en jeu : œuf posé pendant une fusion, l'éclosion se joue après la carte de fusion"
+  },
+  {
+   "id": "F429",
+   "g": "P2",
+   "titre": "Incubateur : sol brûlé par la lumière, rubans devant le dragon",
+   "lieu": "Éclosion",
+   "repro": "Regarder la fin du compte à rebours",
+   "cause": "Lumière et poutre trop fortes, rubans jamais éteints",
+   "fix": "Lumière réduite, rubans éteints à l'éclosion, socle refait",
+   "etat": "PS",
+   "preuve": "À voir en jeu"
+  },
+  {
+   "id": "F430",
+   "g": "P3",
+   "titre": "L'écran de jeu descendait pendant la première seconde",
+   "lieu": "Écran de jeu",
+   "repro": "Entrer dans le jeu",
+   "cause": "La hauteur de la barre de Roblox arrivait après l'affichage",
+   "fix": "L'écran attend cette hauteur, 1,5 s au plus",
+   "etat": "PS",
+   "preuve": "À voir en jeu"
+  },
+  {
+   "id": "F431",
+   "g": "P2",
+   "titre": "Incubateurs pleins avec un œuf prêt : l'invite disait « Ranger » mais faisait éclore",
+   "lieu": "Incubateurs",
+   "repro": "Rentrer avec un œuf quand les trois incubateurs sont pleins et l'un prêt",
+   "cause": "L'invite regardait les places libres, pas les œufs prêts",
+   "fix": "« Éclore / voir l'incubation » tant qu'un œuf est prêt ; message « Fais éclore ton œuf prêt pour lui faire une place »",
+   "etat": "PSTV",
+   "preuve": "Suite `incubateurs` ; vu en jeu au téléphone simulé : l'œuf prêt éclot, puis l'œuf porté prend sa place"
+  },
+  {
+   "id": "F432",
+   "g": "P2",
+   "titre": "Annonce « Œuf rare repéré ! » cachée par la jauge du gardien ou la carte de l'œuf",
+   "lieu": "Écran de jeu, PC et téléphone",
+   "repro": "Recevoir l'annonce pendant une fuite",
+   "cause": "Plusieurs messages prévus au même endroit, sous « Accueil / Sauvage »",
+   "fix": "Un seul à la fois : l'annonce attend la fin du trajet ou de la scène, une minute au plus ; au doigt, elle passe sous la vitesse et la bulle de conseil s'efface",
+   "etat": "PSV",
+   "preuve": "Vu en jeu sur PC, téléphone et tablette simulés ; planche 27f"
+  },
+  {
+   "id": "F433",
+   "g": "P2",
+   "titre": "Téléphone : « Échappé ! » et « Œuf Rare ! » par-dessus d'autres messages",
+   "lieu": "Poursuite, téléphone",
+   "repro": "Voler un œuf rare, puis rentrer au village",
+   "cause": "Titres placés sans regarder les cartes déjà affichées ; carte de l'œuf sur deux lignes minuscules",
+   "fix": "Titre sur une ligne, sous la jauge ou la consigne ; notifications dessous ; carte de l'œuf sur une ligne",
+   "etat": "PSV",
+   "preuve": "Vu en jeu sur téléphone simulé, relevé automatique : aucune superposition ; planche 27f"
   }
  ]
 }

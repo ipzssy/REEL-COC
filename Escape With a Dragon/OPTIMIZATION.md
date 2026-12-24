@@ -1,5 +1,33 @@
 # OPTIMIZATION.md
 
+## Mesures du 24 décembre 2026, Studio affiché au premier plan (avant le lot 23)
+PC à huit cœurs, au calme, qualité « Élevé », fenêtre de 1914 × 801, 60 images par seconde au plus : la marge au-dessus de 60
+n'est pas connue. Client et serveur tournent dans l'éditeur. Téléphone, tablette et télé réels : non mesurés.
+
+| Lieu | Images/s | Pire image | Dessins | Triangles | Mémoire |
+|---|---|---|---|---|---|
+| Base d'un débutant | 60,0 | 19 ms | 188 | 218 752 | 3 399 Mo |
+| Village, bases vides | 60,0 | 21 ms | 307 | 463 248 | — |
+| Sa base, quatre bases complètes | 60,0 | 24 ms | 267 | 482 138 | 3 454 Mo |
+| Village, quatre bases complètes | 60,0 | 20 ms | 388 | 792 280 | — |
+| Quatre bases complètes vues du ciel | 60,0 | 24 ms | 490 | 1 204 495 | 3 456 Mo |
+| Base complète vue des incubateurs, interface affichée | 59,8 | 33 ms | 481 | 607 183 | 3 493 Mo |
+| Les 12 biomes, un par un | 59,9 à 60,0 | 19 à 24 ms | 104 à 390 | 116 346 à 269 423 | 3 405 à 3 541 Mo |
+| Menu « Dragons », base complète | 59,9 | 20 ms | 288 | 466 471 | 3 451 Mo |
+| Vraie poursuite, biome 1 | 59,5 | 20 ms | 153 | 299 682 | 3 468 Mo |
+| Duel d'entraînement, entrée comprise | 57,5 | 71 ms | 94 | 78 880 | 3 542 Mo |
+| Scène de fusion | 49,7 | 63 ms | 260 | 359 868 | 3 510 Mo |
+
+Non mesuré : scène d'éclosion, plusieurs vrais joueurs. Avant : 53,7 dans la base d'un débutant (22 décembre), 55,3 avec quatre
+bases complètes (V324), 47,6 (V248).
+
+Lot 23, allègements écrits après ces mesures :
+- Sculptures sous 10 studs en version légère (`tools/studio/install_sculptures_legeres.luau`) : tête 19 774 → 3 656 triangles,
+  griffe 4 980 → 820. Une base complète en porte 41 : 337 000 → 59 000 triangles.
+- Têtes des socles et de la piste masquées au loin (`SoclesFx`) ; lanternes du village moins nombreuses. Compté en jeu : 210 lumières
+  dans tout le monde, dont 6 par base vide ; 13 076 pièces, dont 846 par base vide.
+- Scène de fusion : moins d'éclats, panneaux de la base masqués. À remesurer, Studio affiché.
+
 ## Mesures CQ V9 (2026-12-13) — voir TESTS.md
 60 FPS (plafond du PC) dans les 9 biomes en Faible, Moyen et Élevé ; Ultra 55-58 FPS dans les biomes 6-8. Niveaux de
 détail : triangles divisés par 1,1 à 2,7. Charge à 84 dragons : 60 FPS, serveur 58,8 Hz. Non mesuré : chargement,

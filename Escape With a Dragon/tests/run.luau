@@ -1,9 +1,11 @@
 -- Lanceur de tests Lune : `lune run tests/run` (tout) ; `lune run tests/run part 2/3` (un paquet, pour les lancer en
 -- parallèle : tools/check.sh) ; `lune run tests/run assistance introduction` (seulement ces suites).
+local fs = require("@lune/fs")
 local process = require("@lune/process")
 local T = require("./harness")
 local args = process.args
 local paquet, paquets = string.match(if args[1] == "part" then args[2] or "" else "", "^(%d+)/(%d+)$")
+local connus: { [string]: boolean } = {}
 for i, name in
 	{
 		"economy",
@@ -52,6 +54,7 @@ for i, name in
 		"vortexlod",
 		"corpsvivant",
 		"bapteme",
+		"premiereexperience", -- V253 : le fichier existait, mais n'était jamais lancé (lot 23)
 		"sensations",
 		"sensationsvol",
 		"monturedepart",
@@ -76,8 +79,10 @@ for i, name in
 		"incubateurs", -- audit F160 : trois incubateurs pris, l'œuf porté va en réserve
 		"annonces", -- audit C15 : une annonce d'œuf rare au plus toutes les 20 secondes
 		"formedecor", -- audit F310 : décor sans collision rendu transparent quand il cache le joueur
+		"decorbiomes", -- lot 23 : décors posés sur le relief, pièces ajoutées hors du chemin et des nids
 	}
 do
+	connus[name] = true
 	local voulu = if paquet
 		then i % (tonumber(paquets) :: number) == (tonumber(paquet) :: number) % (tonumber(paquets) :: number)
 		else #args == 0 or table.find(args, name) ~= nil
@@ -85,4 +90,14 @@ do
 		T.suite(name, require(`./{name}.spec`))
 	end
 end
+-- lot 23 : un fichier de test oublié dans la liste, ou un nom demandé qui n'existe pas, est une erreur et non un silence
+T.suite("liste", function(t)
+	for _, f in fs.readDir("tests") do
+		local nom = string.match(f, "^(.+)%.spec%.luau$")
+		t.ok(not nom or connus[nom], `tests/{f} n'est jamais lancé : ajouter « {nom} » à tests/run.luau`)
+	end
+	for _, a in if paquet then {} else args do
+		t.ok(connus[a], `suite inconnue : « {a} »`)
+	end
+end)
 T.finish()

@@ -61,4 +61,40 @@ function Scene.duel(): boolean
 	return Players.LocalPlayer:GetAttribute("EnDuel") == true or ecrans():FindFirstChild("AreneCombat") ~= nil
 end
 
+-- Lot 23 : l'éclosion, la fusion et la Renaissance prennent chacune la caméra et tout l'écran. Un œuf arrivé à terme
+-- pendant une fusion lançait sa scène par-dessus, et la première finie rendait la vue et le HUD au milieu de l'autre.
+local SCENES = { "Eclosion", "FusionFx", "Renaissance" } -- nom de leur écran
+local PATIENCE = 40 -- s ; aucune ne dure autant quand une autre l'attend. Au-delà la suivante part quand même
+local attente: { {} } = {} -- celles qui attendent, dans l'ordre : trois œufs à la suite laissent passer une fusion
+
+function Scene.enCours(): Instance?
+	for _, nom in SCENES do
+		local ecran = ecrans():FindFirstChild(nom)
+		if ecran then
+			return ecran
+		end
+	end
+	return nil
+end
+
+function Scene.attendue(): boolean
+	return #attente > 0
+end
+
+-- Rend la main quand vient le tour de la scène : à appeler juste avant de créer son écran, sans autre attente entre les deux.
+-- La patience vaut pour une seule scène : elle repart quand celle de devant laisse la place à une autre, et après un duel,
+-- qui finit toujours, parfois au bout de plusieurs manches (audit F195).
+function Scene.attendre()
+	local moi = {}
+	table.insert(attente, moi)
+	local reste, premier, ecran = PATIENCE, attente[1], Scene.enCours()
+	while Scene.duel() or (reste > 0 and (attente[1] ~= moi or Scene.enCours())) do
+		reste -= task.wait(0.2)
+		if Scene.duel() or attente[1] ~= premier or Scene.enCours() ~= ecran then
+			reste, premier, ecran = PATIENCE, attente[1], Scene.enCours()
+		end
+	end
+	table.remove(attente, table.find(attente, moi))
+end
+
 return Scene

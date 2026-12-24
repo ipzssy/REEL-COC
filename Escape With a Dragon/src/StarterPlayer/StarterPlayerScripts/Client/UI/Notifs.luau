@@ -4,6 +4,7 @@
 local joueur = game:GetService("Players").LocalPlayer
 local Donnees = require(script.Parent.Donnees)
 local Kit = require(script.Parent.Kit)
+local SensationsFx = require(script.Parent.Parent.Controllers.SensationsFx)
 local dim, creer = Kit.dim, Kit.creer
 local hex = Color3.fromHex
 
@@ -37,7 +38,7 @@ local GENRES = {
 	Success = { "45c21f", "sparkle", "C'est fait !" },
 	Error = { "f2404f", "al", "Impossible" },
 	Warning = { "ff8a1f", "al", "Attention" },
-	Fuite = { "ff8a1f", "al", "Attention" }, -- œuf volé : retirée dès que la fuite se termine par une capture
+	Fuite = { "ff8a1f", "al", "Attention" }, -- œuf volé, ou ressorti du village : retirée par la capture ou l'abri
 	Capture = { "f2404f", "al", "Attrapé !" }, -- audit F52 : une capture n'est pas une action « Impossible »
 	Info = { "2490ff", "index", "À savoir" },
 	Announce = { "8a3fe0", "sparkle", "Annonce" }, -- Admin (phase 9) : annonce de l'équipe
@@ -58,11 +59,13 @@ local function placeLibre(calque: Instance?): UDim2
 	end
 	-- audit F165 : au téléphone, la carte passait sous la consigne de l'introduction
 	local bas = Kit.basBandeau(calque)
+	local y = math.max(place.Y.Offset, if bas then bas + Kit.px(0.8) else 0)
+	if joueur:GetAttribute("CarryingEgg") == true then
+		-- Lot 23 : pendant un transport, « Œuf Rare ! » et « Échappé ! » s'écrivaient sur la carte
+		y = math.max(y, SensationsFx.basTitre(calque) + Kit.px(0.5))
+	end
 	-- et sous le panneau du Roll : elle se range à sa gauche (0,8 rem : sa marge au bord de l'écran)
-	return UDim2.new(
-		if ecart > 0 then UDim.new(1, -ecart - Kit.px(0.8)) else place.X,
-		if bas then UDim.new(0, math.max(place.Y.Offset, bas + Kit.px(0.8))) else place.Y
-	)
+	return UDim2.new(if ecart > 0 then UDim.new(1, -ecart - Kit.px(0.8)) else place.X, UDim.new(0, y))
 end
 
 -- place les notifications dans l'interface reconstruite. En rem : bas = marge sous la zone (hors téléphone),
@@ -148,6 +151,11 @@ function Notifs.ecarter(pixels: number)
 		placer()
 	end
 end
+joueur:GetAttributeChangedSignal("CarryingEgg"):Connect(function()
+	if joueur:GetAttribute("CarryingEgg") == true then
+		placer() -- la carte déjà à l'écran laisse sa place au titre
+	end
+end)
 
 function Notifs.menu(ouvert: boolean)
 	menuOuvert = ouvert
@@ -226,6 +234,20 @@ local function hauteurLibre(): number
 	return ecran - marge - colonne - 0.6
 end
 
+-- Une nouvelle annonce rend-elle fausse une carte déjà là ? Elle s'en va alors, à l'écran comme dans la file d'attente.
+local function abri(genre: string, texte: string): boolean -- « Œuf Rare en sécurité ! »
+	return genre == "Reward" and string.find(texte, "en sécurité", 1, true) ~= nil
+end
+local function contredit(genre: string, texte: string, g: string, t: string): boolean
+	-- audit F210 : « La nuit tombe » s'affichait après le lever du jour (annonce gardée pendant qu'un menu était ouvert)
+	return (genre == "Day" and g == "Night")
+		or (genre == "Night" and g == "Day")
+		or (genre == "Capture" and g == "Fuite") -- « Rapporte l'œuf dans ta base ! » n'a plus lieu d'être
+		-- Lot 23 : « en sécurité » et « le gardien peut te poursuivre » se lisaient l'un sous l'autre
+		or (genre == "Fuite" and abri(g, t))
+		or (abri(genre, texte) and g == "Fuite")
+end
+
 local ordre = 0
 local CORPS = 1.1 -- taille de la phrase, en rem
 -- o : image (portrait), bouton { texte, fonction }, duree ; vu : secondes déjà passées à l'écran avant un menu
@@ -233,18 +255,14 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 	local op: Kit.Props = o or {}
 	local g = GENRES[genre] or GENRES.Info
 	local cle = genre .. (titre or "") .. texte
-	-- audit F210 : « La nuit tombe » s'affichait après le lever du jour (annonce gardée pendant qu'un menu était ouvert)
-	local perime = if genre == "Day" then "Night" elseif genre == "Night" then "Day" else nil
-	if perime then
-		for i = #enAttente, 1, -1 do
-			if enAttente[i].genre == perime then
-				table.remove(enAttente, i)
-			end
+	for i = #enAttente, 1, -1 do
+		if contredit(genre, texte, enAttente[i].genre, enAttente[i].texte) then
+			table.remove(enAttente, i)
 		end
-		for i = #liste, 1, -1 do
-			if liste[i].genre == perime then
-				retirer(liste[i])
-			end
+	end
+	for i = #liste, 1, -1 do
+		if contredit(genre, texte, liste[i].genre, liste[i].texte) then
+			retirer(liste[i])
 		end
 	end
 	if menuOuvert and not ACTIONS[genre] then
@@ -257,13 +275,6 @@ function Notifs.toast(genre: string, titre: string?, texte: string, o: Kit.Props
 	placer()
 	if genre == "Equip" then
 		Kit.son("equipe") -- CQ V2 : dragons équipés
-	end
-	if genre == "Capture" then -- « Rapporte l'œuf dans ta base ! » n'a plus lieu d'être
-		for i = #liste, 1, -1 do
-			if liste[i].genre == "Fuite" then
-				retirer(liste[i])
-			end
-		end
 	end
 	for _, t in liste do
 		if t.cle == cle then -- même message : on compte au lieu d'empiler
@@ -354,18 +365,30 @@ local function introduction(): boolean
 	return e ~= nil and e ~= "libre"
 end
 
-local function oeufRare(texte: string)
-	if bandeau then
-		bandeau:Destroy()
-		bandeau = nil
+-- Lot 23 : sous Accueil / Sauvage, une seule chose à la fois, et l'œuf dont le joueur s'occupe passe d'abord : jauge du
+-- gardien, carte « Transport », risque de l'œuf regardé. L'annonce dorée et « Bien joué » s'écrivaient par-dessus.
+local function placePrise(): boolean
+	if joueur:GetAttribute("CarryingEgg") == true then
+		return true
 	end
-	if introduction() then
-		return
+	local hud = zone:FindFirstAncestorWhichIsA("ScreenGui")
+	if hud and not hud.Enabled then
+		return true -- éclosion, fusion, duel : l'annonce passait sans être vue
 	end
+	local c = hud and hud:FindFirstChild("DifficulteOeuf", true)
+	return c ~= nil and (c :: GuiObject).Visible
+end
+
+-- CQ final phase 1 : jusque-là, la bulle de conseil se retire (« Bien joué » et elle se chevauchaient)
+Notifs.finReussite = 0
+local RARE_DUREE, RARE_LUE = 6, 2.5 -- secondes à l'écran ; au-delà de la deuxième, l'annonce est tenue pour lue
+local RARE_ATTENTE = 60 -- au-delà, elle est abandonnée : l'œuf annoncé n'est peut-être plus là
+local numeroRare = 0 -- une nouvelle annonce, ou la nuit, remplace la précédente
+local function afficherRare(texte: string): (Frame, () -> UDim2)
 	local parent = zone.Parent :: Frame
 	local tel = Kit.tel()
-	-- au téléphone, sous la vitesse du joueur, qu'il couvrait
-	local y0, haut, ecartHaut = Kit.px(if tel then 6.7 else 7.6), Kit.px(4.6), Kit.px(1)
+	-- au téléphone, sous la vitesse du joueur, qu'il couvrait (son dernier chiffre encore, sur iPhone 7, à 6,7 rem)
+	local y0, haut, ecartHaut = Kit.px(if tel then 8.1 else 7.6), Kit.px(4.6), Kit.px(1)
 	local function place(): UDim2
 		return UDim2.new(0.5, 0, 0, Kit.sousRecherche(parent, y0, haut, ecartHaut))
 	end
@@ -387,15 +410,43 @@ local function oeufRare(texte: string)
 	)
 	Kit.texte(f, texte, { t = 1.1, ajuste = true }, { Position = dim(0, 6.4, 0.5, 0.15), Size = dim(1, -7.2, 0, 1.6) })
 	entrer(f)
+	return f, place
+end
+local function oeufRare(texte: string)
+	numeroRare += 1
+	local n = numeroRare
+	if bandeau then
+		bandeau:Destroy()
+		bandeau = nil
+	end
 	task.spawn(function()
-		local fin = os.clock() + 6
-		while os.clock() < fin and not introduction() do -- à l'arrivée, l'annonce précède parfois l'introduction
-			f.Position = place() -- la recherche d'un adversaire peut commencer pendant l'annonce
-			task.wait(0.1)
-		end
-		if bandeau == f then
-			bandeau = nil
-			sortir(f)
+		local limite, vu = os.clock() + RARE_ATTENTE, 0
+		-- à l'arrivée, l'annonce précède parfois l'introduction
+		while n == numeroRare and vu < RARE_LUE and os.clock() < limite and not introduction() do
+			if placePrise() then
+				task.wait(0.25)
+				continue
+			end
+			local f, place = afficherRare(texte)
+			local debut = os.clock()
+			while
+				n == numeroRare
+				and vu + os.clock() - debut < RARE_DUREE
+				and not introduction()
+				and not placePrise()
+			do
+				f.Position = place() -- la recherche d'un adversaire peut commencer pendant l'annonce
+				if Kit.format == "Phone" or Kit.format == "Tablet" then
+					-- au doigt, la bulle de conseil se tient à la même place
+					Notifs.finReussite = math.max(Notifs.finReussite, os.clock() + 0.3)
+				end
+				task.wait(0.1)
+			end
+			vu += os.clock() - debut
+			if bandeau == f then
+				bandeau = nil
+				sortir(f)
+			end
 		end
 	end)
 end
@@ -432,14 +483,12 @@ function Notifs.sacPlein()
 end
 
 -- petit mot au centre haut, une seconde et demie (étape du tutoriel réussie)
--- CQ final phase 1 : pendant la bannière « Bien joué », la bulle de conseil se retire (elle se chevauchaient)
-Notifs.finReussite = 0
 function Notifs.reussite(texte: string)
-	Notifs.finReussite = os.clock() + 2.2
 	local parent = zone and zone.Parent :: Frame?
-	if not parent then
-		return
+	if not parent or placePrise() then
+		return -- un œuf en main : « Échappé ! » félicite déjà
 	end
+	Notifs.finReussite = os.clock() + 2.2
 	local f = Kit.boite(parent, {
 		Name = "Reussite",
 		AnchorPoint = Vector2.new(0.5, 0),
@@ -475,6 +524,9 @@ function Notifs.montrer(genre: string, texte: string)
 	elseif genre == "Reward" and introduction() and string.find(texte, "^Œuf ") then
 		return -- audit F311 : la consigne de l'introduction le dit déjà (œuf à l'abri, œuf posé)
 	elseif genre == "Night" or genre == "Day" then
+		if genre == "Night" then
+			numeroRare += 1 -- les œufs s'en vont avec le jour : l'annonce aussi
+		end
 		local t = string.gsub(texte, "^%u+ : ", "")
 		Notifs.toast(genre, nil, string.upper(string.sub(t, 1, 1)) .. string.sub(t, 2), { duree = 5 })
 	else

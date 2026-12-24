@@ -18,6 +18,7 @@ local Shared = game.ReplicatedStorage.Shared
 local Layout = require(Shared.Config.Layout)
 local CFG = require(Shared.Config.PisteDraconique)
 local Piste = require(Shared.Logic.PisteDraconique)
+local Sculptures = require(script.Parent.Parent.World.Sculptures)
 local Guard = require(script.Parent.Guard)
 local Session = require(script.Parent.Session)
 
@@ -205,7 +206,8 @@ local function disque(
 	return p
 end
 
--- petite statue de dragon assis (≈ 2,6 studs), tournée vers le centre de la piste
+-- petite statue de dragon assis (≈ 2,6 studs, museau vers -Z), en pièces simples. Lot 23 : ce n'est plus que le SECOURS
+-- de la tête sculptée (place sans modèles, tests) ; sa plaque au néon, un rectangle jaune sans dessin, est retirée.
 local function statue(m: Instance, at: CFrame): Model
 	local s = Instance.new("Model")
 	s.Name = "StatueDragon"
@@ -260,7 +262,7 @@ local function statue(m: Instance, at: CFrame): Model
 		PIERRE,
 		Enum.Material.Slate
 	)
-	-- 2026-12-18 nuit : statues plus détaillées — pattes griffues, crête dorsale, queue en deux segments, rune au socle
+	-- 2026-12-18 nuit : statues plus détaillées — pattes griffues, crête dorsale, queue en deux segments
 	for sx = -1, 1, 2 do
 		part(
 			s,
@@ -301,9 +303,6 @@ local function statue(m: Instance, at: CFrame): Model
 		PIERRE,
 		Enum.Material.Slate
 	)
-	local rune =
-		part(s, "RuneSocle", Vector3.new(0.5, 0.35, 0.05), at * CFrame.new(0, 0.32, -0.82), RUNE, Enum.Material.Neon)
-	rune.CanCollide = false
 	s.Parent = m
 	return s
 end
@@ -384,16 +383,42 @@ local function construire(i: number, dossier: Folder)
 	end
 	-- statues VISIBLES : sur une colonne de pierre ; l'entrée (+X local) reste libre. V315 : plus que deux statues,
 	-- côté rempart et côté collecteur (celles de l'arrière masquaient les deux premiers habitats), un peu plus basses.
+	-- Lot 23 : tête de dragon sculptée (la même qu'au portail de l'arène) au lieu de la statue en boules et en cubes.
+	-- Elle regarde la porte de la base, d'où arrive le joueur. Colonne relevée de 0,8 : l'ensemble reste moins haut.
+	local porte = (Layout.Bases[i] * CFrame.new(Layout.Local.Spawn)).Position
+	local S = 4.2 -- longueur de la tête
+	local H = if Sculptures.disponible("TeteDragon") then 2.2 else 1.4 -- hauteur de la colonne
+	local dessus = H + 0.225 -- dessus du chapiteau
 	for _, a in { math.rad(180), math.rad(90) } do
-		local pos = o * CFrame.Angles(0, a, 0) * CFrame.new(R + 2.6, 0, 0)
-		local base = CFrame.lookAt(pos.Position, o.Position)
-		part(m, "Colonne", Vector3.new(1.9, 1.4, 1.9), base * CFrame.new(0, 0.7, 0), PIERRE_SOMBRE, Enum.Material.Slate)
-		part(m, "Chapiteau", Vector3.new(2.3, 0.25, 2.3), base * CFrame.new(0, 1.5, 0), PIERRE, Enum.Material.Slate)
-		local st = statue(m, base * CFrame.new(0, 1.62, 0))
-		st:ScaleTo(1.5)
-		local boite, taille = st:GetBoundingBox() -- reposer la statue agrandie sur le chapiteau
-		local dessus = (base * CFrame.new(0, 1.625, 0)).Position.Y
-		st:PivotTo(st:GetPivot() + Vector3.new(0, dessus - (boite.Position.Y - taille.Y / 2), 0))
+		local pos = (o * CFrame.Angles(0, a, 0) * CFrame.new(R + 2.6, 0, 0)).Position
+		local base = CFrame.lookAt(pos, Vector3.new(porte.X, pos.Y, porte.Z))
+		part(m, "Colonne", Vector3.new(1.9, H, 1.9), base * CFrame.new(0, H / 2, 0), PIERRE_SOMBRE, Enum.Material.Slate)
+		part(m, "Chapiteau", Vector3.new(2.3, 0.25, 2.3), base * CFrame.new(0, H + 0.1, 0), PIERRE, Enum.Material.Slate)
+		-- le cou est en arrière du pivot : la tête avance un peu pour qu'il repose sur le chapiteau, où il s'enfonce
+		local pied = base * CFrame.new(0, dessus - 0.1 * S, -0.22 * S)
+		local tete = Sculptures.poser(m, "TeteDragon", pied, S)
+		if tete then
+			for _, d in tete:GetDescendants() do
+				if d:IsA("BasePart") then
+					d:AddTag("TeteBase") -- modèle détaillé : masqué au loin par le client (SoclesFx)
+				end
+			end
+			-- la sculpture est sans collision : un bloc invisible garde la statue solide, comme celle en pièces
+			local appui = part(
+				m,
+				"TeteAppui",
+				Vector3.new(0.45, 0.5, 0.6) * S,
+				pied * CFrame.new(0, 0.35 * S, 0.15 * S),
+				PIERRE,
+				Enum.Material.Slate
+			)
+			appui.Transparency = 1
+		else
+			local st = statue(m, base * CFrame.new(0, dessus, 0))
+			st:ScaleTo(1.5)
+			local boite, taille = st:GetBoundingBox() -- reposer la statue agrandie sur le chapiteau
+			st:PivotTo(st:GetPivot() + Vector3.new(0, pos.Y + dessus - (boite.Position.Y - taille.Y / 2), 0))
+		end
 	end
 	-- allée pavée qui relie l'entrée à la cour de la base (+X local)
 	for k = 0, 3 do

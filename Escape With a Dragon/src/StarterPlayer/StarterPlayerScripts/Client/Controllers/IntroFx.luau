@@ -196,8 +196,8 @@ local function reperes(b: CFrame): CheminLumiere.Monde
 end
 
 -- colonne de lumière sur la cible : visible de loin, par-dessus les murs. Audit : un cylindre au néon se lisait comme une
--- poutre jaune ; deux faisceaux (cœur fin, halo large) qui s'effacent vers le ciel.
-local function colonne(cible: BasePart)
+-- poutre jaune ; deux faisceaux (cœur fin, halo large) qui s'effacent vers le ciel. Rend ses deux bouts (pied, haut).
+local function colonne(cible: BasePart): (Attachment, Attachment)
 	local pied, haut = Instance.new("Attachment"), Instance.new("Attachment")
 	haut.Position = Vector3.new(0, 64, 0)
 	pied.Parent, haut.Parent = cible, cible
@@ -216,6 +216,7 @@ local function colonne(cible: BasePart)
 		})
 		b.Parent = cible
 	end
+	return pied, haut
 end
 
 -- V324 (corrections) : le PREMIER œuf est spectaculaire et reconnaissable de loin, de jour comme de nuit :
@@ -243,23 +244,22 @@ local function premierOeuf(parent: Instance, c: BasePart)
 	pe.Acceleration = Vector3.new(0, -3, 0)
 	pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(1, 0) })
 	pe.Parent = c
-	local anneau = Instance.new("Part")
+	-- Lot 23 : un vrai anneau, en seize segments. C'était un disque plein, avec un second disque dedans en guise de trou : une
+	-- assiette jaune qui coupait le nid
+	local anneau = Instance.new("Model")
 	anneau.Name = "AnneauPremierOeuf"
-	anneau.Shape = Enum.PartType.Cylinder
-	anneau.Size = Vector3.new(0.25, 7, 7)
-	anneau.Material = Enum.Material.Neon
-	anneau.Color = OR
-	anneau.Transparency = 0.35
-	anneau.Anchored, anneau.CanCollide, anneau.CanQuery, anneau.CanTouch, anneau.CastShadow =
-		true, false, false, false, false
-	anneau.CFrame = CFrame.new(c.Position - Vector3.new(0, 0.6, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+	local centre = CFrame.new(c.Position - Vector3.new(0, 0.6, 0))
+	for s = 0, 15 do
+		local p = Instance.new("Part")
+		p.Size = Vector3.new(0.25, 0.25, 1.35) -- un seizième du tour, à 3,3 studs du centre
+		p.Material = Enum.Material.Neon
+		p.Color = OR
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+		p.CFrame = centre * CFrame.Angles(0, s * math.pi / 8, 0) * CFrame.new(3.3, 0, 0)
+		p.Parent = anneau
+	end
+	anneau.WorldPivot = centre
 	anneau.Parent = parent
-	local trou = anneau:Clone()
-	trou.Name = "AnneauInterieur"
-	trou.Size = Vector3.new(0.3, 5.6, 5.6)
-	trou.Color = Color3.new(1, 1, 1)
-	trou.Transparency = 0.75
-	trou.Parent = parent
 	local t0 = os.clock()
 	local con
 	con = RunService.RenderStepped:Connect(function()
@@ -268,11 +268,7 @@ local function premierOeuf(parent: Instance, c: BasePart)
 			return
 		end
 		local k = os.clock() - t0
-		local s = 1 + 0.12 * math.sin(k * 4)
-		anneau.Size = Vector3.new(0.25, 7 * s, 7 * s)
-		anneau.CFrame = CFrame.new(c.Position + Vector3.new(0, -0.6 + 0.3 * math.sin(k * 2), 0))
-			* CFrame.Angles(0, k * 1.5, math.pi / 2)
-		trou.CFrame = anneau.CFrame
+		anneau:PivotTo(centre * CFrame.new(0, 0.3 * math.sin(k * 2), 0) * CFrame.Angles(0, k * 1.5, 0))
 	end)
 	local rayons = Instance.new("ParticleEmitter")
 	rayons.Texture = "rbxasset://textures/particles/sparkles_main.dds"
@@ -311,20 +307,14 @@ local function couveuseSpectacle(parent: Instance, inc: Instance)
 	l.Range = 12
 	l.Shadows = false
 	l.Parent = a
+	-- Lot 23 : à 9 d'intensité sur 34 studs, le dallage et les murs clairs brûlaient jusqu'au blanc
 	TweenService:Create(l, TweenInfo.new(duree, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-		Brightness = 9,
-		Range = 34,
+		Brightness = 3,
+		Range = 20,
 	}):Play()
-	local col = Instance.new("Part")
-	col.Name = "CouveuseColonne"
-	col.Shape = Enum.PartType.Cylinder
-	col.Material = Enum.Material.Neon
-	col.Color = OR
-	col.Transparency = 0.55
-	col.Anchored, col.CanCollide, col.CanQuery, col.CanTouch, col.CastShadow = true, false, false, false, false
-	col.Size = Vector3.new(0.5, 2.2, 2.2)
-	col.CFrame = CFrame.new(base) * CFrame.Angles(0, 0, math.pi / 2)
-	col.Parent = parent
+	-- Lot 23 : la même colonne que les autres repères, à la place du cylindre au néon (une poutre jaune à bords nets)
+	local pied, haut = colonne(a)
+	pied.Position = Vector3.new(0, -1.5, 0) -- « a » est à 1,5 stud au-dessus de l'incubateur
 	local pe = Instance.new("ParticleEmitter")
 	pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 	pe.Color = ColorSequence.new(OR, Color3.new(1, 1, 1))
@@ -359,20 +349,16 @@ local function couveuseSpectacle(parent: Instance, inc: Instance)
 		g:Destroy()
 	end)
 	local dernier = -1
-	local t0 = os.clock()
 	local con
 	con = RunService.RenderStepped:Connect(function()
-		if not col.Parent then
+		if not a.Parent then
 			con:Disconnect()
 			g:Destroy()
 			return
 		end
 		local reste = fin - Workspace:GetServerTimeNow()
 		local k = math.clamp(1 - reste / duree, 0, 1)
-		local h = 2 + 40 * k
-		col.Size = Vector3.new(h, 2.2 + 1.5 * k, 2.2 + 1.5 * k)
-		col.CFrame = CFrame.new(base + Vector3.new(0, h / 2, 0)) * CFrame.Angles(0, os.clock() - t0, math.pi / 2)
-		col.Transparency = 0.55 - 0.3 * k
+		haut.Position = Vector3.new(0, 0.5 + 40 * k, 0) -- 2 à 42 studs de haut
 		pe.Rate = 15 + 120 * k
 		local n = math.max(0, math.ceil(reste))
 		if n ~= dernier then
@@ -603,12 +589,14 @@ local function ouverture(oeuf: Vector3)
 		return CFrame.lookAt(p - sortie * 12.5 + Vector3.new(0, 8.5, 0), p + sortie * 16 - Vector3.new(0, 1.5, 0))
 	end
 	local arrivee = fin().Position
-	local plat = Vector3.new(CheminLumiere.Prairie.x, oeuf.Y, CheminLumiere.Prairie.z) - oeuf
-	local dir = (plat * Vector3.new(1, 0, 1)).Unit
-	local cote = dir:Cross(Vector3.yAxis)
-	local a = oeuf + dir * 12 + cote * 6 + Vector3.new(0, 4.5, 0)
-	local a2 = oeuf + dir * 15 - cote * 1.5 + Vector3.new(0, 6.5, 0)
-	local c1 = a2 + dir * 45 + Vector3.new(0, 60, 0)
+	-- Lot 23 : trajectoire calculée sur le vrai décor, pour les trois nids au sol et les quatre bases. Partie du côté de l'arche,
+	-- la caméra avait un œuf de décor devant le bon, puis reculait à travers un cerisier. Elle part maintenant du côté de
+	-- l'allée centrale, où rien ne pousse, et monte droit avant de revenir : à 9,6 studs au moins de tout feuillage
+	local allee = Vector3.new(if oeuf.X > 0 then -1 else 1, 0, 0)
+	local village = Vector3.zAxis
+	local a = oeuf + allee * 11 - village * 5 + Vector3.new(0, 4.5, 0)
+	local a2 = oeuf + allee * 15 - village * 2 + Vector3.new(0, 6.5, 0)
+	local c1 = a2 - village * 20 + Vector3.new(0, 100, 0)
 	local c2 = arrivee - sortie * 14 + Vector3.new(0, 58, 0)
 	local GROS, TOTAL = 1.2, 3.5 -- secondes : gros plan sur l'œuf, puis retour vers le joueur
 	filmer(TOTAL, fin, function(u: number): CFrame

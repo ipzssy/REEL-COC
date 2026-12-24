@@ -132,15 +132,16 @@ type LizardState = {
 }
 local lizardState: { [Instance]: LizardState } = {}
 
--- Orbe « verre + cœur lumineux » (CQ V4 : une sphère Neon pleine éblouissait sous le bloom)
+-- Orbe « coque translucide + cœur lumineux » (CQ V4 : une sphère Neon pleine éblouissait sous le bloom)
+-- Lot 23 : même recette que ProductionService.makeOrb (coque lisse : le verre se mêlait à la couleur du fond)
+local OR_ORBE = Color3.fromRGB(255, 170, 50) -- même or que ProductionService.ORB_COLORS.Or
 local function glassOrb(color: Color3, size: number): Part
 	local orb = Instance.new("Part")
 	orb.Name = "Orbe"
 	orb.Shape = Enum.PartType.Ball
 	orb.Size = Vector3.one * size
-	orb.Material = Enum.Material.Glass
+	orb.Material = Enum.Material.SmoothPlastic
 	orb.Transparency = 0.3
-	orb.Reflectance = 0.15
 	orb.Color = color
 	orb.Anchored = true
 	orb.CanCollide = false
@@ -149,14 +150,13 @@ local function glassOrb(color: Color3, size: number): Part
 	orb.CastShadow = false
 	local core = orb:Clone()
 	core.Name = "Coeur"
-	core.Size = Vector3.one * size * 0.42
+	core.Size = Vector3.one * size * 0.85
 	core.Material = Enum.Material.Neon
 	core.Transparency = 0
-	core.Reflectance = 0
 	core.Color = color:Lerp(Color3.new(1, 1, 1), 0.08) -- couleur d'élément lisible, pas de blanc saturé
 	core.Anchored = false
 	core.Massless = true
-	local w = Instance.new("WeldConstraint")
+	local w = Instance.new("Weld")
 	w.Part0, w.Part1 = orb, core
 	w.Parent = core
 	core.Parent = orb
@@ -1175,7 +1175,7 @@ local function updateLizards(now: number, camPos: Vector3, frameClock: number)
 			end
 			-- orbe porté sur le dos pendant le trajet vers la vente
 			if phase == "ToSell" and not s.orb then
-				local orb = glassOrb(Color3.fromRGB(255, 205, 90), 1.1)
+				local orb = glassOrb(OR_ORBE, 1.1)
 				orb.Parent = m
 				s.orb = orb
 				s.dernierCf = nil -- V253 : l'orbe sera posée sur le dos dès cette image

@@ -43,6 +43,9 @@ local SONS = {
 }
 -- déroulé (secondes)
 local T_CHARGE, T_ABSORB, T_FLASH, T_FIN = 1.4, 3.1, 4.3, 8.6
+-- Lot 23 : tournés droit vers le cœur, les deux dragons avaient la tête derrière les griffes de la station. De trois quarts,
+-- face à la caméra, il n'en reste presque rien de caché (3 % au lieu de 27 %, calculé sur les 92 modèles).
+local TOURNE = math.rad(50)
 
 local occupied: { [number]: boolean } = {} -- station en pleine cinématique : l'animation de repos s'arrête
 
@@ -79,6 +82,13 @@ local function acteur(sp: any, mutation: string, long: number, parent: Instance,
 	return m, scale
 end
 
+-- Lot 23 : ScaleTo refait chaque pièce et chaque os du modèle. Sous 2 % d'écart, sur un dragon qui tournoie, rien ne se voit.
+local function grandeur(m: Model, s: number)
+	if math.abs(s / m:GetScale() - 1) > 0.02 then
+		m:ScaleTo(s)
+	end
+end
+
 local function particules(parent: Instance, color: Color3, props: { [string]: any }): ParticleEmitter
 	local e = Instance.new("ParticleEmitter")
 	e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
@@ -93,15 +103,17 @@ local function particules(parent: Instance, color: Color3, props: { [string]: an
 end
 
 -- Le personnage du joueur, sa monture et ses compagnons ne passent pas devant la caméra pendant la scène.
+-- Lot 23 (audit F57) : les panneaux d'amélioration non plus. Le cadrage final tourne vers eux, et leurs couleurs et leurs
+-- textes remplissaient le fond derrière la carte du dragon obtenu. Le mur de pierre suffit.
 local function masquer(): (() -> (), () -> ())
-	local corps: { any } = {}
+	local corps: { [any]: number } = {} -- chaque pièce et sa transparence d'avant, rendue telle quelle
 	local effets: { any } = {}
 	local function ajouter(m: Instance)
 		for _, d in m:GetDescendants() do
 			if d:IsA("BasePart") or d:IsA("Decal") then
-				table.insert(corps, d)
+				corps[d] = d.LocalTransparencyModifier
 			elseif
-				(d:IsA("BillboardGui") or d:IsA("ParticleEmitter") or d:IsA("Light") or d:IsA("Trail")) and d.Enabled
+				(d:IsA("LayerCollector") or d:IsA("ParticleEmitter") or d:IsA("Light") or d:IsA("Trail")) and d.Enabled
 			then
 				table.insert(effets, d)
 			end
@@ -118,16 +130,22 @@ local function masquer(): (() -> (), () -> ())
 			ajouter(m)
 		end
 	end
+	for _, lieu in { Workspace, lp.PlayerGui } :: { Instance } do -- leurs pièces, puis leurs faces dessinées
+		local panneaux = lieu:FindFirstChild("PanneauxAmeliorations")
+		if panneaux then
+			ajouter(panneaux)
+		end
+	end
 	for _, x in effets do
 		x.Enabled = false
 	end
 	return function() -- à chaque image : le script de caméra de Roblox remet la transparence à zéro
-		for _, x in corps do
+		for x in corps do
 			x.LocalTransparencyModifier = 1
 		end
 	end, function()
-		for _, x in corps do
-			x.LocalTransparencyModifier = 0
+		for x, avant in corps do
+			x.LocalTransparencyModifier = avant
 		end
 		for _, x in effets do
 			x.Enabled = true
@@ -221,39 +239,130 @@ local function resultat(gui: ScreenGui, sp: any, data: { [string]: any })
 	})
 end
 
-local function play(data: { [string]: any })
+-- `menage` : ce qu'il faudra défaire, inscrit au moment où la scène le change (voir FusionFx.start)
+local function play(data: { [string]: any }, menage: { () -> () })
 	local sp = Catalog.Dragons[data.species]
 	local base = data.base
-	if not sp or typeof(base) ~= "number" or not Layout.Bases[base] or occupied[base] then
+	if not sp or typeof(base) ~= "number" or not Layout.Bases[base] then
 		return
 	end
 	local mine = data.userId == lp.UserId
+	if mine then
+		Scene.attendre() -- Lot 23 (audit F118) : une éclosion ou une Renaissance en cours garde la caméra jusqu'à sa fin
+	end
+	if occupied[base] then
+		return
+	end
 	local cam = Workspace.CurrentCamera
 	local origin = Layout.fusionCFrame(base)
 	if not mine and (cam.CFrame.Position - origin.Position).Magnitude > 160 then
 		return
 	end
 	occupied[base] = true
+	table.insert(menage, function()
+		occupied[base] = nil
+	end)
 	local profile = GraphicsProfile.get()
 	local amount, speed = profile.particles, profile.cutsceneSpeed
+	local st = station(base)
+	local ringPart = st and st:FindFirstChild("Station_Anneau") :: BasePart?
+	local ringRest = origin * CFrame.new(Vector3.new(0, 4, 0) * K)
+
+	-- caméra et interface du propriétaire
+	local ui: Ui? = nil
+	local skipped = mine and GraphicsProfile.passerCinematiques
+	local passer: GuiButton? = nil
+	local carte = 0 -- 0 : pas encore, 1 : affichée, 2 : refermée par le joueur
+	local cacher: () -> () = function() end
+	if mine then
+		local oldType, oldCF, oldFov = cam.CameraType, cam.CFrame, cam.FieldOfView
+		table.insert(menage, function()
+			cam.CameraType = if oldType == Enum.CameraType.Scriptable then Enum.CameraType.Custom else oldType
+			cam.CFrame = oldCF
+			cam.FieldOfView = oldFov
+		end)
+		local label = st and st:FindFirstChildWhichIsA("BillboardGui", true)
+		if label and label.Enabled then
+			label.Enabled = false
+			table.insert(menage, function()
+				label.Enabled = true
+			end)
+		end
+		local toutCacher, montrer = masquer()
+		cacher = toutCacher
+		table.insert(menage, montrer)
+		table.insert(menage, function()
+			local g = lp.PlayerGui:FindFirstChild("FusionFx")
+			if g then
+				g:Destroy()
+			end
+			Scene.rendre()
+		end)
+		Scene.cacher("FusionFx")
+		local u = buildGui()
+		ui = u
+		u.title.Text = "FUSION…"
+		u.sub.Text = "Chargement des dragons…"
+		passer = Resultat.passer(u.gui, function()
+			skipped = true
+		end)
+		cam.CameraType = Enum.CameraType.Scriptable
+	end
+	local function camera(t: number, shake: number)
+		if not mine then
+			return
+		end
+		cacher()
+		local after = math.clamp((t - T_FLASH) / (T_FIN - T_FLASH), 0, 1)
+		local ang = math.rad(-12 + 18 * math.min(t / T_FLASH, 1) - 16 * after) -- entre la lanterne et le panneau
+		local lift = 1 - (1 - math.clamp((t - T_FLASH) / 1.2, 0, 1)) ^ 3
+		local dist = if t < T_FLASH then 25 - 7 * math.clamp(t / T_FLASH, 0, 1) else 18 + 5 * lift
+		local eye = Vector3.new(math.sin(ang) * dist, 7.5 - 2 * math.min(t / T_FLASH, 1) + lift, math.cos(ang) * dist)
+		local n = os.clock() * 22
+		local jitter = Vector3.new(math.noise(n, 1), math.noise(n, 2), math.noise(n, 3)) * shake
+		local look = Vector3.new(0, 3.4 + 5.4 * lift, 0)
+		local vue = CFrame.lookAt(origin:PointToWorldSpace((eye + jitter) * E), origin:PointToWorldSpace(look * E))
+		cam.CFrame = if ui and lift > 0 then Resultat.cadrer(ui.gui, vue, 58, lift) else vue -- place pour la carte
+		cam.FieldOfView = 58
+	end
+	local function image() -- une image passe, la vue du premier plan reste tenue
+		camera(0, 0)
+		RunService.RenderStepped:Wait()
+	end
+
+	-- Lot 23 : l'interface, puis un dragon par image. Les trois modèles construits avec elle, dans la même image, figeaient
+	-- le jeu un instant au lancement de la scène.
 	local scene = Instance.new("Model")
 	scene.Name = "SceneFusion"
+	scene.Parent = Workspace
+	table.insert(menage, function()
+		scene:Destroy()
+	end)
+	image()
+	image() -- la première sert à la mise en page de l'interface
 	-- audit F67 : le premier dragon garde son apparence exclusive pendant la scène
 	local fiches = if type(data.dragons) == "table" then data.dragons else {}
 	local function depart(i: number): boolean
 		return type(fiches[i]) == "table" and fiches[i].depart == true
 	end
-	local left, leftScale = acteur(sp, data.inputs[1], 8.5 * E, scene, depart(1))
-	local right, rightScale = acteur(sp, data.inputs[2], 8.5 * E, scene, depart(2))
-	local result, resultScale = acteur(sp, data.mutation, 15 * E, scene, depart(3))
-	result.Parent = nil
 	local top = 1.04 * K
-	local function pose(m: Model, side: number, lift: number, pull: number, spin: number)
+	local function pose(m: Model, side: number, lift: number, pull: number, tour: number)
 		local p = Vector3.new(side * PAD * (1 - pull), top + lift, 0)
-		m:PivotTo(origin * CFrame.new(p) * CFrame.Angles(0, side * math.pi / 2 + spin, 0))
+		m:PivotTo(origin * CFrame.new(p) * CFrame.Angles(0, side * (math.pi / 2 + tour), 0))
 	end
-	pose(left, -1, 0, 0, 0)
-	pose(right, 1, 0, 0, 0)
+	local left, leftScale = acteur(sp, data.inputs[1], 8.5 * E, scene, depart(1))
+	pose(left, -1, 0, 0, TOURNE)
+	image()
+	local right, rightScale = acteur(sp, data.inputs[2], 8.5 * E, scene, depart(2))
+	pose(right, 1, 0, 0, TOURNE)
+	image()
+	-- Le dragon obtenu attend sous le sol, tout petit et déjà en vol : l'éclair n'a plus qu'à le placer, au lieu de tout
+	-- charger dans l'image la plus chargée de la scène.
+	local result, resultScale = acteur(sp, data.mutation, 15 * E, scene, depart(3))
+	result:ScaleTo(resultScale * 0.1)
+	result:PivotTo(origin * CFrame.new(0, -60, 0))
+	CreatureAnim.loop(result, "Vol", 0.8)
+	image()
 
 	-- cœur d'énergie, faisceaux et lumière
 	local core = Instance.new("Part")
@@ -305,40 +414,16 @@ local function play(data: { [string]: any })
 		b.CurveSize0, b.CurveSize1 = 4, -3
 		b.Transparency = NumberSequence.new(1)
 		b.Parent = core
+		-- Lot 23 : petites et peu lumineuses. À pleine lumière et 45 par seconde, elles s'ajoutaient en une tache blanche sur
+		-- chaque dragon.
 		particules(at, color, {
+			LightEmission = 0.5,
 			Speed = NumberRange.new(2, 5),
 			SpreadAngle = Vector2.new(180, 180),
 			Lifetime = NumberRange.new(0.5, 1),
-			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(1, 0) }),
+			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 0) }),
 		})
 		rays[i] = { beam = b, at = at, src = m }
-	end
-	scene.Parent = Workspace
-	local st = station(base)
-	local ringPart = st and st:FindFirstChild("Station_Anneau") :: BasePart?
-	local label = st and st:FindFirstChildWhichIsA("BillboardGui", true)
-	if label and mine then
-		label.Enabled = false
-	end
-	local ringRest = origin * CFrame.new(Vector3.new(0, 4, 0) * K)
-
-	-- caméra et interface du propriétaire
-	local ui: Ui? = nil
-	local oldType, oldCF, oldFov = cam.CameraType, cam.CFrame, cam.FieldOfView
-	local skipped = mine and GraphicsProfile.passerCinematiques
-	local passer: GuiButton? = nil
-	local carte = 0 -- 0 : pas encore, 1 : affichée, 2 : refermée par le joueur
-	local cacher, montrer = function() end, function() end
-	if mine then
-		cacher, montrer = masquer()
-		Scene.cacher("FusionFx")
-		local u = buildGui()
-		ui = u
-		u.title.Text = "FUSION…"
-		passer = Resultat.passer(u.gui, function()
-			skipped = true
-		end)
-		cam.CameraType = Enum.CameraType.Scriptable
 	end
 	-- les maillages et textures de la scène arrivent avant le premier plan (2,5 s au plus)
 	local ready = false
@@ -348,35 +433,15 @@ local function play(data: { [string]: any })
 		end)
 		ready = true
 	end)
-	if ui then
-		ui.sub.Text = "Chargement des dragons…"
-	end
-	local function camera(t: number, shake: number)
-		if not mine then
-			return
-		end
-		cacher()
-		local after = math.clamp((t - T_FLASH) / (T_FIN - T_FLASH), 0, 1)
-		local ang = math.rad(-12 + 18 * math.min(t / T_FLASH, 1) - 16 * after) -- entre la lanterne et le panneau
-		local lift = 1 - (1 - math.clamp((t - T_FLASH) / 1.2, 0, 1)) ^ 3
-		local dist = if t < T_FLASH then 25 - 7 * math.clamp(t / T_FLASH, 0, 1) else 18 + 5 * lift
-		local eye = Vector3.new(math.sin(ang) * dist, 7.5 - 2 * math.min(t / T_FLASH, 1) + lift, math.cos(ang) * dist)
-		local n = os.clock() * 22
-		local jitter = Vector3.new(math.noise(n, 1), math.noise(n, 2), math.noise(n, 3)) * shake
-		local look = Vector3.new(0, 3.4 + 5.4 * lift, 0)
-		local vue = CFrame.lookAt(origin:PointToWorldSpace((eye + jitter) * E), origin:PointToWorldSpace(look * E))
-		cam.CFrame = if ui and lift > 0 then Resultat.cadrer(ui.gui, vue, 58, lift) else vue -- place pour la carte
-		cam.FieldOfView = 58
-	end
 	local wait0 = os.clock()
 	while not ready and os.clock() - wait0 < 2.5 do
-		camera(0, 0)
-		RunService.RenderStepped:Wait()
+		image()
 	end
 	if ui then
 		ui.sub.Text = string.format("%s + %s", sp.name, sp.name)
 	end
-	for _, m in { left, right } do
+	local paire = { left, right }
+	for _, m in paire do
 		CreatureAnim.loop(m, "Repos")
 		CreatureAnim.oneShot(m, "Rugissement")
 	end
@@ -422,21 +487,22 @@ local function play(data: { [string]: any })
 				CreatureAnim.loop(r.src, "Vol", 1.4, 0.3)
 				local pe = r.at:FindFirstChildOfClass("ParticleEmitter")
 				if pe then
-					pe.Rate = 45 * amount
+					pe.Rate = 18 * amount
 				end
 			end
 		end
 		if t < T_FLASH then
-			for i, m in { left, right } do
-				local side = if i == 1 then -1 else 1
-				local lift = (2.2 * charge + absorb * 1.2) * E
-				pose(m, side, lift, absorb * absorb, side * absorb * absorb * 5)
+			local pull = absorb * absorb
+			local lift = (2.2 * charge + absorb * 1.2) * E
+			local voile = NumberSequence.new(1 - 0.85 * charge) -- la même pour les deux faisceaux
+			for i, m in paire do
+				pose(m, if i == 1 then -1 else 1, lift, pull, TOURNE + (5 - TOURNE) * pull)
 				if absorb > 0 then
-					m:ScaleTo((if i == 1 then leftScale else rightScale) * math.max(0.08, 1 - absorb * absorb))
+					grandeur(m, (if i == 1 then leftScale else rightScale) * math.max(0.08, 1 - pull))
 				end
 				local at = rays[i].at
 				at.WorldPosition = m:GetPivot().Position + Vector3.new(0, 2 * E * (1 - absorb), 0)
-				rays[i].beam.Transparency = NumberSequence.new(1 - 0.85 * charge)
+				rays[i].beam.Transparency = voile
 			end
 			core.Size = Vector3.one * (0.3 + 3.2 * charge * charge + 0.25 * math.sin(t * 18) * charge) * E
 			light.Brightness = 2.2 * charge
@@ -454,10 +520,7 @@ local function play(data: { [string]: any })
 			ring:Emit(math.floor(90 * amount))
 			TweenService:Create(core, TweenInfo.new(0.5), { Size = Vector3.one * 9 * E, Transparency = 1 }):Play()
 			TweenService:Create(light, TweenInfo.new(2.5), { Brightness = 1.2 }):Play()
-			result:ScaleTo(resultScale * 0.1)
 			result:PivotTo(origin * CFrame.new(0, 1.7 * K, 0))
-			result.Parent = scene
-			CreatureAnim.loop(result, "Vol", 0.8)
 			CreatureAnim.oneShot(result, "Rugissement")
 			if ui then
 				ui.flash.BackgroundTransparency = 0.6 -- adouci (contrôle qualité phase 8)
@@ -496,21 +559,6 @@ local function play(data: { [string]: any })
 		if dt > 5 then
 			break -- fenêtre suspendue : on ne rejoue pas la scène au ralenti
 		end
-	end
-
-	scene:Destroy()
-	result:Destroy()
-	occupied[base] = nil
-	if ui then
-		montrer()
-		ui.gui:Destroy()
-		cam.CameraType = if oldType == Enum.CameraType.Scriptable then Enum.CameraType.Custom else oldType
-		cam.CFrame = oldCF
-		cam.FieldOfView = oldFov
-		if label then
-			label.Enabled = true
-		end
-		Scene.rendre()
 	end
 end
 
@@ -593,23 +641,21 @@ end
 
 function FusionFx.start()
 	Net.event("FusionReveal").OnClientEvent:Connect(function(data)
+		local menage: { () -> () } = {}
 		local ok, err = pcall(function()
-			play(data)
+			play(data, menage)
 		end)
 		if not ok then
 			warn("[Fusion] cinématique interrompue :", err)
-			if data.base then
-				occupied[data.base] = nil
-			end
-			local scene = Workspace:FindFirstChild("SceneFusion")
-			if scene then
-				scene:Destroy()
-			end
-			local gui = lp.PlayerGui:FindFirstChild("FusionFx")
-			if gui then -- c'était la nôtre : caméra et interface rendues au joueur
-				gui:Destroy()
-				Workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
-				Scene.rendre()
+		end
+		-- Lot 23 : la même remise en état après une fin normale et après une erreur, du plus récent au plus ancien. Celle des
+		-- erreurs laissait le personnage invisible, et pouvait effacer la scène d'un voisin.
+		for i = #menage, 1, -1 do
+			local fait, raison = pcall(function()
+				menage[i]()
+			end)
+			if not fait then
+				warn("[Fusion] remise en état :", raison)
 			end
 		end
 	end)

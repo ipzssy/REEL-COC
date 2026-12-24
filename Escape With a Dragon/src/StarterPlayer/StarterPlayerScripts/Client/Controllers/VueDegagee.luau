@@ -12,6 +12,9 @@ local FormeDecor = require(game.ReplicatedStorage.Shared.Logic.FormeDecor)
 local VueDegagee = {}
 
 local VOILE = 0.8 -- transparence de ce qui gêne
+-- Lot 23 : à 0,8 le néon brille encore : les yeux et les runes du crâne restaient seuls, suspendus en l'air. Jamais 1 :
+-- cette valeur veut dire « masqué de loin » (Monde9Lod)
+local VOILE_NEON = 0.98
 local TENUE = 0.25 -- s : reste effacé un court instant, sans clignoter
 local VITESSE = 7 -- par seconde
 local PERIODE = 1 / 15
@@ -34,7 +37,9 @@ type Piece = {
 	part: MeshPart,
 	texte: string,
 	cases: { { Piece } },
-	groupe: { Piece }, -- pièces effacées ensemble (crâne : os, dents, cornes, runes, yeux)
+	groupe: { Piece }, -- pièces effacées ensemble (crâne : os, dents, cornes, runes, yeux, plaque)
+	voile: number, -- transparence à atteindre
+	plaque: boolean, -- porte le nom du propriétaire
 	alpha: number,
 	vu: number,
 }
@@ -67,13 +72,22 @@ local function ajouter(inst: Instance)
 		return
 	end
 	local parent = inst.Parent
-	local crane = parent ~= nil and parent.Name == "EntreeCrane" and inst.Name ~= "Plaque"
+	local crane = parent ~= nil and parent.Name == "EntreeCrane"
 	local id = string.match(inst.MeshId, "%d+")
 	local texte = id and textes[id]
 	if not texte and not crane then
 		return
 	end
-	local p: Piece = { part = inst, texte = texte or "", cases = {}, groupe = {}, alpha = 0, vu = 0 }
+	local p: Piece = {
+		part = inst,
+		texte = texte or "",
+		cases = {},
+		groupe = {},
+		voile = if crane and inst.Material == Enum.Material.Neon then VOILE_NEON else VOILE,
+		plaque = crane and inst.Name == "Plaque",
+		alpha = 0,
+		vu = 0,
+	}
 	if crane and parent then
 		local g = groupes[parent]
 		if not g then
@@ -87,7 +101,7 @@ local function ajouter(inst: Instance)
 	end
 	pieces[inst] = p
 	if not texte then
-		return -- yeux du crâne : suivent les autres pièces
+		return -- yeux et plaque du crâne : suivent les autres pièces
 	end
 	local c, s = inst.CFrame, inst.Size / 2
 	local r = MARGE
@@ -107,10 +121,24 @@ local function ajouter(inst: Instance)
 	end
 end
 
+-- Lot 23 : le nom gravé ne suit pas la transparence de sa plaque : il s'éteint quand elle est à moitié effacée et se
+-- rallume quand elle revient
+local function voiler(p: Piece, a: number)
+	p.alpha = a
+	p.part.LocalTransparencyModifier = a
+	local nom = if p.plaque then p.part:FindFirstChildWhichIsA("SurfaceGui") else nil
+	if nom then
+		nom.Enabled = a < VOILE / 2
+	end
+end
+
 local function retirer(inst: Instance)
 	local p = pieces[inst]
 	if not p then
 		return
+	end
+	if p.alpha > 0 and p.part.LocalTransparencyModifier < 1 then
+		voiler(p, 0) -- Lot 23 : éloignée puis rechargée, c'est la même pièce qui revient : elle gardait son voile
 	end
 	pieces[inst] = nil
 	actives[p] = nil
@@ -231,18 +259,16 @@ function VueDegagee.start()
 				chercher(cam, now)
 			end
 			for p in actives do
-				local but = if now - p.vu < TENUE then VOILE else 0
+				local but = if now - p.vu < TENUE then p.voile else 0
 				local a = p.alpha + (but - p.alpha) * math.min(1, dt * VITESSE)
 				if p.part.LocalTransparencyModifier >= 1 then
 					p.alpha = 0 -- masquée entre-temps par Monde9Lod : c'est lui qui la remontrera
 					actives[p] = nil
 				elseif but == 0 and a < 0.03 then
-					p.alpha = 0
-					p.part.LocalTransparencyModifier = 0
+					voiler(p, 0)
 					actives[p] = nil
 				else
-					p.alpha = a
-					p.part.LocalTransparencyModifier = a
+					voiler(p, a)
 				end
 			end
 		end)

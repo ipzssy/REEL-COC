@@ -30,7 +30,7 @@ local enCours = false
 local joueur = Players.LocalPlayer
 
 local function occupe(): boolean
-	return joueur:GetAttribute("Monture") ~= nil or joueur:GetAttribute("CarryingEgg") == true or Scene.duel()
+	return joueur:GetAttribute("Monture") ~= nil or joueur:GetAttribute("CarryingEgg") == true
 end
 
 local function tw(o: Instance, t: number, props: { [string]: any }, style: Enum.EasingStyle?)
@@ -242,9 +242,12 @@ function RenaissanceFx.start()
 			local base = s.baseIndex
 			task.spawn(function()
 				local limite = os.clock() + 120
-				while occupe() and os.clock() < limite do -- différée : vol, monture ou œuf porté
-					task.wait(0.5)
-				end
+				repeat
+					while occupe() and os.clock() < limite do -- différée : vol, monture ou œuf porté
+						task.wait(0.5)
+					end
+					Scene.attendre() -- Lot 23 : puis son tour, après l'éclosion, la fusion ou le duel en cours
+				until not occupe() or os.clock() >= limite
 				if occupe() then
 					return -- audit F132 : toujours en vol au bout de deux minutes : jamais de caméra prise en plein vol
 				end

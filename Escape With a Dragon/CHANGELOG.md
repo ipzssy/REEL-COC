@@ -1,6 +1,6 @@
 # CHANGELOG.md
 
-## Audit avant lancement — 2026-12-22 au 24 (lots 8 à 22 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
+## Audit avant lancement — 2026-12-22 au 24 (lots 8 à 23 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
 
 - **Sauvegardes et serveur** : l'absence est mesurée une fois et gardée jusqu'au calcul des gains ; les orbes du collecteur
   gardent leur valeur ; un retour rapide ne perd plus les orbes au-delà de 60 ; orbes en vol créditées au départ ; entrée
@@ -80,6 +80,19 @@
   - Textes : « un orbe », « ×2 », « /min », « Vitesse · 3,0 s par orbe », « S'entraîner ».
 - **Tests de sauvegarde** : ils attendent un fait (verrou rendu, joueur refusé), plus une durée fixe, trop courte sur un ordinateur
   chargé (`Faux.serveur().jusqua`). Le jeu n'était pas en cause.
+- **Lot 23, contrôle 3D puis corrections** (F396 à F433 ; planches `27` ; décor corrigé encore à regarder dans Roblox).
+  - Bases : arche du 9ᵉ Rebirth retirée, compteur du collecteur relevé, disques d'or et rectangles roses remplacés, vraie auge,
+    vrais toits, têtes de dragon sculptées sur la piste, les socles du Roll et le trône du Colisée.
+  - Village et Colisée : allées dégagées, lanternes allumées, vraies fleurs et coupes, arcades, herses entières, gradins sans trou.
+  - Biomes : 208 pieds de décor reposés sur le relief (`World/PiedsBiomes`), cascades courbes, rives, cristaux à facettes, pitons
+    taillés pour les nids perchés, fin du monde en mer de nuages (`World/Monde9Complements`), lueurs des biomes 10 à 12 à la
+    bonne couleur ; 206 maillages retouchés dans Studio (`tools/studio/install_monde9_lot23.luau`), anciens numéros gardés.
+  - Vue dégagée : table des formes refaite pour les nouveaux maillages, sinon 132 décors ne s'effaçaient plus devant le joueur.
+  - Scènes : une seule à la fois, éclosion passée proprement, fusion plus lisible, lumière de l'incubateur réduite.
+  - Vol d'un œuf : un seul œuf à l'écran, porté plus bas ; carte « Transport » exacte ; jauge lisible ; annonces l'une après l'autre.
+  - Haut de l'écran : un seul message à la fois ; l'annonce d'un œuf rare attend la fin du trajet ou de la scène (F432, F433).
+  - Incubateurs pleins avec un œuf prêt : l'invite propose d'éclore, au lieu d'annoncer « Ranger » (F431).
+  - Outils : le monde se construit et se regarde hors de Studio (`tools/apercu`) ; essais `decorbiomes` et `liste`.
 - **Tests** : nouvelles suites `arene_serveur`, `absence`, `incubateurs`, `appareil`, `onglets`, `depart`, `graphismes`,
   `annonces`, `formedecor`.
 - Rectification : le message du commit 3c8d2a2 annonce « 33 textes et 21 textes d'économie corrigés ». Deux points n'ont pas été

@@ -1,19 +1,26 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
-## 2026-12-24 — AUDIT AVANT LANCEMENT, LOTS 1 À 22 (place privée v434 ; rien publié)
+## 2026-12-24 — AUDIT AVANT LANCEMENT, LOTS 1 À 23 (place privée v448 ; rien publié)
 - Toutes les interfaces refaites dans un seul style, « Nuit draconique » (`UI/CHARTE_INTERFACE.md`) : écran de jeu, fenêtres,
   annonces, scènes et panneaux de la base. Point de retour avant la refonte : lot 20, version 418 de la place.
 - Interfaces relues par cinq relecteurs automatiques indépendants : 29 remarques, toutes traitées, puis vues en jeu (F370 à F395).
-- 400 fiches de défaut dans AUDIT_AVANT_LANCEMENT.md : 365 réglées, 35 restantes (aucun P0 ; 3 P1).
-- Les 3 P1 restants : première image et plan d'ouverture de l'introduction (F1, F140 : écrits, à regarder avec Studio affiché),
-  dragons à facettes (F56 : décision artistique du propriétaire).
-- 30 des 35 restants sont écrits et synchronisés ; ils se jugent sur l'image 3D ou demandent un deuxième joueur ou une manette.
-  Les 5 autres attendent un choix du propriétaire (F56, F62, F104, F253, F271).
-- Planches avant/après pour ChatGPT : `CAPTURES/AUDIT_AVANT_LANCEMENT/` (42 planches et une notice).
-- Reste à faire : contrôle 3D, nouvelles interfaces devant le vrai décor et images par seconde avec Studio affiché, essai à quatre joueurs, vrais appareils, puis version
-  publiée sans les dossiers d'essai (`ServerStorage.EssaisMCP` et archives).
-- Conditions du lancement non remplies à ce jour : P1 ouverts, performance avec des bases pleines, multijoueur, vrais appareils,
-  avis de testeurs.
+- Contrôle 3D fait le 24 décembre, Studio affiché une demi-heure : introduction, 12 biomes, poursuites, fenêtres et images par
+  seconde (planches `27`). Huit relecteurs indépendants ont ensuite regardé les images : 96 remarques, corrigées au lot 23
+  (F396 à F430). Le décor corrigé n'a été vu qu'en rendu : il reste à regarder dans Roblox.
+- Vol, éclosion, fusion et interface rejoués ensuite avec Studio réduit, sur PC et téléphone simulé : trois défauts de plus,
+  corrigés (F431 à F433).
+- Images par seconde, Studio affiché, avant le lot 23 : 60 (plafond) dans les 12 biomes et avec quatre bases complètes, 57,5 en
+  duel, 49,7 pendant la fusion. À remesurer, Studio affiché.
+- 438 fiches de défaut dans AUDIT_AVANT_LANCEMENT.md : 395 réglées, 43 restantes (aucun P0 ; 9 P1).
+- Un P1 attend une décision du propriétaire (F56, dragons à facettes). Les autres sont corrigés et synchronisés ; il reste à les
+  regarder avec Studio affiché.
+- Quatre autres fiches attendent un choix du propriétaire (F62, F104, F253, F271) ; deux demandent un deuxième joueur (F133) ou
+  une vraie manette (F72).
+- Planches avant/après pour ChatGPT : `CAPTURES/AUDIT_AVANT_LANCEMENT/` (48 planches et une notice).
+- Reste à faire : deuxième regard 3D sur les corrections du lot 23, essai à quatre joueurs, vrais appareils, puis version publiée
+  sans les dossiers d'essai (`ServerStorage.EssaisMCP` et archives).
+- Conditions du lancement non remplies à ce jour : P1 à regarder, multijoueur, vrais appareils, avis de testeurs, images
+  publicitaires.
 
 ## 2026-12-19 — V324 CORRECTIONS : INTRO COMPLÈTE JOUÉE AU CLAVIER (place privée v330 ; rien publié)
 - Intro entière jouée sans déplacement automatique du jeu : œuf -> fuite -> couveuse -> éclosion -> monture -> 3 anneaux -> piste -> libre.

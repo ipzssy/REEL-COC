@@ -1,8 +1,8 @@
 # TESTS.md
 
-## Audit avant lancement — 2026-12-22 au 24 (place privée v343 à v434, rien publié)
+## Audit avant lancement — 2026-12-22 au 24 (place privée v343 à v448, rien publié)
 
-Chaque partie a son propre profil neuf (74 parties, `Audit_debutant_…` puis `Audit_ui_…`) : la sauvegarde personnelle n'est ni
+Chaque partie a son propre profil neuf (plus de 80 parties, `Audit_debutant_…`, `Audit_ui_…` puis `Audit_3d_…`) : la sauvegarde personnelle n'est ni
 lue ni écrite. Le détail, défaut par défaut, est dans AUDIT_AVANT_LANCEMENT.md ; les images dans `CAPTURES/AUDIT_AVANT_LANCEMENT/`.
 
 **Vu en jeu, Studio affiché (22 décembre)**
@@ -15,6 +15,28 @@ lue ni écrite. Le détail, défaut par défaut, est dans AUDIT_AVANT_LANCEMENT.
 | Poursuite depuis le nid 3, capture, œuf repris au sol | bon ; aucune téléportation |
 | Duel classé, cadeau du jour, deuxième éclosion | bons |
 | Images par seconde dans la base d'un débutant, de jour | 53,7 en moyenne, pire image 39 ms, 295 dessins, 258 312 triangles, 2 305 Mo |
+
+**Vu en jeu, Studio affiché (24 décembre, 11 h 51 à 12 h 20 ; planches `27`)**
+
+| Essai | Résultat |
+|---|---|
+| Débutant, vraies touches, rien de donné | poursuite 0,1 s après le vol, finie en 7,8 s ; œuf posé en 11,6 s ; éclosion, monture, décollage et deux anneaux |
+| Plan d'ouverture | bon ; un cerisier et une boule rose passaient devant l'œuf (F140, caméra déplacée au lot 23) |
+| Titres de dix gardiens, premiers nids des biomes 5 à 12 | entiers, devant le décor |
+| Dix fenêtres ouvertes devant le vrai décor | lisibles, portraits 3D présents |
+| Deux vraies poursuites, dont une avec un œuf légendaire | gardien visible, boutons verrouillés, consigne unique |
+| Fusion Or + Or → Diamant, deux fois ; duel d'entraînement | bons ; scène de fusion trop chargée (F427) |
+
+**Vu en jeu après le lot 23, Studio réduit (24 décembre, PC et téléphone simulé ; planche `27f`)**
+
+| Essai | Résultat |
+|---|---|
+| Première éclosion, puis une éclosion passée au retour arrière | 5,2 s après la pose ; plus rien de la coquille dans le monde |
+| Fusion Or + Or → Diamant, un œuf posé pendant la scène | l'éclosion attend son tour ; panneaux de la base masqués, puis rendus |
+| Vol, fuite et retour avec une annonce d'œuf rare, PC et téléphone | un message à la fois ; relevé automatique : aucune superposition |
+| Trois incubateurs pleins, un œuf mûrit pendant le trajet | l'invite propose d'éclore, puis l'œuf porté prend la place |
+| Cerisier, puis piton d'un nid perché, devant la caméra | transparents à 80 %, puis rendus |
+| Débutant au format téléphone, du départ à la première carte | nid en 14,4 s de marche, poursuite de 6,5 s, aucune superposition |
 
 **Vu en jeu, Studio réduit (22 au 24 décembre)** : l'interface et les mesures sont réelles, la 3D n'est pas affichée.
 
@@ -64,7 +86,7 @@ lue ni écrite. Le détail, défaut par défaut, est dans AUDIT_AVANT_LANCEMENT.
 **Appareils simulés par Studio** (jamais de vrais appareils) : iPhone 16 Pro, iPhone 7, Galaxy A06, iPad 9 et 10, Redmi Pad, Xbox,
 PC 1366 × 768. Introduction complète au doigt sur iPhone et Galaxy A06.
 
-**Automatique** : `tools/check.sh`, 271 782 assertions, aucune suite en échec. Les suites `arene_serveur`, `absence`, `annonces`
+**Automatique** : `tools/check.sh`, 272 252 assertions, aucune suite en échec. Les suites `arene_serveur`, `absence`, `annonces`
 et `basereference` échouent bien sur l'ancien code.
 
 **Relecture indépendante** : cinq relecteurs automatiques ont regardé les planches sans connaître les corrections. Leurs
@@ -72,12 +94,14 @@ remarques ont donné les fiches F300 à F315 ; quatre ont été écartées aprè
 des lots 12 à 18 : treize défauts réels, tous corrigés (F316 à F328). Le lot 19 : onze (F334 à F343). Le lot 20 : huit. Quatre (F348 à F351) confirmés par un second relecteur ; quatre (F352 à F355) jugés sur le code par moi seul, puis vus en jeu. F356 trouvé et reproduit en jeu.
 Les nouvelles interfaces (lot 21) : cinq relecteurs (images et code), 29 remarques, toutes
 traitées (F370 à F393). F394 et F395 trouvés en jeu.
+Les images de la séance du 24 décembre : huit relecteurs, 96 remarques, corrigées au lot 23 (F396 à F430).
+Un essai oublié ne passe plus inaperçu : la suite `liste` échoue si un fichier `*.spec.luau` n'est jamais lancé ou si un nom de
+suite n'existe pas (`premiereexperience` ne tournait plus).
 
 **Pas encore vérifié**
 
-- Studio affiché : nouvelles interfaces devant le vrai décor, plan d'ouverture de l'introduction, corrections de décor du 22 et du 23 décembre, nids et chemins retouchés,
-  décor qui s'efface devant la caméra, poursuites en image dans les biomes 2 à 12, images par seconde avec une base pleine puis
-  quatre bases pleines.
+- Studio affiché : image 3D des corrections du lot 23 (décor, bases, Colisée, scènes), images par seconde après ce lot, scène
+  d'éclosion.
 - Quatre vrais joueurs ensemble, vrais téléphones et tablettes, vraie manette (commandes de vol).
 
 ## Profil débutant en ligne — 2026-12-19 nuit (place privée v336, NON publiée)

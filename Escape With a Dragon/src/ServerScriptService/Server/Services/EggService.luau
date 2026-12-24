@@ -452,6 +452,23 @@ function EggService.refreshCarrySpeed(player: Player)
 	EggService.refreshFlight(player)
 end
 
+-- Lot 23 : hauteur du bas de l'œuf porté, depuis le centre de la tête. À 2,5 studs pour tous, il flottait détaché du
+-- joueur et cachait la porte, le nid ou le gardien droit devant. Il se pose maintenant juste au-dessus de la tête, ou
+-- de ce qui la coiffe (cheveux, chapeau), sans jamais monter plus haut qu'avant.
+local function basOeuf(char: Model, head: BasePart): number
+	local sommet = head.Size.Y / 2
+	for _, a in char:GetChildren() do
+		local piece = if a:IsA("Accessory") then a:FindFirstChild("Handle") else nil
+		local soudure = piece and piece:FindFirstChild("AccessoryWeld")
+		if piece and piece:IsA("BasePart") and soudure and soudure:IsA("Weld") and soudure.Part1 == head then
+			local cf, t = head.CFrame:ToObjectSpace(piece.CFrame), piece.Size
+			local haut = math.abs(cf.XVector.Y) * t.X + math.abs(cf.YVector.Y) * t.Y + math.abs(cf.ZVector.Y) * t.Z
+			sommet = math.max(sommet, cf.Y + haut / 2)
+		end
+	end
+	return math.clamp(sommet + 0.1, 1.2, 2.5)
+end
+
 -- Remise de l'œuf dans les mains du joueur (nid ou œuf tombé au sol). Appelée après toutes les vérifications.
 -- `fromZ` : point de départ du contrôle de temps de retour (MoveCheck).
 local function prendre(player: Player, content: EggContent, n: NestState, model: BasePart, fromZ: number)
@@ -469,11 +486,18 @@ local function prendre(player: Player, content: EggContent, n: NestState, model:
 	model.Anchored = false
 	model.Massless = true
 	model.CanQuery = false
-	model.CFrame = head.CFrame * CFrame.new(0, 2.5 + model.Size.Y / 2, 0)
+	model.CFrame = head.CFrame * CFrame.new(0, basOeuf(char, head) + model.Size.Y / 2, 0)
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0 = head
 	weld.Part1 = model
 	weld.Parent = model
+	-- Lot 23 : réglée pour repérer un nid de loin, la lueur d'un œuf rare faisait au sol une tache de projecteur qui
+	-- suivait le joueur. Rendu à son nid, l'œuf est refait par eggVisual, avec toute sa lumière
+	local lueur = model:FindFirstChildOfClass("PointLight")
+	if lueur then
+		lueur.Brightness *= 0.4
+		lueur.Range = math.min(lueur.Range, 11)
+	end
 	model.Parent = char
 	carried[player] = {
 		content = content,
@@ -704,6 +728,27 @@ local function incubateursPleins(profile: any): boolean
 	return n >= GameConfig.Eggs.MaxIncubators
 end
 
+-- temps d'incubation écoulé entre deux instants : la nuit compte davantage
+local function effective(a: number, b: number): number
+	local dn = GameConfig.DayNight
+	return DayNight.effectiveSeconds(a, b, dn.CycleSeconds, dn.DaySeconds, dn.NightIncubationMult)
+end
+
+-- Lot 23 : un œuf prêt éclot avant tout le reste (useIncubator), et sa place se libère pour l'œuf porté. L'invite et le
+-- message promettaient pourtant de ranger l'œuf en réserve
+local function oeufPret(profile: any): boolean
+	local now = os.time()
+	for _, e in profile.eggs do
+		if e.state == "incubating" then
+			local _, done = Incubation.progress(e.startedAt, now, e.required, effective)
+			if done then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 -- Texte de l'invite de chaque incubateur du joueur. Tous occupés et un œuf en sécurité dans les mains : l'œuf se range
 -- en réserve (audit F160 : il restait dans les mains, sans aucune façon de le poser).
 local function majInvites(player: Player)
@@ -712,7 +757,7 @@ local function majInvites(player: Player)
 		return
 	end
 	local c, used = carried[player], usedIncubators(profile)
-	local ranger = c ~= nil and c.secured and incubateursPleins(profile)
+	local ranger = c ~= nil and c.secured and incubateursPleins(profile) and not oeufPret(profile)
 	for i, part in base.incubators do
 		local prompt = part:FindFirstChild("PoserOeuf") :: ProximityPrompt?
 		if prompt then
@@ -841,12 +886,15 @@ local function setSecured(player: Player, secured: boolean)
 			`Œuf {Session.rarityName(c.content.rarity)} en sécurité ! `
 				.. (
 					if p and incubateursPleins(p)
-						then "Tes incubateurs sont occupés : range-le en réserve devant l'un d'eux."
+						then if oeufPret(p)
+							then "Fais éclore ton œuf prêt pour lui faire une place."
+							else "Tes incubateurs sont occupés : range-le en réserve devant l'un d'eux."
 						else "Rapporte-le à ta base et pose-le dans un incubateur."
 				)
 		)
 	else
-		Session.notify(player, "Warning", "Tu ressors du village avec l'œuf : le gardien peut te poursuivre !")
+		-- Lot 23 : genre « Fuite » (même titre, même couleur) : cette carte et « en sécurité » se remplacent (Notifs)
+		Session.notify(player, "Fuite", "Tu ressors du village avec l'œuf : le gardien peut te poursuivre !")
 	end
 end
 
@@ -871,11 +919,6 @@ local function dropOrKeep(player: Player)
 end
 
 -- ===== Incubation =====
-local function effective(a: number, b: number): number
-	local dn = GameConfig.DayNight
-	return DayNight.effectiveSeconds(a, b, dn.CycleSeconds, dn.DaySeconds, dn.NightIncubationMult)
-end
-
 -- « 5 h 07 », « 3 min 20 s », « 15 s »
 local function duree(secondes: number): string
 	local t = math.max(0, math.floor(secondes))
@@ -1942,6 +1985,7 @@ function EggService.start()
 					dropOrKeep(player)
 				else
 					setSecured(player, r.Position.Z > Layout.WildEntranceZ)
+					majInvites(player) -- un œuf peut arriver à terme pendant le transport
 				end
 			end
 		end

@@ -1,11 +1,11 @@
 --!strict
 -- Colisée des Blasons (finalisation) : construit dans la réserve prévue (Layout.ColiseeCenter / ColiseeReserve),
 -- au nord du mur du village. Primitives du projet (Build), d'après PREPARATION/ARENE (README §4, ARENE_V2 §1) :
--- mur Ø 136 à arcades et frise de bronze, 4 tours à toits d'écailles, 7 rangs de gradins, piste de sable Ø 72 aux
+-- mur Ø 136 à arcades et frise de bronze, 4 tours à toits de tuiles, 7 rangs de gradins, piste de sable Ø 72 aux
 -- cercles de runes Ø 56 (cyan) et Ø 24 (or), plots Aube (est) et Crépuscule (ouest), porte d'Honneur en gueule de dragon
 -- au sud, loge des Champions au nord, braseros. Dans le village, sur le parvis (z < 80) : pupitre « Entrer dans
 -- l'arène » (ProximityPrompt, ouvre le menu Arène) et 2 stèles du classement. Aucun biome, base ni décor existant touché.
--- PROVISOIRE : géométrie de prototype (≈ 450 pièces), à remplacer par des modèles modulaires après validation.
+-- PROVISOIRE : géométrie de prototype (≈ 670 pièces), à remplacer par des modèles modulaires après validation.
 
 local Shared = game.ReplicatedStorage.Shared
 local Build = require(Shared.Util.Build)
@@ -38,6 +38,8 @@ local ROUGE = hex("b3242c")
 local OR = hex("ffc42e")
 local CYAN = hex("4fe6ff")
 local NUIT = hex("23305e")
+local MARBRE = hex("e8dcc0")
+local FER = hex("2b2b33")
 
 local function dir(theta: number): Vector3
 	return Vector3.new(math.cos(theta), 0, math.sin(theta))
@@ -135,7 +137,10 @@ local function banniere(parent: Instance, cf: CFrame, couleur: Color3, h: number
 		parent,
 		"BanniereEmbleme",
 		Vector3.new(1.6, 1.6, 0.4),
-		cf * CFrame.new(0, h * 0.15, -0.05) * CFrame.Angles(0, 0, math.pi / 4),
+		-- Lot 23 : 0,08 (0,05 mettait le dos de l'emblème exactement dans le plan du tissu : il scintillait)
+		cf
+			* CFrame.new(0, h * 0.15, -0.08)
+			* CFrame.Angles(0, 0, math.pi / 4),
 		OR,
 		Enum.Material.Foil,
 		{ CanCollide = false }
@@ -190,12 +195,14 @@ local function gradins(m: Model, c: Vector3)
 	local n = 24
 	for rang = 1, 7 do
 		local r = 38 + rang * 4 - 2
-		local h = 2.4 * rang
-		local l = 2 * math.pi * r / n * 1.04
+		-- Lot 23 : longueur prise au bord EXTÉRIEUR du rang (r + 2), là où les blocs s'écartent le plus :
+		-- mesurée au milieu, elle laissait une petite encoche noire à chaque raccord
+		local l = 2 * (r + 2.1) * math.tan(math.pi / n)
 		for i = 0, n - 1 do
 			local a = (i + 0.5) * 2 * math.pi / n
 			if ecart(a, SUD) > 0.3 and ecart(a, EST) > 0.25 and ecart(a, OUEST) > 0.25 and ecart(a, NORD) > 0.3 then
 				local p = c + dir(a) * r
+				local h = 2.4 * rang + 0.04 * (i % 2) -- un bloc sur deux : deux dessus au même niveau scintilleraient
 				Build.part(
 					f,
 					"Rang" .. rang,
@@ -209,12 +216,90 @@ local function gradins(m: Model, c: Vector3)
 	end
 end
 
+-- Lot 23 : arcade aveugle en plein cintre. pied = bas de l'arcade sur la face du mur, +Z vers le dehors. Le creux
+-- affleure la pierre et l'encadrement de marbre dépasse : avant, une plaque presque noire à bords nets sortait du mur.
+local function arcade(parent: Instance, pied: CFrame)
+	local creux, e, h = 2.6, 0.7, 7 -- demi-largeur du creux, épaisseur de l'encadrement, hauteur où l'arc commence
+	local ombre, gres, marbre = hex("6b5236"), Enum.Material.Sandstone, Enum.Material.Marble
+	local props = { CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }
+	local d = 2 * creux + 0.3 -- le creux passe un peu SOUS l'encadrement : pas de liseré de mur entre les deux
+	Build.part(parent, "Arcade", Vector3.new(d, h, 0.2), pied * CFrame.new(0, h / 2, 0), ombre, gres, props)
+	Build.shape(
+		parent,
+		"ArcadeCintre",
+		Enum.PartType.Cylinder,
+		Vector3.new(0.14, d, d),
+		pied * CFrame.new(0, h, 0) * CFrame.Angles(0, math.pi / 2, 0),
+		ombre,
+		gres,
+		props
+	)
+	Build.part(
+		parent,
+		"ArcadeSeuil",
+		Vector3.new(2 * (creux + e) + 0.8, 0.6, 1.2),
+		pied * CFrame.new(0, -0.25, 0),
+		MARBRE,
+		marbre,
+		props
+	)
+	for _, s in { -1, 1 } do
+		local cf = pied * CFrame.new(s * (creux + e / 2), h / 2, 0)
+		Build.part(parent, "ArcadePied", Vector3.new(e, h, 0.9), cf, MARBRE, marbre, props)
+	end
+	for k = -2, 2 do -- cinq claveaux, un sur deux en retrait de 0,04 : leurs bouts se croisent
+		Build.part(
+			parent,
+			"ArcadeClaveau",
+			Vector3.new(2 * (creux + e) * math.tan(math.pi / 10), e, 0.82 + 0.08 * (k % 2)),
+			pied * CFrame.new(0, h, 0) * CFrame.Angles(0, 0, k * math.pi / 5) * CFrame.new(0, creux + e / 2, 0),
+			MARBRE,
+			marbre,
+			props
+		)
+	end
+end
+
+-- Lot 23 : toit de tour pointu en tuiles, r = rayon à l'égout (avant : trois disques rouges empilés, comme une pièce
+-- montée). Même forme que les tours des bases (Build.forme) ; sans elle, pyramide à huit pans : chaque pan est fait
+-- de deux plaques en triangle qui se rejoignent à la pointe (des coins de pleine largeur laissaient un sommet plat).
+local function toitTour(parent: Instance, p: Vector3, r: number, h: number)
+	local tuiles = Enum.Material.ClayRoofTiles
+	if Build.forme(parent, "ToitTour", "Cone", Vector3.new(2 * r, h, 2 * r), CFrame.new(p), ROUGE, tuiles) then
+		-- la forme est sans collision, or une monture en vol peut se poser là-haut : une boule invisible suit sa pente
+		local appui = Vector3.one * r * 1.36
+		Build.shape(parent, "ToitAppui", Enum.PartType.Ball, appui, CFrame.new(p + Vector3.yAxis), ROUGE, nil, {
+			Transparency = 1,
+			CastShadow = false,
+		})
+		return
+	end
+	local b, pente = r * math.tan(math.pi / 8), math.sqrt(r * r + h * h) -- demi-côté à l'égout, longueur du pan
+	local monte, dehors = Vector3.new(0, h, r) / pente, Vector3.new(0, r, -h) / pente
+	for k = 0, 7 do
+		local pan = CFrame.new(p) * CFrame.Angles(0, k * math.pi / 4, 0)
+		for _, s in { -1, 1 } do
+			local at = Vector3.new(s * b / 2, 0, -r) + monte * pente / 2 - dehors * 0.2
+			Build.wedge(
+				parent,
+				"ToitTour",
+				Vector3.new(0.4, pente, b),
+				pan * CFrame.fromMatrix(at, dehors * -s, monte, Vector3.new(-s, 0, 0)),
+				ROUGE,
+				tuiles
+			)
+		end
+	end
+end
+
 local function mur(m: Model, c: Vector3)
 	local cfg = Arene.Colisee
 	local f = Build.make("Folder", { Name = "Mur", Parent = m })
-	local n, r, h = 36, cfg.RayonMur, cfg.HauteurMur
+	local n, r = 36, cfg.RayonMur
 	local l = 2 * math.pi * r / n * 1.05
 	for i = 0, n - 1 do
+		-- Lot 23 : une travée sur deux plus haute de 0,04 : leurs dessus se recouvrent aux angles et scintillaient vus du ciel
+		local h = cfg.HauteurMur + i % 2 * 0.04
 		local a = (i + 0.5) * 2 * math.pi / n
 		local porte = ecart(a, SUD) < 0.15 or ecart(a, EST) < 0.1 or ecart(a, OUEST) < 0.1
 		local p = c + dir(a) * r
@@ -233,16 +318,9 @@ local function mur(m: Model, c: Vector3)
 			)
 		else
 			Build.part(f, "Travee", Vector3.new(l, h, 4), regard(h / 2), PIERRE, Enum.Material.Sandstone)
-			-- arcade (creux sombre, face extérieure)
-			Build.part(
-				f,
-				"Arcade",
-				Vector3.new(l * 0.5, 10, 0.4),
-				regard(9) * CFrame.new(0, 0, 2.1),
-				hex("3a2a1a"),
-				Enum.Material.Slate,
-				{ CanCollide = false }
-			)
+			if i % 9 ~= 4 then -- ces travées-là sont dans les tours
+				arcade(f, regard(4) * CFrame.new(0, 0, 2))
+			end
 			if i % 2 == 0 then
 				Build.part(f, "Merlon", Vector3.new(l * 0.45, 3, 4), regard(h + 1.5), PIERRE, Enum.Material.Sandstone)
 			end
@@ -261,18 +339,18 @@ local function mur(m: Model, c: Vector3)
 		end
 	end
 	-- herses en mâchoires des portes Aube (est) et Crépuscule (ouest)
+	-- Lot 23 : la grille ferme toute l'ouverture (deux travées, 24 studs ; elle n'en couvrait que la moitié)
 	for _, a in { EST, OUEST } do
 		local p = c + dir(a) * r
-		for k = -3, 3 do
-			Build.part(
-				f,
-				"Herse",
-				Vector3.new(0.5, 16.2, 0.5),
-				CFrame.lookAt(Vector3.new(p.X, 8, p.Z), Vector3.new(c.X, 8, c.Z)) * CFrame.new(k * 2, 0, 0),
-				hex("2b2b33"),
-				Enum.Material.Metal,
-				{ CanCollide = false }
-			)
+		local grille = CFrame.lookAt(Vector3.new(p.X, 0, p.Z), Vector3.new(c.X, 0, c.Z))
+		local function barre(nom: string, taille: Vector3, x: number, y: number)
+			Build.part(f, nom, taille, grille * CFrame.new(x, y, 0), FER, Enum.Material.Metal, { CanCollide = false })
+		end
+		for k = -6, 6 do
+			barre("Herse", Vector3.new(0.5, 16.2, 0.5), k * 1.95, 8)
+		end
+		for _, y in { 4, 9, 14 } do
+			barre("HerseTraverse", Vector3.new(24, 0.5, 0.6), 0, y)
 		end
 	end
 	-- 4 tours aux diagonales
@@ -280,10 +358,9 @@ local function mur(m: Model, c: Vector3)
 		local a = math.pi / 4 + i * math.pi / 2
 		local p = c + dir(a) * (r - 2)
 		colonne(f, "Tour", p, 19, 44, PIERRE_SOMBRE, Enum.Material.Sandstone)
-		colonne(f, "ToitTour", p + Vector3.new(0, 44, 0), 22, 4, ROUGE, Enum.Material.Slate)
-		colonne(f, "ToitTour", p + Vector3.new(0, 48, 0), 15, 5, ROUGE, Enum.Material.Slate)
-		colonne(f, "ToitTour", p + Vector3.new(0, 53, 0), 8, 6, ROUGE, Enum.Material.Slate)
-		colonne(f, "Fleche", p + Vector3.new(0, 59, 0), 1.2, 8, OR, Enum.Material.Foil)
+		colonne(f, "ToitCorniche", p + Vector3.new(0, 43.2, 0), 20.6, 1, PIERRE, Enum.Material.Sandstone)
+		toitTour(f, p + Vector3.new(0, 44, 0), 11, 15)
+		colonne(f, "Fleche", p + Vector3.new(0, 57.7, 0), 1.2, 9.3, OR, Enum.Material.Foil) -- pied pris dans la pointe
 		banniere(
 			f,
 			CFrame.lookAt(Vector3.new(p.X, 30, p.Z), Vector3.new(c.X, 30, c.Z))
@@ -317,7 +394,7 @@ local function porteHonneur(m: Model, c: Vector3)
 			"PorteChapiteau",
 			Vector3.new(5.4, 1.4, 9.2),
 			base * CFrame.new(s * 12, 16.7, 0),
-			hex("e8dcc0"),
+			MARBRE,
 			Enum.Material.Marble
 		)
 	end
@@ -329,7 +406,9 @@ local function porteHonneur(m: Model, c: Vector3)
 		PIERRE,
 		Enum.Material.Sandstone
 	)
-	for _, y in { 17.7, 22.6 } do
+	-- Lot 23 : la frise d'or passe SOUS le dessus du linteau (22,4) ; elle le recouvrait en entier : une grande planche
+	-- jaune, vue du ciel
+	for _, y in { 17.7, 21.95 } do
 		Build.part(
 			f,
 			"PorteFrise",
@@ -345,24 +424,58 @@ local function porteHonneur(m: Model, c: Vector3)
 			f,
 			"PorteBlason",
 			Vector3.new(e[1], e[1], e[2]),
-			base * CFrame.new(0, 20.1, -4.3) * CFrame.Angles(0, 0, math.pi / 4),
+			base * CFrame.new(0, 19.9, -4.3) * CFrame.Angles(0, 0, math.pi / 4),
 			e[3],
 			Enum.Material.Foil,
 			{ CanCollide = false }
 		)
 	end
+	-- Lot 23 : de VRAIS crocs, la pointe en bas : deux coins dos à dos (un seul coin, vu de face, n'était qu'un
+	-- rectangle), un long, un court. Dans un passage : sans collision
 	for k = -4, 4 do
-		Build.wedge(
-			f,
-			"Croc",
-			Vector3.new(1.2, 2.6, 1.2),
-			base * CFrame.new(k * 2.2, 16.1, -3) * CFrame.Angles(math.pi, 0, 0),
-			hex("f1e6c8"),
-			Enum.Material.Marble
-		)
+		local h = if k % 2 == 0 then 3 else 2.2
+		for _, s in { -1, 1 } do
+			local croc = Build.wedge(
+				f,
+				"Croc",
+				Vector3.new(1.2, h, 0.65),
+				base
+					* CFrame.new(k * 2.2 + s * 0.325, 17.4 - h / 2, -3)
+					* CFrame.Angles(0, s * math.pi / 2, 0)
+					* CFrame.Angles(math.pi, 0, 0),
+				hex("f1e6c8"),
+				Enum.Material.Marble
+			)
+			croc.CanCollide, croc.CastShadow = false, false
+		end
 	end
 	-- V312 (2026-12-19) : plus d'étiquette flottante « COLISÉE DES BLASONS » (vue en jeu au-dessus de la nouvelle
 	-- entrée) : le nom est gravé sur le portail du village (entreeMonumentale).
+end
+
+-- Lot 23 : le trône des Champions (avant : un seul bloc jaune). pied = dessus du tapis, avant = -Z, vers l'arène.
+local function trone(parent: Instance, pied: CFrame)
+	local dore, tissu = Enum.Material.Foil, Enum.Material.Fabric
+	local petit = { CanCollide = false, CastShadow = false }
+	local function piece(nom: string, taille: Vector3, at: Vector3, couleur: Color3, mat: Enum.Material, props: any?)
+		Build.part(parent, nom, taille, pied * CFrame.new(at), couleur, mat, props)
+	end
+	piece("TroneMarche", Vector3.new(7, 0.75, 5.4), Vector3.new(0, 0.125, 0), MARBRE, Enum.Material.Marble)
+	piece("Trone", Vector3.new(4, 7, 0.8), Vector3.new(0, 3.9, 1.5), OR, dore)
+	piece("TroneAssise", Vector3.new(3.9, 1.6, 3), Vector3.new(0, 1.25, -0.1), OR, dore)
+	piece("TroneTenture", Vector3.new(2.9, 4.2, 0.2), Vector3.new(0, 4.5, 1.05), ROUGE, tissu, petit)
+	piece("TroneCoussin", Vector3.new(3, 0.4, 2.3), Vector3.new(0, 2.15, -0.2), ROUGE, tissu, petit)
+	for _, s in { -1, 1 } do
+		piece("TroneAccoudoir", Vector3.new(0.7, 3, 3.1), Vector3.new(s * 2.1, 1.95, -0.2), OR, dore)
+		local pommeau = pied * CFrame.new(s * 1.6, 7.6, 1.5)
+		Build.shape(parent, "TronePommeau", Enum.PartType.Ball, Vector3.one * 0.9, pommeau, OR, dore, petit)
+	end
+	-- le cou de la sculpture est en arrière de son pivot (0,3 x la taille) : la tête avance pour reposer sur le dossier
+	Sculptures.poser(parent, "TeteDragon", pied * CFrame.new(0, 7.1, 0.2), 4.4, {
+		Tete = { couleur = OR, matiere = Enum.Material.Metal },
+		Cornes = { couleur = hex("f1e6c8"), matiere = Enum.Material.Marble },
+		Yeux = { couleur = hex("ff5a1f"), matiere = Enum.Material.Neon },
+	})
 end
 
 local function loge(m: Model, c: Vector3)
@@ -377,7 +490,7 @@ local function loge(m: Model, c: Vector3)
 		end
 	end
 	Build.part(f, "Dais", Vector3.new(32, 2, 18), base * CFrame.new(0, 30, 0), ROUGE, Enum.Material.Fabric)
-	Build.part(f, "Trone", Vector3.new(4, 7, 3), base * CFrame.new(0, 17.5, 4), OR, Enum.Material.Foil)
+	trone(f, base * CFrame.new(0, 14.2, 3.5))
 	brasero(f, (base * CFrame.new(-11, 14, -6)).Position, 3)
 	brasero(f, (base * CFrame.new(11, 14, -6)).Position, 3)
 end
@@ -524,7 +637,8 @@ local function entreeMonumentale(village: Instance)
 				Enum.Material.Cobblestone
 			)
 		end
-		banniere(f, t * CFrame.new(-sx * 4.3, 15, -4.3) * CFrame.Angles(0, sx * math.pi / 4, 0), ROUGE, 14)
+		-- Lot 23 : au milieu de la face avant (à l'angle de la tour, le tissu traversait la stèle voisine)
+		banniere(f, t * CFrame.new(0, 14.2, -4.25), ROUGE, 13.4)
 		statueAssise(
 			f,
 			face * CFrame.new(sx * 36, 0, -8) * CFrame.Angles(0, sx * 0.6, 0),
@@ -548,7 +662,7 @@ local function entreeMonumentale(village: Instance)
 		"PlaqueColisee",
 		Vector3.new(22, 3.4, 0.4),
 		face * CFrame.new(0, 26, -3.2),
-		hex("e8dcc0"),
+		MARBRE,
 		Enum.Material.Slate,
 		{ CanCollide = false }
 	)
@@ -576,11 +690,13 @@ local function entreeMonumentale(village: Instance)
 	local pc = Layout.PlazaCenter
 	local z0, z1 = pc.Z + Layout.PlazaRadius + 4, zP - 12
 	-- chemin pavé de la place jusqu'au portail (il n'y avait que de l'herbe entre les deux)
+	-- Lot 23 : il part 2 studs SOUS le bord rond de la place (dessus 0,6 contre 0,2) ; il en manquait 4, en herbe
+	local debut = pc.Z + Layout.PlazaRadius - 2
 	Build.part(
 		f,
 		"AvenueArene",
-		Vector3.new(18, 0.2, z1 - z0 + 14),
-		CFrame.new(0, 0.1, (z0 + z1 + 14) / 2),
+		Vector3.new(18, 0.2, z1 + 14 - debut),
+		CFrame.new(0, 0.1, (debut + z1 + 14) / 2),
 		hex("d6c4a8"),
 		Enum.Material.Pavement,
 		{ CanCollide = false }
@@ -596,8 +712,8 @@ local function entreeMonumentale(village: Instance)
 		local liseret = Build.part(
 			f,
 			"AvenueRunes",
-			Vector3.new(0.4, 0.08, z1 - z0),
-			CFrame.new(sx * 4, 0.22, (z0 + z1) / 2),
+			Vector3.new(0.4, 0.08, z1 - debut),
+			CFrame.new(sx * 4, 0.22, (debut + z1) / 2),
 			hex("ffc42e"),
 			Enum.Material.Neon,
 			{ CanCollide = false, CanQuery = false }
@@ -713,7 +829,8 @@ function Colisee.build(root: Instance): Refs
 	loge(m, c)
 	for i = 0, 7 do
 		local a = (i + 0.5) * math.pi / 4
-		brasero(m, c + dir(a) * 38, 4)
+		-- Lot 23 : entre la piste (36) et le premier rang (38), qui coupait le pied en deux
+		brasero(m, c + dir(a) * 37, 4)
 	end
 	local village = root:FindFirstChild("Village") or root
 	local steles = parvis(village, c)

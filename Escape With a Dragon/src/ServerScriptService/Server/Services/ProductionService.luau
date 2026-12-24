@@ -42,6 +42,8 @@ ProductionService.ORB_COLORS = {
 	Neant = Color3.fromRGB(30, 20, 40),
 	Poison = Color3.fromRGB(150, 255, 60),
 	Metal = Color3.fromRGB(190, 200, 210),
+	-- Lot 23 : or des orbes récoltées, ambré exprès : le néon éclaircit beaucoup, un jaune doré vire au jaune citron
+	Or = Color3.fromRGB(255, 170, 50),
 }
 
 function ProductionService.isNight(): boolean
@@ -141,10 +143,10 @@ local function makeOrb(color: Color3, size: number): Part
 	orb.Name = "Orbe"
 	orb.Shape = Enum.PartType.Ball
 	orb.Size = Vector3.one * size
-	-- CQ V4 : coque de verre teintée + petit cœur lumineux (une sphère Neon pleine éblouissait sous le bloom)
-	orb.Material = Enum.Material.Glass
+	-- CQ V4 : coque teintée + cœur lumineux (une sphère Neon pleine éblouissait sous le bloom). Lot 23 : coque lisse
+	-- et non plus en verre, qui mêlait sa couleur à l'eau du bassin (or sur bleu = marron) ; cœur élargi (0,42 avant)
+	orb.Material = Enum.Material.SmoothPlastic
 	orb.Transparency = 0.3
-	orb.Reflectance = 0.15
 	orb.Color = color
 	orb.Anchored = true
 	orb.CanCollide = false
@@ -154,7 +156,7 @@ local function makeOrb(color: Color3, size: number): Part
 	local core = Instance.new("Part")
 	core.Name = "Coeur"
 	core.Shape = Enum.PartType.Ball
-	core.Size = Vector3.one * size * 0.42
+	core.Size = Vector3.one * size * 0.85
 	core.Material = Enum.Material.Neon
 	core.Color = color:Lerp(Color3.new(1, 1, 1), 0.08) -- couleur d'élément lisible, pas de blanc saturé
 	core.Anchored = false
@@ -164,7 +166,9 @@ local function makeOrb(color: Color3, size: number): Part
 	core.CanTouch = false
 	core.CastShadow = false
 	core.CFrame = orb.CFrame
-	local w = Instance.new("WeldConstraint")
+	-- Lot 23 : Weld au lieu de WeldConstraint. L'orbe est placée avant d'entrer dans le monde, où une WeldConstraint
+	-- n'emporte rien : le cœur restait à l'origine du monde, l'orbe paraissait éteinte. Une Weld le ramène au centre.
+	local w = Instance.new("Weld")
 	w.Part0, w.Part1 = orb, core
 	w.Parent = core
 	core.Parent = orb
@@ -188,7 +192,7 @@ function ProductionService.refreshCollector(player: Player)
 		local col = ((i - 1) % 6) - 2.5
 		local row = ((i - 1) // 6) % 2
 		local layer = (i - 1) // 12
-		local orb = makeOrb(ProductionService.ORB_COLORS.Lumiere:Lerp(Color3.fromRGB(255, 200, 60), 0.6), 1.25)
+		local orb = makeOrb(ProductionService.ORB_COLORS.Or, 1.25)
 		orb.CFrame = base.collector.CFrame * CFrame.new(col * 1.7, 1.15 + layer * 1.25, (row - 0.5) * 2.4)
 		orb.Parent = folder
 	end

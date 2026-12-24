@@ -10,7 +10,9 @@ local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
 local Layout = require(Shared.Config.Layout)
 local Catalog = require(Shared.Catalog)
+local Build = require(Shared.Util.Build)
 local Sculptures = require(script.Parent.Sculptures)
+local Complements = require(script.Parent.Monde9Complements)
 
 local Monde9 = {}
 
@@ -106,6 +108,12 @@ local CRYSTAL = {
 	"Cathedrale",
 	"CoteGrotte",
 	"Miroir8",
+	-- lot 23 : ces cristaux-là étaient restés en néon plat (barres lumineuses sans facettes)
+	"Seuil8",
+	"cristal_bleu",
+	"conducteur",
+	"eclats_sol",
+	"glow_ff99e6", -- couronne de cristaux des nids du biome 8
 }
 local function isCrystal(name: string): boolean
 	for _, k in CRYSTAL do
@@ -132,7 +140,11 @@ local VOILES: { { nom: string, transparence: number, mat: boolean? } } = {
 	{ nom = "^U_Cascade.*_glow_f3fbff$", transparence = 0.45 }, -- filets d'eau et ondes
 	{ nom = "^U_PalaisSolaire_glow_fff2c0$", transparence = 0.9 }, -- rayons
 	{ nom = "Aurore", transparence = 0.85 }, -- CQ V9 : voile léger (Monde9Fx l'efface hors du biome 5)
-	{ nom = "U_Fissures", transparence = 0.45 }, -- CQ V9 : fissures du biome 6 trop agressives (traits rouges vifs)
+	{ nom = "U_Fissures", transparence = 0.6 }, -- CQ V9 : fissures du biome 6 trop agressives (traits rouges vifs)
+	-- lot 23 : chutes des îles volantes (blocs bleus aveuglants), halo des nids électriques, cœur du temple céleste
+	{ nom = "^[ML]_ile.*_glow_c2ecff$", transparence = 0.55 },
+	{ nom = "^U_Nid7_.*_glow_dff3ff$", transparence = 0.65 },
+	{ nom = "^U_Temple_glow_ffe69f$", transparence = 0.35 },
 }
 -- Audit (F84) : le néon de Roblox rougit les couleurs. La lave orange de la maquette s'affichait rouge pur.
 local NEON: { [string]: string } = { ff5a14 = "ffa028" }
@@ -198,9 +210,13 @@ end
 -- CQ V9 : l'eau du marais (biome 4) et la rivière de lave (biome 6) étaient sous le relief des bords (mesuré dans
 -- Studio : relief à 1,9-2,3 studs, eau à 0,3). Relevées au-dessus, en attendant de creuser le relief dans Blender.
 -- Visuel seulement (pièces sans collision). PROVISOIRE.
--- CQ V10 : vide. Le relief est désormais creusé dans Blender sous l'eau et la lave (cq10.creuse) ; le relèvement
--- provisoire du CQ V9 (eau +2,3, lave +2,0) n'a plus lieu d'être. Table gardée pour d'éventuels réglages à l'image.
-local LIFT: { [string]: number } = {}
+-- CQ V10 : le relief est désormais creusé dans Blender sous l'eau et la lave (cq10.creuse) ; le relèvement provisoire du
+-- CQ V9 (eau +2,3, lave +2,0) n'a plus lieu d'être.
+-- Lot 23 : la coque des nids de cristal montait à 8,4 studs et cachait l'œuf.
+local LIFT: { [string]: number } = { U_GeodeNid = -3 }
+-- Lot 23 : l'eau du marais était une grille de carrés de 3 studs, au bord en dents de scie, posée 0,35 stud au-dessus du
+-- chemin. Un simple plan un peu plus bas par côté : la berge creusée dans le relief dessine la rive.
+local EAU_MARAIS = -0.15
 local function lift(name: string): number
 	for prefix, dy in LIFT do
 		if name:sub(1, #prefix) == prefix then
@@ -217,6 +233,11 @@ end
 -- Le sol, le chemin, l'eau, la lave, les nids et les falaises restent toujours posés.
 local GARDER =
 	{ "terrain", "sol", "chemin", "passerelle", "nid", "eau", "lave", "cote", "falaise", "bordure", "palais" }
+-- famille d'une pièce répétée : « M_pylone_glow_6ad0ff » et « L_pylone_vc » -> « pylone »
+local function famille(name: string): string?
+	local f = name:match("^[ML]_(.+)$")
+	return if f then (f:gsub("_glow_%x+$", ""):gsub("_vc$", ""):gsub("_verre$", "")) else nil
+end
 local function hidesSpot(name: string, pos: Vector3, size: Vector3, index: number): boolean
 	if size.Y < 10 then
 		return false
@@ -248,10 +269,20 @@ local function blocksGameplay(name: string, pos: Vector3, index: number, size: V
 	if size and hidesSpot(name, pos, size, index) then
 		return true
 	end
+	local c = Layout.biomeCenter(index)
+	local function distance(x: number, z: number): number
+		return Vector3.new(pos.X - x, 0, pos.Z - z).Magnitude
+	end
+	-- lot 23 : un champignon géant poussait dans le gardien (biomes 2, 4 et 10), un rocher volant dans le nid perché
+	local np = Layout.NidPercheLocal
+	if name:find("champi", 1, true) and distance(62, c.Z - 19) < 16 then
+		return true
+	elseif name:find("roc_flottant", 1, true) and distance(np.X, c.Z + np.Z) < 24 then
+		return true
+	end
 	if not name:lower():find("colonne", 1, true) then
 		return false
 	end
-	local c = Layout.biomeCenter(index)
 	local spots = {
 		Vector3.new(-62, 0, c.Z + 70),
 		Vector3.new(62, 0, c.Z),
@@ -259,12 +290,33 @@ local function blocksGameplay(name: string, pos: Vector3, index: number, size: V
 		Vector3.new(62, 0, c.Z - 19), -- gardien au repos
 	}
 	for _, s in spots do
-		if Vector3.new(pos.X - s.X, 0, pos.Z - s.Z).Magnitude < 16 then
+		if distance(s.X, s.Z) < 16 then
 			return true
 		end
 	end
 	return false
 end
+
+-- Lot 23 : pieds des décors reposés sur le relief (World/PiedsBiomes, généré par tools/pieds_monde9.py). Clé : rang de la
+-- pièce dans les données de sa maquette.
+type Pied = { action: string, valeur: number }
+local function piedsDe(source: number): { [number]: Pied }
+	local mod = script.Parent:FindFirstChild("PiedsBiomes")
+	local pieds: { [number]: Pied } = {}
+	local brut = if mod and mod:IsA("ModuleScript") then (require :: any)(mod)[source] else nil
+	if brut then
+		for rang, action, valeur in (brut :: string):gmatch("(%d+)(%a)([%d%.]*)") do
+			pieds[tonumber(rang) :: number] = { action = action :: string, valeur = tonumber(valeur) or 0 }
+		end
+	end
+	return pieds
+end
+
+-- Lot 23 : réglages propres à un biome (couleur multipliée par celles du maillage)
+local REGLAGES: { { biome: number, nom: string, couleur: Color3, transparence: number? } } = {
+	{ biome = 9, nom = "^U_Terrain9_vc$", couleur = Color3.fromRGB(226, 230, 241) }, -- sol blanc aveuglant en plein jour
+	{ biome = 12, nom = "nuage", couleur = Color3.new(0.8, 0.76, 1), transparence = 0.2 }, -- boules bleu nuit opaques
+}
 
 -- Range d'une PointLight depuis l'énergie Blender (W) : approximation PROVISOIRE, à régler à l'image dans Studio.
 local function range(energy: number): number
@@ -328,9 +380,11 @@ local function retire(model: Model, index: number)
 	-- de la maquette. Effacé seulement sur l'emprise exacte du biome (village et autres biomes intacts) ; les murs
 	-- de collision restent les pièces « Falaise » invisibles.
 	local c = Layout.biomeCenter(index)
+	-- lot 23 : au bout du monde, les dernières boules de ces crêtes dépassaient encore de 14 studs
+	local bout = if index == Layout.BiomeCount then 40 else 0
 	workspace.Terrain:FillBlock(
-		CFrame.new(c.X, 100, c.Z),
-		Vector3.new(Layout.BiomeWidth + 700, 300, Layout.BiomeLength),
+		CFrame.new(c.X, 100, c.Z - bout / 2),
+		Vector3.new(Layout.BiomeWidth + 700, 300, Layout.BiomeLength + bout),
 		Enum.Material.Air
 	)
 	local old = model:FindFirstChild("Habillage")
@@ -469,6 +523,12 @@ local function clefDeVoute(parent: Instance, at: Vector3, lueur: string)
 	end
 end
 
+-- Lot 23 : la membrane entière des ailes de Fulgurion et d'Abyssal était un néon uni (en jeu : un aplat rose ou cyan) ;
+-- voile translucide, où l'aile et ses os se lisent
+local VOILES_AILES: { [string]: Color3 } = {
+	Gardien7 = Color3.fromRGB(64, 138, 232),
+	Gardien11 = Color3.fromRGB(90, 42, 176),
+}
 -- Audit (F78) : les maillages des gardiens ont été importés retournés, on voyait l'intérieur vide de leur corps et de
 -- leurs ailes. Roblox dessine maintenant leurs deux faces (aucun coût mesurable). Appelé par WorldBuilder.build.
 function Monde9.facesPleines(racine: Instance?)
@@ -480,11 +540,34 @@ function Monde9.facesPleines(racine: Instance?)
 			(p :: any).DoubleSided = true
 		end
 	end
+	for nom, couleur in VOILES_AILES do
+		local gardien = racine:FindFirstChild(nom)
+		local membres: { Instance } = if gardien then gardien:GetChildren() else {}
+		for _, p in membres do
+			if p:IsA("BasePart") and p.Name:find("^LueurAile") then
+				p.Material = Enum.Material.SmoothPlastic
+				p.Color = couleur
+				p.Transparency = 0.35
+				p.CastShadow = false
+			end
+		end
+	end
+	-- lot 23 : le joyau du poitrail d'Auréon n'était qu'une boule blanche lumineuse
+	local aureon = racine:FindFirstChild("Gardien9")
+	local joyau = aureon and aureon:FindFirstChild("Lueur")
+	if joyau and joyau:IsA("BasePart") and joyau.Material == Enum.Material.Neon then
+		joyau.Material = Enum.Material.Foil
+		joyau.Color = Color3.fromRGB(242, 193, 74)
+		joyau.Size *= 0.6
+	end
 end
 
--- Audit (F8) : le piton du nid perché était un empilement de cubes. Il est taillé dans la roche du biome lui-même (une
--- strate de ses falaises, redimensionnée). Même place, même hauteur ; un cylindre invisible porte les collisions.
-local PITON = Vector3.new(24, 33, 22)
+-- Audit (F8) : le piton du nid perché était un empilement de cubes, remplacé par une strate des falaises redimensionnée.
+-- Lot 23 : cette strate a une plaque rectangulaire et des bosses au sommet, qui traversaient le nid, et elle est plus étroite
+-- que lui. Piton taillé exprès (forme « Piton », tools/studio/install_formes.luau) : même place, même hauteur, sommet plat qui
+-- porte tout le nid, teinte des roches du biome. Un cylindre invisible porte les collisions.
+local PITON = Vector3.new(24, 33, 22) -- strate de secours, si la forme n'est pas installée
+local ROCHES = { "929293", "6d6c55", "bf7e4b", "5f5c4f", "88b8d8", "4a383c", "3a3f5a", "4f4075", "e1dbe8" }
 function Monde9.piton(model: Model, index: number)
 	local va = variante(index)
 	local source = if va then va.Source else index
@@ -503,22 +586,39 @@ function Monde9.piton(model: Model, index: number)
 	end
 	local np = Layout.NidPercheLocal
 	local pied = Layout.biomeCenter(index) + Vector3.new(np.X, 0, np.Z)
-	local roche = src:Clone()
-	roche.Name = "Roche"
-	roche.Size = PITON
-	roche.CFrame = CFrame.new(pied + Vector3.new(0, PITON.Y / 2 - 2, 0)) * CFrame.Angles(0, index * 2.4, 0)
-	style(roche, { "vc" }, PITON)
+	local tour = CFrame.Angles(0, index * 2.4, 0)
+	local roc = Color3.fromHex(ROCHES[source])
 	if va then
-		roche.Color = Color3.new(va.Teinte[1], va.Teinte[2], va.Teinte[3])
+		roc = Color3.new(roc.R * va.Teinte[1], roc.G * va.Teinte[2], roc.B * va.Teinte[3])
 	end
-	roche.Parent = piton
+	local taille = np.Y + 4 -- enfoncé de 4 studs, sommet au ras de la plateforme
+	if
+		not Build.forme(
+			piton,
+			"Roche",
+			"Piton",
+			Vector3.one * taille,
+			CFrame.new(pied - Vector3.new(0, 4.05, 0)) * tour,
+			roc
+		)
+	then
+		local roche = src:Clone()
+		roche.Name = "Roche"
+		roche.Size = PITON
+		roche.CFrame = CFrame.new(pied + Vector3.new(0, PITON.Y / 2 - 2, 0)) * tour
+		style(roche, { "vc" }, PITON)
+		if va then
+			roche.Color = Color3.new(va.Teinte[1], va.Teinte[2], va.Teinte[3])
+		end
+		roche.Parent = piton
+	end
 	local corps = Instance.new("Part")
 	corps.Name = "Corps"
 	corps.Shape = Enum.PartType.Cylinder
 	corps.Anchored = true
 	corps.Transparency = 1
 	corps.CastShadow = false
-	corps.Size = Vector3.new(np.Y - 1, 19, 19)
+	corps.Size = Vector3.new(np.Y - 1, 22, 22)
 	corps.CFrame = CFrame.new(pied + Vector3.new(0, (np.Y - 1) / 2, 0)) * CFrame.Angles(0, 0, math.pi / 2)
 	corps.Parent = piton
 end
@@ -560,8 +660,10 @@ local function etang(folder: Instance, z: number, couleur: string)
 	local e = Instance.new("Part")
 	e.Name = "EtangSanctuaire"
 	e.Shape = Enum.PartType.Cylinder
-	e.Size = Vector3.new(1, 48, 48) -- plus à l'est : le sol descend avant x = 104, le bord du disque y flottait
-	e.CFrame = CFrame.new(130, 0.75, z) * CFrame.Angles(0, 0, math.pi / 2)
+	-- plus à l'est : le sol descend avant x = 104, le bord du disque y flottait ; lot 23 : nappe mince (la tranche d'un stud
+	-- se voyait tout autour), rive de rochers et de roseaux dans Monde9Complements
+	e.Size = Vector3.new(0.3, 48, 48)
+	e.CFrame = CFrame.new(130, 1.1, z) * CFrame.Angles(0, 0, math.pi / 2)
 	style(e :: any, { "water", couleur }, e.Size)
 	e:SetAttribute("M9Lod", 4)
 	CollectionService:AddTag(e, "M9Lod")
@@ -608,13 +710,37 @@ function Monde9.apply(model: Model, index: number): boolean
 		return if va then va.Lueurs[hex] or va.Lueur else hex
 	end
 	local count, retires = 0, 0
-	for _, p in d.parts do
+	local pieds = piedsDe(source)
+	-- un décor retiré l'est en entier : la boule lumineuse d'un pylône ou l'or d'une colonne restait seule en l'air
+	local absents: { [string]: { Vector3 } } = {}
+	for rang, p in d.parts do
+		local nom = d.names[p.k][1] :: string
+		local pied = pieds[rang]
+		if (pied and pied.action == "x") or blocksGameplay(nom, p.cf.Position, source, p.size) then
+			local fam = famille(nom)
+			if fam then
+				absents[fam] = absents[fam] or {}
+				table.insert(absents[fam], p.cf.Position)
+			end
+		end
+	end
+	local function absent(nom: string, pos: Vector3): boolean
+		local fam = famille(nom)
+		local places: { Vector3 } = if fam and absents[fam] then absents[fam] else {}
+		for _, q in places do
+			if Vector3.new(q.X - pos.X, 0, q.Z - pos.Z).Magnitude < 4 then
+				return true
+			end
+		end
+		return false
+	end
+	for rang, p in d.parts do
 		local n = d.names[p.k]
 		local nom = n[1] :: string
 		if va and nom:find("^U_Txt") then
 			continue -- nom du biome d'origine : le vrai nom est gravé plus bas
 		end
-		if blocksGameplay(nom, p.cf.Position, source, p.size) then
+		if blocksGameplay(nom, p.cf.Position, source, p.size) or absent(nom, p.cf.Position) then
 			retires += 1
 			continue
 		end
@@ -622,8 +748,10 @@ function Monde9.apply(model: Model, index: number): boolean
 			clefDeVoute(folder, p.cf.Position + decalage, n[3] :: string)
 			continue
 		end
-		local src = f:FindFirstChild(nom, true) :: MeshPart
-		local part = src:Clone()
+		-- lot 23 : copie sans couleur propre des lueurs vertes et jaunes, qui faussaient les teintes des biomes 10 et 11
+		-- (tools/studio/install_monde9_lot23.luau)
+		local src = (va and f:FindFirstChild(nom .. "_blanc", true) or f:FindFirstChild(nom, true)) :: MeshPart
+		local part: MeshPart = src:Clone()
 		part.Name = nom
 		local taille = p.size
 		local cf = p.cf + decalage + Vector3.new(0, lift(nom), 0)
@@ -632,12 +760,46 @@ function Monde9.apply(model: Model, index: number): boolean
 			-- biomes. Étiré de moins de 1 % et recentré : les reliefs se rejoignent.
 			taille = Vector3.new(taille.X, taille.Y, Layout.BiomeLength + 0.4)
 			cf = CFrame.new(cf.X, cf.Y, centre.Z) * cf.Rotation
+		elseif nom:find("^U_Txt") then
+			-- lot 23 : lettres épaisses d'un demi-stud ; de biais, leur tranche doublait chaque titre de porte
+			taille = Vector3.new(taille.X, taille.Y, 0.08)
+			cf *= CFrame.new(0, 0, -0.15)
+		elseif nom:find("^U_GeodeNid") then
+			-- lot 23 : l'ouverture de ces coquilles de cristal regardait la falaise ; tournée vers le chemin
+			local nid = CFrame.new(63 * math.sign(cf.X), 0, centre.Z + 70 * math.round((cf.Z - centre.Z) / 70))
+			cf = nid * CFrame.Angles(0, math.rad(122), 0) * nid:Inverse() * cf
+		elseif nom:find("^U_EauMarais") then
+			part = Instance.new("Part") :: any
+			part.Name = nom
+			taille = Vector3.new(66.2, 0.06, 212)
+			cf = CFrame.new(math.sign(cf.X) * 69.4, EAU_MARAIS, centre.Z - 0.5)
+		elseif nom:find("nenuphars", 1, true) then
+			-- lot 23 : posés au fond du marais depuis que son lit est creusé, on ne les voyait plus
+			cf += Vector3.new(0, math.max(0, EAU_MARAIS + taille.Y / 2 - 0.03 - cf.Y), 0)
+		elseif nom == "U_Temple_glow_ffe69f" then
+			taille *= 0.56
+		end
+		local pied = pieds[rang]
+		if pied and pied.action == "e" then
+			taille += Vector3.new(0, pied.valeur, 0) -- pile de roche allongée vers le bas : son sommet ne bouge pas
+			cf -= Vector3.new(0, pied.valeur / 2, 0)
+		elseif pied then
+			cf -= Vector3.new(0, pied.valeur, 0)
 		end
 		part.Size = taille
 		part.CFrame = cf
 		style(part, { n[2], if n[3] then lueur(n[3]) else nil, n[4] }, taille)
 		if va and (n[2] == "vc" or n[2] == "verre") then
 			part.Color = Color3.new(va.Teinte[1], va.Teinte[2], va.Teinte[3]) -- multiplie les couleurs par sommet
+		end
+		if nom:find("^U_Txt") then
+			part.Color = Color3.fromRGB(235, 230, 220) -- blanc plein : le néon débordait des lettres
+		end
+		for _, r in REGLAGES do
+			if r.biome == index and nom:find(r.nom) then
+				part.Color = r.couleur
+				part.Transparency = r.transparence or part.Transparency
+			end
 		end
 		if p.lod > 0 then
 			part:SetAttribute("M9Lod", p.lod)
@@ -661,6 +823,7 @@ function Monde9.apply(model: Model, index: number): boolean
 		end
 	end
 	count += coutures(folder, index)
+	count += Complements.poser(folder, f, index, source, centre, style :: any, if va then va.Teinte else nil)
 	if source == 4 then
 		etang(folder, centre.Z + 75, lueur("3f8974"))
 	end

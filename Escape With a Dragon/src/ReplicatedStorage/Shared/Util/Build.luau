@@ -104,6 +104,47 @@ function Build.wedge(
 	return w
 end
 
+-- Lot 23 : petites formes modelées par code (tools/studio/install_formes.luau), rangées dans
+-- ServerStorage.Monde9Meshes.Formes : « Cone » (toit de tour évasé), « Disque » (cylindre qui peut devenir ovale), « Tige » et
+-- « Corolle » (fleur), « Coupe » (trophée). Chaque forme est dessinée à la taille 1, posée sur son pied : `pied` = point du sol,
+-- `echelle` = multiplicateur sur chaque axe. Décor sans collision. nil si la forme n'est pas installée (tests Lune, place sans
+-- modèles) : l'appelant garde alors son assemblage de pièces simples.
+function Build.forme(
+	parent: Instance,
+	name: string,
+	forme: string,
+	echelle: Vector3,
+	pied: CFrame,
+	color: Color3,
+	material: Enum.Material?,
+	props: Props?
+): MeshPart?
+	local meshes = game:GetService("ServerStorage"):FindFirstChild("Monde9Meshes")
+	local dossier = meshes and meshes:FindFirstChild("Formes")
+	local modele = dossier and dossier:FindFirstChild(forme)
+	if not (modele and modele:IsA("MeshPart")) then
+		return nil
+	end
+	local p = modele:Clone()
+	p.Name = name
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Size = (modele:GetAttribute("Taille") :: Vector3) * echelle
+	p.CFrame = pied * CFrame.new((modele:GetAttribute("Centre") :: Vector3) * echelle)
+	p.Color = color
+	p.Material = material or Enum.Material.SmoothPlastic
+	p.CastShadow = p.Size.Magnitude > 6
+	if props then
+		for k, v in props do
+			(p :: any)[k] = v
+		end
+	end
+	p.Parent = parent
+	return p
+end
+
 function Build.light(parent: Instance, color: Color3, range: number, brightness: number): PointLight
 	local l = Instance.new("PointLight")
 	l.Color = color

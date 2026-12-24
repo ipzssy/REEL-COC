@@ -26,6 +26,7 @@ for _, d in
 	{
 		"local function usedIncubators(",
 		"local function incubateursPleins(",
+		"local function oeufPret(",
 		"local function majInvites(",
 		"local function release(",
 		"local function storeCarried(",
@@ -289,4 +290,11 @@ return function(T)
 	T.eq(L.enMain(), true, "œuf poursuivable : il reste en main")
 	T.eq(L.reserve(), 0, "rien en réserve")
 	T.eq(L.invite(1), "Éclore / voir l'incubation", "invite normale hors du village")
+
+	-- 5. trois incubateurs pris, un œuf déjà prêt : E le fait éclore, l'invite et le message ne parlent plus de réserve
+	local M = partie(3)
+	M.profil.eggs["2"].startedAt -= 5000
+	M.porter()
+	contient(M.dernier(), "Fais éclore ton œuf prêt", "arrivée au village, un œuf prêt")
+	T.eq(M.invite(1), "Éclore / voir l'incubation", "un œuf prêt passe avant la réserve")
 end

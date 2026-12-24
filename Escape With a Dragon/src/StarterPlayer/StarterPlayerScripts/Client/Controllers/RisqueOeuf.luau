@@ -5,6 +5,7 @@
 -- Le serveur reste seul juge de la poursuite ; ceci n'est qu'une estimation, modifiée localement.
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
@@ -60,10 +61,13 @@ function RisqueOeuf.mot(prompt: ProximityPrompt): (string?, string?)
 	return ProgressionInfo.LibelleRisque[r], r
 end
 
--- Phase 2 (HUD) : dernier œuf regardé, pour l'indicateur de difficulté du HUD.
+-- Phase 2 (HUD) : œuf regardé, pour l'indicateur de difficulté du HUD.
 -- Signal : (mot, niveau, texte de l'œuf) ou (nil) quand l'invite disparaît.
 RisqueOeuf.Change = Instance.new("BindableEvent")
-RisqueOeuf.dernier = nil :: { mot: string, niveau: string, oeuf: string }?
+-- Lot 23 : œuf PORTÉ, décrit une fois pour toutes au moment du vol (nil : mains vides). La carte « Transport » lisait
+-- le dernier œuf croisé : passer près d'un nid changeait sa rareté et son risque, alors que rien n'avait changé en main
+type Carte = { mot: string, niveau: string, oeuf: string }
+RisqueOeuf.porte = nil :: Carte?
 
 -- ===== V253 « game feel » : moment de PRISE de l'œuf (purement visuel, le serveur a déjà tout décidé) =====
 -- Invite déclenchée -> on retient le nid et la rareté ; quand le serveur confirme (attribut CarryingEgg du joueur),
@@ -71,7 +75,8 @@ RisqueOeuf.dernier = nil :: { mot: string, niveau: string, oeuf: string }?
 -- dessus de la tête (copie locale ; le vrai œuf soudé est masqué le temps du saut), rebond, son, bandeau dès Rare.
 -- Refus du serveur (nuit, baptême, distance) : CarryingEgg ne change pas, rien n'est joué.
 local P = SensationsJeu.Prise
-local derniereInvite: { pos: Vector3, rarete: string?, t: number }? = nil
+local REBOND = 0.16 -- s : l'œuf se tasse en arrivant sur la tête
+local derniereInvite: { pos: Vector3, rarete: string?, t: number, carte: Carte? }? = nil
 
 local function onde(pos: Vector3, couleur: Color3, rayon: number)
 	local p = Instance.new("Part")
@@ -100,43 +105,61 @@ end
 
 local function sautOeuf(oeuf: BasePart, depart: Vector3)
 	local fantome = oeuf:Clone()
+	fantome:RemoveTag("OeufRare") -- Lot 23 : la vibration des œufs rares au nid (Visuals) déplaçait aussi le fantôme
 	for _, d in fantome:GetDescendants() do
-		if d:IsA("WeldConstraint") or d:IsA("Weld") or d:IsA("ProximityPrompt") then
+		-- Lot 23 : les lumières aussi. Il gardait une copie de l'éclair de prise, qui ne s'éteignait plus, et une de la
+		-- lueur de l'œuf : le sol autour du joueur devenait une nappe jaune
+		if d:IsA("WeldConstraint") or d:IsA("Weld") or d:IsA("ProximityPrompt") or d:IsA("Light") then
 			d:Destroy()
 		end
 	end
 	fantome.Anchored = true
 	fantome.CanCollide, fantome.CanQuery, fantome.CanTouch = false, false, false
 	fantome.Massless = true
-	fantome.Parent = Workspace:FindFirstChild("VisuelsLocaux") or Workspace
 	local taille = oeuf.Size
-	oeuf.LocalTransparencyModifier = 1
-	local t = Instance.new("NumberValue")
-	t.Value = 0
-	local function poser(k: number)
-		if not oeuf.Parent or not fantome.Parent then
-			return
+	-- place du fantôme t secondes après le départ ; faux quand il est arrivé. Toujours d'après le vrai œuf : le joueur
+	-- court déjà, un fantôme immobile pendant le rebond se séparait de lui
+	local function placer(t: number): boolean
+		if t < P.SautDuree then
+			local k, b = t / P.SautDuree, oeuf.Position
+			local x, y, z = Sensations.arc(depart.X, depart.Y, depart.Z, b.X, b.Y, b.Z, P.SautHauteur, k)
+			fantome.CFrame = CFrame.new(x, y, z) * oeuf.CFrame.Rotation * CFrame.Angles(0, k * math.pi * 2, 0)
+			return true
 		end
-		local b = oeuf.Position
-		local x, y, z = Sensations.arc(depart.X, depart.Y, depart.Z, b.X, b.Y, b.Z, P.SautHauteur, k)
-		fantome.CFrame = CFrame.new(x, y, z) * CFrame.Angles(0, k * math.pi * 2, 0)
+		local k = (t - P.SautDuree) / REBOND
+		if k >= 1 or SensationsFx.reduit() then
+			return false
+		end
+		-- rebond à l'arrivée : gonflé puis à sa taille, posé sur la même base (centré, il entrait dans la tête)
+		local e = P.Rebond + (1 - P.Rebond) * TweenService:GetValue(k, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+		fantome.Size = taille * e
+		fantome.CFrame = oeuf.CFrame * CFrame.new(0, taille.Y * (e - 1) / 2, 0)
+		return true
 	end
-	poser(0)
-	t.Changed:Connect(poser)
-	local tw = TweenService:Create(t, TweenInfo.new(P.SautDuree, Enum.EasingStyle.Linear), { Value = 1 })
-	tw:Play()
-	tw.Completed:Wait()
-	t:Destroy()
-	-- rebond à l'arrivée, puis le vrai œuf reprend sa place
-	if fantome.Parent and not SensationsFx.reduit() then
-		fantome.Size = taille * P.Rebond
-		local r = TweenService:Create(fantome, TweenInfo.new(0.16, Enum.EasingStyle.Back), { Size = taille })
-		r:Play()
-		r.Completed:Wait()
+	-- Lot 23 : le vrai œuf fait partie du personnage : la caméra de Roblox y remet LocalTransparencyModifier à 0 dès
+	-- qu'une pièce s'ajoute, et deux œufs se voyaient côte à côte. Elle ne touche pas à Transparency, changée ici sur
+	-- cet écran seulement
+	local avant, halo = oeuf.Transparency, oeuf:FindFirstChildOfClass("Highlight")
+	oeuf.Transparency = 1
+	if halo then
+		halo.Enabled = false
 	end
+	local ok, err = pcall(function()
+		placer(0)
+		fantome.Parent = Workspace:FindFirstChild("VisuelsLocaux") or Workspace
+		local t0 = os.clock()
+		repeat
+			RunService.RenderStepped:Wait()
+		until not oeuf.Parent or not fantome.Parent or not placer(os.clock() - t0)
+	end)
+	-- le vrai œuf reprend sa place, quoi qu'il arrive
 	fantome:Destroy()
-	if oeuf.Parent then
-		oeuf.LocalTransparencyModifier = 0
+	oeuf.Transparency = avant
+	if halo then
+		halo.Enabled = true
+	end
+	if not ok then
+		warn(`[RisqueOeuf] saut de l'œuf : {err}`)
 	end
 end
 
@@ -158,7 +181,8 @@ local function prise()
 	SensationsFx.eclat(inv.pos, fx.eclat, couleur, 10 + ordre)
 	if ordre >= P.BandeauDes then
 		SensationsFx.son("PriseOeufRare", 0.9)
-		SensationsFx.bandeau(`Œuf {if r then r.name else rarete} !`, couleur, "Rapporte-le dans ta base !", 1.4)
+		-- Lot 23 : sans « Rapporte-le dans ta base ! », que la notification dit au même instant
+		SensationsFx.bandeau(`Œuf {if r then r.name else rarete} !`, couleur, nil, 1.4)
 	else
 		SensationsFx.son("PriseOeuf", 0.9)
 	end
@@ -175,7 +199,7 @@ local function prise()
 		local l = Instance.new("PointLight")
 		l.Color = couleur
 		l.Range = fx.lumiere
-		l.Brightness = 3
+		l.Brightness = 1.5 -- Lot 23 : à 3, le sol clair était brûlé
 		l.Parent = oeuf
 		TweenService:Create(l, TweenInfo.new(0.6), { Brightness = 0 }):Play()
 		task.delay(0.65, l.Destroy, l)
@@ -183,38 +207,74 @@ local function prise()
 	end
 end
 
+-- Lot 23 : un œuf en main, le serveur refuse sans un mot d'en prendre un autre : les invites d'œuf se taisent pendant
+-- le transport (sur cet écran seulement), puis reviennent toutes, même si le joueur est mort en route.
+local affichees: { [ProximityPrompt]: boolean } = {}
+local muettes: { [ProximityPrompt]: boolean } = {}
+
+local function enTransport(): boolean
+	return Players.LocalPlayer:GetAttribute("CarryingEgg") == true
+end
+
+local function taire(prompt: ProximityPrompt)
+	if enTransport() and prompt.Enabled then
+		muettes[prompt] = true
+		prompt.Enabled = false
+	end
+end
+
 function RisqueOeuf.start()
-	ProximityPromptService.PromptTriggered:Connect(function(prompt)
-		if type(prompt:GetAttribute("OeufTexte")) ~= "string" then
+	ProximityPromptService.PromptTriggered:Connect(function(prompt: ProximityPrompt)
+		local base = prompt:GetAttribute("OeufTexte")
+		if type(base) ~= "string" then
 			return
 		end
 		local parent = prompt.Parent
 		if parent and parent:IsA("BasePart") then
+			local mot, niveau = RisqueOeuf.mot(prompt)
 			derniereInvite = {
 				pos = parent.Position,
 				rarete = parent:GetAttribute("Rarity") :: string?,
 				t = os.clock(),
+				carte = if mot and niveau then { mot = mot, niveau = niveau, oeuf = base } else nil,
 			}
 		end
 	end)
 	Players.LocalPlayer:GetAttributeChangedSignal("CarryingEgg"):Connect(function()
-		if Players.LocalPlayer:GetAttribute("CarryingEgg") == true then
+		if enTransport() then
+			if derniereInvite then
+				RisqueOeuf.porte = derniereInvite.carte
+			end
+			for prompt in table.clone(affichees) do
+				taire(prompt)
+			end
 			task.spawn(prise)
+		else -- posé, rangé, perdu, capturé ou mort
+			RisqueOeuf.porte = nil
+			for prompt in muettes do
+				prompt.Enabled = true
+			end
+			table.clear(muettes)
 		end
 	end)
-	ProximityPromptService.PromptShown:Connect(function(prompt)
+	ProximityPromptService.PromptShown:Connect(function(prompt: ProximityPrompt)
 		local base = prompt:GetAttribute("OeufTexte")
 		if type(base) ~= "string" then
+			return
+		end
+		affichees[prompt] = true
+		if enTransport() then
+			task.defer(taire, prompt) -- après Roblox : il doit l'avoir affichée pour savoir la retirer
 			return
 		end
 		local mot, niveau = RisqueOeuf.mot(prompt)
 		prompt.ObjectText = if mot then base .. " · " .. mot else base
 		if mot and niveau then
-			RisqueOeuf.dernier = { mot = mot, niveau = niveau, oeuf = base }
 			RisqueOeuf.Change:Fire(mot, niveau, base)
 		end
 	end)
-	ProximityPromptService.PromptHidden:Connect(function(prompt)
+	ProximityPromptService.PromptHidden:Connect(function(prompt: ProximityPrompt)
+		affichees[prompt] = nil
 		if type(prompt:GetAttribute("OeufTexte")) == "string" then
 			RisqueOeuf.Change:Fire(nil)
 		end

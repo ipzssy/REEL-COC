@@ -4,6 +4,8 @@
 -- contiennent de la matière. Controllers/VueDegagee s'en sert pour rendre transparent ce qui cache le joueur.
 -- Il écrit le module Client/Controllers/FormesDecor dans Studio et renvoie le même texte, à copier dans le dépôt.
 -- Avancement dans _G.FORMES ; relancer la même commande jusqu'à « fini ».
+-- À relancer après TOUTE retouche des maillages des biomes (install_monde9_retouches, install_monde9_lot23) : un maillage
+-- retouché change d'identifiant, et un décor absent de la table ne s'efface plus devant le joueur (lot 23 : 132 pièces).
 local AssetService = game:GetService("AssetService")
 local W = game.ServerScriptService.Server.World
 local Layout = require(game.ReplicatedStorage.Shared.Config.Layout)
@@ -83,12 +85,21 @@ local function besoins(): { { id: number, taille: Vector3 } }
 			for _, s in SAUF do
 				exclu = exclu or nom:find(s, 1, true) ~= nil
 			end
-			local src = not exclu and dossier and dossier:FindFirstChild(nom, true)
-			local id = src and tonumber((src :: MeshPart).MeshId:match("%d+"))
-			if id and (not par[id] or taille.Magnitude > par[id].Magnitude) then
-				par[id] = taille
+			for _, court in { nom, nom .. "_blanc" } do -- « _blanc » : copie claire des biomes 10 à 12 (lot 23)
+				local src = not exclu and dossier and dossier:FindFirstChild(court, true)
+				local id = src and tonumber((src :: MeshPart).MeshId:match("%d+"))
+				if id and (not par[id] or taille.Magnitude > par[id].Magnitude) then
+					par[id] = taille
+				end
 			end
 		end
+	end
+	-- rocher des nids perchés (forme « Piton », install_formes.luau) : 34 studs de haut, on en fait le tour à pied
+	local formes = game.ServerStorage.Monde9Meshes:FindFirstChild("Formes")
+	local piton = formes and formes:FindFirstChild("Piton")
+	local idPiton = piton and tonumber((piton :: MeshPart).MeshId:match("%d+"))
+	if idPiton then
+		par[idPiton] = (piton :: any):GetAttribute("Taille") * (Layout.NidPercheLocal.Y + 4)
 	end
 	local l = {}
 	for id, taille in par do

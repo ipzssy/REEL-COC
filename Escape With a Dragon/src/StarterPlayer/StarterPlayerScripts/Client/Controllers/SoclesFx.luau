@@ -8,6 +8,7 @@
 --     vrais modèles animés, couleur de rareté, informations au-dessus de chaque lézard ; « Passer » la raccourcit ;
 --   - affiche, près des socles, le panneau de lancement : socles actifs sur 5, chance, prix total, probabilités réelles
 --     par rareté, résultats. Bouton LANCER (clic, toucher) et invite (E / bouton X).
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
@@ -20,6 +21,7 @@ local Layout = require(Shared.Config.Layout)
 local Catalog = require(Shared.Catalog)
 local RollSocles = require(Shared.Logic.RollSocles)
 local Appareil = require(Shared.Util.Appareil)
+local DecorKit = require(Shared.Util.DecorKit)
 local ModelFactory = require(Shared.Util.ModelFactory)
 local Net = require(Shared.Net)
 local State = require(script.Parent.State)
@@ -260,6 +262,70 @@ local function octogone(m: Instance, nom: string, cote: number, h: number, cf: C
 	part(m, nom, Vector3.new(cote, h, cote), cf, c, mat)
 	part(m, nom, Vector3.new(cote, h, cote), cf * CFrame.Angles(0, math.pi / 4, 0), c, mat)
 end
+
+-- Lot 23 : tête de dragon sculptée (la même que sur la piste et au portail de l'arène) au lieu d'un assemblage de
+-- cubes. pied = centre de sa base ; museau vers -Z. Les yeux rejoignent les runes : ils prennent la couleur de la
+-- rareté. false si le modèle n'est pas dans la place : l'appelant garde sa tête en pièces.
+local function teteSculptee(m: Model, pied: CFrame, taille: number, runes: { BasePart }): boolean
+	local source = DecorKit.find("TeteDragonLegere") or DecorKit.find("TeteDragon")
+	if not source then
+		return false
+	end
+	local tete = source:Clone()
+	tete.Name = "TeteDragon"
+	local _, boite = tete:GetBoundingBox()
+	tete:ScaleTo(tete:GetScale() * taille / math.max(boite.X, boite.Y, boite.Z))
+	for _, d in tete:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide, d.CanQuery, d.CanTouch, d.CastShadow = false, false, false, false
+			if d.Name == "Yeux" then
+				d.Color, d.Material = AMBRE, Enum.Material.Neon
+				table.insert(runes, d)
+			elseif d.Name == "Cornes" then
+				d.Color, d.Material = OS_IVOIRE, Enum.Material.Marble
+			else
+				d.Color, d.Material = PIERRE_CLAIRE, Enum.Material.Slate
+			end
+			d:AddTag("TeteBase")
+		end
+	end
+	tete:PivotTo(pied)
+	tete.Parent = m
+	-- la sculpture est sans collision : un bloc invisible garde la tête solide, comme celle en pièces
+	local appui = part(
+		m,
+		"TeteAppui",
+		Vector3.new(0.45, 0.5, 0.6) * taille,
+		pied * CFrame.new(0, 0.35 * taille, 0.15 * taille),
+		PIERRE,
+		Enum.Material.Slate
+	)
+	appui.Transparency = 1
+	return true
+end
+
+-- Lot 23 : les têtes sculptées des bases (autels, et pistes : PisteService) comptent 3 656 triangles chacune, même en
+-- version légère. Masquées au loin, à la distance du profil graphique. Pas par Monde9Lod : depuis le village, il cache
+-- tout le décor au-delà de |x| = 120. Écrit au changement seulement (rien à refaire quand la caméra ne bouge pas).
+local tetesMasquees: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+local function masquerTetesLointaines()
+	local cam = Workspace.CurrentCamera
+	if not cam then
+		return
+	end
+	local portee = GraphicsProfile.get().decorNear
+	for _, d in CollectionService:GetTagged("TeteBase") do
+		if d:IsA("BasePart") then
+			local loin = (d.Position - cam.CFrame.Position).Magnitude >= portee
+			if loin ~= (tetesMasquees[d] == true) then
+				tetesMasquees[d] = loin
+				d.LocalTransparencyModifier = if loin then 1 else 0
+			end
+		end
+	end
+end
+
 local function construireAutel(base: number, i: number): Autel
 	local m = Instance.new("Model")
 	m.Name = "Socle" .. i
@@ -322,46 +388,49 @@ local function construireAutel(base: number, i: number): Autel
 	-- pilier arrière (côté clôture) et tête de dragon gueule ouverte, yeux ambrés
 	part(m, "Pilier", Vector3.new(1.3, 4.6, 1.3), o * CFrame.new(0, 2.3, 3.3), PIERRE, Enum.Material.Slate)
 	part(m, "Chapiteau", Vector3.new(1.8, 0.4, 1.8), o * CFrame.new(0, 4.7, 3.3), PIERRE_SOMBRE, Enum.Material.Slate)
-	local t = o * CFrame.new(0, 5.55, 3.0)
-	part(m, "Crane", Vector3.new(1.6, 1.2, 1.9), t, PIERRE, Enum.Material.Slate)
-	part(m, "Museau", Vector3.new(1.1, 0.55, 1.2), t * CFrame.new(0, 0.05, -1.35), PIERRE, Enum.Material.Slate)
-	part(
-		m,
-		"Machoire",
-		Vector3.new(1.0, 0.35, 1.3),
-		t * CFrame.new(0, -0.6, -1.2) * CFrame.Angles(math.rad(18), 0, 0),
-		PIERRE_SOMBRE,
-		Enum.Material.Slate
-	)
-	for sx = -1, 1, 2 do
-		local oeil = part(
+	-- le cou est en arrière du pivot : la tête avance un peu pour qu'il repose sur le chapiteau (dessus à 4,9)
+	if not teteSculptee(m, o * CFrame.new(0, 4.6, 2.5), 3.2, runes) then
+		local t = o * CFrame.new(0, 5.55, 3.0)
+		part(m, "Crane", Vector3.new(1.6, 1.2, 1.9), t, PIERRE, Enum.Material.Slate)
+		part(m, "Museau", Vector3.new(1.1, 0.55, 1.2), t * CFrame.new(0, 0.05, -1.35), PIERRE, Enum.Material.Slate)
+		part(
 			m,
-			"Oeil",
-			Vector3.new(0.22, 0.2, 0.1),
-			t * CFrame.new(0.42 * sx, 0.28, -0.96),
-			AMBRE,
-			Enum.Material.Neon
+			"Machoire",
+			Vector3.new(1.0, 0.35, 1.3),
+			t * CFrame.new(0, -0.6, -1.2) * CFrame.Angles(math.rad(18), 0, 0),
+			PIERRE_SOMBRE,
+			Enum.Material.Slate
 		)
-		oeil.CanCollide = false
-		table.insert(runes, oeil)
-		local corne = part(
-			m,
-			"Corne",
-			Vector3.new(0.26, 1.3, 0.26),
-			t * CFrame.new(0.5 * sx, 0.95, 0.45) * CFrame.Angles(math.rad(-40), 0, math.rad(-18 * sx)),
-			OS_IVOIRE,
-			Enum.Material.Marble
-		)
-		corne.CanCollide = false
-		local croc = part(
-			m,
-			"Croc",
-			Vector3.new(0.12, 0.32, 0.12),
-			t * CFrame.new(0.3 * sx, -0.32, -1.75),
-			OS_IVOIRE,
-			Enum.Material.Marble
-		)
-		croc.CanCollide = false
+		for sx = -1, 1, 2 do
+			local oeil = part(
+				m,
+				"Oeil",
+				Vector3.new(0.22, 0.2, 0.1),
+				t * CFrame.new(0.42 * sx, 0.28, -0.96),
+				AMBRE,
+				Enum.Material.Neon
+			)
+			oeil.CanCollide = false
+			table.insert(runes, oeil)
+			local corne = part(
+				m,
+				"Corne",
+				Vector3.new(0.26, 1.3, 0.26),
+				t * CFrame.new(0.5 * sx, 0.95, 0.45) * CFrame.Angles(math.rad(-40), 0, math.rad(-18 * sx)),
+				OS_IVOIRE,
+				Enum.Material.Marble
+			)
+			corne.CanCollide = false
+			local croc = part(
+				m,
+				"Croc",
+				Vector3.new(0.12, 0.32, 0.12),
+				t * CFrame.new(0.3 * sx, -0.32, -1.75),
+				OS_IVOIRE,
+				Enum.Material.Marble
+			)
+			croc.CanCollide = false
+		end
 	end
 	-- deux grappes de cristaux sur rochers, à l'avant (couleur de la rareté obtenue)
 	local cristaux: { BasePart } = {}
@@ -1068,6 +1137,7 @@ function SoclesFx.start()
 	task.spawn(function()
 		while true do
 			task.wait(0.2)
+			masquerTetesLointaines()
 			local s = State.Current
 			if s then
 				-- audit F76 : un menu ouvert reste entier, le panneau se retire au lieu de cacher son coin

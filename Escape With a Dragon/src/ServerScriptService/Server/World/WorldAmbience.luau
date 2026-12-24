@@ -153,14 +153,14 @@ end
 
 -- ===== Audit avant lancement =====
 -- F55 : vu en vol, le village et les biomes flottaient dans le vide. Une mer calme s'étend maintenant jusqu'à l'horizon,
--- sous toute la carte : le relief devient une île. Décor pur : 9 pièces, sans collision, requête, contact ni ombre
+-- sous toute la carte : le relief devient une île. Décor pur : 12 pièces, sans collision, requête, contact ni ombre
 -- (la chute est toujours rattrapée par Config/Espace.SeuilChute).
 WorldAmbience.NiveauMer = -8 -- dessus de l'eau
 function WorldAmbience.mer(parent: Instance)
 	local f = Instance.new("Folder")
 	f.Name = "Mer"
 	for ix = -1, 1 do
-		for iz = 0, 2 do
+		for iz = 0, 3 do -- lot 23 : la mer s'arrêtait à 1 000 studs derrière le dernier biome, un trait net à l'horizon
 			local p = Instance.new("Part")
 			p.Name = "Mer"
 			p.Anchored = true

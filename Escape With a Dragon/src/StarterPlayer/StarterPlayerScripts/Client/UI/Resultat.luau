@@ -286,6 +286,12 @@ function Resultat.montrer(gui: ScreenGui, o: Options): boolean
 				cadre.Rotation = 35 + t * 40
 			end
 			bande.Offset = Vector2.new(-1.2 + ((t - 0.5) % 3.2) * 1.6, 0)
+			if eclats[1] and t > 1.4 then -- Lot 23 : invisibles depuis 1,3 s, les éclats étaient encore déplacés à chaque image
+				for _, x in eclats do
+					x.o:Destroy()
+				end
+				table.clear(eclats)
+			end
 			for _, x in eclats do
 				local k = math.clamp(t / 1.1, 0, 1)
 				local d = 1 - (1 - k) ^ 3

@@ -92,6 +92,9 @@ export type Reveal = {
 local queue: { Reveal } = {}
 local playing = false
 local skipRequested = false
+-- Lot 23 : remet la caméra, la lumière et l'interface, à la fin de la scène comme après une erreur. Avant, l'erreur laissait
+-- son écran en place : les autres scènes l'auraient attendu pour rien
+local ranger: (() -> ())? = nil
 
 -- ---------- utilitaires ----------
 local function tween(
@@ -237,7 +240,7 @@ local function showCard(gui: ScreenGui, r: Reveal, species: any, rarityColor: Co
 		boutons = {
 			if libre then { "Poser dans un habitat", "vert", "home", poser } else { "Continuer", "vert", "ok" },
 		},
-		duree = if libre then 25 else 12,
+		duree = if libre and not Scene.attendue() then 25 else 12, -- Lot 23 : une fusion attend, on lui laisse la place
 	})
 	if not choisi then
 		poser() -- sans réponse, il va quand même travailler
@@ -313,8 +316,9 @@ local function buildPedestal(scene: Model, color: Color3)
 		Color = Color3.fromRGB(12, 10, 20),
 		Material = Enum.Material.Slate,
 	})
+	-- Lot 23 : rayon 7,75 ; à 8,05 les angles de la bordure sortaient de la marche ronde (8,75) et pendaient dans le vide
 	for _, b in
-		octagonRing(scene, ORIGIN + Vector3.new(0, -1.45, 0), 8.05, 0.25, color:Lerp(Color3.new(0, 0, 0), 0.55), false)
+		octagonRing(scene, ORIGIN + Vector3.new(0, -1.45, 0), 7.75, 0.25, color:Lerp(Color3.new(0, 0, 0), 0.55), false)
 	do
 		b.Material = Enum.Material.Marble
 	end
@@ -327,7 +331,8 @@ local function buildPedestal(scene: Model, color: Color3)
 		Color = Color3.fromRGB(58, 52, 78),
 		Material = Enum.Material.Marble,
 	})
-	for _, b in octagonRing(scene, ORIGIN + Vector3.new(0, 0.08, 0), 4.6, 0.04, color, true) do
+	-- Lot 23 : posé sur le plateau (dessus à 0,12) ; à 0,08 il était dedans et ne se voyait jamais
+	for _, b in octagonRing(scene, ORIGIN + Vector3.new(0, 0.14, 0), 4.6, 0.04, color, true) do
 		b.Size = Vector3.new(b.Size.X, b.Size.Y, 0.12)
 		b.Transparency = 0.45
 	end
@@ -621,10 +626,32 @@ local function play(r: Reveal)
 	local scene = Instance.new("Model")
 	scene.Name = "ScèneÉclosion"
 	scene.Parent = Workspace
+	local duel: RBXScriptConnection? = nil
+	ranger = function() -- prêt avant l'écran : sa construction peut échouer elle aussi
+		if duel then
+			duel:Disconnect()
+		end
+		local ecran = player.PlayerGui:FindFirstChild("Eclosion")
+		if ecran then
+			ecran:Destroy()
+		end
+		scene:Destroy()
+		cc:Destroy()
+		cam.CameraType = if oldType == Enum.CameraType.Scriptable then Enum.CameraType.Custom else oldType
+		cam.CFrame = oldCF
+		cam.FieldOfView = oldFov
+		for k, v in oldLight do
+			-- audit F125 : le jour (ou la nuit) s'est levé pendant la scène : la valeur du serveur reste
+			if (Lighting :: any)[k] == pose[k] then
+				(Lighting :: any)[k] = v
+			end
+		end
+		Scene.rendre()
+	end
 	local gui, skip, flash = buildGui()
 	Scene.cacher("Eclosion") -- HUD du jeu masqué pendant la cinématique (retour Studio du 2026-12-09)
 	-- audit F118 : un duel commence pendant la scène : on l'écourte et on rend la caméra (AreneFx reprend la sienne)
-	local duel = player:GetAttributeChangedSignal("EnDuel"):Connect(function()
+	duel = player:GetAttributeChangedSignal("EnDuel"):Connect(function()
 		if player:GetAttribute("EnDuel") == true then
 			skipRequested = true
 			gui:Destroy()
@@ -680,7 +707,7 @@ local function play(r: Reveal)
 	local runes: { BasePart } = {}
 	if ok then
 		for i = 1, 8 do
-			local a = (i - 1) * math.pi / 4
+			local a = (i - 0.5) * math.pi / 4 -- Lot 23 : décalées d'un demi-pas, la 7e cachait l'œuf à la caméra
 			local pos = ORIGIN + Vector3.new(math.cos(a) * 6.2, 0.6, math.sin(a) * 6.2)
 			local stone = part(scene, {
 				Name = "Rune",
@@ -724,6 +751,7 @@ local function play(r: Reveal)
 	end
 
 	-- 5. charge d'énergie : particules aspirées vers l'œuf, liens runes → œuf, lumière qui monte
+	local liens: { Beam } = {}
 	local attract = emitter(egg, fcol.glow, {
 		Shape = Enum.ParticleEmitterShape.Sphere,
 		ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward,
@@ -767,6 +795,7 @@ local function play(r: Reveal)
 				b.Transparency = NumberSequence.new(0.45, 0.85)
 				b.TextureSpeed = 2
 				b.Parent = stone
+				table.insert(liens, b)
 			end
 		end
 		if light then
@@ -813,20 +842,25 @@ local function play(r: Reveal)
 
 	-- 7. ouverture de la coquille + 8. explosion
 	attract.Enabled = false
+	-- Lot 23 : l'œuf, ses fissures et les rubans des runes partent dans tous les cas. Scène passée, l'œuf restait planté dans
+	-- le dragon ; et les rubans n'étaient jamais éteints, ils lui traversaient les pattes jusque sur sa carte
+	local center = egg.Position
+	egg.Transparency = 1
+	for _, d in scene:GetChildren() do
+		if d.Name == "Fissure" then
+			d:Destroy()
+		end
+	end
+	for _, b in liens do
+		tween(b, if ok then 0.2 / speed else 0.01, { Width0 = 0, Width1 = 0 })
+	end
 	if ok then
 		-- flash adouci (contrôle qualité phase 8 : trop lumineux) : teinté par la rareté, jamais plein écran blanc
 		flash.BackgroundColor3 = Color3.new(1, 1, 1):Lerp(rcol, 0.35)
 		flash.BackgroundTransparency = if tier >= 3 then 0.6 else 0.75
 		tween(flash, 0.3 / speed, { BackgroundTransparency = 1 })
-		local center = egg.Position
 		sfx(gui, "eclat", 0.7)
 		shellShards(scene, center, fcol.shell, math.floor(10 + 6 * prof.particles), speed, rnd)
-		for _, d in scene:GetChildren() do
-			if d.Name == "Fissure" then
-				d:Destroy()
-			end
-		end
-		egg.Transparency = 1
 		local at = Instance.new("Attachment")
 		at.Parent = scene:FindFirstChild("Socle")
 		at.WorldPosition = center
@@ -861,6 +895,8 @@ local function play(r: Reveal)
 			tween(light, 1.2 / speed, { Brightness = 0.8 })
 		end
 		ok = wait_(0.35, speed)
+	elseif light then
+		tween(light, 0.01, { Brightness = 0.8 }) -- la charge l'aurait laissée à pleine force au milieu du dragon
 	end
 
 	-- 9. le dragon apparaît (petit → taille réelle)
@@ -1005,20 +1041,6 @@ local function play(r: Reveal)
 	end)
 	showCard(gui, r, species, rcol)
 	fiche = false
-	duel:Disconnect()
-	gui:Destroy()
-	scene:Destroy()
-	cc:Destroy()
-	cam.CameraType = if oldType == Enum.CameraType.Scriptable then Enum.CameraType.Custom else oldType
-	cam.CFrame = oldCF
-	cam.FieldOfView = oldFov
-	for k, v in oldLight do
-		-- audit F125 : le jour (ou la nuit) s'est levé pendant la scène : la valeur du serveur reste
-		if (Lighting :: any)[k] == pose[k] then
-			(Lighting :: any)[k] = v
-		end
-	end
-	Scene.rendre()
 end
 
 function HatchReveal.enqueue(r: Reveal)
@@ -1029,18 +1051,18 @@ function HatchReveal.enqueue(r: Reveal)
 	playing = true
 	task.spawn(function()
 		while #queue > 0 do
-			while Scene.duel() do
-				task.wait(0.5) -- les œufs suivants attendent la fin du duel
-			end
+			Scene.attendre() -- la fin d'un duel et, Lot 23, d'une fusion ou d'une Renaissance : l'œuf reste dans la file
 			local nxt = table.remove(queue, 1) :: Reveal
 			local okRun, err = pcall(function()
 				play(nxt)
 			end)
 			if not okRun then
 				warn("[Éclosion] cinématique interrompue :", err)
-				local cam = Workspace.CurrentCamera
-				cam.CameraType = Enum.CameraType.Custom
-				Scene.rendre()
+			end
+			local fin = ranger
+			ranger = nil
+			if fin then
+				fin()
 			end
 		end
 		playing = false

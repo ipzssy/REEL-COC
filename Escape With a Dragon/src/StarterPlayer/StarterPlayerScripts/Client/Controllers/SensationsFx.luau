@@ -76,6 +76,7 @@ local bords: { Frame } = {}
 local voile: Frame? = nil
 local indic: Frame? = nil
 local indicTexte: TextLabel? = nil
+local indicTrait: UIStroke? = nil
 local indicBarre: Frame? = nil
 
 local function ecran(): ScreenGui
@@ -205,16 +206,30 @@ function SensationsFx.placerIndicateur(y: number, l: number, h: number)
 	place.y, place.l, place.h = y, l, h
 end
 
+-- Lot 23 : un titre seul (« Œuf Rare ! ») se range juste sous la jauge du gardien, à sa mesure. À 30 % de l'écran, il
+-- s'écrivait sur l'œuf qui arrive au-dessus de la tête. Audit F169 : pendant l'introduction, sous la consigne aussi.
+local function placeTitre(calque: Instance?): (number, number)
+	local bas = Kit.basBandeau(calque)
+	local y = math.max(place.y + place.h + 8, if bas then bas + place.h + 16 else 0)
+	return y, 1.5 * place.h
+end
+-- bas de ce titre : au téléphone, les notifications d'un transport passent dessous (Notifs)
+function SensationsFx.basTitre(calque: Instance?): number
+	local y, h = placeTitre(calque)
+	return y + h
+end
+
 function SensationsFx.bandeau(titre: string, couleur: Color3, sousTitre: string?, duree: number?)
 	local g = ecran()
-	-- audit F169 : pendant l'introduction, le titre couvrait la consigne et la jauge du gardien : il passe dessous, sans
-	-- la deuxième ligne que la consigne dit déjà
 	local milieu, haut = 0.3 * g.AbsoluteSize.Y, 96
-	local bas = Kit.basBandeau(g)
-	if bas and milieu - haut / 2 < bas + place.h + 16 then
-		haut = 64
-		milieu = bas + place.h + 16 + haut / 2
+	local y, h = placeTitre(g)
+	-- sans deuxième ligne quand la place manque : au téléphone, « Échappé ! Le gardien abandonne » couvrait la carte
+	-- « Transport » et la notification ; pendant l'introduction, la consigne le dit déjà
+	if Kit.tel() or milieu - haut / 2 < y then
 		sousTitre = nil
+	end
+	if not sousTitre then
+		milieu, haut = y + h / 2, h
 	end
 	local f = Instance.new("Frame")
 	f.Name = "Bandeau"
@@ -289,7 +304,7 @@ function SensationsFx.indicateur(texte: string?, tension: number)
 		f.Name = "Poursuite"
 		f.AnchorPoint = Vector2.new(0.5, 0)
 		f.BackgroundColor3 = Kit.NOIR
-		f.BackgroundTransparency = 0.35
+		f.BackgroundTransparency = 0.2 -- Lot 23 : comme la consigne, se lit sur n'importe quel décor (0,35 avant)
 		f.Parent = g
 		local c = Instance.new("UICorner")
 		c.CornerRadius = UDim.new(0.2, 0)
@@ -302,6 +317,10 @@ function SensationsFx.indicateur(texte: string?, tension: number)
 		t.TextScaled = true
 		t.TextColor3 = Color3.new(1, 1, 1)
 		t.Parent = f
+		-- Lot 23 : sans contour, « Tu le distances » se noyait dans les feuillages
+		local trait = Instance.new("UIStroke")
+		trait.Color = Kit.NOIR
+		trait.Parent = t
 		local fond = Instance.new("Frame")
 		fond.Position = UDim2.new(0, 12, 0.68, 0)
 		fond.Size = UDim2.new(1, -24, 0.18, 0)
@@ -318,11 +337,12 @@ function SensationsFx.indicateur(texte: string?, tension: number)
 		local cb = Instance.new("UICorner")
 		cb.CornerRadius = UDim.new(0.5, 0)
 		cb.Parent = b
-		indic, indicTexte, indicBarre = f, t, b
+		indic, indicTexte, indicTrait, indicBarre = f, t, trait, b
 	end
-	local f = indic :: Frame
+	local f, contour = indic :: Frame, indicTrait :: UIStroke
 	if not f.Visible or f.Size.X.Offset ~= place.l then
 		f.Size = UDim2.fromOffset(place.l, place.h)
+		contour.Thickness = math.max(1, 0.045 * place.h) -- 2 pixels sur ordinateur, 1 au téléphone
 	end
 	f.Position = UDim2.new(0.5, 0, 0, hautIndicateur())
 	f.Visible = true
@@ -330,7 +350,7 @@ function SensationsFx.indicateur(texte: string?, tension: number)
 	if t.Text ~= texte then
 		t.Text = texte
 	end
-	local col = Color3.fromRGB(120, 220, 120):Lerp(Color3.fromRGB(255, 60, 60), tension)
+	local col = Color3.fromRGB(150, 240, 150):Lerp(Color3.fromRGB(255, 60, 60), tension)
 	t.TextColor3 = col
 	local b = indicBarre :: Frame
 	b.BackgroundColor3 = col

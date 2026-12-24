@@ -13,6 +13,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = game.ReplicatedStorage.Shared
 local Catalog = require(Shared.Catalog)
 local GameConfig = require(Shared.Config.GameConfig)
+local Layout = require(Shared.Config.Layout)
 local Net = require(Shared.Net)
 
 local UI = script.Parent
@@ -629,6 +630,7 @@ end
 
 local statsOuvertes = false
 local bandeUtilisee: Rect? = nil -- place des boutons Roblox lors de la dernière construction
+local attendBande = false -- Lot 23 : cette place n'est pas encore connue (voir Hud.start) : les boutons restent cachés
 local objectifReplie: boolean? = nil -- choix du joueur gardé pendant la session
 -- audit F198, F308 : le panneau du Roll se pose sur la carte « Objectif », à moitié cachée : elle se retire (le nouveau
 -- panneau, plus haut, la touche aussi au téléphone et sur tablette). De même pour une case de la colonne de droite : sur
@@ -679,7 +681,7 @@ local function construireHud()
 	if coque then
 		coque:Destroy()
 	end
-	coque = Kit.zone(gui, { Name = "Interface", ZIndex = 1 })
+	coque = Kit.zone(gui, { Name = "Interface", ZIndex = 1, Visible = not attendBande })
 	local bandeRoblox = GuiService.TopbarInset -- place des boutons Roblox, en pixels
 	bandeUtilisee = bandeRoblox
 	local hautR = bandeRoblox.Max.Y / Kit.rem
@@ -1198,13 +1200,15 @@ local function construireHud()
 	local vuRisque: { mot: string, niveau: string, oeuf: string }? = nil
 	local function majRisque()
 		local porte = player:GetAttribute("CarryingEgg") == true
-		local r = vuRisque or (if porte then RisqueOeuf.dernier else nil)
+		-- Lot 23 : un œuf en main, la carte ne parle que de lui, même devant un autre nid
+		local r = if porte then RisqueOeuf.porte else vuRisque
 		montrer(pr, r ~= nil and not tutoriel and not introduction() and player:GetAttribute("Poursuite") == nil)
 		if r then
 			-- F340 : la recherche d'un adversaire se pose à la même place et la cachait entièrement
 			local y = Kit.sousRecherche(gui, yRisque, pr.AbsoluteSize.Y, ecartRisque)
 			pr.Position = UDim2.new(0.5, 0, 0, y)
-			texteRisque.Text = (if porte and not vuRisque then "Transport · " else "") .. r.oeuf
+			-- au téléphone, « Transport · Peu commun · Grand » se coupait en deux lignes minuscules
+			texteRisque.Text = (if porte and not tel then "Transport · " else "") .. r.oeuf
 			pastilleRisque.BackgroundColor3 = COULEURS_RISQUE[r.niveau] or Kit.NOIR
 			if motRisque then
 				motRisque.Text = r.mot
@@ -1498,6 +1502,16 @@ end
 local connus: { [string]: { [string]: boolean } }? = nil
 local prets: { [string]: boolean } = {}
 local lezardsVus: { [string]: boolean } = {}
+-- Lot 23 : « Y aller » était proposé au joueur déjà devant ses incubateurs, et l'aurait déplacé pour rien. Même
+-- distance que pour la pose d'un œuf (Commun.couveuse) : à moins de 75 studs, il est chez lui
+local function chezLui(s: { [string]: any }, incubateur: number): boolean
+	local perso = player.Character
+	local racine = perso and perso:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not racine or not s.baseIndex then
+		return false
+	end
+	return (Layout.toWorld(s.baseIndex, Layout.incubatorLocal(incubateur)) - racine.Position).Magnitude < 75
+end
 local function nouveautes(s: { [string]: any })
 	local avant = connus
 	connus = { dragons = table.clone(s.index.dragons), lizards = table.clone(s.index.lizards) }
@@ -1541,15 +1555,18 @@ local function nouveautes(s: { [string]: any })
 				elseif not prets[uid] then
 					prets[uid] = true
 					local _, image = Donnees.oeuf(e.eggId)
-					Notifs.toast("Egg", nil, "Incubateur " .. tostring(e.incubator or 1), {
+					local n = e.incubator or 1
+					Notifs.toast("Egg", nil, "Incubateur " .. tostring(n), {
 						image = image,
 						duree = 7,
-						bouton = {
-							"Y aller",
-							function()
-								envoyer("Teleport", "Home")
-							end,
-						} :: { any },
+						bouton = if chezLui(s, n)
+							then nil
+							else {
+								"Y aller",
+								function()
+									envoyer("Teleport", "Home")
+								end,
+							} :: { any },
 					})
 				end
 			else
@@ -1780,7 +1797,33 @@ function Hud.start()
 		task.wait()
 	end
 	GuiService.AutoSelectGuiEnabled = false -- la sélection de la manette est choisie ici
+	-- Lot 23 : la hauteur de la barre de Roblox n'est connue qu'après quelques images. Dessinés avant, les boutons
+	-- descendaient de 58 pixels sous les yeux du joueur : ils attendent donc cachés, 1,5 s au plus. Tout le reste part
+	-- sans attendre (mesures, notifications, introduction, état du joueur). Pas sur console : elle peut y rester à 0
+	attendBande = GuiService.TopbarInset.Max.Y <= 0 and Kit.detecter() ~= "Console"
 	toutRefaire()
+
+	local function bandeDeplacee(): boolean
+		local a, b = GuiService.TopbarInset, bandeUtilisee
+		return b == nil or a.Min ~= b.Min or a.Max ~= b.Max
+	end
+	if attendBande then
+		task.spawn(function()
+			local fin, calme, avant = os.clock() + 1.5, 0, GuiService.TopbarInset
+			while calme < 0.1 and os.clock() < fin do -- connue, et arrêtée : elle peut encore glisser
+				local dt = task.wait()
+				local b = GuiService.TopbarInset
+				calme = if b.Max.Y > 0 and b.Min == avant.Min and b.Max == avant.Max then calme + dt else 0
+				avant = b
+			end
+			attendBande = false
+			if bandeDeplacee() then
+				toutRefaire()
+			else
+				coque.Visible = true
+			end
+		end)
+	end
 
 	local prevu = false
 	local function change()
@@ -1800,8 +1843,7 @@ function Hud.start()
 	-- était refaite après chaque fermeture de fenêtre au téléphone. On attend sa place finale. Rien à refaire non plus
 	-- quand l'interface est cachée (duel, éclosion) : la barre reprend sa place au retour.
 	local function bandeChangee(): boolean
-		local a, b = GuiService.TopbarInset, bandeUtilisee
-		return courant == nil and surHud == nil and gui.Enabled and (b == nil or a.Min ~= b.Min or a.Max ~= b.Max)
+		return courant == nil and surHud == nil and gui.Enabled and bandeDeplacee()
 	end
 	local glisse = 0
 	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(function()

@@ -8,6 +8,10 @@ renvoient à cette liste.
 
 ## À savoir avant de juger
 
+- **Planches `27a` à `27d`** : vrai décor et vraie 3D, Studio affiché le 24 décembre. Ce sont les images les plus fiables.
+- **Planche `27e`** : l'« après » est un **rendu Blender** de la vraie construction du jeu, pas une capture. Il montre les formes, pas
+  le ciel, les textures ni les lumières de Roblox.
+- **Planche `27f`** : interface seule, sur fond d'essai ; téléphone et tablette simulés.
 - **Fond noir, portrait vide ou gris** : la fenêtre de Studio était réduite. L'interface est juste, mais la 3D ne s'affiche
   pas. Ces images ne disent rien de la 3D ni de la fluidité.
 - **Ciel et herbe derrière l'interface** (planches `23` à `26`) : fond d'essai uni, pas le décor du jeu.
@@ -21,14 +25,19 @@ renvoient à cette liste.
   montre la correction citée, et la planche finale (`11`, `17c`) montre l'état actuel.
 - **Bandeau de l'introduction** : sombre sur les planches `07` à `09`, `17a` et `19a` ; le nouveau est sur la planche `20`.
 - **Mots** : quelques textes ont encore changé après la capture (« couveuse » est devenu « incubateur »).
-- **Corrigé, mais pas encore regardé en 3D** : les nids, les chemins, les troncs et le pavage des biomes (F313, F314), le décor
-  qui s'efface devant la caméra (F310), la hauteur du chemin doré (F312), et les petits décors du village, des bases et du
-  Colisée (F283 à F299). Les planches `01`, `02` et `16` ont été prises avant ces retouches.
+- **Corrigé, mais pas encore regardé dans Roblox** : le décor, les lumières et les scènes du lot 23 (F396 à F430). Les planches `01` à `05`, `07`, `09`, `12`, `14`,
+  `16` et `27a` à `27d` ont été prises avant ces retouches.
 
 ## Les planches
 
 | Fichier | Ce qu'on y voit | Défauts |
 |---|---|---|
+| **`27a`** | **Premières minutes d'un débutant devant le vrai décor, dans l'ordre** | F1, F197 |
+| **`27b`** | **Une vraie poursuite, puis les titres de huit gardiens** | F61, F312 |
+| **`27c`** | **Bases, village et Colisée : corrections enfin regardées** | F31, F284 à F288, F294, F295, F299 |
+| **`27d`** | **Dix fenêtres devant le vrai décor** | F30 |
+| **`27e`** | **Corrections du lot 23, avant (capture) et après (rendu)** | F94, F289, F291, F314, F407, F408, F410, F413, F415, F417 |
+| **`27f`** | **Messages en haut de l'écran : un seul à la fois, avant et après** | F432, F433 |
 | **`26a`** | **Premières minutes d'un débutant avec la nouvelle interface, dans l'ordre** | — |
 | **`26b`, `26c`** | **Corrections après relecture : PC, téléphone et télé** | F370, F376, F377, F379, F381 à F384, F388 à F390, F395 |
 | **`23a`, `23b`, `23c`** | **Nouvelles interfaces, PC, avant et après** | refonte |
@@ -58,7 +67,7 @@ renvoient à cette liste.
 
 ## Questions pour ChatGPT
 
-1. Planches `23`, `24` et `26` : les nouvelles interfaces sont-elles propres, claires et cohérentes ? Quel écran reste le moins bon ?
+1. Planches `26` et `27d` : les nouvelles interfaces sont-elles propres, claires et cohérentes ? Quel écran reste le moins bon ?
 2. Quels éléments ont encore l'air d'un prototype ?
 3. Un enfant de dix ans comprend-il chaque écran en deux secondes ? Sinon, lequel et pourquoi ?
 4. Planche `15` : 91 dragons sur 93 sont à facettes, deux sont sculptés. Garder ce style, ou resculpter d'abord les plus vus ?

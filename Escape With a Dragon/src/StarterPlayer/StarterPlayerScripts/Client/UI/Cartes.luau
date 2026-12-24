@@ -70,8 +70,45 @@ function Cartes.element(parent: Instance, element: string, rem: number, p: Props
 	return i
 end
 
+-- Lot 23 (audit F13) : la grande carte d'un dragon muté montre son vrai modèle. Le dégradé posé sur le dessin ne rendait pas la
+-- mutation : à côté d'un dragon Diamant tout en cristal, la carte gardait un portrait violet et jaune. Le dessin reste jusqu'à
+-- ce que le modèle soit prêt, et pour de bon s'il n'a pas pu être téléchargé. Jamais dans les listes : bien trop lourd.
+local function vraiModele(hote: Frame, dessin: ImageLabel, sp: any, mutation: string, depart: boolean, fond: Color3)
+	task.wait(0.15) -- la carte et ses effets se construisent dans la même image : pas un modèle de plus à ce moment-là
+	local ecran = hote:FindFirstAncestorWhichIsA("ScreenGui")
+	if not ecran or not hote:IsDescendantOf(game) then
+		return -- carte déjà refermée
+	end
+	local vp = Apercu.montrer(hote, UDim2.new(), UDim2.fromScale(1, 1), {
+		cle = "MutationGrande" .. ecran.Name, -- par écran : une éclosion pendant « Voir en grand » n'en prend pas le modèle
+		contenu = sp.id .. "|" .. mutation .. (if depart then "|depart" else ""),
+		fond = fond,
+		recul = 0.95,
+		sansFond = true,
+		modele = function()
+			return ModelFactory.dragon(sp, mutation, depart)
+		end,
+	})
+	local attente = vp:FindFirstChild("Chargement") :: Frame?
+	if attente then
+		attente.Visible = false -- le dessin est déjà là : pas d'anneau qui tourne sur une récompense
+		vp.ImageTransparency = 0.98 -- le modèle se dessine sans se voir : il n'apparaît pas d'un coup par-dessus le dessin
+		attente.Destroying:Wait() -- modèle prêt, téléchargement raté ou carte fermée
+		task.wait()
+	end
+	if vp.Parent ~= hote or not hote:IsDescendantOf(game) or not vp.Visible then
+		return
+	end
+	local cam = vp.CurrentCamera
+	if cam then
+		cam.FieldOfView = 30.1 -- avec « Réduire les animations », un aperçu immobile n'est redessiné que si sa caméra change
+	end
+	Kit.anime(vp, 0.25, { ImageTransparency = 0 })
+	Kit.anime(dessin, 0.25, { ImageTransparency = 1 })
+end
+
 -- Fond illustré + portrait, recadrés à la taille exacte (l, h en pixels) : les arrondis restent propres sans découpe.
--- o : rarete, mutation, cle (clé du portrait), noir, zoom, coin, cote (coins arrondis : « haut »), trait
+-- o : rarete, mutation, cle (clé du portrait), noir, zoom, coin, cote (coins arrondis : « haut »), trait, place
 function Cartes.vue(parent: Instance, l: number, h: number, o: { [string]: any }): Frame
 	local rang = Donnees.ordre(o.rarete)
 	local clair, c, sombre = Royaume.fond(o.rarete)
@@ -188,6 +225,10 @@ function Cartes.vue(parent: Instance, l: number, h: number, o: { [string]: any }
 			end
 			if o.mutation == "Spectral" then
 				i.ImageTransparency = 0.1 -- phase 2 : moins transparent, la créature reste lisible
+			end
+			local sp = if string.sub(o.cle, 1, 2) == "D_" then Catalog.Dragons[string.sub(o.cle, 3)] else nil
+			if o.place == "grande" and sp then
+				task.spawn(vraiModele, Kit.zone(f, { Name = "Modele" }), i, sp, o.mutation, o.depart == true, c)
 			end
 		end
 	end
