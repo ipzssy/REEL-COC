@@ -1,7 +1,7 @@
 #!/bin/bash
 # lots_s.sh <lot> : liste fixe d'images de chaque machine (SUB=nom de la machine, SID=sa session). Relançable : les tranches déjà poussées sont sautées.
 cd "$(dirname "$0")/.."
-case $1-$SUB in
+case "$1-$SUB" in
   sa-a01) A=1; P="ka1:1-55 ka2:1-39";;
   sa-a02) A=1; P="ka2:40-49 kb1:1-25 kb2:1-25 kb3:1-34";;
   sa-a03) A=1; P="kb3:35-47 kc1:1-40 kc2:1-41 kd1:1-1";;
