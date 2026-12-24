@@ -195,6 +195,7 @@ function Commun.apercu3D(parent: GuiObject, cle: string, x: Sujet)
 		contenu = x.sp.id .. "|" .. (x.mutation or "") .. (if x.depart then "|depart" else ""),
 		fond = fond,
 		recul = if x.lezard then nil else 0.95,
+		seul = parent:FindFirstChild("Portrait", true) == nil,
 		modele = function()
 			return modele(x)
 		end,

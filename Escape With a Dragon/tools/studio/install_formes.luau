@@ -6,7 +6,8 @@
 --   Tige    : tige, deux feuilles et cœur (couleurs par sommet)      Corolle : six pétales blancs, teintés par la pièce
 --   Coupe   : trophée à deux anses                 Piton   : colonne de roche à sommet plat (support des nids perchés)
 --   Anneau  : margelle ronde, ouverte au milieu    Talus   : disque au bord en pente douce (dessus = 0,92 du pied)
--- Rejouable : une forme déjà rangée est laissée telle quelle (la supprimer pour la refaire).
+-- Rejouable : une forme déjà rangée est laissée telle quelle (la supprimer pour la refaire, aussi après un changement de
+-- collision : elle ne se choisit qu'à la création).
 -- Hors Studio (tools/apercu/exporter.luau) : _G.FORMES_ESSAI donne un maillage factice, rien n'est publié.
 local ESSAI = _G.FORMES_ESSAI
 local V, C = Vector3.new, Color3.new
@@ -116,6 +117,7 @@ local FORMES = {
 				nil
 			)
 		end,
+		"PreciseConvexDecomposition", -- le joueur monte sur la margelle de la fontaine, le milieu reste ouvert
 	},
 	{
 		"Talus",

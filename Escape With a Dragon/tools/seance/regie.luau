@@ -312,23 +312,33 @@ return function(_G)
 			return n
 		end
 		_G.ECLORE = function() -- fait mûrir, puis ouvre le premier incubateur dont l'invite propose d'éclore
+			_G.ARRET()
+			P:Move(Vector3.zero, false)
+			_G.ALLER(INC, V(-114.6, 5, -122)) -- après une vue lointaine, la base n'est plus chargée
 			_G.HS("ripen")
-			task.wait(0.5)
-			for i = 1, 3 do
-				local inc = workspace.Monde.Base1:FindFirstChild("Incubateur" .. i, true)
-				local x = inc and inc:FindFirstChildWhichIsA("ProximityPrompt", true)
-				if x and x.Enabled and x.ActionText:find("clore") then
-					local q = inc:GetPivot().Position
-					_G.ALLER(V(q.X, 5, -115.5), V(q.X, 5, -122))
-					task.wait(0.6)
-					_G.CAM()
-					_G.REGARDER(q)
-					task.wait(0.6)
-					local r = tostring(_G.INVITE1())
-					_G.DIRE("incubateur " .. i .. " : " .. r)
-					return r
+			local t = os.clock()
+			repeat
+				task.wait(0.5)
+				if P.PlayerGui:FindFirstChild("Eclosion") then
+					_G.DIRE("premier œuf du profil : il éclot seul")
+					return ""
 				end
-			end
+				for i = 1, 3 do
+					local inc = workspace.Monde.Base1:FindFirstChild("Incubateur" .. i, true)
+					local x = inc and inc:FindFirstChildWhichIsA("ProximityPrompt", true)
+					if x and x.Enabled and x.ActionText:find("clore") then
+						local q = inc:GetPivot().Position
+						_G.ALLER(V(q.X, 5, -115.5), V(q.X, 5, -122))
+						task.wait(0.6)
+						_G.CAM()
+						_G.REGARDER(q)
+						task.wait(0.6)
+						local r = tostring(_G.INVITE1())
+						_G.DIRE("incubateur " .. i .. " : " .. r)
+						return r
+					end
+				end
+			until os.clock() - t > 5
 			_G.DIRE("aucun œuf prêt")
 			return ""
 		end

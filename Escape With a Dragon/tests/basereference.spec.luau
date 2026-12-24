@@ -189,6 +189,14 @@ return function(T)
 		end
 		T.eq(table.concat(l, ", "), "", `lézard {i} : trajet libre`)
 	end
+	-- lot 25 : deux couloirs passent sous l'enseigne de vente ; le plus grand lézard monte à 4,2 studs en marche, 5 dressé
+	local bas = math.huge
+	for _, d in b1:GetDescendants() do
+		if d:IsA("BasePart") and string.sub(d.Name, 1, 13) == "EnseigneVente" then
+			bas = math.min(bas, (aabb(origin, d)).Y * Layout.Echelle)
+		end
+	end
+	T.ok(bas > 5 and bas < 6, `enseigne de vente au-dessus des lézards ({bas} studs)`)
 
 	-- 3. Colonne au-dessus du lit et sortie horizontale devant chaque habitat
 	local col = Layout.LocalBrut.Collector

@@ -11,6 +11,8 @@ Fenêtre réduite, la 3D est noire : **l'accord du propriétaire est obligatoire
 4. Actes du parcours complet (218 vues, 13 min 30 le 24 décembre à 18 h 41) : `ACTE1` (début du jeu), `JOUR1`, `ROLLVU`, `NUIT`,
    `JOUR2`, `GALERIE` (toutes les créatures), `MESURES`, `VOLVU`, `FUSIONVUE`, `REBIRTH`, `DUELVU`.
    `_G.JUSQUA("JOUR 1 FINI", 200)` attend la fin d'un acte. Les listes de vues sont dans `_G.P`.
+   Revue courte du lot 25, cinq minutes, répétée fenêtre réduite le 24 décembre : `REVUE1` (jour, 2 min 15, à lancer avant 155 s du
+   cycle), `REVUE2` (nuit), `REVUE3` (Rebirth), puis, film arrêté, `ECLOSIONMESURE`.
 5. Studio réduit aussitôt après. `extraire.py <film> <dossier>` lit la bande de repérage en bas à gauche et garde une image par
    vue ; `planche.py <dossier> <sortie> <colonnes> <largeur>` en fait une planche.
 

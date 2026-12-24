@@ -673,7 +673,8 @@ local function buildVillage(root: Instance)
 		PAL.CobbleDark,
 		Enum.Material.Marble
 	)
-	-- Lot 25 : l'eau dépassait d'un stud au-dessus de sa bordure, comme un tambour de verre bleu. Une margelle la contient.
+	-- Lot 25 : l'eau dépassait d'un stud au-dessus de sa bordure, comme un tambour de verre bleu. Une margelle la contient ; on
+	-- peut y monter.
 	Build.forme(
 		village,
 		"FontaineMargelle",
@@ -681,7 +682,8 @@ local function buildVillage(root: Instance)
 		Vector3.new(22.6, 1.5, 22.6),
 		CFrame.new(pc + Vector3.new(0, 2.95, 0)),
 		Color3.fromRGB(190, 184, 210),
-		Enum.Material.Marble
+		Enum.Material.Marble,
+		{ CanCollide = true }
 	)
 	dragonStatue(village, pc + Vector3.new(0, 4, 0))
 	-- Couronne de cerisiers, lanternes et bannières autour de la place (maquette 02)
@@ -2509,10 +2511,11 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 			Enum.Material.Rock
 		)
 		if c[1] > 0 and c[2] < 0 then
-			-- Lot 25 : enseigne de bois à l'angle du tapis, au-dessus des lézards. Au sol, ils cachaient le mot ; six studs plus
-			-- loin (lot 24), la stèle seule au milieu de la cour ne disait plus ce qu'elle désignait.
-			rPart(A, "TapisMat", Vector3.new(0.45, 3.5, 0.45), L(x, 2.2, z), REF.BoisSombre, Enum.Material.Wood)
-			local planche = L(x, 4.7, z)
+			-- Lot 25 : enseigne de bois à l'angle du tapis, au-dessus des lézards (en marche, le plus grand monte à 4,2 studs ;
+			-- dressé après la vente, à 5 ; elle commence à 5,08). Au sol, ils cachaient le mot ; six studs plus loin (lot 24),
+			-- la stèle seule au milieu de la cour ne disait plus ce qu'elle désignait.
+			rPart(A, "TapisMat", Vector3.new(0.45, 6.1, 0.45), L(x, 3.5, z), REF.BoisSombre, Enum.Material.Wood)
+			local planche = L(x, 7.3, z)
 			local enseigne =
 				rPart(A, "EnseigneVente", Vector3.new(4, 1.6, 0.35), planche, REF.Planche, Enum.Material.WoodPlanks)
 			for _, dy in { -0.85, 0.85 } do

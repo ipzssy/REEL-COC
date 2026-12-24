@@ -22,6 +22,7 @@ export type Options = {
 	fond: Color3,
 	recul: number?, -- distance de la caméra, en fois la taille du modèle
 	fixe: boolean?, -- portrait d'une carte : le clic doit atteindre la carte (sinon le doigt fait tourner le modèle)
+	seul: boolean?, -- aucune image derrière : un modèle incomplet vaut mieux qu'un cadre vide
 }
 type Cache = { contenu: string, vp: ViewportFrame }
 local cache: { [string]: Cache } = {}
@@ -195,7 +196,7 @@ local function creer(o: Options): ViewportFrame
 				if (charge[o.contenu] and vu > TEMPS_DESSIN) or vu > DELAI_MAX then
 					voile:Destroy()
 					voile = nil
-					if rate[o.contenu] then -- modèle incomplet : on garde l'image, sans aperçu vide par-dessus
+					if rate[o.contenu] and not o.seul then -- modèle incomplet : on garde l'image, sans aperçu vide par-dessus
 						vp.Visible = false
 					end
 					cam.FieldOfView = 30.1 -- « Réduire les animations » : immobile, il n'est redessiné que si sa caméra change

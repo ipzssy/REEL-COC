@@ -1,9 +1,6 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
-## 2026-12-24 — AUDIT AVANT LANCEMENT, LOTS 1 À 24 (place privée v466 ; rien publié)
-- **Lot 25 en cours (24 décembre au soir ; place privée v473, rien publié)** : troisième séance, Studio affiché un quart
-  d'heure. Le lot 24 est bon, à quelques points près. Déjà corrigés, testés en partie réduite mais pas encore revus en 3D : cous
-  des gardiens, bases, village, Colisée, scènes et fenêtres. Restent les biomes 5 à 12, les fiches, les documents et les planches.
+## 2026-12-24 — AUDIT AVANT LANCEMENT, LOTS 1 À 25 (place privée v483 ; rien publié)
 - Toutes les interfaces refaites dans un seul style, « Nuit draconique » (`UI/CHARTE_INTERFACE.md`) : écran de jeu, fenêtres,
   annonces, scènes et panneaux de la base. Point de retour avant la refonte : lot 20, version 418 de la place.
 - Interfaces relues par cinq relecteurs automatiques indépendants : 29 remarques, toutes traitées, puis vues en jeu (F370 à F395).
@@ -15,17 +12,22 @@
 - Deuxième séance, Studio affiché un quart d'heure : les corrections du lot 23 sont bonnes (planches `28a` à `28c`). Six
   relecteurs indépendants ont regardé les images ; ce qui restait est corrigé au lot 24 (F434 à F482) : lumière du premier œuf,
   or jaune citron, façade du Colisée, arbres et lanternes des bases, scène de Rebirth, socles du Roll, couloirs des lézards,
-  biomes. Mesuré en jeu Studio réduit, vu en rendu (planches `28d`, `28e`) ; l'image reste à regarder dans Roblox.
-- Images par seconde, Studio affiché, après le lot 23 : 60 (plafond) avec quatre bases complètes, dans les biomes, en poursuite
-  et pendant une éclosion ; 54,5 pendant la fusion (49,7 avant). Duel : 57,5, mesuré avant. À remesurer après le lot 24.
-- 490 fiches de défaut dans AUDIT_AVANT_LANCEMENT.md : 435 réglées, 55 restantes (aucun P0 ; 2 P1).
-- Un P1 attend une décision du propriétaire (F56, dragons à facettes) ; l'autre est corrigé, son image reste à regarder (F434,
-  lumière du premier œuf). Parmi les autres, 44 sont corrigés et restent à regarder, 3 petits restes ne sont pas
-  corrigés (F483 à F485).
+  biomes (planches `28d`, `28e`).
+- Troisième séance, Studio affiché un quart d'heure : le lot 24 est bon (planches `29a` à `29d`). Ce que les images montraient
+  encore est corrigé au lot 25 (F486 à F514) : têtes des gardiens détachées de leur cou, reflets jaunes qui viraient au saumon,
+  décor de la base perdu après une expédition, enseigne de vente, scènes et fenêtres, douze biomes. Le code a été relu par quatre
+  relecteurs indépendants, chaque défaut étant ensuite contre-vérifié. Mesuré en jeu Studio réduit, vu en images calculées
+  (planches `29e` à `29h`) ; l'image reste à regarder dans Roblox.
+- Images par seconde, Studio affiché, après le lot 24 : 60 (plafond) avec quatre bases complètes, dans les biomes, en poursuite
+  et en duel ; 57,9 pendant la fusion (49,7 au départ). Éclosion : 60, mesurée après le lot 23.
+- 519 fiches de défaut dans AUDIT_AVANT_LANCEMENT.md : 485 réglées, 34 restantes (aucun P0 ; 2 P1).
+- Un P1 attend une décision du propriétaire (F56, dragons à facettes) ; l'autre est corrigé, son image reste à regarder (F487,
+  cou des gardiens). Parmi les autres, 22 sont corrigés et restent à regarder, 4 petits restes ne sont pas
+  corrigés (F483 à F485, F505).
 - Quatre autres fiches attendent un choix du propriétaire (F62, F104, F253, F271) ; deux demandent un deuxième joueur (F133) ou
   une vraie manette (F72).
-- Planches avant/après pour ChatGPT : `CAPTURES/AUDIT_AVANT_LANCEMENT/` (53 planches et une notice).
-- Reste à faire : un regard 3D sur le lot 24, essai à quatre joueurs, vrais appareils, puis version publiée
+- Planches avant/après pour ChatGPT : `CAPTURES/AUDIT_AVANT_LANCEMENT/` (61 planches et une notice).
+- Reste à faire : un regard 3D sur le lot 25, essai à quatre joueurs, vrais appareils, puis version publiée
   sans les dossiers d'essai (`ServerStorage.EssaisMCP` et archives).
 - Conditions du lancement non remplies à ce jour : P1 à regarder, multijoueur, vrais appareils, avis de testeurs, images
   publicitaires.

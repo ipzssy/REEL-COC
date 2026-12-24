@@ -1,5 +1,26 @@
 # OPTIMIZATION.md
 
+## Mesures du 24 décembre 2026, Studio affiché, après le lot 24 (avant le lot 25)
+Mêmes conditions que les tableaux suivants ; ni film ni capture pendant une mesure. Mémoire : 3 050 à 3 080 Mo.
+
+| Lieu | Images/s | Pire image | Dessins | Triangles | Après le lot 23 |
+|---|---|---|---|---|---|
+| Base complète | 59,7 | 36 ms | 282 | 443 224 | 379 884 triangles |
+| Base complète vue des incubateurs | 60,0 | 31 ms | 329 | 491 605 | 490 967 triangles |
+| Village, quatre bases complètes | 60,0 | 20 ms | 429 | 852 161 | 798 822 triangles |
+| Quatre bases complètes vues du ciel | 60,0 | 21 ms | 508 | 1 016 918 | 990 085 triangles |
+| Biome 2 | 60,0 | 21 ms | 198 | 359 727 | 360 516 triangles |
+| Biome 6 | 60,0 | 20 ms | 349 | 337 819 | — |
+| Biome 8 | 60,0 | 19 ms | 511 | 273 756 | 258 957 triangles |
+| Biome 11 | 60,0 | 23 ms | 461 | 211 529 | 196 549 triangles |
+| Vraie poursuite | 60,0 | 31 ms | 146 | 308 992 | 301 439 triangles |
+| Vol au-dessus de trois biomes | 59,9 | 35 ms | 222 | 323 266 | — |
+| Duel dans le Colisée refait | 60,0 | 19 ms | 102 | 92 852 | 57,5 images/s, pire image 71 ms (avant le lot 23) |
+| Scène de fusion | 57,9 | 31 ms | 239 | 416 141 | 54,5 images/s |
+
+Non mesuré : scène d'éclosion (60,0 après le lot 23), plusieurs vrais joueurs, vrais téléphones, effet du lot 25.
+Lot 25, compté en jeu : 12 810 pièces et 226 lumières (12 762 et 226 au lot 24).
+
 ## Mesures du 24 décembre 2026, Studio affiché, après le lot 23 (avant le lot 24)
 Mêmes conditions que le tableau suivant ; ni film ni capture pendant une mesure. Mémoire : 3 050 Mo (3 454 avant).
 

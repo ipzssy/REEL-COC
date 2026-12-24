@@ -1,6 +1,6 @@
 # TESTS.md
 
-## Audit avant lancement — 2026-12-22 au 24 (place privée v343 à v466, rien publié)
+## Audit avant lancement — 2026-12-22 au 24 (place privée v343 à v483, rien publié)
 
 Chaque partie a son propre profil neuf (plus de 80 parties, `Audit_debutant_…`, `Audit_ui_…` puis `Audit_3d_…`) : la sauvegarde personnelle n'est ni
 lue ni écrite. Le détail, défaut par défaut, est dans AUDIT_AVANT_LANCEMENT.md ; les images dans `CAPTURES/AUDIT_AVANT_LANCEMENT/`.
@@ -61,6 +61,35 @@ lue ni écrite. Le détail, défaut par défaut, est dans AUDIT_AVANT_LANCEMENT.
 | Piliers du biome 9 et géode du biome 8 devant le joueur | pierre et lumières s'effacent puis reviennent ensemble |
 | Carte complète | 57 maillages retouchés en place, 12 762 pièces, 226 lumières, aucune erreur dans la console |
 
+**Vu en jeu, Studio affiché (24 décembre, 18 h 41 à 18 h 55 ; planches `29a` à `29d`)**
+
+| Essai | Résultat |
+|---|---|
+| 217 vues : bases à 0, 3, 6 et 9 Rebirths, village, Colisée, 12 biomes, nuit, fin du monde | corrections du lot 24 bonnes ; ce qui restait est corrigé au lot 25 |
+| Scènes filmées : premières minutes, éclosion de jour et de nuit, tirage, vol, fusion, Rebirth, duel | bonnes ; cou des gardiens ouvert pendant le rugissement (F487) |
+| Images par seconde, douze endroits | tableau dans OPTIMIZATION.md |
+| Galerie des dragons mutés, images par seconde pendant une éclosion | pas filmée, pas mesurées cette fois |
+
+**Vu en jeu après le lot 25, Studio réduit (24 décembre ; tout est mesuré, l'image reste à regarder)**
+
+| Essai | Résultat |
+|---|---|
+| Rugissement d'un gardien | le cou reste accroché à la tête et au corps (écart 0,001 stud) |
+| 75 s au biome 10, puis retour | les 21 têtes et griffes de la base sont là (F488) |
+| Éclosion et fusion, animations réduites comprises | la carte montre le bon modèle dès son ouverture (F495) |
+| Éclosion passée aussitôt | un anneau à 0,6 s, puis le bon modèle à 1,0 s (F508) |
+| « Voir en grand » : dragon mutant, dragon de départ, téléchargement refusé | jamais de carte vide (F506, F507) |
+| Vrai Rebirth | la caméra finit côté cour, jamais dans le crâne |
+| Levier du Roll | l'invite disparaît pendant le tirage, la touche passe toujours l'animation |
+| Duel d'entraînement, PC et téléphone simulé | caméra en place dès la première image, textes à l'écart des dragons |
+| Duel lancé en plein virage de vol, puis en pleine secousse d'éclosion | vue droite, jamais dans le vide (F510, F513) |
+| Fusion avec un lézard explorateur | absent de l'image, opaque au retour (F514) |
+| Enseigne de vente, margelle de la fontaine | plus haute que le plus grand lézard ; on tient debout dessus (F511, F512) |
+| Douze portes, 30 chutes d'îles | un nom gravé par porte ; aucune ancienne chute |
+| Biomes 10 et 11, jour puis nuit | exposition 0,55 → 1,40 et 0,45 → 0,85 |
+| Champignons et rochers de lave refaits, devant le joueur | ils s'effacent toujours |
+| Carte complète | 12 810 pièces, 226 lumières, aucune erreur dans la console |
+
 **Vu en jeu, Studio réduit (22 au 24 décembre)** : l'interface et les mesures sont réelles, la 3D n'est pas affichée.
 
 | Essai | Résultat |
@@ -109,7 +138,7 @@ lue ni écrite. Le détail, défaut par défaut, est dans AUDIT_AVANT_LANCEMENT.
 **Appareils simulés par Studio** (jamais de vrais appareils) : iPhone 16 Pro, iPhone 7, Galaxy A06, iPad 9 et 10, Redmi Pad, Xbox,
 PC 1366 × 768. Introduction complète au doigt sur iPhone et Galaxy A06.
 
-**Automatique** : `tools/check.sh`, 273 004 assertions, aucune suite en échec. Les suites `arene_serveur`, `absence`, `annonces`
+**Automatique** : `tools/check.sh`, 273 075 assertions, aucune suite en échec. Les suites `arene_serveur`, `absence`, `annonces`
 et `basereference` échouent bien sur l'ancien code.
 
 **Relecture indépendante** : cinq relecteurs automatiques ont regardé les planches sans connaître les corrections. Leurs
@@ -119,6 +148,8 @@ Les nouvelles interfaces (lot 21) : cinq relecteurs (images et code), 29 remarqu
 traitées (F370 à F393). F394 et F395 trouvés en jeu.
 Les images de la séance du 24 décembre : huit relecteurs, 96 remarques, corrigées au lot 23 (F396 à F430).
 Celles de la deuxième séance : six relecteurs ; ce qui restait est corrigé au lot 24 (F434 à F482).
+Celles de la troisième : six relecteurs ; ce qui restait est corrigé au lot 25 (F486 à F505). Le code du lot 25 a ensuite été relu
+par quatre relecteurs indépendants, chaque défaut étant contre-vérifié : neuf défauts, tous corrigés puis rejoués en jeu (F506 à F514).
 Suites ajoutées au lot 24 : `neon` (couleur que le joueur voit, 153 créatures comprises) et `mutationfx` (ornements des dragons
 mutés) ; `basereference` suit les dix trajets des lézards entre les meubles.
 Un essai oublié ne passe plus inaperçu : la suite `liste` échoue si un fichier `*.spec.luau` n'est jamais lancé ou si un nom de
@@ -126,8 +157,8 @@ suite n'existe pas (`premiereexperience` ne tournait plus).
 
 **Pas encore vérifié**
 
-- Studio affiché : image 3D du lot 24 (or, lumières, Colisée, bases, socles, biomes), Rebirth refait, éclosion de nuit, images
-  par seconde après ce lot.
+- Studio affiché : image 3D du lot 25 (cou des gardiens, bases, village, Colisée, douze biomes, fin du Rebirth), galerie des dragons
+  mutés, images par seconde pendant une éclosion. Visite courte prête (`REVUE1` à `REVUE3`, tools/seance/LISEZ_MOI.md).
 - Quatre vrais joueurs ensemble, vrais téléphones et tablettes, vraie manette (commandes de vol).
 
 ## Profil débutant en ligne — 2026-12-19 nuit (place privée v336, NON publiée)

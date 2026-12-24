@@ -307,7 +307,7 @@ return function(_G)
 	end
 
 	-- toutes les créatures du catalogue devant un fond neutre, chacune sous la couleur que le catalogue lui donne
-	_G.GALERIE = function(prete)
+	_G.GALERIE = function(prete, mutesSeuls)
 		local Catalog = require(RS.Shared.Catalog)
 		local MF = require(RS.Shared.Util.ModelFactory)
 		local HAUT, Z = 420, -45
@@ -393,11 +393,13 @@ return function(_G)
 				})
 			end
 		end
-		for i = 1, #dragons, 24 do
-			page("dragons " .. i, table.move(dragons, i, math.min(i + 23, #dragons), 1, {}), 8, 12, 11)
-		end
-		for i = 1, #lezards, 30 do
-			page("lézards " .. i, table.move(lezards, i, math.min(i + 29, #lezards), 1, {}), 10, 9.6, 11)
+		if not mutesSeuls then
+			for i = 1, #dragons, 24 do
+				page("dragons " .. i, table.move(dragons, i, math.min(i + 23, #dragons), 1, {}), 8, 12, 11)
+			end
+			for i = 1, #lezards, 30 do
+				page("lézards " .. i, table.move(lezards, i, math.min(i + 29, #lezards), 1, {}), 10, 9.6, 11)
+			end
 		end
 		page("mutations", mutes, 8, 12, 11)
 		_G.DIRE(`galerie prête : {#dragons} dragons, {#lezards} lézards, {#mutes} mutés, {#pages} pages`)
@@ -574,6 +576,119 @@ return function(_G)
 		REM.ToggleMount:FireServer()
 		task.wait(0.5)
 		_G.DIRE("VOL FINI")
+	end
+	-- Revue courte du lot 25 : seulement ce qui a changé depuis la troisième séance. REVUE1 de jour (à lancer avant 155 s
+	-- du cycle), REVUE2 de nuit, REVUE3 pour le Rebirth. L'éclosion mesurée (ECLOSIONMESURE) vient après le film
+	local function choisir(liste, noms)
+		local l = {}
+		for _, nom in noms do
+			local vue
+			for _, v in liste do
+				vue = if v[1] == nom then v else vue
+			end
+			if vue then
+				table.insert(l, vue)
+			else
+				_G.DIRE("VUE INCONNUE " .. nom)
+			end
+		end
+		return l
+	end
+	-- fait rugir un gardien sur cet ordinateur, le temps d'une vue (tête levée, cou tendu)
+	local function rugir(i, mode)
+		local b = workspace.Monde.ZoneSauvage:FindFirstChild(("Biome%02d"):format(i))
+		local g = b and b:FindFirstChild("Gardien", true)
+		if g then
+			g:SetAttribute("Demo", mode)
+		end
+		return g ~= nil
+	end
+	local REVUE = {
+		{ "pont", "bassin" },
+		{ "pied de paroi", "repaire" },
+		{ "paroi 2-3", "oasis", "repaire", "fissures" },
+		{ "porte", "étang", "roseaux" },
+		{ "aurore", "falaise et glaçons" },
+		{ "volcan", "douve", "fissures" },
+		{ "porte", "bobine", "nuages d'orage" },
+		{ "porte", "arcs", "pied des arcs" },
+		{ "porte", "palais", "chute du palais", "temple rond", "île volante", "chute de l'île" },
+		{ "large", "étang", "nid perché" },
+		{ "porte", "large" },
+		{ "porte", "temple rond", "chute de l'île", "fond et nuages" },
+	}
+	_G.REVUE1 = function()
+		calme()
+		_G.DIRE(tostring(_G.PREPARER()))
+		_G.FOND()
+		_G.CACHER(true)
+		_G.DERRIERE_CAMERA = true
+		_G.TOURNEE(choisir(L.base, { "base parvis rond", "base habitats fermés", "base collecteur vu de haut" }))
+		_G.TOURNEE({
+			{ "enseigne de vente", V(-96, 6, -90), V(-108.9, 4.5, -78.2) },
+			{ "enseigne de vente de près", V(-105, 6, -86), V(-108.9, 5.6, -78.2) },
+		})
+		task.spawn(function()
+			_G.DIRE("base remplie : " .. tostring(_G.HS("fillBase")))
+			_G.DIRE("autres : " .. tostring(_G.HS("fillOthers")))
+		end)
+		for i, noms in REVUE do
+			local zc = -200 - (i - 0.5) * 260
+			task.delay(0.9, function()
+				if not rugir(i, "rugissement") then
+					_G.DIRE("GARDIEN ABSENT " .. i)
+				end
+			end)
+			_G.TOURNEE({ { `b{i} gardien qui rugit`, V(30, 14, zc + 10), V(61, 12, zc - 17), 1.4, 2 } }, nil, true)
+			rugir(i, nil)
+			for k, nom in noms do
+				noms[k] = `b{i} {nom}`
+			end
+			_G.TOURNEE(choisir(L.biomes, noms), nil, true)
+		end
+		_G.TOURNEE(choisir(L.village, { "village statue centrale", "village place", "village dos des classements" }))
+		_G.TOURNEE(choisir(L.colisee, { "colisée entrée", "colisée façade", "colisée façade de biais" }))
+		_G.TOURNEE(choisir(L.pleines, { "pleine cour", "pleine dragons à gauche", "pleine dragons à droite" }))
+		_G.TORNADES()
+		_G.GALERIE(false, true) -- la page des dragons mutés manquait au film du 24 décembre
+		_G.ALLER(INC, V(-114.6, 5, -122))
+		task.wait(0.8)
+		_G.DIRE("œufs posés " .. _G.OEUFS({ "OeufVolcan" }))
+		_G.CACHER(false)
+		_G.CAM()
+		_G.DIRE("REVUE 1 FINIE")
+	end
+	_G.REVUE2 = function()
+		while cycle() < 302 do
+			task.wait(0.1)
+		end
+		_G.CACHER(true)
+		_G.DERRIERE_CAMERA = true
+		_G.TOURNEE(choisir(L.nuit, { "nuit cour", "nuit village", "nuit statue centrale", "nuit b1 nid 1" }), 1.1)
+		_G.TOURNEE({
+			{ "nuit b2 nid perché", V(56, 41, -482), V(74, 33, -494), nil, 1.2 },
+			{ "nuit b10 large", V(-20, 26, -2546), V(5, 8, -2670), nil, 1.8 },
+			{ "nuit b11 large", V(-20, 26, -2806), V(5, 8, -2930), nil, 1.8 },
+		}, 1.1)
+		_G.CACHER(false)
+		_G.CAM()
+		noter("éclosion de nuit")
+		_G.ECLORE()
+		_G.SCENEVUE("Eclosion")
+		_G.DIRE("REVUE 2 FINIE")
+	end
+	_G.REVUE3 = function()
+		_G.REBIRTH()
+		_G.DIRE("REVUE 3 FINIE")
+	end
+	_G.ECLOSIONMESURE = function()
+		calme()
+		_G.ALLER(INC, V(-114.6, 5, -122))
+		task.wait(0.8)
+		_G.OEUFS({ "OeufVolcan" })
+		_G.ECLORE()
+		_G.SCENEVUE("Eclosion", 5)
+		_G.DIRE("ECLOSION MESURÉE")
 	end
 	return "parcours prêt"
 end

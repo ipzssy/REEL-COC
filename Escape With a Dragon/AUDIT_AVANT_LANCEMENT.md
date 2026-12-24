@@ -6,10 +6,10 @@ Quatre niveaux de preuve, jamais confondus : **programmé** (écrit), **synchron
 automatiquement** (bancs hors ligne), **vu en jeu** (regardé ou mesuré dans une vraie partie, profil d'essai isolé).
 
 Deux limites à connaître. Du 22 au 24 décembre, la plupart des essais ont été faits avec la fenêtre de Studio réduite :
-l'interface et les mesures y sont réelles, mais la 3D n'est pas affichée. Le 24 décembre, deux séances Studio affiché (une
-demi-heure, puis un quart d'heure) ont permis de juger la 3D et les images par seconde, corrections du lot 23 comprises. Ce qui a
-été repris ensuite (lot 24, F434 à F482) n'a été vu qu'en rendu ou mesuré en jeu : l'image reste « à regarder ». Téléphones,
-tablettes et télé sont **simulés** par Studio, jamais de vrais appareils.
+l'interface et les mesures y sont réelles, mais la 3D n'est pas affichée. Le 24 décembre, trois séances Studio affiché (une
+demi-heure, puis deux fois un quart d'heure) ont permis de juger la 3D et les images par seconde, corrections du lot 24
+comprises. Ce qui a été repris ensuite (lot 25) n'a été vu qu'en image calculée ou mesuré en jeu : l'image reste « à
+regarder ». Téléphones, tablettes et télé sont **simulés** par Studio, jamais de vrais appareils.
 
 Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/` (« planche 10 » = fichiers `10…`). Le jeu n'est pas publié ; la sauvegarde
 personnelle n'est jamais utilisée.
@@ -19,9 +19,9 @@ personnelle n'est jamais utilisée.
 | Gravité | Total | Réglés | Restants |
 |---|---|---|---|
 | P0 (perte de données, faille majeure ou jeu bloqué) | 1 | 1 | 0 |
-| P1 (problème important de jeu, de progression ou de performance) | 48 | 46 | 2 |
-| P2 (défaut secondaire visuel, ergonomique ou fonctionnel) | 214 | 188 | 26 |
-| P3 (finition, facultatif) | 227 | 200 | 27 |
+| P1 (problème important de jeu, de progression ou de performance) | 49 | 47 | 2 |
+| P2 (défaut secondaire visuel, ergonomique ou fonctionnel) | 226 | 213 | 13 |
+| P3 (finition, facultatif) | 243 | 224 | 19 |
 
 « Réglé » = vu en jeu, ou prouvé par un test automatique quand le défaut ne se voit pas à l'écran.
 
@@ -29,12 +29,12 @@ personnelle n'est jamais utilisée.
 
 | Condition | Remplie | Où on en est |
 |---|---|---|
-| Aucun défaut P0 ou P1 ouvert | NON | F56, F434 |
+| Aucun défaut P0 ou P1 ouvert | NON | F56, F487 |
 | Introduction jouable en entier | OUI | Jouée du début à la fin, au clavier puis au doigt sur téléphone simulé ; revue le 24 décembre devant le vrai décor, jusqu'au deuxième anneau |
 | Boucle principale vérifiée | OUI | Vol d'un œuf, éclosion, production, récolte, vente, lézards, fusion et Rebirth faits dans de vraies parties |
 | Sauvegardes fiables | OUI | Vraie déconnexion puis retour, verrous et pannes testés automatiquement |
 | Multijoueur vérifié | NON | Un duel à deux joueurs essayé le 18 décembre, avant l'audit ; quatre vrais joueurs jamais essayés |
-| Performances acceptables | EN PARTIE | 60 images par seconde (plafond) avec quatre bases complètes, dans les biomes, en poursuite et pendant une éclosion, sur PC ; 54,5 pendant la fusion ; à remesurer après le lot 24 ; vrais téléphones non mesurés |
+| Performances acceptables | EN PARTIE | 60 images par seconde (plafond) avec quatre bases complètes, dans les biomes, en poursuite et en duel, sur PC, après le lot 24 ; 57,9 pendant la fusion ; éclosion à remesurer ; vrais téléphones non mesurés |
 | Essais sur de vrais appareils | NON | Téléphones, tablettes et télé seulement simulés ; aucune vraie manette |
 | Retours de plusieurs testeurs | NON | Seul le propriétaire a joué |
 | Images publicitaires fidèles au jeu | NON | À refaire avec l'interface et le décor actuels |
@@ -44,60 +44,39 @@ personnelle n'est jamais utilisée.
 | Id | Gravité | Défaut | État |
 |---|---|---|---|
 | F56 | P1 | 91 dragons sur 93 restent à facettes, à côté de deux dragons sculptés | ACCORD REQUIS |
-| F434 | P1 | Premier œuf noyé dans une lumière jaune | programmé · synchronisé |
+| F487 | P1 | Tête des douze gardiens détachée d'un cou creux quand ils rugissent | programmé · synchronisé |
 | F62 | P2 | Famille « Raie » plate et peu lisible | ACCORD REQUIS |
 | F72 | P2 | Manette : Y fait descendre du dragon au lieu de décoller | programmé · synchronisé |
-| F401 | P2 | Feuillage rose granuleux | programmé · synchronisé |
 | F414 | P2 | Cascades en escalier de blocs bleus | programmé · synchronisé |
-| F415 | P2 | Étangs, marais et lave sans rive | programmé · synchronisé |
-| F416 | P2 | Ailes de deux gardiens en néon uni | programmé · synchronisé |
-| F417 | P2 | Biome 9 aveuglant, nuages opaques au biome 12 | programmé · synchronisé |
 | F437 | P2 | Rebirth : caméra dans un panneau, éclair tout blanc, petit titre | programmé · synchronisé |
-| F441 | P2 | Tout l'or lumineux s'affiche jaune citron | programmé · synchronisé |
-| F445 | P2 | Arbres en boules sur un bâton, cailloux en pavés noirs | programmé · synchronisé |
-| F446 | P2 | Statue centrale kaki le jour, verte la nuit, sur un cube nu | programmé · synchronisé |
-| F447 | P2 | Lampes d'entrée des bases : un cube jaune pendu à une potence | programmé · synchronisé |
-| F448 | P2 | Base à neuf Rebirths plus sombre que les autres, tissus en toile de jute | programmé · synchronisé |
-| F451 | P2 | L'allée du village finit dans l'herbe avant la porte de la base | programmé · synchronisé |
-| F452 | P2 | Façade du Colisée presque noire | programmé · synchronisé |
-| F453 | P2 | Arcades coupées par les piliers de la porte, créneaux épars | programmé · synchronisé |
-| F460 | P2 | Stèles des combattants : deux petites lignes perdues dans la pierre | programmé · synchronisé |
-| F463 | P2 | Yeux, cristaux et veines des créatures blancs ou d'une autre couleur | programmé · synchronisé |
-| F466 | P2 | Veines des dragons assombries qui changent de teinte | programmé · synchronisé |
-| F469 | P2 | Socles et levier du Roll : planchettes dorées, cristaux en barres de verre, taches jaunes | programmé · synchronisé |
-| F470 | P2 | Panneaux PRODUCTION et PROGRESSION coupés par le crâne de l'entrée | programmé · synchronisé |
 | F475 | P2 | Biome 1 : bassin qui flotte, pont qui s'arrête au milieu de l'eau, butte d'un autre style | programmé · synchronisé |
 | F477 | P2 | Panneaux des portes suspendus dans le vide ou coupés par leur arche | programmé · synchronisé |
-| F479 | P2 | Temple rond traversé par les ailes du gardien | programmé · synchronisé |
-| F481 | P2 | Maillages des biomes : cristaux sans attache, fonds noirs carrés, glaçons alignés, éclairs sans pylône | programmé · synchronisé |
-| F482 | P2 | Fusion : lumière et éclats d'une autre couleur que la mutation | programmé · synchronisé |
-| F94 | P3 | Barrière de nuit et bout du monde : grands rectangles nets | programmé · synchronisé |
+| F486 | P2 | Auréoles, plumes et crêtes jaune pâle : saumon dès qu'on s'éloigne ; orbes d'or orange | programmé · synchronisé |
+| F489 | P2 | Tornade du stade 11 brûlée en blanc | programmé · synchronisé |
+| F490 | P2 | Longs rubans droits à travers les tornades | programmé · synchronisé |
+| F491 | P2 | Écriteau « Vente » isolé au milieu de la cour | programmé · synchronisé |
+| F492 | P2 | La nuit, cristaux du village et rochers des nids perchés presque blancs | programmé · synchronisé |
+| F493 | P2 | Veines de lave moutarde, raccords visibles | programmé · synchronisé |
+| F494 | P2 | Un disque d'eau sort de la falaise au-dessus de l'étang | programmé · synchronisé |
 | F104 | P3 | Sphinx du biome 3 faits de blocs simples | ACCORD REQUIS |
 | F133 | P3 | Arriver pendant un duel : dragons figés | programmé · synchronisé |
 | F253 | P3 | Deux gardiens portent le nom d'un dragon à collectionner | ACCORD REQUIS |
 | F271 | P3 | Piste gratuite : le biome 12 s'ouvre après 12 à 23 min de course | ACCORD REQUIS |
-| F290 | P3 | Bases : les bannières des tours flottent devant les tours | programmé · synchronisé |
-| F420 | P3 | Petits restes : champignon dans un gardien, lampes sans colonne, épis en l'air | programmé · synchronisé |
-| F438 | P3 | Carte de résultat par-dessus les cornes et les ailes | programmé · synchronisé |
 | F439 | P3 | Ligne sombre dans le pavage de la cour | programmé · synchronisé |
-| F440 | P3 | « La nuit tombe » affiché à l'arrivée, en fin de nuit | programmé · synchronisé |
 | F443 | P3 | Halo du compte à rebours : rectangle pâle aux bords francs | programmé · synchronisé |
-| F444 | P3 | Quatre cerisiers au même endroit dans les quatre bases | programmé · synchronisé |
-| F449 | P3 | Collecteur : anneau de runes brisé, griffes posées sur l'eau | programmé · synchronisé |
 | F450 | P3 | Paniers des lézards : trois tambours pleins | programmé · synchronisé |
-| F454 | P3 | Frise du Colisée en tôle d'usine | programmé · synchronisé |
-| F455 | P3 | Longues barres dorées sur les toits | programmé · synchronisé |
-| F456 | P3 | Mur nu sous le trône, en face de la caméra de combat | programmé · synchronisé |
-| F458 | P3 | Nom du Colisée brun sur gris, illisible | programmé · synchronisé |
-| F459 | P3 | Pupitre d'inscription : un simple bloc | programmé · synchronisé |
-| F461 | P3 | Orbes et traînées des tornades claires brûlées en blanc | programmé · synchronisé |
-| F471 | P3 | Piste : runes sous les dalles, astérisque au centre | programmé · synchronisé |
-| F472 | P3 | Pierre rayée la nuit à l'entrée des bases | programmé · synchronisé |
 | F476 | P3 | Collines en marches d'escalier, pieds des arcs du biome 8 en pavés | programmé · synchronisé |
 | F480 | P3 | Biomes 10 à 12 : or marron, gardien noir sur noir, sol presque noir la nuit | programmé · synchronisé |
 | F483 | P3 | Entrée de quatre repaires presque cachée par des piles de roche | OUVERT |
 | F484 | P3 | Sol coupé net entre désert et marais, loin du chemin | OUVERT |
 | F485 | P3 | Petits restes d'image, sans effet sur le jeu | OUVERT |
+| F498 | P3 | Petits défauts des bases et du village | programmé · synchronisé |
+| F499 | P3 | Colisée : jours entre les travées, bannières cachées par la porte | programmé · synchronisé |
+| F500 | P3 | Petits défauts des biomes 1 à 4 | programmé · synchronisé |
+| F501 | P3 | Petits défauts des biomes 5 à 8 et 11 | programmé · synchronisé |
+| F502 | P3 | Petits défauts des biomes 9, 10 et 12 | programmé · synchronisé |
+| F504 | P3 | Nom du gardien écrit en travers de sa tête levée | programmé · synchronisé |
+| F505 | P3 | Derniers petits restes, sans effet sur le jeu | OUVERT |
 
 ## Fiches P0
 
@@ -524,8 +503,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Arriver avec un profil neuf, en plein jour
 - **Cause** : Lumière et voile d'or réglés pour la nuit
 - **Correction** : Lumière qui suit l'heure, voile d'or réduit, l'œuf garde ses couleurs
-- **Statut** : programmé · synchronisé
-- **Preuve** : Mesuré en jeu, Studio réduit : valeurs de jour appliquées ; image à regarder
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance : l'œuf et son nid se lisent dès la première image
 
 ### F442 · Éclosion : le corps du dragon arrivait après ses ornements
 
@@ -544,6 +523,15 @@ personnelle n'est jamais utilisée.
 - **Correction** : Remis à la taille du dragon quand il revient
 - **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
 - **Preuve** : Test `mutationfx` ; mesuré en jeu sur une éclosion et une fusion : proportion constante
+
+### F487 · Tête des douze gardiens détachée d'un cou creux quand ils rugissent
+
+- **Emplacement** : Biomes 1 à 12
+- **Reproduction** : Faire rugir un gardien
+- **Cause** : Tête et cou sont deux pièces ; rien ne remplissait l'écart
+- **Correction** : Pièce de cou modelée pour chacun (`install_cous_gardiens.luau`)
+- **Statut** : programmé · synchronisé
+- **Preuve** : Mesuré en jeu le 24/12, Studio réduit : le cou reste accroché pendant tout le rugissement (écart 0,001 stud) ; image à regarder ; planche 29e
 
 
 ## Fiches P2
@@ -2039,8 +2027,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : S'approcher d'un cerisier
 - **Cause** : Matière « herbe » sur une boule rose
 - **Correction** : Feuillage lisse
-- **Statut** : programmé · synchronisé
-- **Preuve** : Vu le 24/12 : feuillage lisse, mais les arches de fleurs restaient des boules. Reprises au lot 24 ; Rendu Blender de la vraie construction ; à regarder dans Roblox
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance : arches en vraies fleurs
 
 ### F402 · Toits des tours en dents ou en disques empilés
 
@@ -2103,7 +2091,7 @@ personnelle n'est jamais utilisée.
 - **Cause** : Empilement de pavés dans la maquette
 - **Correction** : Nappes courbes, écume à la base ; nuages sous les chutes du palais
 - **Statut** : programmé · synchronisé
-- **Preuve** : Vu le 24/12 : bonnes cascades ; chutes des îles volantes encore en pavés de néon (biomes 9 et 12). Nappes courbes au lot 24 ; Rendu Blender de la vraie construction ; à regarder dans Roblox
+- **Preuve** : Vu le 24/12, 3e séance : bonnes nappes, mais des disques d'écume suspendus aux biomes 9 et 12. Nouvelle chute au lot 25, 30 en place en jeu ; Image calculée ; à regarder dans Roblox ; planche 29g
 
 ### F415 · Étangs, marais et lave sans rive
 
@@ -2111,8 +2099,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder le bord de l'eau
 - **Cause** : Surface posée à plat, bord en dents de scie
 - **Correction** : Un plan par rive, berges de pierre et de roseaux
-- **Statut** : programmé · synchronisé
-- **Preuve** : Vu le 24/12 : bon aux biomes 4 et 6 ; bassin du biome 1 et oasis du biome 3 repris au lot 24 ; Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28e
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance ; planche 29c
 
 ### F416 · Ailes de deux gardiens en néon uni
 
@@ -2120,8 +2108,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder Fulgurion ou Abyssal
 - **Cause** : Membrane entière en néon
 - **Correction** : Voile translucide où les os se lisent
-- **Statut** : programmé · synchronisé
-- **Preuve** : Vu le 24/12 : la membrane de Fulgurion laissait voir le contour. Pleine au lot 24 ; À regarder dans Roblox
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance : plus de contour à travers la membrane, qui reste d'un bleu très vif
 
 ### F417 · Biome 9 aveuglant, nuages opaques au biome 12
 
@@ -2129,8 +2117,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Traverser en plein jour
 - **Cause** : Sol blanc pur ; nuages bleu nuit
 - **Correction** : Sol et exposition adoucis ; nuages clairs
-- **Statut** : programmé · synchronisé
-- **Preuve** : Vu le 24/12 : bon au biome 9 ; nuages du biome 12 encore translucides, opaques au lot 24 ; À regarder dans Roblox
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance ; planche 29c
 
 ### F418 · Sphinx noyé dans le rocher du nid perché
 
@@ -2265,7 +2253,7 @@ personnelle n'est jamais utilisée.
 - **Cause** : Plans calculés pour l'ancienne orientation des bases
 - **Correction** : Plans refaits dans le repère de la base, éclair bref, grand titre
 - **Statut** : programmé · synchronisé
-- **Preuve** : Trajet de caméra vérifié hors ligne dans les quatre bases ; joué en jeu (9,5 s) ; image à regarder ; planche 28c (avant)
+- **Preuve** : Vu le 24/12, 3e séance : bon trajet, mais une corne passait devant à la fin. Nouvelle fin au lot 25, jouée en jeu : la caméra reste côté cour ; image à regarder ; planches 29d et 29h
 
 ### F441 · Tout l'or lumineux s'affiche jaune citron
 
@@ -2273,8 +2261,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder une rune ou une lampe allumée
 - **Cause** : Roblox éclaircit et sature les pièces au néon : un or devient citron, une couleur pâle devient blanche
 - **Correction** : Loi mesurée sur douze couleurs de vraies images, puis inversée (`Util/Neon`) : on écrit la couleur voulue
-- **Statut** : programmé · synchronisé
-- **Preuve** : Test `neon` : loi juste à 14 sur 255 près ; image à regarder
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance : bases, village et biomes ; quelques lampes mates reprises au lot 25
 
 ### F445 · Arbres en boules sur un bâton, cailloux en pavés noirs
 
@@ -2282,8 +2270,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder la cour
 - **Cause** : Pièces provisoires
 - **Correction** : Arbres, buissons et rochers du kit de décor
-- **Statut** : programmé · synchronisé
-- **Preuve** : Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance ; planche 29a
 
 ### F446 · Statue centrale kaki le jour, verte la nuit, sur un cube nu
 
@@ -2291,8 +2279,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder le « Gardien d'Or »
 - **Cause** : Or pâle sous une lumière bleue
 - **Correction** : Or franc, lumière chaude, plinthe ornée, plaque visible
-- **Statut** : programmé · synchronisé
-- **Preuve** : Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance, de jour et de nuit ; planche 29b
 
 ### F447 · Lampes d'entrée des bases : un cube jaune pendu à une potence
 
@@ -2300,8 +2288,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder l'entrée
 - **Cause** : Pièce provisoire
 - **Correction** : Lanternes du village en plus petit, qui éclairent
-- **Statut** : programmé · synchronisé
-- **Preuve** : Verre dans sa cage, mesuré en jeu ; Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance ; planches 29a et 29b
 
 ### F448 · Base à neuf Rebirths plus sombre que les autres, tissus en toile de jute
 
@@ -2309,8 +2297,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder une base à neuf Rebirths
 - **Cause** : Sol violet foncé, tissu doré
 - **Correction** : Marbre ivoire et or, tissus pourpres
-- **Statut** : programmé · synchronisé
-- **Preuve** : Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance ; planche 29a
 
 ### F451 · L'allée du village finit dans l'herbe avant la porte de la base
 
@@ -2318,8 +2306,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Marcher de la place à sa base
 - **Cause** : Allée arrêtée 8 studs trop tôt
 - **Correction** : Parvis rond pavé au croisement
-- **Statut** : programmé · synchronisé
-- **Preuve** : Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance ; planche 29b
 
 ### F452 · Façade du Colisée presque noire
 
@@ -2327,8 +2315,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder le Colisée depuis le village
 - **Cause** : À contre-jour toute la journée, pierre trop sombre
 - **Correction** : Pierre claire, grands braseros
-- **Statut** : programmé · synchronisé
-- **Preuve** : Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance ; planche 29b
 
 ### F453 · Arcades coupées par les piliers de la porte, créneaux épars
 
@@ -2336,8 +2324,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder la porte
 - **Cause** : Travées calculées sans la porte
 - **Correction** : Bannières à la place, un créneau par travée, blasons
-- **Statut** : programmé · synchronisé
-- **Preuve** : Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance ; planche 29b ; les bannières de la porte sont reprises au lot 25 (F499)
 
 ### F457 · Arche du Colisée ouverte, mais un mur invisible arrête le joueur
 
@@ -2354,8 +2342,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Lire une stèle
 - **Cause** : Texte trop petit, à même la roche
 - **Correction** : Panneau sombre cerclé d'or, texte agrandi
-- **Statut** : programmé · synchronisé
-- **Preuve** : Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance ; planche 29b
 
 ### F463 · Yeux, cristaux et veines des créatures blancs ou d'une autre couleur
 
@@ -2363,8 +2351,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Comparer une créature à sa fiche
 - **Cause** : Même défaut du néon que F441
 - **Correction** : Couleur du catalogue rétablie
-- **Statut** : programmé · synchronisé
-- **Preuve** : Test `neon` sur les 153 créatures ; image à regarder
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance. Les jaunes pâles, saumon de loin, sont la fiche F486
 
 ### F464 · Une rune gravée ressemblait à un signe repris par des groupes extrémistes
 
@@ -2381,8 +2369,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Comparer un dragon posé et sa carte
 - **Cause** : On assombrissait la couleur du néon, pas la couleur vue
 - **Correction** : On assombrit ce que l'œil voit
-- **Statut** : programmé · synchronisé
-- **Preuve** : À regarder dans Roblox
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance
 
 ### F467 · Lézards qui traversent la margelle, l'abreuvoir, les paniers et la pancarte « Vente »
 
@@ -2399,8 +2387,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder les socles de près
 - **Cause** : Pièces provisoires
 - **Correction** : Quatre vraies griffes, cristaux taillés, frise de runes
-- **Statut** : programmé · synchronisé
-- **Preuve** : Joué en jeu : levier, cinq socles, cinq lézards ; image à regarder ; planche 28e
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance ; planche 29a
 
 ### F470 · Panneaux PRODUCTION et PROGRESSION coupés par le crâne de l'entrée
 
@@ -2408,8 +2396,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Lire un panneau depuis la cour
 - **Cause** : Trop près du crâne
 - **Correction** : Écartés de 1,8 stud
-- **Statut** : programmé · synchronisé
-- **Preuve** : Mesuré en jeu ; du milieu de la cour, une corne passe encore devant le haut du cadre ; image à regarder
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance ; du milieu de la cour, une corne passe encore devant le haut du cadre (accepté)
 
 ### F474 · 79 arbres, rochers et plaques de neige accrochés à des parois
 
@@ -2427,7 +2415,7 @@ personnelle n'est jamais utilisée.
 - **Cause** : Décor posé à plat sur un sol en pente
 - **Correction** : Soubassement et rochers, marches et îlot, falaise reculée
 - **Statut** : programmé · synchronisé
-- **Preuve** : Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28e
+- **Preuve** : Vu le 24/12, 3e séance : bon bassin, mais pont d'une autre pierre. Repris au lot 25 ; Image calculée ; à regarder dans Roblox ; planche 29e
 
 ### F477 · Panneaux des portes suspendus dans le vide ou coupés par leur arche
 
@@ -2436,7 +2424,7 @@ personnelle n'est jamais utilisée.
 - **Cause** : Même hauteur pour toutes les portes
 - **Correction** : Lianes ou tiges de métal ; panneaux abaissés
 - **Statut** : programmé · synchronisé
-- **Preuve** : Mesuré en jeu ; image à regarder
+- **Preuve** : Vu le 24/12, 3e séance : portes 2, 4, 5, 6, 9 et 12 bonnes ; 7, 8 et 11 encore dans le vide. Suspendues au lot 25, en place en jeu ; image à regarder ; planche 29f
 
 ### F478 · Un décor s'efface devant le joueur, ses fenêtres et ses lanternes restent en l'air
 
@@ -2453,8 +2441,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder Auréon ou Primordrake
 - **Cause** : Posé à la place du gardien
 - **Correction** : Reculé et réduit, terrain plat
-- **Statut** : programmé · synchronisé
-- **Preuve** : Mesuré en jeu ; image à regarder
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance
 
 ### F481 · Maillages des biomes : cristaux sans attache, fonds noirs carrés, glaçons alignés, éclairs sans pylône
 
@@ -2462,8 +2450,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : S'approcher des arcs, des repaires et de la bobine
 - **Cause** : Raccourcis de la maquette
 - **Correction** : 57 maillages retouchés dans Studio (`install_monde9_lot24.luau`), anciens numéros gardés
-- **Statut** : programmé · synchronisé
-- **Preuve** : Les 57 en place en jeu, aucun ancien ; Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28e
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance, biomes 1 à 9 ; planche 29c
 
 ### F482 · Fusion : lumière et éclats d'une autre couleur que la mutation
 
@@ -2471,8 +2459,116 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Fusionner deux dragons Or
 - **Cause** : Couleur corrigée pour le néon appliquée aussi à la lumière
 - **Correction** : Chaque matière reçoit sa couleur
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance : fusion de deux dragons Or
+
+### F486 · Auréoles, plumes et crêtes jaune pâle : saumon dès qu'on s'éloigne ; orbes d'or orange
+
+- **Emplacement** : Dragons, lézards, collecteur
+- **Reproduction** : Regarder un dragon jaune pâle à 50 studs
+- **Cause** : L'air de la scène retire une part de la lumière : le canal le plus fort reste plein, les autres baissent
+- **Correction** : `Neon.creature` règle ces lueurs pour 10 à 80 studs ; orbes d'un or plus franc
 - **Statut** : programmé · synchronisé
-- **Preuve** : À regarder dans Roblox
+- **Preuve** : Test `neon` ; image à regarder
+
+### F488 · Têtes de pierre et griffes de sa base absentes au retour d'une expédition
+
+- **Emplacement** : Bases
+- **Reproduction** : Passer une minute au biome 10, puis rentrer
+- **Cause** : Le jeu oubliait les pièces qu'il avait cachées quand la zone se déchargeait
+- **Correction** : L'état est relu sur la pièce elle-même
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Mesuré en jeu le 24/12, Studio réduit : 75 s au biome 10, puis 21 pièces sur 21 visibles
+
+### F489 · Tornade du stade 11 brûlée en blanc
+
+- **Emplacement** : Bases
+- **Reproduction** : Atteindre le 11e stade
+- **Cause** : Couleurs trop claires pour le néon
+- **Correction** : Teintes plus profondes
+- **Statut** : programmé · synchronisé
+- **Preuve** : Image à regarder
+
+### F490 · Longs rubans droits à travers les tornades
+
+- **Emplacement** : Bases
+- **Reproduction** : Regarder une tornade une dizaine de secondes
+- **Cause** : La traînée d'un éclat le suivait quand il revenait à son point de départ
+- **Correction** : Traînée coupée pendant le saut
+- **Statut** : programmé · synchronisé
+- **Preuve** : Mesuré en jeu le 24/12, Studio réduit : 14 traînées sur 14 rallumées après leur saut ; image à regarder
+
+### F491 · Écriteau « Vente » isolé au milieu de la cour
+
+- **Emplacement** : Bases
+- **Reproduction** : Entrer dans la cour
+- **Cause** : Posé loin de son tapis pour libérer un couloir de lézard
+- **Correction** : Panneau de bois sur poteau, juste derrière le tapis
+- **Statut** : programmé · synchronisé
+- **Preuve** : Image calculée ; à regarder dans Roblox ; planche 29e
+
+### F492 · La nuit, cristaux du village et rochers des nids perchés presque blancs
+
+- **Emplacement** : Village, biomes
+- **Reproduction** : Traverser le village la nuit
+- **Cause** : Lumières trop fortes, trop près de la pierre
+- **Correction** : Intensités baissées
+- **Statut** : programmé · synchronisé
+- **Preuve** : Image à regarder
+
+### F493 · Veines de lave moutarde, raccords visibles
+
+- **Emplacement** : Biome 6
+- **Reproduction** : Suivre une veine au sol
+- **Cause** : Tronçons translucides, doublés à chaque raccord
+- **Correction** : Veines pleines, plus orange que la rivière
+- **Statut** : programmé · synchronisé
+- **Preuve** : Image calculée ; à regarder dans Roblox ; planche 29f
+
+### F494 · Un disque d'eau sort de la falaise au-dessus de l'étang
+
+- **Emplacement** : Biome 10
+- **Reproduction** : Regarder la falaise depuis le nid perché
+- **Cause** : Pied d'une chute du biome 9, trop près de la frontière
+- **Correction** : Cinq chutes tournées autour de leur île
+- **Statut** : programmé · synchronisé
+- **Preuve** : Mesuré en jeu le 24/12, Studio réduit : les cinq à leur nouvelle place ; image calculée ; à regarder dans Roblox ; planche 29g
+
+### F495 · Carte de fusion : un autre dragon pendant 1,7 seconde
+
+- **Emplacement** : Fusion, éclosion
+- **Reproduction** : Fusionner deux dragons Or
+- **Cause** : Le dessin de l'espèce restait affiché en attendant le vrai modèle
+- **Correction** : Modèle préparé pendant la scène
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Mesuré en jeu le 24/12, Studio réduit : le bon modèle 0,02 s après l'ouverture de la carte, animations réduites comprises ; scène passée aussitôt : un anneau, puis le bon modèle ; planche 29h
+
+### F496 · Fiche d'un dragon : image et modèle superposés, puis un aplat rouge
+
+- **Emplacement** : Fenêtre Dragons
+- **Reproduction** : Choisir un dragon mutant
+- **Cause** : Les deux couches s'affichaient ensemble
+- **Correction** : Une seule à la fois, sur le fond de sa rareté
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu en jeu le 24/12, Studio réduit : fiche, « Voir en grand » et bouton Image ; planche 29h
+
+### F497 · Mot de rareté sur la tête d'un grand dragon
+
+- **Emplacement** : Éclosion
+- **Reproduction** : Faire éclore un dragon de grande taille
+- **Cause** : Mot placé en haut de l'image
+- **Correction** : Placé sous le dragon
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Mesuré en jeu le 24/12, Studio réduit : à 86 % de la hauteur sur PC et sur téléphone simulé ; planche 29h
+
+### F506 · « Voir en grand » : carte vide plus d'une seconde
+
+- **Emplacement** : Fenêtres Dragons et Fusion
+- **Reproduction** : Ouvrir en grand un dragon mutant ou le dragon de départ
+- **Cause** : Le dessin et l'anneau d'attente étaient cachés, et le modèle n'est dessiné qu'une seconde après son arrivée à l'écran
+- **Correction** : Le dessin reste jusqu'au modèle ; sans dessin, l'anneau tourne tout de suite
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Mesuré en jeu le 24/12, Studio réduit : dessin dès la première image, modèle à 1,6 s ; dragon de départ : anneau à 0,2 s
 
 
 ## Fiches P3
@@ -2591,8 +2687,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder l'arche la nuit
 - **Cause** : Un seul faisceau plat
 - **Correction** : Rideaux de lumière
-- **Statut** : programmé · synchronisé
-- **Preuve** : Vu le 24/12 : bords du rideau encore droits. Trois largeurs superposées au lot 24 ; en jeu, il s'allume sur 360 studs la nuit ; image à regarder
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance : le rideau n'a plus de bord net
 
 ### F95 · « Quitter » (piste) sous le bandeau de l'introduction
 
@@ -3725,8 +3821,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder une tour d'angle depuis la cour
 - **Cause** : Distance fausse depuis que les bases sont réduites
 - **Correction** : Bannières collées contre la tour
-- **Statut** : programmé · synchronisé
-- **Preuve** : Vu le 24/12 : deux cerisiers cachaient les bannières. Déplacés, bannières rouges au lot 24 ; Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance ; planche 29a
 
 ### F291 · Colisée : les herses est et ouest sont en l'air
 
@@ -4292,8 +4388,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder les abords des repaires
 - **Cause** : Pièces retirées une par une, leur moitié lumineuse restait
 - **Correction** : Un décor est retiré en entier
-- **Statut** : programmé · synchronisé
-- **Preuve** : Vu le 24/12 : roseaux du biome 10 noyés, relevés au lot 24 ; À regarder dans Roblox
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance
 
 ### F425 · Annonces qui se gênent
 
@@ -4319,8 +4415,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Faire éclore un grand dragon
 - **Cause** : Scène centrée sans tenir compte de la carte
 - **Correction** : Scène décalée du côté libre
-- **Statut** : programmé · synchronisé
-- **Preuve** : Cadrage calculé sur dix écrans ; image à regarder
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance, éclosion et fusion
 
 ### F439 · Ligne sombre dans le pavage de la cour
 
@@ -4329,7 +4425,7 @@ personnelle n'est jamais utilisée.
 - **Cause** : Deux dallages superposés
 - **Correction** : Bord à bord, à la même hauteur
 - **Statut** : programmé · synchronisé
-- **Preuve** : Rendu Blender de la vraie construction ; à regarder dans Roblox
+- **Preuve** : Vu le 24/12, 3e séance : le bord des dalles restait une ligne nette. Bordure de pierre au lot 25 ; Image calculée ; à regarder dans Roblox
 
 ### F440 · « La nuit tombe » affiché à l'arrivée, en fin de nuit
 
@@ -4337,8 +4433,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Entrer dans le jeu la nuit
 - **Cause** : L'annonce partait au démarrage du serveur
 - **Correction** : Pas d'annonce au démarrage
-- **Statut** : programmé · synchronisé
-- **Preuve** : À voir en arrivant de nuit
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance, arrivée de nuit
 
 ### F443 · Halo du compte à rebours : rectangle pâle aux bords francs
 
@@ -4347,7 +4443,7 @@ personnelle n'est jamais utilisée.
 - **Cause** : Un seul faisceau large
 - **Correction** : Trois largeurs superposées
 - **Statut** : programmé · synchronisé
-- **Preuve** : À regarder dans Roblox
+- **Preuve** : Vu le 24/12, 3e séance : halo encore en bandes. Dégradé rond au lot 25 ; image à regarder ; planche 29h
 
 ### F444 · Quatre cerisiers au même endroit dans les quatre bases
 
@@ -4355,8 +4451,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder les bases du ciel
 - **Cause** : Même décor répété sans air
 - **Correction** : Deux cerisiers, contre le mur du fond
-- **Statut** : programmé · synchronisé
-- **Preuve** : Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance
 
 ### F449 · Collecteur : anneau de runes brisé, griffes posées sur l'eau
 
@@ -4364,8 +4460,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder le bassin de près
 - **Cause** : Segments trop courts, rochers trop hauts
 - **Correction** : Segments joints aux angles, rochers posés au fond
-- **Statut** : programmé · synchronisé
-- **Preuve** : Rendu Blender de la vraie construction ; à regarder dans Roblox
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance
 
 ### F450 · Paniers des lézards : trois tambours pleins
 
@@ -4374,7 +4470,7 @@ personnelle n'est jamais utilisée.
 - **Cause** : Pièces provisoires
 - **Correction** : Paniers ouverts, cerclés, garnis de paille
 - **Statut** : programmé · synchronisé
-- **Preuve** : Rendu Blender de la vraie construction ; à regarder dans Roblox
+- **Preuve** : Vu le 24/12, 3e séance : le dessus restait un bouchon plein. Paniers creux au lot 25 ; Image calculée ; à regarder dans Roblox ; planche 29e
 
 ### F454 · Frise du Colisée en tôle d'usine
 
@@ -4382,8 +4478,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder la frise de près
 - **Cause** : Mauvaise matière
 - **Correction** : Métal lisse
-- **Statut** : programmé · synchronisé
-- **Preuve** : Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance ; planche 29b
 
 ### F455 · Longues barres dorées sur les toits
 
@@ -4391,8 +4487,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder les tours
 - **Cause** : Épis provisoires
 - **Correction** : Boule, hampe fine, fanion
-- **Statut** : programmé · synchronisé
-- **Preuve** : Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance ; planche 29b
 
 ### F456 · Mur nu sous le trône, en face de la caméra de combat
 
@@ -4400,8 +4496,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Lancer un duel
 - **Cause** : Rien n'y avait été posé
 - **Correction** : Grande tenture aux armes du Colisée
-- **Statut** : programmé · synchronisé
-- **Preuve** : Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance ; planche 29b
 
 ### F458 · Nom du Colisée brun sur gris, illisible
 
@@ -4409,8 +4505,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Lire le nom depuis la place
 - **Cause** : Contraste trop faible
 - **Correction** : Lettres d'or sur bois sombre cerclé d'or
-- **Statut** : programmé · synchronisé
-- **Preuve** : Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28d
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance ; planche 29b
 
 ### F459 · Pupitre d'inscription : un simple bloc
 
@@ -4418,8 +4514,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : S'approcher du pupitre
 - **Cause** : Pièce provisoire
 - **Correction** : Lutrin sculpté, livre des duels ouvert
-- **Statut** : programmé · synchronisé
-- **Preuve** : Rendu Blender de la vraie construction ; à regarder dans Roblox
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance
 
 ### F461 · Orbes et traînées des tornades claires brûlées en blanc
 
@@ -4427,8 +4523,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder la tornade au stade Solaire ou Céleste
 - **Cause** : Couleurs pâles au néon
 - **Correction** : Couleurs franches et corrigées
-- **Statut** : programmé · synchronisé
-- **Preuve** : À regarder dans Roblox
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance : stades 2, 5, 7, 8 et 9 ; planche 29c. Le stade 11 est la fiche F489
 
 ### F462 · Deux lézards au repos cachent le compteur du collecteur
 
@@ -4454,8 +4550,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder la piste du dessus
 - **Cause** : Runes posées trop bas
 - **Correction** : Œil de dragon et huit runes sur médaillons
-- **Statut** : programmé · synchronisé
-- **Preuve** : Rendu Blender de la vraie construction ; à regarder dans Roblox ; planche 28e
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance ; planche 29a
 
 ### F472 · Pierre rayée la nuit à l'entrée des bases
 
@@ -4463,8 +4559,8 @@ personnelle n'est jamais utilisée.
 - **Reproduction** : Regarder le mur de nuit
 - **Cause** : Faces exactement confondues
 - **Correction** : Décalées d'un dixième de stud
-- **Statut** : programmé · synchronisé
-- **Preuve** : À regarder dans Roblox
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Vu le 24/12 après correction, Studio affiché, 3e séance, de nuit
 
 ### F473 · Base d'un débutant : quatre places vides à côté du premier socle
 
@@ -4482,7 +4578,7 @@ personnelle n'est jamais utilisée.
 - **Cause** : Boules et pavés trop peu nombreux
 - **Correction** : Boules intermédiaires, roche en couches
 - **Statut** : programmé · synchronisé
-- **Preuve** : À regarder dans Roblox
+- **Preuve** : Vu le 24/12, 3e séance : collines acceptées ; pieds des arcs encore en pile de papier. Colonnes de falaise entières au lot 25 ; Image calculée ; à regarder dans Roblox
 
 ### F480 · Biomes 10 à 12 : or marron, gardien noir sur noir, sol presque noir la nuit
 
@@ -4491,7 +4587,7 @@ personnelle n'est jamais utilisée.
 - **Cause** : Teintes trop sombres sur toute la pierre
 - **Correction** : Monuments, chemin et lumières éclaircis
 - **Statut** : programmé · synchronisé
-- **Preuve** : À regarder dans Roblox
+- **Preuve** : Vu le 24/12, 3e séance : ors et monuments bons ; sol du biome 10 encore presque noir la nuit. Éclairci la nuit seulement au lot 25 (mesuré en jeu : exposition 0,55 le jour, 1,40 la nuit) ; image à regarder
 
 ### F483 · Entrée de quatre repaires presque cachée par des piles de roche
 
@@ -4519,3 +4615,147 @@ personnelle n'est jamais utilisée.
 - **Correction** : Renvoyer la texture (envoi de fichiers bloqué pour l'instant), retoucher les facettes, habiller le mur
 - **Statut** : OUVERT
 - **Preuve** : Vu le 24/12, Studio affiché
+
+### F498 · Petits défauts des bases et du village
+
+- **Emplacement** : Bases, village
+- **Reproduction** : Faire le tour d'une base et de la place
+- **Cause** : Arc bleu au bord de la place, base nue de la fontaine, dos des classements, seuil de la porte, coins des murs, emplacements fermés, panneaux vides de loin
+- **Correction** : Dix retouches
+- **Statut** : programmé · synchronisé
+- **Preuve** : Pièces en place en jeu, place traversée sans sauter ; image calculée ; à regarder dans Roblox ; planche 29e
+
+### F499 · Colisée : jours entre les travées, bannières cachées par la porte
+
+- **Emplacement** : Colisée
+- **Reproduction** : Regarder la façade
+- **Cause** : Travées trop courtes de quelques dixièmes
+- **Correction** : Longueur exacte ; bannières écartées
+- **Statut** : programmé · synchronisé
+- **Preuve** : Image calculée ; à regarder dans Roblox ; planche 29e
+
+### F500 · Petits défauts des biomes 1 à 4
+
+- **Emplacement** : Biomes 1 à 4
+- **Reproduction** : Longer les frontières et les étangs
+- **Cause** : Lames de falaise nues, mousse en plaques, lamelles de champignon, ors du sphinx, temple du marais, rive de l'oasis
+- **Correction** : Six maillages et leurs rochers repris
+- **Statut** : programmé · synchronisé
+- **Preuve** : Image calculée ; à regarder dans Roblox
+
+### F501 · Petits défauts des biomes 5 à 8 et 11
+
+- **Emplacement** : Biomes 5 à 8, 11
+- **Reproduction** : Lever les yeux
+- **Cause** : Aurores en dents de scie, chute de lave coupée, fentes en tirets, éclairs à côté de leurs disques, fil des nids en l'air, lampes éteintes
+- **Correction** : 17 maillages retouchés dans Studio, anciens numéros gardés
+- **Statut** : programmé · synchronisé
+- **Preuve** : En place en jeu ; image calculée ; à regarder dans Roblox ; planche 29f
+
+### F502 · Petits défauts des biomes 9, 10 et 12
+
+- **Emplacement** : Biomes 9, 10, 12
+- **Reproduction** : Faire le tour du palais
+- **Cause** : Chutes en fil vues de côté ou sorties du mur, entrée du repaire bouchée, lampes éteintes, flèches sans pied, roseaux sous une patte, deux écritures de portes
+- **Correction** : Chute refaite, becs de marbre, socles, nom gravé pareil sur les douze portes
+- **Statut** : programmé · synchronisé
+- **Preuve** : Noms et chutes relevés en jeu ; image calculée ; à regarder dans Roblox ; planche 29g
+
+### F503 · Petits défauts des scènes et des fenêtres
+
+- **Emplacement** : Éclosion, duel, Roll, listes
+- **Reproduction** : Jouer chaque scène
+- **Cause** : Bulle « Nouveau dragon » avant la scène, pierre « Libre » sous un œuf, textes du duel sur les dragons, invite du levier pendant le tirage, lézards devant la fusion, portraits coupés
+- **Correction** : Neuf retouches
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Jouées et mesurées en jeu le 24/12, Studio réduit ; planche 29h
+
+### F504 · Nom du gardien écrit en travers de sa tête levée
+
+- **Emplacement** : Biomes
+- **Reproduction** : Faire rugir un gardien
+- **Cause** : Hauteur prise tête basse
+- **Correction** : Nom 15 % plus haut
+- **Statut** : programmé · synchronisé
+- **Preuve** : Image à regarder
+
+### F505 · Derniers petits restes, sans effet sur le jeu
+
+- **Emplacement** : Dragons
+- **Reproduction** : Regarder de très près
+- **Cause** : Une plume isolée sur quelques dragons à facettes (dépend de F56), ailes presque blanches de Voltrave à l'éclosion, portraits plats des mutants dans les listes, légers écarts de teinte de trois espèces
+- **Correction** : Renvoyer des portraits (envoi de fichiers bloqué pour l'instant)
+- **Statut** : OUVERT
+- **Preuve** : Vu le 24/12, Studio affiché, 3e séance
+
+### F507 · Dragon de départ : cadre vide toute la partie après un téléchargement raté
+
+- **Emplacement** : Fenêtres Dragons et Montures
+- **Reproduction** : Couper le réseau pendant le premier affichage de sa carte
+- **Cause** : Un modèle incomplet est caché pour laisser voir le dessin ; ce dragon n'en a pas
+- **Correction** : Sans dessin derrière, le modèle reste affiché
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Mesuré en jeu le 24/12, Studio réduit : avec un vrai téléchargement refusé, l'aperçu reste visible, rouvert aussi
+
+### F508 · Éclosion passée aussitôt : carte vide pendant une seconde
+
+- **Emplacement** : Éclosion
+- **Reproduction** : Appuyer sur « Passer » dans la première seconde
+- **Cause** : L'anneau d'attente n'apparaissait qu'après deux secondes
+- **Correction** : Anneau après 0,6 s
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Mesuré en jeu le 24/12, Studio réduit : anneau à 0,6 s, modèle à 1,0 s
+
+### F509 · « Manche gagnée ! » reste écrit au-dessus de la fenêtre de résultat
+
+- **Emplacement** : Duel
+- **Reproduction** : Finir un duel
+- **Cause** : Texte jamais effacé ; remonté au lot 25, il n'était plus caché par la fenêtre
+- **Correction** : Effacé à l'arrivée du résultat
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Mesuré en jeu le 24/12, Studio réduit : plus aucun texte sous le résultat, après 0,5 et 3 s
+
+### F510 · Duel filmé dans le vide s'il commence pendant la secousse d'une éclosion rare
+
+- **Emplacement** : Duel, éclosion
+- **Reproduction** : Entrer en duel pendant la secousse d'un œuf rare
+- **Cause** : La secousse continuait d'écrire la caméra une fois sa scène fermée
+- **Correction** : Elle s'arrête avec l'écran de la scène
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Mesuré en jeu le 24/12, Studio réduit : duel déclenché en pleine secousse, aucune image dans le vide ; 0 cas sur 96 en simulation (47 avant)
+
+### F511 · Les grands lézards traversent la nouvelle enseigne « Vente »
+
+- **Emplacement** : Bases
+- **Reproduction** : Activer cinq ou sept lézards à collerette
+- **Cause** : Enseigne posée à 3 studs du sol, au-dessus de deux couloirs
+- **Correction** : Relevée à 5,08 studs ; test `basereference`
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Mesuré en jeu le 24/12, Studio réduit : bas des quatre enseignes à 5,08 studs, plus grand lézard 4,97 ; planche 29e
+
+### F512 · On s'enfonce dans la margelle de la fontaine
+
+- **Emplacement** : Village
+- **Reproduction** : Sauter sur le bord de la fontaine
+- **Cause** : Pièce posée sans collision au lot 25
+- **Correction** : Collision en anneau, milieu ouvert
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Mesuré en jeu le 24/12, Studio réduit : le personnage tient debout dessus, le bassin reste ouvert
+
+### F513 · Duel commencé juste après un vol : vue penchée jusqu'à la fin
+
+- **Emplacement** : Duel, vol
+- **Reproduction** : Descendre de sa monture en plein virage, puis entrer en duel
+- **Cause** : Le roulis de vol s'appliquait aussi à la caméra fixe du duel
+- **Correction** : Roulis, anticipation et champ de vision du vol réservés à la caméra du joueur
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Mesuré en jeu le 24/12, Studio réduit : descente à 6,8° de roulis, duel 0,05 s plus tard : 0,00° et champ de 55° tenus
+
+### F514 · Lézard explorateur à moitié transparent après une fusion
+
+- **Emplacement** : Fusion
+- **Reproduction** : Fusionner avec un lézard explorateur près de la caméra, puis s'éloigner
+- **Cause** : Sa transparence du moment était rendue à la fin, alors qu'il s'était éloigné
+- **Correction** : Il sort de l'image pendant la scène, comme les lézards de la base
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Mesuré en jeu le 24/12, Studio réduit : absent pendant la fusion, opaque après

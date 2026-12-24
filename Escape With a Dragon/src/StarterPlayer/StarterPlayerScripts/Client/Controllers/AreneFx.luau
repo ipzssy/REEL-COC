@@ -729,6 +729,7 @@ local function montrerResultat(c: Combat, r: { [string]: any })
 	c.phase = "fin"
 	actions(c, false)
 	c.choix.Visible = false
+	c.annonce.Text = "" -- « Manche gagnée ! » restait écrit au-dessus de la fenêtre
 	c.alerte.Text = ""
 	c.affinite.Text = ""
 	c.quitter.Visible = false -- audit F201 : « Abandonner » restait proposé sous le résultat

@@ -8,10 +8,10 @@ renvoient à cette liste.
 
 ## À savoir avant de juger
 
-- **Planches `28a` à `28c`** : vrai décor et vraie 3D, Studio affiché le 24 décembre à 16 h, après le lot 23. Ce sont les images les
-  plus fiables. Les planches `27a` à `27d`, prises à midi, montrent le décor d'avant ce lot.
-- **Planches `27e`, `28d` et `28e`** : l'« après » est un **rendu Blender** de la vraie construction du jeu, pas une capture. Il montre
-  les formes, pas le ciel, les textures ni les lumières de Roblox.
+- **Planches `29a` à `29d`** : vrai décor et vraie 3D, Studio affiché le 24 décembre à 18 h 45, après le lot 24. Ce sont les images
+  les plus fiables. `28a` à `28c` (16 h) et `27a` à `27d` (midi) montrent le décor d'avant.
+- **Planches `27e`, `28d`, `28e` et `29e` à `29h`** : l'« après » est **calculé** (rendu Blender de la vraie construction du jeu) ou
+  **simulé** sur une capture, pas une capture du jeu. Il montre les formes, pas le ciel, les textures ni les lumières de Roblox.
 - **Planche `27f`** : interface seule, sur fond d'essai ; téléphone et tablette simulés.
 - **Fond noir, portrait vide ou gris** : la fenêtre de Studio était réduite. L'interface est juste, mais la 3D ne s'affiche
   pas. Ces images ne disent rien de la 3D ni de la fluidité.
@@ -26,14 +26,22 @@ renvoient à cette liste.
   montre la correction citée, et la planche finale (`11`, `17c`) montre l'état actuel.
 - **Bandeau de l'introduction** : sombre sur les planches `07` à `09`, `17a` et `19a` ; le nouveau est sur la planche `20`.
 - **Mots** : quelques textes ont encore changé après la capture (« couveuse » est devenu « incubateur »).
-- **Corrigé, mais pas encore regardé dans Roblox** : le lot 24 (F434 à F482) : couleur de l'or et des lumières, Colisée, bases, socles
-  du Roll, piste, Rebirth, biomes. Toutes les captures de décor ont été prises avant ces retouches ; seuls les « après » de `28d` et
-  `28e` les montrent.
+- **Corrigé, mais pas encore regardé dans Roblox** : le lot 25 (F486 à F514) : cou des gardiens, enseigne de vente, bannières du
+  Colisée, chutes et portes des biomes, fin du Rebirth. Toutes les captures de décor ont été prises avant ces retouches ; seuls les
+  « après » de `29e` à `29h` les montrent.
 
 ## Les planches
 
 | Fichier | Ce qu'on y voit | Défauts |
 |---|---|---|
+| **`29a`** | **Bases après le lot 24, vraies captures** | F290, F442, F445, F447, F448, F467, F469, F471, F473 |
+| **`29b`** | **Village et Colisée après le lot 24, vraies captures** | F446, F447, F451 à F456, F458, F460, F461 |
+| **`29c`** | **Biomes et tornades après le lot 24, vraies captures** | F415, F417, F461, F480, F481 |
+| **`29d`** | **Rebirth refait et duel, images du film** | F437 |
+| **`29e`** | **Lot 25 : gardiens, bases, Colisée, biome 1, avant (capture) et après (calculé)** | F450, F475, F487, F491, F498, F499 |
+| **`29f`** | **Lot 25 : biomes 5 à 8, avant (capture) et après (calculé)** | F477, F493, F501 |
+| **`29g`** | **Lot 25 : biomes 9 à 12, avant (capture) et après (calculé)** | F414, F480, F494, F502 |
+| **`29h`** | **Lot 25 : scènes et fenêtres, avant (capture) et après (simulé)** | F437, F443, F495 à F497, F503 |
 | **`28a`** | **Bases, village et Colisée après le lot 23, vraies captures** | F289, F291, F292, F397, F399, F403, F405 à F408 |
 | **`28b`** | **Les 12 biomes avant et après le lot 23, vraies captures** | F81, F92, F410 à F413 |
 | **`28c`** | **Éclosion, fusion et Rebirth, image par image** | F427, F429, F437 (avant correction) |
@@ -75,7 +83,7 @@ renvoient à cette liste.
 ## Questions pour ChatGPT
 
 1. Planches `26` et `27d` : les nouvelles interfaces sont-elles propres, claires et cohérentes ? Quel écran reste le moins bon ?
-2. Planches `28a` à `28e` : quels éléments ont encore l'air d'un prototype ?
+2. Planches `29a` à `29d` : quels éléments ont encore l'air d'un prototype ?
 3. Un enfant de dix ans comprend-il chaque écran en deux secondes ? Sinon, lequel et pourquoi ?
 4. Planche `15` : 91 dragons sur 93 sont à facettes, deux sont sculptés. Garder ce style, ou resculpter d'abord les plus vus ?
-5. Planche `28b` : les biomes 10 à 12 réutilisent des décors du jeu recolorés. Est-ce assez beau pour le lancement ?
+5. Planches `28b` et `29c` : les biomes 10 à 12 réutilisent des décors du jeu recolorés. Est-ce assez beau pour le lancement ?

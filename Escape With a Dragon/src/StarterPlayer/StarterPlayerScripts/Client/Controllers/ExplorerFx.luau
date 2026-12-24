@@ -101,6 +101,7 @@ local function update(p: Player, dt: number, now: number, cam: Camera)
 		and text ~= ""
 		and (root.Position - camPos).Magnitude < far
 		and not (p ~= lp and Visuals.Settings.hideOthers)
+		and not Visuals.sansLezards -- pendant une fusion, ils traversaient l'image tout près de la caméra
 		and p:GetAttribute("Entrainement") == nil
 	if visible and root and hum and char then
 		local mounted = p:GetAttribute("Monture") ~= nil

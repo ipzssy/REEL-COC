@@ -413,7 +413,9 @@ local function camera(dt: number, vitesse: number, croisiere: number, elan: numb
 	end
 	local k = 1 - math.exp(-Vol.Camera.Lissage * dt)
 	local enVol = actif and not chute
-	if enVol and not champBase then
+	-- lot 25 : une scène (duel, éclosion) qui commence juste après un vol garde son propre champ, et une vue droite (plus bas)
+	local libre = cam.CameraType == Enum.CameraType.Custom
+	if enVol and libre and not champBase then
 		champBase = cam.FieldOfView
 	end
 	local frac = if enVol
@@ -426,10 +428,10 @@ local function camera(dt: number, vitesse: number, croisiere: number, elan: numb
 			- SC.ChampBase
 			+ (if reduit() then 0 else SP.ChampPassage * math.max(0, 1 - (os.clock() - passageA) / SP.DureePassage))
 		else (champBase or cam.FieldOfView)
-	k = SensationsVol.lissage(SC.LissageChamp, dt)
-	cam.FieldOfView += (champCible - cam.FieldOfView) * k
-	k = 1 - math.exp(-Vol.Camera.Lissage * dt)
-	if not enVol and champBase and math.abs(cam.FieldOfView - champBase) < 0.2 then
+	if libre then
+		cam.FieldOfView += (champCible - cam.FieldOfView) * SensationsVol.lissage(SC.LissageChamp, dt)
+	end
+	if libre and not enVol and champBase and math.abs(cam.FieldOfView - champBase) < 0.2 then
 		cam.FieldOfView = champBase
 		champBase = nil
 	end
@@ -744,7 +746,12 @@ function VolFx.start()
 	-- de l'image précédente, pour que la direction demandée ne dépende jamais de lui (pas de virage qui s'entretient).
 	RunService:BindToRenderStep("VolCameraAvant", Enum.RenderPriority.First.Value, function()
 		local cam = Workspace.CurrentCamera
-		if cam and focusApplique and math.abs(anticipationAppliquee) > 1e-5 then
+		if
+			cam
+			and focusApplique
+			and math.abs(anticipationAppliquee) > 1e-5
+			and cam.CameraType == Enum.CameraType.Custom
+		then
 			local f = focusApplique :: Vector3
 			cam.CFrame = CFrame.new(f) * CFrame.Angles(0, -anticipationAppliquee, 0) * CFrame.new(-f) * cam.CFrame
 		end
@@ -784,8 +791,8 @@ function VolFx.start()
 		end
 		local cible = if enVol then SensationsVol.roulisCamera(etat.roulis, moinsDeMouvements, SC :: any) else 0
 		rollCam += (cible - rollCam) * (1 - math.exp(-Vol.Camera.Lissage * dt))
-		if cam and math.abs(rollCam) > 0.0005 then
-			cam.CFrame *= CFrame.Angles(0, 0, rollCam)
+		if cam and math.abs(rollCam) > 0.0005 and cam.CameraType == Enum.CameraType.Custom then
+			cam.CFrame *= CFrame.Angles(0, 0, rollCam) -- sur la vue fixe d'une scène, ces roulis s'additionnaient
 		end
 	end)
 end

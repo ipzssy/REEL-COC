@@ -128,12 +128,7 @@ local function masquer(): (() -> (), () -> ())
 	end
 	local locaux = Workspace:FindFirstChild("VisuelsLocaux")
 	for _, m in if locaux then locaux:GetChildren() else {} do
-		if
-			m.Name == "Compagnon"
-			or m.Name == "Monture"
-			or m.Name == "Explorateur"
-			or string.sub(m.Name, 1, 5) == "Selle"
-		then
+		if m.Name == "Compagnon" or m.Name == "Monture" or string.sub(m.Name, 1, 5) == "Selle" then
 			ajouter(m)
 		end
 	end

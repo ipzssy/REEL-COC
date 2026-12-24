@@ -95,6 +95,13 @@ local function vraiModele(hote: Frame, dessin: ImageLabel?, sp: any, mutation: s
 		end
 		return
 	end
+	-- « Voir en grand » : rien n'a préparé ce modèle. Le dessin de la liste reste jusqu'à lui (la carte s'ouvrait vide plus d'une
+	-- seconde) ; le dragon de départ n'en a pas : l'anneau tourne tout de suite
+	local menu = ecran.Name == "HUD"
+	local avant = if menu then dessin else nil
+	if avant then
+		avant.Visible = true
+	end
 	local o = grandModele(ecran, sp, mutation, depart, fond)
 	if not Apercu.existe(o) then
 		task.wait(0.15) -- la carte et ses effets se construisent dans la même image : pas un modèle de plus à ce moment-là
@@ -103,22 +110,28 @@ local function vraiModele(hote: Frame, dessin: ImageLabel?, sp: any, mutation: s
 		return -- carte déjà refermée
 	end
 	local vp = Apercu.montrer(hote, UDim2.new(), UDim2.fromScale(1, 1), o)
-	vp.ImageTransparency = 0
+	vp.ImageTransparency = if avant then 0.98 else 0
 	local attente = vp:FindFirstChild("Chargement") :: Frame?
 	if attente then
-		attente.Visible = false -- pas d'anneau qui tourne sur une récompense, sauf si la connexion traîne
-		task.delay(2, function()
+		attente.Visible = menu and not avant -- pas d'anneau sur une récompense, sauf si le modèle tarde
+		task.delay(if avant then 2 else 0.6, function()
 			attente.Visible = true
 		end)
 		attente.Destroying:Wait() -- modèle prêt, téléchargement raté ou carte fermée
 		task.wait()
 	end
-	if vp.Parent == hote and not vp.Visible then
+	if vp.Parent ~= hote then
+		return
+	end
+	if not vp.Visible then
 		if dessin then
 			dessin.Visible = true
 		else
 			vp.Visible = true -- dragon de départ : aucun dessin, le modèle incomplet vaut mieux que rien
 		end
+	elseif avant then
+		vp.ImageTransparency = 0
+		avant.Visible = false
 	end
 end
 -- Lot 25 : un aperçu n'est dessiné qu'une seconde après son arrivée à l'écran. Les scènes l'y posent d'avance, presque
@@ -209,6 +222,7 @@ function Cartes.vue(parent: Instance, l: number, h: number, o: { [string]: any }
 				fond = c,
 				recul = 0.95,
 				fixe = true,
+				seul = true,
 				modele = function()
 					return ModelFactory.dragon(sp, mutation, true)
 				end,

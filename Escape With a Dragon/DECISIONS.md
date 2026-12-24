@@ -1,5 +1,18 @@
 # DECISIONS.md
 
+## [P] 2026-12-24 — Troisième séance 3D et lot 25 (à valider par le propriétaire sur les planches `29a` à `29h`)
+- Lueurs des créatures : réglées pour être justes entre 10 et 80 studs (`Neon.creature`), un peu trop franches de tout près.
+- Portes des biomes : les lettres sculptées des portes 1 à 9 laissent la place au nom gravé des portes 10 à 12, plus net et mieux
+  aligné ; même écriture partout.
+- Rebirth : la caméra finit derrière le joueur, côté cour, puis un noir d'un tiers de seconde ; elle ne passe plus sous le crâne.
+- Nuit : les biomes 10 et 11 seulement sont éclaircis. Un joueur n'y est la nuit que quelques secondes, ou avec un œuf en main.
+- Biomes : structure, chemins, nids et gardiens inchangés. Onze petits décors retirés un par un (`CHOISIS` dans
+  `tools/pieds_monde9.py`) : six dalles de roche en l'air (2, 6, 8), un pin et un champignon de la forêt, la corniche de neige devant
+  la cascade du biome 5, le nuage qui bouchait le repaire des biomes 9 et 12, les roseaux sous la patte du gardien des biomes 4
+  et 10. Cinq chutes tournent autour de leur île : elles perçaient une falaise ou une autre île.
+- Retour arrière : lot 24 (commit fac9588), version 466 de la place. Anciens maillages : `ETAPE = "annuler"` dans chacun des outils
+  `tools/studio/install_monde9_lot25*.luau` et `install_cous_gardiens.luau`.
+
 ## [P] 2026-12-24 — Deuxième séance 3D et lot 24 (à valider par le propriétaire sur les planches `28d` et `28e`)
 - Pièces lumineuses : on écrit la couleur que le joueur doit voir, `Util/Neon` calcule celle à donner à Roblox. L'or du jeu est un
   or orangé, plus un jaune citron. Toute nouvelle pièce au néon passe par ce module.

@@ -1,6 +1,6 @@
 # CHANGELOG.md
 
-## Audit avant lancement — 2026-12-22 au 24 (lots 8 à 24 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
+## Audit avant lancement — 2026-12-22 au 24 (lots 8 à 25 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
 
 - **Sauvegardes et serveur** : l'absence est mesurée une fois et gardée jusqu'au calcul des gains ; les orbes du collecteur
   gardent leur valeur ; un retour rapide ne perd plus les orbes au-delà de 60 ; orbes en vol créditées au départ ; entrée
@@ -93,7 +93,7 @@
   - Haut de l'écran : un seul message à la fois ; l'annonce d'un œuf rare attend la fin du trajet ou de la scène (F432, F433).
   - Incubateurs pleins avec un œuf prêt : l'invite propose d'éclore, au lieu d'annoncer « Ranger » (F431).
   - Outils : le monde se construit et se regarde hors de Studio (`tools/apercu`) ; essais `decorbiomes` et `liste`.
-- **Lot 24, deuxième séance 3D puis corrections** (F434 à F482 ; planches `28d` et `28e` ; image encore à regarder dans Roblox).
+- **Lot 24, deuxième séance 3D puis corrections** (F434 à F482 ; planches `28d` et `28e`, vraies captures après corrections : `29a` à `29d`).
   - Couleurs : Roblox éclaircit et sature les pièces lumineuses, l'or devenait jaune citron et les teintes pâles devenaient
     blanches. Loi mesurée puis inversée (`Util/Neon`), appliquée partout : bases, village, Colisée, biomes, piste, tornades, yeux et
     cristaux des 93 dragons et 60 lézards.
@@ -109,6 +109,22 @@
     des portes attachés, temple des biomes 9 et 12 écarté du gardien ; 57 maillages retouchés dans Studio
     (`tools/studio/install_monde9_lot24.luau`), anciens numéros gardés.
   - Outils : filmer et photographier une séance en une fois (`tools/seance`).
+- **Lot 25, troisième séance 3D puis corrections** (F486 à F514 ; planches `29e` à `29h` ; image encore à regarder dans Roblox).
+  - Gardiens : une pièce de cou pour chacun des douze (`tools/studio/install_cous_gardiens.luau`) ; la tête flottait devant un cou
+    creux pendant le rugissement. Nom placé au-dessus de la tête levée.
+  - Couleurs : l'air de la scène fait virer les lueurs jaune pâle au saumon ; `Neon.creature` en tient compte. Stade 11 des tornades,
+    cristaux de nuit, traînées des tornades.
+  - Bases, village, Colisée : têtes et griffes de pierre toujours là au retour d'une expédition, enseigne « Vente » derrière son
+    tapis, paniers creux, emplacements fermés en vrais rochers, bordures, fontaine, seuils, bannières de la porte du Colisée.
+  - Scènes : le vrai dragon dès l'ouverture des cartes d'éclosion et de fusion, rareté écrite sous lui, fin du Rebirth côté cour,
+    caméra du duel posée tout de suite, chiffres empilés, compte à rebours de l'incubateur d'accord avec la pierre gravée.
+  - Fenêtres : une seule image par fiche de dragon, portraits de lézards entiers, bulle « Nouveau dragon » après la scène.
+  - Biomes : 24 maillages retouchés dans Studio (`tools/studio/install_monde9_lot25*.luau`, anciens numéros gardés), chutes des îles
+    volantes refaites, panneaux des portes 7, 8 et 11 suspendus, un seul nom gravé par porte, nuit plus claire aux biomes 10 et 11.
+  - Relecture du code : neuf défauts corrigés puis rejoués en jeu (F506 à F514), dont la carte « Voir en grand » vide une seconde, le
+    duel filmé penché après un vol ou dans le vide pendant une éclosion, l'enseigne de vente sur le passage des grands lézards et la
+    margelle de la fontaine sans collision.
+  - Outils : l'aperçu calculé applique la loi mesurée du néon (`tools/apercu/rendre.py`).
 - **Tests** : nouvelles suites `arene_serveur`, `absence`, `incubateurs`, `appareil`, `onglets`, `depart`, `graphismes`,
   `annonces`, `formedecor`.
 - Rectification : le message du commit 3c8d2a2 annonce « 33 textes et 21 textes d'économie corrigés ». Deux points n'ont pas été

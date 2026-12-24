@@ -560,10 +560,11 @@ local function elementBurst(at: Attachment, family: string, color: Color3, amoun
 	e:Emit(math.floor(70 * amount))
 end
 
-local function cameraShake(cam: Camera, base: CFrame, amount: number, duration: number)
+-- s'arrête avec l'écran de la scène : un duel qui commence prend la caméra, et `skipRequested` repasse à faux aussitôt
+local function cameraShake(gui: ScreenGui, cam: Camera, base: CFrame, amount: number, duration: number)
 	task.spawn(function()
 		local t0 = os.clock()
-		while os.clock() - t0 < duration and not skipRequested do
+		while os.clock() - t0 < duration and not skipRequested and gui.Parent do
 			local k = 1 - (os.clock() - t0) / duration
 			cam.CFrame = base
 				* CFrame.new(
@@ -845,7 +846,7 @@ local function play(r: Reveal)
 			end
 		end
 		if tier >= 3 and GraphicsProfile.secousses then
-			cameraShake(cam, cam.CFrame, 0.25, 0.8 / speed)
+			cameraShake(gui, cam, cam.CFrame, 0.25, 0.8 / speed)
 		end
 		ok = ok and wait_(0.35, speed)
 		-- suspense (raretés hautes) : l'œuf se fige, sa lumière culmine, un instant de silence avant l'explosion
