@@ -134,14 +134,16 @@ end
 
 -- Audit (F80) : l'export de Blender perd la transparence des matières lumineuses, tout devenait un néon opaque (écume des
 -- cascades en blocs blancs aveuglants, rayons du palais solaire en rideau jaune). Réglée ici d'après le nom de la pièce ;
--- mat = matière ordinaire au lieu du néon ; ton = couleur assombrie.
-local VOILES: { { nom: string, transparence: number, mat: boolean?, ton: number? } } = {
+-- mat = matière ordinaire au lieu du néon ; ton = couleur assombrie ; couleur = autre couleur que celle du nom.
+local VOILES: { { nom: string, transparence: number, mat: boolean?, ton: number?, couleur: Color3? } } = {
 	{ nom = "_glow_f9fcff$", transparence = 0.12, mat = true }, -- écume
 	{ nom = "_glow_f5faff$", transparence = 0.78, mat = true }, -- embrun
 	{ nom = "^U_Cascade.*_glow_f3fbff$", transparence = 0.45 }, -- filets d'eau et ondes
 	{ nom = "^U_PalaisSolaire_glow_fff2c0$", transparence = 0.9 }, -- rayons
 	{ nom = "Aurore", transparence = 0.85 }, -- CQ V9 : voile léger (Monde9Fx l'efface hors du biome 5)
-	{ nom = "U_Fissures", transparence = 0.6 }, -- CQ V9 : fissures du biome 6 trop agressives (traits rouges vifs)
+	-- lot 25 : translucides (CQ V9), leurs tronçons se doublaient à chaque raccord et la lave virait à la moutarde ; pleines, et
+	-- plus orange que la rivière
+	{ nom = "U_Fissures", transparence = 0, couleur = Color3.fromRGB(255, 145, 32) },
 	-- lot 23 : chutes des îles volantes (blocs bleus aveuglants), halo des nids électriques, cœur du temple céleste
 	{ nom = "^[ML]_ile.*_glow_c2ecff$", transparence = 0.35, mat = true }, -- seulement si la nappe manque (voir CHUTES)
 	{ nom = "^U_Nid7_.*_glow_dff3ff$", transparence = 0.65 },
@@ -232,8 +234,8 @@ local function style(p: MeshPart, class: { any }, size: Vector3, sommet: Color3?
 				if v.mat then
 					p.Material = Enum.Material.SmoothPlastic
 				end
-				local ton = v.ton or 1
-				p.Color = Color3.new(p.Color.R * ton, p.Color.G * ton, p.Color.B * ton)
+				local ton, c = v.ton or 1, v.couleur or p.Color
+				p.Color = Color3.new(c.R * ton, c.G * ton, c.B * ton)
 				break
 			end
 		end
@@ -371,13 +373,21 @@ end
 -- Lot 24 : les chutes des îles volantes (biomes 9 et 12) étaient des pavés de néon bleu, dont plusieurs finissaient dans le
 -- vide. Nappe courbe de la cascade du biome 5, tournée vers le large, jusqu'au relief ou au nuage d'en dessous.
 -- Hauteur du pied de chaque chute, dans l'ordre des pièces ; -1 = retirée (elle était enfouie dans la falaise).
+-- Lot 25 : relevée sur le sol, l'île ou le nuage qui la reçoit, version lointaine comprise (plus basse de 3 à 6 studs).
 local CHUTES: { [string]: { number } } = {
-	M_ile_glow_c2ecff = { 31, 43, 43, 44, -1, 36, -1, 44, 44, 45 },
-	M_ile_grande_glow_c2ecff = { -1, 42, 0, 45, 42, 45, 34, 66 },
+	M_ile_glow_c2ecff = { 50.9, 43.7, 88, 42.7, -1, 34.5, -1, 43, 44, 45.9 },
+	M_ile_grande_glow_c2ecff = { -1, 42.6, 4, 45.1, 72.4, 38.5, 6.2, 66.8 },
 }
--- celles qui ne tombent sur rien (bord du monde au biome 12) finissent dans un petit nuage
-local CHUTE_NUAGE: { [string]: number } = { M_ile_glow_c2ecff = 6, M_ile_grande_glow_c2ecff = 8 }
+-- lot 25 : degrés dont une chute tourne autour de son île. Ces cinq-là perçaient la falaise du biome 10 ou une autre île.
+local CHUTE_TOUR: { [string]: { [number]: number } } = {
+	M_ile_glow_c2ecff = { [1] = 26, [3] = -18, [4] = 90, [6] = 60, [8] = 210 },
+}
+-- au bord du monde (biome 12), celle-ci ne tombe sur rien : elle finit dans un petit nuage
+local CHUTE_NUAGE: { [string]: number } = { M_ile_grande_glow_c2ecff = 8 }
 local NAPPE = Vector3.new(46.35, 95.19, 34.36) -- cascade du biome 5 : eau de 16 studs de large, qui avance vers +X
+-- lot 25 : chute taillée pour les îles (tools/studio/install_monde9_lot25_chutes.luau), même unité : largeurs, avance de son
+-- milieu devant le bord de l'île, hauteur au-dessus de l'ancien pavé (elle passe par-dessus l'herbe)
+local CHUTE_ILE = { x = 23.5, z = 24, avance = 4.75, haut = 1.9 }
 local EAU_CHUTE = { Color3.fromRGB(222, 236, 248), Color3.fromRGB(204, 206, 255) } -- biomes 9 et 12
 
 -- Lot 24 : panneaux de porte dont l'arche (4, 5) ou les cristaux penchés (8) coupaient les coins. Cadre, lettres et plaques
@@ -390,11 +400,18 @@ local PANNEAUX: { [number]: { descente: number, echelle: number } } = {
 local PANNEAU_Y = 31 -- milieu des panneaux dans toutes les maquettes
 -- Panneaux qui flottaient 7 à 10 studs sous leur arche. Forêt : deux lianes feuillues (forme « Tige ») ; volcan et royaume
 -- céleste : deux tiges de métal. x : écart au milieu ; haut : dessous de l'arche à cet endroit.
-local SUSPENTES: { [number]: { x: number, haut: number, metal: Color3? } } = {
+-- Lot 25 : la vallée électrique n'a pas d'arche, une poutre (sa longueur) va d'un pylône à l'autre ; aux grottes de cristal,
+-- chaque barre finit dans le cristal penché de son côté et en a la couleur (gauche, droite).
+type Suspente = { x: number, haut: number, metal: Color3?, poutre: number?, cristal: { string }? }
+local SUSPENTES: { [number]: Suspente } = {
 	[2] = { x = 17, haut = 45 },
 	[6] = { x = 17, haut = 43.5, metal = Color3.fromRGB(70, 58, 60) },
+	[7] = { x = 17, haut = 40.5, metal = Color3.fromRGB(139, 143, 162), poutre = 91 },
+	[8] = { x = 19, haut = 40.5, cristal = { "7fe6ff", "ff79e6" } },
 	[9] = { x = 17, haut = 46.5, metal = Color3.fromRGB(255, 176, 62) },
 }
+
+local LAMPES_CITADELLE = { 37, 113 } -- lot 25 : lampes des deux tours (biome 7), en z depuis le centre
 
 -- Lot 23 : réglages propres à un biome (couleur multipliée par celles du maillage)
 local MONUMENT_12 = Color3.new(0.84, 0.79, 1)
@@ -834,22 +851,31 @@ local function chute(
 	bas: number,
 	decalage: Vector3,
 	nuit: boolean,
-	nuage: boolean
+	nuage: boolean,
+	tour: number
 ): boolean
-	local f5 = meshFolder(5)
-	local src = f5 and f5:FindFirstChild("U_Cascade5_vc", true)
+	local haut = p.cf.Y + p.size.Y / 2
+	local large = math.max(p.size.X, p.size.Z) / 16 -- l'eau garde la largeur de l'ancien pavé
+	local src, taille, avance = f:FindFirstChild("M_ile_glow_c2ecff", true), nil, nil
+	if src and src:GetAttribute("Retouche5") then
+		haut += CHUTE_ILE.haut * large
+		taille, avance = Vector3.new(CHUTE_ILE.x * large, haut - bas, CHUTE_ILE.z * large), CHUTE_ILE.avance * large
+	else
+		local f5 = meshFolder(5)
+		src = f5 and f5:FindFirstChild("U_Cascade5_vc", true)
+		taille, avance = Vector3.new(NAPPE.X * large, haut - bas, NAPPE.Z * large), NAPPE.X * large * 0.42
+	end
 	if not src or not src:IsA("MeshPart") then
 		return false
 	end
-	local haut = p.cf.Y + p.size.Y / 2
-	local large = math.max(p.size.X, p.size.Z) / 16 -- l'eau garde la largeur de l'ancien pavé
-	local taille = Vector3.new(NAPPE.X * large, haut - bas, NAPPE.Z * large)
-	local sens = Vector3.new(p.cf.X - ile.cf.X, 0, p.cf.Z - ile.cf.Z).Unit -- du milieu de l'île vers le large
-	local bord = Vector3.new(p.cf.X, (haut + bas) / 2, p.cf.Z) + decalage
+	local milieu = ile.cf.Position
+	local rayon = CFrame.Angles(0, -math.rad(tour), 0) * Vector3.new(p.cf.X - milieu.X, 0, p.cf.Z - milieu.Z)
+	local sens = rayon.Unit -- du milieu de l'île vers le large
+	local bord = Vector3.new(milieu.X + rayon.X, (haut + bas) / 2, milieu.Z + rayon.Z) + decalage
 	local eau = src:Clone()
 	eau.Name = nom
 	eau.Size = taille
-	eau.CFrame = CFrame.fromMatrix(bord + sens * taille.X * 0.42, sens, Vector3.yAxis)
+	eau.CFrame = CFrame.fromMatrix(bord + sens * avance, sens, Vector3.yAxis)
 	style(eau, { "vc" }, taille)
 	eau.Color = EAU_CHUTE[if nuit then 2 else 1]
 	eau.CastShadow = false
@@ -861,7 +887,7 @@ local function chute(
 		local pied = modele:Clone()
 		pied.Name = "NuageChute"
 		pied.Size = Vector3.new(30, 12, 18)
-		pied.CFrame = CFrame.new(bord + sens * taille.X * 0.6 + Vector3.new(0, bas - bord.Y, 0))
+		pied.CFrame = CFrame.new(bord + sens * (avance + 3 * large) + Vector3.new(0, bas - bord.Y, 0))
 		style(pied, { "vc" }, pied.Size)
 		pied.Color = if nuit then Color3.new(0.86, 0.83, 1) else Color3.new(1, 1, 1)
 		pied.CastShadow = false
@@ -873,36 +899,62 @@ local function chute(
 end
 
 -- Tiennent un panneau à son arche (voir SUSPENTES)
-local function suspentes(folder: Instance, source: number, porte: number): number
+local function suspentes(
+	folder: Instance,
+	source: number,
+	porte: number,
+	pan: { descente: number, echelle: number },
+	lueur: (string) -> string
+): number
 	local t = SUSPENTES[source]
 	if not t then
 		return 0
 	end
-	local poses, bas = 0, PANNEAU_Y + 3.6
-	for _, x in { -t.x, t.x } do
-		local pied = CFrame.new(x, bas, porte + 0.9)
-		local s: BasePart? = nil
-		if t.metal then
-			local barre = Instance.new("Part")
-			barre.Name = "SuspentePanneau"
-			barre.Shape = Enum.PartType.Cylinder
-			barre.Size = Vector3.new(t.haut - bas, 0.9, 0.9)
-			barre.CFrame = pied * CFrame.new(0, (t.haut - bas) / 2, 0) * CFrame.Angles(0, 0, math.pi / 2)
-			style(barre :: any, { "vc" }, barre.Size)
-			barre.Color = t.metal
-			barre.Material = Enum.Material.Metal
-			barre.Parent = folder
-			s = barre
-		else
-			local ampleur = Vector3.new(22, (t.haut - bas) * 1.2, 22) -- la fleur de la forme « Tige » se perd dans l'arche
-			s = Build.forme(folder, "LianePanneau", "Tige", ampleur, pied * CFrame.Angles(0, x, 0), Color3.new(1, 1, 1))
-		end
+	local poses, bas = 0, PANNEAU_Y - pan.descente + 3.6 * pan.echelle
+	local long = t.haut - bas
+	local function finir(s: BasePart?)
 		if s then
 			s.CastShadow = false
 			s:SetAttribute("M9Lod", 4)
 			CollectionService:AddTag(s, "M9Lod")
 			poses += 1
 		end
+	end
+	local function barre(forme: Enum.PartType, taille: Vector3, cf: CFrame): BasePart
+		local p = Instance.new("Part")
+		p.Name = "SuspentePanneau"
+		p.Shape = forme
+		p.Size = taille
+		p.CFrame = cf
+		style(p :: any, { "vc" }, taille)
+		if t.metal then
+			p.Color = t.metal
+			p.Material = Enum.Material.Metal
+		end
+		p.Parent = folder
+		finir(p)
+		return p
+	end
+	for i, x in { -t.x, t.x } do
+		local pied = CFrame.new(x, bas, porte + 0.9)
+		local milieu = pied * CFrame.new(0, long / 2, 0)
+		if t.metal then
+			barre(Enum.PartType.Cylinder, Vector3.new(long, 0.9, 0.9), milieu * CFrame.Angles(0, 0, math.pi / 2))
+		elseif t.cristal then
+			-- une arête devant : elle se lit comme un cristal taillé, pas comme un tuyau
+			local taillee =
+				barre(Enum.PartType.Block, Vector3.new(0.9, long, 0.9), milieu * CFrame.Angles(0, math.pi / 4, 0))
+			verreColore(taillee, Color3.fromHex(lueur(t.cristal[i])))
+			taillee.Transparency = 0 -- verre dans verre : son bout caché semblait passer devant le cristal
+		else
+			local ampleur = Vector3.new(22, long * 1.2, 22) -- la fleur de la forme « Tige » se perd dans l'arche
+			finir(
+				Build.forme(folder, "LianePanneau", "Tige", ampleur, pied * CFrame.Angles(0, x, 0), Color3.new(1, 1, 1))
+			)
+		end
+	end
+	if t.poutre then
+		barre(Enum.PartType.Block, Vector3.new(t.poutre, 1.3, 1.3), CFrame.new(0, t.haut, porte + 0.9))
 	end
 	return poses
 end
@@ -970,8 +1022,8 @@ function Monde9.apply(model: Model, index: number): boolean
 		local n = d.names[p.k]
 		local nom = n[1] :: string
 		vues[nom] = (vues[nom] or 0) + 1
-		if va and nom:find("^U_Txt") then
-			continue -- nom du biome d'origine : le vrai nom est gravé plus bas
+		if nom:find("^U_Txt") then
+			continue -- lot 25 : lettres fines des portes 1 à 9 ; le nom est gravé plus bas, même écriture sur les douze portes
 		end
 		if blocksGameplay(nom, p.cf.Position, source, p.size) or absent(nom, p.cf.Position) then
 			retires += 1
@@ -988,7 +1040,9 @@ function Monde9.apply(model: Model, index: number): boolean
 			if bas < 0 then
 				retires += 1
 				continue
-			elseif chute(folder, f, nom, p, ile, bas, decalage, va ~= nil, CHUTE_NUAGE[nom] == k) then
+			end
+			local nuit, tour = va ~= nil, CHUTE_TOUR[nom] and CHUTE_TOUR[nom][k] or 0
+			if chute(folder, f, nom, p, ile, bas, decalage, nuit, nuit and CHUTE_NUAGE[nom] == k, tour) then
 				count += 1
 				continue
 			end
@@ -1005,10 +1059,6 @@ function Monde9.apply(model: Model, index: number): boolean
 			-- biomes. Étiré de moins de 1 % et recentré : les reliefs se rejoignent.
 			taille = Vector3.new(taille.X, taille.Y, Layout.BiomeLength + 0.4)
 			cf = CFrame.new(cf.X, cf.Y, centre.Z) * cf.Rotation
-		elseif nom:find("^U_Txt") then
-			-- lot 23 : lettres épaisses d'un demi-stud ; de biais, leur tranche doublait chaque titre de porte
-			taille = Vector3.new(taille.X * pan.echelle, taille.Y * pan.echelle, 0.08)
-			cf = (cf + dyPanneau + Vector3.new(0, (cf.Y - PANNEAU_Y) * (pan.echelle - 1), 0)) * CFrame.new(0, 0, -0.15)
 		elseif nom:find("^U_Panneau") then
 			taille = Vector3.new(taille.X * pan.echelle, taille.Y * pan.echelle, taille.Z)
 			cf += dyPanneau
@@ -1047,9 +1097,6 @@ function Monde9.apply(model: Model, index: number): boolean
 		if va and (n[2] == "vc" or n[2] == "verre") then
 			part.Color = Color3.new(va.Teinte[1], va.Teinte[2], va.Teinte[3]) -- multiplie les couleurs par sommet
 		end
-		if nom:find("^U_Txt") then
-			part.Color = Color3.fromRGB(235, 230, 220) -- blanc plein : le néon débordait des lettres
-		end
 		for _, r in REGLAGES do
 			if r.biome == index and n[2] == "vc" and nom:find(r.nom) then
 				part.Color = r.couleur
@@ -1072,6 +1119,18 @@ function Monde9.apply(model: Model, index: number): boolean
 			haut:SetAttribute("Ensemble", if ensembles[p] then -ensembles[p] else nil) -- s'efface sans le nid du bas
 			haut.Parent = folder
 			count += 1
+		elseif nom == "U_Tour_tesla_glow_ffe86a" then
+			-- lot 25 : les deux tours de la citadelle ont la même lampe, mais l'export l'a soudée à leur charpente mate : elle
+			-- restait jaune citron et éteinte. La vraie lampe, à peine plus grande, la recouvre
+			for _, z in LAMPES_CITADELLE do
+				local lampe = part:Clone()
+				lampe.Name = "U_CitadelleTesla_glow_ffe86a"
+				lampe.Size = taille * 1.03
+				lampe.CFrame = CFrame.new(centre + Vector3.new(112, 43.71, z)) * CFrame.Angles(0, -math.pi / 2, 0)
+				lampe:SetAttribute("Ensemble", ensembles[places.U_CitadelleTesla_vc[1]])
+				lampe.Parent = folder
+				count += 1
+			end
 		end
 		count += 1
 		if count % 200 == 0 then
@@ -1138,17 +1197,15 @@ function Monde9.apply(model: Model, index: number): boolean
 		true,
 		pan.echelle
 	)
-	if va then
-		plaque(
-			folder,
-			"PanneauNom",
-			string.format("%d. %s", index, capitales(Catalog.Biomes[index].name)), -- comme les panneaux sculptés 2 à 9
-			CFrame.new(0, PANNEAU_Y, porte + 2.3) * CFrame.Angles(0, math.pi, 0) + dyPanneau,
-			false,
-			pan.echelle
-		)
-	end
-	count += suspentes(folder, source, porte)
+	plaque(
+		folder,
+		"PanneauNom",
+		string.format("%d. %s", index, capitales(Catalog.Biomes[index].name)),
+		CFrame.new(0, PANNEAU_Y, porte + 2.3) * CFrame.Angles(0, math.pi, 0) + dyPanneau,
+		false,
+		pan.echelle
+	)
+	count += suspentes(folder, source, porte, pan, lueur)
 	retire(model, index)
 	berges(model, index, source)
 	if index == 1 then

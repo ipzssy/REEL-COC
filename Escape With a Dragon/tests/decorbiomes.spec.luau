@@ -194,6 +194,8 @@ return function(T)
 	end
 	-- dessous de l'arche au-dessus des coins du panneau, mesuré sur les maillages ; demi-largeur libre
 	local ARCHE = { [4] = { 33.8, 24.1 }, [5] = { 31.6, 24.1 }, [8] = { 32.6, 21.6 } }
+	-- lot 25 : portes 7 et 8 (et 11) accrochées aussi ; la vallée électrique a deux tiges et leur poutre
+	local TIGES = { [6] = 2, [7] = 3, [8] = 2, [9] = 2 }
 	for index = 1, 12 do
 		local source = SOURCE[index]
 		local zc = -200 - (index - 0.5) * Layout.BiomeLength
@@ -201,7 +203,8 @@ return function(T)
 		local model = roblox.Instance.new("Model")
 		T.ok(Monde9.apply(model, index), `biome {index} posé`)
 		local dossier = model:FindFirstChild("Monde9")
-		local citrons, neonsChutes, ensembles, erreurs, chutes, suspentes = {}, 0, {}, {}, 0, 0
+		local citrons, neonsChutes, ensembles, erreurs, chutes = {}, 0, {}, {}, 0
+		local suspentes, pieds, panneau = 0, -math.huge, -math.huge
 		for _, p in dossier:GetChildren() do
 			local nom, pos = p.Name, p.CFrame.Position
 			local hex = nom:match("_glow_(%x+)$")
@@ -226,6 +229,9 @@ return function(T)
 				T.ok(pos.Y - p.Size.Y / 2 > -0.9, `biome {index} : roseaux hors de l'eau`)
 			elseif nom == "SuspentePanneau" then
 				suspentes += 1
+				if math.abs(pos.X) > 5 then -- pas la poutre
+					pieds = math.max(pieds, pos.Y - math.max(p.Size.X, p.Size.Y) / 2)
+				end
 			end
 			-- panneau de porte : cadre, plaque et lettres ensemble, sous l'arche
 			local lim = ARCHE[source]
@@ -233,6 +239,7 @@ return function(T)
 				local haut, large = pos.Y + p.Size.Y / 2, math.abs(pos.X) + p.Size.X / 2
 				T.ok(math.abs(pos.Z - porte) < 3 and haut > 28, `biome {index} : {nom} à la porte`)
 				T.ok(not lim or (haut <= lim[1] and large <= lim[2]), `biome {index} : {nom} sous l'arche`)
+				panneau = math.max(panneau, haut)
 			end
 			local e = p:GetAttribute("Ensemble")
 			if e then
@@ -261,7 +268,13 @@ return function(T)
 		end
 		T.eq(table.concat(erreurs, " ; "), "", `biome {index} : chaque lueur liée à son seul décor`)
 		T.ok(n >= 3, `biome {index} : {n} décors liés à leurs lueurs`)
-		T.eq(suspentes, if source == 6 or source == 9 then 2 else 0, `biome {index} : tiges du panneau`)
+		T.eq(suspentes, TIGES[source] or 0, `biome {index} : tiges du panneau`)
+		T.ok(pieds < panneau, `biome {index} : tiges plantées dans le panneau ({pieds} < {panneau})`)
+		-- lot 25 : une seule écriture sur les douze portes (le nom gravé), plus de lettres sculptées
+		local titre =
+			dossier:FindFirstChild("PanneauNom"):FindFirstChildWhichIsA("SurfaceGui"):FindFirstChild("TextLabel")
+		T.ok(titre.Text:find(`^{index}%. %u[^%l]+$`) ~= nil, `biome {index} : porte « {titre.Text} »`)
+		T.ok(dossier:FindFirstChild("U_Txt_glow_fffbf3") == nil, `biome {index} : pas de lettres sculptées en plus`)
 		if source == 9 then
 			T.eq(chutes, 15, `biome {index} : chutes des îles`)
 			T.eq(neonsChutes, 0, `biome {index} : chutes sans néon`)

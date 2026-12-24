@@ -17,8 +17,18 @@ VOLANTS = re.compile(r"^(nuage|roc_flottant|ile|aiguilles|corniche|arche|nenupha
 MASSIFS = re.compile(r"^(rocher|roc_[lm]|congere|basalte|orgue|obsidienne|geode_\w+_g$|aiguilles_givre_g)")
 CRISTAUX = re.compile(r"^(cristal|geode)")  # poussent sur les parois : retirés seulement si la moitié du dessous est en l'air
 PAROI, ABRUPT = 45, 52  # degrés
-# cactus dans l'eau de l'oasis et cactus avalé par un rocher : le relief ne le dit pas (rangs de Monde9Data)
-CHOISIS = {2: (21, 197, 331, 343, 345), 3: (5, 29, 121), 6: (470, 480), 8: (829,)}
+# cactus dans l'eau de l'oasis, cactus avalé par un rocher ; lot 25 : corniche de neige en travers de la cascade du biome 5,
+# roseaux sous la patte levée du gardien (4 et 10), nuage qui bouchait la moitié du repaire (9 et 12), rochers en l'air de la
+# forêt. Le relief ne le dit pas (rangs de Monde9Data)
+CHOISIS = {
+    2: (21, 197, 331, 343, 345),
+    3: (5, 29, 121),
+    4: (519,),
+    5: (83,),
+    6: (470, 480),
+    8: (829,),
+    9: (272,),
+}
 PAS = 1.0
 
 
@@ -120,7 +130,12 @@ for b in range(1, 10):
     bilan = []
     for modele, classes in objets.items():
         ref = "M_%s_vc" % modele
-        if ref not in classes or (VOLANTS.match(modele) and not MASSIFS.match(modele)):
+        if ref not in classes:
+            continue
+        if VOLANTS.match(modele) and not MASSIFS.match(modele):
+            for k, i in enumerate(classes[ref]):  # ceux-là ne touchent pas le sol : seulement les retraits choisis à la main
+                if i in CHOISIS.get(b, ()):
+                    sortie.setdefault(b, {}).update((lignes[k], ("x", 0)) for lignes in classes.values())
             continue
         m = MAILLES[b][ref]
         v = m["v"]

@@ -14,8 +14,9 @@
 --             s'arrêtait au milieu de l'eau (marches et îlot jusqu'au kiosque), dos de la falaise du village habillé ;
 --   désert    oasis : l'eau dépassait de sa rive ; rochers rouges sur la coupure nette avec le marais ;
 --   volcan    rive de rochers et croûtes sombres le long des coulées de lave, îlots sous le nid 2 et le gardien ;
---   cristal   pieds des grands arcs (deux pavés lisses décalés) habillés de roche en couches et de cristaux.
+--   cristal   pieds des grands arcs (deux pavés lisses décalés) habillés de roche en couches (refaite au lot 25) et de cristaux.
 -- Lot 25 (images du vrai jeu) : pont aux couleurs de sa maquette, rive de l'oasis en pente, rochers sur les lames de raccord.
+-- Lot 25 (céleste et primordial) : lampes éteintes de la porte, socle de deux flèches du palais, bec de marbre de deux chutes.
 -- Copies de pièces déjà importées ou formes simples : aucun nouveau maillage, aucune collision, aucune requête, aucun gameplay.
 local CollectionService = game:GetService("CollectionService")
 local Build = require(game.ReplicatedStorage.Shared.Util.Build)
@@ -82,17 +83,13 @@ local MARAIS_LISTE = [[
 1 54.2 -0.6 129.4 8 3.2 6 30 ; 1 81.2 -0.7 129 9 4.2 7 150 ; 1 67 -0.6 128.8 7.4 2.8 5.6 260
 2 42.6 -0.2 126.6 9 5.4 4 15 ; 2 61 -0.2 126 8 4.6 3.6 200 ; 2 76.5 -0.2 125.8 10 6 4.4 170 ; 2 90.5 -0.2 126 9 5.2 4 350
 ]]
--- Biome 8 : pieds des grands arcs, d'après leur maillage : place, largeur du pavé, hauteur du raccord, pile de roche devant
-local ARCS: { { x: number, z: number, l: number, h: number, pile: boolean? } } = {
-	{ x = 102, z = 100, l = 12, h = 43, pile = true },
-	{ x = -102, z = 100, l = 12, h = 43 },
-	{ x = 115, z = 50, l = 14, h = 48.5, pile = true },
-	{ x = -115, z = 50, l = 14, h = 48.5 },
-	{ x = 102, z = -50, l = 12, h = 43 },
-	{ x = -102, z = -50, l = 12, h = 43 },
-	{ x = 115, z = -100, l = 14, h = 48.5 },
-	{ x = -115, z = -100, l = 14, h = 48.5 },
-}
+-- Biome 8 : pieds des grands arcs. Lot 25 : une colonne de falaise entière par pied (dessous enterré), à l'échelle de la
+-- falaise voisine ; elle cache le pavé lisse et son raccord sans noyer les grottes, le repaire ni la cascade.
+local ARCS = { "M_strate8_1_vc", "M_strate8_2_vc" }
+local ARCS_LISTE = [[
+2 104 -35 98 34 92 30 76 ; 1 113 -35 45 34 92 30 104 ; 1 100 -35 -50 38 92 22 90 ; 1 112 -35 -100 30 92 22 90
+1 -100 -35 100 38 92 22 270 ; 1 -112 -35 50 38 92 22 270 ; 1 -100 -35 -47 38 92 22 256 ; 2 -112 -35 -100 38 92 22 256
+]]
 -- Biome 6 : croûtes refroidies (4) sur les tronçons droits et les angles des coulées, puis rive de rochers le long de la
 -- lave qui reste visible. Rien sur le chemin, les nids ni le gardien.
 local DOUVE = { "M_rocher_lave_vc", "M_roc_lave_g_vc", "M_rocher_lave_vc", "M_roc_lave_vc", "M_obsidienne_vc" }
@@ -395,18 +392,9 @@ function Complements.poser(
 		disque("IlotGardien", Vector3.new(61, 0.33, zc - 18), 12, 1.2, dalle)
 		semer(VOLCAN, VOLCAN_LISTE)
 	elseif source == 8 then
-		-- lot 24 : pied des grands arcs. Roche en couches autour du raccord entre les deux pavés, pile de roche devant les deux
-		-- pieds dégagés de droite, et deux cristaux au plus visible, juste après la porte. Ces roches sont plates derrière :
-		-- leur face doit regarder le chemin
-		for _, q in ARCS do
-			local pied = CFrame.new(q.x, 0, zc + q.z) * CFrame.Angles(0, math.rad(if q.x > 0 then 80 else 260), 0)
-			local taille = Vector3.new(q.l * 2.4, 16, q.l * 2.25)
-			copie("M_strate8_1_vc", taille, pied * CFrame.new(0, q.h, 0), 4)
-			if q.pile then
-				local bas = Vector3.new(q.l * 2.2, 37, q.l * 2.1)
-				copie("M_strate8_1_vc", bas, pied * CFrame.new(0, 16.5, 0) * CFrame.Angles(0, 0.2, 0), 4)
-			end
-		end
+		-- pied des grands arcs. Lot 25 : les copies écrasées du lot 24 (14 couches dans 16 studs) se lisaient comme une pile
+		-- de papier et laissaient un trou clair entre elles. Puis deux cristaux au plus visible, juste après la porte
+		semer(ARCS, ARCS_LISTE)
 		for _, q in
 			{
 				{ nom = "M_geode_rose_vc", lueur = "M_geode_rose_glow_ff79e6", x = 96.5, z = 115.5, l = 0.86, a = 0.4 },
@@ -436,6 +424,35 @@ function Complements.poser(
 					p.CastShadow = false
 				end
 			end
+		end
+		-- lot 25 : les deux lampes de la porte, prises dans la pierre de son maillage, restaient éteintes (vert olive).
+		-- Coiffées d'une lampe allumée des autres colonnes, à peine plus grande ; elle s'efface avec la porte
+		local lampe, porte =
+			folder:FindFirstChild("M_colonne_monumentale_glow_ffef9f"), folder:FindFirstChild("U_PorteSolaire9_vc")
+		if lampe and lampe:IsA("BasePart") and porte then
+			for _, x in { -53.85, 54.15 } do
+				local p = lampe:Clone()
+				p.Name = "U_PorteSolaire9_glow_ffef9f"
+				p.Size = Vector3.new(4.33, 4.95, 4.22)
+				p.CFrame = CFrame.new(x, 68.4, zc + 124.05)
+				p:SetAttribute("Ensemble", porte:GetAttribute("Ensemble"))
+				finir(p, 4)
+			end
+		end
+		-- lot 25 : deux flèches du palais s'arrêtaient à un stud du sol, sans pied : même socle que les grandes colonnes
+		local t = if teinte then { 0.84, 0.79, 1 } else { 1, 1, 1 } -- biome 12 : teinte de ses monuments (Monde9, MONUMENT_12)
+		local function couleur(r: number, v: number, b: number): Color3
+			return Color3.fromRGB(r * t[1], v * t[2], b * t[3])
+		end
+		for _, z in { 49.5, 100.5 } do
+			bloc("SocleFleche", Vector3.new(7.4, 2.6, 7.4), CFrame.new(96.5, 1.1, zc + z), couleur(227, 211, 177))
+		end
+		-- lot 25 : deux chutes du palais sortaient du milieu de la paroi, le haut en dents. Bec de marbre au bord du plateau, comme
+		-- les marches de l'escalier : l'eau sort de dessous (la troisième, derrière le palais, ne se voit de nulle part)
+		for _, q in { Vector3.new(103.8, 33.9, 87.9), Vector3.new(127.8, 33.9, 33.7) } do
+			local bec = CFrame.lookAt(q, Vector3.new(148, q.Y, 75)) + Vector3.new(0, 0, zc)
+			bloc("SourcePalais", Vector3.new(12.5, 2.6, 5.4), bec, couleur(246, 238, 219))
+			bloc("SourcePalais", Vector3.new(13.1, 0.6, 6), bec * CFrame.new(0, -1.6, 0), couleur(255, 176, 62))
 		end
 	end
 

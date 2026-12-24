@@ -112,13 +112,22 @@ def matiere(c, m, t, forme):
         x.inputs[2].default_value = lin
         n.links.new(a.outputs[0], x.inputs[1]); n.links.new(x.outputs[0], b.inputs["Base Color"])
     if m == "Neon":
-        b.inputs["Emission Color"].default_value = lin
+        # loi mesurée du néon de Roblox (Shared/Util/Neon.luau) : environ 19 fois le carré de la couleur, sans l'air ni le halo
+        b.inputs["Emission Color"].default_value = tuple(min(1, 19 * x * x) for x in lin[:3]) + (1,)
         b.inputs["Base Color"].default_value = (0, 0, 0, 1)
         if forme:
             for l in list(b.inputs["Base Color"].links):
                 n.links.remove(l)
+            for gain in (None, (19, 19, 19, 1)):
+                y = n.nodes.new("ShaderNodeMixRGB"); y.blend_type = "MULTIPLY"; y.inputs[0].default_value = 1
+                n.links.new(x.outputs[0], y.inputs[1])
+                if gain:
+                    y.inputs[2].default_value, y.use_clamp = gain, True
+                else:
+                    n.links.new(x.outputs[0], y.inputs[2])
+                x = y
             n.links.new(x.outputs[0], b.inputs["Emission Color"])
-        b.inputs["Emission Strength"].default_value = 1.6
+        b.inputs["Emission Strength"].default_value = 1
     if t > 0.02:
         b.inputs["Alpha"].default_value = 1 - t
         mat.surface_render_method = "BLENDED"

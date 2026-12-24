@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Layout = require(Shared.Config.Layout)
 local BiomeLight = require(Shared.Logic.BiomeLight)
+local Monde9Fx = require(script.Parent.Monde9Fx)
 
 local BiomeLightFx = {}
 
@@ -24,7 +25,8 @@ function BiomeLightFx.start()
 		end
 		local fixed = Players.LocalPlayer:GetAttribute("ExpositionFixe") == true
 		local d = Layout.WildEntranceZ - cam.Focus.Position.Z
-		local target = if fixed then 0 else BiomeLight.at(d, Layout.BiomeLength, Layout.BiomeCount)
+		local nuit = Monde9Fx.partNuit(Lighting.ClockTime)
+		local target = if fixed then 0 else BiomeLight.at(d, Layout.BiomeLength, Layout.BiomeCount, nuit)
 		current += (target - current) * (1 - math.exp(-3 * dt))
 		Lighting.ExposureCompensation = base + current
 	end)
