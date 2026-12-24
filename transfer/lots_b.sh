@@ -19,7 +19,7 @@ case "$1-$SUB" in
   bv-a15) A=1; P="bl2:40-58 bm1:1-51";;
   bv-a16) A=1; P="bm1:52-65 bm2:1-51 bn1:1-27";;
   bv-a17) A=1; P="bn2:1-30 bo1:1-50 bo2:1-8";;
-  bv-a19) A=1; P="bo2:9-46 bp1:1-55 bp2:1-117";;
+  bv-a19) A=1; P="bo2:9-46 bp1:1-55 bp2:1-60";;
   *) echo "rien pour $1-$SUB"; exit 1;;
 esac
 [ $A -gt 1 ] && export APER=$A
