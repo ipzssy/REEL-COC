@@ -105,7 +105,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	Kit.bouton(
 		f,
 		"Aller à la vente",
-		{ cle = "Comptoir", c = "vert", i = "home", t = 1.2 },
+		{ cle = "Comptoir", c = "bleu", i = "home", t = 1.2 },
 		en(m, yb, li, 3.7),
 		function()
 			ctx.envoyer("Teleport", "Home")

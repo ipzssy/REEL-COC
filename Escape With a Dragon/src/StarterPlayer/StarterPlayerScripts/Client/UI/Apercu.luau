@@ -179,7 +179,7 @@ local function creer(o: Options): ViewportFrame
 	task.defer(function() -- après l'enregistrement dans le cache
 		local vu, avant = 0, os.clock() -- temps passé à l'écran
 		local angle, precedent = 0, os.clock()
-		while cache[o.cle] and cache[o.cle].vp == vp and vivant(vp) do
+		while cache[o.cle] and cache[o.cle].vp == vp and vivant(vp) and not jete(vp) do
 			local t = os.clock()
 			if not glisse and not Apercu.reduit then
 				angle += (t - precedent) * 0.5

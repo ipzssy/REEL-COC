@@ -27,7 +27,7 @@ local AideTextes = {
 		q = "Un dragon posé travaille seul, même quand tu es loin.",
 	},
 	{
-		t = "La première orbe",
+		t = "Le premier orbe",
 		x = "Ton dragon emporte ses orbes jusqu'au collecteur.",
 		q = "Il repart dès que son habitat en a produit assez.",
 		puce = "Observe",
@@ -107,8 +107,8 @@ local AideTextes = {
 	{
 		t = "Dis bonjour !",
 		x = "Approche-toi de ton dragon et caresse-le.",
-		q = "Content, il part aussitôt chercher ses premières orbes. Ordinateur : touche F.",
-		qTactile = "Content, il part aussitôt chercher ses premières orbes.",
+		q = "Content, il part aussitôt chercher ses premiers orbes. Ordinateur : touche F.",
+		qTactile = "Content, il part aussitôt chercher ses premiers orbes.",
 		puce = "Ton dragon",
 	},
 	{ -- V253 : baptême de l'air (bouton « Voler ! » dans la bulle, ou invite « Voler » sur le dragon)
@@ -148,7 +148,7 @@ local AideTextes = {
 		interface = true,
 	},
 	{
-		t = "Des orbes plus précieuses",
+		t = "Des orbes plus précieux",
 		x = "Ouvre Améliorer et achète « Valeur des orbes ».",
 		q = "Chaque niveau ajoute 10 % à toutes tes ventes.",
 		puce = "Menu Améliorer",

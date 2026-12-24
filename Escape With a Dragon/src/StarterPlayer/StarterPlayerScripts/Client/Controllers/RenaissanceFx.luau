@@ -8,7 +8,6 @@
 -- Réutilise : VortexStages (couleurs et nom du stade), Kit (sons et boutons), CreatureAnim (rugissement des dragons).
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = game.ReplicatedStorage.Shared
@@ -53,7 +52,6 @@ local function jouer(n: number, baseIndex: number)
 	local ancienType, ancienCF, ancienFov = cam.CameraType, cam.CFrame, cam.FieldOfView
 	local gui = joueur:WaitForChild("PlayerGui")
 	local fini = false
-	local debut = os.clock()
 
 	-- calque : bandes cinéma, éclat, bannière, bouton Passer
 	local ecran = Instance.new("ScreenGui")
@@ -121,13 +119,6 @@ local function jouer(n: number, baseIndex: number)
 		ecran:Destroy()
 		enCours = false
 	end
-	local entree = UserInputService.InputBegan:Connect(function(i)
-		if
-			os.clock() - debut >= PASSABLE and (i.KeyCode == Enum.KeyCode.Escape or i.KeyCode == Enum.KeyCode.ButtonB)
-		then
-			terminer()
-		end
-	end)
 	local duel = joueur:GetAttributeChangedSignal("EnDuel"):Connect(function()
 		if joueur:GetAttribute("EnDuel") == true then
 			terminer() -- audit F118 : l'arène reprend la caméra
@@ -236,7 +227,6 @@ local function jouer(n: number, baseIndex: number)
 		end
 		plan(orbite(2.8, 55, 14), fin, if courte then 0.8 else 1.7)
 	end
-	entree:Disconnect()
 	duel:Disconnect()
 	terminer()
 end

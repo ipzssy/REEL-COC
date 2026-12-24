@@ -31,10 +31,11 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	end
 	local n = GameConfig.Eggs.MaxIncubators
 	local hr = if tel then 5 else 8 -- réserve
-	local ho = Kit.hauteurChamp(2.5) -- bouton de tri
+	local ho = Kit.auDoigt(2.5) -- bouton de tri
 	local hi = ctx.h - hr - ho - 1.7
 	local l = (ctx.l - (n - 1) * 1.1 - 0.6) / n
 	local hb = if tel then 5.6 else 7.2
+	local pres = Commun.couveuse(s) == "pret"
 	for i = 1, n do
 		local x = 0.3 + (i - 1) * (l + 1.1)
 		local o = par[i]
@@ -44,7 +45,10 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				en(x, 0.3, l, hi),
 				"egg",
 				"Incubateur libre",
-				if #reserve > 0 then "Choisis un œuf ci-dessous" else "Vole un œuf pour le remplir"
+				if #reserve == 0
+					then "Vole un œuf pour le remplir"
+					elseif pres then "Choisis un œuf ci-dessous"
+					else "Approche-toi pour y poser un œuf"
 			).Name = "Libre_"
 				.. i
 			continue
@@ -104,7 +108,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		if pret then
 			Kit.bouton(f, "Faire éclore !", {
 				cle = "Eclore_" .. i,
-				c = "jaune",
+				c = "vert",
 				i = "egg",
 				t = if tel then 1.2 else 1.5,
 				gros = not tel,

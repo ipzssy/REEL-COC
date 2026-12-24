@@ -40,7 +40,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			Name = "Cadre_" .. z.id,
 			Position = dim(0, (i - 1) * (l + 0.9), 0, 0.3),
 			Size = dim(0, l, 0, ctx.h - 0.5),
-		}, { coin = 1, trait = if eq then 0.36 else 0.17, couleur = if eq then Kit.BOUTONS.vert[1] else nil })
+		}, { coin = 1, trait = if eq then 0.36 else 0.17, couleur = if eq then Kit.OR else nil })
 		local hs = if tel then 5.4 else 6.3
 		local hc = if tel then 2.7 else 4.4
 		local hi = ctx.h - 0.5 - 2.4 - hs - hc - 3.3 - 3.2
@@ -80,8 +80,9 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			f,
 			if z.archetypes[1] == "*"
 				then "Tous les dragons montables"
-				elseif tel and #noms > 3 then #noms .. " types de corps"
-				else table.concat(noms, ", "),
+				elseif tel and #noms > 3 then #noms .. " familles"
+				-- « Astral » et « Spectral » sont aussi des mutations : le mot dit de quoi il s'agit (audit F384)
+				else (if #noms > 1 then "Familles : " else "Famille : ") .. table.concat(noms, ", "),
 			{ t = 0.95, couleur = if va then Kit.PLUS else Kit.SOURD, x = Enum.TextXAlignment.Center },
 			{
 				Name = "Corps",
@@ -95,11 +96,11 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		creer("UITextSizeConstraint", t, { MaxTextSize = Kit.corps(0.95) })
 		local pb = { Position = dim(0, 0.75, 1, -4), Size = dim(1, -1.5, 0, 3.3) }
 		if eq then
-			Kit.bouton(f, "Équipée", { cle = "Selle_" .. z.id, c = "vert", i = "ok" }, pb, function()
+			Kit.bouton(f, "Équipée", { cle = "Selle_" .. z.id, c = "jaune", i = "ok" }, pb, function()
 				ctx.notifier("Info", z.name .. " est déjà équipée")
 			end)
 		elseif a then
-			Kit.bouton(f, "Équiper", { cle = "Selle_" .. z.id, c = "bleu" }, pb, function()
+			Kit.bouton(f, "Équiper", { cle = "Selle_" .. z.id, c = "vert" }, pb, function()
 				ctx.envoyer("EquipSaddle", z.id)
 			end)
 		else

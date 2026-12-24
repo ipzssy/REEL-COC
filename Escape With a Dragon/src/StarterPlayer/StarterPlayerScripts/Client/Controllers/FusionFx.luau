@@ -210,9 +210,10 @@ local function resultat(gui: ScreenGui, sp: any, data: { [string]: any })
 		mutation = data.mutation,
 		niveau = r.level or 1,
 		taille = data.size,
+		depart = r.depart, -- la carte montrait l'autre animal (audit F378)
 		stats = {
 			{ "coin", "Production", vr.parMin, math.max(va.parMin, vb.parMin), "/min" },
-			{ "orb", "Valeur d'une orbe", vr.orbe, math.max(va.orbe, vb.orbe) },
+			{ "orb", "Valeur d'un orbe", vr.orbe, math.max(va.orbe, vb.orbe) },
 			{ "strength", "Puissance", vr.puissance, math.max(va.puissance, vb.puissance) },
 		},
 		boutons = { { "Super !", "vert", "sparkle" } },

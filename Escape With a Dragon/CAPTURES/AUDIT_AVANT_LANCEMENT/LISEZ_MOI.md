@@ -10,8 +10,9 @@ renvoient à cette liste.
 
 - **Fond noir, portrait vide ou gris** : la fenêtre de Studio était réduite. L'interface est juste, mais la 3D ne s'affiche
   pas. Ces images ne disent rien de la 3D ni de la fluidité.
-- **Ciel et herbe derrière l'interface** (planches `23` à `25`) : fond d'essai uni, pas le décor du jeu.
-- **Interfaces** : refaites le 24 décembre. Les planches `23` à `25` montrent l'état actuel ; les planches `07` à `13`, `17` à `22`
+- **Ciel et herbe derrière l'interface** (planches `23` à `26`) : fond d'essai uni, pas le décor du jeu.
+- **Interfaces** : refaites, puis corrigées le 24 décembre. L'état actuel est sur les planches `26` ; `23` à `25` montrent le même
+  style juste avant ces corrections (quelques couleurs de boutons et textes ont changé). Les planches `07` à `13` et `17` à `22`
   montrent l'ancien style, même quand elles disent « état actuel ».
 - **Téléphone, tablette, télé** : simulés par Studio, jamais de vrais appareils.
 - **Main jaune** : curseur de l'outil d'essai, absent du jeu.
@@ -28,6 +29,8 @@ renvoient à cette liste.
 
 | Fichier | Ce qu'on y voit | Défauts |
 |---|---|---|
+| **`26a`** | **Premières minutes d'un débutant avec la nouvelle interface, dans l'ordre** | — |
+| **`26b`, `26c`** | **Corrections après relecture : PC, téléphone et télé** | F370, F376, F377, F379, F381 à F384, F388 à F390, F395 |
 | **`23a`, `23b`, `23c`** | **Nouvelles interfaces, PC, avant et après** | refonte |
 | **`24a`, `24b`** | **Nouvelles interfaces, téléphone, tablette et télé** | refonte, F364, F366, F367 |
 | **`25`** | **Défauts trouvés et corrigés pendant la refonte** | F358 à F363, F368, F369 |
@@ -55,7 +58,7 @@ renvoient à cette liste.
 
 ## Questions pour ChatGPT
 
-1. Planches `23` et `24` : les nouvelles interfaces sont-elles propres, claires et cohérentes ? Quel écran reste le moins bon ?
+1. Planches `23`, `24` et `26` : les nouvelles interfaces sont-elles propres, claires et cohérentes ? Quel écran reste le moins bon ?
 2. Quels éléments ont encore l'air d'un prototype ?
 3. Un enfant de dix ans comprend-il chaque écran en deux secondes ? Sinon, lequel et pourquoi ?
 4. Planche `15` : 91 dragons sur 93 sont à facettes, deux sont sculptés. Garder ce style, ou resculpter d'abord les plus vus ?

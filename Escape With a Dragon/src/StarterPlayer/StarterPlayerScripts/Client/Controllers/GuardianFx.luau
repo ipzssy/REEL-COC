@@ -40,6 +40,7 @@ local Hud = require(script.Parent.Parent.UI.Hud)
 local Kit = require(script.Parent.Parent.UI.Kit)
 local Capture = require(ReplicatedStorage.Shared.Logic.Capture)
 local CaptureCfg = require(ReplicatedStorage.Shared.Config.Capture)
+local Scene = require(script.Parent.Scene)
 local SensationsFx = require(script.Parent.SensationsFx)
 
 local GuardianFx = {}
@@ -868,18 +869,15 @@ local function presentation(info: Guardians.Guardian, part: BasePart)
 	if not pg then
 		return
 	end
-	-- CQ V10 final : le bandeau passait par-dessus une fenêtre ouverte (retour hors ligne, menus). On attend qu'elle
-	-- soit fermée (20 s au plus) ; si elle reste ouverte, la présentation est simplement sautée.
-	local hud = pg:FindFirstChild("HUD")
-	local fen = hud and hud:FindFirstChild("Fenetre")
-	if fen and fen:IsA("GuiObject") then
-		local t0 = os.clock()
-		while fen.Visible and os.clock() - t0 < 20 do
-			task.wait(0.25)
-		end
-		if fen.Visible then
+	-- CQ V10 final : le bandeau passait par-dessus une fenêtre ouverte. On attend qu'elle soit fermée (20 s au plus) ; si
+	-- elle reste ouverte, la présentation est simplement sautée. Audit F372 : la fenêtre est cherchée à chaque tour. Gardée
+	-- en mémoire, elle semblait encore ouverte une fois jetée, ou fermée après un changement d'onglet.
+	local t0 = os.clock()
+	while Scene.occupe() do
+		if os.clock() - t0 > 20 then
 			return
 		end
+		task.wait(0.25)
 	end
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "PresentationGardien"

@@ -24,6 +24,21 @@ return function(T)
 		end
 		T.ok(found, it.id .. " vise une mutation existante")
 	end
-	T.ok(not (MS.canApply("Or", "Or")), "fiole identique refusée")
-	T.ok((MS.canApply("Normal", "Astral")), "fiole différente acceptée")
+	local function rang(id: string): number
+		for i, m in db.mutations do
+			if m.id == id then
+				return i
+			end
+		end
+		return 0
+	end
+	T.ok(not (MS.canApply("Or", "Or", rang)), "fiole identique refusée")
+	T.ok((MS.canApply("Normal", "Astral", rang)), "fiole sur un dragon sans mutation : acceptée")
+	T.ok((MS.canApply(nil, "Or", rang)), "œuf dont rien n'est garanti : acceptée")
+	-- audit F373 : toutes les paires. Une fiole n'est acceptée que si elle améliore la production
+	for _, a in db.mutations do
+		for _, b in db.mutations do
+			T.eq((MS.canApply(a.id, b.id, rang)), b.mult > a.mult, `{a.id} puis fiole {b.id}`)
+		end
+	end
 end

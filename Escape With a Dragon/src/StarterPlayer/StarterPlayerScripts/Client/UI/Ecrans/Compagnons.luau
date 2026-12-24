@@ -4,11 +4,12 @@ local UI = script.Parent.Parent
 local Shared = game.ReplicatedStorage.Shared
 local GameConfig = require(Shared.Config.GameConfig)
 local DragonRoles = require(Shared.Logic.DragonRoles)
+local Cartes = require(UI.Cartes)
 local Commun = require(UI.Commun)
 local Donnees = require(UI.Donnees)
 local Fenetre = require(UI.Fenetre)
 local Kit = require(UI.Kit)
-local px, dim, en = Kit.px, Kit.dim, Kit.en
+local px, dim, en, creer = Kit.px, Kit.dim, Kit.en, Kit.creer
 
 local Ecran = { titre = "Compagnons", icone = "friends", couleur = "compagnons", groupe = "dragons" }
 local MAX = GameConfig.Companions.Max
@@ -69,23 +70,78 @@ local function remplacer(ctx: Fenetre.Ctx, actifs: { Donnees.Dragon }, suivre: (
 	end
 end
 
+-- Téléphone : une place en bandeau, le portrait à gauche, le nom et le bonus à droite. Audit F382 : trois grandes cartes
+-- prenaient la moitié de la hauteur, et la liste du bas coupait le bonus, seul chiffre utile pour choisir.
+local function bandeau(rang: Instance, i: number, l: number, h: number, e: Donnees.Dragon, clic: () -> ())
+	local t, p = bonus(e.d)
+	local b = creer("TextButton", nil, {
+		Text = "",
+		LayoutOrder = i,
+		Size = dim(0, l, 0, h),
+		BackgroundColor3 = Kit.PANNEAU,
+	})
+	Kit.coin(b, 0.8)
+	Kit.contour(b, 0.17)
+	Cartes.vue(b, px(h - 0.6), px(h - 0.6), {
+		rarete = e.sp.rarity,
+		mutation = e.d.mutation,
+		cle = "D_" .. e.sp.id,
+		depart = e.d.depart,
+		place = "compagnon" .. i,
+	}).Position =
+		dim(0, 0.3, 0, 0.3)
+	local x = h + 0.2
+	Kit.titre(b, e.sp.name, 1.15, {
+		Position = dim(0, x, 0.5, -1.9),
+		Size = dim(1, -x - 0.4, 0, 1.7),
+	}, { ajuste = true })
+	Kit.picto(b, p, 1.6, nil, { Position = dim(0, x, 0.5, 0.2) })
+	Kit.texte(b, t, { t = 1.15, police = "gras", couleur = Color3.fromHex("ffe08a"), ajuste = true }, {
+		Position = dim(0, x + 1.9, 0.5, 0.2),
+		Size = dim(1, -x - 2.3, 0, 1.6),
+	})
+	Kit.cliquable(b, "Compagnon_" .. i, clic)
+	b.Parent = rang
+end
+
 function Ecran.construire(ctx: Fenetre.Ctx)
 	local s, etat, c = ctx.s, ctx.etat, ctx.corps
 	local tel = Kit.tel()
 	local actifs = compagnons(s)
 	local lf = if tel then 22 else 24
 	local lg = ctx.l - lf - 1.1
-	local ht = (ctx.h - 3.6) * (if tel then 0.52 else 0.6)
+	local ht = if tel then 7.4 else (ctx.h - 3.6) * 0.6
 	local scene = Kit.puits(c, en(0, 0, lg, ht))
 	Kit.coin(Kit.lueur(scene, 1, 0.5, Kit.MENU.compagnons), 0.8)
 	local rang = Kit.zone(scene)
-	local ecart = if tel then 1.5 else 3
+	local ecart = if tel then 0.6 else 3
 	Kit.ligne(rang, ecart, Enum.HorizontalAlignment.Center)
 	-- audit F345 : sur iPad, trois cartes de 15 débordaient de la scène, jusque sous « Bonus actifs »
 	local lc = math.min(15, (ht - 1.8) * 0.76, (lg - 2 * ecart - 2.4) / MAX)
+	local hc = lc / 0.76
+	if tel then
+		lc, hc = (lg - 2 * ecart - 1.2) / MAX, ht - 1.2
+	end
 	for i = 1, MAX do
 		local e = actifs[i]
 		if e then
+			local function rappeler()
+				Commun.confirmer(
+					ctx,
+					"Rappeler " .. e.sp.name .. " ?",
+					"compagnons",
+					"Il arrête de te suivre et retourne travailler s'il reste un habitat libre.",
+					"Rappeler",
+					"vert",
+					function()
+						ctx.envoyer("SetDragonRole", e.uid, "none")
+					end
+				)
+			end
+			if tel then
+				bandeau(rang, i, lc, hc, e, rappeler)
+				continue
+			end
 			local t, p = bonus(e.d)
 			Commun.carteDragon(rang, px(lc), e, {
 				ordre = i,
@@ -93,28 +149,10 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				valeur = t,
 				picto = p,
 				cle = "Compagnon_" .. i,
-				clic = function()
-					Commun.confirmer(
-						ctx,
-						"Rappeler " .. e.sp.name .. " ?",
-						"compagnons",
-						"Il arrête de te suivre et retourne travailler s'il reste un habitat libre.",
-						"Rappeler",
-						"jaune",
-						function()
-							ctx.envoyer("SetDragonRole", e.uid, "none")
-						end
-					)
-				end,
+				clic = rappeler,
 			})
 		else
-			Commun.libre(
-				rang,
-				{ LayoutOrder = i, Size = dim(0, lc, 0, lc / 0.76) },
-				"dragon",
-				"Place libre",
-				"Choisis en bas"
-			)
+			Commun.libre(rang, { LayoutOrder = i, Size = dim(0, lc, 0, hc) }, "dragon", "Place libre", "Choisis en bas")
 		end
 	end
 	local y = ht + 0.6
@@ -131,7 +169,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		etat.stat = ordre[(table.find(ordre, etat.stat) or 1) % #ordre + 1]
 		ctx.refaire()
 	end
-	local ho = Kit.hauteurChamp(2.6)
+	local ho = Kit.auDoigt(2.6)
 	Commun.suivant(c, "FiltreStat", "filtre", noms[etat.stat], en(lg - 17, y, 17, ho), filtreSuivant)
 	ctx.action("X", filtreSuivant)
 	local libres = {}

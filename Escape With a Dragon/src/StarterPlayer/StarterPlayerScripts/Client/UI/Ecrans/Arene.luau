@@ -8,6 +8,7 @@ local AreneFx = require(UI.Parent.Controllers.AreneFx)
 local Fenetre = require(UI.Fenetre)
 local Kit = require(UI.Kit)
 local Cartes = require(UI.Cartes)
+local Commun = require(UI.Commun)
 local Donnees = require(UI.Donnees)
 local dim, en, px, creer = Kit.dim, Kit.en, Kit.px, Kit.creer
 local hex = Color3.fromHex
@@ -20,7 +21,7 @@ local Ecran = {
 }
 
 local DIFFS = { "facile", "moyen", "difficile" }
-local NOMS_DIFF = { facile = "Facile", moyen = "Moyen", difficile = "Difficile" } :: { [string]: string }
+local NOMS_DIFF = { facile = "facile", moyen = "moyen", difficile = "difficile" } :: { [string]: string }
 
 function Ecran.signature(_s: { [string]: any }, etat: { [string]: any }): string
 	return AreneFx.version .. "|" .. (etat.vue or "equipe") .. "|" .. (etat.place or 1) .. "|" .. (etat.diff or "moyen")
@@ -134,15 +135,15 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		{ t = 1, couleur = Kit.SOURD, multi = true, x = Enum.TextXAlignment.Center },
 		{ LayoutOrder = 7 }
 	)
-	local hb = if tel then 3.2 else 4
+	local hb = Kit.auDoigt(if tel then 3.2 else 4)
 	local libre = not p.enDuel
-	local bClasse = Kit.bouton(
+	Kit.bouton(
 		g,
 		if p.enFile
 			then "Annuler la recherche"
 			elseif p.occupe then "Colisée occupé : rejoindre la file"
 			else "Duel classé",
-		{ cle = "AreneClasse", c = if p.enFile then "gris" else "jaune", gros = true },
+		{ cle = "AreneClasse", c = if p.enFile then "neutre" elseif libre then "vert" else "gris", gros = true },
 		{ LayoutOrder = 9, Size = dim(1, 0, 0, hb) },
 		function()
 			if not libre then
@@ -156,20 +157,19 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			end
 		end
 	)
-	local _ = bClasse
 	local diff = etat.diff or "moyen"
 	local ligne = Kit.zone(g, { LayoutOrder = 10, Size = dim(1, 0, 0, hb) })
-	Kit.bouton(ligne, "Entraînement", { cle = "AreneEntrainement", c = "bleu" }, {
-		Size = dim(0.62, -0.3, 1, 0),
+	Kit.bouton(ligne, "Entraînement", { cle = "AreneEntrainement", c = "neutre" }, {
+		Size = dim(0.52, -0.3, 1, 0),
 	}, function()
 		if libre then
 			ctx.envoyer("ArenaQueue", "entrainement", diff)
 			ctx.fermer()
 		end
 	end)
-	Kit.bouton(ligne, NOMS_DIFF[diff], { cle = "AreneDifficulte", c = "neutre", t = 1 }, {
-		Position = dim(0.62, 0.3, 0, 0),
-		Size = dim(0.38, -0.3, 1, 0),
+	Commun.suivant(ligne, "AreneDifficulte", "tour", "Niveau " .. NOMS_DIFF[diff], {
+		Position = dim(0.52, 0.3, 0, 0),
+		Size = dim(0.48, -0.3, 1, 0),
 	}, function()
 		local i = table.find(DIFFS, diff) or 2
 		etat.diff = DIFFS[i % #DIFFS + 1]
@@ -180,24 +180,23 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local x0 = lg + 1
 	local ld = ctx.l - x0
 	local vue = etat.vue or "equipe"
-	local onglets = Kit.zone(c, { Position = dim(0, x0, 0, 0), Size = dim(0, ld, 0, 3) })
-	Kit.ligne(onglets, 0.6)
-	for i, o in { { "equipe", "Équipe" }, { "recompenses", "Récompenses" }, { "classement", "Classement" } } do
-		Kit.bouton(
-			onglets,
-			o[2],
-			{ cle = "AreneVue" .. o[1], c = if vue == o[1] then "rouge" else "neutre", t = 1.05 },
-			{
-				LayoutOrder = i,
-				Size = dim(0.333, -0.4, 1, 0),
-			},
-			function()
-				etat.vue = o[1]
-				ctx.refaire()
-			end
-		)
-	end
-	local zone = Kit.bande(c, en(x0, 3.6, ld, ctx.h - 3.6))
+	local hv = Kit.auDoigt(3)
+	Kit.segments(
+		c,
+		"AreneVue",
+		{
+			{ "equipe", "Équipe" },
+			{ "recompenses", "Récompenses" },
+			{ "classement", "Classement" },
+		},
+		vue,
+		en(x0, 0, ld, hv),
+		function(v)
+			etat.vue = v
+			ctx.refaire()
+		end
+	)
+	local zone = Kit.bande(c, en(x0, hv + 0.6, ld, ctx.h - hv - 0.6))
 	local liste =
 		Kit.defile(zone, { Name = "ListeArene", Position = dim(0, 0.6, 0, 0.6), Size = dim(1, -1.2, 1, -1.2) })
 	liste.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -294,7 +293,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			for _, e in p.equipe do
 				dans = dans or e.uid == d.uid
 			end
-			local hr = if tel then 3.6 else 3.8
+			local hr = Kit.auDoigt(if tel then 3.1 else 3.3) + 0.5
 			local r = rangee(10 + i, hr, dans)
 			portrait(r, d.uid, hr - 0.5, hr - 0.5, dim(0, 0.25, 0, 0.25))
 			local xt = hr + 0.4
@@ -314,7 +313,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			Kit.bouton(
 				r,
 				if dans then "Engagé" else "Placer",
-				{ cle = "AreneDragon" .. d.uid, c = if dans then "gris" else "vert", t = 1 },
+				{ cle = "AreneDragon" .. d.uid, c = if dans then "jaune" else "vert", t = 1 },
 				{
 					AnchorPoint = Vector2.new(1, 0.5),
 					Position = dim(1, -0.4, 0.5, 0),
@@ -339,7 +338,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		)
 		for i, r in Cfg.Recompenses do
 			local a = p.possede[r.id] == true
-			local row = rangee(i, if tel then 3 else 3.2)
+			local row = rangee(i, Kit.auDoigt(if tel then 2.5 else 2.7) + 0.5)
 			Kit.texte(row, (if r.type == "titre" then "Titre « " .. r.nom .. " »" else r.nom), {
 				t = 1.05,
 				police = "gras",
@@ -351,23 +350,30 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				Position = dim(0.45, 1.2, 0.5, 0),
 				Size = dim(0.33, -1, 0, 1.5),
 			})
-			local txt, coul = "Verrouillé", "gris"
-			if a and r.type == "titre" then
-				txt, coul = if p.titre == r.id then "Porté" else "Porter", if p.titre == r.id then "jaune" else "vert"
-			elseif a then
-				txt, coul = "Obtenu", "gris"
-			elseif r.condition == "medailles" then
-				txt, coul = "Échanger", if p.medailles >= r.valeur then "jaune" else "gris"
-			end
-			Kit.bouton(row, txt, { cle = "AreneRec" .. r.id, c = coul, t = 1 }, {
+			local pl = {
 				AnchorPoint = Vector2.new(1, 0.5),
 				Position = dim(1, -0.4, 0.5, 0),
-				Size = dim(0.2, 0, 0.8, 0),
-			}, function()
-				if (a and r.type == "titre") or (not a and r.condition == "medailles") then
+				Size = dim(0.2, 0, 1, -0.5),
+			}
+			local txt: string?, coul = nil, "vert"
+			if a and r.type == "titre" then
+				txt, coul = if p.titre == r.id then "Porté" else "Porter", if p.titre == r.id then "jaune" else "vert"
+			elseif not a and r.condition == "medailles" then
+				txt, coul = "Échanger", if p.medailles >= r.valeur then "vert" else "gris"
+			end
+			if txt then
+				Kit.bouton(row, txt, { cle = "AreneRec" .. r.id, c = coul, t = 1 }, pl, function()
 					ctx.envoyer("ArenaClaimReward", r.id)
-				end
-			end)
+				end)
+			else -- rien à faire : un mot, pas un faux bouton
+				Kit.texte(row, if a then "Obtenu" else "Verrouillé", {
+					t = 1,
+					police = "gras",
+					ajuste = true,
+					couleur = if a then Kit.PLUS else Kit.SOURD,
+					x = Enum.TextXAlignment.Center,
+				}, pl)
+			end
 		end
 	else
 		Kit.texte(

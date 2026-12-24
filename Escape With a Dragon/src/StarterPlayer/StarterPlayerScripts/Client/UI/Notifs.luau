@@ -469,7 +469,7 @@ function Notifs.montrer(genre: string, texte: string)
 		Notifs.sacPlein()
 	elseif genre == "Money" then
 		local n = tonumber((string.gsub(texte, "[^%d%.]", "")))
-		Notifs.toast("Money", if n then "Vente : +" .. Donnees.fmt(n) else nil, "Tes orbes sont vendues")
+		Notifs.toast("Money", if n then "Vente : +" .. Donnees.fmt(n) else nil, "Tes orbes sont vendus")
 	elseif string.find(texte, "Nouveau lézard", 1, true) then
 		return -- la découverte ou l'arrivée est annoncée avec son portrait (Hud)
 	elseif genre == "Reward" and introduction() and string.find(texte, "^Œuf ") then

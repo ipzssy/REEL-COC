@@ -315,7 +315,7 @@ local function ecran(genre: string): Fenetre.Ecran
 		local y = 0
 		local cartes: { any } = {} -- { objet, nom }
 		if especes then
-			local ho = Kit.hauteurChamp(2.8)
+			local ho = Kit.auDoigt(2.8)
 			Commun.recherche(ctx, c, info.invite, en(x0, 0, ld - 22, ho), function(t)
 				for _, x in cartes do
 					x[1].Visible = Commun.contient(x[2], t)
@@ -392,7 +392,7 @@ local function ecran(genre: string): Fenetre.Ecran
 								lezard = true,
 								stats = {
 									{ "speedLizard", "Vitesse", Donnees.net(sp.moveSpeed) },
-									{ "orb", "Orbes portées", "× " .. sp.capacity },
+									{ "orb", "Orbes portés", "× " .. sp.capacity },
 								},
 							}, { { "Fermer", "neutre" } })
 						else
@@ -587,14 +587,19 @@ local function ecran(genre: string): Fenetre.Ecran
 							p,
 							nom,
 							1.2,
-							{ Position = dim(0, hc + 0.3, 0, 0), Size = dim(1, -hc - 0.9, 1, 0) },
+							{ Position = dim(0, hc + 0.3, 0.5, -1.8), Size = dim(1, -hc - 0.9, 0, 1.8) },
 							{ ajuste = true, contour = 0.12 }
 						)
+						-- deux biomes voisins ont le même dessin d'œuf : le numéro dit lequel chercher (audit F385)
+						local numero = Catalog.Eggs[id] and Catalog.Eggs[id].biomeIndex
+						Kit.texte(p, if numero then "Biome " .. numero else "", { t = 1, couleur = Kit.SOURD }, {
+							Position = dim(0, hc + 0.3, 0.5, 0.1),
+						})
 					end
 					Kit.bouton(
 						d.corps,
 						"Compris",
-						{ cle = "Compris", c = "bleu" },
+						{ cle = "Compris", c = "neutre" },
 						en((d.l - 24) / 2, d.h - 3.5, 24, 3.4),
 						d.fermer
 					)

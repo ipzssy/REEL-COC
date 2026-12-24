@@ -140,13 +140,14 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local x0, ld = lg + 1.1, ctx.l - lg - 1.1
 	etat.cibles = etat.cibles or "dragon"
 	Kit.section(c, "Sur qui l'utiliser ?", { Position = dim(0, x0, 0, 0.4) })
-	local choix = Kit.zone(c, en(x0 + ld - 20, 0, 20, 3))
+	local hs = Kit.auDoigt(3)
+	local choix = Kit.zone(c, en(x0 + ld - 20, 0, 20, hs))
 	Kit.ligne(choix, 0, Enum.HorizontalAlignment.Right)
 	Kit.segments(choix, "Cibles", { { "dragon", "Dragons" }, { "egg", "Œufs" } }, etat.cibles, {}, function(v)
 		etat.cibles = v
 		ctx.refaire()
 	end)
-	local puits = Kit.puits(c, en(x0, 3.2, ld, ctx.h - 3.2))
+	local puits = Kit.puits(c, en(x0, hs + 0.2, ld, ctx.h - hs - 0.2))
 	local colonnes = if tel then 4 else 5
 	local g, l, toile = Kit.grille(puits, { Name = "Cibles" }, px(ld), colonnes, 0.76)
 	local cibles: { (Frame) -> Cartes.Carte } = {}
@@ -169,7 +170,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			return if a.rang ~= b.rang then a.rang > b.rang else a.uid < b.uid
 		end)
 		for _, e in d do
-			if MutationStats.canApply(e.d.mutation, fiole.applies) then
+			if MutationStats.canApply(e.d.mutation, fiole.applies, Catalog.mutationRank) then
 				table.insert(cibles, function(case)
 					return Commun.carteDragon(case, l, e, {
 						clic = function()
@@ -182,7 +183,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	else
 		local uids = {}
 		for uid, e in s.eggs do
-			if MutationStats.canApply(e.guaranteedMutation or "Normal", fiole.applies) then
+			if MutationStats.canApply(e.guaranteedMutation, fiole.applies, Catalog.mutationRank) then
 				table.insert(uids, uid)
 			end
 		end
@@ -209,8 +210,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			puits,
 			if etat.cibles == "egg" then "egg" else "dragon",
 			if etat.cibles == "egg"
-				then "Aucun œuf ne peut recevoir cette fiole."
-				else "Aucun dragon ne peut recevoir cette fiole."
+				then "Aucun œuf ne gagnerait à recevoir cette fiole."
+				else "Tes dragons ont tous une mutation au moins aussi forte."
 		)
 	end
 end

@@ -303,41 +303,24 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		end
 	else
 		local a = s.assist or { level = "complet", path = false, grimoire = {} }
-		local NOMS = { complet = "Complète", discret = "Discrète", aucun = "Aucune" }
-		Kit.section(c, "Aide du jeu", { Position = dim(0, x0, 0, 0), Size = dim(0, ld, 0, 2.2) }, { ajuste = true })
-		local lb = (ld - 1.2) / 3
+		local NIVEAUX = {
+			complet = { "Complets", "Un à la fois, avec une flèche." },
+			discret = { "Discrets", "Un petit conseil replié, sans flèche." },
+			aucun = { "Aucun", "Le grimoire reste ouvert ci-dessous." },
+		} :: { [string]: { string } }
+		local options = {}
 		for i, niv in Assistance.Levels do
-			local actif = a.level == niv
-			Kit.bouton(
-				c,
-				NOMS[niv],
-				{ cle = "Aide_" .. niv, c = if actif then "vert" else "neutre", t = 1.2 },
-				en(x0 + (i - 1) * (lb + 0.6), 2.6, lb, 3.4),
-				function()
-					ctx.envoyer("Assistance", niv)
-				end
-			)
+			options[i] = { niv, NIVEAUX[niv][1] }
 		end
-		Kit.texte(
-			c,
-			if a.level == "complet"
-				then "Un conseil à la fois, avec une flèche. Il disparaît dès que c'est fait."
-				elseif a.level == "discret" then "Un petit conseil replié dans un coin, sans flèche."
-				else "Aucun conseil. Le grimoire ci-dessous reste disponible.",
-			{ t = 1.05, multi = true, couleur = Kit.SOURD },
-			{ Position = dim(0, x0, 0, 6.4), Size = dim(0, ld, 0, 2.4) }
-		)
-		Kit.bouton(
-			c,
-			if a.path then "Chemin lumineux : activé" else "Chemin lumineux : désactivé",
-			{ cle = "Chemin", c = if a.path then "bleu" else "neutre", t = 1.15 },
-			en(x0, 9, ld, 3.2),
-			function()
-				ctx.envoyer("Assistance", if a.path then "chemin_off" else "chemin_on")
-			end
-		)
+		Kit.segments(ligne(1, "Conseils", NIVEAUX[a.level][2]), "Aide", options, a.level, droite, function(v)
+			ctx.envoyer("Assistance", v)
+		end)
+		local chemin = ligne(2, "Chemin lumineux", "Au sol, jusqu'à ton prochain but.")
+		Kit.interrupteur(chemin, "Chemin", a.path == true, droite, function()
+			ctx.envoyer("Assistance", if a.path then "chemin_off" else "chemin_on")
+		end)
 		-- grimoire (CQ phase 1) : TOUTES les pages sont consultables, même celles pas encore découvertes
-		local y = 12.8
+		local y = 2 * (h + 0.7) + 0.3
 		local total, vues = 0, 0
 		for i, conseil in Assistance.Hints do
 			if AideTextes[i] then

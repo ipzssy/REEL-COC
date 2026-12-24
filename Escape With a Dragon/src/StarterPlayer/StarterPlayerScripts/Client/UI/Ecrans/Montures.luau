@@ -82,7 +82,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		end
 		cartes.change()
 	end
-	local ho = Kit.hauteurChamp(2.8)
+	local ho = Kit.auDoigt(2.8)
 	Commun.recherche(ctx, c, "Chercher une monture", en(0, 0, lg, ho), filtrer)
 	local puits = Kit.puits(c, en(0, ho + 0.6, lg, ctx.h - ho - 0.6))
 	local g, lc, canevas = Kit.grille(puits, { Name = "Liste" }, Kit.px(lg), 2, 0.76)
@@ -138,7 +138,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	)
 	Kit.titre(
 		v,
-		Donnees.nom(choix.sp.archetype) .. " · " .. Donnees.nom(choix.sp.element),
+		"Famille " .. Donnees.nom(choix.sp.archetype) .. " · " .. Donnees.nom(choix.sp.element),
 		1.1,
 		{ Position = dim(0, 1.2, 1, -2), ZIndex = 4 },
 		{ contour = 0.12 }
@@ -237,7 +237,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		)
 	end
 	if s.mounted and estM then
-		principal, coul = "Descendre", "jaune"
+		principal = "Descendre"
 		act = function()
 			ctx.envoyer("ToggleMount")
 		end

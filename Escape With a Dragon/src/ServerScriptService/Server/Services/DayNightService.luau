@@ -95,7 +95,7 @@ local function onPhase(night: boolean)
 		-- audit F6 : la zone reste ouverte au débutant pour son premier œuf : ne pas lui annoncer le contraire
 		if not Session.introNuit(p) then
 			if night then
-				Session.notify(p, "Night", "NUIT : production x2, incubation accélérée, zone sauvage fermée")
+				Session.notify(p, "Night", "NUIT : production ×2, incubation accélérée, zone sauvage fermée")
 			else
 				Session.notify(p, "Day", "JOUR : la zone sauvage est ouverte !")
 			end

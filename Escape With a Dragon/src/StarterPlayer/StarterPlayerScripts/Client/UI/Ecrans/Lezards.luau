@@ -71,13 +71,14 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	-- audit F142 / F153 : « Au travail » et « Explorateurs » prenaient toute la hauteur. Sur téléphone il restait 3 pixels
 	-- pour « Au repos » : un lézard mis au repos ne pouvait plus être rappelé. Si une rangée entière ne tient pas, la
 	-- colonne défile d'un bloc (une seule zone à faire glisser), sinon rien ne change.
-	local titre = if tel then 3.1 elseif Kit.doigt() then 2.5 else 2.3 -- ligne de titre (boutons ronds plus hauts au doigt)
+	-- ligne de titre (boutons ronds plus hauts au doigt)
+	local titre = if tel then Kit.auDoigt(3.1) elseif Kit.doigt() then 2.5 else 2.3
 	local entete = titre + (if tel then 0.2 else 0.8) -- plus la place des ornements qui dépassent des cartes
 	local cellule = ((lg - 1 - 4 * 0.85) / 5) / rapport
 	local hl = cellule + 1 -- une rangée de cartes
 	local rangs = math.max(1, math.ceil(places / 5))
 	local ha = hl * rangs + (if rangs > 1 then 0.2 else 0)
-	local ho = Kit.hauteurChamp(2.6) -- champ de recherche
+	local ho = Kit.auDoigt(2.6) -- champ de recherche
 	local yRepos = 2 * entete + ha + 0.7 + hl + 1 + ho + 0.5
 	local rangsRepos = math.max(1, math.ceil(#repos / 5))
 	local hRepos = rangsRepos * cellule + (rangsRepos - 1) + 2.5
@@ -143,7 +144,11 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			cle = "PlaceExplorateur",
 			t = 0.95,
 			clic = function()
-				ctx.envoyer("BuyExplorerSlot")
+				if ctx.s.money >= prixPlace then
+					ctx.envoyer("BuyExplorerSlot")
+				else
+					Commun.tropCher(ctx, prixPlace, "pour cet emplacement.")
+				end
 			end,
 		}, { AnchorPoint = Vector2.new(1, 0), Position = dim(0, lg, 0, y + 0.12) })
 		local function couleur(etatJoueur: { [string]: any }) -- vert comme tout achat à ta portée
@@ -211,7 +216,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		uid = choix.uid,
 		stats = {
 			{ "speedLizard", "Vitesse", Donnees.net(vitesse) },
-			{ "orb", "Orbes portées", "× " .. sp.capacity },
+			{ "orb", "Orbes portés", "× " .. sp.capacity },
 		},
 	}, { { "Fermer", "neutre" } })
 	local y1 = m + ht + 0.6
@@ -227,21 +232,28 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	Kit.marge(p, 0.8, 0.6)
 	Kit.pile(p, 0.4)
 	Kit.stat(p, 1, "speedLizard", "Vitesse", Donnees.net(vitesse), sp.moveSpeed / vmax, hex("f2c200"))
-	Kit.stat(p, 2, "orb", "Orbes portées", "× " .. sp.capacity, sp.capacity / cmax, hex("29b6f6"))
+	Kit.stat(p, 2, "orb", "Orbes portés", "× " .. sp.capacity, sp.capacity / cmax, hex("29b6f6"))
 	local demi = (li - 0.5) / 2
 	if explore then
 		local prix = SpeedBonus.explorerUpgradePrice(Catalog.rarityRank(sp.rarity), choix.niveau, EX)
-		Kit.bouton(
-			f,
-			if prix then "Niveau " .. (choix.niveau + 1) .. " · " .. Donnees.fmt(prix) else "Niveau maximum",
-			{ cle = "AmeliorerExplorateur", c = if prix then "vert" else "neutre", t = 1.05 },
-			en(m, ctx.h - m - 3.7, demi, 3.7),
-			function()
-				if prix then
+		local pr = en(m, ctx.h - m - 3.7, demi, 3.7)
+		if prix then -- audit F377 : ce bouton restait vert sans l'argent ; comme partout, gris et « Il te manque… »
+			Commun.achat(
+				ctx,
+				f,
+				{ texte = "Niv. " .. (choix.niveau + 1), cle = "AmeliorerExplorateur", t = 1.05 },
+				pr,
+				prix,
+				"pour cette amélioration.",
+				function()
 					ctx.envoyer("UpgradeExplorer", choix.uid)
 				end
-			end
-		)
+			)
+		else
+			Kit.bouton(f, "Niveau max", { cle = "AmeliorerExplorateur", c = "gris", t = 1.05 }, pr, function()
+				ctx.notifier("Info", "Niveau maximal atteint")
+			end)
+		end
 		Kit.bouton(
 			f,
 			"Retour à la récolte",
@@ -269,7 +281,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	Kit.bouton(
 		f,
 		if Kit.tel() then "Explorer" else "Explorer avec moi",
-		{ cle = "Explorer", c = if #explos < placesExplo then "vert" else "neutre", t = 1.05 },
+		{ cle = "Explorer", c = if #explos < placesExplo then "vert" else "gris", t = 1.05 },
 		en(m + demi + 0.5, ctx.h - m - 3.7, demi, 3.7),
 		function()
 			ctx.envoyer("SetLizardRole", choix.uid, "explorer")

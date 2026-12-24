@@ -65,13 +65,13 @@ local function attend(s: { [string]: any }, uid: string?): boolean
 	local d = if uid then s.dragons[uid] else nil
 	return d ~= nil and not d.slot and not d.role and not (s.mounted and lp:GetAttribute("MontureDepart") == uid)
 end
-local function aPoser(s: { [string]: any }): (string?, any)
+local function aPoser(s: { [string]: any }): (string?, any, boolean?)
 	for uid, d in s.dragons do
 		if attend(s, uid) then
-			return uid, Catalog.Dragons[d.species]
+			return uid, Catalog.Dragons[d.species], d.depart
 		end
 	end
-	return nil, nil
+	return nil, nil, nil
 end
 -- œuf du tutoriel en incubation : emplacement, secondes restantes, part faite
 local function couve(s: { [string]: any }): (number?, number, number)
@@ -549,9 +549,9 @@ function dessiner()
 		Kit.icone(pan, "home", 2.2, { LayoutOrder = 1 })
 		Kit.titre(pan, ETAPES[n].pan or "", 1.5, { LayoutOrder = 2 }, { contour = 0.12 })
 		if n == ID.poser_dragon then
-			local _, sp = aPoser(s)
+			local _, sp, depart = aPoser(s)
 			if sp then
-				carte = Cartes.carte(v, Kit.px(if Kit.tel() then 8 else 11), sp, { niveau = 1 }, {
+				carte = Cartes.carte(v, Kit.px(if Kit.tel() then 8 else 11), sp, { niveau = 1, depart = depart }, {
 					Name = "CarteAPoser",
 					AnchorPoint = Vector2.new(1, 0.5),
 					Rotation = -6,

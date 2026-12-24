@@ -494,7 +494,8 @@ function Hud.fermer()
 end
 -- écran « Dragons » ouvert sur un dragon précis
 function Hud.montrerDragon(uid: string)
-	etatDe("dragons").choix = uid
+	local e = etatDe("dragons")
+	e.choix, e.vue, e.rarete, e.cherche = uid, "tous", 0, "" -- un filtre gardé d'avant le cacherait
 	ouvrir("Dragons")
 end
 
@@ -638,6 +639,7 @@ local coin = {
 	zone = nil :: Rect?,
 	colonne = nil :: GuiObject?,
 	cases = {} :: { [GuiObject]: number }, -- place de chaque case dans la colonne : cachée, la colonne ne la tient plus
+	monture = 0, -- bas de la case « Monture », en pixels depuis le haut
 }
 local function majCoin()
 	local z = coin.zone
@@ -648,6 +650,10 @@ local function majCoin()
 	for o, y in coin.cases do
 		montrer(o, z == nil or haut + y + o.AbsoluteSize.Y <= z.Min.Y + 2 or haut + y >= z.Max.Y - 2)
 	end
+end
+-- hauteur libre sous la case « Monture », en pixels : le panneau du Roll s'y range
+function Hud.sousMonture(): number
+	return gui.AbsoluteSize.Y - coin.monture
 end
 -- zone : place du panneau à l'écran, nil quand il se retire
 function Hud.coin(zone: Rect?)
@@ -768,13 +774,13 @@ local function construireHud()
 		end
 		local etat, orbes, debit = Donnees.transport(dernierEtat)
 		if debit <= 0 then
-			Hud.notify("Warning", "Tes lézards se reposent tous. Mets-en un au travail : menu Lézards.")
+			Hud.notify("Warning", "Aucun lézard ne transporte tes orbes. Mets-en un au travail : menu Lézards.")
 			return
 		end
 		Hud.notify(
 			"Warning",
 			string.format(
-				"Tes lézards transportent %s orbes/min sur %s produites%s. Améliore la vitesse des lézards ou ajoute un lézard actif (Améliorer).",
+				"Tes lézards transportent %s orbes/min sur %s produits%s. Améliore la vitesse des lézards ou ajoute un lézard actif (Améliorer).",
 				Donnees.fmt(debit),
 				Donnees.fmt(orbes),
 				if etat == "deborde" then " : le surplus attend au collecteur" else ""
@@ -785,8 +791,17 @@ local function construireHud()
 	-- Accueil / Sauvage (au moins 48 px de haut sur écran tactile)
 	local hNav = auMoins(if tel then 3.6 else 4.2, MIN_BOUTON)
 	-- audit F204 : sur un petit téléphone, « Accueil » couvrait le bord de la plaque d'argent ; les deux boutons se
-	-- décalent (plaque de 11,5 rem, puis 0,7 d'écart, puis la moitié de leurs 21,2 rem)
-	local milieu = math.max(gui.AbsoluteSize.X / Kit.rem / 2, if tel then xa + 11.5 + 0.7 + 10.6 else 0)
+	-- décalent (plaque de 11,5 rem, puis 0,7 d'écart). Audit F388 : en « Grande », l'horloge (19 rem, à droite) cachait la
+	-- fin de « Sauvage » ; ils se resserrent d'abord un peu, puis elle prend la place qui reste
+	local large = gui.AbsoluteSize.X / Kit.rem
+	local lNav, lHeure = 11.6, 19
+	local milieu = large / 2
+	if tel then
+		local x0 = xa + 11.5 + 0.7
+		lNav = math.clamp((large - x0 - 0.8 - 0.5 - lHeure - 1.4) / 2, 9.4, 10.2)
+		milieu = math.max(milieu, x0 + lNav + 0.4)
+		lHeure = math.min(lHeure, large - 1.4 - 0.5 - (milieu + lNav + 0.4))
+	end
 	local nav = Kit.zone(coque, {
 		Name = "Navigation",
 		AnchorPoint = Vector2.new(0.5, 0),
@@ -795,7 +810,7 @@ local function construireHud()
 		ZIndex = 2,
 	})
 	Kit.ligne(nav, 0.8, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Top)
-	local tb = dim(0, if tel then 10.2 else 11.6, 0, hNav)
+	local tb = dim(0, lNav, 0, hNav)
 	-- gris = indisponible (transport d'un œuf, zone sauvage fermée la nuit)
 	local accueil = Kit.bouton(
 		nav,
@@ -834,7 +849,7 @@ local function construireHud()
 		Name = "JourNuit",
 		AnchorPoint = Vector2.new(1, 0),
 		Position = dim(1, -1.4, 0, if tel then 0.8 else yj),
-		Size = dim(0, 19, 0, hj), -- 16 au téléphone : la jauge n'y faisait plus que 11 pixels (audit F303)
+		Size = dim(0, lHeure, 0, hj), -- 16 au téléphone : la jauge n'y faisait plus que 11 pixels (audit F303)
 		ZIndex = 2,
 	})
 	Kit.marge(pj, 0.6, 0)
@@ -941,6 +956,7 @@ local function construireHud()
 		end
 	)
 	coin.colonne, coin.cases = droite, { [bMonture] = 0, [bReglages] = Kit.px(cote + ecartCase()) }
+	coin.monture = Kit.px(yd + cote)
 
 	-- barre du bas
 	local t = cote
@@ -1019,18 +1035,26 @@ local function construireHud()
 		Visible = false,
 		ZIndex = 2,
 	})
+	local dedans = Kit.zone(pst, { ZIndex = 2 })
+	Kit.marge(dedans, 0.9, 0.55)
+	Kit.pile(dedans, 0.25, Enum.VerticalAlignment.Center)
+	local majStats = lignesStats(dedans)
 	if touche then
 		pst.BackgroundTransparency = 0.1 -- ouverte par-dessus les boutons de gauche
-	end
-	Kit.marge(pst, 0.9, 0.55)
-	Kit.pile(pst, 0.25, Enum.VerticalAlignment.Center)
-	local majStats = lignesStats(pst)
-	if touche then
 		pst.ZIndex = 4
-		Kit.cliquable(ba, "argent", function()
+		local function basculer()
 			statsOuvertes = not statsOuvertes
 			montrer(pst, statsOuvertes)
-		end)
+		end
+		-- la toucher la referme. Audit F387 : le doigt passait au travers et ouvrait l'Index, juste derrière
+		creer("TextButton", pst, {
+			Name = "Fond",
+			Text = "",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Selectable = false,
+		}).Activated:Connect(basculer)
+		Kit.cliquable(ba, "argent", basculer)
 	else
 		ba.Name = "argent"
 		ba.Selectable = false
@@ -1041,6 +1065,8 @@ local function construireHud()
 	local replier: ((boolean) -> ())? = nil
 	do -- phase 2 : objectif facultatif et rétractable (aussi sur téléphone, replié par défaut)
 		local largeur = if tel then 17 else 21
+		local he = if touche then Kit.auDoigt(3) else 3 -- l'en-tête, qui replie ou déplie, a la taille d'un doigt
+		local d = (he - 3) / 2
 		local f = Royaume.verre(coque, {
 			Name = "Objectif",
 			AnchorPoint = if touche then Vector2.new(1, 0) else Vector2.new(1, 1),
@@ -1048,14 +1074,14 @@ local function construireHud()
 			Position = if touche
 				then dim(1, -1.4, 0, yd + 2 * tailleCase() + ecartCase() + (if tel then 1.4 else 1.6))
 				else dim(1, -1.4, 1, -bas),
-			Size = dim(0, largeur, 0, 5.8),
+			Size = dim(0, largeur, 0, he + 2.8),
 			Visible = false,
 			ClipsDescendants = true,
 			ZIndex = 2,
 		})
 		po = f
-		Kit.icone(f, "stats", 2.1, { Position = dim(0, 0.7, 0, 0.45) })
-		Kit.section(f, "Objectif", { Position = dim(0, 3.1, 0, 0.6) }, { t = 1.25 })
+		Kit.icone(f, "stats", 2.1, { Position = dim(0, 0.7, 0, 0.45 + d) })
+		Kit.section(f, "Objectif", { Position = dim(0, 3.1, 0, 0.6 + d) }, { t = 1.25 })
 		local function basculer()
 			local v = not objectifReplie
 			objectifReplie = v
@@ -1063,9 +1089,9 @@ local function construireHud()
 				replier(v)
 			end
 		end
-		local fleche = Kit.bouton(f, "", { cle = "ObjectifReplier", c = "neutre", i = "bas", t = 0.9 }, {
+		local fleche = Kit.bouton(f, "", { cle = "ObjectifReplier", c = "neutre", i = "bas", t = 0.9, fixe = true }, {
 			AnchorPoint = Vector2.new(1, 0),
-			Position = dim(1, -0.5, 0, 0.45),
+			Position = dim(1, -0.5, 0, 0.45 + d),
 			Size = dim(0, 2.4, 0, 2.1),
 			ZIndex = 4,
 		}, basculer)
@@ -1074,22 +1100,22 @@ local function construireHud()
 			local entete = creer("TextButton", f, {
 				Text = "",
 				BackgroundTransparency = 1,
-				Size = dim(1, 0, 0, 3),
+				Size = dim(1, 0, 0, he),
 				ZIndex = 6,
 			})
 			Kit.cliquable(entete, "ObjectifEntete", basculer)
 		end
 		local detail = Kit.zone(f, { Name = "Detail" }) -- caché une fois replié : sa première ligne dépassait en bas
 		local function plier(v: boolean)
-			f.Size = dim(0, largeur, 0, if v then 3 else 5.8)
+			f.Size = dim(0, largeur, 0, if v then he else he + 2.8)
 			detail.Visible = not v
-			for _, d in fleche.o:GetDescendants() do -- flèche vers le bas : déplier ; vers le haut : replier
-				if d:IsA("ImageLabel") and d.Name == "P_bas" then -- F327 : nom donné par Kit.symbole
+			for _, o in fleche.o:GetDescendants() do -- flèche vers le bas : déplier ; vers le haut : replier
+				if o:IsA("ImageLabel") and o.Name == "P_bas" then -- F327 : nom donné par Kit.symbole
 					-- audit F203 : une liste ignore la rotation de ses éléments ; l'image est donc lue à l'envers
-					local r = d.ImageRectSize
+					local r = o.ImageRectSize
 					if (r.Y < 0) == v then
-						d.ImageRectOffset += Vector2.new(0, r.Y)
-						d.ImageRectSize = Vector2.new(r.X, -r.Y)
+						o.ImageRectOffset += Vector2.new(0, r.Y)
+						o.ImageRectSize = Vector2.new(r.X, -r.Y)
 					end
 				end
 			end
@@ -1103,15 +1129,15 @@ local function construireHud()
 			f,
 			"",
 			{ t = 1.1, police = "gras" },
-			{ Name = "Compte", AnchorPoint = Vector2.new(1, 0), Position = dim(1, -3.4, 0, 0.75) }
+			{ Name = "Compte", AnchorPoint = Vector2.new(1, 0), Position = dim(1, -3.4, 0, 0.75 + d) }
 		)
 		local to = Kit.texte(
 			detail,
 			"",
 			{ t = 1, ajuste = true },
-			{ Position = dim(0, 0.9, 0, 2.4), Size = dim(1, -1.8, 0, 1.5) }
+			{ Position = dim(0, 0.9, 0, he - 0.6), Size = dim(1, -1.8, 0, 1.5) }
 		)
-		local jo, ro = Kit.jauge(detail, 0, nil, { Position = dim(0, 0.9, 0, 4.3), Size = dim(1, -1.8, 0, 0.9) })
+		local jo, ro = Kit.jauge(detail, 0, nil, { Position = dim(0, 0.9, 0, he + 1.3), Size = dim(1, -1.8, 0, 0.9) })
 		majObjectif = function(o)
 			local pl = jo:FindFirstChild("Plein") :: Frame
 			if o.achat then -- audit F53 : le prochain achat utile, avec les pièces qui manquent
@@ -1219,13 +1245,14 @@ local function construireHud()
 		if Donnees.jourNuit() then -- le jeu annonce « production x2 » : le gain affiché double aussi
 			parMin *= GameConfig.DayNight.NightProductionMult
 		end
-		gain.Text = "+" .. Donnees.fmt(parMin) .. " /min"
+		gain.Text = "+" .. Donnees.fmt(parMin) .. "/min"
 		local etat, _, debit = Donnees.transport(s)
 		alerteLezards.Visible = etat ~= "ok" and next(s.lizards) ~= nil -- audit F12 : jamais sans lézard
 		alerteLezards.BackgroundColor3 = if etat == "deborde" then hex("f2404f") else hex("ff8a1f")
 		dernierEtat = s
-		texteAlerte.Text = if debit <= 0 -- tous au repos : « débordés » conseillait d'acheter de la vitesse
-			then (if tel then "Au repos" else "Lézards au repos")
+		texteAlerte.Text = if debit
+				<= 0 -- au repos ou partis explorer : « débordés » conseillait d'acheter de la vitesse
+			then (if tel then "Aucun actif" else "Aucun lézard actif")
 			elseif etat == "deborde" then (if tel then "Débordés" else "Lézards débordés")
 			else (if tel then "Presque pleins" else "Lézards presque pleins")
 		local n, max = s.backpack, s.backpackCapacity
@@ -1634,6 +1661,10 @@ local function touches()
 		"InterfaceHud",
 		function(_, etat, input)
 			if etat ~= Enum.UserInputState.Begin then
+				return PASSE
+			end
+			-- une scène ou un duel a tout l'écran : B fermait la fenêtre restée derrière, G faisait monter en selle
+			if gui and not gui.Enabled and player:GetAttribute("Tournage") ~= true then
 				return PASSE
 			end
 			local k = input.KeyCode

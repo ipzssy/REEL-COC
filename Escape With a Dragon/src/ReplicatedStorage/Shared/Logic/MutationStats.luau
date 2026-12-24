@@ -17,10 +17,14 @@ function MutationStats.power(basePower: number, m: Mutation?): number
 	return basePower + (if m and m.powerBonus then m.powerBonus else 0)
 end
 
--- Une fiole peut-elle être appliquée ? (cible possédée, mutation différente de l'actuelle)
-function MutationStats.canApply(current: string?, applies: string): (boolean, string?)
-	if current == applies then
+-- Une fiole peut-elle être appliquée ? Audit F373 : seulement si sa mutation est plus forte. Avant, une fiole d'Or
+-- remplaçait une mutation Astral sans prévenir. rang : place d'une mutation, de la plus faible à la plus forte.
+function MutationStats.canApply(current: string?, applies: string, rang: (string) -> number): (boolean, string?)
+	local mien = current or "Normal"
+	if mien == applies then
 		return false, "Ce dragon a déjà cette mutation"
+	elseif rang(mien) >= rang(applies) then
+		return false, "Ce dragon a déjà une mutation plus forte : garde ta fiole"
 	end
 	return true, nil
 end

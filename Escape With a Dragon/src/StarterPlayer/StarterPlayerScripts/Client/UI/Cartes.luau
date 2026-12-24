@@ -57,6 +57,10 @@ function Cartes.mutation(parent: Instance, mutation: string?, t: number?, p: Pro
 	end
 	return f
 end
+-- nom d'une rareté écrit sur l'image : la teinte claire de son fond. « Secret », presque noir, ne se lisait pas (F386)
+local function encre(rarete: string): Color3
+	return if rarete == "Secret" then Catalog.rarityTexte(rarete) else (Royaume.fond(rarete))
+end
 function Cartes.element(parent: Instance, element: string, rem: number, p: Props?): ImageLabel
 	local i = Kit.image(nil :: any, "E_" .. element, { Size = dim(0, rem, 0, rem) })
 	for k, v in props(p) do
@@ -240,11 +244,10 @@ function Cartes.carte(parent: Instance, l: number, sp: any, o: { [string]: any }
 		cote = "haut",
 	})
 	if not o.sansRarete then
-		local clair = Royaume.fond(sp.rarity)
 		Kit.texte(f, Donnees.rarete(sp.rarity), {
 			t = 0.8,
 			police = "gras",
-			couleur = if noir then Kit.SOURD else clair,
+			couleur = if noir then Kit.SOURD else encre(sp.rarity),
 			contour = 0.12,
 		}, {
 			Name = "Rarete",
@@ -321,7 +324,7 @@ function Cartes.carte(parent: Instance, l: number, sp: any, o: { [string]: any }
 	end
 	local choix: Frame? = nil -- l'anneau d'or n'existe que sur une carte choisie au moins une fois
 	local rem = Kit.rem
-	local fond, encre = f.BackgroundColor3, if montant then montant.TextColor3 else Kit.BLANC
+	local fond, teinte = f.BackgroundColor3, if montant then montant.TextColor3 else Kit.BLANC
 	local self: Carte = {
 		o = f,
 		choisir = function(v: boolean)
@@ -344,7 +347,7 @@ function Cartes.carte(parent: Instance, l: number, sp: any, o: { [string]: any }
 			-- la bande du nom passe à l'or : l'anneau seul se confondait avec le bord des mutations Or et Astral
 			f.BackgroundColor3 = if v then Kit.OR else fond
 			if montant then
-				montant.TextColor3 = if v then Kit.NOIR else encre
+				montant.TextColor3 = if v then Kit.NOIR else teinte
 			end
 			f:SetAttribute("Choisi", v)
 		end,
@@ -401,20 +404,19 @@ function Cartes.grande(parent: Instance, echelle: number, sp: any, o: { [string]
 			Size = UDim2.fromOffset(l - 2 * px(0.4), hb),
 		})
 		-- une seule étiquette : le texte d'une plaque imbriquée disparaît quand la carte tourne (moteur)
-		local clair = Royaume.fond(sp.rarity)
 		Kit.titre(bas, Donnees.rarete(sp.rarity), 1.25, {
 			Name = "Rarete",
 			AnchorPoint = Vector2.new(0, 1),
 			Position = dim(0, 0.6, 0, 0.5),
 			ZIndex = 3,
-		}, { couleur = clair, contour = 0.18 })
+		}, { couleur = encre(sp.rarity), contour = 0.18 })
 		Kit.titre(bas, sp.name, 1.7, { Position = dim(0, 0.6, 0, 0.9), Size = dim(1, -1.2, 0, 2.2) }, {
 			ajuste = true,
 			contour = 0.18,
 		})
 		local sous = if o.lezard
 			then "Lézard transporteur"
-			else Donnees.nom(sp.element) .. " · " .. Donnees.nom(sp.archetype) .. (if o.taille
+			else Donnees.nom(sp.element) .. " · Famille " .. Donnees.nom(sp.archetype) .. (if o.taille
 				then " · " .. Donnees.taille(o.taille)
 				else "")
 		Kit.texte(
@@ -500,7 +502,7 @@ end
 function Cartes.statsDragon(v: Donnees.Vue): { { any } }
 	return {
 		{ "coin", "Production", Donnees.fmt(v.parMin) .. "/min" },
-		{ "orb", "Valeur d'une orbe", Donnees.fmt(v.orbe) },
+		{ "orb", "Valeur d'un orbe", Donnees.fmt(v.orbe) },
 		{ "strength", "Puissance", tostring(v.puissance) },
 	}
 end

@@ -320,6 +320,53 @@ return function(_G)
 		end
 		return if #l > 0 then table.concat(l, " | ") else "aucun"
 	end
+	-- _G.CHEVAUCHE() : éléments du HUD qui se recouvrent de plus de deux pixels (audit F388 : l'horloge mordait sur
+	-- « Sauvage »). « cadeau/Face × cadeau/Pastille » est voulu : la pastille déborde de sa tuile
+	_G.CHEVAUCHE = function()
+		local racine, zones = P.PlayerGui.HUD:FindFirstChild("Interface"), {}
+		if not racine then
+			return "pas de HUD"
+		end
+		for _, o in racine:GetDescendants() do
+			if not o:IsA("GuiObject") then
+				continue
+			end
+			local peint = o.BackgroundTransparency < 0.95
+				or (o:IsA("TextLabel") and o.Text ~= "" and o.TextTransparency < 0.95)
+				or (o:IsA("ImageLabel") and o.Image ~= "" and o.ImageTransparency < 0.95)
+			local z = if peint then visible(o) else nil
+			if not z then
+				continue
+			end
+			-- sa zone (premier niveau) et son groupe (deuxième niveau) : deux icônes de même nom restent deux groupes
+			local zone, groupe, a = o, o, o
+			while a.Parent ~= racine do
+				groupe, a = a, a.Parent
+				zone = a
+			end
+			local e = zones[groupe]
+			if e then
+				e[1], e[2] = math.min(e[1], z[1]), math.min(e[2], z[2])
+				e[3], e[4] = math.max(e[3], z[3]), math.max(e[4], z[4])
+			else
+				local nom = if groupe == zone then zone.Name else `{zone.Name}/{groupe.Name}`
+				zones[groupe] = { z[1], z[2], z[3], z[4], nom, zone }
+			end
+		end
+		local l, vus = {}, {}
+		for a, x in zones do
+			vus[a] = true
+			for b, y in zones do
+				local n =
+					math.min(math.min(x[3], y[3]) - math.max(x[1], y[1]), math.min(x[4], y[4]) - math.max(x[2], y[2]))
+				-- une zone et son propre fond se recouvrent toujours
+				if not vus[b] and n > 2 and a ~= y[6] and b ~= x[6] then
+					table.insert(l, `{x[5]} × {y[5]} : {math.floor(n)} px`)
+				end
+			end
+		end
+		return if #l > 0 then table.concat(l, " | ") else "aucun recouvrement"
+	end
 	-- _G.HUDB() : boutons du HUD et leur point à cliquer
 	_G.HUDB = function()
 		local l = {}
@@ -524,6 +571,82 @@ return function(_G)
 		end
 		table.clear(clics)
 		return table.concat(l, "\n")
+	end
+	-- ===== départ d'un essai =====
+	-- _G.FOND("jour") : ciel et herbe derrière l'interface (Studio réduit ne dessine pas la 3D) ; sans argument, l'enlève
+	_G.FOND = function(mode)
+		local vieux = P.PlayerGui:FindFirstChild("FondEssai")
+		if vieux then
+			vieux:Destroy()
+		end
+		if not mode then
+			return
+		end
+		local g = Instance.new("ScreenGui")
+		g.Name, g.DisplayOrder, g.IgnoreGuiInset = "FondEssai", -1000, true
+		local f = Instance.new("Frame")
+		f.Size, f.BorderSizePixel, f.BackgroundColor3 = UDim2.fromScale(1, 1), 0, Color3.new(1, 1, 1)
+		local d, l = Instance.new("UIGradient"), {}
+		for i, x in { "5fb4f0", "c9ecff", "e8d9a8", "8fcf62", "4f9a3c" } do
+			l[i] = ColorSequenceKeypoint.new(({ 0, 0.45, 0.5, 0.55, 1 })[i], Color3.fromHex(x))
+		end
+		d.Rotation, d.Color, d.Parent = 90, ColorSequence.new(l), f
+		f.Parent, g.Parent = g, P.PlayerGui
+	end
+	-- _G.REGARDER(point) : caméra derrière le personnage, tournée vers ce point. Une invite (E) ne répond que si la caméra
+	-- la voit. _G.INVITE1() : appuie sur l'invite la plus proche et rend son texte
+	_G.REGARDER = function(v)
+		local cam, r = workspace.CurrentCamera, P.Character.HumanoidRootPart
+		cam.CameraType = Enum.CameraType.Custom
+		for _ = 1, 20 do
+			local d = (v - r.Position) * Vector3.new(1, 0, 1)
+			d = if d.Magnitude > 0.1 then d.Unit else r.CFrame.LookVector
+			cam.CFrame = CFrame.lookAt(r.Position - d * 13 + Vector3.new(0, 7, 0), v)
+			task.wait()
+		end
+	end
+	_G.INVITE1 = function()
+		local r, mieux, dm = P.Character.HumanoidRootPart, nil, math.huge
+		for _, o in workspace:GetDescendants() do
+			if o:IsA("ProximityPrompt") and o.Enabled and o.Parent then
+				local q = o.Parent
+				local v = if q:IsA("Attachment") then q.WorldPosition elseif q:IsA("BasePart") then q.Position else nil
+				local d = v and (v - r.Position).Magnitude or math.huge
+				if d <= o.MaxActivationDistance and d < dm then
+					mieux, dm = o, d
+				end
+			end
+		end
+		if not mieux then
+			return "aucune invite"
+		end
+		mieux:InputHoldBegin()
+		task.wait(mieux.HoldDuration + 0.2)
+		mieux:InputHoldEnd()
+		return mieux.ActionText
+	end
+	-- _G.PREPARER() : introduction passée, conseils coupés, fond de jour. Ensuite _G.MSG tient les messages reçus et _G.PLOG
+	-- les fenêtres ouvertes, avec leurs boutons de moins de 30 pixels. Pas pour un essai de débutant
+	_G.MSG, _G.PLOG = {}, {}
+	_G.PREPARER = function()
+		local R = game.ReplicatedStorage.Remotes
+		R.Notify.OnClientEvent:Connect(function(genre, texte)
+			table.insert(_G.MSG, `{genre} : {texte}`)
+		end)
+		P.PlayerGui:WaitForChild("HUD", 20).DescendantAdded:Connect(function(d)
+			if d.Name == "Fenetre" or d.Name == "Dialogue" then
+				task.delay(1.3, function()
+					if d.Parent then
+						table.insert(_G.PLOG, _G.FENETRE() .. " => " .. _G.PETITS(30))
+					end
+				end)
+			end
+		end)
+		R.Intro:FireServer("passer")
+		task.wait(1.5)
+		R.Assistance:FireServer("aucun")
+		_G.FOND("jour")
+		return `prêt, écran {workspace.CurrentCamera.ViewportSize}`
 	end
 	return "contrôle d'interface prêt"
 end

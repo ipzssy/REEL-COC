@@ -15,7 +15,6 @@ local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 local Lighting = game:GetService("Lighting")
-local UserInputService = game:GetService("UserInputService")
 
 local Shared = game.ReplicatedStorage.Shared
 local Catalog = require(Shared.Catalog)
@@ -200,23 +199,6 @@ local function buildGui(): (ScreenGui, GuiButton, Frame)
 	local skip = Resultat.passer(gui, function()
 		skipRequested = true
 	end)
-	-- Échap / B de la manette / retour arrière : même effet que le bouton, dès 0,5 s
-	local debut = os.clock()
-	local touche: RBXScriptConnection
-	touche = UserInputService.InputBegan:Connect(function(i)
-		if not gui.Parent then
-			touche:Disconnect()
-		elseif
-			os.clock() - debut >= 0.5
-			and (
-				i.KeyCode == Enum.KeyCode.Escape
-				or i.KeyCode == Enum.KeyCode.ButtonB
-				or i.KeyCode == Enum.KeyCode.Backspace
-			)
-		then
-			skipRequested = true
-		end
-	end)
 	return gui, skip, flash
 end
 
@@ -249,7 +231,7 @@ local function showCard(gui: ScreenGui, r: Reveal, species: any, rarityColor: Co
 		depart = r.depart,
 		stats = {
 			{ "strength", "Puissance", if v then v.puissance else r.power },
-			{ "orb", "Valeur d'une orbe", if v then v.orbe else r.orbValue },
+			{ "orb", "Valeur d'un orbe", if v then v.orbe else r.orbValue },
 			{ "speed", "Vitesse de vol", if v then v.vitesse else species.baseStats.speed },
 		},
 		boutons = {

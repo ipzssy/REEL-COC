@@ -140,21 +140,7 @@ local function ralentiGros(force: number, niveau: number): string
 	return Donnees.net((1 - ProgressionInfo.facteur(g.weightKg, BAL.CarryFloor.Gros or 0, force, niveau, CFG)) * 100)
 end
 
-local function valeur(id: string, n: number): string
-	local u = GameConfig.Upgrades[id]
-	if id == "LizardSlots" then
-		return tostring(GameConfig.Lizards.StartingActiveSlots + n)
-	elseif id == "ProductionSlots" then
-		return tostring(GameConfig.Base.StartingProductionSlots + n)
-	elseif id == "RollSlots" then
-		return tostring(GameConfig.Roll.StartingRollSlots + n)
-	elseif id == "RollLuck" then
-		return "Niv. " .. n
-	elseif u.Unit == "%" then
-		return "+" .. math.floor(n * u.PerLevel * 100 + 0.5) .. " %"
-	end
-	return "+" .. Donnees.net(n * u.PerLevel)
-end
+local valeur = Donnees.valeurAmelioration -- les mêmes chiffres que sur les panneaux de la base (la Chance disait « Niv. 1 »)
 -- l'avantage concret (phase 6). `de` : niveau d'aujourd'hui, si `n` est celui d'après
 local function avantage(id: string, n: number, s: any, de: number?): string
 	local u = GameConfig.Upgrades[id]
@@ -175,7 +161,7 @@ local function avantage(id: string, n: number, s: any, de: number?): string
 	elseif id == "RollLuck" then
 		return "Raretés hautes : +" .. math.floor(n * GameConfig.Roll.LuckPerLevel * 100 + 0.5) .. " % par rang"
 	elseif id == "OrbSellValue" then
-		return "Chaque orbe vendue rapporte plus"
+		return "Chaque orbe vendu rapporte plus"
 	elseif id == "LizardHarvestSpeed" then
 		return "Tes lézards livrent plus vite"
 	elseif id == "LizardSlots" then
@@ -448,7 +434,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			continue
 		end
 		-- 2026-12-18 : la Force se gagne GRATUITEMENT sur la Piste draconique devant la base (Services/PisteService) ;
-		-- la carte montre la progression au lieu d'un prix.
+		-- la carte montre la progression au lieu d'un prix. Audit F383 : « Piste 0 % » ne disait pas quoi faire.
 		if
 			GameConfig.Upgrades[id] == GameConfig.Upgrades.Strength
 			and (GameConfig.Upgrades.Strength :: any).Entrainement
@@ -456,10 +442,13 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			local function station(): string
 				local lp = game:GetService("Players").LocalPlayer
 				local pr = (lp:GetAttribute("PisteProgres") :: number?) or 0
-				return string.format("Piste %d %%", math.floor(pr * 100))
+				return string.format("S'entraîner · %d %%", math.floor(pr * 100))
 			end
 			local bs = Kit.bouton(f, station(), { cle = "Acheter_" .. id, c = "bleu", i = "strength" }, pb, function()
-				ctx.notifier("Info", "Force et vitesse : cours gratuitement sur la Piste draconique de ta base.")
+				ctx.notifier(
+					"Info",
+					"Cours sur la Piste draconique de ta base : force et vitesse montent, c'est gratuit."
+				)
 			end)
 			bs.o:SetAttribute("Entrainement", true)
 			ctx.vif(function()

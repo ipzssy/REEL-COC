@@ -135,7 +135,7 @@ local function maintenir(ctx: Fenetre.Ctx, a: Donnees.Dragon, b: Donnees.Dragon,
 		{ Position = dim(0, 0, 0, y), Size = dim(0.36, -0.5, 0, 3.7) },
 		d.fermer
 	)
-	local m = Kit.bouton(d.corps, "Maintenir pour fusionner", { cle = "Maintenir", c = "rose" }, {
+	local m = Kit.bouton(d.corps, "Maintenir pour fusionner", { cle = "Maintenir", c = "vert" }, {
 		Position = dim(0.36, 0.5, 0, y),
 		Size = dim(0.64, -0.5, 0, 3.7),
 	}, function() end)
@@ -288,8 +288,11 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		partB,
 		res.slot ~= nil or Donnees.placeLibre(s) ~= nil -- le serveur place le dragon obtenu s'il reste une place
 	)
+	-- le dragon reçu au début garde son apparence s'il fusionne : la carte montrait l'autre animal (audit F378)
+	local depart = da.d.depart or db.d.depart
 	Cartes.carte(rang, px(lc * 1.14), da.sp, {
 		mutation = res.mutation,
+		depart = depart,
 		valeur = Donnees.fmt(vr.parMin) .. "/min",
 		picto = "coin",
 		plaque = "100 % sûr",
@@ -300,6 +303,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				mutation = res.mutation,
 				niveau = res.level,
 				taille = res.size,
+				depart = depart,
 				stats = {
 					{ "orb", "Par orbe", fleche(Donnees.fmt(da.v.orbe), Donnees.fmt(vr.orbe)) },
 					{ "speed", "Vol", fleche(Donnees.dec(da.v.vitesse, 1), Donnees.dec(vr.vitesse, 1)) },
@@ -360,7 +364,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 			elseif partA + partB == 0 then "Aucun des deux ne produit en ce moment"
 			else string.format(
 				"Leur part dans ta base : %s",
-				fleche(Donnees.fmt(bilan.baseBefore), Donnees.fmt(bilan.baseAfter)) .. " /min"
+				fleche(Donnees.fmt(bilan.baseBefore), Donnees.fmt(bilan.baseAfter)) .. "/min"
 			),
 		false
 	)
@@ -377,8 +381,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local x3 = ctx.l - l3
 	local important = Fusion.isImportant(da.rang, Catalog.mutationRank(da.d.mutation), GameConfig.Fusion)
 	local function envoyer()
+		-- le choix reste : après un refus du serveur, l'écran proposait deux autres dragons (audit F379)
 		ctx.envoyer("FuseDragons", da.uid, db.uid, true)
-		etat.fusionA, etat.fusionB = nil, nil
 	end
 	local function lancer()
 		if important then
@@ -390,7 +394,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 				"fusion",
 				"Ces deux dragons deviennent un seul " .. da.sp.name .. " " .. mut.name .. ".",
 				"Fusionner",
-				"rose",
+				"vert",
 				envoyer
 			)
 		end
@@ -398,7 +402,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	Commun.achat(
 		ctx,
 		c,
-		{ texte = "Fusionner", cle = "Fusionner", c = "rose", gros = true, t = if tel then 1.25 else 1.45 },
+		{ texte = "Fusionner", cle = "Fusionner", gros = true, t = if tel then 1.25 else 1.45 },
 		en(x3, haut + 1.1, l3, 4.4),
 		cout,
 		"pour cette fusion.",

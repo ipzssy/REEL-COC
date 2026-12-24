@@ -88,7 +88,11 @@ local function voile(gui: ScreenGui, z: number, opacite: number, clic: () -> ())
 		ZIndex = z,
 	})
 	Kit.anime(v, 0.18, { BackgroundTransparency = 1 - opacite })
-	v.Activated:Connect(clic)
+	v.Activated:Connect(
+		function() -- sans argument : `fermer` prenait le clic reçu pour « ferme sans glisser » (F374)
+			clic()
+		end
+	)
 	return v
 end
 
@@ -242,7 +246,12 @@ function Fenetre.creer(gui: ScreenGui, o: Options): Fen
 				Text = "",
 				LayoutOrder = i + 1,
 				-- largeur calculée : avec AutomaticSize, une pastille élargissait son onglet
-				Size = dim(0, textes[i] + 2 * margeOnglet, 0, if a then ht - 0.75 else ht - 1.15),
+				Size = dim(
+					0,
+					textes[i] + 2 * margeOnglet,
+					0,
+					if a then ht - 0.75 else math.min(ht - 0.75, Kit.auDoigt(ht - 1.15))
+				),
 				BackgroundColor3 = if a then Kit.FOND else couleur:Lerp(Kit.NOIR, 0.42),
 			})
 			Kit.coin(b, 0.8, "haut")
@@ -286,7 +295,7 @@ function Fenetre.creer(gui: ScreenGui, o: Options): Fen
 	Kit.bouton(t, "", { cle = "Fermer", c = "rouge", i = "x", t = 1.5 }, {
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = dim(1, -1, 0.5, 0),
-		Size = dim(0, 3.4, 0, 3.4),
+		Size = dim(0, Kit.auDoigt(3.4), 0, Kit.auDoigt(3.4)),
 		ZIndex = 4,
 	}, o.fermer)
 	-- audit F211 : le contenu ne touche jamais le bord, et suit le bandeau sans bande vide
@@ -367,22 +376,23 @@ function Fenetre.dialogue(gui: ScreenGui, o: Kit.Props): Dialogue
 	for _, d in { "Up", "Down", "Left", "Right" } do
 		(r :: any)["SelectionBehavior" .. d] = Enum.SelectionBehavior.Stop
 	end
-	local tete = Royaume.tete(p, Kit.MENU[o.couleur or "parametres"], 3.7, COIN)
+	local tel = Kit.tel()
+	local ht, croix = if tel then 4.1 else 3.7, Kit.auDoigt(3.1) -- la croix a la taille d'un doigt au téléphone
+	local tete = Royaume.tete(p, Kit.MENU[o.couleur or "parametres"], ht, COIN)
 	-- au téléphone, une boîte haute passe sous les boutons de Roblox : son titre commence après eux. Le texte est à 0,9 rem
 	-- du haut : s'ils ne touchent que ce bord, il garde sa place
 	local g = retraitRoblox(gui, (gui.AbsoluteSize.X - px(l)) / 2, (gui.AbsoluteSize.Y - px(h)) / 2 + px(0.9)) / Kit.rem
 	local xt = math.max(1.6, g + 0.4)
-	local tel = Kit.tel()
 	Kit.titre(tete, o.titre or "", 1.65, {
 		Name = "Titre",
 		Position = dim(0, xt, 0, 0),
-		Size = dim(1, -xt - 4.8, 0, 3.5),
+		Size = dim(1, -xt - 4.8, 0, ht - 0.2),
 		ZIndex = 3,
 	}, { contour = 0.16, ajuste = true })
 	Kit.bouton(tete, "", { cle = "Fermer", c = "rouge", i = "x", t = 1.3 }, {
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = dim(1, -0.6, 0, 1.75),
-		Size = if tel then dim(0, 3.5, 0, 3.1) else dim(0, 2.9, 0, 2.7),
+		Position = dim(1, -0.6, 0, ht / 2 - 0.1),
+		Size = if tel then dim(0, math.max(3.5, croix), 0, croix) else dim(0, 2.9, 0, 2.7),
 		ZIndex = 4,
 	}, function()
 		self.fermer()
@@ -456,22 +466,28 @@ function Fenetre.viser(r: Instance, nom: string?)
 		return
 	end
 	local mieux: GuiObject?, note = nil, math.huge
+	-- la croix seulement s'il n'y a rien d'autre. Audit F370 : un bouton « Fermer » en toutes lettres était écarté aussi, et
+	-- la croix d'une fenêtre ouverte par-dessus une autre s'appelle « Fermer_2 » : la manette n'avait plus de sélection
+	local croix: GuiObject? = nil
 	for _, b in r:GetDescendants() do
 		if
 			b:IsA("GuiButton")
 			and b.Selectable
 			and b.Visible
-			and string.sub(b.Name, 1, 6) ~= "Fermer"
 			and string.sub(b.Name, 1, 7) ~= "Onglet_"
 			and not Kit.jete(b)
 		then
+			if b.Name == "Fermer" or string.sub(b.Name, 1, 7) == "Fermer_" then
+				croix = croix or b
+				continue
+			end
 			local n = b.AbsolutePosition.Y * 2 + b.AbsolutePosition.X - (if b:GetAttribute("Choisi") then 1e5 else 0)
 			if n < note then
 				mieux, note = b, n
 			end
 		end
 	end
-	GuiService.SelectedObject = mieux or (r:FindFirstChild("Fermer", true) :: GuiObject?)
+	GuiService.SelectedObject = mieux or croix
 end
 
 return Fenetre

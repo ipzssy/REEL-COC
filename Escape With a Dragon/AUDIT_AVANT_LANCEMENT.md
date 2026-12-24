@@ -18,8 +18,8 @@ personnelle n'est jamais utilisée.
 |---|---|---|---|
 | P0 (perte de données, faille majeure ou jeu bloqué) | 1 | 1 | 0 |
 | P1 (problème important de jeu, de progression ou de performance) | 36 | 33 | 3 |
-| P2 (défaut secondaire visuel, ergonomique ou fonctionnel) | 152 | 141 | 11 |
-| P3 (finition, facultatif) | 185 | 164 | 21 |
+| P2 (défaut secondaire visuel, ergonomique ou fonctionnel) | 163 | 152 | 11 |
+| P3 (finition, facultatif) | 200 | 179 | 21 |
 
 « Réglé » = vu en jeu, ou prouvé par un test automatique quand le défaut ne se voit pas à l'écran.
 
@@ -1786,6 +1786,105 @@ personnelle n'est jamais utilisée.
 - **Statut** : programmé · synchronisé · vu en jeu
 - **Preuve** : Galaxy A06, Redmi Pad et iPad 10 simulés ; planche 25
 
+### F370 · Manette : plus rien de sélectionné dans une petite fenêtre
+
+- **Emplacement** : Améliorations, « Détails »
+- **Reproduction** : Xbox simulée, ouvrir « Détails » deux fois
+- **Cause** : Le bouton « Fermer » écrit en toutes lettres était écarté comme la croix
+- **Correction** : Seule la croix est écartée ; elle reste le dernier choix
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Xbox simulée : « Fermer » est entouré d'or ; vraie manette à essayer ; planche 26c
+
+### F371 · « Passer (B) » ne passait rien pendant la fusion
+
+- **Emplacement** : Fusion, accueil, éclosion, Rebirth
+- **Reproduction** : Fusionner, appuyer sur B ou retour arrière
+- **Cause** : Chaque scène écoutait ses propres touches ; deux les avaient oubliées
+- **Correction** : Une seule règle pour toutes : la touche passe la scène, puis ferme la carte ; rien ne réagit derrière
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC, retour arrière : éclosion, fusion et Rebirth passés, fenêtre gardée ; vraie manette à essayer
+
+### F372 · Le nom du gardien n'apparaissait jamais si un menu était ouvert
+
+- **Emplacement** : Entrée du repaire d'un gardien
+- **Reproduction** : Ouvrir l'Index, entrer dans le repaire, fermer l'Index
+- **Cause** : La présentation était abandonnée dès qu'elle voyait une fenêtre
+- **Correction** : Elle attend la fermeture, vingt secondes au plus
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC, biome 3 : « Gardien du désert · Dunacier » arrive après la fermeture
+
+### F373 · Une fiole pouvait remplacer une meilleure mutation
+
+- **Emplacement** : Sac, fioles
+- **Reproduction** : Utiliser une fiole d'Or sur un dragon Astral
+- **Cause** : Seule la même mutation était refusée
+- **Correction** : Refusée si la mutation du dragon est égale ou plus forte ; la fiole est gardée
+- **Statut** : programmé · synchronisé · testé automatiquement · vu en jeu
+- **Preuve** : Toutes les paires testées ; en jeu, fiole d'Or refusée sans être consommée
+
+### F376 · « Incuber » restait vert loin des incubateurs
+
+- **Emplacement** : Incubateurs, « Mes œufs »
+- **Reproduction** : Ouvrir « Mes œufs » dans la zone sauvage
+- **Cause** : Le bouton ne regardait ni la distance ni les places
+- **Correction** : Il dit ce qui est possible : « Incuber », « Incubateurs occupés », « Approche-toi… » ou « Aller aux incubateurs »
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : iPhone 7 simulé et PC ; planches 26b et 26c
+
+### F377 · Améliorer un explorateur : bouton vert sans l'argent
+
+- **Emplacement** : Lézards, explorateurs
+- **Reproduction** : Choisir un explorateur avec 10 pièces
+- **Cause** : Ce bouton ne suivait pas la règle des achats
+- **Correction** : Gris, avec « Il te manque… »
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : iPhone 7 simulé
+
+### F381 · Le bouton payant « Vitesse » ne correspondait à aucune ligne
+
+- **Emplacement** : Dragons
+- **Reproduction** : Lire la fiche d'un dragon
+- **Cause** : La ligne s'appelait « Temps par orbe »
+- **Correction** : « Vitesse · 3,0 s par orbe » : le même mot que le bouton
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC, téléphone, tablette et télé simulés ; planche 26b
+
+### F382 · Petit téléphone : le bonus des compagnons était caché
+
+- **Emplacement** : Compagnons
+- **Reproduction** : iPhone 7 simulé, ouvrir « Compagnons »
+- **Cause** : Les trois places prenaient la moitié de la fenêtre
+- **Correction** : Places en bandeau : une rangée entière de cartes se voit, bonus compris
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : iPhone 7 et Galaxy A06 simulés ; planche 26c
+
+### F383 · Force : « Piste 0 % » ne disait pas quoi faire
+
+- **Emplacement** : Améliorations
+- **Reproduction** : Lire la carte « Force »
+- **Cause** : Un pourcentage à la place d'une action
+- **Correction** : « S'entraîner · 0 % », avec une phrase
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC et télé simulée ; planche 26b
+
+### F384 · « Astral » et « Spectral » : famille ou mutation ?
+
+- **Emplacement** : Selles, Montures, Dragons
+- **Reproduction** : Lire les dragons acceptés par la Selle Ondine
+- **Cause** : Deux mots servent aux deux
+- **Correction** : Le mot « Famille » est toujours écrit
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC ; planche 26b
+
+### F385 · Index : deux biomes voisins ont le même dessin d'œuf
+
+- **Emplacement** : Index, Œufs
+- **Reproduction** : Comparer Désert oublié et Terres volcaniques
+- **Cause** : Un dessin par famille d'œufs, c'est voulu
+- **Correction** : Le numéro du biome est écrit sous chaque œuf
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : iPad 10 et iPhone 7 simulés
+
 
 ## Fiches P3
 
@@ -3453,3 +3552,138 @@ personnelle n'est jamais utilisée.
 - **Correction** : « Lézards au repos », avec le bon conseil ; l'objectif ne propose plus d'acheter leur vitesse
 - **Statut** : programmé · synchronisé · vu en jeu
 - **Preuve** : Vu en jeu ; planche 25
+
+### F374 · Cliquer à côté d'une fenêtre la faisait disparaître d'un coup
+
+- **Emplacement** : Toutes les fenêtres
+- **Reproduction** : Ouvrir « Dragons », cliquer sur le décor
+- **Cause** : Le clic était pris pour l'ordre « ferme sans glisser »
+- **Correction** : Elle glisse, comme avec la croix
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC : position suivie image par image, sortie en 0,15 s
+
+### F375 · Petit téléphone : croix, onglets et boutons trop petits pour le doigt
+
+- **Emplacement** : Toutes les fenêtres
+- **Reproduction** : iPhone 7 simulé, mesurer les boutons
+- **Cause** : Tailles réduites avec l'écran, sans minimum
+- **Correction** : 30 pixels au moins partout (`Kit.auDoigt`)
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : iPhone 7, Galaxy A06 et iPad 10 simulés : seul l'interrupteur « Manquants » est plus petit, mais toute sa ligne réagit
+
+### F378 · Fusion du dragon de départ : la carte montrait un autre animal
+
+- **Emplacement** : Fusion
+- **Reproduction** : Fusionner le dragon de départ avec un Voltrave
+- **Cause** : Son apparence exclusive n'était pas transmise à la carte du résultat
+- **Correction** : Elle est transmise à toutes les cartes
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : En jeu, la carte contient bien le modèle Fulguraile ; image à regarder, Studio affiché
+
+### F379 · Fusion refusée : les deux dragons choisis étaient remplacés
+
+- **Emplacement** : Fusion
+- **Reproduction** : Choisir une paire, manquer d'argent au moment de confirmer
+- **Cause** : Le choix était effacé dès l'envoi
+- **Correction** : Il reste, avec la raison du refus
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC : « Pas assez d'argent (938 pièces) », la paire reste ; planche 26b
+
+### F380 · Dragons : la fiche restait sur un dragon absent de la liste
+
+- **Emplacement** : Dragons
+- **Reproduction** : Choisir un dragon sans mutation, puis toucher « Mutations »
+- **Cause** : La fiche ne suivait que la recherche, pas les filtres
+- **Correction** : Elle passe au premier dragon montré
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC : Voltrave choisi, puis « Mutations » : la fiche passe à Alpha Draconis
+
+### F386 · La rareté « Secret » ne se lisait pas
+
+- **Emplacement** : Toutes les cartes
+- **Reproduction** : Regarder la carte d'un dragon Secret
+- **Cause** : Texte presque noir sur fond sombre
+- **Correction** : Écrite dans sa teinte claire
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC : L'Origine Fêlée
+
+### F387 · Écran tactile : toucher les statistiques ouvrait l'Index
+
+- **Emplacement** : Écran de jeu
+- **Reproduction** : Toucher l'argent, puis le bas du panneau
+- **Cause** : Le doigt passait au travers
+- **Correction** : Le toucher ferme le panneau
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : iPhone 7, Galaxy A06 et iPad 10 simulés
+
+### F388 · Taille « Grande » : l'heure couvrait la fin de « Sauvage »
+
+- **Emplacement** : Écran de jeu, petit téléphone
+- **Reproduction** : iPhone 7 simulé, taille « Grande »
+- **Cause** : Largeurs prévues pour la taille normale
+- **Correction** : Les deux boutons se resserrent, l'heure prend le reste
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : iPhone 7 et Galaxy A06 simulés ; planche 26c
+
+### F389 · Taille « Grande » : « Monture » disparaissait près du levier
+
+- **Emplacement** : Base, téléphone
+- **Reproduction** : Galaxy A06 simulé, taille « Grande », s'approcher du levier
+- **Cause** : Le panneau du Roll montait jusqu'à lui
+- **Correction** : Panneau réduit juste ce qu'il faut
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : iPhone 7 et Galaxy A06 simulés ; planche 26c
+
+### F390 · La couleur des boutons ne voulait pas toujours dire la même chose
+
+- **Emplacement** : Fusion, Rebirth, Arène, Réglages, Dragons
+- **Reproduction** : Comparer « Fusionner » (rose), « Duel classé » (or), « Annuler la recherche » (gris)
+- **Cause** : Couleurs choisies écran par écran
+- **Correction** : Vert : action ou achat possible ; gris : impossible ; or : déjà choisi ; bleu : aller ailleurs ; rouge : fermer ou danger
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC, téléphone, tablette et télé simulés ; planches 26b et 26c
+
+### F391 · « Orbe » écrit au féminin, « x2 », « / min »
+
+- **Emplacement** : Tous les écrans
+- **Reproduction** : Lire « La première orbe »
+- **Cause** : Faute répétée d'un écran à l'autre
+- **Correction** : « Un orbe », « ×2 » et « /min » partout
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Recherche dans tous les textes : plus aucun cas ; vu dans l'aide et sur les fiches
+
+### F392 · « Lézards au repos » alors que le lézard explorait
+
+- **Emplacement** : Écran de jeu
+- **Reproduction** : Un seul lézard, « Explorer avec moi »
+- **Cause** : L'alerte comptait seulement ceux du collecteur
+- **Correction** : « Aucun lézard actif »
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : PC et iPhone 7 simulé
+
+### F393 · Aperçu 3D : erreur dans le journal en fermant vite une fenêtre
+
+- **Emplacement** : Dragons, Lézards, Montures
+- **Reproduction** : Fermer la fenêtre pendant que l'anneau tourne
+- **Cause** : La boucle de l'anneau continuait sur un objet déjà jeté
+- **Correction** : Elle s'arrête avec la fenêtre
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Journal sans erreur pendant toutes les parties d'essai du lot
+
+### F394 · Téléphone : « Probabilités » mordait sur sa phrase
+
+- **Emplacement** : Panneau du Roll
+- **Reproduction** : Galaxy A06 simulé, s'approcher du levier
+- **Cause** : Bouton agrandi pour le doigt sans déplacer la phrase
+- **Correction** : Lignes resserrées, bouton posé en bas
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : Galaxy A06 et iPhone 7 simulés, tailles « Normale » et « Grande »
+
+### F395 · « Favoris » vide n'expliquait pas comment en avoir
+
+- **Emplacement** : Dragons
+- **Reproduction** : Toucher « Favoris 0 »
+- **Cause** : Même phrase que pour les autres filtres
+- **Correction** : « Touche le cadenas d'un dragon pour le garder ici. »
+- **Statut** : programmé · synchronisé · vu en jeu
+- **Preuve** : iPhone 7 simulé ; planche 26c

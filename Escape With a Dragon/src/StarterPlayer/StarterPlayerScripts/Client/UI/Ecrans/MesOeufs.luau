@@ -105,7 +105,7 @@ function MesOeufs.construire(ctx: Fenetre.Ctx)
 			if pret then "Faire éclore !" else "En incubation",
 			{
 				cle = "Eclore",
-				c = if pret then "jaune" else "gris",
+				c = if pret then "vert" else "gris",
 				i = "egg",
 				t = 1.2,
 			},
@@ -120,28 +120,36 @@ function MesOeufs.construire(ctx: Fenetre.Ctx)
 			end
 		)
 	else
-		Kit.bouton(
-			f,
-			"Incuber",
-			{ cle = "Incuber", c = "vert", i = "incubation", t = 1.2 },
-			en(m, yb, li, 3.7),
-			function()
-				ctx.envoyer("PlaceEgg", choix.uid) -- le serveur vérifie la distance à un incubateur libre
+		-- le bouton dit ce qu'il fait ICI : poser l'œuf, rentrer à la base, ou pourquoi c'est impossible
+		local ETATS = {
+			pret = { "Incuber", "vert", "incubation" },
+			plein = { "Incubateurs occupés", "gris", "incubation" },
+			base = { "Approche-toi d'un incubateur", "gris", "incubation" },
+			loin = { "Aller aux incubateurs", "bleu", "home" },
+		} :: { [string]: { string } }
+		local etatB = ""
+		local function agir()
+			if etatB == "loin" then
+				ctx.envoyer("Teleport", "Home")
+				ctx.fermer()
+			else
+				ctx.envoyer("PlaceEgg", choix.uid) -- refusée, le serveur explique pourquoi
 			end
-		)
-		if not tel then
-			Kit.texte(
-				f,
-				"Approche-toi d'un incubateur libre de ta base.",
-				{ t = 0.95, couleur = Kit.SOURD, multi = true, x = Enum.TextXAlignment.Center },
-				{ Position = dim(0, m, 0, yb - 3), Size = dim(0, li, 0, 0) }
-			)
 		end
-	end
-	if e.state ~= "incubating" then
-		ctx.action("Y", function()
-			ctx.envoyer("PlaceEgg", choix.uid)
-		end, "Incuber")
+		local b = Kit.bouton(f, "", { cle = "Incuber", c = "gris", t = 1.2 }, en(m, yb, li, 3.7), agir)
+		local function maj(t: { [string]: any })
+			local v = Commun.couveuse(t)
+			if v ~= etatB then
+				etatB = v
+				local x = ETATS[v]
+				b.texte(x[1])
+				b.couleur(x[2])
+				b.icone(x[3])
+			end
+		end
+		maj(s)
+		ctx.vif(maj)
+		ctx.action("Y", agir, "Incuber")
 	end
 end
 

@@ -768,6 +768,10 @@ local function construireUi(cle: string): Panneau
 	if not Kit.manette and Kit.doigt() and cam and Appareil.tactile() then
 		bas = if math.min(cam.ViewportSize.X, cam.ViewportSize.Y) <= 500 then 92 else 212
 	end
+	local rem = Kit.rem
+	if tel then -- audit F389 : en « Grande », sur un petit téléphone, il montait sur « Monture », qui disparaissait
+		Kit.rem = math.min(rem, math.max(rem / 1.3, (Hud.sousMonture() - bas - 2) / h))
+	end
 	local f = Kit.boite(g, {
 		Name = "Panneau",
 		AnchorPoint = Vector2.new(1, 1),
@@ -788,13 +792,14 @@ local function construireUi(cle: string): Panneau
 	-- levier
 	local yl = ht + (if tel then 0.3 else 0.7)
 	local corps = Kit.zone(f, { Name = "Levier", Position = dim(0, m, 0, yl), Size = dim(0, l, 1, -yl) })
+	local hp = if tel then 2.2 else 2.4
 	local function pastille(x: number, icone: string): TextLabel
-		local p = Kit.puits(corps, en(x, 0, (l - 0.6) / 2, 2.4))
-		Kit.icone(p, icone, 2, { AnchorPoint = Vector2.new(0, 0.5), Position = dim(0, 0.35, 0.5, 0) })
+		local p = Kit.puits(corps, en(x, 0, (l - 0.6) / 2, hp))
+		Kit.icone(p, icone, hp - 0.35, { AnchorPoint = Vector2.new(0, 0.5), Position = dim(0, 0.35, 0.5, 0) })
 		return Kit.titre(p, "", 1.15, { Position = dim(0, 2.6, 0, 0), Size = dim(1, -2.9, 1, 0) }, { ajuste = true })
 	end
 	local socles, chance = pastille(0, "roll"), pastille((l + 0.6) / 2, "chance")
-	local y = if tel then 2.65 else 3
+	local y = hp + (if tel then 0.25 else 0.6)
 	local bouton = Kit.bouton(
 		corps,
 		"",
@@ -802,23 +807,21 @@ local function construireUi(cle: string): Panneau
 		en(0, y, l, if tel then 3.9 else 4.4),
 		lancer
 	)
-	y += if tel then 4.05 else 4.8
+	y += if tel then 3.95 else 4.8
 	local info = Kit.texte(
 		corps,
 		"",
 		{ t = 1.05, couleur = Kit.SOURD, ajuste = true, x = Enum.TextXAlignment.Center },
 		en(0, y, l, 1.5)
 	)
-	y += if tel then 1.55 else 1.8
-	Kit.bouton(
-		corps,
-		"Probabilités",
-		{ cle = "Probabilites", c = "neutre", t = 1.1 },
-		en((l - 12) / 2, y, 12, if tel then 3.2 else 2.8),
-		function()
-			deplier(true)
-		end
-	)
+	-- calé en bas : au doigt, ses 30 pixels mordaient sur la phrase au-dessus
+	Kit.bouton(corps, "Probabilités", { cle = "Probabilites", c = "neutre", t = 1.1 }, {
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = dim(0.5, 0, 1, if tel then -0.4 else -0.8),
+		Size = dim(0, 12, 0, if tel then Kit.auDoigt(3) else 2.8),
+	}, function()
+		deplier(true)
+	end)
 
 	-- probabilités
 	-- devant l'en-tête (ZIndex 2) : sa croix passait derrière et ne se voyait plus
@@ -855,6 +858,7 @@ local function construireUi(cle: string): Panneau
 	}, function()
 		deplier(false)
 	end)
+	Kit.rem = rem
 
 	g.Parent = lp:WaitForChild("PlayerGui")
 	return {
@@ -922,7 +926,7 @@ local function majUi(u: Panneau, s: { [string]: any })
 	if etat ~= u.etat then
 		u.etat = etat
 		u.lancer.texte(etat)
-		u.lancer.couleur(if etat == "Passer" then "jaune" elseif etat == "Recharge…" then "gris" else "vert")
+		u.lancer.couleur(if etat == "Passer" then "neutre" elseif etat == "Recharge…" then "gris" else "vert")
 	end
 	-- probabilités réelles par rareté (actualisées avec la chance du joueur)
 	local parR = RollSocles.parRarete(odds, function(id)

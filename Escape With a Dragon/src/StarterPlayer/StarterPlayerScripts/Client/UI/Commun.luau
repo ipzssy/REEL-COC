@@ -5,6 +5,8 @@ local RunService = game:GetService("RunService")
 
 local Shared = game.ReplicatedStorage.Shared
 local Catalog = require(Shared.Catalog)
+local GameConfig = require(Shared.Config.GameConfig)
+local Layout = require(Shared.Config.Layout)
 local ModelFactory = require(Shared.Util.ModelFactory)
 
 local Apercu = require(script.Parent.Apercu)
@@ -558,10 +560,37 @@ function Commun.tropCher(ctx: Ctx, cout: number, quoi: string)
 	Kit.bouton(
 		d.corps,
 		"Compris",
-		{ cle = "Compris", c = "bleu" },
+		{ cle = "Compris", c = "neutre" },
 		{ Position = dim(0, 0, 0, d.h - 3.5), Size = dim(1, 0, 0, 3.4) },
 		d.fermer
 	)
+end
+
+-- Poser un œuf : le serveur n'accepte que près d'un incubateur libre de sa base (EggService.placeEgg). Audit F376 : loin de
+-- là, le bouton restait vert et la pose était refusée. « pret », « plein » (tous occupés), « base » (chez soi, trop loin)
+-- ou « loin ».
+function Commun.couveuse(s: { [string]: any }): string
+	local pris: { [number]: boolean } = {}
+	for _, e in s.eggs do
+		if e.state == "incubating" and e.incubator then
+			pris[e.incubator] = true
+		end
+	end
+	local perso = game:GetService("Players").LocalPlayer.Character
+	local racine = perso and perso:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local d, libres = math.huge, 0
+	for i = 1, GameConfig.Eggs.MaxIncubators do
+		if not pris[i] then
+			libres += 1
+			if racine and s.baseIndex then
+				d = math.min(d, (Layout.toWorld(s.baseIndex, Layout.incubatorLocal(i)) - racine.Position).Magnitude)
+			end
+		end
+	end
+	if libres == 0 then
+		return "plein"
+	end
+	return if d <= GameConfig.Eggs.IncubatorReach - 1 then "pret" elseif d < 75 then "base" else "loin"
 end
 
 -- bouton d'achat : vert si abordable, gris sinon (l'explication s'ouvre alors) ; suit l'argent en direct

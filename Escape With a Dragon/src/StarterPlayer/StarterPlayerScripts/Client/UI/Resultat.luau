@@ -4,6 +4,7 @@
 -- directement ; « Effets : aucun » enlève rayons et éclats.
 local GuiService = game:GetService("GuiService")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local UI = script.Parent
 local GraphicsProfile = require(UI.Parent.Controllers.GraphicsProfile)
@@ -29,11 +30,20 @@ export type Options = {
 }
 
 -- audit F305 : au téléphone, ces boutons ne faisaient que 28 pixels de haut ; 42 au moins, à la taille du doigt
-local function auDoigt(rem: number): number
-	return if Kit.doigt() then math.max(rem, 42 / Kit.rem) else rem
-end
+local DOIGT = 42
 
--- bouton « Passer » des cinématiques
+-- Bouton « Passer » des cinématiques ; Échap, retour arrière et B de la manette font comme lui. Audit F371 : chaque scène
+-- écoutait B de son côté, sauf la fusion et la bienvenue, où « Passer (B) » ne passait rien.
+local TOUCHES = { Enum.KeyCode.Escape, Enum.KeyCode.ButtonB, Enum.KeyCode.Backspace }
+-- Une demi-seconde de délai : l'appui qui a lancé la scène ne la passe pas, celui qui l'a passée ne ferme pas sa carte.
+local function auxTouches(f: () -> ()): RBXScriptConnection
+	local debut = os.clock()
+	return UserInputService.InputBegan:Connect(function(i: InputObject)
+		if table.find(TOUCHES, i.KeyCode) and os.clock() - debut >= 0.5 then
+			f()
+		end
+	end)
+end
 function Resultat.passer(gui: ScreenGui, clic: () -> ()): GuiButton
 	local b: GuiButton = nil :: any
 	Hud.avec(function()
@@ -44,7 +54,7 @@ function Resultat.passer(gui: ScreenGui, clic: () -> ()): GuiButton
 			{
 				AnchorPoint = Vector2.new(1, 1),
 				Position = dim(1, -1.6, 1, -1.6),
-				Size = dim(0, 10, 0, auDoigt(3.6)),
+				Size = dim(0, 10, 0, Kit.auDoigt(3.6, DOIGT)),
 				ZIndex = 8,
 			},
 			clic
@@ -53,6 +63,10 @@ function Resultat.passer(gui: ScreenGui, clic: () -> ()): GuiButton
 	if Kit.manette then
 		GuiService.SelectedObject = b
 	end
+	local ecoute = auxTouches(clic)
+	b.Destroying:Connect(function()
+		ecoute:Disconnect()
+	end)
 	return b
 end
 
@@ -216,7 +230,7 @@ function Resultat.montrer(gui: ScreenGui, o: Options): boolean
 		end
 
 		-- boutons sous la carte
-		local hb = auDoigt(if tel then 3.6 else 4.2)
+		local hb = Kit.auDoigt(if tel then 3.6 else 4.2, DOIGT)
 		local bas = Kit.zone(fond, {
 			Name = "Boutons",
 			AnchorPoint = Vector2.new(0.5, 0),
@@ -301,11 +315,15 @@ function Resultat.montrer(gui: ScreenGui, o: Options): boolean
 			end
 		end)
 	end)
+	local ecoute = auxTouches(function()
+		fini = true
+	end)
 	local fin = os.clock() + o.duree
 	while not fini and os.clock() < fin and gui.Parent do
 		RunService.Heartbeat:Wait()
 	end
 	fini = true
+	ecoute:Disconnect()
 	boucle:Disconnect()
 	if Kit.manette then
 		GuiService.SelectedObject = nil

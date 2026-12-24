@@ -1,10 +1,13 @@
 # DECISIONS.md
 
-## [P] 2026-12-24 — Nouvelles interfaces (à valider par le propriétaire sur les planches `23` à `25`)
+## [P] 2026-12-24 — Nouvelles interfaces (à valider par le propriétaire sur les planches `23` à `26`)
 - Demande du 23 décembre : refaire chaque interface dans l'esprit du jeu Roblox « Steal an Egg », mais pour notre jeu. Seules les
   habitudes du genre sont reprises ; aucune image, icône, phrase ou marque n'est copiée.
 - Un seul style pour tout, « Nuit draconique » (`UI/CHARTE_INTERFACE.md`) ; il remplace le parchemin et les cadres dorés.
-- Vert = achat possible ou action principale ; gris = impossible ; or = choisi ; rouge = fermer, retirer ou danger.
+- Vert = achat possible ou action principale ; gris = impossible ; or = choisi ; bleu = aller ailleurs ; rouge = fermer, retirer ou
+  danger.
+- Une fiole ne peut plus remplacer une mutation égale ou plus forte : elle est refusée et gardée.
+- Un œuf garde le dessin de sa famille (deux biomes voisins se ressemblent) ; l'Index écrit le numéro du biome dessous.
 - Les fenêtres glissent ; seules les petites choses (grande carte, bouton, texte) grandissent.
 - Devant le levier, sur un petit écran tactile, « Réglages » s'efface ; il revient dès qu'on s'éloigne.
 - Retour arrière : lot 20 (commit ca66f8d), version 418 de la place.

@@ -42,7 +42,7 @@ function MutationService.apply(player: Player, itemId: string, targetKind: strin
 		if player:GetAttribute("EnVol") and BaseService.enSelle(player, uid) then -- audit F349 : le joueur tombait
 			return false, BaseService.DESCENDS
 		end
-		local ok, why = MutationStats.canApply(d.mutation, item.applies)
+		local ok, why = MutationStats.canApply(d.mutation, item.applies, Catalog.mutationRank)
 		if not ok then
 			return false, why :: string
 		end
@@ -54,7 +54,7 @@ function MutationService.apply(player: Player, itemId: string, targetKind: strin
 		if not e then
 			return false, "Œuf introuvable"
 		end
-		local ok, why = MutationStats.canApply(e.mutation, item.applies)
+		local ok, why = MutationStats.canApply(e.mutation, item.applies, Catalog.mutationRank)
 		if not ok then
 			return false, (why :: string):gsub("Ce dragon", "Cet œuf")
 		end

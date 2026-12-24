@@ -1,6 +1,6 @@
 # CHANGELOG.md
 
-## Audit avant lancement — 2026-12-22 au 24 (lots 8 à 21 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
+## Audit avant lancement — 2026-12-22 au 24 (lots 8 à 22 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
 
 - **Sauvegardes et serveur** : l'absence est mesurée une fois et gardée jusqu'au calcul des gains ; les orbes du collecteur
   gardent leur valeur ; un retour rapide ne perd plus les orbes au-delà de 60 ; orbes en vol créditées au départ ; entrée
@@ -69,6 +69,15 @@
   - Index : « Où les trouver ? » montre les œufs en images, la meilleure chance d'abord.
   - « Lézards au repos » remplace « débordés » quand aucun ne travaille.
   - Réglages morts retirés : `GameConfig.UI`, cadres d'`IconesV3`.
+- **Lot 22, interfaces relues et corrigées** (F370 à F395 ; planches `26`).
+  - Couleur des boutons : vert = possible, gris = impossible, or = déjà choisi, bleu = aller ailleurs, rouge = fermer ou danger.
+  - Au doigt, 30 pixels au moins partout (`Kit.auDoigt` remplace `Kit.hauteurChamp`).
+  - Échap, retour arrière et B passent toutes les scènes, puis ferment la carte ; rien ne réagit derrière.
+  - « Mes œufs » dit ce qui est possible : incuber, attendre, s'approcher ou aller aux incubateurs.
+  - Une fiole est refusée, et gardée, si la mutation du dragon est égale ou plus forte (`MutationStats.canApply`).
+  - Taille « Grande » au téléphone : l'heure ne couvre plus « Sauvage », le Roll ne cache plus « Monture ».
+  - Le nom d'un gardien attend la fermeture du menu ouvert au lieu d'être perdu.
+  - Textes : « un orbe », « ×2 », « /min », « Vitesse · 3,0 s par orbe », « S'entraîner ».
 - **Tests** : nouvelles suites `arene_serveur`, `absence`, `incubateurs`, `appareil`, `onglets`, `depart`, `graphismes`,
   `annonces`, `formedecor`.
 - Rectification : le message du commit 3c8d2a2 annonce « 33 textes et 21 textes d'économie corrigés ». Deux points n'ont pas été

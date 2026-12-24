@@ -113,7 +113,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	y += hv + e
 	for i, x in
 		{
-			{ "orb", r.orbsSold, if r.orbsSold > 1 then "orbes vendues" else "orbe vendue" },
+			{ "orb", r.orbsSold, if r.orbsSold > 1 then "orbes vendus" else "orbe vendu" },
 			{
 				"egg",
 				if r.eggsReady > 0 then r.eggsReady else r.eggsPending,

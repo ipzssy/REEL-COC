@@ -515,10 +515,10 @@ end
 local NOMS_FAITS: { [string]: string } = {
 	entered_base = "entre dans sa base",
 	dragon_placed = "dragon posé dans un habitat",
-	orb_produced = "orbe déposée au collecteur (1er lot)",
+	orb_produced = "orbe déposé au collecteur (1er lot)",
 	lizard_delivered = "lézard livre des orbes à la vente",
 	money_changed = "premier revenu (pièces)",
-	orb_picked = "orbes ramassées à la main",
+	orb_picked = "orbes ramassés à la main",
 	orbs_sold = "vente à la main",
 	entered_wild = "entre dans la zone sauvage",
 	egg_stolen = "œuf pris dans un nid",

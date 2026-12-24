@@ -183,9 +183,9 @@ end
 function Kit.doigt(): boolean
 	return Kit.format == "Phone" or Kit.format == "Tablet"
 end
--- hauteur d'un filtre ou d'un champ de recherche, en rem : au moins 26 pixels sous le doigt au téléphone
-function Kit.hauteurChamp(h: number): number
-	return if Kit.tel() then math.max(h, 3.1) else h
+-- taille de ce qui se touche, en rem : 30 pixels au moins sous un doigt (charte, règle 10 ; audit F375)
+function Kit.auDoigt(rem: number, pixels: number?): number
+	return if Kit.doigt() then math.max(rem, (pixels or 30) / Kit.rem) else rem
 end
 
 -- haut et bas d'un bandeau (Hud.bandeau), en pixels depuis le haut de `calque` ; nil quand il n'est pas affiché
@@ -751,13 +751,20 @@ function Kit.relief(b: GuiButton, coin: number): (Frame, (Color3, Color3) -> ())
 		end
 end
 
--- o : cle, c (couleur), i (pictogramme), t (taille du texte), gros ; p : propriétés (Size, Position…)
+-- o : cle, c (couleur), i (pictogramme), t (taille du texte), gros, fixe (taille exacte : autre chose répond au doigt) ;
+-- p : propriétés (Size, Position…)
 function Kit.bouton(parent: Instance, texte: string, o: { [string]: any }, p: { [string]: any }, clic: () -> ()): Bouton
 	local gros = o.gros
 	local t = o.t or (if gros then 1.5 else 1.15)
 	local b = creer("TextButton", nil, { Text = "", Size = dim(0, 0, 0, if gros then 4.2 else 3.2) })
 	for k, v in p do
 		b[k] = v
+	end
+	-- audit F375 : sur un petit téléphone, 25 à 28 pixels de haut. Il grandit des deux côtés, sans changer de place
+	local manque = if Kit.doigt() and not o.fixe and b.Size.Y.Scale == 0 then 30 - b.Size.Y.Offset else 0
+	if manque > 0 then
+		b.Size += UDim2.fromOffset(0, manque)
+		b.Position -= UDim2.fromOffset(0, math.floor(manque * (0.5 - b.AnchorPoint.Y)))
 	end
 	Kit.coin(b, 0.75)
 	Kit.contour(b, 0.17)
@@ -858,7 +865,7 @@ function Kit.puce(parent: Instance, texte: string, picto: string?, o: Props?, p:
 	local b: Props = o or {}
 	local t = b.t or 0.95
 	-- audit F154, F346 : au doigt, une puce cliquable faisait 17 à 19 pixels de haut (téléphone), 22 à 24 (iPad)
-	local h = Kit.corps(t) * (if b.clic and Kit.doigt() then 2.5 else 1.85)
+	local h = if b.clic and Kit.doigt() then math.max(Kit.corps(t) * 2.5, 30) else Kit.corps(t) * 1.85
 	local f = creer(if b.clic then "TextButton" else "Frame", nil, {
 		BackgroundColor3 = if b.actif then Kit.OR else (b.fond or Kit.PANNEAU),
 		Size = UDim2.fromOffset(0, h),
@@ -991,7 +998,7 @@ end
 function Kit.interrupteur(parent: Instance, cle: string, actif: boolean, p: { [string]: any }, clic: () -> ())
 	local b = creer("TextButton", nil, {
 		Text = "",
-		Size = if Kit.tel() then dim(0, 5.8, 0, 3) else dim(0, 4.6, 0, 2.4), -- téléphone : à la taille d'un doigt
+		Size = if Kit.tel() then dim(0, 5.8, 0, Kit.auDoigt(3)) else dim(0, 4.6, 0, 2.4), -- téléphone : à la taille d'un doigt
 		BackgroundColor3 = if actif then Kit.BOUTONS.vert[1] else Kit.PUITS,
 	})
 	for k, v in p do
@@ -1012,7 +1019,7 @@ function Kit.interrupteur(parent: Instance, cle: string, actif: boolean, p: { [s
 	Kit.cliquable(b, cle, clic)
 	b.Parent = parent
 end
--- choix côte à côte ; options : { { valeur, texte } }
+-- choix côte à côte ; options : { { valeur, texte } }. Si `p` donne une taille, ils se partagent sa largeur.
 function Kit.segments(
 	parent: Instance,
 	cle: string,
@@ -1021,10 +1028,12 @@ function Kit.segments(
 	p: { [string]: any },
 	clic: (any) -> ()
 )
+	local partage = p.Size ~= nil
+	local auto = if partage then Enum.AutomaticSize.None else Enum.AutomaticSize.X
 	-- au téléphone, 2,6 rem faisaient 23 pixels de haut, peu pour un doigt (audit F154)
 	local f = Kit.boite(
 		parent,
-		{ Size = dim(0, 0, 0, if Kit.tel() then 3 else 2.6), AutomaticSize = Enum.AutomaticSize.X },
+		{ Size = dim(0, 0, 0, Kit.auDoigt(2.6)), AutomaticSize = auto },
 		{ fond = Kit.PUITS, coin = 0.7, trait = 0.13 }
 	)
 	for k, v in p do
@@ -1036,15 +1045,18 @@ function Kit.segments(
 		local b = creer("TextButton", nil, {
 			Text = "",
 			LayoutOrder = i,
-			Size = UDim2.fromScale(0, 1),
-			AutomaticSize = Enum.AutomaticSize.X,
+			Size = UDim2.fromScale(if partage then 1 / #options else 0, 1),
+			AutomaticSize = auto,
 			BackgroundColor3 = Kit.OR,
 			BackgroundTransparency = if a then 0 else 1,
 		})
 		b:SetAttribute("Actif", a)
+		if Kit.doigt() and not partage then
+			creer("UISizeConstraint", b, { MinSize = Vector2.new(30, 0) })
+		end
 		Kit.coin(b, 0.6)
-		Kit.marge(b, 0.95, 0)
-		Kit.ligne(b, 0)
+		Kit.marge(b, if partage then 0.3 else 0.95, 0)
+		Kit.ligne(b, 0, Enum.HorizontalAlignment.Center)
 		Kit.texte(b, o[2], { t = 1, police = "gras", couleur = if a then Kit.NOIR else Kit.SOURD })
 		Kit.cliquable(b, cle .. "_" .. i, function()
 			clic(o[1])

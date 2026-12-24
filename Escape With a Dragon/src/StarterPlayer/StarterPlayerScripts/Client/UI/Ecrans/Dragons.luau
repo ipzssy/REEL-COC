@@ -64,10 +64,10 @@ function Dragons.meilleurs(ctx: Fenetre.Ctx)
 		{ Position = dim(0, 0, 0, 0.2), Size = dim(1, 0, 0, 0) }
 	)
 	local AIDE = {
-		production = { "coin", "jaune", "Le plus de pièces par minute" },
-		vitesse = { "speed", "bleu", "Le plus d'orbes par minute" },
-		puissance = { "strength", "rouge", "La plus grande puissance" },
-		general = { "sparkle", "vert", "Le meilleur équilibre des trois" },
+		production = { "coin", "Le plus de pièces par minute" },
+		vitesse = { "speed", "Le plus d'orbes par minute" },
+		puissance = { "strength", "La plus grande puissance" },
+		general = { "sparkle", "Le meilleur équilibre des trois" },
 	}
 	local g = Kit.zone(d.corps, en(0, 5.6, d.l, d.h - 5.6))
 	for i, mode in MeilleursDragons.MODES do
@@ -77,14 +77,14 @@ function Dragons.meilleurs(ctx: Fenetre.Ctx)
 			Position = UDim2.new(x * 0.5, if x == 1 then Kit.px(0.4) else 0, 0, Kit.px(y * 6.4)),
 			Size = UDim2.new(0.5, -Kit.px(0.4), 0, Kit.px(6)),
 		})
-		Kit.bouton(z, MeilleursDragons.LIBELLES[mode], { cle = "Meilleurs_" .. mode, c = a[2], i = a[1], t = 1.2 }, {
+		Kit.bouton(z, MeilleursDragons.LIBELLES[mode], { cle = "Meilleurs_" .. mode, c = "vert", i = a[1], t = 1.2 }, {
 			Size = dim(1, 0, 0, 3.4),
 		}, function()
 			d.fermer()
 			ctx.etat.critere = mode
 			ctx.envoyer("EquipBest", mode)
 		end)
-		Kit.texte(z, a[3], { t = 1, couleur = Kit.SOURD, ajuste = true, x = Enum.TextXAlignment.Center }, {
+		Kit.texte(z, a[2], { t = 1, couleur = Kit.SOURD, ajuste = true, x = Enum.TextXAlignment.Center }, {
 			Position = dim(0, 0, 0, 3.7),
 			Size = dim(1, 0, 0, 1.4),
 		})
@@ -98,14 +98,14 @@ local function details(ctx: Fenetre.Ctx, e: Donnees.Dragon, mieux: { [string]: n
 	Kit.marge(p, 0.8, 0.6)
 	Kit.pile(p, 0.35)
 	local hex = Color3.fromHex
-	Kit.stat(p, 1, "coin", "Production", Donnees.fmt(e.v.parMin) .. " /min", e.v.parMin / mieux.parMin, hex("ffb300"))
-	Kit.stat(p, 2, "orb", "Valeur d'une orbe", Donnees.fmt(e.v.orbe), e.v.orbe / mieux.orbe, hex("29b6f6"))
+	Kit.stat(p, 1, "coin", "Production", Donnees.fmt(e.v.parMin) .. "/min", e.v.parMin / mieux.parMin, hex("ffb300"))
+	Kit.stat(p, 2, "orb", "Valeur d'un orbe", Donnees.fmt(e.v.orbe), e.v.orbe / mieux.orbe, hex("29b6f6"))
 	Kit.stat(
 		p,
 		3,
 		"speed",
-		"Temps par orbe",
-		Donnees.dec(e.v.trajet, 1) .. " s",
+		"Vitesse",
+		Donnees.dec(e.v.trajet, 1) .. " s par orbe",
 		1 / e.v.trajet / mieux.vite,
 		hex("f2c200")
 	)
@@ -113,7 +113,7 @@ local function details(ctx: Fenetre.Ctx, e: Donnees.Dragon, mieux: { [string]: n
 	Kit.texte(
 		p,
 		string.format(
-			"Niveau %d · vitesse %d · %s · Taille : %s",
+			"Niveau %d · Vitesse %d · Famille %s · Taille : %s",
 			e.d.level or 1,
 			e.d.speedLevel or 0,
 			Donnees.nom(e.sp.archetype),
@@ -189,7 +189,7 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 		end
 	end
 	local choix: Donnees.Dragon? = nil
-	for _, e in tous do
+	for _, e in montres do -- jamais un dragon absent de la liste (audit F380)
 		if e.uid == etat.choix then
 			choix = e
 		end
@@ -229,19 +229,19 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 			choisir(premier)
 		end
 	end
-	local lm = if tel then 9.5 else 12 -- bouton « Meilleurs »
-	local ho = Kit.hauteurChamp(2.8)
+	local lm = if tel then 13 else 12 -- bouton « Équiper les meilleurs »
+	local ho = Kit.auDoigt(2.8)
 	Commun.recherche(ctx, c, "Nom, rareté, mutation…", en(0, 0, lg - 20 - lm - 0.5, ho), filtrer)
 	Kit.bouton(
 		c,
-		if tel then "Meilleurs" else "Équiper les meilleurs",
+		"Équiper les meilleurs", -- « Meilleurs », au téléphone, passait pour un filtre
 		{
 			cle = "EquiperMeilleurs",
 			c = "vert",
-			i = "ok",
+			i = if tel then nil else "ok",
 			t = if tel then 1 else 0.95,
 		},
-		en(lg - 20 - lm, -0.1, lm, ho + 0.2),
+		en(lg - 20 - lm, 0, lm, ho),
 		function()
 			Dragons.meilleurs(ctx)
 		end
@@ -275,19 +275,27 @@ function Dragons.construire(ctx: Fenetre.Ctx)
 		montables += if e.sp.saddleCompatible then 1 else 0
 		favoris += if e.d.locked then 1 else 0
 	end
+	-- au doigt, les filtres sont plus hauts : deux rangées de même écart, sans se toucher
+	local ey, hp = if tel then 0.5 else 0.6, if Kit.doigt() then math.max(Kit.corps(1) * 2.5, 30) / Kit.rem else 2
 	Commun.puces(ctx, c, "vue", {
 		{ "tous", "Tous " .. #tous },
 		{ "prod", string.format("Posés %d/%d", poses, s.productionSlots) },
 		{ "mut", "Mutations " .. mutes },
 		{ "mont", "Montables " .. montables },
 		{ "fav", "Favoris " .. favoris },
-	}, en(0, if tel then 4 else 3.4, lg, 2))
-	local yl = if tel then 6.9 else 6 -- au téléphone, les filtres sont plus hauts et touchaient les boutons
+	}, en(0, ho + ey, lg, hp))
+	local yl = ho + hp + 2 * ey
 	local puits = Kit.puits(c, en(0, yl, lg, ctx.h - yl))
 	-- CQ intégration V2 : 6 colonnes sur PC (cartes un peu plus petites), 5 sur tablette et console, 4 sur téléphone
 	local colonnes = if tel then 4 elseif Kit.format == "PC" then 6 else 5
 	local grille, lc, canevas = Kit.grille(puits, { Name = "Liste" }, Kit.px(lg), colonnes, 0.76)
-	vide = Commun.vide(puits, "egg", "Aucun dragon ne correspond à ces filtres.")
+	vide = Commun.vide(
+		puits,
+		"egg",
+		if etat.vue == "fav" and favoris == 0
+			then "Aucun favori. Touche le cadenas d'un dragon pour le garder ici."
+			else "Aucun dragon ne correspond à ces filtres."
+	)
 	liste = Commun.liste(
 		ctx,
 		grille,
@@ -396,9 +404,9 @@ function Dragons.fiche(ctx: Fenetre.Ctx, f: Frame, lf: number, e: Donnees.Dragon
 		mieux.puissance = math.max(mieux.puissance, x.v.puissance)
 	end
 	local hex = Color3.fromHex
-	Kit.stat(p, 1, "coin", "Production", Donnees.fmt(e.v.parMin) .. " /min", e.v.parMin / mieux.parMin, hex("ffb300"))
+	Kit.stat(p, 1, "coin", "Production", Donnees.fmt(e.v.parMin) .. "/min", e.v.parMin / mieux.parMin, hex("ffb300"))
 	if not tel then -- téléphone : une jauge + « Détails » (place mesurée pour deux lignes)
-		Kit.stat(p, 2, "orb", "Valeur d'une orbe", Donnees.fmt(e.v.orbe), e.v.orbe / mieux.orbe, hex("29b6f6"))
+		Kit.stat(p, 2, "orb", "Valeur d'un orbe", Donnees.fmt(e.v.orbe), e.v.orbe / mieux.orbe, hex("29b6f6"))
 	end
 	if tel then
 		Kit.bouton(p, "Détails", { cle = "Details", c = "neutre", i = "stats", t = 1.05 }, {
@@ -412,8 +420,8 @@ function Dragons.fiche(ctx: Fenetre.Ctx, f: Frame, lf: number, e: Donnees.Dragon
 			p,
 			3,
 			"speed",
-			"Temps par orbe",
-			Donnees.dec(e.v.trajet, 1) .. " s",
+			"Vitesse", -- le même mot que le bouton qui l'améliore (audit F381)
+			Donnees.dec(e.v.trajet, 1) .. " s par orbe",
 			1 / e.v.trajet / mieux.vite,
 			hex("f2c200")
 		)
@@ -450,12 +458,13 @@ function Dragons.fiche(ctx: Fenetre.Ctx, f: Frame, lf: number, e: Donnees.Dragon
 	ameliorer(m, e.v.coutNiveau, "Niv. " .. ((e.d.level or 1) + 1), "Level")
 	ameliorer(m + (li + 0.6) / 2, e.v.coutVitesse, "Vitesse", "Speed")
 	local role = DragonRoles.roleOf(e.d)
+	local lc = Kit.auDoigt(3.5) -- cadenas et fusion : jamais plus étroits qu'un doigt
 	Kit.bouton(f, if e.d.slot then "Retirer" elseif ROLES[role] then "Poser (" .. ROLES[role] .. ")" else "Poser", {
 		cle = "Poser",
-		c = if e.d.slot then "neutre" else "bleu",
+		c = if e.d.slot then "neutre" else "vert",
 		i = if e.d.slot then nil else "home",
 		t = if ROLES[role] then 0.95 else 1.15,
-	}, { Position = dim(0, m, 0, y2), Size = dim(0, li - 8, 0, 3.3) }, function()
+	}, { Position = dim(0, m, 0, y2), Size = dim(0, li - 2 * lc - 1, 0, 3.3) }, function()
 		if e.d.slot then
 			ctx.envoyer("AssignDragon", e.uid, 0)
 			return
@@ -475,10 +484,10 @@ function Dragons.fiche(ctx: Fenetre.Ctx, f: Frame, lf: number, e: Donnees.Dragon
 	Kit.bouton(
 		f,
 		"",
-		{ cle = "Cadenas", c = if e.d.locked then "vert" else "jaune", i = if e.d.locked then "ok" else "cad", t = 1.3 },
+		{ cle = "Cadenas", c = if e.d.locked then "jaune" else "neutre", i = "cad", t = 1.3 }, -- or : protégé
 		{
-			Position = dim(0, m + li - 7.4, 0, y2),
-			Size = dim(0, 3.5, 0, 3.3),
+			Position = dim(0, m + li - 2 * lc - 0.4, 0, y2),
+			Size = dim(0, lc, 0, 3.3),
 		},
 		function()
 			ctx.envoyer("ToggleDragonLock", e.uid)
@@ -487,8 +496,8 @@ function Dragons.fiche(ctx: Fenetre.Ctx, f: Frame, lf: number, e: Donnees.Dragon
 	Kit.bouton(
 		f,
 		"",
-		{ cle = "VersFusion", c = "rose", i = "fusion", t = 1.3 },
-		{ Position = dim(0, m + li - 3.5, 0, y2), Size = dim(0, 3.5, 0, 3.3) },
+		{ cle = "VersFusion", c = "neutre", i = "fusion", t = 1.3 },
+		{ Position = dim(0, m + li - lc, 0, y2), Size = dim(0, lc, 0, 3.3) },
 		function()
 			etat.fusionA = e.uid
 			ctx.ouvrir("Fusion")

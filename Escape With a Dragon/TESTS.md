@@ -1,9 +1,9 @@
 # TESTS.md
 
-## Audit avant lancement — 2026-12-22 au 24 (place privée v343 à v426, rien publié)
+## Audit avant lancement — 2026-12-22 au 24 (place privée v343 à v434, rien publié)
 
-Chaque partie a son propre profil neuf (`Audit_debutant_1` à `Audit_debutant_66`) : la sauvegarde personnelle n'est ni lue ni
-écrite. Le détail, défaut par défaut, est dans AUDIT_AVANT_LANCEMENT.md ; les images dans `CAPTURES/AUDIT_AVANT_LANCEMENT/`.
+Chaque partie a son propre profil neuf (74 parties, `Audit_debutant_…` puis `Audit_ui_…`) : la sauvegarde personnelle n'est ni
+lue ni écrite. Le détail, défaut par défaut, est dans AUDIT_AVANT_LANCEMENT.md ; les images dans `CAPTURES/AUDIT_AVANT_LANCEMENT/`.
 
 **Vu en jeu, Studio affiché (22 décembre)**
 
@@ -53,6 +53,10 @@ Chaque partie a son propre profil neuf (`Audit_debutant_1` à `Audit_debutant_66
 | Nouvelles interfaces, PC : 18 menus ouverts l'un après l'autre | 0 remarque du contrôle automatique, rien ne reste à l'écran après fermeture |
 | Nouvelles interfaces : Galaxy A06, iPhone 7, Redmi Pad, iPad 10, Xbox et petit PC simulés | fenêtres regardées une par une ; défauts F358 à F368 trouvés et corrigés |
 | Nouvelles interfaces, vrais gestes | cadeau reçu, fusion Or → Diamant, deux œufs éclos, compagnon ajouté, Rebirth, vol et poursuite, duel d'entraînement, dix lézards mis au repos, sac rempli de 15 orbes |
+| Nouvelle interface, vrai débutant sur PC, rien de donné | introduction entière, cadeau de 150 pièces, 9 orbes récoltés, vente de 150 à 567 pièces, Roll gratuit, premier lézard adopté (planche 26a) |
+| Nouvelles interfaces après relecture : iPhone 7, Galaxy A06, Redmi Pad, iPad 10, Xbox simulés et PC | aucun recouvrement ; au doigt, rien sous 30 pixels, sauf un interrupteur dont toute la ligne réagit |
+| Retour arrière pendant une éclosion, une fusion et un Rebirth, sur PC | la scène passe, puis la carte se ferme ; la fenêtre ouverte derrière est gardée |
+| Fusion refusée faute d'argent au moment de confirmer | raison affichée, les deux dragons choisis restent |
 | Menu Dragons, 60 dragons, ordinateur très occupé par d'autres programmes | meilleure ouverture 114 → 73 ms, meilleure fermeture 99 → 34 ms (interface seulement, pas une mesure d'images par seconde) |
 | Mémoire : 27 ouvertures de fenêtres, trois tours des 12 biomes, 22 reconstructions de l'interface, 4 éclosions, 4 fusions, 7 duels | jeu : de 8,4 à 9,0 Mo côté joueur, 4,6 Mo côté serveur ; aucune accumulation |
 | Coût des scripts du joueur, quatre bases pleines (`tools/studio/cout_scripts.luau`) | environ 2 ms par image ; le rendu n'est pas compté : ce n'est pas une mesure d'images par seconde |
@@ -60,12 +64,14 @@ Chaque partie a son propre profil neuf (`Audit_debutant_1` à `Audit_debutant_66
 **Appareils simulés par Studio** (jamais de vrais appareils) : iPhone 16 Pro, iPhone 7, Galaxy A06, iPad 9 et 10, Redmi Pad, Xbox,
 PC 1366 × 768. Introduction complète au doigt sur iPhone et Galaxy A06.
 
-**Automatique** : `tools/check.sh`, 271 761 assertions, aucune suite en échec. Les suites `arene_serveur`, `absence`, `annonces`
+**Automatique** : `tools/check.sh`, 271 777 assertions, aucune suite en échec. Les suites `arene_serveur`, `absence`, `annonces`
 et `basereference` échouent bien sur l'ancien code.
 
 **Relecture indépendante** : cinq relecteurs automatiques ont regardé les planches sans connaître les corrections. Leurs
 remarques ont donné les fiches F300 à F315 ; quatre ont été écartées après contrôle dans le jeu. Quatre autres ont relu le code
 des lots 12 à 18 : treize défauts réels, tous corrigés (F316 à F328). Le lot 19 : onze (F334 à F343). Le lot 20 : huit. Quatre (F348 à F351) confirmés par un second relecteur ; quatre (F352 à F355) jugés sur le code par moi seul, puis vus en jeu. F356 trouvé et reproduit en jeu.
+Les nouvelles interfaces (lot 21) : cinq relecteurs (images et code), 29 remarques, toutes
+traitées (F370 à F393). F394 et F395 trouvés en jeu.
 
 **Pas encore vérifié**
 

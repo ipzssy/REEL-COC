@@ -200,7 +200,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 					.. Donnees.net(avant + rb.MultiplierPerRebirth)
 					.. " pour toujours.",
 				"Rebirth !",
-				"jaune",
+				"vert",
 				function()
 					ctx.envoyer("Rebirth")
 					ctx.fermer()
@@ -228,7 +228,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		bouton.texte(texte)
 		if e ~= etatB then
 			etatB = e
-			bouton.couleur(if e == "ok" then "jaune" else "gris")
+			bouton.couleur(if e == "ok" then "vert" else "gris")
 			bouton.icone(if e == "ok" then "rebirth" else "cad")
 		end
 	end)
