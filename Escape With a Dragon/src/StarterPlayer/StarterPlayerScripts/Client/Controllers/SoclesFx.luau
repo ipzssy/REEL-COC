@@ -387,7 +387,8 @@ end
 -- Lot 23 : les têtes sculptées des bases (autels, et pistes : PisteService) comptent 3 656 triangles chacune, même en
 -- version légère. Masquées au loin, à la distance du profil graphique. Pas par Monde9Lod : depuis le village, il cache
 -- tout le décor au-delà de |x| = 120. Écrit au changement seulement (rien à refaire quand la caméra ne bouge pas).
-local tetesMasquees: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+-- Lot 25 : l'état se relit sur la pièce. Il était noté dans une table faible indexée par la pièce, que le ramasse-miettes
+-- vide même quand la pièce existe encore : au retour d'une expédition, la base restait sans têtes ni griffes.
 local function masquerTetesLointaines()
 	local cam = Workspace.CurrentCamera
 	if not cam then
@@ -396,10 +397,9 @@ local function masquerTetesLointaines()
 	local portee = GraphicsProfile.get().decorNear
 	for _, d in CollectionService:GetTagged("TeteBase") do
 		if d:IsA("BasePart") then
-			local loin = (d.Position - cam.CFrame.Position).Magnitude >= portee
-			if loin ~= (tetesMasquees[d] == true) then
-				tetesMasquees[d] = loin
-				d.LocalTransparencyModifier = if loin then 1 else 0
+			local voulu = if (d.Position - cam.CFrame.Position).Magnitude >= portee then 1 else 0
+			if d.LocalTransparencyModifier ~= voulu then
+				d.LocalTransparencyModifier = voulu
 			end
 		end
 	end
@@ -1140,6 +1140,26 @@ local function adoptionProche(): boolean
 	return false
 end
 
+-- Lot 25 : levier tiré, son invite restait une seconde à l'écran, à moitié sous les boutons. Elle disparaît jusqu'au prochain
+-- tirage possible, mais sa touche passe toujours l'animation (style « Custom » : active, sans image). Roblox ne lit ce style
+-- qu'à l'apparition de l'invite : elle est coupée, puis rendue au passage suivant.
+local function majInvite()
+	local pi = inviteLevier
+	if not pi then
+		return
+	end
+	local style = if animEnCours or os.clock() < pretA
+		then Enum.ProximityPromptStyle.Custom
+		else Enum.ProximityPromptStyle.Default
+	if pi.Style ~= style then
+		pi.Style, pi.Enabled = style, false
+		return
+	end
+	-- audit F178 : au doigt, les deux invites se chevauchaient, et toucher « Adopter » tirait le levier, ce qui remplaçait
+	-- le lézard ; le levier reste au bouton du panneau, et en face de lui
+	pi.Enabled = not (Appareil.tactile() and adoptionProche())
+end
+
 function SoclesFx.start()
 	dossier.Parent = Workspace
 	local monde = Workspace:WaitForChild("Monde")
@@ -1173,7 +1193,10 @@ function SoclesFx.start()
 		pi.MaxActivationDistance = 12
 		pi.RequiresLineOfSight = false
 		pi.Parent = lv.pommeau
-		pi.Triggered:Connect(lancer)
+		pi.Triggered:Connect(function()
+			lancer()
+			majInvite()
+		end)
 		inviteLevier = pi
 		-- tirages en attente au chargement (reconnexion) : posés tout de suite, sans animation
 		local s0 = State.Current
@@ -1230,11 +1253,7 @@ function SoclesFx.start()
 						else nil
 				)
 				Notifs.ecarter(if u and visible then math.ceil(u.f.AbsoluteSize.X) + 12 else 0)
-				-- audit F178 : au doigt, les deux invites se chevauchaient, et toucher « Adopter » tirait le levier, ce
-				-- qui remplaçait le lézard ; le levier reste au bouton du panneau, et en face de lui
-				if inviteLevier then
-					inviteLevier.Enabled = not (Appareil.tactile() and adoptionProche())
-				end
+				majInvite()
 				if not visible and ouvertes then
 					deplier(false)
 				end

@@ -641,6 +641,18 @@ local function buildVillage(root: Instance)
 		PAL.Cobble,
 		Enum.Material.Cobblestone
 	)
+	-- Lot 25 : la place dépassait des allées d'un demi-stud ; sa tranche, à l'ombre, dessinait un arc bleu sombre dans le
+	-- pavage. Une pente douce de 3,5 studs la rejoint.
+	Build.forme(
+		village,
+		"PlacePente",
+		"Talus",
+		Vector3.new(Layout.PlazaRadius * 2 / 0.92, 0.58, Layout.PlazaRadius * 2 / 0.92),
+		CFrame.new(pc),
+		PAL.Cobble,
+		Enum.Material.Cobblestone,
+		{ CanCollide = true, CastShadow = false }
+	)
 	-- Fontaine centrale (repère visuel) surmontée de la statue de dragon dorée
 	local f = Build.shape(
 		village,
@@ -659,6 +671,16 @@ local function buildVillage(root: Instance)
 		Vector3.new(3, 22, 22),
 		CFrame.new(pc + Vector3.new(0, 1.5, 0)) * CFrame.Angles(0, 0, math.pi / 2),
 		PAL.CobbleDark,
+		Enum.Material.Marble
+	)
+	-- Lot 25 : l'eau dépassait d'un stud au-dessus de sa bordure, comme un tambour de verre bleu. Une margelle la contient.
+	Build.forme(
+		village,
+		"FontaineMargelle",
+		"Anneau",
+		Vector3.new(22.6, 1.5, 22.6),
+		CFrame.new(pc + Vector3.new(0, 2.95, 0)),
+		Color3.fromRGB(190, 184, 210),
 		Enum.Material.Marble
 	)
 	dragonStatue(village, pc + Vector3.new(0, 4, 0))
@@ -864,8 +886,11 @@ local function buildVillage(root: Instance)
 				DECOR_LIBRE
 			)
 		end
-		dos("ClassementTraverse", Vector3.new(20.1, 0.9, 0.3), 10, 0.79, PAL.Bark, Enum.Material.Wood)
-		dos("ClassementTraverse", Vector3.new(20.1, 0.9, 0.3), -9, 0.79, PAL.Bark, Enum.Material.Wood)
+		-- Lot 25 : de la couleur du fond et à peine saillantes, on n'en voyait que l'arête éclairée, un fil rose. De vraies
+		-- poutres, plus claires et plus épaisses.
+		local poutre = Color3.fromRGB(148, 98, 74)
+		dos("ClassementTraverse", Vector3.new(20.1, 1.2, 0.8), 10, 1.04, poutre, Enum.Material.Wood)
+		dos("ClassementTraverse", Vector3.new(20.1, 1.2, 0.8), -9, 1.04, poutre, Enum.Material.Wood)
 		dos("ClassementDos", Vector3.new(10, 14, 0.2), 1, 0.88, PAL.Banner, Enum.Material.Fabric)
 		dos("ClassementDosOr", Vector3.new(11, 0.5, 0.4), 8.2, 0.95, PAL.Gold, Enum.Material.Foil)
 		dos("ClassementDosOr", Vector3.new(11, 0.5, 0.4), -6.2, 0.95, PAL.Gold, Enum.Material.Foil)
@@ -1991,6 +2016,11 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 	-- Lot 24 (F439) : les allées de la porte et du Roll touchent la cour bord à bord, à la même hauteur. Elles la recouvraient
 	-- d'un demi-stud, un peu plus haut ou plus bas : une fine ligne sombre coupait le dallage.
 	rPart(A, "AlleePorte", Vector3.new(14, 0.3, 10.5), L(0, 0.1, -36.25), REF.Dalle, Enum.Material.Cobblestone, true)
+	-- Lot 25 : de chaque côté de l'allée, la pelouse de la base finissait en marche noire et l'herbe changeait de couleur d'un
+	-- coup. Une bordure de pierre marque ce seuil, du rempart à l'allée.
+	for _, sx in { -1, 1 } do
+		rPart(A, "Seuil", Vector3.new(5, 0.44, 1.1), L(sx * 9.4, 0.08, -42), REF.PierreOmbre, Enum.Material.Slate, true)
+	end
 
 	-- 2. Remparts bas crénelés, tours d'angle
 	local function mur(a: Vector3, b: Vector3)
@@ -2310,10 +2340,17 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		local a, r = k * 2 * math.pi / NM, retrait or 0
 		return Vector3.new(col.X + math.cos(a) * (7 - r), 1, col.Z + math.sin(a) * (5 - r))
 	end
+	-- Lot 25 : chaque bloc s'arrête juste à l'angle extérieur (demi-largeur 0,7). Tous rallongés de la même longueur, ils se
+	-- croisaient ou laissaient une fente verticale aux angles.
+	local function coin(k: number): number
+		local a, b = (bord(k) - bord(k - 1)).Unit, (bord(k + 1) - bord(k)).Unit
+		return 0.7 * math.tan(math.acos(math.clamp(a:Dot(b), -1, 1)) / 2)
+	end
 	for k = 0, NM - 1 do
 		local p1, p2 = bord(k), bord(k + 1)
-		local cfM = LA((p1 + p2) / 2, p2)
-		local long = (p2 - p1).Magnitude + 0.45
+		local e1, e2 = coin(k), coin(k + 1)
+		local cfM = LA((p1 + p2) / 2, p2) * CFrame.new(0, 0, (e1 - e2) / 2)
+		local long = (p2 - p1).Magnitude + e1 + e2
 		rPart(
 			A,
 			"Margelle",
@@ -2471,19 +2508,23 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 			REF.PierreClaire,
 			Enum.Material.Rock
 		)
-		rCristaux(A, L(x, 0.65, z), VERT, 0.6) -- Lot 23 : cristaux taillés (avant : des cubes de néon presque blancs)
+		if c[1] > 0 and c[2] < 0 then
+			-- Lot 25 : enseigne de bois à l'angle du tapis, au-dessus des lézards. Au sol, ils cachaient le mot ; six studs plus
+			-- loin (lot 24), la stèle seule au milieu de la cour ne disait plus ce qu'elle désignait.
+			rPart(A, "TapisMat", Vector3.new(0.45, 3.5, 0.45), L(x, 2.2, z), REF.BoisSombre, Enum.Material.Wood)
+			local planche = L(x, 4.7, z)
+			local enseigne =
+				rPart(A, "EnseigneVente", Vector3.new(4, 1.6, 0.35), planche, REF.Planche, Enum.Material.WoodPlanks)
+			for _, dy in { -0.85, 0.85 } do
+				local barre = planche * CFrame.new(0, dy, 0)
+				rPart(A, "EnseigneVenteOr", Vector3.new(4.3, 0.2, 0.5), barre, REF.Or, Enum.Material.Foil)
+			end
+			rTexte(enseigne, Enum.NormalId.Front, "Vente", 120)
+			rTexte(enseigne, Enum.NormalId.Back, "Vente", 120)
+		else
+			rCristaux(A, L(x, 0.65, z), VERT, 0.6) -- Lot 23 : cristaux taillés (avant : des cubes de néon presque blancs)
+		end
 	end
-	-- Lot 24 (F467) : devant les lézards qui attendent, plus dans leurs pattes : ils cachaient le mot « Vente »
-	local stele = rPart(
-		A,
-		"TapisStele",
-		Vector3.new(3.6, 1.6, 0.5),
-		L(sz.X, 0.8, sz.Z - 14.5),
-		REF.PierreClaire,
-		Enum.Material.Slate,
-		true
-	)
-	rTexte(stele, Enum.NormalId.Front, "Vente", 120)
 
 	-- 8. Cour des lézards (reprise des orbes) : bain de sable cerclé de pierres, paniers, abreuvoir
 	local cz = Vector3.new(-17.4, 0, -7.5)
@@ -2495,9 +2536,31 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 	-- Lot 24 (F467) : paniers et abreuvoir rangés de part et d'autre du couloir du quatrième lézard (Layout.trajetLezard)
 	for k = -1, 1 do -- Lot 24 (F450) : paniers ouverts, cerclés et garnis de paille (avant : trois tambours pleins)
 		local p = L(cz.X - 1.4, 0.4, cz.Z + k * 2.6)
-		rCyl(A, "Panier", 0.95, 1.9, p * CFrame.new(0, 0.47, 0), REF.Planche, Enum.Material.WoodPlanks)
-		rCyl(A, "PanierBord", 0.22, 2.2, p * CFrame.new(0, 0.93, 0), REF.BoisSombre, Enum.Material.Wood)
-		rCyl(A, "PanierPaille", 0.12, 1.75, p * CFrame.new(0, 1.03, 0), REF.Paille, Enum.Material.Sand)
+		-- Lot 25 : panier vraiment creux, paille au fond et brins qui dépassent ; plein à ras bord, il ressemblait à un tambour
+		local bois, creux = Enum.Material.WoodPlanks, Vector3.new(2.1, 1.05, 2.1)
+		if Build.forme(A, "Panier", "Anneau", creux, p, REF.Planche, bois) then
+			for _, y in { 0.16, 0.66 } do
+				local cercle = Vector3.new(2.28, 0.2, 2.28)
+				Build.forme(
+					A,
+					"PanierBord",
+					"Anneau",
+					cercle,
+					p * CFrame.new(0, y, 0),
+					REF.BoisSombre,
+					Enum.Material.Wood
+				)
+			end
+			rCyl(A, "PanierPaille", 0.6, 1.8, p * CFrame.new(0, 0.36, 0), REF.Paille, Enum.Material.Sand)
+			for b = 0, 2 do
+				local brin = CFrame.Angles(0, b * 2.1 + k, 0) * CFrame.new(0.42, 0.86, 0) * CFrame.Angles(0.3, 0, -0.7)
+				rPart(A, "PanierBrin", Vector3.new(0.1, 1, 0.1), p * brin, REF.Paille, Enum.Material.Sand)
+			end
+		else
+			rCyl(A, "Panier", 0.95, 1.9, p * CFrame.new(0, 0.47, 0), REF.Planche, bois)
+			rCyl(A, "PanierBord", 0.22, 2.2, p * CFrame.new(0, 0.93, 0), REF.BoisSombre, Enum.Material.Wood)
+			rCyl(A, "PanierPaille", 0.12, 1.75, p * CFrame.new(0, 0.95, 0), REF.Paille, Enum.Material.Sand)
+		end
 	end
 	-- Lot 23 : un vrai bac, quatre rebords autour d'une eau plus basse qu'eux (avant : une plaque bleue sur un bloc plein)
 	local bac = L(cz.X + 4.1, 0, cz.Z) * CFrame.Angles(0, math.pi / 2, 0)
@@ -2646,22 +2709,29 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		)
 		plaquesNid[i] = rTexte(pierre, Enum.NormalId.Front, "Libre", 70)
 	end
+	local function graver(i: number)
+		local pret, t = incubators[i]:GetAttribute("ReadyAt") :: number?, plaquesNid[i]
+		if not pret then
+			t.Text = "Libre"
+		else
+			local reste = math.ceil(pret - Workspace:GetServerTimeNow()) -- même calcul que le grand chiffre d'IntroFx
+			t.Text = if reste <= 0
+				then "Prêt à éclore !"
+				elseif reste >= 3600 then string.format("%d h %02d", reste // 3600, reste % 3600 // 60)
+				else string.format("%d:%02d", reste // 60, reste % 60)
+		end
+	end
+	for i, inc in incubators do
+		inc:GetAttributeChangedSignal("ReadyAt"):Connect(function()
+			graver(i) -- lot 25 : la pierre restait sur « Libre » jusqu'à une seconde après la pose de l'œuf
+		end)
+	end
 	task.spawn(function() -- temps restant gravé (une fois par seconde, 3 nids par base)
 		while model.Parent do
-			for i, inc in incubators do
-				local pret = inc:GetAttribute("ReadyAt") :: number?
-				local t = plaquesNid[i]
-				if not pret then
-					t.Text = "Libre"
-				else
-					local reste = pret - os.time()
-					t.Text = if reste <= 0
-						then "Prêt à éclore !"
-						elseif reste >= 3600 then string.format("%d h %02d", reste // 3600, reste % 3600 // 60)
-						else string.format("%d:%02d", reste // 60, reste % 60)
-				end
+			for i in incubators do
+				graver(i)
 			end
-			task.wait(1)
+			task.wait(1 - Workspace:GetServerTimeNow() % 1) -- lot 25 : au changement de seconde, comme le grand chiffre
 		end
 	end)
 
@@ -2782,30 +2852,25 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 				)
 			end
 		end
-		-- V315 : emplacement scellé NATUREL (plus de disque rose) : terre et mousse cerclées de pierres, racines
-		-- croisées, menhir gravé d'une rune qui luit faiblement. Tout disparaît quand l'habitat est débloqué.
+		-- V315 : emplacement scellé NATUREL (plus de disque rose) : terre et mousse cerclées de pierres, menhir gravé qui luit
+		-- faiblement. Tout disparaît quand l'habitat est débloqué. Lot 25 : de vrais rochers au lieu de cubes noirs, et les
+		-- deux « racines croisées », deux barres droites posées en X, sont retirées.
 		rCyl(sceauF, "SceauTerre", 0.2, 8.4, frame * CFrame.new(0, 0.12, 0), REF.Terre, Enum.Material.Ground)
 		rCyl(sceauF, "SceauMousse", 0.22, 6, frame * CFrame.new(0.7, 0.18, 0.5), REF.HerbeSombre, Enum.Material.Grass)
 		for k = 0, 4 do
 			local a = k * 2 * math.pi / 5 + 0.3
-			rPart(
-				sceauF,
-				"SceauPierre",
-				Vector3.new(1.5, 0.8 + (k % 3) * 0.3, 1.2),
-				frame * CFrame.Angles(0, a, 0) * CFrame.new(3.9, 0.35, 0) * CFrame.Angles(0.15, 0.7, 0.1),
-				if k % 2 == 0 then REF.Roche else REF.RocheSombre,
-				Enum.Material.Rock
-			)
-		end
-		for k = 0, 1 do
-			rPart(
-				sceauF,
-				"SceauRacine",
-				Vector3.new(0.35, 0.3, 7),
-				frame * CFrame.Angles(0, k * math.pi / 3 + 0.4, 0) * CFrame.new(0, 0.32, 0),
-				REF.BoisSombre,
-				Enum.Material.Wood
-			)
+			local g = frame * CFrame.Angles(0, a, 0) * CFrame.new(3.9, 0, 0)
+			local teinte = if k % 2 == 0 then Cr(206, 226, 176) else Cr(255, 238, 214) -- mêmes teintes que rRocher
+			if not rKit(sceauF, "Rocher", g * CFrame.Angles(0, k * 1.9 + i, 0), 1 + (k % 3) * 0.35, teinte) then
+				rPart(
+					sceauF,
+					"SceauPierre",
+					Vector3.new(1.5, 0.8 + (k % 3) * 0.3, 1.2),
+					g * CFrame.new(0, 0.35, 0) * CFrame.Angles(0.15, 0.7, 0.1),
+					if k % 2 == 0 then REF.Roche else REF.RocheSombre,
+					Enum.Material.Rock
+				)
+			end
 		end
 		local menhir = frame * CFrame.new(0, 1.3, 5.3) * CFrame.Angles(-0.06, 0, 0.04) -- derrière : sortie dégagée
 		rPart(sceauF, "SceauMenhir", Vector3.new(1.3, 2.6, 0.8), menhir, REF.PierreOmbre, Enum.Material.Slate)
@@ -2870,6 +2935,18 @@ local function buildBaseV312(root: Instance, index: number): BaseRefs
 		Enum.Material.Cobblestone,
 		true
 	)
+	-- Lot 25 (F439) : bordure de pierre de chaque côté ; sans elle, l'allée se lisait comme une coupure droite du dallage
+	for _, sx in { -1, 1 } do
+		rPart(
+			A,
+			"AlleeBordure",
+			Vector3.new(0.5, 0.36, 18),
+			L(sx * 3.6, 0.13, -22),
+			REF.PierreOmbre,
+			Enum.Material.Slate,
+			true
+		)
+	end
 	-- Lot 24 (F290, F444) : deux cerisiers contre le mur du fond, décalés des tours dont ils cachaient la bannière. Les deux
 	-- arbres de devant et les deux buissons de la porte sont retirés : ils mordaient sur les panneaux d'amélioration.
 	for _, c in { { -27.5, 37.6 }, { 27.5, 37.6 } } do
@@ -3070,7 +3147,8 @@ local function buildBiome(root: Instance, index: number): BiomeRefs
 		nest:SetAttribute("Nest", Layout.NidPerche)
 		nest:SetAttribute("Biome", index)
 		nest:SetAttribute("Perche", true)
-		Build.light(nest, theme.accent, 40, 1.6) -- repérable de loin, de jour comme de nuit
+		-- repérable de loin, de jour comme de nuit. Lot 25 : 40 studs et 1,6 blanchissaient toute la colonne de roche la nuit
+		Build.light(nest, theme.accent, 28, 0.7)
 		nests[Layout.NidPerche] = nest
 	end
 	BiomeDressing.dress(model, index, nests)
@@ -3140,7 +3218,8 @@ local function dressVillageV5(village: Instance, f: Instance)
 	sg.Parent = plaque
 	local txt = Instance.new("TextLabel")
 	txt.BackgroundTransparency = 1
-	txt.Size = UDim2.fromScale(1, 1)
+	txt.Size = UDim2.fromScale(0.86, 0.84) -- Lot 25 : la seconde ligne touchait les deux bords de la plaque
+	txt.Position = UDim2.fromScale(0.07, 0.08)
 	txt.Font = Enum.Font.FredokaOne
 	txt.TextScaled = true
 	txt.TextColor3 = Color3.fromRGB(80, 50, 20)
@@ -3346,7 +3425,8 @@ local function dressVillageV5(village: Instance, f: Instance)
 		-- Lot 23 : un cristal traversait le pied de la lanterne voisine ; ici, 0,7 stud de libre de tous côtés (allée, haie)
 		local p = pc + Vector3.new(math.cos(ang) * 64, 0, math.sin(ang) * 60.1)
 		if (math.abs(p.X) > Layout.PathWidth / 2 + 6 or p.Z > pc.Z) and not Layout.inBaseArea(p, 6) then
-			crystalCluster(f, CFrame.new(p) * CFrame.Angles(0, ang, 0), Color3.fromRGB(150, 220, 255), 2.4)
+			-- Lot 25 : bleu franc ; la nuit, le bleu pâle (150, 220, 255) devenait presque blanc sous les lanternes
+			crystalCluster(f, CFrame.new(p) * CFrame.Angles(0, ang, 0), Color3.fromRGB(74, 158, 240), 2.4)
 		end
 	end
 end
@@ -3414,7 +3494,7 @@ local function dressVillage(village: Instance)
 			continue
 		end
 		if i % 2 == 0 then
-			crystalCluster(f, CFrame.new(p) * CFrame.Angles(0, a, 0), Color3.fromRGB(170, 140, 255), 1.6)
+			crystalCluster(f, CFrame.new(p) * CFrame.Angles(0, a, 0), Color3.fromRGB(146, 104, 246), 1.6)
 		else
 			flowerBed(f, CFrame.lookAt(p, pc) * CFrame.Angles(0, math.pi / 2, 0), 10)
 		end

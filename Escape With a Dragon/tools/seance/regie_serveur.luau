@@ -6,9 +6,10 @@ return function(_G)
 		p = game.Players:GetPlayers()[1]
 		task.wait(0.1)
 	until p and p.Character and p.Character:FindFirstChild("HumanoidRootPart")
-	for _, nom in { "PiloteAudit", "PiloteInterface", "Regie" } do
-		if not game.ReplicatedStorage:FindFirstChild(nom) then
-			game.ServerStorage.EssaisMCP[nom]:Clone().Parent = game.ReplicatedStorage
+	for _, nom in { "PiloteAudit", "PiloteInterface", "Regie", "Parcours" } do
+		local m = game.ServerStorage.EssaisMCP:FindFirstChild(nom)
+		if m and not game.ReplicatedStorage:FindFirstChild(nom) then
+			m:Clone().Parent = game.ReplicatedStorage
 		end
 	end
 	_G.H = function(...)

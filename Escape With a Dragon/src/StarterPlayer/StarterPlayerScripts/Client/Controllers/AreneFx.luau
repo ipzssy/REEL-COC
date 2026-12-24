@@ -215,7 +215,7 @@ local function cameraCombat(centre: Vector3, toi: string)
 	local pos = centre + Vector3.new(s * c.Distance * 0.35, c.Hauteur, -c.Distance)
 	local cf = CFrame.lookAt(pos, centre + Vector3.new(0, 4, 0))
 	degager(centre, pos)
-	TweenService:Create(cam, TweenInfo.new(0.8, Enum.EasingStyle.Sine), { CFrame = cf }):Play()
+	cam.CFrame = cf -- lot 25 : placée d'un coup ; en glissant depuis le village, elle traversait la herse et le mur
 end
 local function cameraNormale()
 	rendreDecor()
@@ -455,17 +455,19 @@ local function construireCombat(info: { [string]: any }): Combat
 		Visible = false,
 	})
 	coin(affinite, 0.5)
+	-- lot 25 : l'annonce au-dessus des dragons (elle couvrait la tête de l'adversaire), l'alerte sur le sable vide devant eux, à
+	-- côté d'« Esquive » (elle couvrait le dragon du joueur et le cercle rouge qu'elle demande de surveiller)
 	local annonce = texte(racine, "", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.4),
+		Position = UDim2.fromScale(0.5, 0.3),
 		Size = UDim2.fromScale(0.6, 0.1),
 		Font = FONT_T,
 		TextColor3 = hex("ffc42e"),
 	})
 	local alerte = texte(racine, "", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.55),
-		Size = UDim2.fromScale(0.5, 0.07),
+		Position = UDim2.fromScale(0.4, 0.74),
+		Size = UDim2.fromScale(0.42, 0.07),
 		Font = FONT_T,
 		TextColor3 = hex("ff4d4d"),
 	})
@@ -525,6 +527,7 @@ local function construireCombat(info: { [string]: any }): Combat
 		affinite.Position = UDim2.new(0.5, 0, 0, y + haut + 6)
 		affinite.Size = UDim2.fromOffset(large + 1.2 * ha, ha)
 		affinite.Visible = affinite.Text ~= ""
+		annonce.Position = UDim2.new(0.5, 0, 0, math.max(0.3 * h, y + haut + ha + 10 + 0.05 * h)) -- jamais sur l'affinité
 	end
 	placer()
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placer)
@@ -851,6 +854,7 @@ local function eclat(at: Vector3, couleur: Color3, taille: number, duree: number
 	task.delay(duree, p.Destroy, p)
 end
 
+local bulles: { [Model]: { BillboardGui } } = {}
 local function bulle(m: Model, t: string, couleur: Color3)
 	local cf, taille = m:GetBoundingBox()
 	local a = creer("Part", Workspace, {
@@ -865,7 +869,20 @@ local function bulle(m: Model, t: string, couleur: Color3)
 	local bb = creer("BillboardGui", a, { Size = UDim2.fromOffset(160, 50), AlwaysOnTop = true, MaxDistance = 180 })
 	texte(bb, t, { Size = UDim2.fromScale(1, 1), Font = FONT_T, TextColor3 = couleur })
 	TweenService:Create(a, TweenInfo.new(0.9), { Position = a.Position + Vector3.new(0, 4, 0) }):Play()
-	task.delay(0.9, a.Destroy, a)
+	-- lot 25 : deux coups rapprochés écrivaient leurs chiffres l'un sur l'autre ; les plus anciens montent d'une ligne
+	local la: { BillboardGui } = bulles[m] or {}
+	bulles[m] = la
+	for i, x in la do
+		TweenService:Create(x, TweenInfo.new(0.1), { SizeOffset = Vector2.new(0, 0.85 * (#la - i + 1)) }):Play()
+	end
+	table.insert(la, bb)
+	task.delay(0.9, function()
+		table.remove(la, 1) -- même durée pour toutes : la première partie est la plus ancienne
+		if #la == 0 then
+			bulles[m] = nil
+		end
+		a:Destroy()
+	end)
 end
 
 local function telegraphe(m: Model, kind: string, duree: number, couleur: Color3)

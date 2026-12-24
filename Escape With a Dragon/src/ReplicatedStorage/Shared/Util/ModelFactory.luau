@@ -167,7 +167,7 @@ function ModelFactory.dragon(species: { [string]: any }, mutation: string?, depa
 				if d:IsA("BasePart") and d.Name == "Neon" then
 					-- CQ V5 : veines atténuées (le Neon pur sous le bloom noyait écailles et visage). Lot 24 (F463) : et de la
 					-- vraie couleur de l'espèce ; 43 dragons sur 93 luisaient en jaune citron, en blanc ou d'une autre teinte
-					d.Color = Neon.pour(elem, Neon.DOUX)
+					d.Color = Neon.creature(elem)
 					d.Transparency = math.max(d.Transparency, 0.2)
 				end
 			end
@@ -605,7 +605,7 @@ local function ornements(model: Model, mutation: string)
 				+ rot * (Vector3.new(a[1], a[2], a[3]) * long + Vector3.new(0, recul, recul))
 			part.CFrame = CFrame.new(ancre) * rot * CFrame.new((source:GetAttribute("Centre") :: Vector3) * k)
 			if o.color then
-				part.Color = if o.material == Enum.Material.Neon then Neon.pour(o.color, Neon.DOUX) else o.color
+				part.Color = if o.material == Enum.Material.Neon then Neon.creature(o.color) else o.color
 			elseif o.teinte then
 				part.Color = Color3.fromHSV((i - 1) / #o.os, 0.75, 1)
 			end
@@ -629,7 +629,7 @@ local function ornements(model: Model, mutation: string)
 			oeil.Shape = Enum.PartType.Ball
 			oeil.Size = Vector3.one * 0.027 * long
 			oeil.CFrame = CFrame.new(paupiere.WorldPosition) * rot
-			oeil.Color = Neon.pour(NEON_MUTATION[mutation]:Lerp(Color3.new(1, 1, 1), 0.3), Neon.DOUX)
+			oeil.Color = Neon.creature(NEON_MUTATION[mutation]:Lerp(Color3.new(1, 1, 1), 0.3))
 			oeil.Material = Enum.Material.Neon
 			oeil.Anchored, oeil.CanCollide, oeil.CanQuery, oeil.CanTouch = true, false, false, false
 			oeil.CastShadow = false
@@ -676,7 +676,7 @@ function ModelFactory.applyMutation(model: Model, mutation: string?)
 		end
 		local sa = d:FindFirstChildOfClass("SurfaceAppearance")
 		if d.Name == "Neon" then
-			d.Color = Neon.pour(NEON_MUTATION[mutation], Neon.DOUX)
+			d.Color = Neon.creature(NEON_MUTATION[mutation])
 		elseif sa and palette then
 			sa:Destroy()
 			palette:Clone().Parent = d
@@ -852,7 +852,7 @@ function ModelFactory.lizard(species: { [string]: any }, rarityColor: Color3): M
 		local neon = m:FindFirstChild("Neon")
 		if neon and neon:IsA("BasePart") then
 			-- Lot 24 (F463) : le cristal du gecko et l'auréole du séraphin étaient des taches blanches sans forme
-			neon.Color = Neon.pour(Color3.fromHex(species.neonColor), Neon.DOUX)
+			neon.Color = Neon.creature(Color3.fromHex(species.neonColor))
 		end
 		return m
 	end

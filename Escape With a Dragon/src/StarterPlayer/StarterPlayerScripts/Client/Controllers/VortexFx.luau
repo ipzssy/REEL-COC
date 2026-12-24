@@ -89,7 +89,7 @@ local V = {
 
 type Rotor = { part: Part, vitesse: number, angle: number, decalage: CFrame }
 -- V319 : orbe interne : f = part du rayon (intérieur plus rapide), ph = phase, w/ph2 = montée et descente lentes
-type Orbe = { part: Part, f: number, ph: number, w: number, ph2: number, vit: number }
+type Orbe = { part: Part, trainee: Trail, f: number, ph: number, w: number, ph2: number, vit: number }
 
 type Etat = {
 	stage: number,
@@ -108,6 +108,7 @@ type Etat = {
 	finEclair: number,
 	nextBolt: number,
 	visible: boolean,
+	reprise: number, -- images à attendre avant de rallumer les traînées (voir animer)
 	height: number,
 }
 
@@ -581,7 +582,8 @@ local function construire(baseIndex: number, rebirths: number, opt: Options, par
 	local orbes: { Orbe } = {}
 	if plan.orbiteurs then
 		local n = if opt.niveau <= VortexLod.COMPLET then st.orbes else math.ceil(st.orbes / 2)
-		local teintes = { st.spark, st.core:Lerp(st.spark, 0.45), st.edge:Lerp(st.spark, 0.35) }
+		-- Lot 25 : teintes du stade, moins pâles ; la nuit, les traînées claires s'additionnaient en un anneau blanc
+		local teintes = { st.core:Lerp(st.spark, 0.35), st.core, st.edge }
 		-- Lot 24 (F461) : aux stades clairs (Solaire, Glacier, Aurore, Tempête, Céleste), orbes et traînées brûlaient en blanc
 		-- sur le ciel de jour : couleurs franches du stade, traînées moins lumineuses
 		local clair = not st.rainbow and lum(st.core) > 0.7
@@ -595,7 +597,8 @@ local function construire(baseIndex: number, rebirths: number, opt: Options, par
 			o.Shape = Enum.PartType.Ball
 			o.Material = Enum.Material.Neon
 			o.Transparency = 0
-			local c = if st.rainbow then Color3.fromHSV(g, 0.55, 1) else teintes[(k % #teintes) + 1]
+			-- lot 25 : stade Cosmique, 28 traînées pastel l'une sur l'autre donnaient un entonnoir blanc : arc-en-ciel franc
+			local c = if st.rainbow then Color3.fromHSV(g, 0.9, 1) else teintes[(k % #teintes) + 1]
 			o.Color = Neon.pour(c)
 			local a0 = Instance.new("Attachment")
 			a0.Position = Vector3.new(0, taille * 0.4 * V.TraineeLargeur, 0)
@@ -609,14 +612,19 @@ local function construire(baseIndex: number, rebirths: number, opt: Options, par
 			tr.Lifetime = st.trainee
 			tr.MinLength = 0.05
 			tr.FaceCamera = true
-			tr.LightEmission = math.min(1, 0.3 * st.eclat) * (if clair then 0.4 else 1)
+			tr.LightEmission = math.min(1, 0.3 * st.eclat) * (if clair or st.rainbow then 0.4 else 0.6)
 			tr.LightInfluence = 0
-			tr.Color = ColorSequence.new(c, if clair then sature(st.core) else st.core)
+			tr.Color = ColorSequence.new(
+				c,
+				if clair then sature(st.core) elseif st.rainbow then Color3.fromHSV((g + 0.12) % 1, 0.9, 1) else st.core
+			)
+			tr.Enabled = false -- rallumée par animer, une fois l'orbe à sa place
 			tr.Transparency = NumberSequence.new(0, 1)
 			tr.WidthScale = NumberSequence.new(1, 0.2)
 			tr.Parent = o
 			table.insert(orbes, {
 				part = o,
+				trainee = tr,
 				f = 0.3 + 0.62 * g,
 				ph = k / n * TAU,
 				w = 0.18 + 0.16 * ((k * 0.37) % 1),
@@ -663,6 +671,7 @@ local function construire(baseIndex: number, rebirths: number, opt: Options, par
 		finEclair = 0,
 		nextBolt = 0,
 		visible = true,
+		reprise = 2,
 		height = height,
 	}
 end
@@ -699,6 +708,16 @@ local function animer(dt: number)
 				cfs[k] = c * CFrame.new(math.cos(a) * r, t * e.height, math.sin(a) * r)
 			end
 			Workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
+			-- lot 25 : vortex reconstruit ou revenu dans le champ, l'orbe saute d'un coup à sa place ; traînée allumée, un long
+			-- ruban droit barrait la tornade pendant une seconde
+			if e.reprise > 0 then
+				e.reprise -= 1
+				if e.reprise == 0 then
+					for _, o in e.orbes do
+						o.trainee.Enabled = true
+					end
+				end
+			end
 		end
 		if #e.orbiteurs > 0 then
 			local st = VortexStages.forRebirths(e.stage)
@@ -812,6 +831,10 @@ function VortexFx.update(_dt: number, _now: number, camPos: Vector3, reduced: bo
 				f.visible = visible
 				for _, pe in f.emetteurs do
 					pe.Enabled = visible
+				end
+				f.reprise = 2
+				for _, o in f.orbes do
+					o.trainee.Enabled = false
 				end
 			end
 		end

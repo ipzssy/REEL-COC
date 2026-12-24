@@ -106,7 +106,8 @@ end
 
 -- Lot 23 : petites formes modelées par code (tools/studio/install_formes.luau), rangées dans
 -- ServerStorage.Monde9Meshes.Formes : « Cone » (toit de tour évasé), « Disque » (cylindre qui peut devenir ovale), « Tige » et
--- « Corolle » (fleur), « Coupe » (trophée). Chaque forme est dessinée à la taille 1, posée sur son pied : `pied` = point du sol,
+-- « Corolle » (fleur), « Coupe » (trophée), « Anneau » (margelle ronde), « Talus » (disque au bord en pente ; seule forme qui
+-- peut porter un joueur). Chaque forme est dessinée à la taille 1, posée sur son pied : `pied` = point du sol,
 -- `echelle` = multiplicateur sur chaque axe. Décor sans collision. nil si la forme n'est pas installée (tests Lune, place sans
 -- modèles) : l'appelant garde alors son assemblage de pièces simples.
 function Build.forme(

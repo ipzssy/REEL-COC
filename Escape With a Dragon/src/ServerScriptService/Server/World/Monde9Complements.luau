@@ -15,11 +15,39 @@
 --   désert    oasis : l'eau dépassait de sa rive ; rochers rouges sur la coupure nette avec le marais ;
 --   volcan    rive de rochers et croûtes sombres le long des coulées de lave, îlots sous le nid 2 et le gardien ;
 --   cristal   pieds des grands arcs (deux pavés lisses décalés) habillés de roche en couches et de cristaux.
+-- Lot 25 (images du vrai jeu) : pont aux couleurs de sa maquette, rive de l'oasis en pente, rochers sur les lames de raccord.
 -- Copies de pièces déjà importées ou formes simples : aucun nouveau maillage, aucune collision, aucune requête, aucun gameplay.
 local CollectionService = game:GetService("CollectionService")
+local Build = require(game.ReplicatedStorage.Shared.Util.Build)
 local Layout = require(game.ReplicatedStorage.Shared.Config.Layout)
 
 local Complements = {}
+
+-- Côté est, la paroi qui raccorde un biome au suivant commence par une lame toute droite, haute de quelques décimètres, au
+-- milieu de l'herbe ou du sable : x où elle dépasse un demi-stud, par biome (relevé sur les reliefs ; 3-4 déjà couverte).
+local LAMES = {
+	[1] = 95.2,
+	[2] = 92.5,
+	[4] = 98.7,
+	[5] = 96,
+	[6] = 97.5,
+	[7] = 95.5,
+	[8] = 97.2,
+	[9] = 97.7,
+	[10] = 102.5,
+	[11] = 97.2,
+}
+local ROCHES = {
+	"M_rocher_mousse_vc",
+	"M_rocher_foret_vc",
+	"M_rocher_rouge_vc",
+	"M_rocher_marais_vc",
+	"M_rocher_glace_vc",
+	"M_rocher_lave_vc",
+	"M_roc_metal_vc",
+	"M_strate8_0_vc",
+	"M_nuage_vc",
+}
 
 type Style = (p: BasePart, class: { any }, size: Vector3) -> ()
 
@@ -219,8 +247,10 @@ function Complements.poser(
 		disque("BassinSocle", Vector3.new(116, 1.95, zc + 75), 27.2, 2.4, Color3.fromRGB(142, 134, 156))
 		disque("BassinEau", Vector3.new(116, 2.3, zc + 75), 25.6, 0.2, Color3.fromRGB(150, 214, 255), 0.45)
 		-- lot 24 : le pont s'arrêtait au milieu de l'eau ; trois marches descendent sur un îlot, au pied du kiosque
-		local pierre, clair = Color3.fromRGB(218, 209, 226), Color3.fromRGB(238, 228, 246)
-		local sombre = Color3.fromRGB(190, 181, 197)
+		-- Lot 25 : teintes exactes du pont de la maquette. Le jeu montre la couleur brute d'un sommet, sans conversion : les
+		-- valeurs converties du lot 24 donnaient des marches presque blanches à côté du pont lilas.
+		local pierre, clair = Color3.fromRGB(176, 161, 191), Color3.fromRGB(201, 184, 217)
+		local sombre = Color3.fromRGB(145, 133, 156)
 		for k = 0, 2 do
 			local haut = 6.4 - k * 1.05
 			bloc(
@@ -234,8 +264,9 @@ function Complements.poser(
 			local cote = CFrame.new(116 + s * 3.8, 0, zc)
 			bloc(
 				"PontRampe",
-				Vector3.new(1.1, 2.6, 7.6),
-				cote * CFrame.new(0, 6.7, 60.3) * CFrame.Angles(math.rad(26.6), 0, 0),
+				-- un stud plus profond sous le même dessus : des triangles de ciel passaient entre la rampe et les marches
+				Vector3.new(1.1, 3.6, 7.6),
+				cote * CFrame.new(0, 6.7, 60.3) * CFrame.Angles(math.rad(26.6), 0, 0) * CFrame.new(0, -0.5, 0),
 				clair
 			)
 			bloc("PontBorne", Vector3.new(2, 5.4, 2), cote * CFrame.new(0, 5.3, 64.2), sombre)
@@ -257,7 +288,21 @@ function Complements.poser(
 		-- lot 24 : l'eau était plus haute que sa rive, deux assiettes empilées. Sable mouillé et eau presque à ras du sol,
 		-- rochers tout autour qui la dépassent et cachent son bord rond ; de simples dalles basses du côté du nid 1
 		local oasis = Vector3.new(-70, 0, zc + 95)
-		disque("OasisRive", oasis + Vector3.new(0, 0.1, 0), 18.8, 0.6, Color3.fromRGB(196, 166, 112))
+		-- lot 25 : bord en pente ; la tranche du disque faisait un trait sombre tout autour, au soleil
+		local rive = Build.forme(
+			folder,
+			"OasisRive",
+			"Talus",
+			Vector3.new(47, 0.75, 47),
+			CFrame.new(oasis - Vector3.new(0, 0.65, 0)),
+			Color3.fromRGB(196, 166, 112)
+		)
+		if rive then
+			rive.CastShadow = false
+			finir(rive, 4)
+		else
+			disque("OasisRive", oasis + Vector3.new(0, 0.1, 0), 18.8, 0.6, Color3.fromRGB(196, 166, 112))
+		end
 		disque("OasisEau", oasis + Vector3.new(0, 0.26, 0), 15.4, 0.4, Color3.fromRGB(96, 200, 226), 0.3)
 		couronne("M_rocher_rouge_vc", 15, oasis, 16, Vector3.new(6.2, 2.7, 4.6), 0.36, function(a)
 			return a > 268 and a < 308
@@ -271,6 +316,35 @@ function Complements.poser(
 		local c = Vector3.new(130, 1.1, zc + 75)
 		couronne("M_rocher_marais_vc", 9, c, 24, Vector3.new(7.2, 4.4, 6.4), 0.25, nil)
 		couronne("M_roseliere_vc", 7, c, 23, Vector3.new(11, 7, 5), 0.02, nil)
+		-- lot 25 : le temple englouti n'était qu'un pavé sombre et nu sur ses colonnes : pilastres d'angle, bandeau, toit à
+		-- degrés et porte, en pierre moussue plus claire (même temple au biome 10, sous sa teinte de nuit)
+		local function pierre(r: number, v: number, b: number): Color3
+			local p = Color3.fromRGB(r, v, b)
+			return if teinte then Color3.new(p.R * teinte[1], p.G * teinte[2], p.B * teinte[3]) else p
+		end
+		local mousse, claire, noire = pierre(74, 98, 70), pierre(96, 116, 92), pierre(12, 20, 18)
+		local temple = CFrame.new(135, 0, zc + 79)
+		for _, sx in { -1, 1 } do
+			for _, sz in { -1, 1 } do
+				bloc("TemplePilastre", Vector3.new(2.4, 14.6, 2.4), temple * CFrame.new(sx * 7, 17, sz * 7), mousse)
+			end
+		end
+		bloc("TempleBandeau", Vector3.new(16.6, 1.5, 16.6), temple * CFrame.new(0, 21.4, 0), claire)
+		for k, m in { { 18.6, 1.7 }, { 14, 1.6 }, { 9.4, 1.5 }, { 4.6, 2.4 } } do -- degrés du toit, de bas en haut
+			local y = 24.9 + (k - 1) * 1.55 + (if k == 4 then 0.4 else 0)
+			bloc(
+				"TempleToit",
+				Vector3.new(m[1], m[2], m[1]),
+				temple * CFrame.new(0, y, 0),
+				if k % 2 == 1 then claire else mousse
+			)
+		end
+		-- porte côté chemin : encadrement et ouverture sombre
+		bloc("TemplePorte", Vector3.new(0.5, 7.6, 4.6), temple * CFrame.new(-7.6, 13.8, 0), noire)
+		for _, sz in { -1, 1 } do
+			bloc("TempleMontant", Vector3.new(1.3, 8, 1.2), temple * CFrame.new(-7.8, 14, sz * 2.8), claire)
+		end
+		bloc("TempleLinteau", Vector3.new(1.6, 1.4, 7.6), temple * CFrame.new(-7.9, 18.4, 0), mousse)
 		if index == 4 then -- lot 24 : même frontière, côté marais
 			semer(MARAIS, MARAIS_LISTE)
 		end
@@ -388,6 +462,20 @@ function Complements.poser(
 		end
 		flotte("M_ile_vc", Vector3.new(41, 43, 41), -74, 40, -118, ile)
 		flotte("M_ile_vc", Vector3.new(54, 57, 54), 88, 58, -170, ile)
+	end
+	-- lot 25 : trois rochers du pays (ou nuages) par lame de raccord, du plus bas au plus haut
+	local lame = LAMES[index]
+	if lame then
+		for k, r in { { -2.2, 5, 2, 4 }, { 2.6, 9.5, 4.4, 6.6 }, { 7.4, 9.5, 7, 8.4 } } do
+			local taille = Vector3.new(r[2], r[3], r[4])
+			local lieu = Vector3.new(lame + r[1], r[3] * 0.24, zc - Layout.BiomeLength / 2 + (k % 2 - 0.5))
+			copie(
+				ROCHES[source],
+				taille,
+				CFrame.new(lieu) * CFrame.Angles(0, k * 2.1 + index, 0),
+				if k == 1 then 3 else 4
+			)
+		end
 	end
 	return pose
 end

@@ -111,8 +111,8 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 	local hi = if tel then 5.8 else 7.2
 	local ht = ctx.h - hi - 4.4 - 1.6
 	local v = Kit.boite(c, en(x0, 0, ld, ht), { coin = 1 })
-	-- CQ V3 (image de secours) : l'illustration est posée derrière l'aperçu 3D, comme sur la fiche de l'Antre ; avant,
-	-- le cadre restait vide pendant le téléchargement du modèle (ou si son maillage arrivait après le premier dessin)
+	-- CQ V3 (image de secours) : l'illustration attend l'aperçu 3D, comme sur la fiche de l'Antre ; avant, le cadre restait
+	-- vide pendant le téléchargement du modèle (ou si son maillage arrivait après le premier dessin)
 	local sujet = Commun.sujetDragon(choix)
 	Cartes.vue(v, Kit.px(ld), Kit.px(ht), {
 		rarete = choix.sp.rarity,
@@ -120,6 +120,7 @@ function Ecran.construire(ctx: Fenetre.Ctx)
 		cle = "D_" .. choix.sp.id,
 		depart = choix.d.depart,
 		place = "monture",
+		sansModele = true,
 		coin = 1,
 		entier = true,
 	})

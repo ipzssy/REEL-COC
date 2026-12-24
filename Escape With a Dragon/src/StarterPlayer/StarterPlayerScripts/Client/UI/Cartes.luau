@@ -71,44 +71,99 @@ function Cartes.element(parent: Instance, element: string, rem: number, p: Props
 end
 
 -- Lot 23 (audit F13) : la grande carte d'un dragon muté montre son vrai modèle. Le dégradé posé sur le dessin ne rendait pas la
--- mutation : à côté d'un dragon Diamant tout en cristal, la carte gardait un portrait violet et jaune. Le dessin reste jusqu'à
--- ce que le modèle soit prêt, et pour de bon s'il n'a pas pu être téléchargé. Jamais dans les listes : bien trop lourd.
-local function vraiModele(hote: Frame, dessin: ImageLabel, sp: any, mutation: string, depart: boolean, fond: Color3)
-	task.wait(0.15) -- la carte et ses effets se construisent dans la même image : pas un modèle de plus à ce moment-là
-	local ecran = hote:FindFirstAncestorWhichIsA("ScreenGui")
-	if not ecran or not hote:IsDescendantOf(game) then
-		return -- carte déjà refermée
-	end
-	local vp = Apercu.montrer(hote, UDim2.new(), UDim2.fromScale(1, 1), {
-		cle = "MutationGrande" .. ecran.Name, -- par écran : une éclosion pendant « Voir en grand » n'en prend pas le modèle
+-- mutation : à côté d'un dragon Diamant tout en cristal, la carte gardait un portrait violet et jaune. Jamais dans les listes :
+-- bien trop lourd.
+-- Lot 25 : et rien que lui. Le dessin restait 1,7 s avant le modèle : la récompense montrait d'abord un autre dragon. Il ne sert
+-- plus que si le modèle n'a pas pu être téléchargé.
+local function grandModele(ecran: Instance, sp: any, mutation: string, depart: boolean, fond: Color3): Apercu.Options
+	return {
+		cle = "Grande" .. ecran.Name, -- par écran : une éclosion pendant « Voir en grand » n'en prend pas le modèle
 		contenu = sp.id .. "|" .. mutation .. (if depart then "|depart" else ""),
 		fond = fond,
 		recul = 0.95,
-		sansFond = true,
+		fixe = true,
 		modele = function()
 			return ModelFactory.dragon(sp, mutation, depart)
 		end,
-	})
+	}
+end
+local function vraiModele(hote: Frame, dessin: ImageLabel?, sp: any, mutation: string, depart: boolean, fond: Color3)
+	local ecran = hote:FindFirstAncestorWhichIsA("ScreenGui")
+	if not ecran then
+		if dessin then
+			dessin.Visible = true -- carte pas encore à l'écran : jamais un cadre vide
+		end
+		return
+	end
+	local o = grandModele(ecran, sp, mutation, depart, fond)
+	if not Apercu.existe(o) then
+		task.wait(0.15) -- la carte et ses effets se construisent dans la même image : pas un modèle de plus à ce moment-là
+	end
+	if not hote:IsDescendantOf(game) then
+		return -- carte déjà refermée
+	end
+	local vp = Apercu.montrer(hote, UDim2.new(), UDim2.fromScale(1, 1), o)
+	vp.ImageTransparency = 0
 	local attente = vp:FindFirstChild("Chargement") :: Frame?
 	if attente then
-		attente.Visible = false -- le dessin est déjà là : pas d'anneau qui tourne sur une récompense
-		vp.ImageTransparency = 0.98 -- le modèle se dessine sans se voir : il n'apparaît pas d'un coup par-dessus le dessin
+		attente.Visible = false -- pas d'anneau qui tourne sur une récompense, sauf si la connexion traîne
+		task.delay(2, function()
+			attente.Visible = true
+		end)
 		attente.Destroying:Wait() -- modèle prêt, téléchargement raté ou carte fermée
 		task.wait()
 	end
-	if vp.Parent ~= hote or not hote:IsDescendantOf(game) or not vp.Visible then
-		return
+	if vp.Parent == hote and not vp.Visible then
+		if dessin then
+			dessin.Visible = true
+		else
+			vp.Visible = true -- dragon de départ : aucun dessin, le modèle incomplet vaut mieux que rien
+		end
 	end
-	local cam = vp.CurrentCamera
-	if cam then
-		cam.FieldOfView = 30.1 -- avec « Réduire les animations », un aperçu immobile n'est redessiné que si sa caméra change
+end
+-- Lot 25 : un aperçu n'est dessiné qu'une seconde après son arrivée à l'écran. Les scènes l'y posent d'avance, presque
+-- invisible (à 1, le moteur ne le dessine pas), et la carte n'a plus qu'à le prendre.
+function Cartes.preparer(hote: Frame, sp: any, mutation: string?, depart: boolean?)
+	local m = mutation or "Normal"
+	local ecran = hote:FindFirstAncestorWhichIsA("ScreenGui")
+	if not ecran or not (depart or Kit.CADRE_MUTATION[m]) then
+		return -- son dessin est déjà le bon
 	end
-	Kit.anime(vp, 0.25, { ImageTransparency = 0 })
-	Kit.anime(dessin, 0.25, { ImageTransparency = 1 })
+	local _, fond = Royaume.fond(sp.rarity)
+	local vp = Apercu.montrer(hote, UDim2.new(), UDim2.fromScale(1, 1), grandModele(ecran, sp, m, depart == true, fond))
+	vp.ImageTransparency = 0.98
+	local attente = vp:FindFirstChild("Chargement") :: Frame?
+	if attente then
+		attente.Visible = false
+	end
+end
+-- Lot 25 : une seule image à la fois sur une fiche. Le dessin reste jusqu'à ce que le modèle soit prêt, puis lui laisse la place
+-- (et la garde s'il n'a pas pu être téléchargé) ; avant, ils étaient superposés plus d'une seconde.
+function Cartes.relais(hote: Instance, vp: ViewportFrame)
+	local vue = hote:FindFirstChild("Vue")
+	local dessin = vue and vue:FindFirstChild("Portrait") :: ImageLabel?
+	local attente = vp:FindFirstChild("Chargement")
+	if dessin and attente then
+		vp.ImageTransparency = 0.98
+		attente.Destroying:Wait()
+		task.wait()
+		if vp.Parent ~= hote or not vp.Visible then
+			return
+		end
+		Kit.anime(dessin, 0.12, { ImageTransparency = 1 })
+		task.wait(0.12)
+		Kit.anime(vp, 0.15, { ImageTransparency = 0 })
+	elseif vp.Visible then
+		vp.ImageTransparency = 0
+		if dessin then
+			dessin.Visible = false
+		end
+	end
 end
 
 -- Fond illustré + portrait, recadrés à la taille exacte (l, h en pixels) : les arrondis restent propres sans découpe.
--- o : rarete, mutation, cle (clé du portrait), noir, zoom, coin, cote (coins arrondis : « haut »), trait, place
+-- o : rarete, mutation, cle (clé du portrait), noir, zoom, coin, cote (coins arrondis : « haut »), trait, place,
+-- sansModele (un aperçu 3D est posé dessus : pas un second pour le dragon de départ)
 function Cartes.vue(parent: Instance, l: number, h: number, o: { [string]: any }): Frame
 	local rang = Donnees.ordre(o.rarete)
 	local clair, c, sombre = Royaume.fond(o.rarete)
@@ -144,21 +199,26 @@ function Cartes.vue(parent: Instance, l: number, h: number, o: { [string]: any }
 		-- audit F13 : le dragon de départ (« Fulguraile ») n'a pas de portrait dessiné. Son vrai modèle 3D prend la place ;
 		-- avant, la carte montrait le dragon du catalogue, un autre animal que celui reçu.
 		r = nil
-		local mutation = o.mutation or "Normal"
-		Apercu.montrer(f, UDim2.new(), UDim2.fromScale(1, 1), {
-			cle = string.format("Depart_%s_%dx%d", o.place or "", l, h),
-			contenu = exclusif .. "|" .. mutation .. "|depart",
-			fond = c,
-			recul = 0.95,
-			sansFond = true,
-			modele = function()
-				return ModelFactory.dragon(Catalog.Dragons[exclusif] :: any, mutation, true)
-			end,
-		})
+		local mutation, sp = o.mutation or "Normal", Catalog.Dragons[exclusif] :: any
+		if o.place == "grande" then
+			task.defer(vraiModele, Kit.zone(f, { Name = "Modele" }), nil, sp, mutation, true, c)
+		elseif not o.sansModele then
+			Apercu.montrer(f, UDim2.new(), UDim2.fromScale(1, 1), {
+				cle = string.format("Depart_%s_%dx%d", o.place or "", l, h),
+				contenu = exclusif .. "|" .. mutation .. "|depart",
+				fond = c,
+				recul = 0.95,
+				fixe = true,
+				modele = function()
+					return ModelFactory.dragon(sp, mutation, true)
+				end,
+			})
+		end
 	end
 	if r then
-		-- la partie du portrait visible : largeur entière (zoom 1,12), hauteur coupée selon le cadre
-		local z = o.zoom or 1.12
+		-- la partie du portrait visible : largeur entière (zoom 1,12), hauteur coupée selon le cadre. Lot 25 : un lézard va d'un
+		-- bord à l'autre de son portrait ; agrandi, son museau sortait du cadre
+		local z = if string.sub(o.cle, 1, 2) == "L_" then 1 else o.zoom or 1.12
 		local lu = math.min(r[4] / z, r[4] / z)
 		local hu = lu * h / l
 		if hu > r[4] then -- cadre plus haut que large : le portrait couvre toute la hauteur
@@ -228,7 +288,8 @@ function Cartes.vue(parent: Instance, l: number, h: number, o: { [string]: any }
 			end
 			local sp = if string.sub(o.cle, 1, 2) == "D_" then Catalog.Dragons[string.sub(o.cle, 3)] else nil
 			if o.place == "grande" and sp then
-				task.spawn(vraiModele, Kit.zone(f, { Name = "Modele" }), i, sp, o.mutation, o.depart == true, c)
+				i.Visible = false
+				task.defer(vraiModele, Kit.zone(f, { Name = "Modele" }), i, sp, o.mutation, o.depart == true, c)
 			end
 		end
 	end
@@ -280,7 +341,6 @@ function Cartes.carte(parent: Instance, l: number, sp: any, o: { [string]: any }
 		cle = o.image or ((if o.lezard then "L_" else "D_") .. sp.id),
 		depart = o.depart,
 		noir = noir,
-		zoom = if o.lezard then 1.18 else 1.12,
 		coin = 0.9,
 		cote = "haut",
 	})
@@ -484,7 +544,8 @@ function Cartes.grande(parent: Instance, echelle: number, sp: any, o: { [string]
 				{ t = 1.1, police = "gras", ajuste = true, x = Enum.TextXAlignment.Right, couleur = s[4] },
 				{
 					Name = "Valeur",
-					Position = dim(0.55, 0, 0, 0.2),
+					AnchorPoint = Vector2.new(1, 0.5), -- lot 25 : un nombre qui grossit sortait de la carte à droite
+					Position = dim(1, 0, 0, 0.925),
 					Size = dim(0.45, 0, 0, 1.45),
 				}
 			)

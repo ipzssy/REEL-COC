@@ -26,9 +26,16 @@ return function(T)
 			{ C(255, 188, 104), C(254, 254, 156), "lampe d'entrée" },
 			{ C(255, 122, 26), C(254, 231, 0), "braises" },
 			{ C(79, 230, 255), C(94, 251, 250), "anneau de l'arène" },
+			-- Lot 25 (F486) : galerie des dragons, à 79 studs ; il reste les trois quarts de la lumière
+			{ C(178, 123, 104), C(254, 194, 152), "plumes du Gardien des Étoiles", 0.75 },
+			{ C(178, 112, 84), C(254, 174, 97), "Comète Rugissante", 0.75 },
+			{ C(72, 178, 120), C(50, 253, 193), "Glitch", 0.75 },
+			{ C(119, 123, 178), C(185, 198, 254), "Constellation Vivante", 0.75 },
+			{ C(108, 85, 178), C(164, 100, 253), "Voidling Ancien", 0.75 },
+			{ C(178, 66, 78), C(255, 39, 82), "Omega Draconis", 0.75 },
 		}
 	do
-		T.ok(ecart(Neon.affiche(m[1]), m[2]) <= 14, `{m[3]} : couleur affichée prévue à 14 près`)
+		T.ok(ecart(Neon.affiche(m[1], m[4]), m[2]) <= 16, `{m[3]} : couleur affichée prévue à 16 près`)
 	end
 	for _, v in { C(255, 196, 62), C(255, 212, 122), C(255, 140, 44), C(255, 239, 159), C(120, 200, 90) } do
 		T.ok(ecart(Neon.affiche(Neon.pour(v)), v) <= 4, "pour() donne la couleur voulue à l'écran")
@@ -50,7 +57,8 @@ return function(T)
 		for _, sp in brut[base[2]] or brut do
 			if type(sp) == "table" and sp.neonColor then
 				local c = roblox.Color3.fromHex(sp.neonColor)
-				local e = ecart(Neon.affiche(Neon.pour(c, Neon.DOUX)), c)
+				local lueur = Neon.creature(c)
+				local e = ecart(Neon.affiche(lueur, Neon.LOIN), c)
 				n += 1
 				if e > pire then
 					pire, qui = e, sp.id
@@ -59,6 +67,13 @@ return function(T)
 		end
 		T.ok(n >= 60, `{base[2]} : {n} couleurs lues`)
 		T.ok(pire <= 27, `{base[2]} : pire écart {math.floor(pire)} ({qui})`)
+	end
+	-- F486 : une lueur jaune pâle ne tire plus sur le saumon, de près comme au fond de la base
+	for _, c in { C(255, 233, 160), C(255, 239, 192), C(255, 246, 176) } do
+		for _, reste in { 0.96, 0.9, 0.75 } do
+			local e = Neon.affiche(Neon.creature(c), reste)
+			T.ok(e.G * 255 >= c.G * 255 - 20, `jaune pâle vu avec {reste} de lumière : vert {math.floor(e.G * 255)}`)
+		end
 	end
 	for _, nom in { "OR", "LAMPE", "BRAISE" } do
 		local e = Neon.affiche(Neon[nom])

@@ -672,6 +672,8 @@ local function play(r: Reveal)
 			ContentProvider:PreloadAsync({ dragon })
 		end)
 		charge = true
+		task.wait() -- pas dans l'image qui construit la scène
+		Resultat.preparer(gui, species, r.mutation, r.depart) -- lot 25 : la carte montrait d'abord un autre dragon
 	end)
 
 	-- 1. socle et œuf
@@ -956,7 +958,7 @@ local function play(r: Reveal)
 		ban.Name = "Rarete"
 		ban.BackgroundTransparency = 1
 		ban.AnchorPoint = Vector2.new(0.5, 0.5)
-		ban.Position = UDim2.fromScale(0.5, 0.2)
+		ban.Position = UDim2.fromScale(0.5, 0.86) -- lot 25 : devant le socle ; en haut, il couvrait la tête d'un grand dragon
 		ban.Size = UDim2.fromScale(0.6, 0.06)
 		ban.Font = Enum.Font.FredokaOne
 		ban.TextScaled = true

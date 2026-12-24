@@ -38,20 +38,26 @@ return function(_G)
 			end
 		end
 		_G.N = 0
+		local cachee = false
 		_G.CACHER = function(oui)
+			cachee = oui
 			_G.HUDOFF(oui)
 			g.Enabled = true
 		end
 		-- une vue : { nom, caméra, point visé, durée, chargement, place du personnage, point regardé }
 		_G.TOUR = function(liste, duree)
 			for _, v in liste do
-				if v[6] then
+				if _G.DERRIERE_CAMERA then
+					-- le joueur 12 studs derrière la caméra : hors de l'image, et le monde chargé autour de la vue. Dans la zone
+					-- sauvage, il reste entre les murs invisibles
+					local q = v[2] - (v[3] - v[2]).Unit * 12
+					local bord = if q.Z < -200 then 96 else 260
+					_G.ALLER(V(math.clamp(q.X, -bord, bord), math.max(q.Y, 4), q.Z), v[3])
+				elseif v[6] then
 					_G.ALLER(v[6], v[7])
-				elseif _G.DERRIERE_CAMERA then
-					-- le joueur 12 studs derrière la caméra : sinon VueDegagee efface le décor placé entre elle et lui (« fantômes »)
-					local d = (v[3] - v[2]).Unit
-					local q = v[2] - d * 12
-					_G.ALLER(V(math.clamp(q.X, -96, 96), q.Y, q.Z), v[3])
+				end
+				if cachee then
+					_G.CACHER(true) -- une carte de résultat qui se ferme rend l'interface au jeu
 				end
 				_G.NUM(0)
 				_G.CAM(v[2], v[3])

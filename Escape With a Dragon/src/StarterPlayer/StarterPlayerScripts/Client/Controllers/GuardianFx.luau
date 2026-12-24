@@ -563,7 +563,8 @@ local function placerNom(part: BasePart, m: Model)
 		-- le relief et les grands arbres le coupaient encore dans neuf biomes sur douze : dessiné par-dessus, de près
 		bb.AlwaysOnTop, bb.MaxDistance = true, 120
 		bb.StudsOffset = Vector3.zero
-		bb.StudsOffsetWorldSpace = Vector3.new(0, taille.Y - part.Size.Y / 2 + 3, 0)
+		-- lot 25 : 15 % de plus que la hauteur au repos ; debout pour rugir, la tête passait devant son propre nom
+		bb.StudsOffsetWorldSpace = Vector3.new(0, taille.Y * 1.15 - part.Size.Y / 2 + 3, 0)
 	end
 end
 

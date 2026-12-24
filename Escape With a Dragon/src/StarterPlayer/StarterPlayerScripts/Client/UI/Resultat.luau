@@ -96,6 +96,25 @@ function Resultat.cadrer(gui: ScreenGui, vue: CFrame, fov: number, part: number?
 	return CFrame.new(vue.Position) * CFrame.Angles(0, angle * k, 0) * vue.Rotation * CFrame.Angles(haut * k, 0, 0)
 end
 
+-- Lot 25 : à appeler tôt dans une scène qui finira par cette carte. Le vrai modèle d'un dragon muté y attend, à la place de la
+-- carte et derrière tout le reste, pour être dessiné dès qu'elle s'ouvre (Cartes.preparer).
+function Resultat.preparer(gui: ScreenGui, sp: any, mutation: string?, depart: boolean?)
+	if not gui.Parent or gui:FindFirstChild("Resultat") then
+		return -- scène passée : la carte est déjà ouverte
+	end
+	Hud.avec(function()
+		local _, H, _, l, h, cx = mise(gui)
+		local place = Kit.zone(gui, {
+			Name = "Preparation",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = dim(0, cx, 0, H / 2 - h * 0.2),
+			Size = dim(0, l, 0, h * 0.57),
+			ZIndex = 0,
+		})
+		Cartes.preparer(place, sp, mutation, depart)
+	end)
+end
+
 -- affiche la carte et attend le choix du joueur ; renvoie faux si personne n'a répondu à temps
 function Resultat.montrer(gui: ScreenGui, o: Options): boolean
 	local fini, choisi = false, false

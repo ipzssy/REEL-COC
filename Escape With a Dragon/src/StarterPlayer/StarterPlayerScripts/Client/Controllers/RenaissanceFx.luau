@@ -78,12 +78,14 @@ local function jouer(n: number, baseIndex: number)
 	eclat.BackgroundColor3 = Color3.new(1, 1, 1)
 	eclat.BackgroundTransparency = 1
 	eclat.BorderSizePixel = 0
-	eclat.Size = UDim2.fromScale(1, 1)
+	-- lot 25 : au-delà de la zone sûre, comme les bandes ; le noir du retour doit couvrir tout l'écran d'un téléphone
+	eclat.Position, eclat.Size = UDim2.fromOffset(-200, -200), UDim2.new(1, 400, 1, 400)
 	eclat.Parent = ecran
 	ecran.Parent = gui
 
 	local tweenCam: Tween? = nil
-	local function terminer()
+	-- doux (fin normale, déjà au noir) : la vue du joueur revient en fondu
+	local function terminer(doux: boolean?)
 		if fini then
 			return
 		end
@@ -96,8 +98,21 @@ local function jouer(n: number, baseIndex: number)
 		cam.CFrame = ancienCF
 		cam.FieldOfView = ancienFov
 		Scene.rendre()
-		ecran:Destroy()
 		enCours = false
+		if not doux then
+			ecran:Destroy()
+			return
+		end
+		ecran.Name = "RenaissanceFondu" -- la scène est finie : la suivante n'attend pas le fondu
+		for _, x in ecran:GetChildren() do
+			if x ~= eclat then
+				x:Destroy()
+			end
+		end
+		tw(eclat, 0.25, { BackgroundTransparency = 1 })
+		task.delay(0.3, function()
+			ecran:Destroy()
+		end)
 	end
 	local duel = joueur:GetAttributeChangedSignal("EnDuel"):Connect(function()
 		if joueur:GetAttribute("EnDuel") == true then
@@ -106,7 +121,9 @@ local function jouer(n: number, baseIndex: number)
 	end)
 	task.delay(PASSABLE, function()
 		if not fini then
-			Resultat.passer(ecran, terminer)
+			Resultat.passer(ecran, function()
+				terminer()
+			end)
 		end
 	end)
 
@@ -222,30 +239,47 @@ local function jouer(n: number, baseIndex: number)
 	if not fini then
 		local tete = joueur.Character and joueur.Character:FindFirstChild("Head") :: BasePart?
 		-- vu à l'image (2026-12-18) : la caméra finissait dans un arbre ; on prend le 1er angle dégagé autour du joueur
+		-- Lot 25 : dans le repère de la base, d'abord côté cour, et jamais dans le crâne de la porte. En axes du monde, elle
+		-- finissait à côté de lui, une corne devant la moitié de l'image.
 		local fin = ancienCF
 		if tete then
 			local rp = RaycastParams.new()
 			rp.FilterType = Enum.RaycastFilterType.Exclude
 			rp.FilterDescendantsInstances = { joueur.Character :: Instance }
+			if (tete.Position - sol).Magnitude < 60 then
+				fin = CFrame.lookAt(ici(0, 12, -8), tete.Position) -- aucun angle dégagé : d'au-dessus du bassin
+			end
+			local chez = origine:PointToObjectSpace(tete.Position)
 			for _, d in
 				{
 					Vector3.new(0, 6, 14),
+					Vector3.new(8, 6, 13),
+					Vector3.new(-8, 6, 13),
 					Vector3.new(14, 6, 0),
-					Vector3.new(0, 6, -14),
 					Vector3.new(-14, 6, 0),
+					Vector3.new(0, 6, -14),
 					Vector3.new(0, 12, 6),
 				}
 			do
-				if not Workspace:Raycast(tete.Position, d * 1.15, rp) then
-					fin = CFrame.lookAt(tete.Position + d, tete.Position + Vector3.new(0, 1.5, 0))
+				local p = chez + d
+				local crane = math.abs(p.X) < 24 and p.Z > -56 and p.Z < -14
+				if not crane and not Workspace:Raycast(tete.Position, origine:VectorToWorldSpace(d) * 1.15, rp) then
+					fin = CFrame.lookAt(ici(p.X, p.Y, p.Z), tete.Position + Vector3.new(0, 1.5, 0))
 					break
 				end
 			end
 		end
-		plan(large, fin, if courte then 0.8 else 1.7)
+		local t7 = if courte then 0.8 else 1.7
+		task.delay(t7 - 0.2, function()
+			if not fini then -- lot 25 : la vue du joueur est ailleurs, souvent dehors : un noir bref au lieu d'un saut
+				eclat.BackgroundColor3, eclat.ZIndex = Color3.new(0, 0, 0), 9
+				tw(eclat, 0.2, { BackgroundTransparency = 0 })
+			end
+		end)
+		plan(large, fin, t7)
 	end
 	duel:Disconnect()
-	terminer()
+	terminer(true)
 end
 
 function RenaissanceFx.start()

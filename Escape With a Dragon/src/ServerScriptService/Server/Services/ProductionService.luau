@@ -43,8 +43,9 @@ ProductionService.ORB_COLORS = {
 	Neant = Color3.fromRGB(30, 20, 40),
 	Poison = Color3.fromRGB(150, 255, 60),
 	Metal = Color3.fromRGB(190, 200, 210),
-	-- Lot 23 : or des orbes récoltées, ambré exprès : le néon éclaircit beaucoup, un jaune doré vire au jaune citron
-	Or = Color3.fromRGB(255, 170, 50),
+	-- Lot 25 (F486) : le vrai or du jeu. L'ambre du lot 23 compensait un néon trop jaune, corrigé depuis à la source (Util/Neon) :
+	-- les orbes sortaient orange
+	Or = Color3.fromRGB(255, 196, 62),
 }
 
 function ProductionService.isNight(): boolean
@@ -157,10 +158,11 @@ local function makeOrb(color: Color3, size: number): Part
 	local core = Instance.new("Part")
 	core.Name = "Coeur"
 	core.Shape = Enum.PartType.Ball
-	core.Size = Vector3.one * size * 0.85
+	core.Size = Vector3.one * size * 0.93 -- Lot 25 : à 0,85, la coque dessinait un large anneau olive autour du cœur
 	core.Material = Enum.Material.Neon
-	-- couleur d'élément lisible, pas de blanc saturé. Lot 24 (F441) : corrigée pour le néon (l'or virait au jaune citron)
-	core.Color = Neon.pour(color:Lerp(Color3.new(1, 1, 1), 0.08))
+	-- couleur d'élément lisible, pas de blanc saturé. Lot 24 (F441) : corrigée pour le néon (l'or virait au jaune citron).
+	-- Lot 25 (F486) : la coque arrête une partie de la lumière du cœur
+	core.Color = Neon.pour(color:Lerp(Color3.new(1, 1, 1), 0.08), nil, 0.7)
 	core.Anchored = false
 	core.Massless = true
 	core.CanCollide = false

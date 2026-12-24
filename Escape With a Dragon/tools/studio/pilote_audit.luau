@@ -231,9 +231,12 @@ return function(_G)
 			return
 		end
 		local cf = CFrame.lookAt(pos, vers)
+		-- Focus juste devant la caméra : VueDegagee le prend pour le joueur, et efface tout ce qui se trouve entre la caméra et
+		-- lui. Placé sur le point visé (jusqu'au lot 25), il rendait transparent tout le décor des premiers plans.
+		local devant = cf * CFrame.new(0, 0, -1)
 		RS:BindToRenderStep("AuditCam", Enum.RenderPriority.Last.Value, function()
 			workspace.CurrentCamera.CFrame = cf
-			workspace.CurrentCamera.Focus = CFrame.new(vers)
+			workspace.CurrentCamera.Focus = devant
 		end)
 	end
 	_G.DERRIERE = function(recul, haut) -- suit le joueur de dos

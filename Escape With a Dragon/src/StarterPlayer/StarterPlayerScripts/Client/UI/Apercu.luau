@@ -21,7 +21,7 @@ export type Options = {
 	modele: () -> Model,
 	fond: Color3,
 	recul: number?, -- distance de la caméra, en fois la taille du modèle
-	sansFond: boolean?, -- le fond de la carte reste visible derrière le modèle (portrait d'une carte)
+	fixe: boolean?, -- portrait d'une carte : le clic doit atteindre la carte (sinon le doigt fait tourner le modèle)
 }
 type Cache = { contenu: string, vp: ViewportFrame }
 local cache: { [string]: Cache } = {}
@@ -115,8 +115,8 @@ local function creer(o: Options): ViewportFrame
 	local vp = Instance.new("ViewportFrame")
 	vp.Name = "Apercu"
 	vp.BackgroundColor3 = o.fond
-	vp.BackgroundTransparency = 1 -- image de secours visible derrière tant que le modèle n'est pas prêt
-	vp.Active = not o.sansFond -- portrait posé sur une carte : le clic doit atteindre la carte
+	vp.BackgroundTransparency = 1 -- le fond de la carte reste derrière le modèle (lot 25 : un aplat vif le remplaçait)
+	vp.Active = not o.fixe
 	vp.Ambient = Color3.fromRGB(190, 190, 205)
 	vp.LightColor = Color3.new(1, 1, 1)
 	vp.LightDirection = Vector3.new(0.5, -1, 0.7)
@@ -197,9 +197,8 @@ local function creer(o: Options): ViewportFrame
 					voile = nil
 					if rate[o.contenu] then -- modèle incomplet : on garde l'image, sans aperçu vide par-dessus
 						vp.Visible = false
-					elseif not o.sansFond then
-						vp.BackgroundTransparency = 0 -- le modèle est prêt : il remplace l'image
 					end
+					cam.FieldOfView = 30.1 -- « Réduire les animations » : immobile, il n'est redessiné que si sa caméra change
 				end
 			end
 			local a = angle + tourne
@@ -216,15 +215,17 @@ local function creer(o: Options): ViewportFrame
 	return vp
 end
 
+local function garde(o: Options): Cache?
+	local c = cache[o.cle]
+	return if c and c.contenu == o.contenu and vivant(c.vp) and not jete(c.vp) then c else nil
+end
+-- Déjà créé ? (lot 25 : une scène prépare l'aperçu de sa carte)
+function Apercu.existe(o: Options): boolean
+	return garde(o) ~= nil
+end
 -- Aperçu de l'emplacement `cle`, placé dans `parent`.
 function Apercu.montrer(parent: GuiObject, position: UDim2, taille: UDim2, o: Options): ViewportFrame
-	local ancien = cache[o.cle]
-	local c: Cache = if ancien
-			and ancien.contenu == o.contenu
-			and vivant(ancien.vp)
-			and not jete(ancien.vp)
-		then ancien
-		else { contenu = o.contenu, vp = creer(o) }
+	local c: Cache = garde(o) or { contenu = o.contenu, vp = creer(o) }
 	cache[o.cle] = c -- un aperçu remplacé se détruit tout seul
 	c.vp.Position, c.vp.Size = position, taille
 	c.vp.Parent = parent

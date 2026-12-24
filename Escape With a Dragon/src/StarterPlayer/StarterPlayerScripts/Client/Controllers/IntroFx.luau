@@ -199,30 +199,40 @@ local function reperes(b: CFrame): CheminLumiere.Monde
 end
 
 -- colonne de lumière sur la cible : visible de loin, par-dessus les murs. Audit : un cylindre au néon se lisait comme une
--- poutre jaune ; deux faisceaux (cœur fin, halo large) qui s'effacent vers le ciel. Rend ses deux bouts (pied, haut).
-local function colonne(cible: BasePart): (Attachment, Attachment)
-	local pied, haut = Instance.new("Attachment"), Instance.new("Attachment")
-	haut.Position = Vector3.new(0, 64, 0)
-	pied.Parent, haut.Parent = cible, cible
-	-- Lot 24 (F443) : le halo était un seul faisceau large, un rectangle pâle aux bords francs coupé net au pied. Trois
-	-- faisceaux de plus en plus larges et légers, qui naissent en douceur au-dessus du sol.
-	for _, c in { { 1.2, 0.8, 0.2 }, { 2.6, 2, 0.8 }, { 4.2, 3.2, 0.87 }, { 6, 4.6, 0.92 } } do
+-- poutre jaune ; deux faisceaux (cœur fin, halo large) qui s'effacent vers le ciel. Rend la fonction qui règle son pied et sa
+-- hauteur (en studs, depuis la cible).
+local HAUTEUR = 110 -- à peine visible au-delà de la moitié
+local function colonne(cible: BasePart): (number, number) -> ()
+	local bas, haut = Instance.new("Attachment"), Instance.new("Attachment")
+	bas.Parent, haut.Parent = cible, cible
+	-- Lot 25 (F443) : un faisceau est uni en travers, et quatre faisceaux superposés dessinaient des bandes à bords francs.
+	-- La tache ronde et floue des explosions de Roblox, étirée une seule fois sur la longueur, s'efface dans les deux sens. Son
+	-- centre est au pied : la moitié enterrée reste invisible, et la lumière naît en douceur au-dessus du sol.
+	for _, c in { { 4, 0.1 }, { 14, 0.6 } } do
 		local b = Instance.new("Beam")
 		b.Name = "Colonne"
-		b.Attachment0, b.Attachment1 = pied, haut
+		b.Attachment0, b.Attachment1 = bas, haut
 		b.FaceCamera = true
+		b.Segments = 40
 		b.LightEmission, b.LightInfluence = 1, 0
-		b.Color = ColorSequence.new(OR:Lerp(Color3.new(1, 1, 1), 0.35), OR)
-		b.Width0, b.Width1 = c[1], c[2]
+		b.Color = ColorSequence.new(OR:Lerp(Color3.new(1, 1, 1), 0.35))
+		b.Width0, b.Width1 = c[1], c[1]
+		b.Texture = "rbxasset://textures/particles/explosion01_implosion_main.dds"
+		b.TextureMode = Enum.TextureMode.Stretch
+		b.TextureLength, b.TextureSpeed = 1, 0
 		b.Transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.05, c[3]),
-			NumberSequenceKeypoint.new(0.5, c[3] + (1 - c[3]) * 0.4),
-			NumberSequenceKeypoint.new(1, 1),
+			NumberSequenceKeypoint.new(0.5, 1),
+			NumberSequenceKeypoint.new(0.53, c[2]),
+			NumberSequenceKeypoint.new(1, c[2]),
 		})
 		b.Parent = cible
 	end
-	return pied, haut
+	local function regler(pied: number, hauteur: number)
+		bas.Position, haut.Position = Vector3.new(0, pied - hauteur, 0), Vector3.new(0, pied + hauteur, 0)
+	end
+	regler(0, HAUTEUR)
+	return regler
 end
 
 -- V324 (corrections) : le PREMIER œuf est spectaculaire et reconnaissable de loin, de jour comme de nuit :
@@ -322,8 +332,7 @@ local function couveuseSpectacle(parent: Instance, inc: Instance)
 		Range = 20,
 	}):Play()
 	-- Lot 23 : la même colonne que les autres repères, à la place du cylindre au néon (une poutre jaune à bords nets)
-	local pied, haut = colonne(a)
-	pied.Position = Vector3.new(0, -1.5, 0) -- « a » est à 1,5 stud au-dessus de l'incubateur
+	local regler = colonne(a)
 	local pe = Instance.new("ParticleEmitter")
 	pe.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 	pe.Color = ColorSequence.new(OR, Color3.new(1, 1, 1))
@@ -367,7 +376,7 @@ local function couveuseSpectacle(parent: Instance, inc: Instance)
 		end
 		local reste = fin - Workspace:GetServerTimeNow()
 		local k = math.clamp(1 - reste / duree, 0, 1)
-		haut.Position = Vector3.new(0, 0.5 + 40 * k, 0) -- 2 à 42 studs de haut
+		regler(-1.5, 4 + 80 * k) -- « a » est à 1,5 stud au-dessus de l'incubateur ; 2 à 40 studs de lumière
 		pe.Rate = 15 + 120 * k
 		local n = math.max(0, math.ceil(reste))
 		if n ~= dernier then
@@ -674,7 +683,7 @@ local function majRepere()
 			local c = ancre(f, p.Position)
 			etat.cible, etat.invite = c, invite
 			etat.route = CheminLumiere.versNid(reperes(b), { x = p.Position.X, z = p.Position.Z })
-			colonne(c).Position = Vector3.new(0, p.Size.Y / 2 + 0.5, 0) -- F434 : elle part au-dessus de l'œuf, pas de son milieu
+			colonne(c)(p.Size.Y / 2 + 0.5, HAUTEUR) -- F434 : elle part au-dessus de l'œuf, pas de son milieu
 			premierOeuf(f, c)
 			task.spawn(ouverture, p.Position)
 		end

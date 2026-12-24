@@ -484,7 +484,7 @@ local function majInvite(s: { [string]: any })
 	marque.Name = "MarquePoser"
 	marque.AlwaysOnTop = true
 	marque.LightInfluence = 0
-	marque.Size = UDim2.fromOffset(150, 34)
+	marque.Size = UDim2.fromOffset(196, 36)
 	marque.StudsOffsetWorldSpace = Vector3.new(0, 2.6, 0)
 	marque.MaxDistance = 90
 	local etiquette = Instance.new("TextLabel")
@@ -498,6 +498,9 @@ local function majInvite(s: { [string]: any })
 	local coin = Instance.new("UICorner")
 	coin.CornerRadius = UDim.new(0.5, 0)
 	coin.Parent = etiquette
+	local marge = Instance.new("UIPadding") -- lot 25 : le texte touchait les deux bouts arrondis
+	marge.PaddingLeft, marge.PaddingRight = UDim.new(0, 15), UDim.new(0, 15)
+	marge.Parent = etiquette
 	etiquette.Parent = marque
 	marque.Parent = repere
 	repere.Parent = dalle

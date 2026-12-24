@@ -18,7 +18,7 @@ MASSIFS = re.compile(r"^(rocher|roc_[lm]|congere|basalte|orgue|obsidienne|geode_
 CRISTAUX = re.compile(r"^(cristal|geode)")  # poussent sur les parois : retirés seulement si la moitié du dessous est en l'air
 PAROI, ABRUPT = 45, 52  # degrés
 # cactus dans l'eau de l'oasis et cactus avalé par un rocher : le relief ne le dit pas (rangs de Monde9Data)
-CHOISIS = {3: (5, 29, 121)}
+CHOISIS = {2: (21, 197, 331, 343, 345), 3: (5, 29, 121), 6: (470, 480), 8: (829,)}
 PAS = 1.0
 
 

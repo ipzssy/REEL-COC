@@ -1,6 +1,9 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
 ## 2026-12-24 — AUDIT AVANT LANCEMENT, LOTS 1 À 24 (place privée v466 ; rien publié)
+- **Lot 25 en cours (24 décembre au soir ; place privée v473, rien publié)** : troisième séance, Studio affiché un quart
+  d'heure. Le lot 24 est bon, à quelques points près. Déjà corrigés, testés en partie réduite mais pas encore revus en 3D : cous
+  des gardiens, bases, village, Colisée, scènes et fenêtres. Restent les biomes 5 à 12, les fiches, les documents et les planches.
 - Toutes les interfaces refaites dans un seul style, « Nuit draconique » (`UI/CHARTE_INTERFACE.md`) : écran de jeu, fenêtres,
   annonces, scènes et panneaux de la base. Point de retour avant la refonte : lot 20, version 418 de la place.
 - Interfaces relues par cinq relecteurs automatiques indépendants : 29 remarques, toutes traitées, puis vues en jeu (F370 à F395).

@@ -13,6 +13,7 @@ local Monde = require("../../tests/construire_monde")
 local RETOUCHES = "tools/studio/install_monde9_retouches.luau"
 local LOT23 = "tools/studio/install_monde9_lot23.luau"
 local LOT24 = "tools/studio/install_monde9_lot24.luau"
+local LOT25 = "tools/studio/install_monde9_lot25.luau"
 local SOURCE = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 4, 8, 9 }
 local voulus, sources, vus, avant, sans24 = {}, {}, {}, false, false
 for _, a in process.args do
@@ -84,6 +85,9 @@ if not avant and fs.isFile(LOT23) then
 	lancer(LOT23)
 	if not sans24 and fs.isFile(LOT24) then
 		lancer(LOT24)
+		if fs.isFile(LOT25) then
+			lancer(LOT25)
+		end
 	end
 end
 

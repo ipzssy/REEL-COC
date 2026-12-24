@@ -24,6 +24,7 @@ local CreatureAnim = require(script.Parent.CreatureAnim)
 local GraphicsProfile = require(script.Parent.GraphicsProfile)
 local Scene = require(script.Parent.Scene)
 local State = require(script.Parent.State)
+local Visuals = require(script.Parent.Visuals)
 local UI = script.Parent.Parent.UI
 local Donnees = require(UI.Donnees)
 local Hud = require(UI.Hud)
@@ -127,7 +128,12 @@ local function masquer(): (() -> (), () -> ())
 	end
 	local locaux = Workspace:FindFirstChild("VisuelsLocaux")
 	for _, m in if locaux then locaux:GetChildren() else {} do
-		if m.Name == "Compagnon" or m.Name == "Monture" or string.sub(m.Name, 1, 5) == "Selle" then
+		if
+			m.Name == "Compagnon"
+			or m.Name == "Monture"
+			or m.Name == "Explorateur"
+			or string.sub(m.Name, 1, 5) == "Selle"
+		then
 			ajouter(m)
 		end
 	end
@@ -292,6 +298,10 @@ local function play(data: { [string]: any }, menage: { () -> () })
 		local toutCacher, montrer = masquer()
 		cacher = toutCacher
 		table.insert(menage, montrer)
+		Visuals.sansLezards = true
+		table.insert(menage, function()
+			Visuals.sansLezards = false
+		end)
 		table.insert(menage, function()
 			local g = lp.PlayerGui:FindFirstChild("FusionFx")
 			if g then
@@ -364,6 +374,10 @@ local function play(data: { [string]: any }, menage: { () -> () })
 	result:PivotTo(origin * CFrame.new(0, -60, 0))
 	CreatureAnim.loop(result, "Vol", 0.8)
 	image()
+	if ui and data.dragons then
+		Resultat.preparer(ui.gui, sp, data.mutation, depart(3)) -- lot 25 : la carte montrait d'abord un autre dragon
+		image()
+	end
 
 	-- cœur d'énergie, faisceaux et lumière
 	local core = Instance.new("Part")

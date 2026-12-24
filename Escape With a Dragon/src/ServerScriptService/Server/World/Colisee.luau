@@ -314,7 +314,9 @@ local function mur(m: Model, c: Vector3)
 	local cfg = Arene.Colisee
 	local f = Build.make("Folder", { Name = "Mur", Parent = m })
 	local n, r = 36, cfg.RayonMur
-	local l = 2 * math.pi * r / n * 1.05
+	-- Lot 25 : longueur exacte de la face extérieure (r + 2) : les travées se touchent arête contre arête. Plus longues, elles
+	-- laissaient à chaque angle une fente verticale de haut en bas.
+	local l = 2 * (r + 2) * math.tan(math.pi / n)
 	for i = 0, n - 1 do
 		-- Lot 23 : une travée sur deux plus haute de 0,04 : leurs dessus se recouvrent aux angles et scintillaient vus du ciel
 		local h = cfg.HauteurMur + i % 2 * 0.04
@@ -331,7 +333,9 @@ local function mur(m: Model, c: Vector3)
 			Build.part(f, "Travee", Vector3.new(l, h, 4), regard(h / 2), PIERRE, TAILLEE)
 			-- Lot 24 (F453) : pas d'arcade contre la porte d'Honneur, dont les piliers les coupaient en deux : une bannière
 			if ecart(a, SUD) < 0.3 then
-				banniere(f, regard(13) * CFrame.new(0, 0, 2.3) * CFrame.Angles(0, math.pi, 0), TISSU, 15)
+				-- Lot 25 : décalée vers l'extérieur de la travée ; les piliers de la porte en cachaient la moitié
+				local cote = math.sign(regard(13).XVector:Dot(p - (c + dir(SUD) * r)))
+				banniere(f, regard(13) * CFrame.new(cote * 2.6, 0, 2.3) * CFrame.Angles(0, math.pi, 0), TISSU, 15)
 			elseif i % 9 ~= 4 then -- ces travées-là sont dans les tours
 				arcade(f, regard(4) * CFrame.new(0, 0, 2))
 			end
@@ -355,7 +359,7 @@ local function mur(m: Model, c: Vector3)
 		Build.part(
 			f,
 			"Frise",
-			Vector3.new(l, 1.6, 4.6),
+			Vector3.new(2 * (r + 2.3) * math.tan(math.pi / n), 1.6, 4.6),
 			regard(h - 4),
 			BRONZE,
 			Enum.Material.Metal, -- Lot 24 (F454) : c'était une tôle antidérapante d'usine

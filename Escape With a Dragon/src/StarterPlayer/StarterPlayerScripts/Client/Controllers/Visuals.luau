@@ -28,6 +28,7 @@ local CreatureSons = require(script.Parent.CreatureSons)
 
 local Visuals = {}
 Visuals.Settings = { hideOthers = false, reducedEffects = false }
+Visuals.sansLezards = false -- lot 25 : pendant la fusion, ils traversaient l'image tout près de la caméra
 
 local FAR_DISTANCE = GraphicsProfile.get().creatureFar -- 260 (téléphone) … 420 (PC)
 local MID_DISTANCE = 180
@@ -135,7 +136,7 @@ local lizardState: { [Instance]: LizardState } = {}
 
 -- Orbe « coque translucide + cœur lumineux » (CQ V4 : une sphère Neon pleine éblouissait sous le bloom)
 -- Lot 23 : même recette que ProductionService.makeOrb (coque lisse : le verre se mêlait à la couleur du fond)
-local OR_ORBE = Color3.fromRGB(255, 170, 50) -- même or que ProductionService.ORB_COLORS.Or
+local OR_ORBE = Color3.fromRGB(255, 196, 62) -- même or que ProductionService.ORB_COLORS.Or
 local function glassOrb(color: Color3, size: number): Part
 	local orb = Instance.new("Part")
 	orb.Name = "Orbe"
@@ -151,10 +152,10 @@ local function glassOrb(color: Color3, size: number): Part
 	orb.CastShadow = false
 	local core = orb:Clone()
 	core.Name = "Coeur"
-	core.Size = Vector3.one * size * 0.85
+	core.Size = Vector3.one * size * 0.93 -- comme ProductionService.makeOrb
 	core.Material = Enum.Material.Neon
 	core.Transparency = 0
-	core.Color = Neon.pour(color:Lerp(Color3.new(1, 1, 1), 0.08)) -- même teinte que ProductionService.makeOrb
+	core.Color = Neon.pour(color:Lerp(Color3.new(1, 1, 1), 0.08), nil, 0.7) -- même teinte que ProductionService.makeOrb
 	core.Anchored = false
 	core.Massless = true
 	local w = Instance.new("Weld")
@@ -246,12 +247,13 @@ local function attenuerEclat(model: Model)
 			end
 			if d.Name == "Neon" then
 				-- Lot 24 (F466) : c'est la couleur VUE qu'on assombrit ; mélangée à du noir, celle du néon changeait de teinte
-				d.Color = Neon.pour(Neon.affiche(d.Color):Lerp(Color3.new(0, 0, 0), ECLAT.VeinesAssombrir))
+				local vue = Neon.affiche(d.Color, Neon.LOIN)
+				d.Color = Neon.pour(vue:Lerp(Color3.new(0, 0, 0), ECLAT.VeinesAssombrir), nil, Neon.LOIN)
 				d.Transparency = math.max(d.Transparency, ECLAT.VeinesTransparence)
 			elseif d.Parent and d.Parent.Name == "Ornements" then
 				d.Transparency = math.max(d.Transparency, ECLAT.OrnementsNeonTransparence)
 			elseif d.Size.Magnitude > ECLAT.GrandNeon * taille then
-				d.Color = Neon.affiche(d.Color)
+				d.Color = Neon.affiche(d.Color, Neon.LOIN)
 				d.Material = Enum.Material.SmoothPlastic -- surface entière : couleur gardée, plus d'éblouissement
 			else
 				d.Transparency = math.max(d.Transparency, ECLAT.PetitNeonTransparence)
@@ -1050,7 +1052,7 @@ local function updateLizards(now: number, camPos: Vector3, frameClock: number)
 			end
 			local m = model :: Model
 			local ldist = (o.Position - camPos).Magnitude
-			if ldist > LIZARD_FAR then
+			if ldist > LIZARD_FAR or Visuals.sansLezards then
 				m.Parent = nil
 				continue
 			elseif not m.Parent then

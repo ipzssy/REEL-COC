@@ -5,6 +5,7 @@
 --   Cone    : toit de tour évasé (16 pans)          Disque  : cylindre vertical, étirable en ovale
 --   Tige    : tige, deux feuilles et cœur (couleurs par sommet)      Corolle : six pétales blancs, teintés par la pièce
 --   Coupe   : trophée à deux anses                 Piton   : colonne de roche à sommet plat (support des nids perchés)
+--   Anneau  : margelle ronde, ouverte au milieu    Talus   : disque au bord en pente douce (dessus = 0,92 du pied)
 -- Rejouable : une forme déjà rangée est laissée telle quelle (la supprimer pour la refaire).
 -- Hors Studio (tools/apercu/exporter.luau) : _G.FORMES_ESSAI donne un maillage factice, rien n'est publié.
 local ESSAI = _G.FORMES_ESSAI
@@ -104,6 +105,24 @@ local FORMES = {
 		function(o)
 			o.tour({ { 0, 0 }, { 0.5, 0 }, { 0.5, 1 }, { 0, 1 } }, 40, true, nil)
 		end,
+	},
+	{
+		"Anneau",
+		function(o)
+			o.tour(
+				{ { 0.41, 0 }, { 0.5, 0 }, { 0.5, 0.86 }, { 0.487, 1 }, { 0.423, 1 }, { 0.41, 0.86 }, { 0.41, 0 } },
+				40,
+				true,
+				nil
+			)
+		end,
+	},
+	{
+		"Talus",
+		function(o)
+			o.tour({ { 0, 0 }, { 0.5, 0 }, { 0.46, 1 }, { 0, 1 } }, 64, true, nil)
+		end,
+		"Hull", -- on marche dessus : la boîte englobante aurait des coins invisibles
 	},
 	{
 		"Tige",
@@ -341,10 +360,11 @@ for _, f in FORMES do
 		for id, p in o.pos do
 			em:SetPosition(id, p - centre)
 		end
-		local p = AssetService:CreateMeshPartAsync(
-			Content.fromUri("rbxassetid://" .. publier(em, "Decor Forme " .. f[1])),
-			{ CollisionFidelity = Enum.CollisionFidelity.Box, RenderFidelity = Enum.RenderFidelity.Performance }
-		)
+		local p =
+			AssetService:CreateMeshPartAsync(Content.fromUri("rbxassetid://" .. publier(em, "Decor Forme " .. f[1])), {
+				CollisionFidelity = Enum.CollisionFidelity[f[3] or "Box"],
+				RenderFidelity = Enum.RenderFidelity.Performance,
+			})
 		p.Name = f[1]
 		p.Anchored = true
 		p:SetAttribute("Taille", o.max - o.min)

@@ -549,7 +549,7 @@ local function construire(baseIndex: number)
 		sg.PixelsPerStud = PX
 		sg.LightInfluence = 0
 		sg.Brightness = 1.15
-		sg.MaxDistance = 110
+		sg.MaxDistance = 200 -- Lot 25 : 110 ; en vol au-dessus de sa base, le joueur voyait deux planches nues
 		sg.ResetOnSpawn = false
 		sg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 		sg.Parent = guis

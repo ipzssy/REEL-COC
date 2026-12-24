@@ -21,6 +21,7 @@ local State = require(UI.Parent.Controllers.State)
 local Visuals = require(UI.Parent.Controllers.Visuals)
 local GraphicsProfile = require(UI.Parent.Controllers.GraphicsProfile)
 local RisqueOeuf = require(UI.Parent.Controllers.RisqueOeuf)
+local Scene = require(UI.Parent.Controllers.Scene)
 local SensationsFx = require(UI.Parent.Controllers.SensationsFx)
 local Apercu = require(UI.Apercu)
 local Commun = require(UI.Commun)
@@ -1539,12 +1540,17 @@ local function nouveautes(s: { [string]: any })
 					for _, d in s.dragons do
 						premier = premier or (d.depart == true and d.species == id)
 					end
-					Notifs.toast(
-						"Dragon",
-						"Nouveau dragon",
-						sp.name .. " entre dans l'Index",
-						if premier then nil else { image = "D_" .. id }
-					)
+					local portrait = if premier then nil else { image = "D_" .. id }
+					-- Lot 25 : l'état du serveur précède d'un instant l'éclosion ou la fusion, et la bulle en gâchait la
+					-- surprise. Une seconde pour que la scène s'ouvre, puis on attend sa fin
+					task.delay(1, function()
+						while Scene.enCours() or Scene.attendue() do
+							task.wait(0.3)
+						end
+						avec(remHud, function()
+							Notifs.toast("Dragon", "Nouveau dragon", sp.name .. " entre dans l'Index", portrait)
+						end)
+					end)
 				end
 			end
 		end

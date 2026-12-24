@@ -187,18 +187,20 @@ local function modele(x: Sujet): Model
 		then ModelFactory.lizard(x.sp, Catalog.rarityColor(x.sp.rarity))
 		else ModelFactory.dragon(x.sp, x.mutation or "Normal", x.depart)
 end
--- aperçu 3D qui tourne, par-dessus l'image de la fiche
+-- aperçu 3D qui tourne, à la place de l'image de la fiche (`parent` contient déjà la vue de Cartes)
 function Commun.apercu3D(parent: GuiObject, cle: string, x: Sujet)
-	Apercu.montrer(parent, UDim2.new(), UDim2.fromScale(1, 1), {
+	local _, fond = Royaume.fond(x.sp.rarity)
+	local vp = Apercu.montrer(parent, UDim2.new(), UDim2.fromScale(1, 1), {
 		cle = cle,
 		contenu = x.sp.id .. "|" .. (x.mutation or "") .. (if x.depart then "|depart" else ""),
-		fond = Kit.RARETE[x.sp.rarity] or Kit.RARETE.Commun,
+		fond = fond,
 		recul = if x.lezard then nil else 0.95,
 		modele = function()
 			return modele(x)
 		end,
-	}).ZIndex =
-		2
+	})
+	vp.ZIndex = 2
+	task.spawn(Cartes.relais, parent, vp)
 end
 
 -- Grande carte au centre ; boutons { { texte, couleur, picto, clic } } sous la carte
@@ -241,6 +243,7 @@ function Commun.fiche(ctx: Ctx, parent: Instance, p: Props, l: number, h: number
 		cle = (if x.lezard then "L_" else "D_") .. x.sp.id,
 		depart = x.depart,
 		place = "fiche",
+		sansModele = ctx.etat.vue3D,
 		coin = 1,
 		cote = "haut",
 		zoom = if h < l * 0.5 then 1.0 else 1.1,
