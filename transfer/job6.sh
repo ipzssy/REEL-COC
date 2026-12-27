@@ -18,11 +18,12 @@ for it in "$@"; do
   done
   n=$(find $D -name 'f_*.png' -size +0 2>/dev/null | wc -l); [ $n -eq $w ] || { echo "FAIL $id $n/$w"; tail -4 xfer/lg_[012].log; exit 1; }
   ffmpeg -loglevel error -y -framerate 30 -pattern_type glob -i "$D/f_*.png" -c:v libx264 -preset slow -crf 6 -pix_fmt yuv444p xfer/$id.mkv || exit 1
-  openssl enc -aes-256-cbc -pbkdf2 -salt -in xfer/$id.mkv -out $out -pass file:$HOME/.wk/k || exit 1; rm -f xfer/$id.mkv
-  cd $REPO; git add transfer/$V; git commit -qm "Rendu $V $id
+  openssl enc -aes-256-cbc -pbkdf2 -salt -in xfer/$id.mkv -out xfer/$id.enc -pass file:$HOME/.wk/k || exit 1; rm -f xfer/$id.mkv
+  # une autre machine a pu rendre cette tranche entre-temps
+  cd $REPO; git pull -q --rebase origin $BR 2>/dev/null; if [ -f $out ]; then rm -f $SP/xfer/$id.enc; cd $SP; continue; fi; mv $SP/xfer/$id.enc $out; git add transfer/$V; git commit -qm "Rendu $V $id
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01WayH7uriN6F4nWoN8PoYWD"
-  for t in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin $BR && git push -q origin HEAD:$BR && break; sleep $((RANDOM % 8 + t * 2)); done; cd $SP
+  for t in 1 2 3 4 5 6 7 8; do git pull -q --rebase -X theirs origin $BR && git push -q origin HEAD:$BR && break; sleep $((RANDOM % 8 + t * 2)); done; cd $SP
 done
 echo "JOB_ALL_DONE $(date +%T)"
