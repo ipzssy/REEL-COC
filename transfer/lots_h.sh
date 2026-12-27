@@ -1,6 +1,28 @@
 #!/bin/bash
 # lots_h.sh <lot> : liste fixe d'images de chaque machine (SUB=nom de la machine, SID=sa session). Relançable : les tranches déjà poussées sont sautées.
 cd "$(dirname "$0")/.."
+# d'abord les images de « Sous la glace » à refaire avec la glace sans escalier (les tranches déjà poussées sont sautées)
+case "$1-$SUB" in
+  ha-a01) G="ca1:1-40 ca2:1-11";;
+  ha-a02) G="ca2:12-40 cb1:1-3 cb2:32-42";;
+  ha-a03) G="cb2:43-56 cb3:1-22";;
+  ha-a04) G="cb3:23-32 ch1:6-31";;
+  ha-a05) G="ch1:32-39 ch2:1-29";;
+  ha-a06) G="ch2:30-50 cj1:1-17";;
+  ha-a07) G="cj1:18-43 cj2:1-7 cj2:9-12";;
+  ha-a08) G="cj2:13-46";;
+  ha-a09) G="cj2:47-59 cl2:21-33";;
+  ha-a10) G="cl2:34-55 cl3:1-12";;
+  ha-a11) G="cl3:13-24 cl3:25-43";;
+  ha-a12) G="cl3:44-59 cn1:1-17";;
+  ha-a13) G="cn1:18-52";;
+  ha-a14) G="cn1:53-61 cn2:8-28";;
+  ha-a15) G="cn2:29-45 co2:41-44 cp2:1-8";;
+  ha-a16) G="cp2:9-42";;
+  ha-a17) G="cp2:43-76";;
+  ha-a19) G="cp2:77-109";;
+esac # gl2
+[ -n "$G" ] && { JOB=6 SCRIPT=r2bl/gl.py bash transfer/setup7.sh gl $G || exit 1; }
 case "$1-$SUB" in
   ha-a01) A=1; P="ha1:1-46 ha2:1-34 hb1:1-47";;
   ha-a02) A=1; P="hb1:48-66 hb2:1-32 hb3:1-20 hc1:1-37";;
