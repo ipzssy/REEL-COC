@@ -1,6 +1,16 @@
 #!/bin/bash
 # lots_k.sh <lot> : liste fixe d'images de chaque machine (SUB=nom de la machine, SID=sa session). Relançable : les tranches déjà poussées sont sautées.
 cd "$(dirname "$0")/.."
+# d'abord ce qui reste de « La vague » (les tranches déjà poussées sont sautées)
+case "$1-$SUB" in
+  mr-a08) G="ic3:1-22 ic2:1-29";;
+  mr-a14) G="ia1:1-46";;
+  mr-a12) G="ic1:1-34";;
+  mr-a09) G="ia2:1-45";;
+  mr-a15) G="ib1:1-47";;
+  mr-a19) G="ib2:11-53 ib2:1-10";;
+esac # ia2
+[ -n "$G" ] && { JOB=6 SCRIPT=r2bl/vg.py bash transfer/setup7.sh ia $G || exit 1; }
 case "$1-$SUB" in
   mr-a01) A=1; P="ea1:1-44 ea2:1-32 eb1:1-35 eb2:1-25 eb3:1-24";;
   mr-a02) A=1; P="eb3:25-29 ec1:1-66 ec2:1-35 ec3:1-33";;

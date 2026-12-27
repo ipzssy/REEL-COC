@@ -1,6 +1,15 @@
 #!/bin/bash
 # lots_mz.sh <lot> : liste fixe d'images de chaque machine (SUB=nom de la machine, SID=sa session). Relançable : les tranches déjà poussées sont sautées.
 cd "$(dirname "$0")/.."
+# d'abord ce qui reste de « Toutes les statues ont mon visage » (les tranches déjà poussées sont sautées)
+case "$1-$SUB" in
+  mz-a15) G="ac3:1-21 ac2:1-35";;
+  mz-a06) G="aa1:1-40";;
+  mz-a05) G="ab1:1-31";;
+  mz-a03) G="aa2:1-48";;
+  mz-a13) G="ab2:1-29";;
+esac # ms2
+[ -n "$G" ] && { JOB=6 SCRIPT=r2bl/ms.py bash transfer/setup7.sh ms $G || exit 1; }
 case "$1-$SUB" in
   mz-a01) A=1; P="ma1:1-44 ma2:1-27 ma3:1-36 mb1:1-51";;
   mz-a02) A=1; P="mb1:52-71 mb2:1-38 mb3:1-32 mc1:1-35 mc2:1-11";;
