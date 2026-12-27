@@ -3,7 +3,7 @@
 SP=/tmp/claude-0/s/047975074569/scratchpad; REPO=${REPO_DIR:-/home/user/REEL-COC}; V=$1; shift; BR=claude/intelligent-maxwell-d0arqd; out=transfer/$V/$SUB.tgz.enc
 cd $SP; mkdir -p xfer dn $REPO/transfer/$V; [ -f $REPO/$out ] && { echo "JOB_ALL_DONE $(date +%T)"; exit 0; }
 export REPO SCRIPT; echo "APERCU $V $(date +%T) ($# plans)"
-un() { local p=$1 t; rm -f xfer/$p.jpg; for t in 1 2; do timeout 900 bvenv/bin/python $REPO/transfer/dense.py $SCRIPT $p 6 > xfer/dn_$p.txt 2>&1; grep -q "^DENSE" xfer/dn_$p.txt && break; done; timeout 400 bvenv/bin/python -u $REPO/transfer/camdans.py $SCRIPT "${p:0:1}[a-r]\\d" $p 2>&1 | grep -E "^CAM" > xfer/cam_$p.txt; }
+un() { local p=$1 t; rm -f xfer/$p.jpg; for t in 1 2; do timeout 900 bvenv/bin/python $REPO/transfer/dense.py $SCRIPT $p 6 > xfer/dn_$p.txt 2>&1; grep -q "^DENSE" xfer/dn_$p.txt && break; done; timeout 400 bvenv/bin/python -u $REPO/transfer/camdans.py $SCRIPT "${p:0:1}[a-s]\\d" $p 2>&1 | grep -E "^CAM" > xfer/cam_$p.txt; }
 export -f un; printf "%s\n" "$@" | xargs -P 3 -I{} bash -c 'un {}'
 L=""; for p in "$@"; do [ -f xfer/$p.jpg ] && L="$L $p.jpg" || echo "FAIL aperçu $p: $(tail -1 xfer/dn_$p.txt | cut -c1-200)"; [ -s xfer/cam_$p.txt ] && L="$L cam_$p.txt"; done
 [ -n "$L" ] || exit 1

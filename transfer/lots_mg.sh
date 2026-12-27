@@ -1,6 +1,28 @@
 #!/bin/bash
 # lots_mg.sh <lot> : liste fixe d'images de chaque machine (SUB=nom de la machine, SID=sa session). Relançable : les tranches déjà poussées sont sautées.
 cd "$(dirname "$0")/.."
+# aperçus serrés des six histoires suivantes (petites images, déjà faits = sautés)
+ap() { JOB=7 SCRIPT=r2bl/$1.py bash transfer/setup7.sh $2 "${@:3}" || echo "FAIL aperçu $2"; }
+case "$1-$SUB" in
+  mg-a01) ap cv cvv xa1 xi2; ap cr crv ya1 yj2 yr2; ap pk pkv zj1; ap jt jtv cb2 ck1; ap ml mlv da2 dj1 ds2; ap bi biv gi1 gr2;;
+  mg-a02) ap cv cvv xa2 xj1; ap cr crv ya2 yk1; ap pk pkv za1 zk1; ap jt jtv cb3 ck2; ap ml mlv db1 dj2; ap bi biv ga1 gj1 gs1;;
+  mg-a03) ap cv cvv xa3 xj2; ap cr crv yb1 yk2; ap pk pkv za2 zk2; ap jt jtv cc1 ck3; ap ml mlv db2 dk1; ap bi biv ga2 gj2 gs2;;
+  mg-a04) ap cv cvv xb1 xk1; ap cr crv yc1 yl1; ap pk pkv zb1 zl1; ap jt jtv cc2 cl1; ap ml mlv dc1 dk2; ap bi biv gb1 gk1;;
+  mg-a05) ap cv cvv xb2 xk2; ap cr crv yc2 yl2; ap pk pkv zb2 zl2; ap jt jtv cc3 cl2; ap ml mlv dc2 dk3; ap bi biv gb2 gk2;;
+  mg-a06) ap cv cvv xc1 xl1; ap cr crv yd1 ym1; ap pk pkv zc1 zm1; ap jt jtv cd1 cm1; ap ml mlv dd1 dk4; ap bi biv gb3 gl1;;
+  mg-a07) ap cv cvv xc2 xl2; ap cr crv yd2 ym2; ap pk pkv zc2 zn1; ap jt jtv cd2 cn1; ap ml mlv dd2 dl1; ap bi biv gc1 gl2;;
+  mg-a08) ap cv cvv xd1 xm1; ap cr crv ye1 yn1; ap pk pkv zd1 zn2; ap jt jtv ce1 cn2; ap ml mlv de1 dm1; ap bi biv gc2 gm1;;
+  mg-a09) ap cv cvv xe1 xm2; ap cr crv ye2 yn2; ap pk pkv zd2 zo1; ap jt jtv cf1 co1; ap ml mlv de2 dn1; ap bi biv gd1 gn1;;
+  mg-a10) ap cv cvv xe2 xn1; ap cr crv yf1 yo1; ap pk pkv ze1 zp1; ap jt jtv cf2 co2; ap ml mlv df1 dn2; ap bi biv ge1 gn2;;
+  mg-a11) ap cv cvv xf1 xn2; ap cr crv yf2 yo2; ap pk pkv ze2 zp2; ap jt jtv cg1 cp1; ap ml mlv df2 do1; ap bi biv ge2 go1;;
+  mg-a12) ap cv cvv xf2 xo1; ap cr crv yg1 yp1; ap pk pkv zf1 zq1; ap jt jtv cg2 cq1; ap ml mlv dg1 do2; ap bi biv gf1 go2;;
+  mg-a13) ap cv cvv xg1 xo2; ap cr crv yg2 yp2; ap pk pkv zf2 zq2; ap jt jtv ch1 cq2; ap ml mlv dh1 dp1; ap bi biv gf2 go3;;
+  mg-a14) ap cv cvv xg2 xp1; ap cr crv yh1 yp3; ap pk pkv zg1 zr1; ap jt jtv ch2 cq3; ap ml mlv dh2 dq1; ap bi biv gf3 gp1;;
+  mg-a15) ap cv cvv xg3 xp2; ap cr crv yh2 yq1; ap pk pkv zh1 zr2; ap jt jtv ci1 cr1; ap ml mlv dh3 dq2; ap bi biv gg1 gp2;;
+  mg-a16) ap cv cvv xh1 xq1; ap cr crv yi1 yq2; ap pk pkv zh2; ap jt jtv ca1 ci2 cr2; ap ml mlv di1 dr1; ap bi biv gg2 gq1;;
+  mg-a17) ap cv cvv xh2 xr1; ap cr crv yi2 yq3; ap pk pkv zi1; ap jt jtv ca2 cj1 cr3; ap ml mlv di2 dr2; ap bi biv gh1 gq2;;
+  mg-a19) ap cv cvv xi1 xr2; ap cr crv yj1 yr1; ap pk pkv zi2; ap jt jtv cb1 cj2; ap ml mlv da1 di3 ds1; ap bi biv gh2 gr1;;
+esac # dn2
 case "$1-$SUB" in
   mg-a01) A=1; P="ra1:1-21";;
   mg-a02) A=1; P="ra1:22-47 ra2:1-66";;
