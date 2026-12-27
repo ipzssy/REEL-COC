@@ -1,6 +1,6 @@
 # TESTS.md
 
-## Audit avant lancement — 2026-12-22 au 24 (place privée v343 à v483, rien publié)
+## Audit avant lancement — 2026-12-22 au 27 (place privée v343 à v492, rien publié)
 
 Chaque partie a son propre profil neuf (plus de 80 parties, `Audit_debutant_…`, `Audit_ui_…` puis `Audit_3d_…`) : la sauvegarde personnelle n'est ni
 lue ni écrite. Le détail, défaut par défaut, est dans AUDIT_AVANT_LANCEMENT.md ; les images dans `CAPTURES/AUDIT_AVANT_LANCEMENT/`.
@@ -90,6 +90,20 @@ lue ni écrite. Le détail, défaut par défaut, est dans AUDIT_AVANT_LANCEMENT.
 | Champignons et rochers de lave refaits, devant le joueur | ils s'effacent toujours |
 | Carte complète | 12 810 pièces, 226 lumières, aucune erreur dans la console |
 
+**Vu en jeu après le lot 26, Studio réduit (26 et 27 décembre ; tout est mesuré, l'image reste à regarder)**
+
+| Essai | Résultat |
+|---|---|
+| Textures des douze gardiens | en place sur les 205 pièces, 346 ressources chargées sur 346 |
+| Texture d'avant et texture nouvelle affichées à l'écran | plus de fond noir (planche `30b`) |
+| Sols des biomes 3 à 12 | chacun montre son nouveau maillage (1 et 2 inchangés) |
+| Entrées des repaires, biomes 2, 6, 8 et 11 | aucune pile de roche |
+| Falaise du biome 2 | six pièces, sans collision ; la colonne qui gêne la caméra s'efface à 80 %, rien ne bouge vu du chemin |
+| Visite 3D courte, 83 vues | jouée en entier en 2 min 28 s, aucune vue ni aucun gardien manquant, console propre |
+
+Mesuré hors de Studio, sur les maillages du jeu : écart de couleur moyen du sol de 1 à 45 avant et de 0 à 2 après, aux huit frontières ;
+aucun trou entre deux biomes.
+
 **Vu en jeu, Studio réduit (22 au 24 décembre)** : l'interface et les mesures sont réelles, la 3D n'est pas affichée.
 
 | Essai | Résultat |
@@ -138,7 +152,7 @@ lue ni écrite. Le détail, défaut par défaut, est dans AUDIT_AVANT_LANCEMENT.
 **Appareils simulés par Studio** (jamais de vrais appareils) : iPhone 16 Pro, iPhone 7, Galaxy A06, iPad 9 et 10, Redmi Pad, Xbox,
 PC 1366 × 768. Introduction complète au doigt sur iPhone et Galaxy A06.
 
-**Automatique** : `tools/check.sh`, 273 075 assertions, aucune suite en échec. Les suites `arene_serveur`, `absence`, `annonces`
+**Automatique** : `tools/check.sh`, 273 105 assertions, aucune suite en échec. Les suites `arene_serveur`, `absence`, `annonces`
 et `basereference` échouent bien sur l'ancien code.
 
 **Relecture indépendante** : cinq relecteurs automatiques ont regardé les planches sans connaître les corrections. Leurs
@@ -157,8 +171,8 @@ suite n'existe pas (`premiereexperience` ne tournait plus).
 
 **Pas encore vérifié**
 
-- Studio affiché : image 3D du lot 25 (cou des gardiens, bases, village, Colisée, douze biomes, fin du Rebirth), galerie des dragons
-  mutés, images par seconde pendant une éclosion. Visite courte prête (`REVUE1` à `REVUE3`, tools/seance/LISEZ_MOI.md).
+- Studio affiché : image 3D du lot 25 (cou des gardiens, bases, village, Colisée, douze biomes, fin du Rebirth) et du lot 26 (sols
+  entre les biomes, textures des gardiens, falaise du biome 2), galerie des dragons mutés, images par seconde pendant une éclosion. Visite courte prête (`REVUE1` à `REVUE3`, tools/seance/LISEZ_MOI.md).
 - Quatre vrais joueurs ensemble, vrais téléphones et tablettes, vraie manette (commandes de vol).
 
 ## Profil débutant en ligne — 2026-12-19 nuit (place privée v336, NON publiée)

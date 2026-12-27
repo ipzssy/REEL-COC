@@ -5,10 +5,10 @@ Contrôle qualité avant lancement. Chaque défaut a une fiche ; l'état est mis
 Quatre niveaux de preuve, jamais confondus : **programmé** (écrit), **synchronisé** (dans la place privée), **testé
 automatiquement** (bancs hors ligne), **vu en jeu** (regardé ou mesuré dans une vraie partie, profil d'essai isolé).
 
-Deux limites à connaître. Du 22 au 24 décembre, la plupart des essais ont été faits avec la fenêtre de Studio réduite :
+Deux limites à connaître. Depuis le 22 décembre, la plupart des essais ont été faits avec la fenêtre de Studio réduite :
 l'interface et les mesures y sont réelles, mais la 3D n'est pas affichée. Le 24 décembre, trois séances Studio affiché (une
 demi-heure, puis deux fois un quart d'heure) ont permis de juger la 3D et les images par seconde, corrections du lot 24
-comprises. Ce qui a été repris ensuite (lot 25) n'a été vu qu'en image calculée ou mesuré en jeu : l'image reste « à
+comprises. Ce qui a été repris ensuite (lots 25 et 26) n'a été vu qu'en image calculée ou mesuré en jeu : l'image reste « à
 regarder ». Téléphones, tablettes et télé sont **simulés** par Studio, jamais de vrais appareils.
 
 Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/` (« planche 10 » = fichiers `10…`). Le jeu n'est pas publié ; la sauvegarde
@@ -21,7 +21,7 @@ personnelle n'est jamais utilisée.
 | P0 (perte de données, faille majeure ou jeu bloqué) | 1 | 1 | 0 |
 | P1 (problème important de jeu, de progression ou de performance) | 49 | 47 | 2 |
 | P2 (défaut secondaire visuel, ergonomique ou fonctionnel) | 226 | 213 | 13 |
-| P3 (finition, facultatif) | 243 | 224 | 19 |
+| P3 (finition, facultatif) | 244 | 225 | 19 |
 
 « Réglé » = vu en jeu, ou prouvé par un test automatique quand le défaut ne se voit pas à l'écran.
 
@@ -67,9 +67,8 @@ personnelle n'est jamais utilisée.
 | F450 | P3 | Paniers des lézards : trois tambours pleins | programmé · synchronisé |
 | F476 | P3 | Collines en marches d'escalier, pieds des arcs du biome 8 en pavés | programmé · synchronisé |
 | F480 | P3 | Biomes 10 à 12 : or marron, gardien noir sur noir, sol presque noir la nuit | programmé · synchronisé |
-| F483 | P3 | Entrée de quatre repaires presque cachée par des piles de roche | OUVERT |
-| F484 | P3 | Sol coupé net entre désert et marais, loin du chemin | OUVERT |
-| F485 | P3 | Petits restes d'image, sans effet sur le jeu | OUVERT |
+| F484 | P3 | Sol coupé net entre deux biomes, loin du chemin | programmé · synchronisé |
+| F485 | P3 | Traits noirs sur les gardiens, falaise nue au biome 2 | programmé · synchronisé |
 | F498 | P3 | Petits défauts des bases et du village | programmé · synchronisé |
 | F499 | P3 | Colisée : jours entre les travées, bannières cachées par la porte | programmé · synchronisé |
 | F500 | P3 | Petits défauts des biomes 1 à 4 | programmé · synchronisé |
@@ -77,6 +76,7 @@ personnelle n'est jamais utilisée.
 | F502 | P3 | Petits défauts des biomes 9, 10 et 12 | programmé · synchronisé |
 | F504 | P3 | Nom du gardien écrit en travers de sa tête levée | programmé · synchronisé |
 | F505 | P3 | Derniers petits restes, sans effet sur le jeu | OUVERT |
+| F515 | P3 | Facettes blanches sur les gardiens sombres | OUVERT |
 
 ## Fiches P0
 
@@ -4594,27 +4594,27 @@ personnelle n'est jamais utilisée.
 - **Emplacement** : Biomes 2, 6, 8 et 11
 - **Reproduction** : Chercher l'entrée du repaire
 - **Cause** : Déjà ainsi dans les maquettes
-- **Correction** : Retirer cinq piles de roche
-- **Statut** : OUVERT
-- **Preuve** : Sans effet sur le jeu
+- **Correction** : Cinq piles de roche retirées au lot 25
+- **Statut** : programmé · synchronisé · testé automatiquement
+- **Preuve** : Mesuré en jeu le 26/12, Studio réduit : plus aucune pile aux six endroits (cinq piles, celle du biome 8 servant aussi au 11). Le bilan du 24 décembre les disait encore en place par erreur ; planche 30b
 
-### F484 · Sol coupé net entre désert et marais, loin du chemin
+### F484 · Sol coupé net entre deux biomes, loin du chemin
 
-- **Emplacement** : Frontière 3-4, au-delà des limites de jeu
+- **Emplacement** : Huit frontières : 3-4 à 6-7 et 8-9 à 11-12, de chaque côté du chemin
 - **Reproduction** : Regarder la pente en volant
-- **Cause** : Couleur peinte dans le maillage du relief
-- **Correction** : Repeindre le relief
-- **Statut** : OUVERT
-- **Preuve** : Près du chemin, des rochers et des roseaux cachent la ligne
+- **Cause** : Couleur peinte dans le maillage de chaque relief, sans raccord avec le voisin
+- **Correction** : Couleurs fondues de part et d'autre, formes inchangées (`install_monde9_lot26.luau`)
+- **Statut** : programmé · synchronisé
+- **Preuve** : Écart de couleur moyen mesuré le long des frontières : 1 à 45 avant, 0 à 2 après ; reliefs relevés en jeu, Studio réduit ; image calculée ; à regarder dans Roblox ; planche 30a
 
-### F485 · Petits restes d'image, sans effet sur le jeu
+### F485 · Traits noirs sur les gardiens, falaise nue au biome 2
 
-- **Emplacement** : Biomes 2, 9 et 10
-- **Reproduction** : Regarder de près le gardien des biomes 9 et 10, puis la cascade ouest du biome 2
-- **Cause** : Traits noirs peints dans la texture d'Auréon, facettes blanches d'un gardien, mur nu à côté de la cascade
-- **Correction** : Renvoyer la texture (envoi de fichiers bloqué pour l'instant), retoucher les facettes, habiller le mur
-- **Statut** : OUVERT
-- **Preuve** : Vu le 24/12, Studio affiché
+- **Emplacement** : Douze gardiens ; biome 2, falaise ouest
+- **Reproduction** : Regarder de près les plumes et les dents d'Auréon, puis la falaise à côté de la cascade ouest du biome 2
+- **Cause** : Des faces plus fines qu'un point de la texture tombaient sur son fond noir ; aucune colonne de roche au sud de la cascade
+- **Correction** : Fond des douze textures rempli, chaque face fine reprend la couleur de la face voisine (`install_textures_gardiens.luau`) ; quatre colonnes de roche et deux rochers
+- **Statut** : programmé · synchronisé
+- **Preuve** : En jeu le 27/12, Studio réduit : les douze gardiens portent leur nouvelle texture, 346 ressources chargées sur 346 ; image calculée ; à regarder dans Roblox ; planche 30b
 
 ### F498 · Petits défauts des bases et du village
 
@@ -4759,3 +4759,12 @@ personnelle n'est jamais utilisée.
 - **Correction** : Il sort de l'image pendant la scène, comme les lézards de la base
 - **Statut** : programmé · synchronisé · vu en jeu
 - **Preuve** : Mesuré en jeu le 24/12, Studio réduit : absent pendant la fusion, opaque après
+
+### F515 · Facettes blanches sur les gardiens sombres
+
+- **Emplacement** : Biomes 10 et 11
+- **Reproduction** : Regarder Nécrospire ou Abyssal face au soleil
+- **Cause** : Pas une erreur de texture : le soleil se reflète en blanc sur le plastique lisse des facettes plates
+- **Correction** : Matière mate pour ces gardiens, à choisir Studio affiché
+- **Statut** : OUVERT
+- **Preuve** : Vu le 24/12, Studio affiché ; sans effet sur le jeu

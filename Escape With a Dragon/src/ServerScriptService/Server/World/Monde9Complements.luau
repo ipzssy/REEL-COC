@@ -16,6 +16,7 @@
 --   volcan    rive de rochers et croûtes sombres le long des coulées de lave, îlots sous le nid 2 et le gardien ;
 --   cristal   pieds des grands arcs (deux pavés lisses décalés) habillés de roche en couches (refaite au lot 25) et de cristaux.
 -- Lot 25 (images du vrai jeu) : pont aux couleurs de sa maquette, rive de l'oasis en pente, rochers sur les lames de raccord.
+-- Lot 26 : forêt, falaise ouest nue entre la cascade et le désert (colonnes de roche, comme de l'autre côté de la cascade).
 -- Lot 25 (céleste et primordial) : lampes éteintes de la porte, socle de deux flèches du palais, bec de marbre de deux chutes.
 -- Copies de pièces déjà importées ou formes simples : aucun nouveau maillage, aucune collision, aucune requête, aucun gameplay.
 local CollectionService = game:GetService("CollectionService")
@@ -66,6 +67,12 @@ local PRAIRIE_LISTE = [[
 1 97.6 -0.5 126 8.6 6.2 7.6 60 ; 1 104.7 -0.5 125.5 12 7.8 10 10 ; 1 114 -0.4 125 15 9.4 11 200 ; 1 125 -0.4 125.5 15.5 11 11.5 75 ; 1 136 -0.4 125 15 14.5 12 140
 2 147 -1.5 124.5 18 29 13 8 ; 3 119.5 0.6 118.5 13 20 13 60 ; 4 131.5 0.6 117.5 15 24 17 210 ; 1 -96.9 -0.5 126 8 5.8 7.4 200
 1 -103.4 -0.5 126 11 10.5 9 100 ; 3 -99 0 121 12 18 12 130
+]]
+-- Biome 2 : la falaise ouest n'avait plus une seule colonne de roche au sud de la cascade ; l'autre moitié en a cinq.
+local FORET = { "M_strate2_0_vc", "M_strate2_1_vc", "M_strate2_2_vc", "M_rocher_foret_vc" }
+local FORET_LISTE = [[
+2 -108.4 -2.5 -42.5 33.5 61 17 84 ; 3 -109.6 -3 -66.5 34 66 18.5 262 ; 1 -107.2 -3 -90 30 57 19 96 ; 2 -108.8 -2 -111.5 30 50 15.5 275
+4 -96.4 -0.6 -54.5 9 4.4 8 40 ; 4 -97.6 -0.6 -78.6 11 6.2 9.4 160
 ]]
 -- Biome 3 : palmiers nains entre les rochers de l'oasis et dalles basses côté nid 1 ; rochers sur la frontière avec le marais
 -- (biome 4 : les siens, et des roseaux).
@@ -272,6 +279,8 @@ function Complements.poser(
 		disque("PontIlot", Vector3.new(116.5, 3.2, zc + 69.8), 7.5, 1.9, pierre)
 		disque("PontIlot", Vector3.new(110.6, 2.9, zc + 71.5), 4.8, 1.6, sombre)
 		semer(PRAIRIE, PRAIRIE_LISTE)
+	elseif source == 2 then
+		semer(FORET, FORET_LISTE)
 	elseif source == 3 then
 		local gres, gresSombre = Color3.fromRGB(205, 158, 92), Color3.fromRGB(178, 132, 72)
 		local axe = zc + 75 -- axe du temple

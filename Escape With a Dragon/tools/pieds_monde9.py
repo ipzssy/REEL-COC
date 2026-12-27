@@ -19,7 +19,8 @@ CRISTAUX = re.compile(r"^(cristal|geode)")  # poussent sur les parois : retirés
 PAROI, ABRUPT = 45, 52  # degrés
 # cactus dans l'eau de l'oasis, cactus avalé par un rocher ; lot 25 : corniche de neige en travers de la cascade du biome 5,
 # roseaux sous la patte levée du gardien (4 et 10), nuage qui bouchait la moitié du repaire (9 et 12), rochers en l'air de la
-# forêt. Le relief ne le dit pas (rangs de Monde9Data)
+# forêt, cinq piles de roche posées devant l'entrée des repaires (2 : 343 et 345 ; 6 : 470 et 480 ; 8 et 11 : 829).
+# Le relief ne le dit pas (rangs de Monde9Data)
 CHOISIS = {
     2: (21, 197, 331, 343, 345),
     3: (5, 29, 121),

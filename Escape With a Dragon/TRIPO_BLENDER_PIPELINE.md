@@ -50,6 +50,12 @@ Les essais gratuits du site ne s'appliquent pas au MCP.
 - **Conséquence : modèles Tripo gratuits = test interne uniquement.** Intégration définitive après confirmation écrite de
   Tripo et accord de l'utilisateur. Même autorisé, un dragon gratuit peut être copié par tous : pas d'exclusivité.
 
+**TRELLIS (image vers modèle 3D, gratuit, essayé le 26 décembre 2026 dans Google Colab)** : le modèle est sous licence MIT, mais le
+carnet d'essai fabrique son fichier GLB et sa vidéo avec `nvdiffrast` (NVIDIA) et un moteur dérivé de celui de l'Inria, réservés à la
+recherche et à l'évaluation. **Aucun fichier sorti de ce carnet n'entre dans le jeu.** Mesuré : 32 s par modèle, 5 908 faces, texture
+de 1024 px ; acceptable pour un dragon, lourd pour un lézard. Pour les dragons, nos scripts Blender restent la voie conseillée : 0 €,
+aucun droit à vérifier. Trois premiers proposés : Ventelot, Galopin des Brises et Bourdrake, 71 % des premiers œufs d'un débutant.
+
 ## 5. Chaîne de production
 1. Brief + références · 2. concept · 3. solde et coût · 4. Tripo si pertinent · 5. import Blender · 6. inspection sous tous
 les angles · 7. défauts · 8. amélioration artistique · 9. polygones et textures · 10. squelette et animations ·

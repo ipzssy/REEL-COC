@@ -1,5 +1,17 @@
 # DECISIONS.md
 
+## [P] 2026-12-27 — Lot 26 (à valider par le propriétaire sur les planches `30a` et `30b`)
+- Frontières des biomes : les deux sols se rejoignent sur une teinte commune, par un fondu irrégulier de 10 à 24 studs de chaque
+  côté. Les frontières 1-2, 2-3 et 7-8 étaient déjà bonnes et ne changent pas. Les biomes 10, 11 et 12 ont maintenant leur propre
+  copie du relief.
+- Textures des gardiens : fabriquées dans Studio à partir de celles de la place. Rien n'est envoyé depuis le disque, rien n'est
+  payé. L'intérieur des dessins ne change pas ; les vraies faces noires de Magmaroc et d'Abyssal sont gardées.
+- Biome 2 : quatre colonnes de roche et deux rochers, avec les modèles déjà présents dans ce biome. Structure, chemins, nids et
+  gardiens inchangés.
+- Facettes blanches de Nécrospire et d'Abyssal (F515) : c'est le reflet du soleil, pas la texture. À juger Studio affiché.
+- Retour arrière : lot 25 (commit 8c9f712), version 483 de la place ; `ETAPE = "annuler"` dans
+  `tools/studio/install_monde9_lot26.luau` et `install_textures_gardiens.luau`.
+
 ## [P] 2026-12-24 — Troisième séance 3D et lot 25 (à valider par le propriétaire sur les planches `29a` à `29h`)
 - Lueurs des créatures : réglées pour être justes entre 10 et 80 studs (`Neon.creature`), un peu trop franches de tout près.
 - Portes des biomes : les lettres sculptées des portes 1 à 9 laissent la place au nom gravé des portes 10 à 12, plus net et mieux

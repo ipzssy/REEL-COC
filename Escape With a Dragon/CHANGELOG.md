@@ -1,6 +1,6 @@
 # CHANGELOG.md
 
-## Audit avant lancement — 2026-12-22 au 24 (lots 8 à 25 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
+## Audit avant lancement — 2026-12-22 au 27 (lots 8 à 26 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
 
 - **Sauvegardes et serveur** : l'absence est mesurée une fois et gardée jusqu'au calcul des gains ; les orbes du collecteur
   gardent leur valeur ; un retour rapide ne perd plus les orbes au-delà de 60 ; orbes en vol créditées au départ ; entrée
@@ -125,6 +125,16 @@
     duel filmé penché après un vol ou dans le vide pendant une éclosion, l'enseigne de vente sur le passage des grands lézards et la
     margelle de la fontaine sans collision.
   - Outils : l'aperçu calculé applique la loi mesurée du néon (`tools/apercu/rendre.py`).
+- **Lot 26, derniers restes des biomes et des gardiens** (F483 à F485 ; planches `30a`, `30b` ; image encore à regarder dans Roblox).
+  - Sols : à huit frontières, la couleur passe en douceur d'un biome à l'autre, au lieu d'être coupée net de chaque côté du chemin.
+    Aucune forme changée (`tools/studio/install_monde9_lot26.luau`).
+  - Gardiens : plus de traits noirs entre les plumes, plus de dents noires. Le fond des douze textures est rempli dans Studio, à
+    partir des images déjà en place (`tools/studio/install_textures_gardiens.luau`), anciens numéros gardés.
+  - Biome 2 : la falaise nue à côté de la cascade a ses colonnes de roche.
+  - Rectification : les cinq piles de roche devant les repaires (F483) étaient déjà retirées au lot 25. Le bilan du 24 décembre les
+    disait encore en place, par erreur.
+  - Outils : écart de couleur et trous mesurés aux frontières (`tools/apercu/frontieres.py`, `trous.py`), suite
+    `textures_gardiens`, visite 3D courte étendue au lot 26.
 - **Tests** : nouvelles suites `arene_serveur`, `absence`, `incubateurs`, `appareil`, `onglets`, `depart`, `graphismes`,
   `annonces`, `formedecor`.
 - Rectification : le message du commit 3c8d2a2 annonce « 33 textes et 21 textes d'économie corrigés ». Deux points n'ont pas été

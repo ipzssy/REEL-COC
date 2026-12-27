@@ -52,6 +52,7 @@ for i, name in
 		"volsgroupes",
 		"trajectoirevol",
 		"outils_studio",
+		"textures_gardiens", -- lot 26 : fond noir des textures des gardiens rempli, vraies faces noires gardées
 		"debutant",
 		"vortexlod",
 		"corpsvivant",

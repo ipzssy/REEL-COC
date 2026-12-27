@@ -1,8 +1,9 @@
 --!nocheck
 -- Lot 23 : exporte des biomes posés par le VRAI Monde9.apply, avec les maillages des maquettes retouchés par les VRAIS
 -- scripts de tools/studio, pour les regarder dans Blender (tools/apercu/rendre.py). Ce n'est PAS une capture du jeu.
--- Usage : lune run tools/apercu/biomes 1 4 10 [avant | lot23 | lot24]   -> build/apercu_biomes.json
--- (avant : sans les retouches des lots 23 à 25 ; lot23, lot24 : sans celles des lots suivants)
+-- Usage : lune run tools/apercu/biomes 1 4 10 [avant | lot23 | lot24 | lot25] [coutures]   -> build/apercu_biomes.json
+-- (avant : sans les retouches des lots 23 à 26 ; lot23, lot24, lot25 : sans celles des lots suivants ; coutures : avec les parois
+-- qui ferment les jours entre deux biomes, il faut alors les neuf maquettes. Recherche des trous : tools/apercu/trous.py)
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
@@ -18,8 +19,9 @@ local LOT25 = {
 	"tools/studio/install_monde9_lot25_b58.luau",
 	"tools/studio/install_monde9_lot25_chutes.luau",
 }
+local LOT26 = "tools/studio/install_monde9_lot26.luau" -- compare les reliefs voisins : les neuf maquettes, donc « coutures »
 local SOURCE = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 4, 8, 9 }
-local voulus, sources, vus, avant, sans24, sans25 = {}, {}, {}, false, false, false
+local voulus, sources, vus, avant, sans24, sans25, sans26, coutures = {}, {}, {}, false, false, false, false, false
 for _, a in process.args do
 	local n = tonumber(a)
 	if n then
@@ -34,7 +36,14 @@ for _, a in process.args do
 		sans24 = true
 	elseif a == "lot24" then
 		sans25 = true
+	elseif a == "lot25" then
+		sans26 = true
+	elseif a == "coutures" then
+		coutures = true
 	end
+end
+if coutures then
+	sources = { 1, 2, 3, 4, 5, 6, 7, 8, 9 }
 end
 assert(#voulus > 0, "donner au moins un numéro de biome")
 
@@ -87,6 +96,9 @@ end
 lancer(RETOUCHES, "monuments")
 lancer(RETOUCHES, "nids")
 lancer(RETOUCHES, "teintes")
+if coutures then
+	lancer(RETOUCHES, "coutures")
+end
 if not avant and fs.isFile(LOT23) then
 	lancer(LOT23)
 	if not sans24 and fs.isFile(LOT24) then
@@ -95,6 +107,9 @@ if not avant and fs.isFile(LOT23) then
 			if fs.isFile(chemin) then
 				lancer(chemin)
 			end
+		end
+		if coutures and not sans25 and not sans26 then
+			lancer(LOT26)
 		end
 	end
 end

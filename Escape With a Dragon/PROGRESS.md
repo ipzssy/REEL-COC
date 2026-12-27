@@ -1,6 +1,6 @@
 # PROGRESS.md — avancement réel (2026-12-11)
 
-## 2026-12-24 — AUDIT AVANT LANCEMENT, LOTS 1 À 25 (place privée v483 ; rien publié)
+## 2026-12-27 — AUDIT AVANT LANCEMENT, LOTS 1 À 26 (place privée v492 ; rien publié)
 - Toutes les interfaces refaites dans un seul style, « Nuit draconique » (`UI/CHARTE_INTERFACE.md`) : écran de jeu, fenêtres,
   annonces, scènes et panneaux de la base. Point de retour avant la refonte : lot 20, version 418 de la place.
 - Interfaces relues par cinq relecteurs automatiques indépendants : 29 remarques, toutes traitées, puis vues en jeu (F370 à F395).
@@ -18,17 +18,19 @@
   décor de la base perdu après une expédition, enseigne de vente, scènes et fenêtres, douze biomes. Le code a été relu par quatre
   relecteurs indépendants, chaque défaut étant ensuite contre-vérifié. Mesuré en jeu Studio réduit, vu en images calculées
   (planches `29e` à `29h`) ; l'image reste à regarder dans Roblox.
+- Lot 26, sans afficher Studio : sol fondu entre les biomes, textures des douze gardiens sans traits noirs, falaise du biome 2
+  (F483 à F485, planches `30a` et `30b`). Même réserve : l'image reste à regarder dans Roblox.
 - Images par seconde, Studio affiché, après le lot 24 : 60 (plafond) avec quatre bases complètes, dans les biomes, en poursuite
   et en duel ; 57,9 pendant la fusion (49,7 au départ). Éclosion : 60, mesurée après le lot 23.
-- 519 fiches de défaut dans AUDIT_AVANT_LANCEMENT.md : 485 réglées, 34 restantes (aucun P0 ; 2 P1).
+- 520 fiches de défaut dans AUDIT_AVANT_LANCEMENT.md : 486 réglées, 34 restantes (aucun P0 ; 2 P1).
 - Un P1 attend une décision du propriétaire (F56, dragons à facettes) ; l'autre est corrigé, son image reste à regarder (F487,
-  cou des gardiens). Parmi les autres, 22 sont corrigés et restent à regarder, 4 petits restes ne sont pas
-  corrigés (F483 à F485, F505).
+  cou des gardiens). Parmi les autres, 24 sont corrigés et restent à regarder, 2 petits restes ne sont pas
+  corrigés (F505, portraits à renvoyer ; F515, reflets sur deux gardiens sombres).
 - Quatre autres fiches attendent un choix du propriétaire (F62, F104, F253, F271) ; deux demandent un deuxième joueur (F133) ou
   une vraie manette (F72).
-- Planches avant/après pour ChatGPT : `CAPTURES/AUDIT_AVANT_LANCEMENT/` (61 planches et une notice).
-- Reste à faire : un regard 3D sur le lot 25, essai à quatre joueurs, vrais appareils, puis version publiée
-  sans les dossiers d'essai (`ServerStorage.EssaisMCP` et archives).
+- Planches avant/après pour ChatGPT : `CAPTURES/AUDIT_AVANT_LANCEMENT/` (63 planches et une notice).
+- Reste à faire : un regard 3D sur les lots 25 et 26 (visite de cinq minutes prête), essai à quatre joueurs, vrais appareils,
+  puis version publiée sans les dossiers d'essai (`ServerStorage.EssaisMCP` et archives).
 - Conditions du lancement non remplies à ce jour : P1 à regarder, multijoueur, vrais appareils, avis de testeurs, images
   publicitaires.
 

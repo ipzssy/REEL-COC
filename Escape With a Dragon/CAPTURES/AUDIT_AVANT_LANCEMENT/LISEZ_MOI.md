@@ -1,7 +1,7 @@
 # Audit avant lancement : planches de captures
 
 Pour ChatGPT et le propriétaire. Captures **réelles** de Roblox Studio (place privée, profils d'essai isolés), prises du
-22 au 24 décembre 2026. Aucune maquette. Le jeu n'est pas publié.
+22 au 27 décembre 2026, sauf mention « calculé ». Aucune maquette. Le jeu n'est pas publié.
 
 La liste complète des défauts et leur état : [AUDIT_AVANT_LANCEMENT.md](../../AUDIT_AVANT_LANCEMENT.md). Les numéros (F12…)
 renvoient à cette liste.
@@ -10,6 +10,8 @@ renvoient à cette liste.
 
 - **Planches `29a` à `29d`** : vrai décor et vraie 3D, Studio affiché le 24 décembre à 18 h 45, après le lot 24. Ce sont les images
   les plus fiables. `28a` à `28c` (16 h) et `27a` à `27d` (midi) montrent le décor d'avant.
+- **Planches `30a` et `30b`** : presque toutes les images, « avant » comme « après », sont **calculées** à partir du code et des
+  modèles du jeu. Seules les deux grandes images en haut de `30b` sont de vraies captures.
 - **Planches `27e`, `28d`, `28e` et `29e` à `29h`** : l'« après » est **calculé** (rendu Blender de la vraie construction du jeu) ou
   **simulé** sur une capture, pas une capture du jeu. Il montre les formes, pas le ciel, les textures ni les lumières de Roblox.
 - **Planche `27f`** : interface seule, sur fond d'essai ; téléphone et tablette simulés.
@@ -26,14 +28,16 @@ renvoient à cette liste.
   montre la correction citée, et la planche finale (`11`, `17c`) montre l'état actuel.
 - **Bandeau de l'introduction** : sombre sur les planches `07` à `09`, `17a` et `19a` ; le nouveau est sur la planche `20`.
 - **Mots** : quelques textes ont encore changé après la capture (« couveuse » est devenu « incubateur »).
-- **Corrigé, mais pas encore regardé dans Roblox** : le lot 25 (F486 à F514) : cou des gardiens, enseigne de vente, bannières du
-  Colisée, chutes et portes des biomes, fin du Rebirth. Toutes les captures de décor ont été prises avant ces retouches ; seuls les
-  « après » de `29e` à `29h` les montrent.
+- **Corrigé, mais pas encore regardé dans Roblox** : le lot 25 (F486 à F514 : cou des gardiens, enseigne de vente, bannières du
+  Colisée, chutes et portes des biomes, fin du Rebirth) et le lot 26 (F484, F485 : sols entre les biomes, textures des gardiens,
+  falaise du biome 2). Toutes les captures de décor ont été prises avant ; seuls les « après » de `29e` à `30b` les montrent.
 
 ## Les planches
 
 | Fichier | Ce qu'on y voit | Défauts |
 |---|---|---|
+| **`30a`** | **Lot 26 : sol entre les biomes, huit frontières, avant et après (calculés)** | F484 |
+| **`30b`** | **Lot 26 : gardiens, falaise du biome 2, entrées des repaires, avant et après (calculés)** | F483, F485 |
 | **`29a`** | **Bases après le lot 24, vraies captures** | F290, F442, F445, F447, F448, F467, F469, F471, F473 |
 | **`29b`** | **Village et Colisée après le lot 24, vraies captures** | F446, F447, F451 à F456, F458, F460, F461 |
 | **`29c`** | **Biomes et tornades après le lot 24, vraies captures** | F415, F417, F461, F480, F481 |

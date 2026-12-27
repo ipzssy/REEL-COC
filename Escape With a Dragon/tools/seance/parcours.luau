@@ -577,8 +577,8 @@ return function(_G)
 		task.wait(0.5)
 		_G.DIRE("VOL FINI")
 	end
-	-- Revue courte du lot 25 : seulement ce qui a changé depuis la troisième séance. REVUE1 de jour (à lancer avant 155 s
-	-- du cycle), REVUE2 de nuit, REVUE3 pour le Rebirth. L'éclosion mesurée (ECLOSIONMESURE) vient après le film
+	-- Revue courte des lots 25 et 26 : seulement ce qui a changé depuis la troisième séance. REVUE1 de jour (à lancer avant
+	-- 130 s du cycle), REVUE2 de nuit, REVUE3 pour le Rebirth. L'éclosion mesurée (ECLOSIONMESURE) vient après le film
 	local function choisir(liste, noms)
 		local l = {}
 		for _, nom in noms do
@@ -617,6 +617,22 @@ return function(_G)
 		{ "porte", "large" },
 		{ "porte", "temple rond", "chute de l'île", "fond et nuages" },
 	}
+	-- lot 26 : sol des huit frontières (mêmes caméras que la planche 30a), falaise du biome 2, gardiens 9, 10 et 12 de près
+	local LOT26 = {
+		[2] = {
+			{ "b2 falaise ouest", V(-10, 9, -600), V(-110, 28, -665) },
+			{ "b2 falaise ouest du ciel", V(-60, 95, -560), V(-120, 35, -680) },
+		},
+	}
+	for _, i in { 3, 4, 5, 6, 8, 9, 10, 11 } do
+		local porte = -200 - i * 260
+		LOT26[i] = { { `b{i} frontière {i}-{i + 1}`, V(0, 95, porte + 105), V(0, 0, porte - 4) } }
+	end
+	LOT26[12] = {}
+	for _, i in { 9, 10, 12 } do
+		local zc = -200 - (i - 0.5) * 260
+		table.insert(LOT26[i], { `b{i} gardien de près`, V(44, 13, zc - 6), V(61, 11, zc - 17) })
+	end
 	_G.REVUE1 = function()
 		calme()
 		_G.DIRE(tostring(_G.PREPARER()))
@@ -645,6 +661,7 @@ return function(_G)
 				noms[k] = `b{i} {nom}`
 			end
 			_G.TOURNEE(choisir(L.biomes, noms), nil, true)
+			_G.TOURNEE(LOT26[i] or {}, nil, true)
 		end
 		_G.TOURNEE(choisir(L.village, { "village statue centrale", "village place", "village dos des classements" }))
 		_G.TOURNEE(choisir(L.colisee, { "colisée entrée", "colisée façade", "colisée façade de biais" }))

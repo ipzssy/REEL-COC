@@ -112,6 +112,41 @@ Identifiants dans `src/ReplicatedStorage/Shared/Config/Animations.luau` (source 
 - Dragon_Serpentin : Repos, Nage, Rugissement, Presentation.
 - Lizard_* : Repos (respiration, regard, clignement), Marche, Course, Transport, Recolte, Vente.
 
+## Lot 26 (2026-12-27, EN SERVICE dans la place privée version 492) — textures des gardiens et sols des biomes
+Images et maillages fabriqués dans Studio, à partir de ceux de la place, par `tools/studio/install_textures_gardiens.luau` et
+`tools/studio/install_monde9_lot26.luau` (aucun fichier envoyé). Les modèles des gardiens ne changent pas : seule leur texture
+remplace la colonne « Couleur » des tableaux V5.1 et V5.2. Pour réinstaller un gardien de zéro : `install_gardiens5.luau` pose
+l'ancienne texture, relancer ensuite `install_textures_gardiens.luau`.
+| Gardien | Texture d'origine (gardée dans l'attribut `TextureAvant`) | Texture en service |
+|---|---|---|
+| 1 Ronce-Pétale | 88767007186936 | 112550550759388 |
+| 2 Sylvécorce | 133021291653998 | 104026134249038 |
+| 3 Dunacier | 140162534116120 | 136018188474328 |
+| 4 Vasombre | 79318296768734 | 118923923503918 |
+| 5 Givrecroc | 110559674570469 | 133788484353860 |
+| 6 Magmaroc | 77372808711632 | 132914031085320 |
+| 7 Fulgurion | 116219376432599 | 97753156594660 |
+| 8 Prismaline | 96597014223746 | 119536811006041 |
+| 9 Auréon | 104871869846913 | 92060439415258 |
+| 10 Nécrospire | 93932982037354 | 121338388557642 |
+| 11 Abyssal | 103608759679951 | 75883739864818 |
+| 12 Primordrake | 78238819568492 | 115242464437955 |
+
+| Relief | Pièce (`ServerStorage.Monde9Meshes`) | Avant | En service |
+|---|---|---|---|
+| Biome 3 | U_Terrain3_vc | 140683948812759 | 71549394213438 |
+| Biome 4 | U_Terrain4_vc | 140030438420835 | 83619263720213 |
+| Biome 5 | U_Terrain5_vc | 126610398068209 | 95842073467033 |
+| Biome 6 | U_Terrain6_vc | 97188311307144 | 99151341600793 |
+| Biome 7 | U_Terrain7_vc | 91565320407902 | 100712727940455 |
+| Biome 8 | U_Terrain8_vc | 102492024734456 | 121860492760349 |
+| Biome 9 | U_Terrain9_vc | 111422750406576 | 133948343948448 |
+| Biome 10 | U_Terrain4_vc_blanc | relief partagé | 122545929505355 |
+| Biome 11 | U_Terrain8_vc_blanc | relief partagé | 88826985456764 |
+| Biome 12 | U_Terrain9_vc_blanc | relief partagé | 95127901939220 |
+
+Les reliefs des biomes 1 et 2 ne changent pas.
+
 ## Gardiens V5.2 — G6 et G8 seulement (2026-12-12 nuit, écailles refaites ; les autres restent en V5.1)
 | Gardien | Model | Couleur |
 |---|---|---|
