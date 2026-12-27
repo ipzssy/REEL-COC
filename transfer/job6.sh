@@ -4,7 +4,8 @@
 SP=/tmp/claude-0/s/047975074569/scratchpad; REPO=${REPO_DIR:-/home/user/REEL-COC}; V=$1; shift; BR=claude/intelligent-maxwell-d0arqd; Q=${APER:-1}; SA=24; [ $Q -gt 1 ] && SA=6
 RUN=$REPO/transfer/runs.py; cd $SP; mkdir -p xfer $REPO/transfer/$V
 miss() { M=(); local j k g; for j in $(seq 0 $((w - 1))); do k=$((a + j * Q)); g=$D/f_$(printf %04d $k).png; if [ -s $g ] && tail -c 8 $g | head -c 4 | grep -q IEND; then :; else rm -f $g; M+=($k); fi; done; }
-work() { local lg=$1 s="" l="" k; shift; for k in "$@" 999999; do if [ -n "$s" ] && [ $k -ne $((l + Q)) ]; then FR=$s-$l bvenv/bin/python $RUN ${SCRIPT:-r2bl/f.py} $sc $SA > $lg 2>&1; s=""; fi; [ -z "$s" ] && s=$k; l=$k; done; }
+# un lancement par image : dans un même lancement, chaque image après la première demande près de deux fois plus de calcul (mesuré ; images identiques)
+work() { local lg=$1 k; shift; for k in "$@"; do FR=$k-$k bvenv/bin/python $RUN ${SCRIPT:-r2bl/f.py} $sc $SA > $lg 2>&1; done; }
 for it in "$@"; do
   sc=${it%%:*}; fr=${it##*:}; a=${fr%%-*}; b=${fr##*-}; id=${sc}_$fr; out=$REPO/transfer/$V/$id.mkv.enc; [ -f $out ] && continue
   D=r2bl/out/nk2/$sc; mk="$V $id $Q ${SCRIPT:-r2bl/f.py}"; [ "$(cat xfer/lot_$sc 2>/dev/null)" = "$mk" ] || rm -rf $D; mkdir -p $D; echo "$mk" > xfer/lot_$sc
