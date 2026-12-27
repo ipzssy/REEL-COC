@@ -1,6 +1,14 @@
 #!/bin/bash
 # lots_pe.sh <lot> : liste fixe d'images de chaque machine (SUB=nom de la machine, SID=sa session). Relançable : les tranches déjà poussées sont sautées.
 cd "$(dirname "$0")/.."
+# d'abord ce qui reste de « Ici, le sol se paie » (les tranches déjà poussées sont sautées)
+case "$1-$SUB" in
+  pe-a15) G="hb1:1-47";;
+  pe-a07) G="ha2:1-34";;
+  pe-a11) G="hc1:1-37 hb3:1-20";;
+  pe-a05) G="he1:1-19";;
+esac # ha2
+[ -n "$G" ] && { JOB=6 SCRIPT=r2bl/sl.py bash transfer/setup7.sh ha $G || exit 1; }
 case "$1-$SUB" in
   pe-a01) A=1; P="pa1:1-42 pa2:1-27 pb1:1-43 pb2:1-31 pb3:1-19";;
   pe-a02) A=1; P="pb3:20-32 pc1:1-72 pc2:1-46 pd1:1-9";;
