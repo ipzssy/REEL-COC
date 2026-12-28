@@ -126,4 +126,42 @@ return function(T)
 	-- freinage : ailes balayées à l'atterrissage seulement
 	T.ok(CV.pose(etat("Atterrissage", 1, 0.5, -0.2), C)["AileBras.L"] ~= nil, "ailes freinent")
 	T.eq(CV.pose(etat("Vol", 1, 0.5, 1), C)["AileBras.L"], nil, "ailes laissées aux pistes en croisière")
+
+	-- audit (F516) : la gueule s'ouvre au lieu de rentrer dans le crâne. Rotation simulée : un angle en degrés.
+	local mt = {}
+	mt.__index = mt
+	mt.__eq = function(a, b)
+		return a.angle == b.angle
+	end
+	function mt.Inverse(a)
+		return setmetatable({ angle = -a.angle }, mt)
+	end
+	local function rot(angle)
+		return setmetatable({ angle = angle }, mt)
+	end
+	local ouverte = CV.machoire(rot(-32), nil)
+	T.eq(ouverte.angle, 32, "rugissement : la mâchoire descend")
+	T.eq(CV.machoire(ouverte, ouverte), nil, "Animator à l'arrêt : jamais retournée deux fois")
+	T.eq(CV.machoire(rot(-20), ouverte).angle, 20, "image suivante : nouvelle pose remise à l'endroit")
+	T.eq(CV.machoire(rot(0), nil).angle, 0, "gueule fermée : reste fermée")
+	local os, ecrit = rot(0), nil -- une piste rejouée puis figée pendant dix images
+	for _, a in { 0, -10, -30, -44, -44, -44, -30, -5, 0, 0 } do
+		if not ecrit or -ecrit.angle ~= a then
+			os = rot(a) -- l'Animator réécrit l'os
+		end
+		local t = CV.machoire(os, ecrit)
+		if t then
+			os, ecrit = t, t
+		end
+		T.eq(os.angle, -a, "toujours ouverte vers le bas")
+	end
+	-- chaque jeu de pistes de dragon est inscrit dans Animations.MachoireInversee (les lézards n'ont pas de mâchoire)
+	local source = require("@lune/fs").readFile("src/ReplicatedStorage/Shared/Config/Animations.luau")
+	source = string.gsub(source, "\r", "")
+	local n = 0
+	for nom in string.gmatch(source, "\n\t(Dragon_%w+) = {") do
+		n += 1
+		T.ok(string.find(source, "\n\t" .. nom .. " = true,", 1, true) ~= nil, "gueule à l'endroit : " .. nom)
+	end
+	T.ok(n >= 6, "les six squelettes de dragon sont trouvés")
 end

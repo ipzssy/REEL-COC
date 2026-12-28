@@ -256,4 +256,14 @@ function CorpsVivant.pose(e: Etat, cfg: { [string]: any }): Pose
 	return p
 end
 
+-- Audit (F516) : gueule remise à l'endroit. « lu » = rotation que porte l'os de mâchoire, « ecrit » = celle que nous y avons
+-- laissée à l'image d'avant. Rend la rotation inverse à écrire, ou nil si l'Animator n'a rien rejoué depuis (créature
+-- lointaine, piste arrêtée) : on ne retourne jamais deux fois la même pose.
+function CorpsVivant.machoire(lu: any, ecrit: any?): any?
+	if ecrit ~= nil and lu == ecrit then
+		return nil
+	end
+	return lu:Inverse()
+end
+
 return CorpsVivant

@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = game.ReplicatedStorage.Shared
 local Animations = require(Shared.Config.Animations)
+local CorpsVivant = require(Shared.Logic.CorpsVivant)
 local DragonDepart = require(Shared.Config.DragonDepart)
 local HabitatsVol = require(Shared.Config.HabitatsVol)
 local CreatureSons = require(script.Parent.CreatureSons)
@@ -123,6 +124,42 @@ local function track(e: Entry, name: string): AnimationTrack?
 	return res
 end
 
+-- Audit (F516) : gueules remises à l'endroit (Animations.MachoireInversee). L'Animator écrit l'os « Machoire », puis, juste
+-- après lui (PreSimulation), sa rotation est inversée : la gueule s'ouvre au rugissement, au bâillement, à la collecte…
+local machoires: { [Model]: { { os: Bone, ecrit: CFrame? } } } = {}
+local lienMachoires: RBXScriptConnection? = nil
+
+local function remettreMachoires()
+	for modele, liste in machoires do
+		if not modele.Parent then
+			machoires[modele] = nil -- créature retirée ; reprise à sa prochaine animation si elle revient
+			continue
+		end
+		for _, m in liste do
+			local t = CorpsVivant.machoire(m.os.Transform, m.ecrit)
+			if t then
+				m.os.Transform = t
+				m.ecrit = m.os.Transform
+			end
+		end
+	end
+end
+
+local function suivreMachoires(model: Model)
+	local jeu = model:GetAttribute("AnimSet") :: string?
+	if machoires[model] or not (jeu and Animations.MachoireInversee[jeu]) then
+		return
+	end
+	local liste: { { os: Bone, ecrit: CFrame? } } = {}
+	for _, d in model:GetDescendants() do
+		if d:IsA("Bone") and string.find(d.Name, "^Machoire") then
+			table.insert(liste, { os = d, ecrit = nil })
+		end
+	end
+	machoires[model] = liste
+	lienMachoires = lienMachoires or RunService.PreSimulation:Connect(remettreMachoires)
+end
+
 -- Audit (F14) : boucles pendant lesquelles la créature est posée (correction des grandes ailes, voir plus bas)
 local AU_SOL: { [string]: boolean } = {
 	Repos = true,
@@ -155,6 +192,7 @@ function CreatureAnim.loop(model: Model, name: string, speed: number?, fade: num
 			old:Stop(fade or 0.45) -- CQ V5 : fondu plus long, transitions moins sèches
 		end
 		t.Looped = true
+		suivreMachoires(model)
 		t:Play(if e.reprise then 0 else (fade or 0.45), 1, (speed or 1) * e.vitesse * e.varBoucle)
 		-- V248 : chaque créature démarre ses boucles à sa propre phase (graine) : deux dragons qui décollent ou se
 		-- reposent ensemble ne battent plus des ailes ni ne respirent au même instant
@@ -183,6 +221,7 @@ function CreatureAnim.oneShot(model: Model, name: string, speed: number?, poids:
 	end
 	t.Looped = false
 	t.Priority = Enum.AnimationPriority.Action2
+	suivreMachoires(model)
 	t:Play(0.25, poids or 1, (speed or 1) * e.vitesse * e.varGeste)
 	CreatureSons.jouer(model, name) -- lot 3 : son original si ce geste en a un
 end

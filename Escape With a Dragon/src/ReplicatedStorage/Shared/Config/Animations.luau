@@ -217,6 +217,18 @@ local Sets: { [string]: AnimSet } = {
 	},
 }
 
+-- Audit (F516) : dans les pistes de tous les dragons, l'os « Machoire » tourne à l'envers (signe inversé dans les scripts
+-- Blender) : il monte de 24 à 44 degrés dans le crâne au lieu d'ouvrir la gueule. CreatureAnim remet la rotation à l'endroit
+-- pendant la lecture. Un jeu de pistes refait avec le bon sens ne doit pas être inscrit ici.
+local MachoireInversee: { [string]: boolean } = {
+	Dragon_Quadrupede = true,
+	Dragon_Wyverne = true,
+	Dragon_Serpentin = true,
+	Dragon_Hydre = true,
+	Dragon_Amphiptere = true,
+	Dragon_Raie = true,
+}
+
 -- Dragon de départ, variante v2 PROPOSÉE (Config/DragonDepart) : copie de Dragon_Quadrupede, surchargée par les
 -- identifiants non nuls de DragonDepart.Animations. Tant qu'ils valent 0, ce jeu est identique à celui de la famille.
 do
@@ -228,6 +240,7 @@ do
 		end
 	end
 	Sets[DragonDepart.JeuAnimations] = jeu
+	MachoireInversee[DragonDepart.JeuAnimations] = true
 end
 
 -- Remplacements quand un jeu n'a pas l'animation demandée (ex. le serpentin n'a pas de « Vol »).
@@ -258,4 +271,4 @@ local Profils: { [string]: { vitesse: number, gestes: { [string]: number } } } =
 	Raie = { vitesse = 0.9, gestes = { Etirement = 2 } }, -- ondulation ample
 }
 
-return { Sets = Sets, Fallback = Fallback, Profils = Profils }
+return { Sets = Sets, Fallback = Fallback, Profils = Profils, MachoireInversee = MachoireInversee }
