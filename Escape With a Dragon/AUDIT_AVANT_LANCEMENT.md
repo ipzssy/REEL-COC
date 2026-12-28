@@ -8,7 +8,7 @@ automatiquement** (bancs hors ligne), **vu en jeu** (regardé ou mesuré dans un
 Deux limites à connaître. Depuis le 22 décembre, la plupart des essais ont été faits avec la fenêtre de Studio réduite :
 l'interface et les mesures y sont réelles, mais la 3D n'est pas affichée. Le 24 décembre, trois séances Studio affiché (une
 demi-heure, puis deux fois un quart d'heure) ont permis de juger la 3D et les images par seconde, corrections du lot 24
-comprises. Ce qui a été repris ensuite (lots 25 et 26) n'a été vu qu'en image calculée ou mesuré en jeu : l'image reste « à
+comprises. Ce qui a été repris ensuite (lots 25 à 27) n'a été vu qu'en image calculée ou mesuré en jeu : l'image reste « à
 regarder ». Téléphones, tablettes et télé sont **simulés** par Studio, jamais de vrais appareils.
 
 Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/` (« planche 10 » = fichiers `10…`). Le jeu n'est pas publié ; la sauvegarde
@@ -20,7 +20,7 @@ personnelle n'est jamais utilisée.
 |---|---|---|---|
 | P0 (perte de données, faille majeure ou jeu bloqué) | 1 | 1 | 0 |
 | P1 (problème important de jeu, de progression ou de performance) | 49 | 47 | 2 |
-| P2 (défaut secondaire visuel, ergonomique ou fonctionnel) | 226 | 213 | 13 |
+| P2 (défaut secondaire visuel, ergonomique ou fonctionnel) | 227 | 213 | 14 |
 | P3 (finition, facultatif) | 244 | 225 | 19 |
 
 « Réglé » = vu en jeu, ou prouvé par un test automatique quand le défaut ne se voit pas à l'écran.
@@ -58,6 +58,7 @@ personnelle n'est jamais utilisée.
 | F492 | P2 | La nuit, cristaux du village et rochers des nids perchés presque blancs | programmé · synchronisé |
 | F493 | P2 | Veines de lave moutarde, raccords visibles | programmé · synchronisé |
 | F494 | P2 | Un disque d'eau sort de la falaise au-dessus de l'étang | programmé · synchronisé |
+| F516 | P2 | Les dragons n'ouvrent jamais la gueule : la mâchoire rentre dans le crâne | programmé · synchronisé |
 | F104 | P3 | Sphinx du biome 3 faits de blocs simples | ACCORD REQUIS |
 | F133 | P3 | Arriver pendant un duel : dragons figés | programmé · synchronisé |
 | F253 | P3 | Deux gardiens portent le nom d'un dragon à collectionner | ACCORD REQUIS |
@@ -288,7 +289,7 @@ personnelle n'est jamais utilisée.
 - **Cause** : Modèles générés à plat avec une palette en damier
 - **Correction** : Reprendre les dragons les plus vus en premier ; décision artistique du propriétaire
 - **Statut** : ACCORD REQUIS
-- **Preuve** : à venir
+- **Preuve** : Trois dragons resculptés dans Blender et PROPOSÉS le 28/12 : Ventelot, Galopin des Brises, Bourdrake, 71 % des premiers œufs d'un débutant (planches 31a à 31d). Rien n'est remplacé dans le jeu : accord du propriétaire attendu
 
 ### F58 · Mutations : les deux dragons sculptés deviennent un damier de couleurs
 
@@ -858,7 +859,7 @@ personnelle n'est jamais utilisée.
 - **Cause** : Silhouette mince
 - **Correction** : Liée à F56
 - **Statut** : ACCORD REQUIS
-- **Preuve** : à venir
+- **Preuve** : Ventelot, le plus vu de la famille, est resculpté avec du volume, en proposition (planche 31b) ; pas dans le jeu
 
 ### F65 · Village et biomes flottent dans le vide, vus en vol
 
@@ -2569,6 +2570,15 @@ personnelle n'est jamais utilisée.
 - **Correction** : Le dessin reste jusqu'au modèle ; sans dessin, l'anneau tourne tout de suite
 - **Statut** : programmé · synchronisé · vu en jeu
 - **Preuve** : Mesuré en jeu le 24/12, Studio réduit : dessin dès la première image, modèle à 1,6 s ; dragon de départ : anneau à 0,2 s
+
+### F516 · Les dragons n'ouvrent jamais la gueule : la mâchoire rentre dans le crâne
+
+- **Emplacement** : Tous les dragons, Fulguraile et Brindeflamme compris
+- **Reproduction** : Regarder un rugissement, un bâillement ou la carte d'éclosion : les dents du bas de Fulguraile sortent par le dessus du museau
+- **Cause** : Sens de rotation inversé dans les scripts Blender : la mâchoire monte de 24 à 44 degrés dans toutes les animations envoyées
+- **Correction** : `CreatureAnim` remet la rotation à l'endroit juste après l'animation, pour tous les squelettes de dragon (`Animations.MachoireInversee`) ; aucun modèle ni animation renvoyé
+- **Statut** : programmé · synchronisé
+- **Preuve** : Code corrigé et synchronisé (place privée v493), avec des tests automatiques. Mesuré en jeu le 28/12, Studio réduit : 36 dragons, les sept jeux d'animations, deux minutes ; la mâchoire ne monte plus jamais, elle descend de 32° au rugissement et de 34° à l'éclosion. Images calculées avant et après : planche 31e. Reste à regarder en 3D dans Roblox
 
 
 ## Fiches P3

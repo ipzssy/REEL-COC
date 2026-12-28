@@ -1,0 +1,73 @@
+{
+ "modele": "Bourdrake",
+ "famille": "Amphiptere",
+ "triangles": {
+  "Bourdrake": 10195,
+  "Bourdrake_Neon": 224
+ },
+ "triangles_total": 10419,
+ "sommets": {
+  "Bourdrake": 5336,
+  "Bourdrake_Neon": 118
+ },
+ "os": 31,
+ "os_famille": 25,
+ "os_ajoutes": [
+  "Paupiere.L",
+  "PaupiereBas.L",
+  "Paupiere.R",
+  "PaupiereBas.R",
+  "Oreille.L",
+  "Oreille.R"
+ ],
+ "os_manquants_ou_mal_rattaches": [],
+ "ecart_direction_os_deg": 0.0,
+ "sommets_sans_os": 0,
+ "sommets_plus_de_4_os": 0,
+ "uv_hors_atlas": 0,
+ "triangles_nuls": 0,
+ "faces_jumelles": 0,
+ "uv_recouvrement": -0.018,
+ "uv_faces_sans_pixel": 29,
+ "boite": {
+  "min": [
+   -6.23,
+   -3.507,
+   0.371
+  ],
+  "max": [
+   6.23,
+   8.72,
+   7.68
+  ]
+ },
+ "dimensions": [
+  12.46,
+  12.228,
+  7.309
+ ],
+ "texture": 1024,
+ "pistes": [
+  "Atterrissage",
+  "Baillement",
+  "Caresse",
+  "Collecte",
+  "Content",
+  "Decollage",
+  "Depot",
+  "Etirement",
+  "Flaire",
+  "Gratte",
+  "Plane",
+  "Presentation",
+  "Regard",
+  "Repos",
+  "Rugissement",
+  "Salut",
+  "Secoue",
+  "Sommeil",
+  "Toilettage",
+  "Vol"
+ ],
+ "proposition": true
+}

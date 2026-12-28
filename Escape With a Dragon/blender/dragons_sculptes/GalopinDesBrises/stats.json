@@ -1,0 +1,75 @@
+{
+ "modele": "GalopinDesBrises",
+ "famille": "Wyverne",
+ "triangles": {
+  "GalopinDesBrises": 12726,
+  "GalopinDesBrises_Neon": 84
+ },
+ "triangles_total": 12810,
+ "sommets": {
+  "GalopinDesBrises": 6966,
+  "GalopinDesBrises_Neon": 50
+ },
+ "os": 37,
+ "os_famille": 31,
+ "os_ajoutes": [
+  "Paupiere.L",
+  "PaupiereBas.L",
+  "Paupiere.R",
+  "PaupiereBas.R",
+  "Oreille.L",
+  "Oreille.R"
+ ],
+ "os_manquants_ou_mal_rattaches": [],
+ "ecart_direction_os_deg": 0.0,
+ "sommets_sans_os": 0,
+ "sommets_plus_de_4_os": 0,
+ "uv_hors_atlas": 0,
+ "triangles_nuls": 0,
+ "faces_jumelles": 0,
+ "uv_recouvrement": -0.023,
+ "uv_faces_sans_pixel": 75,
+ "boite": {
+  "min": [
+   -6.171,
+   -4.185,
+   -0.269
+  ],
+  "max": [
+   6.171,
+   9.662,
+   7.674
+  ]
+ },
+ "dimensions": [
+  12.343,
+  13.846,
+  7.943
+ ],
+ "texture": 1024,
+ "pistes": [
+  "Atterrissage",
+  "Baillement",
+  "Caresse",
+  "Collecte",
+  "Content",
+  "Course",
+  "Decollage",
+  "Depot",
+  "Etirement",
+  "Flaire",
+  "Gratte",
+  "Marche",
+  "Plane",
+  "Presentation",
+  "Regard",
+  "Repos",
+  "Rugissement",
+  "Salut",
+  "Secoue",
+  "Sommeil",
+  "Toilettage",
+  "Vol"
+ ],
+ "proposition": true
+}

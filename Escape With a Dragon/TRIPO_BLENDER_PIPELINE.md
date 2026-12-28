@@ -54,7 +54,8 @@ Les essais gratuits du site ne s'appliquent pas au MCP.
 carnet d'essai fabrique son fichier GLB et sa vidéo avec `nvdiffrast` (NVIDIA) et un moteur dérivé de celui de l'Inria, réservés à la
 recherche et à l'évaluation. **Aucun fichier sorti de ce carnet n'entre dans le jeu.** Mesuré : 32 s par modèle, 5 908 faces, texture
 de 1024 px ; acceptable pour un dragon, lourd pour un lézard. Pour les dragons, nos scripts Blender restent la voie conseillée : 0 €,
-aucun droit à vérifier. Trois premiers proposés : Ventelot, Galopin des Brises et Bourdrake, 71 % des premiers œufs d'un débutant.
+aucun droit à vérifier. Trois premiers sculptés ainsi le 28 décembre 2026, en proposition : Ventelot, Galopin des Brises et Bourdrake,
+71 % des premiers œufs d'un débutant (`blender/dragons_sculptes`, planches `31a` à `31d`). Rien n'est installé dans le jeu.
 
 ## 5. Chaîne de production
 1. Brief + références · 2. concept · 3. solde et coût · 4. Tripo si pertinent · 5. import Blender · 6. inspection sous tous

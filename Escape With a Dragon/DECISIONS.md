@@ -1,5 +1,15 @@
 # DECISIONS.md
 
+## [P] 2026-12-28 — Lot 27 (à valider par le propriétaire sur les planches `31a` à `31d` et le film)
+- Trois dragons resculptés, PROPOSÉS : Ventelot, Galopin des Brises, Bourdrake. Le propriétaire a donné son accord pour les sculpter et
+  les montrer, pas pour les mettre dans le jeu. Aucun modèle n'est remplacé, rien n'est envoyé à Roblox.
+- Direction : volumes ronds, grands yeux brillants, gueule fermée au repos, une idée forte par dragon (cerf-volant, plumes, bourdon).
+  Couleurs du catalogue gardées, un peu plus franches. Même taille que les modèles actuels.
+- S'ils plaisent : installation dans la place privée comme variantes, l'ancien modèle restant en place. Il faut d'abord partager de
+  nouveau le dossier `blender` dans Studio (étapes dans `blender/dragons_sculptes/README.md`).
+- Gueules (F516) : corrigées dans le code, pour tous les dragons à la fois, plutôt qu'en renvoyant les animations une par une. Retour
+  arrière : vider `MachoireInversee` dans `Shared/Config/Animations.luau`.
+
 ## [P] 2026-12-27 — Lot 26 (à valider par le propriétaire sur les planches `30a` et `30b`)
 - Frontières des biomes : les deux sols se rejoignent sur une teinte commune, par un fondu irrégulier de 10 à 24 studs de chaque
   côté. Les frontières 1-2, 2-3 et 7-8 étaient déjà bonnes et ne changent pas. Les biomes 10, 11 et 12 ont maintenant leur propre

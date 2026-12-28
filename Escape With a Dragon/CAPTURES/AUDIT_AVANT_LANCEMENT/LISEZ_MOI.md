@@ -1,7 +1,7 @@
 # Audit avant lancement : planches de captures
 
 Pour ChatGPT et le propriétaire. Captures **réelles** de Roblox Studio (place privée, profils d'essai isolés), prises du
-22 au 27 décembre 2026, sauf mention « calculé ». Aucune maquette. Le jeu n'est pas publié.
+22 au 28 décembre 2026, sauf mention « calculé » ou « proposition ». Le jeu n'est pas publié.
 
 La liste complète des défauts et leur état : [AUDIT_AVANT_LANCEMENT.md](../../AUDIT_AVANT_LANCEMENT.md). Les numéros (F12…)
 renvoient à cette liste.
@@ -10,6 +10,10 @@ renvoient à cette liste.
 
 - **Planches `29a` à `29d`** : vrai décor et vraie 3D, Studio affiché le 24 décembre à 18 h 45, après le lot 24. Ce sont les images
   les plus fiables. `28a` à `28c` (16 h) et `27a` à `27d` (midi) montrent le décor d'avant.
+- **Planches `31a` à `31d` et film `31f`** : trois dragons **proposés**, rendus dans Blender. Ils ne sont PAS dans le jeu : le propriétaire
+  doit d'abord les accepter. L'« avant » est le modèle actuel du jeu, rendu avec la même lumière et sous le même angle. Avis utile à donner :
+  silhouette, visage, couleurs, identité de chacun.
+- **Planche `31e`** : images **calculées** à partir des modèles et des animations du jeu. La correction est dans le jeu.
 - **Planches `30a` et `30b`** : presque toutes les images, « avant » comme « après », sont **calculées** à partir du code et des
   modèles du jeu. Seules les deux grandes images en haut de `30b` sont de vraies captures.
 - **Planches `27e`, `28d`, `28e` et `29e` à `29h`** : l'« après » est **calculé** (rendu Blender de la vraie construction du jeu) ou
@@ -36,6 +40,10 @@ renvoient à cette liste.
 
 | Fichier | Ce qu'on y voit | Défauts |
 |---|---|---|
+| **`31a`** | **Lot 27 : trois dragons resculptés, avant et après (proposition, rendus Blender)** | F56, F62 |
+| **`31b`, `31c`, `31d`** | **Ventelot, Galopin des Brises, Bourdrake : une planche chacun (proposition)** | F56, F62 |
+| **`31e`** | **Lot 27 : gueules des dragons remises à l'endroit, avant et après (calculés)** | F516 |
+| **`31f`** | **Film des trois dragons (proposition, rendu Blender, sans son)** | F56, F62 |
 | **`30a`** | **Lot 26 : sol entre les biomes, huit frontières, avant et après (calculés)** | F484 |
 | **`30b`** | **Lot 26 : gardiens, falaise du biome 2, entrées des repaires, avant et après (calculés)** | F483, F485 |
 | **`29a`** | **Bases après le lot 24, vraies captures** | F290, F442, F445, F447, F448, F467, F469, F471, F473 |

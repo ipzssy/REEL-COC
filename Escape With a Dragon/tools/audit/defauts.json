@@ -8,7 +8,7 @@
   "Deux limites à connaître. Depuis le 22 décembre, la plupart des essais ont été faits avec la fenêtre de Studio réduite :",
   "l'interface et les mesures y sont réelles, mais la 3D n'est pas affichée. Le 24 décembre, trois séances Studio affiché (une",
   "demi-heure, puis deux fois un quart d'heure) ont permis de juger la 3D et les images par seconde, corrections du lot 24",
-  "comprises. Ce qui a été repris ensuite (lots 25 et 26) n'a été vu qu'en image calculée ou mesuré en jeu : l'image reste « à",
+  "comprises. Ce qui a été repris ensuite (lots 25 à 27) n'a été vu qu'en image calculée ou mesuré en jeu : l'image reste « à",
   "regarder ». Téléphones, tablettes et télé sont **simulés** par Studio, jamais de vrais appareils.",
   "",
   "Captures : `CAPTURES/AUDIT_AVANT_LANCEMENT/` (« planche 10 » = fichiers `10…`). Le jeu n'est pas publié ; la sauvegarde",
@@ -308,7 +308,7 @@
    "cause": "Modèles générés à plat avec une palette en damier",
    "fix": "Reprendre les dragons les plus vus en premier ; décision artistique du propriétaire",
    "etat": "A",
-   "preuve": ""
+   "preuve": "Trois dragons resculptés dans Blender et PROPOSÉS le 28/12 : Ventelot, Galopin des Brises, Bourdrake, 71 % des premiers œufs d'un débutant (planches 31a à 31d). Rien n'est remplacé dans le jeu : accord du propriétaire attendu"
   },
   {
    "id": "F58",
@@ -803,7 +803,7 @@
    "cause": "Silhouette mince",
    "fix": "Liée à F56",
    "etat": "A",
-   "preuve": ""
+   "preuve": "Ventelot, le plus vu de la famille, est resculpté avec du volume, en proposition (planche 31b) ; pas dans le jeu"
   },
   {
    "id": "F65",
@@ -5776,6 +5776,17 @@
    "fix": "Matière mate pour ces gardiens, à choisir Studio affiché",
    "etat": "O",
    "preuve": "Vu le 24/12, Studio affiché ; sans effet sur le jeu"
+  },
+  {
+   "id": "F516",
+   "g": "P2",
+   "titre": "Les dragons n'ouvrent jamais la gueule : la mâchoire rentre dans le crâne",
+   "lieu": "Tous les dragons, Fulguraile et Brindeflamme compris",
+   "repro": "Regarder un rugissement, un bâillement ou la carte d'éclosion : les dents du bas de Fulguraile sortent par le dessus du museau",
+   "cause": "Sens de rotation inversé dans les scripts Blender : la mâchoire monte de 24 à 44 degrés dans toutes les animations envoyées",
+   "fix": "`CreatureAnim` remet la rotation à l'endroit juste après l'animation, pour tous les squelettes de dragon (`Animations.MachoireInversee`) ; aucun modèle ni animation renvoyé",
+   "etat": "PS",
+   "preuve": "Code corrigé et synchronisé (place privée v493), avec des tests automatiques. Mesuré en jeu le 28/12, Studio réduit : 36 dragons, les sept jeux d'animations, deux minutes ; la mâchoire ne monte plus jamais, elle descend de 32° au rugissement et de 34° à l'éclosion. Images calculées avant et après : planche 31e. Reste à regarder en 3D dans Roblox"
   }
  ]
 }

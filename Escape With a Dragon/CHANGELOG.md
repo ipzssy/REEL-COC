@@ -1,6 +1,6 @@
 # CHANGELOG.md
 
-## Audit avant lancement — 2026-12-22 au 27 (lots 8 à 26 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
+## Audit avant lancement — 2026-12-22 au 28 (lots 8 à 27 ; détail et preuves : AUDIT_AVANT_LANCEMENT.md)
 
 - **Sauvegardes et serveur** : l'absence est mesurée une fois et gardée jusqu'au calcul des gains ; les orbes du collecteur
   gardent leur valeur ; un retour rapide ne perd plus les orbes au-delà de 60 ; orbes en vol créditées au départ ; entrée
@@ -135,6 +135,13 @@
     disait encore en place, par erreur.
   - Outils : écart de couleur et trous mesurés aux frontières (`tools/apercu/frontieres.py`, `trous.py`), suite
     `textures_gardiens`, visite 3D courte étendue au lot 26.
+- **Lot 27, trois dragons resculptés, en proposition** (F56, F62 ; planches `31a` à `31d`, film). Rien n'est installé dans le jeu.
+  - Ventelot (cerf-volant vivant), Galopin des Brises (coureur à plumes) et Bourdrake (bourdon-dragon), soit 71 % des premiers œufs
+    d'un débutant : modèles originaux faits par nos scripts Blender, sans crédit ni achat (`blender/dragons_sculptes`).
+  - Ils gardent le squelette de leur famille : les animations déjà dans le jeu leur vont telles quelles.
+- **Gueules à l'endroit** (F516 ; planche `31e`). Chez tous les dragons, la mâchoire tournait à l'envers et rentrait dans le crâne au
+  lieu de s'ouvrir ; chez Fulguraile, les dents du bas sortaient par le dessus du museau. `CreatureAnim` la remet à l'endroit pendant
+  l'animation. Aucun modèle ni aucune animation n'a changé.
 - **Tests** : nouvelles suites `arene_serveur`, `absence`, `incubateurs`, `appareil`, `onglets`, `depart`, `graphismes`,
   `annonces`, `formedecor`.
 - Rectification : le message du commit 3c8d2a2 annonce « 33 textes et 21 textes d'économie corrigés ». Deux points n'ont pas été

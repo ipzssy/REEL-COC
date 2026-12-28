@@ -1,6 +1,6 @@
 # TESTS.md
 
-## Audit avant lancement — 2026-12-22 au 27 (place privée v343 à v492, rien publié)
+## Audit avant lancement — 2026-12-22 au 28 (place privée v343 à v493, rien publié)
 
 Chaque partie a son propre profil neuf (plus de 80 parties, `Audit_debutant_…`, `Audit_ui_…` puis `Audit_3d_…`) : la sauvegarde personnelle n'est ni
 lue ni écrite. Le détail, défaut par défaut, est dans AUDIT_AVANT_LANCEMENT.md ; les images dans `CAPTURES/AUDIT_AVANT_LANCEMENT/`.
@@ -101,6 +101,23 @@ lue ni écrite. Le détail, défaut par défaut, est dans AUDIT_AVANT_LANCEMENT.
 | Falaise du biome 2 | six pièces, sans collision ; la colonne qui gêne la caméra s'efface à 80 %, rien ne bouge vu du chemin |
 | Visite 3D courte, 83 vues | jouée en entier en 2 min 28 s, aucune vue ni aucun gardien manquant, console propre |
 
+**Mesuré en jeu après le lot 27, Studio réduit (28 décembre ; tout est mesuré, l'image reste à regarder)**
+
+| Essai | Résultat |
+|---|---|
+| Gueules des dragons (F516) : 36 dragons, les sept jeux d'animations, deux minutes ; monture, dragons au travail, éclosion d'un œuf de volcan | la mâchoire ne monte plus jamais ; elle descend de 32° au rugissement, de 34° quand le dragon se présente après l'éclosion, de 18° au dépôt et de 15° à la collecte |
+| Console pendant cet essai | aucune erreur du jeu (une ressource ancienne déjà connue, sans effet) |
+
+**Trois dragons proposés (lot 27), contrôlés dans Blender seulement** : ils ne sont pas dans le jeu.
+
+| Contrôle | Résultat |
+|---|---|
+| Sommets sans os, sommets à plus de quatre os, triangles nuls, dépliage hors de l'image | 0 pour les trois |
+| Direction des os par rapport au squelette de la famille | écart 0° : les animations du jeu leur vont |
+| Étirement de la peau pendant les 20 à 22 animations de la famille (1 = aucun ; dépassé par une arête sur mille) | Ventelot 1,60, Galopin 1,92, Bourdrake 2,06, à la toilette, où la tête se retourne vers l'aile ; 1,67 au plus pour tous les autres gestes |
+| Fichier FBX relu et comparé au modèle | mêmes os, mêmes poids, même taille, même nombre de triangles |
+| Clignement, gueule ouverte et fermée, sommeil, vol, nuit, à côté d'un joueur | regardés un par un (planches `31b` à `31d`) |
+
 Mesuré hors de Studio, sur les maillages du jeu : écart de couleur moyen du sol de 1 à 45 avant et de 0 à 2 après, aux huit frontières ;
 aucun trou entre deux biomes.
 
@@ -152,7 +169,7 @@ aucun trou entre deux biomes.
 **Appareils simulés par Studio** (jamais de vrais appareils) : iPhone 16 Pro, iPhone 7, Galaxy A06, iPad 9 et 10, Redmi Pad, Xbox,
 PC 1366 × 768. Introduction complète au doigt sur iPhone et Galaxy A06.
 
-**Automatique** : `tools/check.sh`, 273 105 assertions, aucune suite en échec. Les suites `arene_serveur`, `absence`, `annonces`
+**Automatique** : `tools/check.sh`, 273 136 assertions, aucune suite en échec. Les suites `arene_serveur`, `absence`, `annonces`
 et `basereference` échouent bien sur l'ancien code.
 
 **Relecture indépendante** : cinq relecteurs automatiques ont regardé les planches sans connaître les corrections. Leurs
@@ -172,7 +189,7 @@ suite n'existe pas (`premiereexperience` ne tournait plus).
 **Pas encore vérifié**
 
 - Studio affiché : image 3D du lot 25 (cou des gardiens, bases, village, Colisée, douze biomes, fin du Rebirth) et du lot 26 (sols
-  entre les biomes, textures des gardiens, falaise du biome 2), galerie des dragons mutés, images par seconde pendant une éclosion. Visite courte prête (`REVUE1` à `REVUE3`, tools/seance/LISEZ_MOI.md).
+  entre les biomes, textures des gardiens, falaise du biome 2), gueules des dragons (lot 27), galerie des dragons mutés, images par seconde pendant une éclosion. Visite courte prête (`REVUE1` à `REVUE3`, tools/seance/LISEZ_MOI.md).
 - Quatre vrais joueurs ensemble, vrais téléphones et tablettes, vraie manette (commandes de vol).
 
 ## Profil débutant en ligne — 2026-12-19 nuit (place privée v336, NON publiée)

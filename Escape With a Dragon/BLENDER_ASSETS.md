@@ -2,6 +2,16 @@
 
 Script : `blender/scripts/build_assets.py` (Blender 5.3, exécuté sans interface). Sorties : `blender/exports/*.fbx`, `blender/previews/*.png`.
 
+## Trois dragons resculptés (2026-12-28) — PROPOSITION, rien n'est installé
+Dossier `blender/dragons_sculptes/` (notice : `README.md`). Outil commun `scripts/sculpteur.py` : volumes sculptés, gueule fendue, yeux
+et paupières, plumes et voiles, dépliage, peinture, relief, squelette de la famille, contrôles automatiques.
+
+| Dragon | Script | Triangles (corps + néon) | Textures |
+|---|---|---|---|
+| Ventelot | `ventelot.py` | 9 938 + 32 | 3 × 1024 px |
+| Galopin des Brises | `galopin.py` | 12 726 + 84 | 3 × 1024 px |
+| Bourdrake | `bourdrake.py` | 10 195 + 224 | 3 × 1024 px |
+
 ## Dragons de référence v2 « facettés à néons » (2026-12-09) — en attente de validation
 Scripts : `dragon_v2.py <braisillon|orageante> <dossier>`, `serpent_v2.py <dossier>`, `eclosion_preview.py <.blend> <dossier> <hex>`.
 Sorties : `blender/dragons_v2/<modele>/` — `<Nom>.fbx` (corps + squelette + animations), `<Nom>_Neon.fbx` (veines,

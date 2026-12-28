@@ -1,0 +1,73 @@
+{
+ "modele": "Ventelot",
+ "famille": "Raie",
+ "triangles": {
+  "Ventelot": 9938,
+  "Ventelot_Neon": 32
+ },
+ "triangles_total": 9970,
+ "sommets": {
+  "Ventelot": 5376,
+  "Ventelot_Neon": 24
+ },
+ "os": 25,
+ "os_famille": 19,
+ "os_ajoutes": [
+  "Paupiere.L",
+  "PaupiereBas.L",
+  "Paupiere.R",
+  "PaupiereBas.R",
+  "Oreille.L",
+  "Oreille.R"
+ ],
+ "os_manquants_ou_mal_rattaches": [],
+ "ecart_direction_os_deg": 0.0,
+ "sommets_sans_os": 0,
+ "sommets_plus_de_4_os": 0,
+ "uv_hors_atlas": 0,
+ "triangles_nuls": 0,
+ "faces_jumelles": 0,
+ "uv_recouvrement": -0.02,
+ "uv_faces_sans_pixel": 107,
+ "boite": {
+  "min": [
+   -8.17,
+   -4.447,
+   2.013
+  ],
+  "max": [
+   8.17,
+   12.345,
+   5.703
+  ]
+ },
+ "dimensions": [
+  16.34,
+  16.793,
+  3.69
+ ],
+ "texture": 1024,
+ "pistes": [
+  "Atterrissage",
+  "Baillement",
+  "Caresse",
+  "Collecte",
+  "Content",
+  "Decollage",
+  "Depot",
+  "Etirement",
+  "Flaire",
+  "Gratte",
+  "Plane",
+  "Presentation",
+  "Regard",
+  "Repos",
+  "Rugissement",
+  "Salut",
+  "Secoue",
+  "Sommeil",
+  "Toilettage",
+  "Vol"
+ ],
+ "proposition": true
+}
